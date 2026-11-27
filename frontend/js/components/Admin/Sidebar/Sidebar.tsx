@@ -275,7 +275,15 @@ export const Sidebar = ({ appVersion, defaultAccordeon, designSystem }: Props): 
                     // Keep the Sonata route until the migration flag is removed for this page.
                     href={features.unstable__sonata_migration_to_admin_next ? '/admin-next/fonts' : '/admin/font/list'}
                   />
-                  <SidebarLink text="admin.label.settings.global" href="/admin/settings/settings.global/list" />
+                  <SidebarLink
+                    text="admin.label.settings.global"
+                    // Sonata route retained during the Admin Next migration rollout. Remove it with the migration feature flag.
+                    href={
+                      features.unstable__sonata_migration_to_admin_next
+                        ? '/admin-next/global-settings'
+                        : '/admin/settings/settings.global/list'
+                    }
+                  />
                   {isSuperAdmin ? (
                     <SidebarLink text="admin.label.settings.performance" href="/admin-next/performance-settings" />
                   ) : null}

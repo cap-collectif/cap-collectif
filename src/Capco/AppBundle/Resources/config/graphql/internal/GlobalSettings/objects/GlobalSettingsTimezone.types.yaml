@@ -1,0 +1,12 @@
+GlobalSettingsTimezone:
+    type: object
+    config:
+        name: GlobalSettingsTimezone
+        description: 'A choice of the global.timezone site parameter.'
+        fields:
+            label:
+                type: 'String!'
+                description: 'The timezone identifier displayed to the admin, e.g. Europe/Paris.'
+            value:
+                type: 'String!'
+                description: 'The value stored in the site parameter, e.g. Europe/Paris (GMT+01:00).'

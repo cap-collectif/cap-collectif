@@ -1,0 +1,12 @@
+UpdateGlobalSettingsErrorCode:
+    type: enum
+    config:
+        name: UpdateGlobalSettingsErrorCode
+        description: 'Available errors for an `updateGlobalSettings` mutation.'
+        values:
+            GLOBAL_PARAMETER_NOT_FOUND:
+                value: !php/const Capco\AppBundle\GraphQL\Mutation\GlobalSettings\UpdateGlobalSettingsMutation::GLOBAL_PARAMETER_NOT_FOUND
+                description: 'A SiteParameter does not exist or is not editable from the global settings page.'
+            GLOBAL_PARAMETER_INVALID_VALUE:
+                value: !php/const Capco\AppBundle\GraphQL\Mutation\GlobalSettings\UpdateGlobalSettingsMutation::GLOBAL_PARAMETER_INVALID_VALUE
+                description: 'A given value is invalid.'

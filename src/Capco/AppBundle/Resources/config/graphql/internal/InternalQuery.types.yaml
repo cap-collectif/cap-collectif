@@ -96,6 +96,16 @@ InternalQuery:
                 description: 'Get event page images.'
                 access: "@=hasRole('ROLE_ADMIN') and hasFeatureFlag('calendar')"
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\EventSettings\\EventSettingsImageQueryResolver")'
+            globalSettings:
+                type: '[SiteParameter!]!'
+                description: 'Get the global settings of the platform.'
+                access: "@=hasRole('ROLE_ADMIN')"
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\GlobalSettings\\GlobalSettingsQueryResolver")'
+            globalSettingsTimezones:
+                type: '[GlobalSettingsTimezone!]!'
+                description: 'Get the choices of the global.timezone setting.'
+                access: "@=hasRole('ROLE_ADMIN')"
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\GlobalSettings\\GlobalSettingsTimezonesQueryResolver")'
             themeSettings:
                 type: '[SiteParameter!]!'
                 description: 'Get theme page settings.'

@@ -1,0 +1,9 @@
+UpdateGlobalSettingsPayload:
+    type: relay-mutation-payload
+    config:
+        fields:
+            siteParameters:
+                type: '[SiteParameter!]'
+                description: 'The updated settings.'
+            errorCode:
+                type: 'UpdateGlobalSettingsErrorCode'

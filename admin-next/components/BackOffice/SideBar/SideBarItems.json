@@ -250,7 +250,7 @@
             },
             {
                 "title": "admin.label.settings.global",
-                "href": "/admin/settings/settings.global/list",
+                "href": "/admin-next/global-settings",
                 "rolesRequired": [],
                 "featuresRequired": []
             },

@@ -1,0 +1,8 @@
+UpdateGlobalSettingsInput:
+    type: relay-mutation-input
+    config:
+        description: 'Input of updateGlobalSettings mutation.'
+        fields:
+            settings:
+                type: '[UpdateGlobalSettingInput!]!'
+                description: 'The settings to update. Nothing is saved if one of them is invalid.'

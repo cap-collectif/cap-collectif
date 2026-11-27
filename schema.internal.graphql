@@ -8565,6 +8565,17 @@ enum GlobalDistrictErrorCode {
   FOLLOWER_NOT_FOUND
 }
 
+"""A choice of the global.timezone site parameter."""
+type GlobalSettingsTimezone {
+  """The timezone identifier displayed to the admin, e.g. Europe/Paris."""
+  label: String!
+
+  """
+  The value stored in the site parameter, e.g. Europe/Paris (GMT+01:00).
+  """
+  value: String!
+}
+
 """An address from Google Maps."""
 type GoogleMapsAddress {
   """The raw response from the Google Maps API that describes an address"""
@@ -10503,6 +10514,9 @@ type Mutation {
 
   """update a SiteParameter of the pages.cookies category."""
   updateCookieSetting(input: UpdateCookieSettingInput!): UpdateCookieSettingPayload
+
+  """Update the global settings of the platform."""
+  updateGlobalSettings(input: UpdateGlobalSettingsInput!): UpdateGlobalSettingsPayload
 
   """Update an event page setting."""
   updateEventSetting(input: UpdateEventSettingInput!): UpdateEventSettingPayload
@@ -15724,6 +15738,12 @@ type Query {
   """Get event page images."""
   eventSettingsImages: [SiteImage!]!
 
+  """Get the global settings of the platform."""
+  globalSettings: [SiteParameter!]!
+
+  """Get the choices of the global.timezone setting."""
+  globalSettingsTimezones: [GlobalSettingsTimezone!]!
+
   """Get theme page settings."""
   themeSettings: [SiteParameter!]!
 
@@ -19504,6 +19524,11 @@ type SiteParameter {
   translations: [SiteParameterTranslation]
   value: String
   type: Int!
+
+  """
+  Space-separated translation keys of the help text displayed under the field in the back office.
+  """
+  helpText: String
 }
 
 """translation of site parameter"""
@@ -21699,6 +21724,59 @@ input UpdateGlobalDistrictInput {
 
   """The district cover."""
   cover: ID
+}
+
+"""A SiteParameter of the settings.global category to update."""
+input UpdateGlobalSettingInput {
+  """The id of the SiteParameter to update."""
+  id: ID!
+
+  """
+  The values to save, one per locale. Locales that are not listed are left
+  untouched. For a non-translatable setting, or when the multilangue feature is
+  disabled, a single value is expected.
+  """
+  translations: [UpdateGlobalSettingTranslationInput!]!
+
+  """Whether the SiteParameter is enabled."""
+  isEnabled: Boolean!
+}
+
+"""
+The value of a SiteParameter of the settings.global category for a given locale.
+"""
+input UpdateGlobalSettingTranslationInput {
+  """The locale of the value."""
+  locale: TranslationLocale!
+
+  """
+  The value for this locale. An empty value removes the translation of this locale.
+  """
+  value: String!
+}
+
+"""Available errors for an `updateGlobalSettings` mutation."""
+enum UpdateGlobalSettingsErrorCode {
+  """
+  A SiteParameter does not exist or is not editable from the global settings page.
+  """
+  GLOBAL_PARAMETER_NOT_FOUND
+
+  """A given value is invalid."""
+  GLOBAL_PARAMETER_INVALID_VALUE
+}
+
+input UpdateGlobalSettingsInput {
+  """The settings to update. Nothing is saved if one of them is invalid."""
+  settings: [UpdateGlobalSettingInput!]!
+  clientMutationId: String
+}
+
+type UpdateGlobalSettingsPayload {
+  """The updated settings."""
+  siteParameters: [SiteParameter!]
+  errorCode: UpdateGlobalSettingsErrorCode
+  clientMutationId: String
 }
 
 input UpdateGroupInput {

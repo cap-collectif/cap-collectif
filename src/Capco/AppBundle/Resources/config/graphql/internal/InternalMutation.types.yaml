@@ -1785,6 +1785,14 @@ InternalMutation:
                     inputType: UpdateCookieSettingInput
                     payloadType: UpdateCookieSettingPayload
                     mutateAndGetPayload: '@=mutation("Capco\\AppBundle\\GraphQL\\Mutation\\CookieSettings\\UpdateCookieSettingMutation", args)'
+            updateGlobalSettings:
+                description: 'Update the global settings of the platform.'
+                access: "@=hasRole('ROLE_ADMIN')"
+                builder: 'Relay::Mutation'
+                builderConfig:
+                    inputType: UpdateGlobalSettingsInput
+                    payloadType: UpdateGlobalSettingsPayload
+                    mutateAndGetPayload: '@=mutation("Capco\\AppBundle\\GraphQL\\Mutation\\GlobalSettings\\UpdateGlobalSettingsMutation", args)'
             updateEventSetting:
                 description: 'Update an event page setting.'
                 access: "@=hasRole('ROLE_ADMIN') and hasFeatureFlag('calendar')"

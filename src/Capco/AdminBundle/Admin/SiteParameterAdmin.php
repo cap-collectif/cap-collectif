@@ -4,6 +4,7 @@ namespace Capco\AdminBundle\Admin;
 
 use Capco\AppBundle\Entity\SiteParameter;
 use Capco\AppBundle\GraphQL\Mutation\UpdateSiteParameterMutation;
+use Capco\AppBundle\SiteParameter\TimezoneChoices;
 use FOS\CKEditorBundle\Form\Type\CKEditorType;
 use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
@@ -216,26 +217,6 @@ class SiteParameterAdmin extends AbstractAdmin
 
     private function getTimezonesList(): array
     {
-        $timezones = \DateTimeZone::listIdentifiers(\DateTimeZone::ALL);
-        $zones = [];
-
-        foreach ($timezones as $zone) {
-            if ('UTC' === $zone) {
-                continue;
-            }
-
-            $zones[$zone] = sprintf(
-                '%s (GMT%s)',
-                self::formatTimezoneName($zone),
-                (new \DateTime('now', new \DateTimeZone($zone)))->format('P')
-            );
-        }
-
-        return $zones;
-    }
-
-    private static function formatTimezoneName(string $name): string
-    {
-        return str_replace(['_', 'St '], [' ', 'St. '], $name);
+        return TimezoneChoices::getChoices();
     }
 }

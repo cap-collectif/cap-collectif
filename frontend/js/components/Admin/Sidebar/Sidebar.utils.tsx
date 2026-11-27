@@ -62,7 +62,9 @@ export const URL_MAP = {
     // Sonata prefix retained during the Admin Next migration rollout.
     '/admin/font/',
     '/admin-next/fonts',
+    // Sonata prefix retained during the Admin Next migration rollout.
     '/admin/settings/settings.global/',
+    '/admin-next/global-settings',
     '/admin-next/performance-settings',
     '/admin/settings/settings.modules/',
     '/admin-next/notification-settings',

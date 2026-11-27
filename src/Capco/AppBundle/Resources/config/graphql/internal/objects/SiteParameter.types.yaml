@@ -17,3 +17,7 @@ SiteParameter:
                 type: 'String'
             type:
                 type: 'Int!'
+            helpText:
+                type: 'String'
+                description: 'Space-separated translation keys of the help text displayed under the field in the back office.'
+                access: "@=hasRole('ROLE_ADMIN')"

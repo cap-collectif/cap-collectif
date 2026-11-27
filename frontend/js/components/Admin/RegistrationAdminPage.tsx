@@ -211,7 +211,12 @@ export const RegistrationAdminPage = ({ isSuperAdmin, onToggle, features, query 
                     link: (
                       <a
                         className="external-link"
-                        href={`${window.location.protocol}//${window.location.host}/admin/settings/settings.global/list`}
+                        // Sonata route retained during the Admin Next migration rollout. Remove it with the migration feature flag.
+                        href={`${window.location.protocol}//${window.location.host}${
+                          features.unstable__sonata_migration_to_admin_next
+                            ? '/admin-next/global-settings'
+                            : '/admin/settings/settings.global/list'
+                        }`}
                       >
                         <FormattedMessage id="global.general" />
                       </a>

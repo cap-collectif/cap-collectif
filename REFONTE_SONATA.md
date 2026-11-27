@@ -333,6 +333,14 @@ afin que le CTA reste accessible. Vérifier ce cas avec le beacon activé avant 
       (groupes du dashboard) — vérifier ces deux derniers fichiers même s'ils ne contiennent souvent rien de
       spécifique à la catégorie migrée (l'admin `SiteParameter`/`SiteColor`/`SiteImage` y est enregistré une
       seule fois pour toutes les catégories, sous `admin.group.parameters`, sans filtre par catégorie).
+15. **Titre du commit (et de la PR) de migration : toujours le même format**, en suivant le mode de livraison choisi à
+    l'étape 8 :
+    ```
+    refactor(pageName): sonata to next.js (with feature flag)
+    refactor(pageName): sonata to next.js (without feature flag)
+    ```
+    `pageName` désigne la page migrée en camelCase (ex: `refactor(globalSettings/BO): sonata --> next.js (with feature
+    flag)`).
 
 ## Variante : page React legacy servie par Symfony
 
@@ -405,9 +413,24 @@ Exemple de référence : la page « Icône du site » (`/admin/favicon/list` →
   uploader, demander les champs attendus par `UploaderValue` :
   `media { id name size type: contentType url(format: "reference") }`.
 - **Formulaire** : `redux-form` + `AlertForm` deviennent React Hook Form + `successToast`/`mutationErrorToast`
-  (`@shared/utils/toasts`). `pristine` correspond à `!formState.isDirty` ; après une sauvegarde réussie, appeler
-  `reset(values)` pour que le formulaire redevienne « non modifié ». Ajouter un schéma yup dès qu'il y a une règle
+  (`@shared/utils/toasts`). `pristine` correspond à `!formState.isDirty` ; après une sauvegarde réussie, le
+  formulaire doit redevenir « non modifié ». Ajouter un schéma yup dès qu'il y a une règle
   de validation (voir la section « Validation yup »).
+  - **Formulaire rendu dans la page : ne pas appeler `reset(values)` seul après succès.** Les champs restent
+    éditables pendant la requête, et `values` est la copie prise par `handleSubmit` au clic. `reset(values)` remet
+    donc ces valeurs et efface ce que l'administrateurice a saisi entre le clic et la réponse. Ne pas non plus
+    désactiver les champs pendant la requête : avec Entrée dans un champ texte, le champ qui a le focus devient
+    `disabled` et le focus clavier est perdu. Faire de `values` les nouvelles valeurs par défaut, puis remettre la
+    saisie courante, pour que seules les modifications faites depuis le clic restent « modifiées » :
+
+    ```ts
+    reset(values, { keepValues: true })
+    reset(getValues(), { keepDefaultValues: true })
+    ```
+
+    `reset(values, { keepDirtyValues: true })` ne suffit pas : il garde l'ancien `dirtyFields`, donc le bouton
+    « Enregistrer » reste actif sans modification à enregistrer. Une modale qui se ferme après succès n'est pas
+    concernée. Exemple : `GlobalSettings/GlobalSettingsForm.tsx`.
 - **Une mutation de suppression séparée** (ex: `changeSiteFavicon` / `removeSiteFavicon`) se choisit dans le
   `onSubmit` selon la valeur du champ, comme le faisait le composant legacy.
 - **Code partagé** : `@shared/...` est commun aux deux frontends (ex: `@shared/utils/acceptedFiles`), le
@@ -860,6 +883,40 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
     `privacy_policy` pour `pages.privacy`), les tests unitaires des menus doivent l'activer
     (`{ ...features, privacy_policy: true }`), sinon l'entrée n'est pas rendue ; la page Sonata, elle, n'exigeait
     pas ce flag (`FeaturesCategoryResolver` sans condition), donc ne pas l'ajouter à la query/mutation.
+  - **Catégorie à plusieurs paramètres éditée directement dans la page** (ex: `settings.global` →
+    `/admin-next/global-settings`, à la demande : pas de liste ni de modale, un formulaire unique avec un bouton
+    « Enregistrer » en bas, sur le modèle de la configuration d'un projet) : voir
+    `GlobalSettings/GlobalSettingsForm.tsx`, `UpdateGlobalSettingsMutation.php` et
+    `src/Capco/AppBundle/Resources/config/graphql/internal/GlobalSettings/`.
+    - **Une seule mutation groupée** `updateXSettings(input: { settings: [{ id, isEnabled, translations }] })` : elle
+      valide tous les paramètres avant d'écrire quoi que ce soit (un `errorCode` = rien d'enregistré), puis applique la
+      logique de la recette traduisible paramètre par paramètre, un seul `flush()`, un `refresh()` par paramètre et une
+      invalidation de cache par langue modifiée. Le front n'envoie que les paramètres dont la valeur ou `isEnabled` a
+      changé, comparés aux valeurs du dernier enregistrement (`useRef` mis à jour après succès, avec le `reset`
+      en deux temps de la règle « Formulaire » de « Réécriture côté `admin-next/` », pour conserver la saisie faite
+      pendant la requête).
+    - **Noms de champs** : react-hook-form lit les points comme des chemins imbriqués, transformer le `keyname`
+      (`global.site.fullname` → `global_site_fullname`). Valeurs rangées par langue (`<clé>.values.fr-FR`), un
+      paramètre non traduisible n'ayant qu'une clé, la langue par défaut. Id DOM d'une valeur traduisible :
+      `<clé>-FR_FR`.
+    - **Un seul sélecteur de langue en haut du formulaire** (`global.current-content-language`), affiché si
+      `multilangue` est actif et qu'au moins un paramètre est traduisible ; il ne change que les champs traduisibles.
+      Le `key` du `FormControl` inclut la langue pour remonter le champ au changement de langue.
+    - **Chaque paramètre dans un `fieldset`** : `legend` = libellé du paramètre, puis `Switch` « Publié »
+      (`global.published`) **avant** le champ, puis le champ « Valeur » (`global.value`) et son texte d'aide. Le
+      `legend` donne au lecteur d'écran le contexte des « Publié » répétés.
+    - **Texte d'aide Sonata** (`help_text`, clés de traduction séparées par des espaces, traduites une à une par
+      `SiteParameterAdmin::getHelpText()`) : exposé par le champ `SiteParameter.helpText` (`access` admin), à
+      découper sur les espaces côté front.
+    - **Choix calculés en PHP par la classe Admin** (ex: liste des fuseaux de `global.timezone`) : les extraire dans
+      une classe partagée appelée par l'Admin et par un resolver GraphQL (`SiteParameter/TimezoneChoices.php`), et
+      valider la valeur reçue contre cette même liste dans la mutation, comme le `ChoiceType` de Sonata.
+  - **Paramètre déjà édité par une autre page Admin Next** : avant de reprendre un `keyname`, vérifier qu'il n'est pas
+    géré ailleurs. Les codes personnalisés (`global.site.embed_js`, `homepage.customcode`, `registration.customcode`,
+    `*.customcode`… liste dans `CustomCodeVersioningService::ALLOWED_KEYNAMES`) sont édités avec un historique de
+    versions sur `/admin-next/custom-code` : les éditer aussi dans la refonte contournerait cet historique. Choix
+    retenu sur `settings.global` : retirer le paramètre de la page (exclu de la query et refusé par la mutation avec
+    `X_PARAMETER_NOT_FOUND`). Le proposer à l'utilisateurice pour les autres catégories concernées.
   - **Snapshots e2e GraphQL, Cypress et dump `var/db.backup`** : `jest-setup-global.e2e.js` (tests e2e
     GraphQL) et le hook `before:run` de `cypress/plugins/index.ts` commencent par `castor qa:save-db`,
     c'est-à-dire qu'ils **écrasent le dump avec l'état courant de la base locale**, puis `_setupDB.js` /
@@ -1838,10 +1895,18 @@ prop-drillé entre la liste et un ancêtre.
   saisie) ; `VideoFormWrapper.tsx` contourne le problème en désactivant le bouton (`disabled={!isValid}`), sans
   expliquer pourquoi. Vu sur la page des rubriques de navigation.
 - **Navigateur headless : « The Json session is empty ! » dans les logs de `capco_nextjs_1` malgré une visite de
-  `/`** : la partie JSON de la session (le `viewer`) n'était pas encore écrite. Visiter une deuxième page Symfony
-  (ex: `/admin/capco/app/page/list`) avec `waitUntil: 'networkidle'` avant d'ouvrir la page admin-next. Le
-  symptôme reste intermittent : dans un script, boucler quelques fois (page admin-next, puis `/` et une liste
-  Sonata si l'URL obtenue n'est plus sous `/admin-next/`) plutôt que d'enchaîner les correctifs.
+  `/`** : la partie JSON de la session (le `viewer`) n'est pas écrite. Cause observée sur la refonte de
+  `settings.global` : `SessionWithJsonHandler::write()` n'ajoute le JSON que si la requête a un utilisateur, PHP
+  n'appelle `write()` que si les données de session ont changé (`session.lazy_write`), et les requêtes parallèles
+  d'une page (XHR, ressources) réécrivent la session sans le JSON : le dernier qui écrit gagne. Visiter des pages
+  Symfony ne suffit donc pas de façon fiable. Correctif fiable : une requête **isolée** (sans navigation, donc sans
+  XHR parallèle) qui modifie la session, par exemple un filtre Sonata mémorisé en session avec une valeur aléatoire
+  pour qu'elle change à chaque fois, puis ouvrir la page admin-next :
+  ```js
+  await context.request.get(`${BASE}/admin/capco/app/page/list?filter%5B_per_page%5D=${Math.floor(Math.random() * 1000)}`)
+  await page.goto(`${BASE}/admin-next/<page>`, { waitUntil: 'networkidle' })
+  ```
+  Dans un script, boucler quelques fois sur ce couple si l'URL obtenue n'est plus sous `/admin-next/`.
 - **`TextEditor` (Jodit) ne revalide pas le formulaire** : il écrit sa valeur avec `setValue(name, value)`,
   sans `shouldValidate`. Avec un schéma yup qui exige un contenu, `formState.isValid` reste donc à `false`
   et un bouton `disabled={!isValid}` ne s'active jamais, même contenu saisi. Appeler

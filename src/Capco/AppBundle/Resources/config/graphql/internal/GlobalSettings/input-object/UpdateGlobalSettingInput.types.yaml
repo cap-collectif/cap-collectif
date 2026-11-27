@@ -1,0 +1,15 @@
+UpdateGlobalSettingInput:
+    type: input-object
+    config:
+        name: UpdateGlobalSettingInput
+        description: 'A SiteParameter of the settings.global category to update.'
+        fields:
+            id:
+                type: 'ID!'
+                description: 'The id of the SiteParameter to update.'
+            translations:
+                type: '[UpdateGlobalSettingTranslationInput!]!'
+                description: 'The values to save, one per locale. Locales that are not listed are left untouched. For a non-translatable setting, or when the multilangue feature is disabled, a single value is expected.'
+            isEnabled:
+                type: 'Boolean!'
+                description: 'Whether the SiteParameter is enabled.'

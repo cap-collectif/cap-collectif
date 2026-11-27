@@ -20,6 +20,18 @@ describe('getSideBarItemsFiltered', () => {
   })
 
   it.each([
+    [false, '/admin/settings/settings.global/list'],
+    [true, '/admin-next/global-settings'],
+  ] as const)('uses the global settings route for rollout %s', (enabled, href) => {
+    const flags = { ...defaultFeatureFlags, unstable__sonata_migration_to_admin_next: enabled }
+    const items = getSideBarItemsFiltered(true, false, flags, false, null, false)
+    expect(
+      items.find(group => group.id === 'settings')?.items.find(item => item.title === 'admin.label.settings.global')
+        ?.href,
+    ).toBe(href)
+  })
+
+  it.each([
     [false, '/admin/reporting'],
     [true, '/admin-next/reporting'],
   ] as const)('uses the reporting route for rollout %s', (enabled, href) => {
