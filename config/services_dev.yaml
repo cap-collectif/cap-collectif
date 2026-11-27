@@ -1,0 +1,10 @@
+parameters:
+    # Development fixtures use the same ephemeral Keycloak realm as Cypress,
+    # exposed through the development hostname for manual OpenID checks.
+    default_oauth_client_id: 'capco-local'
+    default_oauth_client_secret: 'capco-local-secret'
+    default_oauth_authorization_url: 'https://keycloak.capco.dev/realms/capco-test/protocol/openid-connect/auth'
+    default_oauth_access_token_url: 'https://keycloak.capco.dev/realms/capco-test/protocol/openid-connect/token'
+    default_oauth_access_user_info_url: 'https://keycloak.capco.dev/realms/capco-test/protocol/openid-connect/userinfo'
+    default_oauth_logout_url: 'https://keycloak.capco.dev/realms/capco-test/protocol/openid-connect/logout'
+    default_oauth_profile_url: 'https://keycloak.capco.dev/realms/capco-test/account'

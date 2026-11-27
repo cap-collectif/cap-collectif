@@ -1,3 +1,14 @@
+parameters:
+    # Test fixtures must not read the OAuth provider settings supplied by a CI
+    # environment. Cypress always reaches the local Keycloak proxy instead.
+    default_oauth_client_id: 'capco-local'
+    default_oauth_client_secret: 'capco-local-secret'
+    default_oauth_authorization_url: 'https://keycloak.capco.test/realms/capco-test/protocol/openid-connect/auth'
+    default_oauth_access_token_url: 'https://keycloak.capco.test/realms/capco-test/protocol/openid-connect/token'
+    default_oauth_access_user_info_url: 'https://keycloak.capco.test/realms/capco-test/protocol/openid-connect/userinfo'
+    default_oauth_logout_url: 'https://keycloak.capco.test/realms/capco-test/protocol/openid-connect/logout'
+    default_oauth_profile_url: 'https://keycloak.capco.test/realms/capco-test/account'
+
 services:
     _defaults:
         autowire: true

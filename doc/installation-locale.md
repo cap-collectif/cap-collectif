@@ -212,6 +212,34 @@ castor system:configure-vhosts
 La commande configure `/etc/hosts` et, sur macOS, rattache le domaine
 `capco.dev` au proxy Symfony. Elle peut demander le mot de passe administrateur.
 
+## OpenID local
+
+Les stacks de développement et de test démarrent aussi un Keycloak éphémère.
+Son realm `capco-test` est réinitialisé et importé à chaque démarrage : il contient
+le client `capco-local` et le compte `test` / `test`
+(`openid-test@cap-collectif.test`). Aucune donnée Keycloak n’est conservée dans
+un volume ni récupérée auprès d’un fournisseur externe.
+
+Après `castor system:configure-vhosts`, les endpoints de découverte sont :
+
+- `https://keycloak.capco.dev/realms/capco-test/.well-known/openid-configuration` ;
+- `https://keycloak.capco.test/realms/capco-test/.well-known/openid-configuration`.
+
+Les fixtures `dev` utilisent le premier hôte ; les fixtures `test` et Cypress
+utilisent le second. Pour exécuter le parcours OpenID local après avoir préparé
+les données Cypress, lancer :
+
+```bash
+castor qa:regenerate-test-data --confirm
+corepack enable
+cd cypress
+yarn cy:run --browser chrome --spec e2e/frontOffice/user/sso.cy.ts
+```
+
+Si le conteneur Keycloak ne devient pas sain, Cypress échoue avant le parcours
+navigateur ; consulter `castor infrastructures:logs` puis recréer la stack avec
+`castor infrastructures:recreate`.
+
 ## Utilisation quotidienne
 
 Les tâches locales Docker disposent des alias `up`, `stop`, `restart`,

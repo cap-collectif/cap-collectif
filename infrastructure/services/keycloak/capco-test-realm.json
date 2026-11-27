@@ -1,0 +1,57 @@
+{
+  "realm": "capco-test",
+  "enabled": true,
+  "displayName": "Cap Collectif local tests",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "clients": [
+    {
+      "clientId": "capco-local",
+      "name": "Cap Collectif local OpenID client",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "capco-local-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "implicitFlowEnabled": false,
+      "redirectUris": [
+        "https://capco.dev/*",
+        "https://capco.test/*"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "https://capco.dev/##https://capco.test/##https://capco.dev/login/openid?_destination=https://capco.dev/##https://capco.test/login/openid?_destination=https://capco.test/"
+      },
+      "webOrigins": [
+        "https://capco.dev",
+        "https://capco.test"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "test",
+      "enabled": true,
+      "email": "openid-test@cap-collectif.test",
+      "emailVerified": true,
+      "firstName": "OpenID",
+      "lastName": "Test",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "test",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "account": [
+          "view-profile",
+          "manage-account"
+        ]
+      }
+    }
+  ]
+}

@@ -116,8 +116,10 @@ function configureVhosts(string $mode = 'symfony_bin'): void
 
     $domains = [
         'capco.dev',
+        'keycloak.capco.dev',
         'capco.prod',
         'capco.test',
+        'keycloak.capco.test',
         'capco.paris.fr',
         'assets.cap.co',
         'mail.cap.co',

@@ -9,6 +9,7 @@ services:
             $authorizationChecker: '@security.authorization_checker'
             $locale: '%locale%'
             $projectDir: '%kernel.project_dir%'
+            $env: '%kernel.environment%'
 
     _instanceof:
         Overblog\GraphQLBundle\Definition\Resolver\MutationInterface:

@@ -339,6 +339,9 @@ services:
         alias: overblog_dataloader.webonyx_graphql_sync_promise_adapter
 
     Capco\AppBundle\Command\RemindUserAccountConfirmationCommand: ~
+    Capco\AppBundle\Command\PrepareOpenIdTestConfigurationCommand:
+        arguments:
+            $redisPrefix: '%redis_prefix%'
 
     Capco\AppBundle\GraphQL\Mutation\ResetPasswordMutation:
         arguments:

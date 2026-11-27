@@ -60,6 +60,10 @@ declare namespace Cypress {
   }
   interface Chainable {
     task(event: 'db:restore', arg?: any, options?: Partial<Loggable & Timeoutable>): Chainable<any>
+    task(event: 'sso:clear-openid-configuration-cache', arg?: any, options?: Partial<Loggable & Timeoutable>): Chainable<null>
+    task(event: 'sso:clear-test-sessions', arg?: any, options?: Partial<Loggable & Timeoutable>): Chainable<null>
+    task(event: 'sso:prime-disabled-openid-configuration-cache', arg?: any, options?: Partial<Loggable & Timeoutable>): Chainable<null>
+    task(event: 'sso:enable-openid', arg?: any, options?: Partial<Loggable & Timeoutable>): Chainable<null>
     interceptGraphQLOperation(options: InterceptGraphQLOperationOptions, response?: RouteHandler): Chainable<null>
     assertReactSelectOptionCount(selector: string, value: number): Chainable<any>
     selectReactSelectOption(selector: string, query: string): Chainable<any>

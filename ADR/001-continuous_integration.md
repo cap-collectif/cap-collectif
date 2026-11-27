@@ -21,7 +21,7 @@ La CI du projet rencontre plusieurs problématiques :
 
 #### 2. Découpage des tests Cypress
 
-Les workflows `tests`, `test-and-build` et `preprod` exécutent six suites Cypress par fonctionnalité. Les specs front-office, back-office et de parcours de participation d’un même domaine peuvent ainsi être rejouées ensemble.
+Les workflows `tests`, `test-and-build` et `preprod` exécutent sept suites Cypress par fonctionnalité. Les specs front-office, back-office et de parcours de participation d’un même domaine peuvent ainsi être rejouées ensemble.
 
 | Job | Exécuteurs |
 | --- | ---: |
@@ -29,10 +29,11 @@ Les workflows `tests`, `test-and-build` et `preprod` exécutent six suites Cypre
 | `cypress-questionnaires` | 1 |
 | `cypress-consultations-debates` | 3 |
 | `cypress-accounts-access` | 2 |
+| `cypress-sso` | 1 |
 | `cypress-projects-navigation` | 2 |
 | `cypress-site-content` | 3 |
 
-Les 14 exécuteurs remplacent les 20 du découpage par dossier. Chaque machine démarre sa propre stack Docker et restaure les données de test. CircleCI répartit les specs de chaque suite selon leurs durées historiques.
+Les 15 exécuteurs remplacent les 20 du découpage par dossier. Chaque machine démarre sa propre stack Docker et restaure les données de test. CircleCI répartit les specs de chaque suite selon leurs durées historiques. `cypress-sso` est isolé car il démarre le fournisseur Keycloak local ; les autres suites n'en dépendent pas.
 
 `prepare-test-data` construit une seule fois le cache Symfony `test` sans debug
 dans le conteneur applicatif. Chaque machine le restaure avec les données de test

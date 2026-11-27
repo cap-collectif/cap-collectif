@@ -2,10 +2,12 @@
 
 namespace Capco\AppBundle\Controller\Site;
 
+use Capco\AppBundle\Entity\SSO\Oauth2SSOConfiguration;
 use Capco\AppBundle\Repository\AbstractSSOConfigurationRepository;
 use Capco\AppBundle\Repository\FranceConnectSSOConfigurationRepository;
 use Capco\AppBundle\Repository\Oauth2SSOConfigurationRepository;
 use Capco\AppBundle\Toggle\Manager;
+use Capco\Capco\UserBundle\OpenID\ReferrerResolver\KeycloakReferrerResolver;
 use Capco\UserBundle\OpenID\OpenIDReferrerResolver;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Template;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController as Controller;
@@ -64,15 +66,26 @@ class SSOController extends Controller
             return $this->redirect('/');
         }
 
-        $referrerParameter = $this->referrerResolver->getRefererParameterForProfile();
+        $referrer = $request->query->get('referrer', $request->getBaseUrl());
+        $parameters = [
+            $this->referrerResolver->getRefererParameterForProfile() => $referrer,
+        ];
+
+        if (
+            $ssoConfiguration instanceof Oauth2SSOConfiguration
+            && $this->referrerResolver->getRefererResolver() instanceof KeycloakReferrerResolver
+        ) {
+            $parameters = [
+                'referrer' => $ssoConfiguration->getClientId(),
+                'referrer_uri' => $referrer,
+            ];
+        }
 
         return $this->redirect(
             sprintf(
                 '%s?%s',
                 $ssoConfiguration->getProfileUrl(),
-                http_build_query([
-                    $referrerParameter => $request->query->get('referrer', $request->getBaseUrl()),
-                ])
+                http_build_query($parameters)
             )
         );
     }

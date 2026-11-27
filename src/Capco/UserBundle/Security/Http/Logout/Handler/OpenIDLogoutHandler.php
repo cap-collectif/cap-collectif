@@ -48,7 +48,7 @@ class OpenIDLogoutHandler implements LogoutHandlerInterface
 
                 if ($responseWithRequest->getRequest()->query->get('ssoSwitchUser')) {
                     $parameters = [
-                        $this->refererResolver->getRefererParameterForLogout() => $homepageUrl . '/login/openid?_destination=' . $homepageUrl,
+                        $this->refererResolver->getRefererParameterForLogout() => rtrim($homepageUrl, '/') . '/login/openid?_destination=' . $homepageUrl,
                     ];
                 } else {
                     $postLogoutRedirectUri = $oauth2->getPostLogoutRedirectUri() ?: $homepageUrl;

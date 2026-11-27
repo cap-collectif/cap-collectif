@@ -2,10 +2,12 @@
 
 namespace Capco\AppBundle\GraphQL\Mutation;
 
+use Capco\AppBundle\Cache\RedisCache;
 use Capco\AppBundle\Entity\SSO\Oauth2SSOConfiguration;
 use Capco\AppBundle\Form\Oauth2SSOConfigurationFormType;
 use Capco\AppBundle\GraphQL\Exceptions\GraphQLException;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
+use Capco\UserBundle\OpenID\OpenIDOptionsModifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
@@ -19,7 +21,9 @@ class CreateOauth2SSOConfigurationMutation implements MutationInterface
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly FormFactoryInterface $formFactory,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly RedisCache $cache,
+        private readonly string $env,
     ) {}
 
     public function __invoke(Argument $input): array
@@ -40,6 +44,7 @@ class CreateOauth2SSOConfigurationMutation implements MutationInterface
 
         $this->em->persist($ssoConfiguration);
         $this->em->flush();
+        $this->cache->deleteItem(OpenIDOptionsModifier::getCacheKey($this->env));
 
         return compact('ssoConfiguration');
     }

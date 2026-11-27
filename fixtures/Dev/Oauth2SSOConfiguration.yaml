@@ -3,6 +3,7 @@ Capco\AppBundle\Entity\SSO\Oauth2SSOConfiguration:
         id: 'ssoOauth2'
         name: 'Oauth2'
         enabled: false
+        disconnectSsoOnLogout: true
         ssoType: 'oauth2'
         clientId: <{default_oauth_client_id}>
         secret: <{default_oauth_client_secret}>

@@ -11,6 +11,10 @@ services:
             SYMFONY_INSTANCE_NAME: dev
             SYMFONY_REDIS_PREFIX: dev
             PHP_XDEBUG_ENABLED: 0
+        extra_hosts:
+            # Symfony exchanges the authorization code through the local nginx proxy.
+            - 'keycloak.capco.dev:127.0.0.1'
+            - 'keycloak.capco.test:127.0.0.1'
         hostname: capco.dev
         volumes:
             - ../../:/var/www
@@ -68,6 +72,30 @@ services:
         # mem_limit: 1g
         ports:
             - '9200:9200'
+
+    # Ephemeral local-only OpenID Connect provider. The realm is re-imported at
+    # every stack start so the Cypress account remains deterministic.
+    keycloak:
+        image: quay.io/keycloak/keycloak:26.8.2
+        entrypoint: ['/bin/bash', '/opt/capco/keycloak-start.sh']
+        environment:
+            KC_HEALTH_ENABLED: 'true'
+            KC_HTTP_ENABLED: 'true'
+            KC_PROXY_HEADERS: xforwarded
+            KC_HOSTNAME_STRICT: 'false'
+        volumes:
+            - ../services/keycloak/capco-test-realm.json:/opt/keycloak/data/import/capco-test-realm.json:ro
+            - ../services/keycloak/keycloak-start.sh:/opt/capco/keycloak-start.sh:ro
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'bash -c ''exec 3<>/dev/tcp/127.0.0.1/9000; printf "GET /health/ready HTTP/1.0\\r\\n\\r\\n" >&3; grep -q "200" <&3''',
+                ]
+            interval: 5s
+            timeout: 5s
+            retries: 24
+            start_period: 20s
 
 volumes:
     database_data:

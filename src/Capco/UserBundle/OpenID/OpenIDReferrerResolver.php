@@ -30,6 +30,7 @@ class OpenIDReferrerResolver
 
             case 'preprod':
             case 'dev':
+            case 'test':
                 $this->refererResolver = new KeycloakReferrerResolver();
 
                 break;

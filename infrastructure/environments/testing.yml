@@ -35,13 +35,6 @@ services:
             SYMFONY_DEFAULT_FACEBOOK_SECRET: ${SYMFONY_DEFAULT_FACEBOOK_SECRET}
             SYMFONY_DEFAULT_FRANCE_CONNECT_CLIENT_ID: ${SYMFONY_DEFAULT_FRANCE_CONNECT_CLIENT_ID}
             SYMFONY_DEFAULT_FRANCE_CONNECT_CLIENT_SECRET: ${SYMFONY_DEFAULT_FRANCE_CONNECT_CLIENT_SECRET}
-            SYMFONY_DEFAULT_OAUTH_CLIENT_ID: ${SYMFONY_DEFAULT_OAUTH_CLIENT_ID}
-            SYMFONY_DEFAULT_OAUTH_CLIENT_SECRET: ${SYMFONY_DEFAULT_OAUTH_CLIENT_SECRET}
-            SYMFONY_DEFAULT_OAUTH_AUTHORIZATION_URL: ${SYMFONY_DEFAULT_OAUTH_AUTHORIZATION_URL}
-            SYMFONY_DEFAULT_OAUTH_ACCESS_TOKEN_URL: ${SYMFONY_DEFAULT_OAUTH_ACCESS_TOKEN_URL}
-            SYMFONY_DEFAULT_OAUTH_USER_INFO_URL: ${SYMFONY_DEFAULT_OAUTH_USER_INFO_URL}
-            SYMFONY_DEFAULT_OAUTH_LOGOUT_URL: ${SYMFONY_DEFAULT_OAUTH_LOGOUT_URL}
-            SYMFONY_DEFAULT_OAUTH_PROFILE_URL: ${SYMFONY_DEFAULT_OAUTH_PROFILE_URL}
             SYMFONY_CAS_CERTIFICATE_DIRECTORY: ${SYMFONY_CAS_CERTIFICATE_DIRECTORY}
             SYMFONY_REDIS_PREFIX: ${SYMFONY_REDIS_PREFIX}
             SYMFONY_LOGIN_SAML_ALLOWED: 'False'
@@ -50,13 +43,13 @@ services:
             SYMFONY_SENDINBLUE_SECRET: ${SYMFONY_SENDINBLUE_SECRET}
             SYMFONY_OPENID_BACKCHANNEL_SECRET: ${SYMFONY_OPENID_BACKCHANNEL_SECRET}
             SYMFONY_OPENID_BACKCHANNEL_SECRET_DEV: ${SYMFONY_OPENID_BACKCHANNEL_SECRET_DEV}
-            SYMFONY_OPENID_TEST_USERNAME: ${SYMFONY_OPENID_TEST_USERNAME}
-            SYMFONY_OPENID_TEST_PASSWORD: ${SYMFONY_OPENID_TEST_PASSWORD}
             SYMFONY_MAGICLINKS_DURATION_IN_MINUTES: ${SYMFONY_MAGICLINKS_DURATION_IN_MINUTES}
             XDEBUG_MODE: ${XDEBUG_MODE}
 
         extra_hosts:
             - 'nextjs:127.0.0.1'
+            # Symfony exchanges the authorization code through the local nginx proxy.
+            - 'keycloak.capco.test:127.0.0.1'
         volumes:
             - ../../:/var/www
             - ../../public/media:/var/www/public/media
@@ -92,3 +85,28 @@ services:
                 ELASTICSEARCH_UID: '1001'
         volumes:
             - ../../var/ci-test-data/es-repository:/usr/share/elasticsearch/ci-snapshots
+
+    # The CI stack imports the realm on every fresh container. It deliberately
+    # has no persisted database or external identity-provider dependency.
+    keycloak:
+        profiles: ['sso']
+        image: quay.io/keycloak/keycloak:26.8.2
+        entrypoint: ['/bin/bash', '/opt/capco/keycloak-start.sh']
+        environment:
+            KC_HEALTH_ENABLED: 'true'
+            KC_HTTP_ENABLED: 'true'
+            KC_PROXY_HEADERS: xforwarded
+            KC_HOSTNAME_STRICT: 'false'
+        volumes:
+            - ../services/keycloak/capco-test-realm.json:/opt/keycloak/data/import/capco-test-realm.json:ro
+            - ../services/keycloak/keycloak-start.sh:/opt/capco/keycloak-start.sh:ro
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'bash -c ''exec 3<>/dev/tcp/127.0.0.1/9000; printf "GET /health/ready HTTP/1.0\\r\\n\\r\\n" >&3; grep -q "200" <&3''',
+                ]
+            interval: 5s
+            timeout: 5s
+            retries: 24
+            start_period: 20s

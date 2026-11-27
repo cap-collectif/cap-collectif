@@ -95,6 +95,26 @@ const config: Cypress.PluginConfig = async (on, cypressConfig) => {
     return null
   }
 
+  const configureOpenIdForCypress = async (action: 'clear' | 'clear-test-sessions' | 'prime-disabled' | 'enable') => {
+    await execFile('docker', [
+      'exec',
+      '-u',
+      'capco',
+      '-w',
+      '/var/www',
+      'capco_application_1',
+      'php',
+      '-d',
+      'memory_limit=-1',
+      'bin/console',
+      'capco:test:openid-configuration',
+      action,
+      '--env=test',
+      '--no-interaction',
+    ])
+    return null
+  }
+
   on('task', {
     'db:restore': async () => {
       console.log('Purging RabbitMQ…')
@@ -161,6 +181,10 @@ const config: Cypress.PluginConfig = async (on, cypressConfig) => {
 
       return Promise.resolve(null)
     },
+    'sso:clear-openid-configuration-cache': () => configureOpenIdForCypress('clear'),
+    'sso:clear-test-sessions': () => configureOpenIdForCypress('clear-test-sessions'),
+    'sso:prime-disabled-openid-configuration-cache': () => configureOpenIdForCypress('prime-disabled'),
+    'sso:enable-openid': () => configureOpenIdForCypress('enable'),
     'swarrot:consume': async (name: string) => {
       if (!/^[a-zA-Z0-9_.:-]+$/.test(name)) throw new Error('Invalid consumer name.')
       const deadline = Date.now() + 30000

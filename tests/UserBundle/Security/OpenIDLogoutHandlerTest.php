@@ -40,6 +40,6 @@ final class OpenIDLogoutHandlerTest extends OAuthLogoutWebTestCase
 
         yield 'homepage fallback' => [null, false, 'https://capco.test/'];
 
-        yield 'switch account callback' => ['https://capco.test/projects', true, 'https://capco.test//login/openid?_destination=https://capco.test/'];
+        yield 'switch account callback' => ['https://capco.test/projects', true, 'https://capco.test/login/openid?_destination=https://capco.test/'];
     }
 }

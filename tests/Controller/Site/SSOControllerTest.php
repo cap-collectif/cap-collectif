@@ -7,6 +7,8 @@ use Capco\AppBundle\Entity\SSO\Oauth2SSOConfiguration;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\Tests\FeatureFlags\FeatureFlagsAwareTest;
 use Capco\Tests\FeatureFlags\FeatureFlagsTrait;
+use Capco\UserBundle\Entity\User;
+use Capco\UserBundle\OpenID\OpenIDOptionsModifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -28,6 +30,11 @@ final class SSOControllerTest extends WebTestCase implements FeatureFlagsAwareTe
 
     private KernelBrowser $client;
     private bool $providerWasEnabled;
+    private bool $profileConfigurationWasMutated = false;
+    private ?string $profileConfigurationClientId = null;
+    private ?string $profileConfigurationProfileUrl = null;
+    private ?string $profileUserId = null;
+    private ?string $profileUserOpenId = null;
 
     protected function setUp(): void
     {
@@ -40,18 +47,32 @@ final class SSOControllerTest extends WebTestCase implements FeatureFlagsAwareTe
 
         self::getContainer()
             ->get(RedisCache::class)
-            ->deleteItem('SSOConfiguration - openid')
+            ->deleteItem(OpenIDOptionsModifier::getCacheKey('test'))
         ;
     }
 
     protected function tearDown(): void
     {
+        if (null !== $this->profileUserId) {
+            $user = self::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->find($this->profileUserId);
+            if ($user instanceof User) {
+                $user->setOpenId($this->profileUserOpenId);
+                self::getContainer()->get(EntityManagerInterface::class)->flush();
+            }
+        }
+
         $configuration = $this->getOauth2Configuration();
+        if ($this->profileConfigurationWasMutated) {
+            $configuration
+                ->setClientId($this->profileConfigurationClientId ?? '')
+                ->setProfileUrl($this->profileConfigurationProfileUrl)
+            ;
+        }
         $configuration->setEnabled($this->providerWasEnabled);
         self::getContainer()->get(EntityManagerInterface::class)->flush();
         self::getContainer()
             ->get(RedisCache::class)
-            ->deleteItem('SSOConfiguration - openid')
+            ->deleteItem(OpenIDOptionsModifier::getCacheKey('test'))
         ;
 
         parent::tearDown();
@@ -59,7 +80,7 @@ final class SSOControllerTest extends WebTestCase implements FeatureFlagsAwareTe
 
     public static function featureFlagOverrides(): array
     {
-        return [Manager::login_openid => true];
+        return [Manager::login_openid => true, Manager::profiles => false];
     }
 
     /**
@@ -86,6 +107,46 @@ final class SSOControllerTest extends WebTestCase implements FeatureFlagsAwareTe
             'https://capco.test/',
             $this->client->getRequest()->getSession()->get('_security.main.target_path')
         );
+    }
+
+    /**
+     * @runInSeparateProcess
+     *
+     * @preserveGlobalState disabled
+     */
+    public function testOpenIdProfileRedirectsToKeycloakWithTheClientReferrer(): void
+    {
+        $this->setFeatureFlags([Manager::profiles => false]);
+
+        $configuration = $this->getOauth2Configuration();
+        $this->profileConfigurationWasMutated = true;
+        $this->profileConfigurationClientId = $configuration->getClientId();
+        $this->profileConfigurationProfileUrl = $configuration->getProfileUrl();
+        $configuration
+            ->setEnabled(true)
+            ->setClientId('capco-local')
+            ->setProfileUrl('https://keycloak.capco.test/realms/capco-test/account')
+        ;
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+        $user = self::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->findOneBy([]);
+        self::assertInstanceOf(User::class, $user);
+        $this->profileUserId = $user->getId();
+        $this->profileUserOpenId = $user->getOpenId();
+        $user->setOpenId('openid-subject');
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+        $this->client->loginUser($user);
+        $this->client->request(Request::METHOD_GET, '/sso/profile?referrer=https://capco.test/');
+
+        $response = $this->client->getResponse();
+        self::assertSame(302, $response->getStatusCode());
+        $location = $response->headers->get('Location');
+        self::assertNotNull($location);
+        self::assertSame('https://keycloak.capco.test/realms/capco-test/account', strtok($location, '?'));
+
+        $query = [];
+        parse_str((string) parse_url($location, \PHP_URL_QUERY), $query);
+        self::assertSame('capco-local', $query['referrer']);
+        self::assertSame('https://capco.test/', $query['referrer_uri']);
     }
 
     private function getOauth2Configuration(): Oauth2SSOConfiguration

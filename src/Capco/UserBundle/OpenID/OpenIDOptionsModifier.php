@@ -15,13 +15,19 @@ class OpenIDOptionsModifier implements OptionsModifierInterface
     public function __construct(
         protected Oauth2SSOConfigurationRepository $oauthSsoConfigurationRepository,
         protected RedisCache $redisCache,
-        protected Manager $toggleManager
+        protected Manager $toggleManager,
+        protected string $env,
     ) {}
+
+    public static function getCacheKey(string $environment, string $resourceOwnerName = 'openid'): string
+    {
+        return self::REDIS_CACHE_KEY . ' - ' . $environment . ' - ' . $resourceOwnerName;
+    }
 
     public function modifyOptions(array $options, ResourceOwnerInterface $resourceOwner): array
     {
         $ssoConfigurationCachedItem = $this->redisCache->getItem(
-            self::REDIS_CACHE_KEY . ' - ' . $resourceOwner->getName()
+            self::getCacheKey($this->env, $resourceOwner->getName())
         );
 
         if (!$ssoConfigurationCachedItem->isHit()) {
@@ -47,6 +53,8 @@ class OpenIDOptionsModifier implements OptionsModifierInterface
                     ->expiresAfter($this->redisCache::ONE_DAY)
                 ;
             }
+
+            $this->redisCache->save($ssoConfigurationCachedItem);
         }
 
         return array_merge($options, $ssoConfigurationCachedItem->get());
