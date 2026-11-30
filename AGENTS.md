@@ -296,6 +296,25 @@ threshold and the optional activity range use the account creation date (`create
 The optional `--dry-run` flag uses the same selection criteria and reports user, participant,
 and total counts without modifying application data.
 
+For participants without validated activity, inactivity and the optional range
+use `created_at`. These participants receive no reminder. Participants with a
+confirmed email who are eligible for a reminder receive the full configured
+response period after a successful send.
+
+The participant activity migration keeps the later of the stored and rebuilt
+dates when there is a qualifying contribution. It clears any reminder sent
+before that date. Without a qualifying contribution, it clears the activity date.
+
+Compare the participant populations selected by the old and new rules on an
+isolated copy of production data at the same cutoff before deploying. Production
+applies Doctrine migrations on startup. Pause the existing
+`user_anonymization_automated` flag for the rollout and restore its previous
+setting once the migration and the comparison have been verified. Apply the activity migration only to the
+copy for the second run, and use `--dry-run` for both. Count newly selected
+participant IDs using the selection queries in the two revisions. Totals alone
+can hide profiles added to the selection when other profiles are removed.
+
+
 ## Architecture
 
 ### Backend Structure (`src/Capco/`)

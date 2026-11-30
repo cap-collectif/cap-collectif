@@ -10,6 +10,8 @@ use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\Reply;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\UserBundle\Entity\User;
+use Doctrine\DBAL\Logging\SQLLogger;
+use PHPUnit\Framework\Assert;
 use Symfony\Component\Console\Command\Command;
 
 /**
@@ -216,6 +218,135 @@ class AnonymizeUsersAutomatedCommandTest extends DatabaseCommandTestCase
         self::assertSame($email, $user->getEmail());
     }
 
+    public function testAnonymizesAnAbandonedParticipantDespiteMissingReminder(): void
+    {
+        $participant = (new Participant())
+            ->setToken('abandoned-participation')
+            ->setEmail('abandoned-participation@example.com')
+        ;
+        $participant->setCreatedAt(new \DateTime('1903-05-17'));
+        $this->entityManager->persist($participant);
+        $this->entityManager->flush();
+        $id = $participant->getId();
+
+        $commandTester = $this->createCommandTester(self::COMMAND);
+        self::assertSame(Command::SUCCESS, $commandTester->execute([
+            '--startAt' => '1903-05-17',
+            '--endAt' => '1903-05-17',
+        ]));
+
+        $this->entityManager->clear();
+        $participant = $this->entityManager->find(Participant::class, $id);
+        self::assertInstanceOf(Participant::class, $participant);
+        self::assertTrue($participant->isAnonymized());
+        self::assertNull($participant->getEmail());
+    }
+
+    /** @dataProvider participantReminderDates */
+    public function testWaitsForTheFullParticipantReminderPeriod(?string $sentAt, bool $expectedAnonymized, ?string $confirmationToken = null): void
+    {
+        $participant = (new Participant())
+            ->setToken('participant-reminder-period')
+            ->setEmail('participant-reminder-period@example.com')
+            ->setLastContributedAt(new \DateTime('1902-01-31'))
+            ->setAnonymizationReminderEmailSentAt($sentAt ? new \DateTime($sentAt) : null)
+            ->setConfirmationToken($confirmationToken)
+        ;
+        $this->entityManager->persist($participant);
+        $this->entityManager->flush();
+        $id = $participant->getId();
+
+        $commandTester = $this->createCommandTester(self::COMMAND);
+        self::assertSame(Command::SUCCESS, $commandTester->execute([
+            '--startAt' => '1902-01-31',
+            '--endAt' => '1902-01-31',
+        ]));
+
+        $this->entityManager->clear();
+        $participant = $this->entityManager->find(Participant::class, $id);
+        self::assertInstanceOf(Participant::class, $participant);
+        self::assertSame($expectedAnonymized, $participant->isAnonymized());
+    }
+
+    /** @return iterable<string, array{?string, bool, 2?: string}> */
+    public static function participantReminderDates(): iterable
+    {
+        yield 'reminder not sent' => [null, false];
+
+        yield 'reminder still recent' => ['-1 day', false];
+
+        yield 'reaction period expired' => ['-30 days', true];
+
+        yield 'recent reminder with a pending email change' => ['-1 day', false, 'pending-email-change'];
+
+        yield 'expired reaction period with a pending email change' => ['-30 days', true, 'pending-email-change'];
+    }
+
+    /** @dataProvider participantActivityStates */
+    public function testRechecksParticipantActivityBeforeApplyingAnonymization(bool $alreadyContributed): void
+    {
+        $participant = (new Participant())
+            ->setToken('participant-active-during-purge')
+            ->setEmail('participant-active-during-purge@example.com')
+            ->setLastContributedAt($alreadyContributed ? new \DateTime('1904-06-02') : null)
+            ->setAnonymizationReminderEmailSentAt($alreadyContributed ? new \DateTime('-30 days') : null)
+        ;
+        $participant->setCreatedAt(new \DateTime('1904-06-02'));
+        $this->entityManager->persist($participant);
+        $this->entityManager->flush();
+        $id = $participant->getId();
+        $connection = $this->entityManager->getConnection();
+        $renewed = false;
+        $logger = new class(static function () use ($connection, $id, &$renewed): void {
+            $connection->update('participant', [
+                'last_contributed_at' => (new \DateTime())->format('Y-m-d H:i:s'),
+                'anonymization_reminder_email_sent_at' => null,
+            ], ['id' => $id]);
+            $renewed = true;
+        }) implements SQLLogger {
+            public function __construct(private readonly \Closure $renewActivity) {}
+
+            public function startQuery($sql, ?array $params = null, ?array $types = null): void
+            {
+                if (str_starts_with($sql, 'INSERT INTO matching_participants' . "\n")) {
+                    Assert::assertStringEndsWith('FOR UPDATE', $sql);
+                    ($this->renewActivity)();
+                }
+            }
+
+            public function stopQuery(): void {}
+        };
+
+        $configuration = $connection->getConfiguration();
+        $previousLogger = $configuration->getSQLLogger();
+        $configuration->setSQLLogger($logger);
+
+        try {
+            $command = $this->createCommandTester(self::COMMAND);
+            self::assertSame(Command::SUCCESS, $command->execute([
+                '--startAt' => '1904-06-02',
+                '--endAt' => '1904-06-02',
+            ]), $command->getDisplay());
+        } finally {
+            $configuration->setSQLLogger($previousLogger);
+        }
+        self::assertTrue($renewed);
+
+        $this->entityManager->clear();
+        $participant = $this->entityManager->find(Participant::class, $id);
+        self::assertInstanceOf(Participant::class, $participant);
+        self::assertFalse($participant->isAnonymized());
+        self::assertSame('participant-active-during-purge@example.com', $participant->getEmail());
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function participantActivityStates(): iterable
+    {
+        yield 'existing participant activity' => [true];
+
+        yield 'previously abandoned journey' => [false];
+    }
+
     public function testAnonymizesOnlyInactiveParticipantInsideExplicitDateRange(): void
     {
         $participantInsideRange = $this->entityManager->find(Participant::class, 'participant3');
@@ -238,12 +369,16 @@ class AnonymizeUsersAutomatedCommandTest extends DatabaseCommandTestCase
 
         $participantInsideRange->setLastContributedAt(new \DateTime('2020-01-01 00:00:00'));
         $participantInsideRange->setAnonymizedAt(null);
+        $participantInsideRange->setAnonymizationReminderEmailSentAt(new \DateTime('-30 days'));
         $participantOutsideRange->setLastContributedAt(new \DateTime('2019-12-31 23:59:59'));
         $participantOutsideRange->setAnonymizedAt(null);
+        $participantOutsideRange->setAnonymizationReminderEmailSentAt(new \DateTime('-30 days'));
         $participantAtEndOfRange->setLastContributedAt(new \DateTime('2020-01-31 23:59:59'));
         $participantAtEndOfRange->setAnonymizedAt(null);
+        $participantAtEndOfRange->setAnonymizationReminderEmailSentAt(new \DateTime('-30 days'));
         $participantAfterRange->setLastContributedAt(new \DateTime('2020-02-01 00:00:00'));
         $participantAfterRange->setAnonymizedAt(null);
+        $participantAfterRange->setAnonymizationReminderEmailSentAt(new \DateTime('-30 days'));
         $outsideRangeEmail = $participantOutsideRange->getEmail();
         $afterRangeEmail = $participantAfterRange->getEmail();
         $this->entityManager->flush();
@@ -362,6 +497,7 @@ class AnonymizeUsersAutomatedCommandTest extends DatabaseCommandTestCase
         $user->setAnonymizedAt(null);
         $participant->setLastContributedAt(new \DateTime('1901-02-03 12:00:00'));
         $participant->setAnonymizedAt(null);
+        $participant->setAnonymizationReminderEmailSentAt(new \DateTime('-30 days'));
         $userEmail = $user->getEmail();
         $participantEmail = $participant->getEmail();
         $this->entityManager->flush();
@@ -594,6 +730,7 @@ class AnonymizeUsersAutomatedCommandTest extends DatabaseCommandTestCase
         self::assertInstanceOf(Participant::class, $participant);
         $participant->setLastContributedAt(new \DateTime('2020-01-15 12:00:00'));
         $participant->setAnonymizedAt(null);
+        $participant->setAnonymizationReminderEmailSentAt(new \DateTime('-30 days'));
         $smsRepository = $this->entityManager->getRepository(ParticipantPhoneVerificationSms::class);
         $replyRepository = $this->entityManager->getRepository(Reply::class);
         $replyCount = $replyRepository->count(['participant' => $participant]);

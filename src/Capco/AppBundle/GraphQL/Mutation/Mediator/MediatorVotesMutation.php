@@ -3,6 +3,7 @@
 namespace Capco\AppBundle\GraphQL\Mutation\Mediator;
 
 use Capco\AppBundle\Entity\Interfaces\ContributorInterface;
+use Capco\AppBundle\Entity\Mediator;
 use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\Requirement;
@@ -51,6 +52,9 @@ class MediatorVotesMutation
         }
 
         $mediator = $this->globalIdResolver->resolve($mediatorId, $viewer);
+        if (!$mediator instanceof Mediator || $mediator->getUser() !== $viewer) {
+            return false;
+        }
         $step = $mediator->getStep();
 
         foreach ($proposals as $proposalId) {

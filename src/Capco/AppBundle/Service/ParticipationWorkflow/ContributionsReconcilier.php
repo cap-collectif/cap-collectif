@@ -21,6 +21,7 @@ class ContributionsReconcilier
     public function updateParticipantInfos(Participant $existingParticipant, Participant $newParticipant): void
     {
         $existingParticipant->setToken($newParticipant->getToken());
+        $existingParticipant->mergeAnonymizationActivity($newParticipant);
     }
 
     protected function reconcileContributor(ContributionInterface $contribution, ContributorInterface $contributorTarget): void

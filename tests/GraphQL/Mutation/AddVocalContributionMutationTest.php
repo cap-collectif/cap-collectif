@@ -70,6 +70,7 @@ class AddVocalContributionMutationTest extends TestCase
         self::assertSame('MISSING_REQUIREMENTS', $result['completionStatus']);
         self::assertTrue($result['shouldTriggerConsentInternalCommunication']);
         self::assertSame('token', $result['participantToken']);
+        self::assertNull($participant->getLastContributedAt());
     }
 
     public function testRejectsAlreadySubmittedVocal(): void
@@ -114,6 +115,7 @@ class AddVocalContributionMutationTest extends TestCase
         $result = $mutation(new Argument(['input' => ['vocalId' => GlobalId::toGlobalId('VocalContribution', 'vocal-id')]]));
 
         self::assertSame('participant-token', $result['participantToken']);
+        self::assertNotNull($participant->getLastContributedAt());
     }
 
     public function testTransfersAnonymousVocalToAuthenticatedUserWithParticipantToken(): void

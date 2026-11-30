@@ -13,14 +13,14 @@ class MailSingleRecipientMessageHandler
         public readonly MailChimpClient $mailChimpClient,
     ) {}
 
-    public function __invoke(MailSingleRecipientMessage $message): void
+    public function __invoke(MailSingleRecipientMessage $message): bool|string
     {
         $senderEmail = $message->getSenderEmail();
         $recipientEmail = $message->getRecipientEmail();
         $subject = $message->getSubject();
         $htmlContent = $message->getHtmlContent();
 
-        $this->mailChimpClient->sendSingleMessage(
+        return $this->mailChimpClient->sendSingleMessage(
             senderEmail: $senderEmail,
             email: $recipientEmail,
             subject: $subject,

@@ -33,7 +33,6 @@ class AddMediatorVotesMutation extends MediatorVotesMutation implements Mutation
 {
     use MutationTrait;
     private readonly GlobalIdResolver $globalIdResolver;
-    private readonly UpdateParticipantRequirementMutation $updateParticipantRequirementMutation;
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
@@ -113,7 +112,8 @@ class AddMediatorVotesMutation extends MediatorVotesMutation implements Mutation
             $step,
             $mediator,
             $participant,
-            $viewer
+            $viewer,
+            [] !== $proposals
         );
 
         $this->entityManager->flush();

@@ -46,6 +46,7 @@ use Doctrine\Common\Util\ClassUtils;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Error\UserError;
+use Overblog\GraphQLBundle\Relay\Node\GlobalId;
 use Psr\Log\LoggerInterface;
 use Swarrot\Broker\Message;
 use Swarrot\SwarrotBundle\Broker\Publisher;
@@ -560,6 +561,7 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
 
         // Save the previous draft status to send the good notif.
         $wasDraft = $proposal->isDraft();
+        $previousContent = !$viewer && $proposalParticipant ? $this->proposalContent($proposal) : null;
 
         $proposalRevisionsEnabled = $this->toggleManager->isActive(Manager::proposal_revisions);
         // catch all revisions with state pending or expired
@@ -648,6 +650,27 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
                     $revision->setRevisedAt($now);
                     $revision->setState(ProposalRevisionStateType::REVISED);
                 }
+            }
+        }
+
+        if (!$viewer && $proposalParticipant && !$proposal->isDraft()) {
+            $step = $proposalForm->getStep();
+            $requirementsMet = $step && ($this->participantIsMeetingRequirementsResolver)(
+                $proposalParticipant,
+                new Argument(['stepId' => GlobalId::toGlobalId('AbstractStep', $step->getId())])
+            );
+            if ($wasDraft && !$requirementsMet) {
+                $proposal->setMissingRequirementsStatus();
+                $shouldTriggerWorkflow = true;
+            }
+            if ($wasDraft && $requirementsMet && $this->participantAuthentication->getParticipant()?->getId() === $proposalParticipant->getId()) {
+                $proposal->setCompletedStatus();
+            }
+            if (
+                $requirementsMet && ContributionCompletionStatus::COMPLETED === $proposal->getCompletionStatus()
+                && ($wasDraft || $previousContent !== $this->proposalContent($proposal))
+            ) {
+                $proposalParticipant->recordValidatedParticipation();
             }
         }
 
@@ -807,6 +830,31 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
             }
             unset($values['draft']);
         }
+    }
+
+    /** @return list<mixed> */
+    private function proposalContent(Proposal $proposal): array
+    {
+        $socialNetworks = $proposal->getProposalSocialNetworks();
+
+        return [
+            $proposal->getTitle(),
+            $proposal->getSummary(),
+            $proposal->getBody(),
+            $proposal->getTheme()?->getId(),
+            $proposal->getCategory()?->getId(),
+            $proposal->getDistrict()?->getId(),
+            $proposal->getAddress(),
+            $proposal->getMedia()?->getId(),
+            $proposal->getEstimation(),
+            $socialNetworks?->getWebPageUrl(),
+            $socialNetworks?->getFacebookUrl(),
+            $socialNetworks?->getTwitterUrl(),
+            $socialNetworks?->getInstagramUrl(),
+            $socialNetworks?->getLinkedInUrl(),
+            $socialNetworks?->getYoutubeUrl(),
+            ResponsesFormatter::contents($proposal->getResponses()),
+        ];
     }
 
     private function getProposal(string $id, ?User $viewer): ?Proposal

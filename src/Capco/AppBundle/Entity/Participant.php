@@ -69,6 +69,11 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
     private ?\DateTime $anonymizationReminderEmailSentAt = null;
 
     /**
+     * @ORM\Column(name="anonymization_reminder_message_id", type="string", length=255, nullable=true)
+     */
+    private ?string $anonymizationReminderMessageId = null;
+
+    /**
      * @ORM\Column(name="anonymization_reminder_email_token", type="string", length=255, nullable=true)
      */
     private ?string $anonymizationReminderEmailToken = null;
@@ -185,6 +190,10 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
 
     public function setEmail($email): self
     {
+        if ($email !== $this->email) {
+            $this->anonymizationReminderEmailSentAt = null;
+            $this->anonymizationReminderMessageId = null;
+        }
         $this->email = $email;
 
         return $this;
@@ -558,6 +567,26 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
         }
 
         return $this;
+    }
+
+    public function recordValidatedParticipation(): void
+    {
+        $this->lastContributedAt = new \DateTime();
+        $this->anonymizationReminderEmailSentAt = null;
+        $this->anonymizationReminderMessageId = null;
+    }
+
+    public function mergeAnonymizationActivity(Participant $source): void
+    {
+        $sourceActivity = $source->getLastContributedAt();
+        if ($sourceActivity && (!$this->lastContributedAt || $sourceActivity > $this->lastContributedAt)) {
+            $this->lastContributedAt = $sourceActivity;
+            $this->anonymizationReminderEmailSentAt = $source->getEmail() === $this->email
+                ? $source->getAnonymizationReminderEmailSentAt()
+                : null;
+            // The queued email links to the source participant, so it cannot protect the merged profile.
+            $this->anonymizationReminderMessageId = null;
+        }
     }
 
     public function getLastContributedAt(): ?\DateTime

@@ -101,6 +101,10 @@ final class ProposalWorkflowAuthenticationTest extends EmailWebTestCase
         $this->browser->getCookieJar()->set(new Cookie('CapcoParticipant', base64_encode($participant->getToken()), null, '/', 'capco.test', true));
         self::assertFalse($this->submit($proposal, 'proposal-only-token')['changeProposalContent']['participantAuthenticationRequired']);
         self::assertCount(0, $this->emails->messages);
+        self::assertIsString($this->em->getConnection()->fetchOne(
+            'SELECT last_contributed_at FROM participant WHERE id = ?',
+            [$participant->getId()]
+        ));
     }
 
     public function testAnotherParticipantCookieIsNotReplacedByTheProposalEmailLink(): void

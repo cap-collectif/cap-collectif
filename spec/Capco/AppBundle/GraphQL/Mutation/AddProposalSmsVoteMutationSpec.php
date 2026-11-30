@@ -210,7 +210,7 @@ class AddProposalSmsVoteMutationSpec extends ObjectBehavior
             ->willReturn($proposal)
         ;
 
-        $participant->setLastContributedAt(Argument::type(\DateTime::class));
+        $participant->recordValidatedParticipation()->shouldBeCalledOnce();
 
         $violationList->rewind()->shouldBeCalled();
         $violationList->valid()->willReturn(false);

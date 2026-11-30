@@ -31,6 +31,10 @@ services:
         arguments:
             $smsProvider: '%sms_provider%'
 
+    Capco\AppBundle\Service\MailChimpClient:
+        arguments:
+            $mandrillApiKey: '%mandrill_api_key%'
+
     # Replace only captcha verification in HTTP email tests; keep the real mutation.
     Capco\AppBundle\Security\CaptchaChecker:
         public: true

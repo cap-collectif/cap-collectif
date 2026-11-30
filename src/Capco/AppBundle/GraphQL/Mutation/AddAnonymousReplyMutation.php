@@ -97,7 +97,6 @@ class AddAnonymousReplyMutation extends ReplyMutation implements MutationInterfa
             ];
         }
 
-        $participant->setLastContributedAt(new \DateTime());
         $this->em->persist($replyAnonymous);
         $this->em->flush();
 
@@ -106,6 +105,11 @@ class AddAnonymousReplyMutation extends ReplyMutation implements MutationInterfa
                 'errorCode' => ValidatePhoneReusabilityMutation::PHONE_ALREADY_USED,
                 'shouldTriggerConsentInternalCommunication' => false,
             ];
+        }
+
+        if ($isParticipantMeetingRequirements) {
+            $participant->recordValidatedParticipation();
+            $this->em->flush();
         }
 
         $this->replyCounterIndexer->syncIndex($replyAnonymous);

@@ -132,8 +132,8 @@ class CreateProposalMutation implements MutationInterface
             $proposal->setCompletedStatus();
         }
 
-        if ($contributor instanceof Participant) {
-            $contributor->setLastContributedAt(new \DateTime());
+        if ($contributor instanceof Participant && !$proposal->isDraft() && $isViewerMeetingRequirementsOrIsParticipantMeetingRequirements) {
+            $contributor->recordValidatedParticipation();
         }
 
         $project = $proposalForm->getStep()?->getProject();

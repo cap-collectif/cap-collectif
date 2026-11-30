@@ -12,6 +12,7 @@ use Capco\AppBundle\Entity\Steps\AbstractStep;
 use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\Entity\Steps\ProposalStepInterface;
 use Capco\AppBundle\Entity\Steps\SelectionStep;
+use Capco\AppBundle\Enum\ContributionCompletionStatus;
 use Capco\AppBundle\GraphQL\DataLoader\Proposal\ProposalVotesDataLoader;
 use Capco\AppBundle\GraphQL\Resolver\Participant\ParticipantIsMeetingRequirementsResolver;
 use Capco\AppBundle\Repository\ProposalCollectVoteRepository;
@@ -65,14 +66,30 @@ class ProposalVoteAccountHandler
         ProposalStepInterface $step,
         AbstractVote $vote,
         Participant $participant,
-        bool $isAddingVote
+        bool $isAddingVote,
+        bool $publishValidatedVotes = false
     ): void {
         $min = $step->getVotesMin();
 
-        $existingVotes = $this->getParticipantVotesFromSpecificClass($step, $participant);
-        $isAccounted = null === $min || $min <= \count($existingVotes) + ($isAddingVote ? 1 : -1);
+        $existingVotes = $this->getParticipantVotesFromSpecificClass($step, $participant, published: !$publishValidatedVotes);
+        if ($publishValidatedVotes) {
+            $existingVotes = array_filter(
+                $existingVotes,
+                static fn (AbstractVote $existingVote): bool => ContributionCompletionStatus::COMPLETED === $existingVote->getCompletionStatus()
+            );
+        }
+        $voteCount = \count($existingVotes);
+        if (!$isAddingVote) {
+            --$voteCount;
+        } elseif (!\in_array($vote, $existingVotes, true)) {
+            ++$voteCount;
+        }
+        $isAccounted = null === $min || $min <= $voteCount;
 
         foreach ($existingVotes as $existingVote) {
+            if ($isAccounted && $publishValidatedVotes && !$existingVote->isPublished()) {
+                $existingVote->setPublishedAt(new \DateTime());
+            }
             $existingVote->setIsAccounted($isAccounted);
             $this->proposalVotesDataLoader->invalidate($existingVote->getProposal());
             $this->indexer->index(AbstractVote::class, $existingVote->getId());
@@ -111,7 +128,8 @@ class ProposalVoteAccountHandler
         SelectionStep $step,
         Mediator $mediator,
         Participant $participant,
-        User $viewer
+        User $viewer,
+        bool $hasNewVotes
     ): bool {
         $isMeetingRequirements = $this->participantIsMeetingRequirementsResolver->__invoke(
             $participant,
@@ -121,23 +139,22 @@ class ProposalVoteAccountHandler
 
         $minimumVote = $step->getVotesMin() ?? 0;
 
-        $proposalSelectionVoteCount = $this->proposalSelectionVoteRepository->count([
-            'mediator' => $mediator,
-            'participant' => $participant,
-        ]);
-
-        $isAccounted = ($minimumVote <= $proposalSelectionVoteCount) && $isMeetingRequirements;
-
         /** @var array<ProposalSelectionVote> $proposalSelectionVotes */
         $proposalSelectionVotes = $this->proposalSelectionVoteRepository->findBy([
             'mediator' => $mediator,
             'participant' => $participant,
         ]);
 
+        $isAccounted = $minimumVote <= \count($proposalSelectionVotes) && $isMeetingRequirements;
+        $newlyAccounted = false;
         foreach ($proposalSelectionVotes as $proposalSelectionVote) {
+            $newlyAccounted = $newlyAccounted || ($isAccounted && !$proposalSelectionVote->getIsAccounted());
             $proposalSelectionVote->setIsAccounted($isAccounted);
         }
 
+        if ($isAccounted && ($hasNewVotes || $newlyAccounted)) {
+            $participant->recordValidatedParticipation();
+        }
         $this->em->flush();
 
         return $isAccounted;
@@ -162,13 +179,13 @@ class ProposalVoteAccountHandler
     /**
      * @return array<ProposalCollectVote|ProposalSelectionVote>
      */
-    private function getParticipantVotesFromSpecificClass(ProposalStepInterface $step, Participant $participant): array
+    private function getParticipantVotesFromSpecificClass(ProposalStepInterface $step, Participant $participant, bool $published): array
     {
         if ($step instanceof SelectionStep) {
-            return $this->proposalSelectionVoteRepository->getVotesByStepAndContributor($step, $participant);
+            return $this->proposalSelectionVoteRepository->getVotesByStepAndContributor($step, $participant, $published);
         }
         if ($step instanceof CollectStep) {
-            return $this->proposalCollectVoteRepository->getVotesByStepAndContributor($step, $participant);
+            return $this->proposalCollectVoteRepository->getVotesByStepAndContributor($step, $participant, $published);
         }
 
         return [];

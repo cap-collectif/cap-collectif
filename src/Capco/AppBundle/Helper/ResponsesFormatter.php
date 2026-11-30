@@ -2,8 +2,11 @@
 
 namespace Capco\AppBundle\Helper;
 
+use Capco\AppBundle\Entity\Media;
 use Capco\AppBundle\Entity\Questions\MediaQuestion;
 use Capco\AppBundle\Entity\Responses\AbstractResponse;
+use Capco\AppBundle\Entity\Responses\MediaResponse;
+use Capco\AppBundle\Entity\Responses\ValueResponse;
 use Capco\AppBundle\Repository\AbstractQuestionRepository;
 use Overblog\GraphQLBundle\Error\UserError;
 use Overblog\GraphQLBundle\Relay\Node\GlobalId;
@@ -13,6 +16,31 @@ class ResponsesFormatter
     public function __construct(
         protected AbstractQuestionRepository $questionRepo
     ) {}
+
+    /**
+     * @param iterable<AbstractResponse> $responses
+     *
+     * @return array<int|string, mixed>
+     */
+    public static function contents(iterable $responses): array
+    {
+        $contents = [];
+        foreach ($responses as $response) {
+            $value = match (true) {
+                $response instanceof ValueResponse => self::canonicalizeValue($response->getValue()),
+                $response instanceof MediaResponse => array_map(
+                    static fn (Media $media) => $media->getId(),
+                    [...$response->getMedias()]
+                ),
+                default => null,
+            };
+            $contents[$response->getQuestion()->getId()] = $value;
+        }
+
+        ksort($contents);
+
+        return $contents;
+    }
 
     public function format(array $responses): array
     {
@@ -37,5 +65,18 @@ class ResponsesFormatter
         }
 
         return $responses;
+    }
+
+    private static function canonicalizeValue(mixed $value): mixed
+    {
+        if (!\is_array($value)) {
+            return $value;
+        }
+
+        if (!array_is_list($value)) {
+            ksort($value, SORT_STRING);
+        }
+
+        return array_map(self::canonicalizeValue(...), $value);
     }
 }

@@ -783,6 +783,7 @@ class AnonymizeAllCommand extends Command
                 p.new_email_to_confirm = NULL,
                 p.new_email_confirmation_token = NULL,
                 p.confirmation_token = NULL,
+                p.anonymization_reminder_message_id = NULL,
                 p.token = CONCAT('anonymized-', UUID()),
                 p.username = 'global.user.anonymized',
                 p.lastname = NULL,

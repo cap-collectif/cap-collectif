@@ -50,6 +50,9 @@ class AddVocalContributionMutation implements MutationInterface
         $meetsRequirements = $this->meetsRequirements($viewer, $participant);
         if ($meetsRequirements) {
             $vocal->setCompletedStatus();
+            if (!$viewer) {
+                $participant?->recordValidatedParticipation();
+            }
         } else {
             $vocal->setMissingRequirementsStatus();
         }

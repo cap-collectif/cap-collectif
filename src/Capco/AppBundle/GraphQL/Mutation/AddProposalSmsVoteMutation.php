@@ -165,7 +165,7 @@ class AddProposalSmsVoteMutation implements MutationInterface
 
         $this->removePendingVotes($step, $participant);
 
-        $isParticipantMeetingRequirements = true;
+        $isParticipantMeetingRequirements = false;
         if ($step->getVotesMin() && $countParticipantsVotes + 1 < $step->getVotesMin()) {
             $vote->setCompletedStatus();
         } else {
@@ -186,7 +186,13 @@ class AddProposalSmsVoteMutation implements MutationInterface
         }
 
         if (ContributionCompletionStatus::COMPLETED === $vote->getCompletionStatus()) {
-            $this->proposalVoteAccountHandler->checkIfParticipantVotesAreStillAccounted($step, $vote, $participant, true);
+            $this->proposalVoteAccountHandler->checkIfParticipantVotesAreStillAccounted(
+                $step,
+                $vote,
+                $participant,
+                true,
+                publishValidatedVotes: $isParticipantMeetingRequirements
+            );
         }
 
         $this->em->persist($vote);
@@ -194,7 +200,9 @@ class AddProposalSmsVoteMutation implements MutationInterface
         $hasAlreadyParticipatedInThisProject = $this->participantRepository->findWithContributionsByProjectAndParticipant($step->getProject(), $participant);
 
         try {
-            $participant->setLastContributedAt(new \DateTime());
+            if ($isParticipantMeetingRequirements && $vote->getIsAccounted() && ContributionCompletionStatus::COMPLETED === $vote->getCompletionStatus()) {
+                $participant->recordValidatedParticipation();
+            }
             $this->em->flush();
             $this->proposalVotesDataLoader->invalidate($proposal);
             $this->proposalViewerVoteDataLoader->invalidate($proposal);

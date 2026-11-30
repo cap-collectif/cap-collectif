@@ -65,7 +65,9 @@ class AnonymizeUsersAutomatedCommand extends Command
         }
 
         $limit = $this->anonymizationInactivityDays + $this->anonymizationInactivityEmailReminderDays;
-        $dateLimit = (new \DateTimeImmutable())->modify('-' . $limit . ' days');
+        $now = new \DateTimeImmutable();
+        $dateLimit = $now->modify('-' . $limit . ' days');
+        $reminderLimit = $now->modify('-' . $this->anonymizationInactivityEmailReminderDays . ' days');
 
         try {
             $dateRange = $this->resolveDateRange($input);
@@ -90,12 +92,12 @@ class AnonymizeUsersAutomatedCommand extends Command
         $stopwatch->start(self::STOP_WATCH_EVENT);
 
         $this->createMatchingUsersTemporaryTable($dateLimit, $dateRange);
-        $this->createMatchingParticipantsTemporaryTable($dateLimit, $dateRange);
+        $this->createMatchingParticipantsTemporaryTable($dateLimit, $reminderLimit, $dateRange);
 
         if ((bool) $input->getOption('dry-run')) {
             $userCount = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM matching_users');
             $participantCount = (int) $this->connection->fetchOne(
-                'SELECT COUNT(*) FROM matching_participants'
+                'SELECT COUNT(*) FROM matching_participant_candidates'
             );
 
             $io->section('Dry run');
@@ -132,17 +134,21 @@ class AnonymizeUsersAutomatedCommand extends Command
         $io->info('Start Anonymizing Users');
         $this->anonymizeUser();
 
-        $io->info('Start Deleting Participant Phone Verification Sms');
-        $this->deleteParticipantPhoneVerificationSms();
+        $this->connection->transactional(function () use ($dateLimit, $reminderLimit, $dateRange, $io): void {
+            $this->createMatchingParticipantsTemporaryTable($dateLimit, $reminderLimit, $dateRange, lockCandidates: true);
 
-        $io->info('Start Deleting Participant Mailing List User');
-        $this->deleteParticipantMailingListUser();
+            $io->info('Start Deleting Participant Phone Verification Sms');
+            $this->deleteParticipantPhoneVerificationSms();
 
-        $io->info('Start Deleting Participant Newsletter Subscription');
-        $this->deleteParticipantNewsletterSubscription();
+            $io->info('Start Deleting Participant Mailing List User');
+            $this->deleteParticipantMailingListUser();
 
-        $io->info('Start Anonymizing Participants');
-        $this->anonymizeParticipant();
+            $io->info('Start Deleting Participant Newsletter Subscription');
+            $this->deleteParticipantNewsletterSubscription();
+
+            $io->info('Start Anonymizing Participants');
+            $this->anonymizeParticipant();
+        });
 
         $io->success('Anonymization completed');
 
@@ -256,31 +262,56 @@ class AnonymizeUsersAutomatedCommand extends Command
      */
     private function createMatchingParticipantsTemporaryTable(
         \DatetimeInterface $lastContributedAtLimit,
-        ?array $dateRange = null
+        \DatetimeInterface $reminderLimit,
+        ?array $dateRange = null,
+        bool $lockCandidates = false
     ): void {
         $dateRangeCondition = '';
         $parameters = [
             'lastContributedAtLimit' => $lastContributedAtLimit->format('Y-m-d H:i:s'),
+            'reminderLimit' => $reminderLimit->format('Y-m-d H:i:s'),
         ];
 
         if (null !== $dateRange) {
-            $dateRangeCondition = ' AND p.last_contributed_at >= :startAt AND p.last_contributed_at < :endAt';
+            $dateRangeCondition = ' AND COALESCE(p.last_contributed_at, p.created_at) >= :startAt AND COALESCE(p.last_contributed_at, p.created_at) < :endAt';
             $parameters = array_merge($parameters, $this->formatDateRangeSqlParameters($dateRange));
         }
 
-        $this->connection->executeStatement('DROP TEMPORARY TABLE IF EXISTS matching_participants');
+        $table = $lockCandidates ? 'matching_participants' : 'matching_participant_candidates';
+        $this->connection->executeStatement("DROP TEMPORARY TABLE IF EXISTS {$table}");
         $this->connection->executeStatement(
-            'CREATE TEMPORARY TABLE matching_participants (
-                id VARCHAR(255) COLLATE utf8mb4_unicode_ci,
+            "CREATE TEMPORARY TABLE {$table} (
+                id CHAR(36) COLLATE utf8mb4_unicode_ci PRIMARY KEY,
                 email VARCHAR(255) COLLATE utf8mb4_unicode_ci,
-                INDEX idx_matching_participants_id (id),
                 INDEX idx_matching_participants_email (email)
-            )'
+            )"
         );
-        $this->connection->executeStatement(
-            'INSERT INTO matching_participants SELECT p.id, p.email FROM participant p WHERE p.last_contributed_at < :lastContributedAtLimit AND p.anonymized_at IS NULL' . $dateRangeCondition,
-            $parameters
-        );
+        // Lock only previously selected participants and read their current state.
+        $source = $lockCandidates
+            ? 'matching_participant_candidates c STRAIGHT_JOIN participant p ON p.id = c.id'
+            : 'participant p';
+        $sql = <<<SQL
+            INSERT INTO {$table}
+            SELECT p.id, p.email FROM {$source}
+            WHERE COALESCE(p.last_contributed_at, p.created_at) < :lastContributedAtLimit
+                AND p.anonymized_at IS NULL
+                AND (
+                    p.last_contributed_at IS NULL
+                    OR p.anonymization_reminder_email_sent_at <= :reminderLimit
+                    OR (
+                        p.anonymization_reminder_email_sent_at IS NULL
+                        AND p.anonymization_reminder_message_id IS NULL
+                        AND (
+                            p.email IS NULL
+                            OR p.email = ''
+                            OR p.confirmation_token IS NOT NULL
+                            OR p.anonymization_reminder_email_token IS NULL
+                        )
+                    )
+                )
+            SQL;
+        $lock = $lockCandidates ? ' FOR UPDATE' : '';
+        $this->connection->executeStatement($sql . $dateRangeCondition . $lock, $parameters);
     }
 
     private function deleteMedias(): void
@@ -458,6 +489,7 @@ class AnonymizeUsersAutomatedCommand extends Command
                             p.consent_internal_communication = FALSE,
                             p.consent_privacy_policy = FALSE,
                             p.last_contributed_at = NULL,
+                            p.anonymization_reminder_message_id = NULL,
                             p.user_identification_code = NULL,
                             p.updated_at = NOW(),
                             p.anonymized_at = NOW()

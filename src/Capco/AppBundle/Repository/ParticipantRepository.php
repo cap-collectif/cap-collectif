@@ -84,42 +84,83 @@ class ParticipantRepository extends EntityRepository
     }
 
     /**
-     * @return array<int, array{id: string, email: string, anonymizationReminderEmailToken: string}>
+     * @return array<int, array{id: string, email: string, lastContributedAt: \DateTime, anonymizationReminderEmailToken: string, anonymizationReminderMessageId: ?string}>
      */
-    public function findInactiveParticipantsEmailAndAnonToken(\DatetimeInterface $inactivityLimitDate, int $limit): array
-    {
+    public function findInactiveParticipantsEmailAndAnonToken(
+        \DatetimeInterface $inactivityLimitDate,
+        int $limit,
+        ?string $afterId = null
+    ): array {
         $qb = $this->createQueryBuilder('p')
-            ->select('p.id, p.email, p.anonymizationReminderEmailToken')
+            ->select('p.id, p.email, p.lastContributedAt, p.anonymizationReminderEmailToken, p.anonymizationReminderMessageId')
+            ->andWhere('p.anonymizedAt IS NULL')
             ->andWhere('p.lastContributedAt IS NOT NULL')
             ->andWhere('p.lastContributedAt < :inactivityLimitDate')
-            ->andWhere('p.email IS NOT NULL')
+            ->andWhere("p.email <> ''")
             ->andWhere('p.anonymizationReminderEmailToken IS NOT NULL')
             ->andWhere('p.anonymizationReminderEmailSentAt IS NULL')
-            ->andWhere('p.confirmationToken IS NULL')
+            ->andWhere('p.confirmationToken IS NULL OR p.anonymizationReminderMessageId IS NOT NULL')
             ->orderBy('p.id', 'ASC')
             ->setMaxResults($limit)
             ->setParameter('inactivityLimitDate', $inactivityLimitDate->format('Y-m-d H:i:s'))
         ;
 
+        if (null !== $afterId) {
+            $qb->andWhere('p.id > :afterId')->setParameter('afterId', $afterId);
+        }
+
         return $qb->getQuery()->getArrayResult();
     }
 
-    /**
-     * @param string[] $participantIds
-     */
-    public function updateAnonymizationReminderEmailSentAt(array $participantIds): void
-    {
-        if ([] === $participantIds) {
-            return;
-        }
+    /** @param \Closure(?string): (null|bool|string) $sendOrCheck */
+    public function processAnonymizationReminder(
+        string $id,
+        string $email,
+        \DateTimeInterface $lastContributedAt,
+        ?string $messageId,
+        \Closure $sendOrCheck,
+    ): bool {
+        $connection = $this->getEntityManager()->getConnection();
 
-        $conn = $this->getEntityManager()->getConnection();
-        $placeholders = array_map(fn ($i) => ":id{$i}", array_keys($participantIds));
-        $params = array_combine($placeholders, $participantIds);
+        return $connection->transactional(static function () use ($connection, $id, $email, $lastContributedAt, $messageId, $sendOrCheck): bool {
+            // Keep a concurrent purge or sender from acting on this participant while the send is in flight.
+            $eligible = $connection->fetchOne(
+                <<<'SQL'
+                    SELECT id FROM participant
+                    WHERE id = :id AND email = :email AND last_contributed_at = :activity
+                        AND anonymized_at IS NULL AND anonymization_reminder_email_sent_at IS NULL
+                        AND anonymization_reminder_message_id <=> :messageId
+                        AND (confirmation_token IS NULL OR anonymization_reminder_message_id IS NOT NULL)
+                    FOR UPDATE
+                    SQL,
+                [
+                    'id' => $id,
+                    'email' => $email,
+                    'activity' => $lastContributedAt->format('Y-m-d H:i:s'),
+                    'messageId' => $messageId,
+                ]
+            );
+            if (false === $eligible) {
+                return true;
+            }
 
-        $sql = 'UPDATE participant SET anonymization_reminder_email_sent_at = NOW() WHERE id IN (' . implode(', ', $placeholders) . ')';
+            $result = $sendOrCheck($messageId);
+            if (null !== $result) {
+                $connection->executeStatement(
+                    'UPDATE participant
+                    SET anonymization_reminder_email_sent_at = IF(:sent, NOW(), NULL),
+                        anonymization_reminder_message_id = :messageId
+                    WHERE id = :id',
+                    [
+                        'id' => $id,
+                        'sent' => (int) (true === $result),
+                        'messageId' => \is_string($result) ? $result : null,
+                    ]
+                );
+            }
 
-        $conn->executeStatement($sql, $params);
+            return false !== $result;
+        });
     }
 
     /**

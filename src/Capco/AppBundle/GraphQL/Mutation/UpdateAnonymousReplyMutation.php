@@ -3,9 +3,11 @@
 namespace Capco\AppBundle\GraphQL\Mutation;
 
 use Capco\AppBundle\Entity\Reply;
+use Capco\AppBundle\Enum\ContributionCompletionStatus;
 use Capco\AppBundle\Form\ReplyType;
 use Capco\AppBundle\GraphQL\Exceptions\GraphQLException;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
+use Capco\AppBundle\GraphQL\Resolver\Participant\ParticipantIsMeetingRequirementsResolver;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\Helper\ResponsesFormatter;
 use Capco\AppBundle\Notifier\QuestionnaireReplyNotifier;
@@ -14,6 +16,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Overblog\GraphQLBundle\Error\UserError;
+use Overblog\GraphQLBundle\Relay\Node\GlobalId;
 use Swarrot\Broker\Message;
 use Swarrot\SwarrotBundle\Broker\Publisher;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -29,6 +32,7 @@ class UpdateAnonymousReplyMutation extends ReplyMutation implements MutationInte
         private readonly Publisher $publisher,
         private readonly GlobalIdResolver $globalIdResolver,
         private readonly ParticipantAuthentication $participantAuthentication,
+        private readonly ParticipantIsMeetingRequirementsResolver $participantIsMeetingRequirementsResolver,
         ValidatePhoneReusabilityMutation $validatePhoneReusabilityMutation
     ) {
         parent::__construct($validatePhoneReusabilityMutation);
@@ -46,9 +50,22 @@ class UpdateAnonymousReplyMutation extends ReplyMutation implements MutationInte
             return ['errorCode' => ValidatePhoneReusabilityMutation::PHONE_ALREADY_USED];
         }
 
+        $previousResponses = ResponsesFormatter::contents($reply->getResponses());
+        $wasDraft = $reply->isDraft();
         $reply = $this->updateReply($reply, $input);
 
-        $participant->setLastContributedAt(new \DateTime());
+        $step = $reply->getStep();
+        if (
+            $step && !$reply->isDraft()
+            && ContributionCompletionStatus::COMPLETED === $reply->getCompletionStatus()
+            && ($wasDraft || $previousResponses !== ResponsesFormatter::contents($reply->getResponses()))
+            && ($this->participantIsMeetingRequirementsResolver)(
+                $participant,
+                new Argument(['stepId' => GlobalId::toGlobalId('AbstractStep', $step->getId())])
+            )
+        ) {
+            $participant->recordValidatedParticipation();
+        }
         $this->em->flush();
 
         if (self::shouldNotify($reply)) {

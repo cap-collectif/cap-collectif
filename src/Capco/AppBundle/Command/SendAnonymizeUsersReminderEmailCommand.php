@@ -5,6 +5,7 @@ namespace Capco\AppBundle\Command;
 use Capco\AppBundle\Message\MailSingleRecipientMessage;
 use Capco\AppBundle\Repository\ParticipantRepository;
 use Capco\AppBundle\Resolver\LocaleResolver;
+use Capco\AppBundle\Service\MailChimpClient;
 use Capco\AppBundle\SiteParameter\SiteParameterResolver;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\AppBundle\Twig\SiteImageRuntime;
@@ -17,8 +18,10 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
+use Symfony\Component\Messenger\Stamp\HandledStamp;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
@@ -43,6 +46,7 @@ class SendAnonymizeUsersReminderEmailCommand extends Command
         private readonly Manager $manager,
         private readonly LoggerInterface $logger,
         private readonly MessageBusInterface $bus,
+        private readonly MailChimpClient $mailChimpClient,
         private readonly SiteImageRuntime $siteImageRuntime,
         private readonly EntityManagerInterface $entityManager,
     ) {
@@ -98,6 +102,8 @@ class SendAnonymizeUsersReminderEmailCommand extends Command
         $count = 0;
         $delayInMs = 0;
         $nextDelayThreshold = $apiLimitPerHour;
+        $afterParticipantId = null;
+        $participantSendFailed = false;
 
         while (true) {
             $inactiveUsers = $this->userRepository->findInactiveUsersEmailAndAnonToken(
@@ -107,11 +113,17 @@ class SendAnonymizeUsersReminderEmailCommand extends Command
 
             $inactiveParticipants = $this->participantRepository->findInactiveParticipantsEmailAndAnonToken(
                 inactivityLimitDate: $inactivityLimitDate,
-                limit: $batchSize
+                limit: $batchSize,
+                afterId: $afterParticipantId
             );
 
             if (empty($inactiveUsers) && empty($inactiveParticipants)) {
-                $io->info('Emails sent successfully to all inactive users and participants.');
+                if ($participantSendFailed) {
+                    $io->error('At least one participant reminder could not be sent.');
+
+                    return Command::FAILURE;
+                }
+                $io->info('Processed all inactive user and participant reminders.');
 
                 return Command::SUCCESS;
             }
@@ -129,27 +141,46 @@ class SendAnonymizeUsersReminderEmailCommand extends Command
                 ]);
             }
 
-            foreach ($inactiveParticipants as $participant) {
-                $message = new MailSingleRecipientMessage(
-                    senderEmail: $senderEmail,
-                    recipientEmail: $participant['email'],
-                    subject: $subject,
-                    htmlContent: $this->getTemplateContent($participant['anonymizationReminderEmailToken'], $templateBase),
-                );
-
-                $this->bus->dispatch($message, [
-                    new DelayStamp($delayInMs),
-                ]);
-            }
-
             if (!empty($inactiveUsers)) {
                 $userIds = array_map(fn ($user) => $user['id'], $inactiveUsers);
                 $this->updateAnonymizationReminderEmailSentAt($userIds);
             }
 
-            if (!empty($inactiveParticipants)) {
-                $participantIds = array_map(fn ($participant) => $participant['id'], $inactiveParticipants);
-                $this->updateParticipantAnonymizationReminderEmailSentAt($participantIds);
+            foreach ($inactiveParticipants as $participant) {
+                $afterParticipantId = $participant['id'];
+                $processed = $this->participantRepository->processAnonymizationReminder(
+                    $participant['id'],
+                    $participant['email'],
+                    $participant['lastContributedAt'],
+                    $participant['anonymizationReminderMessageId'],
+                    function (?string $messageId) use ($participant, $senderEmail, $subject, $templateBase, $delayInMs): bool|string|null {
+                        if (null !== $messageId) {
+                            return $this->mailChimpClient->wasMessageSent($messageId);
+                        }
+
+                        $message = new MailSingleRecipientMessage(
+                            senderEmail: $senderEmail,
+                            recipientEmail: $participant['email'],
+                            subject: $subject,
+                            htmlContent: $this->getTemplateContent($participant['anonymizationReminderEmailToken'], $templateBase),
+                        );
+
+                        try {
+                            $envelope = $this->bus->dispatch($message, [new DelayStamp($delayInMs)]);
+                        } catch (HandlerFailedException) {
+                            return false;
+                        }
+
+                        return $envelope->last(HandledStamp::class)?->getResult() ?? false;
+                    }
+                );
+
+                if (!$processed) {
+                    $participantSendFailed = true;
+                    $this->logger->warning('Could not send anonymization reminder to participant.', [
+                        'participantId' => $participant['id'],
+                    ]);
+                }
             }
 
             $count += \count($inactiveUsers) + \count($inactiveParticipants);
@@ -169,14 +200,6 @@ class SendAnonymizeUsersReminderEmailCommand extends Command
     private function updateAnonymizationReminderEmailSentAt(array $userIds): void
     {
         $this->userRepository->updateAnonymizationReminderEmailSentAt($userIds);
-    }
-
-    /**
-     * @param string[] $participantIds
-     */
-    private function updateParticipantAnonymizationReminderEmailSentAt(array $participantIds): void
-    {
-        $this->participantRepository->updateAnonymizationReminderEmailSentAt($participantIds);
     }
 
     /**

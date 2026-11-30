@@ -19,6 +19,7 @@ use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\Entity\Steps\ProposalStepInterface;
 use Capco\AppBundle\Entity\Steps\SelectionStep;
 use Capco\AppBundle\Entity\VocalContribution;
+use Capco\AppBundle\Enum\ContributionCompletionStatus;
 use Capco\AppBundle\Exception\ParticipantNotFoundException;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\GraphQL\Resolver\Participant\ParticipantIsMeetingRequirementsResolver;
@@ -154,6 +155,9 @@ class ValidateContributionMutation implements MutationInterface
             $this->validateParticipantRequirements($participant, $step);
         }
 
+        if (!$viewer && ContributionCompletionStatus::COMPLETED !== $vocal->getCompletionStatus()) {
+            $participant?->recordValidatedParticipation();
+        }
         $vocal->setCompletedStatus();
     }
 
@@ -203,7 +207,16 @@ class ValidateContributionMutation implements MutationInterface
             $this->validateViewer($contribution, $contributor, $step);
         }
 
+        $wasCompleted = ContributionCompletionStatus::COMPLETED === $contribution->getCompletionStatus();
         $contribution->setCompletedStatus();
+        if (
+            $contributor instanceof Participant && !$wasCompleted
+            && ($contribution instanceof Reply || $contribution instanceof Proposal)
+            && !$contribution->isDraft()
+        ) {
+            $contributor->recordValidatedParticipation();
+        }
+
         if ($contribution instanceof Publishable) {
             $contribution->setPublishedAt(new \DateTime());
         }
@@ -238,7 +251,17 @@ class ValidateContributionMutation implements MutationInterface
                 $project = $step->getProject();
                 $hasAlreadyParticipatedInThisProject = $this->paritcipantRepository->findWithContributionsByProjectAndParticipant($project, $contributor);
 
-                $this->proposalVoteAccountHandler->checkIfParticipantVotesAreStillAccounted($step, $contribution, $contributor, true);
+                $wasAccounted = $contribution->getIsAccounted();
+                $this->proposalVoteAccountHandler->checkIfParticipantVotesAreStillAccounted(
+                    $step,
+                    $contribution,
+                    $contributor,
+                    true,
+                    publishValidatedVotes: true
+                );
+                if ((!$wasCompleted || !$wasAccounted) && $contribution->getIsAccounted()) {
+                    $contributor->recordValidatedParticipation();
+                }
                 $this->em->flush();
                 $this->indexer->index(AbstractVote::class, $contribution->getId());
                 $this->indexer->index(Proposal::class, $contribution->getProposal()->getId());

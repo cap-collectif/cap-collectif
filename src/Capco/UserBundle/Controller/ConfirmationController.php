@@ -281,6 +281,7 @@ class ConfirmationController extends Controller
         }
 
         if ($existingParticipant) {
+            $existingParticipant->mergeAnonymizationActivity($participant);
             $proposal = $participant->getProposals()->first();
 
             if ($proposal) {
@@ -339,7 +340,7 @@ class ConfirmationController extends Controller
 
         $participant = $this->participantRepository->findOneBy(['anonymizationReminderEmailToken' => $token]);
 
-        if (!$participant) {
+        if (!$participant || $participant->isAnonymized() || null === $participant->getLastContributedAt()) {
             $flashBag->add(
                 'danger',
                 $this->translator->trans(
@@ -352,8 +353,7 @@ class ConfirmationController extends Controller
             return $response;
         }
 
-        $participant->setLastContributedAt(new \DateTime());
-        $participant->setAnonymizationReminderEmailSentAt(null);
+        $participant->recordValidatedParticipation();
         $this->em->flush();
 
         $flashBag->add(

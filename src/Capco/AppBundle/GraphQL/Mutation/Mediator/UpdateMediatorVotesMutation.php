@@ -7,12 +7,14 @@ use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalSelectionVote;
 use Capco\AppBundle\Entity\Steps\AbstractStep;
+use Capco\AppBundle\Entity\Steps\SelectionStep;
 use Capco\AppBundle\Exception\ContributorAlreadyUsedPhoneException;
 use Capco\AppBundle\Form\ParticipantType;
 use Capco\AppBundle\GraphQL\Mutation\ProposalVoteAccountHandler;
 use Capco\AppBundle\GraphQL\Mutation\UpdateParticipantRequirementMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
+use Capco\AppBundle\Repository\MediatorParticipantStepRepository;
 use Capco\AppBundle\Repository\ProposalCollectVoteRepository;
 use Capco\AppBundle\Repository\ProposalSelectionVoteRepository;
 use Capco\AppBundle\Toggle\Manager;
@@ -29,7 +31,6 @@ class UpdateMediatorVotesMutation extends MediatorVotesMutation implements Mutat
 {
     use MutationTrait;
     private readonly GlobalIdResolver $globalIdResolver;
-    private readonly UpdateParticipantRequirementMutation $updateParticipantRequirementMutation;
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
@@ -41,6 +42,7 @@ class UpdateMediatorVotesMutation extends MediatorVotesMutation implements Mutat
         private readonly ProposalSelectionVoteRepository $proposalSelectionVoteRepository,
         ProposalCollectVoteRepository $proposalCollectVoteRepository,
         private readonly TranslatorInterface $translator,
+        private readonly MediatorParticipantStepRepository $mediatorParticipantStepRepository,
     ) {
         parent::__construct($globalIdResolver, $manager, $proposalSelectionVoteRepository, $proposalCollectVoteRepository, $updateParticipantRequirementMutation, $this->entityManager);
         $this->globalIdResolver = $globalIdResolver;
@@ -57,18 +59,26 @@ class UpdateMediatorVotesMutation extends MediatorVotesMutation implements Mutat
         $proposalsId = $argument->offsetGet('proposals');
         $participantInfos = $argument->offsetGet('participantInfos');
 
-        /** * @var Mediator $mediator */
         $mediator = $this->globalIdResolver->resolve($mediatorId, $viewer);
-
         $participant = $this->globalIdResolver->resolve($participantId, $viewer);
+        if (
+            !$mediator instanceof Mediator || $mediator->getUser() !== $viewer
+            || !$participant instanceof Participant
+            || !$this->mediatorParticipantStepRepository->findOneBy(['mediator' => $mediator, 'participant' => $participant])
+        ) {
+            throw new UserError('This participant is not assigned to this mediator.');
+        }
+
+        $step = $mediator->getStep();
+        if (!$step instanceof SelectionStep) {
+            throw new UserError('This mediator is not assigned to a selection step.');
+        }
 
         $checkboxes = $participantInfos['checkboxes'] ?? null;
         unset($participantInfos['checkboxes']);
         if ($checkboxes) {
             $this->handleCheckboxes($participant, $checkboxes);
         }
-
-        $step = $mediator->getStep();
 
         $currentVotes = $this->proposalSelectionVoteRepository->findBy([
             'mediator' => $mediator,
@@ -90,9 +100,15 @@ class UpdateMediatorVotesMutation extends MediatorVotesMutation implements Mutat
             }
         }
 
-        $this->addNewVotes($currentVotes, $proposalsId, $viewer, $mediator, $step, $participant);
         $this->updateParticipantInfos($participant, $participantInfos);
-        $this->updateAccountedVotes($step, $mediator, $participant, $viewer);
+        $hasNewVotes = $this->addNewVotes($currentVotes, $proposalsId, $viewer, $mediator, $step, $participant);
+        $this->proposalVoteAccountHandler->checkIfMediatorParticipantVotesAreStillAccounted(
+            $step,
+            $mediator,
+            $participant,
+            $viewer,
+            $hasNewVotes
+        );
 
         $this->entityManager->flush();
 
@@ -101,10 +117,16 @@ class UpdateMediatorVotesMutation extends MediatorVotesMutation implements Mutat
 
     public function updateParticipantInfos(Participant $participant, $participantInfos): void
     {
+        $previousEmail = $participant->getEmail();
         $form = $this->formFactory->create(ParticipantType::class, $participant);
         $form->submit($participantInfos, false);
         if (!$form->isValid()) {
             throw new UserError('Participant infos invalid');
+        }
+        if ($participant->getEmail() && $participant->getEmail() !== $previousEmail) {
+            $participant->setConfirmationToken(null);
+            $participant->setNewEmailToConfirm(null);
+            $participant->setNewEmailConfirmationToken(null);
         }
         $this->entityManager->flush();
     }
@@ -125,20 +147,6 @@ class UpdateMediatorVotesMutation extends MediatorVotesMutation implements Mutat
 
         $this->entityManager->persist($proposalSelectionVote);
         $this->entityManager->flush();
-    }
-
-    private function updateAccountedVotes(
-        ?AbstractStep $step,
-        Mediator $mediator,
-        Participant $participant,
-        User $viewer
-    ): void {
-        $this->proposalVoteAccountHandler->checkIfMediatorParticipantVotesAreStillAccounted(
-            $step,
-            $mediator,
-            $participant,
-            $viewer
-        );
     }
 
     private function removeOldVotes(array $currentVotes, $updatedProposalsId): void
@@ -162,12 +170,13 @@ class UpdateMediatorVotesMutation extends MediatorVotesMutation implements Mutat
         Mediator $mediator,
         ?AbstractStep $step,
         Participant $participant
-    ): void {
+    ): bool {
         $currentProposalsId = array_map(
             fn ($vote) => GlobalId::toGlobalId('Proposal', $vote->getProposal()->getId()),
             $currentVotes
         );
 
+        $hasNewVotes = false;
         foreach ($updatedProposalsId as $updatedProposalId) {
             $isNewVote = !\in_array($updatedProposalId, $currentProposalsId);
             if (!$isNewVote) {
@@ -175,6 +184,9 @@ class UpdateMediatorVotesMutation extends MediatorVotesMutation implements Mutat
             }
             $proposal = $this->globalIdResolver->resolve($updatedProposalId, $viewer);
             $this->addVote($proposal, $mediator, $step, $participant);
+            $hasNewVotes = true;
         }
+
+        return $hasNewVotes;
     }
 }
