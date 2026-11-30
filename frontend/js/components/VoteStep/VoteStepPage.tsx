@@ -13,6 +13,7 @@ import ProposalStepPage from '~/components/Page/ProposalStepPage'
 import { ProjectTrash } from '~/startup/ProjectStepPageAppTrash'
 import VoteStepPageDescription from './VoteStepPageDescription'
 import CookieMonster from '@shared/utils/CookieMonster'
+import useFeatureFlag from '@shared/hooks/useFeatureFlag'
 import { dispatchNavBarEvent } from '@shared/navbar/NavBar.utils'
 import { useIntl } from 'react-intl'
 import { useUrlToast } from '~/utils/hooks/useUrlToast'
@@ -81,6 +82,7 @@ export const VoteStepPage = ({ stepId, isMapView, showTrash, projectSlug }: Prop
   const disableDesktopMapView = width > 767 && width < 1133
   const step: string = state?.stepId || stepId
   const isAuthenticated = useSelector((state: State) => state.user.user !== null)
+  const new_new_vote_step = useFeatureFlag('new_new_vote_step')
 
   const data = useLazyLoadQuery<VoteStepPageQuery>(QUERY, {
     stepId: step,
@@ -101,9 +103,10 @@ export const VoteStepPage = ({ stepId, isMapView, showTrash, projectSlug }: Prop
 
   React.useEffect(() => {
     const html = document.querySelector('html')
-    if (html && !forceOldView) html.classList.remove('has-vote-widget')
+    // The new vote step no longer displays the vote bar
+    if (html && (!forceOldView || new_new_vote_step)) html.classList.remove('has-vote-widget')
     else if (html) html.classList.add('has-vote-widget')
-  }, [step, forceOldView])
+  }, [step, forceOldView, new_new_vote_step])
 
   React.useEffect(() => {
     dispatchNavBarEvent('set-breadcrumb', [

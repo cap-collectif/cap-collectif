@@ -1,4 +1,3 @@
-import { Base } from '~e2e-pages/index'
 import proposalVote from '~e2e-pages/proposal/proposalVote'
 import { toGlobalId } from '~e2e/helper'
 import { setupFeatureFlags } from '../../../support/setupFeatureFlags'
@@ -128,22 +127,5 @@ context('Votes management page', () => {
 
     getProposalVoteButton('proposal3').should('contain', '47').click({ force: true })
     getProposalVoteButton('proposal3').should('contain', '46')
-  })
-
-  it('should allow user to set a vote as anonymous', () => {
-    cy.directLoginAs('user')
-    Base.visit({ path: '/projects/bp-avec-vote-classement/votes', operationName: 'NavBarMenuQuery' })
-
-    cy.contains('global.anonymous').should('not.exist')
-
-    cy.get('.list__item label').first().click({ force: true })
-
-    cy.contains('global.anonymous').should('be.visible')
-
-    cy.get('#confirm-update-votes').click({ force: true })
-
-    Base.reload({ operationName: 'NavBarMenuQuery' })
-
-    cy.contains('global.anonymous').should('be.visible')
   })
 })

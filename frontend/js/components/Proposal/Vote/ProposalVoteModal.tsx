@@ -74,6 +74,8 @@ export const ProposalVoteModal = ({ proposal: proposalRef, step: stepRef, trigge
 
   const token = CookieMonster.getParticipantCookie()
   const isVoteMin = useFeatureFlag('votes_min')
+  // The "My votes" page does not exist with the new vote step
+  const new_new_vote_step = useFeatureFlag('new_new_vote_step')
   // Create temp vote to display Proposal in ProposalsUserVotesTable
   const createTmpVote = React.useCallback(() => {
     commitLocalUpdate(environment as any, store => {
@@ -276,7 +278,7 @@ export const ProposalVoteModal = ({ proposal: proposalRef, step: stepRef, trigge
                     marginLeft: 4,
                   }}
                 >
-                  <a href={`/projects/${step.project?.slug || ''}/votes`}>{chunks}</a>
+                  {new_new_vote_step ? chunks : <a href={`/projects/${step.project?.slug || ''}/votes`}>{chunks}</a>}
                 </span>
               ),
             },

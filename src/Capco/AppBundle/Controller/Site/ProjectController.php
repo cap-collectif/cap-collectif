@@ -18,6 +18,7 @@ use Capco\AppBundle\Repository\SourceRepository;
 use Capco\AppBundle\Resolver\ContributionResolver;
 use Capco\AppBundle\Security\ProjectVoter;
 use Capco\AppBundle\SiteParameter\SiteParameterResolver;
+use Capco\AppBundle\Toggle\Manager;
 use Capco\UserBundle\Security\Exception\ProjectAccessDeniedException;
 use Overblog\GraphQLBundle\Relay\Node\GlobalId;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Entity;
@@ -79,8 +80,13 @@ class ProjectController extends Controller
      *
      * @Template("@CapcoApp/Project/show_user_votes.html.twig")
      */
-    public function showUserVotesAction(Project $project)
+    public function showUserVotesAction(Project $project, Manager $toggleManager)
     {
+        // The new vote step (new_new_vote_step) replaces this page
+        if ($toggleManager->isActive(Manager::new_new_vote_step)) {
+            throw $this->createNotFoundException();
+        }
+
         return ['project' => $project];
     }
 

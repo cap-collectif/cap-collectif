@@ -176,8 +176,13 @@ export const ProposalPageLogic = ({ queryRef, isAuthenticated, platformLocale }:
   const bottom = bodyHeight - scrollY - height - footerSize
   const twilio = useFeatureFlag('twilio')
   const smsVoteEnabled = twilio && !isAuthenticated
+  const new_new_vote_step = useFeatureFlag('new_new_vote_step')
+  // The new vote step no longer displays the vote bar
   const showVotesWidget =
-    (isAuthenticated || smsVoteEnabled) && currentVotableStep && currentVotableStep.state === 'OPENED'
+    !new_new_vote_step &&
+    (isAuthenticated || smsVoteEnabled) &&
+    currentVotableStep &&
+    currentVotableStep.state === 'OPENED'
 
   useEffect(() => {
     setVotesCount(proposal?.allVotes?.totalCount || 0)

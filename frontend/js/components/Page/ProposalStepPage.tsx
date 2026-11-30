@@ -52,8 +52,10 @@ export const ProposalStepPageRendered = (props: RenderedProps) => {
   const intl = useIntl()
   const calendar = useFeatureFlag('calendar')
   const new_project_page = useFeatureFlag('new_project_page')
+  const new_new_vote_step = useFeatureFlag('new_new_vote_step')
 
-  const showVotesWidget = step && step.slug && step.votable && step.state === 'OPENED'
+  // The new vote step no longer displays the vote bar
+  const showVotesWidget = !new_new_vote_step && step && step.slug && step.votable && step.state === 'OPENED'
   React.useEffect(() => {
     if (!displayMode && step?.mainView) setDisplayMode(step?.mainView)
   }, [displayMode, setDisplayMode, step])
