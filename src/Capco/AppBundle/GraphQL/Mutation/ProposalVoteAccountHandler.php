@@ -179,7 +179,7 @@ class ProposalVoteAccountHandler
     /**
      * @return array<ProposalCollectVote|ProposalSelectionVote>
      */
-    private function getParticipantVotesFromSpecificClass(ProposalStepInterface $step, Participant $participant, bool $published): array
+    private function getParticipantVotesFromSpecificClass(ProposalStepInterface $step, Participant $participant, bool $published = true): array
     {
         if ($step instanceof SelectionStep) {
             return $this->proposalSelectionVoteRepository->getVotesByStepAndContributor($step, $participant, $published);
