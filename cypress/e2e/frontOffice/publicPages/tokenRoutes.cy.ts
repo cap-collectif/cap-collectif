@@ -40,7 +40,6 @@ describe('Public token routes', () => {
 
   it('displays project trash pages for participation and consultation projects', () => {
     cy.setFeatureFlags({ project_trash: true })
-    cy.directLoginAs('admin')
     cy.visit('/projects/debat-sur-le-cannabis/trashed')
     cy.get('#main').should('contain', 'Un contenu digne de la corbeille')
 
@@ -49,5 +48,25 @@ describe('Public token routes', () => {
 
     cy.visit('/projects/projet-de-loi-renseignement/trashed')
     cy.get('body').should('not.contain', 'error.500')
+  })
+
+  /**
+   * @cypress-status compliant
+   * @cypress-reason Covers anonymous navigation from a public project step to its trash page.
+   */
+  it('lets anonymous visitors open a project trash page from a project step', () => {
+    cy.setFeatureFlags({ project_trash: true })
+    Base.visit({
+      path: '/project/croissance-innovation-disruption/consultation/collecte-des-avis',
+      operationName: 'OpinionListQuery',
+    })
+
+    cy.get('#trash-link')
+      .should('be.visible')
+      .and('have.attr', 'href', '/projects/croissance-innovation-disruption/trashed')
+      .click()
+
+    cy.location('pathname').should('eq', '/projects/croissance-innovation-disruption/trashed')
+    cy.get('#main').should('be.visible')
   })
 })

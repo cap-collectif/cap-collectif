@@ -20,24 +20,22 @@ exports[`<ProjectTrashButton /> should render correctly 1`] = `
       values={Object {}}
     />
   </p>
-  <Connect(LoginOverlay)>
-    <a
-      href="www.test.com"
-      id="trash-link"
-      style={
-        Object {
-          "borderColor": "transparent !important",
-          "display": "block",
-        }
+  <a
+    href="www.test.com"
+    id="trash-link"
+    style={
+      Object {
+        "borderColor": "transparent !important",
+        "display": "block",
       }
-    >
-      <p>
-        <FormattedMessage
-          id="project.show.trashed.display"
-          values={Object {}}
-        />
-      </p>
-    </a>
-  </Connect(LoginOverlay)>
+    }
+  >
+    <p>
+      <FormattedMessage
+        id="project.show.trashed.display"
+        values={Object {}}
+      />
+    </p>
+  </a>
 </div>
 `;

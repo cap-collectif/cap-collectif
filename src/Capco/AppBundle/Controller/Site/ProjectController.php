@@ -104,10 +104,6 @@ class ProjectController extends Controller
             throw $this->createNotFoundException($this->translator->trans('project.error.not_found', [], 'CapcoAppBundle'));
         }
 
-        if (false === $this->get('security.authorization_checker')->isGranted('ROLE_USER')) {
-            throw new ProjectAccessDeniedException($this->translator->trans('error.access_restricted', [], 'CapcoAppBundle'));
-        }
-
         $opinions = $this->opinionRepository->getTrashedByProject($project);
         $versions = $this->opinionVersionRepository->getTrashedByProject($project);
         $arguments = $this->argumentRepository->getTrashedByProject($project);
