@@ -111,6 +111,7 @@ const FRAGMENT = graphql`
 `
 
 const BREAKING_NUMBER = 3
+const COVER_WIDTH = pxToRem(405)
 type OpenedModal = 'authors' | 'districts' | 'themes' | 'restrictedViewers' | null
 
 const InfoItem: React.FC<{
@@ -685,7 +686,7 @@ const VoteStepProjectHero: React.FC<Props> = ({ step: stepKey }) => {
               alignItems="flex-start"
               paddingLeft={[4, 0]}
               paddingRight={[4, 6]}
-              width={['100%', 'calc(100% - 300px)']}
+              width={['100%', `calc(100% - ${COVER_WIDTH})`]}
             >
               {renderAuthors()}
 
@@ -732,7 +733,7 @@ const VoteStepProjectHero: React.FC<Props> = ({ step: stepKey }) => {
 
             <Box
               className="projectHeader__coverImage"
-              width={['100%', '300px']}
+              width={['100%', COVER_WIDTH]}
               overflow="hidden"
               minHeight="270px"
               maxHeight="315px"
@@ -753,7 +754,7 @@ const VoteStepProjectHero: React.FC<Props> = ({ step: stepKey }) => {
                       (max-width: 960px) 960px,
                       (max-width: 1280px) 960px,
                       (max-width: 2560px) 960px,"
-                    width={['100%', '300px']}
+                    width={['100%', COVER_WIDTH]}
                     minHeight="270px"
                     borderRadius={[0, 'accordion']}
                     style={{ objectFit: 'cover' }}
