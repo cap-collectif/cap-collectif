@@ -416,7 +416,7 @@ const ProposalFormAdminCategoriesModal: React.FC<ProposalFormAdminCategoriesModa
                         <FormGuideline>
                           {intl.formatMessage({ id: 'supported.format.listed' }, { format: 'jpg, jpeg, png' })}{' '}
                           {intl.formatMessage({ id: 'specific-max-weight' }, { weight: '8Mo' })}
-                          {intl.formatMessage({ id: 'min-size-dynamic' }, { width: '950', height: '310' })}
+                          {intl.formatMessage({ id: 'min-size-dynamic' }, { width: '950', height: '634' })}
                         </FormGuideline>
 
                         <FieldInput
@@ -428,7 +428,7 @@ const ProposalFormAdminCategoriesModal: React.FC<ProposalFormAdminCategoriesModa
                           maxSize={8000000}
                           minResolution={{
                             width: 950,
-                            height: 310,
+                            height: 634,
                           }}
                           size={UPLOADER_SIZE.LG}
                           uploadURI={UPLOAD_PATH}
