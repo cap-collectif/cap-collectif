@@ -6,7 +6,7 @@ exports[`<Footer /> renders correctly 1`] = `
     class="sc-bcXGCL gHoLKQ toasts-container toasts-container--top"
   />
   <footer
-    class="sc-bcXGCL cBpqWG"
+    class="sc-bcXGCL gHfMvy"
     role="contentinfo"
   >
     <div
@@ -24,7 +24,7 @@ exports[`<Footer /> renders correctly 1`] = `
             À Propos
           </h3>
           <p
-            class="sc-bcXGCL kDnfUa cap-text"
+            class="sc-bcXGCL iBrZdF cap-text"
           />
           <div
             class=" ql-editor wysiwyg-render"

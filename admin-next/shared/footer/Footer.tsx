@@ -83,6 +83,7 @@ export const Footer: FC<Props> = props => {
       justifyItems="center"
       padding="lg"
       fontSize={CapUIFontSize.BodyLarge}
+      sx={{ 'a:not(.btn):hover': { color: footer.textColor } }}
     >
       <Flex gap={['xl', 'xxl']} flexDirection={['column', 'row']} width="100%" maxWidth={pxToRem(1280)}>
         <Flex flexDirection="column" justifyContent="space-between" gap="md" width="100%" maxWidth="500px">
@@ -108,7 +109,6 @@ export const Footer: FC<Props> = props => {
                 'a:not(.btn)': {
                   color: footer.textColor,
                   textDecoration: 'underline',
-                  '&:hover': { color: footer.textColor },
                 },
               }}
             >
