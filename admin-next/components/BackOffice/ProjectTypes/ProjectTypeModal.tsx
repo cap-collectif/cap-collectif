@@ -70,9 +70,7 @@ export const ProjectTypeModal: React.FC<Props> = ({ projectType }) => {
         scrollBehavior="outside"
       >
         <Modal.Header>
-          <Heading>
-            {intl.formatMessage({ id: 'global.edit.title' }, { name: intl.formatMessage({ id: projectType.title }) })}
-          </Heading>
+          <Heading>{intl.formatMessage({ id: 'global.edit.title' }, { name: projectType.title })}</Heading>
         </Modal.Header>
 
         <Modal.Body overflow="visible">

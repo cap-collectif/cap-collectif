@@ -6,4 +6,8 @@ PreviewProjectType:
         fields:
             title:
                 type: 'String!'
-                description: 'Title of project Type'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Project\\ProjectTypeTitleResolver", value)'
+                description: 'The project type title translated into the current locale.'
+            slug:
+                type: 'String!'
+                description: 'Slug of project Type'

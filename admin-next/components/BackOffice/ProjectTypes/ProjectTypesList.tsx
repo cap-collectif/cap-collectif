@@ -34,7 +34,7 @@ const ProjectTypesList: React.FC = () => {
         <Table.Tbody>
           {projectTypes.map(projectType => (
             <Table.Tr key={projectType.id} rowId={projectType.id}>
-              <Table.Td>{intl.formatMessage({ id: projectType.title })}</Table.Td>
+              <Table.Td>{projectType.title}</Table.Td>
               <Table.Td>
                 <Flex align="center" spacing={2}>
                   <Box

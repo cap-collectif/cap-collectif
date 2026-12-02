@@ -53,7 +53,7 @@ const getEmptyWordingProposalList = (step: ProposalList_step$data | null | undef
   if (step && step.form) {
     if (step.form.objectType === 'QUESTION') return 'question.empty'
     if (step.form.objectType === 'OPINION') return 'opinion.empty'
-    if (step.form.objectType === 'PROPOSAL' && step.project?.type?.title === 'project.types.interpellation')
+    if (step.form.objectType === 'PROPOSAL' && step.project?.type?.slug === 'interpellation')
       return 'interpellation.empty'
   }
 
@@ -120,7 +120,7 @@ export default createFragmentContainer(ProposalList, {
         }
         project {
           type {
-            title
+            slug
           }
         }
       }

@@ -2,6 +2,17 @@
 
 This context defines terms whose meaning must remain consistent across the platform.
 
+## Project types
+
+**Project type**:
+The category of a participation project, such as a consultation or an interpellation.
+In the preview, internal and dev GraphQL schemas, `ProjectType.title` is the display
+label translated into the current locale. Display it directly without translating
+it again in the frontend. Use `ProjectType.slug` for business conditions and
+`ProjectType.id`, where available, for references and filters. Do not compare
+`title` to a translation key or translated text. The public schema does not expose
+project types.
+
 ## Account anonymization
 
 **Account anonymization**:

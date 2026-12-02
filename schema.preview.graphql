@@ -1026,8 +1026,11 @@ enum ProjectOrderField {
 
 """Label of a Project."""
 type ProjectType {
-  """Title of project Type"""
+  """The project type title translated into the current locale."""
   title: String!
+
+  """Slug of project Type"""
+  slug: String!
 }
 
 """Represents a user's contribution to a collect step."""

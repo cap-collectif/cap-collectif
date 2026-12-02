@@ -21,7 +21,7 @@ export const ProposalsDisplayMap = ({ step, relay, contributorConsentPrivacyPoli
   const [isLoading, setIsLoading] = useState(false)
   const [hasError, setHasError] = useState(false)
   hasMore = step.proposals?.pageInfo.hasNextPage || false
-  const projectType = step.project && step.project.type ? step.project.type.title : null
+  const projectType = step.project && step.project.type ? step.project.type.slug : null
 
   const loadMore = () => {
     if (!hasMore) {
@@ -78,7 +78,7 @@ export default createPaginationContainer(
         }
         project {
           type {
-            title
+            slug
           }
         }
         proposals(

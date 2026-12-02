@@ -104,7 +104,7 @@ const ProjectListSectionFiltersModal: FC<
 
   if (!projectsCount.totalCount) return null
 
-  const projectTypes = projectTypesQuery.map(v => ({ ...v, label: intl.formatMessage({ id: v.label }) }))
+  const projectTypes = projectTypesQuery
   const districts = globalDistricts.edges.map(({ node }) => node)
   const hasTypes = !!projectTypes.length
   const hasDistricts = !!globalDistricts.totalCount

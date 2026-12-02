@@ -199,7 +199,8 @@ describe('<ProposalPageHeader />', () => {
     url: 'true',
     project: {
       type: {
-        title: 'project.types.interpellation',
+        title: 'Interpellation',
+        slug: 'interpellation',
       },
     },
     form: {
@@ -214,8 +215,8 @@ describe('<ProposalPageHeader />', () => {
     category: null,
     currentVotableStep: null,
   }
-  it('should render an interpellation', () => {
+  it('uses the interpellation wording for the back link', () => {
     const wrapper = shallow(<ProposalPageHeader proposal={interpellation} step={null} viewer={null} {...props} />)
-    expect(wrapper).toMatchSnapshot()
+    expect(wrapper.find('BackUrl').prop('tradKeyToBack')).toBe('interpellation.back')
   })
 })

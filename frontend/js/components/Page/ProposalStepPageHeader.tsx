@@ -5,10 +5,7 @@ import { useDisclosure } from '@liinkiing/react-hooks'
 import { useDispatch, useSelector } from 'react-redux'
 import { reset } from 'redux-form'
 import { Box, Button } from '@cap-collectif/ui'
-import {
-  isInterpellationContextFromStep,
-  getProposalLabelByType,
-} from '~/utils/interpellationLabelHelper'
+import { isInterpellationContextFromStep, getProposalLabelByType } from '~/utils/interpellationLabelHelper'
 import type { Dispatch, GlobalState } from '~/types'
 import type { ProposalStepPageHeader_step } from '~relay/ProposalStepPageHeader_step.graphql'
 import ProposalCreateModal from '../Proposal/Create/ProposalCreateModal'
@@ -31,7 +28,7 @@ export const ProposalStepPageHeader = ({ step, displayMode, contributorConsentPr
     btnBgColor: state.default.parameters['color.btn.primary.bg'],
     btnTextColor: state.default.parameters['color.btn.primary.text'],
   }))
-  const projectType = step.project && step.project.type ? step.project.type.title : null
+  const projectType = step.project && step.project.type ? step.project.type.slug : null
   const queryCount = step.proposals.totalCount
   const total = step.allProposals.totalCount
   const { fusionCount } = step.allProposals
@@ -166,7 +163,7 @@ export default createFragmentContainer(ProposalStepPageHeader, {
         }
         project {
           type {
-            title
+            slug
           }
         }
         voteThreshold
@@ -182,7 +179,7 @@ export default createFragmentContainer(ProposalStepPageHeader, {
 
         project {
           type {
-            title
+            slug
           }
         }
         ...interpellationLabelHelper_step @relay(mask: false)

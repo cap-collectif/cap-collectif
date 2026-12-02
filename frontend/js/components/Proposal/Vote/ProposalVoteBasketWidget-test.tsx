@@ -136,7 +136,8 @@ describe('<ProposalVoteBasketWidget />', () => {
       project: {
         slug: '/interpell',
         type: {
-          title: 'project.types.interpellation',
+          title: 'Interpellation',
+          slug: 'interpellation',
         },
       },
     },

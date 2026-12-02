@@ -13573,7 +13573,7 @@ type ProjectType {
   """Id of project Type"""
   id: ID!
 
-  """Title of project Type"""
+  """The project type title translated into the current locale."""
   title: String!
 
   """Slug of project Type"""

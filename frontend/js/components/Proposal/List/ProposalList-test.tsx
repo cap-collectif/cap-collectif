@@ -2,6 +2,7 @@
 import React from 'react'
 import { shallow } from 'enzyme'
 import { ProposalList } from './ProposalList'
+import ProposalListTable from './ProposalListTable'
 import { $refType, $fragmentRefs } from '../../../mocks'
 
 /**
@@ -93,7 +94,8 @@ describe('<ProposalList />', () => {
     },
     project: {
       type: {
-        title: 'project.types.interpellation',
+        title: 'Interpellation',
+        slug: 'interpellation',
       },
     },
     ' $refType': $refType,
@@ -113,9 +115,12 @@ describe('<ProposalList />', () => {
     ' $fragmentRefs': $fragmentRefs,
     id: '1',
   }
-  it('should render a collectStep interpellation list', () => {
+  it('passes the interpellation step and its proposals to the table', () => {
     const wrapper = shallow(<ProposalList proposals={proposalsList} step={collectInterpellationStep} viewer={null} />)
-    expect(wrapper).toMatchSnapshot()
+    expect(wrapper.find(ProposalListTable).props()).toEqual({
+      proposals: proposalsList,
+      step: collectInterpellationStep,
+    })
   })
   it('should render a collectStep with empty interpellation list', () => {
     const wrapper = shallow(<ProposalList proposals={proposals} step={collectInterpellationStep} viewer={null} />)

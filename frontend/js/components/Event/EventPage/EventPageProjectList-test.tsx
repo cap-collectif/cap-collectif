@@ -32,7 +32,8 @@ describe('<EventPageProjectList />', () => {
           id: 'UHJvamVjdDpwcm9qZWN0MQ==',
           title: 'Croissance, innovation, disruption',
           type: {
-            title: 'project.types.interpellation',
+            title: 'Interpellation',
+            slug: 'interpellation',
             color: '#5cb85c',
           },
           themes: [

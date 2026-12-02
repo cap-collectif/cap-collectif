@@ -151,7 +151,7 @@ const ProjectConfigFormGeneral: React.FC<ProjectConfigFormGeneralProps> = ({
                 options={
                   query?.projectTypes?.filter(Boolean).map(type => ({
                     value: type.id,
-                    label: intl.formatMessage({ id: type.title }),
+                    label: type.title,
                   })) || []
                 }
                 type="select"

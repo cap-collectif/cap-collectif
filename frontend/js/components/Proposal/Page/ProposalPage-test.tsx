@@ -1,8 +1,16 @@
 /* eslint-env jest */
 import React from 'react'
 import { shallow } from 'enzyme'
+import { QueryRenderer } from 'react-relay'
+import { getRequest } from 'relay-runtime'
 import { ProposalPage } from './ProposalPage'
 import { disableFeatureFlags } from '~/testUtils'
+
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useParams: () => ({ proposalSlug: 'proposal-titre' }),
+  useLocation: () => ({ state: {} }),
+}))
 
 /**
  * @jest-status legacy
@@ -19,8 +27,19 @@ describe('<ProposalPage />', () => {
   afterEach(() => {
     disableFeatureFlags()
   })
-  it('should render a proposal page', () => {
-    const wrapper = shallow(<ProposalPage currentVotableStepId={null} {...props} />)
-    expect(wrapper).toMatchSnapshot()
+  it('loads the proposal and its votable step for a signed-out visitor', () => {
+    const renderer = shallow(<ProposalPage {...props} />).find(QueryRenderer)
+
+    expect(getRequest(renderer.prop('query')).params.name).toBe('ProposalPageQuery')
+    expect(renderer.prop('fetchPolicy')).toBe('store-and-network')
+    expect(renderer.prop('variables')).toEqual({
+      proposalSlug: 'proposal-titre',
+      hasVotableStep: true,
+      stepId: 'stepid',
+      isAuthenticated: false,
+      proposalRevisionsEnabled: false,
+      participantToken: undefined,
+      emailToken: null,
+    })
   })
 })

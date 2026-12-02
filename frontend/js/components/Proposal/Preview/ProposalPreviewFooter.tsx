@@ -15,9 +15,9 @@ export const ProposalPreviewFooter = ({ proposal, step }: Props) => {
   const intl = useIntl()
   const showComments = proposal.form.commentable
   const showVotes = proposal.allVotesOnStep !== null && step && step.voteType && step.voteType !== 'DISABLED'
-  const projectType = step.project && step.project.type ? step.project.type.title : null
+  const projectType = step.project && step.project.type ? step.project.type.slug : null
   const voteCountLabel =
-    projectType === 'project.types.interpellation' && proposal.form.objectType === 'PROPOSAL'
+    projectType === 'interpellation' && proposal.form.objectType === 'PROPOSAL'
       ? 'support.count_no_nb'
       : 'vote.count_no_nb'
   const numericVotesTotalCount = proposal?.allVotesOnStep?.totalCount ?? 0
@@ -180,7 +180,7 @@ export default createFragmentContainer(connect()(ProposalPreviewFooter), {
       voteType
       project {
         type {
-          title
+          slug
         }
       }
       votesRanking

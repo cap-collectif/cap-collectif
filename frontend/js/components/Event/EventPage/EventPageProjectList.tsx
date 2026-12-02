@@ -213,9 +213,7 @@ const EventPageProjectList = ({ eventRef }: Props) => {
                             color: project.archived ? colors.gray['700'] : project.type?.color,
                           }}
                         >
-                          {intl.formatMessage({
-                            id: project.type.title,
-                          })}
+                          {project.type.title}
                         </Text>
                       </Flex>
                     )}

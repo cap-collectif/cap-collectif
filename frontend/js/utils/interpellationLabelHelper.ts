@@ -2,7 +2,7 @@ import { graphql } from 'react-relay'
 import type { ProposalFormObjectType } from '~relay/ProposalFormAdminConfigurationForm_proposalForm.graphql'
 // We explicitly write the translation keys rather than doing it dynamically so as not to break the translation detection command.
 export const getProposalLabelByType = (projectType: string | null | undefined, label: string): string => {
-  if (projectType === 'project.types.interpellation') {
+  if (projectType === 'interpellation') {
     switch (label) {
       case 'add':
         return 'interpellation.add'
@@ -18,7 +18,7 @@ export const getProposalLabelByType = (projectType: string | null | undefined, l
   return `proposal.${label}`
 }
 export const getVotePageLabelByType = (projectType: string, label: string): string => {
-  if (projectType === 'project.types.interpellation') {
+  if (projectType === 'interpellation') {
     if (label === 'project.votes.title') {
       return 'project.supports.title'
     }
@@ -36,7 +36,7 @@ const ProposalFragment = {
     fragment interpellationLabelHelper_proposal on Proposal {
       project {
         type {
-          title
+          slug
         }
       }
       form {
@@ -51,7 +51,7 @@ type Proposal = {
     | {
         readonly type:
           | {
-              readonly title: string
+              readonly slug: string
             }
           | null
           | undefined
@@ -71,7 +71,7 @@ const StepFragment = {
       }
       project {
         type {
-          title
+          slug
         }
       }
     }
@@ -83,7 +83,7 @@ type ProposalStep = {
   } | null
   readonly project?: {
     readonly type?: {
-      readonly title: string
+      readonly slug: string
     } | null
   } | null
 }
@@ -91,7 +91,7 @@ export const isInterpellationContextFromProposal = (proposal: Proposal | null | 
   return !!(
     proposal?.project?.type &&
     proposal?.form.objectType === 'PROPOSAL' &&
-    proposal?.project.type.title === 'project.types.interpellation'
+    proposal?.project.type.slug === 'interpellation'
   )
 }
 export const isInterpellationContextFromStep = (step: ProposalStep): boolean => {
@@ -100,7 +100,7 @@ export const isInterpellationContextFromStep = (step: ProposalStep): boolean => 
     step.project.type &&
     step.form &&
     step.form.objectType === 'PROPOSAL' &&
-    step.project.type.title === 'project.types.interpellation'
+    step.project.type.slug === 'interpellation'
   )
 }
 export const isOpinionFormStep = (step: ProposalStep): boolean => {

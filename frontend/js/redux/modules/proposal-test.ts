@@ -47,14 +47,14 @@ describe('getDeleteProposalSuccessTranslationKey', () => {
     expect(
       getDeleteProposalSuccessTranslationKey({
         form: { objectType: 'PROJECT' },
-        project: { type: { title: 'project.types.participative-budget' } },
+        project: { type: { slug: 'participatory-budgeting' } },
       }),
     ).toBe('front.contribution.project.deleted-successfully')
 
     expect(
       getDeleteProposalSuccessTranslationKey({
         form: { objectType: 'PROPOSAL' },
-        project: { type: { title: 'project.types.interpellation' } },
+        project: { type: { slug: 'interpellation' } },
       }),
     ).toBe('interpellation.request.delete.success')
   })

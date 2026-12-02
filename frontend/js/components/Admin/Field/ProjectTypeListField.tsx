@@ -65,14 +65,11 @@ class ProjectTypeListField extends React.Component<Props, State> {
 
   renderOptions(): ProjectTypesOptions[] {
     const { projectTypes } = this.state
-    const { intl } = this.props
 
     if (projectTypes.length > 0) {
       return projectTypes.map(projectType => ({
         value: projectType.id,
-        label: intl.formatMessage({
-          id: projectType.title,
-        }),
+        label: projectType.title,
       }))
     }
 

@@ -1,6 +1,8 @@
 /* eslint-env jest */
 import * as React from 'react'
 import { shallow } from 'enzyme'
+import { QueryRenderer } from 'react-relay'
+import { getRequest } from 'relay-runtime'
 import { QuestionnaireStepPage } from './QuestionnaireStepPage'
 
 /**
@@ -9,18 +11,19 @@ import { QuestionnaireStepPage } from './QuestionnaireStepPage'
  * public DOM behavior.
  */
 describe('<QuestionnaireStepPage />', () => {
-  const defaultProps = {
-    initialQuestionnaireId: '1',
-    isAuthenticated: true,
-    dispatch: jest.fn(),
-  }
-  it('renders correctly', () => {
-    const wrapper = shallow(<QuestionnaireStepPage {...defaultProps} />)
-    expect(wrapper).toMatchSnapshot()
-  })
-  it('renders correctly when not authenticated', () => {
-    const props = { ...defaultProps, isAuthenticated: false }
-    const wrapper = shallow(<QuestionnaireStepPage {...props} />)
-    expect(wrapper).toMatchSnapshot()
+  it.each([true, false])('loads the questionnaire with isAuthenticated=%s', isAuthenticated => {
+    const renderer = shallow(
+      <QuestionnaireStepPage initialQuestionnaireId="1" isAuthenticated={isAuthenticated} dispatch={jest.fn()} />,
+    ).find(QueryRenderer)
+
+    expect(getRequest(renderer.prop('query')).params.name).toBe('QuestionnaireStepPageQuery')
+    expect(renderer.prop('fetchPolicy')).toBe('store-and-network')
+    expect(renderer.prop('variables')).toEqual({
+      id: '1',
+      isAuthenticated,
+      isNotAuthenticated: !isAuthenticated,
+      anonymousRepliesIds: [],
+      participantToken: undefined,
+    })
   })
 })

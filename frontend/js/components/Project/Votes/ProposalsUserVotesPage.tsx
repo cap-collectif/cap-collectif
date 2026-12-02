@@ -19,7 +19,7 @@ class ProposalsUserVotesPage extends React.Component<Props> {
           <h1 className="mb-0">
             <FormattedMessage
               id={
-                project.type ? getVotePageLabelByType(project.type.title, 'project.votes.title') : 'project.votes.title'
+                project.type ? getVotePageLabelByType(project.type.slug, 'project.votes.title') : 'project.votes.title'
               }
             />
           </h1>
@@ -35,7 +35,7 @@ class ProposalsUserVotesPage extends React.Component<Props> {
                 <FormattedMessage
                   id={
                     project.type
-                      ? getVotePageLabelByType(project.type.title, 'project.votes.no_active_step')
+                      ? getVotePageLabelByType(project.type.slug, 'project.votes.no_active_step')
                       : 'project.supports.no_active_step'
                   }
                 />
@@ -50,11 +50,9 @@ class ProposalsUserVotesPage extends React.Component<Props> {
 
 export default createFragmentContainer(ProposalsUserVotesPage, {
   project: graphql`
-    fragment ProposalsUserVotesPage_project on Project
-    @argumentDefinitions(token: { type: "String" })
-    {
+    fragment ProposalsUserVotesPage_project on Project @argumentDefinitions(token: { type: "String" }) {
       type {
-        title
+        slug
       }
       id
       votableSteps {
