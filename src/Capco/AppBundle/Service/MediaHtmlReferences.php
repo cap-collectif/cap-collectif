@@ -11,27 +11,27 @@ class MediaHtmlReferences
     public function __construct(private readonly MediaRepository $medias, private readonly ParameterBagInterface $parameters) {}
 
     /** @return list<Media> */
-    public function references(string $html): array
+    public function references(string $html, ?string $previousHtml = null): array
     {
         if (!str_contains($html, '<')) {
             return [];
         }
-        $document = new \DOMDocument();
-        $previous = libxml_use_internal_errors(true);
-
-        try {
-            $document->loadHTML('<?xml encoding="UTF-8">' . $html, \LIBXML_NONET);
-        } finally {
-            libxml_clear_errors();
-            libxml_use_internal_errors($previous);
+        $previousReferences = [];
+        if (null !== $previousHtml) {
+            foreach ($this->urls($previousHtml) as $reference => $url) {
+                $previousReferences[$reference] = ($previousReferences[$reference] ?? 0) + 1;
+            }
         }
+
         $found = [];
-        foreach ((new \DOMXPath($document))->query('//@src | //@href | //@srcset | //@poster') as $attribute) {
-            $urls = 'srcset' === $attribute->nodeName ? preg_split('~[\s,]+~', $attribute->nodeValue) : [$attribute->nodeValue];
-            foreach ($urls as $url) {
-                foreach ($this->resolve($url) as $media) {
-                    $found[$media->getId()] = $media;
-                }
+        foreach ($this->urls($html) as $reference => $url) {
+            if (($previousReferences[$reference] ?? 0) > 0) {
+                --$previousReferences[$reference];
+
+                continue;
+            }
+            foreach ($this->resolve($url) as $media) {
+                $found[$media->getId()] = $media;
             }
         }
 
@@ -57,6 +57,29 @@ class MediaHtmlReferences
 
             return $url;
         });
+    }
+
+    /** @return iterable<string, string> */
+    private function urls(string $html): iterable
+    {
+        if (!str_contains($html, '<')) {
+            return;
+        }
+        $document = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+
+        try {
+            $document->loadHTML('<?xml encoding="UTF-8">' . $html, \LIBXML_NONET);
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+        foreach ((new \DOMXPath($document))->query('//@src | //@href | //@srcset | //@poster') as $attribute) {
+            $urls = 'srcset' === $attribute->nodeName ? preg_split('~[\s,]+~', $attribute->nodeValue) : [$attribute->nodeValue];
+            foreach ($urls as $url) {
+                yield $attribute->ownerElement->tagName . ':' . $attribute->nodeName . ':' . $url => $url;
+            }
+        }
     }
 
     /** @return list<Media> */

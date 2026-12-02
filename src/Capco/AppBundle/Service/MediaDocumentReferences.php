@@ -11,11 +11,12 @@ class MediaDocumentReferences
     public function __construct(private readonly EntityManagerInterface $em, private readonly MediaHtmlReferences $html) {}
 
     /**
-     * @param null|list<string> $changedFields
+     * @param null|list<string>    $changedFields
+     * @param array<string, mixed> $previousValues
      *
      * @return array<string, list<Media>>
      */
-    public function references(object $entity, ?array $changedFields = null): array
+    public function references(object $entity, ?array $changedFields = null, array $previousValues = []): array
     {
         if ($entity instanceof Media) {
             return [];
@@ -27,18 +28,28 @@ class MediaDocumentReferences
                 continue;
             }
             $value = $metadata->getFieldValue($entity, $field);
-            $medias = $this->valueReferences($value);
+            $medias = $this->valueReferences($value, $previousValues[$field] ?? null);
             if ($medias) {
                 $result[$field] = $medias;
             }
         }
 
         foreach ($metadata->associationMappings as $field => $mapping) {
-            if (Media::class === $mapping['targetEntity'] && (null === $changedFields || \in_array($field, $changedFields, true))) {
-                $value = $metadata->getFieldValue($entity, $field);
-                $medias = $value instanceof Media ? [$value] : (is_iterable($value) ? [...$value] : []);
-                if ($medias) {
-                    $result[$field] = array_values(array_filter($medias, static fn ($media): bool => $media instanceof Media));
+            if (Media::class !== $mapping['targetEntity'] || (null !== $changedFields && !\in_array($field, $changedFields, true))) {
+                continue;
+            }
+            $value = $metadata->getFieldValue($entity, $field);
+            $previous = $previousValues[$field] ?? [];
+            $previousIds = [];
+            foreach ($previous instanceof Media ? [$previous] : (is_iterable($previous) ? $previous : []) as $media) {
+                if (!$media instanceof Media) {
+                    continue;
+                }
+                $previousIds[$media->getId()] = true;
+            }
+            foreach ($value instanceof Media ? [$value] : (is_iterable($value) ? $value : []) as $media) {
+                if ($media instanceof Media && !isset($previousIds[$media->getId()])) {
+                    $result[$field][] = $media;
                 }
             }
         }
@@ -147,15 +158,15 @@ class MediaDocumentReferences
     }
 
     /** @return list<Media> */
-    private function valueReferences(mixed $value): array
+    private function valueReferences(mixed $value, mixed $previous = null): array
     {
         if (\is_string($value)) {
-            return $this->html->references($value);
+            return $this->html->references($value, \is_string($previous) ? $previous : null);
         }
         $result = [];
         if (\is_array($value)) {
-            foreach ($value as $item) {
-                $result = [...$result, ...$this->valueReferences($item)];
+            foreach ($value as $key => $item) {
+                $result = [...$result, ...$this->valueReferences($item, \is_array($previous) ? ($previous[$key] ?? null) : null)];
             }
         }
 

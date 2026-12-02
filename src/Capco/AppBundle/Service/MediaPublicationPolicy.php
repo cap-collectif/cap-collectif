@@ -2,6 +2,7 @@
 
 namespace Capco\AppBundle\Service;
 
+use Capco\AppBundle\DBAL\Enum\EventReviewStatusType;
 use Capco\AppBundle\Entity\Event;
 use Capco\AppBundle\Entity\EventReview;
 use Capco\AppBundle\Entity\Page;
@@ -57,46 +58,22 @@ class MediaPublicationPolicy
         return \in_array($field, ['body', 'media', 'cover'], true) ? $visibility : null;
     }
 
-    /** @return iterable<object> */
-    public function descendants(object $parent): iterable
+    /**
+     * @param array<string, array{mixed, mixed}> $changes
+     *
+     * @return iterable<array{object, ?list<string>}>
+     */
+    public function publicationChecks(object $entity, array $changes, bool $isNew): iterable
     {
-        if ($parent instanceof EventReview) {
-            foreach ($this->em->getRepository(Event::class)->findBy(['review' => $parent]) as $event) {
-                yield $event;
-
-                yield from $this->descendants($event);
+        if ($isNew || $this->publicationChanged($entity, $changes)) {
+            yield [$entity, null];
+            foreach ($this->descendants($entity) as $descendant) {
+                yield [$descendant, null];
             }
-        }
-        if (method_exists($parent, 'getTranslations')) {
-            yield from $parent->getTranslations();
-        }
-        if ($parent instanceof ProjectAbstractStep && $parent->getStep()) {
-            yield $parent->getStep();
-
-            yield from $this->descendants($parent->getStep());
-        }
-        if ($parent instanceof Project) {
-            foreach ($parent->getSteps() as $link) {
-                yield $link->getStep();
-
-                yield from $this->descendants($link->getStep());
+        } elseif ($entity instanceof ProposalForm && true === ($changes['usingDescription'][1] ?? null)) {
+            foreach ($entity->getProposals() as $proposal) {
+                yield [$proposal, ['body']];
             }
-        } elseif ($parent instanceof CollectStep && $parent->getProposalForm()) {
-            yield from $this->descendants($parent->getProposalForm());
-        } elseif ($parent instanceof ProposalForm) {
-            foreach ($parent->getProposals() as $proposal) {
-                yield $proposal;
-
-                yield from $proposal->getResponses();
-            }
-        } elseif ($parent instanceof AbstractQuestion) {
-            yield from $parent->getResponses();
-        } elseif ($parent instanceof Proposal) {
-            yield from $parent->getResponses();
-        } elseif ($parent instanceof Selection && $parent->getProposal()) {
-            yield $parent->getProposal();
-
-            yield from $parent->getProposal()->getResponses();
         }
     }
 
@@ -139,5 +116,85 @@ class MediaPublicationPolicy
         }
 
         return null;
+    }
+
+    /** @param array<string, array{mixed, mixed}> $changes */
+    private function publicationChanged(object $entity, array $changes): bool
+    {
+        $fields = match (true) {
+            $entity instanceof Project => $entity->isPublic() ? ['visibility'] : [],
+            $entity instanceof Proposal => ['published', 'draft', 'trashedStatus', 'deletedAt', 'proposalForm'],
+            $entity instanceof ProposalForm => ['step'],
+            $entity instanceof ProjectAbstractStep => ['project', 'step'],
+            $entity instanceof CollectStep => $entity->isPrivate() ? ['isEnabled'] : ['isEnabled', 'private'],
+            $entity instanceof AbstractStep, $entity instanceof Page, $entity instanceof Theme => ['isEnabled'],
+            $entity instanceof Selection => ['proposal', 'selectionStep'],
+            $entity instanceof AbstractQuestion => ['private', 'hidden'],
+            $entity instanceof AbstractResponse => ['proposal', 'question', 'reply', 'analysis', 'proposalEvaluation'],
+            $entity instanceof Event => $entity->getReview() ? ['review'] : ['enabled', 'review'],
+            $entity instanceof EventReview => EventReviewStatusType::APPROVED === $entity->getStatus() ? ['status'] : [],
+            $entity instanceof Post => $entity->getIsPublished() ? ['isPublished', 'publishedAt'] : [],
+            $entity instanceof TranslationInterface => ['translatable'],
+            // Preserve conservative publication checks for content with unknown visibility.
+            default => [
+                'visibility', 'private', 'hidden', 'isEnabled', 'enabled', 'draft',
+                'publishedAt', 'isPublished', 'trashedAt', 'deletedAt', 'status',
+                'proposalForm', 'usingDescription', 'step', 'project', 'review',
+                'proposal', 'question', 'reply', 'analysis', 'proposalEvaluation',
+            ],
+        };
+
+        foreach (array_intersect_key($changes, array_fill_keys($fields, true)) as [$before, $after]) {
+            if ($before instanceof \DateTimeInterface && $after instanceof \DateTimeInterface && $before == $after) {
+                continue;
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /** @return iterable<object> */
+    private function descendants(object $parent): iterable
+    {
+        if ($parent instanceof EventReview) {
+            foreach ($this->em->getRepository(Event::class)->findBy(['review' => $parent]) as $event) {
+                yield $event;
+
+                yield from $this->descendants($event);
+            }
+        }
+        if (method_exists($parent, 'getTranslations')) {
+            yield from $parent->getTranslations();
+        }
+        if ($parent instanceof ProjectAbstractStep && $parent->getStep()) {
+            yield $parent->getStep();
+
+            yield from $this->descendants($parent->getStep());
+        }
+        if ($parent instanceof Project) {
+            foreach ($parent->getSteps() as $link) {
+                yield $link->getStep();
+
+                yield from $this->descendants($link->getStep());
+            }
+        } elseif ($parent instanceof CollectStep && $parent->getProposalForm()) {
+            yield from $this->descendants($parent->getProposalForm());
+        } elseif ($parent instanceof ProposalForm) {
+            foreach ($parent->getProposals() as $proposal) {
+                yield $proposal;
+
+                yield from $proposal->getResponses();
+            }
+        } elseif ($parent instanceof AbstractQuestion) {
+            yield from $parent->getResponses();
+        } elseif ($parent instanceof Proposal) {
+            yield from $parent->getResponses();
+        } elseif ($parent instanceof Selection && $parent->getProposal()?->isPrivate()) {
+            yield $parent->getProposal();
+
+            yield from $parent->getProposal()->getResponses();
+        }
     }
 }

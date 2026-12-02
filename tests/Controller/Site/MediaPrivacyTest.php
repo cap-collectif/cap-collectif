@@ -6,12 +6,14 @@ use Application\Migrations\Version20261009120000;
 use Application\Migrations\Version20261009180000;
 use Capco\AppBundle\DBAL\Enum\EventReviewStatusType;
 use Capco\AppBundle\Entity\District\GlobalDistrict;
+use Capco\AppBundle\Entity\District\ProjectDistrictPositioner;
 use Capco\AppBundle\Entity\Event;
 use Capco\AppBundle\Entity\EventReview;
 use Capco\AppBundle\Entity\Media;
 use Capco\AppBundle\Entity\Page;
 use Capco\AppBundle\Entity\Post;
 use Capco\AppBundle\Entity\Project;
+use Capco\AppBundle\Entity\ProjectAuthor;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalAnalysis;
 use Capco\AppBundle\Entity\ProposalAnalyst;
@@ -24,7 +26,12 @@ use Capco\AppBundle\Entity\Questions\SimpleQuestion;
 use Capco\AppBundle\Entity\Reply;
 use Capco\AppBundle\Entity\Responses\MediaResponse;
 use Capco\AppBundle\Entity\Responses\ValueResponse;
+use Capco\AppBundle\Entity\Status;
 use Capco\AppBundle\Entity\Steps\QuestionnaireStep;
+use Capco\AppBundle\Entity\Theme;
+use Capco\AppBundle\Enum\ProjectVisibilityMode;
+use Capco\AppBundle\Enum\StatusColor;
+use Capco\AppBundle\Enum\VoteType;
 use Capco\Tests\IdentityWebTestCase;
 use Capco\UserBundle\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -632,6 +639,219 @@ final class MediaPrivacyTest extends IdentityWebTestCase
         self::assertSame('1', $this->em->find(Media::class, $media->getId())->getMetadataValue('private_attachment'));
     }
 
+    /** @dataProvider projectPublicationScenarios */
+    public function testProjectSaveOnlyRechecksProposalMediaWhenPublishing(bool $publishing, bool $addDistrict): void
+    {
+        $admin = $this->account()->addRole('ROLE_ADMIN');
+        $media = $this->media();
+        $form = $this->em->find(ProposalForm::class, 'proposalForm4');
+        $step = $form->getStep()->setPrivate(false)->setIsEnabled(true);
+        $project = $step->getProject();
+        $initialVisibility = $publishing ? ProjectVisibilityMode::VISIBILITY_ADMIN : ProjectVisibilityMode::VISIBILITY_PUBLIC;
+        $project->setVisibility($initialVisibility);
+
+        $districtId = 'globalDistrict3';
+        $district = $this->em->find(GlobalDistrict::class, $districtId);
+        $positioner = (new ProjectDistrictPositioner())->setProject($project)->setDistrict($district)->setPosition(1);
+        $author = (new ProjectAuthor())->setAuthor($admin)->setProject($project);
+        $proposal = (new Proposal())->setTitle('Proposal with a shared image')->setProposalForm($form)->setAuthor($admin)->setDraft(false)->setPublishedAt(new \DateTime('-1 day'))->setMedia($media);
+        $this->em->persist($positioner);
+        $this->em->persist($author);
+        $this->em->persist($proposal);
+        $this->em->flush();
+        $this->attachment($admin, $media);
+
+        $projectId = $project->getId();
+        $proposalId = $proposal->getId();
+        $mediaId = $media->getId();
+        $districtIds = $addDistrict ? [$districtId, 'globalDistrict4'] : [$districtId];
+        $oldTitle = $project->getTitle();
+        $newTitle = 'Updated project settings';
+        $input = [
+            'projectId' => GlobalId::toGlobalId('Project', $projectId),
+            'title' => $newTitle,
+            'authors' => [GlobalId::toGlobalId('User', $admin->getId())],
+            'districts' => array_map(static fn (string $id) => GlobalId::toGlobalId('District', $id), $districtIds),
+            'themes' => array_map(static fn ($theme) => $theme->getId(), [...$project->getThemes()]),
+            'visibility' => 'PUBLIC',
+            'publishedAt' => $project->getPublishedAt()->format('Y-m-d H:i:s'),
+            'steps' => array_map(static fn ($step) => $step->getId(), $project->getRealSteps()),
+            'isProposalStepSplitViewEnabled' => $project->getIsProposalStepSplitViewEnabled(),
+            'isExternal' => false,
+            'opinionCanBeFollowed' => $project->isOpinionCanBeFollowed(),
+            'archived' => false,
+        ];
+        $this->em->clear();
+        $this->login($admin->getEmail());
+        $result = $this->graphResponse('mutation($input:UpdateNewProjectInput!){updateNewProject(input:$input){project{title}}}', ['input' => $input]);
+
+        if ($publishing) {
+            self::assertSame('MEDIA_REUSE_DENIED', $result['errors'][0]['extensions']['code']);
+            self::assertSame('media', $result['errors'][0]['extensions']['field']);
+            self::assertSame($media->getProviderReference(), $result['errors'][0]['extensions']['mediaReference']);
+        } else {
+            self::assertArrayNotHasKey('errors', $result, $result['errors'][0]['message'] ?? '');
+            self::assertSame($newTitle, $result['data']['updateNewProject']['project']['title']);
+        }
+
+        $this->em->clear();
+        $savedProject = $this->em->find(Project::class, $projectId);
+        self::assertSame($initialVisibility, $savedProject->getVisibility());
+        self::assertSame($publishing ? $oldTitle : $newTitle, $savedProject->getTitle());
+        self::assertSame($districtIds, $savedProject->getProjectDistrictPositionersIds());
+        self::assertSame($mediaId, $this->em->find(Proposal::class, $proposalId)->getMedia()?->getId());
+    }
+
+    /** @return iterable<string, array{bool, bool}> */
+    public static function projectPublicationScenarios(): iterable
+    {
+        yield 'resubmit the existing district' => [false, false];
+
+        yield 'add a district to a public project' => [false, true];
+
+        yield 'make a restricted project public' => [true, false];
+    }
+
+    public function testRoutineProposalActionsAcceptAnExistingPrivateIllustration(): void
+    {
+        $admin = $this->account()->addRole('ROLE_ADMIN');
+        $proposal = $this->proposalWithHistoricalPrivateIllustration($this->account());
+        $step = $proposal->getStep();
+        $status = (new Status())->setName('Reviewed')->setStep($step)->setColor(StatusColor::NORMAL);
+        $status->setPosition(1);
+        $this->em->persist($status);
+        $this->em->flush();
+        $proposalId = GlobalId::toGlobalId('Proposal', $proposal->getId());
+        $this->login($admin->getEmail());
+
+        $follow = $this->graphql('mutation($input:FollowProposalInput!){followProposal(input:$input){proposal{id}}}', ['input' => ['proposalId' => $proposalId, 'notifiedOf' => 'MINIMAL']]);
+        self::assertSame($proposalId, $follow['followProposal']['proposal']['id']);
+
+        $report = $this->graphql('mutation($input:ReportInput!){report(input:$input){report{type}}}', ['input' => ['reportableId' => $proposalId, 'type' => 'SPAM', 'body' => 'Please review this proposal.']]);
+        self::assertSame('SPAM', $report['report']['report']['type']);
+
+        $vote = $this->graphql('mutation($input:AddProposalVoteInput!){addProposalVote(input:$input){vote{id} errorCode}}', ['input' => ['proposalId' => $proposalId, 'stepId' => GlobalId::toGlobalId('CollectStep', $step->getId())]]);
+        self::assertNull($vote['addProposalVote']['errorCode']);
+        self::assertNotEmpty($vote['addProposalVote']['vote']['id']);
+
+        $updated = $this->graphql('mutation($input:ApplyProposalStatusInput!){applyProposalStatus(input:$input){error status{id}}}', ['input' => ['proposalIds' => [$proposalId], 'statusId' => $status->getId()]]);
+        self::assertNull($updated['applyProposalStatus']['error']);
+        self::assertSame($status->getId(), $updated['applyProposalStatus']['status']['id']);
+
+        $question = 'A new question for future proposals';
+        $form = $this->graphql('mutation($input:UpdateProposalFormInput!){updateProposalForm(input:$input){proposalForm{questions{title}}}}', ['input' => [
+            'proposalFormId' => $proposal->getProposalForm()->getId(),
+            'questions' => [['question' => ['title' => $question, 'type' => 'text', 'private' => false, 'required' => false]]],
+        ]]);
+        self::assertContains(['title' => $question], $form['updateProposalForm']['proposalForm']['questions']);
+    }
+
+    public function testSelectionRejectsAnExistingPrivateIllustrationWhenItMakesAProposalVisible(): void
+    {
+        $admin = $this->account()->addRole('ROLE_ADMIN');
+        $proposal = $this->proposalWithHistoricalPrivateIllustration($admin, true);
+        $id = $proposal->getId();
+        $this->login($admin->getEmail());
+        $result = $this->graphResponse('mutation($input:AddProposalsToStepsInput!){addProposalsToSteps(input:$input){error}}', ['input' => [
+            'proposalIds' => [GlobalId::toGlobalId('Proposal', $id)],
+            'stepIds' => [GlobalId::toGlobalId('SelectionStep', 'selectionstep1')],
+        ]]);
+
+        self::assertSame('MEDIA_REUSE_DENIED', $result['errors'][0]['extensions']['code']);
+        self::assertSame('body', $result['errors'][0]['extensions']['field']);
+        $this->em->clear();
+        self::assertFalse($this->em->find(Proposal::class, $id)->isSelected());
+    }
+
+    public function testChangingProposalTextChecksOnlyNewMediaReferences(): void
+    {
+        $author = $this->account();
+        $proposal = $this->proposalWithHistoricalPrivateIllustration($author);
+        $id = $proposal->getId();
+        $image = $proposal->getBody();
+        $this->login($author->getEmail());
+        $query = 'mutation($input:ChangeProposalContentInput!){changeProposalContent(input:$input){proposal{id}}}';
+        $input = ['id' => GlobalId::toGlobalId('Proposal', $id), 'title' => $proposal->getTitle(), 'draft' => false];
+        $updatedBody = '<p>Edited text</p>' . $image;
+        $this->graphql($query, ['input' => $input + ['body' => $updatedBody]]);
+        $this->em->clear();
+        $savedBody = $this->em->find(Proposal::class, $id)->getBody();
+        self::assertStringContainsString('Edited text', $savedBody);
+
+        $result = $this->graphResponse($query, ['input' => $input + ['body' => $updatedBody . $image]]);
+        self::assertSame('MEDIA_REUSE_DENIED', $result['errors'][0]['extensions']['code']);
+        self::assertSame('body', $result['errors'][0]['extensions']['field']);
+        $this->em->clear();
+        self::assertSame($savedBody, $this->em->find(Proposal::class, $id)->getBody());
+    }
+
+    public function testChangingArticleThemesAcceptsAnExistingPrivateCover(): void
+    {
+        $admin = $this->account()->addRole('ROLE_ADMIN');
+        $post = $this->em->getRepository(Post::class)->findOneBy([]);
+        $theme = $this->em->find(Theme::class, 'theme4');
+        $post->removeTheme($theme);
+        $cover = $this->media();
+        $post->setMedia($cover)->setIsPublished(true)->setPublishedAt(new \DateTime('yesterday'));
+        $this->em->flush();
+        $this->attachment($admin, $cover);
+        $id = $post->getId();
+        $this->login($admin->getEmail());
+
+        $this->graphql('mutation($input:UpdatePostInput!){updatePost(input:$input){post{id}}}', ['input' => [
+            'id' => GlobalId::toGlobalId('Post', $id),
+            'authors' => [GlobalId::toGlobalId('User', $admin->getId())],
+            'translations' => [['locale' => 'FR_FR', 'title' => $post->getTitle(), 'body' => $post->getBody()]],
+            'publishedAt' => $post->getPublishedAt()->format('Y-m-d H:i:s'),
+            'isPublished' => true,
+            'displayedOnBlog' => true,
+            'commentable' => false,
+            'projects' => [],
+            'proposals' => [],
+            'themes' => [$theme->getId()],
+        ]]);
+
+        $this->em->clear();
+        $updated = $this->em->find(Post::class, $id);
+        self::assertSame([$theme->getId()], $updated->getThemes()->map(static fn (Theme $item) => $item->getId())->getValues());
+        self::assertSame($cover->getId(), $updated->getMedia()?->getId());
+    }
+
+    public function testPublicProposalAnswerChecksNewAttachmentsInAReplacedCollection(): void
+    {
+        $admin = $this->account()->addRole('ROLE_ADMIN');
+        $proposal = $this->proposalWithHistoricalPrivateIllustration($admin);
+        $legacy = $this->media();
+        $public = $this->media();
+        $forbidden = [...$this->attachment($admin)->getMedias()][0];
+        $form = $proposal->getProposalForm();
+        $question = (new MediaQuestion())->setTitle('Public files');
+        $link = (new QuestionnaireAbstractQuestion())->setQuestion($question)->setProposalForm($form)->setPosition(999);
+        $form->addQuestion($link);
+        $response = (new MediaResponse())->setQuestion($question)->addMedia($legacy);
+        $proposal->addResponse($response);
+        foreach ([$question, $link, $response] as $entity) {
+            $this->em->persist($entity);
+        }
+        $this->em->flush();
+        $this->attachment($admin, $legacy);
+        $this->login($admin->getEmail());
+
+        $query = 'mutation($input:ChangeProposalContentInput!){changeProposalContent(input:$input){proposal{id}}}';
+        $input = ['id' => GlobalId::toGlobalId('Proposal', $proposal->getId()), 'title' => $proposal->getTitle(), 'draft' => false];
+        $responseInput = ['question' => GlobalId::toGlobalId('Question', $question->getId()), 'medias' => [$legacy->getId(), $public->getId()]];
+        $this->graphql($query, ['input' => $input + ['responses' => [$responseInput]]]);
+
+        $responseInput['medias'][] = $forbidden->getId();
+        $result = $this->graphResponse($query, ['input' => $input + ['responses' => [$responseInput]]]);
+        self::assertSame('MEDIA_REUSE_DENIED', $result['errors'][0]['extensions']['code']);
+        self::assertSame('medias', $result['errors'][0]['extensions']['field']);
+        self::assertSame($forbidden->getProviderReference(), $result['errors'][0]['extensions']['mediaReference']);
+        $this->em->clear();
+        $saved = $this->em->find(MediaResponse::class, $response->getId());
+        self::assertEqualsCanonicalizing([$legacy->getId(), $public->getId()], array_map(static fn (Media $media) => $media->getId(), [...$saved->getMedias()]));
+    }
+
     /** @dataProvider privatePublicHtml */
     public function testPublicProposalRejectsPrivateWysiwygWithoutPersistingIt(string $markup, bool $draft): void
     {
@@ -1009,6 +1229,23 @@ final class MediaPrivacyTest extends IdentityWebTestCase
         yield 'anonymous' => ['anonymous', 403];
 
         yield 'other user' => ['other', 403];
+    }
+
+    private function proposalWithHistoricalPrivateIllustration(User $author, bool $privateStep = false): Proposal
+    {
+        $media = $this->media();
+        $form = $this->em->find(ProposalForm::class, 'proposalForm4');
+        $form->setUsingDescription(true);
+        $step = $form->getStep()->setPrivate($privateStep)->setIsEnabled(true)->setEndAt(new \DateTime('+1 year'));
+        $step->setVoteType(VoteType::SIMPLE);
+        $step->getProject()->setVisibility(ProjectVisibilityMode::VISIBILITY_PUBLIC);
+        $proposal = (new Proposal())->setTitle('Proposal with a shared image')->setProposalForm($form)->setAuthor($author)->setDraft(false)->setPublishedAt(new \DateTime('-1 day'))->setMedia($media);
+        $proposal->setBody('<img src="/media/default/0001/01/' . $media->getProviderReference() . '">');
+        $this->em->persist($proposal);
+        $this->em->flush();
+        $this->attachment($author, $media);
+
+        return $proposal;
     }
 
     private function attachment(User $owner, ?Media $media = null): MediaResponse
