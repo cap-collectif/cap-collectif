@@ -1,6 +1,5 @@
 'use client'
 
-import { useAppContext } from '@components/BackOffice/AppProvider/App.context'
 import PageHeading from '@components/FrontOffice/PageHeading/PageHeading'
 import ProjectListSection from '@components/FrontOffice/Sections/ProjectList/ProjectListSection'
 import { FC, Suspense, useEffect } from 'react'
@@ -101,15 +100,13 @@ export const ProjectsRender: FC<{ pagination?: number }> = ({ pagination }) => {
 }
 
 export const Projects: FC<Props> = ({ title, body, customCode, pagination }) => {
-  const { siteColors } = useAppContext()
-
   useEffect(() => {
     evalCustomCode(customCode)
   }, [customCode])
 
   return (
     <>
-      <GlobalFrontOfficeCKEDITORStyles {...siteColors} />
+      <GlobalFrontOfficeCKEDITORStyles />
       <PageHeading title={title} subtitle={body} />
       <Suspense fallback={<Spinner m="auto" my="10rem" />}>
         <ProjectsRender pagination={pagination} />

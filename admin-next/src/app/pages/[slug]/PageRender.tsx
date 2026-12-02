@@ -1,7 +1,6 @@
 'use client'
 
 import { Box } from '@cap-collectif/ui'
-import { useAppContext } from '@components/BackOffice/AppProvider/App.context'
 import PageHeading from '@components/FrontOffice/PageHeading/PageHeading'
 import WYSIWYGRender from '@shared/form/WYSIWYGRender'
 import { pxToRem } from '@shared/utils/pxToRem'
@@ -16,15 +15,13 @@ type Props = {
 }
 
 export const PageRender: FC<Props> = ({ title, body, customCode }) => {
-  const { siteColors } = useAppContext()
-
   useEffect(() => {
     evalCustomCode(customCode)
   }, [customCode])
 
   return (
     <>
-      <GlobalFrontOfficeCKEDITORStyles {...siteColors} />
+      <GlobalFrontOfficeCKEDITORStyles />
       <PageHeading title={title} />
       <Box
         maxWidth={pxToRem(1280)}

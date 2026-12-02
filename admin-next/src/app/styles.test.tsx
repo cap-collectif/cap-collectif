@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { ServerStyleSheet } from 'styled-components'
 import WYSIWYGRender from '@shared/form/WYSIWYGRender'
 import { getTheme } from '@shared/navbar/NavBar.utils'
-import { GlobalFrontOfficeCKEDITORStyles } from './styles'
+import { GlobalFrontOfficeCKEDITORStyles, GlobalFrontOfficeStyles } from './styles'
 
 /**
  * @jest-status compliant
@@ -24,7 +24,7 @@ describe('Front office rich text table borders', () => {
   ])('renders %s borders', (_name, tableAttributes, cellAttributes, expectedWidth) => {
     const sheet = new ServerStyleSheet()
     try {
-      renderToStaticMarkup(sheet.collectStyles(<GlobalFrontOfficeCKEDITORStyles {...getTheme([])} />))
+      renderToStaticMarkup(sheet.collectStyles(<GlobalFrontOfficeCKEDITORStyles />))
       render(
         <>
           {/* Match the UI reset used by the front office. */}
@@ -44,4 +44,39 @@ describe('Front office rich text table borders', () => {
       sheet.seal()
     }
   })
+})
+
+/**
+ * @jest-status compliant
+ * @jest-reason Checks the computed button styles on an authored link in front office rich text.
+ */
+it('renders an outlined primary button in front office rich text', () => {
+  const sheet = new ServerStyleSheet()
+  try {
+    renderToStaticMarkup(
+      sheet.collectStyles(
+        <GlobalFrontOfficeStyles
+          {...getTheme([])}
+          bodyFonts="sans-serif"
+          titleFonts="sans-serif"
+          heroBodyFonts="sans-serif"
+          heroTitleFonts="sans-serif"
+        />,
+      ),
+    )
+    render(
+      <>
+        {sheet.getStyleElement()}
+        <WYSIWYGRender value='<p><a class="btn btn-primary btn--outline" href="/projects">Participer</a></p>' />
+      </>,
+    )
+
+    const link = screen.getByRole('link', { name: 'Participer' })
+    expect(link.getAttribute('href')).toBe('/projects')
+    const style = getComputedStyle(link)
+    expect(style.borderTopStyle).toBe('solid')
+    expect(style.paddingLeft).toBe('12px')
+  } finally {
+    sheet.seal()
+  }
 })

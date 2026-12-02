@@ -13,6 +13,10 @@ export const GlobalFrontOfficeStyles = createGlobalStyle<
     h5Color,
     linkColor,
     linkHoverColor,
+    primaryColor,
+    primaryLabel,
+    primaryTransparentColor,
+    primaryHoverColor,
     footerBottomBackgroundColor,
     bodyFonts,
     titleFonts,
@@ -76,6 +80,70 @@ export const GlobalFrontOfficeStyles = createGlobalStyle<
         color: ${linkHoverColor};
         text-decoration: underline;
         cursor: pointer;
+      }
+    }
+
+    .wysiwyg-render {
+      .btn {
+        display: inline-block;
+        margin-bottom: 0;
+        font-weight: 400;
+        text-align: center;
+        white-space: normal;
+        vertical-align: middle;
+        touch-action: manipulation;
+        cursor: pointer;
+        background-image: none;
+        border: 1px solid transparent;
+        padding: 6px 12px;
+        font-size: 14px;
+        line-height: 1.428571429;
+        border-radius: 4px;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+      }
+
+      .btn-lg {
+        padding: 10px 16px;
+        font-size: 18px;
+        line-height: 1.3333333;
+        border-radius: 6px;
+      }
+
+      .btn-sm {
+        padding: 5px 10px;
+        font-size: 12px;
+        line-height: 1.5;
+        border-radius: 3px;
+      }
+
+      .btn-xs {
+        padding: 1px 5px;
+        font-size: 12px;
+        line-height: 1.5;
+        border-radius: 3px;
+      }
+
+      .btn-primary,
+      .btn-primary:hover {
+        text-decoration: none;
+        color: ${primaryLabel};
+        background-color: ${primaryColor};
+        border-color: ${primaryColor};
+      }
+
+      .btn--outline.btn-primary {
+        color: ${primaryTransparentColor};
+        background-color: transparent;
+        border-color: ${primaryTransparentColor};
+      }
+
+      .btn--outline.btn-primary:hover {
+        color: ${primaryHoverColor};
+        background-color: ${primaryTransparentColor};
+        border-color: ${primaryHoverColor};
       }
     }
 
@@ -243,8 +311,8 @@ export const LeafletStyles = createGlobalStyle`
  * Contient le strict minimum pour que les boutons et les grilles de boostraps fonctionnent encore
  * À n'utiliser que dans les pages ou c'est nécessaire
  */
-export const GlobalFrontOfficeCKEDITORStyles = createGlobalStyle<GlobalTheme>`
-  ${({ primaryColor, primaryLabel, primaryTransparentColor, primaryHoverColor }) => css`
+export const GlobalFrontOfficeCKEDITORStyles = createGlobalStyle`
+  ${() => css`
     .old-editor {
       font-size: ${16 / 14}rem;
     }
@@ -311,68 +379,6 @@ export const GlobalFrontOfficeCKEDITORStyles = createGlobalStyle<GlobalTheme>`
         margin-bottom: 30px;
       }
     }
-    .btn {
-      display: inline-block;
-      margin-bottom: 0;
-      font-weight: 400;
-      text-align: center;
-      white-space: normal;
-      vertical-align: middle;
-      touch-action: manipulation;
-      cursor: pointer;
-      background-image: none;
-      border: 1px solid transparent;
-      padding: 6px 12px;
-      font-size: 14px;
-      line-height: 1.428571429;
-      border-radius: 4px;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-    }
-
-    .btn-lg {
-      padding: 10px 16px;
-      font-size: 18px;
-      line-height: 1.3333333;
-      border-radius: 6px;
-    }
-
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 12px;
-      line-height: 1.5;
-      border-radius: 3px;
-    }
-
-    .btn-xs {
-      padding: 1px 5px;
-      font-size: 12px;
-      line-height: 1.5;
-      border-radius: 3px;
-    }
-
-    .btn-primary,
-    .btn-primary:hover {
-      text-decoration: none;
-      color: ${primaryLabel};
-      background-color: ${primaryColor};
-      border-color: ${primaryColor};
-    }
-
-    .btn--outline.btn-primary {
-      color: ${primaryTransparentColor};
-      background-color: transparent;
-      border-color: ${primaryTransparentColor};
-    }
-
-    .btn--outline.btn-primary:hover {
-      color: ${primaryHoverColor};
-      background-color: ${primaryTransparentColor};
-      border-color: ${primaryHoverColor};
-    }
-
     .old-editor .container {
       margin-right: auto;
       margin-left: auto;
