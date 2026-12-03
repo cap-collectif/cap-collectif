@@ -1,4 +1,5 @@
 import useFeatureFlag from '@shared/hooks/useFeatureFlag'
+import ProjectHeaderIdf from '@shared/projectFrise/ProjectHeaderIdf'
 import ProjectStepTabs from '@shared/projectFrise/ProjectStepTabs'
 import * as React from 'react'
 import { useSelector } from 'react-redux'
@@ -8,7 +9,6 @@ import ProjectRestrictedAccessFragment from '~/components/Project/Page/ProjectRe
 import ProjectArchivedTag from '~/components/Project/ProjectArchivedTag'
 import ProjectHeaderBlocks from '~/components/Project/ProjectHeaderBlocks'
 import ProjectHeaderDistrictsList from '~/components/Project/ProjectHeaderDistrictsList'
-import ProjectHeaderIdf from '~/components/Project/ProjectHeaderIdf'
 import ProjectHeaderShareButtons from '~/components/Project/ProjectHeaderShareButtons'
 import ProjectHeaderThemeList from '~/components/Project/ProjectHeaderThemeList'
 import htmlDecode from '~/components/Utils/htmlDecode'

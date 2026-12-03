@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import { useFragment } from 'react-relay'
+import useFeatureFlag from '@shared/hooks/useFeatureFlag'
 import VoteStepProjectHero from './VoteStepProjectHero'
 
 const formatMessage = jest.fn(({ id }) => id)
@@ -41,13 +42,17 @@ jest.mock('@components/FrontOffice/SocialNetworks/ShareButtons', () => ({ url, t
 jest.mock('@shared/projectFrise/ProjectStepTabs', () => () => <div data-testid="project-step-tabs" />)
 jest.mock('@shared/projectFrise/SVG/Play', () => () => null)
 jest.mock('@shared/ui/Image', () => ({ getSrcSet: url => ({ src: url }) }))
-jest.mock('@shared/hooks/useFeatureFlag', () => () => false)
+jest.mock('@shared/hooks/useFeatureFlag', () => jest.fn())
 jest.mock('@shared/hooks/useIsMobile', () => () => false)
 jest.mock('@shared/sections/carrousel/DefaultProjectImage', () => () => <div data-testid="default-cover" />)
 jest.mock('./VoteStepProjectHeroStats', () => () => <div data-testid="hero-stats" />)
 
 const project = {
   title: 'Projet &amp; citoyen',
+  hasParticipativeStep: true,
+  isVotesCounterDisplayable: true,
+  votes: { totalCount: 1234 },
+  paperVotesTotalCount: 5,
   url: '/project/projet-citoyen',
   cover: { url: 'https://example.test/cover.jpg', name: 'Cover' },
   video: null,
@@ -60,17 +65,24 @@ const project = {
 }
 
 const renderHero = (projectData: typeof project | null) => {
-  ;(useFragment as jest.Mock).mockReturnValue({
-    id: 'step-id',
-    state: 'OPENED',
-    timeRange: { startAt: null, endAt: null },
-    project: projectData,
-  })
+  jest.mocked(useFragment).mockImplementation((_, key) =>
+    key === projectData
+      ? projectData
+      : {
+          id: 'step-id',
+          state: 'OPENED',
+          timeRange: { startAt: null, endAt: null },
+          project: projectData,
+        },
+  )
   return render(<VoteStepProjectHero step={{} as any} />)
 }
 
 describe('VoteStepProjectHero', () => {
-  beforeEach(() => jest.clearAllMocks())
+  beforeEach(() => {
+    jest.clearAllMocks()
+    jest.mocked(useFeatureFlag).mockReturnValue(false)
+  })
 
   it('does not render when the step has no project', () => {
     const { container } = renderHero(null)
@@ -95,6 +107,17 @@ describe('VoteStepProjectHero', () => {
 
     expect(screen.getByTestId('default-cover')).toBeTruthy()
     expect(screen.getByText('global-archived')).toBeTruthy()
+  })
+
+  it('shows the IDF banner and hides the project step tabs when the flag is enabled', () => {
+    jest.mocked(useFeatureFlag).mockImplementation(flag => flag === 'idf_project_header')
+
+    renderHero(project)
+
+    expect(screen.getByRole('heading', { name: 'Projet & citoyen' })).toBeTruthy()
+    expect(screen.getAllByRole('link', { name: 'Accueil' })[0].getAttribute('href')).toBe('/')
+    expect(screen.getByText('1 239')).toBeTruthy()
+    expect(screen.queryByTestId('project-step-tabs')).toBeNull()
   })
 
   it('shows restricted access instead of the archived status for non-public projects', () => {

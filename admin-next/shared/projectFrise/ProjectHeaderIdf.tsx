@@ -2,9 +2,9 @@ import { Box, CapUIFontSize, CapUIIcon, CapUIIconSize, Flex, Icon, Text } from '
 import * as React from 'react'
 import { useIntl } from 'react-intl'
 import { graphql, useFragment } from 'react-relay'
-import htmlDecode from '~/components/Utils/htmlDecode'
-import { formatBigNumber } from '~/utils/bigNumberFormatter'
-import type { ProjectHeaderIdf_project$key } from '~relay/ProjectHeaderIdf_project.graphql'
+import htmlDecode from '@shared/utils/htmlDecode'
+import { formatBigNumber } from '../../utils/format-number'
+import type { ProjectHeaderIdf_project$key } from '@relay/ProjectHeaderIdf_project.graphql'
 
 const LINKS = [
   { id: 'projectHeaderIdfLink-home', label: 'Accueil', href: '/' },
@@ -33,6 +33,7 @@ type Props = {
   readonly project: ProjectHeaderIdf_project$key | null
   readonly title: string | null | undefined
   readonly showCounters?: boolean
+  readonly backgroundColor?: string
 }
 
 const Counter = ({ label, value }: { label: string; value: number }) => (
@@ -46,7 +47,12 @@ const Counter = ({ label, value }: { label: string; value: number }) => (
   </Flex>
 )
 
-const ProjectHeaderIdf = ({ project, title, showCounters = true }: Props): JSX.Element => {
+const ProjectHeaderIdf = ({
+  project,
+  title,
+  showCounters = true,
+  backgroundColor = 'transparent',
+}: Props): JSX.Element => {
   const intl = useIntl()
   const [isMenuOpen, setIsMenuOpen] = React.useState(false)
   const data = useFragment(FRAGMENT, project)
@@ -65,6 +71,8 @@ const ProjectHeaderIdf = ({ project, title, showCounters = true }: Props): JSX.E
 
   // used to make the header take up all the page width and not just the container width
   React.useEffect(() => {
+    if (backgroundColor !== 'transparent') return
+
     const header = document.querySelector('.projectHeaderIdf')
     if (!header) {
       return
@@ -82,7 +90,7 @@ const ProjectHeaderIdf = ({ project, title, showCounters = true }: Props): JSX.E
       container.classList.remove('container-fluid')
       container.classList.add('container')
     }
-  }, [])
+  }, [backgroundColor])
 
   const renderLinkItems = (idSuffix = '') =>
     LINKS.map(link => (
@@ -111,7 +119,7 @@ const ProjectHeaderIdf = ({ project, title, showCounters = true }: Props): JSX.E
       alignItems={['flex-start', 'center']}
       justifyContent="space-between"
       width="100%"
-      bg={'transparent'}
+      bg={backgroundColor}
       color="white"
       paddingY={[6, 4]}
       paddingX={[4, 8]}

@@ -26,6 +26,7 @@ import type {
 } from '@relay/VoteStepProjectHero_proposalStep.graphql'
 import { useAppContext } from '@components/BackOffice/AppProvider/App.context'
 import ShareButtons from '@components/FrontOffice/SocialNetworks/ShareButtons'
+import ProjectHeaderIdf from '@shared/projectFrise/ProjectHeaderIdf'
 import ProjectStepTabs from '@shared/projectFrise/ProjectStepTabs'
 import Play from '@shared/projectFrise/SVG/Play'
 import { getSrcSet } from '@shared/ui/Image'
@@ -50,6 +51,7 @@ const FRAGMENT = graphql`
     id
     project {
       title
+      hasParticipativeStep
       url
       adminAlphaUrl
       video
@@ -104,6 +106,7 @@ const FRAGMENT = graphql`
           }
         }
       }
+      ...ProjectHeaderIdf_project
       ...ProjectStepTabs_project
       ...VoteStepProjectHeroStats_project
     }
@@ -194,6 +197,7 @@ const VoteStepProjectHero: React.FC<Props> = ({ step: stepKey }) => {
   const intl = useIntl()
   const isMobile = useIsMobile()
   const profiles = useFeatureFlag('profiles')
+  const isIdfProjectHeader = useFeatureFlag('idf_project_header')
   const { siteColors } = useAppContext()
   const primaryColor = siteColors?.primaryColor || '#546E7A'
   const linkColor = siteColors?.linkColor || 'inherit'
@@ -205,6 +209,17 @@ const VoteStepProjectHero: React.FC<Props> = ({ step: stepKey }) => {
   const closeModal = () => setOpenedModal(null)
 
   if (!project) return null
+
+  if (isIdfProjectHeader) {
+    return (
+      <ProjectHeaderIdf
+        project={project}
+        title={project.title}
+        showCounters={project.hasParticipativeStep}
+        backgroundColor={primaryColor}
+      />
+    )
+  }
 
   const firstAuthor = project.authors?.[0]
   const showFirstAuthorProfileLink = !!firstAuthor?.url && (profiles || firstAuthor?.__typename === 'Organization')
