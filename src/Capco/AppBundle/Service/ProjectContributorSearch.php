@@ -788,7 +788,7 @@ class ProjectContributorSearch
     private function getUserOpinionVersionVoteSQL(): string
     {
         return <<<'SQL'
-            SELECT
+            SELECT STRAIGHT_JOIN
                 0 AS source_priority,
                 'user' AS contributor_type,
                 u.id AS contributor_id,
@@ -894,7 +894,7 @@ class ProjectContributorSearch
     private function getUserSourceVoteSQL(): string
     {
         return <<<'SQL'
-            SELECT
+            SELECT STRAIGHT_JOIN
                 0 AS source_priority,
                 'user' AS contributor_type,
                 u.id AS contributor_id,
@@ -925,7 +925,7 @@ class ProjectContributorSearch
               AND src.published = 1
               AND o.published = 1
             UNION ALL
-            SELECT
+            SELECT STRAIGHT_JOIN
                 0 AS source_priority,
                 'user' AS contributor_type,
                 u.id AS contributor_id,
@@ -1089,7 +1089,7 @@ class ProjectContributorSearch
     private function getUserDebateArgumentVoteSQL(): string
     {
         return <<<'SQL'
-            SELECT
+            SELECT STRAIGHT_JOIN
                 0 AS source_priority,
                 'user' AS contributor_type,
                 u.id AS contributor_id,
@@ -1123,7 +1123,7 @@ class ProjectContributorSearch
     private function getUserDebateAnonymousArgumentVoteSQL(): string
     {
         return <<<'SQL'
-            SELECT
+            SELECT STRAIGHT_JOIN
                 0 AS source_priority,
                 'user' AS contributor_type,
                 u.id AS contributor_id,
