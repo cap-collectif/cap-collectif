@@ -22,7 +22,7 @@ class UserHasReplyResolver implements QueryInterface
     public function __invoke(Questionnaire $questionnaire, Argument $args, ?User $viewer = null, ?\ArrayObject $context = null): bool
     {
         if (!$this->resultsAccess->canViewResults($questionnaire, $context)
-            && (!$viewer || 0 !== strcasecmp($viewer->getEmail(), (string) $args->offsetGet('login')))) {
+            && (!$viewer || 0 !== strcasecmp((string) $viewer->getEmail(), (string) $args->offsetGet('login')))) {
             return false;
         }
 

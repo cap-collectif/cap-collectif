@@ -2,32 +2,24 @@
 
 namespace Capco\AppBundle\Manager;
 
+use Capco\UserBundle\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Model\UserManagerInterface;
 use Gedmo\Loggable\Entity\LogEntry;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class LogManager
 {
-    protected $translator;
-    protected $userManager;
-    protected $em;
-
     public function __construct(
-        TranslatorInterface $translator,
-        UserManagerInterface $userManager,
-        EntityManagerInterface $em
-    ) {
-        $this->translator = $translator;
-        $this->userManager = $userManager;
-        $this->em = $em;
-    }
+        private readonly TranslatorInterface $translator,
+        private readonly UserRepository $userRepository,
+        private readonly EntityManagerInterface $em
+    ) {}
 
     public function getSentencesForLog(LogEntry $log)
     {
         $sentences = [];
         $username = $log->getUsername()
-            ? $this->userManager->findOneBy(['slug' => $log->getUsername()])
+            ? $this->userRepository->findOneBy(['slug' => $log->getUsername()])
             : null;
         // Update actions
         $logData = $log->getData();

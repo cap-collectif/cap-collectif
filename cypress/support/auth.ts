@@ -111,6 +111,8 @@ Cypress.Commands.add('loginAs', (email: Cypress.LoginAsUsernames) => {
 })
 
 Cypress.Commands.add('directLogin', ({ email, password }: Cypress.LoginOptions) => {
+  const domain = new URL(Cypress.config('baseUrl')).hostname
+
   return cy.session(
     [email, password],
     () => {
@@ -156,11 +158,11 @@ Cypress.Commands.add('directLogin', ({ email, password }: Cypress.LoginOptions) 
         log.snapshot('after')
         log.end()
       })
-      cy.getCookie('PHPSESSID').should('exist')
+      cy.getCookie('PHPSESSID', { domain }).should('exist')
     },
     {
       validate() {
-        cy.getCookie('PHPSESSID').should('exist')
+        cy.getCookie('PHPSESSID', { domain }).should('exist')
         // A cached cookie may outlive its server session; verify the requested identity.
         cy.request('POST', '/graphql/internal', { query: '{ viewer { email } }' }).then(response => {
           expect(response.status).to.eq(200)

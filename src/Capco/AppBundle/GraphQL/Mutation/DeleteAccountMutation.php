@@ -21,7 +21,6 @@ use Capco\AppBundle\Repository\ProposalEvaluationRepository;
 use Capco\AppBundle\Repository\ReportingRepository;
 use Capco\AppBundle\Repository\UserGroupRepository;
 use Capco\AppBundle\Repository\ValueResponseRepository;
-use Capco\UserBundle\Doctrine\UserManager;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -44,7 +43,6 @@ class DeleteAccountMutation extends BaseAccountAnonymizationMutation
         TranslatorInterface $translator,
         private readonly UserRepository $userRepository,
         UserGroupRepository $groupRepository,
-        UserManager $userManager,
         RedisStorageHelper $redisStorageHelper,
         MediaProvider $mediaProvider,
         ProposalAuthorDataLoader $proposalAuthorDataLoader,
@@ -70,7 +68,6 @@ class DeleteAccountMutation extends BaseAccountAnonymizationMutation
             $translator,
             $redisStorageHelper,
             $groupRepository,
-            $userManager,
             $proposalAuthorDataLoader,
             $commentRepository,
             $proposalEvaluationRepository,

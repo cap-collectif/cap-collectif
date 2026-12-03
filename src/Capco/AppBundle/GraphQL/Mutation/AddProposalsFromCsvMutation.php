@@ -22,7 +22,6 @@ use Capco\AppBundle\Utils\Map;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Model\UserManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
@@ -47,7 +46,6 @@ class AddProposalsFromCsvMutation implements MutationInterface
     protected ProposalRepository $proposalRepository;
     protected StatusRepository $statusRepository;
     protected UserRepository $userRepository;
-    protected UserManagerInterface $fosUserManager;
     protected Map $map;
     protected array $headers;
     protected ThemeRepository $themeRepository;

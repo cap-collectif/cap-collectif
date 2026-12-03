@@ -64,7 +64,7 @@ class ProfileController extends Controller
         private readonly FranceConnectLogoutHandler $franceConnectLogoutHandler,
         private readonly RouterInterface $router,
         private readonly OrganizationRepository $organizationRepository,
-        private readonly string $fireWall,
+        private readonly string $firewallName,
         private readonly string $projectDir
     ) {}
 
@@ -475,15 +475,15 @@ class ProfileController extends Controller
     }
 
     /**
-     * @Route("/deleteAccount/{type}", name="capco_profile_delete_account", options={"i18n" = false})
+     * @Route("/deleteAccount/{type}", name="capco_profile_delete_account", methods={"POST"}, options={"i18n" = false})
      *
      * @Security("is_granted('ROLE_USER')")
      */
     public function deleteAccount(string $type, Request $request, CsrfTokenManagerInterface $csrfTokenManager): RedirectResponse
     {
-        $csrfToken = $request->query->get('csrfToken');
+        $csrfToken = $request->request->get('csrfToken');
 
-        if (!$csrfToken || !$csrfTokenManager->isTokenValid(new CsrfToken('delete_account', $csrfToken))) {
+        if (!\is_string($csrfToken) || '' === $csrfToken || !$csrfTokenManager->isTokenValid(new CsrfToken('delete_account', $csrfToken))) {
             throw new AccessDeniedException('Invalid CSRF token');
         }
 
@@ -516,7 +516,7 @@ class ProfileController extends Controller
         UserNotificationsConfiguration $userNotificationsConfiguration
     ) {
         $user = $userNotificationsConfiguration->getUser();
-        $userToken = new UsernamePasswordToken($user, null, $this->fireWall, $user->getRoles());
+        $userToken = new UsernamePasswordToken($user, null, $this->firewallName, $user->getRoles());
         $this->get('security.token_storage')->setToken($userToken);
         $logInEvent = new InteractiveLoginEvent($request, $userToken);
         $this->eventDispatcher->dispatch($logInEvent, 'security.interactive_login');

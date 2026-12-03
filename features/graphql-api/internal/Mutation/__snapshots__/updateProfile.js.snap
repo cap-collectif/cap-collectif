@@ -1,29 +1,5 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`mutations.updateProfilePasswordMutation should update user password 1`] = `
-Object {
-  "updateProfilePassword": Object {
-    "error": null,
-    "user": Object {
-      "id": "VXNlcjp1c2VyNQ==",
-      "username": "user",
-    },
-  },
-}
-`;
-
-exports[`mutations.updateProfilePasswordMutation should update user password if current password is wrong 1`] = `
-Object {
-  "updateProfilePassword": Object {
-    "error": "fos_user.password.not_current",
-    "user": Object {
-      "id": "VXNlcjp1c2VyNQ==",
-      "username": "user",
-    },
-  },
-}
-`;
-
 exports[`mutations.updateProfilePersonalDataMutation should add identification code, and code is ok 1`] = `
 Object {
   "updateProfilePersonalData": Object {

@@ -3,9 +3,10 @@
 namespace Capco\AppBundle\Command;
 
 use Capco\AppBundle\Helper\ConvertCsvToArray;
-use Capco\UserBundle\Doctrine\UserManager;
 use Capco\UserBundle\Entity\UserType;
+use Capco\UserBundle\Repository\UserRepository;
 use Capco\UserBundle\Repository\UserTypeRepository;
+use Doctrine\ORM\EntityManagerInterface;
 
 class CreateIDFUsersFromCsvCommand extends CreateUsersFromCsvCommand
 {
@@ -16,11 +17,12 @@ class CreateIDFUsersFromCsvCommand extends CreateUsersFromCsvCommand
 
     public function __construct(
         ?string $name,
-        UserManager $userManager,
+        UserRepository $userRepository,
+        EntityManagerInterface $entityManager,
         ConvertCsvToArray $csvReader,
         private readonly UserTypeRepository $userTypeRepository
     ) {
-        parent::__construct($name, $userManager, $csvReader);
+        parent::__construct($name, $userRepository, $entityManager, $csvReader);
     }
 
     protected function getRowErrors(array &$row): array
@@ -54,7 +56,8 @@ class CreateIDFUsersFromCsvCommand extends CreateUsersFromCsvCommand
         $this->createdOpenIds[] = $user->getOpenId();
 
         if (!$this->dryRun) {
-            $this->userManager->updateUser($user);
+            $this->entityManager->persist($user);
+            $this->entityManager->flush();
         }
     }
 
@@ -63,7 +66,7 @@ class CreateIDFUsersFromCsvCommand extends CreateUsersFromCsvCommand
         if (\array_key_exists($openId, $this->createdOpenIds)) {
             return true;
         }
-        if ($this->userManager->findUserBy(['openId' => $openId])) {
+        if ($this->userRepository->findOneBy(['openId' => $openId])) {
             return true;
         }
 

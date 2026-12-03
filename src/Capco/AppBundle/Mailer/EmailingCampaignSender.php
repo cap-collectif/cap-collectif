@@ -2,7 +2,6 @@
 
 namespace Capco\AppBundle\Mailer;
 
-use Capco\AppBundle\Entity\AbstractUserToken;
 use Capco\AppBundle\Entity\EmailingCampaign;
 use Capco\AppBundle\Enum\EmailingCampaignStatus;
 use Capco\AppBundle\Mailer\Enum\EmailingCampaignUserStatus;
@@ -15,6 +14,7 @@ use Capco\AppBundle\Mailer\SenderEmailDomains\MailjetClientV2;
 use Capco\AppBundle\Repository\ActionTokenRepository;
 use Capco\AppBundle\Repository\EmailingCampaignUserRepository;
 use Capco\AppBundle\SiteParameter\SiteParameterResolver;
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManagerInterface;
 use Mailjet\Response as MailjetResponse;
@@ -45,6 +45,7 @@ class EmailingCampaignSender
         private readonly MailjetClientV2 $mailjetClient,
         private readonly ActionTokenRepository $actionTokenRepository,
         private readonly MessageBuilder $messageBuilder,
+        private readonly TokenGenerator $tokenGenerator,
     ) {}
 
     /**
@@ -163,7 +164,7 @@ class EmailingCampaignSender
 
                 continue;
             }
-            $recipient->setActionToken(AbstractUserToken::generateToken());
+            $recipient->setActionToken($this->tokenGenerator->generateToken());
             $recipient->setCreateTokenInDatabase(true);
         }
     }

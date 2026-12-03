@@ -10,12 +10,9 @@ use Capco\AppBundle\Mailer\MailerService;
 use Capco\AppBundle\Repository\RegistrationFormRepository;
 use Capco\Tests\FeatureFlags\FeatureFlagsAwareTest;
 use Capco\Tests\FeatureFlags\FeatureFlagsTrait;
-use Capco\UserBundle\Doctrine\UserManager;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Security\SessionWithJsonHandler;
 use Doctrine\ORM\EntityManagerInterface;
-use Monolog\Handler\HandlerInterface;
-use Monolog\Handler\StreamHandler;
 use PHPUnit\Framework\MockObject\MockObject;
 use Swarrot\Broker\Message;
 use Swarrot\SwarrotBundle\Broker\Publisher;
@@ -39,8 +36,8 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
     /** @var array<string, true> */
     private array $sessionIds = [];
 
-    /** @var array<string, list<HandlerInterface>> */
-    private array $logHandlers = [];
+    /** @var list<string> */
+    private array $createdAccountIds = [];
     private ?string $backchannelEnv = null;
     private ?string $backchannelServer = null;
 
@@ -59,17 +56,6 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
         $this->browser->disableReboot();
         $container = self::getContainer();
         self::assertSame('test', self::$kernel->getEnvironment(), 'Account tests require the test environment.');
-        // Preserve diagnostics without writing into PHPUnit's subprocess protocol.
-        $mainHandler = $container->get('monolog.handler.main');
-        $fileHandler = new StreamHandler(self::$kernel->getLogDir() . '/account-contract.log');
-        foreach (['logger', 'monolog.logger.request', 'monolog.logger.security', 'monolog.logger.doctrine', 'monolog.logger.php', 'monolog.logger.event'] as $service) {
-            if ($container->has($service)) {
-                $logger = $container->get($service);
-                $handlers = $logger->getHandlers();
-                $this->logHandlers[$service] = $handlers;
-                $logger->setHandlers(array_map(static fn ($handler) => $handler === $mainHandler ? $fileHandler : $handler, $handlers));
-            }
-        }
         $this->em = $container->get('doctrine')->getManager();
         $this->em->getConnection()->beginTransaction();
         $listener = $container->get(ElasticsearchDoctrineListener::class);
@@ -108,8 +94,8 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
                     }
                 }
             } finally {
-                foreach ($this->logHandlers as $service => $handlers) {
-                    self::getContainer()->get($service)->setHandlers($handlers);
+                if ($this->createdAccountIds) {
+                    self::getContainer()->get('snc_redis.default')->srem('recalculate_user_counters', $this->createdAccountIds);
                 }
                 if (null === $this->backchannelEnv) {
                     unset($_ENV['SYMFONY_OPENID_BACKCHANNEL_SECRET']);
@@ -182,15 +168,15 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
 
     protected function account(?string $email = null): User
     {
-        $manager = self::getContainer()->get(UserManager::class);
-        $user = $manager->createUser();
-        self::assertInstanceOf(User::class, $user);
+        $user = new User();
         $user->setEmail($email ?? $this->uniqueEmail());
         $user->setUsername('Account ' . bin2hex(random_bytes(8)));
         $user->setPlainPassword(self::PASSWORD);
         $user->setEnabled(true);
         $user->setConfirmationToken(null);
-        $manager->updateUser($user);
+        $this->em->persist($user);
+        $this->em->flush();
+        $this->createdAccountIds[] = $user->getId();
 
         return $user;
     }

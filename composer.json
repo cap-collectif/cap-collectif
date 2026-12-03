@@ -37,7 +37,6 @@
         "firebase/php-jwt": "~7.0.5",
         "friendsofsymfony/ckeditor-bundle": "^2.4",
         "friendsofsymfony/http-cache-bundle": "^2.10",
-        "friendsofsymfony/user-bundle": "^3.4",
         "geocoder-php/common-http": "4.4.*",
         "geocoder-php/google-maps-provider": "4.6.*",
         "google/recaptcha": "^1.1",

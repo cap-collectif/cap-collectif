@@ -7,7 +7,7 @@ use Capco\AppBundle\GraphQL\Resolver\Questionnaire\QuestionnaireResultsAccessRes
 use Capco\AppBundle\GraphQL\Resolver\Traits\ResponsesResolverTrait;
 use Capco\AppBundle\Repository\AbstractQuestionRepository;
 use Capco\AppBundle\Repository\AbstractResponseRepository;
-use FOS\UserBundle\Util\TokenGenerator;
+use Capco\UserBundle\Util\TokenGenerator;
 use GraphQL\Type\Definition\ResolveInfo;
 use Overblog\GraphQLBundle\Definition\Resolver\QueryInterface;
 

@@ -21,8 +21,8 @@ use Capco\AppBundle\Model\CommentableInterface;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\AppBundle\Utils\RequestGuesserInterface;
 use Capco\UserBundle\Entity\User;
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Util\TokenGeneratorInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Overblog\GraphQLBundle\Relay\Connection\Output\Edge;
@@ -48,7 +48,7 @@ class AddCommentMutation implements MutationInterface
         private readonly CommentableCommentsDataLoader $commentableCommentsDataLoader,
         private readonly RequestGuesserInterface $requestGuesser,
         private readonly Manager $manager,
-        private readonly TokenGeneratorInterface $tokenGenerator
+        private readonly TokenGenerator $tokenGenerator
     ) {}
 
     public function __invoke(Arg $input, /* User|string */ $viewer): array

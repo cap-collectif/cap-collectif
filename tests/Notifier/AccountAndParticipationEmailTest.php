@@ -5,7 +5,6 @@ namespace Capco\Tests\Notifier;
 use Capco\AppBundle\Entity\Organization\PendingOrganizationInvitation;
 use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Entity\UserInviteEmailMessage;
-use Capco\AppBundle\Notifier\FOSNotifier;
 use Capco\AppBundle\Notifier\MagicLinkNotifier;
 use Capco\AppBundle\Notifier\Organization\OrganizationMemberNotifier;
 use Capco\AppBundle\Notifier\Participant\ParticipantNotifier;
@@ -34,7 +33,7 @@ class AccountAndParticipationEmailTest extends MailerSnapshotCommandTestCase
         $user = $this->entity(User::class, 'user514');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(FOSNotifier::class)->{$method}($user);
+        self::getContainer()->get(UserNotifier::class)->{$method}($user);
 
         self::assertCount(1, $emails->messages);
         $this->assertMessage($emails->messages[0], $user->getEmail(), $token);
@@ -53,7 +52,7 @@ class AccountAndParticipationEmailTest extends MailerSnapshotCommandTestCase
         $user = $this->entity(User::class, 'user1');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(FOSNotifier::class)->sendConfirmationEmailMessage($user);
+        self::getContainer()->get(UserNotifier::class)->sendConfirmationEmailMessage($user);
 
         self::assertCount(0, $emails->messages);
     }

@@ -12,7 +12,7 @@
 
 {% set languageList = formatted_locales() %}
 
-{% block fos_user_content %}
+{% block user_content %}
     <section class="section--custom">
         <div class="container">
             <div class="row">
@@ -22,7 +22,7 @@
             </div> <!-- row -->
         </div> <!-- container -->
     </section>
-{% endblock fos_user_content %}
+{% endblock user_content %}
 
 {% block javascripts %}
     {{ parent() }}

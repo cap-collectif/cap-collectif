@@ -9,7 +9,6 @@ use Capco\AppBundle\Repository\MailingListUserRepository;
 use Capco\AppBundle\Repository\MediaRepository;
 use Capco\AppBundle\Repository\NewsletterSubscriptionRepository;
 use Capco\AppBundle\Repository\UserGroupRepository;
-use Capco\UserBundle\Doctrine\UserManager;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Gedmo\Sluggable\SluggableListener;
@@ -28,7 +27,6 @@ class UserAnonymizer
         private readonly NewsletterSubscriptionRepository $newsletterSubscriptionRepository,
         private readonly LoggerInterface $logger,
         private readonly ProposalAuthorDataLoader $proposalAuthorDataLoader,
-        private readonly UserManager $userManager,
         private readonly MediaRepository $mediaRepository,
         private readonly MailingListUserRepository $mailingListUserRepository
     ) {}
@@ -117,7 +115,7 @@ class UserAnonymizer
 
             $this->removeFromMailingLists($user);
 
-            $this->userManager->updateUser($user);
+            $this->em->flush();
         } finally {
             $this->enableSluggableListeners();
         }

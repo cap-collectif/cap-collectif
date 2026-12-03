@@ -75,6 +75,26 @@ final class CasAuthenticationTest extends IdentityWebTestCase
         $this->assertViewer(true, $account->getId());
     }
 
+    public function testDisabledAccountsCannotLogInThroughCas(): void
+    {
+        $this->enableCas();
+        $identifier = 'disabled-cas-' . bin2hex(random_bytes(8));
+        $account = $this->account()->setCasId($identifier);
+        $id = $account->getId();
+        $account->setEnabled(false);
+        $this->em->flush();
+        $this->casSession($identifier);
+
+        $this->browser->request('POST', '/graphql/internal', [], [], ['CONTENT_TYPE' => 'application/json'], '{"query":"{ viewer { id } }"}');
+
+        self::assertSame(401, $this->browser->getResponse()->getStatusCode());
+        self::assertSame(['message' => 'CAS Authentication Failed: Invalid credentials.'], json_decode((string) $this->browser->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR));
+        $this->browser->getRequest()->getSession()->remove('cas_login');
+        $this->browser->getRequest()->getSession()->save();
+        $this->assertViewer(false);
+        self::assertFalse($this->reload($id)->isEnabled());
+    }
+
     public function testEmptyCasIdentityIsRejectedWithoutCreatingOrLinkingAnAccount(): void
     {
         $this->enableCas();

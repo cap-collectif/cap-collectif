@@ -58,7 +58,7 @@ const onSubmit = (values: Record<string, any>, dispatch: Dispatch, { reset, intl
   if (!values.current_password) {
     throw new SubmissionError({
       current_password: intl.formatMessage({
-        id: 'fos_user.password.not_current',
+        id: 'user.password.not_current',
       }),
     })
   }
@@ -66,7 +66,7 @@ const onSubmit = (values: Record<string, any>, dispatch: Dispatch, { reset, intl
   if (!values.new_password && !values.new_password_confirmation) {
     throw new SubmissionError({
       new_password: intl.formatMessage({
-        id: 'fos_user.new_password.blank',
+        id: 'user.new_password.blank',
       }),
     })
   }
@@ -220,7 +220,7 @@ export const validate = (values: FormValues) => {
   }
 
   if (!values.current_password || values.current_password.length < 1) {
-    errors.current_password = 'fos_user.password.not_current'
+    errors.current_password = 'user.password.not_current'
   }
 
   if (!values.new_password || values.new_password.length < 1) {
@@ -228,7 +228,7 @@ export const validate = (values: FormValues) => {
   }
 
   if (!values.new_password_confirmation || values.new_password_confirmation.length < 1) {
-    errors.new_password_confirmation = 'fos_user.password.mismatch'
+    errors.new_password_confirmation = 'user.password.mismatch'
   }
 
   if (
@@ -236,7 +236,7 @@ export const validate = (values: FormValues) => {
     values.new_password_confirmation &&
     values.new_password_confirmation !== values.new_password
   ) {
-    errors.new_password_confirmation = 'fos_user.password.mismatch'
+    errors.new_password_confirmation = 'user.password.mismatch'
   }
 
   return errors

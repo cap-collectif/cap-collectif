@@ -59,7 +59,16 @@ export class DeleteAccountModal extends Component<Props, ModalState> {
       })
     } else {
       const { csrfToken } = await fetch('/profile/delete-account/csrf-token').then(response => response.json())
-      window.location.href = `/profile/deleteAccount/${removalType}?csrfToken=${csrfToken}`
+      const form = document.createElement('form')
+      form.method = 'POST'
+      form.action = `/profile/deleteAccount/${removalType}`
+      const tokenInput = document.createElement('input')
+      tokenInput.type = 'hidden'
+      tokenInput.name = 'csrfToken'
+      tokenInput.value = csrfToken
+      form.appendChild(tokenInput)
+      document.body.appendChild(form)
+      form.submit()
     }
   }
 

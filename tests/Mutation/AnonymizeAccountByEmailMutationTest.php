@@ -2,94 +2,83 @@
 
 namespace Capco\Tests\Mutation;
 
-use Capco\AppBundle\Anonymizer\UserAnonymizer;
-use Capco\AppBundle\GraphQL\DataLoader\Proposal\ProposalAuthorDataLoader;
-use Capco\AppBundle\GraphQL\Mutation\AnonymizeAccountByEmailMutation;
-use Capco\AppBundle\Helper\RedisStorageHelper;
-use Capco\AppBundle\Mailer\SendInBlue\SendInBluePublisher;
-use Capco\AppBundle\Provider\MediaProvider;
-use Capco\AppBundle\Repository\AbstractResponseRepository;
-use Capco\AppBundle\Repository\CommentRepository;
-use Capco\AppBundle\Repository\EventRepository;
-use Capco\AppBundle\Repository\HighlightedContentRepository;
-use Capco\AppBundle\Repository\MailingListRepository;
-use Capco\AppBundle\Repository\MediaRepository;
-use Capco\AppBundle\Repository\MediaResponseRepository;
-use Capco\AppBundle\Repository\NewsletterSubscriptionRepository;
-use Capco\AppBundle\Repository\ProposalEvaluationRepository;
-use Capco\AppBundle\Repository\ReportingRepository;
-use Capco\AppBundle\Repository\UserGroupRepository;
-use Capco\AppBundle\Repository\ValueResponseRepository;
-use Capco\UserBundle\Doctrine\UserManager;
-use Capco\UserBundle\Entity\User;
-use Capco\UserBundle\Repository\UserRepository;
-use Doctrine\ORM\EntityManagerInterface;
-use Overblog\GraphQLBundle\Definition\Argument;
-use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
+use Capco\Tests\IdentityWebTestCase;
 
 /**
  * @internal
  *
- * @coversNothing
+ * @runTestsInSeparateProcesses
  *
- * @phpunit-status non-compliant
+ * @preserveGlobalState disabled
  *
- * @phpunit-reason Invokes GraphQL mutations directly with mocked dependencies instead of verifying the HTTP
- * contract and persisted effects.
+ * @phpunit-status compliant
+ *
+ * @phpunit-reason Exercises HTTP authorization, persisted anonymization and outbound messages with transaction cleanup.
  */
-class AnonymizeAccountByEmailMutationTest extends TestCase
+final class AnonymizeAccountByEmailMutationTest extends IdentityWebTestCase
 {
-    public function testItSchedulesSendInBlueContactRemovalWithTheCorrectEmail(): void
+    private const MUTATION = 'mutation($input: DeleteAccountByEmailInput!) { deleteAccountByEmail(input: $input) { email errorCode } }';
+
+    /** @dataProvider emailCasing */
+    public function testAdminAnonymizesTheAccountAndSchedulesRemovalOfItsOriginalEmail(bool $differentCasing): void
     {
-        $email = 'user@test.com';
-        $user = new User();
-        $user->setEmail($email);
+        $admin = $this->account()->setRoles(['ROLE_ADMIN']);
+        $target = $this->account();
+        $targetId = $target->getId();
+        $email = $target->getEmail();
+        $neighbor = $this->account();
+        $neighborId = $neighbor->getId();
+        $neighborEmail = $neighbor->getEmail();
+        $this->em->flush();
+        $this->browser->loginUser($admin, 'main');
 
-        $entityManager = $this->createStub(EntityManagerInterface::class);
-        $userRepository = $this->createStub(UserRepository::class);
-        $userAnonymizer = $this->createStub(UserAnonymizer::class);
-        $sendInBluePublisher = $this->createMock(SendInBluePublisher::class);
+        $submittedEmail = $differentCasing ? strtoupper((string) $email) : $email;
+        $payload = $this->graphql(self::MUTATION, ['input' => ['email' => $submittedEmail]])['deleteAccountByEmail'];
 
-        $userRepository
-            ->method('findOneByEmail')
-            ->willReturn($user)
-        ;
-        $sendInBluePublisher
-            ->expects($this->once())
-            ->method('pushToSendinblue')
-            ->with('deleteUserFromSendInBlue', ['email' => $email])
-        ;
+        self::assertSame(['email' => $submittedEmail, 'errorCode' => null], $payload);
+        self::assertNull($this->reload($targetId)->getEmail());
+        self::assertNotNull($this->reload($targetId)->getDeletedAccountAt());
+        self::assertSame($neighborEmail, $this->reload($neighborId)->getEmail());
+        self::assertContains(['type' => 'sendinblue', 'body' => ['method' => 'deleteUserFromSendInBlue', 'args' => ['email' => $email]]], $this->messages);
+    }
 
-        $mutation = new AnonymizeAccountByEmailMutation(
-            $entityManager,
-            $this->createStub(TranslatorInterface::class),
-            $userRepository,
-            $this->createStub(UserGroupRepository::class),
-            $this->createStub(UserManager::class),
-            $this->createStub(RedisStorageHelper::class),
-            $this->createStub(MediaProvider::class),
-            $this->createStub(ProposalAuthorDataLoader::class),
-            $this->createStub(LoggerInterface::class),
-            $this->createStub(CommentRepository::class),
-            $this->createStub(ProposalEvaluationRepository::class),
-            $this->createStub(AbstractResponseRepository::class),
-            $this->createStub(NewsletterSubscriptionRepository::class),
-            $this->createStub(MediaRepository::class),
-            $this->createStub(MediaResponseRepository::class),
-            $this->createStub(ValueResponseRepository::class),
-            $this->createStub(ReportingRepository::class),
-            $this->createStub(EventRepository::class),
-            $this->createStub(HighlightedContentRepository::class),
-            $this->createStub(MailingListRepository::class),
-            $userAnonymizer,
-            $sendInBluePublisher
-        );
+    /** @return iterable<string, array{bool}> */
+    public static function emailCasing(): iterable
+    {
+        yield 'original email casing' => [false];
 
-        $mutation(
-            new Argument(['input' => ['email' => $email]]),
-            new User()
-        );
+        yield 'different email casing' => [true];
+    }
+
+    public function testRegularUserCannotAnonymizeAnotherAccount(): void
+    {
+        $viewer = $this->account();
+        $target = $this->account();
+        $id = $target->getId();
+        $email = $target->getEmail();
+        $this->browser->loginUser($viewer, 'main');
+
+        $response = $this->graphResponse(self::MUTATION, ['input' => ['email' => $email]]);
+
+        self::assertSame('Access denied to this field.', $response['errors'][0]['message']);
+        self::assertSame($email, $this->reload($id)->getEmail());
+        self::assertNull($this->reload($id)->getDeletedAccountAt());
+        self::assertSame([], $this->messages);
+    }
+
+    public function testSuperAdminAccountCannotBeAnonymized(): void
+    {
+        $admin = $this->account()->setRoles(['ROLE_ADMIN']);
+        $target = $this->account()->setRoles(['ROLE_SUPER_ADMIN']);
+        $id = $target->getId();
+        $email = $target->getEmail();
+        $this->em->flush();
+        $this->browser->loginUser($admin, 'main');
+
+        $payload = $this->graphql(self::MUTATION, ['input' => ['email' => $email]])['deleteAccountByEmail'];
+
+        self::assertSame('DELETION_DENIED', $payload['errorCode']);
+        self::assertSame($email, $this->reload($id)->getEmail());
+        self::assertSame([], $this->messages);
     }
 }

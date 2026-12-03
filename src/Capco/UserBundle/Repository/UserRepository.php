@@ -24,6 +24,7 @@ use Capco\AppBundle\Enum\ContributorsRole;
 use Capco\AppBundle\Enum\UserRole;
 use Capco\AppBundle\Mailer\Enum\RecipientType;
 use Capco\AppBundle\Traits\LocaleRepositoryTrait;
+use Capco\AppBundle\Utils\Canonicalizer;
 use Capco\UserBundle\Entity\User;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
@@ -454,6 +455,14 @@ class UserRepository extends EntityRepository
     {
         $qb = $this->createQueryBuilder('u');
         $qb->andWhere('u.email = :email')->setParameter('email', $email);
+
+        return $qb->getQuery()->getOneOrNullResult();
+    }
+
+    public function findOneByCanonicalEmail(string $email): ?User
+    {
+        $qb = $this->createQueryBuilder('u');
+        $qb->andWhere('u.emailCanonical = :email')->setParameter('email', Canonicalizer::canonicalizeString($email));
 
         return $qb->getQuery()->getOneOrNullResult();
     }

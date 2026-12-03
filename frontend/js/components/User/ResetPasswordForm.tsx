@@ -31,7 +31,7 @@ export const validate = (values: FormValues) => {
   }
 
   if (!values.new_password_confirmation || values.new_password_confirmation.length < 1) {
-    errors.new_password_confirmation = 'fos_user.password.mismatch'
+    errors.new_password_confirmation = 'user.password.mismatch'
   }
 
   if (
@@ -39,7 +39,7 @@ export const validate = (values: FormValues) => {
     values.new_password_confirmation &&
     values.new_password_confirmation !== values.new_password
   ) {
-    errors.new_password_confirmation = 'fos_user.password.mismatch'
+    errors.new_password_confirmation = 'user.password.mismatch'
   }
 
   return errors

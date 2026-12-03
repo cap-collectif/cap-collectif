@@ -4,9 +4,10 @@ namespace Capco\UserBundle\Security\Core\User;
 
 use Capco\AppBundle\Exception\CasAuthenticationException;
 use Capco\AppBundle\GraphQL\Mutation\GroupMutation;
-use Capco\UserBundle\Doctrine\UserManager;
 use Capco\UserBundle\Entity\User;
+use Capco\UserBundle\Repository\UserRepository;
 use Capco\UserBundle\Security\Service\CapebUserFilter;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
@@ -17,7 +18,8 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
 class CasUserProvider implements UserProviderInterface
 {
     public function __construct(
-        private readonly UserManager $userManager,
+        private readonly UserRepository $userRepository,
+        private readonly EntityManagerInterface $entityManager,
         private readonly GroupMutation $groupMutation,
         private readonly CapebUserFilter $capebUserFilter,
         private readonly LoggerInterface $logger
@@ -28,10 +30,10 @@ class CasUserProvider implements UserProviderInterface
      */
     public function loadUserByUsername($casId): UserInterface
     {
-        $user = $this->userManager->findUserBy(['casId' => $casId]);
+        $user = $this->userRepository->findOneBy(['casId' => $casId]);
 
         if (!$user) {
-            $user = $this->userManager->createUser();
+            $user = new User();
             $user->setCasId($casId);
             $user->setUsername($casId);
 
@@ -53,7 +55,8 @@ class CasUserProvider implements UserProviderInterface
 
             $user->setEmail($fakeEmail);
             $user->setEnabled(true);
-            $this->userManager->updateUser($user);
+            $this->entityManager->persist($user);
+            $this->entityManager->flush();
         }
 
         $this->groupMutation->createAndAddUserInGroup($user, 'CAS');
@@ -64,7 +67,7 @@ class CasUserProvider implements UserProviderInterface
     public function refreshUser(UserInterface $user): ?UserInterface
     {
         if ($user instanceof User) {
-            return $this->userManager->findUserBy(['casId' => $user->getCasId()]);
+            return $this->userRepository->findOneBy(['casId' => $user->getCasId()]);
         }
 
         return null;

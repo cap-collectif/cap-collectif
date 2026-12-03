@@ -63,7 +63,7 @@ describe('User profile', () => {
     cy.get('#password-form-new').clear().type('Toto12345')
     cy.get('#password-form-confirmation').clear().type('Toto12345')
     cy.get('#profile-password-save').click()
-    cy.contains('fos_user.password.not_current').should('be.visible')
+    cy.contains('user.password.not_current').should('be.visible')
 
     cy.get('#password-form-current').clear().type('user')
     cy.get('#profile-password-save').click()

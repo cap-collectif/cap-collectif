@@ -8,6 +8,7 @@ use Capco\AppBundle\Entity\SSO\FranceConnectSSOConfiguration;
 use Capco\Tests\OAuthWebTestCase;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Security\Core\User\OauthUserProvider;
+use Capco\UserBundle\Security\Core\User\UserEmailProvider;
 use HWI\Bundle\OAuthBundle\OAuth\Response\UserResponseInterface;
 use HWI\Bundle\OAuthBundle\Security\Core\Authentication\Token\OAuthToken;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -52,6 +53,10 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         self::assertSame($email, $localAccount->getEmail());
         self::assertSame($password, $localAccount->getPassword());
         if (!$usesClaim) {
+            self::assertSame('user:' . $account->getId(), $account->getUserIdentifier());
+            $reloadedAccount = self::getContainer()->get(UserEmailProvider::class)->loadUserByIdentifier($account->getUserIdentifier());
+            self::assertInstanceOf(User::class, $reloadedAccount);
+            self::assertSame($account->getId(), $reloadedAccount->getId());
             self::assertNotSame($localId, $account->getId());
             self::assertNull($localAccount->getOpenId());
             self::assertCount(0, $localAccount->getUserGroups());
@@ -158,6 +163,10 @@ final class OauthUserProviderTest extends OAuthWebTestCase
 
         $account = $this->providerAccount('facebook_id');
         self::assertNull($account->getEmail());
+        self::assertSame('user:' . $account->getId(), $account->getUserIdentifier());
+        $reloadedAccount = self::getContainer()->get(UserEmailProvider::class)->loadUserByIdentifier($account->getUserIdentifier());
+        self::assertInstanceOf(User::class, $reloadedAccount);
+        self::assertSame($account->getId(), $reloadedAccount->getId());
         self::assertSame('Provider Person', $account->getUsername());
         self::assertSame('provider-access-token', $account->getFacebookAccessToken());
         self::assertTrue($account->isEnabled());
@@ -262,6 +271,64 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         yield 'preferred username' => [false, 'toto_fc_username'];
 
         yield 'local profile and disabled birthday claim preserved' => [true, 'toto_fc_username'];
+    }
+
+    /** @dataProvider franceConnectAssociationEmails */
+    public function testFranceConnectAssociationAcceptsTheSameEmailAndPreservesTheLocalAccount(bool $v2, bool $differentCasing): void
+    {
+        $account = $this->account()->setUsername('Local profile');
+        $id = $account->getId();
+        $email = $account->getEmail();
+        $password = $account->getPassword();
+        $neighbor = $this->account();
+        $neighborId = $neighbor->getId();
+        $this->em->flush();
+        $this->configureProvider('franceconnect', $differentCasing ? strtoupper((string) $email) : $email, $v2);
+        $this->browser->loginUser($account);
+
+        $this->browser->request('GET', '/profile/franceconnect/associate');
+        self::assertSame(302, $this->browser->getResponse()->getStatusCode());
+        $this->browser->followRedirect();
+        self::assertSame(302, $this->browser->getResponse()->getStatusCode());
+        $authorizationUrl = $this->browser->getResponse()->headers->get('Location');
+        parse_str((string) parse_url((string) $authorizationUrl, \PHP_URL_QUERY), $parameters);
+        self::assertSame('https://capco.test/login/service/franceconnect', $parameters['redirect_uri']);
+        self::assertIsString($parameters['nonce']);
+        self::assertIsString($parameters['state']);
+        $this->setProviderNonce($parameters['nonce']);
+        $crawler = $this->browser->request('GET', '/login/service/franceconnect?' . http_build_query([
+            'code' => 'authorization-code',
+            'state' => $parameters['state'],
+        ]));
+        self::assertSame(200, $this->browser->getResponse()->getStatusCode());
+        $this->browser->submit($crawler->filter('form')->form());
+        self::assertSame(302, $this->browser->getResponse()->getStatusCode());
+        self::assertSame('https://capco.test/profile/franceconnect/association-return?_locale=fr-FR', $this->browser->getResponse()->headers->get('Location'));
+        self::assertSame([], $this->browser->getRequest()->getSession()->getFlashBag()->peek('danger'));
+        $this->browser->followRedirect();
+        self::assertSame('https://capco.test/profile/edit-profile#account', $this->browser->getResponse()->headers->get('Location'));
+
+        $account = $this->reload($id);
+        self::assertSame($this->providerSubject, $account->getFranceConnectId());
+        self::assertSame('provider-access-token', $account->getFranceConnectAccessToken());
+        self::assertSame($this->providerResponses[$v2 ? '/api/v2/token' : '/franceconnect/token']['id_token'], $account->getFranceConnectIdToken());
+        self::assertSame($email, $account->getEmail());
+        self::assertSame('Local profile', $account->getUsername());
+        self::assertSame($password, $account->getPassword());
+        self::assertNull($this->reload($neighborId)->getFranceConnectId());
+        $this->assertViewer(true, $id);
+    }
+
+    /** @return iterable<string, array{bool, bool}> */
+    public static function franceConnectAssociationEmails(): iterable
+    {
+        yield 'FranceConnect v1 identical email' => [false, false];
+
+        yield 'FranceConnect v1 different email casing' => [false, true];
+
+        yield 'FranceConnect v2 identical email' => [true, false];
+
+        yield 'FranceConnect v2 different email casing' => [true, true];
     }
 
     public function testFranceConnectAssociationWithAnotherEmailPreservesBothAccountsAndRequestsProviderLogout(): void

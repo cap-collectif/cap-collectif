@@ -85,7 +85,7 @@ const softDeleteOpenIdAccount = () => {
     }
   })
   cy.intercept('GET', '/profile/delete-account/csrf-token').as('deleteAccountCsrfToken')
-  cy.intercept('GET', '/profile/deleteAccount/SOFT*').as('softDeleteAccount')
+  cy.intercept('POST', '/profile/deleteAccount/SOFT').as('softDeleteAccount')
 
   cy.visit('/profile/edit-profile#account')
 

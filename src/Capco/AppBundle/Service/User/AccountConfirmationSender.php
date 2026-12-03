@@ -2,12 +2,12 @@
 
 namespace Capco\AppBundle\Service\User;
 
-use Capco\AppBundle\Notifier\FOSNotifier;
+use Capco\AppBundle\Notifier\UserNotifier;
 use Capco\UserBundle\Entity\User;
 
 class AccountConfirmationSender
 {
-    public function __construct(private readonly FOSNotifier $notifier) {}
+    public function __construct(private readonly UserNotifier $notifier) {}
 
     public function sendIfNeeded(User $user): void
     {

@@ -35,6 +35,8 @@ class UserRolesTextResolver implements QueryInterface
             $role
         ), $user->getRoles());
 
+        sort($convertedRoles);
+
         return implode('|', $convertedRoles);
     }
 }

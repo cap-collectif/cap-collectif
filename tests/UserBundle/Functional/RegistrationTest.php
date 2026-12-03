@@ -133,7 +133,7 @@ final class RegistrationTest extends AccountWebTestCase
         $id = $user->getId();
         $email = $user->getEmail();
         $this->mailer->expects(self::never())->method('createAndSendMessage');
-        $payload = $this->graphql(self::REGISTER, ['input' => $this->input(strtoupper($user->getEmail()))])['register'];
+        $payload = $this->graphql(self::REGISTER, ['input' => $this->input(strtoupper((string) $user->getEmail()))])['register'];
         self::assertNull($payload['user']);
         self::assertContains('EMAIL_ALREADY_USED', $payload['errorsCode']);
         self::assertSame($email, $this->reload($id)->getEmail());
@@ -156,6 +156,27 @@ final class RegistrationTest extends AccountWebTestCase
         self::assertSame($token, $user->getConfirmationToken());
         self::assertNull($user->getConfirmedAccountAt());
         $this->assertViewer(false);
+    }
+
+    public function testConfirmationWithoutPasswordRedirectsToPasswordReset(): void
+    {
+        $user = $this->account();
+        $id = $user->getId();
+        $user->setPassword(null);
+        $user->setEnabled(false);
+        $user->setConfirmationToken(str_repeat('a', 43));
+        $user->setResetPasswordToken('reset-confirmed-account');
+        $this->em->flush();
+
+        $this->request('GET', '/account/email_confirmation/' . $user->getConfirmationToken());
+
+        self::assertSame(302, $this->browser->getResponse()->getStatusCode());
+        self::assertStringEndsWith('/resetting/reset/reset-confirmed-account', $this->browser->getResponse()->headers->get('Location'));
+        $user = $this->reload($id);
+        self::assertTrue($user->isEnabled());
+        self::assertTrue($user->isEmailConfirmed());
+        self::assertNotNull($user->getPasswordRequestedAt());
+        self::assertNull($user->getPassword());
     }
 
     public function testCharacterizationGapOldConfirmationTokenRemainsValid(): void

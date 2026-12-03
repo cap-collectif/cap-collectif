@@ -9,10 +9,16 @@ class UserEmailResolver implements QueryInterface
 {
     public function __invoke(User $user): ?string
     {
-        if (str_starts_with($user->getEmail(), 'twitter_')) {
+        $email = $user->getEmail();
+
+        if (null === $email || '' === $email) {
             return null;
         }
 
-        return $user->getEmail();
+        if (str_starts_with((string) $email, 'twitter_')) {
+            return null;
+        }
+
+        return $email;
     }
 }

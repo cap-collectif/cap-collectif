@@ -37,7 +37,8 @@ final class SamlUserProviderTest extends SamlWebTestCase
         $existingId = null;
         $existingPassword = null;
         if ('new' !== $state) {
-            $account = $this->account($identifier)->setUsername('Local SAML profile');
+            $email = 'email-with-different-casing' === $state ? strtoupper($identifier) : $identifier;
+            $account = $this->account($email)->setUsername('Local SAML profile');
             if ('linked' === $state) {
                 $account->setSamlId($identifier);
                 $account->setEmail($this->uniqueEmail());
@@ -99,7 +100,27 @@ final class SamlUserProviderTest extends SamlWebTestCase
 
         yield 'local account with the same email' => ['email'];
 
+        yield 'local account with different email casing' => ['email-with-different-casing'];
+
         yield 'linked account with an updated email' => ['linked'];
+    }
+
+    public function testDisabledAccountsCannotLogInThroughSaml(): void
+    {
+        $account = $this->account();
+        $id = $account->getId();
+        $identifier = $account->getEmail();
+        $account->setSamlId($identifier);
+        $account->setEnabled(false);
+        $this->em->flush();
+        $this->configureSaml(['email' => [$identifier]]);
+
+        $this->browser->request('GET', '/login-saml');
+
+        self::assertSame(401, $this->browser->getResponse()->getStatusCode());
+        self::assertSame(['message' => 'Invalid credentials.'], json_decode((string) $this->browser->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR));
+        $this->assertViewer(false);
+        self::assertFalse($this->reload($id)->isEnabled());
     }
 
     public function testEmptyProviderResponseRejectsLoginWithoutLinkingAnAccount(): void

@@ -7,8 +7,8 @@ use Capco\AppBundle\Entity\UserInviteEmailMessage;
 use Capco\AppBundle\GraphQL\ConnectionBuilder;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\Repository\UserInviteRepository;
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Util\TokenGeneratorInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Overblog\GraphQLBundle\Relay\Connection\Output\Edge;
@@ -19,7 +19,7 @@ class RelaunchUserInvitationsMutation implements MutationInterface
     private const BATCH_SIZE = 800;
 
     public function __construct(
-        private readonly TokenGeneratorInterface $tokenGenerator,
+        private readonly TokenGenerator $tokenGenerator,
         private readonly UserInviteRepository $userInviteRepository,
         private readonly EntityManagerInterface $entityManager
     ) {}

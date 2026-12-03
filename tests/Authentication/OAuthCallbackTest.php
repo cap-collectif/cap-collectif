@@ -9,6 +9,7 @@ use Capco\Tests\OAuthWebTestCase;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\FranceConnect\FranceConnectOptionsModifier;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\Exception\DisabledException;
 use Symfony\Component\Security\Core\Security;
 
 /**
@@ -24,6 +25,31 @@ use Symfony\Component\Security\Core\Security;
  */
 final class OAuthCallbackTest extends OAuthWebTestCase
 {
+    /** @dataProvider providers */
+    public function testDisabledAccountsCannotLogInThroughOAuth(string $provider, bool $v2 = false): void
+    {
+        $account = $this->account();
+        $id = $account->getId();
+        $setter = 'set' . ucfirst($provider) . ('openid' === $provider ? '' : 'Id');
+        $account->{$setter}($this->providerSubject);
+        $account->setEnabled(false);
+        $this->em->flush();
+        $this->configureProvider($provider, $account->getEmail(), $v2);
+        $parameters = $this->beginLogin($provider);
+        $this->setProviderNonce($parameters['nonce'] ?? 'unused');
+
+        $this->browser->request('GET', '/login/check-' . $provider . '?' . http_build_query([
+            'code' => 'authorization-code', 'state' => $parameters['state'] ?? '', '_destination' => '/projects',
+        ]));
+
+        self::assertSame(302, $this->browser->getResponse()->getStatusCode());
+        self::assertSame('https://capco.test/', $this->browser->getResponse()->headers->get('Location'));
+        $error = $this->browser->getRequest()->getSession()->get(Security::AUTHENTICATION_ERROR);
+        self::assertInstanceOf(DisabledException::class, $error);
+        $this->assertViewer(false);
+        self::assertFalse($this->reload($id)->isEnabled());
+    }
+
     /** @dataProvider providers */
     public function testCallbackCreatesAnAccountWithProviderIdentityAndAnAuthenticatedSession(string $provider, bool $v2 = false): void
     {
@@ -80,7 +106,7 @@ final class OAuthCallbackTest extends OAuthWebTestCase
     }
 
     /** @dataProvider existingAccounts */
-    public function testCallbackReusesTheLocalAccountWithoutChangingItsPasswordOrDuplicatingMemberships(string $provider, bool $linked, bool $v2 = false): void
+    public function testCallbackReusesTheLocalAccountWithoutChangingItsPasswordOrDuplicatingMemberships(string $provider, bool $linked, bool $v2 = false, bool $differentCasing = false): void
     {
         $providerEmail = $this->uniqueEmail();
         $account = $this->account($linked ? $this->uniqueEmail() : $providerEmail)->setUsername('Local profile');
@@ -96,7 +122,7 @@ final class OAuthCallbackTest extends OAuthWebTestCase
         $neighborId = $neighbor->getId();
         $neighborEmail = $neighbor->getEmail();
         $this->em->flush();
-        $this->configureProvider($provider, $providerEmail, $v2);
+        $this->configureProvider($provider, $differentCasing ? strtoupper($providerEmail) : $providerEmail, $v2);
         // Existing SSO memberships must survive a new provider callback without duplicates.
         $groups = self::getContainer()->get(GroupMutation::class);
         $groups->createAndAddUserInGroup($account, 'SSO');
@@ -126,18 +152,22 @@ final class OAuthCallbackTest extends OAuthWebTestCase
         self::assertCount(0, $neighbor->getUserGroups());
     }
 
-    /** @return iterable<string, array{string, bool, bool}> */
+    /** @return iterable<string, array{string, bool, bool, bool}> */
     public static function existingAccounts(): iterable
     {
         foreach (['openid', 'facebook', 'franceconnect'] as $provider) {
-            yield $provider . ' email collision' => [$provider, false, false];
+            yield $provider . ' email collision' => [$provider, false, false, false];
 
-            yield $provider . ' linked account with a changed local email' => [$provider, true, false];
+            yield $provider . ' email collision with different casing' => [$provider, false, false, true];
+
+            yield $provider . ' linked account with a changed local email' => [$provider, true, false, false];
         }
 
-        yield 'FranceConnect v2 email collision' => ['franceconnect', false, true];
+        yield 'FranceConnect v2 email collision' => ['franceconnect', false, true, false];
 
-        yield 'FranceConnect v2 linked account with changed email' => ['franceconnect', true, true];
+        yield 'FranceConnect v2 email collision with different casing' => ['franceconnect', false, true, true];
+
+        yield 'FranceConnect v2 linked account with changed email' => ['franceconnect', true, true, false];
     }
 
     /** @dataProvider callbackFailures */

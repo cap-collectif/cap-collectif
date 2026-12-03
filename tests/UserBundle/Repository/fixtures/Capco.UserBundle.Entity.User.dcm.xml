@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping">
+    <!-- Minimal mapping for isolated email lookup tests; the production repository is used unchanged. -->
+    <entity name="Capco\UserBundle\Entity\User" table="lookup_user" repository-class="Capco\UserBundle\Repository\UserRepository">
+        <id name="id" type="string" column="id"/>
+        <field name="email" type="string" column="email" nullable="true"/>
+        <field name="emailCanonical" type="string" column="email_canonical" nullable="true"/>
+    </entity>
+</doctrine-mapping>

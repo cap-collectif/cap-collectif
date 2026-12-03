@@ -12,9 +12,9 @@ use Capco\AppBundle\Repository\GroupRepository;
 use Capco\AppBundle\Repository\UserInviteRepository;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\UserBundle\Repository\UserRepository;
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Util\TokenGeneratorInterface;
 use GraphQL\Error\UserError;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
@@ -27,7 +27,7 @@ class InviteUsersMutation implements MutationInterface
     private const BATCH_SIZE = 800;
 
     public function __construct(
-        private readonly TokenGeneratorInterface $tokenGenerator,
+        private readonly TokenGenerator $tokenGenerator,
         private readonly EntityManagerInterface $em,
         private readonly UserInviteRepository $userInviteRepository,
         private readonly UserRepository $userRepository,

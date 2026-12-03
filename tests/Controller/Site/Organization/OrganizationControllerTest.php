@@ -5,6 +5,7 @@ namespace Capco\Tests\Controller\Site\Organization;
 use Capco\AppBundle\Entity\Organization\Organization;
 use Capco\AppBundle\Entity\Organization\OrganizationMember;
 use Capco\AppBundle\Entity\Organization\PendingOrganizationInvitation;
+use Capco\AppBundle\Entity\UserInvite;
 use Capco\Tests\IdentityWebTestCase;
 
 /**
@@ -20,6 +21,46 @@ use Capco\Tests\IdentityWebTestCase;
  */
 final class OrganizationControllerTest extends IdentityWebTestCase
 {
+    public function testInvitationWithDifferentEmailCasingLinksAndAuthenticatesTheExistingAccount(): void
+    {
+        $admin = $this->account()->setRoles(['ROLE_ADMIN']);
+        $invitee = $this->account();
+        $inviteeId = $invitee->getId();
+        $email = $invitee->getEmail();
+        $organization = (new Organization())->setTitle('Case-insensitive invitation')->setBody('Invitation context')->setEmail($this->uniqueEmail());
+        $this->em->persist($organization);
+        $this->em->flush();
+        $organizationId = $organization->getId();
+        $this->login($admin->getEmail());
+
+        $payload = $this->graphql('mutation($input: InviteOrganizationMemberInput!) { inviteOrganizationMember(input: $input) { errorCode invitation { user { id } } } }', ['input' => [
+            'organizationId' => base64_encode('Organization:' . $organizationId),
+            'email' => strtoupper((string) $email),
+            'role' => 'USER',
+        ]])['inviteOrganizationMember'];
+
+        self::assertNull($payload['errorCode']);
+        self::assertSame(base64_encode('User:' . $inviteeId), $payload['invitation']['user']['id']);
+        $this->em->clear();
+        $invitation = $this->em->getRepository(PendingOrganizationInvitation::class)->findOneBy(['organization' => $organizationId, 'user' => $inviteeId]);
+        self::assertInstanceOf(PendingOrganizationInvitation::class, $invitation);
+        $token = $invitation->getToken();
+        $invitationId = $invitation->getId();
+        self::assertCount(0, $this->em->getRepository(UserInvite::class)->findBy(['organization' => $organizationId]));
+        $this->logout();
+
+        $this->browser->request('GET', '/invitation/organization/' . $token);
+
+        self::assertSame('/admin-next/projects', $this->browser->getResponse()->headers->get('Location'));
+        $this->assertViewer(true, $inviteeId);
+        $this->em->clear();
+        $member = $this->em->getRepository(OrganizationMember::class)->findOneBy(['organization' => $organizationId, 'user' => $inviteeId]);
+        self::assertInstanceOf(OrganizationMember::class, $member);
+        self::assertSame('user', $member->getRole());
+        self::assertNull($this->em->find(PendingOrganizationInvitation::class, $invitationId));
+        self::assertSame($email, $this->reload($inviteeId)->getEmail());
+    }
+
     /** @dataProvider invitationViewers */
     public function testInvitationChangesOnlyTheIntendedMembership(string $viewer, string $role, bool $knownToken, bool $accepted): void
     {

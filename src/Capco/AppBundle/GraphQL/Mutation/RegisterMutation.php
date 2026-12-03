@@ -7,7 +7,7 @@ use Capco\AppBundle\Entity\Organization\PendingOrganizationInvitation;
 use Capco\AppBundle\Entity\UserInvite;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\Helper\ResponsesFormatter;
-use Capco\AppBundle\Notifier\FOSNotifier;
+use Capco\AppBundle\Notifier\UserNotifier;
 use Capco\AppBundle\Repository\Organization\PendingOrganizationInvitationRepository;
 use Capco\AppBundle\Repository\UserInviteRepository;
 use Capco\AppBundle\Security\RateLimiter;
@@ -16,9 +16,8 @@ use Capco\AppBundle\Utils\RequestGuesserInterface;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Form\Type\ApiRegistrationFormType;
 use Capco\UserBundle\Handler\UserInvitationHandler;
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Model\UserManagerInterface;
-use FOS\UserBundle\Util\TokenGeneratorInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Psr\Log\LoggerInterface;
@@ -46,9 +45,8 @@ class RegisterMutation implements MutationInterface
         private readonly UserInviteRepository $userInviteRepository,
         private readonly LoggerInterface $logger,
         private readonly TranslatorInterface $translator,
-        private readonly UserManagerInterface $userManager,
-        private readonly TokenGeneratorInterface $tokenGenerator,
-        private readonly FOSNotifier $notifier,
+        private readonly TokenGenerator $tokenGenerator,
+        private readonly UserNotifier $notifier,
         private readonly FormFactoryInterface $formFactory,
         private readonly ResponsesFormatter $responsesFormatter,
         private readonly UserInvitationHandler $userInvitationHandler,
@@ -99,8 +97,7 @@ class RegisterMutation implements MutationInterface
             return ['user' => null, 'errorsCode' => [self::REGISTER_FEATURE_NOT_ENABLED]];
         }
 
-        /** @var User $user */
-        $user = $this->userManager->createUser();
+        $user = new User();
         $data = $this->setUserLocal($data, $user);
 
         $form = $this->formFactory->create(ApiRegistrationFormType::class, $user);
@@ -132,8 +129,6 @@ class RegisterMutation implements MutationInterface
             return ['user' => null, 'errorsCode' => $errors];
         }
 
-        $this->userManager->updatePassword($user);
-
         // This allow the user to login
         $user->setEnabled(true);
 
@@ -154,7 +149,8 @@ class RegisterMutation implements MutationInterface
 
         $this->userInvitationHandler->handleUserInvite($user);
         $this->userInvitationHandler->handleUserOrganizationInvite($user);
-        $this->userManager->updateUser($user);
+        $this->em->persist($user);
+        $this->em->flush();
 
         return ['user' => $user, 'errorsCode' => null];
     }

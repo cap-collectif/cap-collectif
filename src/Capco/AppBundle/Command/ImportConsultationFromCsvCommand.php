@@ -13,9 +13,9 @@ use Capco\AppBundle\Repository\ConsultationStepRepository;
 use Capco\AppBundle\Repository\OpinionRepository;
 use Capco\AppBundle\Repository\OpinionTypeRepository;
 use Capco\AppBundle\Repository\ProjectRepository;
+use Capco\UserBundle\Entity\User;
+use Capco\UserBundle\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Model\UserInterface;
-use FOS\UserBundle\Model\UserManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\InputArgument;
@@ -27,7 +27,7 @@ class ImportConsultationFromCsvCommand extends Command
 {
     public function __construct(
         private readonly EntityManagerInterface $em,
-        private readonly UserManagerInterface $userManager,
+        private readonly UserRepository $userRepository,
         private readonly ConsultationStepRepository $consultationStepRepository,
         private readonly ConsultationRepository $consultationRepository,
         private readonly OpinionRepository $opinionRepository,
@@ -126,9 +126,9 @@ class ImportConsultationFromCsvCommand extends Command
         }
     }
 
-    private function validateAndGetUser(string $userEmail, OutputInterface $output): ?UserInterface
+    private function validateAndGetUser(string $userEmail, OutputInterface $output): ?User
     {
-        $user = $this->userManager->findUserByEmail($userEmail);
+        $user = $this->userRepository->findOneByCanonicalEmail($userEmail);
 
         if (!$user) {
             $this->displayError($output, "Unknown user {$userEmail}. Please provide an existing user email.");
@@ -160,7 +160,7 @@ class ImportConsultationFromCsvCommand extends Command
     private function processOpinions(
         \Generator $rows,
         ?ConsultationStep $consultationStep,
-        UserInterface $user,
+        User $user,
         InputInterface $input,
         OutputInterface $output
     ): int {
@@ -350,7 +350,7 @@ class ImportConsultationFromCsvCommand extends Command
      */
     private function getOrCreateProjectCached(
         string $title,
-        UserInterface $user,
+        User $user,
         array &$projectsCache,
         OutputInterface $output
     ): Project {
@@ -566,7 +566,7 @@ class ImportConsultationFromCsvCommand extends Command
         array $rowData,
         Consultation $consultation,
         OpinionType $opinionType,
-        UserInterface $user,
+        User $user,
         int $position,
         InputInterface $input,
         array &$existingOpinionsCache,

@@ -14,8 +14,8 @@ use Capco\AppBundle\Repository\Organization\PendingOrganizationInvitationReposit
 use Capco\AppBundle\SiteParameter\SiteParameterResolver;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Repository\UserRepository;
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Util\TokenGeneratorInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Psr\Log\LoggerInterface;
@@ -38,7 +38,7 @@ class InviteOrganizationMemberMutation implements MutationInterface
         private readonly GlobalIdResolver $globalIdResolver,
         private readonly UserRepository $userRepository,
         private readonly PendingOrganizationInvitationRepository $pendingOrganizationInvitationRepository,
-        private readonly TokenGeneratorInterface $tokenGenerator,
+        private readonly TokenGenerator $tokenGenerator,
         private readonly TranslatorInterface $translator,
         private readonly SiteParameterResolver $siteParameter,
         private readonly Publisher $publisher,
@@ -54,7 +54,7 @@ class InviteOrganizationMemberMutation implements MutationInterface
             return ['errorCode' => self::ORGANIZATION_NOT_FOUND];
         }
 
-        $user = $this->userRepository->findOneByEmail($email);
+        $user = $this->userRepository->findOneByCanonicalEmail($email);
 
         // we can only invite user with ROLE_USER
         if ($user instanceof User && $user->isProjectAdmin()) {

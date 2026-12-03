@@ -6,8 +6,8 @@ use Capco\AppBundle\Entity\Organization\OrganizationMember;
 use Capco\AppBundle\Entity\Organization\PendingOrganizationInvitation;
 use Capco\AppBundle\Repository\Organization\PendingOrganizationInvitationRepository;
 use Capco\UserBundle\Entity\User;
+use Capco\UserBundle\Security\UserLoginService;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Security\LoginManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -21,7 +21,8 @@ class OrganizationController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger,
-        private readonly LoginManagerInterface $loginManager
+        private readonly UserLoginService $loginManager,
+        private readonly string $firewallName
     ) {}
 
     /**
@@ -50,7 +51,7 @@ class OrganizationController extends AbstractController
 
         $this->validateInvitation($invitation);
         if (!$viewerIsConnected && $invitation->getUser()) {
-            $this->loginManager->logInUser('main', $invitation->getUser(), $response);
+            $this->loginManager->loginUser($this->firewallName, $invitation->getUser());
         }
         $this->addFlash(
             'success',

@@ -7,6 +7,7 @@ use Capco\AppBundle\Elasticsearch\Indexer;
 use Capco\AppBundle\Exception\FranceConnectAuthenticationException;
 use Capco\AppBundle\GraphQL\Mutation\GroupMutation;
 use Capco\AppBundle\Repository\FranceConnectSSOConfigurationRepository;
+use Capco\AppBundle\Utils\Canonicalizer;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\FranceConnect\FranceConnectOptionsModifier;
 use Capco\UserBundle\FranceConnect\FranceConnectResourceOwner;
@@ -16,7 +17,7 @@ use Capco\UserBundle\OpenID\OpenIDResourceOwner;
 use Capco\UserBundle\Repository\UserRepository;
 use Capco\UserBundle\Security\Http\Logout\Handler\FranceConnectLogoutHandler;
 use Doctrine\Common\Util\ClassUtils;
-use FOS\UserBundle\Model\UserManagerInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use HWI\Bundle\OAuthBundle\OAuth\Response\UserResponseInterface;
 use HWI\Bundle\OAuthBundle\OAuth\State\State;
 use HWI\Bundle\OAuthBundle\Security\Core\User\OAuthAwareUserProviderInterface;
@@ -39,8 +40,8 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
     private array $properties = ['identifier' => 'id'];
 
     public function __construct(
-        private readonly UserManagerInterface $userManager,
         private readonly UserRepository $userRepository,
+        private readonly EntityManagerInterface $entityManager,
         protected OpenIDExtraMapper $extraMapper,
         private readonly Indexer $indexer,
         array $properties,
@@ -87,7 +88,7 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
             if (
                 null !== $user->getEmail()
                 && null !== $emailFromFranceConnect
-                && $emailFromFranceConnect !== $user->getEmail()
+                && Canonicalizer::canonicalizeString($emailFromFranceConnect) !== Canonicalizer::canonicalizeString($user->getEmail())
             ) {
                 if ($request) {
                     $homepageUrl = $this->router->generate('app_homepage', [], RouterInterface::ABSOLUTE_URL);
@@ -113,7 +114,7 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
         if (null !== ($previousUser = $this->findUser($response, $email))) {
             $previousUser->{$setterId}(null);
             $previousUser->{$setterToken}(null);
-            $this->userManager->updateUser($previousUser);
+            $this->entityManager->flush();
         }
 
         // we connect current user
@@ -130,7 +131,7 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
                 );
             }
         }
-        $this->userManager->updateUser($user);
+        $this->entityManager->flush();
     }
 
     public function loadUserByOAuthUserResponse(UserResponseInterface $response): UserInterface
@@ -147,7 +148,7 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
             : null;
 
         $user = $this->getUser($response, $viewer);
-        $this->userManager->updateUser($user);
+        $this->entityManager->flush();
         if ($this->isNewUser) {
             $this->indexer->index(ClassUtils::getClass($user), $user->getId());
             $this->indexer->finishBulk();
@@ -303,7 +304,7 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
             $response->getUsername()
         );
 
-        return !$user && $email ? $this->userRepository->findOneByEmail($email) : $user;
+        return !$user && $email ? $this->userRepository->findOneByCanonicalEmail($email) : $user;
     }
 
     private function getUser(UserResponseInterface $response, ?User $viewer = null): User
@@ -325,13 +326,14 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
 
         if (null === $user) {
             $this->isNewUser = true;
-            $user = $this->userManager->createUser();
+            $user = new User();
             $user->setUsername($username);
             $user->setEmail($email);
             $user->setEnabled(true);
             $this->userInvitationHandler->handleUserInvite($user);
             $this->userInvitationHandler->handleUserOrganizationInvite($user);
-            $this->userManager->updateUser($user);
+            $this->entityManager->persist($user);
+            $this->entityManager->flush();
         }
 
         $setter = 'set' . ucfirst($serviceName);
@@ -348,10 +350,7 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
                 $this->extraMapper->map($user, $response);
             }
         }
-        if (
-            'franceconnect' === $serviceName
-            && $user instanceof User
-        ) {
+        if ('franceconnect' === $serviceName) {
             if ($this->isNewUser || !$user->getFranceConnectId()) {
                 $fcConfig = $this->franceConnectSSOConfigurationRepository->find('franceConnect');
 

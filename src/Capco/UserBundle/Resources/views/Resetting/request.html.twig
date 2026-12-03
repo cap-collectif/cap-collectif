@@ -1,6 +1,6 @@
 {% extends "@CapcoUser/Resetting/layout.html.twig" %}
 
-{% block canonical_link %}{{ url('fos_user_resetting_request') }}{% endblock %}
+{% block canonical_link %}{{ url('capco_user_resetting_request') }}{% endblock %}
 
 {% block title %}
     {{ parent() }} - {{ 'resetting.request.title'|trans({}, 'CapcoAppBundle') }}
@@ -14,6 +14,6 @@
     </div>
 {% endblock %}
 
-{% block fos_user_content %}
+{% block user_content %}
 	{% include "@CapcoUser/Resetting/request_content.html.twig" %}
-{% endblock fos_user_content %}
+{% endblock user_content %}

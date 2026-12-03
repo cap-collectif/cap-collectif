@@ -9,9 +9,9 @@ use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\Utils\RequestGuesserInterface;
 use Capco\AppBundle\Validator\Constraints\CaptchaConstraint;
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\DBAL\Driver\DriverException;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Util\TokenGeneratorInterface;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Overblog\GraphQLBundle\Error\UserError;
@@ -31,7 +31,7 @@ class AddDebateAnonymousVoteMutation implements MutationInterface
         private readonly LoggerInterface $logger,
         private readonly GlobalIdResolver $globalIdResolver,
         private readonly ValidatorInterface $validator,
-        private readonly TokenGeneratorInterface $tokenGenerator,
+        private readonly TokenGenerator $tokenGenerator,
         private readonly Indexer $indexer,
         private readonly RequestGuesserInterface $requestGuesser
     ) {}

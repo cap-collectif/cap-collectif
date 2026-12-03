@@ -4,7 +4,7 @@
 const util = require('util')
 const execFile = util.promisify(require('child_process').execFile)
 
-beforeEach(async () => {
+const restore = async () => {
   console.log('Restoring ElasticSearch snapshot…')
   console.time('restore_es')
   const { stderr: stderrEs } = await execFile('docker', [
@@ -26,4 +26,7 @@ beforeEach(async () => {
   }
   console.log('Successfully restored ES !')
   console.timeEnd('restore_es')
-})
+}
+
+beforeEach(restore)
+afterAll(restore)

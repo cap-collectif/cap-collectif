@@ -2,21 +2,19 @@
 
 namespace Capco\Tests\Command;
 
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-
 /**
  * @internal
  *
  * @coversNothing
  *
- * @phpunit-status non-compliant
+ * @phpunit-status compliant
  *
- * @phpunit-reason Uses shared export paths without failure-safe final cleanup; fixture changes, where used,
- * are restored only after successful assertions.
+ * @phpunit-reason Exercises CLI output against the fixture export contract with SQL rollback and failure-safe file restoration.
  */
-class ExportUsersCommandTest extends KernelTestCase
+class ExportUsersCommandTest extends DatabaseCommandTestCase
 {
     use CommandTestTrait;
+    use ExportOutputIsolationTrait;
 
     final public const EXPECTED_DIRECTORY = __DIR__ . '/../../__snapshots__/exports/users';
     final public const OUTPUT_DIRECTORY = __DIR__ . '/../../public/export/users';
@@ -28,7 +26,18 @@ class ExportUsersCommandTest extends KernelTestCase
 
     protected function setUp(): void
     {
-        self::bootKernel();
+        parent::setUp();
+        self::assertSame('test', self::$kernel->getEnvironment());
+        $this->isolateExportDirectory(self::OUTPUT_DIRECTORY);
+    }
+
+    protected function tearDown(): void
+    {
+        try {
+            $this->restoreExportDirectory();
+        } finally {
+            parent::tearDown();
+        }
     }
 
     public function testCommand(): void
@@ -39,6 +48,7 @@ class ExportUsersCommandTest extends KernelTestCase
 
         $completedFileNames = self::getCompletedFileNames(self::FULL_SUFFIX);
 
+        self::assertSame($completedFileNames, array_keys($actualOutputs));
         $this->assertOutputs($actualOutputs, $completedFileNames);
     }
 }

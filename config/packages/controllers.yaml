@@ -1,3 +1,6 @@
+parameters:
+    app.firewall_name: 'main'
+
 services:
     _defaults:
         autowire: true
@@ -7,17 +10,12 @@ services:
             Overblog\GraphiQLBundle\Config\GraphiQLViewConfig: '@overblog_graphiql.view.config'
             Overblog\GraphiQLBundle\Config\GraphiQLControllerEndpoint: '@overblog_graphiql.controller.graphql.endpoint'
             Swarrot\SwarrotBundle\Broker\Publisher: '@swarrot.publisher'
-            FOS\UserBundle\Util\TokenGenerator: '@capco.fos_user.util.token_generator.default'
-            FOS\UserBundle\Mailer\Mailer: '@fos_user.mailer.twig_swift'
-            FOS\UserBundle\Doctrine\UserManager: '@fos_user.user_manager.default'
-            $retryTtl: '%fos_user.resetting.retry_ttl%'
-            $fosFormFactory: '@fos_user.resetting.form.factory'
-            $fireWall: '%fos_user.firewall_name%'
             $projectDir: '%kernel.project_dir%'
             $locale: '%locale%'
             $env: '%kernel.environment%'
             $sendInBlueSecret: '%sendinblue_secret%'
             $exportDir: '%kernel.project_dir%/public/export/'
+            $firewallName: '%app.firewall_name%'
 
     Capco\AppBundle\Controller\Site\:
         resource: '%kernel.project_dir%/src/Capco/AppBundle/Controller/Site/'

@@ -4,7 +4,4 @@ services:
         autoconfigure: true
         autowire: true
 
-    capco.fos_user.security.login_manager: '@fos_user.security.login_manager'
-    capco.fos_user.util.token_generator.default: '@fos_user.util.token_generator.default'
-
-    FOS\UserBundle\Util\TokenGenerator: ~
+    Capco\UserBundle\Security\UserLoginService: ~

@@ -14,7 +14,9 @@
 
         <lifecycle-callbacks>
             <lifecycle-callback type="prePersist" method="sanitizePhoneNumber"/>
+            <lifecycle-callback type="prePersist" method="prePersist"/>
             <lifecycle-callback type="preUpdate" method="sanitizePhoneNumber"/>
+            <lifecycle-callback type="preUpdate" method="preUpdate"/>
         </lifecycle-callbacks>
 
         <indexes>
@@ -25,7 +27,7 @@
             <index name="email_idx" columns="email"/>
             <!-- account_confirm_email -->
             <index name="new_email_confirmation_token_idx" columns="new_email_confirmation_token"/>
-            <!-- fos_user_resetting_reset -->
+            <!-- capco_user_resetting_reset -->
             <index name="reset_password_token_idx" columns="reset_password_token"/>
         </indexes>
 
@@ -68,23 +70,18 @@
             </options>
         </field>
 
-        <attribute-overrides>
-            <attribute-override name="usernameCanonical">
-                <field column="username_canonical" type="string" length="255" unique="false" nullable="true"/>
-            </attribute-override>
-            <attribute-override name="username">
-                <field column="username" type="string" length="255" unique="false" nullable="true"/>
-            </attribute-override>
-            <attribute-override name="email">
-                <field column="email" type="string" length="255" nullable="true" />
-            </attribute-override>
-            <attribute-override name="emailCanonical">
-                <field column="email_canonical" type="string" length="255" nullable="true" unique="true"/>
-            </attribute-override>
-            <attribute-override name="password">
-                <field column="password" type="string" length="255" nullable="true" />
-            </attribute-override>
-        </attribute-overrides>
+        <field name="usernameCanonical" column="username_canonical" type="string" length="255" unique="false" nullable="true"/>
+        <field name="username" column="username" type="string" length="255" unique="false" nullable="true"/>
+        <field name="email" column="email" type="string" length="255" nullable="true" />
+        <field name="emailCanonical" column="email_canonical" type="string" length="255" nullable="true" unique="true"/>
+        <field name="password" column="password" type="string" length="255" nullable="true" />
+
+        <field name="enabled" column="enabled" type="boolean" nullable="false" />
+        <field name="salt" column="salt" type="string" length="255" nullable="true" />
+        <field name="lastLogin" column="last_login" type="datetime" nullable="true" />
+        <field name="confirmationToken" column="confirmation_token" type="string" length="180" nullable="true" unique="true" />
+        <field name="passwordRequestedAt" column="password_requested_at" type="datetime" nullable="true" />
+        <field name="roles" column="roles" type="array" nullable="false" />
 
         <field name="createdAt" type="datetime" column="created_at"/>
         <field name="updatedAt" type="datetime" column="updated_at" nullable="true"/>

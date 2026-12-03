@@ -3,16 +3,15 @@
 namespace Capco\AppBundle\GraphQL\Mutation;
 
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
-use Capco\UserBundle\Doctrine\UserManager;
 use Capco\UserBundle\Form\Type\PasswordFormType;
+use Capco\UserBundle\Repository\UserRepository;
+use Capco\UserBundle\Security\UserLoginService;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Security\LoginManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
-use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ResetPasswordMutation implements MutationInterface
@@ -23,9 +22,8 @@ class ResetPasswordMutation implements MutationInterface
         private readonly SessionInterface $session,
         private readonly EntityManagerInterface $em,
         private readonly FormFactoryInterface $formFactory,
-        private readonly UserManager $userManager,
-        private readonly LoginManagerInterface $loginManager,
-        private readonly UserPasswordEncoderInterface $userPasswordEncoder,
+        private readonly UserRepository $userRepository,
+        private readonly UserLoginService $loginManager,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
         private readonly string $firewallName
@@ -35,7 +33,7 @@ class ResetPasswordMutation implements MutationInterface
     {
         $this->formatInput($args);
         $token = $args->offsetGet('token');
-        $user = $this->userManager->findUserByResetPasswordToken($token);
+        $user = $this->userRepository->findOneBy(['resetPasswordToken' => $token]);
         if (null === $user) {
             return [
                 'error' => sprintf(
@@ -50,12 +48,6 @@ class ResetPasswordMutation implements MutationInterface
         ]);
         $form->submit($data);
         if ($form->isSubmitted() && $form->isValid()) {
-            $password = $this->userPasswordEncoder->encodePassword(
-                $user,
-                $user->getPlainPassword()
-            );
-            $user->setPassword($password);
-
             if (!$user->isEmailConfirmed()) {
                 $user->setEnabled(true);
                 $user->setConfirmationToken(null);
@@ -66,11 +58,11 @@ class ResetPasswordMutation implements MutationInterface
             $flashBag = $this->session->getFlashBag();
             if ($flashBag) {
                 $flashBag->add(
-                    'fos_user_success',
+                    'user_success',
                     $this->translator->trans('resetting.flash.success', [], 'CapcoAppBundle')
                 );
             }
-            $this->loginManager->logInUser($this->firewallName, $user, null);
+            $this->loginManager->loginUser($this->firewallName, $user);
 
             return [
                 'user' => $user,

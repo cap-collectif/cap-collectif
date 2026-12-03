@@ -3,7 +3,7 @@
 const util = require('util')
 const execFile = util.promisify(require('child_process').execFile)
 
-beforeEach(async () => {
+const restore = async () => {
   console.log('Restoring database…')
   console.time('restore_db')
   const { stderr: stderrDb } = await execFile('docker', [
@@ -25,4 +25,7 @@ beforeEach(async () => {
   }
   console.log('Successfully restored database !')
   console.timeEnd('restore_db')
-})
+}
+
+beforeEach(restore)
+afterAll(restore)

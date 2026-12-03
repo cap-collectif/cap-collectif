@@ -14,10 +14,9 @@ class ChangePasswordFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        // copy paste of FOSUser but we add the message to enable traduction
         $constraint = [
             new NotBlank(),
-            new UserPassword(['message' => 'fos_user.password.not_current']),
+            new UserPassword(['message' => 'user.password.not_current']),
         ];
         $builder
             ->add('current_password', PasswordType::class, [
@@ -29,10 +28,5 @@ class ChangePasswordFormType extends AbstractType
                 'constraints' => [new PasswordComplexity(), new NotBlank()],
             ])
         ;
-    }
-
-    public function getParent()
-    {
-        return \FOS\UserBundle\Form\Type\ChangePasswordFormType::class;
     }
 }

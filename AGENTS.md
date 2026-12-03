@@ -320,7 +320,7 @@ can hide profiles added to the selection when other profiles are removed.
 ### Backend Structure (`src/Capco/`)
 - **AppBundle**: Main application (entities, GraphQL, services, commands)
 - **AdminBundle**: Sonata admin configuration
-- **UserBundle**: FOSUserBundle extension
+- **UserBundle**: Native Symfony user entity, authentication, password hashing, and account flows
 - **ClassificationBundle**: Category/tag system
 
 ### GraphQL (4 Schemas → Internal is the standard)

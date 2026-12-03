@@ -2,21 +2,19 @@
 
 namespace Capco\Tests\Command;
 
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-
 /**
  * @internal
  *
  * @coversNothing
  *
- * @phpunit-status non-compliant
+ * @phpunit-status compliant
  *
- * @phpunit-reason Uses shared export paths without failure-safe final cleanup; fixture changes, where used,
- * are restored only after successful assertions.
+ * @phpunit-reason Exercises CLI output against the fixture export contract with SQL rollback and failure-safe file restoration.
  */
-class ExportDebateParticipantsCommandTest extends KernelTestCase
+class ExportDebateParticipantsCommandTest extends DatabaseCommandTestCase
 {
     use CommandTestTrait;
+    use ExportOutputIsolationTrait;
     public const EXPECTED_DIRECTORY = __DIR__ . '/../../__snapshots__/exports/debate';
     public const EXPECTED_FILE_NAMES = [
         'participants_debat-du-mois_pour-ou-contre-le-reconfinement',
@@ -33,7 +31,18 @@ class ExportDebateParticipantsCommandTest extends KernelTestCase
 
     protected function setUp(): void
     {
-        self::bootKernel();
+        parent::setUp();
+        self::assertSame('test', self::$kernel->getEnvironment());
+        $this->isolateExportDirectory(self::OUTPUT_DIRECTORY);
+    }
+
+    protected function tearDown(): void
+    {
+        try {
+            $this->restoreExportDirectory();
+        } finally {
+            parent::tearDown();
+        }
     }
 
     public function testCommand(): void
@@ -45,21 +54,28 @@ class ExportDebateParticipantsCommandTest extends KernelTestCase
         $fullFileNames = $this->getCompletedFileNames(self::FULL_SUFFIX);
         $simplifiedFileNames = $this->getCompletedFileNames(self::SIMPLIFIED_SUFFIX);
 
-        $this->assertOutputs($actualOutputs, array_merge($simplifiedFileNames, $fullFileNames));
+        $expectedFiles = array_merge($simplifiedFileNames, $fullFileNames);
+        foreach ($expectedFiles as $expectedFile) {
+            self::assertArrayHasKey($expectedFile, $actualOutputs);
+            self::assertFileExists(self::EXPECTED_DIRECTORY . '/' . $expectedFile);
+        }
+        $this->assertOutputs($actualOutputs, $expectedFiles);
     }
 
     public function testIfFileIsGeneratedIfUserWasUpdated(): void
     {
         [$commandTester, $options] = $this->executeFirstCommand(self::COMMAND);
 
-        $this->updateUser('user42');
+        // This fixture is the author participating in the project-admin debate.
+        $this->entityManager->getConnection()->executeStatement(
+            'UPDATE fos_user SET updated_at = :updatedAt WHERE id = :id',
+            ['updatedAt' => '2099-01-01 00:00:00', 'id' => 'user42']
+        );
 
         $code = $commandTester->execute($options);
 
         $this->assertStringContainsString('participants_projet-avec-administrateur-de-projet_debat-admin-projet_simplified.csv', $commandTester->getDisplay());
         $this->assertStringContainsString('participants_projet-avec-administrateur-de-projet_debat-admin-projet.csv', $commandTester->getDisplay());
         $this->assertSame(0, $code);
-
-        $this->resetUserUpdatedAt('user42');
     }
 }

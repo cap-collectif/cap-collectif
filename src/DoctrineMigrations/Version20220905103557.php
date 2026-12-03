@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Application\Migrations;
 
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Id\UuidGenerator;
-use FOS\UserBundle\Util\TokenGeneratorInterface;
 use Symfony\Component\DependencyInjection\ContainerAwareInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -19,12 +19,12 @@ final class Version20220905103557 extends AbstractMigration implements Container
 {
     private EntityManagerInterface $em;
     private UuidGenerator $generator;
-    private TokenGeneratorInterface $tokenGenerator;
+    private TokenGenerator $tokenGenerator;
 
     public function setContainer(?ContainerInterface $container = null)
     {
         $this->em = $container->get('doctrine')->getManager();
-        $this->tokenGenerator = $container->get('capco.fos_user.util.token_generator.default');
+        $this->tokenGenerator = new TokenGenerator();
         $this->connection = $this->em->getConnection();
         $this->generator = new UuidGenerator();
     }

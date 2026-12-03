@@ -31,7 +31,7 @@ final class UpdateProfilePasswordMutationTest extends IdentityWebTestCase
             self::assertTrue(password_verify($new, (string) $persisted->getPassword()));
             self::assertContains(['type' => 'user.password', 'body' => ['userId' => $id]], $this->messages);
         } else {
-            self::assertSame('fos_user.password.not_current', $result['error']);
+            self::assertSame('user.password.not_current', $result['error']);
             self::assertSame($hash, $persisted->getPassword());
             self::assertSame([], $this->messages);
         }

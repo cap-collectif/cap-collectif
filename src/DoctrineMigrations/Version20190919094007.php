@@ -4,18 +4,15 @@ declare(strict_types=1);
 
 namespace Application\Migrations;
 
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20190919094007 extends AbstractMigration implements ContainerAwareInterface
+final class Version20190919094007 extends AbstractMigration
 {
-    use ContainerAwareTrait;
-
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
@@ -50,10 +47,12 @@ final class Version20190919094007 extends AbstractMigration implements Container
 
     public function postUp(Schema $schema): void
     {
+        $tokenGenerator = new TokenGenerator();
+
         $this->write('-> Adding moderation token for existing source...');
         $sources = $this->connection->fetchAllAssociative('SELECT id from source');
         foreach ($sources as $source) {
-            $token = $this->container->get('fos_user.util.token_generator')->generateToken();
+            $token = $tokenGenerator->generateToken();
             $this->connection->update(
                 'source',
                 ['moderation_token' => $token],
@@ -64,7 +63,7 @@ final class Version20190919094007 extends AbstractMigration implements Container
         $this->write('-> Adding moderation token for existing comment...');
         $comments = $this->connection->fetchAllAssociative('SELECT id from comment');
         foreach ($comments as $comment) {
-            $token = $this->container->get('fos_user.util.token_generator')->generateToken();
+            $token = $tokenGenerator->generateToken();
             $this->connection->update(
                 'comment',
                 ['moderation_token' => $token],
@@ -75,7 +74,7 @@ final class Version20190919094007 extends AbstractMigration implements Container
         $this->write('-> Adding moderation token for existing proposal...');
         $proposals = $this->connection->fetchAllAssociative('SELECT id from proposal');
         foreach ($proposals as $proposal) {
-            $token = $this->container->get('fos_user.util.token_generator')->generateToken();
+            $token = $tokenGenerator->generateToken();
             $this->connection->update(
                 'proposal',
                 ['moderation_token' => $token],

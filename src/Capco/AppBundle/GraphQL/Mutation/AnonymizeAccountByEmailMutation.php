@@ -4,6 +4,7 @@ namespace Capco\AppBundle\GraphQL\Mutation;
 
 use Capco\AppBundle\Anonymizer\UserAnonymizer;
 use Capco\AppBundle\Enum\AnonymizeAccountByEmailErrorCode;
+use Capco\AppBundle\Enum\UserRole;
 use Capco\AppBundle\GraphQL\DataLoader\Proposal\ProposalAuthorDataLoader;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\Helper\RedisStorageHelper;
@@ -21,7 +22,6 @@ use Capco\AppBundle\Repository\ProposalEvaluationRepository;
 use Capco\AppBundle\Repository\ReportingRepository;
 use Capco\AppBundle\Repository\UserGroupRepository;
 use Capco\AppBundle\Repository\ValueResponseRepository;
-use Capco\UserBundle\Doctrine\UserManager;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -39,7 +39,6 @@ class AnonymizeAccountByEmailMutation extends BaseAccountAnonymizationMutation
         TranslatorInterface $translator,
         private readonly UserRepository $userRepository,
         UserGroupRepository $groupRepository,
-        UserManager $userManager,
         RedisStorageHelper $redisStorageHelper,
         MediaProvider $mediaProvider,
         ProposalAuthorDataLoader $proposalAuthorDataLoader,
@@ -64,7 +63,6 @@ class AnonymizeAccountByEmailMutation extends BaseAccountAnonymizationMutation
             $translator,
             $redisStorageHelper,
             $groupRepository,
-            $userManager,
             $proposalAuthorDataLoader,
             $commentRepository,
             $proposalEvaluationRepository,
@@ -87,12 +85,12 @@ class AnonymizeAccountByEmailMutation extends BaseAccountAnonymizationMutation
     {
         $this->formatInput($input);
         $email = $input->offsetGet('email');
-        $user = $this->userRepository->findOneByEmail($email);
+        $user = $this->userRepository->findOneByCanonicalEmail($email);
 
         if (!$user) {
             return ['errorCode' => AnonymizeAccountByEmailErrorCode::NON_EXISTING_EMAIL];
         }
-        if ($user->hasRole(User::ROLE_SUPER_ADMIN)) {
+        if ($user->hasRole(UserRole::ROLE_SUPER_ADMIN)) {
             return ['errorCode' => AnonymizeAccountByEmailErrorCode::ANONYMIZATION_DENIED];
         }
 

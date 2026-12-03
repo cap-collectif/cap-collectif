@@ -116,6 +116,7 @@ parameters:
     onepassword_connect_url: '%env(SYMFONY_ONEPASSWORD_CONNECT_URL)%'
     onepassword_connect_token: '%env(SYMFONY_ONEPASSWORD_CONNECT_TOKEN)%'
     onepassword_vault_id: '%env(SYMFONY_ONEPASSWORD_VAULT_ID)%'
+    user.resetting.token_ttl: '%env(int:SYMFONY_USER_RESETTING_TOKEN_TTL)%'
 
     #
     # Default env values :
@@ -200,6 +201,7 @@ parameters:
     env(SYMFONY_ONEPASSWORD_CONNECT_URL): ''
     env(SYMFONY_ONEPASSWORD_CONNECT_TOKEN): ''
     env(SYMFONY_ONEPASSWORD_VAULT_ID): ''
+    env(SYMFONY_USER_RESETTING_TOKEN_TTL): '86400' # 24 hours in seconds
     env(SYMFONY_CAS_VERIFY_URL_PROFILE): null
     # ELASTICSEARCH-LOGPUSH
     env(SYMFONY_LOGPUSH_ELASTICSEARCH_HOST): 'INSERT_A_REAL_SECRET'

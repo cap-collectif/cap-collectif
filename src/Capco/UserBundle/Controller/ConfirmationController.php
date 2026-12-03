@@ -17,11 +17,10 @@ use Capco\AppBundle\Service\ParticipationWorkflow\ProposalReconcillier;
 use Capco\AppBundle\Service\ParticipationWorkflow\ReplyReconcilier;
 use Capco\AppBundle\Service\ParticipationWorkflow\VocalContributionReconcilier;
 use Capco\AppBundle\Service\ParticipationWorkflow\VotesReconcilier;
-use Capco\UserBundle\Doctrine\UserManager;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Repository\UserRepository;
+use Capco\UserBundle\Security\UserLoginService;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Security\LoginManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController as Controller;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -37,8 +36,7 @@ class ConfirmationController extends Controller
     public bool $login = true;
 
     public function __construct(
-        private readonly UserManager $userManager,
-        private readonly LoginManagerInterface $loginManager,
+        private readonly UserLoginService $loginManager,
         private readonly RouterInterface $router,
         private readonly StepUrlResolver $stepUrlResolver,
         private readonly SessionInterface $session,
@@ -55,7 +53,8 @@ class ConfirmationController extends Controller
         private readonly ReplyReconcilier $replyReconcilier,
         private readonly VotesReconcilier $votesReconcilier,
         private readonly ProposalReconcillier $proposalReconcillier,
-        private readonly VocalContributionReconcilier $vocalContributionReconcilier
+        private readonly VocalContributionReconcilier $vocalContributionReconcilier,
+        private readonly string $firewallName
     ) {
         $this->login = true;
     }
@@ -79,7 +78,7 @@ class ConfirmationController extends Controller
         $flashBag = $this->session->getFlashBag();
 
         /** @var User $user */
-        $user = $this->userManager->findUserByConfirmationToken($token);
+        $user = $this->userRepo->findOneBy(['confirmationToken' => $token]);
 
         if (!$user) {
             // We could not find a user with this token
@@ -105,22 +104,19 @@ class ConfirmationController extends Controller
         // That's why we create a reset password request to let him chose a password
         if (null === $user->getPassword()) {
             $user->setPasswordRequestedAt(new \DateTime());
+            $this->em->flush();
 
-            // This will flush
-            $this->userManager->updateUser($user);
-
-            return $this->redirectToRoute('fos_user_resetting_reset', [
+            return $this->redirectToRoute('capco_user_resetting_reset', [
                 'token' => $user->getResetPasswordToken(),
             ]);
         }
 
-        // This will flush
-        $this->userManager->updateUser($user);
+        $this->em->flush();
         if ($user->isConsentInternalCommunication()) {
             $this->sendInBluePublisher->pushToSendinblue('addEmailToSendInBlue', ['email' => $user->getEmail()]);
         }
         if ($this->login) {
-            $this->loginManager->loginUser('main', $user, $response);
+            $this->loginManager->loginUser($this->firewallName, $user);
         }
 
         $this->addConfirmationMessageToFlashbag($step, $hasPublishedContributions);
@@ -165,11 +161,10 @@ class ConfirmationController extends Controller
             $this->confirmUser($user);
         }
 
-        // This will flush
-        $this->userManager->updateUser($user);
+        $this->em->flush();
 
         if ($this->login) {
-            $this->loginManager->loginUser('main', $user, $response);
+            $this->loginManager->loginUser($this->firewallName, $user);
         }
 
         $flashBag->add(

@@ -16,7 +16,7 @@ class UserResettingPasswordUrlResolver implements QueryInterface
     public function __invoke(User $user): string
     {
         return $this->router->generate(
-            'fos_user_resetting_reset',
+            'capco_user_resetting_reset',
             ['token' => $user->getResetPasswordToken()],
             UrlGeneratorInterface::ABSOLUTE_URL
         );

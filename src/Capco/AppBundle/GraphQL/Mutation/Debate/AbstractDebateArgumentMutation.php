@@ -16,8 +16,8 @@ use Capco\AppBundle\Security\DebateArgumentVoter;
 use Capco\AppBundle\Utils\RequestGuesserInterface;
 use Capco\AppBundle\Validator\Constraints\CheckDebateAnonymousParticipationHashConstraint;
 use Capco\UserBundle\Entity\User;
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Util\TokenGeneratorInterface;
 use GraphQL\Error\UserError;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -42,7 +42,7 @@ class AbstractDebateArgumentMutation
         protected AuthorizationCheckerInterface $authorizationChecker,
         protected Indexer $indexer,
         protected ValidatorInterface $validator,
-        protected TokenGeneratorInterface $tokenGenerator,
+        protected TokenGenerator $tokenGenerator,
         protected DebateNotifier $debateNotifier,
         protected RequestGuesserInterface $requestGuesser
     ) {}

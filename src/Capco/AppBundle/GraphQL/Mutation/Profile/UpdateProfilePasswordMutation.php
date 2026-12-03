@@ -4,7 +4,6 @@ namespace Capco\AppBundle\GraphQL\Mutation\Profile;
 
 use Capco\AppBundle\GraphQL\Mutation\BaseUpdateProfile;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
-use Capco\UserBundle\Doctrine\UserManager;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Form\Type\ChangePasswordFormType;
 use Capco\UserBundle\Repository\UserRepository;
@@ -24,7 +23,6 @@ class UpdateProfilePasswordMutation extends BaseUpdateProfile
         FormFactoryInterface $formFactory,
         LoggerInterface $logger,
         UserRepository $userRepository,
-        private readonly UserManager $userManager,
         private readonly Publisher $publisher
     ) {
         parent::__construct($em, $formFactory, $logger, $userRepository);
@@ -47,12 +45,12 @@ class UpdateProfilePasswordMutation extends BaseUpdateProfile
         if (!$form->isValid()) {
             $this->logger->error(__METHOD__ . ' : ' . (string) $form->getErrors(true, false));
 
-            return [self::USER => $viewer, 'error' => 'fos_user.password.not_current'];
+            return [self::USER => $viewer, 'error' => 'user.password.not_current'];
         }
         $this->logger->debug(__METHOD__ . ' : ' . $viewer->getId());
         $viewer->setPlainPassword($arguments['new_password']);
         $viewer->setUpdatedAt(new \DateTime());
-        $this->userManager->updateUser($viewer);
+        $this->em->flush();
         $this->publisher->publish(
             'user.password',
             new Message(

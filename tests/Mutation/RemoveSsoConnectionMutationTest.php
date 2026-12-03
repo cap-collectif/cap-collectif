@@ -2,73 +2,28 @@
 
 namespace Capco\Tests\Mutation;
 
-use Capco\AppBundle\Enum\AvailableSso;
-use Capco\AppBundle\GraphQL\Mutation\RemoveSsoConnectionMutation;
-use Capco\AppBundle\Service\User\AccountConfirmationSender;
-use Capco\UserBundle\Entity\User;
+use Capco\Tests\IdentityWebTestCase;
 use Capco\UserBundle\Security\Http\Logout\Handler\FranceConnectLogoutHandler;
-use FOS\UserBundle\Model\UserManagerInterface;
-use Overblog\GraphQLBundle\Definition\Argument;
-use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
-use Swarrot\SwarrotBundle\Broker\Publisher;
-use Symfony\Component\Form\FormFactoryInterface;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpFoundation\Session\Session;
-use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use Symfony\Component\Routing\RouterInterface;
-use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
 
 /**
  * @internal
  *
- * @coversNothing
+ * @runTestsInSeparateProcesses
  *
- * @phpunit-status non-compliant
+ * @preserveGlobalState disabled
  *
- * @phpunit-reason Invokes GraphQL mutations directly with mocked dependencies instead of verifying the HTTP
- * contract and persisted effects.
+ * @phpunit-status compliant
+ *
+ * @phpunit-reason Exercises the HTTP mutation and real logout URL generation, then reloads persisted identities.
  */
-class RemoveSsoConnectionMutationTest extends TestCase
+final class RemoveSsoConnectionMutationTest extends IdentityWebTestCase
 {
-    private UserManagerInterface $userManager;
-    private UserPasswordEncoderInterface $passwordEncoder;
-    private Publisher $publisher;
-    private LoggerInterface $logger;
-    private FormFactoryInterface $formFactory;
-    private FranceConnectLogoutHandler $franceConnectLogoutHandler;
-    private RouterInterface $router;
-    private AccountConfirmationSender $accountConfirmationSender;
+    private const MUTATION = 'mutation($input: RemoveSsoInput!) { removeSso(input: $input) { viewer { id } redirectUrl } }';
 
-    private RemoveSsoConnectionMutation $mutation;
-
-    protected function setUp(): void
+    public function testFranceConnectDissociationClearsIdentityAndRedirectsThroughProviderLogout(): void
     {
-        $this->userManager = $this->createMock(UserManagerInterface::class);
-        $this->passwordEncoder = $this->createMock(UserPasswordEncoderInterface::class);
-        $this->publisher = $this->createMock(Publisher::class);
-        $this->logger = $this->createMock(LoggerInterface::class);
-        $this->formFactory = $this->createMock(FormFactoryInterface::class);
-        $this->franceConnectLogoutHandler = $this->createMock(FranceConnectLogoutHandler::class);
-        $this->router = $this->createMock(RouterInterface::class);
-        $this->accountConfirmationSender = $this->createMock(AccountConfirmationSender::class);
-
-        $this->mutation = new RemoveSsoConnectionMutation(
-            $this->userManager,
-            $this->passwordEncoder,
-            $this->publisher,
-            $this->logger,
-            $this->formFactory,
-            $this->franceConnectLogoutHandler,
-            $this->router,
-            $this->accountConfirmationSender
-        );
-    }
-
-    public function testFranceConnectDissociationSchedulesLogoutAndRedirectsToProfile(): void
-    {
-        $viewer = new User();
+        $viewer = $this->account();
+        $id = $viewer->getId();
         $viewer->setFranceConnectId('fc-id');
         $viewer->setFranceConnectAccessToken('fc-access-token');
         $viewer->setFranceConnectIdToken('fc-id-token');
@@ -81,57 +36,47 @@ class RemoveSsoConnectionMutationTest extends TestCase
         $viewer->setAddress('1 rue de Paris');
         $viewer->setAddress2('Bat A');
         $viewer->setDateOfBirth(new \DateTime('1990-01-01'));
+        $neighbor = $this->account()->setFranceConnectId('other-fc-id');
+        $neighborId = $neighbor->getId();
+        $this->em->flush();
+        $this->browser->loginUser($viewer, 'main');
 
-        $request = new Request();
-        $session = new Session(new MockArraySessionStorage());
-        $session->set(FranceConnectLogoutHandler::SESSION_LOGOUT_REQUIRED_KEY, true);
-        $session->set(FranceConnectLogoutHandler::SESSION_ID_TOKEN_KEY, 'fc-id-token');
-        $request->setSession($session);
+        $payload = $this->graphql(self::MUTATION, ['input' => ['service' => 'FRANCE_CONNECT']])['removeSso'];
 
-        $requestStack = new RequestStack();
-        $requestStack->push($request);
+        self::assertSame(base64_encode('User:' . $id), $payload['viewer']['id']);
+        parse_str((string) parse_url((string) $payload['redirectUrl'], \PHP_URL_QUERY), $logoutParameters);
+        self::assertSame('fc-id-token', $logoutParameters['id_token_hint']);
+        self::assertSame('https://capco.test/', $logoutParameters['post_logout_redirect_uri']);
+        $persisted = $this->reload($id);
+        self::assertNull($persisted->getFranceConnectId());
+        self::assertNull($persisted->getFranceConnectAccessToken());
+        self::assertNull($persisted->getFranceConnectIdToken());
+        self::assertNull($persisted->getFirstname());
+        self::assertNull($persisted->getLastname());
+        self::assertNull($persisted->getCity());
+        self::assertNull($persisted->getZipCode());
+        self::assertNull($persisted->getBirthPlace());
+        self::assertNull($persisted->getDateOfBirth());
+        self::assertNull($persisted->getGender());
+        self::assertNull($persisted->getAddress());
+        self::assertNull($persisted->getAddress2());
+        self::assertSame('other-fc-id', $this->reload($neighborId)->getFranceConnectId());
+        $session = $this->browser->getRequest()->getSession();
+        self::assertSame('https://capco.test/profile/edit-profile#account', $session->get(FranceConnectLogoutHandler::SESSION_AFTER_LOGOUT_REDIRECT_URL_KEY));
+        self::assertNull($session->get(FranceConnectLogoutHandler::SESSION_LOGOUT_REQUIRED_KEY));
+        self::assertNull($session->get(FranceConnectLogoutHandler::SESSION_ID_TOKEN_KEY));
+    }
 
-        $argument = new Argument([
-            'input' => [
-                'service' => AvailableSso::FRANCE_CONNECT,
-            ],
-        ]);
+    public function testAnonymousRequestCannotRemoveASsoConnection(): void
+    {
+        $viewer = $this->account()->setFranceConnectId('fc-id');
+        $id = $viewer->getId();
+        $this->em->flush();
 
-        $profileUrl = 'https://capco.dev/profile/edit-profile';
-        $redirectUrl = 'https://capco.dev/profile/edit-profile#account';
-        $logoutUrl = 'https://fc.example/logout?id_token_hint=fc-id-token';
+        $response = $this->graphResponse(self::MUTATION, ['input' => ['service' => 'FRANCE_CONNECT']]);
 
-        $this->router->expects($this->once())
-            ->method('generate')
-            ->with('capco_profile_edit', [], RouterInterface::ABSOLUTE_URL)
-            ->willReturn($profileUrl)
-        ;
-        $this->franceConnectLogoutHandler->expects($this->once())
-            ->method('getLogoutUrl')
-            ->with($viewer, null, $request)
-            ->willReturn($logoutUrl)
-        ;
-
-        $this->userManager->expects($this->once())
-            ->method('updateUser')
-            ->with($viewer)
-        ;
-
-        $payload = $this->mutation->__invoke($argument, $viewer, $requestStack);
-
-        $this->assertSame($logoutUrl, $payload['redirectUrl']);
-        $this->assertNull($viewer->getFranceConnectId());
-        $this->assertNull($viewer->getFranceConnectAccessToken());
-        $this->assertNull($viewer->getFranceConnectIdToken());
-        $this->assertNull($viewer->getFirstname());
-        $this->assertNull($viewer->getLastname());
-        $this->assertNull($viewer->getCity());
-        $this->assertNull($viewer->getZipCode());
-        $this->assertNull($viewer->getBirthPlace());
-        $this->assertNull($viewer->getDateOfBirth());
-        $this->assertNull($session->get(FranceConnectLogoutHandler::SESSION_LOGOUT_REQUIRED_KEY));
-        $this->assertNull($session->get(FranceConnectLogoutHandler::SESSION_ID_TOKEN_KEY));
-        $this->assertNull($session->get(FranceConnectLogoutHandler::SESSION_POST_LOGOUT_REDIRECT_URL_KEY));
-        $this->assertSame($redirectUrl, $session->get(FranceConnectLogoutHandler::SESSION_AFTER_LOGOUT_REDIRECT_URL_KEY));
+        self::assertSame('Access denied to this field.', $response['errors'][0]['message']);
+        self::assertSame('fc-id', $this->reload($id)->getFranceConnectId());
+        self::assertSame([], $this->messages);
     }
 }

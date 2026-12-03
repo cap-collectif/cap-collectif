@@ -48,7 +48,7 @@ final class PasswordTest extends AccountWebTestCase
         $this->login($user->getEmail());
         // The current API exposes the same message for both validation failures.
         $payload = $this->change($current, $new);
-        self::assertSame('fos_user.password.not_current', $payload['error']);
+        self::assertSame('user.password.not_current', $payload['error']);
         self::assertSame(base64_encode('User:' . $id), $payload['user']['id']);
         self::assertSame($hash, $this->reload($id)->getPassword());
         self::assertSame([], $this->messages);
@@ -83,6 +83,34 @@ final class PasswordTest extends AccountWebTestCase
         self::assertEquals($requestedAt, $user->getPasswordRequestedAt());
         $this->request('POST', '/resetting/send-email', ['email' => $this->uniqueEmail()]);
         self::assertSame($knownLocation, $this->browser->getResponse()->headers->get('Location'));
+    }
+
+    /** @dataProvider resetEmailCasing */
+    public function testResetRequestFindsAnEmailWithDifferentCasing(bool $uppercaseStoredEmail): void
+    {
+        $email = $this->uniqueEmail();
+        $storedEmail = $uppercaseStoredEmail ? strtoupper($email) : $email;
+        $submittedEmail = $uppercaseStoredEmail ? $email : strtoupper($email);
+        $user = $this->account($storedEmail);
+        $id = $user->getId();
+        self::assertSame($email, $user->getEmailCanonical());
+        $this->mailer->expects(self::once())->method('createAndSendMessage');
+
+        $this->request('POST', '/resetting/send-email', ['email' => $submittedEmail]);
+
+        self::assertTrue($this->browser->getResponse()->isRedirection());
+        $persisted = $this->reload($id);
+        self::assertSame($storedEmail, $persisted->getEmail());
+        self::assertNotNull($persisted->getResetPasswordToken());
+        self::assertNotNull($persisted->getPasswordRequestedAt());
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function resetEmailCasing(): iterable
+    {
+        yield 'lowercase request, uppercase stored email' => [true];
+
+        yield 'uppercase request, lowercase stored email' => [false];
     }
 
     public function testCharacterizationGapExpiredResetRequestReusesToken(): void
@@ -189,9 +217,10 @@ final class PasswordTest extends AccountWebTestCase
         $this->login($email, 'Replayed789!');
     }
 
-    public function testCharacterizationGapSecondSessionSurvivesPasswordChange(): void
+    /** @dataProvider passwordUpdates */
+    public function testOtherSessionsAreInvalidatedAfterPasswordUpdate(string $operation): void
     {
-        $user = $this->account();
+        $user = $this->resetAccount();
         $id = $user->getId();
         $email = $user->getEmail();
         $this->login($email);
@@ -200,9 +229,30 @@ final class PasswordTest extends AccountWebTestCase
         $this->selectSession([]);
         $this->login($email);
         self::assertNotSame($firstSessionId, $this->browser->getRequest()->getSession()->getId());
-        self::assertNull($this->change(self::PASSWORD, self::NEW_PASSWORD)['error']);
-        $this->selectSession($firstCookies);
+        if ('change' === $operation) {
+            self::assertNull($this->change(self::PASSWORD, self::NEW_PASSWORD)['error']);
+        } elseif ('graphql-reset' === $operation) {
+            self::assertNull($this->reset($user->getResetPasswordToken(), self::NEW_PASSWORD)['error']);
+        } else {
+            $this->submitHttpReset($user->getResetPasswordToken(), self::NEW_PASSWORD);
+            self::assertTrue($this->browser->getResponse()->isRedirection());
+        }
         $this->assertViewer(true, $id);
+        $currentCookies = $this->browser->getCookieJar()->all();
+        $this->selectSession($firstCookies);
+        $this->assertViewer(false);
+        $this->selectSession($currentCookies);
+        $this->assertViewer(true, $id);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function passwordUpdates(): iterable
+    {
+        yield 'password change' => ['change'];
+
+        yield 'GraphQL password reset' => ['graphql-reset'];
+
+        yield 'HTTP password reset' => ['http-reset'];
     }
 
     public function testSecondSessionIsInvalidatedAfterAccountAnonymization(): void

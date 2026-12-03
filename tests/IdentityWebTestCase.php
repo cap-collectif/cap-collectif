@@ -10,7 +10,6 @@ use Capco\AppBundle\Mailer\MailerService;
 use Capco\AppBundle\Repository\RegistrationFormRepository;
 use Capco\Tests\FeatureFlags\FeatureFlagsAwareTest;
 use Capco\Tests\FeatureFlags\FeatureFlagsTrait;
-use Capco\UserBundle\Doctrine\UserManager;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Security\SessionWithJsonHandler;
 use Doctrine\ORM\EntityManagerInterface;
@@ -235,15 +234,14 @@ abstract class IdentityWebTestCase extends WebTestCase implements FeatureFlagsAw
 
     protected function account(?string $email = null): User
     {
-        $manager = self::getContainer()->get(UserManager::class);
-        $user = $manager->createUser();
-        self::assertInstanceOf(User::class, $user);
+        $user = new User();
         $user->setEmail($email ?? $this->uniqueEmail());
         $user->setUsername('Account ' . bin2hex(random_bytes(8)));
         $user->setPlainPassword(self::PASSWORD);
         $user->setEnabled(true);
         $user->setConfirmationToken(null);
-        $manager->updateUser($user);
+        $this->em->persist($user);
+        $this->em->flush();
         $this->createdAccountIds[] = $user->getId();
 
         return $user;

@@ -28,7 +28,6 @@ use Capco\AppBundle\Repository\ProposalEvaluationRepository;
 use Capco\AppBundle\Repository\ReportingRepository;
 use Capco\AppBundle\Repository\UserGroupRepository;
 use Capco\AppBundle\Repository\ValueResponseRepository;
-use Capco\UserBundle\Doctrine\UserManager;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -44,7 +43,6 @@ abstract class BaseAccountAnonymizationMutation extends BaseDeleteMutation
         protected TranslatorInterface $translator,
         protected RedisStorageHelper $redisStorageHelper,
         protected UserGroupRepository $groupRepository,
-        protected UserManager $userManager,
         protected ProposalAuthorDataLoader $proposalAuthorDataLoader,
         protected CommentRepository $commentRepository,
         protected ProposalEvaluationRepository $proposalEvaluationRepository,

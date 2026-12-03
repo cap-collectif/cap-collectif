@@ -14,9 +14,9 @@ use Capco\AppBundle\Entity\Responses\ValueResponse;
 use Capco\AppBundle\Repository\AbstractQuestionRepository;
 use Capco\AppBundle\Repository\AbstractResponseRepository;
 use Capco\UserBundle\Entity\User;
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use FOS\UserBundle\Util\TokenGenerator;
 
 trait ResponsesResolverTrait
 {

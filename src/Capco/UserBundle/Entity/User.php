@@ -22,22 +22,28 @@ use Capco\AppBundle\Entity\UserArchive;
 use Capco\AppBundle\Entity\UserGroup;
 use Capco\AppBundle\Entity\UserNotificationsConfiguration;
 use Capco\AppBundle\Entity\UserPhoneVerificationSms;
+use Capco\AppBundle\Enum\ContributorsRole;
 use Capco\AppBundle\Enum\UserRole;
 use Capco\AppBundle\Traits\ContributorTrait;
+use Capco\AppBundle\Traits\TimestampableTrait;
 use Capco\AppBundle\Traits\User\UserSSOTrait;
+use Capco\AppBundle\Utils\Canonicalizer;
 use Capco\Capco\Facade\EntityInterface;
-use Capco\Capco\UserBundle\Entity\AbstractUser;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Gedmo\Mapping\Annotation as Gedmo;
 use Overblog\GraphQLBundle\Relay\Node\GlobalId;
 use Symfony\Component\Security\Core\User\EquatableInterface;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserInterface as RealUserInterface;
 use Symfony\Component\Uid\Uuid;
 
-class User extends AbstractUser implements EntityInterface, ProjectOwner, EquatableInterface, IndexableInterface, Author, ContributorInterface
+class User implements Author, EntityInterface, EquatableInterface, ContributorInterface, IndexableInterface, PasswordAuthenticatedUserInterface, ProjectOwner, UserInterface, \Serializable, \Stringable
 {
     use ContributorTrait;
+    use TimestampableTrait;
     use UserSSOTrait;
 
     final public const GENDER_OTHER = 'o';
@@ -58,8 +64,31 @@ class User extends AbstractUser implements EntityInterface, ProjectOwner, Equata
     // Hack for ParticipantEdge
     public $registeredEvent;
 
-    protected $id;
+    protected ?string $id = null;
     protected ?string $slug = null;
+
+    protected ?string $username = null;
+    protected ?string $usernameCanonical = null;
+    protected ?string $email = null;
+    protected ?string $emailCanonical = null;
+    protected bool $enabled = false;
+    protected ?string $salt = null;
+    protected ?string $password = null;
+    protected ?string $plainPassword = null;
+    protected ?\DateTime $lastLogin = null;
+    protected ?string $confirmationToken = null;
+    protected ?\DateTime $passwordRequestedAt = null;
+
+    /** @var string[] */
+    protected array $roles = [];
+
+    /**
+     * @Gedmo\Timestampable(on="update")
+     */
+    protected ?\DateTimeInterface $updatedAt = null;
+    protected ?string $website = null;
+    protected ?string $biography = null;
+    protected ?string $gender = null;
 
     // personal
     protected ?Media $media = null;
@@ -138,13 +167,13 @@ class User extends AbstractUser implements EntityInterface, ProjectOwner, Equata
 
     private ?\DateTime $anonymizationReminderEmailSentAt = null;
 
-    private ?string $anonymizationReminderEmailToken = null;
+    private ?string $anonymizationReminderEmailToken;
 
     private ?\DateTime $anonymizedAt = null;
 
     public function __construct()
     {
-        parent::__construct();
+        $this->createdAt = new \DateTime();
         $this->roles = ['ROLE_USER'];
         $this->opinions = new ArrayCollection();
         $this->opinionVersions = new ArrayCollection();
@@ -167,6 +196,62 @@ class User extends AbstractUser implements EntityInterface, ProjectOwner, Equata
         $this->emailingCampaignUsers = new ArrayCollection();
         $this->mediators = new ArrayCollection();
         $this->anonymizationReminderEmailToken = Uuid::v4()->toRfc4122();
+    }
+
+    public function __toString(): string
+    {
+        return $this->getUsername() ?: '-';
+    }
+
+    /** @return list<mixed> */
+    public function __serialize(): array
+    {
+        // Keep the FOS session layout so existing security tokens remain readable.
+        return [
+            $this->password,
+            $this->salt,
+            $this->usernameCanonical,
+            $this->username,
+            $this->enabled,
+            $this->id,
+            $this->email,
+            $this->emailCanonical,
+        ];
+    }
+
+    /** @param list<mixed> $data */
+    public function __unserialize(array $data): void
+    {
+        [
+            $this->password,
+            $this->salt,
+            $this->usernameCanonical,
+            $this->username,
+            $this->enabled,
+            $this->id,
+            $this->email,
+            $this->emailCanonical,
+        ] = $data;
+    }
+
+    public function eraseCredentials(): void
+    {
+        $this->plainPassword = null;
+    }
+
+    public function serialize(): string
+    {
+        return serialize($this->__serialize());
+    }
+
+    public function unserialize(string $data): void
+    {
+        $this->__unserialize(unserialize($data, ['allowed_classes' => false]));
+    }
+
+    public function preUpdate(): void
+    {
+        $this->updateCanonicalFields();
     }
 
     public function isAdminOrganization(): bool
@@ -227,12 +312,13 @@ class User extends AbstractUser implements EntityInterface, ProjectOwner, Equata
         }
     }
 
-    // http://symfony.com/doc/2.8/security/entity_provider.html#understanding-serialize-and-how-a-user-is-saved-in-the-session
-    // We check the account is not deleted in case of the user has multiple accounts sessions and just deleted his account
+    // Revoke sessions when credentials change or the account is deleted.
     public function isEqualTo(RealUserInterface $user): bool
     {
         return $user instanceof self
             && $this->id === $user->getId()
+            && $this->password === $user->getPassword()
+            && $this->salt === $user->getSalt()
             && null === $user->getDeletedAccountAt();
     }
 
@@ -327,6 +413,18 @@ class User extends AbstractUser implements EntityInterface, ProjectOwner, Equata
     public function setNewEmailConfirmationToken(?string $token = null): self
     {
         $this->newEmailConfirmationToken = $token;
+
+        return $this;
+    }
+
+    public function getConfirmationToken(): ?string
+    {
+        return $this->confirmationToken;
+    }
+
+    public function setConfirmationToken(?string $confirmationToken): self
+    {
+        $this->confirmationToken = $confirmationToken;
 
         return $this;
     }
@@ -681,8 +779,6 @@ class User extends AbstractUser implements EntityInterface, ProjectOwner, Equata
         return $this;
     }
 
-    // ************************* Custom methods *********************************
-
     public function isEmailConfirmed(): bool
     {
         return null === $this->confirmationToken;
@@ -728,7 +824,7 @@ class User extends AbstractUser implements EntityInterface, ProjectOwner, Equata
 
     public function getUserIdentifier(): string
     {
-        return $this->email ?? '';
+        return $this->email ?: (null !== $this->id ? 'user:' . $this->id : '');
     }
 
     // TODO: Harmonize anonymization flows and consistently populate deletedAccountAt and anonymizedAt.
@@ -738,12 +834,17 @@ class User extends AbstractUser implements EntityInterface, ProjectOwner, Equata
         return null !== $this->deletedAccountAt || null !== $this->anonymizedAt;
     }
 
+    public function setUsername(?string $username): self
+    {
+        $this->username = $username;
+
+        return $this;
+    }
+
     public function getUsername(): ?string
     {
         return $this->username;
     }
-
-    // ********************* Methods for synthesis tool **************************
 
     public function getUniqueIdentifier(): string
     {
@@ -753,6 +854,68 @@ class User extends AbstractUser implements EntityInterface, ProjectOwner, Equata
     public function getDisplayName(): string
     {
         return $this->username ?: 'Utilisateur sans nom';
+    }
+
+    public function hasRole(string $role): bool
+    {
+        return \in_array(strtoupper($role), $this->getRoles(), true);
+    }
+
+    public function getRoles(): array
+    {
+        $roles = $this->roles;
+
+        // we need to make sure to have at least one role
+        $roles[] = ContributorsRole::ROLE_USER;
+
+        return array_values(array_unique($roles));
+    }
+
+    /** @param string[] $roles */
+    public function setRoles(array $roles): self
+    {
+        $this->roles = [];
+
+        foreach ($roles as $role) {
+            $this->addRole($role);
+        }
+
+        return $this;
+    }
+
+    public function addRole(string $role): self
+    {
+        $role = strtoupper($role);
+
+        if (!\in_array($role, $this->roles, true)) {
+            $this->roles[] = $role;
+        }
+
+        return $this;
+    }
+
+    public function removeRole(string $role): self
+    {
+        $role = strtoupper($role);
+        if (\in_array($role, $this->roles, true)) {
+            $this->roles = array_diff($this->roles, [$role]); // this will remove all occurences of $role
+        }
+
+        return $this;
+    }
+
+    /** @return string[] */
+    public function getRealRoles(): array
+    {
+        return $this->roles;
+    }
+
+    /** @param string[] $roles */
+    public function setRealRoles(array $roles): self
+    {
+        $this->setRoles($roles);
+
+        return $this;
     }
 
     public function isSuperAdmin(): bool
@@ -1012,6 +1175,7 @@ class User extends AbstractUser implements EntityInterface, ProjectOwner, Equata
         if (!$this->createdAt) {
             $this->createdAt = new \DateTime();
         }
+        $this->updateCanonicalFields();
     }
 
     public function setResetPasswordToken(?string $token): self
@@ -1057,9 +1221,7 @@ class User extends AbstractUser implements EntityInterface, ProjectOwner, Equata
 
     public function getUserIdentificationCodeValue(): ?string
     {
-        return $this->userIdentificationCode
-            ? $this->userIdentificationCode->getIdentificationCode()
-            : null;
+        return $this->userIdentificationCode?->getIdentificationCode();
     }
 
     public function getOpenIdSessionsId(): array
@@ -1235,11 +1397,10 @@ class User extends AbstractUser implements EntityInterface, ProjectOwner, Equata
 
     public function removeEmailingCampaignUser(EmailingCampaignUser $emailingCampaignUser): self
     {
-        if ($this->emailingCampaignUsers->removeElement($emailingCampaignUser)) {
-            // set the owning side to null (unless already changed)
-            if ($emailingCampaignUser->getUser() === $this) {
-                $emailingCampaignUser->setUser(null);
-            }
+        if ($this->emailingCampaignUsers->removeElement($emailingCampaignUser)
+            && $emailingCampaignUser->getUser() === $this
+        ) {
+            $emailingCampaignUser->setUser(null);
         }
 
         return $this;
@@ -1277,11 +1438,8 @@ class User extends AbstractUser implements EntityInterface, ProjectOwner, Equata
 
     public function removeMediator(Mediator $mediator): self
     {
-        if ($this->mediators->removeElement($mediator)) {
-            // set the owning side to null (unless already changed)
-            if ($mediator->getMediator() === $this) {
-                $mediator->setMediator(null);
-            }
+        if ($this->mediators->removeElement($mediator) && $mediator->getMediator() === $this) {
+            $mediator->setMediator(null);
         }
 
         return $this;
@@ -1360,5 +1518,172 @@ class User extends AbstractUser implements EntityInterface, ProjectOwner, Equata
         $this->anonymizedAt = $anonymizedAt;
 
         return $this;
+    }
+
+    public function getBiography(): ?string
+    {
+        return $this->biography;
+    }
+
+    public function setBiography(?string $biography): self
+    {
+        $this->biography = $biography;
+
+        return $this;
+    }
+
+    public function getGender(): ?string
+    {
+        return $this->gender;
+    }
+
+    public function setGender(?string $gender): self
+    {
+        $this->gender = $gender;
+
+        return $this;
+    }
+
+    public function getWebsite(): ?string
+    {
+        return $this->website;
+    }
+
+    public function setWebsite(?string $website): self
+    {
+        $this->website = $website;
+
+        return $this;
+    }
+
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function setEmail($email): self
+    {
+        $this->email = $email;
+
+        return $this;
+    }
+
+    public function getPassword(): ?string
+    {
+        return $this->password;
+    }
+
+    public function setPassword(?string $password): self
+    {
+        $this->password = $password;
+
+        return $this;
+    }
+
+    public function getPlainPassword(): ?string
+    {
+        return $this->plainPassword;
+    }
+
+    public function setPlainPassword(?string $plainPassword): self
+    {
+        $this->plainPassword = $plainPassword;
+
+        return $this;
+    }
+
+    public function getSalt(): ?string
+    {
+        // Bcrypt doesn't use a separate salt, but we keep this for compatibility
+        // with existing password hashes
+        return $this->salt;
+    }
+
+    public function setSalt(?string $salt): self
+    {
+        $this->salt = $salt;
+
+        return $this;
+    }
+
+    public function isEnabled(): bool
+    {
+        return $this->enabled;
+    }
+
+    public function setEnabled(bool $enabled): self
+    {
+        $this->enabled = $enabled;
+
+        return $this;
+    }
+
+    public function getEmailCanonical(): ?string
+    {
+        return $this->emailCanonical;
+    }
+
+    public function setEmailCanonical(?string $emailCanonical): self
+    {
+        $this->emailCanonical = $emailCanonical;
+
+        return $this;
+    }
+
+    public function getUsernameCanonical(): ?string
+    {
+        return $this->usernameCanonical;
+    }
+
+    public function setUsernameCanonical(?string $usernameCanonical): self
+    {
+        $this->usernameCanonical = $usernameCanonical;
+
+        return $this;
+    }
+
+    public function getLastLogin(): ?\DateTime
+    {
+        return $this->lastLogin;
+    }
+
+    public function setLastLogin(?\DateTime $lastLogin): self
+    {
+        $this->lastLogin = $lastLogin;
+
+        return $this;
+    }
+
+    public function getPasswordRequestedAt(): ?\DateTime
+    {
+        return $this->passwordRequestedAt;
+    }
+
+    public function setPasswordRequestedAt(?\DateTime $passwordRequestedAt): self
+    {
+        $this->passwordRequestedAt = $passwordRequestedAt;
+
+        return $this;
+    }
+
+    /**
+     * @throws \Exception
+     */
+    public function isPasswordRequestNonExpired(int $ttl): bool
+    {
+        if (null === $this->passwordRequestedAt) {
+            return false;
+        }
+
+        $expiresAt = clone $this->passwordRequestedAt;
+        $expiresAt->add(new \DateInterval(sprintf('PT%dS', $ttl)));
+
+        return $expiresAt >= new \DateTime();
+    }
+
+    private function updateCanonicalFields(): void
+    {
+        $this->emailCanonical = Canonicalizer::canonicalizeString($this->email);
+        $this->usernameCanonical = Canonicalizer::canonicalizeString($this->username);
     }
 }

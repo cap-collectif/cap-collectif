@@ -3,7 +3,7 @@
 namespace Capco\AppBundle\GraphQL\Mutation;
 
 use Capco\AppBundle\GraphQL\Resolver\Traits\ResolverTrait;
-use Capco\AppBundle\Notifier\FOSNotifier;
+use Capco\AppBundle\Notifier\UserNotifier;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Psr\Log\LoggerInterface;
@@ -20,7 +20,7 @@ class ResendEmailConfirmationMutation implements MutationInterface
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger,
-        private readonly FOSNotifier $notifier,
+        private readonly UserNotifier $notifier,
         private readonly Publisher $publisher
     ) {}
 

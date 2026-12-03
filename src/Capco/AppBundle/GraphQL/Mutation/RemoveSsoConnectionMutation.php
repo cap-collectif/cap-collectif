@@ -8,7 +8,7 @@ use Capco\AppBundle\Service\User\AccountConfirmationSender;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Form\Type\CreatePasswordFormType;
 use Capco\UserBundle\Security\Http\Logout\Handler\FranceConnectLogoutHandler;
-use FOS\UserBundle\Model\UserManagerInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Psr\Log\LoggerInterface;
@@ -24,7 +24,7 @@ class RemoveSsoConnectionMutation implements MutationInterface
     use MutationTrait;
 
     public function __construct(
-        private readonly UserManagerInterface $userManager,
+        private readonly EntityManagerInterface $em,
         private readonly UserPasswordEncoderInterface $passwordEncoder,
         private readonly Publisher $publisher,
         private readonly LoggerInterface $logger,
@@ -59,7 +59,7 @@ class RemoveSsoConnectionMutation implements MutationInterface
             if (!$form->isValid()) {
                 $this->logger->error(__METHOD__ . ' : ' . (string) $form->getErrors(true, false));
 
-                return ['viewer' => $viewer, 'error' => 'fos_user.password.not_valid'];
+                return ['viewer' => $viewer, 'error' => 'user.password.not_valid'];
             }
 
             $this->logger->debug(__METHOD__ . ' : ' . (string) $form->isValid());
@@ -111,7 +111,7 @@ class RemoveSsoConnectionMutation implements MutationInterface
             $viewer->setFranceConnectIdToken(null);
         }
 
-        $this->userManager->updateUser($viewer);
+        $this->em->flush();
 
         return ['viewer' => $viewer, 'redirectUrl' => $redirectUrl];
     }

@@ -17,8 +17,8 @@ use Capco\AppBundle\Service\ParticipationWorkflow\ReplyReconcilier;
 use Capco\AppBundle\Service\ParticipationWorkflow\VocalContributionReconcilier;
 use Capco\AppBundle\Service\ParticipationWorkflow\VotesReconcilier;
 use Capco\UserBundle\Entity\User;
+use Capco\UserBundle\Security\UserLoginService;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Security\LoginManagerInterface;
 use GraphQL\Error\UserError;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
@@ -47,7 +47,7 @@ class VerifyParticipantPhoneNumberMutation implements MutationInterface
         private VotesReconcilier $votesReconcilier,
         private ProposalReconcillier $proposalReconcillier,
         private VocalContributionReconcilier $vocalContributionReconcilier,
-        private LoginManagerInterface $loginManager,
+        private UserLoginService $loginManager,
         private TokenStorageInterface $tokenStorage,
         private RequestStack $requestStack,
         private EventDispatcherInterface $eventDispatcher,
@@ -139,7 +139,7 @@ class VerifyParticipantPhoneNumberMutation implements MutationInterface
 
     private function authenticateUser(User $user): void
     {
-        $this->loginManager->logInUser($this->firewallName, $user, null);
+        $this->loginManager->loginUser($this->firewallName, $user);
 
         $request = $this->requestStack->getCurrentRequest();
         $token = $this->tokenStorage->getToken();

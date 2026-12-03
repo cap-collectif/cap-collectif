@@ -18,3 +18,5 @@ services:
         arguments:
             $filterService: '@Liip\ImagineBundle\Service\FilterService'
             $projectDir: '%kernel.project_dir%'
+
+    Capco\AppBundle\DataFixtures\Processor\UserProcessor: ~

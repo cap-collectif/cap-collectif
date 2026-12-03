@@ -15,7 +15,7 @@ trait FormatDateTrait
         \DateTimeInterface $dateTime,
         string $locale,
         string $timezone,
-        $format = \IntlDateFormatter::FULL
+        int $format = \IntlDateFormatter::FULL
     ): string {
         $dateFormatter = new \IntlDateFormatter(
             $locale,
@@ -25,6 +25,11 @@ trait FormatDateTrait
             \IntlDateFormatter::GREGORIAN
         );
 
-        return $dateFormatter->format($dateTime->getTimestamp());
+        $formattedDate = $dateFormatter->format($dateTime);
+        if (!\is_string($formattedDate)) {
+            throw new \RuntimeException('Cannot format the date.');
+        }
+
+        return $formattedDate;
     }
 }

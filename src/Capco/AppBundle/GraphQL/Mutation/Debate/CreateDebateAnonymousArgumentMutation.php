@@ -11,8 +11,8 @@ use Capco\AppBundle\Repository\Debate\DebateAnonymousArgumentRepository;
 use Capco\AppBundle\Repository\DebateArgumentRepository;
 use Capco\AppBundle\Utils\RequestGuesserInterface;
 use Capco\UserBundle\Entity\User;
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Util\TokenGeneratorInterface;
 use GraphQL\Error\UserError;
 use Overblog\GraphQLBundle\Definition\Argument as Arg;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
@@ -28,7 +28,7 @@ class CreateDebateAnonymousArgumentMutation extends CreateDebateArgumentMutation
         AuthorizationCheckerInterface $authorizationChecker,
         Indexer $indexer,
         ValidatorInterface $validator,
-        TokenGeneratorInterface $tokenGenerator,
+        TokenGenerator $tokenGenerator,
         DebateNotifier $debateNotifier,
         RequestGuesserInterface $requestGuesser,
         private readonly SendInBluePublisher $sendInBluePublisher

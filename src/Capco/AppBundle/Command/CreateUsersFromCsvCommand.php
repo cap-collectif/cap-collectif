@@ -3,8 +3,9 @@
 namespace Capco\AppBundle\Command;
 
 use Capco\AppBundle\Helper\ConvertCsvToArray;
-use Capco\UserBundle\Doctrine\UserManager;
 use Capco\UserBundle\Entity\User;
+use Capco\UserBundle\Repository\UserRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 class CreateUsersFromCsvCommand extends AbstractImportCsvCommand
@@ -17,7 +18,8 @@ class CreateUsersFromCsvCommand extends AbstractImportCsvCommand
 
     public function __construct(
         ?string $name,
-        protected UserManager $userManager,
+        protected UserRepository $userRepository,
+        protected EntityManagerInterface $entityManager,
         ConvertCsvToArray $csvReader
     ) {
         parent::__construct($name, $csvReader);
@@ -46,7 +48,8 @@ class CreateUsersFromCsvCommand extends AbstractImportCsvCommand
         $user->setPlainpassword($row[self::HEADER_PASSWORD]);
 
         if (!$this->dryRun) {
-            $this->userManager->updateUser($user);
+            $this->entityManager->persist($user);
+            $this->entityManager->flush();
         }
     }
 
@@ -99,7 +102,7 @@ class CreateUsersFromCsvCommand extends AbstractImportCsvCommand
         if (\array_key_exists($email, $this->createdEmails)) {
             return true;
         }
-        if ($this->userManager->findUserByEmail($email)) {
+        if ($this->userRepository->findOneByCanonicalEmail($email)) {
             return true;
         }
 

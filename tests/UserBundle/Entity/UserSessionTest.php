@@ -1,0 +1,131 @@
+<?php
+
+namespace Capco\Tests\UserBundle\Entity;
+
+use Capco\AppBundle\Entity\Opinion;
+use Capco\UserBundle\Entity\User;
+use Capco\UserBundle\Repository\UserRepository;
+use Capco\UserBundle\Security\Core\User\UserEmailProvider;
+use Doctrine\Common\Collections\ArrayCollection;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+
+/**
+ * @internal
+ *
+ * @coversNothing
+ *
+ * @phpunit-status compliant
+ *
+ * @phpunit-reason Restores frozen FOS session tokens and checks identity refresh and bounded session data without the removed bundle.
+ */
+final class UserSessionTest extends TestCase
+{
+    /** @dataProvider legacyTokens */
+    public function testRestoresAnExistingSecurityToken(string $fixture): void
+    {
+        // Synthetic FOS user data, in both PHP object and legacy Serializable formats.
+        $serialized = file_get_contents(__DIR__ . '/fixtures/' . $fixture);
+        self::assertIsString($serialized);
+        $token = unserialize($serialized);
+        self::assertInstanceOf(UsernamePasswordToken::class, $token);
+        self::assertSame('main', $token->getFirewallName());
+        self::assertSame(['ROLE_USER', 'ROLE_ADMIN'], $token->getRoleNames());
+        $user = $token->getUser();
+        self::assertInstanceOf(User::class, $user);
+        self::assertSame('legacy-account', $user->getId());
+        self::assertSame('Legacy User', $user->getUsername());
+        self::assertSame('legacy user', $user->getUsernameCanonical());
+        self::assertSame('Legacy@example.com', $user->getEmail());
+        self::assertSame('legacy@example.com', $user->getEmailCanonical());
+        self::assertSame('legacy-hash', $user->getPassword());
+        self::assertSame('legacy-salt', $user->getSalt());
+        self::assertTrue($user->isEnabled());
+
+        $currentUser = (new User())->setId('legacy-account')->setEmail('Legacy@example.com');
+        $currentUser->setPassword('legacy-hash');
+        $currentUser->setSalt('legacy-salt');
+        $repository = $this->createStub(UserRepository::class);
+        $repository->method('find')->willReturnMap([['legacy-account', null, null, $currentUser]]);
+        $refreshedUser = (new UserEmailProvider($repository))->refreshUser($user);
+        self::assertSame($currentUser, $refreshedUser);
+        self::assertTrue($user->isEqualTo($refreshedUser));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function legacyTokens(): iterable
+    {
+        // Both fixtures use invented identity data; neither was copied from a production session.
+        // For the O: fixture, a class named Capco\UserBundle\Entity\User extended the original
+        // FOS v3.4.0 user model. PHP's serialize() generated a Symfony UsernamePasswordToken
+        // containing that user, using the eight-field layout inherited from FOS.
+        yield 'PHP object format' => ['fos-user-token.serialized'];
+
+        // For the C: fixture, the original FOS User::serialize() generated the user payload.
+        // Its C:<class-name-length>:"<class-name>":<payload-length>:{<payload>} envelope was
+        // constructed manually and substituted for the user inside the same token structure.
+        // This reconstructs the legacy Serializable encoding rather than capturing it in production.
+        yield 'legacy Serializable format' => ['fos-user-custom-token.serialized'];
+
+        // Keep these bytes frozen: regenerating them with the migrated User would no longer
+        // verify that it can read the session formats produced before the migration.
+    }
+
+    /** @dataProvider changedLegacyCredentials */
+    public function testLegacySessionsAreRejectedWhenCredentialsChange(string $fixture, string $credential): void
+    {
+        $serialized = file_get_contents(__DIR__ . '/fixtures/' . $fixture);
+        self::assertIsString($serialized);
+        $token = unserialize($serialized);
+        self::assertInstanceOf(UsernamePasswordToken::class, $token);
+        $sessionUser = $token->getUser();
+        self::assertInstanceOf(User::class, $sessionUser);
+        $currentUser = (new User())->setId('legacy-account')->setEmail('Legacy@example.com');
+        $currentUser->setPassword('legacy-hash');
+        $currentUser->setSalt('legacy-salt');
+
+        if ('password' === $credential) {
+            $currentUser->setPassword('new-password-hash');
+        } else {
+            $currentUser->setSalt('new-salt');
+        }
+
+        self::assertFalse($sessionUser->isEqualTo($currentUser));
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function changedLegacyCredentials(): iterable
+    {
+        foreach (self::legacyTokens() as $format => [$fixture]) {
+            yield $format . ' password changed' => [$fixture, 'password'];
+
+            yield $format . ' salt changed' => [$fixture, 'salt'];
+        }
+    }
+
+    public function testNewSessionsKeepSecurityIdentityWithoutSerializingTheEntityGraph(): void
+    {
+        $user = (new User())->setId('account-one')->setEmail('user@example.com')->setUsername('User');
+        $user->setPassword('password-hash');
+        $user->setEnabled(true);
+        $user->preUpdate();
+        $user->setPlainPassword('plain-password-secret');
+        $user->setBiography('private-biography');
+        $user->setResetPasswordToken('reset-token-secret');
+        $user->setOpinions(new ArrayCollection([(new Opinion())->setTitle('contribution-content')]));
+        $token = new UsernamePasswordToken($user, 'main', ['ROLE_USER']);
+
+        $serialized = serialize($token);
+        foreach (['plain-password-secret', 'private-biography', 'reset-token-secret', 'contribution-content', 'ArrayCollection'] as $excluded) {
+            self::assertStringNotContainsString($excluded, $serialized);
+        }
+        $restoredToken = unserialize($serialized);
+        self::assertInstanceOf(UsernamePasswordToken::class, $restoredToken);
+        $restoredUser = $restoredToken->getUser();
+        self::assertInstanceOf(User::class, $restoredUser);
+        self::assertTrue($user->isEqualTo($restoredUser));
+        self::assertSame('user@example.com', $restoredUser->getUserIdentifier());
+        self::assertSame('password-hash', $restoredUser->getPassword());
+        self::assertTrue($restoredUser->isEnabled());
+    }
+}

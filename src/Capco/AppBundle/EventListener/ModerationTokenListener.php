@@ -2,15 +2,15 @@
 
 namespace Capco\AppBundle\EventListener;
 
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\ORM\Event\PreFlushEventArgs;
-use FOS\UserBundle\Util\TokenGeneratorInterface;
 
 class ModerationTokenListener
 {
     final public const REFERENCE_TRAIT = 'Capco\AppBundle\Traits\ModerableTrait';
 
     public function __construct(
-        private readonly TokenGeneratorInterface $tokenGenerator
+        private readonly TokenGenerator $tokenGenerator
     ) {}
 
     public function preFlush(PreFlushEventArgs $args)

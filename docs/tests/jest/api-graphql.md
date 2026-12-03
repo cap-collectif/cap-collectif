@@ -32,7 +32,8 @@ mutation ; le nom `Query` ne garantit pas l'absence de modifications.
 
 ### Restaurer tous les stockages concernés
 
-Les helpers actuels fournissent une stratégie de restauration avant chaque test :
+Les helpers actuels restaurent le socle avant chaque test et après le dernier test
+du fichier :
 
 - Importer explicitement [`_setupDB`](../../../features/graphql-api/_setupDB.js) dans les
   fichiers dont les scénarios ou la préparation écrivent en base. Le helper restaure

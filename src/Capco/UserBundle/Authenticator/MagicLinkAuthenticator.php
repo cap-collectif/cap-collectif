@@ -24,6 +24,7 @@ class MagicLinkAuthenticator
     public function __construct(
         private readonly UserEmailProvider $userProvider,
         private readonly ConfigFileSystem $filesystem,
+        private readonly string $firewallName,
         private readonly int $tokenLifetimeInMinutes = self::DEFAULT_TOKEN_LIFETIME_IN_MINUTES
     ) {}
 
@@ -38,7 +39,7 @@ class MagicLinkAuthenticator
 
         $rolesAsString = array_map(fn ($role) => \is_string($role) ? $role : $role->getRole(), $user->getRoles());
 
-        return new UsernamePasswordToken($user, $user->getPassword(), 'main', $rolesAsString);
+        return new UsernamePasswordToken($user, $user->getPassword(), $this->firewallName, $rolesAsString);
     }
 
     public function getRedirectUrl(): ?string

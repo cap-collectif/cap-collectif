@@ -18,6 +18,8 @@ services:
         autowire: true
         autoconfigure: true
         public: true
+        bind:
+            $firewallName: '%app.firewall_name%'
 
     # Allow command tests to redirect generated CSV files to a temporary directory.
     Capco\AppBundle\Command\Service\FilePathResolver\ContributionsFilePathResolver:
@@ -94,8 +96,4 @@ services:
 
     Capco\AppBundle\GraphQL\Mutation\ResetPasswordMutation:
         arguments:
-            $firewallName: '%fos_user.firewall_name%'
-
-    Capco\AppBundle\GraphQL\Mutation\Participant\VerifyParticipantPhoneNumberMutation:
-        arguments:
-            $firewallName: '%fos_user.firewall_name%'
+            $translator: '@Capco\AppBundle\Translator\NoTranslator'

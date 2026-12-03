@@ -2,6 +2,7 @@
 
 namespace Application\Migrations;
 
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 use Doctrine\ORM\Id\UuidGenerator;
@@ -15,12 +16,10 @@ class Version20171122175657 extends AbstractMigration implements ContainerAwareI
 {
     private $em;
     private $generator;
-    private $container;
 
     public function setContainer(?ContainerInterface $container = null)
     {
         $this->em = $container->get('doctrine')->getManager();
-        $this->container = $container;
         $this->generator = new UuidGenerator();
     }
 
@@ -51,6 +50,8 @@ class Version20171122175657 extends AbstractMigration implements ContainerAwareI
 
     public function postUp(Schema $schema): void
     {
+        $tokenGenerator = new TokenGenerator();
+
         echo '-> Adding user notifications for existing users...' . \PHP_EOL;
         $users = $this->connection->fetchAllAssociative(
             'SELECT id, notifications_configuration_id from fos_user'
@@ -61,9 +62,7 @@ class Version20171122175657 extends AbstractMigration implements ContainerAwareI
                 $this->connection->insert('user_notifications_configuration', [
                     'id' => $uuid,
                     'on_proposal_comment_mail' => 1,
-                    'unsubscribe_token' => $this->container
-                        ->get('fos_user.util.token_generator')
-                        ->generateToken(),
+                    'unsubscribe_token' => $tokenGenerator->generateToken(),
                 ]);
                 $this->connection->update(
                     'fos_user',

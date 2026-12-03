@@ -2,8 +2,8 @@
 
 namespace Capco\AppBundle\Traits\User;
 
+use Capco\AppBundle\Utils\Canonicalizer;
 use Capco\UserBundle\FranceConnect\FranceConnectUserTrait;
-use FOS\UserBundle\Util\Canonicalizer;
 
 trait UserSSOTrait
 {
@@ -38,7 +38,7 @@ trait UserSSOTrait
         if ('grandest' === $idp) {
             $this->setUsername($attributes['prenom'][0]);
             $this->setEmail($attributes['email'][0]);
-            $this->setEmailCanonical((new Canonicalizer())->canonicalize($attributes['email'][0]));
+            $this->setEmailCanonical(Canonicalizer::canonicalizeString($attributes['email'][0]));
         }
 
         if ('univ-lyon1' === $idp) {
@@ -47,7 +47,7 @@ trait UserSSOTrait
             );
             $this->setEmail($attributes['urn:oid:0.9.2342.19200300.100.1.3'][0]);
             $this->setEmailCanonical(
-                (new Canonicalizer())->canonicalize(
+                Canonicalizer::canonicalizeString(
                     $attributes['urn:oid:0.9.2342.19200300.100.1.3'][0]
                 )
             );
@@ -56,7 +56,7 @@ trait UserSSOTrait
         if ('sorbonne' === $idp) {
             $this->setUsername($attributes['givenName'][0] . ' ' . $attributes['sn'][0]);
             $this->setEmail($attributes['mail'][0]);
-            $this->setEmailCanonical((new Canonicalizer())->canonicalize($attributes['mail'][0]));
+            $this->setEmailCanonical(Canonicalizer::canonicalizeString($attributes['mail'][0]));
         }
 
         if ('clermont' === $idp) {
@@ -68,7 +68,7 @@ trait UserSSOTrait
                 )
             );
             $this->setEmail($attributes['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'][0]);
-            $this->setEmailCanonical((new Canonicalizer())->canonicalize(
+            $this->setEmailCanonical(Canonicalizer::canonicalizeString(
                 $attributes['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'][0]
             ));
         }

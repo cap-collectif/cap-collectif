@@ -28,7 +28,7 @@ const validate = (values: FormValues) => {
   const errors: any = {}
 
   if (values.current_password && values.current_password.length < 1) {
-    errors.current_password = 'fos_user.password.not_current'
+    errors.current_password = 'user.password.not_current'
   }
 
   if (values.new_password && values.new_password.length < 1) {

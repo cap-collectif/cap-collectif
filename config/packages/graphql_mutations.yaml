@@ -1,3 +1,6 @@
+parameters:
+    app.firewall_name: 'main'
+
 services:
     _defaults:
         autowire: true
@@ -10,6 +13,7 @@ services:
             $locale: '%locale%'
             $projectDir: '%kernel.project_dir%'
             $env: '%kernel.environment%'
+            $firewallName: '%app.firewall_name%'
 
     _instanceof:
         Overblog\GraphQLBundle\Definition\Resolver\MutationInterface:

@@ -2,7 +2,8 @@
 
 namespace Capco\AppBundle\Command;
 
-use FOS\UserBundle\Model\UserManagerInterface;
+use Capco\UserBundle\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -15,7 +16,7 @@ class CreateAccountsFromEmailsCommand extends Command
 {
     public function __construct(
         ?string $name,
-        private readonly UserManagerInterface $userManager,
+        private readonly EntityManagerInterface $entityManager,
         private readonly UserPasswordEncoderInterface $passwordEncoder
     ) {
         parent::__construct($name);
@@ -67,12 +68,13 @@ class CreateAccountsFromEmailsCommand extends Command
             $username = 'DRIVE' . ($key + 1);
             $password = bin2hex(openssl_random_pseudo_bytes(4));
 
-            $user = $this->userManager->createUser();
+            $user = new User();
             $user->setUsername($username);
             $user->setEmail($email);
             $user->setPassword($this->passwordEncoder->encodePassword($user, $password));
             $user->setEnabled(true);
-            $this->userManager->updateUser($user);
+            $this->entityManager->persist($user);
+            $this->entityManager->flush();
             $dump .= $email . ' ' . $username . ' ' . $password . "\r\n";
         }
 

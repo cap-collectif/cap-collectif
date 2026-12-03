@@ -35,8 +35,8 @@ use Capco\AppBundle\Utils\SpoutHelper;
 use Capco\AppBundle\Utils\Text;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Repository\UserRepository;
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Util\TokenGeneratorInterface;
 use Maximal\Emoji\Detector;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Helper\ProgressBar;
@@ -47,6 +47,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 class ImportProposalsFromCsv
 {
     use TranslationTrait;
+
     private const MIN_TITLE_LENGTH = 3;
     private const MAX_TITLE_LENGTH = 255;
     private const MIN_SUMMARY_LENGTH = 2;
@@ -81,8 +82,9 @@ class ImportProposalsFromCsv
         private readonly ThemeRepository $themeRepository,
         private readonly Indexer $indexer,
         private readonly LoggerInterface $logger,
-        private readonly TokenGeneratorInterface $tokenGenerator,
+        private readonly TokenGenerator $tokenGenerator,
         private readonly ValidatorInterface $validator,
+        // @phpstan-ignore property.onlyWritten (read by TranslationTrait)
         private readonly TranslatorInterface $translator,
         private readonly ?string $projectDir,
         private readonly SocialNetworksUrlSanitizer $socialNetworksUrlSanitizer

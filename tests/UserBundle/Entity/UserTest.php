@@ -37,6 +37,22 @@ class UserTest extends TestCase
         self::assertFalse($user->isEqualTo($sameIdentity));
     }
 
+    public function testEmailLessSsoAccountsHaveDistinctStableSecurityIdentifiers(): void
+    {
+        $facebookUser = (new User())->setId('facebook-account')->setUsername('Same name');
+        $facebookUser->setFacebookId('facebook-subject');
+        $openidUser = (new User())->setId('openid-account')->setUsername('Same name')->setOpenId('openid-subject');
+
+        self::assertSame('user:facebook-account', $facebookUser->getUserIdentifier());
+        self::assertSame('user:openid-account', $openidUser->getUserIdentifier());
+        $facebookUser->setUsername('New display name');
+        self::assertSame('user:facebook-account', $facebookUser->getUserIdentifier());
+        $facebookUser->setEmail('Person@example.com');
+        self::assertSame('Person@example.com', $facebookUser->getUserIdentifier());
+        $facebookUser->setEmail(null);
+        self::assertSame('user:facebook-account', $facebookUser->getUserIdentifier());
+    }
+
     public function testEmailConfirmationIsIndependentOfEnabledAndLockedStates(): void
     {
         $user = new User();
@@ -56,9 +72,7 @@ class UserTest extends TestCase
     /** @dataProvider canonicalIdentities */
     public function testCanonicalizationLowercasesIdentityWithoutTrimming(string $identity, string $expected): void
     {
-        $canonicalizer = new Canonicalizer();
-
-        self::assertSame($expected, $canonicalizer->canonicalize($identity));
+        self::assertSame($expected, Canonicalizer::canonicalizeString($identity));
     }
 
     /** @return iterable<string, array{string, string}> */

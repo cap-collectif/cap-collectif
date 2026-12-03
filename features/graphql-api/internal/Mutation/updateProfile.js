@@ -1,4 +1,5 @@
 import '../../_setupDB'
+import '../../_setupES'
 
 const UpdateProfilePasswordMutation = /* GraphQL */ `
   mutation UpdateProfilePasswordMutation($input: UpdateProfilePasswordInput!) {
@@ -339,18 +340,50 @@ describe('mutations.updateProfilePublicDataMutation', () => {
 })
 
 /**
- * @jest-status non-compliant
- * @jest-reason Checks only a GraphQL response snapshot; add explicit assertions for the API contract.
+ * @jest-status compliant
+ * @jest-reason Verifies explicit HTTP errors and fresh authentication after password changes; restores SQL and search fixtures.
  */
 describe('mutations.updateProfilePasswordMutation', () => {
-  it('should update user password if current password is wrong', async () => {
-    await expect(
-      graphql(UpdateProfilePasswordMutation, { input: inputBadPassword }, 'internal_user'),
-    ).resolves.toMatchSnapshot()
+  const viewerQuery = /* GraphQL */ `
+    query PasswordOwner {
+      viewer {
+        id
+      }
+    }
+  `
+  // The standard user fixture owns this account; each scenario starts from restored data.
+  const userId = 'VXNlcjp1c2VyNQ=='
+  const originalCredentials = { email: 'user@test.com', password: 'user' }
+
+  afterEach(async () => {
+    await graphql('{ __typename }', {}, 'internal')
   })
-  it('should update user password', async () => {
-    await expect(
-      graphql(UpdateProfilePasswordMutation, { input: inputGoodPassword }, 'internal_user'),
-    ).resolves.toMatchSnapshot()
+
+  it('rejects a wrong current password and preserves the existing credentials', async () => {
+    const result = await graphql(UpdateProfilePasswordMutation, { input: inputBadPassword }, 'internal_user')
+
+    expect(result.updateProfilePassword).toEqual({
+      error: 'user.password.not_current',
+      user: { id: userId, username: 'user' },
+    })
+    const persisted = await graphql(viewerQuery, {}, originalCredentials)
+    expect(persisted.viewer.id).toBe(userId)
+  })
+
+  it('persists a password change and rejects the previous password', async () => {
+    const result = await graphql(UpdateProfilePasswordMutation, { input: inputGoodPassword }, 'internal_user')
+
+    expect(result.updateProfilePassword).toEqual({
+      error: null,
+      user: { id: userId, username: 'user' },
+    })
+    await graphql('{ __typename }', {}, 'internal')
+    await expect(graphql(viewerQuery, {}, originalCredentials)).rejects.toBe('Bad request')
+    const persisted = await graphql(
+      viewerQuery,
+      {},
+      { ...originalCredentials, password: inputGoodPassword.new_password },
+    )
+    expect(persisted.viewer.id).toBe(userId)
   })
 })

@@ -15,7 +15,7 @@ use Capco\AppBundle\Repository\RegistrationFormRepository;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Repository\UserRepository;
 use Cocur\Slugify\Slugify;
-use FOS\UserBundle\Model\UserManagerInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\InputArgument;
@@ -32,9 +32,9 @@ class CreateUserAccountsFromCSVCommand extends Command
     protected const HEADERS_WITH_PASSWORD = ['first_name', 'last_name', 'email', 'password'];
 
     public function __construct(
-        protected UserManagerInterface $userManager,
-        protected TokenGeneratorInterface $tokenGenerator,
         protected UserRepository $userRepository,
+        protected EntityManagerInterface $entityManager,
+        protected TokenGeneratorInterface $tokenGenerator,
         protected RouterInterface $router,
         protected ConvertCsvToArray $csvReader,
         protected RegistrationFormRepository $registrationFormRepository,
@@ -169,7 +169,7 @@ class CreateUserAccountsFromCSVCommand extends Command
                 }
 
                 /** @var User $user */
-                $user = $this->userManager->createUser();
+                $user = new User();
                 $user->setEmail($email);
 
                 $generatedPassword = $row['password'] ?? bin2hex(random_bytes(4));
@@ -205,7 +205,8 @@ class CreateUserAccountsFromCSVCommand extends Command
                     }
                 }
 
-                $this->userManager->updateUser($user);
+                $this->entityManager->persist($user);
+                $this->entityManager->flush();
 
                 if (!$generateEmail && !$forceConfirmedEmail) {
                     $confirmationUrl = $this->router->generate(

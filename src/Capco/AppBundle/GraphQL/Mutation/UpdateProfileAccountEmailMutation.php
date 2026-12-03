@@ -9,13 +9,12 @@ use Capco\AppBundle\Repository\EmailDomainRepository;
 use Capco\AppBundle\Security\RateLimiter;
 use Capco\AppBundle\Service\User\AccountConfirmationSender;
 use Capco\AppBundle\Toggle\Manager;
-use Capco\UserBundle\Doctrine\UserManager;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Form\Type\ApiProfileAccountFormType;
 use Capco\UserBundle\Form\Type\CreatePasswordFormType;
 use Capco\UserBundle\Repository\UserRepository;
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Util\TokenGeneratorInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Psr\Log\LoggerInterface;
 use Swarrot\Broker\Message;
@@ -34,12 +33,11 @@ class UpdateProfileAccountEmailMutation extends BaseUpdateProfile
         FormFactoryInterface $formFactory,
         LoggerInterface $logger,
         UserRepository $userRepository,
-        private readonly UserManager $userManager,
         private readonly Publisher $publisher,
         private readonly EncoderFactoryInterface $encoderFactory,
         private readonly EmailDomainRepository $emailDomainRepository,
         private readonly Manager $toggleManager,
-        private readonly TokenGeneratorInterface $tokenGenerator,
+        private readonly TokenGenerator $tokenGenerator,
         private readonly RateLimiter $rateLimiter,
         private readonly AccountConfirmationSender $accountConfirmationSender
     ) {
@@ -115,7 +113,7 @@ class UpdateProfileAccountEmailMutation extends BaseUpdateProfile
             return ['error' => RateLimiter::LIMIT_REACHED];
         }
 
-        if ($this->userRepository->findOneByEmail($newEmailToConfirm)) {
+        if ($this->userRepository->findOneByCanonicalEmail($newEmailToConfirm)) {
             return ['error' => UpdateUserEmailErrorCode::ALREADY_USED_EMAIL];
         }
 
@@ -144,7 +142,7 @@ class UpdateProfileAccountEmailMutation extends BaseUpdateProfile
             $viewer->setPlainPassword($password);
         }
 
-        $this->userManager->updateUser($viewer);
+        $this->em->flush();
 
         if ($shouldPersistNewPassword) {
             $this->publisher->publish(

@@ -23,14 +23,13 @@ use Capco\AppBundle\Utils\Text;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Model\UserInterface;
-use FOS\UserBundle\Model\UserManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 class ImportProposalsFromCsvCommand extends Command
 {
@@ -64,7 +63,6 @@ class ImportProposalsFromCsvCommand extends Command
         protected ProposalFormRepository $proposalFormRepository,
         protected StatusRepository $statusRepository,
         protected UserRepository $userRepository,
-        protected UserManagerInterface $fosUserManager,
         protected Map $map,
         protected EntityManagerInterface $om,
         ?string $name = null
@@ -300,7 +298,7 @@ class ImportProposalsFromCsvCommand extends Command
 
     protected function createUserFromUsername(string $username): UserInterface
     {
-        $user = $this->fosUserManager->createUser();
+        $user = new User();
         $user->setUsername($username);
         $user->setEmail(
             filter_var($username . '@fake-email-cap-collectif.com', \FILTER_SANITIZE_EMAIL)

@@ -5,7 +5,6 @@ namespace Capco\Tests\Command;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\UserBundle\Entity\User;
 use Symfony\Component\Console\Tester\CommandTester;
-use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
@@ -14,24 +13,24 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
  *
  * @coversNothing
  *
- * @phpunit-status non-compliant
+ * @phpunit-status compliant
  *
- * @phpunit-reason Writes shared export paths and removes only files reached by the assertions; failures can
- * leave other generated files behind.
+ * @phpunit-reason Checks CLI fixture export contracts with SQL rollback, feature restoration and failure-safe output cleanup.
  */
 class LegacyExportCommandsTest extends DatabaseCommandTestCase
 {
+    use ExportOutputIsolationTrait;
+
     private const EXPORT_DIRECTORY = __DIR__ . '/../../public/export';
     private const SNAPSHOT_DIRECTORY = __DIR__ . '/../../__snapshots__/exports';
 
     private ?TokenInterface $previousToken = null;
 
-    /** @var list<string> */
-    private array $generatedFiles = [];
-
     protected function setUp(): void
     {
         parent::setUp();
+        self::assertSame('test', self::$kernel->getEnvironment());
+        $this->isolateExportDirectory(self::EXPORT_DIRECTORY);
 
         // Legacy exports query administrative GraphQL fields, including disabled accounts.
         $admin = $this->entityManager->getRepository(User::class)->find('userAdmin');
@@ -49,13 +48,15 @@ class LegacyExportCommandsTest extends DatabaseCommandTestCase
 
     protected function tearDown(): void
     {
-        self::getContainer()->get('security.token_storage')->setToken($this->previousToken);
-        $filesystem = new Filesystem();
-        foreach ($this->generatedFiles as $generatedFile) {
-            $filesystem->remove($generatedFile);
+        try {
+            $this->restoreExportDirectory();
+        } finally {
+            try {
+                self::getContainer()->get('security.token_storage')->setToken($this->previousToken);
+            } finally {
+                parent::tearDown();
+            }
         }
-
-        parent::tearDown();
     }
 
     public static function featureFlagOverrides(): array
@@ -83,7 +84,7 @@ class LegacyExportCommandsTest extends DatabaseCommandTestCase
     /**
      * @return iterable<string, array{string, array<string, bool|string>, list<string>}>
      */
-    public function exportCommands(): iterable
+    public static function exportCommands(): iterable
     {
         yield 'project contributors' => [
             'capco:export:projects-contributors',
@@ -179,7 +180,6 @@ class LegacyExportCommandsTest extends DatabaseCommandTestCase
     {
         foreach ($expectedFiles as $expectedFile) {
             $exportPath = self::EXPORT_DIRECTORY . '/' . $expectedFile;
-            $this->generatedFiles[] = $exportPath;
 
             self::assertFileEquals(self::SNAPSHOT_DIRECTORY . '/' . $expectedFile, $exportPath);
         }

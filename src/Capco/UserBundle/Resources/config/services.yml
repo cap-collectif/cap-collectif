@@ -4,6 +4,9 @@ services:
         autoconfigure: true
         public: false
 
+    Capco\UserBundle\Util\TokenGenerator: ~
+    Capco\UserBundle\Security\UserChecker: ~
+
     # Redeclare Sonata services
     sonata.user.admin.group:
         abstract: false

@@ -10,7 +10,7 @@ use Capco\AppBundle\Repository\AbstractResponseRepository;
 use Capco\AppBundle\Security\ProposalAnalysisRelatedVoter;
 use Capco\AppBundle\Service\ParticipantHelper;
 use Capco\UserBundle\Entity\User;
-use FOS\UserBundle\Util\TokenGenerator;
+use Capco\UserBundle\Util\TokenGenerator;
 use Overblog\GraphQLBundle\Definition\Resolver\QueryInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 

@@ -23,9 +23,9 @@
 
 {% block jumbotron %}{% endblock %}
 
-{% block fos_user_content %}
+{% block user_content %}
     {{ react_render_component('OrganizationPageApp', { 'props': { 'organizationId': organization.id|toGlobalId('Organization') }}) }}
-{% endblock fos_user_content %}
+{% endblock user_content %}
 
 {% block javascripts %}
     {{ parent() }}

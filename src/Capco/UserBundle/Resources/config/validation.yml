@@ -45,10 +45,3 @@ Capco\UserBundle\Entity\User:
                   }
         phone:
             - Misd\PhoneNumberBundle\Validator\Constraints\PhoneNumber: { groups: [registration, profile] }
-
-FOS\UserBundle\Form\Model\ChangePassword:
-    properties:
-        new:
-            - NotBlank: { message: fos_user.new_password.blank, groups: [ChangePassword, ResetPassword] }
-            - Length:
-                  { min: 8, max: 72, minMessage: fos_user.new_password.short, groups: [ChangePassword, ResetPassword] }

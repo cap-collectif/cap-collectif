@@ -3,7 +3,7 @@
 namespace Capco\AppBundle\Controller\Site;
 
 use Capco\AppBundle\Mailer\Message\MessagesList;
-use Capco\AppBundle\Notifier\FOSNotifier;
+use Capco\AppBundle\Notifier\UserNotifier;
 use Capco\AppBundle\Repository\CASSSOConfigurationRepository;
 use Capco\AppBundle\Repository\SiteParameterRepository;
 use Capco\UserBundle\Entity\User;
@@ -23,7 +23,7 @@ class DefaultController extends AbstractController
     /**
      * @Route("/login_check", name="login_check", options={"i18n" = false})
      */
-    public function loginAction(Request $request, TokenStorageInterface $tokenStorage, LoggerInterface $logger, FOSNotifier $notifier)
+    public function loginAction(Request $request, TokenStorageInterface $tokenStorage, LoggerInterface $logger, UserNotifier $notifier)
     {
         $user = $this->getUser();
 

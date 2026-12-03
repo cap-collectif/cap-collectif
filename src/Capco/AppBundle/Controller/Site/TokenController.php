@@ -8,16 +8,15 @@ use Capco\AppBundle\Entity\ActionToken;
 use Capco\AppBundle\Entity\Debate\Debate;
 use Capco\AppBundle\Entity\Debate\DebateAnonymousArgument;
 use Capco\AppBundle\GraphQL\Resolver\Debate\DebateUrlResolver;
-use Capco\AppBundle\GraphQL\Resolver\User\UserUrlResolver;
 use Capco\AppBundle\Manager\TokenManager;
 use Capco\AppBundle\Repository\ActionTokenRepository;
 use Capco\AppBundle\Repository\Debate\DebateAnonymousArgumentRepository;
 use Capco\AppBundle\Repository\Debate\DebateVoteTokenRepository;
 use Capco\AppBundle\Repository\ParticipantRepository;
 use Capco\UserBundle\Entity\User;
+use Capco\UserBundle\Security\UserLoginService;
 use Doctrine\Common\Util\ClassUtils;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Security\LoginManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -30,13 +29,13 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 class TokenController extends AbstractController
 {
     public function __construct(
-        private readonly LoginManagerInterface $loginManager,
+        private readonly UserLoginService $loginManager,
         private readonly DebateUrlResolver $debateUrlResolver,
-        private readonly UserUrlResolver $userUrlResolver,
         private readonly DebateVoteTokenRepository $debateVoteTokenRepository,
         private readonly LoggerInterface $logger,
         private readonly TranslatorInterface $translator,
-        private readonly TokenManager $tokenManager
+        private readonly TokenManager $tokenManager,
+        private readonly string $firewallName
     ) {}
 
     /**
@@ -262,7 +261,7 @@ class TokenController extends AbstractController
     private function connect(Response $response, User $user): Response
     {
         if (null === $this->getUser()) {
-            $this->loginManager->loginUser('main', $user, $response);
+            $this->loginManager->loginUser($this->firewallName, $user);
         }
 
         return $response;

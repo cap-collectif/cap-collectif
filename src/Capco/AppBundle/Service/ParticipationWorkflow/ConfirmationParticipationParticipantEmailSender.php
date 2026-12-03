@@ -7,8 +7,8 @@ use Capco\AppBundle\Exception\RecentlySentException;
 use Capco\AppBundle\GraphQL\Resolver\Participant\ParticipantConfirmNewEmailUrlResolver;
 use Capco\AppBundle\Service\EmailRateLimiter;
 use Capco\AppBundle\Service\ParticipantHelper;
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Util\TokenGeneratorInterface;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Psr\Log\LoggerInterface;
 use Swarrot\Broker\Message;
@@ -24,7 +24,7 @@ class ConfirmationParticipationParticipantEmailSender implements MutationInterfa
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger,
         private readonly Publisher $publisher,
-        private readonly TokenGeneratorInterface $tokenGenerator,
+        private readonly TokenGenerator $tokenGenerator,
         private readonly ParticipantHelper $participantHelper,
         private readonly EmailRateLimiter $emailRateLimiter,
         private readonly ParticipantConfirmNewEmailUrlResolver $participantConfirmNewEmailUrlResolver,

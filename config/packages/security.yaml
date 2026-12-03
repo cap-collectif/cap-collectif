@@ -1,5 +1,5 @@
 security:
-    encoders:
+    password_hashers:
         Capco\UserBundle\Entity\User:
             algorithm: bcrypt
             cost: 12
@@ -34,7 +34,7 @@ security:
         - { path: ^/admin/core/get-autocomplete-items, roles: ROLE_PROJECT_ADMIN }
         - { path: ^/admin, roles: ROLE_ADMIN }
     providers:
-        fos_userbundle:
+        app_user_provider:
             id: Capco\UserBundle\Security\Core\User\UserEmailProvider
         public_api_key_user_provider:
             id: Capco\AppBundle\PublicApi\PublicApiKeyUserProvider
@@ -75,7 +75,8 @@ security:
         # The rest is authenticated with cookies
         main:
             pattern: ^/
-            provider: fos_userbundle
+            provider: app_user_provider
+            user_checker: Capco\UserBundle\Security\UserChecker
             anonymous: true
             guard:
                 authenticators:

@@ -3,9 +3,7 @@
 namespace Capco\AppBundle\Command;
 
 use Capco\AppBundle\Sluggable\SluggableListener;
-use Capco\AppBundle\Toggle\Manager;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\UserBundle\Doctrine\UserListener;
 use Gedmo\Timestampable\TimestampableListener;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -18,8 +16,7 @@ class LoadBenchmarkDataCommand extends Command
     protected static $defaultName = 'capco:load-benchmark-data';
 
     public function __construct(
-        private readonly Manager $manger,
-        private readonly EntityManagerInterface $entityManger
+        private readonly EntityManagerInterface $entityManager
     ) {
         parent::__construct();
     }
@@ -47,7 +44,6 @@ class LoadBenchmarkDataCommand extends Command
 
         $this->disableListeners($output, [
             TimestampableListener::class,
-            UserListener::class,
             SluggableListener::class,
         ]);
 
@@ -72,7 +68,7 @@ class LoadBenchmarkDataCommand extends Command
 
     private function disableListeners(OutputInterface $output, array $whitelist): void
     {
-        $eventManager = $this->entityManger->getEventManager();
+        $eventManager = $this->entityManager->getEventManager();
 
         foreach ($eventManager->getListeners() as $event => $listeners) {
             foreach ($listeners as $key => $listener) {

@@ -2,15 +2,12 @@
 
 namespace Application\Migrations;
 
+use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerAwareTrait;
 
-class Version20180202163623 extends AbstractMigration implements ContainerAwareInterface
+class Version20180202163623 extends AbstractMigration
 {
-    use ContainerAwareTrait;
-
     public function up(Schema $schema): void
     {
         $this->addSql('ALTER TABLE opinion ADD moderation_token VARCHAR(255)');
@@ -28,10 +25,12 @@ class Version20180202163623 extends AbstractMigration implements ContainerAwareI
 
     public function postUp(Schema $schema): void
     {
+        $tokenGenerator = new TokenGenerator();
+
         $this->write('-> Adding moderation token for existing opinions...');
         $opinions = $this->connection->fetchAllAssociative('SELECT id from opinion');
         foreach ($opinions as $opinion) {
-            $token = $this->container->get('fos_user.util.token_generator')->generateToken();
+            $token = $tokenGenerator->generateToken();
             $this->connection->update(
                 'opinion',
                 ['moderation_token' => $token],
@@ -42,7 +41,7 @@ class Version20180202163623 extends AbstractMigration implements ContainerAwareI
         $this->write('-> Adding moderation token for existing versions...');
         $versions = $this->connection->fetchAllAssociative('SELECT id from opinion_version');
         foreach ($versions as $version) {
-            $token = $this->container->get('fos_user.util.token_generator')->generateToken();
+            $token = $tokenGenerator->generateToken();
             $this->connection->update(
                 'opinion_version',
                 ['moderation_token' => $token],
@@ -53,7 +52,7 @@ class Version20180202163623 extends AbstractMigration implements ContainerAwareI
         $this->write('-> Adding moderation token for existing arguments...');
         $arguments = $this->connection->fetchAllAssociative('SELECT id from argument');
         foreach ($arguments as $argument) {
-            $token = $this->container->get('fos_user.util.token_generator')->generateToken();
+            $token = $tokenGenerator->generateToken();
             $this->connection->update(
                 'argument',
                 ['moderation_token' => $token],

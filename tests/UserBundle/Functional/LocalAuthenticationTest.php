@@ -58,25 +58,20 @@ final class LocalAuthenticationTest extends AccountWebTestCase
         yield 'anonymized' => ['anonymized', false, 401, false];
     }
 
-    /** @dataProvider inactiveStates */
-    public function testCharacterizationGapDisabledAndLockedAccountsCanLogin(string $state): void
+    public function testDisabledAccountsCannotLogIn(): void
     {
         $user = $this->account();
-        if ('disabled' === $state) {
-            $user->setEnabled(false);
-        } else {
-            $user->setLocked(true);
-        }
+        $user->setEnabled(false);
         $this->em->flush();
-        $this->login($user->getEmail());
+        $this->login($user->getEmail(), self::PASSWORD, false);
     }
 
-    /** @return iterable<string, array{string}> */
-    public static function inactiveStates(): iterable
+    public function testCharacterizationGapLockedAccountsCanLogin(): void
     {
-        yield 'disabled' => ['disabled'];
-
-        yield 'locked' => ['locked'];
+        $user = $this->account();
+        $user->setLocked(true);
+        $this->em->flush();
+        $this->login($user->getEmail());
     }
 
     public function testRegistrationPersistsCanonicalFieldsAndAllowsCanonicalEmailLogin(): void

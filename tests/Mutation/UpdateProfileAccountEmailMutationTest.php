@@ -25,7 +25,10 @@ final class UpdateProfileAccountEmailMutationTest extends IdentityWebTestCase
         $user = $this->account();
         $id = $user->getId();
         $email = $user->getEmail();
-        $newEmail = 'used' === $case ? $this->account()->getEmail() : $this->uniqueEmail();
+        $newEmail = \in_array($case, ['used', 'used-with-different-casing'], true) ? $this->account()->getEmail() : $this->uniqueEmail();
+        if ('used-with-different-casing' === $case) {
+            $newEmail = strtoupper((string) $newEmail);
+        }
         if ('domain' === $case) {
             $this->setFeature('restrict_registration_via_email_domain', true);
             $newEmail = 'new@unlisted-contract-domain.example';
@@ -54,6 +57,8 @@ final class UpdateProfileAccountEmailMutationTest extends IdentityWebTestCase
         yield 'wrong password' => ['password', 'SPECIFY_PASSWORD'];
 
         yield 'used email' => ['used', 'ALREADY_USED_EMAIL'];
+
+        yield 'used email with different casing' => ['used-with-different-casing', 'ALREADY_USED_EMAIL'];
 
         yield 'unlisted domain' => ['domain', 'UNAUTHORIZED_EMAIL_DOMAIN'];
     }
