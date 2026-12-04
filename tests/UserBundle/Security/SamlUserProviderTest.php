@@ -47,6 +47,7 @@ final class SamlUserProviderTest extends SamlWebTestCase
             $expectedUsername = $account->getUsername();
             $existingId = $account->getId();
             $existingPassword = $account->getPassword();
+            $account->setLastLogin(new \DateTime('2020-01-01 00:00:00'));
             $this->em->flush();
         }
         $neighbor = $this->account();
@@ -54,6 +55,7 @@ final class SamlUserProviderTest extends SamlWebTestCase
         $neighborEmail = $neighbor->getEmail();
         $this->configureSaml(['email' => [$identifier]]);
 
+        $beforeLogin = time();
         $this->browser->request('GET', '/login-saml?_destination=/projects');
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
@@ -61,6 +63,9 @@ final class SamlUserProviderTest extends SamlWebTestCase
         $this->em->clear();
         $account = $this->em->getRepository(User::class)->findOneBy(['samlId' => $identifier]);
         self::assertInstanceOf(User::class, $account);
+        $lastLogin = $account->getLastLogin();
+        self::assertNotNull($lastLogin);
+        self::assertGreaterThanOrEqual($beforeLogin, $lastLogin->getTimestamp());
         $id = $account->getId();
         self::assertSame($expectedUsername, $account->getUsername());
         self::assertSame($expectedEmail, $account->getEmail());

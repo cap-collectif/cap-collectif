@@ -56,6 +56,7 @@ final class CasAuthenticationTest extends IdentityWebTestCase
         });
         self::getContainer()->set(CasHandler::class, $gateway);
 
+        $beforeLogin = time();
         $this->browser->request('GET', '/login-cas?ticket=provider-ticket&_destination=/projects');
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
@@ -64,6 +65,9 @@ final class CasAuthenticationTest extends IdentityWebTestCase
         $this->em->clear();
         $account = $this->em->getRepository(User::class)->findOneBy(['casId' => $identifier]);
         self::assertInstanceOf(User::class, $account);
+        $lastLogin = $account->getLastLogin();
+        self::assertNotNull($lastLogin);
+        self::assertGreaterThanOrEqual($beforeLogin, $lastLogin->getTimestamp());
         self::assertSame($identifier, $account->getUsername());
         self::assertSame($identifier . '@fake-email-cap-collectif.com', $account->getEmail());
         self::assertTrue($account->isEnabled());

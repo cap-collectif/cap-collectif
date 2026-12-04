@@ -61,6 +61,7 @@ final class OAuthCallbackTest extends OAuthWebTestCase
         $parameters = $this->beginLogin($provider);
         $this->setProviderNonce($parameters['nonce'] ?? 'unused');
 
+        $beforeLogin = time();
         $this->browser->request('GET', '/login/check-' . $provider . '?' . http_build_query(['code' => 'authorization-code', 'state' => $parameters['state'] ?? '', '_destination' => '/projects']));
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode(), (string) $this->browser->getResponse()->getContent());
@@ -68,6 +69,9 @@ final class OAuthCallbackTest extends OAuthWebTestCase
         $this->em->clear();
         $account = $this->em->getRepository(User::class)->findOneBy(['email' => $email]);
         self::assertInstanceOf(User::class, $account);
+        $lastLogin = $account->getLastLogin();
+        self::assertNotNull($lastLogin);
+        self::assertGreaterThanOrEqual($beforeLogin, $lastLogin->getTimestamp());
         $id = $account->getId();
         self::assertTrue($account->isEnabled());
         self::assertSame('Provider Person', $account->getUsername());

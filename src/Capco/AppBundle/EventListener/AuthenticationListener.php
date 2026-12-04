@@ -68,6 +68,7 @@ class AuthenticationListener implements EventSubscriberInterface
         if ($request->query->get('session_state')) {
             $this->setUserOpenIdSID($request, $user);
         }
+        $user->setLastLogin(new \DateTime());
         $this->em->persist($userConnection);
 
         $this->em->flush();

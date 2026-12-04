@@ -30,6 +30,31 @@ final class LocalAuthenticationTest extends AccountWebTestCase
         $this->logout();
     }
 
+    public function testSuccessfulLoginUpdatesLastLogin(): void
+    {
+        $user = $this->account();
+        $userId = $user->getId();
+        $previousLogin = new \DateTime('2020-01-01 00:00:00');
+        $user->setLastLogin($previousLogin);
+        $this->em->flush();
+
+        $this->request('POST', '/login_check', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
+            'username' => $user->getEmail(), 'password' => 'wrong-password',
+        ], \JSON_THROW_ON_ERROR));
+        self::assertResponseStatusCodeSame(401);
+        self::assertEquals($previousLogin, $this->reload($userId)->getLastLogin());
+
+        $beforeLogin = time();
+        $this->request('POST', '/login_check', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
+            'username' => $user->getEmail(), 'password' => self::PASSWORD,
+        ], \JSON_THROW_ON_ERROR));
+        self::assertResponseIsSuccessful();
+        self::assertTrue(json_decode((string) $this->browser->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR)['success']);
+        $lastLogin = $this->reload($userId)->getLastLogin();
+        self::assertNotNull($lastLogin);
+        self::assertGreaterThanOrEqual($beforeLogin, $lastLogin->getTimestamp());
+    }
+
     /** @dataProvider accountStates */
     public function testCharacterizesLoginForAccountStates(string $state, bool $accepted, int $status, bool $sessionAccess): void
     {
