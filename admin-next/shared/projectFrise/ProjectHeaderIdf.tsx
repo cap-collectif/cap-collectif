@@ -139,11 +139,7 @@ const ProjectHeaderIdf = ({
         <Text
           id="projectHeaderIdfTitle"
           as="h1"
-          fontSize={
-            showCounters
-              ? [CapUIFontSize.BodySmall, CapUIFontSize.BodyRegular]
-              : [CapUIFontSize.BodyRegular, CapUIFontSize.BodyLarge]
-          }
+          fontSize="18px"
           fontWeight="semibold"
           color="inherit"
           alignSelf="start"
