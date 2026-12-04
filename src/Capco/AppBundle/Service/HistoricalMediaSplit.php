@@ -3,6 +3,7 @@
 namespace Capco\AppBundle\Service;
 
 use Capco\AppBundle\Entity\Media;
+use Capco\AppBundle\Entity\Responses\AbstractResponse;
 use Capco\AppBundle\Entity\Responses\MediaResponse;
 use Capco\AppBundle\Entity\Responses\ValueResponse;
 use Doctrine\ORM\EntityManagerInterface;
@@ -38,11 +39,14 @@ class HistoricalMediaSplit
                     if ($reference->getId() !== $media->getId()) {
                         continue;
                     }
-                    $public = $this->policy->fieldVisibility($entity, $field);
+                    $public = $this->fieldVisibility($entity, $field);
                     $transferable = ($entity instanceof MediaResponse || $entity instanceof ValueResponse && \is_string($entity->getValue()))
                         && MediaAccessResolver::isPrivateResponse($entity);
                     if (null === $public || !$public && !$transferable) {
                         $unsupported = 'Unsupported confidential or ambiguous reference: ' . $entity::class . '.' . $field;
+                        if ($entity instanceof AbstractResponse) {
+                            $unsupported .= ' (response ID ' . $entity->getId() . ')';
+                        }
 
                         continue;
                     }
@@ -174,5 +178,23 @@ class HistoricalMediaSplit
     private function path(Media $media): string
     {
         return (string) $media->getContext() . '/0001/01/' . $media->getProviderReference();
+    }
+
+    private function fieldVisibility(object $entity, string $field): ?bool
+    {
+        $filters = $this->em->getFilters();
+        if ($entity instanceof AbstractResponse && !MediaAccessResolver::isPrivateResponse($entity)
+            && ($proposal = $entity->getProposal()) && $filters->isEnabled('softdeleted')) {
+            // Load the historical parent so the publication policy can check its deletion status.
+            $filters->disable('softdeleted');
+
+            try {
+                $this->em->initializeObject($proposal);
+            } finally {
+                $filters->enable('softdeleted');
+            }
+        }
+
+        return $this->policy->fieldVisibility($entity, $field);
     }
 }

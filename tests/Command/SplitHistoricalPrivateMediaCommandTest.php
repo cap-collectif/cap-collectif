@@ -161,6 +161,36 @@ final class SplitHistoricalPrivateMediaCommandTest extends DatabaseCommandTestCa
         self::assertSame('1', $this->entityManager->find(Media::class, $media->getId())->getMetadataValue('private_attachment'));
     }
 
+    public function testSoftDeletedProposalResponseIsNotAPublicReference(): void
+    {
+        [$media, $response, $project] = $this->legacy(false);
+        $connection = $this->entityManager->getConnection();
+        $connection->update('response', ['reply_id' => null, 'proposal_id' => 'proposal1'], ['id' => $response->getId()]);
+        $this->entityManager->clear();
+
+        $tester = $this->createCommandTester('capco:media:split-historical-private');
+        $options = ['--media-id' => $media->getId(), '--format' => 'json'];
+        self::assertSame(0, $tester->execute($options), $tester->getDisplay());
+        $report = json_decode($tester->getDisplay(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertSame([$media->getId()], $report['eligible_media_ids']);
+
+        $connection->update('proposal', ['deleted_at' => '2020-01-01 00:00:00'], ['id' => 'proposal1']);
+        self::assertSame(0, $tester->execute($options), $tester->getDisplay());
+        $report = json_decode($tester->getDisplay(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertSame(1, $report['checked_media_count']);
+        self::assertSame([], $report['eligible_media_ids']);
+        self::assertSame([], $report['errors']);
+        self::assertTrue($this->entityManager->getFilters()->isEnabled('softdeleted'));
+
+        $connection->update('project', ['cover_id' => $media->getId()], ['id' => $project->getId()]);
+        self::assertSame(1, $tester->execute($options));
+        $report = json_decode($tester->getDisplay(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertSame([], $report['eligible_media_ids']);
+        self::assertCount(1, $report['errors']);
+        self::assertStringContainsString('Unsupported confidential or ambiguous reference', $report['errors'][0]['message']);
+        self::assertStringContainsString('response ID ' . $response->getId(), $report['errors'][0]['message']);
+    }
+
     public function testPublicOriginalWithoutPrivateReferencesNeedsNoCopy(): void
     {
         [$media, $response] = $this->legacy();
