@@ -649,6 +649,7 @@ class ProjectContributorSearch
             INNER JOIN proposal pr ON pr.proposal_form_id = pf.id
             INNER JOIN fos_user u ON u.id = pr.author_id
             WHERE pas.project_id = :projectId
+              AND pr.completion_status = 'COMPLETED'
               AND pr.published = 1
               AND pr.is_draft = 0
               AND pr.deleted_at IS NULL
