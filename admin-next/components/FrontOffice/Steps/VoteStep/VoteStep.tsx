@@ -1,5 +1,6 @@
 'use client'
 
+import { useUrlToast } from '@hooks/useUrlToast'
 import { pageProjectStepMetadataQuery$data } from '@relay/pageProjectStepMetadataQuery.graphql'
 import { VoteStepQuery } from '@relay/VoteStepQuery.graphql'
 import { VoteStepHeroQuery } from '@relay/VoteStepHeroQuery.graphql'
@@ -73,6 +74,7 @@ export const VoteStep: React.FC<{
   projectCustomCode?: string
   prefetchedStep: pageProjectStepMetadataQuery$data['step']
 }> = ({ prefetchedStep, customCode, projectCustomCode }) => {
+  useUrlToast()
   const { setBreadCrumbItems } = useNavBarContext()
   const { project, label, form, __typename, defaultSort } = prefetchedStep
   const cookies = useCookies()
