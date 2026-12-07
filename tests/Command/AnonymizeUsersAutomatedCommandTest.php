@@ -44,6 +44,7 @@ class AnonymizeUsersAutomatedCommandTest extends DatabaseCommandTestCase
 
         $userInsideRange->setLastLogin(new \DateTime('2020-01-01 00:00:00'));
         $userInsideRange->setAnonymizedAt(null);
+        $userInsideRange->setAnonymizationEligibilityAt(new \DateTime('-1 day'));
         $userOutsideRange->setLastLogin(new \DateTime('2019-12-31 23:59:59'));
         $userOutsideRange->setAnonymizedAt(null);
         $userAfterRange->setLastLogin(new \DateTime('2020-02-01 00:00:00'));
@@ -96,6 +97,7 @@ class AnonymizeUsersAutomatedCommandTest extends DatabaseCommandTestCase
             $user->setLastLogin(new \DateTime($lastLogin));
         }
         $user->setAnonymizedAt(null);
+        $user->setAnonymizationEligibilityAt(new \DateTime('-1 day'));
         $email = $user->getEmail();
         $this->entityManager->flush();
 
@@ -495,6 +497,7 @@ class AnonymizeUsersAutomatedCommandTest extends DatabaseCommandTestCase
 
         $user->setLastLogin(new \DateTime('1901-02-03 12:00:00'));
         $user->setAnonymizedAt(null);
+        $user->setAnonymizationEligibilityAt(new \DateTime('-1 day'));
         $participant->setLastContributedAt(new \DateTime('1901-02-03 12:00:00'));
         $participant->setAnonymizedAt(null);
         $participant->setAnonymizationReminderEmailSentAt(new \DateTime('-30 days'));
@@ -526,12 +529,48 @@ class AnonymizeUsersAutomatedCommandTest extends DatabaseCommandTestCase
         self::assertSame($participantEmail, $participant->getEmail());
     }
 
+    /** @dataProvider participantContactability */
+    public function testDryRunMatchesPurgeAfterParticipantActivityInvalidatesAReminder(bool $contactable): void
+    {
+        $participant = $this->entityManager->find(Participant::class, 'participant3');
+        self::assertInstanceOf(Participant::class, $participant);
+        $participant->setEmail($contactable ? 'participant@example.test' : null);
+        $participant->setConfirmationToken(null);
+        $participant->setAnonymizationReminderEmailToken('participant-reminder-token');
+        $participant->setLastContributedAt(new \DateTime('1901-02-03 12:00:00'));
+        $participant->setAnonymizedAt(null);
+        $this->entityManager->flush();
+        $this->entityManager->getConnection()->update('participant', [
+            'anonymization_reminder_email_sent_at' => '1901-02-02 12:00:00',
+            'anonymization_eligibility_at' => '1901-03-05 12:00:00',
+        ], ['id' => $participant->getId()]);
+
+        $options = ['--startAt' => '1901-02-03', '--endAt' => '1901-02-03'];
+        $commandTester = $this->createCommandTester(self::COMMAND);
+        self::assertSame(Command::SUCCESS, $commandTester->execute($options + ['--dry-run' => true]));
+        self::assertStringContainsString('Participants to anonymize: ' . ($contactable ? '0' : '1'), $commandTester->getDisplay());
+
+        self::assertSame(Command::SUCCESS, $commandTester->execute($options));
+        $this->entityManager->clear();
+        $participant = $this->entityManager->find(Participant::class, 'participant3');
+        self::assertSame(!$contactable, null !== $participant->getAnonymizedAt());
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function participantContactability(): iterable
+    {
+        yield 'contactable' => [true];
+
+        yield 'without email' => [false];
+    }
+
     public function testKeepsScheduledInactivityModeWhenNoDateRangeIsProvided(): void
     {
         $user = $this->entityManager->find(User::class, 'user190');
         self::assertInstanceOf(User::class, $user);
         $user->setLastLogin(new \DateTime('2020-01-15 12:00:00'));
         $user->setAnonymizedAt(null);
+        $user->setAnonymizationEligibilityAt(new \DateTime('-1 day'));
         $this->entityManager->flush();
 
         $commandTester = $this->createCommandTester(self::COMMAND);
@@ -549,12 +588,114 @@ class AnonymizeUsersAutomatedCommandTest extends DatabaseCommandTestCase
         self::assertNotNull($user->getAnonymizedAt());
     }
 
+    public function testDoesNotAnonymizeAContactableUserWithoutAnEligibilityDate(): void
+    {
+        $user = $this->entityManager->find(User::class, 'user190');
+        self::assertInstanceOf(User::class, $user);
+        $user->setLastLogin(new \DateTime('1901-02-03 12:00:00'));
+        $user->setAnonymizedAt(null);
+        $user->setAnonymizationReminderEmailSentAt(null);
+        $user->setAnonymizationEligibilityAt(null);
+        $email = $user->getEmail();
+        $this->entityManager->flush();
+
+        $commandTester = $this->createCommandTester(self::COMMAND);
+        self::assertSame(Command::SUCCESS, $commandTester->execute([
+            '--startAt' => '1901-02-03',
+            '--endAt' => '1901-02-03',
+        ]), $commandTester->getDisplay());
+
+        $this->entityManager->clear();
+        $user = $this->entityManager->find(User::class, 'user190');
+        self::assertInstanceOf(User::class, $user);
+        self::assertNull($user->getAnonymizedAt());
+        self::assertSame($email, $user->getEmail());
+    }
+
+    public function testDoesNotAnonymizeAContactableParticipantWithoutAnEligibilityDate(): void
+    {
+        $participant = $this->entityManager->find(Participant::class, 'participant3');
+        self::assertInstanceOf(Participant::class, $participant);
+        $participant->setLastContributedAt(new \DateTime('1901-02-03 12:00:00'));
+        $participant->setAnonymizedAt(null);
+        $participant->setConfirmationToken(null);
+        $participant->setAnonymizationReminderEmailSentAt(null);
+        $participant->setAnonymizationEligibilityAt(null);
+        $participant->setAnonymizationReminderEmailToken('participant-reminder-token');
+        $email = $participant->getEmail();
+        $this->entityManager->flush();
+
+        $commandTester = $this->createCommandTester(self::COMMAND);
+        self::assertSame(Command::SUCCESS, $commandTester->execute([
+            '--startAt' => '1901-02-03',
+            '--endAt' => '1901-02-03',
+        ]), $commandTester->getDisplay());
+
+        $this->entityManager->clear();
+        $participant = $this->entityManager->find(Participant::class, 'participant3');
+        self::assertInstanceOf(Participant::class, $participant);
+        self::assertNull($participant->getAnonymizedAt());
+        self::assertSame($email, $participant->getEmail());
+    }
+
+    public function testReusesALegacyUserReminderWithTheConfiguredReactionPeriod(): void
+    {
+        $user = $this->entityManager->find(User::class, 'user190');
+        self::assertInstanceOf(User::class, $user);
+        $user->setLastLogin(new \DateTime('1901-02-03 12:00:00'));
+        $user->setAnonymizedAt(null);
+        $user->setAnonymizationReminderEmailSentAt(new \DateTime('-365 days'));
+        $user->setAnonymizationEligibilityAt(null);
+        $this->entityManager->flush();
+
+        $commandTester = $this->createCommandTester(self::COMMAND);
+        self::assertSame(Command::SUCCESS, $commandTester->execute([
+            '--startAt' => '1901-02-03',
+            '--endAt' => '1901-02-03',
+        ]), $commandTester->getDisplay());
+
+        $this->entityManager->clear();
+        $user = $this->entityManager->find(User::class, 'user190');
+        self::assertInstanceOf(User::class, $user);
+        self::assertNotNull($user->getAnonymizedAt());
+        self::assertNotNull($user->getAnonymizationEligibilityAt());
+    }
+
+    public function testCancelsAnOldReminderCycleWhenTheUserLoggedInAfterIt(): void
+    {
+        $user = $this->entityManager->find(User::class, 'user190');
+        self::assertInstanceOf(User::class, $user);
+        $user->setLastLogin(new \DateTime('-400 days'));
+        $user->setAnonymizedAt(null);
+        $user->setAnonymizationReminderEmailSentAt(new \DateTime('-401 days'));
+        $user->setAnonymizationEligibilityAt(new \DateTime('-390 days'));
+        $email = $user->getEmail();
+        $this->entityManager->flush();
+
+        $day = $user->getLastLogin()?->format('Y-m-d');
+        self::assertIsString($day);
+        $commandTester = $this->createCommandTester(self::COMMAND);
+        self::assertSame(Command::SUCCESS, $commandTester->execute([
+            '--startAt' => $day,
+            '--endAt' => $day,
+        ]), $commandTester->getDisplay());
+
+        $this->entityManager->clear();
+        $user = $this->entityManager->find(User::class, 'user190');
+        self::assertInstanceOf(User::class, $user);
+        self::assertNull($user->getAnonymizedAt());
+        self::assertSame($email, $user->getEmail());
+        self::assertNull($user->getAnonymizationReminderEmailSentAt());
+        self::assertNull($user->getAnonymizationEligibilityAt());
+    }
+
     public function testExplicitDateRangeIncludesTheWholeEndDate(): void
     {
         $user = $this->entityManager->find(User::class, 'user190');
         self::assertInstanceOf(User::class, $user);
         $user->setLastLogin(new \DateTime('2020-01-31 23:59:59'));
         $user->setAnonymizedAt(null);
+        $user->setAnonymizationEligibilityAt(new \DateTime('-1 day'));
         $this->entityManager->flush();
 
         $commandTester = $this->createCommandTester(self::COMMAND);
@@ -661,8 +802,10 @@ class AnonymizeUsersAutomatedCommandTest extends DatabaseCommandTestCase
 
         $contentAuthor->setLastLogin(new \DateTime('2020-01-15 12:00:00'));
         $contentAuthor->setAnonymizedAt(null);
+        $contentAuthor->setAnonymizationEligibilityAt(new \DateTime('-1 day'));
         $mailingListMember->setLastLogin(new \DateTime('2020-01-15 12:00:00'));
         $mailingListMember->setAnonymizedAt(null);
+        $mailingListMember->setAnonymizationEligibilityAt(new \DateTime('-1 day'));
         $proposalRepository = $this->entityManager->getRepository(Proposal::class);
         $mailingListUserRepository = $this->entityManager->getRepository(MailingListUser::class);
         $proposalCount = $proposalRepository->count(['author' => $contentAuthor]);
@@ -695,6 +838,7 @@ class AnonymizeUsersAutomatedCommandTest extends DatabaseCommandTestCase
         self::assertInstanceOf(User::class, $user);
         $user->setLastLogin(new \DateTime('2020-01-15 12:00:00'));
         $user->setAnonymizedAt(null);
+        $user->setAnonymizationEligibilityAt(new \DateTime('-1 day'));
         $this->entityManager->flush();
 
         $options = [

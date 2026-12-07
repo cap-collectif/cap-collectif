@@ -69,6 +69,11 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
     private ?\DateTime $anonymizationReminderEmailSentAt = null;
 
     /**
+     * @ORM\Column(name="anonymization_eligibility_at", type="datetime", nullable=true)
+     */
+    private ?\DateTime $anonymizationEligibilityAt = null;
+
+    /**
      * @ORM\Column(name="anonymization_reminder_message_id", type="string", length=255, nullable=true)
      */
     private ?string $anonymizationReminderMessageId = null;
@@ -192,6 +197,7 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
     {
         if ($email !== $this->email) {
             $this->anonymizationReminderEmailSentAt = null;
+            $this->anonymizationEligibilityAt = null;
             $this->anonymizationReminderMessageId = null;
         }
         $this->email = $email;
@@ -258,6 +264,18 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
     public function setAnonymizationReminderEmailSentAt(?\DateTime $anonymizationReminderEmailSentAt): self
     {
         $this->anonymizationReminderEmailSentAt = $anonymizationReminderEmailSentAt;
+
+        return $this;
+    }
+
+    public function getAnonymizationEligibilityAt(): ?\DateTime
+    {
+        return $this->anonymizationEligibilityAt;
+    }
+
+    public function setAnonymizationEligibilityAt(?\DateTime $anonymizationEligibilityAt): self
+    {
+        $this->anonymizationEligibilityAt = $anonymizationEligibilityAt;
 
         return $this;
     }
@@ -573,6 +591,7 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
     {
         $this->lastContributedAt = new \DateTime();
         $this->anonymizationReminderEmailSentAt = null;
+        $this->anonymizationEligibilityAt = null;
         $this->anonymizationReminderMessageId = null;
     }
 
@@ -583,6 +602,9 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
             $this->lastContributedAt = $sourceActivity;
             $this->anonymizationReminderEmailSentAt = $source->getEmail() === $this->email
                 ? $source->getAnonymizationReminderEmailSentAt()
+                : null;
+            $this->anonymizationEligibilityAt = $source->getEmail() === $this->email
+                ? $source->getAnonymizationEligibilityAt()
                 : null;
             // The queued email links to the source participant, so it cannot protect the merged profile.
             $this->anonymizationReminderMessageId = null;

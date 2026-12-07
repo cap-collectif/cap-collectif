@@ -18,6 +18,10 @@ services:
         alias: messenger.transport.async
         public: true
 
+    test.messenger.transport.anonymization_reminders:
+        alias: messenger.transport.anonymization_reminders
+        public: true
+
     Capco\Manager\RepositoryManager:
         calls:
             - method: setRepositories

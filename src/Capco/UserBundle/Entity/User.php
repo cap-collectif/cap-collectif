@@ -167,6 +167,12 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     private ?\DateTime $anonymizationReminderEmailSentAt = null;
 
+    private ?\DateTime $anonymizationEligibilityAt = null;
+
+    // Doctrine hydrates this value; reminder processing updates it directly in SQL.
+    // @phpstan-ignore-next-line
+    private ?string $anonymizationReminderMessageId = null;
+
     private ?string $anonymizationReminderEmailToken;
 
     private ?\DateTime $anonymizedAt = null;
@@ -1496,6 +1502,18 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
         return $this;
     }
 
+    public function getAnonymizationEligibilityAt(): ?\DateTime
+    {
+        return $this->anonymizationEligibilityAt;
+    }
+
+    public function setAnonymizationEligibilityAt(?\DateTime $anonymizationEligibilityAt): self
+    {
+        $this->anonymizationEligibilityAt = $anonymizationEligibilityAt;
+
+        return $this;
+    }
+
     public function getAnonymizationReminderEmailToken(): ?string
     {
         return $this->anonymizationReminderEmailToken;
@@ -1563,7 +1581,12 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function setEmail($email): self
     {
+        $previousEmail = $this->email;
         $this->email = $email;
+
+        if ($email !== $previousEmail) {
+            $this->resetAnonymizationReminder();
+        }
 
         return $this;
     }
@@ -1649,7 +1672,12 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function setLastLogin(?\DateTime $lastLogin): self
     {
+        $previousLogin = $this->lastLogin;
         $this->lastLogin = $lastLogin;
+
+        if (null !== $lastLogin && (null === $previousLogin || $lastLogin > $previousLogin)) {
+            $this->resetAnonymizationReminder();
+        }
 
         return $this;
     }
@@ -1685,5 +1713,19 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
     {
         $this->emailCanonical = Canonicalizer::canonicalizeString($this->email);
         $this->usernameCanonical = Canonicalizer::canonicalizeString($this->username);
+    }
+
+    private function resetAnonymizationReminder(): void
+    {
+        if ($this->isAnonymized()) {
+            return;
+        }
+
+        $this->anonymizationReminderEmailSentAt = null;
+        $this->anonymizationEligibilityAt = null;
+        $this->anonymizationReminderMessageId = null;
+        if (null === $this->anonymizationReminderEmailToken && '' !== $this->getEmail()) {
+            $this->anonymizationReminderEmailToken = Uuid::v4()->toRfc4122();
+        }
     }
 }

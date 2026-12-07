@@ -50,6 +50,16 @@ grep -Fq 'mysql -h database -u root symfony < var/db.backup' "$CASTOR_WORKFLOW_R
 run_castor "qa:purge-rabbitmq" --confirm
 grep -Fq 'rabbitmqctl purge_queue elasticsearch_indexation --vhost=capco' "$CASTOR_WORKFLOW_RECORD"
 
+run_castor app:rabbitmq-queues
+grep -Fq 'bin/rabbit vhost:mapping:create' "$CASTOR_WORKFLOW_RECORD"
+grep -Fq 'messenger:setup-transports --env=dev --no-interaction' "$CASTOR_WORKFLOW_RECORD"
+grep -Fq 'messenger:setup-transports --env=test --no-interaction' "$project_directory/infrastructure/services/local/php-fpm/run"
+grep -Fq 'awk -v vhost="$vhost"' "$project_directory/infrastructure/services/remote/cron/rabbitmq_queues_supervision"
+grep -Fq "printf '%s\\0%s' \"\$vhost\" \"\$queue_name\" | sha256sum" "$project_directory/infrastructure/services/remote/cron/rabbitmq_queues_supervision"
+root_alert_key=$(printf '%s\0%s' / foo | sha256sum | awk '{print $1}')
+capco_alert_key=$(printf '%s\0%s' capco root-foo | sha256sum | awk '{print $1}')
+test "$root_alert_key" != "$capco_alert_key"
+
 run_castor "qa:phpunit" --filter=MigrationCommandTest --tests=tests/Command --log-junit=results.xml
 grep -Fq "'scripts/qa/phpunit.php' '--testsuite=default' '--filter=MigrationCommandTest' '--tests=tests/Command' '--log-junit=results.xml'" "$CASTOR_WORKFLOW_RECORD"
 run_castor "qa:phpunit" --testsuite="Unit Tests"

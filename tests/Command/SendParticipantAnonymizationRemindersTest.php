@@ -3,6 +3,9 @@
 namespace Capco\Tests\Command;
 
 use Capco\AppBundle\Entity\Participant;
+use Capco\AppBundle\Message\AnonymizationReminderMessage;
+use Capco\AppBundle\MessageHandler\AnonymizationReminderMessageHandler;
+use Capco\AppBundle\Repository\ParticipantRepository;
 use Capco\AppBundle\Service\MailChimpClient;
 use Capco\AppBundle\Toggle\Manager;
 use Symfony\Component\Console\Command\Command;
@@ -31,16 +34,14 @@ final class SendParticipantAnonymizationRemindersTest extends DatabaseCommandTes
 
         $sent = $this->createParticipant('sent@example.com', '1904-05-17');
         $rejected = $this->createParticipant('rejected@example.com', '1904-05-17');
-        $abandoned = $this->createParticipant('abandoned@example.com', null);
         $this->entityManager->flush();
         $sentId = $sent->getId();
         $rejectedId = $rejected->getId();
-        $abandonedId = $abandoned->getId();
 
         $recipients = [];
         $mail = $this->createStub(MailChimpClient::class);
         $mail->method('sendSingleMessage')->willReturnCallback(
-            static function (string $sender, string $recipient) use (&$recipients, $connection, $sentId): bool {
+            static function (string $sender, string $recipient) use (&$recipients, $connection, $sentId): bool|string {
                 $recipients[] = $recipient;
                 if ('sent@example.com' === $recipient) {
                     $connection->update('participant', [
@@ -51,26 +52,25 @@ final class SendParticipantAnonymizationRemindersTest extends DatabaseCommandTes
                     return true;
                 }
 
-                return false;
+                return MailChimpClient::REJECTED;
             }
         );
         self::getContainer()->set(MailChimpClient::class, $mail);
 
-        $reminders = $this->createCommandTester('capco:send_anonymize_users_reminder_email_command');
-        self::assertSame(Command::FAILURE, $reminders->execute(['--batchSize' => '1']), $reminders->getDisplay());
+        $this->processReminders();
         self::assertEqualsCanonicalizing(['sent@example.com', 'rejected@example.com'], $recipients);
 
         $this->entityManager->clear();
         $sent = $this->entityManager->find(Participant::class, $sentId);
         $rejected = $this->entityManager->find(Participant::class, $rejectedId);
-        $abandoned = $this->entityManager->find(Participant::class, $abandonedId);
         self::assertInstanceOf(Participant::class, $sent);
         self::assertInstanceOf(Participant::class, $rejected);
-        self::assertInstanceOf(Participant::class, $abandoned);
         self::assertNotNull($sent->getAnonymizationReminderEmailSentAt());
+        self::assertNotNull($sent->getAnonymizationEligibilityAt());
         self::assertSame('pending-change', $sent->getConfirmationToken());
         self::assertNull($rejected->getAnonymizationReminderEmailSentAt());
-        self::assertNull($abandoned->getAnonymizationReminderEmailSentAt());
+        self::assertNull($rejected->getAnonymizationEligibilityAt());
+        self::assertSame('', $connection->fetchOne('SELECT anonymization_reminder_message_id FROM participant WHERE id = ?', [$rejectedId]));
 
         $anonymization = $this->createCommandTester('capco:anonymize_users_automated');
         self::assertSame(Command::SUCCESS, $anonymization->execute([
@@ -78,7 +78,7 @@ final class SendParticipantAnonymizationRemindersTest extends DatabaseCommandTes
             '--startAt' => '1904-05-17',
             '--endAt' => '1904-05-17',
         ]), $anonymization->getDisplay());
-        self::assertStringContainsString('Participants to anonymize: 0', $anonymization->getDisplay());
+        self::assertStringContainsString('Participants to anonymize: 1', $anonymization->getDisplay());
     }
 
     public function testQueuedReminderIsCheckedWithoutSendingAgainAndProtectsTheParticipant(): void
@@ -97,29 +97,67 @@ final class SendParticipantAnonymizationRemindersTest extends DatabaseCommandTes
         ;
         self::getContainer()->set(MailChimpClient::class, $mail);
 
-        $reminder = $this->createCommandTester('capco:send_anonymize_users_reminder_email_command');
         $anonymization = $this->createCommandTester('capco:anonymize_users_automated');
         $dateRange = ['--dry-run' => true, '--startAt' => '1904-05-18', '--endAt' => '1904-05-18'];
-        $query = 'SELECT anonymization_reminder_email_sent_at, anonymization_reminder_message_id FROM participant WHERE id = ?';
+        $query = 'SELECT anonymization_reminder_email_sent_at, anonymization_eligibility_at, anonymization_reminder_message_id FROM participant WHERE id = ?';
 
-        self::assertSame(Command::SUCCESS, $reminder->execute([]), $reminder->getDisplay());
+        $this->processReminders();
         $connection->update('participant', ['confirmation_token' => 'pending-change'], ['id' => $id]);
-        self::assertSame(Command::SUCCESS, $reminder->execute([]), $reminder->getDisplay());
+        $this->processReminders();
         self::assertSame([
             'anonymization_reminder_email_sent_at' => null,
+            'anonymization_eligibility_at' => null,
             'anonymization_reminder_message_id' => 'mandrill-message-id',
         ], $connection->fetchAssociative($query, [$id]));
         self::assertSame(Command::SUCCESS, $anonymization->execute($dateRange), $anonymization->getDisplay());
         self::assertStringContainsString('Participants to anonymize: 0', $anonymization->getDisplay());
 
-        self::assertSame(Command::SUCCESS, $reminder->execute([]), $reminder->getDisplay());
+        $this->processReminders();
         $this->entityManager->clear();
         $participant = $this->entityManager->find(Participant::class, $id);
         self::assertInstanceOf(Participant::class, $participant);
         self::assertNotNull($participant->getAnonymizationReminderEmailSentAt());
+        self::assertNotNull($participant->getAnonymizationEligibilityAt());
         self::assertNull($connection->fetchOne('SELECT anonymization_reminder_message_id FROM participant WHERE id = ?', [$id]));
         self::assertSame(Command::SUCCESS, $anonymization->execute($dateRange), $anonymization->getDisplay());
         self::assertStringContainsString('Participants to anonymize: 0', $anonymization->getDisplay());
+    }
+
+    /** @dataProvider activityChanges */
+    public function testActivityOrEmailChangeClearsTheRecordedReminder(string $change): void
+    {
+        $participant = $this->createParticipant('participant-reset@example.test', '2020-01-01');
+        $participant->setAnonymizationReminderEmailSentAt(new \DateTime('2021-01-01'));
+        $participant->setAnonymizationEligibilityAt(new \DateTime('2021-02-01'));
+        $this->entityManager->flush();
+        $id = $participant->getId();
+        $connection = $this->entityManager->getConnection();
+        $connection->update('participant', ['anonymization_reminder_message_id' => 'queued-id'], ['id' => $id]);
+        $this->entityManager->refresh($participant);
+
+        if ('contribution' === $change) {
+            $participant->recordValidatedParticipation();
+        } else {
+            $participant->setEmail('changed@example.test');
+        }
+        $this->entityManager->flush();
+
+        self::assertSame([
+            'anonymization_reminder_email_sent_at' => null,
+            'anonymization_eligibility_at' => null,
+            'anonymization_reminder_message_id' => null,
+        ], $connection->fetchAssociative(
+            'SELECT anonymization_reminder_email_sent_at, anonymization_eligibility_at, anonymization_reminder_message_id FROM participant WHERE id = ?',
+            [$id]
+        ));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function activityChanges(): iterable
+    {
+        yield 'validated contribution' => ['contribution'];
+
+        yield 'email change' => ['email'];
     }
 
     private function createParticipant(string $email, ?string $activity): Participant
@@ -132,5 +170,13 @@ final class SendParticipantAnonymizationRemindersTest extends DatabaseCommandTes
         $this->entityManager->persist($participant);
 
         return $participant;
+    }
+
+    private function processReminders(int $batchSize = 1000): void
+    {
+        $handler = self::getContainer()->get(AnonymizationReminderMessageHandler::class);
+        self::assertInstanceOf(AnonymizationReminderMessageHandler::class, $handler);
+        $participants = self::getContainer()->get(ParticipantRepository::class)->findInactiveParticipantsEmailAndAnonToken(new \DateTimeImmutable('-1 day'), $batchSize);
+        $handler(new AnonymizationReminderMessage([], array_column($participants, 'id')));
     }
 }

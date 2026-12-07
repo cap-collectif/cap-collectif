@@ -31,36 +31,32 @@ const UserVersionsQuery = /* GraphQL */ `
  */
 describe('User.opinionVersions connection', () => {
   it("fetches a user's opinionVersions when authenticated.", async () => {
-    await Promise.all(
-      ['VXNlcjp1c2VyQWRtaW4', 'VXNlcjp1c2VyQWRtaW4', 'VXNlcjp1c2VyMg'].map(async id => {
-        await expect(
-          graphql(
-            UserVersionsQuery,
-            {
-              id: id,
-              count: 5,
-            },
-            'internal_admin',
-          ),
-        ).resolves.toMatchSnapshot(id)
-      }),
-    )
+    for (const id of ['VXNlcjp1c2VyQWRtaW4', 'VXNlcjp1c2VyQWRtaW4', 'VXNlcjp1c2VyMg']) {
+      await expect(
+        graphql(
+          UserVersionsQuery,
+          {
+            id: id,
+            count: 5,
+          },
+          'internal_admin',
+        ),
+      ).resolves.toMatchSnapshot(id)
+    }
   })
 
   it("fetches a user's public versions.", async () => {
-    await Promise.all(
-      ['VXNlcjp1c2VyQWRtaW4', 'VXNlcjp1c2VyMg'].map(async id => {
-        await expect(
-          graphql(
-            UserVersionsQuery,
-            {
-              id: id,
-              count: 5,
-            },
-            'internal',
-          ),
-        ).resolves.toMatchSnapshot(id)
-      }),
-    )
+    for (const id of ['VXNlcjp1c2VyQWRtaW4', 'VXNlcjp1c2VyMg']) {
+      await expect(
+        graphql(
+          UserVersionsQuery,
+          {
+            id: id,
+            count: 5,
+          },
+          'internal',
+        ),
+      ).resolves.toMatchSnapshot(id)
+    }
   })
 })

@@ -42,6 +42,8 @@ done
 
 echo "[PHP-FPM] Rabbitmq booted !"
 
+gosu capco php bin/console messenger:setup-transports --env=test --no-interaction
+
 
 #JWT
 if [[ ! -f /config/jwt/private.pem ]]; then

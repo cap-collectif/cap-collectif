@@ -23,6 +23,7 @@ use Capco\AppBundle\Entity\Steps\SelectionStep;
 use Capco\AppBundle\Enum\ContributorsRole;
 use Capco\AppBundle\Enum\UserRole;
 use Capco\AppBundle\Mailer\Enum\RecipientType;
+use Capco\AppBundle\Service\MailChimpClient;
 use Capco\AppBundle\Traits\LocaleRepositoryTrait;
 use Capco\AppBundle\Utils\Canonicalizer;
 use Capco\UserBundle\Entity\User;
@@ -2420,46 +2421,112 @@ class UserRepository extends EntityRepository
     }
 
     /**
-     * @return array<int, array{id: string, email: string, anonymizationReminderEmailToken: string}>
+     * @param null|list<string> $ids
+     *
+     * @return array<int, array{id: string, email: string, lastLogin: ?\DateTime, anonymizationReminderEmailToken: string, anonymizationReminderMessageId: ?string}>
      */
-    public function findInactiveUsersEmailAndAnonToken(\DatetimeInterface $inactivityLimitDate, int $limit): array
+    public function findInactiveUsersEmailAndAnonToken(\DatetimeInterface $inactivityLimitDate, int $limit, ?string $afterId = null, ?array $ids = null, bool $idsOnly = false): array
     {
         $qb = $this->createQueryBuilder('u')
-            ->select('u.id, u.email, u.anonymizationReminderEmailToken')
+            ->select($idsOnly ? 'u.id' : 'u.id, u.email, u.lastLogin, u.anonymizationReminderEmailToken, u.anonymizationReminderMessageId')
             ->leftJoin('u.memberOfOrganizations', 'om')
             ->where(
                 "(u.roles NOT LIKE '%ADMIN%' AND u.roles NOT LIKE '%MEDIATOR%')
                 AND om IS NULL
-                AND (u.lastLogin < :inactivityLimitDate OR u.lastLogin IS NULL)
+                AND COALESCE(u.lastLogin, u.createdAt) < :inactivityLimitDate
                 AND u.email IS NOT NULL
                 AND u.anonymizationReminderEmailToken IS NOT NULL
                 AND u.anonymizationReminderEmailSentAt IS NULL
-                AND u.confirmationToken IS NULL
+                AND (u.confirmationToken IS NULL OR u.anonymizationReminderMessageId IS NOT NULL)
             "
             )
             ->orderBy('u.id', 'ASC')
             ->setMaxResults($limit)
         ;
 
-        $qb->setParameters([
-            'inactivityLimitDate' => $inactivityLimitDate->format('Y-m-d H:i:s'),
-        ]);
+        $qb->setParameter('inactivityLimitDate', $inactivityLimitDate->format('Y-m-d H:i:s'));
+        if (null !== $afterId) {
+            $qb->andWhere('u.id > :afterId')->setParameter('afterId', $afterId);
+        }
+        if (null !== $ids) {
+            $qb->andWhere('u.id IN (:ids)')->setParameter('ids', $ids);
+        }
 
         return $qb->getQuery()->getArrayResult();
     }
 
-    /**
-     * @param string[] $userIds
-     */
-    public function updateAnonymizationReminderEmailSentAt(array $userIds): void
-    {
+    /** @param \Closure(?string): (null|bool|string) $sendOrCheck */
+    public function processAnonymizationReminder(
+        string $id,
+        string $email,
+        ?\DateTimeInterface $lastLogin,
+        \DateTimeInterface $inactivityLimitDate,
+        ?string $messageId,
+        int $reminderDays,
+        \Closure $sendOrCheck,
+    ): bool {
         $conn = $this->getEntityManager()->getConnection();
-        $placeholders = array_map(fn ($i) => ":id{$i}", array_keys($userIds));
-        $params = array_combine($placeholders, $userIds);
 
-        $sql = 'UPDATE fos_user SET anonymization_reminder_email_sent_at = NOW() WHERE id IN (' . implode(', ', $placeholders) . ')';
+        return $conn->transactional(static function () use ($conn, $id, $email, $lastLogin, $inactivityLimitDate, $messageId, $reminderDays, $sendOrCheck): bool {
+            $eligible = $conn->fetchOne(<<<'SQL'
+                SELECT u.id
+                FROM fos_user u
+                LEFT JOIN organization_member om ON om.user_id = u.id
+                WHERE u.id = :id
+                    AND u.email = :email
+                    AND u.last_login <=> :lastLogin
+                    AND COALESCE(u.last_login, u.created_at) < :inactivityLimitDate
+                    AND u.anonymized_at IS NULL
+                    AND u.anonymization_reminder_email_sent_at IS NULL
+                    AND u.anonymization_eligibility_at IS NULL
+                    AND u.anonymization_reminder_message_id <=> :messageId
+                    AND u.anonymization_reminder_email_token IS NOT NULL
+                    AND (u.confirmation_token IS NULL OR u.anonymization_reminder_message_id IS NOT NULL)
+                    AND u.roles NOT LIKE '%ADMIN%'
+                    AND u.roles NOT LIKE '%MEDIATOR%'
+                    AND om.id IS NULL
+                FOR UPDATE
+                SQL, [
+                'id' => $id,
+                'email' => $email,
+                'lastLogin' => $lastLogin?->format('Y-m-d H:i:s'),
+                'inactivityLimitDate' => $inactivityLimitDate->format('Y-m-d H:i:s'),
+                'messageId' => $messageId,
+            ]);
+            if (false === $eligible) {
+                return true;
+            }
 
-        $conn->executeStatement($sql, $params);
+            $result = $sendOrCheck($messageId);
+
+            if (MailChimpClient::REJECTED === $result) {
+                $conn->executeStatement(<<<'SQL'
+                    UPDATE fos_user
+                    SET anonymization_reminder_email_token = NULL,
+                        anonymization_reminder_message_id = NULL
+                    WHERE id = :id
+                    SQL, ['id' => $id]);
+
+                return true;
+            }
+
+            if (null !== $result) {
+                $conn->executeStatement(<<<'SQL'
+                    UPDATE fos_user
+                    SET anonymization_reminder_email_sent_at = IF(:sent, NOW(), NULL),
+                        anonymization_eligibility_at = IF(:sent, DATE_ADD(NOW(), INTERVAL :reminderDays DAY), NULL),
+                        anonymization_reminder_message_id = :messageId
+                    WHERE id = :id
+                    SQL, [
+                    'id' => $id,
+                    'sent' => (int) (true === $result),
+                    'reminderDays' => $reminderDays,
+                    'messageId' => \is_string($result) ? $result : null,
+                ]);
+            }
+
+            return false !== $result;
+        });
     }
 
     public function findWithContributionsByProjectAndParticipant(Project $project, User $user): bool

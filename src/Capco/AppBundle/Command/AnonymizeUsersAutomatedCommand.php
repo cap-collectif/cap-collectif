@@ -67,7 +67,6 @@ class AnonymizeUsersAutomatedCommand extends Command
         $limit = $this->anonymizationInactivityDays + $this->anonymizationInactivityEmailReminderDays;
         $now = new \DateTimeImmutable();
         $dateLimit = $now->modify('-' . $limit . ' days');
-        $reminderLimit = $now->modify('-' . $this->anonymizationInactivityEmailReminderDays . ' days');
 
         try {
             $dateRange = $this->resolveDateRange($input);
@@ -91,8 +90,8 @@ class AnonymizeUsersAutomatedCommand extends Command
         $stopwatch = new Stopwatch();
         $stopwatch->start(self::STOP_WATCH_EVENT);
 
-        $this->createMatchingUsersTemporaryTable($dateLimit, $dateRange);
-        $this->createMatchingParticipantsTemporaryTable($dateLimit, $reminderLimit, $dateRange);
+        $this->createMatchingUsersTemporaryTable($dateLimit, $now, $dateRange);
+        $this->createMatchingParticipantsTemporaryTable($dateLimit, $now, $dateRange);
 
         if ((bool) $input->getOption('dry-run')) {
             $userCount = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM matching_users');
@@ -110,32 +109,38 @@ class AnonymizeUsersAutomatedCommand extends Command
             return Command::SUCCESS;
         }
 
-        $io->info('Start Deleting Medias');
-        $this->deleteMedias();
+        $this->connection->transactional(function () use ($dateLimit, $now, $dateRange, $io): void {
+            $this->reconcileUserReminderEligibility();
+            $this->createMatchingUsersTemporaryTable($dateLimit, $now, $dateRange, lockCandidates: true);
 
-        $io->info('Start Deleting Organization Member');
-        $this->deleteOrganizationMember();
+            $io->info('Start Deleting Medias');
+            $this->deleteMedias();
 
-        $io->info('Start Deleting Mailing List User');
-        $this->deleteMailingListUser();
+            $io->info('Start Deleting Organization Member');
+            $this->deleteOrganizationMember();
 
-        $io->info('Start Deleting User in Group');
-        $this->deleteUserInGroup();
+            $io->info('Start Deleting Mailing List User');
+            $this->deleteMailingListUser();
 
-        $io->info('Start Deleting Newsletter Subscription');
-        $this->deleteNewsletterSubscription();
+            $io->info('Start Deleting User in Group');
+            $this->deleteUserInGroup();
 
-        $io->info('Start Anonymizing Debate App Data');
-        $this->deleteDebateVoteToken();
-        $this->anonymizeDebateAnonymousArgument($dateLimit, $dateRange);
-        $this->anonymizeDebateArgument();
-        $this->anonymizeDebateVote();
+            $io->info('Start Deleting Newsletter Subscription');
+            $this->deleteNewsletterSubscription();
 
-        $io->info('Start Anonymizing Users');
-        $this->anonymizeUser();
+            $io->info('Start Anonymizing Debate App Data');
+            $this->deleteDebateVoteToken();
+            $this->anonymizeDebateAnonymousArgument($dateLimit, $dateRange);
+            $this->anonymizeDebateArgument();
+            $this->anonymizeDebateVote();
 
-        $this->connection->transactional(function () use ($dateLimit, $reminderLimit, $dateRange, $io): void {
-            $this->createMatchingParticipantsTemporaryTable($dateLimit, $reminderLimit, $dateRange, lockCandidates: true);
+            $io->info('Start Anonymizing Users');
+            $this->anonymizeUser($dateLimit, $now);
+        });
+
+        $this->connection->transactional(function () use ($dateLimit, $now, $dateRange, $io): void {
+            $this->reconcileParticipantReminderEligibility();
+            $this->createMatchingParticipantsTemporaryTable($dateLimit, $now, $dateRange, lockCandidates: true);
 
             $io->info('Start Deleting Participant Phone Verification Sms');
             $this->deleteParticipantPhoneVerificationSms();
@@ -167,10 +172,16 @@ class AnonymizeUsersAutomatedCommand extends Command
      */
     private function createMatchingUsersTemporaryTable(
         \DatetimeInterface $lastLoginLimit,
-        ?array $dateRange = null
+        \DatetimeInterface $eligibilityLimit,
+        ?array $dateRange = null,
+        bool $lockCandidates = false,
     ): void {
         $dateRangeCondition = '';
-        $parameters = ['lastLoginLimit' => $lastLoginLimit->format('Y-m-d H:i:s')];
+        $parameters = [
+            'lastLoginLimit' => $lastLoginLimit->format('Y-m-d H:i:s'),
+            'eligibilityLimit' => $eligibilityLimit->format('Y-m-d H:i:s'),
+            'reminderDays' => $this->anonymizationInactivityEmailReminderDays,
+        ];
 
         if (null !== $dateRange) {
             $dateRangeCondition = ' AND COALESCE(u.last_login, u.created_at) >= :startAt AND COALESCE(u.last_login, u.created_at) < :endAt';
@@ -185,10 +196,33 @@ class AnonymizeUsersAutomatedCommand extends Command
                 UNIQUE INDEX idx_matching_users_email (email)
             )'
         );
+        $lock = $lockCandidates ? ' FOR UPDATE' : '';
         $this->connection->executeStatement(
-            "INSERT INTO matching_users SELECT u.id, u.email FROM fos_user u LEFT JOIN organization_member om ON u.id = om.user_id WHERE (u.roles NOT LIKE '%ADMIN%' AND u.roles NOT LIKE '%MEDIATOR%') AND om.id IS NULL AND COALESCE(u.last_login, u.created_at) < :lastLoginLimit AND u.anonymized_at IS NULL{$dateRangeCondition}",
+            "INSERT INTO matching_users SELECT u.id, u.email FROM fos_user u LEFT JOIN organization_member om ON u.id = om.user_id WHERE (u.roles NOT LIKE '%ADMIN%' AND u.roles NOT LIKE '%MEDIATOR%') AND om.id IS NULL AND COALESCE(u.last_login, u.created_at) < :lastLoginLimit AND u.anonymized_at IS NULL AND u.anonymization_reminder_message_id IS NULL AND (u.email IS NULL OR u.email = '' OR u.confirmation_token IS NOT NULL OR u.anonymization_reminder_email_token IS NULL OR ((u.last_login IS NULL OR u.anonymization_reminder_email_sent_at IS NULL OR u.last_login <= u.anonymization_reminder_email_sent_at) AND COALESCE(u.anonymization_eligibility_at, DATE_ADD(u.anonymization_reminder_email_sent_at, INTERVAL :reminderDays DAY)) <= :eligibilityLimit)){$dateRangeCondition}{$lock}",
             $parameters
         );
+    }
+
+    private function reconcileUserReminderEligibility(): void
+    {
+        $this->connection->executeStatement(<<<'SQL'
+            UPDATE fos_user
+            SET anonymization_reminder_email_sent_at = NULL,
+                anonymization_eligibility_at = NULL
+            WHERE anonymized_at IS NULL
+                AND anonymization_reminder_email_sent_at IS NOT NULL
+                AND last_login > anonymization_reminder_email_sent_at
+            SQL);
+        $this->connection->executeStatement(<<<'SQL'
+            UPDATE fos_user
+            SET anonymization_eligibility_at = DATE_ADD(
+                anonymization_reminder_email_sent_at,
+                INTERVAL :reminderDays DAY
+            )
+            WHERE anonymized_at IS NULL
+                AND anonymization_reminder_email_sent_at IS NOT NULL
+                AND anonymization_eligibility_at IS NULL
+            SQL, ['reminderDays' => $this->anonymizationInactivityEmailReminderDays]);
     }
 
     /**
@@ -262,14 +296,15 @@ class AnonymizeUsersAutomatedCommand extends Command
      */
     private function createMatchingParticipantsTemporaryTable(
         \DatetimeInterface $lastContributedAtLimit,
-        \DatetimeInterface $reminderLimit,
+        \DatetimeInterface $eligibilityLimit,
         ?array $dateRange = null,
         bool $lockCandidates = false
     ): void {
         $dateRangeCondition = '';
         $parameters = [
             'lastContributedAtLimit' => $lastContributedAtLimit->format('Y-m-d H:i:s'),
-            'reminderLimit' => $reminderLimit->format('Y-m-d H:i:s'),
+            'eligibilityLimit' => $eligibilityLimit->format('Y-m-d H:i:s'),
+            'reminderDays' => $this->anonymizationInactivityEmailReminderDays,
         ];
 
         if (null !== $dateRange) {
@@ -297,21 +332,66 @@ class AnonymizeUsersAutomatedCommand extends Command
                 AND p.anonymized_at IS NULL
                 AND (
                     p.last_contributed_at IS NULL
-                    OR p.anonymization_reminder_email_sent_at <= :reminderLimit
                     OR (
-                        p.anonymization_reminder_email_sent_at IS NULL
-                        AND p.anonymization_reminder_message_id IS NULL
+                        p.anonymization_eligibility_at <= :eligibilityLimit
                         AND (
-                            p.email IS NULL
+                            p.anonymization_reminder_email_sent_at IS NULL
+                            OR p.last_contributed_at <= p.anonymization_reminder_email_sent_at
+                            OR p.email IS NULL
                             OR p.email = ''
                             OR p.confirmation_token IS NOT NULL
                             OR p.anonymization_reminder_email_token IS NULL
+                        )
+                    )
+                    OR (
+                        p.anonymization_eligibility_at IS NULL
+                        AND p.anonymization_reminder_email_sent_at IS NOT NULL
+                        AND p.last_contributed_at <= p.anonymization_reminder_email_sent_at
+                        AND DATE_ADD(p.anonymization_reminder_email_sent_at, INTERVAL :reminderDays DAY) <= :eligibilityLimit
+                    )
+                    OR (
+                        p.anonymization_reminder_email_sent_at IS NULL
+                        AND (
+                            p.anonymization_reminder_message_id = ''
+                            OR (
+                                p.anonymization_reminder_message_id IS NULL
+                                AND (
+                                    p.email IS NULL
+                                    OR p.email = ''
+                                    OR p.confirmation_token IS NOT NULL
+                                    OR p.anonymization_reminder_email_token IS NULL
+                                )
+                            )
                         )
                     )
                 )
             SQL;
         $lock = $lockCandidates ? ' FOR UPDATE' : '';
         $this->connection->executeStatement($sql . $dateRangeCondition . $lock, $parameters);
+    }
+
+    private function reconcileParticipantReminderEligibility(): void
+    {
+        $this->connection->executeStatement(<<<'SQL'
+            UPDATE participant
+            SET anonymization_reminder_email_sent_at = NULL,
+                anonymization_eligibility_at = NULL,
+                anonymization_reminder_message_id = NULL
+            WHERE anonymized_at IS NULL
+                AND anonymization_reminder_email_sent_at IS NOT NULL
+                AND last_contributed_at > anonymization_reminder_email_sent_at
+            SQL);
+        $this->connection->executeStatement(<<<'SQL'
+            UPDATE participant
+            SET anonymization_eligibility_at = DATE_ADD(
+                anonymization_reminder_email_sent_at,
+                INTERVAL :reminderDays DAY
+            )
+            WHERE anonymized_at IS NULL
+                AND anonymization_eligibility_at IS NULL
+                AND anonymization_reminder_email_sent_at IS NOT NULL
+                AND (last_contributed_at IS NULL OR last_contributed_at <= anonymization_reminder_email_sent_at)
+            SQL, ['reminderDays' => $this->anonymizationInactivityEmailReminderDays]);
     }
 
     private function deleteMedias(): void
@@ -413,7 +493,7 @@ class AnonymizeUsersAutomatedCommand extends Command
         $this->connection->executeStatement($sql);
     }
 
-    private function anonymizeUser(): void
+    private function anonymizeUser(\DatetimeInterface $lastLoginLimit, \DatetimeInterface $eligibilityLimit): void
     {
         $sql = <<<'SQL'
                         UPDATE fos_user u
@@ -460,9 +540,22 @@ class AnonymizeUsersAutomatedCommand extends Command
                             u.slug = CONCAT('utilisateursupprime-', UUID()),
                             u.updated_at = NOW(),
                             u.anonymized_at = NOW()
+                        WHERE u.anonymized_at IS NULL
+                            AND u.anonymization_reminder_message_id IS NULL
+                            AND COALESCE(u.last_login, u.created_at) < :lastLoginLimit
+                            AND (
+                                u.email IS NULL
+                                OR u.email = ''
+                                OR u.confirmation_token IS NOT NULL
+                                OR u.anonymization_reminder_email_token IS NULL
+                                OR u.anonymization_eligibility_at <= :eligibilityLimit
+                            )
             SQL;
 
-        $this->connection->executeStatement($sql);
+        $this->connection->executeStatement($sql, [
+            'lastLoginLimit' => $lastLoginLimit->format('Y-m-d H:i:s'),
+            'eligibilityLimit' => $eligibilityLimit->format('Y-m-d H:i:s'),
+        ]);
     }
 
     private function anonymizeParticipant(): void
@@ -489,6 +582,7 @@ class AnonymizeUsersAutomatedCommand extends Command
                             p.consent_internal_communication = FALSE,
                             p.consent_privacy_policy = FALSE,
                             p.last_contributed_at = NULL,
+                            p.anonymization_eligibility_at = NULL,
                             p.anonymization_reminder_message_id = NULL,
                             p.user_identification_code = NULL,
                             p.updated_at = NOW(),

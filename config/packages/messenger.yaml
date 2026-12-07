@@ -9,7 +9,31 @@ framework:
                     delay: 1000
                     multiplier: 2
                     max_delay: 0
+            anonymization_reminders:
+                dsn: 'amqp://%env(SYMFONY_RABBITMQ_LOGIN)%:%env(SYMFONY_RABBITMQ_PASSWORD)%@%env(SYMFONY_RABBITMQ_HOST)%:%env(SYMFONY_RABBITMQ_PORT)%'
+                failure_transport: anonymization_reminders_failed
+                options:
+                    exchange:
+                        name: anonymization_reminders
+                        type: direct
+                        default_publish_routing_key: anonymization_reminders
+                    queues:
+                        anonymization_reminders:
+                            binding_keys: [anonymization_reminders]
+                retry_strategy:
+                    service: anonymization_reminders.retry_strategy
+            anonymization_reminders_failed:
+                dsn: 'amqp://%env(SYMFONY_RABBITMQ_LOGIN)%:%env(SYMFONY_RABBITMQ_PASSWORD)%@%env(SYMFONY_RABBITMQ_HOST)%:%env(SYMFONY_RABBITMQ_PORT)%'
+                options:
+                    exchange:
+                        name: anonymization_reminders_failed
+                        type: direct
+                        default_publish_routing_key: anonymization_reminders_failed
+                    queues:
+                        anonymization_reminders_failed:
+                            binding_keys: [anonymization_reminders_failed, anonymization_reminders]
         routing:
+            Capco\AppBundle\Message\AnonymizationReminderMessage: anonymization_reminders
             Capco\AppBundle\Message\DebateArticleCrawlerMessage: async
             Capco\AppBundle\Message\ExportOnDemandMessage: async
             Capco\AppBundle\Message\ExportReadyEmailMessage: async

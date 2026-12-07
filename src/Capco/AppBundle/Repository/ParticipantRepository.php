@@ -12,6 +12,7 @@ use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\Entity\Steps\ProposalStepInterface;
 use Capco\AppBundle\Entity\Steps\QuestionnaireStep;
 use Capco\AppBundle\Entity\Steps\SelectionStep;
+use Capco\AppBundle\Service\MailChimpClient;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\OptimisticLockException;
@@ -84,21 +85,26 @@ class ParticipantRepository extends EntityRepository
     }
 
     /**
+     * @param null|list<string> $ids
+     *
      * @return array<int, array{id: string, email: string, lastContributedAt: \DateTime, anonymizationReminderEmailToken: string, anonymizationReminderMessageId: ?string}>
      */
     public function findInactiveParticipantsEmailAndAnonToken(
         \DatetimeInterface $inactivityLimitDate,
         int $limit,
-        ?string $afterId = null
+        ?string $afterId = null,
+        ?array $ids = null,
+        bool $idsOnly = false
     ): array {
         $qb = $this->createQueryBuilder('p')
-            ->select('p.id, p.email, p.lastContributedAt, p.anonymizationReminderEmailToken, p.anonymizationReminderMessageId')
+            ->select($idsOnly ? 'p.id' : 'p.id, p.email, p.lastContributedAt, p.anonymizationReminderEmailToken, p.anonymizationReminderMessageId')
             ->andWhere('p.anonymizedAt IS NULL')
             ->andWhere('p.lastContributedAt IS NOT NULL')
             ->andWhere('p.lastContributedAt < :inactivityLimitDate')
             ->andWhere("p.email <> ''")
             ->andWhere('p.anonymizationReminderEmailToken IS NOT NULL')
             ->andWhere('p.anonymizationReminderEmailSentAt IS NULL')
+            ->andWhere("p.anonymizationReminderMessageId IS NULL OR p.anonymizationReminderMessageId <> ''")
             ->andWhere('p.confirmationToken IS NULL OR p.anonymizationReminderMessageId IS NOT NULL')
             ->orderBy('p.id', 'ASC')
             ->setMaxResults($limit)
@@ -107,6 +113,10 @@ class ParticipantRepository extends EntityRepository
 
         if (null !== $afterId) {
             $qb->andWhere('p.id > :afterId')->setParameter('afterId', $afterId);
+        }
+
+        if (null !== $ids) {
+            $qb->andWhere('p.id IN (:ids)')->setParameter('ids', $ids);
         }
 
         return $qb->getQuery()->getArrayResult();
@@ -118,11 +128,12 @@ class ParticipantRepository extends EntityRepository
         string $email,
         \DateTimeInterface $lastContributedAt,
         ?string $messageId,
+        int $reminderDays,
         \Closure $sendOrCheck,
     ): bool {
         $connection = $this->getEntityManager()->getConnection();
 
-        return $connection->transactional(static function () use ($connection, $id, $email, $lastContributedAt, $messageId, $sendOrCheck): bool {
+        return $connection->transactional(static function () use ($connection, $id, $email, $lastContributedAt, $messageId, $reminderDays, $sendOrCheck): bool {
             // Keep a concurrent purge or sender from acting on this participant while the send is in flight.
             $eligible = $connection->fetchOne(
                 <<<'SQL'
@@ -145,15 +156,26 @@ class ParticipantRepository extends EntityRepository
             }
 
             $result = $sendOrCheck($messageId);
+            if (MailChimpClient::REJECTED === $result) {
+                // An empty ID is a terminal rejection; a non-empty ID is still pending at Mailchimp.
+                $connection->executeStatement(
+                    'UPDATE participant SET anonymization_reminder_message_id = \'\' WHERE id = :id',
+                    ['id' => $id]
+                );
+
+                return true;
+            }
             if (null !== $result) {
                 $connection->executeStatement(
                     'UPDATE participant
                     SET anonymization_reminder_email_sent_at = IF(:sent, NOW(), NULL),
+                        anonymization_eligibility_at = IF(:sent, DATE_ADD(NOW(), INTERVAL :reminderDays DAY), NULL),
                         anonymization_reminder_message_id = :messageId
                     WHERE id = :id',
                     [
                         'id' => $id,
                         'sent' => (int) (true === $result),
+                        'reminderDays' => $reminderDays,
                         'messageId' => \is_string($result) ? $result : null,
                     ]
                 );

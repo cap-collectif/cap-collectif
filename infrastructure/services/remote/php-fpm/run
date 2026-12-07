@@ -83,6 +83,10 @@ else
     
 fi
 
+echo "[$(date -u)][PHP-FPM] Creating Messenger transports..."
+gosu capco php bin/console messenger:setup-transports --env=prod --no-interaction
+echo "[$(date -u)][PHP-FPM] Messenger transports created!"
+
 SYMFONY_REDIS_HOST="${SYMFONY_REDIS_HOST:-127.0.0.1}"
 echo "[$(date -u)][PHP-FPM] Waiting Redis..."
 while ! (redis-cli -h "${SYMFONY_REDIS_HOST}" PING > /dev/null)

@@ -96,6 +96,8 @@ class ConfirmationController extends Controller
 
         $user->setEnabled(true);
         $user->setLastLogin(new \DateTime());
+        $user->setAnonymizationReminderEmailSentAt(null);
+        $user->setAnonymizationEligibilityAt(null);
 
         $hasPublishedContributions = $this->confirmUser($user);
         $this->reconcileParticipantContributions($request, $user);
@@ -319,6 +321,7 @@ class ConfirmationController extends Controller
         if ($user) {
             $user->setLastLogin(new \DateTime());
             $user->setAnonymizationReminderEmailSentAt(null);
+            $user->setAnonymizationEligibilityAt(null);
             $this->em->flush();
 
             $flashBag->add(

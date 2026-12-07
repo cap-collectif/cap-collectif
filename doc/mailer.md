@@ -12,6 +12,7 @@ Si vous voulez envoyer des emails via la plateforme, cela se fait via RabbitMQ.
 - 5 [Le Supervisor](#supervisor)
 - 6 [Trigger l'envoi d'email local](#local) 
 - 7 [Les tests e2e](#test)
+- 8 [Rappels d'anonymisation](#anonymization-reminders)
 
 ###  <div id="config"/></div> La config [⬆️](#mailer) 
 
@@ -239,3 +240,40 @@ vous devriez avoir trigger l'envoi d'email en question, il se retrouve sur l'URL
 ###  <div id="test"/></div> Les tests e2e [⬆️](#mailer)
 
 Les tests de commandes et PHPUnit couvrent les envois d’e-mails et utilisent les snapshots présents dans `__snapshots__/emails` pour détecter les régressions.
+
+### <div id="anonymization-reminders"/></div> Rappels d'anonymisation [⬆️](#mailer)
+
+Le transport Messenger `anonymization_reminders` est isolé de `async` avec sa
+propre queue RabbitMQ, son worker Supervisor et sa queue d'échecs
+`anonymization_reminders_failed`. Les transports sont créés au démarrage de
+l'application avec `messenger:setup-transports`. La supervision distante
+contrôle les queues Swarrot du vhost `capco` et les queues Messenger du vhost
+par défaut `/`.
+
+Le nombre de workers se règle avec
+`SUPERVISORD_MESSENGER_ANONYMIZATION_REMINDERS_NUMPROCS`. Les paramètres de
+réessai se règlent avec `ANONYMIZATION_REMINDERS_MAX_RETRIES`,
+`ANONYMIZATION_REMINDERS_RETRY_DELAY`,
+`ANONYMIZATION_REMINDERS_RETRY_MULTIPLIER` et
+`ANONYMIZATION_REMINDERS_RETRY_MAX_DELAY` (en millisecondes sauf le nombre de
+réessais et le multiplicateur).
+
+Après un échec définitif, inspecter et rejouer les messages sans consommer la
+queue d'échecs automatiquement :
+
+```bash
+php bin/console messenger:failed:show --transport=anonymization_reminders_failed
+php bin/console messenger:failed:retry --transport=anonymization_reminders_failed --force
+```
+
+Le cron parcourt les destinataires et publie des lots d’identifiants dans ce
+transport. Le worker recharge chaque lot et exécute le traitement de rappel.
+Pour les utilisateurs comme pour les participants, un rappel `queued` conserve
+son identifiant Mailchimp : le délai d'éligibilité ne commence qu'après la
+confirmation de son envoi. Un statut encore inconnu reste en attente, sans
+nouvel envoi ni anonymisation. Cette confirmation ne garantit pas la délivrance.
+L’option `--batchSize` règle la taille des lots ; Mailchimp gère son quota
+horaire. Les anciennes options `--apiLimitPerHour` et `--delayIncrementInMs`
+ne sont plus utilisées.
+Ne pas router `MailSingleRecipientMessage` vers lui : le traitement des
+participants attend encore son résultat synchrone.

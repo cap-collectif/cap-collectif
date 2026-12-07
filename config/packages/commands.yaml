@@ -105,4 +105,3 @@ services:
     Capco\AppBundle\Command\SendAnonymizeUsersReminderEmailCommand:
         arguments:
             $anonymizationInactivityDays: '%anonymization_inactivity_days%'
-            $anonymizationInactivityEmailReminderDays: '%anonymization_inactivity_email_reminder_days%'

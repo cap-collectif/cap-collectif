@@ -76,6 +76,7 @@ function toggleDisable(string $toggle, string $environment = 'test'): void
 function rabbitmqQueues(): void
 {
     application('php bin/rabbit vhost:mapping:create --vhost=${SYMFONY_RABBITMQ_VHOST:-capco} --user=${SYMFONY_RABBITMQ_LOGIN:-guest} --password=${SYMFONY_RABBITMQ_PASSWORD:-guest} --erase-vhost config/rabbitmq.yaml');
+    application('php bin/console messenger:setup-transports --env=dev --no-interaction');
 }
 
 function startConsumers(): void

@@ -27,6 +27,14 @@ services:
 
     Capco\AppBundle\Search\AnalyticsSearch: ~
 
+    anonymization_reminders.retry_strategy:
+        class: Symfony\Component\Messenger\Retry\MultiplierRetryStrategy
+        arguments:
+            $maxRetries: '%env(int:ANONYMIZATION_REMINDERS_MAX_RETRIES)%'
+            $delayMilliseconds: '%env(int:ANONYMIZATION_REMINDERS_RETRY_DELAY)%'
+            $multiplier: '%env(float:ANONYMIZATION_REMINDERS_RETRY_MULTIPLIER)%'
+            $maxDelayMilliseconds: '%env(int:ANONYMIZATION_REMINDERS_RETRY_MAX_DELAY)%'
+
     Capco\AppBundle\Import\:
         resource: '%kernel.project_dir%/src/Capco/AppBundle/Import/*'
 
@@ -550,6 +558,11 @@ services:
 
     Capco\AppBundle\MessageHandler\:
         resource: '../../src/Capco/AppBundle/MessageHandler'
+
+    Capco\AppBundle\MessageHandler\AnonymizationReminderMessageHandler:
+        arguments:
+            $anonymizationInactivityDays: '%anonymization_inactivity_days%'
+            $anonymizationInactivityEmailReminderDays: '%anonymization_inactivity_email_reminder_days%'
 
     Capco\AppBundle\Crawler\:
         resource: '../../src/Capco/AppBundle/Crawler'

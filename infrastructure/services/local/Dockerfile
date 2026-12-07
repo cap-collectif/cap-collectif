@@ -218,6 +218,11 @@ RUN curl -o /tmp/composer-setup.php https://getcomposer.org/installer \
 # Install gosu binary (needs wget and ca-certificates).
 ENV GOSU_VERSION 1.10
 ENV SUPERVISORD_SWARROT_ES_INDEXATION_NUMPROCS=1
+ENV SUPERVISORD_MESSENGER_ANONYMIZATION_REMINDERS_NUMPROCS=1
+ENV ANONYMIZATION_REMINDERS_MAX_RETRIES=3
+ENV ANONYMIZATION_REMINDERS_RETRY_DELAY=1000
+ENV ANONYMIZATION_REMINDERS_RETRY_MULTIPLIER=2.0
+ENV ANONYMIZATION_REMINDERS_RETRY_MAX_DELAY=0
 RUN set -ex; \
 	dpkgArch="$(dpkg --print-architecture | awk -F- '{ print $NF }')"; \
 	wget -O /usr/local/bin/gosu "https://github.com/tianon/gosu/releases/download/$GOSU_VERSION/gosu-$dpkgArch"; \
