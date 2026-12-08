@@ -58,6 +58,7 @@ const ModalLayout = ({
   }
 
   const goBackCallback = getGoBackCallback()
+  const titleMarginBottom = optional && !info ? 6 : isMobile ? '4px' : 4
 
   return (
     <>
@@ -99,7 +100,7 @@ const ModalLayout = ({
         >
           <Box order={textBlockOrder} width={isMobile ? '100%' : 'auto'}>
             <Box
-              mb={isMobile ? '4px' : 4}
+              mb={titleMarginBottom}
               width="100%"
               fontSize={[CapUIFontSize.Headline, CapUIFontSize.DisplaySmall]}
               textAlign={['left', 'center']}

@@ -90,6 +90,8 @@ class ParticipantNormalizerTest extends TestCase
         $user->setPhone('0987654321');
         $user->setFirstName('Amélie');
         $user->setLastName('Le Coz');
+        $user->setUsageFirstname('Lia');
+        $user->setUsageLastname('Martin');
         $user->setDateOfBirth(new \DateTime('1990-11-30'));
         $user->setZipCode('75000');
         $user->setCity('Paris');
@@ -117,6 +119,8 @@ class ParticipantNormalizerTest extends TestCase
             'export_participant_type' => null,
             'export_participant_firstname' => 'Amélie',
             'export_participant_lastname' => 'Le Coz',
+            'global.export.usage-first-name' => 'Lia',
+            'global.export.usage-last-name' => 'Martin',
             'export_participant_date_of_birth' => '1990-11-30 00:00:00',
             'export_participant_postal_address' => null,
             'export_participant_zip_code' => '75000',

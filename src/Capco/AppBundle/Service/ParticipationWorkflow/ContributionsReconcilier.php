@@ -10,6 +10,8 @@ use Capco\AppBundle\Entity\Reply;
 use Capco\AppBundle\Entity\Requirement;
 use Capco\AppBundle\Entity\Steps\AbstractStep;
 use Capco\AppBundle\Filter\ContributionCompletionStatusFilter;
+use Capco\AppBundle\Helper\SkippedOptionalRequirementsHelper;
+use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 
 class ContributionsReconcilier
@@ -22,6 +24,7 @@ class ContributionsReconcilier
     {
         $existingParticipant->setToken($newParticipant->getToken());
         $existingParticipant->mergeAnonymizationActivity($newParticipant);
+        SkippedOptionalRequirementsHelper::flush($this->em, $existingParticipant, $newParticipant);
     }
 
     protected function reconcileContributor(ContributionInterface $contribution, ContributorInterface $contributorTarget): void
@@ -43,6 +46,10 @@ class ContributionsReconcilier
         Participant $participant,
         ContributorInterface $contributorTarget
     ): bool {
+        if ($this->hasRequirement($step, Requirement::FRANCE_CONNECT)) {
+            return $contributorTarget instanceof User && (bool) $contributorTarget->getFranceConnectId();
+        }
+
         if ($this->hasRequirement($step, Requirement::SSO)) {
             return true;
         }

@@ -14,6 +14,7 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TelType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -22,16 +23,10 @@ class PersonalDataFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('firstname', PurifiedTextType::class, [
-                'purify_html' => true,
-                'strip_tags' => true,
-                'purify_html_profile' => 'admin',
-            ])
-            ->add('lastname', PurifiedTextType::class, [
-                'strip_tags' => true,
-                'purify_html' => true,
-                'purify_html_profile' => 'admin',
-            ])
+            ->add('firstname', TextType::class, ['trim' => false])
+            ->add('lastname', TextType::class, ['trim' => false])
+            ->add('usageFirstname', TextType::class, ['trim' => false])
+            ->add('usageLastname', TextType::class, ['trim' => false])
             ->add('username', PurifiedTextType::class, [
                 'strip_tags' => true,
                 'purify_html' => true,

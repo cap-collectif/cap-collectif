@@ -1,3 +1,4 @@
+import { formatRequirementMessage } from '@shared/utils/requirementsMessages'
 import { FieldInput, FormControl } from '@cap-collectif/form'
 import { Accordion, Box, Button, CapUIAccordionColor, CapUIFontSize, Flex, FormLabel, Text } from '@cap-collectif/ui'
 import { useNavBarContext } from '@components/BackOffice/NavBar/NavBar.context'
@@ -369,13 +370,15 @@ const QuestionnaireStepForm: React.FC<Props> = ({ stepId, setHelpMessage }) => {
               </Accordion.Panel>
             </Accordion.Item>
             <Accordion.Item
-              id={intl.formatMessage({ id: 'required-infos-to-participate' })}
+              id={formatRequirementMessage(intl, 'admin.requirements.requested-information')}
               onMouseEnter={() => {
                 setHelpMessage('step.create.requirements.helpText')
               }}
               onMouseLeave={() => setHelpMessage(null)}
             >
-              <Accordion.Button>{intl.formatMessage({ id: 'required-infos-to-participate' })}</Accordion.Button>
+              <Accordion.Button>
+                {formatRequirementMessage(intl, 'admin.requirements.requested-information')}
+              </Accordion.Button>
               <Accordion.Panel>
                 <QuestionnaireStepRequirementsTabs formMethods={formMethods} questionnaireStep={step} />
               </Accordion.Panel>

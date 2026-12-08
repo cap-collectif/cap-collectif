@@ -5,6 +5,7 @@ namespace Capco\AppBundle\Command;
 use Box\Spout\Common\Type;
 use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
 use Capco\AppBundle\Command\Utils\ExportUtils;
+use Capco\AppBundle\Enum\ExportHeaders;
 use Capco\AppBundle\EventListener\GraphQlAclListener;
 use Capco\AppBundle\GraphQL\ConnectionTraversor;
 use Capco\AppBundle\Repository\EventRepository;
@@ -27,6 +28,8 @@ class CreateCsvFromEventParticipantsCommand extends BaseExportCommand
         'user_email',
         'user_firstname',
         'user_lastname',
+        ExportHeaders::USAGE_FIRSTNAME_LABEL,
+        ExportHeaders::USAGE_LASTNAME_LABEL,
         'user_privateRegistration',
     ];
 
@@ -36,6 +39,8 @@ class CreateCsvFromEventParticipantsCommand extends BaseExportCommand
         username
         firstname
         lastname
+        usageFirstname
+        usageLastname
     ';
 
     protected $writer;
@@ -157,6 +162,8 @@ class CreateCsvFromEventParticipantsCommand extends BaseExportCommand
                             $contributor['email'],
                             $contributor['firstname'],
                             $contributor['lastname'],
+                            $contributor['usageFirstname'],
+                            $contributor['usageLastname'],
                             $edge['registeredAnonymously'] ? 'yes' : 'no',
                         ])
                     );
@@ -165,6 +172,8 @@ class CreateCsvFromEventParticipantsCommand extends BaseExportCommand
                         WriterEntityFactory::createRowFromArray([
                             $contributor['notRegisteredEmail'],
                             $contributor['username'],
+                            null,
+                            null,
                             null,
                             $edge['registeredAnonymously'] ? 'yes' : 'no',
                         ])

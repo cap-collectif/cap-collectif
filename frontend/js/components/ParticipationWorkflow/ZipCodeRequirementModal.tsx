@@ -1,36 +1,38 @@
 import { useContributionTracking } from './useContributionTracking'
 import { FieldInput, FormControl } from '@cap-collectif/form'
-import { Box, Button, CapInputSize, FormLabel, useMultiStepModal } from '@cap-collectif/ui'
+import { Box, Button, CapInputSize, FormLabel } from '@cap-collectif/ui'
+import { useSelector } from 'react-redux'
+import type { GlobalState } from '~/types'
 import CookieMonster from '@shared/utils/CookieMonster'
+import { mutationErrorToast } from '~/components/Utils/MutationErrorToast'
 import { ONLY_NUMBER_REGEX } from '@shared/utils/validators'
 import React from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useIntl } from 'react-intl'
-import { useSelector } from 'react-redux'
-import ModalLayout from '~/components/ParticipationWorkflow/ModalLayout'
-import { HideBackArrowLayout } from '~/components/ParticipationWorkflow/ModalLayoutHeader'
-import { mutationErrorToast } from '~/components/Utils/MutationErrorToast'
+import ModalLayout from './ModalLayout'
+import { useCompleteRequirementStep } from './useCompleteRequirementStep'
+import { HideBackArrowLayout } from './ModalLayoutHeader'
 import { useUpdateParticipantMutation } from '~/mutations/UpdateParticipantMutation'
 import { useUpdateProfilePersonalDataMutation } from '~/mutations/UpdateProfilePersonalDataMutation'
-import type { GlobalState } from '~/types'
 import { FormValues as WorkflowFormValues } from './ParticipationWorkflowModal'
 
 type FormValues = Pick<WorkflowFormValues, 'zipCode'>
 
 type Props = {
+  optional?: boolean
   hideGoBackArrow: boolean
 }
 
 const ZIP_CODE_LENGTH = 5
 
-const ZipCodeRequirement: React.FC<Props> = ({ hideGoBackArrow }) => {
+const ZipCodeRequirement: React.FC<Props> = ({ hideGoBackArrow, optional = false }) => {
   const track = useContributionTracking('zip_code')
-  const { goToNextStep } = useMultiStepModal()
+  const { completeStep, isCompleting } = useCompleteRequirementStep(['ZipCodeRequirement'])
   const intl = useIntl()
   const isAuthenticated = useSelector((state: GlobalState) => !!state.user.user)
   const updateParticipantMutation = useUpdateParticipantMutation()
   const updateProfilePersonalDataMutation = useUpdateProfilePersonalDataMutation()
-  const isLoading = updateParticipantMutation.isLoading || updateProfilePersonalDataMutation.isLoading
+  const isLoading = updateParticipantMutation.isLoading || updateProfilePersonalDataMutation.isLoading || isCompleting
 
   const { control, handleSubmit, setFocus } = useFormContext<FormValues>()
 
@@ -41,7 +43,7 @@ const ZipCodeRequirement: React.FC<Props> = ({ hideGoBackArrow }) => {
     return () => clearTimeout(timeout)
   }, [setFocus])
 
-  const updateUser = (zipCode: string) => {
+  const updateUser = (zipCode: string | null) => {
     const input = {
       zipCode,
     }
@@ -50,12 +52,12 @@ const ZipCodeRequirement: React.FC<Props> = ({ hideGoBackArrow }) => {
         input,
       },
       onCompleted: async (response, errors) => {
-        if (errors && errors.length > 0) {
+        if (errors?.length || response.updateProfilePersonalData?.errorCode) {
           track('error')
           return mutationErrorToast(intl)
         }
         track('requirement_validated')
-        goToNextStep()
+        completeStep()
       },
       onError: () => {
         track('error')
@@ -64,7 +66,7 @@ const ZipCodeRequirement: React.FC<Props> = ({ hideGoBackArrow }) => {
     })
   }
 
-  const updateParticipant = (zipCode: string) => {
+  const updateParticipant = (zipCode: string | null) => {
     const input = {
       zipCode,
       token: CookieMonster.getParticipantCookie(),
@@ -74,12 +76,12 @@ const ZipCodeRequirement: React.FC<Props> = ({ hideGoBackArrow }) => {
         input,
       },
       onCompleted: (response, errors) => {
-        if (errors && errors.length > 0) {
+        if (errors?.length || response.updateParticipant?.validationErrors) {
           track('error')
           return mutationErrorToast(intl)
         }
         track('requirement_validated')
-        goToNextStep()
+        completeStep()
       },
       onError: () => {
         track('error')
@@ -89,7 +91,7 @@ const ZipCodeRequirement: React.FC<Props> = ({ hideGoBackArrow }) => {
   }
 
   const onSubmit = (values: FormValues) => {
-    const zipCode = values.zipCode.toString()
+    const zipCode = values.zipCode?.toString() || null
     if (isAuthenticated) {
       updateUser(zipCode)
     } else {
@@ -100,10 +102,12 @@ const ZipCodeRequirement: React.FC<Props> = ({ hideGoBackArrow }) => {
   return (
     <>
       <ModalLayout
+        optional={optional}
         header={
           hideGoBackArrow
-            ? ({ intl, onClose, goBackCallback, logo, isMobile }) => (
+            ? ({ intl, onClose, goBackCallback, logo, isMobile, optional }) => (
                 <HideBackArrowLayout
+                  optional={optional}
                   intl={intl}
                   onClose={onClose}
                   goBackCallback={goBackCallback}
@@ -115,10 +119,10 @@ const ZipCodeRequirement: React.FC<Props> = ({ hideGoBackArrow }) => {
         }
         onClose={() => {}}
         title={intl.formatMessage({ id: 'participation-workflow.zipCode' })}
-        info={intl.formatMessage({ id: 'participation-workflow.zipCode_helptext' })}
+        info={optional ? undefined : intl.formatMessage({ id: 'participation-workflow.zipCode_helptext' })}
       >
         <Box as="form" width="100%" onSubmit={handleSubmit(onSubmit, () => track('error'))}>
-          <FormControl name="zipCode" control={control} isRequired>
+          <FormControl name="zipCode" control={control} isRequired={!optional}>
             <FormLabel fontWeight={[400, 600]} htmlFor="zipCode" label={intl.formatMessage({ id: 'user_zipCode' })} />
             <FieldInput
               id="zipCode"
@@ -138,7 +142,8 @@ const ZipCodeRequirement: React.FC<Props> = ({ hideGoBackArrow }) => {
                 },
                 validate: {
                   exact: v =>
-                    v.length === ZIP_CODE_LENGTH ||
+                    (optional && !v) ||
+                    v?.length === ZIP_CODE_LENGTH ||
                     intl.formatMessage({ id: 'characters-required' }, { length: ZIP_CODE_LENGTH }),
                 },
               }}

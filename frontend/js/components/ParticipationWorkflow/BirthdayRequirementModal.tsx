@@ -1,36 +1,38 @@
 import { useContributionTracking } from './useContributionTracking'
 import { FieldInput, FormControl } from '@cap-collectif/form'
-import { Box, Button, CapInputSize, FormLabel, useMultiStepModal } from '@cap-collectif/ui'
+import { Box, Button, CapInputSize, FormLabel } from '@cap-collectif/ui'
 import CookieMonster from '@shared/utils/CookieMonster'
 import moment from 'moment'
 import * as React from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useIntl } from 'react-intl'
-import { useSelector } from 'react-redux'
-import { HideBackArrowLayout } from '~/components/ParticipationWorkflow/ModalLayoutHeader'
+import { useCompleteRequirementStep } from './useCompleteRequirementStep'
+import { HideBackArrowLayout } from './ModalLayoutHeader'
 import { mutationErrorToast } from '~/components/Utils/MutationErrorToast'
 import { useUpdateParticipantMutation } from '~/mutations/UpdateParticipantMutation'
 import { useUpdateProfilePersonalDataMutation } from '~/mutations/UpdateProfilePersonalDataMutation'
-import type { GlobalState } from '~/types'
 import ModalLayout from './ModalLayout'
 import { FormValues as WorkflowFormValues } from './ParticipationWorkflowModal'
+import { useSelector } from 'react-redux'
+import type { GlobalState } from '~/types'
 
 type FormValues = Pick<WorkflowFormValues, 'birthday'>
 
 type Props = {
+  optional?: boolean
   hideGoBackArrow: boolean
 }
 
-const BirthdayRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
+const BirthdayRequirementModal: React.FC<Props> = ({ hideGoBackArrow, optional = false }) => {
   const track = useContributionTracking('birthday')
-  const { goToNextStep } = useMultiStepModal()
+  const { completeStep, isCompleting } = useCompleteRequirementStep(['DateOfBirthRequirement'])
   const intl = useIntl()
   const isAuthenticated = useSelector((state: GlobalState) => !!state.user.user)
   const updateParticipantMutation = useUpdateParticipantMutation()
   const updateProfilePersonalDataMutation = useUpdateProfilePersonalDataMutation()
-  const isLoading = updateParticipantMutation.isLoading || updateProfilePersonalDataMutation.isLoading
+  const isLoading = updateParticipantMutation.isLoading || updateProfilePersonalDataMutation.isLoading || isCompleting
 
-  const { control, handleSubmit, setFocus } = useFormContext<FormValues>()
+  const { control, handleSubmit, setFocus, setError } = useFormContext<FormValues>()
 
   React.useEffect(() => {
     const timeout = setTimeout(() => {
@@ -39,7 +41,7 @@ const BirthdayRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
     return () => clearTimeout(timeout)
   }, [setFocus])
 
-  const updateUser = (dateOfBirth: string) => {
+  const updateUser = (dateOfBirth: string | null) => {
     const input = {
       dateOfBirth,
     }
@@ -48,12 +50,12 @@ const BirthdayRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
         input,
       },
       onCompleted: async (response, errors) => {
-        if (errors && errors.length > 0) {
+        if (errors?.length || response.updateProfilePersonalData?.errorCode) {
           track('error')
           return mutationErrorToast(intl)
         }
         track('requirement_validated')
-        goToNextStep()
+        completeStep()
       },
       onError: () => {
         track('error')
@@ -62,7 +64,7 @@ const BirthdayRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
     })
   }
 
-  const updateParticipant = (dateOfBirth: string) => {
+  const updateParticipant = (dateOfBirth: string | null) => {
     const input = {
       dateOfBirth,
       token: CookieMonster.getParticipantCookie(),
@@ -72,12 +74,12 @@ const BirthdayRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
         input,
       },
       onCompleted: (response, errors) => {
-        if (errors && errors.length > 0) {
+        if (errors?.length || response.updateParticipant?.validationErrors) {
           track('error')
           return mutationErrorToast(intl)
         }
         track('requirement_validated')
-        goToNextStep()
+        completeStep()
       },
       onError: () => {
         track('error')
@@ -87,7 +89,14 @@ const BirthdayRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
   }
 
   const onSubmit = (values: FormValues) => {
-    const dateOfBirth = moment(values.birthday).format('YYYY-MM-DD HH:mm:ss')
+    const dateOfBirth =
+      values.birthday && moment(values.birthday).isValid()
+        ? moment(values.birthday).format(isAuthenticated ? 'YYYY-MM-DD' : 'YYYY-MM-DDTHH:mm')
+        : null
+    if (!dateOfBirth && !optional) {
+      setError('birthday', { type: 'required', message: intl.formatMessage({ id: 'fill-field' }) })
+      return
+    }
     if (isAuthenticated) {
       updateUser(dateOfBirth)
       return
@@ -98,10 +107,12 @@ const BirthdayRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
   return (
     <>
       <ModalLayout
+        optional={optional}
         header={
           hideGoBackArrow
-            ? ({ intl, onClose, goBackCallback, logo, isMobile }) => (
+            ? ({ intl, onClose, goBackCallback, logo, isMobile, optional }) => (
                 <HideBackArrowLayout
+                  optional={optional}
                   intl={intl}
                   onClose={onClose}
                   goBackCallback={goBackCallback}
@@ -113,10 +124,10 @@ const BirthdayRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
         }
         onClose={() => {}}
         title={intl.formatMessage({ id: 'participation-workflow.birthday' })}
-        info={intl.formatMessage({ id: 'participation-workflow.birthday_helptext' })}
+        info={optional ? undefined : intl.formatMessage({ id: 'participation-workflow.birthday_helptext' })}
       >
         <Box as="form" width="100%" onSubmit={handleSubmit(onSubmit, () => track('error'))}>
-          <FormControl name="birthday" control={control} isRequired>
+          <FormControl name="birthday" control={control} isRequired={!optional}>
             <FormLabel
               fontWeight={[400, 600]}
               htmlFor="birthday"

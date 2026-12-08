@@ -5,6 +5,7 @@ namespace Capco\AppBundle\Form;
 use Capco\AppBundle\Entity\Requirement;
 use Capco\AppBundle\Form\Type\RelayGlobalIdType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -15,6 +16,7 @@ class RequirementType extends AbstractType
         $builder
             ->add('id', RelayGlobalIdType::class)
             ->add('type')
+            ->add('optional', CheckboxType::class, ['required' => false])
             ->add('label', null, ['required' => false])
         ;
     }

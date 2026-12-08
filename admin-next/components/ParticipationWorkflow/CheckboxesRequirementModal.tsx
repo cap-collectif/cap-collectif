@@ -1,3 +1,4 @@
+import { formatRequirementMessage } from '@shared/utils/requirementsMessages'
 import React from 'react'
 import ModalLayout from './ModalLayout'
 import { Box, Button, Text, useMultiStepModal } from '@cap-collectif/ui'
@@ -15,6 +16,7 @@ import { useAppContext } from '@components/BackOffice/AppProvider/App.context'
 type FormValues = Pick<WorkflowFormValues, 'checkboxes'>
 
 type CheckboxRequirement = {
+  optional: boolean
   isMeetingTheRequirement: boolean
   viewerMeetsTheRequirement: any
   participantMeetsTheRequirement: any
@@ -34,6 +36,7 @@ type Requirement = { requirementId: string; value: boolean }
 
 const CheckboxesRequirementModal: React.FC<Props> = ({ checkboxes, hideGoBackArrow }) => {
   const intl = useIntl()
+  const allOptional = checkboxes.every(requirement => requirement.optional)
   const { viewerSession } = useAppContext()
   const isAuthenticated = !!viewerSession?.id
   const { goToNextStep } = useMultiStepModal()
@@ -42,7 +45,7 @@ const CheckboxesRequirementModal: React.FC<Props> = ({ checkboxes, hideGoBackArr
 
   const isLoading = updateParticipantRequirementMutation.isLoading || updateRequirementMutation.isLoading
 
-  const { control, handleSubmit, setValue } = useFormContext<FormValues>()
+  const { control, handleSubmit, setError } = useFormContext<FormValues>()
 
   const buttonRef = React.useRef(null)
 
@@ -93,14 +96,21 @@ const CheckboxesRequirementModal: React.FC<Props> = ({ checkboxes, hideGoBackArr
     })
   }
 
-  const onSubmit = () => {
-    checkboxes.forEach(requirement => {
-      setValue(`checkboxes.${requirement.id}`, true)
-    })
+  const onSubmit = ({ checkboxes: choices }: FormValues) => {
+    const unchecked = checkboxes.filter(requirement => !requirement.optional && !choices?.[requirement.id])
+    if (unchecked.length) {
+      unchecked.forEach(requirement => {
+        setError(`checkboxes.${requirement.id}`, {
+          type: 'required',
+          message: formatRequirementMessage(intl, 'front.participation.required-checkbox'),
+        })
+      })
+      return
+    }
 
     const values = checkboxes.map(requirement => ({
       requirementId: requirement.id,
-      value: true,
+      value: !!choices?.[requirement.id],
     }))
 
     if (isAuthenticated) {
@@ -113,10 +123,12 @@ const CheckboxesRequirementModal: React.FC<Props> = ({ checkboxes, hideGoBackArr
   return (
     <>
       <ModalLayout
+        optional={allOptional}
         header={
           hideGoBackArrow
-            ? ({ intl, onClose, goBackCallback, logo, isMobile }) => (
+            ? ({ intl, onClose, goBackCallback, logo, isMobile, optional }) => (
                 <HideBackArrowLayout
+                  optional={optional}
                   intl={intl}
                   onClose={onClose}
                   goBackCallback={goBackCallback}
@@ -128,14 +140,18 @@ const CheckboxesRequirementModal: React.FC<Props> = ({ checkboxes, hideGoBackArr
         }
         onClose={() => {}}
         title={intl.formatMessage({ id: 'youre-almost-there' })}
-        info={intl.formatMessage({
-          id: 'the-project-owner-needs-you-to-accept-these-conditions',
-        })}
+        info={
+          allOptional ? undefined : intl.formatMessage({ id: 'the-project-owner-needs-you-to-accept-these-conditions' })
+        }
       >
         <Box as="form" width="100%" onSubmit={handleSubmit(onSubmit)}>
-          <Text mb={0} fontWeight={400}>
-            {intl.formatMessage({ id: 'check-the-checkboxes' }, { num: checkboxes.length })}
-          </Text>
+          {!allOptional && (
+            <Text mb={0} fontWeight={400}>
+              {formatRequirementMessage(intl, 'check-the-checkboxes', {
+                num: checkboxes.filter(r => !r.optional).length,
+              })}
+            </Text>
+          )}
           {checkboxes.map(requirement => {
             return (
               <FormControl mb={0} name={`checkboxes.${requirement.id}`} control={control} key={requirement.id}>
@@ -147,6 +163,9 @@ const CheckboxesRequirementModal: React.FC<Props> = ({ checkboxes, hideGoBackArr
                 >
                   <Text mb={0} fontWeight={400}>
                     {requirement.label}
+                    {requirement.optional &&
+                      !allOptional &&
+                      ` ${intl.formatMessage({ id: 'global.optional', defaultMessage: 'facultatif' })}`}
                   </Text>
                 </FieldInput>
               </FormControl>
@@ -161,7 +180,7 @@ const CheckboxesRequirementModal: React.FC<Props> = ({ checkboxes, hideGoBackArr
             mt={4}
             isLoading={isLoading}
           >
-            {intl.formatMessage({ id: 'check-everything-and-continue' }, { num: checkboxes.length })}
+            {intl.formatMessage({ id: 'global.continue' })}
           </Button>
         </Box>
       </ModalLayout>

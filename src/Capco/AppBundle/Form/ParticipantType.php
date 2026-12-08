@@ -19,8 +19,10 @@ class ParticipantType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('firstname')
-            ->add('lastname')
+            ->add('firstname', null, ['trim' => false])
+            ->add('lastname', null, ['trim' => false])
+            ->add('usageFirstname', null, ['trim' => false])
+            ->add('usageLastname', null, ['trim' => false])
             ->add('username')
             ->add('email')
             ->add('dateOfBirth', DateTimeType::class, [

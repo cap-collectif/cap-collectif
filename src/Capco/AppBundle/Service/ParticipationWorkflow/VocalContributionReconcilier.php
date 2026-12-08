@@ -4,6 +4,7 @@ namespace Capco\AppBundle\Service\ParticipationWorkflow;
 
 use Capco\AppBundle\Entity\Interfaces\ContributorInterface;
 use Capco\AppBundle\Entity\Participant;
+use Capco\AppBundle\Helper\SkippedOptionalRequirementsHelper;
 use Capco\AppBundle\Repository\VocalContributionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -24,6 +25,6 @@ class VocalContributionReconcilier extends ContributionsReconcilier
             $vocalContribution->setContributor($contributorTarget);
         }
 
-        $this->em->flush();
+        SkippedOptionalRequirementsHelper::flush($this->em, $contributorTarget, $participant);
     }
 }

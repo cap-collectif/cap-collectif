@@ -17,6 +17,14 @@ interface ContributorInterface
      */
     public function setEmail($email);
 
+    public function getUsageFirstname(): ?string;
+
+    public function setUsageFirstname(?string $usageFirstname): self;
+
+    public function getUsageLastname(): ?string;
+
+    public function setUsageLastname(?string $usageLastname): self;
+
     public function getLastname(): ?string;
 
     public function setLastname(?string $lastname): self;
@@ -62,4 +70,9 @@ interface ContributorInterface
     public function isConsentPrivacyPolicy(): bool;
 
     public function getMedia(): ?Media;
+
+    /** @return list<string> */
+    public function getSkippedOptionalRequirements(): array;
+
+    public function skipOptionalRequirement(string $key): void;
 }

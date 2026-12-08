@@ -29,6 +29,12 @@ class RequirementViewerValueResolver implements QueryInterface
     {
         $contributor = $this->preventNullableViewer($contributor);
 
+        if (Requirement::USAGE_FIRSTNAME === $requirement->getType()) {
+            return $contributor->getUsageFirstname();
+        }
+        if (Requirement::USAGE_LASTNAME === $requirement->getType()) {
+            return $contributor->getUsageLastname();
+        }
         if (Requirement::FIRSTNAME === $requirement->getType()) {
             return $contributor->getFirstname();
         }

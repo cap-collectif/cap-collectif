@@ -2,7 +2,9 @@
 
 namespace Capco\AppBundle\GraphQL\Mutation;
 
+use Capco\AppBundle\Entity\Requirement;
 use Capco\AppBundle\Enum\UserPhoneErrors;
+use Capco\AppBundle\GraphQL\Resolver\Requirement\RequirementIsCollectedByFranceConnectResolver;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\Validator\Constraints\CheckIdentificationCode;
 use Capco\UserBundle\Entity\User;
@@ -24,7 +26,8 @@ class UpdateProfilePersonalDataMutation extends BaseUpdateProfile
         EntityManagerInterface $em,
         FormFactoryInterface $formFactory,
         LoggerInterface $logger,
-        UserRepository $userRepository
+        UserRepository $userRepository,
+        private readonly RequirementIsCollectedByFranceConnectResolver $franceConnectResolver
     ) {
         parent::__construct($em, $formFactory, $logger, $userRepository);
     }
@@ -37,9 +40,21 @@ class UpdateProfilePersonalDataMutation extends BaseUpdateProfile
 
         unset($this->arguments['stepId']);
 
-        $isUpdatingFromBO = isset($this->arguments[self::USER_ID]);
-        if ($isUpdatingFromBO) {
+        $isUpdatingFromBO = isset($this->arguments[self::USER_ID]) && $viewer->isAdmin();
+        if (isset($this->arguments[self::USER_ID])) {
             parent::__invoke($input, $viewer);
+        }
+
+        foreach (['firstname' => Requirement::FIRSTNAME, 'lastname' => Requirement::LASTNAME, 'dateOfBirth' => Requirement::DATE_OF_BIRTH] as $field => $type) {
+            if (!\array_key_exists($field, $this->arguments)) {
+                continue;
+            }
+            if (!$isUpdatingFromBO && $this->franceConnectResolver->__invoke((new Requirement())->setType($type), $this->user)) {
+                unset($this->arguments[$field]);
+            } else {
+                $claim = strtolower((string) array_search($type, RequirementIsCollectedByFranceConnectResolver::MAP, true));
+                $this->user->setFranceConnectData(array_values(array_diff($this->user->getFranceConnectData(), [$claim])));
+            }
         }
 
         $oldPhone = $viewer->getPhone();

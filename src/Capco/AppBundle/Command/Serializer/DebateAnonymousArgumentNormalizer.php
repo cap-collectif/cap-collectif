@@ -3,6 +3,7 @@
 namespace Capco\AppBundle\Command\Serializer;
 
 use Capco\AppBundle\Entity\Debate\DebateAnonymousArgument;
+use Capco\AppBundle\Enum\ExportHeaders;
 use Capco\AppBundle\Enum\ExportVariantsEnum;
 use Symfony\Component\Serializer\Normalizer\ContextAwareNormalizerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -37,6 +38,8 @@ class DebateAnonymousArgumentNormalizer extends BaseNormalizer implements Contex
             self::EXPORT_PARTICIPANT_TYPE => null,
             self::EXPORT_PARTICIPANT_FIRSTNAME => null,
             self::EXPORT_PARTICIPANT_LASTNAME => null,
+            ExportHeaders::EXPORT_PARTICIPANT_USAGE_FIRSTNAME => null,
+            ExportHeaders::EXPORT_PARTICIPANT_USAGE_LASTNAME => null,
             self::EXPORT_PARTICIPANT_DATE_OF_BIRTH => null,
             self::EXPORT_PARTICIPANT_POSTAL_ADDRESS => null,
             self::EXPORT_PARTICIPANT_ZIP_CODE => null,

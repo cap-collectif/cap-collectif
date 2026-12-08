@@ -37,7 +37,10 @@ final class ContributionsReconcilierTest extends TestCase
     public function testRequirementsGateIdentityConflicts(string $targetType, array $types, ?string $email, bool $confirmed, ?string $phone, bool $phoneConfirmed, bool $allowed, bool $closed): void
     {
         $source = (new Participant())->setEmail($email)->setConfirmationToken($confirmed ? null : 'pending')->setPhone($phone)->setPhoneConfirmed($phoneConfirmed);
-        $target = 'user' === $targetType ? new User() : new Participant();
+        $target = 'participant' === $targetType ? new Participant() : new User();
+        if ('franceconnect' === $targetType) {
+            $target->setFranceConnectId('franceconnect-subject');
+        }
         $target->setEmail('same@example.com')->setConfirmationToken(null)->setPhone('+33601010101')->setPhoneConfirmed(true);
         $step = (new CollectStep())->setTimeless(false)->setStartAt(new \DateTime('2020-01-01'))->setEndAt($closed ? new \DateTime('2020-01-02') : null);
         foreach ($types as $type) {
@@ -73,6 +76,18 @@ final class ContributionsReconcilierTest extends TestCase
     /** @return iterable<string, array{string, list<string>, ?string, bool, ?string, bool, bool, bool}> */
     public static function requirements(): iterable
     {
+        yield 'FranceConnect: anonymous proposal after login' => ['franceconnect', [Requirement::FRANCE_CONNECT], null, false, null, false, true, false];
+
+        yield 'FranceConnect: ordinary account cannot claim proposal' => ['user', [Requirement::FRANCE_CONNECT], null, false, null, false, false, false];
+
+        yield 'FranceConnect: participant cannot claim proposal' => ['participant', [Requirement::FRANCE_CONNECT], null, false, null, false, false, false];
+
+        yield 'FranceConnect: login takes precedence over unconfirmed email' => ['franceconnect', [Requirement::FRANCE_CONNECT, Requirement::EMAIL_VERIFIED], 'other@example.com', false, null, false, true, false];
+
+        yield 'FranceConnect: email alone does not prove FranceConnect identity' => ['user', [Requirement::FRANCE_CONNECT, Requirement::EMAIL_VERIFIED], 'same@example.com', true, null, false, false, false];
+
+        yield 'FranceConnect: closed step' => ['franceconnect', [Requirement::FRANCE_CONNECT], null, false, null, false, false, true];
+
         $cases = [
             'closed step' => [[Requirement::EMAIL_VERIFIED], 'same@example.com', true, null, false, false, true],
             'no requirement' => [[], 'same@example.com', true, '+33601010101', true, false],

@@ -1,3 +1,4 @@
+import { formatRequirementMessage } from '@shared/utils/requirementsMessages'
 import { FieldInput, FormControl } from '@cap-collectif/form'
 import {
   Accordion,
@@ -379,8 +380,10 @@ const DebateStepForm: React.FC<Props> = ({ stepId, setHelpMessage }) => {
           <StepDurationInput />
           <Box>
             <Accordion color={CapUIAccordionColor.white} allowMultiple sx={{ summary: { pl: 0 } }} spacing="md">
-              <Accordion.Item id={intl.formatMessage({ id: 'required-infos-to-participate' })}>
-                <Accordion.Button>{intl.formatMessage({ id: 'required-infos-to-participate' })}</Accordion.Button>
+              <Accordion.Item id={formatRequirementMessage(intl, 'admin.requirements.requested-information')}>
+                <Accordion.Button>
+                  {formatRequirementMessage(intl, 'admin.requirements.requested-information')}
+                </Accordion.Button>
                 <Accordion.Panel>
                   <Tabs
                     selectedId={participationType}
@@ -391,7 +394,9 @@ const DebateStepForm: React.FC<Props> = ({ stepId, setHelpMessage }) => {
                       }
                     }}
                   >
-                    <Tabs.ButtonList ariaLabel={intl.formatMessage({ id: 'required-infos-to-participate' })}>
+                    <Tabs.ButtonList
+                      ariaLabel={formatRequirementMessage(intl, 'admin.requirements.requested-information')}
+                    >
                       <Tabs.Button id={ParticipationTypeEnum.WITH_ACCOUNT} labelSx={{ borderRadius: '0px' }}>
                         {intl.formatMessage({ id: 'with-account' })}
                       </Tabs.Button>

@@ -9,6 +9,7 @@ use Box\Spout\Writer\Exception\WriterNotOpenedException;
 use Box\Spout\Writer\WriterInterface;
 use Capco\AppBundle\Command\Utils\BooleanCell;
 use Capco\AppBundle\Command\Utils\ExportUtils;
+use Capco\AppBundle\Enum\ExportHeaders;
 use Capco\AppBundle\EventListener\GraphQlAclListener;
 use Capco\AppBundle\GraphQL\ConnectionTraversor;
 use Capco\AppBundle\Toggle\Manager;
@@ -54,6 +55,8 @@ class CreateCsvFromLegacyUsersCommand extends BaseExportCommand
         'gender' => 'gender',
         'firstname' => 'firstname',
         'lastname' => 'lastname',
+        'usageFirstname' => ExportHeaders::USAGE_FIRSTNAME_LABEL,
+        'usageLastname' => ExportHeaders::USAGE_LASTNAME_LABEL,
         'dateOfBirth' => 'dateOfBirth',
         'websiteUrl' => 'websiteUrl',
         'biography' => 'biography',
@@ -257,6 +260,8 @@ class CreateCsvFromLegacyUsersCommand extends BaseExportCommand
                     gender
                     firstname
                     lastname
+                    usageFirstname
+                    usageLastname
                     dateOfBirth
                     websiteUrl
                     biography

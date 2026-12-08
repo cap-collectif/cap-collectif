@@ -3,11 +3,14 @@
 namespace Capco\AppBundle\GraphQL\Mutation;
 
 use Capco\AppBundle\Entity\ParticipantRequirement;
+use Capco\AppBundle\Entity\Requirement;
 use Capco\AppBundle\Exception\ParticipantNotFoundException;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
+use Capco\AppBundle\GraphQL\Resolver\Requirement\RequirementViewerValueResolver;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
-use Capco\AppBundle\Repository\ParticipantRequirementRepository;
+use Capco\AppBundle\Helper\SkippedOptionalRequirementsHelper;
 use Capco\AppBundle\Service\ParticipantHelper;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
@@ -20,10 +23,10 @@ class UpdateParticipantRequirementMutation implements MutationInterface
 
     public function __construct(
         private EntityManagerInterface $em,
-        private ParticipantRequirementRepository $participantRequirementRepository,
         private LoggerInterface $logger,
         private GlobalIdResolver $globalIdResolver,
-        private ParticipantHelper $participantHelper
+        private ParticipantHelper $participantHelper,
+        private readonly RequirementViewerValueResolver $valueResolver
     ) {}
 
     public function __invoke(Argument $input): array
@@ -39,37 +42,49 @@ class UpdateParticipantRequirementMutation implements MutationInterface
             throw new UserError($e->getMessage());
         }
 
-        $requirements = [];
+        $requirements = SkippedOptionalRequirementsHelper::flush($this->em, $participant, beforeFlush: function () use ($values, $participant): array {
+            $requirements = [];
+            $answers = [];
 
-        foreach ($values as $valueInput) {
-            $value = $valueInput['value'];
-            $requirementId = $valueInput['requirementId'];
+            foreach ($values as $valueInput) {
+                $value = $valueInput['value'];
+                $requirementId = $valueInput['requirementId'];
 
-            $requirement = $this->globalIdResolver->resolve($requirementId);
+                $requirement = $this->globalIdResolver->resolve($requirementId);
 
-            if (!$requirement) {
-                $error = sprintf('Unknown requirement with id "%s"', $requirementId);
-                $this->logger->error($error);
+                if (!$requirement instanceof Requirement) {
+                    $error = sprintf('Unknown requirement with id "%s"', $requirementId);
+                    $this->logger->error($error);
 
-                throw new UserError($error);
+                    throw new UserError($error);
+                }
+
+                $requirements[] = $requirement;
+
+                $participantRequirement = $answers[$requirement->getId()] ?? $this->em->find(
+                    ParticipantRequirement::class,
+                    ['requirement' => $requirement->getId(), 'participant' => $participant->getId()],
+                    LockMode::PESSIMISTIC_WRITE
+                );
+
+                if (!$participantRequirement) {
+                    $participantRequirement = new ParticipantRequirement($participant, $requirement, $value);
+                    $this->em->persist($participantRequirement);
+                } else {
+                    $participantRequirement->setValue($value);
+                }
+                $answers[$requirement->getId()] = $participantRequirement;
+
+                if ($requirement->isOptional() && !$value) {
+                    $currentValue = $this->valueResolver->__invoke($requirement, $participant);
+                    if (null === $currentValue || false === $currentValue || '' === $currentValue) {
+                        $participant->skipOptionalRequirement($requirement->getOptionalSkipKey());
+                    }
+                }
             }
 
-            $requirements[] = $requirement;
-
-            $participantRequirement = $this->participantRequirementRepository->findOneBy([
-                'requirement' => $requirement,
-                'participant' => $participant,
-            ]);
-
-            if (!$participantRequirement) {
-                $participantRequirement = new ParticipantRequirement($participant, $requirement, $value);
-                $this->em->persist($participantRequirement);
-            } else {
-                $participantRequirement->setValue($value);
-            }
-        }
-
-        $this->em->flush();
+            return $requirements;
+        });
 
         return ['requirements' => $requirements, 'participant' => $participant];
     }

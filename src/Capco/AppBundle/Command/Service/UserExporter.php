@@ -23,7 +23,7 @@ class UserExporter
     final public const CSV_DELIMITER = ';';
     final public const BATCH_SIZE = 10000;
     private SymfonyStyle $style;
-    private ?string $delimiter = self::CSV_DELIMITER;
+    private string $delimiter = self::CSV_DELIMITER;
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
@@ -103,7 +103,7 @@ class UserExporter
 
     private function shouldExport(string $path): bool
     {
-        if (!file_exists($path)) {
+        if (!$this->userNormalizer->hasUsageNameHeaders($path, $this->delimiter)) {
             return true;
         }
 

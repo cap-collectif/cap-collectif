@@ -19,6 +19,12 @@ class RequirementTypeResolver implements QueryInterface
         if (Requirement::CHECKBOX === $requirement->getType()) {
             return $this->typeResolver->resolve('CheckboxRequirement');
         }
+        if (Requirement::USAGE_FIRSTNAME === $requirement->getType()) {
+            return $this->typeResolver->resolve('UsageFirstnameRequirement');
+        }
+        if (Requirement::USAGE_LASTNAME === $requirement->getType()) {
+            return $this->typeResolver->resolve('UsageLastnameRequirement');
+        }
         if (Requirement::FIRSTNAME === $requirement->getType()) {
             return $this->typeResolver->resolve('FirstnameRequirement');
         }

@@ -4,6 +4,7 @@ namespace Capco\AppBundle\EventListener;
 
 use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Exception\ParticipantNotFoundException;
+use Capco\AppBundle\Helper\SkippedOptionalRequirementsHelper;
 use Capco\AppBundle\Repository\ParticipantPhoneVerificationSmsRepository;
 use Capco\AppBundle\Repository\VocalContributionRepository;
 use Capco\AppBundle\Service\ParticipantHelper;
@@ -55,8 +56,11 @@ class ParticipationWorkflowSubscriber implements EventSubscriberInterface
             return;
         }
 
-        /** * @var User $viewer  */
         $viewer = $event->getAuthenticationToken()->getUser();
+        if (!$viewer instanceof User) {
+            return;
+        }
+
         $anonRepliesCookie = $request->cookies->get('CapcoAnonReply');
 
         if ($anonRepliesCookie && $participant) {
@@ -80,8 +84,7 @@ class ParticipationWorkflowSubscriber implements EventSubscriberInterface
         }
 
         $this->removePhoneVerificationSms($participant);
-        $this->em->remove($participant);
-        $this->em->flush();
+        SkippedOptionalRequirementsHelper::flush($this->em, $viewer, $participant, removeSource: true);
     }
 
     public function removeParticipationCookies(ResponseEvent $event): void

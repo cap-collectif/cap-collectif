@@ -8,3 +8,8 @@ DataCollectedByFranceConnectRequirement:
                 type: 'Boolean'
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Requirement\\RequirementIsCollectedByFranceConnectResolver", value)'
                 description: 'Wether or not the data is collected by france connect.'
+            viewerIsCollectedByFranceConnect:
+                type: 'Boolean!'
+                access: "@=hasRole('ROLE_USER')"
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Requirement\\RequirementIsCollectedByFranceConnectResolver", value, getUser())'
+                description: 'Whether this viewer has actually imported this configured identity field from FranceConnect.'

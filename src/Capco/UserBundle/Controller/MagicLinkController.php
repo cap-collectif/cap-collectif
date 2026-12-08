@@ -6,6 +6,7 @@ namespace Capco\UserBundle\Controller;
 
 use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Exception\ParticipantNotFoundException;
+use Capco\AppBundle\Helper\SkippedOptionalRequirementsHelper;
 use Capco\AppBundle\Repository\ParticipantPhoneVerificationSmsRepository;
 use Capco\AppBundle\Service\Encryptor;
 use Capco\AppBundle\Service\ParticipantHelper;
@@ -14,6 +15,7 @@ use Capco\AppBundle\Service\ParticipationWorkflow\ReplyReconcilier;
 use Capco\AppBundle\Service\ParticipationWorkflow\VocalContributionReconcilier;
 use Capco\AppBundle\Service\ParticipationWorkflow\VotesReconcilier;
 use Capco\UserBundle\Authenticator\MagicLinkAuthenticator;
+use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -103,6 +105,9 @@ class MagicLinkController extends AbstractController
 
         $this->tokenStorage->setToken($securityToken);
         $viewer = $this->tokenStorage->getToken()->getUser();
+        if (!$viewer instanceof User) {
+            return null;
+        }
 
         $this->votesReconcilier->reconcile($participant, $viewer);
         $this->proposalReconcillier->reconcile($participant, $viewer);
@@ -117,8 +122,7 @@ class MagicLinkController extends AbstractController
         }
 
         $this->removePhoneVerificationSms($participant);
-        $this->em->remove($participant);
-        $this->em->flush();
+        SkippedOptionalRequirementsHelper::flush($this->em, $viewer, $participant, removeSource: true);
 
         return null;
     }

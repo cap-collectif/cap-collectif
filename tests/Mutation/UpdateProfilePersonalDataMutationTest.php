@@ -2,6 +2,7 @@
 
 namespace Capco\Tests\Mutation;
 
+use Capco\AppBundle\Entity\SSO\FranceConnectSSOConfiguration;
 use Capco\Tests\IdentityWebTestCase;
 use Overblog\GraphQLBundle\Relay\Node\GlobalId;
 
@@ -18,6 +19,49 @@ use Overblog\GraphQLBundle\Relay\Node\GlobalId;
  */
 final class UpdateProfilePersonalDataMutationTest extends IdentityWebTestCase
 {
+    /** @dataProvider franceConnectEdits */
+    public function testFranceConnectIdentityRequiresAnAdministrativeOverride(string $role, bool $includeUserId, bool $canOverride): void
+    {
+        $this->setFeatureFlags(['login_franceconnect' => true]);
+        $configuration = $this->em->getRepository(FranceConnectSSOConfiguration::class)->find('franceConnect');
+        self::assertNotNull($configuration);
+        $configuration->setAllowedData(['given_name' => true, 'family_name' => true, 'birthdate' => true]);
+        $viewer = $this->account();
+        $viewer->addRole($role);
+        $viewer->setFirstname('Certified')->setLastname('Identity')->setDateOfBirth(new \DateTime('1990-01-01'));
+        $viewer->setFranceConnectId('review-' . $viewer->getId())->setFranceConnectData(['given_name', 'family_name', 'birthdate']);
+        $viewerId = $viewer->getId();
+        $this->em->flush();
+        $this->login($viewer->getEmail());
+        $input = ['firstname' => 'Changed', 'lastname' => 'Name', 'dateOfBirth' => '2000-02-02'];
+        if ($includeUserId) {
+            $input['userId'] = GlobalId::toGlobalId('User', $viewerId);
+        }
+
+        $result = $this->graphql('mutation($input: UpdateProfilePersonalDataInput!) { updateProfilePersonalData(input: $input) { errorCode } }', ['input' => $input]);
+
+        self::assertNull($result['updateProfilePersonalData']['errorCode']);
+        $viewer = $this->reload($viewerId);
+        self::assertSame($canOverride ? 'Changed' : 'Certified', $viewer->getFirstname());
+        self::assertSame($canOverride ? 'Name' : 'Identity', $viewer->getLastname());
+        self::assertSame($canOverride ? '2000-02-02' : '1990-01-01', $viewer->getDateOfBirth()->format('Y-m-d'));
+        self::assertSame($canOverride ? [] : ['given_name', 'family_name', 'birthdate'], $viewer->getFranceConnectData());
+    }
+
+    /** @return iterable<string, array{string, bool, bool}> */
+    public static function franceConnectEdits(): iterable
+    {
+        yield 'user without id' => ['ROLE_USER', false, false];
+
+        yield 'user with own id' => ['ROLE_USER', true, false];
+
+        yield 'admin self-service' => ['ROLE_ADMIN', false, false];
+
+        yield 'admin explicit override' => ['ROLE_ADMIN', true, true];
+
+        yield 'super admin explicit override' => ['ROLE_SUPER_ADMIN', true, true];
+    }
+
     /** @dataProvider identities */
     public function testPersonalDataAuthorizationProtectsOtherAccounts(string $role, bool $self, bool $allowed): void
     {

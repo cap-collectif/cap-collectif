@@ -6,6 +6,7 @@ use Capco\AppBundle\Entity\Interfaces\ParticipativeStepInterface;
 use Capco\AppBundle\Entity\Media;
 use Capco\AppBundle\Entity\Requirement;
 use Capco\AppBundle\Entity\Steps\AbstractStep;
+use Capco\AppBundle\Entity\Steps\ConsultationStep;
 use Capco\AppBundle\Entity\Steps\OtherStep;
 use Capco\AppBundle\Form\RequirementType;
 use Capco\AppBundle\Form\Type\OrderedCollectionType;
@@ -16,6 +17,8 @@ use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Callback;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 abstract class AbstractStepFormType extends AbstractType
 {
@@ -54,9 +57,23 @@ abstract class AbstractStepFormType extends AbstractType
                     $itemFromDb
                         ->setLabel($itemFromUser->getLabel())
                         ->setType($itemFromUser->getType())
+                        ->setOptional($itemFromUser->isOptional())
                     ;
                 },
-                'constraints' => [new CheckboxRequirementHasLabel()],
+                'constraints' => [new CheckboxRequirementHasLabel(), new Callback(static function ($requirements, ExecutionContextInterface $context) use ($builder): void {
+                    $types = array_map(static fn (Requirement $requirement) => $requirement->getType(), is_array($requirements) ? $requirements : $requirements->toArray());
+                    foreach ($requirements as $requirement) {
+                        if ($builder->getData() instanceof ConsultationStep && $requirement->isOptional()) {
+                            $context->buildViolation('Consultation requirements cannot be optional.')->addViolation();
+                        }
+                        if ($requirement->isUsageName()) {
+                            $parentType = Requirement::USAGE_FIRSTNAME === $requirement->getType() ? Requirement::FIRSTNAME : Requirement::LASTNAME;
+                            if (!\in_array($parentType, $types, true)) {
+                                $context->buildViolation('admin.requirements.usual-name-needs-legal-name')->addViolation();
+                            }
+                        }
+                    }
+                })],
             ])
         ;
         if ($builder->getData() instanceof ParticipativeStepInterface || $builder->getData() instanceof OtherStep) {

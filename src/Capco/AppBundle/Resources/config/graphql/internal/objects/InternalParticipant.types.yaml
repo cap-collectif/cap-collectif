@@ -18,6 +18,12 @@ InternalParticipant:
             email:
                 type: 'String'
                 access: '@=service("Capco\\AppBundle\\GraphQL\\Resolver\\Participant\\ParticipantResolver").canAccessPersonalData(value, getUser(), context)'
+            usageFirstname:
+                type: 'String'
+                access: '@=service("Capco\\AppBundle\\GraphQL\\Resolver\\Participant\\ParticipantResolver").canAccessPersonalData(value, getUser(), context)'
+            usageLastname:
+                type: 'String'
+                access: '@=service("Capco\\AppBundle\\GraphQL\\Resolver\\Participant\\ParticipantResolver").canAccessPersonalData(value, getUser(), context)'
             firstname:
                 type: 'String'
                 access: '@=service("Capco\\AppBundle\\GraphQL\\Resolver\\Participant\\ParticipantResolver").canAccessPersonalData(value, getUser(), context)'

@@ -2,6 +2,8 @@
 
 namespace Capco\Tests\GraphQL\Resolver\Requirement;
 
+use Capco\AppBundle\Entity\Participant;
+use Capco\AppBundle\Entity\ParticipantRequirement;
 use Capco\AppBundle\Entity\Requirement;
 use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\Entity\UserRequirement;
@@ -81,6 +83,46 @@ final class RequirementViewerValueResolverTest extends IdentityWebTestCase
         yield 'viewer explicitly declined this requirement' => [false, false];
 
         yield 'only another user or another requirement accepted' => [null, false];
+    }
+
+    public function testTheParticipantBirthDateIsNullWithoutAToken(): void
+    {
+        $requirement = $this->requirement('DATE_OF_BIRTH');
+        $this->login($this->account()->getEmail());
+
+        $result = $this->graphql('query($id: ID!) { node(id: $id) { ... on DateOfBirthRequirement { participantDateOfBirth } } }', [
+            'id' => GlobalId::toGlobalId('Requirement', $requirement->getId()),
+        ]);
+
+        self::assertSame(['participantDateOfBirth' => null], $result['node']);
+    }
+
+    public function testAcknowledgementsAreIsolatedForEachIdentityAndRequirement(): void
+    {
+        $viewer = $this->account();
+        $token = bin2hex(random_bytes(16));
+        $participant = (new Participant())->setToken($token);
+        $first = $this->requirement('CHECKBOX')->setOptional(true);
+        $second = $this->requirement('CHECKBOX')->setOptional(true);
+        $this->em->persist($participant);
+        $this->em->persist(new UserRequirement($viewer, $first, false));
+        $this->em->persist(new ParticipantRequirement($participant, $second, false));
+        $this->em->flush();
+        $this->login($viewer->getEmail());
+
+        $result = $this->graphql(<<<'GRAPHQL'
+            query ($first: ID!, $second: ID!, $token: String!) {
+              first: node(id: $first) { ... on Requirement { viewerHasAnswered participantHasAnswered(token: $token) } }
+              second: node(id: $second) { ... on Requirement { viewerHasAnswered participantHasAnswered(token: $token) } }
+            }
+            GRAPHQL, [
+            'first' => GlobalId::toGlobalId('Requirement', $first->getId()),
+            'second' => GlobalId::toGlobalId('Requirement', $second->getId()),
+            'token' => $token,
+        ]);
+
+        self::assertSame(['viewerHasAnswered' => true, 'participantHasAnswered' => false], $result['first']);
+        self::assertSame(['viewerHasAnswered' => false, 'participantHasAnswered' => true], $result['second']);
     }
 
     private function requirement(string $type): Requirement

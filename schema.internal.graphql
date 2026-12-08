@@ -2324,6 +2324,19 @@ type CheckboxRequirement implements Node & Requirement {
   """The ID of an object"""
   id: ID!
 
+  """
+  Whether missing information can be skipped without blocking participation.
+  """
+  optional: Boolean!
+
+  """Whether the viewer supplied or explicitly skipped this information."""
+  viewerHasAnswered: Boolean!
+
+  """
+  Whether the participant supplied or explicitly skipped this information.
+  """
+  participantHasAnswered(token: String): Boolean!
+
   """Does the viewer meets the requirement ?"""
   viewerMeetsTheRequirement: Boolean!
 
@@ -5229,12 +5242,30 @@ enum CustomCodeVersionType {
 interface DataCollectedByFranceConnectRequirement {
   """Wether or not the data is collected by france connect."""
   isCollectedByFranceConnect: Boolean
+
+  """
+  Whether this viewer has actually imported this configured identity field from FranceConnect.
+  """
+  viewerIsCollectedByFranceConnect: Boolean!
 }
 
 """Require a date of birth"""
 type DateOfBirthRequirement implements Node & Requirement & DataCollectedByFranceConnectRequirement {
   """The ID of an object"""
   id: ID!
+
+  """
+  Whether missing information can be skipped without blocking participation.
+  """
+  optional: Boolean!
+
+  """Whether the viewer supplied or explicitly skipped this information."""
+  viewerHasAnswered: Boolean!
+
+  """
+  Whether the participant supplied or explicitly skipped this information.
+  """
+  participantHasAnswered(token: String): Boolean!
 
   """Does the viewer meets the requirement ?"""
   viewerMeetsTheRequirement: Boolean!
@@ -5250,6 +5281,11 @@ type DateOfBirthRequirement implements Node & Requirement & DataCollectedByFranc
 
   """Wether or not the data is collected by france connect."""
   isCollectedByFranceConnect: Boolean
+
+  """
+  Whether this viewer has actually imported this configured identity field from FranceConnect.
+  """
+  viewerIsCollectedByFranceConnect: Boolean!
 
   """The date of birth of the viewer."""
   viewerDateOfBirth: DateTime
@@ -7158,6 +7194,19 @@ type EmailVerifiedRequirement implements Node & Requirement & DataCollectedByFra
   """The ID of an object"""
   id: ID!
 
+  """
+  Whether missing information can be skipped without blocking participation.
+  """
+  optional: Boolean!
+
+  """Whether the viewer supplied or explicitly skipped this information."""
+  viewerHasAnswered: Boolean!
+
+  """
+  Whether the participant supplied or explicitly skipped this information.
+  """
+  participantHasAnswered(token: String): Boolean!
+
   """Does the viewer meets the requirement ?"""
   viewerMeetsTheRequirement: Boolean!
 
@@ -7172,6 +7221,11 @@ type EmailVerifiedRequirement implements Node & Requirement & DataCollectedByFra
 
   """Wether or not the data is collected by france connect."""
   isCollectedByFranceConnect: Boolean
+
+  """
+  Whether this viewer has actually imported this configured identity field from FranceConnect.
+  """
+  viewerIsCollectedByFranceConnect: Boolean!
 
   """The email of the viewer."""
   viewerValue: String
@@ -8101,6 +8155,19 @@ type FirstnameRequirement implements Node & Requirement & DataCollectedByFranceC
   """The ID of an object"""
   id: ID!
 
+  """
+  Whether missing information can be skipped without blocking participation.
+  """
+  optional: Boolean!
+
+  """Whether the viewer supplied or explicitly skipped this information."""
+  viewerHasAnswered: Boolean!
+
+  """
+  Whether the participant supplied or explicitly skipped this information.
+  """
+  participantHasAnswered(token: String): Boolean!
+
   """Does the viewer meets the requirement ?"""
   viewerMeetsTheRequirement: Boolean!
 
@@ -8115,6 +8182,11 @@ type FirstnameRequirement implements Node & Requirement & DataCollectedByFranceC
 
   """Wether or not the data is collected by france connect."""
   isCollectedByFranceConnect: Boolean
+
+  """
+  Whether this viewer has actually imported this configured identity field from FranceConnect.
+  """
+  viewerIsCollectedByFranceConnect: Boolean!
 
   """The firstname of the viewer."""
   viewerValue: String
@@ -8384,6 +8456,19 @@ enum FranceConnectAllowedData {
 type FranceConnectRequirement implements Node & Requirement {
   """The ID of an object"""
   id: ID!
+
+  """
+  Whether missing information can be skipped without blocking participation.
+  """
+  optional: Boolean!
+
+  """Whether the viewer supplied or explicitly skipped this information."""
+  viewerHasAnswered: Boolean!
+
+  """
+  Whether the participant supplied or explicitly skipped this information.
+  """
+  participantHasAnswered(token: String): Boolean!
 
   """Does the viewer meets the requirement ?"""
   viewerMeetsTheRequirement: Boolean!
@@ -9030,6 +9115,19 @@ type IdentificationCodeRequirement implements Node & Requirement {
   """The ID of an object"""
   id: ID!
 
+  """
+  Whether missing information can be skipped without blocking participation.
+  """
+  optional: Boolean!
+
+  """Whether the viewer supplied or explicitly skipped this information."""
+  viewerHasAnswered: Boolean!
+
+  """
+  Whether the participant supplied or explicitly skipped this information.
+  """
+  participantHasAnswered(token: String): Boolean!
+
   """Does the viewer meets the requirement ?"""
   viewerMeetsTheRequirement: Boolean!
 
@@ -9210,6 +9308,19 @@ type LastnameRequirement implements Node & Requirement & DataCollectedByFranceCo
   """The ID of an object"""
   id: ID!
 
+  """
+  Whether missing information can be skipped without blocking participation.
+  """
+  optional: Boolean!
+
+  """Whether the viewer supplied or explicitly skipped this information."""
+  viewerHasAnswered: Boolean!
+
+  """
+  Whether the participant supplied or explicitly skipped this information.
+  """
+  participantHasAnswered(token: String): Boolean!
+
   """Does the viewer meets the requirement ?"""
   viewerMeetsTheRequirement: Boolean!
 
@@ -9224,6 +9335,11 @@ type LastnameRequirement implements Node & Requirement & DataCollectedByFranceCo
 
   """Wether or not the data is collected by france connect."""
   isCollectedByFranceConnect: Boolean
+
+  """
+  Whether this viewer has actually imported this configured identity field from FranceConnect.
+  """
+  viewerIsCollectedByFranceConnect: Boolean!
 
   """The lastname of the viewer."""
   viewerValue: String
@@ -11907,6 +12023,8 @@ type Participant implements Node & Contributor {
 
   """The contributor's public avatar URL."""
   avatarUrl: URI
+  usageFirstname: String
+  usageLastname: String
 
   """The participant token."""
   token: String!
@@ -12072,6 +12190,19 @@ type PhoneRequirement implements Node & Requirement {
   """The ID of an object"""
   id: ID!
 
+  """
+  Whether missing information can be skipped without blocking participation.
+  """
+  optional: Boolean!
+
+  """Whether the viewer supplied or explicitly skipped this information."""
+  viewerHasAnswered: Boolean!
+
+  """
+  Whether the participant supplied or explicitly skipped this information.
+  """
+  participantHasAnswered(token: String): Boolean!
+
   """Does the viewer meets the requirement ?"""
   viewerMeetsTheRequirement: Boolean!
 
@@ -12098,6 +12229,19 @@ type PhoneRequirement implements Node & Requirement {
 type PhoneVerifiedRequirement implements Node & Requirement {
   """The ID of an object"""
   id: ID!
+
+  """
+  Whether missing information can be skipped without blocking participation.
+  """
+  optional: Boolean!
+
+  """Whether the viewer supplied or explicitly skipped this information."""
+  viewerHasAnswered: Boolean!
+
+  """
+  Whether the participant supplied or explicitly skipped this information.
+  """
+  participantHasAnswered(token: String): Boolean!
 
   """Does the viewer meets the requirement ?"""
   viewerMeetsTheRequirement: Boolean!
@@ -12527,6 +12671,19 @@ type PostTranslation {
 type PostalAddressRequirement implements Node & Requirement {
   """The ID of an object"""
   id: ID!
+
+  """
+  Whether missing information can be skipped without blocking participation.
+  """
+  optional: Boolean!
+
+  """Whether the viewer supplied or explicitly skipped this information."""
+  viewerHasAnswered: Boolean!
+
+  """
+  Whether the participant supplied or explicitly skipped this information.
+  """
+  participantHasAnswered(token: String): Boolean!
 
   """Does the viewer meets the requirement ?"""
   viewerMeetsTheRequirement: Boolean!
@@ -18024,6 +18181,19 @@ interface Requirement {
   """The ID of an object"""
   id: ID!
 
+  """
+  Whether missing information can be skipped without blocking participation.
+  """
+  optional: Boolean!
+
+  """Whether the viewer supplied or explicitly skipped this information."""
+  viewerHasAnswered: Boolean!
+
+  """
+  Whether the participant supplied or explicitly skipped this information.
+  """
+  participantHasAnswered(token: String): Boolean!
+
   """Does the viewer meets the requirement ?"""
   viewerMeetsTheRequirement: Boolean!
 
@@ -18096,6 +18266,12 @@ interface RequirementStep {
 enum RequirementType {
   """The requirement is a checkbox"""
   CHECKBOX
+
+  """An optional usage first name"""
+  USAGE_FIRSTNAME
+
+  """An optional usage surname"""
+  USAGE_LASTNAME
 
   """The requirement is a firstname"""
   FIRSTNAME
@@ -20170,6 +20346,7 @@ enum StepOrderField {
 
 input StepRequirementInput {
   id: ID
+  optional: Boolean = false
   label: String
   type: RequirementType!
 }
@@ -22637,6 +22814,8 @@ type UpdatePaperVotePayload {
 input UpdateParticipantInput {
   """The participant token to update"""
   token: String!
+  usageFirstname: String
+  usageLastname: String
   firstname: String
   lastname: String
   username: String
@@ -22894,6 +23073,8 @@ input UpdateProfilePersonalDataInput {
 
   """Your username"""
   username: String
+  usageFirstname: String
+  usageLastname: String
 
   """Your firstname"""
   firstname: String
@@ -24115,6 +24296,86 @@ type UpdateVotesVisibilityPayload {
   clientMutationId: String
 }
 
+"""Requests an optional usual first name"""
+type UsageFirstnameRequirement implements Node & Requirement {
+  """The ID of an object"""
+  id: ID!
+
+  """
+  Whether missing information can be skipped without blocking participation.
+  """
+  optional: Boolean!
+
+  """Whether the viewer supplied or explicitly skipped this information."""
+  viewerHasAnswered: Boolean!
+
+  """
+  Whether the participant supplied or explicitly skipped this information.
+  """
+  participantHasAnswered(token: String): Boolean!
+
+  """Does the viewer meets the requirement ?"""
+  viewerMeetsTheRequirement: Boolean!
+
+  """Does the participant meets the requirement ?"""
+  participantMeetsTheRequirement(
+    """The token associated to the Participant."""
+    token: String
+  ): Boolean!
+
+  """The requirement type sent to the api."""
+  type: RequirementType!
+
+  """The usual first name of the viewer."""
+  viewerValue: String
+
+  """The usual first name of the participant."""
+  participantValue(
+    """The token associated to the Participant."""
+    token: String
+  ): String
+}
+
+"""Requests an optional usual last name"""
+type UsageLastnameRequirement implements Node & Requirement {
+  """The ID of an object"""
+  id: ID!
+
+  """
+  Whether missing information can be skipped without blocking participation.
+  """
+  optional: Boolean!
+
+  """Whether the viewer supplied or explicitly skipped this information."""
+  viewerHasAnswered: Boolean!
+
+  """
+  Whether the participant supplied or explicitly skipped this information.
+  """
+  participantHasAnswered(token: String): Boolean!
+
+  """Does the viewer meets the requirement ?"""
+  viewerMeetsTheRequirement: Boolean!
+
+  """Does the participant meets the requirement ?"""
+  participantMeetsTheRequirement(
+    """The token associated to the Participant."""
+    token: String
+  ): Boolean!
+
+  """The requirement type sent to the api."""
+  type: RequirementType!
+
+  """The usual last name of the viewer."""
+  viewerValue: String
+
+  """The usual last name of the participant."""
+  participantValue(
+    """The token associated to the Participant."""
+    token: String
+  ): String
+}
+
 """A user is an individual's account."""
 type User implements Node & UniformResourceLocatable & ProjectOwner & PostOwner & QuestionnaireOwner & EventOwner & ProposalFormOwner & MailingListOwner & EmailingCampaignOwner & UserIdentificationCodeListOwner & Contributor & ConsultationOwner & Author {
   """Expose Primary Key, do not use it, except for testing purpose."""
@@ -24442,6 +24703,8 @@ type User implements Node & UniformResourceLocatable & ProjectOwner & PostOwner 
   phoneConfirmed: Boolean!
   phoneConfirmationSentAt: DateTime
   gender: GenderValue
+  usageFirstname: String
+  usageLastname: String
   firstname: String
   lastname: String
   dateOfBirth: DateTime
@@ -25833,6 +26096,19 @@ enum YesNoPairedVoteValue {
 type ZipCodeRequirement implements Node & Requirement {
   """The ID of an object"""
   id: ID!
+
+  """
+  Whether missing information can be skipped without blocking participation.
+  """
+  optional: Boolean!
+
+  """Whether the viewer supplied or explicitly skipped this information."""
+  viewerHasAnswered: Boolean!
+
+  """
+  Whether the participant supplied or explicitly skipped this information.
+  """
+  participantHasAnswered(token: String): Boolean!
 
   """Does the viewer meets the requirement ?"""
   viewerMeetsTheRequirement: Boolean!

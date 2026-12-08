@@ -1,3 +1,4 @@
+import { formatRequirementMessage } from '@shared/utils/requirementsMessages'
 import { FieldInput, FormControl } from '@cap-collectif/form'
 import { Accordion, Box, Button, CapUIAccordionColor, CapUIFontSize, Flex, FormLabel, Text } from '@cap-collectif/ui'
 import TextEditor from '@components/BackOffice/Form/TextEditor/TextEditor'
@@ -505,13 +506,15 @@ const SelectStepForm: React.FC<SelectStepFormProps> = ({ stepId, setHelpMessage 
               )}
               {step.subType === 'VOTE' && (
                 <Accordion.Item
-                  id={intl.formatMessage({ id: 'required-infos-to-participate' })}
+                  id={formatRequirementMessage(intl, 'admin.requirements.requested-information')}
                   onMouseEnter={() => {
                     setHelpMessage('step.create.requirements.helpText')
                   }}
                   onMouseLeave={() => setHelpMessage(null)}
                 >
-                  <Accordion.Button>{intl.formatMessage({ id: 'required-infos-to-participate' })}</Accordion.Button>
+                  <Accordion.Button>
+                    {formatRequirementMessage(intl, 'admin.requirements.requested-information')}
+                  </Accordion.Button>
                   <Accordion.Panel>
                     <React.Suspense fallback={<RequirementsTabsSkeleton />}>
                       <ProposalStepRequirementsTabs

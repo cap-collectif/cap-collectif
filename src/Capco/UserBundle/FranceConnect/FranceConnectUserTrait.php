@@ -7,7 +7,24 @@ trait FranceConnectUserTrait
     protected ?string $franceConnectId = null;
     protected ?string $franceConnectAccessToken = null;
     protected ?string $franceConnectIdToken = null;
+
+    /** @var null|list<string> */
+    protected ?array $franceConnectData = null;
     protected bool $isFranceConnectAccount = false;
+
+    /** @return list<string> */
+    public function getFranceConnectData(): array
+    {
+        return $this->franceConnectData ?? [];
+    }
+
+    /** @param null|list<string> $franceConnectData */
+    public function setFranceConnectData(?array $franceConnectData): self
+    {
+        $this->franceConnectData = $franceConnectData;
+
+        return $this;
+    }
 
     public function setFranceConnectId(?string $franceConnectId = null): self
     {

@@ -3,6 +3,7 @@ import * as React from 'react'
 type Props = {
   children: React.ReactNode
   value: {
+    optionalRequirements?: ReadonlyArray<{ id: string; __typename: string }>
     contributionUrl: string
     giveUpUrl: string
     logo: {
@@ -23,6 +24,7 @@ type Props = {
 }
 
 type Context = {
+  optionalRequirements?: ReadonlyArray<{ id: string; __typename: string }>
   contributionUrl: string
   giveUpUrl: string
   logo: {

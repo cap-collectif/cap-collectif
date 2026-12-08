@@ -20,7 +20,7 @@ class ParticipantExporter
     public const CSV_DELIMITER = ';';
     protected bool $hasParticipants = false;
     protected SymfonyStyle $style;
-    protected ?string $delimiter = self::CSV_DELIMITER;
+    protected string $delimiter = self::CSV_DELIMITER;
     protected ?AbstractStep $step = null;
 
     public function __construct(

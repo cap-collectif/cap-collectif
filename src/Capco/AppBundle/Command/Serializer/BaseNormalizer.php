@@ -2,6 +2,7 @@
 
 namespace Capco\AppBundle\Command\Serializer;
 
+use Capco\AppBundle\Enum\ExportHeaders;
 use Capco\AppBundle\Enum\ExportVariantsEnum;
 use Capco\AppBundle\Enum\ForOrAgainstType;
 use Capco\AppBundle\Enum\ProposalPublicationStatus;
@@ -360,6 +361,19 @@ abstract class BaseNormalizer
         }
 
         return $context[self::EXPORT_VARIANT];
+    }
+
+    public function hasUsageNameHeaders(string $path, string $delimiter): bool
+    {
+        if (!is_readable($path)) {
+            return false;
+        }
+
+        $header = (new \SplFileObject($path))->fgetcsv($delimiter, '"', '');
+
+        return \is_array($header)
+            && \in_array($this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_USAGE_FIRSTNAME), $header, true)
+            && \in_array($this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_USAGE_LASTNAME), $header, true);
     }
 
     protected function getReadableBoolean(bool $value): string

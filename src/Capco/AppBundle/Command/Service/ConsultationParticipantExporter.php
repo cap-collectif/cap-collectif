@@ -80,7 +80,8 @@ class ConsultationParticipantExporter extends ParticipantExporter
      */
     private function shouldExport(array $paths, array $participantsIds): bool
     {
-        if (!file_exists($paths[ExportVariantsEnum::SIMPLIFIED->value]) || !file_exists($paths[ExportVariantsEnum::FULL->value])) {
+        if (!$this->participantNormalizer->hasUsageNameHeaders($paths[ExportVariantsEnum::SIMPLIFIED->value], $this->delimiter)
+            || !$this->participantNormalizer->hasUsageNameHeaders($paths[ExportVariantsEnum::FULL->value], $this->delimiter)) {
             return true;
         }
 

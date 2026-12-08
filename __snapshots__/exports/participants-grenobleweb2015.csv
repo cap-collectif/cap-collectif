@@ -1,2 +1,2 @@
-﻿user_email,user_firstname,user_lastname,user_privateRegistration
-xlacot@cap-collectif.com,Xavier,Lacot,no
+﻿user_email,user_firstname,user_lastname,"Prénom d’usage","Nom d’usage",user_privateRegistration
+xlacot@cap-collectif.com,Xavier,Lacot,,,no

@@ -121,6 +121,8 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
         $user->{$setterId}($response->getUsername());
         $user->{$setterToken}($accessToken);
         if ('franceconnect' === $service && $user instanceof User) {
+            $fcConfig = $this->franceConnectSSOConfigurationRepository->find('franceConnect');
+            $this->mapFranceConnectData($user, $response, $fcConfig->getAllowedData());
             $idToken = $response->getOAuthToken()->getRawToken()['id_token'] ?? null;
             $user->setFranceConnectIdToken($idToken);
             $request = $this->requestStack->getCurrentRequest();
@@ -168,23 +170,23 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
         array $allowedData
     ): User {
         $userInfoData = $userResponse->getData();
-        $firstName = ucfirst(strtolower((string) $userInfoData['given_name']));
-        if (!empty($allowedData['given_name'])) {
-            $user->setFirstName($firstName);
-        }
-        if (!empty($allowedData['family_name'])) {
-            $user->setLastName($userInfoData['family_name']);
+        $firstName = (string) ($userInfoData['given_name'] ?? '');
+        $imported = $user->getFranceConnectData();
+        foreach (['given_name' => 'setFirstname', 'family_name' => 'setLastname', 'preferred_username' => 'setUsageLastname'] as $claim => $setter) {
+            if (!empty($allowedData[$claim]) && isset($userInfoData[$claim]) && \is_string($userInfoData[$claim]) && '' !== $userInfoData[$claim]) {
+                $user->{$setter}($userInfoData[$claim]);
+                $imported[] = $claim;
+            }
         }
 
-        if (!empty($allowedData['birthdate'])) {
-            $birthday = (null !== $userInfoData['birthdate'])
-                ? \DateTime::createFromFormat('Y-m-d', $userInfoData['birthdate'])
-                : null;
-            if ($birthday) {
-                $birthday->setTime(0, 0);
+        if (!empty($allowedData['birthdate']) && !empty($userInfoData['birthdate'])) {
+            $birthday = \DateTime::createFromFormat('!Y-m-d', $userInfoData['birthdate']);
+            if ($birthday && $birthday->format('Y-m-d') === $userInfoData['birthdate']) {
+                $user->setDateOfBirth($birthday);
+                $imported[] = 'birthdate';
             }
-            $user->setDateOfBirth($birthday);
         }
+        $user->setFranceConnectData(array_values(array_unique($imported)));
         if (!empty($allowedData['birthplace'])) {
             if (!empty($userInfoData['birthplace'])) {
                 $user->setBirthPlace($userInfoData['birthplace']);
@@ -351,12 +353,8 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
             }
         }
         if ('franceconnect' === $serviceName) {
-            if ($this->isNewUser || !$user->getFranceConnectId()) {
-                $fcConfig = $this->franceConnectSSOConfigurationRepository->find('franceConnect');
-
-                // in next time, we can associate franceConnect after manually create account, so we have to dissociate if it's a new account or not
-                $user = $this->mapFranceConnectData($user, $response, $fcConfig->getAllowedData());
-            }
+            $fcConfig = $this->franceConnectSSOConfigurationRepository->find('franceConnect');
+            $user = $this->mapFranceConnectData($user, $response, $fcConfig->getAllowedData());
             $idToken = $response->getOAuthToken()->getRawToken()['id_token'] ?? null;
             $user->setFranceConnectIdToken($idToken);
             $request = $this->requestStack->getCurrentRequest();

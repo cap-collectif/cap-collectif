@@ -3,6 +3,7 @@
 namespace Capco\AppBundle\Command\Serializer;
 
 use Capco\AppBundle\Entity\UserGroup;
+use Capco\AppBundle\Enum\ExportHeaders;
 use Capco\AppBundle\GraphQL\Resolver\User\UserRolesTextResolver;
 use Capco\UserBundle\Entity\User;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
@@ -55,6 +56,8 @@ class UserNormalizer extends BaseNormalizer implements NormalizerInterface
             self::EXPORT_PARTICIPANT_GENDER => $object->getGender(),
             self::EXPORT_PARTICIPANT_FIRSTNAME => $object->getFirstName(),
             self::EXPORT_PARTICIPANT_LASTNAME => $object->getLastName(),
+            ExportHeaders::EXPORT_PARTICIPANT_USAGE_FIRSTNAME => $object->getUsageFirstname(),
+            ExportHeaders::EXPORT_PARTICIPANT_USAGE_LASTNAME => $object->getUsageLastname(),
             self::EXPORT_PARTICIPANT_DATE_OF_BIRTH => $this->getNullableDatetime($object->getDateOfBirth()),
             self::EXPORT_PARTICIPANT_WEBSITE_URL => $object->getWebsiteUrl(),
             self::EXPORT_PARTICIPANT_BIOGRAPHY => $object->getBiography(),

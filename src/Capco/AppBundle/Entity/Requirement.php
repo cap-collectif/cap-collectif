@@ -13,6 +13,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * @ORM\Table(name="requirement")
  *
  * @ORM\Entity(repositoryClass="Capco\AppBundle\Repository\RequirementRepository")
+ *
+ * @Assert\Expression("!this.isOptional() or this.canBeOptional()", message="This information cannot be optional.")
  */
 class Requirement implements EntityInterface
 {
@@ -21,6 +23,8 @@ class Requirement implements EntityInterface
 
     public const CHECKBOX = 'CHECKBOX';
     public const FIRSTNAME = 'FIRSTNAME';
+    public const USAGE_FIRSTNAME = 'USAGE_FIRSTNAME';
+    public const USAGE_LASTNAME = 'USAGE_LASTNAME';
     public const LASTNAME = 'LASTNAME';
     public const PHONE = 'PHONE';
     public const DATE_OF_BIRTH = 'DATE_OF_BIRTH';
@@ -38,6 +42,8 @@ class Requirement implements EntityInterface
         self::EMAIL_VERIFIED,
         self::CHECKBOX,
         self::FIRSTNAME,
+        self::USAGE_FIRSTNAME,
+        self::USAGE_LASTNAME,
         self::LASTNAME,
         self::PHONE,
         self::DATE_OF_BIRTH,
@@ -88,6 +94,33 @@ class Requirement implements EntityInterface
      */
     private AbstractStep $step;
 
+    /**
+     * @ORM\Column(name="optional", type="boolean", options={"default": false})
+     */
+    private bool $optional = false;
+
+    public function isOptional(): bool
+    {
+        return $this->optional || $this->isUsageName();
+    }
+
+    public function setOptional(bool $optional): self
+    {
+        $this->optional = $optional;
+
+        return $this;
+    }
+
+    public function canBeOptional(): bool
+    {
+        return \in_array($this->type, [self::FIRSTNAME, self::LASTNAME, self::DATE_OF_BIRTH, self::POSTAL_ADDRESS, self::ZIP_CODE, self::CHECKBOX, self::USAGE_FIRSTNAME, self::USAGE_LASTNAME], true);
+    }
+
+    public function isUsageName(): bool
+    {
+        return \in_array($this->type, [self::USAGE_FIRSTNAME, self::USAGE_LASTNAME], true);
+    }
+
     public function getType(): string
     {
         return $this->type;
@@ -122,5 +155,13 @@ class Requirement implements EntityInterface
         $this->label = $label;
 
         return $this;
+    }
+
+    public function getOptionalSkipKey(): string
+    {
+        return match ($this->type) {
+            self::CHECKBOX => self::CHECKBOX . ':' . $this->id,
+            default => $this->type,
+        };
     }
 }

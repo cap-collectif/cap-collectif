@@ -6,6 +6,7 @@ use Capco\AppBundle\Entity\Requirement;
 use Capco\AppBundle\Enum\FranceConnectAllowedData;
 use Capco\AppBundle\GraphQL\Resolver\SSO\FranceConnectAllowedDataResolver;
 use Capco\AppBundle\Toggle\Manager;
+use Capco\UserBundle\Entity\User;
 use Overblog\GraphQLBundle\Definition\Resolver\QueryInterface;
 
 class RequirementIsCollectedByFranceConnectResolver implements QueryInterface
@@ -22,7 +23,7 @@ class RequirementIsCollectedByFranceConnectResolver implements QueryInterface
         private readonly FranceConnectAllowedDataResolver $franceConnectAllowedDataResolver
     ) {}
 
-    public function __invoke(Requirement $requirement): bool
+    public function __invoke(Requirement $requirement, ?User $viewer = null): bool
     {
         if (!$this->manager->isActive(Manager::login_franceconnect)) {
             return false;
@@ -43,6 +44,21 @@ class RequirementIsCollectedByFranceConnectResolver implements QueryInterface
             }
         }
 
-        return \in_array($requirementType, $collectedDataFormatted);
+        $configured = \in_array($requirementType, $collectedDataFormatted, true);
+        if (!$viewer) {
+            return $configured;
+        }
+
+        $claim = strtolower((string) array_search($requirementType, self::MAP, true));
+
+        return $configured && null !== $viewer->getFranceConnectId()
+            && \in_array($claim, $viewer->getFranceConnectData(), true)
+            && match ($requirementType) {
+                Requirement::FIRSTNAME => (bool) $viewer->getFirstname(),
+                Requirement::LASTNAME => (bool) $viewer->getLastname(),
+                Requirement::DATE_OF_BIRTH => null !== $viewer->getDateOfBirth(),
+                Requirement::EMAIL_VERIFIED => (bool) $viewer->getEmail(),
+                default => false,
+            };
     }
 }

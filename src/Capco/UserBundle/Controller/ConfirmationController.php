@@ -6,6 +6,7 @@ use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Entity\Steps\AbstractStep;
 use Capco\AppBundle\Filter\ContributionCompletionStatusFilter;
 use Capco\AppBundle\GraphQL\Resolver\Step\StepUrlResolver;
+use Capco\AppBundle\Helper\SkippedOptionalRequirementsHelper;
 use Capco\AppBundle\Mailer\SendInBlue\SendInBluePublisher;
 use Capco\AppBundle\Manager\ContributionManager;
 use Capco\AppBundle\Repository\AbstractStepRepository;
@@ -289,8 +290,7 @@ class ConfirmationController extends Controller
                 }
             }
 
-            $this->em->remove($participant);
-            $this->em->flush();
+            SkippedOptionalRequirementsHelper::flush($this->em, $existingParticipant, $participant, removeSource: true);
 
             return $response;
         }

@@ -68,6 +68,8 @@ class AnonymousArgumentNormalizerTest extends TestCase
             'export_participant_type' => null,
             'export_participant_firstname' => null,
             'export_participant_lastname' => null,
+            'global.export.usage-first-name' => null,
+            'global.export.usage-last-name' => null,
             'export_participant_date_of_birth' => null,
             'export_participant_postal_address' => null,
             'export_participant_zip_code' => null,

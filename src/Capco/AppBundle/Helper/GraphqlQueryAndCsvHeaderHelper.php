@@ -2,6 +2,8 @@
 
 namespace Capco\AppBundle\Helper;
 
+use Capco\AppBundle\Enum\ExportHeaders;
+
 class GraphqlQueryAndCsvHeaderHelper
 {
     final public const CONTRIBUTOR_FRAGMENT = '
@@ -64,6 +66,8 @@ class GraphqlQueryAndCsvHeaderHelper
         'user_city',
         'user_firstname',
         'user_lastname',
+        ExportHeaders::USAGE_FIRSTNAME_LABEL,
+        ExportHeaders::USAGE_LASTNAME_LABEL,
         'user_dateOfBirth',
         'user_postalAddress',
         'user_isFranceConnectAssociated',

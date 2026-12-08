@@ -250,7 +250,7 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         $this->completeLogin('franceconnect');
 
         $account = $this->providerAccount('franceConnectId');
-        self::assertSame('Toto', $account->getFirstName());
+        self::assertSame('tOTO', $account->getFirstName());
         self::assertSame('ala', $account->getLastName());
         self::assertSame($existing ? 'Local profile' : ($preferredUsername ?? 'tOTO ala'), $account->getUsername());
         self::assertSame('m', $account->getGender());
@@ -406,9 +406,16 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         $mapped = self::getContainer()->get(OauthUserProvider::class)->mapFranceConnectData($user, $response, ['given_name' => true, 'family_name' => true, 'birthdate' => !$existing, 'gender' => true, 'email' => true, 'preferred_username' => $preferredUsername]);
 
         self::assertSame($user, $mapped);
-        self::assertSame('Toto', $user->getFirstName());
+        self::assertSame('tOTO', $user->getFirstName());
         self::assertSame('ala', $user->getLastName());
-        self::assertSame($existing ? 'Local profile' : ($preferredUsername ? 'provider_username' : 'ala Toto'), $user->getUsername());
+        self::assertSame($existing ? 'Local profile' : ($preferredUsername ? 'provider_username' : 'ala tOTO'), $user->getUsername());
+        self::assertSame($preferredUsername ? 'provider_username' : null, $user->getUsageLastname());
+        self::assertNull($user->getUsageFirstname());
+        self::assertSame(match (true) {
+            $existing => ['given_name', 'family_name', 'preferred_username'],
+            $preferredUsername => ['given_name', 'family_name', 'preferred_username', 'birthdate'],
+            default => ['given_name', 'family_name', 'birthdate'],
+        }, $user->getFranceConnectData());
         self::assertSame($existing ? 'local@example.test' : 'provider@example.test', $user->getEmail());
         self::assertSame('m', $user->getGender());
         self::assertSame($existing ? '1990-10-10' : '1992-12-12', $user->getDateOfBirth()?->format('Y-m-d'));
@@ -464,7 +471,7 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         self::assertSame($email, $account->getEmail());
         self::assertNull($account->getFranceConnectId());
         self::assertNull($account->getFranceConnectAccessToken());
-        self::assertSame('Jean jacques', $account->getFirstName());
+        self::assertSame('Jean Jacques', $account->getFirstName());
         self::assertSame('GoldMan', $account->getLastName());
     }
 

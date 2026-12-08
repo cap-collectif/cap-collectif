@@ -2,11 +2,14 @@
 
 namespace Capco\AppBundle\GraphQL\Mutation;
 
+use Capco\AppBundle\Entity\Requirement;
 use Capco\AppBundle\Entity\UserRequirement;
+use Capco\AppBundle\GraphQL\Resolver\Requirement\RequirementViewerValueResolver;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
+use Capco\AppBundle\Helper\SkippedOptionalRequirementsHelper;
 use Capco\AppBundle\Repository\RequirementRepository;
-use Capco\AppBundle\Repository\UserRequirementRepository;
 use Capco\UserBundle\Entity\User;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
@@ -21,8 +24,8 @@ class UpdateRequirementMutation implements MutationInterface
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly RequirementRepository $requirementRepository,
-        private readonly UserRequirementRepository $userRequirementRepository,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly RequirementViewerValueResolver $valueResolver
     ) {}
 
     public function __invoke(Argument $input, User $user): array
@@ -30,37 +33,49 @@ class UpdateRequirementMutation implements MutationInterface
         $this->formatInput($input);
         $values = $input->offsetGet('values');
 
-        $requirements = [];
-        foreach ($values as $valueInput) {
-            $value = $valueInput['value'];
-            $requirementId = $valueInput['requirementId'];
+        $requirements = SkippedOptionalRequirementsHelper::flush($this->em, $user, beforeFlush: function () use ($values, $user): array {
+            $requirements = [];
+            $answers = [];
+            foreach ($values as $valueInput) {
+                $value = $valueInput['value'];
+                $requirementId = $valueInput['requirementId'];
 
-            $requirementId = GlobalId::fromGlobalId($requirementId)['id'];
-            $requirement = $this->requirementRepository->find($requirementId);
+                $requirementId = GlobalId::fromGlobalId($requirementId)['id'];
+                $requirement = $this->requirementRepository->find($requirementId);
 
-            if (!$requirement) {
-                $error = sprintf('Unknown requirement with id "%s"', $requirementId);
-                $this->logger->error($error);
+                if (!$requirement instanceof Requirement) {
+                    $error = sprintf('Unknown requirement with id "%s"', $requirementId);
+                    $this->logger->error($error);
 
-                throw new UserError($error);
+                    throw new UserError($error);
+                }
+
+                $requirements[] = $requirement;
+
+                $userRequirement = $answers[$requirement->getId()] ?? $this->em->find(
+                    UserRequirement::class,
+                    ['requirement' => $requirement->getId(), 'user' => $user->getId()],
+                    LockMode::PESSIMISTIC_WRITE
+                );
+
+                if (!$userRequirement) {
+                    $userRequirement = new UserRequirement($user, $requirement, $value);
+                    $this->em->persist($userRequirement);
+                } else {
+                    $userRequirement->setValue($value);
+                }
+                $answers[$requirement->getId()] = $userRequirement;
+
+                if ($requirement->isOptional() && !$value) {
+                    $currentValue = $this->valueResolver->__invoke($requirement, $user);
+                    if (null === $currentValue || false === $currentValue || '' === $currentValue) {
+                        $user->skipOptionalRequirement($requirement->getOptionalSkipKey());
+                    }
+                }
             }
 
-            $requirements[] = $requirement;
-
-            $userRequirement = $this->userRequirementRepository->findOneBy([
-                'requirement' => $requirement,
-                'user' => $user,
-            ]);
-
-            if (!$userRequirement) {
-                $userRequirement = new UserRequirement($user, $requirement, $value);
-                $this->em->persist($userRequirement);
-            } else {
-                $userRequirement->setValue($value);
-            }
-        }
-
-        $this->em->flush();
+            return $requirements;
+        });
 
         return ['requirements' => $requirements, 'viewer' => $user];
     }

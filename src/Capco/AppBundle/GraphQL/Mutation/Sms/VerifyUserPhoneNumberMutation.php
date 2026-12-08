@@ -8,6 +8,7 @@ use Capco\AppBundle\Enum\VerifySMSErrorCode;
 use Capco\AppBundle\Fetcher\SmsProviderFetcher;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\Helper\Interfaces\SmsProviderInterface;
+use Capco\AppBundle\Helper\SkippedOptionalRequirementsHelper;
 use Capco\AppBundle\Repository\UserPhoneVerificationSmsRepository;
 use Capco\AppBundle\Service\ParticipationWorkflow\PhoneContributorResolver;
 use Capco\AppBundle\Service\ParticipationWorkflow\ProposalReconcillier;
@@ -87,7 +88,7 @@ class VerifyUserPhoneNumberMutation implements MutationInterface
             $this->proposalReconcillier->reconcile($matchingParticipant, $viewer);
             $this->votesReconcilier->reconcile($matchingParticipant, $viewer);
             $this->vocalContributionReconcilier->reconcile($matchingParticipant, $viewer);
-            $this->em->remove($matchingParticipant);
+            SkippedOptionalRequirementsHelper::flush($this->em, $viewer, $matchingParticipant, removeSource: true);
             $reconciliationMode = PhoneReconciliationMode::PARTICIPANT_MERGED;
         }
 

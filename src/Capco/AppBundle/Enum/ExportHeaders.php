@@ -13,6 +13,10 @@ class ExportHeaders
     public const EXPORT_PARTICIPANT_TYPE = 'export_participant_type';
     public const EXPORT_PARTICIPANT_FIRSTNAME = 'export_participant_firstname';
     public const EXPORT_PARTICIPANT_LASTNAME = 'export_participant_lastname';
+    public const EXPORT_PARTICIPANT_USAGE_FIRSTNAME = 'global.export.usage-first-name';
+    public const EXPORT_PARTICIPANT_USAGE_LASTNAME = 'global.export.usage-last-name';
+    public const USAGE_FIRSTNAME_LABEL = 'Prénom d’usage';
+    public const USAGE_LASTNAME_LABEL = 'Nom d’usage';
     public const EXPORT_PARTICIPANT_DATE_OF_BIRTH = 'export_participant_date_of_birth';
     public const EXPORT_PARTICIPANT_POSTAL_ADDRESS = 'export_participant_postal_address';
     public const EXPORT_PARTICIPANT_ZIP_CODE = 'export_participant_zip_code';

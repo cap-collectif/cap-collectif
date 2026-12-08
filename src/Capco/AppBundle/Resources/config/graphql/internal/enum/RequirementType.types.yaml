@@ -6,6 +6,12 @@ RequirementType:
             CHECKBOX:
                 value: !php/const Capco\AppBundle\Entity\Requirement::CHECKBOX
                 description: 'The requirement is a checkbox'
+            USAGE_FIRSTNAME:
+                value: !php/const Capco\AppBundle\Entity\Requirement::USAGE_FIRSTNAME
+                description: 'An optional usage first name'
+            USAGE_LASTNAME:
+                value: !php/const Capco\AppBundle\Entity\Requirement::USAGE_LASTNAME
+                description: 'An optional usage surname'
             FIRSTNAME:
                 value: !php/const Capco\AppBundle\Entity\Requirement::FIRSTNAME
                 description: 'The requirement is a firstname'

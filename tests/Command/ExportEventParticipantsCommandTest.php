@@ -42,8 +42,8 @@ class ExportEventParticipantsCommandTest extends DatabaseCommandTestCase
         self::assertSame(['participants-grenobleweb2015.csv'], array_values(array_diff($files, ['.', '..'])));
         $csv = file_get_contents($directory . '/participants-grenobleweb2015.csv');
         \assert(false !== $csv);
-        self::assertStringContainsString('user_email,user_firstname,user_lastname,user_privateRegistration', $csv);
-        self::assertStringContainsString('xlacot@cap-collectif.com,Xavier,Lacot,no', $csv);
+        self::assertStringContainsString('user_email,user_firstname,user_lastname,"Prénom d’usage","Nom d’usage",user_privateRegistration', $csv);
+        self::assertStringContainsString('xlacot@cap-collectif.com,Xavier,Lacot,,,no', $csv);
     }
 
     public function testUnknownEventDoesNotExportOtherEvents(): void

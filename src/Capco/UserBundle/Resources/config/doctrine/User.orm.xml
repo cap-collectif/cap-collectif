@@ -53,6 +53,10 @@
         <field name="openId"            column="openid_id"           type="string" nullable="true" unique="true" length="512"/>
         <field name="openIdSessionsId" column="openid_sessions_id" type="array" nullable="true" length="512"/>
 
+        <field name="usageFirstname" column="usage_firstname" type="string" length="255" nullable="true" />
+        <field name="usageLastname" column="usage_lastname" type="string" length="255" nullable="true" />
+
+        <field name="franceConnectData" column="france_connect_data" type="json" nullable="true" />
         <field name="franceConnectId" column="france_connect_id" type="string" length="255" nullable="true" unique="true"/>
         <field name="franceConnectAccessToken" column="france_connect_access_token" type="string" length="255" nullable="true" />
         <field name="franceConnectIdToken" column="france_connect_id_token" type="string" length="700" nullable="true" />
@@ -88,6 +92,7 @@
 
         <!-- Profile fields -->
         <field name="dateOfBirth" type="datetime" column="date_of_birth" nullable="true"/>
+        <field name="skippedOptionalRequirements" column="skipped_optional_requirements" type="json" nullable="true" />
         <field name="firstname" type="string" column="firstname" length="64" nullable="true"/>
         <field name="lastname" type="string" column="lastname" length="64" nullable="true"/>
         <field name="website" type="string" column="website" length="64" nullable="true"/>

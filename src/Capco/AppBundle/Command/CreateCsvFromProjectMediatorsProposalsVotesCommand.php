@@ -6,6 +6,7 @@ use Box\Spout\Common\Type;
 use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
 use Capco\AppBundle\Command\Utils\ExportUtils;
 use Capco\AppBundle\Entity\Project;
+use Capco\AppBundle\Enum\ExportHeaders;
 use Capco\AppBundle\EventListener\GraphQlAclListener;
 use Capco\AppBundle\GraphQL\ConnectionTraversor;
 use Capco\AppBundle\GraphQL\Resolver\Proposal\ProposalUrlResolver;
@@ -116,6 +117,8 @@ class CreateCsvFromProjectMediatorsProposalsVotesCommand extends BaseExportComma
             $orderedArray['voter_id'] = $projectMediatorsProposalsVote['participant_id'];
             $orderedArray['voter_lastname'] = $projectMediatorsProposalsVote['lastname'];
             $orderedArray['voter_firstname'] = $projectMediatorsProposalsVote['firstname'];
+            $orderedArray['voter_usage_firstname'] = $projectMediatorsProposalsVote['usage_firstname'];
+            $orderedArray['voter_usage_lastname'] = $projectMediatorsProposalsVote['usage_lastname'];
             $orderedArray['voter_date_of_birth'] = $projectMediatorsProposalsVote['date_of_birth'];
             $orderedArray['voter_address'] = $this->map->getReadableAddress($projectMediatorsProposalsVote['postal_address']);
             $orderedArray['voter_email'] = $projectMediatorsProposalsVote['email'];
@@ -158,6 +161,8 @@ class CreateCsvFromProjectMediatorsProposalsVotesCommand extends BaseExportComma
             'voter_id' => $this->translator->trans('export_voter_id'),
             'voter_lastname' => $this->translator->trans('export_voter_lastname'),
             'voter_firstname' => $this->translator->trans('export_voter_firstname'),
+            'voter_usage_firstname' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_USAGE_FIRSTNAME),
+            'voter_usage_lastname' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_USAGE_LASTNAME),
             'voter_date_of_birth' => $this->translator->trans('export_voter_date_of_birth'),
             'voter_address' => $this->translator->trans('export_voter_address'),
             'voter_email' => $this->translator->trans('export_voter_email'),

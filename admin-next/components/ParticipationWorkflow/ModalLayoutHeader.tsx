@@ -59,11 +59,13 @@ export const DefaultLayout: React.FC<HeaderProps> = ({
             mb={0}
             fontSize={CapUIFontSize.Headline}
           >
-            {isMobile
-              ? intl.formatMessage({ id: 'participation-workflow.validation' })
-              : intl.formatMessage({
-                  id: optional ? 'participation-workflow.not_required' : 'participation-workflow.requirements',
-                })}
+            {intl.formatMessage({
+              id: optional
+                ? 'participation-workflow.not_required'
+                : isMobile
+                ? 'participation-workflow.validation'
+                : 'participation-workflow.requirements',
+            })}
           </Heading>
           <Text display={['none', 'block']} fontSize={CapUIFontSize.BodyRegular} color="neutral-gray.700">
             {intl.formatMessage({ id: 'participation-workflow.validation' })}
@@ -112,11 +114,13 @@ export const HideBackArrowLayout: React.FC<HeaderProps> = ({ logo, isMobile, onC
             mb={0}
             fontSize={CapUIFontSize.Headline}
           >
-            {isMobile
-              ? intl.formatMessage({ id: 'participation-workflow.validation' })
-              : intl.formatMessage({
-                  id: optional ? 'participation-workflow.not_required' : 'participation-workflow.requirements',
-                })}
+            {intl.formatMessage({
+              id: optional
+                ? 'participation-workflow.not_required'
+                : isMobile
+                ? 'participation-workflow.validation'
+                : 'participation-workflow.requirements',
+            })}
           </Heading>
           <Text display={['none', 'block']} fontSize={CapUIFontSize.BodyRegular} color="neutral-gray.700">
             {intl.formatMessage({ id: 'participation-workflow.validation' })}

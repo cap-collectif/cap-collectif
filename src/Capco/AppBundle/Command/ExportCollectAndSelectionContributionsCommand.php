@@ -211,6 +211,8 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
         ExportHeaders::EXPORT_PARTICIPANT_TYPE,
         ExportHeaders::EXPORT_PARTICIPANT_FIRSTNAME,
         ExportHeaders::EXPORT_PARTICIPANT_LASTNAME,
+        ExportHeaders::EXPORT_PARTICIPANT_USAGE_FIRSTNAME,
+        ExportHeaders::EXPORT_PARTICIPANT_USAGE_LASTNAME,
         ExportHeaders::EXPORT_PARTICIPANT_DATE_OF_BIRTH,
         ExportHeaders::EXPORT_PARTICIPANT_POSTAL_ADDRESS,
         ExportHeaders::EXPORT_PARTICIPANT_ZIP_CODE,

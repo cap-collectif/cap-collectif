@@ -13,6 +13,7 @@ use Capco\AppBundle\Entity\Steps\ProposalStepInterface;
 use Capco\AppBundle\Entity\Steps\SelectionStep;
 use Capco\AppBundle\Filter\ContributionCompletionStatusFilter;
 use Capco\AppBundle\GraphQL\DataLoader\Proposal\ProposalVotesDataLoader;
+use Capco\AppBundle\Helper\SkippedOptionalRequirementsHelper;
 use Capco\AppBundle\Repository\CollectStepRepository;
 use Capco\AppBundle\Repository\ProposalCollectVoteRepository;
 use Capco\AppBundle\Repository\ProposalSelectionVoteRepository;
@@ -56,6 +57,8 @@ class VotesReconcilier extends ContributionsReconcilier
 
             $this->reconcileByStep($step, $participant, $contributorTarget);
         }
+
+        SkippedOptionalRequirementsHelper::flush($this->em, $contributorTarget, $participant);
     }
 
     public function reconcileByStep(ProposalStepInterface $step, Participant $participant, ContributorInterface $contributorTarget): void

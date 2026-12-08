@@ -16,6 +16,7 @@ export type RequirementNode = {
   readonly id: string
   readonly __typename: string
   readonly ' $fragmentRefs': FragmentRefs<'RequirementItem_requirement'>
+  readonly optional: boolean
   readonly label?: string | undefined
 }
 
@@ -25,6 +26,9 @@ export type ToggleRequirement = {
   isChecked: boolean
   disabled: boolean
   isCollectedByFranceConnect?: boolean
+  optional?: boolean
+  usageNameEnabled?: boolean
+  usageNameRequirementId?: string
 }
 
 const REQUIREMENT_STEP_FRAGMENT = graphql`
@@ -34,6 +38,7 @@ const REQUIREMENT_STEP_FRAGMENT = graphql`
       edges {
         node {
           id
+          optional
           __typename
           ... on CheckboxRequirement {
             label
@@ -75,6 +80,8 @@ export type RequirementTypeName =
   | 'ConsentPrivacyPolicyRequirement'
 
 export type RequirementApiTypeName =
+  | 'USAGE_FIRSTNAME'
+  | 'USAGE_LASTNAME'
   | 'FIRSTNAME'
   | 'LASTNAME'
   | 'PHONE'
@@ -90,7 +97,11 @@ export type RequirementApiTypeName =
   | 'CONSENT_PRIVACY_POLICY'
 
 export type Requirement = {
+  isCollectedByFranceConnect?: boolean
   isChecked?: boolean
+  optional?: boolean
+  usageNameEnabled?: boolean
+  usageNameRequirementId?: string
   id: string
   label: string | undefined
   typename: RequirementApiTypeName
@@ -105,11 +116,11 @@ export const config: Record<
   }
 > = {
   FirstnameRequirement: {
-    title: 'form.label_firstname',
+    title: 'global.requirements.first-names',
     apiTypename: 'FIRSTNAME',
   },
   LastnameRequirement: {
-    title: 'global.name',
+    title: 'global.requirements.family-name',
     apiTypename: 'LASTNAME',
   },
   PhoneRequirement: {
@@ -160,7 +171,11 @@ export type RequirementsFormValues = {
   requirements: Array<Requirement>
 }
 
-export const getRequirementsInput = <FormValues extends RequirementsFormValues>(values: FormValues) => {
+export const getRequirementsInput = <FormValues extends RequirementsFormValues>(
+  values: FormValues,
+  allowOptional = true,
+) => {
+  const franceConnectEnabled = values.requirements.some(r => r.typename === 'FRANCE_CONNECT' && r.isChecked)
   return {
     requirementsReason: values.requirementsReason,
     requirements: values.requirements
@@ -168,14 +183,57 @@ export const getRequirementsInput = <FormValues extends RequirementsFormValues>(
         if (requirement?.typename === 'CHECKBOX') {
           return !!requirement.label
         }
-        return requirement.isChecked
+        return requirement.isChecked || (franceConnectEnabled && requirement.isCollectedByFranceConnect)
       })
-      .map(requirement => ({ id: requirement.id, label: requirement.label, type: requirement.typename })),
+      .flatMap(requirement => {
+        const parent = {
+          id: requirement.id,
+          label: requirement.label,
+          type: requirement.typename,
+          optional:
+            !allowOptional || (franceConnectEnabled && requirement.isCollectedByFranceConnect)
+              ? false
+              : requirement.optional ?? false,
+        }
+        if (
+          !allowOptional ||
+          !requirement.usageNameEnabled ||
+          !['FIRSTNAME', 'LASTNAME'].includes(requirement.typename)
+        )
+          return [parent]
+        return [
+          parent,
+          {
+            id: requirement.usageNameRequirementId,
+            label: '',
+            type: requirement.typename === 'FIRSTNAME' ? ('USAGE_FIRSTNAME' as const) : ('USAGE_LASTNAME' as const),
+            optional: true,
+          },
+        ]
+      }),
   }
 }
 
 const getToggleRequirements = (step: KeyTypeData<Requirements_requirementStep$key>) => {
-  const allRequirements = step.allRequirements.edges.map(edge => edge.node)
+  const order: RequirementTypeName[] = [
+    'FirstnameRequirement',
+    'LastnameRequirement',
+    'DateOfBirthRequirement',
+    'PostalAddressRequirement',
+    'ZipCodeRequirement',
+    'EmailVerifiedRequirement',
+    'PhoneRequirement',
+    'PhoneVerifiedRequirement',
+    'IdentificationCodeRequirement',
+    'FranceConnectRequirement',
+    'SSORequirement',
+    'ConsentPrivacyPolicyRequirement',
+  ]
+  const allRequirements = step.allRequirements.edges
+    .map(edge => edge.node)
+    .sort(
+      (a, b) => order.indexOf(a.__typename as RequirementTypeName) - order.indexOf(b.__typename as RequirementTypeName),
+    )
 
   const stepRequirements =
     step?.requirements?.edges?.map(edge => edge?.node).filter((node): node is RequirementNode => !!node) ?? []
@@ -183,11 +241,23 @@ const getToggleRequirements = (step: KeyTypeData<Requirements_requirementStep$ke
   const toggleRequirements: Array<ToggleRequirement> = allRequirements.map(requirement => {
     const typename = requirement.__typename
     const stepRequirement = stepRequirements.find(requirement => requirement.__typename === typename)
+    const usageRequirement = stepRequirements.find(
+      r =>
+        r.__typename ===
+        (typename === 'FirstnameRequirement'
+          ? 'UsageFirstnameRequirement'
+          : typename === 'LastnameRequirement'
+          ? 'UsageLastnameRequirement'
+          : ''),
+    )
     return {
+      usageNameEnabled: !!usageRequirement,
+      usageNameRequirementId: usageRequirement?.id,
       id: stepRequirement?.id ?? null,
       typename: typename as RequirementTypeName,
       isChecked: typename === 'ConsentPrivacyPolicyRequirement' ? true : !!stepRequirement,
       disabled: false,
+      optional: stepRequirement?.optional ?? false,
       isCollectedByFranceConnect: requirement?.isCollectedByFranceConnect ?? false,
     }
   })
@@ -202,11 +272,12 @@ export const getDefaultRequirements = (step: KeyTypeData<Requirements_requiremen
 
   const defaultCheckBoxRequirements = stepRequirements
     .filter(requirement => requirement.__typename === 'CheckboxRequirement')
-    .map(({ id, label }) => {
+    .map(({ id, label, optional }) => {
       return {
         id,
         label: label ?? '',
         typename: 'CHECKBOX' as RequirementApiTypeName,
+        optional,
       }
     })
 
@@ -218,6 +289,9 @@ export const getDefaultRequirements = (step: KeyTypeData<Requirements_requiremen
         typename: config[requirement.typename].apiTypename,
         isCollectedByFranceConnect: requirement.isCollectedByFranceConnect,
         isChecked: requirement.isChecked,
+        optional: requirement.optional,
+        usageNameEnabled: requirement.usageNameEnabled,
+        usageNameRequirementId: requirement.usageNameRequirementId,
       }
     })
     // @ts-ignore
@@ -236,8 +310,12 @@ const Requirements: React.FC<Props> = ({ requirementStep: requirementStepRef }) 
   return (
     <Box>
       {step.__typename === 'ConsultationStep' && <RequirementsReason />}
-      <ToggleRequirementsList toggleRequirements={toggleRequirements} isCollectStep={isCollectStep} />
-      <CheckBoxRequirementsList />
+      <ToggleRequirementsList
+        toggleRequirements={toggleRequirements}
+        isCollectStep={isCollectStep}
+        allowOptional={step.__typename !== 'ConsultationStep'}
+      />
+      <CheckBoxRequirementsList allowOptional={step.__typename !== 'ConsultationStep'} />
     </Box>
   )
 }

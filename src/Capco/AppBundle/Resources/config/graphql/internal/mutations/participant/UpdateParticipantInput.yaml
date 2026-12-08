@@ -6,6 +6,10 @@ UpdateParticipantInput:
             token:
                 type: 'String!'
                 description: 'The participant token to update'
+            usageFirstname:
+                type: 'String'
+            usageLastname:
+                type: 'String'
             firstname:
                 type: 'String'
             lastname:

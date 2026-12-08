@@ -9,6 +9,7 @@ use Capco\AppBundle\Exception\ParticipantNotFoundException;
 use Capco\AppBundle\Fetcher\SmsProviderFetcher;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\Helper\Interfaces\SmsProviderInterface;
+use Capco\AppBundle\Helper\SkippedOptionalRequirementsHelper;
 use Capco\AppBundle\Repository\ParticipantPhoneVerificationSmsRepository;
 use Capco\AppBundle\Service\ParticipantHelper;
 use Capco\AppBundle\Service\ParticipationWorkflow\PhoneContributorResolver;
@@ -118,8 +119,7 @@ class VerifyParticipantPhoneNumberMutation implements MutationInterface
             $this->reconcileParticipantContributions($participant, $matchedParticipant);
             $this->replyReconcilier->updateParticipantInfos($matchedParticipant, $participant);
             $this->transferPhoneVerificationSms($participant, $matchedParticipant);
-            $this->entityManager->remove($participant);
-            $this->entityManager->flush();
+            SkippedOptionalRequirementsHelper::flush($this->entityManager, $matchedParticipant, $participant, removeSource: true);
 
             return [
                 'errorCode' => null,

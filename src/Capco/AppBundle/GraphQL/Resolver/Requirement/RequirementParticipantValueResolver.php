@@ -22,7 +22,7 @@ class RequirementParticipantValueResolver implements QueryInterface
         try {
             $participant = $this->participantHelper->getParticipantByToken($token);
         } catch (ParticipantNotFoundException) {
-            return false;
+            return null;
         }
 
         return $this->requirementViewerValueResolver->__invoke($requirement, $participant);

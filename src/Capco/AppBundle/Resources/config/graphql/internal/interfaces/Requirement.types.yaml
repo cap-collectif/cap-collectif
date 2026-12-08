@@ -8,6 +8,22 @@ Requirement:
                 builder: 'Relay::GlobalId'
                 builderConfig:
                     typeName: Requirement
+            optional:
+                type: 'Boolean!'
+                description: 'Whether missing information can be skipped without blocking participation.'
+                resolve: '@=value.isOptional()'
+            viewerHasAnswered:
+                type: 'Boolean!'
+                access: "@=hasRole('ROLE_USER')"
+                description: 'Whether the viewer supplied or explicitly skipped this information.'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Requirement\\RequirementHasBeenAnsweredResolver", value, getUser())'
+            participantHasAnswered:
+                type: 'Boolean!'
+                description: 'Whether the participant supplied or explicitly skipped this information.'
+                args:
+                    token:
+                        type: 'String'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Requirement\\RequirementHasBeenAnsweredResolver", value, null, args)'
             viewerMeetsTheRequirement:
                 type: 'Boolean!'
                 access: "@=hasRole('ROLE_USER')"

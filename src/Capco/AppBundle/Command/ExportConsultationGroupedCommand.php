@@ -53,6 +53,8 @@ class ExportConsultationGroupedCommand extends BaseExportCommand
         ExportHeaders::EXPORT_PARTICIPANT_TYPE,
         ExportHeaders::EXPORT_PARTICIPANT_FIRSTNAME,
         ExportHeaders::EXPORT_PARTICIPANT_LASTNAME,
+        ExportHeaders::EXPORT_PARTICIPANT_USAGE_FIRSTNAME,
+        ExportHeaders::EXPORT_PARTICIPANT_USAGE_LASTNAME,
         ExportHeaders::EXPORT_PARTICIPANT_DATE_OF_BIRTH,
         ExportHeaders::EXPORT_PARTICIPANT_POSTAL_ADDRESS,
         ExportHeaders::EXPORT_PARTICIPANT_ZIP_CODE,
@@ -380,6 +382,8 @@ class ExportConsultationGroupedCommand extends BaseExportCommand
         $opinionArray[ExportHeaders::EXPORT_PARTICIPANT_TYPE] = $author->getUserType()?->getName();
         $opinionArray[ExportHeaders::EXPORT_PARTICIPANT_FIRSTNAME] = $author->getFirstname();
         $opinionArray[ExportHeaders::EXPORT_PARTICIPANT_LASTNAME] = $author->getLastname();
+        $opinionArray[ExportHeaders::EXPORT_PARTICIPANT_USAGE_FIRSTNAME] = $author->getUsageFirstname();
+        $opinionArray[ExportHeaders::EXPORT_PARTICIPANT_USAGE_LASTNAME] = $author->getUsageLastname();
         $opinionArray[ExportHeaders::EXPORT_PARTICIPANT_DATE_OF_BIRTH] = $this->csvDataFormatter->getNullableDatetime($author->getDateOfBirth());
         $opinionArray[ExportHeaders::EXPORT_PARTICIPANT_POSTAL_ADDRESS] = $author->getPostalAddress()?->getFormatted();
         $opinionArray[ExportHeaders::EXPORT_PARTICIPANT_ZIP_CODE] = $author->getZipCode();

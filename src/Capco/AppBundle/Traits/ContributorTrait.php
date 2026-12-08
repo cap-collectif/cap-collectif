@@ -39,6 +39,47 @@ trait ContributorTrait
      */
     private ?string $locale = null;
 
+    /**
+     * @ORM\Column(name="usage_firstname", type="string", length=255, nullable=true)
+     */
+    private ?string $usageFirstname = null;
+
+    /**
+     * @ORM\Column(name="usage_lastname", type="string", length=255, nullable=true)
+     */
+    private ?string $usageLastname = null;
+
+    /**
+     * @var null|list<string>
+     *
+     * @ORM\Column(name="skipped_optional_requirements", type="json", nullable=true)
+     */
+    private ?array $skippedOptionalRequirements = null;
+
+    public function getUsageFirstname(): ?string
+    {
+        return $this->usageFirstname;
+    }
+
+    public function setUsageFirstname(?string $usageFirstname): self
+    {
+        $this->usageFirstname = $usageFirstname;
+
+        return $this;
+    }
+
+    public function getUsageLastname(): ?string
+    {
+        return $this->usageLastname;
+    }
+
+    public function setUsageLastname(?string $usageLastname): self
+    {
+        $this->usageLastname = $usageLastname;
+
+        return $this;
+    }
+
     public function getLastname(): ?string
     {
         return $this->lastname;
@@ -114,5 +155,16 @@ trait ContributorTrait
     public function getUsername(): ?string
     {
         return $this->username;
+    }
+
+    /** @return list<string> */
+    public function getSkippedOptionalRequirements(): array
+    {
+        return $this->skippedOptionalRequirements ?? [];
+    }
+
+    public function skipOptionalRequirement(string $key): void
+    {
+        $this->skippedOptionalRequirements = array_values(array_unique([...$this->getSkippedOptionalRequirements(), $key]));
     }
 }

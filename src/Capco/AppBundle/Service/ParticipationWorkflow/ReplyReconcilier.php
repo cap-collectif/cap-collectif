@@ -6,6 +6,7 @@ use Capco\AppBundle\Entity\Interfaces\ContributorInterface;
 use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Entity\Questionnaire;
 use Capco\AppBundle\Enum\ContributionCompletionStatus;
+use Capco\AppBundle\Helper\SkippedOptionalRequirementsHelper;
 use Capco\AppBundle\Repository\QuestionnaireRepository;
 use Capco\AppBundle\Repository\ReplyRepository;
 use Capco\UserBundle\Entity\User;
@@ -42,7 +43,7 @@ class ReplyReconcilier extends ContributionsReconcilier
             $this->reconcileRepliesByQuestionnaire($questionnaire, $participant, $contributorTarget);
         }
 
-        $this->em->flush();
+        SkippedOptionalRequirementsHelper::flush($this->em, $contributorTarget, $participant);
     }
 
     public function getJSONReplies(Participant $participant): string

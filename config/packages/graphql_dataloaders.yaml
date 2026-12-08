@@ -7,6 +7,10 @@ services:
             $debug: '%kernel.debug%'
             $enableCache: false
 
+    Capco\AppBundle\GraphQL\DataLoader\Requirement\RequirementAnswerDataLoader:
+        arguments:
+            $cachePrefix: RequirementAnswerDataLoader
+
     ############ Questions #############
     Capco\AppBundle\GraphQL\DataLoader\Question\QuestionJumpsDataLoader:
         arguments:

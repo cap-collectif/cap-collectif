@@ -9,6 +9,10 @@ UpdateProfilePersonalDataInput:
             username:
                 type: 'String'
                 description: 'Your username'
+            usageFirstname:
+                type: 'String'
+            usageLastname:
+                type: 'String'
             firstname:
                 type: 'String'
                 description: 'Your firstname'

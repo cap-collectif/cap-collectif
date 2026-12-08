@@ -1,0 +1,1 @@
+admin.requirements.usual-name-needs-legal-name: 'A usual first or last name can only be requested if the corresponding legal name field is enabled.'

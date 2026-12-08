@@ -89,7 +89,7 @@ class CreateStepContributorsCommand extends BaseExportCommand
         $writer->openToFile(sprintf('%s/public/export/%s', $this->projectRootDir, $fileName));
         $header = GraphqlQueryAndCsvHeaderHelper::USER_HEADERS;
         $isCollectOrSelectionStep = \in_array($step->getType(), ['collect', 'selection']);
-        $isFranceConnectAccountCsvLine = 22;
+        $isFranceConnectAccountCsvLine = array_search('user_isFranceConnectAssociated', $header, true);
         if (!$isCollectOrSelectionStep) {
             unset($header[$isFranceConnectAccountCsvLine]);
         }
@@ -124,6 +124,8 @@ class CreateStepContributorsCommand extends BaseExportCommand
                     $contributor['city'] ?? null,
                     $contributor['firstname'],
                     $contributor['lastname'],
+                    $contributor['usageFirstname'] ?? null,
+                    $contributor['usageLastname'] ?? null,
                     $contributor['dateOfBirth'],
                     $contributor['postalAddress']
                         ? $contributor['postalAddress']['formatted']
@@ -193,8 +195,11 @@ class CreateStepContributorsCommand extends BaseExportCommand
         if ($userCursor) {
             $userCursor = sprintf(', after: "%s"', $userCursor);
         }
-        $USER_FRAGMENT = GraphqlQueryAndCsvHeaderHelper::USER_FRAGMENT;
         $CONTRIBUTOR_FRAGMENT = GraphqlQueryAndCsvHeaderHelper::CONTRIBUTOR_FRAGMENT;
+        $USER_FRAGMENT = GraphqlQueryAndCsvHeaderHelper::USER_FRAGMENT . <<<'GRAPHQL'
+            usageFirstname
+            usageLastname
+            GRAPHQL;
 
         return <<<EOF
                     query {
@@ -264,6 +269,10 @@ class CreateStepContributorsCommand extends BaseExportCommand
                                 {$CONTRIBUTOR_FRAGMENT}
                                 ...on User {
                                     {$USER_FRAGMENT}
+                                }
+                                ... on Participant {
+                                    usageFirstname
+                                    usageLastname
                                 }
                               }
                             }

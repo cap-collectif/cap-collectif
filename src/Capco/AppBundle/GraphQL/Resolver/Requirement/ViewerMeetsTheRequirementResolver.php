@@ -19,6 +19,10 @@ class ViewerMeetsTheRequirementResolver implements QueryInterface
     public function __invoke(Requirement $requirement, ?ContributorInterface $contributor = null): bool
     {
         $contributor = $this->preventNullableViewer($contributor);
+        if ($requirement->isOptional()) {
+            return true;
+        }
+
         $value = $this->resolver->__invoke($requirement, $contributor);
 
         if (null === $value) {
@@ -33,6 +37,9 @@ class ViewerMeetsTheRequirementResolver implements QueryInterface
             && $value instanceof GoogleMapsAddress
         ) {
             return true;
+        }
+        if (\in_array($requirement->getType(), [Requirement::FIRSTNAME, Requirement::LASTNAME], true)) {
+            return \is_string($value) && '' !== trim($value);
         }
         if (\is_string($value)) {
             return true;

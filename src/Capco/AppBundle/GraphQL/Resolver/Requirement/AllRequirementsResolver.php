@@ -113,7 +113,7 @@ class AllRequirementsResolver implements QueryInterface
     private function getAllRequirements(AbstractStep $step): array
     {
         $types = array_filter(Requirement::$types, function ($type) {
-            if (Requirement::CHECKBOX === $type) {
+            if (\in_array($type, [Requirement::CHECKBOX, Requirement::USAGE_FIRSTNAME, Requirement::USAGE_LASTNAME], true)) {
                 return false;
             }
 

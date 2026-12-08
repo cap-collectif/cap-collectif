@@ -888,6 +888,8 @@ class ProposalSelectionVoteRepository extends EntityRepository
                             (IFNULL(u.phone_confirmed, participant.phone_confirmed)) author_phone_confirmed,
                             (IFNULL(u.firstname, participant.firstname)) author_firstname,
                             (IFNULL(u.lastname, participant.lastname)) author_lastname,
+                            (IFNULL(u.usage_firstname, participant.usage_firstname)) author_usage_firstname,
+                            (IFNULL(u.usage_lastname, participant.usage_lastname)) author_usage_lastname,
                             (IFNULL(u.date_of_birth, participant.date_of_birth)) author_date_of_birth,
                             (IFNULL(u.slug, '')) author_slug,
                             (IFNULL(u.zip_code, participant.zip_code)) author_zip_code,

@@ -4,6 +4,9 @@ StepRequirementInput:
         fields:
             id:
                 type: 'ID'
+            optional:
+                type: 'Boolean'
+                defaultValue: false
             label:
                 type: 'String'
             type:

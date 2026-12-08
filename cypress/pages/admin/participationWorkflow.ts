@@ -254,7 +254,8 @@ export default new (class AdminCollectStepPage {
     } else {
       cy.interceptGraphQLOperation({ operationName: 'UpdateRequirementMutation' })
     }
-    this.activeDialog().contains('button', 'check-everything-and-continue').should('be.visible').click()
+    this.activeDialog().find('input[type="checkbox"][name^="checkboxes."]').check({ force: true }).should('be.checked')
+    this.submitStep()
     if (isAnonymous) {
       cy.wait('@UpdateParticipantRequirementMutation')
     } else {

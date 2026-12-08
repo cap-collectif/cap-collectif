@@ -1,34 +1,37 @@
 import { useContributionTracking } from './useContributionTracking'
 import { FieldInput, FormControl } from '@cap-collectif/form'
-import { Box, Button, CapInputSize, FormLabel, useMultiStepModal } from '@cap-collectif/ui'
+import { Box, Button, CapInputSize, FormLabel } from '@cap-collectif/ui'
 import CookieMonster from '@shared/utils/CookieMonster'
 import * as React from 'react'
 import { useFormContext } from 'react-hook-form'
 import { useIntl } from 'react-intl'
-import { useSelector } from 'react-redux'
-import { HideBackArrowLayout } from '~/components/ParticipationWorkflow/ModalLayoutHeader'
+
+import { useCompleteRequirementStep } from './useCompleteRequirementStep'
+import { HideBackArrowLayout } from './ModalLayoutHeader'
 import { mutationErrorToast } from '~/components/Utils/MutationErrorToast'
 import { useUpdateParticipantMutation } from '~/mutations/UpdateParticipantMutation'
 import { useUpdateProfilePersonalDataMutation } from '~/mutations/UpdateProfilePersonalDataMutation'
-import type { GlobalState } from '~/types'
 import ModalLayout from './ModalLayout'
 import { FormValues as WorkflowFormValues } from './ParticipationWorkflowModal'
+import { useSelector } from 'react-redux'
+import type { GlobalState } from '~/types'
 
 type FormValues = Pick<WorkflowFormValues, 'address' | 'realAddress'>
 
 type Props = {
+  optional?: boolean
   hideGoBackArrow: boolean
 }
 
-const AddressRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
+const AddressRequirementModal: React.FC<Props> = ({ hideGoBackArrow, optional = false }) => {
   const track = useContributionTracking('address')
-  const { goToNextStep } = useMultiStepModal()
+  const { completeStep, isCompleting } = useCompleteRequirementStep(['PostalAddressRequirement'])
   const intl = useIntl()
   const isAuthenticated = useSelector((state: GlobalState) => !!state.user.user)
 
   const updateParticipantMutation = useUpdateParticipantMutation()
   const updateProfilePersonalDataMutation = useUpdateProfilePersonalDataMutation()
-  const isLoading = updateParticipantMutation.isLoading || updateProfilePersonalDataMutation.isLoading
+  const isLoading = updateParticipantMutation.isLoading || updateProfilePersonalDataMutation.isLoading || isCompleting
 
   const { control, handleSubmit, setValue, setFocus, setError } = useFormContext<FormValues>()
 
@@ -39,7 +42,7 @@ const AddressRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
     return () => clearTimeout(timeout)
   }, [setFocus])
 
-  const updateUser = (address: string) => {
+  const updateUser = (address: string | null) => {
     const input = {
       postalAddress: address,
     }
@@ -48,12 +51,12 @@ const AddressRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
         input,
       },
       onCompleted: async (response, errors) => {
-        if (errors && errors.length > 0) {
+        if (errors?.length || response.updateProfilePersonalData?.errorCode) {
           track('error')
           return mutationErrorToast(intl)
         }
         track('requirement_validated')
-        goToNextStep()
+        completeStep()
       },
       onError: () => {
         track('error')
@@ -62,7 +65,7 @@ const AddressRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
     })
   }
 
-  const updateParticipant = (address: string) => {
+  const updateParticipant = (address: string | null) => {
     const input = {
       postalAddress: address,
       token: CookieMonster.getParticipantCookie(),
@@ -72,12 +75,12 @@ const AddressRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
         input,
       },
       onCompleted: (response, errors) => {
-        if (errors && errors.length > 0) {
+        if (errors?.length || response.updateParticipant?.validationErrors) {
           track('error')
           return mutationErrorToast(intl)
         }
         track('requirement_validated')
-        goToNextStep()
+        completeStep()
       },
       onError: () => {
         track('error')
@@ -87,9 +90,10 @@ const AddressRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
   }
 
   const onSubmit = (values: FormValues) => {
-    const address = JSON.stringify([values.realAddress])
+    const isEmpty = !values.address
+    const address = optional && isEmpty ? null : JSON.stringify([values.realAddress])
 
-    if (!values.realAddress) {
+    if (!(optional && isEmpty) && !values.realAddress) {
       track('error')
       setError('address', {
         type: 'value',
@@ -111,13 +115,15 @@ const AddressRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
   return (
     <>
       <ModalLayout
+        optional={optional}
         onClose={() => {}}
         title={intl.formatMessage({ id: 'participation-workflow.address' })}
-        info={intl.formatMessage({ id: 'participation-workflow.address_helptext' })}
+        info={optional ? undefined : intl.formatMessage({ id: 'participation-workflow.address_helptext' })}
         header={
           hideGoBackArrow
-            ? ({ intl, onClose, goBackCallback, logo, isMobile }) => (
+            ? ({ intl, onClose, goBackCallback, logo, isMobile, optional }) => (
                 <HideBackArrowLayout
+                  optional={optional}
                   intl={intl}
                   onClose={onClose}
                   goBackCallback={goBackCallback}
@@ -129,7 +135,7 @@ const AddressRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
         }
       >
         <Box as="form" width="100%" onSubmit={handleSubmit(onSubmit, () => track('error'))}>
-          <FormControl name="address" control={control} isRequired>
+          <FormControl name="address" control={control} isRequired={!optional}>
             <FormLabel
               fontWeight={[400, 600]}
               htmlFor="address"
@@ -138,7 +144,7 @@ const AddressRequirementModal: React.FC<Props> = ({ hideGoBackArrow }) => {
             <FieldInput
               id="address"
               name="address"
-              required
+              required={!optional}
               control={control}
               type="address"
               getAddress={add => {

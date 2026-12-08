@@ -1,3 +1,4 @@
+import { formatRequirementMessage } from '@shared/utils/requirementsMessages'
 import { FieldInput, FormControl } from '@cap-collectif/form'
 import {
   Accordion,
@@ -358,7 +359,7 @@ const ConsultationStepForm: React.FC<Props> = ({ stepId, setHelpMessage }) => {
         endAt: timeless ? null : values.endAt,
         startAt: timeless ? null : values.startAt,
         consultations: consultationsIds,
-        ...getRequirementsInput(values),
+        ...getRequirementsInput(values, false),
       }
 
       await UpdateConsultationStep.commit({
@@ -437,13 +438,15 @@ const ConsultationStepForm: React.FC<Props> = ({ stepId, setHelpMessage }) => {
               </Accordion.Panel>
             </Accordion.Item>
             <Accordion.Item
-              id={intl.formatMessage({ id: 'required-infos-to-participate' })}
+              id={formatRequirementMessage(intl, 'admin.requirements.requested-information')}
               onMouseEnter={() => {
                 setHelpMessage('step.create.requirements.helpText')
               }}
               onMouseLeave={() => setHelpMessage(null)}
             >
-              <Accordion.Button>{intl.formatMessage({ id: 'required-infos-to-participate' })}</Accordion.Button>
+              <Accordion.Button>
+                {formatRequirementMessage(intl, 'admin.requirements.requested-information')}
+              </Accordion.Button>
               <Accordion.Panel>
                 <React.Suspense
                   fallback={

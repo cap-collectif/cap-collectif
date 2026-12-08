@@ -1,3 +1,4 @@
+import { formatRequirementMessage } from '@shared/utils/requirementsMessages'
 import { Accordion, Box, Button, CapUIAccordionColor, CapUIFontSize, Flex, Text } from '@cap-collectif/ui'
 import { useNavBarContext } from '@components/BackOffice/NavBar/NavBar.context'
 import ProposalStepRequirementsTabs from '@components/BackOffice/Requirements/ProposalStepRequirementsTabs'
@@ -629,8 +630,10 @@ const CollectStepForm: React.FC<CollectStepFormProps> = ({ stepId, setHelpMessag
                     <ProposalStepVoteTabsForm defaultLocale={defaultLocale} formMethods={formMethods} />
                   </Accordion.Panel>
                 </Accordion.Item>
-                <Accordion.Item id={intl.formatMessage({ id: 'required-infos-to-participate' })}>
-                  <Accordion.Button>{intl.formatMessage({ id: 'required-infos-to-participate' })}</Accordion.Button>
+                <Accordion.Item id={formatRequirementMessage(intl, 'admin.requirements.requested-information')}>
+                  <Accordion.Button>
+                    {formatRequirementMessage(intl, 'admin.requirements.requested-information')}
+                  </Accordion.Button>
                   <Accordion.Panel>
                     <React.Suspense fallback={<RequirementsTabsSkeleton />}>
                       <ProposalStepRequirementsTabs proposalStep={step} formMethods={formMethods} />

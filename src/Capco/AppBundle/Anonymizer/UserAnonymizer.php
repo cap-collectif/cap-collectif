@@ -70,6 +70,7 @@ class UserAnonymizer
             $user->setOpenId(null);
             $user->setOpenIdAccessToken(null);
             $user->setFranceConnectId(null);
+            $user->setFranceConnectData(null);
             $user->setFranceConnectAccessToken(null);
 
             $user->setAddress(null);
@@ -81,6 +82,8 @@ class UserAnonymizer
             $user->setBiography(null);
             $user->setDateOfBirth(null);
             $user->setFirstname(null);
+            $user->setUsageFirstname(null);
+            $user->setUsageLastname(null);
             $user->setLastname(null);
             $user->setWebsite(null);
             $user->setGender(null);

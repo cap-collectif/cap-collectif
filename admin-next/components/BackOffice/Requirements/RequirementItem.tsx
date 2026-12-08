@@ -1,10 +1,12 @@
+import { formatRequirementMessage } from '@shared/utils/requirementsMessages'
 import React, { ChangeEvent } from 'react'
-import { CapUIFontSize, CapUIIcon, Flex, Icon, Switch, Text, Tooltip } from '@cap-collectif/ui'
+import { CapUIFontSize, CapUIIcon, Checkbox, Flex, Icon, Switch, Text, Tooltip } from '@cap-collectif/ui'
 import { useIntl } from 'react-intl'
 import { config, RequirementTypeName } from '../Requirements/Requirements'
 import { useFormContext } from 'react-hook-form'
 
 type Props = {
+  allowOptional?: boolean
   id: string
   index: number
   typename: RequirementTypeName
@@ -14,6 +16,7 @@ type Props = {
 }
 
 const RequirementItem: React.FC<Props> = ({
+  allowOptional = true,
   id = '',
   index,
   typename,
@@ -30,7 +33,7 @@ const RequirementItem: React.FC<Props> = ({
   const [checked, setIsChecked] = React.useState(() => isChecked)
 
   const apiTypename = config[typename].apiTypename
-  const title = intl.formatMessage({ id: config[typename].title })
+  const title = formatRequirementMessage(intl, config[typename].title)
   const tooltip = config[typename].tooltip ? intl.formatMessage({ id: config[typename].tooltip }) : null
 
   const fc = watch('requirements').find(r => r.typename === 'FRANCE_CONNECT')
@@ -45,6 +48,9 @@ const RequirementItem: React.FC<Props> = ({
       typename: apiTypename,
       isCollectedByFranceConnect: requirement.isCollectedByFranceConnect,
       isChecked: isChecked,
+      optional: requirement.optional,
+      usageNameEnabled: requirement.usageNameEnabled,
+      usageNameRequirementId: requirement.usageNameRequirementId,
     }
     setValue(requirementKey, value)
     if (onChangeCallback) {
@@ -69,7 +75,7 @@ const RequirementItem: React.FC<Props> = ({
             )}
             {isDataCollectedByFranceConnect && (
               <Text as="span" mr={4} fontSize={CapUIFontSize.Caption} color="gray.400">
-                {intl.formatMessage({ id: 'data-collected-by-france-connect' })}
+                {formatRequirementMessage(intl, 'global.requirements.franceconnect-imported')}
               </Text>
             )}
           </Flex>
@@ -81,6 +87,46 @@ const RequirementItem: React.FC<Props> = ({
           disabled={disabled || isDataCollectedByFranceConnect}
         />
       </Flex>
+      {allowOptional &&
+        (isChecked || isDataCollectedByFranceConnect) &&
+        [
+          'DateOfBirthRequirement',
+          'FirstnameRequirement',
+          'LastnameRequirement',
+          'PostalAddressRequirement',
+          'ZipCodeRequirement',
+        ].includes(typename) && (
+          <Checkbox
+            id={`${typename}-optional`}
+            checked={!isDataCollectedByFranceConnect && (requirement.optional ?? false)}
+            disabled={isDataCollectedByFranceConnect}
+            onChange={e =>
+              setValue(`${requirementKey}.optional`, (e.target as HTMLInputElement).checked, { shouldDirty: true })
+            }
+          >
+            {intl.formatMessage({ id: 'global.optional', defaultMessage: 'Facultatif' })}
+          </Checkbox>
+        )}
+      {allowOptional &&
+        (isChecked || isDataCollectedByFranceConnect) &&
+        ['FirstnameRequirement', 'LastnameRequirement'].includes(typename) && (
+          <Checkbox
+            id={`${typename}-usage-name`}
+            checked={requirement.usageNameEnabled ?? false}
+            onChange={e =>
+              setValue(`${requirementKey}.usageNameEnabled`, (e.target as HTMLInputElement).checked, {
+                shouldDirty: true,
+              })
+            }
+          >
+            {formatRequirementMessage(
+              intl,
+              typename === 'FirstnameRequirement'
+                ? 'admin.requirements.add-usage-firstname'
+                : 'admin.requirements.add-usage-lastname',
+            )}
+          </Checkbox>
+        )}
       {children}
     </Flex>
   )

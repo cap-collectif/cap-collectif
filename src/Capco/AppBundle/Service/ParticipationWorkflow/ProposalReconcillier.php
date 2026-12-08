@@ -4,6 +4,7 @@ namespace Capco\AppBundle\Service\ParticipationWorkflow;
 
 use Capco\AppBundle\Entity\Interfaces\ContributorInterface;
 use Capco\AppBundle\Entity\Participant;
+use Capco\AppBundle\Helper\SkippedOptionalRequirementsHelper;
 use Doctrine\ORM\EntityManagerInterface;
 
 class ProposalReconcillier extends ContributionsReconcilier
@@ -37,6 +38,6 @@ class ProposalReconcillier extends ContributionsReconcilier
             }
         }
 
-        $this->em->flush();
+        SkippedOptionalRequirementsHelper::flush($this->em, $contributorTarget, $participant);
     }
 }

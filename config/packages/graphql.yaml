@@ -120,6 +120,8 @@ overblog_graphql:
                     # Requirement
                     - CheckboxRequirement
                     - FirstnameRequirement
+                    - UsageFirstnameRequirement
+                    - UsageLastnameRequirement
                     - ZipCodeRequirement
                     - LastnameRequirement
                     - IdentificationCodeRequirement
@@ -172,6 +174,8 @@ overblog_graphql:
                     # Requirement
                     - CheckboxRequirement
                     - FirstnameRequirement
+                    - UsageFirstnameRequirement
+                    - UsageLastnameRequirement
                     - ZipCodeRequirement
                     - LastnameRequirement
                     - IdentificationCodeRequirement

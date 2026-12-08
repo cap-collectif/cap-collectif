@@ -1,8 +1,9 @@
 import * as React from 'react'
 
 type Props = {
-  children: JSX.Element | JSX.Element[] | string
+  children: React.ReactNode
   value: {
+    optionalRequirements?: ReadonlyArray<{ id: string; __typename: string }>
     contributionUrl: string
     giveUpUrl: string
     logo: {
@@ -14,6 +15,7 @@ type Props = {
     stepId: string
     contributionId: string
     contributionTypeName: string
+    returnUrl?: string
     captchaError: string | null
     setCaptchaError: (captchaError: string | null) => void
     captchaStepIndex: number | null
@@ -22,7 +24,9 @@ type Props = {
 }
 
 type Context = {
+  optionalRequirements?: ReadonlyArray<{ id: string; __typename: string }>
   contributionUrl: string
+  giveUpUrl: string
   logo: {
     url: string
     width: number
@@ -32,7 +36,7 @@ type Context = {
   stepId: string
   contributionId: string
   contributionTypeName: string
-  giveUpUrl: string
+  returnUrl?: string
   captchaError: string | null
   setCaptchaError: (captchaError: string | null) => void
   captchaStepIndex: number | null

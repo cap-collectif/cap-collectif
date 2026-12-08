@@ -8,9 +8,10 @@ import PhoneRequirementItem from '@components/BackOffice/Requirements/PhoneRequi
 type Props = {
   toggleRequirements: Array<ToggleRequirement>
   isCollectStep: boolean
+  allowOptional: boolean
 }
 
-const ToggleRequirementsList: React.FC<Props> = ({ toggleRequirements, isCollectStep }) => {
+const ToggleRequirementsList: React.FC<Props> = ({ toggleRequirements, isCollectStep, allowOptional }) => {
   const intl = useIntl()
 
   const isSmsVoteEnabled = toggleRequirements.some(requirement => requirement.typename === 'PhoneVerifiedRequirement')
@@ -37,6 +38,7 @@ const ToggleRequirementsList: React.FC<Props> = ({ toggleRequirements, isCollect
 
           return (
             <RequirementItem
+              allowOptional={allowOptional}
               index={index}
               id={requirement.id}
               key={requirement.typename}

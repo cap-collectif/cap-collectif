@@ -47,6 +47,8 @@ type Props = {
 }
 
 export type FormValues = {
+  usageFirstname: string
+  usageLastname: string
   firstname: string
   lastname: string
   countryCode: string
@@ -92,7 +94,22 @@ export const QUERY = graphql`
           edges {
             node {
               __typename
+              id
+              optional
+              viewerHasAnswered @include(if: $isAuthenticated)
+              participantHasAnswered(token: $participantToken)
               ... on EmailVerifiedRequirement {
+                viewerValue @include(if: $isAuthenticated)
+                participantValue(token: $participantToken)
+              }
+              ... on DataCollectedByFranceConnectRequirement {
+                viewerIsCollectedByFranceConnect @include(if: $isAuthenticated)
+              }
+              ... on UsageFirstnameRequirement {
+                viewerValue @include(if: $isAuthenticated)
+                participantValue(token: $participantToken)
+              }
+              ... on UsageLastnameRequirement {
                 viewerValue @include(if: $isAuthenticated)
                 participantValue(token: $participantToken)
               }
@@ -179,12 +196,16 @@ const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, r
   const isAuthenticated = !!viewerSession?.id
   const participantToken = getParticipantToken()
   const contributionGlobalId = ensureGlobalId('AbstractVote', contributionId)
-  const query = useLazyLoadQuery<ParticipationWorkflowModalQuery>(QUERY, {
-    stepId,
-    participantToken,
-    isAuthenticated,
-    contributionId: contributionGlobalId,
-  })
+  const query = useLazyLoadQuery<ParticipationWorkflowModalQuery>(
+    QUERY,
+    {
+      stepId,
+      participantToken,
+      isAuthenticated,
+      contributionId: contributionGlobalId,
+    },
+    { fetchPolicy: 'network-only' },
+  )
 
   const viewer = query?.viewer ?? null
   const participant = query?.participant ?? null
@@ -209,10 +230,21 @@ const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, r
   }, [])
 
   const requirements = step?.requirements?.edges?.map(edge => edge.node).map(node => node) ?? []
+  const hasMissingMandatoryInformation = requirements.some(
+    requirement =>
+      !requirement.optional &&
+      !(isAuthenticated ? requirement.viewerMeetsTheRequirement : requirement.participantMeetsTheRequirement),
+  )
+  const shouldAskOptionalInformation =
+    hasMissingMandatoryInformation ||
+    (!isAuthenticated && contribution?.__typename !== '%other' && contribution?.completionStatus !== 'COMPLETED')
   let filteredRequirements = requirements.map(requirement => {
     return {
       ...requirement,
-      isMeetingTheRequirement: isAuthenticated
+      isMeetingTheRequirement: requirement.optional
+        ? !shouldAskOptionalInformation ||
+          (isAuthenticated ? requirement.viewerHasAnswered : requirement.participantHasAnswered)
+        : isAuthenticated
         ? requirement.viewerMeetsTheRequirement
         : requirement.participantMeetsTheRequirement,
       viewerMeetsTheRequirement: undefined,
@@ -224,18 +256,29 @@ const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, r
     requirement => requirement.__typename === 'FirstnameRequirement',
   )
   const lastnameRequirement = filteredRequirements.find(requirement => requirement.__typename === 'LastnameRequirement')
+  const usageFirstnameRequirement = filteredRequirements.find(r => r.__typename === 'UsageFirstnameRequirement')
+  const usageLastnameRequirement = filteredRequirements.find(r => r.__typename === 'UsageLastnameRequirement')
   const showNames =
+    (usageFirstnameRequirement && !usageFirstnameRequirement.isMeetingTheRequirement) ||
+    (usageLastnameRequirement && !usageLastnameRequirement.isMeetingTheRequirement) ||
     (firstnameRequirement && !firstnameRequirement.isMeetingTheRequirement) ||
     (lastnameRequirement && !lastnameRequirement.isMeetingTheRequirement)
 
   filteredRequirements = filteredRequirements.filter(
-    requirement => ['FirstnameRequirement', 'LastnameRequirement'].includes(requirement.__typename) === false,
+    requirement =>
+      ['FirstnameRequirement', 'LastnameRequirement', 'UsageFirstnameRequirement', 'UsageLastnameRequirement'].includes(
+        requirement.__typename,
+      ) === false,
   )
   if (showNames) {
     const index = requirements.findIndex(requirement =>
       ['FirstnameRequirement', 'LastnameRequirement'].includes(requirement.__typename),
     )
     filteredRequirements.splice(index, 0, {
+      id: '',
+      viewerHasAnswered: undefined,
+      participantHasAnswered: false,
+      optional: false,
       __typename: 'NamesRequirement',
       participantMeetsTheRequirement: undefined,
       viewerMeetsTheRequirement: undefined,
@@ -250,6 +293,10 @@ const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, r
     filteredRequirements = filteredRequirements.filter(r => r.__typename !== 'CheckboxRequirement')
     const index = requirements.findIndex(r => r.__typename === 'CheckboxRequirement')
     filteredRequirements.splice(index, 0, {
+      id: '',
+      viewerHasAnswered: undefined,
+      participantHasAnswered: false,
+      optional: false,
       __typename: 'CheckboxesRequirement',
       participantMeetsTheRequirement: undefined,
       viewerMeetsTheRequirement: undefined,
@@ -284,13 +331,18 @@ const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, r
     return phone.replace('+33', '0')
   }
 
+  const birthdayRequirement = requirements.find(r => r.__typename === 'DateOfBirthRequirement')
   const defaultValues = {
+    usageFirstname: isAuthenticated
+      ? usageFirstnameRequirement?.viewerValue
+      : usageFirstnameRequirement?.participantValue,
+    usageLastname: isAuthenticated ? usageLastnameRequirement?.viewerValue : usageLastnameRequirement?.participantValue,
     firstname: isAuthenticated ? firstnameRequirement?.viewerValue : firstnameRequirement?.participantValue,
     lastname: isAuthenticated ? lastnameRequirement?.viewerValue : lastnameRequirement?.participantValue,
     phone: isAuthenticated
       ? convertPhone(phoneRequirement?.viewerValue)
       : convertPhone(phoneRequirement?.participantValue),
-    birthday: moment('2000-01-01 00:00:00', 'YYYY-MM-DD HH:mm:ss'),
+    birthday: birthdayRequirement?.optional ? null : moment('2000-01-01 00:00:00', 'YYYY-MM-DD HH:mm:ss'),
     countryCode: '+33',
   }
 
@@ -343,6 +395,9 @@ const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, r
         giveUpUrl,
         logo,
         requirementsUrl,
+        optionalRequirements: requirements.filter(
+          r => r.optional && !(isAuthenticated ? r.viewerHasAnswered : r.participantHasAnswered),
+        ),
         contributionId: contributionGlobalId,
         contributionTypeName,
         returnUrl,
@@ -420,16 +475,40 @@ const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, r
                 <NamesRequirementModal
                   key={__typename}
                   hideGoBackArrow={hideGoBackArrow}
-                  showFirstname={!!firstnameRequirement}
-                  showLastname={!!lastnameRequirement}
+                  showUsageFirstname={!!usageFirstnameRequirement && !usageFirstnameRequirement.isMeetingTheRequirement}
+                  showUsageLastname={!!usageLastnameRequirement && !usageLastnameRequirement.isMeetingTheRequirement}
+                  firstnameReadOnly={!!firstnameRequirement?.viewerIsCollectedByFranceConnect}
+                  lastnameReadOnly={!!lastnameRequirement?.viewerIsCollectedByFranceConnect}
+                  showFirstname={
+                    !!firstnameRequirement &&
+                    (!firstnameRequirement.optional || !firstnameRequirement.isMeetingTheRequirement)
+                  }
+                  firstnameOptional={firstnameRequirement?.optional}
+                  showLastname={
+                    !!lastnameRequirement &&
+                    (!lastnameRequirement.optional || !lastnameRequirement.isMeetingTheRequirement)
+                  }
+                  lastnameOptional={lastnameRequirement?.optional}
                 />
               )
             }
             if (__typename === 'PostalAddressRequirement') {
-              return <AddressRequirementModal key={__typename} hideGoBackArrow={hideGoBackArrow} />
+              return (
+                <AddressRequirementModal
+                  key={__typename}
+                  hideGoBackArrow={hideGoBackArrow}
+                  optional={requirement.optional}
+                />
+              )
             }
             if (__typename === 'DateOfBirthRequirement') {
-              return <BirthdayRequirementModal key={__typename} hideGoBackArrow={hideGoBackArrow} />
+              return (
+                <BirthdayRequirementModal
+                  key={__typename}
+                  hideGoBackArrow={hideGoBackArrow}
+                  optional={requirement.optional}
+                />
+              )
             }
             if (__typename === 'IdentificationCodeRequirement') {
               return <IdentificationCodeRequirementModal key={__typename} hideGoBackArrow={hideGoBackArrow} />
@@ -447,7 +526,13 @@ const ParticipationWorkflowModal: React.FC<Props> = ({ stepId, contributionId, r
               return <FranceConnectRequirementModal key={__typename} hideGoBackArrow={hideGoBackArrow} />
             }
             if (__typename === 'ZipCodeRequirement') {
-              return <ZipCodeRequirementModal key={__typename} hideGoBackArrow={hideGoBackArrow} />
+              return (
+                <ZipCodeRequirementModal
+                  key={__typename}
+                  hideGoBackArrow={hideGoBackArrow}
+                  optional={requirement.optional}
+                />
+              )
             }
             if (__typename === 'FranceConnectRequirement') {
               return <FranceConnectRequirementModal key={__typename} hideGoBackArrow={hideGoBackArrow} />

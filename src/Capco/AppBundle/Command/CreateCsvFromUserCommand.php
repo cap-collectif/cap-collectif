@@ -7,6 +7,7 @@ use Box\Spout\Common\Type;
 use Box\Spout\Writer\Common\Creator\WriterEntityFactory;
 use Capco\AppBundle\Command\Utils\BooleanCell;
 use Capco\AppBundle\Command\Utils\ExportUtils;
+use Capco\AppBundle\Enum\ExportHeaders;
 use Capco\AppBundle\EventListener\GraphQlAclListener;
 use Capco\AppBundle\GraphQL\InfoResolver;
 use Capco\AppBundle\Helper\GraphqlQueryAndCsvHeaderHelper;
@@ -395,7 +396,12 @@ class CreateCsvFromUserCommand extends BaseExportCommand
 
         // set headers row
         $header = $this->getCleanHeadersName($data, $type);
-        $writer->addRow(WriterEntityFactory::createRowFromArray($header));
+        $labels = 'user' === $type ? array_map(static fn (string $field): string => match ($field) {
+            'usualFirstName' => ExportHeaders::USAGE_FIRSTNAME_LABEL,
+            'usualLastName' => ExportHeaders::USAGE_LASTNAME_LABEL,
+            default => $field,
+        }, $header) : $header;
+        $writer->addRow(WriterEntityFactory::createRowFromArray($labels));
 
         $rows = [];
         // we need to handle indepth arrays who are not mapped
@@ -648,6 +654,8 @@ class CreateCsvFromUserCommand extends BaseExportCommand
                   gender
                   firstname
                   lastname
+                  usualFirstName: usageFirstname
+                  usualLastName: usageLastname
                   dateOfBirth
                   websiteUrl
                   biography
