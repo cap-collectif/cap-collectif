@@ -2427,24 +2427,12 @@ class UserRepository extends EntityRepository
      */
     public function findInactiveUsersEmailAndAnonToken(\DatetimeInterface $inactivityLimitDate, int $limit, ?string $afterId = null, ?array $ids = null, bool $idsOnly = false): array
     {
-        $qb = $this->createQueryBuilder('u')
+        $qb = $this->inactiveUsersReminderQuery($inactivityLimitDate)
             ->select($idsOnly ? 'u.id' : 'u.id, u.email, u.lastLogin, u.anonymizationReminderEmailToken, u.anonymizationReminderMessageId')
-            ->leftJoin('u.memberOfOrganizations', 'om')
-            ->where(
-                "(u.roles NOT LIKE '%ADMIN%' AND u.roles NOT LIKE '%MEDIATOR%')
-                AND om IS NULL
-                AND COALESCE(u.lastLogin, u.createdAt) < :inactivityLimitDate
-                AND u.email IS NOT NULL
-                AND u.anonymizationReminderEmailToken IS NOT NULL
-                AND u.anonymizationReminderEmailSentAt IS NULL
-                AND (u.confirmationToken IS NULL OR u.anonymizationReminderMessageId IS NOT NULL)
-            "
-            )
             ->orderBy('u.id', 'ASC')
             ->setMaxResults($limit)
         ;
 
-        $qb->setParameter('inactivityLimitDate', $inactivityLimitDate->format('Y-m-d H:i:s'));
         if (null !== $afterId) {
             $qb->andWhere('u.id > :afterId')->setParameter('afterId', $afterId);
         }
@@ -2453,6 +2441,13 @@ class UserRepository extends EntityRepository
         }
 
         return $qb->getQuery()->getArrayResult();
+    }
+
+    public function countInactiveUsersForReminder(\DateTimeInterface $inactivityLimitDate): int
+    {
+        return (int) $this->inactiveUsersReminderQuery($inactivityLimitDate)
+            ->select('COUNT(u.id)')->getQuery()->getSingleScalarResult()
+        ;
     }
 
     /** @param \Closure(?string): (null|bool|string) $sendOrCheck */
@@ -2564,6 +2559,24 @@ class UserRepository extends EntityRepository
     protected function getIsEnabledQueryBuilder(): QueryBuilder
     {
         return $this->createQueryBuilder('u')->andWhere('u.enabled = true');
+    }
+
+    private function inactiveUsersReminderQuery(\DateTimeInterface $inactivityLimitDate): QueryBuilder
+    {
+        return $this->createQueryBuilder('u')
+            ->leftJoin('u.memberOfOrganizations', 'om')
+            ->where(
+                "(u.roles NOT LIKE '%ADMIN%' AND u.roles NOT LIKE '%MEDIATOR%')
+                AND om IS NULL
+                AND COALESCE(u.lastLogin, u.createdAt) < :inactivityLimitDate
+                AND u.email IS NOT NULL
+                AND u.anonymizationReminderEmailToken IS NOT NULL
+                AND u.anonymizationReminderEmailSentAt IS NULL
+                AND (u.confirmationToken IS NULL OR u.anonymizationReminderMessageId IS NOT NULL)
+            "
+            )
+            ->setParameter('inactivityLimitDate', $inactivityLimitDate->format('Y-m-d H:i:s'))
+        ;
     }
 
     private function getConfirmedParticipantsFromCollectOrSelectionStep(QueryBuilder $qb, bool $isCollectStep = true): QueryBuilder

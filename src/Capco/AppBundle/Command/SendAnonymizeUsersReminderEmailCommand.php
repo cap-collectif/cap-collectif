@@ -9,6 +9,7 @@ use Capco\UserBundle\Repository\UserRepository;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -61,6 +62,17 @@ class SendAnonymizeUsersReminderEmailCommand extends Command
         $inactivityLimitDate = (new \DateTimeImmutable())->modify('-' . $this->anonymizationInactivityDays . ' days');
         $afterUserId = null;
         $afterParticipantId = null;
+        $scheduledUsers = 0;
+        $scheduledParticipants = 0;
+        $output->writeln('Scheduling anonymization reminder batches...');
+        $total = $this->userRepository->countInactiveUsersForReminder($inactivityLimitDate)
+            + $this->participantRepository->countInactiveParticipantsForReminder($inactivityLimitDate);
+        $progress = null;
+        if ($total > 0) {
+            $progress = new ProgressBar($output, $total);
+            $progress->setFormat('%current%/%max% [%bar%] %percent:3s%%');
+            $progress->start();
+        }
         do {
             $users = $this->userRepository->findInactiveUsersEmailAndAnonToken($inactivityLimitDate, $batchSize, $afterUserId, idsOnly: true);
             $participants = $this->participantRepository->findInactiveParticipantsEmailAndAnonToken($inactivityLimitDate, $batchSize, $afterParticipantId, idsOnly: true);
@@ -69,14 +81,22 @@ class SendAnonymizeUsersReminderEmailCommand extends Command
             if ([] !== $userIds) {
                 $this->bus->dispatch(new AnonymizationReminderMessage($userIds, []));
                 $afterUserId = end($userIds);
+                $scheduledUsers += \count($userIds);
+                $progress?->advance(\count($userIds));
             }
             if ([] !== $participantIds) {
                 $this->bus->dispatch(new AnonymizationReminderMessage([], $participantIds));
                 $afterParticipantId = end($participantIds);
+                $scheduledParticipants += \count($participantIds);
+                $progress?->advance(\count($participantIds));
             }
         } while ([] !== $userIds || [] !== $participantIds);
 
-        $output->writeln('Scheduled anonymization reminders processing.');
+        if (null !== $progress) {
+            $progress->display();
+            $output->writeln('');
+        }
+        $output->writeln(sprintf('Scheduling complete: %d users and %d participants queued. Emails are sent by the worker.', $scheduledUsers, $scheduledParticipants));
 
         return Command::SUCCESS;
     }

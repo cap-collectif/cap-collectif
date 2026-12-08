@@ -96,19 +96,10 @@ class ParticipantRepository extends EntityRepository
         ?array $ids = null,
         bool $idsOnly = false
     ): array {
-        $qb = $this->createQueryBuilder('p')
+        $qb = $this->inactiveParticipantsReminderQuery($inactivityLimitDate)
             ->select($idsOnly ? 'p.id' : 'p.id, p.email, p.lastContributedAt, p.anonymizationReminderEmailToken, p.anonymizationReminderMessageId')
-            ->andWhere('p.anonymizedAt IS NULL')
-            ->andWhere('p.lastContributedAt IS NOT NULL')
-            ->andWhere('p.lastContributedAt < :inactivityLimitDate')
-            ->andWhere("p.email <> ''")
-            ->andWhere('p.anonymizationReminderEmailToken IS NOT NULL')
-            ->andWhere('p.anonymizationReminderEmailSentAt IS NULL')
-            ->andWhere("p.anonymizationReminderMessageId IS NULL OR p.anonymizationReminderMessageId <> ''")
-            ->andWhere('p.confirmationToken IS NULL OR p.anonymizationReminderMessageId IS NOT NULL')
             ->orderBy('p.id', 'ASC')
             ->setMaxResults($limit)
-            ->setParameter('inactivityLimitDate', $inactivityLimitDate->format('Y-m-d H:i:s'))
         ;
 
         if (null !== $afterId) {
@@ -120,6 +111,13 @@ class ParticipantRepository extends EntityRepository
         }
 
         return $qb->getQuery()->getArrayResult();
+    }
+
+    public function countInactiveParticipantsForReminder(\DateTimeInterface $inactivityLimitDate): int
+    {
+        return (int) $this->inactiveParticipantsReminderQuery($inactivityLimitDate)
+            ->select('COUNT(p.id)')->getQuery()->getSingleScalarResult()
+        ;
     }
 
     /** @param \Closure(?string): (null|bool|string) $sendOrCheck */
@@ -906,6 +904,21 @@ class ParticipantRepository extends EntityRepository
         ;
 
         return $qb->getQuery()->getResult();
+    }
+
+    private function inactiveParticipantsReminderQuery(\DateTimeInterface $inactivityLimitDate): QueryBuilder
+    {
+        return $this->createQueryBuilder('p')
+            ->andWhere('p.anonymizedAt IS NULL')
+            ->andWhere('p.lastContributedAt IS NOT NULL')
+            ->andWhere('p.lastContributedAt < :inactivityLimitDate')
+            ->andWhere("p.email <> ''")
+            ->andWhere('p.anonymizationReminderEmailToken IS NOT NULL')
+            ->andWhere('p.anonymizationReminderEmailSentAt IS NULL')
+            ->andWhere("p.anonymizationReminderMessageId IS NULL OR p.anonymizationReminderMessageId <> ''")
+            ->andWhere('p.confirmationToken IS NULL OR p.anonymizationReminderMessageId IS NOT NULL')
+            ->setParameter('inactivityLimitDate', $inactivityLimitDate->format('Y-m-d H:i:s'))
+        ;
     }
 
     private function findWithRepliesQueryBuilder(Project $project, ?QuestionnaireStep $step = null, ?string $term = null): QueryBuilder
