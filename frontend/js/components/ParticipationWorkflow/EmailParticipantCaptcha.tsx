@@ -1,6 +1,7 @@
 import { useContributionTracking } from './useContributionTracking'
 import React from 'react'
 import { CapUIIconSize, Flex, Spinner, toast, useMultiStepModal } from '@cap-collectif/ui'
+import { PARTICIPANT_FORM_INDEX } from '~/components/ParticipationWorkflow/EmailParticipantForm'
 import { PARTICIPANT_CHECK_EMAIL_INDEX } from '~/components/ParticipationWorkflow/EmailParticipantCheckEmail'
 import CaptchaModal from '~/components/ParticipationWorkflow/CaptchaModal'
 import CookieMonster from '@shared/utils/CookieMonster'
@@ -44,6 +45,16 @@ const EmailParticipantCaptcha: React.FC = () => {
 
         const errorCode = response.sendParticipantEmailWorkflow?.errorCode
         const redirectUrl = response.sendParticipantEmailWorkflow?.redirectUrl
+
+        if (errorCode === 'EMAIL_THROWABLE') {
+          track('error')
+          toast({
+            variant: 'warning',
+            content: intl.formatMessage({ id: 'global.constraints.email.invalid' }),
+          })
+          setCurrentStep(PARTICIPANT_FORM_INDEX)
+          return
+        }
 
         if (errorCode === 'EMAIL_RECENTLY_SENT') {
           track('error')

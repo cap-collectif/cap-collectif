@@ -7,7 +7,8 @@ import { ACCOUNT_LOGIN_FORM_INDEX } from './EmailAccountLoginForm'
 import { PARTICIPANT_CAPTCHA_INDEX } from './EmailParticipantCaptcha'
 import ModalLayout from './ModalLayout'
 import { HideBackArrowLayout } from './ModalLayoutHeader'
-import { fakeTimer } from './utils/timer'
+import { useValidateParticipantEmail } from '@shared/hooks/useValidateParticipantEmail'
+import { mutationErrorToast } from '@shared/utils/mutation-error-toast'
 
 type Props = {
   hideGoBackArrow: boolean
@@ -22,9 +23,15 @@ export const PARTICIPANT_FORM_INDEX = 0
 const EmailParticipantForm: React.FC<Props> = ({ hideGoBackArrow }) => {
   const intl = useIntl()
   const { setCurrentStep } = useMultiStepModal()
-  const [isLoading, setLoading] = React.useState(false)
-
-  const { handleSubmit, control, setFocus, clearErrors } = useFormContext<FormValues>()
+  const validateEmail = useValidateParticipantEmail()
+  const {
+    handleSubmit,
+    control,
+    setFocus,
+    clearErrors,
+    setError,
+    formState: { isSubmitting },
+  } = useFormContext<FormValues>()
 
   const goToAccountForm = () => setCurrentStep(ACCOUNT_LOGIN_FORM_INDEX)
   const goToParticipantCaptcha = () => setCurrentStep(PARTICIPANT_CAPTCHA_INDEX)
@@ -37,10 +44,21 @@ const EmailParticipantForm: React.FC<Props> = ({ hideGoBackArrow }) => {
     return () => clearTimeout(timeout)
   }, [setFocus, clearErrors])
 
-  const onSubmit = async () => {
-    setLoading(true)
-    await fakeTimer()
-    goToParticipantCaptcha()
+  const onSubmit = async ({ email }: FormValues) => {
+    try {
+      if (await validateEmail(email)) {
+        goToParticipantCaptcha()
+        return
+      }
+
+      setError(
+        'email',
+        { message: intl.formatMessage({ id: 'global.constraints.email.invalid' }) },
+        { shouldFocus: true },
+      )
+    } catch {
+      mutationErrorToast(intl)
+    }
   }
 
   return (
@@ -71,13 +89,14 @@ const EmailParticipantForm: React.FC<Props> = ({ hideGoBackArrow }) => {
               name="email"
               control={control}
               type="email"
+              readOnly={isSubmitting}
               variantSize={CapInputSize.Md}
               placeholder={intl.formatMessage({ id: 'email.placeholder' })}
               variantColor="hierarchy"
             />
           </FormControl>
           <Flex direction="column">
-            <Button variantSize="big" justifyContent="center" width="100%" type="submit" isLoading={isLoading}>
+            <Button variantSize="big" justifyContent="center" width="100%" type="submit" isLoading={isSubmitting}>
               {intl.formatMessage({ id: 'global.continue' })}
             </Button>
             <Flex alignItems="center" my={3}>
@@ -93,6 +112,7 @@ const EmailParticipantForm: React.FC<Props> = ({ hideGoBackArrow }) => {
               width="100%"
               type="button"
               variant="secondary"
+              disabled={isSubmitting}
               onClick={goToAccountForm}
             >
               {intl.formatMessage({ id: 'log-on-to' })}

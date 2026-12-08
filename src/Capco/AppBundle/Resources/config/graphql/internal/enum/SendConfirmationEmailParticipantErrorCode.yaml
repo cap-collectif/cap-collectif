@@ -10,3 +10,6 @@ SendConfirmationEmailParticipantErrorCode:
             EMAIL_RECENTLY_SENT:
                 value: !php/const Capco\AppBundle\GraphQL\Mutation\ResendEmailConfirmationMutation::EMAIL_RECENTLY_SENT
                 description: 'The email has already been sent recently'
+            EMAIL_THROWABLE:
+                value: !php/const Capco\AppBundle\Service\ParticipationWorkflow\ConfirmationParticipationParticipantEmailSender::EMAIL_THROWABLE
+                description: 'The email address is not allowed for participant confirmation'

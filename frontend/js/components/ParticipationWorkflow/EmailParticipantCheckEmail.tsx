@@ -75,6 +75,16 @@ const EmailParticipantCheckEmail: React.FC<Props> = ({ query: queryRef }) => {
 
         const errorCode = response.sendParticipantEmailWorkflow?.errorCode
 
+        if (errorCode === 'EMAIL_THROWABLE') {
+          track('error')
+          toast({
+            variant: 'warning',
+            content: intl.formatMessage({ id: 'global.constraints.email.invalid' }),
+          })
+          goToParticipantForm()
+          return
+        }
+
         if (errorCode === 'EMAIL_RECENTLY_SENT') {
           setRemainingSecondsUntilRetry(60)
           track('error')

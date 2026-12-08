@@ -132,6 +132,13 @@ InternalQuery:
                 type: 'String'
                 description: 'Get the current post registration script'
                 resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Query\\RegistrationScriptQueryResolver")'
+            isParticipantEmailAllowed:
+                type: 'Boolean!'
+                description: 'Check whether an email can be used for accountless participation.'
+                args:
+                    email:
+                        type: 'Email!'
+                resolve: '@=query("Capco\\AppBundle\\GraphQL\\Resolver\\Participant\\ParticipantEmailAllowedResolver", args["email"])'
             # Return a password complexity score from 0 to 4 where O is very weak and 4 is very strong
             passwordComplexityScore:
                 type: 'Int'

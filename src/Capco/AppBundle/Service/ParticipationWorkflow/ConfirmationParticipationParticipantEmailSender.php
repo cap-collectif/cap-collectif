@@ -7,6 +7,7 @@ use Capco\AppBundle\Exception\RecentlySentException;
 use Capco\AppBundle\GraphQL\Resolver\Participant\ParticipantConfirmNewEmailUrlResolver;
 use Capco\AppBundle\Service\EmailRateLimiter;
 use Capco\AppBundle\Service\ParticipantHelper;
+use Capco\AppBundle\Validator\Constraints\NotThrowableEmail;
 use Capco\UserBundle\Util\TokenGenerator;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
@@ -14,11 +15,13 @@ use Psr\Log\LoggerInterface;
 use Swarrot\Broker\Message;
 use Swarrot\SwarrotBundle\Broker\Publisher;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class ConfirmationParticipationParticipantEmailSender implements MutationInterface
 {
     public const EMAIL_ALREADY_CONFIRMED = 'EMAIL_ALREADY_CONFIRMED';
     public const EMAIL_RECENTLY_SENT = 'EMAIL_RECENTLY_SENT';
+    public const EMAIL_THROWABLE = 'EMAIL_THROWABLE';
 
     public function __construct(
         private readonly EntityManagerInterface $em,
@@ -29,18 +32,25 @@ class ConfirmationParticipationParticipantEmailSender implements MutationInterfa
         private readonly EmailRateLimiter $emailRateLimiter,
         private readonly ParticipantConfirmNewEmailUrlResolver $participantConfirmNewEmailUrlResolver,
         private readonly KernelInterface $kernel,
-        private readonly ParticipationCookieManager $participationCookieManager
+        private readonly ParticipationCookieManager $participationCookieManager,
+        private readonly ValidatorInterface $validator
     ) {}
 
     /**
-     * @return array{'errorCode': null|string}
+     * @return array{'errorCode': null|string, 'confirmationUrl': null|string}
      */
     public function send(string $token, string $email, string $redirectUrl): array
     {
         $participant = $this->participantHelper->getParticipantByToken($token);
 
+        if (\count($this->validator->validate($email, new NotThrowableEmail())) > 0) {
+            return ['errorCode' => self::EMAIL_THROWABLE, 'confirmationUrl' => null];
+        }
+
         $currentEmail = $participant->getEmail();
-        if ($currentEmail !== $email) {
+        $pendingEmail = $participant->getNewEmailToConfirm();
+        // The worker sends to the pending address, so a stale one could bypass the disposable email check.
+        if ($currentEmail !== $email || (null !== $pendingEmail && $pendingEmail !== $email)) {
             $confirmationToken = $this->tokenGenerator->generateToken();
             $participant->setConfirmationToken($confirmationToken);
             $participant->setNewEmailToConfirm($email);
@@ -68,6 +78,8 @@ class ConfirmationParticipationParticipantEmailSender implements MutationInterfa
             ]);
 
             if ($payload) {
+                // The worker loads the pending email and token from the database.
+                $this->em->flush();
                 $this->publisher->publish(
                     CapcoAppBundleMessagesTypes::PARTICIPANT_CONFIRMATION_EMAIL,
                     new Message(

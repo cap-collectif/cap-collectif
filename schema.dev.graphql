@@ -15758,6 +15758,9 @@ type Query {
   """Get the current post registration script"""
   registrationScript: String
 
+  """Check whether an email can be used for accountless participation."""
+  isParticipantEmailAllowed(email: Email!): Boolean!
+
   """Validate the registration credentials"""
   passwordComplexityScore(
     """The username of the user"""
@@ -19065,6 +19068,9 @@ enum SendConfirmationEmailParticipantErrorCode {
 
   """The email has already been sent recently"""
   EMAIL_RECENTLY_SENT
+
+  """The email address is not allowed for participant confirmation"""
+  EMAIL_THROWABLE
 }
 
 input SendConfirmationEmailParticipantInput {
@@ -19207,6 +19213,9 @@ enum SendParticipantEmailWorkflowErrorCode {
 
   """The email has already been sent recently"""
   EMAIL_RECENTLY_SENT
+
+  """The email address is not allowed for participant confirmation"""
+  EMAIL_THROWABLE
 }
 
 input SendParticipantEmailWorkflowInput {

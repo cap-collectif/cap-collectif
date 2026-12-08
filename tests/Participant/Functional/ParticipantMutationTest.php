@@ -2,6 +2,7 @@
 
 namespace Capco\Tests\Participant\Functional;
 
+use Capco\AppBundle\CapcoAppBundleMessagesTypes;
 use Capco\AppBundle\Entity\Mediator;
 use Capco\AppBundle\Entity\MediatorParticipantStep;
 use Capco\AppBundle\Entity\Participant;
@@ -11,6 +12,7 @@ use Capco\AppBundle\Entity\Steps\QuestionnaireStep;
 use Capco\AppBundle\Entity\Steps\SelectionStep;
 use Capco\AppBundle\GraphQL\Mutation\Participant\VerifyParticipantPhoneNumberMutation;
 use Overblog\GraphQLBundle\Relay\Node\GlobalId;
+use PHPUnit\Framework\MockObject\MockObject;
 
 /**
  * @internal
@@ -25,6 +27,115 @@ use Overblog\GraphQLBundle\Relay\Node\GlobalId;
  */
 final class ParticipantMutationTest extends ParticipantWebTestCase
 {
+    private const SEND_PARTICIPANT_EMAIL = 'mutation($input: SendParticipantEmailWorkflowInput!) { sendParticipantEmailWorkflow(input: $input) { errorCode redirectUrl } }';
+
+    public function testAnonymousParticipantCanCheckEmailBeforeConfirmation(): void
+    {
+        $result = $this->graphql('{
+            disposable: isParticipantEmailAllowed(email: "participant@Mailinator.com")
+            accepted: isParticipantEmailAllowed(email: "participant@example.net")
+            blank: isParticipantEmailAllowed(email: "")
+        }');
+
+        self::assertFalse($result['disposable']);
+        self::assertTrue($result['accepted']);
+        self::assertFalse($result['blank']);
+        self::assertEmpty($this->messages);
+    }
+
+    /**
+     * @param array<string, string>                 $extraInput
+     * @param array<string, array<string, ?string>> $expected
+     *
+     * @dataProvider participantConfirmationMutations
+     */
+    public function testDisposableEmailCannotStartParticipantConfirmation(string $query, string $tokenField, array $extraInput, array $expected): void
+    {
+        $participant = $this->participant();
+        $id = $participant->getId();
+
+        $result = $this->graphql($query, [
+            'input' => $extraInput + [
+                $tokenField => base64_encode($participant->getToken()),
+                'email' => 'participant@Mailinator.com',
+                'redirectUrl' => 'https://capco.test',
+            ],
+        ]);
+
+        $mutation = array_key_first($expected);
+        foreach ($expected[$mutation] as $field => $value) {
+            self::assertSame($value, $result[$mutation][$field]);
+        }
+        self::assertEmpty($this->messages);
+        $this->em->clear();
+        $persisted = $this->em->find(Participant::class, $id);
+        self::assertInstanceOf(Participant::class, $persisted);
+        self::assertNull($persisted->getNewEmailToConfirm());
+        self::assertNull($persisted->getConfirmationToken());
+        self::assertNull($persisted->getNewEmailConfirmationToken());
+        self::assertNull($persisted->getEmailConfirmationSentAt());
+    }
+
+    /** @return iterable<string, array{string, string, array<string, string>, array<string, array<string, ?string>>}> */
+    public static function participantConfirmationMutations(): iterable
+    {
+        yield 'participation workflow' => [
+            self::SEND_PARTICIPANT_EMAIL,
+            'participantToken',
+            ['emailType' => 'PARTICIPANT_CONFIRMATION_EMAIL'],
+            ['sendParticipantEmailWorkflow' => ['errorCode' => 'EMAIL_THROWABLE', 'redirectUrl' => null]],
+        ];
+
+        yield 'legacy confirmation' => [
+            'mutation($input: SendConfirmationEmailParticipantInput!) { sendConfirmationEmailParticipant(input: $input) { errorCode } }',
+            'token',
+            [],
+            ['sendConfirmationEmailParticipant' => ['errorCode' => 'EMAIL_THROWABLE']],
+        ];
+    }
+
+    public function testRetryUsesTheSubmittedAddressWhenADisposableAddressIsPending(): void
+    {
+        $participant = $this->participant();
+        $id = $participant->getId();
+        $email = "participant-{$id}@example.net";
+        $participant->setEmail($email)
+            ->setNewEmailToConfirm('participant@mailinator.com')
+            ->setConfirmationToken('old-confirmation-token')
+            ->setNewEmailConfirmationToken('old-confirmation-token')
+        ;
+        $this->em->flush();
+
+        $publisher = self::getContainer()->get('swarrot.publisher');
+        self::assertInstanceOf(MockObject::class, $publisher);
+        $publisher->expects(self::once())
+            ->method('publish')
+            ->with(CapcoAppBundleMessagesTypes::PARTICIPANT_CONFIRMATION_EMAIL)
+            ->willReturnCallback(function () use ($id, $email): void {
+                $pendingEmail = $this->em->getConnection()->fetchOne('SELECT new_email_to_confirm FROM participant WHERE id = ?', [$id]);
+                self::assertSame($email, $pendingEmail);
+            })
+        ;
+
+        $result = $this->graphql(self::SEND_PARTICIPANT_EMAIL, [
+            'input' => [
+                'participantToken' => base64_encode($participant->getToken()),
+                'email' => $email,
+                'redirectUrl' => 'https://capco.test',
+                'emailType' => 'PARTICIPANT_CONFIRMATION_EMAIL',
+            ],
+        ]);
+
+        self::assertNull($result['sendParticipantEmailWorkflow']['errorCode']);
+        self::assertNotEmpty($result['sendParticipantEmailWorkflow']['redirectUrl']);
+        $this->em->clear();
+        $persisted = $this->em->find(Participant::class, $id);
+        self::assertInstanceOf(Participant::class, $persisted);
+        self::assertSame($email, $persisted->getNewEmailToConfirm());
+        self::assertNotNull($persisted->getNewEmailConfirmationToken());
+        self::assertNotSame('old-confirmation-token', $persisted->getNewEmailConfirmationToken());
+    }
+
     /** @dataProvider verificationErrors */
     public function testProviderVerificationErrorHasNoPersistedEffect(string $code): void
     {
