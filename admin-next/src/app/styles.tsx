@@ -3,9 +3,16 @@ import { pxToRem } from '@shared/utils/pxToRem'
 import { createGlobalStyle, css } from 'styled-components'
 
 export const GlobalFrontOfficeStyles = createGlobalStyle<
-  GlobalTheme & { bodyFonts: string; titleFonts: string; heroBodyFonts: string; heroTitleFonts: string }
+  GlobalTheme & {
+    $hideFooter?: boolean
+    bodyFonts: string
+    titleFonts: string
+    heroBodyFonts: string
+    heroTitleFonts: string
+  }
 >`
   ${({
+    $hideFooter,
     h1Color,
     h2Color,
     h3Color,
@@ -24,7 +31,7 @@ export const GlobalFrontOfficeStyles = createGlobalStyle<
     heroTitleFonts,
   }) => css`
     body {
-      background-color: ${footerBottomBackgroundColor};
+      background-color: ${$hideFooter ? 'white' : footerBottomBackgroundColor};
       font-family: ${bodyFonts};
     }
     h1,

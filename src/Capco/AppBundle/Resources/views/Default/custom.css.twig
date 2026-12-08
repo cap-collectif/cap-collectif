@@ -376,7 +376,7 @@
     }
 
     body {
-        background-color: {{ footer2Bg | raw }};
+        background-color: {{ (hideFooter|default(false) ? 'white' : footer2Bg)|raw }};
     }
 
     .section--alt,

@@ -4,6 +4,7 @@ import { useAppContext } from '@components/BackOffice/AppProvider/App.context'
 import { AppProvider } from '@components/BackOffice/AppProvider/AppProvider'
 import { layoutQuery$data } from '@relay/layoutQuery.graphql'
 import { GlobalTheme } from '@shared/navbar/NavBar.utils'
+import useFeatureFlag from '@shared/hooks/useFeatureFlag'
 import { ADS_COOKIE, ANALYTICS_COOKIE } from '@shared/utils/cookies'
 import NoSSR from '@utils/NoSSR'
 import getEnvironment from '@utils/relay-environement'
@@ -29,6 +30,7 @@ const UIProviderWithTheme: FC<{ SSRData: layoutQuery$data; children: React.React
 }) => {
   const { fonts, customCode, analytics, ads } = SSRData
   const { siteColors } = useAppContext()
+  const hideFooter = useFeatureFlag('idf_project_header')
   const cookies = useCookies()
   const analyticConsentValue = cookies.get(ANALYTICS_COOKIE)
   const adCookieConsentValue = cookies.get(ADS_COOKIE)
@@ -90,6 +92,7 @@ const UIProviderWithTheme: FC<{ SSRData: layoutQuery$data; children: React.React
         {executeAds ? <div id="ads-code" dangerouslySetInnerHTML={{ __html: adsScript }} /> : null}
         <GlobalFrontOfficeStyles
           {...siteColors}
+          $hideFooter={hideFooter}
           bodyFonts={bodyFonts}
           titleFonts={titleFonts}
           heroBodyFonts={heroBodyFonts}

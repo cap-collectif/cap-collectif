@@ -2,6 +2,7 @@
 
 {% set link = capco_site_color_value('color.link.default') %}
 {% set linkHover = capco_site_color_value('color.link.hover') %}
+{% set hideFooter = is_feature_enabled('idf_project_header') %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -60,7 +61,9 @@
     }) }}
 
     {# Footer #}
-    {% include '@CapcoApp/Default/footer.html.twig' %}
+    {% if not hideFooter %}
+        {% include '@CapcoApp/Default/footer.html.twig' %}
+    {% endif %}
 
 {% endblock %}
 

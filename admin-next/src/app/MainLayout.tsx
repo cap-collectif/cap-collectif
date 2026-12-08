@@ -22,6 +22,7 @@ const MainLayout: FC<{ SSRData: layoutQuery$data; children: React.ReactNode }> =
   const shield_mode = useFeatureFlag('shield_mode')
   const shieldAuthorizationControls = useFeatureFlag('shield_authorization_controls')
   const shieldAuthorizedUsersOnly = useFeatureFlag('shield_authorized_users_only')
+  const isIdfProjectHeader = useFeatureFlag('idf_project_header')
   const session = useAppContext()
   const accessDenied = !!(
     shield_mode &&
@@ -96,7 +97,7 @@ const MainLayout: FC<{ SSRData: layoutQuery$data; children: React.ReactNode }> =
           </Flex>
         </NavBarQuery>
         {children}
-        <FooterWrapper SSRData={SSRData} />
+        {!isIdfProjectHeader && <FooterWrapper SSRData={SSRData} />}
       </NavBarContextProvider>
     </>
   )
