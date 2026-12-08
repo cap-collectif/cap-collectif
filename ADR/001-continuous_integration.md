@@ -531,6 +531,21 @@ la réconciliation suivante recherche d'abord le pipeline éventuellement créé
 la branche au moment du déclenchement ; si le SHA obtenu diffère du SHA demandé, les workflows
 actifs de ce pipeline sont annulés et le déclencheur échoue.
 
+#### Synchronisation de la liste des domaines d’e-mails jetables
+
+Le workflow [Sync disposable email domains](../.github/workflows/sync-disposable-email-domains.yml)
+récupère le [fichier domains.txt](https://github.com/disposable/disposable-email-domains/blob/master/domains.txt)
+le 1er de chaque mois à 07 h 17 UTC. Il peut aussi être lancé manuellement depuis GitHub Actions.
+Si la liste est valide et diffère de celle de `preprod`, Capcobot ouvre ou actualise une
+pull request vers `preprod`. La PR est créée en brouillon avec le label `Workflow full`
+et indique le nombre de domaines ajoutés et retirés.
+
+La validation des e-mails utilise la version de `config/throwable_emails.txt` livrée avec
+l’application. Le fichier est distribué avec sa [licence MIT](../config/throwable_emails.LICENSE).
+Symfony prépare la table des domaines dans un cache PHP au démarrage. PHP-FPM réutilise
+ce cache via OPcache et le déploiement d’une nouvelle liste prépare une nouvelle version.
+
+
 ### Statut
 
 Validé

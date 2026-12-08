@@ -19,10 +19,17 @@ services:
         arguments: ['@doctrine.orm.default_entity_manager']
 
     EmailChecker\EmailChecker:
-        arguments: ['@EmailChecker\Adapter\FileAdapter']
+        arguments: ['@Capco\AppBundle\Utils\DisposableEmailDomainAdapter']
 
-    EmailChecker\Adapter\FileAdapter:
-        arguments: ['%kernel.project_dir%/config/throwable_emails.txt']
+    Capco\AppBundle\Utils\DisposableEmailDomainAdapter:
+        arguments:
+            $filename: '%kernel.project_dir%/config/throwable_emails.txt'
+            $cache: '@app.disposable_email_domains.cache'
+
+    app.disposable_email_domains.cache:
+        class: Symfony\Component\Cache\Adapter\PhpFilesAdapter
+        arguments: ['disposable_email_domains', 0, '%kernel.cache_dir%/disposable-email-domains', true]
+        tags: [{ name: cache.pool, clearer: cache.system_clearer }]
 
     Capco\AppBundle\Helper\ConvertCsvToArray:
         public: true
