@@ -13,6 +13,10 @@ See `docs/agents/domain.md`.
 
 ### Repository skills
 
+Shared Codex and Claude Code skills live in `.agents/skills/<name>/SKILL.md`.
+For a shared skill, add a relative directory symlink at `.claude/skills/<name>`
+pointing to `../../.agents/skills/<name>`. Edit the shared skill in `.agents/skills/`.
+
 - `docs/agents/skills/cypress-local/SKILL.md`: launch and troubleshoot local Cypress E2E tests with the project's configured Node version and Chrome.
 
 ### CircleCI investigations
