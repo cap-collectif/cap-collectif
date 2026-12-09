@@ -31,6 +31,27 @@ Indexation Elasticsearch
       capco:es:mapping                            
       capco:es:migrate                            
       capco:es:populate
+      capco:es:populate-project <project-id>
+
+`capco:es:populate-project` synchronise un projet par son identifiant en base dans
+l'index actif. Il traite par lots les documents rattachés au projet ou à ses
+étapes, y compris les choix des questionnaires d'évaluation et d'analyse et les
+quartiers configurés dans les formulaires de dépôt. Il vérifie aussi les
+documents encore associés au projet dans l'index et les actualise ou les
+supprime d'après leur état en base. Il recalcule ensuite les compteurs du projet
+et des contributeurs actuels ou précédemment comptabilisés. Les informations des
+étapes sont incluses dans les documents qui les référencent. Le flag `indexation`
+doit être actif.
+
+```bash
+capcocli exec <instance> 'php -d memory_limit=-1 bin/console capco:es:populate-project <uuid-du-projet>'
+```
+
+Lorsqu'une soumission de questionnaire a quitté le projet, la commande retrouve
+ses réponses à partir de la soumission encore associée au projet dans l'index.
+Si l'ancien lien d'un document détaché a déjà disparu de l'index, utiliser la
+synchronisation par identifiant si l'identifiant est connu, ou reconstruire
+l'index.
 
 La commande `capco:es:populate [type] [offset]` accepte aussi `--id=<identifiant>`
 pour synchroniser un seul document à partir de son ID ou UUID en base, ou de son Global ID

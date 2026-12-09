@@ -10,6 +10,7 @@ use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\Responses\AbstractResponse;
 use Capco\AppBundle\Filter\ContributionCompletionStatusFilter;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Elastica\Bulk;
 use Elastica\Client;
@@ -86,7 +87,7 @@ class Indexer
             <=> \call_user_func($b . '::getElasticsearchPriority'));
 
         foreach ($classesOrdered as $class) {
-            $this->indexType($class, 0, $output);
+            $this->indexType(class: $class, offset: 0, output: $output);
             // Later types compute counters by searching documents from earlier types.
             $this->getIndex()->refresh();
         }
@@ -109,12 +110,24 @@ class Indexer
         }
 
         $classes = $this->getClassesToIndex();
-        $this->indexType($classes[$type], $offset, $output);
+        $this->indexType(class: $classes[$type], offset: $offset, output: $output);
         $this->getIndex()->refresh();
         if ($isCli) {
             $this->getIndex()->setSettings(['index' => ['refresh_interval' => '1s']]);
             $this->index->forcemerge(['max_num_segments' => 5]);
         }
+    }
+
+    /**
+     * Index a scoped query whose root entity appears once per row.
+     *
+     * @param null|callable(IndexableInterface): void $onEntity
+     */
+    public function indexQuery(QueryBuilder $query, OutputInterface $output, ?callable $onEntity = null): void
+    {
+        $class = $query->getRootEntities()[0];
+        $this->indexType(class: $class, offset: 0, output: $output, query: $query, onEntity: $onEntity);
+        $this->getIndex()->refresh();
     }
 
     /**
@@ -310,40 +323,43 @@ class Indexer
         return array_search($entityFQN, $classes, true);
     }
 
-    private function indexType(string $class, int $offset, ?OutputInterface $output = null): void
-    {
+    private function indexType(
+        string $class,
+        int $offset,
+        ?OutputInterface $output = null,
+        ?QueryBuilder $query = null,
+        ?callable $onEntity = null
+    ): void {
         $this->stopwatch->start($this->getTypeFromEntityFQN($class));
-        $repository = $this->em->getRepository($class);
+        $query ??= $this->em->getRepository(entityName: $class)->createQueryBuilder(alias: 'a');
+        $alias = $query->getRootAliases()[0];
 
-        $query = $repository->createQueryBuilder('a')->getQuery();
         // TODO: all iterated queries should be ordered.
         if (Proposal::class === $class) {
-            $query = $repository
-                ->createQueryBuilder('a')
-                ->orderBy('a.id')
-                ->getQuery()
-            ;
+            $query->orderBy(sort: $alias . '.id');
         }
 
-        $iterableResult = $query->iterate();
-
         if ($output) {
-            $count = $repository
-                ->createQueryBuilder('a')
-                ->select('count(a)')
+            $count = (clone $query)
+                ->resetDQLPart(part: 'orderBy')
+                ->select(select: 'COUNT(' . $alias . ')')
                 ->getQuery()
                 ->getSingleScalarResult()
             ;
-            $output->writeln(\PHP_EOL . "<info> Indexing {$count} {$class}</info>");
-            $progress = new ProgressBar($output, $count);
+            $output->writeln(messages: \PHP_EOL . "<info> Indexing {$count} {$class}</info>");
+            $progress = new ProgressBar(output: $output, max: (int) $count);
             $progress->start();
         }
         $correctlyIndexed = 0;
         $correctlyDeleted = 0;
-        foreach ($iterableResult as $key => $row) {
+        foreach ($query->getQuery()->iterate() as $key => $row) {
             if ($key >= $offset) {
                 /** @var IndexableInterface $object */
                 $object = $row[0];
+
+                if (null !== $onEntity) {
+                    $onEntity($object);
+                }
 
                 if ($object->isIndexable()) {
                     $document = $this->buildDocument($object);

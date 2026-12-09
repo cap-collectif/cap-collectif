@@ -4,12 +4,16 @@ namespace Capco\Tests\Command;
 
 use Capco\AppBundle\Elasticsearch\ElasticsearchDoctrineListener;
 use Capco\AppBundle\Elasticsearch\ElasticsearchPaginator;
+use Capco\AppBundle\Entity\AbstractVote;
+use Capco\AppBundle\Entity\Event;
 use Capco\AppBundle\Entity\Follower;
 use Capco\AppBundle\Entity\Opinion;
 use Capco\AppBundle\Entity\OpinionVote;
 use Capco\AppBundle\Entity\Participant;
+use Capco\AppBundle\Entity\Project;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalStatistics;
+use Capco\AppBundle\Entity\Reply;
 use Capco\AppBundle\Entity\Responses\MediaResponse;
 use Capco\AppBundle\Entity\Responses\ValueResponse;
 use Capco\AppBundle\Entity\Status;
@@ -23,6 +27,7 @@ use Capco\Tests\FeatureFlags\FeatureFlagsTrait;
 use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Elastica\Client;
+use Elastica\Document;
 use Elastica\Index;
 use Elastica\Query;
 use Elastica\Query\Ids;
@@ -103,6 +108,221 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
         self::assertSame(Command::FAILURE, $this->commandTester->getStatusCode());
         self::assertStringContainsString('Please enable "indexation" feature to run this command', $this->commandTester->getDisplay());
         self::assertSame(0, $this->index->count());
+    }
+
+    public function testProjectIndexationTouchesOnlyTheSelectedProjectAndItsContributors(): void
+    {
+        $voter = $this->entityManager->getRepository(AbstractVote::class)->find(id: 1000)->getUser()->getId();
+        // Seed an existing document for the same voter in another project.
+        $this->index->addDocument(doc: new Document(id: 'vote:1051', data: [
+            'objectType' => 'vote',
+            'author' => ['id' => $voter],
+            'project' => ['id' => 'project7'],
+            'published' => false,
+        ]));
+        $this->index->refresh();
+
+        $this->populateProject(projectId: 'project6');
+
+        $this->assertDocumentFields(documentId: 'project:project6', fields: ['title' => 'Budget Participatif Rennes']);
+        $this->assertDocumentFields(documentId: 'proposal:proposal1', fields: ['step.id' => 'collectstep1']);
+        $this->assertDocumentFields(documentId: 'vote:1000', fields: ['proposal.id' => 'proposal2']);
+        $this->assertDocumentFields(documentId: 'user:' . $voter, fields: ['id' => $voter]);
+        $this->assertDocumentFields(documentId: 'participant:participant1', fields: ['id' => 'participant1']);
+        $this->assertDocumentFields(documentId: 'comment:proposalComment1', fields: ['objectType' => 'comment']);
+        $this->assertDocumentFields(documentId: 'vote:1051', fields: ['published' => false]);
+        $this->assertDocumentsAbsent(documentIds: ['project:project7', 'proposal:proposal7', 'reply:reply1', 'vote:2000']);
+
+        $this->populateProject(projectId: 'project9');
+
+        $this->assertDocumentFields(documentId: 'vote:2000', fields: ['proposal.id' => 'proposal14']);
+        $this->assertDocumentFields(documentId: 'vote:1000', fields: ['proposal.id' => 'proposal2']);
+    }
+
+    public function testProjectIndexationAlsoHandlesQuestionnairesConsultationsAndDebates(): void
+    {
+        $this->populateProject(projectId: 'project8');
+        $this->assertDocumentFields(documentId: 'reply:reply1', fields: ['author.id' => 'userWelcomattic']);
+        $this->assertDocumentsAbsent(documentIds: ['proposal:proposal1', 'opinion:opinion2', 'debateArgument:debateArgument1']);
+
+        $this->populateProject(projectId: 'project1');
+        $this->assertDocumentFields(documentId: 'argument:argument1', fields: ['opinion.id' => 'opinion2']);
+        $this->assertDocumentFields(documentId: 'opinion:opinion2', fields: ['title' => 'Opinion 2']);
+        $this->assertDocumentsAbsent(documentIds: ['debateArgument:debateArgument1', 'vote:70001']);
+
+        $this->populateProject(projectId: 'project5');
+        $this->assertDocumentFields(documentId: 'vote:70001', fields: ['opinionVersion.id' => 'version2']);
+
+        $this->populateProject(projectId: 'projectCannabis');
+        $this->assertDocumentFields(documentId: 'debateArgument:debateArgument1', fields: ['voteType' => 'FOR']);
+        $this->assertDocumentFields(documentId: 'debateAnonymousVote:debateAnonymousVoteFor1', fields: ['voteType' => 'FOR']);
+        $this->assertDocumentsAbsent(documentIds: ['proposal:proposal1']);
+    }
+
+    public function testProjectIndexationRejectsAnUnknownProject(): void
+    {
+        $tester = new CommandTester(command: (new Application(kernel: self::$kernel))->find(name: 'capco:es:populate-project'));
+        $tester->execute(input: ['project-id' => 'missing-project']);
+
+        self::assertSame(Command::INVALID, $tester->getStatusCode(), $tester->getDisplay());
+        self::assertStringContainsString('Project "missing-project" does not exist.', $tester->getDisplay());
+        self::assertSame(0, $this->index->count());
+    }
+
+    /**
+     * @dataProvider projectFormDocuments
+     *
+     * @param array<string, mixed> $fields
+     */
+    public function testProjectIndexationIncludesConfiguredFormDocuments(string $projectId, string $documentId, array $fields): void
+    {
+        $this->populateProject(projectId: $projectId);
+
+        $this->assertDocumentFields(documentId: $documentId, fields: $fields);
+    }
+
+    /** @return iterable<string, array{string, string, array<string, mixed>}> */
+    public static function projectFormDocuments(): iterable
+    {
+        yield 'evaluation choice' => ['project6', 'questionChoice:questionchoice21', ['label' => 'Du pur bullshit']];
+
+        yield 'analysis choice' => ['projectIdf', 'questionChoice:idfEvalQuestion1C1', ['label' => 'Oui']];
+
+        yield 'district without proposals' => ['project6', 'district:district5', ['id' => 'district5']];
+    }
+
+    /** @dataProvider reassignmentIndexStates */
+    public function testProjectIndexationRefreshesBothAuthorsAfterReassignment(bool $proposalAlreadyIndexed): void
+    {
+        $former = $this->createAuthor(username: 'Former proposal author');
+        $current = $this->createAuthor(username: 'Current proposal author');
+        $proposal = $this->entityManager->find(className: Proposal::class, id: 'proposal1');
+        $proposal->setAuthor(author: $former);
+        $this->entityManager->flush();
+        $formerId = $former->getId();
+        $currentId = $current->getId();
+
+        $this->populateProject(projectId: 'project6');
+        $this->assertDocumentFields(documentId: 'user:' . $formerId, fields: ['totalContributionsCount' => 1]);
+
+        $proposal = $this->entityManager->find(className: Proposal::class, id: 'proposal1');
+        $proposal->setAuthor(author: $this->entityManager->find(className: User::class, id: $currentId));
+        $this->entityManager->flush();
+        if ($proposalAlreadyIndexed) {
+            $document = $this->index->getDocument(id: 'proposal:proposal1');
+            $document->set(key: 'author', value: ['id' => $currentId]);
+            $this->index->addDocument(doc: $document);
+            $this->index->refresh();
+        }
+
+        $this->populateProject(projectId: 'project6');
+
+        $this->assertDocumentFields(documentId: 'user:' . $formerId, fields: ['totalContributionsCount' => 0]);
+        $this->assertDocumentFields(documentId: 'user:' . $currentId, fields: ['totalContributionsCount' => 1]);
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function reassignmentIndexStates(): iterable
+    {
+        yield 'proposal index still contains former author' => [false];
+
+        yield 'proposal index already contains current author' => [true];
+    }
+
+    /** @dataProvider projectIdSpellings */
+    public function testProjectIndexationRefreshesAnEventAfterItsLastProjectIsRemoved(string $projectId): void
+    {
+        $this->populateProject(projectId: 'project1');
+        $this->assertDocumentFields(documentId: 'event:event1', fields: ['projects.0.id' => 'project1']);
+
+        $event = $this->entityManager->find(className: Event::class, id: 'event1');
+        $event->removeProject(project: $this->entityManager->find(className: Project::class, id: 'project1'));
+        $this->entityManager->flush();
+
+        $this->populateProject(projectId: $projectId);
+
+        $this->assertDocumentFields(documentId: 'event:event1', fields: ['projects' => []]);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function projectIdSpellings(): iterable
+    {
+        yield 'stored ID' => ['project1'];
+
+        yield 'uppercase ID accepted by MySQL' => ['PROJECT1'];
+    }
+
+    public function testProjectIndexationReconcilesResponsesAfterTheirQuestionnaireIsDetached(): void
+    {
+        $draftReply = $this->entityManager->find(className: Reply::class, id: 'reply1');
+        $publishedReply = $this->entityManager->find(className: Reply::class, id: 'reply2');
+        $responses = $this->entityManager->getRepository(ValueResponse::class);
+        $draftResponseId = $responses->findOneBy(['reply' => $draftReply])->getId();
+        $publishedResponseId = $responses->findOneBy(['reply' => $publishedReply])->getId();
+
+        $this->populateProject(projectId: 'project8');
+        $this->assertDocumentFields(documentId: 'response:' . $draftResponseId, fields: ['reply.id' => 'reply1', 'reply.draft' => false]);
+        $this->assertDocumentFields(documentId: 'response:' . $publishedResponseId, fields: ['reply.id' => 'reply2', 'reply.draft' => false]);
+
+        $draftReply = $this->entityManager->find(className: Reply::class, id: 'reply1');
+        $draftReply->getQuestionnaire()->setStep(step: null);
+        $draftReply->setDraft(draft: true);
+        $this->entityManager->find(className: ValueResponse::class, id: $publishedResponseId)->setValue(value: 'Updated published response');
+        $this->entityManager->flush();
+
+        $this->populateProject(projectId: 'project8');
+
+        $this->assertDocumentFields(documentId: 'reply:reply1', fields: ['draft' => true]);
+        $this->assertDocumentsAbsent(documentIds: ['response:' . $draftResponseId]);
+        $this->assertDocumentFields(documentId: 'response:' . $publishedResponseId, fields: ['textValue' => 'Updated published response']);
+    }
+
+    /** @dataProvider movedOpinionVotes */
+    public function testProjectIndexationUpdatesMovedOpinionCounters(bool $voteStaysInProject, int $negativeVotes): void
+    {
+        // Seed only the two documents so a full bulk cannot refresh the vote by chance.
+        foreach (['vote' => '1', 'opinion' => 'opinion3'] as $type => $id) {
+            $this->commandTester->execute(['type' => $type, '--id' => $id]);
+            self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
+        }
+        $this->assertDocumentFields(documentId: 'opinion:opinion3', fields: ['project.id' => 'project1', 'votesCountOk' => 1, 'votesCountNok' => 0]);
+
+        $movedOpinion = $this->entityManager->find(className: Opinion::class, id: 'opinion3');
+        $destinationOpinion = $this->entityManager->find(className: Opinion::class, id: 'opinion51');
+        $movedOpinion->setConsultation(consultation: $destinationOpinion->getConsultation());
+        $movedOpinion->setOpinionType(OpinionType: $destinationOpinion->getOpinionType());
+        $vote = $this->entityManager->find(className: OpinionVote::class, id: 1);
+        $vote->setValue(value: OpinionVote::VOTE_NOK);
+        if ($voteStaysInProject) {
+            $vote->setOpinion(opinion: $this->entityManager->find(className: Opinion::class, id: 'opinion2'));
+        }
+        $this->entityManager->flush();
+
+        $this->populateProject(projectId: 'project1');
+
+        $this->assertDocumentFields(documentId: 'vote:1', fields: ['value' => OpinionVote::VOTE_NOK]);
+        $this->assertDocumentFields(documentId: 'opinion:opinion3', fields: ['votesCountOk' => 0, 'votesCountNok' => $negativeVotes]);
+    }
+
+    /** @return iterable<string, array{bool, int}> */
+    public static function movedOpinionVotes(): iterable
+    {
+        yield 'vote moves with its opinion' => [false, 1];
+
+        yield 'vote is assigned to an opinion in the original project' => [true, 0];
+    }
+
+    public function testProjectIndexationRemovesProposalsWhoseFormHasLostItsStep(): void
+    {
+        $this->populateProject(projectId: 'project6');
+        $this->assertDocumentFields(documentId: 'proposal:proposal1', fields: ['step.id' => 'collectstep1']);
+
+        $this->entityManager->find(className: Proposal::class, id: 'proposal1')->getProposalForm()->setStep(step: null);
+        $this->entityManager->flush();
+
+        $this->populateProject(projectId: 'project6');
+
+        $this->assertDocumentsAbsent(documentIds: ['proposal:proposal1']);
     }
 
     public function testRebuildsEveryIndexableTypeWithItsBusinessFields(): void
@@ -230,6 +450,14 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
         $this->commandTester->execute([]);
 
         self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
+    }
+
+    private function populateProject(string $projectId): void
+    {
+        $tester = new CommandTester(command: (new Application(kernel: self::$kernel))->find(name: 'capco:es:populate-project'));
+        $tester->execute(input: ['project-id' => $projectId]);
+
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
     }
 
     /** @return array<string, string> */
