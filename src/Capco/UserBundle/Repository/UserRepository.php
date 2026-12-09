@@ -29,6 +29,8 @@ use Capco\AppBundle\Utils\Canonicalizer;
 use Capco\UserBundle\Entity\User;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
+use Doctrine\DBAL\ParameterType;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
@@ -2074,41 +2076,78 @@ class UserRepository extends EntityRepository
     }
 
     /**
-     * @return User[]
+     * @param null|array{created_at: string, id: string} $cursor
+     *
+     * @return list<array<string, mixed>>
      */
-    public function findAllUsersPaginated(string $locale, int $offset = 0, int $limit = 100): array
+    public function findBatchForExport(int $limit, ?array $cursor, string $locale): array
     {
-        $qb = $this->createQueryBuilder('u')
-            ->leftJoin('u.userType', 'ut')
-            ->leftJoin('ut.translations', 'utt', 'WITH', 'utt.locale = :locale OR utt.locale IS NULL')
-            ->leftJoin('u.userGroups', 'uig')
-            ->leftJoin('uig.group', 'ug')
-            ->where('u.roles NOT LIKE \'%SUPER%\'')
-            ->setParameter('locale', $locale)
-            ->groupBy('u.id')
-            ->orderBy('u.createdAt', 'DESC')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
-        ;
+        $sql = <<<'SQL'
+            SELECT u.id, u.username, u.email, u.roles,
+                   u.confirmation_token IS NULL AS email_confirmed,
+                   u.created_at, u.updated_at, u.last_login, u.enabled, u.confirmed_account_at,
+                   u.locked, u.gender, u.firstname, u.lastname, u.usage_firstname, u.usage_lastname, u.date_of_birth,
+                   u.website_url, u.biography, u.postal_address, u.deleted_account_at,
+                   u.anonymized_at, u.facebook_id, u.consent_internal_communication,
+                   u.consent_external_communication, u.user_identification_code,
+                   (
+                       SELECT translation.name
+                       FROM user_type_translation translation
+                       WHERE translation.translatable_id = u.user_type_id
+                         AND BINARY translation.locale = :locale
+                   ) AS user_type_name
+            FROM fos_user u
+            WHERE u.roles NOT LIKE '%SUPER%'
+            SQL;
+        $parameters = ['locale' => $locale, 'limit' => $limit];
 
-        return $qb->getQuery()->getResult();
+        if (null !== $cursor) {
+            $sql .= ' AND (u.created_at < :cursor_date OR (u.created_at = :cursor_date AND u.id < :cursor_id))';
+            $parameters['cursor_date'] = $cursor['created_at'];
+            $parameters['cursor_id'] = $cursor['id'];
+        }
+
+        $sql .= ' ORDER BY u.created_at DESC, u.id DESC LIMIT :limit';
+
+        return array_values($this->getEntityManager()->getConnection()->fetchAllAssociative($sql, $parameters, ['limit' => ParameterType::INTEGER]));
     }
 
     /**
-     * @throws NonUniqueResultException
-     * @throws NoResultException
+     * @param list<string> $userIds
+     *
+     * @return array<string, list<null|string>>
      */
-    public function hasNewUsers(\DateTime $oldestUpdateDate): bool
+    public function findGroupTitlesForExport(array $userIds): array
     {
-        $qbd = $this->createQueryBuilder('u')
-            ->select('COUNT(u.id)')
-            ->where('u.createdAt > :oldestUpdateDate')
-            ->orWhere('u.updatedAt > :oldestUpdateDate')
-            ->setParameter('oldestUpdateDate', $oldestUpdateDate)
-            ->getQuery()
-        ;
+        $rows = $this->getEntityManager()->getConnection()->executeQuery(
+            <<<'SQL'
+                SELECT membership.user_id, user_group.title
+                FROM user_in_group membership
+                INNER JOIN user_group ON user_group.id = membership.group_id
+                WHERE membership.user_id IN (?)
+                ORDER BY membership.user_id, membership.id
+                SQL,
+            [$userIds],
+            [Connection::PARAM_STR_ARRAY]
+        );
 
-        return $qbd->getSingleScalarResult() > 0;
+        $titlesByUser = [];
+
+        /** @var array{user_id: string, title: null|string} $row */
+        foreach ($rows->iterateAssociative() as $row) {
+            $titlesByUser[$row['user_id']][] = $row['title'];
+        }
+
+        return $titlesByUser;
+    }
+
+    public function hasNewUsers(\DateTimeInterface $since): bool
+    {
+        return false !== $this->getEntityManager()->getConnection()->fetchOne(
+            'SELECT 1 FROM fos_user WHERE created_at > ? OR updated_at > ? LIMIT 1',
+            [$since, $since],
+            [Types::DATETIME_MUTABLE, Types::DATETIME_MUTABLE]
+        );
     }
 
     /**

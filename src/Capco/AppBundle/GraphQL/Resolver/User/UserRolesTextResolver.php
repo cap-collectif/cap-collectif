@@ -23,6 +23,12 @@ class UserRolesTextResolver implements QueryInterface
 
     public function resolve(User $user): string
     {
+        return $this->formatRoles($user->getRoles());
+    }
+
+    /** @param string[] $roles */
+    public function formatRoles(array $roles): string
+    {
         $convertedRoles = array_map(fn ($role) => str_replace(
             [
                 UserRole::ROLE_USER,
@@ -33,7 +39,7 @@ class UserRolesTextResolver implements QueryInterface
             ],
             ['Utilisateur', 'Administrateur', 'Créateur de projet', 'Super Admin', 'Mediateur'],
             $role
-        ), $user->getRoles());
+        ), $roles);
 
         sort($convertedRoles);
 

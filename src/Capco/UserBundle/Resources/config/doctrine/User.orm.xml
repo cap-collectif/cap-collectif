@@ -25,6 +25,7 @@
             <!-- sonata_admin_retrieve_autocomplete_items -->
             <index name="id_username_updated_at_idx" columns="id,username,updated_at"/>
             <index name="email_idx" columns="email"/>
+            <index name="user_created_at_idx" columns="created_at"/>
             <!-- account_confirm_email -->
             <index name="new_email_confirmation_token_idx" columns="new_email_confirmation_token"/>
             <!-- capco_user_resetting_reset -->
