@@ -15,7 +15,7 @@ import { getApiUrl } from 'config'
 import { Jodit as IJodit } from 'jodit/types'
 import dynamic from 'next/dynamic'
 import { normalizeLegacyTableBorders } from '@shared/utils/normalizeLegacyTableBorders'
-import React, { forwardRef, useCallback, useEffect, useMemo, useRef } from 'react'
+import React, { forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { IntlShape, useIntl } from 'react-intl'
 
 const Editor = dynamic(() => import('./JoditImport'), {
@@ -369,6 +369,28 @@ const Jodit = ({
   )
 
   useEffect(applyValidity, [invalid, errorId, applyValidity])
+
+  useLayoutEffect(() => {
+    if (textAreaOnly) return
+
+    const onEscape = (event: KeyboardEvent) => {
+      const instance = joditInstance.current
+      if (event.key !== 'Escape' || event.defaultPrevented || !instance?.isFullSize) return
+      if (!instance.container.closest('.cap-modal')) return
+
+      // Handle Escape before the dialog's document listener can close it and discard the draft.
+      event.preventDefault()
+      instance.toggleFullSize(false)
+    }
+
+    window.addEventListener('keydown', onEscape, true)
+    return () => {
+      window.removeEventListener('keydown', onEscape, true)
+      // Jodit needs its ancestors attached to clear fullscreen from the page.
+      joditInstance.current?.toggleFullSize(false)
+    }
+  }, [textAreaOnly])
+
   const styles = textAreaOnly
     ? {
         '.jodit-status-bar,.jodit-ui-group,.jodit-toolbar__box': { display: 'none' },

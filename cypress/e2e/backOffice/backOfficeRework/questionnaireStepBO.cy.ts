@@ -57,6 +57,33 @@ describe('Questionnaire Step back office', () => {
     cy.contains('Questionnaire non rattaché').should('be.visible')
   })
 
+  /**
+   * @cypress-status compliant
+   * @cypress-reason Covers browser layout and keyboard dismissal for an editor inside a question modal.
+   */
+  it('keeps the question and its advanced editor open when Escape exits fullscreen', () => {
+    cy.viewport(1280, 900)
+    AdminQuestionnaireStepPage.visitQuestionnaireStepPage()
+    AdminQuestionnaireStepPage.editQuestion(0)
+
+    cy.get('.cap-modal:visible').within(() => cy.contains('button', 'advanced-editor').click())
+    cy.get('.jodit-toolbar-button_dots button:visible').click()
+    cy.get('.jodit-toolbar-button_fullsize button:visible').click()
+    cy.get('.jodit-container.jodit_fullsize').should($editor => {
+      const editor = $editor[0]
+      const { x, y, width, height } = editor.getBoundingClientRect()
+      assert.deepEqual([x, y, width, height], [0, 0, 1280, 900])
+      assert.exists(editor.ownerDocument.elementFromPoint(640, 450)?.closest('.jodit-wysiwyg'))
+    })
+
+    cy.get('.jodit_fullsize .jodit-wysiwyg').type('Unsaved description')
+    cy.press(Cypress.Keyboard.Keys.ESC)
+
+    cy.get('html').should('not.have.class', 'jodit_fullsize-box_true')
+    cy.get('.cap-modal:visible').should('have.length', 2)
+    cy.get('.cap-modal:visible').last().find('.jodit-wysiwyg').should('contain.text', 'Unsaved description')
+  })
+
   it('edits a question and discards unsaved question changes', () => {
     AdminQuestionnaireStepPage.visitQuestionnaireStepPage()
     AdminQuestionnaireStepPage.editQuestion(0)
