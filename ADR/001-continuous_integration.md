@@ -459,7 +459,7 @@ aux labels présents sur une pull request du même repository :
   des spécifications Cypress ;
 - `tests` : tests PHP, Jest, PHPUnit, migrations, GraphQL et Cypress, sans les contrôles statiques ;
 - `full` : workflow complet `test-and-build`.
-- `Workflow no need ci` : workflow `no-need-ci`, qui exécute uniquement le job de validation
+- `Workflow no need ci` : profil `no-need-ci` du workflow `test-and-build`, qui exécute uniquement le job de validation
   `test-and-build-gate`, sans lancer les tests. Ce label est prioritaire sur les autres profils
   CI et annule leurs workflows actifs, y compris `validate-machine-images` ; `🔬 In test` reste indépendant.
   Retirer le label rend à nouveau applicables les autres labels présents.
