@@ -9170,7 +9170,9 @@ type ImapConfig {
 
 """Available errors for an `inviteOrganizationMember` mutation."""
 enum InviteOrganizationMemberErrorCode {
-  """No `Organization` match your `organizationId`."""
+  """
+  Legacy code; unknown or unauthorized organizations cause a GraphQL access error.
+  """
   ORGANIZATION_NOT_FOUND
 
   """The invited user is already a member of the organization."""
