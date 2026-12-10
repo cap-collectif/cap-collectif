@@ -11,7 +11,7 @@ import {
 } from '@cap-collectif/ui'
 import { buildToastUrl } from '@components/ParticipationWorkflow/utils/buildToastUrl'
 import DeleteOpinionAdminMutation from '@mutations/DeleteOpinionAdminMutation'
-import { dangerToast, mutationErrorToast } from '@shared/utils/toasts'
+import { mutationErrorToast, successToast } from '@shared/utils/toasts'
 import type { IntlShape } from 'react-intl'
 import { useIntl } from 'react-intl'
 import { OPINIONS_URL } from './utils'
@@ -41,12 +41,12 @@ const deleteOpinion = async (
       }
       if (!connectionId) {
         window.location.href = buildToastUrl(OPINIONS_URL, {
-          variant: 'danger',
+          variant: 'success',
           message: 'admin.opinions.successfully-deleted',
         })
         return
       }
-      dangerToast(intl.formatMessage({ id: 'admin.opinions.successfully-deleted' }))
+      successToast(intl.formatMessage({ id: 'admin.opinions.successfully-deleted' }))
     })
     .catch(() => mutationErrorToast(intl))
 }

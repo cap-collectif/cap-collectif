@@ -10,7 +10,7 @@ import {
   Text,
 } from '@cap-collectif/ui'
 import DeleteMenuItemMutation from '@mutations/DeleteMenuItemMutation'
-import { dangerToast, mutationErrorToast } from '@shared/utils/toasts'
+import { mutationErrorToast, successToast } from '@shared/utils/toasts'
 import type { IntlShape } from 'react-intl'
 import { useIntl } from 'react-intl'
 
@@ -37,7 +37,7 @@ const deleteMenuItem = async (
         mutationErrorToast(intl)
         return
       }
-      dangerToast(intl.formatMessage({ id: 'admin.menu-items.successfully-deleted' }))
+      successToast(intl.formatMessage({ id: 'admin.menu-items.successfully-deleted' }))
       // Deleted from the edition page: go back to the list
       if (!connectionId) {
         window.location.href = '/admin-next/menu-items'

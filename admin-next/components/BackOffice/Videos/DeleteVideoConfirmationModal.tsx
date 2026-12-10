@@ -10,7 +10,7 @@ import {
   Text,
 } from '@cap-collectif/ui'
 import DeleteVideoMutation from '@mutations/DeleteVideoMutation'
-import { dangerToast, mutationErrorToast } from '@shared/utils/toasts'
+import { mutationErrorToast, successToast } from '@shared/utils/toasts'
 import type { IntlShape } from 'react-intl'
 import { useIntl } from 'react-intl'
 
@@ -27,7 +27,7 @@ const deleteVideo = async (videoId: string, connectionId: string | undefined, hi
     connections: connectionId ? [connectionId] : [],
   })
     .then(() => {
-      dangerToast(intl.formatMessage({ id: 'admin.videos.successfully-deleted' }))
+      successToast(intl.formatMessage({ id: 'admin.videos.successfully-deleted' }))
       if (!connectionId) {
         window.location.href = '/admin-next/videos'
       }

@@ -1519,16 +1519,16 @@ prop-drillé entre la liste et un ancêtre.
   `cy.get('.cap-switch__slider').click()` (sans `force`) : c'est le seul élément à la fois unique, réel
   (taille non nulle) et à l'intérieur du label interne du `Switch`, donc le clic déclenche bien le toggle par
   délégation native du `<label>`.
-- **Toast après une suppression réussie : toujours `dangerToast`, jamais `successToast`.** `dangerToast`
-  (rouge) n'est pas réservé aux erreurs : il sert aussi à signaler le succès d'une action destructive
-  (suppression d'un élément). Le rouge encode "action irréversible effectuée", pas uniquement "échec". Voir
-  `DeleteNewsletterSubscriptionModal.tsx` (`dangerToast` avec la clé de succès `success.delete.flash`) et
-  `UserTypeModal.tsx` (`dangerToast` avec un message "type supprimé"). Pour create/update, utiliser
-  `successToast`.
-  Corollaire : ne pas réutiliser pour une suppression un message générique pensé pour `successToast` (ex.
-  `global.changes.saved` / "Modifications enregistrées") juste pour factoriser les clés de traduction entre
-  create/update/delete — passé dans un `dangerToast`, un texte neutre devient incohérent avec le rouge.
-  Écrire un message dédié à la suppression (ex. "Élément supprimé").
+- **Couleur du toast : elle dit si l'action a réussi, pas si elle était dangereuse.** Toute action réussie,
+  suppression comprise, affiche un `successToast` (vert) ; un échec affiche un `mutationErrorToast` ou un
+  `dangerToast` (rouge). Le danger d'une suppression est signalé avant l'action, par la modale de
+  confirmation et son bouton `danger` ; une fois l'action passée, le toast n'en affiche que le résultat
+  (règle confirmée par le design). Ne jamais appeler `dangerToast` avec une clé de succès (ex.
+  `success.delete.flash`, `admin.<entities>.successfully-deleted`), ni passer `variant: 'danger'` à
+  `buildToastUrl` après une suppression réussie. Exemples : `Posts/DeletePostConfirmationModal.tsx`,
+  `Themes/DeleteThemeConfirmationModal.tsx`.
+  Pour la suppression, écrire un message dédié (ex. "Élément supprimé") plutôt que de réutiliser un message
+  générique pensé pour l'enregistrement (ex. `global.changes.saved` / "Modifications enregistrées").
 - **Toast suivi d'une redirection (`window.location.href`) : le passer dans l'URL, pas l'afficher avant.**
   Un toast affiché juste avant une redirection complète (création qui redirige vers la page d'édition,
   suppression depuis la page d'édition qui redirige vers la liste) disparaît avec le rechargement : il est
@@ -1543,12 +1543,12 @@ prop-drillé entre la liste et un ancêtre.
   if (!connectionId) {
     // Deleted from the edit page: the toast is shown by the list page
     window.location.href = buildToastUrl('/admin-next/<entities>', {
-      variant: 'danger',
+      variant: 'success',
       message: 'admin.<entities>.successfully-deleted', // translation key, not a translated text
     })
     return
   }
-  dangerToast(intl.formatMessage({ id: 'admin.<entities>.successfully-deleted' }))
+  successToast(intl.formatMessage({ id: 'admin.<entities>.successfully-deleted' }))
 
   // Page d'arrivée (pages/admin-next/<entities>.tsx, et <entity>.tsx pour la redirection après création)
   import { useUrlToast } from '@hooks/useUrlToast'

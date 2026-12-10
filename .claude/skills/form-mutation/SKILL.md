@@ -315,5 +315,5 @@ React.useEffect(() => {
 - [ ] `defaultValues` depuis les données Relay
 - [ ] `FormProvider` enveloppe le form
 - [ ] Gestion `isSubmitting` / `isLoading`
-- [ ] Toast succès et erreur
+- [ ] Toast succès et erreur : `successToast` (vert) pour toute action réussie, suppression comprise ; rouge (`mutationErrorToast` / `dangerToast`) uniquement en cas d'échec
 - [ ] Bouton submit disabled si invalide

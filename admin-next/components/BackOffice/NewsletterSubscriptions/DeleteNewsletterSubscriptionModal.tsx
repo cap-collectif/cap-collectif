@@ -11,7 +11,7 @@ import {
 } from '@cap-collectif/ui'
 import DeleteNewsletterSubscriptionMutation from '@mutations/DeleteNewsletterSubscriptionMutation'
 import { NewsletterSubscriptionList_query$key } from '@relay/NewsletterSubscriptionList_query.graphql'
-import { dangerToast, mutationErrorToast } from '@shared/utils/toasts'
+import { mutationErrorToast, successToast } from '@shared/utils/toasts'
 import * as React from 'react'
 import { useIntl } from 'react-intl'
 import { RefetchFnDynamic } from 'react-relay'
@@ -49,7 +49,7 @@ const DeleteNewsletterSubscriptionModal: React.FC<Props> = ({
         mutationErrorToast(intl)
         return
       }
-      dangerToast(intl.formatMessage({ id: 'success.delete.flash' }, { name: email }))
+      successToast(intl.formatMessage({ id: 'success.delete.flash' }, { name: email }))
       refetch({ search })
       hide()
     } catch {

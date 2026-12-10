@@ -14,7 +14,7 @@ import {
 import ChangeFontMutation from '@mutations/ChangeFontMutation'
 import DeleteFontMutation from '@mutations/DeleteFontMutation'
 import { FontsListQuery } from '@relay/FontsListQuery.graphql'
-import { dangerToast, mutationErrorToast, successToast } from '@shared/utils/toasts'
+import { mutationErrorToast, successToast } from '@shared/utils/toasts'
 import * as React from 'react'
 import { useIntl } from 'react-intl'
 import { fetchQuery, graphql, useLazyLoadQuery, useRelayEnvironment } from 'react-relay'
@@ -84,7 +84,7 @@ export default function FontsList() {
       setRemoveId(null)
       // The server removes every variant of the family and may reassign either usage.
       await refresh()
-      dangerToast(intl.formatMessage({ id: 'success.delete.flash' }, { name: removedFont.name }))
+      successToast(intl.formatMessage({ id: 'success.delete.flash' }, { name: removedFont.name }))
     } catch {
       mutationErrorToast(intl)
     } finally {

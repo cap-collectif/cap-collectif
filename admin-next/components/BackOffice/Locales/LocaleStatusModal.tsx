@@ -2,7 +2,7 @@ import { FieldInput, FormControl } from '@cap-collectif/form'
 import { Button, CapUIModalSize, Heading, Modal, Text } from '@cap-collectif/ui'
 import UpdateLocaleStatusMutation from '@mutations/UpdateLocaleStatusMutation'
 import { LocalesListQuery$data } from '@relay/LocalesListQuery.graphql'
-import { dangerToast, mutationErrorToast, successToast } from '@shared/utils/toasts'
+import { mutationErrorToast, successToast } from '@shared/utils/toasts'
 import { useForm } from 'react-hook-form'
 import { useIntl } from 'react-intl'
 
@@ -31,7 +31,7 @@ export default function LocaleStatusModal({ locales, removeId, onClose }: Props)
           }))
     try {
       await UpdateLocaleStatusMutation.commit({ input: { locales: changes } })
-      if (removeId) dangerToast(intl.formatMessage({ id: 'the-language-has-been-removed' }))
+      if (removeId) successToast(intl.formatMessage({ id: 'the-language-has-been-removed' }))
       else successToast(intl.formatMessage({ id: 'admin.update.successful' }))
       onClose()
     } catch {

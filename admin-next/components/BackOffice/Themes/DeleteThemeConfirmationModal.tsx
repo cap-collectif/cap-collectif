@@ -10,7 +10,7 @@ import {
   Text,
 } from '@cap-collectif/ui'
 import DeleteThemeMutation from '@mutations/DeleteThemeMutation'
-import { dangerToast, mutationErrorToast } from '@shared/utils/toasts'
+import { mutationErrorToast, successToast } from '@shared/utils/toasts'
 import { buildToastUrl } from '@components/ParticipationWorkflow/utils/buildToastUrl'
 import type { IntlShape } from 'react-intl'
 import { useIntl } from 'react-intl'
@@ -32,12 +32,12 @@ const deleteTheme = async (themeId: string, connectionId: string | undefined, hi
       if (response.deleteTheme?.errorCode) return mutationErrorToast(intl)
       if (!connectionId) {
         window.location.href = buildToastUrl('/admin-next/themes', {
-          variant: 'danger',
+          variant: 'success',
           message: 'admin.themes.successfully-deleted',
         })
         return
       }
-      dangerToast(intl.formatMessage({ id: 'admin.themes.successfully-deleted' }))
+      successToast(intl.formatMessage({ id: 'admin.themes.successfully-deleted' }))
     })
     .catch(() => mutationErrorToast(intl))
 }

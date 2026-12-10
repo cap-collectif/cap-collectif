@@ -10,7 +10,7 @@ import {
   Text,
 } from '@cap-collectif/ui'
 import DeletePageMutation from '@mutations/DeletePageMutation'
-import { dangerToast, mutationErrorToast } from '@shared/utils/toasts'
+import { mutationErrorToast, successToast } from '@shared/utils/toasts'
 import { buildToastUrl } from '@components/ParticipationWorkflow/utils/buildToastUrl'
 import type { IntlShape } from 'react-intl'
 import { useIntl } from 'react-intl'
@@ -34,12 +34,12 @@ const deletePage = async (pageId: string, connectionId: string | undefined, hide
       }
       if (!connectionId) {
         window.location.href = buildToastUrl('/admin-next/custom-pages', {
-          variant: 'danger',
+          variant: 'success',
           message: 'admin.custom-pages.successfully-deleted',
         })
         return
       }
-      dangerToast(intl.formatMessage({ id: 'admin.custom-pages.successfully-deleted' }))
+      successToast(intl.formatMessage({ id: 'admin.custom-pages.successfully-deleted' }))
     })
     .catch(() => mutationErrorToast(intl))
 }

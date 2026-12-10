@@ -2,7 +2,7 @@ import * as React from 'react'
 import { FormattedHTMLMessage, useIntl } from 'react-intl'
 import { Button, ButtonGroup, CapUIModalSize, Heading, Modal, Text } from '@cap-collectif/ui'
 import DeleteEmailingCampaignsMutation from '@mutations/DeleteEmailingCampaignsMutation'
-import { dangerToast, mutationErrorToast } from '@shared/utils/toasts'
+import { mutationErrorToast, successToast } from '@shared/utils/toasts'
 
 type Props = {
   readonly campaignIds: string[]
@@ -27,7 +27,7 @@ const DeleteEmailingCampaignsModal: React.FC<Props> = ({ campaignIds, onClose, o
         const removedCount =
           (response.deleteEmailingCampaigns?.deletedIds?.length ?? 0) +
           (response.deleteEmailingCampaigns?.archivedIds?.length ?? 0)
-        dangerToast(intl.formatMessage({ id: 'success-delete-emailing-campaign' }, { num: removedCount }))
+        successToast(intl.formatMessage({ id: 'success-delete-emailing-campaign' }, { num: removedCount }))
         onDeleted()
       })
       .catch(() => {

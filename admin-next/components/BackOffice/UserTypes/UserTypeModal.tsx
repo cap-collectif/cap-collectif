@@ -27,7 +27,7 @@ import { UserTypesList_query$data } from '@relay/UserTypesList_query.graphql'
 import useFeatureFlag from '@shared/hooks/useFeatureFlag'
 import { getDefaultLocale, getFormattedPlatformLocales } from '@shared/utils/platformLanguages'
 import { pxToRem } from '@shared/utils/pxToRem'
-import { dangerToast, mutationErrorToast, successToast } from '@shared/utils/toasts'
+import { mutationErrorToast, successToast } from '@shared/utils/toasts'
 import { UPLOAD_PATH } from '@utils/config'
 import * as React from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
@@ -154,7 +154,7 @@ export const UserTypeModal: React.FC<Props> = ({ context = 'create', userTypeDat
 
     try {
       await DeleteUserTypeMutation.commit(deleteMutationInput)
-      dangerToast(intl.formatMessage({ id: 'admin.user-types.delete-success' }))
+      successToast(intl.formatMessage({ id: 'admin.user-types.delete-success' }))
     } catch (err) {
       mutationErrorToast(intl)
       return
