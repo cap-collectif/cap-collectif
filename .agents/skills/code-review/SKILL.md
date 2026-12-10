@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Two sub-agents review independently in parallel, verify each other's findings, and agree on a final report. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) for repository Standards and conformance to the Spec. When a spec is available, each of two sub-agents independently reviews the full diff on both axes in parallel before they cross-check findings and agree on a final report. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
 Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
@@ -55,21 +55,19 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
-### 4. Spawn both sub-agents in parallel
+### 4. Run two independent reviews
 
-Issue both sub-agent calls together in the foreground. If there is no spec, start only the Standards sub-agent and proceed to step 6 with its review. Otherwise, tell each sub-agent to produce a draft independently and to expect a follow-up for peer review. Collect both drafts before sharing either with its peer.
+When a spec is available, spawn two sub-agents in parallel with the same review brief. Assign the full diff and both axes to each agent. Each agent must independently return a draft with `## Standards` and `## Spec` sections, explicitly recording any axis with no findings. Tell both agents to expect a peer review follow-up. Collect both complete drafts before sharing either with its peer.
 
-**Standards sub-agent prompt** should include:
+Give each reviewer:
 
 - The full diff command and commit list.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+- The path or fetched contents of the spec, when available.
+- The **Standards** brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words for this section."
+- The **Spec** brief, when a spec is available: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words for this section."
 
-**Spec sub-agent prompt** should include:
-
-- The diff command and commit list.
-- The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
+If the user confirms there is no spec, start a single reviewer with the Standards brief and proceed to step 6.
 
 ### 5. Cross-check findings and reach consensus
 
@@ -79,7 +77,7 @@ Issue both sub-agent calls together in the foreground. If there is no spec, star
 
 ### 6. Present the agreed findings
 
-When both reviews ran, publish the agreed findings under `## Standards` and `## Spec`, keeping each axis's criteria and severity distinctions. When only the Standards review ran, present it as a single-agent review and state why the Spec review was skipped.
+When both axes were reviewed, publish the agreed findings under `## Standards` and `## Spec`, keeping each axis's criteria and severity distinctions. When only the Standards axis was reviewed, present it as a single-agent review and state why the Spec review was skipped.
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
