@@ -21,7 +21,66 @@ const input = {
   role: 'USER',
 }
 
+const PendingInvitations = /* GraphQL */ `
+  query PendingInvitations($id: ID!) {
+    node(id: $id) {
+      ... on Organization {
+        pendingOrganizationInvitations(first: 100) {
+          totalCount
+          edges {
+            node {
+              email
+              role
+            }
+          }
+        }
+      }
+    }
+  }
+`
+
 describe('Internal|inviteOrganizationMember mutation', () => {
+  it.each(['internal', 'internal_user', 'internal_omar', 'internal_valerie'])(
+    'refuses an ADMIN invitation from an unauthorized user (%s)',
+    async viewer => {
+      const before = await graphql(PendingInvitations, { id: input.organizationId }, 'internal_admin')
+      await expect(
+        graphql(
+          InviteOrganizationMember,
+          {
+            input: {
+              ...input,
+              email: viewer === 'internal_user' ? 'user@test.com' : 'unauthorized-invite@example.com',
+              role: 'ADMIN',
+            },
+          },
+          viewer,
+        ),
+      ).rejects.toThrowError('Access denied to this field.')
+      const after = await graphql(PendingInvitations, { id: input.organizationId }, 'internal_admin')
+      expect(after.node.pendingOrganizationInvitations.totalCount).toBe(
+        before.node.pendingOrganizationInvitations.totalCount,
+      )
+    },
+  )
+
+  it.each(['internal_admin', 'internal_mickael'])(
+    'allows an authorized administrator to invite an ADMIN (%s)',
+    async viewer => {
+      const response = await graphql(
+        InviteOrganizationMember,
+        { input: { ...input, email: 'authorized-invite@example.com', role: 'ADMIN' } },
+        viewer,
+      )
+      expect(response.inviteOrganizationMember.errorCode).toBeNull()
+      expect(response.inviteOrganizationMember.invitation.role).toBe('ADMIN')
+      const invitations = await graphql(PendingInvitations, { id: input.organizationId }, 'internal_admin')
+      expect(invitations.node.pendingOrganizationInvitations.edges.map(edge => edge.node)).toContainEqual({
+        email: 'authorized-invite@example.com',
+        role: 'ADMIN',
+      })
+    },
+  )
   /**
    * @jest-status non-compliant
    * @jest-reason Checks only a GraphQL response snapshot; add explicit assertions for the API contract.
@@ -104,18 +163,19 @@ describe('Internal|inviteOrganizationMember mutation', () => {
    * @jest-reason Checks mutation output without a failure-safe final restoration of the changed backend data;
    * the database helper runs only before each test.
    */
-  it('should return ORGANIZATION_NOT_FOUND errorCode', async () => {
-    const response = await graphql(
-      InviteOrganizationMember,
-      {
-        input: {
-          ...input,
-          organizationId: toGlobalId('Organization', 'notExist'),
-          email: 'toto@cap-collectif.com',
+  it('should refuse an unknown organization', async () => {
+    await expect(
+      graphql(
+        InviteOrganizationMember,
+        {
+          input: {
+            ...input,
+            organizationId: toGlobalId('Organization', 'notExist'),
+            email: 'toto@cap-collectif.com',
+          },
         },
-      },
-      'internal_admin',
-    )
-    expect(response.inviteOrganizationMember.errorCode).toBe('ORGANIZATION_NOT_FOUND')
+        'internal_admin',
+      ),
+    ).rejects.toThrowError('Access denied to this field.')
   })
 })

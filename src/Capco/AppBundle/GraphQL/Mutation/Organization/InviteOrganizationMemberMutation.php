@@ -11,6 +11,7 @@ use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
 use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\Mailer\Message\AbstractMessage;
 use Capco\AppBundle\Repository\Organization\PendingOrganizationInvitationRepository;
+use Capco\AppBundle\Security\OrganizationVoter;
 use Capco\AppBundle\SiteParameter\SiteParameterResolver;
 use Capco\UserBundle\Entity\User;
 use Capco\UserBundle\Repository\UserRepository;
@@ -21,6 +22,7 @@ use Overblog\GraphQLBundle\Definition\Resolver\MutationInterface;
 use Psr\Log\LoggerInterface;
 use Swarrot\Broker\Message;
 use Swarrot\SwarrotBundle\Broker\Publisher;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class InviteOrganizationMemberMutation implements MutationInterface
@@ -42,7 +44,8 @@ class InviteOrganizationMemberMutation implements MutationInterface
         private readonly TranslatorInterface $translator,
         private readonly SiteParameterResolver $siteParameter,
         private readonly Publisher $publisher,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly AuthorizationCheckerInterface $authorizationChecker
     ) {}
 
     public function __invoke(Argument $input, User $viewer): array
@@ -95,6 +98,18 @@ class InviteOrganizationMemberMutation implements MutationInterface
         }
 
         return ['invitation' => $invitation];
+    }
+
+    public function isGranted(string $organizationId, ?User $viewer): bool
+    {
+        if (!$viewer) {
+            return false;
+        }
+
+        $organization = $this->globalIdResolver->resolve($organizationId, $viewer);
+
+        return $organization instanceof Organization
+            && $this->authorizationChecker->isGranted(OrganizationVoter::EDIT, $organization);
     }
 
     private function isUserAlreadyInvited(

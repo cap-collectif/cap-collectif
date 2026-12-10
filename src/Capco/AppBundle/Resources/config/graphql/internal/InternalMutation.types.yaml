@@ -2106,6 +2106,7 @@ InternalMutation:
                     payloadType: RemoveProposalSmsVotePayload
                     mutateAndGetPayload: '@=mutation("Capco\\AppBundle\\GraphQL\\Mutation\\RemoveProposalSmsVoteMutation", args)'
             inviteOrganizationMember:
+                access: '@=service("Capco\\AppBundle\\GraphQL\\Mutation\\Organization\\InviteOrganizationMemberMutation").isGranted(args["input"]["organizationId"], getUser())'
                 builder: 'Relay::Mutation'
                 builderConfig:
                     inputType: InviteOrganizationMemberInput
