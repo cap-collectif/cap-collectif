@@ -18,6 +18,7 @@ import colors from '~/utils/colors'
 import { bootstrapGrid } from '~/utils/sizes'
 import ProposalImageContainer from '~/components/Proposal/Preview/ProposalImageContainer'
 import { ProposalPreview_participant$data } from '~relay/ProposalPreview_participant.graphql'
+import { isTrashedContentHidden } from '~/utils/trashedContent'
 
 type Props = {
   readonly proposal: ProposalPreview_proposal
@@ -53,6 +54,8 @@ const ProposalCard = styled(Card)`
   }
 `
 
+const DEFAULT_PLACEHOLDER_COLOR = '#1E88E5'
+
 const getCategoryImage = (proposal: ProposalPreview_proposal) => {
   return proposal?.category?.categoryImage?.image?.url
 }
@@ -71,7 +74,10 @@ export class ProposalPreview extends React.Component<Props> {
               : 'block--shadowed proposal-preview'
           }
         >
-          {proposal.media && proposal.media.url && features.display_pictures_in_depository_proposals_list ? (
+          {features.display_pictures_in_depository_proposals_list && isTrashedContentHidden(proposal) ? (
+            // Hidden trashed content shows the default placeholder, without the proposal or category visuals.
+            <CategoryBackground color={DEFAULT_PLACEHOLDER_COLOR} isArchived={proposal.isArchived} />
+          ) : proposal.media && proposal.media.url && features.display_pictures_in_depository_proposals_list ? (
             <ProposalImageContainer
               src={proposal.media.url}
               isArchived={proposal.isArchived}
@@ -94,7 +100,10 @@ export class ProposalPreview extends React.Component<Props> {
               />
             ) : (
               <>
-                <CategoryBackground color={proposal?.category?.color || '#1E88E5'} isArchived={proposal.isArchived} />
+                <CategoryBackground
+                  color={proposal?.category?.color || DEFAULT_PLACEHOLDER_COLOR}
+                  isArchived={proposal.isArchived}
+                />
                 {proposal?.category?.icon && (
                   <Icon name={ICON_NAME[proposal?.category?.icon]} size={40} color={colors.white} />
                 )}
@@ -146,6 +155,8 @@ export default createFragmentContainer(connect(mapStateToProps)(ProposalPreview)
       token: { type: "String" }
     ) {
       id
+      trashed
+      trashedStatus
       media {
         url
       }

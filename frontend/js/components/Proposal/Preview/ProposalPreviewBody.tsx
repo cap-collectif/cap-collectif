@@ -1,26 +1,28 @@
+import { CapUIFontWeight, Flex, Heading } from '@cap-collectif/ui'
+import WYSIWYGRender from '@shared/form/WYSIWYGRender'
+import useFeatureFlag from '@shared/hooks/useFeatureFlag'
+import { isPredefinedTraductionKey, translateContent } from '@shared/utils/contentTranslator'
+import { pxToRem } from '@shared/utils/pxToRem'
 import * as React from 'react'
-import Truncate from 'react-truncate'
 import { FormattedMessage, useIntl } from 'react-intl'
-import { graphql, createFragmentContainer } from 'react-relay'
+import { createFragmentContainer, graphql } from 'react-relay'
 import { Link, useParams } from 'react-router-dom'
-import { Flex } from '@cap-collectif/ui'
-import ProposalPreviewVote from './ProposalPreviewVote'
+import Truncate from 'react-truncate'
 import { getBaseUrl } from '~/config'
-import ProposalDetailEstimation from '../Detail/ProposalDetailEstimation'
-import ProposalDetailLikers from '../Detail/ProposalDetailLikers'
-import ProposalVoteThresholdProgressBar from '../Vote/ProposalVoteThresholdProgressBar'
-import Tag from '../../Ui/Labels/Tag'
-import TagsList from '../../Ui/List/TagsList'
-import ProposalFollowButton from '../Follow/ProposalFollowButton'
+import { getBaseUrlFromProposalUrl } from '~/utils/router'
+import { isTrashedContentHidden } from '~/utils/trashedContent'
 import type { ProposalPreviewBody_proposal } from '~relay/ProposalPreviewBody_proposal.graphql'
 import type { ProposalPreviewBody_step } from '~relay/ProposalPreviewBody_step.graphql'
 import type { ProposalPreviewBody_viewer } from '~relay/ProposalPreviewBody_viewer.graphql'
 import Card from '../../Ui/Card/Card'
+import Tag from '../../Ui/Labels/Tag'
+import TagsList from '../../Ui/List/TagsList'
+import ProposalDetailEstimation from '../Detail/ProposalDetailEstimation'
+import ProposalDetailLikers from '../Detail/ProposalDetailLikers'
+import ProposalFollowButton from '../Follow/ProposalFollowButton'
+import ProposalVoteThresholdProgressBar from '../Vote/ProposalVoteThresholdProgressBar'
 import ProposalPreviewUser from './ProposalPreviewUser'
-import { translateContent, isPredefinedTraductionKey } from '@shared/utils/contentTranslator'
-import WYSIWYGRender from '@shared/form/WYSIWYGRender'
-import useFeatureFlag from '@shared/hooks/useFeatureFlag'
-import { getBaseUrlFromProposalUrl } from '~/utils/router'
+import ProposalPreviewVote from './ProposalPreviewVote'
 
 type Props = {
   proposal: ProposalPreviewBody_proposal
@@ -37,6 +39,7 @@ const Route = ({
   proposal: ProposalPreviewBody_proposal
   step: ProposalPreviewBody_step | null | undefined
 }) => {
+  // @ts-ignore legacy won't be fixed
   const { projectSlug } = useParams()
   const url = getBaseUrlFromProposalUrl(proposal.url)
   return (
@@ -87,10 +90,10 @@ export const ProposalPreviewBody = ({ proposal, step, viewer, participant, isSPA
       <div className="flex-1">
         <ProposalPreviewUser proposal={proposal} />
         <hr />
-        {proposal.trashed && proposal.trashedStatus === 'INVISIBLE' ? (
-          <h4>
+        {isTrashedContentHidden(proposal) ? (
+          <Heading as="h4" fontSize={pxToRem(16)} fontWeight={CapUIFontWeight.Semibold} lineHeight="1.2" m={0} mb={2}>
             <FormattedMessage id="proposal.show.trashed.contentDeleted" />
-          </h4>
+          </Heading>
         ) : (
           <React.Fragment>
             {renderProposalTitle(proposal, step, isSPA)}
@@ -110,15 +113,14 @@ export const ProposalPreviewBody = ({ proposal, step, viewer, participant, isSPA
           {step && (
             <ProposalDetailEstimation showNullEstimation={step && step.voteType === 'BUDGET'} proposal={proposal} />
           )}
-
+          {/* @ts-ignore legacy won't be fixed */}
           <ProposalDetailLikers proposal={proposal} />
         </TagsList>
       </div>
       <Flex className="proposal__buttons mt-15">
-        {step &&
-          proposal.currentVotableStep &&
-          step.id === proposal.currentVotableStep.id &&
-          !proposal.isArchived && <ProposalPreviewVote step={step} viewer={viewer} proposal={proposal} participant={participant} />}
+        {step && proposal.currentVotableStep && step.id === proposal.currentVotableStep.id && !proposal.isArchived && (
+          <ProposalPreviewVote step={step} viewer={viewer} proposal={proposal} participant={participant} />
+        )}
         {step && step.project && step.project.opinionCanBeFollowed ? (
           <ProposalFollowButton proposal={proposal} isAuthenticated={!!viewer} />
         ) : null}
@@ -160,7 +162,7 @@ export default createFragmentContainer(ProposalPreviewBody, {
       isAuthenticated: { type: "Boolean!" }
       isProfileView: { type: "Boolean", defaultValue: false }
       stepId: { type: "ID!" }
-      token: {type: "String"}
+      token: { type: "String" }
     ) {
       isArchived
       id

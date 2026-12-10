@@ -1222,6 +1222,20 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                                     Object {
                                       "alias": null,
                                       "args": null,
+                                      "kind": "ScalarField",
+                                      "name": "trashed",
+                                      "storageKey": null,
+                                    },
+                                    Object {
+                                      "alias": null,
+                                      "args": null,
+                                      "kind": "ScalarField",
+                                      "name": "trashedStatus",
+                                      "storageKey": null,
+                                    },
+                                    Object {
+                                      "alias": null,
+                                      "args": null,
                                       "concreteType": "Media",
                                       "kind": "LinkedField",
                                       "name": "media",
@@ -1593,20 +1607,6 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
                                       "args": null,
                                       "kind": "ScalarField",
                                       "name": "title",
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "kind": "ScalarField",
-                                      "name": "trashed",
-                                      "storageKey": null,
-                                    },
-                                    Object {
-                                      "alias": null,
-                                      "args": null,
-                                      "kind": "ScalarField",
-                                      "name": "trashedStatus",
                                       "storageKey": null,
                                     },
                                     Object {
@@ -2018,7 +2018,7 @@ exports[`<ProjectTrash /> should render correctly 1`] = `
               ],
             },
             "params": Object {
-              "cacheID": "271aea0b4a5987b33c739a3b86a62d36",
+              "cacheID": "b86d45e225c534e7b2450830e79f7d09",
               "id": null,
               "metadata": Object {},
               "name": "ProjectTrashQuery",
@@ -2308,6 +2308,8 @@ fragment ProposalPreviewStatus_proposal_2tPna9 on Proposal {
 
 fragment ProposalPreviewUser_proposal on Proposal {
   ...UnpublishedLabel_publishable
+  trashed
+  trashedStatus
   publishedAt
   createdAt
   author {
@@ -2329,6 +2331,8 @@ fragment ProposalPreviewUser_proposal on Proposal {
 
 fragment ProposalPreview_proposal_26Htv1 on Proposal {
   id
+  trashed
+  trashedStatus
   media {
     url
     id

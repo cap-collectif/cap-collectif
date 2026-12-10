@@ -135,6 +135,20 @@ exports[`<LastProposals /> should render correctly 1`] = `
                       Object {
                         "alias": null,
                         "args": null,
+                        "kind": "ScalarField",
+                        "name": "trashed",
+                        "storageKey": null,
+                      },
+                      Object {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "trashedStatus",
+                        "storageKey": null,
+                      },
+                      Object {
+                        "alias": null,
+                        "args": null,
                         "concreteType": "Media",
                         "kind": "LinkedField",
                         "name": "media",
@@ -512,20 +526,6 @@ exports[`<LastProposals /> should render correctly 1`] = `
                         "alias": null,
                         "args": null,
                         "kind": "ScalarField",
-                        "name": "trashed",
-                        "storageKey": null,
-                      },
-                      Object {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "trashedStatus",
-                        "storageKey": null,
-                      },
-                      Object {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
                         "name": "url",
                         "storageKey": null,
                       },
@@ -778,7 +778,7 @@ exports[`<LastProposals /> should render correctly 1`] = `
             ],
           },
           "params": Object {
-            "cacheID": "b67bba393dbb057d5cee170c02e6894a",
+            "cacheID": "2f2b006f767ac9234cecf35bcbae8e30",
             "id": null,
             "metadata": Object {},
             "name": "LastProposalsQuery",
@@ -908,6 +908,8 @@ fragment ProposalPreviewStatus_proposal_2tPna9 on Proposal {
 
 fragment ProposalPreviewUser_proposal on Proposal {
   ...UnpublishedLabel_publishable
+  trashed
+  trashedStatus
   publishedAt
   createdAt
   author {
@@ -929,6 +931,8 @@ fragment ProposalPreviewUser_proposal on Proposal {
 
 fragment ProposalPreview_proposal_dUMnP on Proposal {
   id
+  trashed
+  trashedStatus
   media {
     url
     id
