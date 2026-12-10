@@ -8,11 +8,12 @@ class LocalStorageService {
   }
 
   isValid(key: string, cacheTime: any) {
-    if (config.isIframe || typeof localStorage === 'undefined') {
+    const storage = this.getStorage()
+    if (!storage) {
       return false
     }
 
-    const cache = JSON.parse(localStorage.getItem(key))
+    const cache = JSON.parse(storage.getItem(key))
 
     if (!cache) {
       return false
@@ -23,16 +24,18 @@ class LocalStorageService {
   }
 
   get(key: string) {
-    if (config.isIframe || typeof localStorage === 'undefined') {
+    const storage = this.getStorage()
+    if (!storage) {
       return null
     }
 
-    const parsedJson = JSON.parse(localStorage.getItem(key))
+    const parsedJson = JSON.parse(storage.getItem(key))
     return parsedJson ? parsedJson.data : null
   }
 
   set(key: string, data: any) {
-    if (config.isIframe || typeof localStorage === 'undefined') {
+    const storage = this.getStorage()
+    if (!storage) {
       return
     }
 
@@ -40,15 +43,24 @@ class LocalStorageService {
       data,
       timestamp: new Date().getTime(),
     }
-    localStorage.setItem(key, JSON.stringify(cache))
+    storage.setItem(key, JSON.stringify(cache))
   }
 
   remove(key: string) {
-    if (config.isIframe || typeof localStorage === 'undefined') {
+    const storage = this.getStorage()
+    if (!storage) {
       return
     }
 
-    localStorage.removeItem(key)
+    storage.removeItem(key)
+  }
+
+  private getStorage(): Storage | null {
+    if (config.isIframe || typeof localStorage === 'undefined') {
+      return null
+    }
+
+    return localStorage
   }
 }
 
