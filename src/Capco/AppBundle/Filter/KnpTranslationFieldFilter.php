@@ -21,14 +21,14 @@ class KnpTranslationFieldFilter extends Filter
     {
         if (
             !$data
-            || !\is_array($data)
-            || !\array_key_exists('value', $data)
+            || !\is_array(value: $data)
+            || !\array_key_exists(key: 'value', array: $data)
             || null === $data['value']
         ) {
             return;
         }
 
-        $data['value'] = trim((string) $data['value']);
+        $data['value'] = trim(string: (string) $data['value']);
         if ('' === $data['value']) {
             return;
         }
@@ -52,8 +52,8 @@ class KnpTranslationFieldFilter extends Filter
         }
 
         $this->applyWhere(
-            $queryBuilder,
-            $queryBuilder
+            query: $queryBuilder,
+            parameter: $queryBuilder
                 ->expr()
                 ->andX(
                     $queryBuilder
@@ -65,7 +65,7 @@ class KnpTranslationFieldFilter extends Filter
                 )
         );
 
-        $this->setActive(true);
+        $this->setActive(active: true);
     }
 
     public function getDefaultOptions(): array
@@ -84,8 +84,8 @@ class KnpTranslationFieldFilter extends Filter
             [
                 'field_type' => $this->getFieldType(),
                 'field_options' => $this->getFieldOptions(),
-                'operator_type' => $this->getOption('operator_type'),
-                'operator_options' => $this->getOption('operator_options'),
+                'operator_type' => $this->getOption(name: 'operator_type'),
+                'operator_options' => $this->getOption(name: 'operator_options'),
                 'label' => $this->getLabel(),
             ],
         ];
@@ -96,8 +96,8 @@ class KnpTranslationFieldFilter extends Filter
      */
     protected function association(ProxyQueryInterface $queryBuilder, $data): array
     {
-        $alias = $queryBuilder->entityJoin($this->getParentAssociationMappings());
+        $alias = $queryBuilder->entityJoin(associationMappings: $this->getParentAssociationMappings());
 
-        return [$this->getOption('alias', $alias), $this->getFieldName()];
+        return [$this->getOption(name: 'alias', default: $alias), $this->getFieldName()];
     }
 }

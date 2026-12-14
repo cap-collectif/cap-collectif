@@ -39,7 +39,7 @@ final class Version20260108120000 extends AbstractMigration
             WHERE p.last_contributed_at IS NULL;
             SQL;
 
-        $this->addSql($sql);
+        $this->addSql(sql: $sql);
     }
 
     public function down(Schema $schema): void {}

@@ -21,16 +21,16 @@ final class Version20200409190203 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE status DROP FOREIGN KEY FK_7B00651C73B21E9C');
+        $this->addSql(sql: 'ALTER TABLE status DROP FOREIGN KEY FK_7B00651C73B21E9C');
         $this->addSql(
-            'ALTER TABLE status CHANGE step_id step_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
+            sql: 'ALTER TABLE status CHANGE step_id step_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
         );
         $this->addSql(
-            'ALTER TABLE status ADD CONSTRAINT FK_7B00651C73B21E9C FOREIGN KEY (step_id) REFERENCES step (id)'
+            sql: 'ALTER TABLE status ADD CONSTRAINT FK_7B00651C73B21E9C FOREIGN KEY (step_id) REFERENCES step (id)'
         );
     }
 
@@ -38,16 +38,16 @@ final class Version20200409190203 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE status DROP FOREIGN KEY FK_7B00651C73B21E9C');
+        $this->addSql(sql: 'ALTER TABLE status DROP FOREIGN KEY FK_7B00651C73B21E9C');
         $this->addSql(
-            'ALTER TABLE status CHANGE step_id step_id CHAR(36) CHARACTER SET utf8 NOT NULL COLLATE `utf8_unicode_ci` COMMENT \'(DC2Type:guid)\''
+            sql: 'ALTER TABLE status CHANGE step_id step_id CHAR(36) CHARACTER SET utf8 NOT NULL COLLATE `utf8_unicode_ci` COMMENT \'(DC2Type:guid)\''
         );
         $this->addSql(
-            'ALTER TABLE status ADD CONSTRAINT FK_7B00651C73B21E9C FOREIGN KEY (step_id) REFERENCES step (id) ON DELETE CASCADE'
+            sql: 'ALTER TABLE status ADD CONSTRAINT FK_7B00651C73B21E9C FOREIGN KEY (step_id) REFERENCES step (id) ON DELETE CASCADE'
         );
     }
 }

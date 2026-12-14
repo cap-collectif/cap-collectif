@@ -12,6 +12,6 @@ class VarsExtension extends AbstractExtension
      */
     public function getFunctions()
     {
-        return [new TwigFunction('json_decode', 'json_decode')];
+        return [new TwigFunction(name: 'json_decode', callable: 'json_decode')];
     }
 }

@@ -21,12 +21,12 @@ final class Version20210308153909 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE step ADD is_anonymous_participation_allowed TINYINT(1) DEFAULT \'0\''
+            sql: 'ALTER TABLE step ADD is_anonymous_participation_allowed TINYINT(1) DEFAULT \'0\''
         );
     }
 
@@ -34,10 +34,10 @@ final class Version20210308153909 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE step DROP is_anonymous_participation_allowed');
+        $this->addSql(sql: 'ALTER TABLE step DROP is_anonymous_participation_allowed');
     }
 }

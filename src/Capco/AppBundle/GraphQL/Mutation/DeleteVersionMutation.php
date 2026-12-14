@@ -24,24 +24,24 @@ class DeleteVersionMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $user): array
     {
-        $this->formatInput($input);
-        $versionGlobalId = $input->offsetGet('versionId');
-        $versionId = GlobalId::fromGlobalId($versionGlobalId)['id'];
-        $version = $this->versionRepo->find($versionId);
+        $this->formatInput(input: $input);
+        $versionGlobalId = $input->offsetGet(offset: 'versionId');
+        $versionId = GlobalId::fromGlobalId(globalId: $versionGlobalId)['id'];
+        $version = $this->versionRepo->find(id: $versionId);
 
         if (!$version) {
-            throw new UserError("Unknown version with id: {$versionId}");
+            throw new UserError(message: "Unknown version with id: {$versionId}");
         }
 
         if ($user !== $version->getAuthor()) {
-            throw new UserError('You are not the author of version with id: ' . $versionId);
+            throw new UserError(message: 'You are not the author of version with id: ' . $versionId);
         }
 
         $opinion = $version->getParent();
 
         $this->em->remove($version);
         $this->em->flush();
-        $this->redisStorage->recomputeUserCounters($user);
+        $this->redisStorage->recomputeUserCounters(user: $user);
 
         return ['opinion' => $opinion, 'deletedVersionId' => $versionGlobalId];
     }

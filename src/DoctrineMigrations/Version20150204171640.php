@@ -22,20 +22,20 @@ class Version20150204171640 extends AbstractMigration implements ContainerAwareI
     public function postUp(Schema $schema): void
     {
         $blogMenuItemId = $this->connection->fetchOne(
-            'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
-            ['link' => 'blog', 'deletable' => 0]
+            query: 'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
+            params: ['link' => 'blog', 'deletable' => 0]
         );
 
         if (!$blogMenuItemId) {
-            $menuId = $this->connection->fetchOne('SELECT id FROM menu WHERE type = 1');
+            $menuId = $this->connection->fetchOne(query: 'SELECT id FROM menu WHERE type = 1');
 
             if (!$menuId) {
-                $this->connection->insert('menu', ['type' => 1]);
+                $this->connection->insert(table: 'menu', data: ['type' => 1]);
                 $menuId = $this->connection->lastInsertId();
             }
 
-            $date = (new \DateTime())->format('Y-m-d H:i:s');
-            $this->connection->insert('menu_item', [
+            $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
+            $this->connection->insert(table: 'menu_item', data: [
                 'title' => 'Actualités',
                 'link' => 'blog',
                 'is_enabled' => 1,
@@ -58,12 +58,12 @@ class Version20150204171640 extends AbstractMigration implements ContainerAwareI
     public function postDown(Schema $schema): void
     {
         $blogMenuItemId = $this->connection->fetchOne(
-            'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
-            ['link' => 'blog', 'deletable' => 0]
+            query: 'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
+            params: ['link' => 'blog', 'deletable' => 0]
         );
 
         if (null !== $blogMenuItemId) {
-            $this->connection->delete('menu_item', ['id' => $blogMenuItemId]);
+            $this->connection->delete(table: 'menu_item', criteria: ['id' => $blogMenuItemId]);
         }
     }
 

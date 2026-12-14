@@ -16,11 +16,11 @@ final class Version20240619072933 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE project ADD proposal_step_split_view_enabled TINYINT(1) DEFAULT \'0\' NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE project ADD proposal_step_split_view_enabled TINYINT(1) DEFAULT \'0\' NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE project DROP proposal_step_split_view_enabled');
+        $this->addSql(sql: 'ALTER TABLE project DROP proposal_step_split_view_enabled');
     }
 }

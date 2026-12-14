@@ -26,7 +26,7 @@ class SendEmailingCampaignMutation extends AbstractEmailingCampaignMutation
         AuthorizationCheckerInterface $authorizationChecker,
         private readonly Publisher $publisher
     ) {
-        parent::__construct($resolver, $entityManager, $authorizationChecker);
+        parent::__construct(resolver: $resolver, entityManager: $entityManager, authorizationChecker: $authorizationChecker);
     }
 
     public function __invoke(Argument $input, User $viewer): array
@@ -34,10 +34,10 @@ class SendEmailingCampaignMutation extends AbstractEmailingCampaignMutation
         $error = null;
 
         try {
-            $emailingCampaign = $this->getSendableCampaign($input, $viewer);
+            $emailingCampaign = $this->getSendableCampaign(input: $input, viewer: $viewer);
             $emailingCampaign->getSendAt()
-                ? $this->planEmailingCampaign($emailingCampaign)
-                : $this->sendEmailingCampaign($emailingCampaign);
+                ? $this->planEmailingCampaign(emailingCampaign: $emailingCampaign)
+                : $this->sendEmailingCampaign(emailingCampaign: $emailingCampaign);
             $this->entityManager->flush();
         } catch (UserError $exception) {
             $emailingCampaign = null;
@@ -53,7 +53,7 @@ class SendEmailingCampaignMutation extends AbstractEmailingCampaignMutation
             return false;
         }
 
-        $emailCampaign = $this->findCampaignFromGlobalId($id, $viewer);
+        $emailCampaign = $this->findCampaignFromGlobalId(globalId: $id, viewer: $viewer);
         if (!$emailCampaign) {
             return false;
         }
@@ -63,7 +63,7 @@ class SendEmailingCampaignMutation extends AbstractEmailingCampaignMutation
 
     private function planEmailingCampaign(EmailingCampaign $emailingCampaign): EmailingCampaign
     {
-        $emailingCampaign->setStatus(EmailingCampaignStatus::PLANNED);
+        $emailingCampaign->setStatus(status: EmailingCampaignStatus::PLANNED);
 
         return $emailingCampaign;
     }
@@ -71,15 +71,15 @@ class SendEmailingCampaignMutation extends AbstractEmailingCampaignMutation
     private function sendEmailingCampaign(EmailingCampaign $emailingCampaign): void
     {
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::EMAILING_CAMPAIGN,
-            new Message(
-                json_encode([
+            messageType: CapcoAppBundleMessagesTypes::EMAILING_CAMPAIGN,
+            message: new Message(
+                body: json_encode(value: [
                     'emailingCampaignId' => $emailingCampaign->getId(),
                 ])
             )
         );
 
-        $emailingCampaign->setSendAt(new \DateTime());
-        $emailingCampaign->setStatus(EmailingCampaignStatus::SENT);
+        $emailingCampaign->setSendAt(sendAt: new \DateTime());
+        $emailingCampaign->setStatus(status: EmailingCampaignStatus::SENT);
     }
 }

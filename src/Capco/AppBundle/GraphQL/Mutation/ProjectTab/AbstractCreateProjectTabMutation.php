@@ -18,7 +18,7 @@ abstract class AbstractCreateProjectTabMutation extends AbstractProjectTabMutati
         GlobalIdResolver $globalIdResolver,
         AuthorizationCheckerInterface $authorizationChecker
     ) {
-        parent::__construct($em, $globalIdResolver, $authorizationChecker);
+        parent::__construct(em: $em, globalIdResolver: $globalIdResolver, authorizationChecker: $authorizationChecker);
     }
 
     /**
@@ -26,14 +26,14 @@ abstract class AbstractCreateProjectTabMutation extends AbstractProjectTabMutati
      */
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->normalizeInput($input);
+        $this->normalizeInput(input: $input);
 
-        return $this->createProjectTabPersister->persist($this->getProjectTabClass(), $input, $viewer);
+        return $this->createProjectTabPersister->persist(projectTabClass: $this->getProjectTabClass(), input: $input, viewer: $viewer);
     }
 
     public function isGranted(string $projectId, ?User $viewer = null): bool
     {
-        return $this->canEditProject($this->getProject($projectId, $viewer));
+        return $this->canEditProject(project: $this->getProject(projectId: $projectId, viewer: $viewer));
     }
 
     abstract protected function getProjectTabClass(): string;

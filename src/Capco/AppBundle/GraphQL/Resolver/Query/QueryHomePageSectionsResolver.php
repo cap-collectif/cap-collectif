@@ -22,8 +22,8 @@ class QueryHomePageSectionsResolver implements QueryInterface
 
     public function __invoke(Argument $args): ConnectionInterface|Promise
     {
-        $enabled = $args->offsetExists('enabled') ? $args->offsetGet('enabled') : true;
-        $orderBy = $args->offsetGet('orderBy') ?? [
+        $enabled = $args->offsetExists(offset: 'enabled') ? $args->offsetGet(offset: 'enabled') : true;
+        $orderBy = $args->offsetGet(offset: 'orderBy') ?? [
             'field' => HomePageSectionOrderField::POSITION,
             'direction' => OrderDirection::ASC,
         ];
@@ -36,20 +36,20 @@ class QueryHomePageSectionsResolver implements QueryInterface
         $orderField = $orderBy['field'] ?? HomePageSectionOrderField::POSITION;
         $orderDirection = $orderBy['direction'] ?? OrderDirection::ASC;
         $orderByClause = [
-            $this->getOrderByField($orderField) => $orderDirection,
+            $this->getOrderByField(field: $orderField) => $orderDirection,
             'id' => OrderDirection::ASC,
         ];
 
         /** @var array<Section> $allSections */
-        $allSections = $this->sectionRepository->findBy($criteria, $orderByClause);
+        $allSections = $this->sectionRepository->findBy(criteria: $criteria, orderBy: $orderByClause);
 
-        $filteredSections = $this->filterByEnabledFeatureToggle($allSections);
+        $filteredSections = $this->filterByEnabledFeatureToggle(sections: $allSections);
 
-        $total = \count($filteredSections);
+        $total = \count(value: $filteredSections);
 
-        $paginator = new Paginator(fn (int $offset, int $limit) => \array_slice($filteredSections, $offset, $limit));
+        $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => \array_slice(array: $filteredSections, offset: $offset, length: $limit));
 
-        return $paginator->auto($args, $total);
+        return $paginator->auto(args: $args, total: $total);
     }
 
     /**
@@ -59,7 +59,7 @@ class QueryHomePageSectionsResolver implements QueryInterface
      */
     private function filterByEnabledFeatureToggle(array $sections): array
     {
-        return array_filter($sections, fn (Section $section) => $this->hasAllFeaturesEnabled($section));
+        return array_filter(array: $sections, callback: fn (Section $section) => $this->hasAllFeaturesEnabled(section: $section));
     }
 
     private function hasAllFeaturesEnabled(Section $section): bool
@@ -71,7 +71,7 @@ class QueryHomePageSectionsResolver implements QueryInterface
         }
 
         foreach ($requiredFeatures as $feature) {
-            if (!$this->toggleManager->isActive($feature)) {
+            if (!$this->toggleManager->isActive(name: $feature)) {
                 return false;
             }
         }

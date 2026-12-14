@@ -55,36 +55,36 @@ class CapcoCollectEmailProposalsCommand extends Command
         private ?SymfonyStyle $io = null,
         ?string $name = null
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $this->io = new SymfonyStyle($input, $output);
+        $this->io = new SymfonyStyle(input: $input, output: $output);
 
-        if (!$this->manager->isActive(Manager::collect_proposals_by_email)) {
-            $this->io->warning('Feature toggle ' . Manager::collect_proposals_by_email . ' not enabled');
+        if (!$this->manager->isActive(name: Manager::collect_proposals_by_email)) {
+            $this->io->warning(message: 'Feature toggle ' . Manager::collect_proposals_by_email . ' not enabled');
 
             return Command::INVALID;
         }
 
         $steps = $this->collectStepRepository->findByEnabledImapConfig();
 
-        $this->io->info('Fetching inboxes from ' . \count($steps) . ' steps');
+        $this->io->info(message: 'Fetching inboxes from ' . \count(value: $steps) . ' steps');
 
         foreach ($steps as $step) {
             $config = $step->getCollectStepImapServerConfig();
 
             try {
-                $this->createProposalFromMailBox($config);
+                $this->createProposalFromMailBox(config: $config);
             } catch (\Exception $e) {
-                $this->io->error($e->getMessage());
+                $this->io->error(message: $e->getMessage());
 
                 continue;
             }
         }
 
-        $this->io->info('Command ran successfully');
+        $this->io->info(message: 'Command ran successfully');
 
         return Command::SUCCESS;
     }
@@ -96,14 +96,14 @@ class CapcoCollectEmailProposalsCommand extends Command
         $password = $config->getPassword();
         $folderPath = $config->getFolder();
 
-        $imapClient = new ImapClient($serverUrl, $login, $password);
+        $imapClient = new ImapClient(serverUrl: $serverUrl, login: $login, password: $password);
         $client = $imapClient->getClient();
         $client->connect();
 
-        $folder = $client->getFolderByPath($folderPath);
+        $folder = $client->getFolderByPath(folder_path: $folderPath);
 
         if (!$folder) {
-            throw new FolderNotFoundException('Folder not found: ' . $folderPath);
+            throw new FolderNotFoundException(message: 'Folder not found: ' . $folderPath);
         }
 
         $step = $config->getCollectStep();
@@ -111,9 +111,9 @@ class CapcoCollectEmailProposalsCommand extends Command
 
         $messages = $folder->messages()->unseen()->get();
 
-        $messagesCount = \count($messages);
+        $messagesCount = \count(value: $messages);
 
-        $this->io->info("Parsing {$messagesCount} messages");
+        $this->io->info(message: "Parsing {$messagesCount} messages");
 
         $stepIsTimeless = $step->isTimeless();
         $stepEndAt = $step->getEndAt();
@@ -122,11 +122,11 @@ class CapcoCollectEmailProposalsCommand extends Command
         /** @var Message $message */
         foreach ($messages as $message) {
             try {
-                $sentAt = new \DateTime($message->getDate()->get()->__toString());
+                $sentAt = new \DateTime(datetime: $message->getDate()->get()->__toString());
                 $isSentAfterStepIsClosed = !$stepIsTimeless && $sentAt > $stepEndAt;
                 if ($isSentAfterStepIsClosed) {
-                    $this->io->error('Step is closed');
-                    $message->setFlag('Seen');
+                    $this->io->error(message: 'Step is closed');
+                    $message->setFlag(flag: 'Seen');
 
                     continue;
                 }
@@ -134,56 +134,56 @@ class CapcoCollectEmailProposalsCommand extends Command
                 $isSentBeforeStepIsOpened = !$stepIsTimeless && $sentAt < $stepStartAt;
 
                 if ($isSentBeforeStepIsOpened) {
-                    $this->io->error('Step is not opened yet.');
-                    $message->setFlag('Seen');
+                    $this->io->error(message: 'Step is not opened yet.');
+                    $message->setFlag(flag: 'Seen');
 
                     continue;
                 }
 
-                $body = $this->parseBody($message->getHTMLBody());
+                $body = $this->parseBody(body: $message->getHTMLBody());
 
                 if (!$body) {
-                    $this->io->error('Cannot create proposal because body is empty');
-                    $message->setFlag('Seen');
+                    $this->io->error(message: 'Cannot create proposal because body is empty');
+                    $message->setFlag(flag: 'Seen');
 
                     continue;
                 }
 
-                $attachments = $message->getAttachments()->filter(fn ($attachment) => \strlen((string) $attachment->getContent()) <= self::MAX_MEDIA_SIZE_BYTES);
-                $hasMediaQuestion = \count($proposalForm->getRealQuestions()->filter(fn ($question) => $question instanceof MediaQuestion)) > 0;
+                $attachments = $message->getAttachments()->filter(callback: fn ($attachment) => \strlen(string: (string) $attachment->getContent()) <= self::MAX_MEDIA_SIZE_BYTES);
+                $hasMediaQuestion = \count(value: $proposalForm->getRealQuestions()->filter(p: fn ($question) => $question instanceof MediaQuestion)) > 0;
 
                 $medias = new ArrayCollection();
                 if ($hasMediaQuestion && $attachments->isNotEmpty()) {
-                    if (\count($attachments) >= self::ZIP_FILES_THRESHOLD) {
-                        $medias = $this->saveAndZipMedias($attachments);
+                    if (\count(value: $attachments) >= self::ZIP_FILES_THRESHOLD) {
+                        $medias = $this->saveAndZipMedias(attachments: $attachments);
                     } else {
-                        $medias = $this->saveMedias($attachments);
+                        $medias = $this->saveMedias(attachments: $attachments);
                     }
                 }
 
-                $title = $this->decodeString($message->getSubject()->get());
+                $title = $this->decodeString(string: $message->getSubject()->get());
                 $senderEmail = $message->getFrom()->get()->toArray()['mail'];
-                $user = $this->getUser($senderEmail);
+                $user = $this->getUser(email: $senderEmail);
 
-                $this->createProposal($user, $title, $body, $proposalForm, $medias);
+                $this->createProposal(user: $user, title: $title, body: $body, proposalForm: $proposalForm, medias: $medias);
 
                 $this->em->flush();
                 $this->indexer->finishBulk();
 
-                $message->setFlag('Seen');
+                $message->setFlag(flag: 'Seen');
             } catch (\Exception $e) {
-                $message->unsetFlag('Seen');
+                $message->unsetFlag(flag: 'Seen');
 
                 $this->em->clear();
 
-                $this->logger->error('Failed to process email proposal, marking as unread for retry', [
+                $this->logger->error(message: 'Failed to process email proposal, marking as unread for retry', context: [
                     'subject' => $message->getSubject()->get(),
                     'from' => $message->getFrom()->get()->toArray()['mail'] ?? 'unknown',
                     'error' => $e->getMessage(),
                     'trace' => $e->getTraceAsString(),
                 ]);
 
-                $this->io->error("Failed to process email: {$e->getMessage()}. Email marked as unread for retry.");
+                $this->io->error(message: "Failed to process email: {$e->getMessage()}. Email marked as unread for retry.");
 
                 continue;
             }
@@ -192,17 +192,17 @@ class CapcoCollectEmailProposalsCommand extends Command
 
     private function parseBody(string $body): string
     {
-        $body = $this->decodeString($body);
+        $body = $this->decodeString(string: $body);
 
-        return preg_replace('/<meta[^>]*>/', '', $body);
+        return preg_replace(pattern: '/<meta[^>]*>/', replacement: '', subject: $body);
     }
 
     // in remote server it is encoded in ASCII, so we need to convert it
     private function decodeString(string $string): string
     {
-        $encoding = mb_detect_encoding($string);
+        $encoding = mb_detect_encoding(string: $string);
         if ('UTF-8' !== $encoding) {
-            return iconv_mime_decode($string, 0, 'UTF-8') ?: '';
+            return iconv_mime_decode(string: $string, mode: 0, encoding: 'UTF-8') ?: '';
         }
 
         return $string;
@@ -210,21 +210,21 @@ class CapcoCollectEmailProposalsCommand extends Command
 
     private function sanitizeFilename(string $filename): string
     {
-        $filename = $this->decodeString($filename);
+        $filename = $this->decodeString(string: $filename);
 
-        $filename = basename($filename);
+        $filename = basename(path: $filename);
 
-        $filename = preg_replace('/[^a-zA-Z0-9._-]/', '_', $filename);
+        $filename = preg_replace(pattern: '/[^a-zA-Z0-9._-]/', replacement: '_', subject: $filename);
 
-        $filename = preg_replace('/_+/', '_', (string) $filename);
+        $filename = preg_replace(pattern: '/_+/', replacement: '_', subject: (string) $filename);
 
-        $filename = trim((string) $filename, '_');
+        $filename = trim(string: (string) $filename, characters: '_');
 
-        if (\strlen($filename) > 200) {
-            $ext = pathinfo($filename, \PATHINFO_EXTENSION);
-            $name = pathinfo($filename, \PATHINFO_FILENAME);
-            $maxNameLength = 195 - \strlen($ext);
-            $filename = substr($name, 0, $maxNameLength) . '.' . $ext;
+        if (\strlen(string: $filename) > 200) {
+            $ext = pathinfo(path: $filename, flags: \PATHINFO_EXTENSION);
+            $name = pathinfo(path: $filename, flags: \PATHINFO_FILENAME);
+            $maxNameLength = 195 - \strlen(string: $ext);
+            $filename = substr(string: $name, offset: 0, length: $maxNameLength) . '.' . $ext;
         }
 
         if (empty($filename) || '.' === $filename) {
@@ -241,60 +241,60 @@ class CapcoCollectEmailProposalsCommand extends Command
         $tempZipPath = sys_get_temp_dir() . '/' . $tempZipFilename;
 
         $zip = new \ZipArchive();
-        if (!$zip->open($tempZipPath, \ZipArchive::CREATE)) {
-            throw new \Exception('Failed opening zip archive');
+        if (!$zip->open(filename: $tempZipPath, flags: \ZipArchive::CREATE)) {
+            throw new \Exception(message: 'Failed opening zip archive');
         }
 
         foreach ($attachments as $attachment) {
             $originalFilename = $attachment->filename;
-            $sanitizedFilename = $this->sanitizeFilename($originalFilename);
+            $sanitizedFilename = $this->sanitizeFilename(filename: $originalFilename);
             $content = $attachment->getContent();
 
             if (!empty($content)) {
-                $zip->addFromString($sanitizedFilename, $content);
+                $zip->addFromString(name: $sanitizedFilename, content: $content);
             }
         }
 
         $zip->close();
 
         try {
-            $file = new File($tempZipPath);
+            $file = new File(path: $tempZipPath);
             $media = new Media();
-            $media->setProviderName(MediaProvider::class);
-            $media->setBinaryContent($file);
-            $media->setName($tempZipFilename);
-            $media->setContentType($file->getMimeType() ?: 'application/zip');
-            $media->setSize($file->getSize());
-            $media->setContext('default');
-            $media->setEnabled(true);
+            $media->setProviderName(providerName: MediaProvider::class);
+            $media->setBinaryContent(binaryContent: $file);
+            $media->setName(name: $tempZipFilename);
+            $media->setContentType(contentType: $file->getMimeType() ?: 'application/zip');
+            $media->setSize(size: $file->getSize());
+            $media->setContext(context: 'default');
+            $media->setEnabled(enabled: true);
 
-            $providerReference = $this->mediaProvider->generateName($media);
-            $media->setProviderReference($providerReference);
+            $providerReference = $this->mediaProvider->generateName(media: $media);
+            $media->setProviderReference(providerReference: $providerReference);
 
-            $zipContent = file_get_contents($tempZipPath);
+            $zipContent = file_get_contents(filename: $tempZipPath);
             $gaufrettePath = "default/0001/01/{$providerReference}";
-            $bytesWritten = $this->gaufretteFilesystem->write($gaufrettePath, $zipContent, true);
+            $bytesWritten = $this->gaufretteFilesystem->write(key: $gaufrettePath, content: $zipContent, overwrite: true);
 
             $this->em->persist($media);
-            $medias->add($media);
+            $medias->add(element: $media);
 
-            $this->logger->info('Zip archive saved', [
+            $this->logger->info(message: 'Zip archive saved', context: [
                 'provider_reference' => $providerReference,
                 'bytes' => $bytesWritten,
-                'attachments' => \count($attachments),
+                'attachments' => \count(value: $attachments),
             ]);
 
-            $this->io->info('Created zip archive with ' . \count($attachments) . " attachments: {$providerReference} ({$bytesWritten} bytes)");
+            $this->io->info(message: 'Created zip archive with ' . \count(value: $attachments) . " attachments: {$providerReference} ({$bytesWritten} bytes)");
         } catch (\Exception $e) {
-            $this->logger->error('Failed to save zip archive', [
+            $this->logger->error(message: 'Failed to save zip archive', context: [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
 
             throw $e;
         } finally {
-            if (file_exists($tempZipPath)) {
-                unlink($tempZipPath);
+            if (file_exists(filename: $tempZipPath)) {
+                unlink(filename: $tempZipPath);
             }
         }
 
@@ -310,57 +310,57 @@ class CapcoCollectEmailProposalsCommand extends Command
 
             try {
                 $originalFilename = $attachment->filename;
-                $sanitizedFilename = $this->sanitizeFilename($originalFilename);
+                $sanitizedFilename = $this->sanitizeFilename(filename: $originalFilename);
                 $content = $attachment->getContent();
 
                 if (empty($content)) {
-                    $this->logger->warning('Attachment content is empty', [
+                    $this->logger->warning(message: 'Attachment content is empty', context: [
                         'filename' => $originalFilename,
                     ]);
 
                     continue;
                 }
 
-                $extension = pathinfo($sanitizedFilename, \PATHINFO_EXTENSION) ?: 'bin';
-                $tempPath = sys_get_temp_dir() . '/' . uniqid('email_attachment_') . '.' . $extension;
-                file_put_contents($tempPath, $content);
+                $extension = pathinfo(path: $sanitizedFilename, flags: \PATHINFO_EXTENSION) ?: 'bin';
+                $tempPath = sys_get_temp_dir() . '/' . uniqid(prefix: 'email_attachment_') . '.' . $extension;
+                file_put_contents(filename: $tempPath, data: $content);
 
-                $file = new File($tempPath);
+                $file = new File(path: $tempPath);
                 $media = new Media();
-                $media->setProviderName(MediaProvider::class);
-                $media->setBinaryContent($file);
-                $media->setName($sanitizedFilename);
-                $media->setContentType($file->getMimeType());
-                $media->setSize($file->getSize());
-                $media->setContext('default');
-                $media->setEnabled(true);
+                $media->setProviderName(providerName: MediaProvider::class);
+                $media->setBinaryContent(binaryContent: $file);
+                $media->setName(name: $sanitizedFilename);
+                $media->setContentType(contentType: $file->getMimeType());
+                $media->setSize(size: $file->getSize());
+                $media->setContext(context: 'default');
+                $media->setEnabled(enabled: true);
 
-                $providerReference = $this->mediaProvider->generateName($media);
-                $media->setProviderReference($providerReference);
+                $providerReference = $this->mediaProvider->generateName(media: $media);
+                $media->setProviderReference(providerReference: $providerReference);
 
                 $gaufrettePath = "default/0001/01/{$providerReference}";
-                $bytesWritten = $this->gaufretteFilesystem->write($gaufrettePath, $content, true);
+                $bytesWritten = $this->gaufretteFilesystem->write(key: $gaufrettePath, content: $content, overwrite: true);
 
                 $this->em->persist($media);
-                $medias->add($media);
+                $medias->add(element: $media);
 
-                $this->logger->info('Attachment saved', [
+                $this->logger->info(message: 'Attachment saved', context: [
                     'original' => $originalFilename,
                     'provider_reference' => $providerReference,
                     'bytes' => $bytesWritten,
                 ]);
 
-                $this->io->info("Saved attachment: {$originalFilename} as {$providerReference} ({$bytesWritten} bytes)");
+                $this->io->info(message: "Saved attachment: {$originalFilename} as {$providerReference} ({$bytesWritten} bytes)");
             } catch (\Exception $e) {
-                $this->logger->error('Failed to save email attachment', [
+                $this->logger->error(message: 'Failed to save email attachment', context: [
                     'filename' => $attachment->filename ?? 'unknown',
                     'error' => $e->getMessage(),
                     'trace' => $e->getTraceAsString(),
                 ]);
-                $this->io->warning("Failed to save attachment: {$attachment->filename} - {$e->getMessage()}");
+                $this->io->warning(message: "Failed to save attachment: {$attachment->filename} - {$e->getMessage()}");
             } finally {
-                if ($tempPath && file_exists($tempPath)) {
-                    unlink($tempPath);
+                if ($tempPath && file_exists(filename: $tempPath)) {
+                    unlink(filename: $tempPath);
                 }
             }
         }
@@ -370,22 +370,22 @@ class CapcoCollectEmailProposalsCommand extends Command
 
     private function getUser(string $email): User
     {
-        $user = $this->userRepository->findOneBy(['email' => $email]);
+        $user = $this->userRepository->findOneBy(criteria: ['email' => $email]);
 
         if ($user) {
             return $user;
         }
 
         $user = (new User())
-            ->setEmail($email)
-            ->setConfirmationToken(null)
-            ->setEnabled(true)
-            ->setUsername($this->translator->trans('contribution-by-email'))
+            ->setEmail(email: $email)
+            ->setConfirmationToken(confirmationToken: null)
+            ->setEnabled(enabled: true)
+            ->setUsername(username: $this->translator->trans(id: 'contribution-by-email'))
         ;
 
         $this->em->persist($user);
 
-        $this->io->info('User created with email ' . $email);
+        $this->io->info(message: 'User created with email ' . $email);
 
         return $user;
     }
@@ -393,12 +393,12 @@ class CapcoCollectEmailProposalsCommand extends Command
     private function createProposal(User $user, ?string $title, string $body, ProposalForm $proposalForm, ArrayCollection $medias): void
     {
         $proposal = (new Proposal())
-            ->setAuthor($user)
-            ->setTitle($title)
-            ->setBody($body)
-            ->setProposalForm($proposalForm)
-            ->setDraft(true)
-            ->setConsentInternalCommunicationToken($this->tokenGenerator->generateToken())
+            ->setAuthor(author: $user)
+            ->setTitle(title: $title)
+            ->setBody(body: $body)
+            ->setProposalForm(proposalForm: $proposalForm)
+            ->setDraft(draft: true)
+            ->setConsentInternalCommunicationToken(consentInternalCommunicationToken: $this->tokenGenerator->generateToken())
         ;
 
         // handle attachments
@@ -408,8 +408,8 @@ class CapcoCollectEmailProposalsCommand extends Command
         foreach ($questions as $question) {
             if ($question instanceof MediaQuestion && !$medias->isEmpty()) {
                 $mediaResponse = (new MediaResponse())
-                    ->setProposal($proposal)
-                    ->setQuestion($question)
+                    ->setProposal(proposal: $proposal)
+                    ->setQuestion(question: $question)
                     ->setMedias($medias)
                 ;
 
@@ -422,12 +422,12 @@ class CapcoCollectEmailProposalsCommand extends Command
         $this->em->persist($proposal);
 
         if (!$title) {
-            $proposal->setTitle($this->translator->trans('proposal-email-ref-number', ['ref' => $proposal->getFullReference()]));
+            $proposal->setTitle(title: $this->translator->trans(id: 'proposal-email-ref-number', parameters: ['ref' => $proposal->getFullReference()]));
         }
 
-        $this->indexer->buildDocumentAndAddToBulk($proposal);
-        $this->indexer->buildDocumentAndAddToBulk($proposal->getAuthor());
+        $this->indexer->buildDocumentAndAddToBulk(object: $proposal);
+        $this->indexer->buildDocumentAndAddToBulk(object: $proposal->getAuthor());
 
-        $this->io->info('Proposal created with title ' . $title);
+        $this->io->info(message: 'Proposal created with title ' . $title);
     }
 }

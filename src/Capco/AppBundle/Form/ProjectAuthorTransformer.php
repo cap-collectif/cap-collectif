@@ -31,25 +31,25 @@ class ProjectAuthorTransformer
     {
         $data = [];
         foreach ($usersGlobalId as $userId) {
-            $author = $this->globalIdResolver->resolve($userId, null);
+            $author = $this->globalIdResolver->resolve(uuidOrGlobalId: $userId, userOrAnon: null);
             if (!$author instanceof Author) {
-                throw new BadRequestHttpException('Sorry, please retry.');
+                throw new BadRequestHttpException(message: 'Sorry, please retry.');
             }
 
             $projectAuthor = $this->projectAuthorRepository->findOneByUserOrOrganization(
-                $this->project,
-                $author
+                project: $this->project,
+                author: $author
             );
             if (!$projectAuthor) {
                 $projectAuthor = new ProjectAuthor();
-                $projectAuthor->setAuthor($author);
-                $projectAuthor->setProject($this->project);
+                $projectAuthor->setAuthor(author: $author);
+                $projectAuthor->setProject(project: $this->project);
 
                 $this->em->persist($projectAuthor);
                 $this->em->flush();
                 $projectAuthor = $this->projectAuthorRepository->findOneByUserOrOrganization(
-                    $this->project,
-                    $author
+                    project: $this->project,
+                    author: $author
                 );
             }
             $data[] = $projectAuthor->getId();

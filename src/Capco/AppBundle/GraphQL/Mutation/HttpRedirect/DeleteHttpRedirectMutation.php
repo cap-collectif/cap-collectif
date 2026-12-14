@@ -26,12 +26,12 @@ class DeleteHttpRedirectMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $globalId = (string) $input->offsetGet('id');
-        $decodedId = GlobalId::fromGlobalId($globalId)['id'] ?? $globalId;
+        $globalId = (string) $input->offsetGet(offset: 'id');
+        $decodedId = GlobalId::fromGlobalId(globalId: $globalId)['id'] ?? $globalId;
 
-        $redirect = $this->httpRedirectRepository->find($decodedId);
+        $redirect = $this->httpRedirectRepository->find(id: $decodedId);
         if (!$redirect) {
             return ['deletedRedirectId' => null, 'errorCode' => HttpRedirectErrorCode::NOT_FOUND];
         }

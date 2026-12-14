@@ -51,8 +51,8 @@ class AddDebateOpinionMutationSpec extends ObjectBehavior
         Debate $debate
     ) {
         $debateId = '123';
-        $input->offsetGet('debateId')->willReturn($debateId);
-        $globalIdResolver->resolve($debateId, null)->willReturn($debate);
+        $input->offsetGet(offset: 'debateId')->willReturn($debateId);
+        $globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: null)->willReturn($debate);
 
         $values = [
             'debateId' => $debateId,
@@ -63,28 +63,28 @@ class AddDebateOpinionMutationSpec extends ObjectBehavior
 
         $rawInput['input'] = $values;
 
-        $this->getMockedGraphQLArgumentFormatted($input, $rawInput, $values);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input, rawInput: $rawInput, values: $values);
 
         $form
             ->submit(
-                [
+                submittedData: [
                     'title' => 'Opinion Title',
                     'body' => 'Opinion Body',
                     'author' => '123456',
                 ],
-                false
+                clearMissing: false
             )
             ->willReturn(null)
         ;
         $form->isValid()->willReturn(true);
 
         $formFactory
-            ->create(DebateOpinionType::class, Argument::type(DebateOpinion::class))
+            ->create(type: DebateOpinionType::class, data: Argument::type(type: DebateOpinion::class))
             ->willReturn($form)
         ;
         $input->getArrayCopy()->willReturn($values);
 
-        $em->persist(Argument::type(DebateOpinion::class))->shouldBeCalled();
+        $em->persist(Argument::type(type: DebateOpinion::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
         $payload = $this->__invoke($input);
@@ -101,11 +101,11 @@ class AddDebateOpinionMutationSpec extends ObjectBehavior
         Form $form,
         Debate $debate
     ) {
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
 
         $debateId = '123';
-        $input->offsetGet('debateId')->willReturn($debateId);
-        $globalIdResolver->resolve($debateId, null)->willReturn(null);
+        $input->offsetGet(offset: 'debateId')->willReturn($debateId);
+        $globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: null)->willReturn(null);
 
         $payload = $this->__invoke($input);
         $payload->shouldHaveCount(2);
@@ -123,8 +123,8 @@ class AddDebateOpinionMutationSpec extends ObjectBehavior
         Debate $debate
     ) {
         $debateId = '123';
-        $input->offsetGet('debateId')->willReturn($debateId);
-        $globalIdResolver->resolve($debateId, null)->willReturn($debate);
+        $input->offsetGet(offset: 'debateId')->willReturn($debateId);
+        $globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: null)->willReturn($debate);
 
         $values = [
             'title' => 'Opinion Title',
@@ -134,20 +134,20 @@ class AddDebateOpinionMutationSpec extends ObjectBehavior
 
         $rawInput['input'] = $values;
 
-        $this->getMockedGraphQLArgumentFormatted($input, $rawInput, $values);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input, rawInput: $rawInput, values: $values);
 
         $input->getArrayCopy()->willReturn($values);
 
-        $form->submit($values, false)->willReturn(null);
+        $form->submit(submittedData: $values, clearMissing: false)->willReturn(null);
         $form->isValid()->willReturn(false);
         $form->getErrors()->willReturn([]);
         $form->all()->willReturn([]);
         $logger
-            ->error('Invalid `DebateOpinionType` form data.', ['errors' => []])
+            ->error(message: 'Invalid `DebateOpinionType` form data.', context: ['errors' => []])
             ->shouldBeCalled()
         ;
         $formFactory
-            ->create(DebateOpinionType::class, Argument::type(DebateOpinion::class))
+            ->create(type: DebateOpinionType::class, data: Argument::type(type: DebateOpinion::class))
             ->willReturn($form)
         ;
 

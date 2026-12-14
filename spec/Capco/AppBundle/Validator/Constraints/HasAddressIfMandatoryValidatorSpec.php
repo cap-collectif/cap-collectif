@@ -187,7 +187,7 @@ class HasAddressIfMandatoryValidatorSpec extends ObjectBehavior
 
         $builder->addViolation()->shouldBeCalled();
         $context
-            ->buildViolation($constraint->addressNotInZoneMessage)
+            ->buildViolation(message: $constraint->addressNotInZoneMessage)
             ->willReturn($builder)
             ->shouldBeCalled()
         ;
@@ -222,7 +222,7 @@ class HasAddressIfMandatoryValidatorSpec extends ObjectBehavior
 
         $builder->addViolation()->shouldBeCalled();
         $context
-            ->buildViolation($constraint->noValidJsonAddressMessage)
+            ->buildViolation(message: $constraint->noValidJsonAddressMessage)
             ->willReturn($builder)
             ->shouldBeCalled()
         ;
@@ -290,7 +290,7 @@ class HasAddressIfMandatoryValidatorSpec extends ObjectBehavior
 
         $builder->addViolation()->shouldBeCalled();
         $context
-            ->buildViolation($constraint->noAddressMessage)
+            ->buildViolation(message: $constraint->noAddressMessage)
             ->willReturn($builder)
             ->shouldBeCalled()
         ;

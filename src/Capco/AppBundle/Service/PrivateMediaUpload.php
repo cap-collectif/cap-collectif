@@ -20,10 +20,10 @@ class PrivateMediaUpload
         if (!$questionId) {
             return false;
         }
-        $id = GlobalId::fromGlobalId($questionId)['id'] ?: $questionId;
-        $question = $this->em->find(AbstractQuestion::class, $id);
+        $id = GlobalId::fromGlobalId(globalId: $questionId)['id'] ?: $questionId;
+        $question = $this->em->find(className: AbstractQuestion::class, id: $id);
         if (!$question) {
-            throw new BadRequestHttpException('Unknown upload question.');
+            throw new BadRequestHttpException(message: 'Unknown upload question.');
         }
 
         return $question->isPrivate() || $question->getHidden() || null !== $question->getQuestionnaireAbstractQuestion()?->getQuestionnaire();
@@ -33,9 +33,9 @@ class PrivateMediaUpload
     {
         $request = $this->requests->getCurrentRequest();
         if ($request?->hasSession()) {
-            $pending = $request->getSession()->get(self::SESSION_KEY, []);
+            $pending = $request->getSession()->get(name: self::SESSION_KEY, default: []);
             $pending[$media->getId()] = time();
-            $request->getSession()->set(self::SESSION_KEY, array_filter($pending, static fn (int $created): bool => $created > time() - 86400));
+            $request->getSession()->set(name: self::SESSION_KEY, value: array_filter(array: $pending, callback: static fn (int $created): bool => $created > time() - 86400));
         }
     }
 
@@ -43,16 +43,16 @@ class PrivateMediaUpload
     {
         $request = $this->requests->getCurrentRequest();
 
-        return $request?->hasSession() && ($request->getSession()->get(self::SESSION_KEY, [])[$media->getId()] ?? 0) > time() - 86400;
+        return $request?->hasSession() && ($request->getSession()->get(name: self::SESSION_KEY, default: [])[$media->getId()] ?? 0) > time() - 86400;
     }
 
     public function forget(Media $media): void
     {
         $request = $this->requests->getCurrentRequest();
         if ($request?->hasSession()) {
-            $pending = $request->getSession()->get(self::SESSION_KEY, []);
+            $pending = $request->getSession()->get(name: self::SESSION_KEY, default: []);
             unset($pending[$media->getId()]);
-            $request->getSession()->set(self::SESSION_KEY, $pending);
+            $request->getSession()->set(name: self::SESSION_KEY, value: $pending);
         }
     }
 }

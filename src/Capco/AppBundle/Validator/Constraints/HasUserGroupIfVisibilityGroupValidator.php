@@ -15,15 +15,15 @@ class HasUserGroupIfVisibilityGroupValidator extends ConstraintValidator
 
         if (
             ProjectVisibilityMode::VISIBILITY_CUSTOM === $visibility
-            && (!$groups || 0 === \count($groups))
+            && (!$groups || 0 === \count(value: $groups))
         ) {
-            $this->context->buildViolation($constraint->noGroupMessage)->addViolation();
+            $this->context->buildViolation(message: $constraint->noGroupMessage)->addViolation();
         }
         if (
             ProjectVisibilityMode::VISIBILITY_CUSTOM !== $visibility
-            && ($groups && \count($groups) > 0)
+            && ($groups && \count(value: $groups) > 0)
         ) {
-            $this->context->buildViolation($constraint->groupButNotCustom)->addViolation();
+            $this->context->buildViolation(message: $constraint->groupButNotCustom)->addViolation();
         }
     }
 }

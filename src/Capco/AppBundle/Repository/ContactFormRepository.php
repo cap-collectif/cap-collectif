@@ -8,10 +8,10 @@ class ContactFormRepository extends EntityRepository
 {
     public function getAll(?int $limit = null): array
     {
-        $qb = $this->createQueryBuilder('cf');
+        $qb = $this->createQueryBuilder(alias: 'cf');
 
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         return $qb->getQuery()->execute();

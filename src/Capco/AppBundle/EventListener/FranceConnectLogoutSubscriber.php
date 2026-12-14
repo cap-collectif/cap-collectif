@@ -28,33 +28,33 @@ class FranceConnectLogoutSubscriber implements EventSubscriberInterface
 
         if (
             !$event->isMainRequest()
-            || !$request->isMethod('GET')
+            || !$request->isMethod(method: 'GET')
             || !$request->hasSession()
-            || !$this->toggleManager->isActive('login_franceconnect')
+            || !$this->toggleManager->isActive(name: 'login_franceconnect')
             || '/profile/franceconnect/association-return' === $request->getPathInfo()
         ) {
             return;
         }
 
-        if (!(bool) $request->getSession()->get(FranceConnectLogoutHandler::SESSION_IMMEDIATE_LOGOUT_REQUIRED_KEY, false)) {
+        if (!(bool) $request->getSession()->get(name: FranceConnectLogoutHandler::SESSION_IMMEDIATE_LOGOUT_REQUIRED_KEY, default: false)) {
             return;
         }
 
         $postLogoutRedirectUrl = $request->getSession()->get(
-            FranceConnectLogoutHandler::SESSION_POST_LOGOUT_REDIRECT_URL_KEY
+            name: FranceConnectLogoutHandler::SESSION_POST_LOGOUT_REDIRECT_URL_KEY
         );
-        if (!\is_string($postLogoutRedirectUrl) || '' === $postLogoutRedirectUrl) {
+        if (!\is_string(value: $postLogoutRedirectUrl) || '' === $postLogoutRedirectUrl) {
             return;
         }
 
         $logoutUrl = $this->franceConnectLogoutHandler->getLogoutUrl(
-            null,
-            $postLogoutRedirectUrl,
-            $request
+            user: null,
+            postLogoutRedirectUrl: $postLogoutRedirectUrl,
+            request: $request
         );
 
-        FranceConnectLogoutHandler::clearFranceConnectSession($request);
+        FranceConnectLogoutHandler::clearFranceConnectSession(request: $request);
 
-        $event->setResponse(new RedirectResponse($logoutUrl));
+        $event->setResponse(response: new RedirectResponse(url: $logoutUrl));
     }
 }

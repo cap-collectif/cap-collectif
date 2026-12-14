@@ -10,12 +10,12 @@ class ProposalIllustrationType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('media');
+        $builder->add(child: 'media');
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
         ]);
     }

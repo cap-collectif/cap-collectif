@@ -43,26 +43,26 @@ class ExportSelectionParticipantsCommandTest extends KernelTestCase
     {
         $this->emptyOutputDirectory();
 
-        $actualOutputs = $this->executeCommand(self::COMMAND);
+        $actualOutputs = $this->executeCommand(name: self::COMMAND);
 
-        $fullFileNames = self::getCompletedFileNames(self::FULL_SUFFIX);
-        $simplifiedFileNames = self::getCompletedFileNames(self::SIMPLIFIED_SUFFIX);
+        $fullFileNames = self::getCompletedFileNames(suffix: self::FULL_SUFFIX);
+        $simplifiedFileNames = self::getCompletedFileNames(suffix: self::SIMPLIFIED_SUFFIX);
 
-        $this->assertOutputs($actualOutputs, array_merge($simplifiedFileNames, $fullFileNames));
+        $this->assertOutputs(actualOutputs: $actualOutputs, expectedFiles: array_merge($simplifiedFileNames, $fullFileNames));
     }
 
     public function testIfFileIsGeneratedWhenUserWasUpdated(): void
     {
-        [$commandTester, $options] = $this->executeFirstCommand(self::COMMAND);
+        [$commandTester, $options] = $this->executeFirstCommand(name: self::COMMAND);
 
-        $this->updateUser('user7');
+        $this->updateUser(id: 'user7');
 
-        $code = $commandTester->execute($options);
+        $code = $commandTester->execute(input: $options);
 
         $this->assertStringContainsString('participants_budget-participatif-rennes_selection_simplified.csv', $commandTester->getDisplay());
         $this->assertStringContainsString('participants_budget-participatif-rennes_selection.csv', $commandTester->getDisplay());
         $this->assertSame(0, $code);
 
-        $this->resetUserUpdatedAt('user7');
+        $this->resetUserUpdatedAt(id: 'user7');
     }
 }

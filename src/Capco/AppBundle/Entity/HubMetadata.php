@@ -131,10 +131,10 @@ class HubMetadata
     public function isComplete(): bool
     {
         return null !== $this->aiotCode
-            && '' !== trim($this->aiotCode)
+            && '' !== trim(string: $this->aiotCode)
             && null !== $this->folderNumber
-            && '' !== trim($this->folderNumber)
+            && '' !== trim(string: $this->folderNumber)
             && null !== $this->contactEmail
-            && '' !== trim($this->contactEmail);
+            && '' !== trim(string: $this->contactEmail);
     }
 }

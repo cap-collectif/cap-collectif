@@ -30,14 +30,14 @@ class HtmlSitemapProjectsProvider
         ];
 
         /** @var Project $project */
-        foreach ($this->projectRepository->findPublicNonArchivedWithSteps($locale) as $project) {
+        foreach ($this->projectRepository->findPublicNonArchivedWithSteps(locale: $locale) as $project) {
             $firstStep = $project->getFirstStep();
             if (!$firstStep || !$firstStep->getEnabled()) {
                 continue;
             }
 
             $steps = [];
-            if (\in_array($project->getCurrentStepState(), $statusesWithSteps, true)) {
+            if (\in_array(needle: $project->getCurrentStepState(), haystack: $statusesWithSteps, strict: true)) {
                 /** @var ProjectAbstractStep $projectStep */
                 foreach ($project->getSteps() as $projectStep) {
                     $step = $projectStep->getStep();
@@ -47,7 +47,7 @@ class HtmlSitemapProjectsProvider
 
                     $steps[] = [
                         'title' => $step->getTitle(),
-                        'url' => $this->stepUrlResolver->__invoke($step),
+                        'url' => $this->stepUrlResolver->__invoke(step: $step),
                     ];
                 }
             }
@@ -55,9 +55,9 @@ class HtmlSitemapProjectsProvider
             $projects[] = [
                 'title' => $project->getTitle(),
                 'url' => $this->router->generate(
-                    'app_project_show_project',
-                    ['projectSlug' => $project->getSlug(), '_locale' => $locale],
-                    UrlGeneratorInterface::ABSOLUTE_URL
+                    name: 'app_project_show_project',
+                    parameters: ['projectSlug' => $project->getSlug(), '_locale' => $locale],
+                    referenceType: UrlGeneratorInterface::ABSOLUTE_URL
                 ),
                 'steps' => $steps,
             ];

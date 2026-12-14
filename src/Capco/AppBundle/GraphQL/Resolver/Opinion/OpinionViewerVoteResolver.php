@@ -24,21 +24,21 @@ class OpinionViewerVoteResolver implements QueryInterface
 
     public function __invoke(OpinionContributionInterface $contribution, $viewer): ?AbstractVote
     {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
 
         try {
             if ($contribution instanceof Opinion) {
-                return $this->opinionVoteRepository->getByAuthorAndOpinion($viewer, $contribution);
+                return $this->opinionVoteRepository->getByAuthorAndOpinion(author: $viewer, opinion: $contribution);
             }
             if ($contribution instanceof OpinionVersion) {
-                return $this->versionVoteRepository->getByAuthorAndOpinion($viewer, $contribution);
+                return $this->versionVoteRepository->getByAuthorAndOpinion(author: $viewer, version: $contribution);
             }
 
             return null;
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException($exception->getMessage());
+            throw new \RuntimeException(message: $exception->getMessage());
         }
     }
 }

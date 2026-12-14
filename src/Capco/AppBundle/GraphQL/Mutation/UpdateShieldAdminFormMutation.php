@@ -37,10 +37,10 @@ class UpdateShieldAdminFormMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $media = $this->updateMedia($input);
-        $shieldMode = $this->updateShieldMode($input);
-        $introduction = $this->updateIntroduction($input);
+        $this->formatInput(input: $input);
+        $media = $this->updateMedia(input: $input);
+        $shieldMode = $this->updateShieldMode(input: $input);
+        $introduction = $this->updateIntroduction(input: $input);
 
         $this->em->flush();
 
@@ -64,19 +64,19 @@ class UpdateShieldAdminFormMutation implements MutationInterface
 
     private function updateIntroduction(Argument $input): SiteParameter
     {
-        $parameter = $this->siteParameterRepository->findOneBy([
+        $parameter = $this->siteParameterRepository->findOneBy(criteria: [
             'keyname' => self::SHIELD_INTRODUCTION_PARAMETER_KEY,
         ]);
-        $newTranslations = $input->offsetGet('translations') ?? [];
+        $newTranslations = $input->offsetGet(offset: 'translations') ?? [];
         foreach ($newTranslations as $newTranslation) {
             $this->updateIntroductionTranslation(
-                $parameter,
-                $newTranslation['introduction'],
-                $newTranslation['locale']
+                parameter: $parameter,
+                translation: $newTranslation['introduction'],
+                locale: $newTranslation['locale']
             );
         }
-        $this->cleanOldTranslations($parameter, $newTranslations);
-        $this->updateSiteParameterMutation->invalidateCache($parameter);
+        $this->cleanOldTranslations(parameter: $parameter, newTranslations: $newTranslations);
+        $this->updateSiteParameterMutation->invalidateCache(siteParameter: $parameter);
 
         return $parameter;
     }
@@ -89,7 +89,7 @@ class UpdateShieldAdminFormMutation implements MutationInterface
                     return;
                 }
             }
-            $parameter->getTranslations()->removeElement($oldTranslation);
+            $parameter->getTranslations()->removeElement(element: $oldTranslation);
         }
     }
 
@@ -108,58 +108,58 @@ class UpdateShieldAdminFormMutation implements MutationInterface
 
         $oldTranslation = $this->em
             ->getRepository(SiteParameterTranslation::class)
-            ->findOneBy(['translatable' => $parameter, 'locale' => $locale])
+            ->findOneBy(criteria: ['translatable' => $parameter, 'locale' => $locale])
         ;
         if ($oldTranslation) {
-            $oldTranslation->setValue($translation);
-            $parameter->addTranslation($oldTranslation);
+            $oldTranslation->setValue(value: $translation);
+            $parameter->addTranslation(translation: $oldTranslation);
         } else {
             $newTranslation = (new SiteParameterTranslation())
-                ->setTranslatable($parameter)
-                ->setLocale($locale)
-                ->setValue($translation)
+                ->setTranslatable(translatable: $parameter)
+                ->setLocale(locale: $locale)
+                ->setValue(value: $translation)
             ;
-            $parameter->addTranslation($newTranslation);
+            $parameter->addTranslation(translation: $newTranslation);
             $this->em->persist($newTranslation);
-            $this->cache->deleteItem(ParametersRuntime::CACHE_KEY . $locale);
+            $this->cache->deleteItem(key: ParametersRuntime::CACHE_KEY . $locale);
         }
 
-        $this->updateSiteParameterMutation->invalidateCache($parameter);
+        $this->updateSiteParameterMutation->invalidateCache(siteParameter: $parameter);
 
         return $parameter;
     }
 
     private function updateMedia(Argument $input): ?Media
     {
-        $siteImage = $this->siteImageRepository->findOneBy([
+        $siteImage = $this->siteImageRepository->findOneBy(criteria: [
             'keyname' => self::SHIELD_IMAGE_PARAMETER_KEY,
         ]);
 
         if (!$siteImage) {
-            throw new UserError('Media not found!');
+            throw new UserError(message: 'Media not found!');
         }
-        $mediaId = $input->offsetGet('mediaId');
+        $mediaId = $input->offsetGet(offset: 'mediaId');
 
         /** * @var Media $media | null  */
-        $media = $mediaId ? $this->mediaRepository->find($mediaId) : null;
-        $siteImage->setMedia($media);
-        $siteImage->setIsEnabled(null !== $media);
+        $media = $mediaId ? $this->mediaRepository->find(id: $mediaId) : null;
+        $siteImage->setMedia(media: $media);
+        $siteImage->setIsEnabled(isEnabled: null !== $media);
 
         $cacheDriver = $this->em->getConfiguration()->getResultCacheImpl();
-        $cacheDriver->delete(SiteImageRepository::getValuesIfEnabledCacheKey());
+        $cacheDriver->delete(id: SiteImageRepository::getValuesIfEnabledCacheKey());
 
         return $media;
     }
 
     private function updateShieldMode(Argument $input): bool
     {
-        if ($this->toggleManager->exists(self::SHIELD_MODE_TOGGLE_KEY)) {
+        if ($this->toggleManager->exists(name: self::SHIELD_MODE_TOGGLE_KEY)) {
             $this->toggleManager->set(
-                self::SHIELD_MODE_TOGGLE_KEY,
-                $input->offsetGet('shieldMode')
+                name: self::SHIELD_MODE_TOGGLE_KEY,
+                value: $input->offsetGet(offset: 'shieldMode')
             );
         }
 
-        return $input->offsetGet('shieldMode');
+        return $input->offsetGet(offset: 'shieldMode');
     }
 }

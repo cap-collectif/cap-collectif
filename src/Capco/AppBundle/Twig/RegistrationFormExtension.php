@@ -10,7 +10,7 @@ class RegistrationFormExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('registration_form_serialize', [
+            new TwigFunction(name: 'registration_form_serialize', callable: [
                 RegistrationFormRuntime::class,
                 'serializeFields',
             ]),

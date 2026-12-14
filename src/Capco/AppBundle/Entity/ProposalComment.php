@@ -30,7 +30,7 @@ class ProposalComment extends Comment implements ExportableContributionInterface
     {
         $this->proposal = $proposal;
         if ($add) {
-            $proposal->addComment($this);
+            $proposal->addComment(comment: $this);
         }
 
         return $this;
@@ -91,7 +91,7 @@ class ProposalComment extends Comment implements ExportableContributionInterface
 
     public function setRelatedObject($object)
     {
-        return $this->setProposal($object);
+        return $this->setProposal(proposal: $object);
     }
 
     public static function getElasticsearchSerializationGroups(): array

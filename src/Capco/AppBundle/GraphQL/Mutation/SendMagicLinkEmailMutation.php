@@ -20,12 +20,12 @@ class SendMagicLinkEmailMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $email = $input->offsetGet('email');
-        $variant = $input->offsetGet('variant');
-        $redirectUrl = $input->offsetGet('redirectUrl');
+        $email = $input->offsetGet(offset: 'email');
+        $variant = $input->offsetGet(offset: 'variant');
+        $redirectUrl = $input->offsetGet(offset: 'redirectUrl');
 
-        return $this->magicLinkEmailSender->send($email, $redirectUrl, $variant);
+        return $this->magicLinkEmailSender->send(email: $email, redirectUrl: $redirectUrl, variant: $variant);
     }
 }

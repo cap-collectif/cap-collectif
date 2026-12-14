@@ -16,13 +16,13 @@ final class Version20260812120000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $proposalFormTable = $schema->getTable('proposal_form');
-        if (!$proposalFormTable->hasColumn('last_proposal_reference')) {
-            $this->addSql('ALTER TABLE proposal_form ADD last_proposal_reference INT NOT NULL DEFAULT 0');
+        $proposalFormTable = $schema->getTable(name: 'proposal_form');
+        if (!$proposalFormTable->hasColumn(name: 'last_proposal_reference')) {
+            $this->addSql(sql: 'ALTER TABLE proposal_form ADD last_proposal_reference INT NOT NULL DEFAULT 0');
         }
 
-        $this->addSql('LOCK TABLES proposal_form AS pf WRITE, proposal READ');
-        $this->addSql(<<<'SQL'
+        $this->addSql(sql: 'LOCK TABLES proposal_form AS pf WRITE, proposal READ');
+        $this->addSql(sql: <<<'SQL'
             UPDATE proposal_form pf
             LEFT JOIN (
                 SELECT proposal_form_id, MAX(reference) AS last_proposal_reference
@@ -31,11 +31,11 @@ final class Version20260812120000 extends AbstractMigration
             ) p ON p.proposal_form_id = pf.id
             SET pf.last_proposal_reference = COALESCE(p.last_proposal_reference, 0)
             SQL);
-        $this->addSql('UNLOCK TABLES');
+        $this->addSql(sql: 'UNLOCK TABLES');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE proposal_form DROP last_proposal_reference');
+        $this->addSql(sql: 'ALTER TABLE proposal_form DROP last_proposal_reference');
     }
 }

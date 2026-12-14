@@ -24,23 +24,23 @@ class ConsentInternalCommunicationController extends Controller
     public function participantConsentInternalCommunicationAction(string $email, string $token): Response
     {
         try {
-            $participant = $this->participantHelper->getParticipantByToken($token);
+            $participant = $this->participantHelper->getParticipantByToken(token: $token);
         } catch (ParticipantNotFoundException) {
             $this->addFlash(
-                'danger',
-                $this->translator->trans('invalid-token', [], 'CapcoAppBundle')
+                type: 'danger',
+                message: $this->translator->trans(id: 'invalid-token', parameters: [], domain: 'CapcoAppBundle')
             );
 
-            return $this->redirectToRoute('app_homepage');
+            return $this->redirectToRoute(route: 'app_homepage');
         }
 
-        $participant->setConsentInternalCommunication(true);
-        $participant->setEmail($email);
+        $participant->setConsentInternalCommunication(consentInternalCommunication: true);
+        $participant->setEmail(email: $email);
 
         $this->em->flush();
 
-        $this->addFlash('success', $this->translator->trans('thank-you-you-are-subscribed-to-newsletter'));
+        $this->addFlash(type: 'success', message: $this->translator->trans(id: 'thank-you-you-are-subscribed-to-newsletter'));
 
-        return $this->redirectToRoute('app_homepage');
+        return $this->redirectToRoute(route: 'app_homepage');
     }
 }

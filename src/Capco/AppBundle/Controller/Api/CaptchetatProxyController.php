@@ -27,31 +27,31 @@ class CaptchetatProxyController extends AbstractController
     public function proxy(Request $request): Response
     {
         if ('' === $this->captchetatClientId) {
-            $this->logger->error('Captchetat proxy failed because client id is missing.');
+            $this->logger->error(message: 'Captchetat proxy failed because client id is missing.');
 
-            return new Response('', Response::HTTP_BAD_GATEWAY);
+            return new Response(content: '', status: Response::HTTP_BAD_GATEWAY);
         }
 
-        if ($request->isMethod('POST')) {
-            $payload = json_decode($request->getContent(), true);
-            if (!\is_array($payload) || !isset($payload['uuid'], $payload['code'])) {
-                return new JsonResponse(['success' => false], Response::HTTP_BAD_REQUEST);
+        if ($request->isMethod(method: 'POST')) {
+            $payload = json_decode(json: $request->getContent(), associative: true);
+            if (!\is_array(value: $payload) || !isset($payload['uuid'], $payload['code'])) {
+                return new JsonResponse(data: ['success' => false], status: Response::HTTP_BAD_REQUEST);
             }
 
             $success = $this->captchaChecker->__invoke(
-                json_encode(['uuid' => $payload['uuid'], 'code' => $payload['code']]),
-                $request->getClientIp() ?? ''
+                captcha: json_encode(value: ['uuid' => $payload['uuid'], 'code' => $payload['code']]),
+                ip: $request->getClientIp() ?? ''
             );
 
-            return new JsonResponse([
+            return new JsonResponse(data: [
                 'success' => $success,
             ]);
         }
 
         $query = [];
         foreach (['get', 'c', 't'] as $key) {
-            if ($request->query->has($key)) {
-                $query[$key] = $request->query->get($key);
+            if ($request->query->has(key: $key)) {
+                $query[$key] = $request->query->get(key: $key);
             }
         }
 
@@ -59,35 +59,35 @@ class CaptchetatProxyController extends AbstractController
             $token = $this->captchaChecker->fetchAccessToken();
 
             if (null === $token) {
-                throw new \RuntimeException('Captchetat proxy failed because access_token is null.');
+                throw new \RuntimeException(message: 'Captchetat proxy failed because access_token is null.');
             }
 
-            $upstream = $this->client->request('GET', $this->captchetatApiUrl, [
+            $upstream = $this->client->request(method: 'GET', url: $this->captchetatApiUrl, options: [
                 'headers' => ['Authorization' => "Bearer {$token}"],
                 'query' => $query,
             ]);
 
-            $contentType = $upstream->getHeaders(false)['content-type'][0] ?? 'application/json';
+            $contentType = $upstream->getHeaders(throw: false)['content-type'][0] ?? 'application/json';
             $statusCode = $upstream->getStatusCode();
 
             if (Response::HTTP_OK !== $statusCode) {
-                $this->logger->warning('Captchetat proxy received a non successful response.', [
+                $this->logger->warning(message: 'Captchetat proxy received a non successful response.', context: [
                     'statusCode' => $statusCode,
-                    'get' => $request->query->get('get'),
+                    'get' => $request->query->get(key: 'get'),
                 ]);
             }
 
-            return new Response($upstream->getContent(false), $statusCode, [
+            return new Response(content: $upstream->getContent(throw: false), status: $statusCode, headers: [
                 'Content-Type' => $contentType,
             ]);
         } catch (\Throwable $exception) {
-            $this->logger->error('Captchetat proxy request failed.', [
+            $this->logger->error(message: 'Captchetat proxy request failed.', context: [
                 'exception' => $exception::class,
                 'message' => $exception->getMessage(),
-                'get' => $request->query->get('get'),
+                'get' => $request->query->get(key: 'get'),
             ]);
 
-            return new Response('', Response::HTTP_BAD_GATEWAY);
+            return new Response(content: '', status: Response::HTTP_BAD_GATEWAY);
         }
     }
 }

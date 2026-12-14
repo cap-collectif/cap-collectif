@@ -28,19 +28,19 @@ class Version20180328092156 extends AbstractMigration
     {
         $defaultValues = [
             'is_enabled' => 1,
-            'created_at' => (new \DateTime())->format('Y-m-d H:i:s'),
-            'updated_at' => (new \DateTime())->format('Y-m-d H:i:s'),
+            'created_at' => (new \DateTime())->format(format: 'Y-m-d H:i:s'),
+            'updated_at' => (new \DateTime())->format(format: 'Y-m-d H:i:s'),
         ];
         $request = $this->connection->fetchAllAssociative(
-            "SELECT body FROM page WHERE slug = 'charte' LIMIT 1",
+            query: "SELECT body FROM page WHERE slug = 'charte' LIMIT 1",
         );
 
         $menuItemChart = $this->connection->fetchAllAssociative(
-            "SELECT * FROM menu_item WHERE link = 'pages/charte' LIMIT 1",
+            query: "SELECT * FROM menu_item WHERE link = 'pages/charte' LIMIT 1",
         );
 
         if (!empty($menuItemChart[0])) {
-            $this->connection->delete('menu_item', ['link' => 'pages/charte']);
+            $this->connection->delete(table: 'menu_item', criteria: ['link' => 'pages/charte']);
         }
 
         if (!empty($request[0])) {
@@ -50,13 +50,13 @@ class Version20180328092156 extends AbstractMigration
         }
 
         $this->connection->insert(
-            'site_parameter',
-            array_merge($this->siteParamer, $defaultValues)
+            table: 'site_parameter',
+            data: array_merge($this->siteParamer, $defaultValues)
         );
-        $this->write('-> new site parameter');
+        $this->write(message: '-> new site parameter');
 
-        $this->connection->delete('page', ['slug' => 'charte']);
-        $this->write('-> delete charte page');
+        $this->connection->delete(table: 'page', criteria: ['slug' => 'charte']);
+        $this->write(message: '-> delete charte page');
     }
 
     public function postDown(Schema $schema): void {}

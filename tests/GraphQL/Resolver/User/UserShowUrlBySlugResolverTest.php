@@ -21,9 +21,9 @@ final class UserShowUrlBySlugResolverTest extends IdentityWebTestCase
     public function testTheGeneratedProfileLinkAddressesTheRequestedAccount(): void
     {
         $user = $this->account();
-        $this->setFeature('server_side_rendering', false);
-        $url = self::getContainer()->get(UserShowUrlBySlugResolver::class)($user->getSlug());
-        $this->browser->request('GET', $url);
+        $this->setFeature(feature: 'server_side_rendering', enabled: false);
+        $url = self::getContainer()->get(id: UserShowUrlBySlugResolver::class)($user->getSlug());
+        $this->browser->request(method: 'GET', uri: $url);
         self::assertSame(200, $this->browser->getResponse()->getStatusCode());
         self::assertStringContainsString($user->getUsername(), (string) $this->browser->getResponse()->getContent());
     }

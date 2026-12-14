@@ -35,7 +35,7 @@ class OpinionVersionVoteRepository extends EntityRepository
 
     public function countByContribution(OpinionVersion $votable): int
     {
-        $qb = $this->getByContributionQB($votable);
+        $qb = $this->getByContributionQB(votable: $votable);
         $qb->select('COUNT(v.id)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -43,7 +43,7 @@ class OpinionVersionVoteRepository extends EntityRepository
 
     public function countByContributionAndValue(OpinionVersion $votable, int $value): int
     {
-        $qb = $this->getByContributionAndValueQB($votable, $value);
+        $qb = $this->getByContributionAndValueQB(votable: $votable, value: $value);
         $qb->select('COUNT(v.id)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -57,7 +57,7 @@ class OpinionVersionVoteRepository extends EntityRepository
         string $field,
         string $direction
     ): Paginator {
-        $qb = $this->getByContributionAndValueQB($votable, $value);
+        $qb = $this->getByContributionAndValueQB(votable: $votable, value: $value);
 
         if ('PUBLISHED_AT' === $field) {
             $qb->addOrderBy('v.publishedAt', $direction);
@@ -65,7 +65,7 @@ class OpinionVersionVoteRepository extends EntityRepository
 
         $qb->setFirstResult($first)->setMaxResults($limit);
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function getByContribution(
@@ -75,7 +75,7 @@ class OpinionVersionVoteRepository extends EntityRepository
         string $field,
         string $direction
     ): Paginator {
-        $qb = $this->getByContributionQB($votable);
+        $qb = $this->getByContributionQB(votable: $votable);
 
         if ('PUBLISHED_AT' === $field) {
             $qb->addOrderBy('v.publishedAt', $direction);
@@ -83,7 +83,7 @@ class OpinionVersionVoteRepository extends EntityRepository
 
         $qb->setFirstResult($first)->setMaxResults($limit);
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countByAuthorAndProject(User $author, Project $project): int
@@ -98,7 +98,7 @@ class OpinionVersionVoteRepository extends EntityRepository
             ->andWhere('v.user = :author')
             ->setParameter(
                 'steps',
-                array_filter($project->getRealSteps(), fn ($step) => $step->isConsultationStep())
+                array_filter(array: $project->getRealSteps(), callback: fn ($step) => $step->isConsultationStep())
             )
             ->setParameter('author', $author)
         ;
@@ -148,11 +148,11 @@ class OpinionVersionVoteRepository extends EntityRepository
         User $author,
         OpinionVersion $version
     ): ?OpinionVersionVote {
-        $qb = $this->createQueryBuilder('v');
+        $qb = $this->createQueryBuilder(alias: 'v');
         $qb->andWhere('v.opinionVersion = :version')
             ->andWhere('v.user = :author')
-            ->setParameter('version', $version)
-            ->setParameter('author', $author)
+            ->setParameter(key: 'version', value: $version)
+            ->setParameter(key: 'author', value: $author)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -188,11 +188,11 @@ class OpinionVersionVoteRepository extends EntityRepository
 
     public function getVotesCountByVersion(OpinionVersion $version)
     {
-        $qb = $this->createQueryBuilder('ov');
+        $qb = $this->createQueryBuilder(alias: 'ov');
 
-        $qb->select('count(ov.id)')
-            ->where('ov.opinionVersion = :version')
-            ->setParameter('version', $version)
+        $qb->select(select: 'count(ov.id)')
+            ->where(predicates: 'ov.opinionVersion = :version')
+            ->setParameter(key: 'version', value: $version)
         ;
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -200,6 +200,6 @@ class OpinionVersionVoteRepository extends EntityRepository
 
     protected function getPublishedQueryBuilder()
     {
-        return $this->createQueryBuilder('v')->andWhere('v.published = true');
+        return $this->createQueryBuilder(alias: 'v')->andWhere('v.published = true');
     }
 }

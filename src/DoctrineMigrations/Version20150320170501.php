@@ -28,33 +28,33 @@ class Version20150320170501 extends AbstractMigration implements ContainerAwareI
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE idea_vote DROP message');
+        $this->addSql(sql: 'ALTER TABLE idea_vote DROP message');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE idea_vote ADD message LONGTEXT DEFAULT NULL COLLATE utf8_unicode_ci'
+            sql: 'ALTER TABLE idea_vote ADD message LONGTEXT DEFAULT NULL COLLATE utf8_unicode_ci'
         );
     }
 
     public function postUp(Schema $schema): void
     {
-        $this->connection->executeStatement('UPDATE idea_vote SET confirmed = ?', [true]);
+        $this->connection->executeStatement(sql: 'UPDATE idea_vote SET confirmed = ?', params: [true]);
     }
 
     public function preDown(Schema $schema): void
     {
-        $this->connection->delete('idea_vote', ['confirmed' => 0]);
+        $this->connection->delete(table: 'idea_vote', criteria: ['confirmed' => 0]);
     }
 }

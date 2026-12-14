@@ -19,16 +19,16 @@ class OwnerEventsResolver implements QueryInterface
 
     public function __invoke(Owner $owner, Argument $args): ConnectionInterface
     {
-        $status = $args->offsetGet('status');
-        $query = $args->offsetGet('search');
-        $orderBy = $args->offsetGet('orderBy');
-        $hideDeletedEvents = $args->offsetGet('hideDeletedEvents');
-        $hideUnpublishedEvents = $args->offsetGet('hideUnpublishedEvents');
-        $isFuture = $args->offsetGet('isFuture');
+        $status = $args->offsetGet(offset: 'status');
+        $query = $args->offsetGet(offset: 'search');
+        $orderBy = $args->offsetGet(offset: 'orderBy');
+        $hideDeletedEvents = $args->offsetGet(offset: 'hideDeletedEvents');
+        $hideUnpublishedEvents = $args->offsetGet(offset: 'hideUnpublishedEvents');
+        $isFuture = $args->offsetGet(offset: 'isFuture');
         $emFilters = $this->em->getFilters();
-        $emFilters->enable('softdeleted');
+        $emFilters->enable(name: 'softdeleted');
         if (!$hideDeletedEvents) {
-            $emFilters->disable('softdeleted');
+            $emFilters->disable(name: 'softdeleted');
         }
 
         $options = [];
@@ -49,15 +49,15 @@ class OwnerEventsResolver implements QueryInterface
         }
 
         $paginator = new Paginator(
-            fn (int $offset, int $limit) => $this->repository->getByOwnerPaginated($owner, $offset, $limit, $options)
+            fetcher: fn (int $offset, int $limit) => $this->repository->getByOwnerPaginated(owner: $owner, offset: $offset, limit: $limit, options: $options)
         );
 
-        $count = $this->repository->countByOwner($owner, $options);
+        $count = $this->repository->countByOwner(owner: $owner, options: $options);
 
-        $paginatedEvents = $paginator->auto($args, $count);
+        $paginatedEvents = $paginator->auto(args: $args, total: $count);
 
-        if (false === $emFilters->isEnabled('softdeleted')) {
-            $emFilters->enable('softdeleted');
+        if (false === $emFilters->isEnabled(name: 'softdeleted')) {
+            $emFilters->enable(name: 'softdeleted');
         }
 
         return $paginatedEvents;

@@ -40,14 +40,14 @@ class SectionAdmin extends AbstractAdmin
         private readonly QueryEventsResolver $queryEventsResolver,
         private readonly CollectStepRepository $collectStepRepository
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     public function createQuery(): ProxyQueryInterface
     {
         $ids = [];
         foreach ($this->repository->findAll() as $section) {
-            if ($this->manager->containsEnabledFeature($section->getAssociatedFeatures())) {
+            if ($this->manager->containsEnabledFeature(features: $section->getAssociatedFeatures())) {
                 $ids[] = $section->getId();
             }
         }
@@ -67,25 +67,25 @@ class SectionAdmin extends AbstractAdmin
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('title', null, [
+            ->add(name: 'title', type: null, filterOptions: [
                 'label' => 'global.title',
             ])
-            ->add('position', null, [
+            ->add(name: 'position', type: null, filterOptions: [
                 'label' => 'global.position',
             ])
-            ->add('teaser', null, [
+            ->add(name: 'teaser', type: null, filterOptions: [
                 'label' => 'global.subtitle',
             ])
-            ->add('body', null, [
+            ->add(name: 'body', type: null, filterOptions: [
                 'label' => 'global.contenu',
             ])
-            ->add('enabled', null, [
+            ->add(name: 'enabled', type: null, filterOptions: [
                 'label' => 'global.published',
             ])
-            ->add('createdAt', null, [
+            ->add(name: 'createdAt', type: null, filterOptions: [
                 'label' => 'global.creation',
             ])
-            ->add('updatedAt', null, [
+            ->add(name: 'updatedAt', type: null, filterOptions: [
                 'label' => 'global.maj',
             ])
         ;
@@ -94,7 +94,7 @@ class SectionAdmin extends AbstractAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->add('move_actions', 'actions', [
+            ->add(name: 'move_actions', type: 'actions', fieldDescriptionOptions: [
                 'label' => 'admin.action.highlighted_content.move_actions.label',
                 'template' => '@SonataAdmin/CRUD/list__action.html.twig',
                 'type' => 'action',
@@ -108,23 +108,23 @@ class SectionAdmin extends AbstractAdmin
                     ],
                 ],
             ])
-            ->addIdentifier('title', null, [
+            ->addIdentifier(name: 'title', type: null, fieldDescriptionOptions: [
                 'label' => 'global.title',
                 'route' => [
                     'name' => 'edit',
                 ],
             ])
-            ->add('enabled', null, [
+            ->add(name: 'enabled', type: null, fieldDescriptionOptions: [
                 'label' => 'global.published',
                 'editable' => true,
             ])
-            ->add('createdAt', null, [
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: [
                 'label' => 'global.creation',
             ])
-            ->add('updatedAt', null, [
+            ->add(name: 'updatedAt', type: null, fieldDescriptionOptions: [
                 'label' => 'global.maj',
             ])
-            ->add('_action', 'actions', [
+            ->add(name: '_action', type: 'actions', fieldDescriptionOptions: [
                 'label' => 'link_actions',
                 'actions' => [
                     'edit' => [],
@@ -141,22 +141,22 @@ class SectionAdmin extends AbstractAdmin
         $fields = Section::$fieldsForType[$this->getSubject()->getType()];
         $subject = $this->getSubject();
 
-        $form->with('admin.label.settings.global');
+        $form->with(name: 'admin.label.settings.global');
         if ($fields['title']) {
-            $form->add('title', TextType::class, [
+            $form->add(name: 'title', type: TextType::class, options: [
                 'label' => 'global.title',
                 'required' => true,
                 'help' => 'be-concise-1-or-2-words',
             ]);
         } else {
-            $form->add('title', TextType::class, [
+            $form->add(name: 'title', type: TextType::class, options: [
                 'label' => 'global.title',
                 'attr' => ['readonly' => true],
             ]);
         }
 
         if ($fields['teaser']) {
-            $form->add('teaser', TextType::class, [
+            $form->add(name: 'teaser', type: TextType::class, options: [
                 'label' => 'global.subtitle',
                 'required' => false,
                 'help' => 'support-your-title',
@@ -164,20 +164,20 @@ class SectionAdmin extends AbstractAdmin
         }
 
         if ($fields['body']) {
-            $form->add('body', CKEditorType::class, [
+            $form->add(name: 'body', type: CKEditorType::class, options: [
                 'label' => 'global.contenu',
                 'config_name' => 'admin_editor',
             ]);
         }
 
         if ($fields['nbObjects']) {
-            $form->add('nbObjects', null, [
+            $form->add(name: 'nbObjects', type: null, options: [
                 'label' => 'admin.fields.section.nb_objects',
             ]);
         }
 
         if ($subject && 'proposals' === $subject->getType()) {
-            $form->add('step', ModelType::class, [
+            $form->add(name: 'step', type: ModelType::class, options: [
                 'label' => 'global.collect.step.label',
                 'required' => true,
                 'query' => $this->createQueryForCollectSteps(),
@@ -186,25 +186,25 @@ class SectionAdmin extends AbstractAdmin
         $form->end();
 
         if ($subject && 'metrics' === $subject->getType()) {
-            $args = new Argument(['first' => 100]);
+            $args = new Argument(rawArguments: ['first' => 100]);
 
             $basicsMetricsLabel
-                = $this->queryVotesResolver->__invoke($args)->getTotalCount() > 0
+                = $this->queryVotesResolver->__invoke(args: $args)->getTotalCount() > 0
                     ? 'admin.fields.section.basicsMetrics'
                     : 'admin.fields.section.basicsMetricsNoVotes';
 
             $form
-                ->with('admin.label.section.display.metrics')
-                ->add('metricsToDisplayBasics', null, [
+                ->with(name: 'admin.label.section.display.metrics')
+                ->add(name: 'metricsToDisplayBasics', type: null, options: [
                     'label' => $basicsMetricsLabel,
                 ])
-                ->add('metricsToDisplayProjects', null, [
+                ->add(name: 'metricsToDisplayProjects', type: null, options: [
                     'label' => 'admin.fields.section.projectsMetrics',
                 ])
             ;
 
-            if ($this->queryEventsResolver->getEventsConnection($args)->getTotalCount() > 0) {
-                $form->add('metricsToDisplayEvents', null, [
+            if ($this->queryEventsResolver->getEventsConnection(args: $args)->getTotalCount() > 0) {
+                $form->add(name: 'metricsToDisplayEvents', type: null, options: [
                     'label' => 'global.events',
                 ]);
             }
@@ -212,11 +212,11 @@ class SectionAdmin extends AbstractAdmin
         }
 
         $form
-            ->with('admin.label.section.publication')
-            ->add('position', null, [
+            ->with(name: 'admin.label.section.publication')
+            ->add(name: 'position', type: null, options: [
                 'label' => 'global.position',
             ])
-            ->add('enabled', null, [
+            ->add(name: 'enabled', type: null, options: [
                 'label' => 'global.published',
                 'required' => false,
             ])
@@ -227,30 +227,30 @@ class SectionAdmin extends AbstractAdmin
     protected function configureShowFields(ShowMapper $show): void
     {
         $show
-            ->add('title', null, [
+            ->add(name: 'title', type: null, fieldDescriptionOptions: [
                 'label' => 'global.title',
             ])
-            ->add('enabled', null, [
+            ->add(name: 'enabled', type: null, fieldDescriptionOptions: [
                 'label' => 'global.published',
             ])
-            ->add('position', null, [
+            ->add(name: 'position', type: null, fieldDescriptionOptions: [
                 'label' => 'global.position',
             ])
-            ->add('teaser', CKEditorType::class, [
+            ->add(name: 'teaser', type: CKEditorType::class, fieldDescriptionOptions: [
                 'label' => 'global.subtitle',
                 'config_name' => 'admin_editor',
             ])
-            ->add('body', CKEditorType::class, [
+            ->add(name: 'body', type: CKEditorType::class, fieldDescriptionOptions: [
                 'label' => 'global.contenu',
                 'config_name' => 'admin_editor',
             ])
-            ->add('nbObjects', null, [
+            ->add(name: 'nbObjects', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.section.nb_objects',
             ])
-            ->add('createdAt', null, [
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: [
                 'label' => 'global.creation',
             ])
-            ->add('updatedAt', null, [
+            ->add(name: 'updatedAt', type: null, fieldDescriptionOptions: [
                 'label' => 'global.maj',
             ])
         ;
@@ -258,23 +258,23 @@ class SectionAdmin extends AbstractAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->add('down', $this->getRouterIdParameter() . '/down');
-        $collection->add('up', $this->getRouterIdParameter() . '/up');
+        $collection->add(name: 'down', pattern: $this->getRouterIdParameter() . '/down');
+        $collection->add(name: 'up', pattern: $this->getRouterIdParameter() . '/up');
     }
 
     protected function configure(): void
     {
-        $this->setTemplate('edit', '@CapcoAdmin/CRUD/edit.html.twig');
+        $this->setTemplate(name: 'edit', template: '@CapcoAdmin/CRUD/edit.html.twig');
     }
 
     private function createQueryForCollectSteps(): ProxyQuery
     {
         $qb = $this->collectStepRepository
-            ->createQueryBuilder('cs')
-            ->where('cs.isEnabled = :enabled')
-            ->setParameter('enabled', true)
+            ->createQueryBuilder(alias: 'cs')
+            ->where(predicates: 'cs.isEnabled = :enabled')
+            ->setParameter(key: 'enabled', value: true)
         ;
 
-        return new ProxyQuery($qb);
+        return new ProxyQuery(queryBuilder: $qb);
     }
 }

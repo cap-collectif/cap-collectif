@@ -42,9 +42,9 @@ class ReportingRelatedAdminUrlResolver implements QueryInterface
         foreach (self::EDIT_ROUTE_BY_CLASS as $class => $route) {
             if ($related instanceof $class) {
                 return $this->router->generate(
-                    $route,
-                    ['id' => $related->getId()],
-                    RouterInterface::ABSOLUTE_URL
+                    name: $route,
+                    parameters: ['id' => $related->getId()],
+                    referenceType: RouterInterface::ABSOLUTE_URL
                 );
             }
         }

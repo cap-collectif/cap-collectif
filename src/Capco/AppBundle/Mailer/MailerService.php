@@ -39,7 +39,7 @@ class MailerService extends MailerFactory
         SenderEmailResolver $senderEmailResolver,
         protected TokenManager $tokenManager
     ) {
-        parent::__construct($translator, $siteParams, $router, $senderEmailResolver);
+        parent::__construct(translator: $translator, siteParams: $siteParams, router: $router, senderEmailResolver: $senderEmailResolver);
     }
 
     public function createAndSendMessage(
@@ -51,7 +51,7 @@ class MailerService extends MailerFactory
         ?string $replyTo = null
     ): bool {
         if ($recipient instanceof User && $recipient->getId()) {
-            $params['unsubscribeUrl'] = $this->getUnsubscribeUrl($recipient);
+            $params['unsubscribeUrl'] = $this->getUnsubscribeUrl(recipient: $recipient);
         }
         $params['locale']
             = $recipient && $recipient->getLocale()
@@ -59,21 +59,21 @@ class MailerService extends MailerFactory
                 : $this->siteParams->getDefaultLocale();
 
         $message = $this->createMessage(
-            $type,
-            $element,
-            $params,
-            $recipient,
-            $recipientEmail,
-            $replyTo
+            type: $type,
+            element: $element,
+            params: $params,
+            recipient: $recipient,
+            recipientEmail: $recipientEmail,
+            replyTo: $replyTo
         );
 
-        return $this->sendMessage($message);
+        return $this->sendMessage(message: $message);
     }
 
     public function sendMessage(AbstractMessage $message): bool
     {
-        $this->configureMessage($message);
-        $mailerMessage = self::generateEmptyMessage($message);
+        $this->configureMessage(message: $message);
+        $mailerMessage = self::generateEmptyMessage(message: $message);
         $localizedParts = [];
         foreach ($message->getRecipients() as $recipient) {
             $locale = $recipient->getLocale() ?: $this->siteParams->getDefaultLocale();
@@ -85,7 +85,7 @@ class MailerService extends MailerFactory
                 ->subject(subject: $localizedParts[$cacheKey]['subject'])
                 ->html(body: $localizedParts[$cacheKey]['body'])
             ;
-            $this->sendMessageToRecipient($mailerMessage, $recipient);
+            $this->sendMessageToRecipient(email: $mailerMessage, recipient: $recipient);
         }
 
         return true;
@@ -94,7 +94,7 @@ class MailerService extends MailerFactory
     private function configureMessage(AbstractMessage $message): AbstractMessage
     {
         if (!$message->getSenderEmail()) {
-            $this->setDefaultSender($message);
+            $this->setDefaultSender(message: $message);
         }
 
         return $message;
@@ -103,8 +103,8 @@ class MailerService extends MailerFactory
     private static function generateEmptyMessage(AbstractMessage $message): Email
     {
         $email = (new Email())
-            ->html('')
-            ->from(new Address($message->getSenderEmail(), $message->getSenderName() ?? ''))
+            ->html(body: '')
+            ->from(new Address(address: $message->getSenderEmail(), name: $message->getSenderName() ?? ''))
         ;
 
         if (!empty($message->getBcc())) {
@@ -127,10 +127,10 @@ class MailerService extends MailerFactory
         string $locale
     ): string {
         return $this->translator->trans(
-            $message->getSubject(),
-            $message->getSubjectVars(),
-            'CapcoAppBundle',
-            $locale
+            id: $message->getSubject(),
+            parameters: $message->getSubjectVars(),
+            domain: 'CapcoAppBundle',
+            locale: $locale
         );
     }
 
@@ -156,27 +156,27 @@ class MailerService extends MailerFactory
             }
             $templateVars['embeddedFooter'] = $this->translator->trans(id: $message->getFooterTemplate(), parameters: $footerVars, domain: 'CapcoAppBundle', locale: $locale);
         }
-        if ($this->isTwigTemplate($message->getTemplate())) {
-            $body = $this->templating->render($message->getTemplate(), $templateVars);
+        if ($this->isTwigTemplate(template: $message->getTemplate())) {
+            $body = $this->templating->render(name: $message->getTemplate(), context: $templateVars);
         } else {
             $body = $this->translator->trans(
-                $message->getTemplate(),
-                $templateVars,
-                'CapcoAppBundle',
-                $locale
+                id: $message->getTemplate(),
+                parameters: $templateVars,
+                domain: 'CapcoAppBundle',
+                locale: $locale
             );
         }
         if (!$inlineFooter && $message->getFooterTemplate()) {
             $footerVars = $message->getFooterVars();
             $footerVars['user_locale'] = $locale;
-            if ($this->isTwigTemplate($message->getFooterTemplate())) {
-                $body .= $this->templating->render($message->getFooterTemplate(), $footerVars);
+            if ($this->isTwigTemplate(template: $message->getFooterTemplate())) {
+                $body .= $this->templating->render(name: $message->getFooterTemplate(), context: $footerVars);
             } else {
                 $body .= $this->translator->trans(
-                    $message->getFooterTemplate(),
-                    $message->getFooterVars(),
-                    'CapcoAppBundle',
-                    $locale
+                    id: $message->getFooterTemplate(),
+                    parameters: $message->getFooterVars(),
+                    domain: 'CapcoAppBundle',
+                    locale: $locale
                 );
             }
         }
@@ -191,8 +191,8 @@ class MailerService extends MailerFactory
         Email $email,
         MessageRecipient $recipient
     ): void {
-        $email->to(new Address($recipient->getEmailAddress(), $recipient->getFullName() ?? ''));
-        $this->mailer->send($email);
+        $email->to(new Address(address: $recipient->getEmailAddress(), name: $recipient->getFullName() ?? ''));
+        $this->mailer->send(message: $email);
     }
 
     private function cacheLocalizedPartsIfNotYet(
@@ -205,27 +205,27 @@ class MailerService extends MailerFactory
         if (!isset($localizedParts[$cacheKey])) {
             $localizedParts[$cacheKey] = [
                 'body' => $this->generateLocalizedBodyFromMessage(message: $message, locale: $locale, recipientEmail: $recipientEmail),
-                'subject' => $this->generateLocalizedSubjectFromMessage($message, $locale),
+                'subject' => $this->generateLocalizedSubjectFromMessage(message: $message, locale: $locale),
             ];
         }
     }
 
     private function isTwigTemplate(string $template): bool
     {
-        return strpos($template, '.twig');
+        return strpos(haystack: $template, needle: '.twig');
     }
 
     /** @param Participant|User $recipient */
     private function getUnsubscribeUrl($recipient): string
     {
         return $this->router->generate(
-            'capco_app_action_token',
-            [
+            name: 'capco_app_action_token',
+            parameters: [
                 'token' => $this->tokenManager
-                    ->getOrCreateActionToken($recipient, ActionToken::UNSUBSCRIBE)
+                    ->getOrCreateActionToken(user: $recipient, action: ActionToken::UNSUBSCRIBE)
                     ->getToken(),
             ],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

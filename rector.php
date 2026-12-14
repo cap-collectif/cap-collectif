@@ -13,14 +13,14 @@ return RectorConfig::configure()
         cacheDirectory: __DIR__ . '/var/cache/rector',
         cacheClass: FileCacheStorage::class
     )
-    ->withPaths([
+    ->withPaths(paths: [
         'src',
         'tests',
         'spec',
         '.castor',
         'scripts/qa',
     ])
-    ->withSkip([
+    ->withSkip(skip: [
         'src/Capco/AppBundle/GraphQL/__generated__',
         ClassPropertyAssignToConstructorPromotionRector::class => [
             'src/Capco/AppBundle/Entity/ProposalSupervisor.php',
@@ -42,7 +42,7 @@ return RectorConfig::configure()
             'spec/Capco/AppBundle/GraphQL/Resolver/GlobalIdResolverSpec.php',
         ],
     ])
-    ->withSets([
+    ->withSets(sets: [
         SetList::PHP_83,
         SetList::PHP_81,
         SetList::PHP_80,

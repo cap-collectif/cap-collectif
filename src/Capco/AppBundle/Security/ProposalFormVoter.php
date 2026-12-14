@@ -18,7 +18,7 @@ class ProposalFormVoter extends AbstractOwnerableVoter
     protected function supports($attribute, $subject)
     {
         if (
-            !\in_array($attribute, [
+            !\in_array(needle: $attribute, haystack: [
                 self::CREATE,
                 self::EDIT,
                 self::DELETE,
@@ -45,12 +45,12 @@ class ProposalFormVoter extends AbstractOwnerableVoter
         }
 
         if (self::CREATE === $attribute) {
-            return self::canCreate($viewer);
+            return self::canCreate(viewer: $viewer);
         }
         if (self::DELETE === $attribute) {
-            return self::canDelete($subject, $viewer);
+            return self::canDelete(ownerable: $subject, viewer: $viewer);
         }
 
-        return self::isAdminOrOwnerOrMember($subject, $viewer);
+        return self::isAdminOrOwnerOrMember(ownerable: $subject, viewer: $viewer);
     }
 }

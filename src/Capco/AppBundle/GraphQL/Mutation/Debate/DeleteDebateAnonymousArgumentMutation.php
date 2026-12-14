@@ -14,12 +14,12 @@ class DeleteDebateAnonymousArgumentMutation extends AbstractDebateArgumentMutati
     public function __invoke(Arg $input): array
     {
         try {
-            $debate = $this->getDebateFromInput($input, null);
-            self::checkDebateIsOpen($debate);
-            $argument = $this->getArgumentFromHash($input);
+            $debate = $this->getDebateFromInput(input: $input, viewer: null);
+            self::checkDebateIsOpen(debate: $debate);
+            $argument = $this->getArgumentFromHash(input: $input);
             $deletedDebateAnonymousArgumentId = GlobalId::toGlobalId(
-                'DebateArgument',
-                $this->removeFromDbAndIndex($argument)
+                type: 'DebateArgument',
+                id: $this->removeFromDbAndIndex(argument: $argument)
             );
         } catch (UserError $userError) {
             return ['errorCode' => $userError->getMessage()];
@@ -33,7 +33,7 @@ class DeleteDebateAnonymousArgumentMutation extends AbstractDebateArgumentMutati
         $argumentId = $argument->getId();
         $this->em->remove($argument);
         $this->em->flush();
-        $this->indexer->remove(ClassUtils::getclass($argument), $argumentId);
+        $this->indexer->remove(entityFQN: ClassUtils::getclass(object: $argument), identifier: $argumentId);
         $this->indexer->finishBulk();
 
         return $argumentId;

@@ -42,36 +42,36 @@ class UpdateSelectionStepMutation implements MutationInterface
      */
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $data = $input->getArrayCopy();
-        $selectionStepId = $input->offsetGet('stepId');
-        $selectionStep = $this->getSelectionStep($selectionStepId, $viewer);
-        $operationType = $input->offsetGet('operationType');
+        $selectionStepId = $input->offsetGet(offset: 'stepId');
+        $selectionStep = $this->getSelectionStep(selectionStepId: $selectionStepId, viewer: $viewer);
+        $operationType = $input->offsetGet(offset: 'operationType');
 
         unset($data['stepId'], $data['operationType']);
 
-        $form = $this->formFactory->create(SelectionStepFormType::class, $selectionStep);
-        $form->submit($data, false);
+        $form = $this->formFactory->create(type: SelectionStepFormType::class, data: $selectionStep);
+        $form->submit(submittedData: $data, clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->flush();
 
         $this->actionLogger->logGraphQLMutation(
-            $viewer,
-            LogActionType::CREATE === $operationType ? LogActionType::CREATE : LogActionType::EDIT,
-            sprintf('l\'étape de %s %s du projet %s', $selectionStep->getType(), $selectionStep->getSubType(), $selectionStep->getProject()->getTitle()),
-            ConsultationStep::class,
-            $selectionStep->getId()
+            user: $viewer,
+            actionType: LogActionType::CREATE === $operationType ? LogActionType::CREATE : LogActionType::EDIT,
+            description: sprintf('l\'étape de %s %s du projet %s', $selectionStep->getType(), $selectionStep->getSubType(), $selectionStep->getProject()->getTitle()),
+            entityType: ConsultationStep::class,
+            entityId: $selectionStep->getId()
         );
 
         return [
             'selectionStep' => $selectionStep,
-            'proposalStepSplitViewWasDisabled' => $this->proposalStepSplitViewService->proposalStepSplitViewWasDisabled($selectionStep, $data),
+            'proposalStepSplitViewWasDisabled' => $this->proposalStepSplitViewService->proposalStepSplitViewWasDisabled(step: $selectionStep, data: $data),
         ];
     }
 
@@ -81,7 +81,7 @@ class UpdateSelectionStepMutation implements MutationInterface
             return false;
         }
 
-        $selectionStep = $this->getSelectionStep($selectionStepId, $viewer);
+        $selectionStep = $this->getSelectionStep(selectionStepId: $selectionStepId, viewer: $viewer);
         $project = $selectionStep->getProject();
 
         return $this->authorizationChecker->isGranted(
@@ -95,9 +95,9 @@ class UpdateSelectionStepMutation implements MutationInterface
      */
     public function getSelectionStep(string $selectionStepId, User $viewer): SelectionStep
     {
-        $selectionStep = $this->globalIdResolver->resolve($selectionStepId, $viewer);
+        $selectionStep = $this->globalIdResolver->resolve(uuidOrGlobalId: $selectionStepId, userOrAnon: $viewer);
         if (!$selectionStep instanceof SelectionStep) {
-            throw new UserError("Given selectionStep id : {$selectionStepId} is not valid");
+            throw new UserError(message: "Given selectionStep id : {$selectionStepId} is not valid");
         }
 
         return $selectionStep;

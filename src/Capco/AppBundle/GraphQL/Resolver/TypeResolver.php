@@ -14,15 +14,15 @@ class TypeResolver
     // TODO make a PR to add this method to overblog/GraphQLBundle
     public function getCurrentSchemaName(): string
     {
-        $reflection = new \ReflectionClass($this->typeResolver);
-        $property = $reflection->getProperty('currentSchemaName');
-        $property->setAccessible(true);
+        $reflection = new \ReflectionClass(objectOrClass: $this->typeResolver);
+        $property = $reflection->getProperty(name: 'currentSchemaName');
+        $property->setAccessible(accessible: true);
 
-        return $property->getValue($this->typeResolver);
+        return $property->getValue(object: $this->typeResolver);
     }
 
     public function resolve(string $alias): ?Type
     {
-        return $this->typeResolver->resolve($alias);
+        return $this->typeResolver->resolve(alias: $alias);
     }
 }

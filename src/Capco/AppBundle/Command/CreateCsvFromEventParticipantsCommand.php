@@ -60,7 +60,7 @@ class CreateCsvFromEventParticipantsCommand extends BaseExportCommand
         $listener->disableAcl();
         $this->projectRootDir = $projectRootDir;
 
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
     }
 
     /**
@@ -68,40 +68,40 @@ class CreateCsvFromEventParticipantsCommand extends BaseExportCommand
      */
     public static function getFilename(string $eventSlug): string
     {
-        return self::getShortenedFilename('participants-' . $eventSlug);
+        return self::getShortenedFilename(filename: 'participants-' . $eventSlug);
     }
 
     protected function configure(): void
     {
         parent::configure();
         $this->configureSnapshot();
-        $this->setName('capco:export:events:participants')->setDescription(
-            'Create csv file from events participants'
+        $this->setName(name: 'capco:export:events:participants')->setDescription(
+            description: 'Create csv file from events participants'
         );
         $this->addOption(name: 'eventId', mode: InputOption::VALUE_REQUIRED, description: 'Only export the given event.');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        if (!$this->manager->isActive('export')) {
-            $output->writeln('Please enable "export" feature to run this command');
+        if (!$this->manager->isActive(name: 'export')) {
+            $output->writeln(messages: 'Please enable "export" feature to run this command');
 
             return 1;
         }
 
-        $eventId = $input->getOption('eventId');
-        $events = $this->eventRepository->findAllWithRegistration($eventId);
+        $eventId = $input->getOption(name: 'eventId');
+        $events = $this->eventRepository->findAllWithRegistration(eventId: $eventId);
         if (null !== $eventId && [] === $events) {
-            $output->writeln('<error>No eligible event found for the requested ID.</error>');
+            $output->writeln(messages: '<error>No eligible event found for the requested ID.</error>');
 
             return 1;
         }
         foreach ($events as $event) {
-            $fileName = self::getFilename($event['slug']);
-            $this->generateEventParticipantsFile($event, $input, $output, $fileName);
-            $this->executeSnapshot($input, $output, $fileName);
+            $fileName = self::getFilename(eventSlug: $event['slug']);
+            $this->generateEventParticipantsFile(event: $event, input: $input, output: $output, fileName: $fileName);
+            $this->executeSnapshot(input: $input, output: $output, id: $fileName);
 
-            $this->printMemoryUsage($output);
+            $this->printMemoryUsage(output: $output);
         }
 
         return 0;
@@ -113,12 +113,12 @@ class CreateCsvFromEventParticipantsCommand extends BaseExportCommand
             return;
         }
 
-        $output->write("\n");
+        $output->write(messages: "\n");
         $output->writeln(
-            sprintf(
+            messages: sprintf(
                 'Memory usage (currently) %dKB/ (max) %dKB',
-                round(memory_get_usage(true) / 1024),
-                memory_get_peak_usage(true) / 1024
+                round(num: memory_get_usage(real_usage: true) / 1024),
+                memory_get_peak_usage(real_usage: true) / 1024
             )
         );
     }
@@ -130,35 +130,35 @@ class CreateCsvFromEventParticipantsCommand extends BaseExportCommand
         string $fileName
     ): void {
         $data = $this->executor
-            ->execute('internal', [
-                'query' => $this->getEventParticipantsGraphQLQuery($event['id']),
+            ->execute(schemaName: 'internal', request: [
+                'query' => $this->getEventParticipantsGraphQLQuery(eventId: $event['id']),
                 'variables' => [],
             ])
             ->toArray()
         ;
 
         if (!isset($data['data'])) {
-            $this->logger->error('GraphQL Query Error: ' . $data['errors']);
-            $this->logger->info('GraphQL query: ' . json_encode($data));
+            $this->logger->error(message: 'GraphQL Query Error: ' . $data['errors']);
+            $this->logger->info(message: 'GraphQL query: ' . json_encode(value: $data));
         }
-        $this->writer = WriterFactory::create(Type::CSV, $input->getOption('delimiter'));
-        $this->writer->openToFile(sprintf('%s/public/export/%s', $this->projectRootDir, $fileName));
+        $this->writer = WriterFactory::create(writerType: Type::CSV, delimiter: $input->getOption(name: 'delimiter'));
+        $this->writer->openToFile(outputFilePath: sprintf('%s/public/export/%s', $this->projectRootDir, $fileName));
         $this->writer->addRow(
-            WriterEntityFactory::createRowFromArray(self::PUBLIC_USER_HEADERS_EVENTS)
+            row: WriterEntityFactory::createRowFromArray(cellValues: self::PUBLIC_USER_HEADERS_EVENTS)
         );
         $writer = $this->writer;
 
-        $totalCount = Arr::path($data, 'data.events.totalCount');
-        $progress = new ProgressBar($output, (int) $totalCount);
+        $totalCount = Arr::path(array: $data, path: 'data.events.totalCount');
+        $progress = new ProgressBar(output: $output, max: (int) $totalCount);
 
         $this->connectionTraversor->traverse(
-            $data,
-            'participants',
-            function ($edge) use ($writer, $progress) {
+            data: $data,
+            path: 'participants',
+            callback: function ($edge) use ($writer, $progress) {
                 $contributor = $edge['node'];
                 if (isset($contributor['id'])) {
                     $writer->addRow(
-                        WriterEntityFactory::createRowFromArray([
+                        row: WriterEntityFactory::createRowFromArray(cellValues: [
                             $contributor['email'],
                             $contributor['firstname'],
                             $contributor['lastname'],
@@ -169,7 +169,7 @@ class CreateCsvFromEventParticipantsCommand extends BaseExportCommand
                     );
                 } else {
                     $writer->addRow(
-                        WriterEntityFactory::createRowFromArray([
+                        row: WriterEntityFactory::createRowFromArray(cellValues: [
                             $contributor['notRegisteredEmail'],
                             $contributor['username'],
                             null,
@@ -181,15 +181,15 @@ class CreateCsvFromEventParticipantsCommand extends BaseExportCommand
                 }
                 $progress->advance();
             },
-            fn ($pageInfo) => $this->getEventParticipantsGraphQLQuery(
-                $event['id'],
-                $pageInfo['endCursor']
+            renewalQuery: fn ($pageInfo) => $this->getEventParticipantsGraphQLQuery(
+                eventId: $event['id'],
+                userCursor: $pageInfo['endCursor']
             )
         );
 
         $writer->close();
         $progress->finish();
-        $output->writeln('The export file "<info>' . $fileName . '</info>" has been created.');
+        $output->writeln(messages: 'The export file "<info>' . $fileName . '</info>" has been created.');
     }
 
     private function getEventParticipantsGraphQLQuery(
@@ -200,7 +200,7 @@ class CreateCsvFromEventParticipantsCommand extends BaseExportCommand
             $userCursor = sprintf(', after: "%s"', $userCursor);
         }
 
-        $eventId = GlobalId::toGlobalId('Event', $eventId);
+        $eventId = GlobalId::toGlobalId(type: 'Event', id: $eventId);
         $USER_FRAGMENT = self::USER_FRAGMENT;
 
         return <<<EOF

@@ -17,6 +17,6 @@ class ThemeEventsCountResolver implements QueryInterface
 
     public function __invoke(Theme $theme): int
     {
-        return $this->eventRepository->countByTheme($theme);
+        return $this->eventRepository->countByTheme(theme: $theme);
     }
 }

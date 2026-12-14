@@ -17,6 +17,6 @@ class ThemePostsCountResolver implements QueryInterface
 
     public function __invoke(Theme $theme): int
     {
-        return $this->postRepository->countByTheme($theme);
+        return $this->postRepository->countByTheme(theme: $theme);
     }
 }

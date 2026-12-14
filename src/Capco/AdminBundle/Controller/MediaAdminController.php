@@ -22,7 +22,7 @@ class MediaAdminController extends CRUDController
         BreadcrumbsBuilderInterface $breadcrumbsBuilder,
         Pool $pool,
     ) {
-        parent::__construct($breadcrumbsBuilder, $pool);
+        parent::__construct(breadcrumbsBuilder: $breadcrumbsBuilder, pool: $pool);
     }
 
     /**
@@ -39,13 +39,13 @@ class MediaAdminController extends CRUDController
 
         $errors = null;
 
-        if ($request->isMethod(Request::METHOD_POST)) {
+        if ($request->isMethod(method: Request::METHOD_POST)) {
             try {
                 $newMedia = $this->mediaManager->createFileFromUploadedFile(
-                    $this->getUploadedFile($request)
+                    file: $this->getUploadedFile(request: $request)
                 );
 
-                return new JsonResponse([
+                return new JsonResponse(data: [
                     'result' => 'ok',
                     'objectId' => $newMedia->getId(),
                     'objectName' => $newMedia->getName(),
@@ -55,19 +55,19 @@ class MediaAdminController extends CRUDController
             }
         }
 
-        return $this->render('@CapcoAdmin/Media/create.html.twig', [
+        return $this->render(view: '@CapcoAdmin/Media/create.html.twig', parameters: [
             'errors' => $errors,
         ]);
     }
 
     private function getUploadedFile(Request $request): UploadedFile
     {
-        $uploadedFile = $request->files->get(self::INPUT_NAME);
+        $uploadedFile = $request->files->get(key: self::INPUT_NAME);
         if (null === $uploadedFile) {
-            throw new UploadedFileException(MediasController::NO_MEDIA_FOUND);
+            throw new UploadedFileException(message: MediasController::NO_MEDIA_FOUND);
         }
 
-        $this->mediaManager->validateUploadedFile($uploadedFile);
+        $this->mediaManager->validateUploadedFile(file: $uploadedFile);
 
         return $uploadedFile;
     }

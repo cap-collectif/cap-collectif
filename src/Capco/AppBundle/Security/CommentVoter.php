@@ -13,7 +13,7 @@ class CommentVoter extends Voter
 
     protected function supports($attribute, $subject): bool
     {
-        if (!\in_array($attribute, [self::DELETE])) {
+        if (!\in_array(needle: $attribute, haystack: [self::DELETE])) {
             return false;
         }
 
@@ -35,8 +35,8 @@ class CommentVoter extends Voter
         $comment = $subject;
 
         return match ($attribute) {
-            self::DELETE => $this->canDelete($comment, $viewer),
-            default => throw new \LogicException('This code should not be reached!'),
+            self::DELETE => $this->canDelete(comment: $comment, viewer: $viewer),
+            default => throw new \LogicException(message: 'This code should not be reached!'),
         };
     }
 

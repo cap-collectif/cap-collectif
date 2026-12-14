@@ -20,21 +20,21 @@ class DebateViewerUnpublishedVotesResolver implements QueryInterface
 
     public function __invoke(Debate $debate, Argument $args, $viewer): ConnectionInterface
     {
-        $user = $this->preventNullableViewer($viewer);
+        $user = $this->preventNullableViewer(viewer: $viewer);
 
-        $paginator = new Paginator(function (int $offset, int $limit) use ($debate, $user) {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($debate, $user) {
             if (0 === $offset && 0 === $limit) {
                 return [];
             }
 
             return $this->repository
-                ->getUnpublishedByDebateAndUser($debate, $user, $limit, $offset)
+                ->getUnpublishedByDebateAndUser(debate: $debate, user: $user, limit: $limit, offset: $offset)
                 ->getIterator()
                 ->getArrayCopy()
             ;
         });
-        $totalCount = $this->repository->countUnpublishedByDebateAndUser($debate, $user);
+        $totalCount = $this->repository->countUnpublishedByDebateAndUser(debate: $debate, user: $user);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

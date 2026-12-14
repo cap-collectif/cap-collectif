@@ -46,7 +46,7 @@ class SmsAnalyticsHelper
         }
 
         $remainingCreditsPercentOfLastRefill = (int) round(
-            ($remainingCreditsAmount * 100) / $mostRecentRefill->getAmount()
+            num: ($remainingCreditsAmount * 100) / $mostRecentRefill->getAmount()
         );
 
         if (

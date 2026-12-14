@@ -17,9 +17,9 @@ class Version20180102124120 extends AbstractMigration
     public function postUp(Schema $schema): void
     {
         $this->connection->update(
-            'step',
-            ['start_at' => null, 'end_at' => null],
-            ['step_type' => 'presentation']
+            table: 'step',
+            data: ['start_at' => null, 'end_at' => null],
+            criteria: ['step_type' => 'presentation']
         );
     }
 }

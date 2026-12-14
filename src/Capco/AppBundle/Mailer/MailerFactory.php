@@ -31,9 +31,9 @@ class MailerFactory
         ?string $recipientEmail = null,
         ?string $replyTo = null
     ): AbstractMessage {
-        $subType = self::getMessageTypeFromClass($type);
+        $subType = self::getMessageTypeFromClass(class: $type);
 
-        $this->addNameAndURLToParams($params);
+        $this->addNameAndURLToParams(params: $params);
         if (AbstractModeratorMessage::class === $subType) {
             $params['translator'] = $this->translator;
         }
@@ -41,7 +41,7 @@ class MailerFactory
         if (null === $recipientEmail) {
             $recipientEmail = $recipient
                 ? $recipient->getEmail()
-                : $this->siteParams->getValue('admin.mail.notifications.receive_address');
+                : $this->siteParams->getValue(key: 'admin.mail.notifications.receive_address');
         }
 
         $subjectVars = \call_user_func("{$type}::getMySubjectVars", $element, $params);
@@ -50,26 +50,26 @@ class MailerFactory
         /** @var AbstractMessage $message */
         $message = new $type(
             $recipientEmail,
-            self::resolveTranslationKey(\constant("{$type}::SUBJECT"), $subjectVars),
+            self::resolveTranslationKey(key: \constant(name: "{$type}::SUBJECT"), vars: $subjectVars),
             $subjectVars,
-            self::resolveTranslationKey(\constant("{$type}::TEMPLATE"), $templateVars),
+            self::resolveTranslationKey(key: \constant(name: "{$type}::TEMPLATE"), vars: $templateVars),
             $templateVars,
             $recipient,
             $replyTo
         );
 
-        self::setFooter($message, $type, $recipientEmail, $params);
-        $message->setSitename((string) $params['siteName']);
-        $message->setSiteUrl((string) $params['siteURL']);
+        self::setFooter(message: $message, type: $type, email: $recipientEmail, params: $params);
+        $message->setSitename(value: (string) $params['siteName']);
+        $message->setSiteUrl(value: (string) $params['siteURL']);
 
         if (
             AbstractModeratorMessage::class === $subType
             && ReportingCreateMessage::class !== $type
         ) {
-            $this->setModerationLinks($message, $element);
+            $this->setModerationLinks(message: $message, moderable: $element);
         }
 
-        $this->copyToAdminIfNeeded($message, $params);
+        $this->copyToAdminIfNeeded(message: $message, params: $params);
 
         return $message;
     }
@@ -77,23 +77,23 @@ class MailerFactory
     protected function setDefaultSender(AbstractMessage $message): void
     {
         $senderEmail = $this->senderEmailResolver->__invoke();
-        $senderName = $this->siteParams->getValue('admin.mail.notifications.send_name');
-        $message->setSenderEmail($senderEmail);
-        $message->setSenderName($senderName);
+        $senderName = $this->siteParams->getValue(key: 'admin.mail.notifications.send_name');
+        $message->setSenderEmail(senderEmail: $senderEmail);
+        $message->setSenderName(senderName: $senderName);
     }
 
     private function addNameAndURLToParams(array &$params): void
     {
-        $params['siteName'] = $this->siteParams->getValue('global.site.fullname');
+        $params['siteName'] = $this->siteParams->getValue(key: 'global.site.fullname');
         $params['siteURL'] = $this->router->generate(
-            'app_homepage',
-            ['_locale' => $params['locale']],
-            RouterInterface::ABSOLUTE_URL
+            name: 'app_homepage',
+            parameters: ['_locale' => $params['locale']],
+            referenceType: RouterInterface::ABSOLUTE_URL
         );
         $params['baseURL'] = $this->router->generate(
-            'app_homepage',
-            [],
-            RouterInterface::ABSOLUTE_URL
+            name: 'app_homepage',
+            parameters: [],
+            referenceType: RouterInterface::ABSOLUTE_URL
         );
     }
 
@@ -103,15 +103,15 @@ class MailerFactory
         string $email,
         array $params
     ): void {
-        $footer = \constant("{$type}::FOOTER"); // twig or trad key
+        $footer = \constant(name: "{$type}::FOOTER"); // twig or trad key
         $footerVars = \call_user_func(
             "{$type}::getMyFooterVars",
             $email,
             (string) $params['siteName'],
             (string) $params['baseURL']
         );
-        $message->setFooterTemplate($footer);
-        $message->setFooterTemplateVars($footerVars);
+        $message->setFooterTemplate(footerTemplate: $footer);
+        $message->setFooterTemplateVars(footerTemplateVars: $footerVars);
     }
 
     /**
@@ -119,91 +119,91 @@ class MailerFactory
      */
     private static function resolveTranslationKey(string $key, array $vars): string
     {
-        if (str_ends_with($key, '.twig') || !isset($vars['objectType']) || !\is_string($vars['objectType'])) {
+        if (str_ends_with(haystack: $key, needle: '.twig') || !isset($vars['objectType']) || !\is_string(value: $vars['objectType'])) {
             return $key;
         }
 
-        return $key . '.' . strtolower($vars['objectType']);
+        return $key . '.' . strtolower(string: $vars['objectType']);
     }
 
     private static function getMessageTypeFromClass(string $class): string
     {
-        if (\in_array(AbstractModeratorMessage::class, class_parents($class))) {
+        if (\in_array(needle: AbstractModeratorMessage::class, haystack: class_parents(object_or_class: $class))) {
             return AbstractModeratorMessage::class;
         }
-        if (\in_array(AbstractExternalMessage::class, class_parents($class))) {
+        if (\in_array(needle: AbstractExternalMessage::class, haystack: class_parents(object_or_class: $class))) {
             return AbstractExternalMessage::class;
         }
-        if (\in_array(AbstractAdminMessage::class, class_parents($class))) {
+        if (\in_array(needle: AbstractAdminMessage::class, haystack: class_parents(object_or_class: $class))) {
             return AbstractAdminMessage::class;
         }
-        if (\in_array(AbstractEmailingCampaignMessage::class, class_parents($class))) {
+        if (\in_array(needle: AbstractEmailingCampaignMessage::class, haystack: class_parents(object_or_class: $class))) {
             return AbstractEmailingCampaignMessage::class;
         }
 
-        throw new MailerLogicException(sprintf('%s is not an known type of message', $class));
+        throw new MailerLogicException(message: sprintf('%s is not an known type of message', $class));
     }
 
     private function setModerationLinks(AbstractModeratorMessage $message, $moderable): void
     {
         $moderationLinks = [
             '{moderateSexualLink}' => $this->router->generate(
-                'moderate_contribution',
-                [
+                name: 'moderate_contribution',
+                parameters: [
                     'token' => $moderable->getModerationToken(),
                     'reason' => 'reporting.status.sexual',
                 ],
-                RouterInterface::ABSOLUTE_URL
+                referenceType: RouterInterface::ABSOLUTE_URL
             ),
             '{moderateOffendingLink}' => $this->router->generate(
-                'moderate_contribution',
-                [
+                name: 'moderate_contribution',
+                parameters: [
                     'token' => $moderable->getModerationToken(),
                     'reason' => 'reporting.status.offending',
                 ],
-                RouterInterface::ABSOLUTE_URL
+                referenceType: RouterInterface::ABSOLUTE_URL
             ),
             '{moderateInfringementLink}' => $this->router->generate(
-                'moderate_contribution',
-                [
+                name: 'moderate_contribution',
+                parameters: [
                     'token' => $moderable->getModerationToken(),
                     'reason' => 'infringement-of-rights',
                 ],
-                RouterInterface::ABSOLUTE_URL
+                referenceType: RouterInterface::ABSOLUTE_URL
             ),
             '{moderateSpamLink}' => $this->router->generate(
-                'moderate_contribution',
-                [
+                name: 'moderate_contribution',
+                parameters: [
                     'token' => $moderable->getModerationToken(),
                     'reason' => 'reporting.status.spam',
                 ],
-                RouterInterface::ABSOLUTE_URL
+                referenceType: RouterInterface::ABSOLUTE_URL
             ),
             '{moderateOffTopicLink}' => $this->router->generate(
-                'moderate_contribution',
-                [
+                name: 'moderate_contribution',
+                parameters: [
                     'token' => $moderable->getModerationToken(),
                     'reason' => 'reporting.status.off_topic',
                 ],
-                RouterInterface::ABSOLUTE_URL
+                referenceType: RouterInterface::ABSOLUTE_URL
             ),
             '{moderateGuidelineViolationLink}' => $this->router->generate(
-                'moderate_contribution',
-                [
+                name: 'moderate_contribution',
+                parameters: [
                     'token' => $moderable->getModerationToken(),
                     'reason' => 'moderation-guideline-violation',
                 ],
-                RouterInterface::ABSOLUTE_URL
+                referenceType: RouterInterface::ABSOLUTE_URL
             ),
         ];
-        $message->setModerationLinks($moderationLinks);
+        $message->setModerationLinks(moderationLinks: $moderationLinks);
     }
 
     private function copyToAdminIfNeeded(AbstractMessage $message, array $params): void
     {
         if (isset($params['copyToAdmin']) && $params['copyToAdmin']) {
             $message->addBcc(
-                $this->siteParams->getValue('admin.mail.notifications.receive_address')
+                bcc: $this->siteParams->getValue(key: 'admin.mail.notifications.receive_address')
             );
         }
     }

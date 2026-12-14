@@ -30,8 +30,8 @@ class EventNormalizer implements NormalizerInterface, SerializerAwareInterface, 
     public function normalize($object, $format = null, array $context = [])
     {
         $groups
-            = isset($context['groups']) && \is_array($context['groups']) ? $context['groups'] : [];
-        $data = $this->normalizer->normalize($object, $format, $context);
+            = isset($context['groups']) && \is_array(value: $context['groups']) ? $context['groups'] : [];
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
         $trans = [];
         $translations = $object->getTranslations();
         foreach ($translations as $translation) {
@@ -43,7 +43,7 @@ class EventNormalizer implements NormalizerInterface, SerializerAwareInterface, 
             ];
         }
         $data['translations'] = $trans;
-        if (\in_array('ElasticsearchEvent', $groups, true)) {
+        if (\in_array(needle: 'ElasticsearchEvent', haystack: $groups, strict: true)) {
             $data['isRegistrable'] = $object->isRegistrable();
 
             return $data;
@@ -51,17 +51,17 @@ class EventNormalizer implements NormalizerInterface, SerializerAwareInterface, 
 
         $data['_links'] = [
             'show' => $this->router->generate(
-                'app_event_show',
-                [
-                    'slug' => self::getSlug($object),
+                name: 'app_event_show',
+                parameters: [
+                    'slug' => self::getSlug(event: $object),
                 ],
-                true
+                referenceType: true
             ),
         ];
 
         $data['media']['url'] = $this->mediaExtension->getMediaUrl(
-            $object->getMedia(),
-            'default_slider'
+            media: $object->getMedia(),
+            format: 'default_slider'
         );
 
         return $data;
@@ -74,8 +74,8 @@ class EventNormalizer implements NormalizerInterface, SerializerAwareInterface, 
 
     private static function getSlug(Event $event): string
     {
-        if ('' !== $event->getSlug(null, true)) {
-            return $event->getSlug(null, true);
+        if ('' !== $event->getSlug(locale: null, fallbackToDefault: true)) {
+            return $event->getSlug(locale: null, fallbackToDefault: true);
         }
 
         foreach ($event->getTranslations() as $translation) {

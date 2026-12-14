@@ -18,16 +18,16 @@ class CheckIdentificationCodeValidator extends ConstraintValidator
             return;
         }
 
-        $code = $this->codeRepository->findCodeUsedOrNot($userIdentificationCode->getIdentificationCode());
+        $code = $this->codeRepository->findCodeUsedOrNot(code: $userIdentificationCode->getIdentificationCode());
 
         if (!$code) {
-            $this->context->buildViolation($constraint->message)->addViolation();
+            $this->context->buildViolation(message: $constraint->message)->addViolation();
 
             return;
         }
 
         if (!empty($code['isUsedByUser']) || !empty($code['isUsedByParticipant'])) {
-            $this->context->buildViolation($constraint->messageUsed)->addViolation();
+            $this->context->buildViolation(message: $constraint->messageUsed)->addViolation();
         }
     }
 }

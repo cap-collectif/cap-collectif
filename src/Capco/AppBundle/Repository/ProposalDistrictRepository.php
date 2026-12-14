@@ -13,9 +13,9 @@ class ProposalDistrictRepository extends EntityRepository implements SluggableRe
 {
     public function getDistrictsWithProposalsCountForStep(CollectStep $step, $limit = null)
     {
-        $qb = $this->createQueryBuilder('d')
+        $qb = $this->createQueryBuilder(alias: 'd')
             ->addSelect(
-                '(
+                select: '(
                 SELECT COUNT(p.id) as pCount
                 FROM CapcoAppBundle:Proposal p
                 LEFT JOIN p.proposalForm pf
@@ -27,11 +27,11 @@ class ProposalDistrictRepository extends EntityRepository implements SluggableRe
                 AND p.draft = false
             ) as value'
             )
-            ->setParameter('step', $step)
-            ->orderBy('value', 'DESC')
+            ->setParameter(key: 'step', value: $step)
+            ->orderBy(sort: 'value', order: 'DESC')
         ;
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         return $qb->getQuery()->getArrayResult();
@@ -39,20 +39,20 @@ class ProposalDistrictRepository extends EntityRepository implements SluggableRe
 
     public function countAll(): int
     {
-        $qb = $this->createQueryBuilder('d')->select('COUNT(d.id)');
+        $qb = $this->createQueryBuilder(alias: 'd')->select(select: 'COUNT(d.id)');
 
         return $qb->getQuery()->getSingleScalarResult();
     }
 
     public function findDistrictByName(string $name, ProposalForm $form): ?ProposalDistrict
     {
-        $builder = $this->createQueryBuilder('pd')
-            ->join(DistrictTranslation::class, 'dt', Join::WITH, 'dt.translatable = pd')
-            ->where('dt.name = :name')
+        $builder = $this->createQueryBuilder(alias: 'pd')
+            ->join(join: DistrictTranslation::class, alias: 'dt', conditionType: Join::WITH, condition: 'dt.translatable = pd')
+            ->where(predicates: 'dt.name = :name')
             ->andWhere('pd.form = :form')
-            ->setParameter('name', $name)
-            ->setParameter('form', $form)
-            ->orderBy('dt.name')
+            ->setParameter(key: 'name', value: $name)
+            ->setParameter(key: 'form', value: $form)
+            ->orderBy(sort: 'dt.name')
         ;
 
         return $builder->getQuery()->getOneOrNullResult();
@@ -60,10 +60,10 @@ class ProposalDistrictRepository extends EntityRepository implements SluggableRe
 
     public function getBySlug(string $slug): ?ProposalDistrict
     {
-        $qb = $this->createQueryBuilder('pd')
-            ->leftJoin('pd.translations', 'pdt')
+        $qb = $this->createQueryBuilder(alias: 'pd')
+            ->leftJoin(join: 'pd.translations', alias: 'pdt')
             ->andWhere('pdt.slug = :slug')
-            ->setParameter('slug', $slug)
+            ->setParameter(key: 'slug', value: $slug)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();

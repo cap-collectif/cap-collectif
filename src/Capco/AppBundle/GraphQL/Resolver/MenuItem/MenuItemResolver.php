@@ -17,7 +17,7 @@ class MenuItemResolver implements QueryInterface
     public function __invoke(Argument $args): ?MenuItem
     {
         $menuItem = $this->menuItemRepository->find(
-            GlobalIdResolver::getDecodedId((string) $args->offsetGet('id'), true)
+            id: GlobalIdResolver::getDecodedId(uuidOrGlobalId: (string) $args->offsetGet(offset: 'id'), returnId: true)
         );
 
         return $menuItem instanceof MenuItem ? $menuItem : null;

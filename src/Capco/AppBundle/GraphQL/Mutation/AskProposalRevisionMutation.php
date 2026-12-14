@@ -42,38 +42,38 @@ class AskProposalRevisionMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $this->preventNullableViewer($viewer);
+        $this->formatInput(input: $input);
+        $this->preventNullableViewer(viewer: $viewer);
 
-        $proposalId = $input->offsetGet('proposalId');
+        $proposalId = $input->offsetGet(offset: 'proposalId');
 
         /** @var Proposal $proposal */
-        $proposal = $this->globalIdResolver->resolve($proposalId, $viewer);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $viewer);
 
         if (!$proposal) {
-            $this->logger->error('Unknown proposal with id: ' . $proposalId);
+            $this->logger->error(message: 'Unknown proposal with id: ' . $proposalId);
 
-            return $this->generateErrorPayload(ProposalStatementErrorCode::NON_EXISTING_PROPOSAL);
+            return $this->generateErrorPayload(errorCode: ProposalStatementErrorCode::NON_EXISTING_PROPOSAL);
         }
 
         if (null === $proposal->getAuthor()?->getEmail()) {
-            return $this->generateErrorPayload(ProposalStatementErrorCode::PROPOSAL_AUTHOR_HAS_NO_EMAIL);
+            return $this->generateErrorPayload(errorCode: ProposalStatementErrorCode::PROPOSAL_AUTHOR_HAS_NO_EMAIL);
         }
 
         $proposalRevision = new ProposalRevision();
-        $proposalRevision->setProposal($proposal)->setAuthor($viewer);
-        $proposal->addRevision($proposalRevision);
+        $proposalRevision->setProposal(proposal: $proposal)->setAuthor(author: $viewer);
+        $proposal->addRevision(revision: $proposalRevision);
         $values = $input->getArrayCopy();
         unset($values['proposalId']);
 
-        $form = $this->formFactory->create(ProposalRevisionType::class, $proposalRevision);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: ProposalRevisionType::class, data: $proposalRevision);
+        $form->submit(submittedData: $values, clearMissing: false);
         if (!$form->isValid()) {
-            $this->logger->error('Invalid `ProposalRevisionType` form data.', [
-                'errors' => GraphQLException::getPlainErrors($form),
+            $this->logger->error(message: 'Invalid `ProposalRevisionType` form data.', context: [
+                'errors' => GraphQLException::getPlainErrors(form: $form),
             ]);
 
-            return $this->generateErrorPayload(ProposalStatementErrorCode::INVALID_FORM);
+            return $this->generateErrorPayload(errorCode: ProposalStatementErrorCode::INVALID_FORM);
         }
 
         $this->em->flush();
@@ -82,11 +82,11 @@ class AskProposalRevisionMutation implements MutationInterface
             'proposalId' => $proposalRevision->getProposal()->getId(),
         ];
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::PROPOSAL_REVISION,
-            new Message(json_encode($message))
+            messageType: CapcoAppBundleMessagesTypes::PROPOSAL_REVISION,
+            message: new Message(body: json_encode(value: $message))
         );
 
-        $this->indexer->index(ClassUtils::getClass($proposal), $proposal->getId());
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $proposal), identifier: $proposal->getId());
         $this->indexer->finishBulk();
 
         return ['proposal' => $proposal, 'errorCode' => null];

@@ -13,12 +13,12 @@ class UserPasswordHashListener
 
     public function prePersist(User $user): void
     {
-        $this->passwordHasher->hashPasswordIfNeeded($user);
+        $this->passwordHasher->hashPasswordIfNeeded(user: $user);
     }
 
     public function preFlush(User $user): void
     {
         // Hash before Doctrine computes changes because plainPassword is not mapped.
-        $this->passwordHasher->hashPasswordIfNeeded($user);
+        $this->passwordHasher->hashPasswordIfNeeded(user: $user);
     }
 }

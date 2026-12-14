@@ -12,12 +12,12 @@ class Version20151204111931 extends AbstractMigration
 {
     public function up(Schema $schema): void
     {
-        $users = $this->connection->fetchAllAssociative('SELECT id FROM fos_user WHERE slug = ?', [
+        $users = $this->connection->fetchAllAssociative(query: 'SELECT id FROM fos_user WHERE slug = ?', params: [
             '',
         ]);
         foreach ($users as $user) {
-            $newSlug = substr(md5(uniqid(random_int(0, mt_getrandmax()), true)), 0, 10);
-            $this->connection->update('fos_user', ['slug' => $newSlug], ['id' => $user['id']]);
+            $newSlug = substr(string: md5(string: uniqid(prefix: random_int(min: 0, max: mt_getrandmax()), more_entropy: true)), offset: 0, length: 10);
+            $this->connection->update(table: 'fos_user', data: ['slug' => $newSlug], criteria: ['id' => $user['id']]);
         }
     }
 

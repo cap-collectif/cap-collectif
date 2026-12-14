@@ -22,7 +22,7 @@ class ProjectExportableSteps implements QueryInterface
 
     public function isGranted(string $projectId): bool
     {
-        $project = $this->projectRepository->find($projectId);
+        $project = $this->projectRepository->find(id: $projectId);
 
         return $this->authorizationChecker->isGranted(ProjectVoter::VIEW, $project);
     }

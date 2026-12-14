@@ -45,13 +45,13 @@ final class DashboardAction
 
         if ($user instanceof User && $user->hasBackOfficeAccess()) {
             return new RedirectResponse(
-                $this->router->generate('app_homepage', [], UrlGeneratorInterface::ABSOLUTE_URL)
+                url: $this->router->generate(name: 'app_homepage', parameters: [], referenceType: UrlGeneratorInterface::ABSOLUTE_URL)
                     . 'admin-next/projects'
             );
         }
 
         return new RedirectResponse(
-            $this->router->generate('app_homepage', [], UrlGeneratorInterface::ABSOLUTE_URL)
+            url: $this->router->generate(name: 'app_homepage', parameters: [], referenceType: UrlGeneratorInterface::ABSOLUTE_URL)
         );
     }
 }

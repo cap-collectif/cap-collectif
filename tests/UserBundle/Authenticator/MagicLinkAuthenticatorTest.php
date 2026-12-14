@@ -25,20 +25,20 @@ final class MagicLinkAuthenticatorTest extends IdentityWebTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => \OPENSSL_KEYTYPE_RSA]);
+        $key = openssl_pkey_new(options: ['private_key_bits' => 2048, 'private_key_type' => \OPENSSL_KEYTYPE_RSA]);
         self::assertNotFalse($key);
-        openssl_pkey_export($key, $privateKey);
+        openssl_pkey_export(key: $key, output: $privateKey);
         $this->privateKey = $privateKey;
-        $details = openssl_pkey_get_details($key);
+        $details = openssl_pkey_get_details(key: $key);
         self::assertNotFalse($details);
         $filesystem = $this->createStub(ConfigFileSystem::class);
         $filesystem->method('get')->willReturnCallback(function (string $path) use ($details): File {
             $file = $this->createStub(File::class);
-            $file->method('getContent')->willReturn(str_ends_with($path, 'private.pem') ? $this->privateKey : $details['key']);
+            $file->method('getContent')->willReturn(str_ends_with(haystack: $path, needle: 'private.pem') ? $this->privateKey : $details['key']);
 
             return $file;
         });
-        self::getContainer()->set(ConfigFileSystem::class, $filesystem);
+        self::getContainer()->set(id: ConfigFileSystem::class, service: $filesystem);
     }
 
     /** @dataProvider tokens */
@@ -47,28 +47,28 @@ final class MagicLinkAuthenticatorTest extends IdentityWebTestCase
         $user = $this->account();
         $id = $user->getId();
         $claims = [
-            'email' => \in_array($kind, ['unknown', 'tampered'], true) ? $this->uniqueEmail() : $user->getEmail(),
+            'email' => \in_array(needle: $kind, haystack: ['unknown', 'tampered'], strict: true) ? $this->uniqueEmail() : $user->getEmail(),
             'username' => $user->getUsername(),
-            'createdAt' => (new \DateTimeImmutable('expired' === $kind ? '2000-01-01' : 'now'))->format('Y-m-d H:i:s'),
+            'createdAt' => (new \DateTimeImmutable(datetime: 'expired' === $kind ? '2000-01-01' : 'now'))->format(format: 'Y-m-d H:i:s'),
             'redirect' => $redirect,
         ];
-        $token = JWT::encode($claims, $this->privateKey, 'RS256');
+        $token = JWT::encode(payload: $claims, key: $this->privateKey, alg: 'RS256');
         if ('tampered' === $kind) {
-            [$header, , $signature] = explode('.', $token);
+            [$header, , $signature] = explode(separator: '.', string: $token);
             $claims['email'] = $user->getEmail();
-            $payload = rtrim(strtr(base64_encode(json_encode($claims, \JSON_THROW_ON_ERROR)), '+/', '-_'), '=');
+            $payload = rtrim(string: strtr(base64_encode(string: json_encode(value: $claims, flags: \JSON_THROW_ON_ERROR)), '+/', '-_'), characters: '=');
             $token = $header . '.' . $payload . '.' . $signature;
         } elseif ('malformed' === $kind) {
             $token = 'malformed-token';
         }
-        $this->browser->request('GET', '/magic-link/' . $token);
+        $this->browser->request(method: 'GET', uri: '/magic-link/' . $token);
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertSame($expected ?? '/', $this->browser->getResponse()->headers->get('Location'));
+        self::assertSame($expected ?? '/', $this->browser->getResponse()->headers->get(key: 'Location'));
         if (null === $expected) {
             self::assertSame(['invalid-token'], $this->browser->getRequest()->getSession()->getFlashBag()->peek('danger'));
         }
-        $this->assertViewer(null !== $expected, $id);
-        self::assertSame($user->getEmail(), $this->reload($id)->getEmail());
+        $this->assertViewer(authenticated: null !== $expected, userId: $id);
+        self::assertSame($user->getEmail(), $this->reload(id: $id)->getEmail());
     }
 
     /** @return iterable<string, array{string, string, ?string}> */

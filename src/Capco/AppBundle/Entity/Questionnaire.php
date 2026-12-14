@@ -64,7 +64,7 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
     private $step;
 
     /**
-     * @var ArrayCollection
+     * @var Collection
      *
      * @ORM\OneToMany(targetEntity="Capco\AppBundle\Entity\Reply", mappedBy="questionnaire")
      */
@@ -153,12 +153,12 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
             $this->updatedAt = new \DateTime();
             $this->title = sprintf('Copie de %s', $this->title);
 
-            $this->questions = $this->cloneQuestions($this->questions);
+            $this->questions = $this->cloneQuestions(questions: $this->questions);
 
             if ($this->notificationsConfiguration) {
                 $clonedNotificationConfiguration = clone $this->notificationsConfiguration;
-                $clonedNotificationConfiguration->setQuestionnaire($this);
-                $this->setNotificationsConfiguration($clonedNotificationConfiguration);
+                $clonedNotificationConfiguration->setQuestionnaire(questionnaire: $this);
+                $this->setNotificationsConfiguration(notificationsConfiguration: $clonedNotificationConfiguration);
             }
         }
     }
@@ -204,7 +204,7 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
 
         /** @var QuestionnaireAbstractQuestion $qaq */
         foreach ($this->questions as $qaq) {
-            $questions->add($qaq->getQuestion());
+            $questions->add(element: $qaq->getQuestion());
         }
 
         return $questions;
@@ -240,7 +240,7 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
         if (!$this->questions->contains($question)) {
             $this->questions->add($question);
         }
-        $question->setQuestionnaire($this);
+        $question->setQuestionnaire(questionnaire: $this);
 
         return $this;
     }
@@ -253,7 +253,7 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
     public function removeQuestion(QuestionnaireAbstractQuestion $question)
     {
         $this->questions->removeElement($question);
-        $question->setQuestionnaire(null);
+        $question->setQuestionnaire(questionnaire: null);
 
         return $this;
     }
@@ -292,17 +292,17 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
      */
     public function canDisplay($user = null): bool
     {
-        return $this->getStep() ? $this->getStep()->canDisplay($user) : true;
+        return $this->getStep() ? $this->getStep()->canDisplay(user: $user) : true;
     }
 
     public function viewerCanSeeInBo($user = null): bool
     {
-        return $this->getStep() ? $this->getStep()->viewerCanSeeInBo($user) : true;
+        return $this->getStep() ? $this->getStep()->viewerCanSeeInBo(user: $user) : true;
     }
 
     public function canContribute($viewer = null): bool
     {
-        return $this->getStep() && $this->getStep()->canContribute($viewer);
+        return $this->getStep() && $this->getStep()->canContribute(user: $viewer);
     }
 
     /**
@@ -346,7 +346,7 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
     }
 
     /**
-     * @return ArrayCollection
+     * @return Collection
      */
     public function getReplies()
     {
@@ -354,7 +354,7 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
     }
 
     /**
-     * @param ArrayCollection $replies
+     * @param Collection $replies
      *
      * @return $this
      */
@@ -372,10 +372,10 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
      */
     public function addReply(Reply $reply)
     {
-        if (!$this->replies->contains($reply)) {
+        if (!$this->replies->contains(element: $reply)) {
             $this->replies->add($reply);
         }
-        $reply->setQuestionnaire($this);
+        $reply->setQuestionnaire(questionnaire: $this);
 
         return $this;
     }
@@ -387,8 +387,8 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
      */
     public function removeReply(Reply $reply)
     {
-        $this->replies->removeElement($reply);
-        $reply->setQuestionnaire(null);
+        $this->replies->removeElement(element: $reply);
+        $reply->setQuestionnaire(questionnaire: null);
 
         return $this;
     }
@@ -494,7 +494,7 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
         QuestionnaireNotificationConfiguration $notificationsConfiguration
     ): self {
         $this->notificationsConfiguration = $notificationsConfiguration;
-        $notificationsConfiguration->setQuestionnaire($this);
+        $notificationsConfiguration->setQuestionnaire(questionnaire: $this);
 
         return $this;
     }
@@ -502,10 +502,10 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
     public function initializeNotificationConfiguration(): void
     {
         $questionnaireNotificationConfiguration = new QuestionnaireNotificationConfiguration();
-        $questionnaireNotificationConfiguration->setQuestionnaire($this);
-        $questionnaireNotificationConfiguration->setOnQuestionnaireReplyDelete(false);
-        $questionnaireNotificationConfiguration->setOnQuestionnaireReplyCreate(false);
-        $questionnaireNotificationConfiguration->setOnQuestionnaireReplyUpdate(false);
+        $questionnaireNotificationConfiguration->setQuestionnaire(questionnaire: $this);
+        $questionnaireNotificationConfiguration->setOnQuestionnaireReplyDelete(onQuestionnaireReplyDelete: false);
+        $questionnaireNotificationConfiguration->setOnQuestionnaireReplyCreate(onQuestionnaireReplyCreate: false);
+        $questionnaireNotificationConfiguration->setOnQuestionnaireReplyUpdate(onQuestionnaireReplyUpdate: false);
 
         $this->notificationsConfiguration = $questionnaireNotificationConfiguration;
     }
@@ -515,12 +515,12 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
         QuestionnaireAbstractQuestion $qaq
     ): QuestionnaireAbstractQuestion {
         $key = $qaq->getQuestion()->getTitle() . $qaq->getQuestion()->getPosition();
-        if (\array_key_exists($key, $cloneReferences)) {
+        if (\array_key_exists(key: $key, array: $cloneReferences)) {
             return $cloneReferences[$key];
         }
 
         $clonedAbstractQaq = clone $qaq;
-        $clonedAbstractQaq->setQuestionnaire($this);
+        $clonedAbstractQaq->setQuestionnaire(questionnaire: $this);
         $cloneReferences[$key] = $clonedAbstractQaq;
 
         return $clonedAbstractQaq;
@@ -548,16 +548,16 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
         $cloneReferences = [];
 
         foreach ($questions as $question) {
-            $clonedQuestion = $this->getCloneQuestionReference($cloneReferences, $question);
+            $clonedQuestion = $this->getCloneQuestionReference(cloneReferences: $cloneReferences, qaq: $question);
 
             /** @var AbstractQuestion $question */
             $question = $clonedQuestion->getQuestion();
 
             if ($question instanceof MultipleChoiceQuestion && !empty($question->getJumps())) {
-                $this->cloneJumps($question, $cloneReferences);
+                $this->cloneJumps(question: $question, cloneReferences: $cloneReferences);
             }
 
-            $questionsClone->add($clonedQuestion);
+            $questionsClone->add(element: $clonedQuestion);
         }
 
         return $questionsClone;
@@ -576,15 +576,15 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
             $destinationQuestion = $jump->getDestination()->getQuestionnaireAbstractQuestion();
 
             $clonedJump->setOrigin(
-                $this->getCloneQuestionReference($cloneReferences, $originQuestion)->getQuestion()
+                origin: $this->getCloneQuestionReference(cloneReferences: $cloneReferences, qaq: $originQuestion)->getQuestion()
             );
             $clonedJump->setDestination(
-                $this->getCloneQuestionReference($cloneReferences, $destinationQuestion)->getQuestion()
+                destination: $this->getCloneQuestionReference(cloneReferences: $cloneReferences, qaq: $destinationQuestion)->getQuestion()
             );
 
-            $this->cloneConditions($clonedJump, $question);
+            $this->cloneConditions(clonedJump: $clonedJump, question: $question);
 
-            $question->addJump($clonedJump);
+            $question->addJump(jump: $clonedJump);
         }
     }
 
@@ -595,8 +595,8 @@ class Questionnaire implements EntityInterface, DisplayableInBOInterface, Questi
             $clonedCondition->setQuestion($question);
             $clonedCondition->setJump($clonedJump);
 
-            $clonedCondition->setValue($this->findChoiceByTitle($question->getChoices()->toArray(), $condition->getValue()->getTitle()));
-            $clonedJump->addCondition($clonedCondition);
+            $clonedCondition->setValue($this->findChoiceByTitle(array: $question->getChoices()->toArray(), title: $condition->getValue()->getTitle()));
+            $clonedJump->addCondition(condition: $clonedCondition);
         }
     }
 }

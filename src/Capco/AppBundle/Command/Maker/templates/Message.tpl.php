@@ -37,7 +37,7 @@ echo \PHP_EOL;
     private static function getMySubjectVars(
 <?php if (isset($command_subject_vars)) { ?>
 <?php foreach ($command_subject_vars as $subject_var) { ?>
-<?php if (next($command_subject_vars)) { ?>
+<?php if (next(array: $command_subject_vars)) { ?>
         $<?php echo $subject_var; ?>,<?php echo \PHP_EOL; ?>
 <?php } else { ?>
         $<?php
@@ -52,7 +52,7 @@ echo \PHP_EOL;
         return [
 <?php if (isset($command_subject_vars)) { ?>
 <?php foreach ($command_subject_vars as $subject_var) { ?>
-<?php if (next($command_subject_vars)) { ?>
+<?php if (next(array: $command_subject_vars)) { ?>
             '{<?php echo $subject_var; ?>}' => $<?php echo $subject_var; ?>,<?php echo \PHP_EOL; ?>
 <?php } else { ?>
             '{<?php echo $subject_var; ?>}' => $<?php
@@ -67,7 +67,7 @@ echo $subject_var;
     private static function getMyTemplateVars(
 <?php if (isset($command_template_vars)) { ?>
 <?php foreach ($command_template_vars as $template_var) { ?>
-<?php if (next($command_template_vars)) { ?>
+<?php if (next(array: $command_template_vars)) { ?>
         $<?php echo $template_var; ?>,<?php echo \PHP_EOL; ?>
 <?php } else { ?>
         $<?php
@@ -82,7 +82,7 @@ echo $subject_var;
         return [
 <?php if (isset($command_template_vars)) { ?>
 <?php foreach ($command_template_vars as $template_var) { ?>
-<?php if (next($command_template_vars)) { ?>
+<?php if (next(array: $command_template_vars)) { ?>
             '<?php
                 if (!$command_is_twig_template) { ?>{<?php }
                 echo $template_var;

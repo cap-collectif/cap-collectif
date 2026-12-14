@@ -33,11 +33,11 @@ class GlobalDistrictsFieldSubscriber implements EventSubscriberInterface
 
         /** @var array<string> $districtIds */
         $districtIds = $form
-            ->get('districts')
+            ->get(name: 'districts')
             ->getNormData()
             ->map(static fn (GlobalDistrict $district) => $district->getId())
             ->toArray()
         ;
-        $this->persister->persist($districtIds, $project);
+        $this->persister->persist(districtsIds: $districtIds, project: $project);
     }
 }

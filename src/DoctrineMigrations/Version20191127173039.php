@@ -12,14 +12,14 @@ final class Version20191127173039 extends AbstractLocaleMigration
     public function getLocales(): array
     {
         return $this->setDefaultFromPreviousConf(
-            [
-                new Locale('fr-FR', 'french'),
-                new Locale('en-GB', 'english'),
-                new Locale('de-DE', 'deutsch'),
-                new Locale('es-ES', 'spanish'),
-                new Locale('nl-NL', 'dutchman'),
+            locales: [
+                new Locale(code: 'fr-FR', traductionKey: 'french'),
+                new Locale(code: 'en-GB', traductionKey: 'english'),
+                new Locale(code: 'de-DE', traductionKey: 'deutsch'),
+                new Locale(code: 'es-ES', traductionKey: 'spanish'),
+                new Locale(code: 'nl-NL', traductionKey: 'dutchman'),
             ],
-            $this->getPreviousConfDefaultCode()
+            previousConfDefaultCode: $this->getPreviousConfDefaultCode()
         );
     }
 
@@ -44,7 +44,7 @@ final class Version20191127173039 extends AbstractLocaleMigration
 
     private function getPreviousConfDefaultCode(): string
     {
-        return $this->connection->executeQuery(self::GET_DEFAULT_SQL)->fetch(\PDO::FETCH_COLUMN)
+        return $this->connection->executeQuery(sql: self::GET_DEFAULT_SQL)->fetch(fetchMode: \PDO::FETCH_COLUMN)
             ?? 'fr-FR';
     }
 }

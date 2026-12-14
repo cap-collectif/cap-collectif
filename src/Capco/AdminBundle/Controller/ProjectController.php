@@ -18,22 +18,22 @@ class ProjectController extends CRUDController
 {
     public function duplicateAction(Request $request): RedirectResponse
     {
-        $id = $request->get($this->admin->getIdParameter());
+        $id = $request->get(key: $this->admin->getIdParameter());
         $filters = ['_sort_order' => 'DESC', '_sort_by' => 'createdAt'];
 
         /** @var Project $object */
-        $object = $this->admin->getObject($id);
+        $object = $this->admin->getObject(id: $id);
 
         if (!$object) {
-            throw new NotFoundHttpException(sprintf('unable to find the object with id: %s', $id));
+            throw new NotFoundHttpException(message: sprintf('unable to find the object with id: %s', $id));
         }
 
-        $argument = new Argument(['id' => $id]);
-        $this->get(DuplicateProjectMutation::class)->__invoke($argument, $this->getUser());
+        $argument = new Argument(rawArguments: ['id' => $id]);
+        $this->get(id: DuplicateProjectMutation::class)->__invoke($argument, $this->getUser());
 
-        $this->addFlash('sonata_flash_success', 'your-project-has-been-duplicated');
+        $this->addFlash(type: 'sonata_flash_success', message: 'your-project-has-been-duplicated');
 
-        return new RedirectResponse($this->admin->generateUrl('list', ['filter' => $filters]));
+        return new RedirectResponse(url: $this->admin->generateUrl(name: 'list', parameters: ['filter' => $filters]));
     }
 
     public function preDelete(Request $request, object $object): Response
@@ -44,7 +44,7 @@ class ProjectController extends CRUDController
 
         foreach ($object->getRealSteps() as $step) {
             if ($step instanceof CollectStep || $step instanceof SelectionStep) {
-                $step->setDefaultStatus(null);
+                $step->setDefaultStatus(defaultStatus: null);
             }
         }
         $entityManager->remove($object);
@@ -57,6 +57,6 @@ class ProjectController extends CRUDController
         $redirectUrl = $homePageUrl . 'admin-next/projects';
 
         // If these methods return a Response, the process is interrupted and the response will be returned as is by the controller
-        return new RedirectResponse($redirectUrl);
+        return new RedirectResponse(url: $redirectUrl);
     }
 }

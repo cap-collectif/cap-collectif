@@ -25,17 +25,17 @@ final class Version20211118155743 extends AbstractMigration
     public function postUp(Schema $schema): void
     {
         $fbUsers = $this->connection->fetchAllAssociative(
-            'select id, email, email_canonical from fos_user where facebook_id IS NOT NULL'
+            query: 'select id, email, email_canonical from fos_user where facebook_id IS NOT NULL'
         );
         foreach ($fbUsers as $user) {
-            if (!str_contains((string) $user['email'], 'twitter_')) {
+            if (!str_contains(haystack: (string) $user['email'], needle: 'twitter_')) {
                 continue;
             }
-            $email = str_replace('twitter', 'facebook', (string) $user['email']);
+            $email = str_replace(search: 'twitter', replace: 'facebook', subject: (string) $user['email']);
             $this->connection->update(
-                'fos_user',
-                ['email' => $email, 'email_canonical' => $email],
-                ['id' => $user['id']]
+                table: 'fos_user',
+                data: ['email' => $email, 'email_canonical' => $email],
+                criteria: ['id' => $user['id']]
             );
         }
     }

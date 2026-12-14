@@ -372,7 +372,7 @@ class Opinion implements EntityInterface, OpinionContributionInterface, Displaya
     public function addAppendice(OpinionAppendix $appendix): self
     {
         if (!$this->appendices->contains($appendix)) {
-            $appendix->setOpinion($this);
+            $appendix->setOpinion(opinion: $this);
             $this->appendices->add($appendix);
         }
 
@@ -423,21 +423,21 @@ class Opinion implements EntityInterface, OpinionContributionInterface, Displaya
      */
     public function canDisplay($user = null): bool
     {
-        return ($this->isPublished() && $this->getStep() && $this->getStep()->canDisplay($user))
+        return ($this->isPublished() && $this->getStep() && $this->getStep()->canDisplay(user: $user))
             || $this->getAuthor() === $user
             || ($user && $user->isAdmin());
     }
 
     public function viewerCanSeeInBo($user = null): bool
     {
-        return ($this->getStep() && $this->getStep()->viewerCanSeeInBo($user))
+        return ($this->getStep() && $this->getStep()->viewerCanSeeInBo(user: $user))
             || $this->getAuthor() === $user
             || ($user && $user->isAdmin());
     }
 
-    public function canContribute($viewer = null): bool
+    public function canContribute($user = null): bool
     {
-        return $this->isActive() && $this->getStep() && $this->getStep()->canContribute($viewer);
+        return $this->isActive() && $this->getStep() && $this->getStep()->canContribute(user: $user);
     }
 
     public function isActive(): bool
@@ -447,16 +447,16 @@ class Opinion implements EntityInterface, OpinionContributionInterface, Displaya
 
     public function canBeDeleted($viewer = null): bool
     {
-        return $this->isActive() && $this->getStep() && $this->getStep()->isActive($viewer);
+        return $this->isActive() && $this->getStep() && $this->getStep()->isActive(user: $viewer);
     }
 
     public function getSortedAppendices()
     {
         $iterator = $this->appendices->getIterator();
-        $appendicesArray = iterator_to_array($iterator);
+        $appendicesArray = iterator_to_array(iterator: $iterator);
 
-        usort($appendicesArray, fn ($a, $b) => $this->getPositionForAppendixType($a->getAppendixType())
-            <=> $this->getPositionForAppendixType($b->getAppendixType()));
+        usort(array: $appendicesArray, callback: fn ($a, $b) => $this->getPositionForAppendixType(at: $a->getAppendixType())
+            <=> $this->getPositionForAppendixType(at: $b->getAppendixType()));
 
         return $appendicesArray;
     }
@@ -506,7 +506,7 @@ class Opinion implements EntityInterface, OpinionContributionInterface, Displaya
 
     public function isUpdatedInLastInterval(\DateTime $to, \DateInterval $interval): bool
     {
-        if (property_exists($this, 'updatedAt') && isset($this->updatedAt)) {
+        if (property_exists(object_or_class: $this, property: 'updatedAt') && isset($this->updatedAt)) {
             $diff = $this->updatedAt->diff($to);
 
             return (array) $diff < (array) $interval;
@@ -523,7 +523,7 @@ class Opinion implements EntityInterface, OpinionContributionInterface, Displaya
     public function deleteOpinion()
     {
         if (null !== $this->getConsultation()) {
-            $this->getConsultation()->removeOpinion($this);
+            $this->getConsultation()->removeOpinion(opinion: $this);
         }
         if (null !== $this->OpinionType) {
             $this->OpinionType->removeOpinion($this);

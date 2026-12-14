@@ -20,11 +20,11 @@ class ProjectCommentsResolver implements QueryInterface
     public function __invoke(Project $project, Argument $args): Connection
     {
         $totalCount = 0;
-        $onlyTrashed = $args->offsetGet('onlyTrashed');
-        $orderBy = $args->offsetGet('orderBy');
+        $onlyTrashed = $args->offsetGet(offset: 'onlyTrashed');
+        $orderBy = $args->offsetGet(offset: 'orderBy');
 
         try {
-            $paginator = new Paginator(function (?int $offset, ?int $limit) use (
+            $paginator = new Paginator(fetcher: function (?int $offset, ?int $limit) use (
                 $project,
                 $onlyTrashed,
                 $orderBy
@@ -35,25 +35,25 @@ class ProjectCommentsResolver implements QueryInterface
 
                 return $this->proposalCommentRepository
                     ->getByProject(
-                        $project,
-                        $offset,
-                        $limit,
-                        $onlyTrashed,
-                        $orderBy['field'],
-                        $orderBy['direction']
+                        project: $project,
+                        first: $offset,
+                        offset: $limit,
+                        onlyTrashed: $onlyTrashed,
+                        field: $orderBy['field'],
+                        direction: $orderBy['direction']
                     )
                     ->getIterator()
                     ->getArrayCopy()
                 ;
             });
 
-            $totalCount = $this->proposalCommentRepository->countByProject($project, $onlyTrashed);
+            $totalCount = $this->proposalCommentRepository->countByProject(project: $project, onlyTrashed: $onlyTrashed);
 
-            return $paginator->auto($args, $totalCount);
+            return $paginator->auto(args: $args, total: $totalCount);
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException('Could not find comments');
+            throw new \RuntimeException(message: 'Could not find comments');
         }
     }
 }

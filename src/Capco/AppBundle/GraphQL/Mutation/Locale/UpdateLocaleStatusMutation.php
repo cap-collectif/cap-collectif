@@ -23,34 +23,34 @@ class UpdateLocaleStatusMutation implements MutationInterface
 
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
-        $localesInput = $args->offsetGet('locales');
+        $this->formatInput(input: $args);
+        $localesInput = $args->offsetGet(offset: 'locales');
         $locales = [];
         foreach ($localesInput as $localeInput) {
-            $locales[] = $this->updateLocaleFromInput($localeInput);
+            $locales[] = $this->updateLocaleFromInput(localeInput: $localeInput);
         }
 
         $this->entityManager->flush();
 
         // @todo set the method as static
-        return ['locales' => (new ConnectionBuilder())->connectionFromArray($locales)];
+        return ['locales' => (new ConnectionBuilder())->connectionFromArray(array: $locales)];
     }
 
     private function updateLocaleFromInput(array $localeInput): Locale
     {
-        $locale = $this->getLocaleFromInput($localeInput);
+        $locale = $this->getLocaleFromInput(localeInput: $localeInput);
         $enabled = $localeInput['isEnabled'] ?? null;
         $published = $localeInput['isPublished'] ?? null;
-        self::updateLocaleWithEnableAndPublish($locale, $enabled, $published);
+        self::updateLocaleWithEnableAndPublish(locale: $locale, enabled: $enabled, published: $published);
 
         return $locale;
     }
 
     private function getLocaleFromInput(array $localeInput): Locale
     {
-        $locale = $this->localeRepository->find($localeInput['id']);
+        $locale = $this->localeRepository->find(id: $localeInput['id']);
         if (!$locale instanceof Locale) {
-            throw new UserError('unknown locale : ' . $localeInput['id']);
+            throw new UserError(message: 'unknown locale : ' . $localeInput['id']);
         }
 
         return $locale;
@@ -74,7 +74,7 @@ class UpdateLocaleStatusMutation implements MutationInterface
                 $locale->disable();
             }
         } catch (LocaleConfigurationException) {
-            throw new UserError('Locale configuration error');
+            throw new UserError(message: 'Locale configuration error');
         }
 
         return $locale;

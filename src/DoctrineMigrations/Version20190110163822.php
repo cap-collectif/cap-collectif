@@ -11,7 +11,7 @@ class Version20190110163822 extends AbstractMigration
 
     public function postUp(Schema $schema): void
     {
-        $this->connection->delete('site_parameter', ['keyname' => 'events.jumbotron.body']);
+        $this->connection->delete(table: 'site_parameter', criteria: ['keyname' => 'events.jumbotron.body']);
     }
 
     public function down(Schema $schema): void {}

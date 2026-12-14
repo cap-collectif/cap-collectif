@@ -16,7 +16,7 @@ class CustomCodeConfigurationQueryResolver implements QueryInterface
     public function __invoke(Argument $argument): array
     {
         return $this->customCodeVersioning->getConfiguration(
-            $argument->offsetGet('versionsLimit') ?? CustomCodeVersioningService::DEFAULT_VERSIONS_LIMIT
+            versionsLimit: $argument->offsetGet(offset: 'versionsLimit') ?? CustomCodeVersioningService::DEFAULT_VERSIONS_LIMIT
         );
     }
 }

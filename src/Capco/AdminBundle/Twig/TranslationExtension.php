@@ -16,7 +16,7 @@ class TranslationExtension extends AbstractExtension
 {
     public function getFunctions()
     {
-        return [new TwigFunction('is_translatable', $this->isTranslatable(...))];
+        return [new TwigFunction(name: 'is_translatable', callable: $this->isTranslatable(...))];
     }
 
     public function isTranslatable($object): bool
@@ -25,20 +25,20 @@ class TranslationExtension extends AbstractExtension
             return false;
         }
 
-        if (\is_object($object)) {
+        if (\is_object(value: $object)) {
             if (!$object instanceof TranslatableInterface) {
                 return false;
             }
 
-            return !method_exists($object, 'isTranslatable') || $object->isTranslatable();
+            return !method_exists(object_or_class: $object, method: 'isTranslatable') || $object->isTranslatable();
         }
 
-        if (\is_string($object)) {
-            if (!\in_array(TranslatableInterface::class, class_implements($object))) {
+        if (\is_string(value: $object)) {
+            if (!\in_array(needle: TranslatableInterface::class, haystack: class_implements(object_or_class: $object))) {
                 return false;
             }
 
-            if (method_exists($object, 'isTranslatable')) {
+            if (method_exists(object_or_class: $object, method: 'isTranslatable')) {
                 try {
                     return (new $object())->isTranslatable();
                 } catch (\Throwable) {

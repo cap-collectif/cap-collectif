@@ -19,13 +19,13 @@ class StepExportContributorsUrlsResolver implements QueryInterface
     public function __invoke(AbstractStep $step): array
     {
         $parameters = [
-            'stepId' => GlobalId::toGlobalId($step->getType(), $step->getId()),
+            'stepId' => GlobalId::toGlobalId(type: $step->getType(), id: $step->getId()),
         ];
 
         $routeName = 'app_export_step_contributors';
 
-        $fullExportUrl = $this->router->generate($routeName, $parameters, UrlGeneratorInterface::ABSOLUTE_URL);
-        $simplifiedUrl = $this->router->generate($routeName, [...$parameters, 'simplified' => 'true'], UrlGeneratorInterface::ABSOLUTE_URL);
+        $fullExportUrl = $this->router->generate(name: $routeName, parameters: $parameters, referenceType: UrlGeneratorInterface::ABSOLUTE_URL);
+        $simplifiedUrl = $this->router->generate(name: $routeName, parameters: [...$parameters, 'simplified' => 'true'], referenceType: UrlGeneratorInterface::ABSOLUTE_URL);
 
         return [
             ['variant' => ExportVariantsEnum::FULL->value, 'url' => $fullExportUrl],

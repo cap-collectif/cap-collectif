@@ -18,18 +18,18 @@ class ProjectTypesResolver implements QueryInterface
 
     public function __invoke(Argument $args, $viewer = null): array
     {
-        $onlyUsedByProjects = $args->offsetGet('onlyUsedByProjects');
+        $onlyUsedByProjects = $args->offsetGet(offset: 'onlyUsedByProjects');
 
         try {
             if ($onlyUsedByProjects) {
-                return $this->projectRepository->getDistinctProjectTypesUsedByProjects($viewer);
+                return $this->projectRepository->getDistinctProjectTypesUsedByProjects(viewer: $viewer);
             }
 
             return $this->projectTypeRepository->findAll();
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException('Could not find project type');
+            throw new \RuntimeException(message: 'Could not find project type');
         }
     }
 }

@@ -15,13 +15,13 @@ class FilterConfigurator
     public function onKernelController(ControllerEvent $event)
     {
         $controller = $event->getController();
-        $controllerClass = \is_array($controller) ? $controller[0] : $controller;
+        $controllerClass = \is_array(value: $controller) ? $controller[0] : $controller;
 
         if ($controllerClass instanceof CRUDController) {
             // Disable the built-in softdelete
             $filters = $this->em->getFilters();
-            if ($filters->isEnabled('softdeleted')) {
-                $filters->disable('softdeleted');
+            if ($filters->isEnabled(name: 'softdeleted')) {
+                $filters->disable(name: 'softdeleted');
             }
         }
     }

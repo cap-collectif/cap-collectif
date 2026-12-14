@@ -21,57 +21,57 @@ class EmailingCampaignType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('name', PurifiedTextType::class, [
+            ->add(child: 'name', type: PurifiedTextType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'strip_tags' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('senderEmail', EmailType::class, [
+            ->add(child: 'senderEmail', type: EmailType::class, options: [
                 'required' => true,
             ])
-            ->add('senderName', PurifiedTextType::class, [
+            ->add(child: 'senderName', type: PurifiedTextType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'strip_tags' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('mailingList', EntityType::class, [
+            ->add(child: 'mailingList', type: EntityType::class, options: [
                 'class' => MailingList::class,
                 'required' => false,
             ])
-            ->add('emailingGroup', EntityType::class, [
+            ->add(child: 'emailingGroup', type: EntityType::class, options: [
                 'class' => Group::class,
                 'required' => false,
             ])
-            ->add('mailingInternal', ChoiceType::class, [
+            ->add(child: 'mailingInternal', type: ChoiceType::class, options: [
                 'choices' => EmailingCampaignInternalList::ALL,
                 'required' => false,
             ])
-            ->add('emailingGroup', RelayNodeType::class, [
+            ->add(child: 'emailingGroup', type: RelayNodeType::class, options: [
                 'class' => Group::class,
                 'required' => false,
             ])
-            ->add('project', RelayNodeType::class, [
+            ->add(child: 'project', type: RelayNodeType::class, options: [
                 'class' => Project::class,
                 'required' => false,
             ])
-            ->add('object', PurifiedTextType::class, [
+            ->add(child: 'object', type: PurifiedTextType::class, options: [
                 'required' => false,
                 'purify_html' => true,
                 'strip_tags' => true,
                 'purify_html_profile' => 'admin',
                 'empty_data' => '',
             ])
-            ->add('content', TextType::class, [
+            ->add(child: 'content', type: TextType::class, options: [
                 'required' => false,
                 'empty_data' => '',
             ])
-            ->add('unlayerConf', TextType::class, [
+            ->add(child: 'unlayerConf', type: TextType::class, options: [
                 'required' => false,
                 'empty_data' => '',
             ])
-            ->add('sendAt', DateTimeType::class, [
+            ->add(child: 'sendAt', type: DateTimeType::class, options: [
                 'required' => false,
                 'widget' => 'single_text',
             ])

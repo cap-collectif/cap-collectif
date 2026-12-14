@@ -55,14 +55,14 @@ class ResolvedHttpRedirection
         if (!isset($payload['destinationUrl'], $payload['duration'], $payload['redirectType'])) {
             return null;
         }
-        if (!\is_string($payload['destinationUrl']) || !\is_string($payload['duration']) || !\is_string($payload['redirectType'])) {
+        if (!\is_string(value: $payload['destinationUrl']) || !\is_string(value: $payload['duration']) || !\is_string(value: $payload['redirectType'])) {
             return null;
         }
 
         return new self(
-            $payload['destinationUrl'],
-            $payload['duration'],
-            $payload['redirectType']
+            destinationUrl: $payload['destinationUrl'],
+            duration: $payload['duration'],
+            redirectType: $payload['redirectType']
         );
     }
 }

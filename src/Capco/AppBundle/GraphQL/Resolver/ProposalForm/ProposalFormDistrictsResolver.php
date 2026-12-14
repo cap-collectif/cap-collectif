@@ -15,7 +15,7 @@ class ProposalFormDistrictsResolver implements QueryInterface
         $districts = $form->getDistricts()->toArray();
         if ('ALPHABETICAL' === $order) {
             $locale = $this->localeResolver->resolve();
-            usort($districts, fn ($a, $b) => (string) $a->getName($locale, true) <=> (string) $b->getName($locale, true));
+            usort(array: $districts, callback: fn ($a, $b) => (string) $a->getName($locale, true) <=> (string) $b->getName($locale, true));
         }
 
         return $districts;

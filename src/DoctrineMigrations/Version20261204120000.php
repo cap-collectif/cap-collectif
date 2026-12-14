@@ -16,11 +16,11 @@ final class Version20261204120000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE fos_user ADD anonymization_reminder_message_id VARCHAR(255) DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE fos_user ADD anonymization_reminder_message_id VARCHAR(255) DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE fos_user DROP anonymization_reminder_message_id');
+        $this->addSql(sql: 'ALTER TABLE fos_user DROP anonymization_reminder_message_id');
     }
 }

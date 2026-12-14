@@ -20,12 +20,12 @@ class MultilangueRouteListener
 
     public function onKernelRequest(RequestEvent $event)
     {
-        if ($urlLocalisation = self::getUrlLocalisation($event->getRequest())) {
+        if ($urlLocalisation = self::getUrlLocalisation(request: $event->getRequest())) {
             if (!$this->isFeatureActive()) {
-                $this->render404($event);
+                $this->render404(event: $event);
             }
-            if (!$this->isLocalePublished($urlLocalisation)) {
-                $this->render404($event);
+            if (!$this->isLocalePublished(localeCode: $urlLocalisation)) {
+                $this->render404(event: $event);
             }
         }
     }
@@ -33,31 +33,31 @@ class MultilangueRouteListener
     private function render404(RequestEvent $event): void
     {
         $event->setResponse(
-            new Response(
-                $this->templating->render('@CapcoApp/Default/404.html.twig'),
-                Response::HTTP_NOT_FOUND
+            response: new Response(
+                content: $this->templating->render(name: '@CapcoApp/Default/404.html.twig'),
+                status: Response::HTTP_NOT_FOUND
             )
         );
     }
 
     private function isFeatureActive(): bool
     {
-        return $this->manager->isActive('multilangue');
+        return $this->manager->isActive(name: 'multilangue');
     }
 
     private function isLocalePublished(string $localeCode): bool
     {
-        return $this->localeRepository->isCodePublished($localeCode);
+        return $this->localeRepository->isCodePublished(userLocaleCode: $localeCode);
     }
 
     private static function getUrlLocalisation(Request $request): ?string
     {
-        $urlPrefix = self::getUrlPrefix($request);
-        if (!\in_array($urlPrefix, TranslationLocale::getAvailablePrefixes())) {
+        $urlPrefix = self::getUrlPrefix(request: $request);
+        if (!\in_array(needle: $urlPrefix, haystack: TranslationLocale::getAvailablePrefixes())) {
             return null;
         }
         foreach (TranslationLocale::getAvailableTypes() as $code) {
-            if (explode('-', (string) $code)[0] === $urlPrefix) {
+            if (explode(separator: '-', string: (string) $code)[0] === $urlPrefix) {
                 return $code;
             }
         }
@@ -67,7 +67,7 @@ class MultilangueRouteListener
 
     private static function getUrlPrefix(Request $request): string
     {
-        $explodedUri = explode('/', $request->getRequestUri());
+        $explodedUri = explode(separator: '/', string: $request->getRequestUri());
         if ('' === $explodedUri[0] && isset($explodedUri[1])) {
             return $explodedUri[1];
         }

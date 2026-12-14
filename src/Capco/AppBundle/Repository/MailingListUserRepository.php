@@ -16,9 +16,9 @@ class MailingListUserRepository extends EntityRepository
      */
     public function getMailingListUserByUser(User $user): array
     {
-        return $this->createQueryBuilder('mlu')
-            ->where('mlu.user = :user')
-            ->setParameter('user', $user)
+        return $this->createQueryBuilder(alias: 'mlu')
+            ->where(predicates: 'mlu.user = :user')
+            ->setParameter(key: 'user', value: $user)
             ->getQuery()
             ->getResult()
         ;
@@ -76,7 +76,7 @@ class MailingListUserRepository extends EntityRepository
             $sql .= ' LIMIT ' . $limit;
         }
 
-        return $this->getEntityManager()->getConnection()->fetchAllAssociative($sql, [
+        return $this->getEntityManager()->getConnection()->fetchAllAssociative(query: $sql, params: [
             'mailingList' => $emailingCampaign->getMailingList()->getId(),
             'emailingCampaign' => $emailingCampaign->getId(),
             'userType' => RecipientType::User->value,

@@ -27,14 +27,14 @@ class ProjectVotesResolver implements QueryInterface
     public function __invoke(Project $project, ?Arg $args = null): ConnectionInterface
     {
         if (!$args) {
-            $args = new Arg(['first' => 0]);
+            $args = new Arg(rawArguments: ['first' => 0]);
         }
 
-        $totalCount = $this->countProjectVotes($project, $args->offsetGet('anonymous'));
+        $totalCount = $this->countProjectVotes(project: $project, anonymous: $args->offsetGet(offset: 'anonymous'));
 
-        return (new Paginator(fn (int $offset, int $limit) => []))->auto(
-            $args,
-            $totalCount
+        return (new Paginator(fetcher: fn (int $offset, int $limit) => []))->auto(
+            args: $args,
+            total: $totalCount
         );
     }
 
@@ -48,7 +48,7 @@ class ProjectVotesResolver implements QueryInterface
 
         foreach ($project->getSteps() as $pas) {
             if ($pas->getStep()) {
-                $totalCount += $this->countStepVotes($pas->getStep(), $anonymous);
+                $totalCount += $this->countStepVotes(step: $pas->getStep(), anonymous: $anonymous);
             }
         }
 
@@ -60,20 +60,20 @@ class ProjectVotesResolver implements QueryInterface
         $count = 0;
         if (false === $anonymous || null === $anonymous) {
             if ($step instanceof ConsultationStep) {
-                $count = $this->voteSearch->searchConsultationStepVotes($step, 0)->getTotalCount();
+                $count = $this->voteSearch->searchConsultationStepVotes(consultationStep: $step, limit: 0)->getTotalCount();
             } elseif (
                 $step instanceof SelectionStep
                 || $step instanceof CollectStep
                 || $step instanceof DebateStep
             ) {
                 $promise = $this->stepVotesCountResolver
-                    ->__invoke($step, true, $anonymous)
-                    ->then(function ($value) use (&$count) {
+                    ->__invoke(step: $step, onlyAccounted: true, anonymous: $anonymous)
+                    ->then(onFulfilled: function ($value) use (&$count) {
                         $count += $value;
                     })
                 ;
 
-                $this->adapter->await($promise);
+                $this->adapter->await(promise: $promise);
             }
         } elseif (true === $anonymous) {
             if (
@@ -82,13 +82,13 @@ class ProjectVotesResolver implements QueryInterface
                 || $step instanceof DebateStep
             ) {
                 $promise = $this->stepVotesCountResolver
-                    ->__invoke($step, true, $anonymous)
-                    ->then(function ($value) use (&$count) {
+                    ->__invoke(step: $step, onlyAccounted: true, anonymous: $anonymous)
+                    ->then(onFulfilled: function ($value) use (&$count) {
                         $count += $value;
                     })
                 ;
 
-                $this->adapter->await($promise);
+                $this->adapter->await(promise: $promise);
             }
         }
 

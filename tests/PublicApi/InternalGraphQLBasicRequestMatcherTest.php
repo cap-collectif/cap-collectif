@@ -20,12 +20,12 @@ final class InternalGraphQLBasicRequestMatcherTest extends TestCase
      */
     public function testMatches(string $path, ?string $authorization, bool $expected): void
     {
-        $request = Request::create($path, 'POST');
+        $request = Request::create(uri: $path, method: 'POST');
         if (null !== $authorization) {
-            $request->headers->set('Authorization', $authorization);
+            $request->headers->set(key: 'Authorization', values: $authorization);
         }
 
-        self::assertSame($expected, (new InternalGraphQLBasicRequestMatcher())->matches($request));
+        self::assertSame($expected, (new InternalGraphQLBasicRequestMatcher())->matches(request: $request));
     }
 
     /**

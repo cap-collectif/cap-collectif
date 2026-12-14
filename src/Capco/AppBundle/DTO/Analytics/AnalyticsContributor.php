@@ -17,12 +17,15 @@ class AnalyticsContributor
 
     public function fromEs(array $contributions): self
     {
-        $this->contributions = array_map(
-            static fn (array $contribution) => AnalyticsContributorContribution::fromEs(
-                $contribution
-            ),
-            $contributions
-        );
+        $mappedContributions = [];
+
+        foreach ($contributions as $key => $contribution) {
+            $mappedContributions[$key] = AnalyticsContributorContribution::fromEs(
+                document: $contribution
+            );
+        }
+
+        $this->contributions = $mappedContributions;
 
         return $this;
     }
@@ -35,7 +38,7 @@ class AnalyticsContributor
     public function getContributions(?int $first): iterable
     {
         if (null !== $first && $first >= 0) {
-            return \array_slice($this->contributions, 0, $first);
+            return \array_slice(array: $this->contributions, offset: 0, length: $first);
         }
 
         return $this->contributions;

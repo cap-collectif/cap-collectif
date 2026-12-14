@@ -31,11 +31,11 @@ final class VocalContributionTest extends TestCase
         $user = new User();
         $participant = new Participant();
 
-        $contribution->setContributor($user);
+        $contribution->setContributor(contributor: $user);
         self::assertSame($user, $contribution->getUser());
         self::assertNull($contribution->getParticipant());
 
-        $contribution->setContributor($participant);
+        $contribution->setContributor(contributor: $participant);
         self::assertSame($participant, $contribution->getParticipant());
         self::assertNull($contribution->getUser());
     }

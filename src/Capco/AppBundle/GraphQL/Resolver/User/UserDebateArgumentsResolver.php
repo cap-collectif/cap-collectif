@@ -19,25 +19,25 @@ class UserDebateArgumentsResolver implements QueryInterface
     public function __invoke(?User $viewer, User $user, ?Argument $args = null): ConnectionInterface
     {
         if (!$args) {
-            $args = new Argument(['first' => 0]);
+            $args = new Argument(rawArguments: ['first' => 0]);
         }
 
-        $orderBy = DebateArgumentsResolver::getOrderBy($args);
+        $orderBy = DebateArgumentsResolver::getOrderBy(args: $args);
 
         $totalCount = 0;
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $user,
             $orderBy,
             &$totalCount
         ) {
-            $response = $this->debateSearch->searchUserArguments($user, $limit, $orderBy, $cursor);
+            $response = $this->debateSearch->searchUserArguments(user: $user, limit: $limit, orderBy: $orderBy, cursor: $cursor);
             $totalCount = $response->getTotalCount();
 
             return $response;
         });
 
-        $connection = $paginator->auto($args);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

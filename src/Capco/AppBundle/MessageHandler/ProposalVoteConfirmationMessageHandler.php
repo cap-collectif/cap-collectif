@@ -30,27 +30,27 @@ class ProposalVoteConfirmationMessageHandler
 
     public function __invoke(ProposalVoteConfirmationMessage $message): void
     {
-        $vote = $this->em->find(AbstractVote::class, $message->voteId);
+        $vote = $this->em->find(className: AbstractVote::class, id: $message->voteId);
         if (!($vote instanceof ProposalCollectVote || $vote instanceof ProposalSelectionVote)) {
             return;
         }
 
-        $voter = ProposalVoteConfirmation::getRecipient($vote);
+        $voter = ProposalVoteConfirmation::getRecipient(vote: $vote);
         $proposal = $vote->getProposal();
         if (!$voter || !$proposal || $proposal->isTrashed()) {
             return;
         }
 
         $this->mailer->createAndSendMessage(
-            ProposalVoteConfirmationEmail::class,
-            $vote,
-            [
-                'proposalUrl' => $this->urls->getObjectUrl($proposal, true),
-                'cancellationUrl' => $this->router->generate('app_proposal_vote_cancel', [
-                    'token' => $this->tokens->issue($vote, $voter),
-                ], UrlGeneratorInterface::ABSOLUTE_URL),
+            type: ProposalVoteConfirmationEmail::class,
+            element: $vote,
+            params: [
+                'proposalUrl' => $this->urls->getObjectUrl(object: $proposal, absolute: true),
+                'cancellationUrl' => $this->router->generate(name: 'app_proposal_vote_cancel', parameters: [
+                    'token' => $this->tokens->issue(vote: $vote, voter: $voter),
+                ], referenceType: UrlGeneratorInterface::ABSOLUTE_URL),
             ],
-            $voter,
+            recipient: $voter,
         );
     }
 }

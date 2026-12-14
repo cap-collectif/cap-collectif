@@ -25,42 +25,42 @@ class UpdateFooterSocialNetworkMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        if ($errorCode = FooterSocialNetworkInputValidator::getErrorCode($input)) {
+        if ($errorCode = FooterSocialNetworkInputValidator::getErrorCode(input: $input)) {
             return ['footerSocialNetwork' => null, 'errorCode' => $errorCode];
         }
 
-        $globalId = (string) $input->offsetGet('id');
-        $id = GlobalId::fromGlobalId($globalId)['id'] ?? $globalId;
-        $footerSocialNetwork = $this->footerSocialNetworkRepository->find($id);
+        $globalId = (string) $input->offsetGet(offset: 'id');
+        $id = GlobalId::fromGlobalId(globalId: $globalId)['id'] ?? $globalId;
+        $footerSocialNetwork = $this->footerSocialNetworkRepository->find(id: $id);
         if (!$footerSocialNetwork instanceof FooterSocialNetwork) {
-            throw new UserError(sprintf('FooterSocialNetwork with id: %s not found.', $id));
+            throw new UserError(message: sprintf('FooterSocialNetwork with id: %s not found.', $id));
         }
 
-        $title = $input->offsetGet('title');
+        $title = $input->offsetGet(offset: 'title');
         if (null !== $title) {
-            $footerSocialNetwork->setTitle($title);
+            $footerSocialNetwork->setTitle(title: $title);
         }
 
-        $link = $input->offsetGet('link');
+        $link = $input->offsetGet(offset: 'link');
         if (null !== $link) {
-            $footerSocialNetwork->setLink($link);
+            $footerSocialNetwork->setLink(link: $link);
         }
 
-        $style = $input->offsetGet('style');
+        $style = $input->offsetGet(offset: 'style');
         if (null !== $style) {
-            $footerSocialNetwork->setStyle($style);
+            $footerSocialNetwork->setStyle(style: $style);
         }
 
-        $isEnabled = $input->offsetGet('isEnabled');
+        $isEnabled = $input->offsetGet(offset: 'isEnabled');
         if (null !== $isEnabled) {
-            $footerSocialNetwork->setIsEnabled($isEnabled);
+            $footerSocialNetwork->setIsEnabled(isEnabled: $isEnabled);
         }
 
-        $position = $input->offsetGet('position');
+        $position = $input->offsetGet(offset: 'position');
         if (null !== $position) {
-            $footerSocialNetwork->setPosition($position);
+            $footerSocialNetwork->setPosition(position: $position);
         }
 
         $this->entityManager->flush();

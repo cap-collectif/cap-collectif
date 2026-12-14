@@ -16,10 +16,10 @@ class QuestionChoiceRankingResponseResolver implements QueryInterface
 
     public function __invoke(array $questionChoiceRanking, Arg $args): Connection
     {
-        $totalCount = \count($questionChoiceRanking['responses']);
+        $totalCount = \count(value: $questionChoiceRanking['responses']);
 
-        $paginator = new Paginator(fn () => $questionChoiceRanking['responses']);
+        $paginator = new Paginator(fetcher: fn () => $questionChoiceRanking['responses']);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

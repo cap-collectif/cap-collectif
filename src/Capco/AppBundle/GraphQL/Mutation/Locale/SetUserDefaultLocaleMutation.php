@@ -24,34 +24,34 @@ class SetUserDefaultLocaleMutation implements MutationInterface
 
     public function __invoke(Argument $args, User $viewer): array
     {
-        $this->formatInput($args);
-        $code = $args->offsetGet('code');
-        if ($viewer->isAdmin() && null !== $args->offsetGet('userId')) {
-            $userId = $args->offsetGet('userId');
-            $user = $this->userRepository->find(GlobalId::fromGlobalId($userId)['id']);
+        $this->formatInput(input: $args);
+        $code = $args->offsetGet(offset: 'code');
+        if ($viewer->isAdmin() && null !== $args->offsetGet(offset: 'userId')) {
+            $userId = $args->offsetGet(offset: 'userId');
+            $user = $this->userRepository->find(id: GlobalId::fromGlobalId(globalId: $userId)['id']);
             if (null === $user) {
-                throw new BadRequestHttpException('The userId provided does not match any user.');
+                throw new BadRequestHttpException(message: 'The userId provided does not match any user.');
             }
         }
-        $updatedUser = $this->setUserDefaultLocale($user ?? $viewer, $code);
+        $updatedUser = $this->setUserDefaultLocale(user: $user ?? $viewer, code: $code);
         if (null === $updatedUser) {
-            throw new BadRequestHttpException("The locale with code {$code} does not exist.");
+            throw new BadRequestHttpException(message: "The locale with code {$code} does not exist.");
         }
 
-        return compact('code');
+        return compact(var_name: 'code');
     }
 
     public function setUserDefaultLocale(User $user, ?string $code): ?User
     {
         if (null === $user) {
-            throw new BadRequestHttpException('You must provide a userId or be connected.');
+            throw new BadRequestHttpException(message: 'You must provide a userId or be connected.');
         }
 
-        if ($code && !$this->localeRepository->findOneBy(['code' => $code, 'published' => true])) {
-            throw new BadRequestHttpException("The locale with code {$code} does not exist or is not enabled.");
+        if ($code && !$this->localeRepository->findOneBy(criteria: ['code' => $code, 'published' => true])) {
+            throw new BadRequestHttpException(message: "The locale with code {$code} does not exist or is not enabled.");
         }
 
-        $user->setLocale($code);
+        $user->setLocale(locale: $code);
         $this->entityManager->persist($user);
         $this->entityManager->flush();
 

@@ -33,16 +33,16 @@ class StepVotesCountDataLoader extends BatchDataLoader
         bool $enableCache
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -56,7 +56,7 @@ class StepVotesCountDataLoader extends BatchDataLoader
         $connections = [];
 
         foreach ($keys as $key) {
-            $connections[] = $this->resolve($key['step'], $key['onlyAccounted'], $key['anonymous']);
+            $connections[] = $this->resolve(step: $key['step'], onlyAccounted: $key['onlyAccounted'], anonymous: $key['anonymous']);
         }
 
         return $this->getPromiseAdapter()->createAll($connections);
@@ -66,31 +66,31 @@ class StepVotesCountDataLoader extends BatchDataLoader
     {
         if ($step instanceof CollectStep) {
             if ($anonymous) {
-                return $this->proposalCollectVoteRepository->countDistinctParticipantPublishedCollectVoteByStep($step, $onlyAccounted);
+                return $this->proposalCollectVoteRepository->countDistinctParticipantPublishedCollectVoteByStep(step: $step, onlyAccounted: $onlyAccounted);
             }
 
             return $this->proposalCollectVoteRepository->countPublishedCollectVoteByStep(
-                $step,
-                $onlyAccounted
+                step: $step,
+                onlyAccounted: $onlyAccounted
             );
         }
 
         if ($step instanceof SelectionStep) {
             if ($anonymous) {
-                return $this->proposalSelectionVoteRepository->countDistinctParticipantPublishedCollectVoteByStep($step, $onlyAccounted);
+                return $this->proposalSelectionVoteRepository->countDistinctParticipantPublishedCollectVoteByStep(step: $step, onlyAccounted: $onlyAccounted);
             }
 
             return $this->proposalSelectionVoteRepository->countPublishedSelectionVoteByStep(
-                $step,
-                $onlyAccounted
+                step: $step,
+                onlyAccounted: $onlyAccounted
             );
         }
 
         if ($step instanceof DebateStep) {
-            return $this->voteSearch->countStepVotes($step, compact('anonymous'), 0);
+            return $this->voteSearch->countStepVotes(step: $step, filters: compact(var_name: 'anonymous'), limit: 0);
         }
 
-        throw new \RuntimeException('Access denied');
+        throw new \RuntimeException(message: 'Access denied');
     }
 
     protected function getCacheTag($key): array

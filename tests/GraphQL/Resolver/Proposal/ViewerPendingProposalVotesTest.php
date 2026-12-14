@@ -25,20 +25,20 @@ final class ViewerPendingProposalVotesTest extends ParticipantWebTestCase
     /** @dataProvider voteSteps */
     public function testParticipantCanReadAndRefreshOnlyTheirOwnPendingVotes(string $stepType, string $stepFixture, string $proposalPrefix): void
     {
-        $participant = (new Participant())->setToken(bin2hex(random_bytes(24)));
-        $otherParticipant = (new Participant())->setToken(bin2hex(random_bytes(24)));
+        $participant = (new Participant())->setToken(token: bin2hex(string: random_bytes(length: 24)));
+        $otherParticipant = (new Participant())->setToken(token: bin2hex(string: random_bytes(length: 24)));
         $this->em->persist($participant);
         $this->em->persist($otherParticipant);
         $this->em->flush();
 
-        $this->participationCookies($participant);
-        $stepId = GlobalId::toGlobalId($stepType, $stepFixture);
+        $this->participationCookies(participant: $participant);
+        $stepId = GlobalId::toGlobalId(type: $stepType, id: $stepFixture);
         $variables = ['step' => $stepId];
         $voteByLetter = [];
         foreach (['A', 'B', 'C'] as $letter) {
-            $proposalId = GlobalId::toGlobalId('Proposal', $proposalPrefix . $letter);
+            $proposalId = GlobalId::toGlobalId(type: 'Proposal', id: $proposalPrefix . $letter);
             $added = $this->graphql(
-                <<<'GRAPHQL'
+                query: <<<'GRAPHQL'
                     mutation ($input: AddProposalSmsVoteInput!) {
                       addProposalSmsVote(input: $input) {
                         errorCode
@@ -50,7 +50,7 @@ final class ViewerPendingProposalVotesTest extends ParticipantWebTestCase
                       }
                     }
                     GRAPHQL,
-                ['input' => ['stepId' => $stepId, 'proposalId' => $proposalId, 'token' => base64_encode($participant->getToken())]],
+                variables: ['input' => ['stepId' => $stepId, 'proposalId' => $proposalId, 'token' => base64_encode(string: $participant->getToken())]],
             )['addProposalSmsVote'];
             self::assertNull($added['errorCode']);
             $voteByLetter[$letter] = $added['vote'];
@@ -59,7 +59,7 @@ final class ViewerPendingProposalVotesTest extends ParticipantWebTestCase
         self::assertSame(ContributionCompletionStatus::COMPLETED, $voteByLetter['A']['completionStatus']);
         self::assertSame(ContributionCompletionStatus::COMPLETED, $voteByLetter['B']['completionStatus']);
         self::assertSame(ContributionCompletionStatus::MISSING_REQUIREMENTS, $voteByLetter['C']['completionStatus']);
-        $pending = [['id' => $voteByLetter['C']['id'], 'proposal' => ['id' => GlobalId::toGlobalId('Proposal', $proposalPrefix . 'C')]]];
+        $pending = [['id' => $voteByLetter['C']['id'], 'proposal' => ['id' => GlobalId::toGlobalId(type: 'Proposal', id: $proposalPrefix . 'C')]]];
         self::assertSame($pending, $voteByLetter['C']['step']['viewerPendingVotes']);
 
         $stepQuery = <<<'GRAPHQL'
@@ -72,16 +72,16 @@ final class ViewerPendingProposalVotesTest extends ParticipantWebTestCase
               }
             }
             GRAPHQL;
-        $this->participationCookies($otherParticipant);
-        self::assertSame([], $this->graphql($stepQuery, $variables)['node']['viewerPendingVotes']);
+        $this->participationCookies(participant: $otherParticipant);
+        self::assertSame([], $this->graphql(query: $stepQuery, variables: $variables)['node']['viewerPendingVotes']);
 
-        $this->participationCookies($participant);
-        $step = $this->graphql($stepQuery, $variables)['node'];
+        $this->participationCookies(participant: $participant);
+        $step = $this->graphql(query: $stepQuery, variables: $variables)['node'];
         self::assertSame($pending, $step['viewerPendingVotes']);
         self::assertSame(2, $step['viewerVotes']['totalCount']);
 
         $removed = $this->graphql(
-            <<<'GRAPHQL'
+            query: <<<'GRAPHQL'
                 mutation ($input: RemoveProposalSmsVoteInput!) {
                   removeProposalSmsVote(input: $input) {
                     errorCode
@@ -89,10 +89,10 @@ final class ViewerPendingProposalVotesTest extends ParticipantWebTestCase
                   }
                 }
                 GRAPHQL,
-            ['input' => [
+            variables: ['input' => [
                 'stepId' => $stepId,
-                'proposalId' => GlobalId::toGlobalId('Proposal', $proposalPrefix . 'A'),
-                'token' => base64_encode($participant->getToken()),
+                'proposalId' => GlobalId::toGlobalId(type: 'Proposal', id: $proposalPrefix . 'A'),
+                'token' => base64_encode(string: $participant->getToken()),
             ]],
         )['removeProposalSmsVote'];
         self::assertNull($removed['errorCode']);

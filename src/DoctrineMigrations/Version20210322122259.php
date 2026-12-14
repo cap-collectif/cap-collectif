@@ -21,12 +21,12 @@ final class Version20210322122259 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE sso_configuration ADD allowed_data LONGTEXT DEFAULT NULL COMMENT \'(DC2Type:array)\''
+            sql: 'ALTER TABLE sso_configuration ADD allowed_data LONGTEXT DEFAULT NULL COMMENT \'(DC2Type:array)\''
         );
     }
 
@@ -34,10 +34,10 @@ final class Version20210322122259 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE sso_configuration DROP allowed_data');
+        $this->addSql(sql: 'ALTER TABLE sso_configuration DROP allowed_data');
     }
 }

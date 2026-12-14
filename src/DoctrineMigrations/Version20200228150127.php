@@ -21,13 +21,13 @@ final class Version20200228150127 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE step DROP FOREIGN KEY FK_43B9FE3CFA95281A');
+        $this->addSql(sql: 'ALTER TABLE step DROP FOREIGN KEY FK_43B9FE3CFA95281A');
         $this->addSql(
-            'ALTER TABLE step ADD CONSTRAINT FK_43B9FE3CFA95281A FOREIGN KEY (default_status_id) REFERENCES status (id) ON DELETE SET NULL'
+            sql: 'ALTER TABLE step ADD CONSTRAINT FK_43B9FE3CFA95281A FOREIGN KEY (default_status_id) REFERENCES status (id) ON DELETE SET NULL'
         );
     }
 
@@ -35,13 +35,13 @@ final class Version20200228150127 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE step DROP FOREIGN KEY FK_43B9FE3CFA95281A');
+        $this->addSql(sql: 'ALTER TABLE step DROP FOREIGN KEY FK_43B9FE3CFA95281A');
         $this->addSql(
-            'ALTER TABLE step ADD CONSTRAINT FK_43B9FE3CFA95281A FOREIGN KEY (default_status_id) REFERENCES status (id)'
+            sql: 'ALTER TABLE step ADD CONSTRAINT FK_43B9FE3CFA95281A FOREIGN KEY (default_status_id) REFERENCES status (id)'
         );
     }
 }

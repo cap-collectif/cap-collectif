@@ -42,50 +42,50 @@ final class AnonymizationReminderMessageHandler
 
     public function __invoke(AnonymizationReminderMessage $message): void
     {
-        if (!$this->manager->isActive(Manager::user_anonymization_automated)) {
-            $this->logger->warning(Manager::user_anonymization_automated . ' feature must be enabled');
+        if (!$this->manager->isActive(name: Manager::user_anonymization_automated)) {
+            $this->logger->warning(message: Manager::user_anonymization_automated . ' feature must be enabled');
 
             return;
         }
 
-        $inactivityLimitDate = (new \DateTimeImmutable())->modify('-' . $this->anonymizationInactivityDays . ' days');
+        $inactivityLimitDate = (new \DateTimeImmutable())->modify(modifier: '-' . $this->anonymizationInactivityDays . ' days');
         $inactiveUsers = [] === $message->userIds ? [] : $this->userRepository->findInactiveUsersEmailAndAnonToken(
             inactivityLimitDate: $inactivityLimitDate,
-            limit: \count($message->userIds),
+            limit: \count(value: $message->userIds),
             ids: $message->userIds
         );
         $inactiveParticipants = [] === $message->participantIds ? [] : $this->participantRepository->findInactiveParticipantsEmailAndAnonToken(
             inactivityLimitDate: $inactivityLimitDate,
-            limit: \count($message->participantIds),
+            limit: \count(value: $message->participantIds),
             ids: $message->participantIds
         );
-        $senderEmail = $this->siteParams->getValue('admin.mail.notifications.send_address');
-        $subject = $this->translator->trans('user-anonymization-email-subject');
+        $senderEmail = $this->siteParams->getValue(key: 'admin.mail.notifications.send_address');
+        $subject = $this->translator->trans(id: 'user-anonymization-email-subject');
         $templateBase = $this->getTemplateBase();
         $sendFailed = false;
 
         foreach ($inactiveUsers as $user) {
             $processed = $this->userRepository->processAnonymizationReminder(
-                $user['id'],
-                $user['email'],
-                $user['lastLogin'],
-                $inactivityLimitDate,
-                $user['anonymizationReminderMessageId'],
-                $this->anonymizationInactivityEmailReminderDays,
-                function (?string $messageId) use ($user, $senderEmail, $subject, $templateBase): bool|string|null {
+                id: $user['id'],
+                email: $user['email'],
+                lastLogin: $user['lastLogin'],
+                inactivityLimitDate: $inactivityLimitDate,
+                messageId: $user['anonymizationReminderMessageId'],
+                reminderDays: $this->anonymizationInactivityEmailReminderDays,
+                sendOrCheck: function (?string $messageId) use ($user, $senderEmail, $subject, $templateBase): bool|string|null {
                     if (null !== $messageId) {
-                        return $this->mailChimpClient->wasMessageSent($messageId);
+                        return $this->mailChimpClient->wasMessageSent(id: $messageId);
                     }
 
                     $message = new MailSingleRecipientMessage(
                         senderEmail: $senderEmail,
                         recipientEmail: $user['email'],
                         subject: $subject,
-                        htmlContent: $this->getTemplateContent($user['anonymizationReminderEmailToken'], $templateBase),
+                        htmlContent: $this->getTemplateContent(token: $user['anonymizationReminderEmailToken'], templateBase: $templateBase),
                     );
 
                     try {
-                        return $this->bus->dispatch($message)->last(HandledStamp::class)?->getResult() ?? false;
+                        return $this->bus->dispatch($message)->last(stampFqcn: HandledStamp::class)?->getResult() ?? false;
                     } catch (HandlerFailedException) {
                         return false;
                     }
@@ -93,7 +93,7 @@ final class AnonymizationReminderMessageHandler
             );
             if (!$processed) {
                 $sendFailed = true;
-                $this->logger->warning('Could not send anonymization reminder to user.', [
+                $this->logger->warning(message: 'Could not send anonymization reminder to user.', context: [
                     'userId' => $user['id'],
                 ]);
             }
@@ -101,21 +101,21 @@ final class AnonymizationReminderMessageHandler
 
         foreach ($inactiveParticipants as $participant) {
             $processed = $this->participantRepository->processAnonymizationReminder(
-                $participant['id'],
-                $participant['email'],
-                $participant['lastContributedAt'],
-                $participant['anonymizationReminderMessageId'],
-                $this->anonymizationInactivityEmailReminderDays,
-                function (?string $messageId) use ($participant, $senderEmail, $subject, $templateBase): bool|string|null {
+                id: $participant['id'],
+                email: $participant['email'],
+                lastContributedAt: $participant['lastContributedAt'],
+                messageId: $participant['anonymizationReminderMessageId'],
+                reminderDays: $this->anonymizationInactivityEmailReminderDays,
+                sendOrCheck: function (?string $messageId) use ($participant, $senderEmail, $subject, $templateBase): bool|string|null {
                     if (null !== $messageId) {
-                        return $this->mailChimpClient->wasMessageSent($messageId);
+                        return $this->mailChimpClient->wasMessageSent(id: $messageId);
                     }
 
                     $message = new MailSingleRecipientMessage(
                         senderEmail: $senderEmail,
                         recipientEmail: $participant['email'],
                         subject: $subject,
-                        htmlContent: $this->getTemplateContent($participant['anonymizationReminderEmailToken'], $templateBase),
+                        htmlContent: $this->getTemplateContent(token: $participant['anonymizationReminderEmailToken'], templateBase: $templateBase),
                     );
 
                     try {
@@ -124,20 +124,20 @@ final class AnonymizationReminderMessageHandler
                         return false;
                     }
 
-                    return $envelope->last(HandledStamp::class)?->getResult() ?? false;
+                    return $envelope->last(stampFqcn: HandledStamp::class)?->getResult() ?? false;
                 }
             );
 
             if (!$processed) {
                 $sendFailed = true;
-                $this->logger->warning('Could not send anonymization reminder to participant.', [
+                $this->logger->warning(message: 'Could not send anonymization reminder to participant.', context: [
                     'participantId' => $participant['id'],
                 ]);
             }
         }
 
         if ($sendFailed) {
-            throw new \RuntimeException('Anonymization reminders processing failed.');
+            throw new \RuntimeException(message: 'Anonymization reminders processing failed.');
         }
     }
 
@@ -152,11 +152,11 @@ final class AnonymizationReminderMessageHandler
      */
     private function getTemplateContent(string $token, array $templateBase): string
     {
-        $preserveDataUrl = $this->router->generate('preserve_account_data', [
+        $preserveDataUrl = $this->router->generate(name: 'preserve_account_data', parameters: [
             'token' => $token,
-        ], RouterInterface::ABSOLUTE_URL);
+        ], referenceType: RouterInterface::ABSOLUTE_URL);
 
-        return $this->twig->render('@CapcoMail/anonymizationReminderEmail.html.twig', array_merge($templateBase, [
+        return $this->twig->render(name: '@CapcoMail/anonymizationReminderEmail.html.twig', context: array_merge($templateBase, [
             'preserveDataUrl' => $preserveDataUrl,
         ]));
     }
@@ -173,13 +173,13 @@ final class AnonymizationReminderMessageHandler
     private function getTemplateBase(): array
     {
         $baseUrl = $this->router->generate(
-            'app_homepage',
-            ['_locale' => $this->localeResolver->getDefaultLocaleCodeForRequest()],
-            RouterInterface::ABSOLUTE_URL
+            name: 'app_homepage',
+            parameters: ['_locale' => $this->localeResolver->getDefaultLocaleCodeForRequest()],
+            referenceType: RouterInterface::ABSOLUTE_URL
         );
 
         return [
-            'siteName' => $this->siteParams->getValue('global.site.fullname'),
+            'siteName' => $this->siteParams->getValue(key: 'global.site.fullname'),
             'logo' => $this->siteImageRuntime->getAppLogoUrl(),
             'baseUrl' => $baseUrl,
             'user_locale' => $this->translator->getLocale(),

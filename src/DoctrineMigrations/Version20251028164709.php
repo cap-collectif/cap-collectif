@@ -19,11 +19,11 @@ final class Version20251028164709 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE step ADD vote_button_icon VARCHAR(255) DEFAULT \'THUMB_UP\', ADD action_button_label VARCHAR(255) DEFAULT \'VOTE\'');
+        $this->addSql(sql: 'ALTER TABLE step ADD vote_button_icon VARCHAR(255) DEFAULT \'THUMB_UP\', ADD action_button_label VARCHAR(255) DEFAULT \'VOTE\'');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE step DROP vote_button_icon, DROP action_button_label');
+        $this->addSql(sql: 'ALTER TABLE step DROP vote_button_icon, DROP action_button_label');
     }
 }

@@ -12,28 +12,28 @@ class ReorderProjectTabsPersister extends AbstractProjectTabPersister
      */
     public function persist(Argument $input, User $viewer): array
     {
-        $project = $this->getProject((string) $input->offsetGet('projectId'), $viewer);
+        $project = $this->getProject(projectId: (string) $input->offsetGet(offset: 'projectId'), viewer: $viewer);
         if (!$project) {
             return ['project' => null, 'errorCode' => self::PROJECT_NOT_FOUND];
         }
 
-        $tabIds = $input->offsetGet('tabIds');
-        if (!\is_array($tabIds) || \count($tabIds) !== \count($project->getTabs())) {
+        $tabIds = $input->offsetGet(offset: 'tabIds');
+        if (!\is_array(value: $tabIds) || \count(value: $tabIds) !== \count(value: $project->getTabs())) {
             return ['project' => null, 'errorCode' => self::INVALID_REORDER];
         }
 
         $resolvedIds = [];
         foreach ($tabIds as $index => $tabId) {
-            $projectTab = $this->getProjectTab((string) $tabId, $viewer);
+            $projectTab = $this->getProjectTab(tabId: (string) $tabId, viewer: $viewer);
             if (!$projectTab || $projectTab->getProject()?->getId() !== $project->getId()) {
                 return ['project' => null, 'errorCode' => self::INVALID_REORDER];
             }
 
-            if (\in_array($projectTab->getId(), $resolvedIds, true)) {
+            if (\in_array(needle: $projectTab->getId(), haystack: $resolvedIds, strict: true)) {
                 return ['project' => null, 'errorCode' => self::INVALID_REORDER];
             }
             $resolvedIds[] = $projectTab->getId();
-            $projectTab->setPosition($index + 1);
+            $projectTab->setPosition(position: $index + 1);
         }
 
         $this->em->flush();

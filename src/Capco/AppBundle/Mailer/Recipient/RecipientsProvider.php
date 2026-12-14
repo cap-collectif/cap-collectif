@@ -50,7 +50,7 @@ class RecipientsProvider
                 limit: $limit,
             );
         } else {
-            throw new MailerLogicException(SendEmailingCampaignErrorCode::CANNOT_BE_SENT);
+            throw new MailerLogicException(message: SendEmailingCampaignErrorCode::CANNOT_BE_SENT);
         }
 
         // remove duplicates (keeps last duplicate, but we don't care which one is kept so this the fastest way)
@@ -58,19 +58,19 @@ class RecipientsProvider
         foreach ($recipientsData as $recipientData) {
             $uniqueRecipients[$recipientData['email']] = $recipientData;
         }
-        // reindex by integers, safer for array_map
-        $uniqueRecipients = array_values($uniqueRecipients);
+        $recipients = [];
 
-        return array_map(
-            fn ($recipientData) => new EmailCampaignRecipient(
+        foreach ($uniqueRecipients as $recipientData) {
+            $recipients[] = new EmailCampaignRecipient(
                 email: $recipientData['email'],
-                type: RecipientType::from($recipientData['type']),
+                type: RecipientType::from(value: $recipientData['type']),
                 id: $recipientData['id'] ?? null,
                 username: $recipientData['username'] ?? null,
                 locale: $recipientData['locale'] ?? null,
                 token: $recipientData['token'] ?? null,
-            ),
-            $uniqueRecipients
-        );
+            );
+        }
+
+        return $recipients;
     }
 }

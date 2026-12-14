@@ -16,29 +16,29 @@ final class DisposableEmailDomainAdapterTest extends TestCase
 {
     public function testValidatesEmailsAfterReplacingTheCachedList(): void
     {
-        $source = tempnam(sys_get_temp_dir(), 'email-domains-');
-        $replacement = tempnam(sys_get_temp_dir(), 'email-domains-');
+        $source = tempnam(directory: sys_get_temp_dir(), prefix: 'email-domains-');
+        $replacement = tempnam(directory: sys_get_temp_dir(), prefix: 'email-domains-');
 
         try {
-            file_put_contents($source, "# Disposable domains\n YOPMAIL.FR \n\n");
+            file_put_contents(filename: $source, data: "# Disposable domains\n YOPMAIL.FR \n\n");
             $cache = new ArrayAdapter();
-            (new DisposableEmailDomainAdapter($source, $cache))->warmUp(sys_get_temp_dir());
+            (new DisposableEmailDomainAdapter(filename: $source, cache: $cache))->warmUp(cacheDir: sys_get_temp_dir());
 
-            $checker = new EmailChecker(new DisposableEmailDomainAdapter($source, $cache));
-            self::assertFalse($checker->isValid('test@YopMail.fr'));
-            self::assertTrue($checker->isValid('test@sub.yopmail.fr'));
-            self::assertTrue($checker->isValid('test@example.net'));
+            $checker = new EmailChecker(adapter: new DisposableEmailDomainAdapter(filename: $source, cache: $cache));
+            self::assertFalse($checker->isValid(email: 'test@YopMail.fr'));
+            self::assertTrue($checker->isValid(email: 'test@sub.yopmail.fr'));
+            self::assertTrue($checker->isValid(email: 'test@example.net'));
 
-            file_put_contents($replacement, "# Disposable domains\n EXAMPLE.NET \n");
-            rename($replacement, $source);
+            file_put_contents(filename: $replacement, data: "# Disposable domains\n EXAMPLE.NET \n");
+            rename(from: $replacement, to: $source);
 
-            $checker = new EmailChecker(new DisposableEmailDomainAdapter($source, $cache));
-            self::assertTrue($checker->isValid('test@yopmail.fr'));
-            self::assertFalse($checker->isValid('test@example.net'));
+            $checker = new EmailChecker(adapter: new DisposableEmailDomainAdapter(filename: $source, cache: $cache));
+            self::assertTrue($checker->isValid(email: 'test@yopmail.fr'));
+            self::assertFalse($checker->isValid(email: 'test@example.net'));
         } finally {
-            unlink($source);
-            if (is_file($replacement)) {
-                unlink($replacement);
+            unlink(filename: $source);
+            if (is_file(filename: $replacement)) {
+                unlink(filename: $replacement);
             }
         }
     }

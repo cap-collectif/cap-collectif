@@ -24,13 +24,13 @@ class ConsultationViewerOpinionsUnpublishedResolver implements QueryInterface
         Argument $args,
         $viewer
     ): ConnectionInterface {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
         $unpublished = $this->opinionRepo->getUnpublishedByConsultationAndAuthor(
-            $consultation,
-            $viewer
+            consultation: $consultation,
+            author: $viewer
         );
-        $connection = $this->builder->connectionFromArray($unpublished, $args);
-        $connection->setTotalCount(\count($unpublished));
+        $connection = $this->builder->connectionFromArray(array: $unpublished, args: $args);
+        $connection->setTotalCount(totalCount: \count(value: $unpublished));
 
         return $connection;
     }

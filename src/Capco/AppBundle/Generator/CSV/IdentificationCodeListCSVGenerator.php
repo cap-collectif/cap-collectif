@@ -27,6 +27,6 @@ class IdentificationCodeListCSVGenerator extends AbstractCSVResponseGenerator
             $data[] = $code->toArray();
         }
 
-        return self::generate(self::HEADERS, $data);
+        return self::generate(headers: self::HEADERS, data: $data);
     }
 }

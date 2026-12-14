@@ -25,30 +25,30 @@ class DeleteArgumentMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $user): array
     {
-        $this->formatInput($input);
-        $argumentGlobalId = $input->offsetGet('argumentId');
-        $argumentId = GlobalId::fromGlobalId($argumentGlobalId)['id'];
+        $this->formatInput(input: $input);
+        $argumentGlobalId = $input->offsetGet(offset: 'argumentId');
+        $argumentId = GlobalId::fromGlobalId(globalId: $argumentGlobalId)['id'];
 
         /** @var Argument $argument */
-        $argument = $this->argumentRepo->find($argumentId);
+        $argument = $this->argumentRepo->find(id: $argumentId);
 
         if (!$argument) {
-            throw new UserError('Unknown argument with id: ' . $argumentId);
+            throw new UserError(message: 'Unknown argument with id: ' . $argumentId);
         }
 
         if ($user !== $argument->getAuthor()) {
-            throw new UserError('You are not the author of argument with id: ' . $argumentId);
+            throw new UserError(message: 'You are not the author of argument with id: ' . $argumentId);
         }
 
-        if (!$argument->canBeDeleted($user)) {
-            throw new UserError('Uncontributable argument.');
+        if (!$argument->canBeDeleted(user: $user)) {
+            throw new UserError(message: 'Uncontributable argument.');
         }
 
         $argumentable = $argument->getRelated();
 
         $this->em->remove($argument);
         $this->em->flush();
-        $this->redisStorage->recomputeUserCounters($user);
+        $this->redisStorage->recomputeUserCounters(user: $user);
 
         return ['argumentable' => $argumentable, 'deletedArgumentId' => $argumentGlobalId];
     }

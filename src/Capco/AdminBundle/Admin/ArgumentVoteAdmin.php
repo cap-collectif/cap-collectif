@@ -16,9 +16,9 @@ class ArgumentVoteAdmin extends AbstractAdmin
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('createdAt', null, ['label' => 'global.creation'])
-            ->add('argument', null, ['label' => 'global.argument.label'])
-            ->add('user', ModelAutocompleteFilter::class, [
+            ->add(name: 'createdAt', type: null, filterOptions: ['label' => 'global.creation'])
+            ->add(name: 'argument', type: null, filterOptions: ['label' => 'global.argument.label'])
+            ->add(name: 'user', type: ModelAutocompleteFilter::class, filterOptions: [
                 'field_options' => [
                     'label' => 'global.author',
                     'property' => 'email,username',
@@ -31,30 +31,30 @@ class ArgumentVoteAdmin extends AbstractAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->add('argument', ModelType::class, [
+            ->add(name: 'argument', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'global.argument.label',
             ])
-            ->add('user', ModelType::class, ['label' => 'global.author'])
-            ->add('createdAt', null, ['label' => 'global.creation'])
-            ->add('_action', 'actions', ['actions' => ['show' => []]])
+            ->add(name: 'user', type: ModelType::class, fieldDescriptionOptions: ['label' => 'global.author'])
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: ['label' => 'global.creation'])
+            ->add(name: '_action', type: 'actions', fieldDescriptionOptions: ['actions' => ['show' => []]])
         ;
     }
 
     protected function configureShowFields(ShowMapper $show): void
     {
         $show
-            ->add('argument', ModelType::class, [
+            ->add(name: 'argument', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'global.argument.label',
             ])
-            ->add('user', ModelType::class, ['label' => 'global.author'])
-            ->add('createdAt', null, ['label' => 'global.creation'])
+            ->add(name: 'user', type: ModelType::class, fieldDescriptionOptions: ['label' => 'global.author'])
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: ['label' => 'global.creation'])
         ;
     }
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->remove('delete');
-        $collection->remove('create');
-        $collection->remove('edit');
+        $collection->remove(name: 'delete');
+        $collection->remove(name: 'create');
+        $collection->remove(name: 'edit');
     }
 }

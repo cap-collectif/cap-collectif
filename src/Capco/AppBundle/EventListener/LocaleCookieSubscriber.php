@@ -31,27 +31,27 @@ class LocaleCookieSubscriber implements EventSubscriberInterface
             return;
         }
 
-        if (!$this->toggleManager->isActive(Manager::multilangue)) {
+        if (!$this->toggleManager->isActive(name: Manager::multilangue)) {
             return;
         }
 
         $request = $event->getRequest();
-        $resolvedLocale = $this->localeRepository->getValidCode($request->getLocale() ?: null);
+        $resolvedLocale = $this->localeRepository->getValidCode(userLocaleCode: $request->getLocale() ?: null);
 
         if ('' === $resolvedLocale) {
             return;
         }
 
-        $currentLocaleCookie = $request->cookies->get('locale');
+        $currentLocaleCookie = $request->cookies->get(key: 'locale');
         if ($currentLocaleCookie === $resolvedLocale) {
             return;
         }
 
         $event->getResponse()->headers->setCookie(
-            Cookie::create(
+            cookie: Cookie::create(
                 name: 'locale',
                 value: $resolvedLocale,
-                expire: new \DateTimeImmutable('+13 months'),
+                expire: new \DateTimeImmutable(datetime: '+13 months'),
                 path: '/',
                 secure: $request->isSecure(),
                 httpOnly: false,

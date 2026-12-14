@@ -28,7 +28,7 @@ class ReplyResponsesResolver implements QueryInterface
 
     public function __invoke(Reply $reply, $viewer, \ArrayObject $context, ResolveInfo $info): iterable
     {
-        if (!$this->resultsAccess->canViewReply($reply, $viewer, $context, null, $info)) {
+        if (!$this->resultsAccess->canViewReply(reply: $reply, viewer: $viewer, context: $context, participant: null, info: $info)) {
             return [];
         }
 
@@ -36,20 +36,20 @@ class ReplyResponsesResolver implements QueryInterface
 
         if (false === $reply->isAnonymous()) {
             $responses = $this->filterVisibleResponses(
-                $this->getResponsesForReply($reply),
-                $reply->getAuthor(),
-                $viewer,
-                $context,
-                canViewPrivateResponses: $this->resultsAccess->canViewResults($reply->getQuestionnaire(), $context)
+                responses: $this->getResponsesForReply(reply: $reply),
+                author: $reply->getAuthor(),
+                viewer: $viewer,
+                context: $context,
+                canViewPrivateResponses: $this->resultsAccess->canViewResults(questionnaire: $reply->getQuestionnaire(), context: $context)
             );
         } elseif ($reply->isAnonymous()) {
-            $responses = $this->getResponsesForReply($reply);
+            $responses = $this->getResponsesForReply(reply: $reply);
         }
 
         $iterator = $responses->getIterator();
-        $responsesArray = iterator_to_array($iterator);
+        $responsesArray = iterator_to_array(iterator: $iterator);
 
-        usort($responsesArray, fn ($a, $b) => $a->getQuestion()->getPosition() - $b->getQuestion()->getPosition());
+        usort(array: $responsesArray, callback: fn ($a, $b) => $a->getQuestion()->getPosition() - $b->getQuestion()->getPosition());
 
         return $responsesArray;
     }

@@ -111,8 +111,8 @@ class Context implements EntityInterface, \Stringable
      */
     public function prePersist(): void
     {
-        $this->setCreatedAt(new \DateTime());
-        $this->setUpdatedAt(new \DateTime());
+        $this->setCreatedAt(createdAt: new \DateTime());
+        $this->setUpdatedAt(updatedAt: new \DateTime());
     }
 
     /**
@@ -120,6 +120,6 @@ class Context implements EntityInterface, \Stringable
      */
     public function preUpdate(): void
     {
-        $this->setUpdatedAt(new \DateTime());
+        $this->setUpdatedAt(updatedAt: new \DateTime());
     }
 }

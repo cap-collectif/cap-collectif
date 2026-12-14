@@ -16,24 +16,24 @@ class ContactFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('translations', TranslationCollectionType::class, [
+            ->add(child: 'translations', type: TranslationCollectionType::class, options: [
                 'fields' => ['id', 'title', 'body', 'confidentiality', 'locale'],
             ])
-            ->add('interlocutor', TextType::class, [
+            ->add(child: 'interlocutor', type: TextType::class, options: [
                 'label' => 'contact.form.interlocutor',
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
-                'constraints' => [new NotBlank(['message' => 'contact.no_interlocutor'])],
+                'constraints' => [new NotBlank(options: ['message' => 'contact.no_interlocutor'])],
             ])
-            ->add('title', TextType::class, [
+            ->add(child: 'title', type: TextType::class, options: [
                 'label' => 'contact.form.title',
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
-                'constraints' => [new NotBlank(['message' => 'contact.title'])],
+                'constraints' => [new NotBlank(options: ['message' => 'contact.title'])],
             ])
-            ->add('email', EmailType::class, [
+            ->add(child: 'email', type: EmailType::class, options: [
                 'label' => 'global.email',
                 'required' => true,
                 'help' => 'global.email.format',
@@ -44,14 +44,14 @@ class ContactFormType extends AbstractType
                     'aria-describedby' => 'email-error email-help',
                 ],
                 'constraints' => [
-                    new NotBlank(['message' => 'contact.no_email']),
-                    new Email([
+                    new NotBlank(options: ['message' => 'contact.no_email']),
+                    new Email(options: [
                         'message' => 'global.constraints.email.invalid',
                         'payload' => ['id' => 'email-error'],
                     ]),
                 ],
             ])
-            ->add('body', TextType::class, [
+            ->add(child: 'body', type: TextType::class, options: [
                 'label' => 'contact.form.body',
                 'required' => true,
                 'purify_html' => true,
@@ -60,10 +60,10 @@ class ContactFormType extends AbstractType
                     'rows' => '10',
                     'cols' => '30',
                 ],
-                'constraints' => [new NotBlank(['message' => 'contact.no_body'])],
+                'constraints' => [new NotBlank(options: ['message' => 'contact.no_body'])],
             ])
-            ->add('bodyUsingJoditWysiwyg')
-            ->add('confidentiality', TextType::class, [
+            ->add(child: 'bodyUsingJoditWysiwyg')
+            ->add(child: 'confidentiality', type: TextType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
@@ -71,15 +71,15 @@ class ContactFormType extends AbstractType
                     'rows' => '10',
                     'cols' => '30',
                 ],
-                'constraints' => [new NotBlank(['message' => 'contact.no_body'])],
+                'constraints' => [new NotBlank(options: ['message' => 'contact.no_body'])],
             ])
-            ->add('confidentialityUsingJoditWysiwyg')
+            ->add(child: 'confidentialityUsingJoditWysiwyg')
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => ContactForm::class,
             'translation_domain' => 'CapcoAppBundle',
             'csrf_protection' => false,

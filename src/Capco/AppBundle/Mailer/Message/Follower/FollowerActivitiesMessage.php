@@ -18,12 +18,12 @@ final class FollowerActivitiesMessage extends AbstractExternalMessage
             'username' => $activity->getUsername(),
             'siteName' => $params['siteName'],
             'timezone' => $params['sendAt']->getTimezone(),
-            'baseUrl' => rtrim((string) $params['baseURL'], '/'),
+            'baseUrl' => rtrim(string: (string) $params['baseURL'], characters: '/'),
             'urlManagingFollowings' => $activity->getUrlManagingFollowings(),
         ] + FollowerActivitiesDigest::build(
-            $activity->getUserProjects(),
-            $params['primaryColor'] ?? null,
-            $params['primaryTextColor'] ?? null
+            userProjects: $activity->getUserProjects(),
+            primaryColor: $params['primaryColor'] ?? null,
+            primaryTextColor: $params['primaryTextColor'] ?? null
         );
     }
 

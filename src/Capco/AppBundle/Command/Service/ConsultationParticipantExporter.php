@@ -26,7 +26,7 @@ class ConsultationParticipantExporter extends ParticipantExporter
     ) {
         $this->serializer = $this->initializeSerializer();
 
-        parent::__construct($entityManager, $this->serializer, $fileSystem);
+        parent::__construct(entityManager: $entityManager, serializer: $this->serializer, fileSystem: $fileSystem);
     }
 
     /**
@@ -38,19 +38,19 @@ class ConsultationParticipantExporter extends ParticipantExporter
         array $paths,
         ?string $delimiter = null
     ): void {
-        $this->setDelimiter($delimiter);
+        $this->setDelimiter(delimiter: $delimiter);
 
-        if ($this->shouldExport($paths, $participantsIds)) {
-            $participants = $this->userRepository->findBy(['id' => $participantsIds]);
-            $this->exportParticipantsInBatches($participants, $paths);
+        if ($this->shouldExport(paths: $paths, participantsIds: $participantsIds)) {
+            $participants = $this->userRepository->findBy(criteria: ['id' => $participantsIds]);
+            $this->exportParticipantsInBatches(participants: $participants, paths: $paths);
         }
     }
 
     private function initializeSerializer(): SerializerInterface
     {
         return new Serializer(
-            [$this->participantNormalizer],
-            [new CsvEncoder()]
+            normalizers: [$this->participantNormalizer],
+            encoders: [new CsvEncoder()]
         );
     }
 
@@ -64,11 +64,11 @@ class ConsultationParticipantExporter extends ParticipantExporter
     ): void {
         $withHeader = true;
 
-        foreach (array_chunk($participants, self::BATCH_SIZE) as $participantsChunk) {
+        foreach (array_chunk(array: $participants, length: self::BATCH_SIZE) as $participantsChunk) {
             $this->exportParticipants(
-                $participantsChunk,
-                $paths,
-                $withHeader
+                participants: $participantsChunk,
+                paths: $paths,
+                withHeaders: $withHeader
             );
             $withHeader = false;
         }
@@ -80,17 +80,17 @@ class ConsultationParticipantExporter extends ParticipantExporter
      */
     private function shouldExport(array $paths, array $participantsIds): bool
     {
-        if (!$this->participantNormalizer->hasUsageNameHeaders($paths[ExportVariantsEnum::SIMPLIFIED->value], $this->delimiter)
-            || !$this->participantNormalizer->hasUsageNameHeaders($paths[ExportVariantsEnum::FULL->value], $this->delimiter)) {
+        if (!$this->participantNormalizer->hasUsageNameHeaders(path: $paths[ExportVariantsEnum::SIMPLIFIED->value], delimiter: $this->delimiter)
+            || !$this->participantNormalizer->hasUsageNameHeaders(path: $paths[ExportVariantsEnum::FULL->value], delimiter: $this->delimiter)) {
             return true;
         }
 
-        $oldestUpdateDate = $this->getOldestUpdateDate($paths);
+        $oldestUpdateDate = $this->getOldestUpdateDate(paths: $paths);
 
         try {
-            return $this->userRepository->hasNewParticipantsForAConsultation($participantsIds, $oldestUpdateDate);
+            return $this->userRepository->hasNewParticipantsForAConsultation(participantsIds: $participantsIds, mostRecentFileModificationDate: $oldestUpdateDate);
         } catch (\Exception $e) {
-            $this->logger->error($e->getMessage());
+            $this->logger->error(message: $e->getMessage());
 
             return false;
         }

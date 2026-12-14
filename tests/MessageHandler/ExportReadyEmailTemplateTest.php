@@ -32,34 +32,34 @@ class ExportReadyEmailTemplateTest extends MailerSnapshotCommandTestCase
     {
         $capture = new EmailCaptureListener();
         $dispatcher = new EventDispatcher();
-        $dispatcher->addListener(MessageEvent::class, $capture->onMessage(...));
+        $dispatcher->addListener(eventName: MessageEvent::class, listener: $capture->onMessage(...));
         $container = self::getContainer();
-        $twig = $container->get(Environment::class);
+        $twig = $container->get(id: Environment::class);
         self::assertInstanceOf(Environment::class, $twig);
-        $translator = $container->get(TranslatorInterface::class);
+        $translator = $container->get(id: TranslatorInterface::class);
         self::assertInstanceOf(TranslatorInterface::class, $translator);
-        $siteParameterResolver = $container->get(SiteParameterResolver::class);
+        $siteParameterResolver = $container->get(id: SiteParameterResolver::class);
         self::assertInstanceOf(SiteParameterResolver::class, $siteParameterResolver);
-        $senderEmailResolver = $container->get(SenderEmailResolver::class);
+        $senderEmailResolver = $container->get(id: SenderEmailResolver::class);
         self::assertInstanceOf(SenderEmailResolver::class, $senderEmailResolver);
-        $router = $container->get(RouterInterface::class);
+        $router = $container->get(id: RouterInterface::class);
         self::assertInstanceOf(RouterInterface::class, $router);
         $handler = new ExportReadyEmailMessageHandler(
-            new Mailer(new NullTransport($dispatcher)),
-            $twig,
-            $translator,
-            $siteParameterResolver,
-            $senderEmailResolver,
-            $router,
-            $this->createStub(LoggerInterface::class)
+            mailer: new Mailer(transport: new NullTransport(dispatcher: $dispatcher)),
+            twig: $twig,
+            translator: $translator,
+            siteParameterResolver: $siteParameterResolver,
+            senderEmailResolver: $senderEmailResolver,
+            router: $router,
+            logger: $this->createStub(LoggerInterface::class)
         );
 
-        $handler(new ExportReadyEmailMessage(
-            'export-recipient@example.com',
-            'https://capco.dev/download/export.csv?token=known-token',
-            'Ada',
-            'fr-FR',
-            'export.csv'
+        $handler(message: new ExportReadyEmailMessage(
+            userEmail: 'export-recipient@example.com',
+            downloadUrl: 'https://capco.dev/download/export.csv?token=known-token',
+            username: 'Ada',
+            userLocale: 'fr-FR',
+            fileName: 'export.csv'
         ));
 
         self::assertCount(1, $capture->messages);

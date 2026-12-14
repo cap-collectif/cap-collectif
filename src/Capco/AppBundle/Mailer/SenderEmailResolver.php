@@ -24,7 +24,7 @@ class SenderEmailResolver
         }
 
         if (null === $senderEmail) {
-            throw new \Exception(self::ERROR_NO_CONF);
+            throw new \Exception(message: self::ERROR_NO_CONF);
         }
 
         return $senderEmail;
@@ -39,6 +39,6 @@ class SenderEmailResolver
 
     private function getFromParameters(): ?string
     {
-        return $this->siteParams->getValue(self::GLOBAL_PARAMETER);
+        return $this->siteParams->getValue(key: self::GLOBAL_PARAMETER);
     }
 }

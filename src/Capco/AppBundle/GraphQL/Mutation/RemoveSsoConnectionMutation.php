@@ -36,7 +36,7 @@ class RemoveSsoConnectionMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer, RequestStack $requests): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
         $service = AvailableSso::SsoList[$values['service']];
         $setter = 'set' . $service;
@@ -47,68 +47,68 @@ class RemoveSsoConnectionMutation implements MutationInterface
         $viewer->{$setterToken}(null);
 
         if (isset($values['plainPassword']) && !$viewer->getPassword()) {
-            $form = $this->formFactory->create(CreatePasswordFormType::class, null, [
+            $form = $this->formFactory->create(type: CreatePasswordFormType::class, data: null, options: [
                 'csrf_protection' => false,
             ]);
             $form->submit(
-                [
+                submittedData: [
                     'plainPassword' => $values['plainPassword'],
                 ],
-                false
+                clearMissing: false
             );
             if (!$form->isValid()) {
-                $this->logger->error(__METHOD__ . ' : ' . (string) $form->getErrors(true, false));
+                $this->logger->error(message: __METHOD__ . ' : ' . (string) $form->getErrors(deep: true, flatten: false));
 
                 return ['viewer' => $viewer, 'error' => 'user.password.not_valid'];
             }
 
-            $this->logger->debug(__METHOD__ . ' : ' . (string) $form->isValid());
-            $viewer->setPlainPassword($values['plainPassword']);
+            $this->logger->debug(message: __METHOD__ . ' : ' . (string) $form->isValid());
+            $viewer->setPlainPassword(plainPassword: $values['plainPassword']);
             $this->publisher->publish(
-                'user.password',
-                new Message(
-                    json_encode([
+                messageType: 'user.password',
+                message: new Message(
+                    body: json_encode(value: [
                         'userId' => $viewer->getId(),
                     ])
                 )
             );
 
             if (AvailableSso::FRANCE_CONNECT === $values['service']) {
-                $this->accountConfirmationSender->sendIfNeeded($viewer);
+                $this->accountConfirmationSender->sendIfNeeded(user: $viewer);
             }
         }
 
         $request = $requests->getCurrentRequest();
         $redirectUrl = null;
         if (AvailableSso::FRANCE_CONNECT === $values['service']) {
-            $viewer->setFirstname(null);
-            $viewer->setLastname(null);
-            $viewer->setAddress(null);
-            $viewer->setAddress2(null);
-            $viewer->setCity(null);
-            $viewer->setZipCode(null);
-            $viewer->setBirthPlace(null);
-            $viewer->setDateOfBirth(null);
-            $viewer->setGender(null);
+            $viewer->setFirstname(firstname: null);
+            $viewer->setLastname(lastname: null);
+            $viewer->setAddress(address: null);
+            $viewer->setAddress2(address2: null);
+            $viewer->setCity(city: null);
+            $viewer->setZipCode(zipCode: null);
+            $viewer->setBirthPlace(birthPlace: null);
+            $viewer->setDateOfBirth(dateOfBirth: null);
+            $viewer->setGender(gender: null);
             if ($request) {
                 $redirectUrl = $this->router->generate(
-                    'capco_profile_edit',
-                    [],
-                    RouterInterface::ABSOLUTE_URL
+                    name: 'capco_profile_edit',
+                    parameters: [],
+                    referenceType: RouterInterface::ABSOLUTE_URL
                 ) . '#account';
 
                 if ($viewer->getFranceConnectIdToken()) {
-                    FranceConnectLogoutHandler::storeAfterLogoutRedirectUrl($request, $redirectUrl);
+                    FranceConnectLogoutHandler::storeAfterLogoutRedirectUrl(request: $request, redirectUrl: $redirectUrl);
                     $redirectUrl = $this->franceConnectLogoutHandler->getLogoutUrl(
-                        $viewer,
-                        null,
-                        $request
+                        user: $viewer,
+                        postLogoutRedirectUrl: null,
+                        request: $request
                     );
                 }
 
-                FranceConnectLogoutHandler::clearFranceConnectSession($request);
+                FranceConnectLogoutHandler::clearFranceConnectSession(request: $request);
             }
-            $viewer->setFranceConnectIdToken(null);
+            $viewer->setFranceConnectIdToken(franceConnectIdToken: null);
         }
 
         $this->em->flush();

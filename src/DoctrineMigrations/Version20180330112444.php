@@ -15,47 +15,47 @@ class Version20180330112444 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE user_following_proposal ADD notified_of VARCHAR(255) NOT NULL');
-        $this->addSql('ALTER TABLE selection ADD created_at DATETIME NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE user_following_proposal ADD notified_of VARCHAR(255) NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE selection ADD created_at DATETIME NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE selection DROP created_at');
-        $this->addSql('ALTER TABLE user_following_proposal DROP notified_of');
+        $this->addSql(sql: 'ALTER TABLE selection DROP created_at');
+        $this->addSql(sql: 'ALTER TABLE user_following_proposal DROP notified_of');
     }
 
     public function postUp(Schema $schema): void
     {
         $followers = $this->connection->fetchAllAssociative(
-            'SELECT id from user_following_proposal'
+            query: 'SELECT id from user_following_proposal'
         );
         foreach ($followers as $follower) {
             $this->connection->update(
-                'user_following_proposal',
-                ['notified_of' => FollowerNotifiedOfInterface::ALL],
-                ['id' => $follower['id']]
+                table: 'user_following_proposal',
+                data: ['notified_of' => FollowerNotifiedOfInterface::ALL],
+                criteria: ['id' => $follower['id']]
             );
         }
 
         $proposals = $this->connection->fetchAllAssociative(
-            'SELECT id, created_at, author_id from proposal'
+            query: 'SELECT id, created_at, author_id from proposal'
         );
         foreach ($proposals as $proposal) {
             $this->connection->update(
-                'user_following_proposal',
-                ['notified_of' => FollowerNotifiedOfInterface::ALL],
-                ['user_id' => $proposal['author_id'], 'proposal_id' => $proposal['id']]
+                table: 'user_following_proposal',
+                data: ['notified_of' => FollowerNotifiedOfInterface::ALL],
+                criteria: ['user_id' => $proposal['author_id'], 'proposal_id' => $proposal['id']]
             );
         }
     }

@@ -20,12 +20,12 @@ final class Version20220118155833 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE official_response ADD body_using_jodit_wysiwyg TINYINT(1) DEFAULT \'0\' NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE official_response ADD body_using_jodit_wysiwyg TINYINT(1) DEFAULT \'0\' NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE official_response DROP body_using_jodit_wysiwyg');
+        $this->addSql(sql: 'ALTER TABLE official_response DROP body_using_jodit_wysiwyg');
     }
 }

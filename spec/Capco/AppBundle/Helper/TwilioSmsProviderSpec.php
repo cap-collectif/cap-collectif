@@ -28,7 +28,7 @@ class TwilioSmsProviderSpec extends ObjectBehavior
     {
         $response = ['statusCode' => 201];
         $twilioClient
-            ->sendVerificationCode($this->phone)
+            ->sendVerificationCode(phone: $this->phone)
             ->shouldBeCalledOnce()
             ->willReturn($response)
         ;
@@ -43,7 +43,7 @@ class TwilioSmsProviderSpec extends ObjectBehavior
             'data' => ['code' => TwilioClient::ERRORS['LANDLINE_NUMBER_NOT_SUPPORTED']],
         ];
         $twilioClient
-            ->sendVerificationCode($this->phone)
+            ->sendVerificationCode(phone: $this->phone)
             ->shouldBeCalledOnce()
             ->willReturn($response)
         ;
@@ -60,7 +60,7 @@ class TwilioSmsProviderSpec extends ObjectBehavior
             'data' => ['code' => TwilioClient::ERRORS['INVALID_PARAMETER']],
         ];
         $twilioClient
-            ->sendVerificationCode($this->phone)
+            ->sendVerificationCode(phone: $this->phone)
             ->shouldBeCalledOnce()
             ->willReturn($response)
         ;
@@ -72,7 +72,7 @@ class TwilioSmsProviderSpec extends ObjectBehavior
     {
         $response = ['statusCode' => 500];
         $twilioClient
-            ->sendVerificationCode($this->phone)
+            ->sendVerificationCode(phone: $this->phone)
             ->shouldBeCalledOnce()
             ->willReturn($response)
         ;
@@ -84,7 +84,7 @@ class TwilioSmsProviderSpec extends ObjectBehavior
     {
         $response = ['statusCode' => 200, 'data' => ['status' => 'accepted']];
         $twilioClient
-            ->checkVerificationCode($this->phone, $this->code)
+            ->checkVerificationCode(phone: $this->phone, code: $this->code)
             ->shouldBeCalledOnce()
             ->willReturn($response)
         ;
@@ -95,7 +95,7 @@ class TwilioSmsProviderSpec extends ObjectBehavior
     {
         $response = ['statusCode' => 404, 'data' => ['code' => TwilioClient::ERRORS['NOT_FOUND']]];
         $twilioClient
-            ->checkVerificationCode($this->phone, $this->code)
+            ->checkVerificationCode(phone: $this->phone, code: $this->code)
             ->shouldBeCalledOnce()
             ->willReturn($response)
         ;
@@ -106,7 +106,7 @@ class TwilioSmsProviderSpec extends ObjectBehavior
     {
         $response = ['statusCode' => 200, 'data' => ['status' => 'pending']];
         $twilioClient
-            ->checkVerificationCode($this->phone, $this->code)
+            ->checkVerificationCode(phone: $this->phone, code: $this->code)
             ->shouldBeCalledOnce()
             ->willReturn($response)
         ;

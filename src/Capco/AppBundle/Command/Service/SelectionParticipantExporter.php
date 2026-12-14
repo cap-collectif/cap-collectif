@@ -25,7 +25,7 @@ class SelectionParticipantExporter extends ParticipantExporter
     ) {
         $this->serializer = $this->initializeSerializer();
 
-        parent::__construct($entityManager, $this->serializer, $fileSystem);
+        parent::__construct(entityManager: $entityManager, serializer: $this->serializer, fileSystem: $fileSystem);
     }
 
     /**
@@ -38,20 +38,20 @@ class SelectionParticipantExporter extends ParticipantExporter
         bool $withHeaders,
         bool $append
     ): void {
-        $this->setDelimiter($delimiter);
+        $this->setDelimiter(delimiter: $delimiter);
 
-        $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->participantsFilePathResolver->getSimplifiedExportPath($selectionStep);
-        $paths[ExportVariantsEnum::FULL->value] = $this->participantsFilePathResolver->getFullExportPath($selectionStep);
+        $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->participantsFilePathResolver->getSimplifiedExportPath(step: $selectionStep);
+        $paths[ExportVariantsEnum::FULL->value] = $this->participantsFilePathResolver->getFullExportPath(step: $selectionStep);
 
-        $this->setStep($selectionStep);
-        $this->exportParticipants($participants, $paths, $withHeaders, $append);
+        $this->setStep(step: $selectionStep);
+        $this->exportParticipants(participants: $participants, paths: $paths, withHeaders: $withHeaders, append: $append);
     }
 
     private function initializeSerializer(): Serializer
     {
         return new Serializer(
-            [$this->participantNormalizer],
-            [new CsvEncoder()]
+            normalizers: [$this->participantNormalizer],
+            encoders: [new CsvEncoder()]
         );
     }
 }

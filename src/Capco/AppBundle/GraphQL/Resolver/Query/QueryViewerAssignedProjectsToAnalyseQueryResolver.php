@@ -19,8 +19,8 @@ class QueryViewerAssignedProjectsToAnalyseQueryResolver implements QueryInterfac
 
     public function __invoke(Argument $args, $viewer): array
     {
-        $this->preventNullableViewer($viewer);
+        $this->preventNullableViewer(viewer: $viewer);
 
-        return $this->projectRepository->getAssignedProjects($viewer);
+        return $this->projectRepository->getAssignedProjects(user: $viewer);
     }
 }

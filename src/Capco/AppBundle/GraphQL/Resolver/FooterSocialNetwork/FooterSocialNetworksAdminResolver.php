@@ -18,15 +18,15 @@ class FooterSocialNetworksAdminResolver implements QueryInterface
     {
         $totalCount = $this->footerSocialNetworkRepository->countAll();
         $paginator = new Paginator(
-            fn (?int $offset = null, ?int $limit = null) => $this->footerSocialNetworkRepository->getWithPagination(
-                $offset,
-                $limit
+            fetcher: fn (?int $offset = null, ?int $limit = null) => $this->footerSocialNetworkRepository->getWithPagination(
+                offset: $offset,
+                limit: $limit
             )
         );
 
-        $connection = $paginator->auto($args, $totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
         if (!$connection instanceof Connection) {
-            throw new \RuntimeException('Unexpected Promise result while resolving footer social networks.');
+            throw new \RuntimeException(message: 'Unexpected Promise result while resolving footer social networks.');
         }
 
         return $connection;

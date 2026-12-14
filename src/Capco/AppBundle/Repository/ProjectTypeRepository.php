@@ -13,11 +13,11 @@ class ProjectTypeRepository extends EntityRepository
 
     public function findAll()
     {
-        return $this->createQueryBuilder('p')
-            ->orderBy('p.slug', 'ASC')
+        return $this->createQueryBuilder(alias: 'p')
+            ->orderBy(sort: 'p.slug', order: 'ASC')
             ->getQuery()
-            ->useQueryCache(true)
-            ->enableResultCache(60, self::findAllCacheKey())
+            ->useQueryCache(bool: true)
+            ->enableResultCache(lifetime: 60, resultCacheId: self::findAllCacheKey())
             ->getArrayResult()
         ;
     }

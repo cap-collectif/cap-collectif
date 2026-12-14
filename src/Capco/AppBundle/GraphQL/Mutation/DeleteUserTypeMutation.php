@@ -28,11 +28,11 @@ class DeleteUserTypeMutation implements MutationInterface
      */
     public function __invoke(string $globalId, User $viewer): array
     {
-        $userType = $this->globalIdResolver->resolve($globalId, $viewer);
+        $userType = $this->globalIdResolver->resolve(uuidOrGlobalId: $globalId, userOrAnon: $viewer);
         if (null === $userType) {
-            throw new UserError(sprintf('Unknown userType with globalID: %s', $globalId));
+            throw new UserError(message: sprintf('Unknown userType with globalID: %s', $globalId));
         }
-        $this->userTypeRepository->remove($userType);
+        $this->userTypeRepository->remove(entity: $userType);
 
         return ['deletedUserTypeId' => $globalId];
     }

@@ -17,8 +17,8 @@ class DebateViewerHasArgumentResolver implements QueryInterface
 
     public function __invoke(Debate $debate, $viewer): bool
     {
-        $this->preventNullableViewer($viewer);
+        $this->preventNullableViewer(viewer: $viewer);
 
-        return 0 < $this->repository->countByDebateAndUser($debate, $viewer);
+        return 0 < $this->repository->countByDebateAndUser(debate: $debate, user: $viewer);
     }
 }

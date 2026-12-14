@@ -33,15 +33,15 @@ class ExportReadyEmailMessageHandler
     public function __invoke(ExportReadyEmailMessage $message): void
     {
         $locale = $message->getUserLocale() ?: $this->translator->getLocale();
-        $siteName = $this->siteParameterResolver->getValue('global.site.fullname');
-        $baseUrl = $this->router->generate('app_homepage', ['_locale' => $locale], RouterInterface::ABSOLUTE_URL);
-        $downloadUrl = $this->addEmailSourceToDownloadUrl($message->getDownloadUrl());
+        $siteName = $this->siteParameterResolver->getValue(key: 'global.site.fullname');
+        $baseUrl = $this->router->generate(name: 'app_homepage', parameters: ['_locale' => $locale], referenceType: RouterInterface::ABSOLUTE_URL);
+        $downloadUrl = $this->addEmailSourceToDownloadUrl(downloadUrl: $message->getDownloadUrl());
 
-        $subject = $this->translator->trans('export.email.subject', [
+        $subject = $this->translator->trans(id: 'export.email.subject', parameters: [
             'platformName' => $siteName,
-        ], 'CapcoAppBundle', $locale);
+        ], domain: 'CapcoAppBundle', locale: $locale);
 
-        $htmlContent = $this->twig->render('@CapcoMail/exportReadyEmail.html.twig', [
+        $htmlContent = $this->twig->render(name: '@CapcoMail/exportReadyEmail.html.twig', context: [
             'downloadUrl' => $downloadUrl,
             'fileName' => $message->getFileName(),
             'siteName' => $siteName,
@@ -52,16 +52,16 @@ class ExportReadyEmailMessageHandler
 
         $senderEmail = ($this->senderEmailResolver)();
         $email = (new Email())
-            ->subject($subject)
-            ->from(new Address($senderEmail, (string) $siteName))
-            ->to(new Address($message->getUserEmail(), $message->getUserEmail()))
-            ->html($htmlContent)
+            ->subject(subject: $subject)
+            ->from(new Address(address: $senderEmail, name: (string) $siteName))
+            ->to(new Address(address: $message->getUserEmail(), name: $message->getUserEmail()))
+            ->html(body: $htmlContent)
         ;
 
         try {
-            $this->mailer->send($email);
+            $this->mailer->send(message: $email);
         } catch (TransportExceptionInterface $exception) {
-            $this->logger->warning('Export ready email failed for recipients', [
+            $this->logger->warning(message: 'Export ready email failed for recipients', context: [
                 'recipients' => [$message->getUserEmail()],
                 'exception' => $exception,
             ]);
@@ -72,10 +72,10 @@ class ExportReadyEmailMessageHandler
 
     private function addEmailSourceToDownloadUrl(string $downloadUrl): string
     {
-        $uri = new Uri($downloadUrl);
-        $query = Query::parse($uri->getQuery());
+        $uri = new Uri(uri: $downloadUrl);
+        $query = Query::parse(str: $uri->getQuery());
         $query['fromEmail'] = 'true';
 
-        return (string) $uri->withQuery(Query::build($query));
+        return (string) $uri->withQuery(query: Query::build(params: $query));
     }
 }

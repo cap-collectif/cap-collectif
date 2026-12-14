@@ -115,7 +115,7 @@ class Reply implements EntityInterface, Publishable, DraftableInterface, Contrib
 
     public function setResponseOn(AbstractResponse $response)
     {
-        $response->setReply($this);
+        $response->setReply(reply: $this);
     }
 
     public function getStatus(): ?string
@@ -158,14 +158,14 @@ class Reply implements EntityInterface, Publishable, DraftableInterface, Contrib
     public function setContributor(ContributorInterface $contributor): self
     {
         if ($contributor instanceof User) {
-            $this->setParticipant(null);
-            $this->setAuthor($contributor);
+            $this->setParticipant(participant: null);
+            $this->setAuthor(author: $contributor);
 
             return $this;
         }
         if ($contributor instanceof Participant) {
-            $this->setParticipant($contributor);
-            $this->setAuthor(null);
+            $this->setParticipant(participant: $contributor);
+            $this->setAuthor(author: null);
 
             return $this;
         }

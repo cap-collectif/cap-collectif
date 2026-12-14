@@ -18,8 +18,8 @@ final class Version20220125142127 extends AbstractMigration implements Container
 
     public function setContainer(?ContainerInterface $container = null)
     {
-        $this->manager = $container->get(Manager::class);
-        $this->em = $container->get('doctrine')->getManager();
+        $this->manager = $container->get(id: Manager::class);
+        $this->em = $container->get(id: 'doctrine')->getManager();
     }
 
     public function getDescription(): string
@@ -30,14 +30,14 @@ final class Version20220125142127 extends AbstractMigration implements Container
     public function up(Schema $schema): void
     {
         $this->addSql(
-            'ALTER TABLE sso_configuration ADD cas_version INT DEFAULT NULL, ADD cas_server_url LONGTEXT DEFAULT NULL, ADD cas_certificate_file LONGTEXT DEFAULT NULL'
+            sql: 'ALTER TABLE sso_configuration ADD cas_version INT DEFAULT NULL, ADD cas_server_url LONGTEXT DEFAULT NULL, ADD cas_certificate_file LONGTEXT DEFAULT NULL'
         );
     }
 
     public function down(Schema $schema): void
     {
         $this->addSql(
-            'ALTER TABLE sso_configuration DROP cas_version, DROP cas_server_url, DROP cas_certificate_file'
+            sql: 'ALTER TABLE sso_configuration DROP cas_version, DROP cas_server_url, DROP cas_certificate_file'
         );
     }
 }

@@ -21,35 +21,39 @@ class FormattedValueResponseTypeResolver implements QueryInterface
             return null;
         }
 
-        if (\is_string($response->getValue())) {
+        if (\is_string(value: $response->getValue())) {
             $question = $response->getQuestion();
             if (
                 $question
                 && AbstractQuestion::QUESTION_TYPE_MAJORITY_DECISION === $question->getType()
             ) {
                 return Text::htmlToString(
-                    $this->translator->trans(
-                        MajorityVoteTypeEnum::toI18nKey($response->getValue()),
-                        [],
-                        'CapcoAppBundle'
+                    str: $this->translator->trans(
+                        id: MajorityVoteTypeEnum::toI18nKey(value: $response->getValue()),
+                        parameters: [],
+                        domain: 'CapcoAppBundle'
                     )
                 );
             }
 
             if ($question && AbstractQuestion::QUESTION_TYPE_EDITOR === $question->getType()) {
-                return Text::htmlToCsvText($response->getValue());
+                return Text::htmlToCsvText(str: $response->getValue());
             }
 
-            return Text::htmlToString($response->getValue());
+            return Text::htmlToString(str: $response->getValue());
         }
 
         $value = $response->getValue();
         $filtered = array_filter(
-            array_merge($value['labels'] ?? [], [$value['other'] ?? []]),
-            fn ($label) => $label
+            array: array_merge($value['labels'] ?? [], [$value['other'] ?? []]),
+            callback: fn ($label) => $label
         );
-        $labels = array_map(fn ($label) => Text::htmlToString($label), $filtered);
+        $labels = [];
 
-        return implode(', ', $labels);
+        foreach ($filtered as $key => $label2) {
+            $labels[$key] = Text::htmlToString(str: $label2);
+        }
+
+        return implode(separator: ', ', array: $labels);
     }
 }

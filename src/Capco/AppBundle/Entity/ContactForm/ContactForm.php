@@ -51,24 +51,24 @@ class ContactForm implements EntityInterface, TranslatableInterface
 
     public function getTitle(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getTitle();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getTitle();
     }
 
     public function setTitle(string $title): self
     {
-        $this->translate(null, false)->setTitle($title);
+        $this->translate(locale: null, fallbackToDefault: false)->setTitle($title);
 
         return $this;
     }
 
     public function getSlug(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getSlug();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getSlug();
     }
 
     public function setSlug(string $slug): self
     {
-        $this->translate(null, false)->setSlug($slug);
+        $this->translate(locale: null, fallbackToDefault: false)->setSlug($slug);
 
         return $this;
     }
@@ -77,24 +77,24 @@ class ContactForm implements EntityInterface, TranslatableInterface
         ?string $locale = null,
         ?bool $fallbackToDefault = false
     ): ?string {
-        return $this->translate($locale, $fallbackToDefault)->getConfidentiality();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getConfidentiality();
     }
 
     public function setConfidentiality(?string $confidentiality): self
     {
-        $this->translate(null, false)->setConfidentiality($confidentiality);
+        $this->translate(locale: null, fallbackToDefault: false)->setConfidentiality($confidentiality);
 
         return $this;
     }
 
     public function getBody(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getBody();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getBody();
     }
 
     public function getBodyText(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getBodyText();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getBodyText();
     }
 
     public function getBodyExcerpt(
@@ -102,7 +102,7 @@ class ContactForm implements EntityInterface, TranslatableInterface
         ?string $locale = null,
         ?bool $fallbackToDefault = false
     ): string {
-        return $this->translate($locale, $fallbackToDefault)->getBodyExcerpt($nb);
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getBodyExcerpt($nb);
     }
 
     public function getBodyTextExcerpt(
@@ -110,12 +110,12 @@ class ContactForm implements EntityInterface, TranslatableInterface
         ?string $locale = null,
         ?bool $fallbackToDefault = false
     ): string {
-        return $this->translate($locale, $fallbackToDefault)->getBodyTextExcerpt($nb);
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getBodyTextExcerpt($nb);
     }
 
     public function setBody(?string $body = null): self
     {
-        $this->translate(null, false)->setBody($body);
+        $this->translate(locale: null, fallbackToDefault: false)->setBody($body);
 
         return $this;
     }

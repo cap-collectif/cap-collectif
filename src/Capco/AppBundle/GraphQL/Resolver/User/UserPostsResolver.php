@@ -22,17 +22,17 @@ class UserPostsResolver implements QueryInterface
     public function __invoke(Author $author, ?Argument $args = null): ConnectionInterface
     {
         if (!$args) {
-            $args = new Argument([
+            $args = new Argument(rawArguments: [
                 'first' => 0,
             ]);
         }
 
-        $affiliations = $args->offsetGet('affiliations') ?? [];
-        $query = $args->offsetGet('query') ?? null;
-        $orderByField = $args->offsetGet('orderBy')['field'] ?? PostOrderField::UPDATED_AT;
-        $orderByDirection = $args->offsetGet('orderBy')['direction'] ?? OrderDirection::DESC;
+        $affiliations = $args->offsetGet(offset: 'affiliations') ?? [];
+        $query = $args->offsetGet(offset: 'query') ?? null;
+        $orderByField = $args->offsetGet(offset: 'orderBy')['field'] ?? PostOrderField::UPDATED_AT;
+        $orderByDirection = $args->offsetGet(offset: 'orderBy')['direction'] ?? OrderDirection::DESC;
 
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $author,
             $affiliations,
             $query,
@@ -41,21 +41,21 @@ class UserPostsResolver implements QueryInterface
         ) {
             try {
                 return $this->postSearch->getUserPostsPaginated(
-                    $author,
-                    $limit,
-                    $affiliations,
-                    $cursor,
-                    $query,
-                    $orderByField,
-                    $orderByDirection
+                    author: $author,
+                    limit: $limit,
+                    affiliations: $affiliations,
+                    cursor: $cursor,
+                    searchQuery: $query,
+                    orderByField: $orderByField,
+                    orderByDirection: $orderByDirection
                 );
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException('Find contributors failed.');
+                throw new \RuntimeException(message: 'Find contributors failed.');
             }
         });
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 }

@@ -31,59 +31,59 @@ class CreateProposalFusionMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $author): array
     {
-        $this->formatInput($input);
-        $proposalIds = array_unique($input->getArrayCopy()['fromProposals']);
-        $title = $input->offsetGet('title');
-        $body = $input->offsetGet('description');
+        $this->formatInput(input: $input);
+        $proposalIds = array_unique(array: $input->getArrayCopy()['fromProposals']);
+        $title = $input->offsetGet(offset: 'title');
+        $body = $input->offsetGet(offset: 'description');
 
-        if (\count($proposalIds) < 2) {
-            throw new UserError('You must specify at least 2 proposals to merge.');
+        if (\count(value: $proposalIds) < 2) {
+            throw new UserError(message: 'You must specify at least 2 proposals to merge.');
         }
 
         $proposalForm = null;
         $proposalUuids = [];
         foreach ($proposalIds as $key => $id) {
-            $child = $this->globalIdResolver->resolve($id, $author);
+            $child = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $author);
             if (!$child) {
-                throw new UserError('Unknown proposal to merge with id: ' . var_export($id, true));
+                throw new UserError(message: 'Unknown proposal to merge with id: ' . var_export(value: $id, return: true));
             }
             $proposalUuids[] = $child->getId();
             if (0 === $key) {
                 $proposalForm = $child->getProposalForm();
             } elseif ($child->getProposalForm() !== $proposalForm) {
-                throw new UserError('All proposals to merge should have the same proposalForm.');
+                throw new UserError(message: 'All proposals to merge should have the same proposalForm.');
             }
         }
 
         $proposal = (new Proposal())
-            ->setAuthor($author)
-            ->setTitle($title)
-            ->setProposalForm($proposalForm)
+            ->setAuthor(author: $author)
+            ->setTitle(title: $title)
+            ->setProposalForm(proposalForm: $proposalForm)
         ;
 
         if ($body) {
-            $proposal->setBody($body);
+            $proposal->setBody(body: $body);
         }
 
-        $form = $this->formFactory->create(ProposalFusionType::class, $proposal, [
+        $form = $this->formFactory->create(type: ProposalFusionType::class, data: $proposal, options: [
             'proposalForm' => $proposalForm,
         ]);
-        $form->submit(['childConnections' => $proposalUuids], false);
+        $form->submit(submittedData: ['childConnections' => $proposalUuids], clearMissing: false);
 
         if (!$form->isValid()) {
-            throw new UserError('Invalid data.');
+            throw new UserError(message: 'Invalid data.');
         }
 
         if (
             $proposalForm->getStep()
             && ($defaultStatus = $proposalForm->getStep()->getDefaultStatus())
         ) {
-            $proposal->setStatus($defaultStatus);
+            $proposal->setStatus(status: $defaultStatus);
         }
 
         $this->em->persist($proposal);
         $this->em->flush();
-        $this->indexer->index(Proposal::class, $proposal);
+        $this->indexer->index(entityFQN: Proposal::class, identifier: $proposal);
         $this->indexer->finishBulk();
 
         return ['proposal' => $proposal];

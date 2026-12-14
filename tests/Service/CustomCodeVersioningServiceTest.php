@@ -36,30 +36,35 @@ class CustomCodeVersioningServiceTest extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
-        $original = self::getContainer()->get('doctrine')->getManager();
-        $this->databaseName = 'custom_code_test_' . bin2hex(random_bytes(6));
+        $original = self::getContainer()->get(id: 'doctrine')->getManager();
+        $this->databaseName = 'custom_code_test_' . bin2hex(string: random_bytes(length: 6));
         $original->getConnection()->getSchemaManager()->createDatabase($this->databaseName);
         $params = $original->getConnection()->getParams();
         unset($params['url']);
         $params['dbname'] = $this->databaseName;
-        $this->entityManager = EntityManager::create($params, $original->getConfiguration(), $original->getEventManager());
+        $this->entityManager = EntityManager::create(connection: $params, config: $original->getConfiguration(), eventManager: $original->getEventManager());
 
         // Use an isolated MySQL schema so concurrent commits cannot touch application data.
-        (new SchemaTool($this->entityManager))->createSchema(array_map(
-            fn (string $class) => $this->entityManager->getClassMetadata($class),
-            [SiteParameter::class, SiteParameterTranslation::class, CustomCodeVersion::class]
-        ));
-        $parameter = (new SiteParameter())->setKeyname('contact.customcode')->setValue(null);
+        $transform = fn (string $class) => $this->entityManager->getClassMetadata(className: $class);
+
+        $mappedValues = [];
+
+        foreach ([SiteParameter::class, SiteParameterTranslation::class, CustomCodeVersion::class] as $key => $class) {
+            $mappedValues[$key] = $transform(class: $class);
+        }
+
+        (new SchemaTool(em: $this->entityManager))->createSchema(classes: $mappedValues);
+        $parameter = (new SiteParameter())->setKeyname(keyname: 'contact.customcode')->setValue(value: null);
         $version = (new CustomCodeVersion())
-            ->setKeyname('contact.customcode')
-            ->setTitle('Initial version')
-            ->setAuthorName('Test')
-            ->setContent('<script>initial</script>')
-            ->setContentHash(CustomCodeVersioningService::hashContent('<script>initial</script>'))
-            ->setType(CustomCodeVersion::TYPE_INITIAL)
+            ->setKeyname(keyname: 'contact.customcode')
+            ->setTitle(title: 'Initial version')
+            ->setAuthorName(authorName: 'Test')
+            ->setContent(content: '<script>initial</script>')
+            ->setContentHash(contentHash: CustomCodeVersioningService::hashContent(content: '<script>initial</script>'))
+            ->setType(type: CustomCodeVersion::TYPE_INITIAL)
         ;
-        $this->entityManager->persist($parameter);
-        $this->entityManager->persist($version);
+        $this->entityManager->persist(entity: $parameter);
+        $this->entityManager->persist(entity: $version);
         $this->entityManager->flush();
         $this->versionId = $version->getId();
         $this->entityManager->clear();
@@ -71,7 +76,7 @@ class CustomCodeVersioningServiceTest extends KernelTestCase
             $this->entityManager->getConnection()->close();
         }
         if (isset($this->databaseName)) {
-            self::getContainer()->get('doctrine')->getConnection()->getSchemaManager()->dropDatabase($this->databaseName);
+            self::getContainer()->get(id: 'doctrine')->getConnection()->getSchemaManager()->dropDatabase($this->databaseName);
         }
 
         parent::tearDown();
@@ -85,29 +90,29 @@ class CustomCodeVersioningServiceTest extends KernelTestCase
      */
     public function testConcurrentWritesRejectAStalePreloadedParameter(string $operation): void
     {
-        $sockets = stream_socket_pair(\STREAM_PF_UNIX, \STREAM_SOCK_STREAM, \STREAM_IPPROTO_IP);
+        $sockets = stream_socket_pair(domain: \STREAM_PF_UNIX, type: \STREAM_SOCK_STREAM, protocol: \STREAM_IPPROTO_IP);
         self::assertNotFalse($sockets);
         foreach ($sockets as $socket) {
-            stream_set_timeout($socket, 15);
+            stream_set_timeout(stream: $socket, seconds: 15);
         }
 
         // No PDO socket may be shared across fork: each process reconnects independently.
         $this->entityManager->getConnection()->close();
-        self::getContainer()->get('doctrine')->getConnection()->close();
+        self::getContainer()->get(id: 'doctrine')->getConnection()->close();
         $pid = pcntl_fork();
         self::assertNotSame(-1, $pid);
         if (0 === $pid) {
-            fclose($sockets[0]);
+            fclose(stream: $sockets[0]);
             $socket = $sockets[1];
 
             try {
-                $this->entityManager->getRepository(SiteParameter::class)->findOneBy(['keyname' => 'contact.customcode']);
-                fwrite($socket, "preloaded\n");
-                if ("write\n" !== fgets($socket)) {
-                    throw new \RuntimeException('Timed out waiting for the first writer.');
+                $this->entityManager->getRepository(SiteParameter::class)->findOneBy(criteria: ['keyname' => 'contact.customcode']);
+                fwrite(stream: $socket, data: "preloaded\n");
+                if ("write\n" !== fgets(stream: $socket)) {
+                    throw new \RuntimeException(message: 'Timed out waiting for the first writer.');
                 }
 
-                $this->entityManager->getConnection()->getConfiguration()->setSQLLogger(new class($socket) implements SQLLogger {
+                $this->entityManager->getConnection()->getConfiguration()->setSQLLogger(logger: new class(socket: $socket) implements SQLLogger {
                     private bool $signaled = false;
 
                     /** @param resource $socket */
@@ -116,55 +121,55 @@ class CustomCodeVersioningServiceTest extends KernelTestCase
                     public function startQuery($sql, ?array $params = null, ?array $types = null): void
                     {
                         // The INSERT branch also makes the test reproduce the original unlocked implementation.
-                        if (!$this->signaled && (str_contains($sql, 'FOR UPDATE') || str_starts_with($sql, 'INSERT INTO custom_code_version'))) {
-                            fwrite($this->socket, "writing\n");
+                        if (!$this->signaled && (str_contains(haystack: $sql, needle: 'FOR UPDATE') || str_starts_with(haystack: $sql, needle: 'INSERT INTO custom_code_version'))) {
+                            fwrite(stream: $this->socket, data: "writing\n");
                             $this->signaled = true;
                         }
                     }
 
                     public function stopQuery(): void {}
                 });
-                $this->writeVersion($this->service(false), $operation, null, '<script>concurrent</script>');
-                fwrite($socket, "SUCCESS\n");
+                $this->writeVersion(service: $this->service(writes: false), operation: $operation, url: null, content: '<script>concurrent</script>');
+                fwrite(stream: $socket, data: "SUCCESS\n");
             } catch (UserError $error) {
-                fwrite($socket, $error->getMessage() . "\n");
+                fwrite(stream: $socket, data: $error->getMessage() . "\n");
             } catch (\Throwable $error) {
-                fwrite($socket, $error::class . ': ' . $error->getMessage() . "\n");
+                fwrite(stream: $socket, data: $error::class . ': ' . $error->getMessage() . "\n");
             }
-            fclose($socket);
+            fclose(stream: $socket);
             $this->entityManager->getConnection()->close();
 
             exit(0);
         }
 
-        fclose($sockets[1]);
+        fclose(stream: $sockets[1]);
         $connection = $this->entityManager->getConnection();
 
         try {
-            self::assertSame("preloaded\n", fgets($sockets[0]));
+            self::assertSame("preloaded\n", fgets(stream: $sockets[0]));
             // Hold the first service call's transaction open until the second writer reaches SQL.
             $connection->beginTransaction();
-            $first = $this->writeVersion($this->service(true), 'commit');
-            fwrite($sockets[0], "write\n");
-            self::assertSame("writing\n", fgets($sockets[0]));
+            $first = $this->writeVersion(service: $this->service(writes: true), operation: 'commit');
+            fwrite(stream: $sockets[0], data: "write\n");
+            self::assertSame("writing\n", fgets(stream: $sockets[0]));
             $connection->commit();
-            self::assertSame("CONFLICT\n", fgets($sockets[0]));
-            pcntl_waitpid($pid, $status);
-            self::assertSame(0, pcntl_wexitstatus($status));
+            self::assertSame("CONFLICT\n", fgets(stream: $sockets[0]));
+            pcntl_waitpid(process_id: $pid, status: $status);
+            self::assertSame(0, pcntl_wexitstatus(status: $status));
             $pid = 0;
 
-            self::assertSame(2, (int) $connection->fetchOne('SELECT COUNT(*) FROM custom_code_version'));
-            self::assertSame('<script>committed</script>', $connection->fetchOne('SELECT value FROM site_parameter'));
-            self::assertSame(CustomCodeVersioningService::hashContent(null), $first->getPreviousContentHash());
+            self::assertSame(2, (int) $connection->fetchOne(query: 'SELECT COUNT(*) FROM custom_code_version'));
+            self::assertSame('<script>committed</script>', $connection->fetchOne(query: 'SELECT value FROM site_parameter'));
+            self::assertSame(CustomCodeVersioningService::hashContent(content: null), $first->getPreviousContentHash());
         } finally {
             if ($connection->isTransactionActive()) {
                 $connection->rollBack();
             }
             if ($pid > 0) {
-                posix_kill($pid, \SIGKILL);
-                pcntl_waitpid($pid, $status);
+                posix_kill(process_id: $pid, signal: \SIGKILL);
+                pcntl_waitpid(process_id: $pid, status: $status);
             }
-            fclose($sockets[0]);
+            fclose(stream: $sockets[0]);
         }
     }
 
@@ -173,17 +178,17 @@ class CustomCodeVersioningServiceTest extends KernelTestCase
      */
     public function testReferenceUrlLengthIsCheckedBeforeWriting(string $operation): void
     {
-        $url = str_pad('https://example.com/', 2048, 'a');
+        $url = str_pad(string: 'https://example.com/', length: 2048, pad_string: 'a');
 
         try {
-            $this->writeVersion($this->service(false), $operation, $url . 'a');
+            $this->writeVersion(service: $this->service(writes: false), operation: $operation, url: $url . 'a');
             self::fail('An oversized URL must be rejected.');
         } catch (UserError $error) {
             self::assertSame(CustomCodeVersioningService::INVALID_REFERENCE_URL, $error->getMessage());
         }
 
-        self::assertSame(1, $this->entityManager->getRepository(CustomCodeVersion::class)->count([]));
-        $version = $this->writeVersion($this->service(true), $operation, '  ' . $url . '  ');
+        self::assertSame(1, $this->entityManager->getRepository(CustomCodeVersion::class)->count(criteria: []));
+        $version = $this->writeVersion(service: $this->service(writes: true), operation: $operation, url: '  ' . $url . '  ');
         self::assertSame($url, $version->getReferenceUrl());
     }
 
@@ -196,10 +201,10 @@ class CustomCodeVersioningServiceTest extends KernelTestCase
 
     public function testAConflictLeavesTheEntityManagerUsable(): void
     {
-        $first = $this->writeVersion($this->service(true), 'commit');
+        $first = $this->writeVersion(service: $this->service(writes: true), operation: 'commit');
 
         try {
-            $this->writeVersion($this->service(false), 'commit', null, '<script>concurrent</script>');
+            $this->writeVersion(service: $this->service(writes: false), operation: 'commit', url: null, content: '<script>concurrent</script>');
             self::fail('A stale hash must be rejected.');
         } catch (UserError $error) {
             self::assertSame(CustomCodeVersioningService::CONFLICT, $error->getMessage());
@@ -207,7 +212,7 @@ class CustomCodeVersioningServiceTest extends KernelTestCase
 
         self::assertTrue($this->entityManager->isOpen());
         self::assertFalse($this->entityManager->getConnection()->isTransactionActive());
-        $next = $this->service(true)->commit('contact.customcode', '<script>next</script>', 'Next', 'Test', null, null, $first->getContentHash());
+        $next = $this->service(writes: true)->commit(keyname: 'contact.customcode', content: '<script>next</script>', title: 'Next', authorName: 'Test', description: null, referenceUrl: null, baseContentHash: $first->getContentHash());
         self::assertSame($first->getContentHash(), $next->getPreviousContentHash());
     }
 
@@ -222,11 +227,11 @@ class CustomCodeVersioningServiceTest extends KernelTestCase
         ;
 
         return new CustomCodeVersioningService(
-            $this->entityManager,
-            new CustomCodeVersionRepository($this->entityManager, $this->entityManager->getClassMetadata(CustomCodeVersion::class)),
-            new SiteParameterRepository($this->entityManager, $this->entityManager->getClassMetadata(SiteParameter::class)),
-            $cache,
-            Validation::createValidator()
+            entityManager: $this->entityManager,
+            customCodeVersionRepository: new CustomCodeVersionRepository(em: $this->entityManager, class: $this->entityManager->getClassMetadata(className: CustomCodeVersion::class)),
+            siteParameterRepository: new SiteParameterRepository(em: $this->entityManager, class: $this->entityManager->getClassMetadata(className: SiteParameter::class)),
+            updateSiteParameterMutation: $cache,
+            validator: Validation::createValidator()
         );
     }
 
@@ -237,9 +242,9 @@ class CustomCodeVersioningServiceTest extends KernelTestCase
         string $content = '<script>committed</script>'
     ): CustomCodeVersion {
         if ('restore' === $operation) {
-            return $service->restore($this->versionId, 'Restore', 'Test', null, $url, CustomCodeVersioningService::hashContent(null));
+            return $service->restore(versionId: $this->versionId, title: 'Restore', authorName: 'Test', description: null, referenceUrl: $url, baseContentHash: CustomCodeVersioningService::hashContent(content: null));
         }
 
-        return $service->commit('contact.customcode', $content, 'Commit', 'Test', null, $url, CustomCodeVersioningService::hashContent(null));
+        return $service->commit(keyname: 'contact.customcode', content: $content, title: 'Commit', authorName: 'Test', description: null, referenceUrl: $url, baseContentHash: CustomCodeVersioningService::hashContent(content: null));
     }
 }

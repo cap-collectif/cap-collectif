@@ -34,18 +34,18 @@ class UpdateSiteParameterMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            self::checkValue($input);
-            $siteParameter = $this->getSiteParameter($input);
-            self::updateSiteParameter($siteParameter, $input);
+            self::checkValue(input: $input);
+            $siteParameter = $this->getSiteParameter(input: $input);
+            self::updateSiteParameter(siteParameter: $siteParameter, input: $input);
             $this->entityManager->flush();
         } catch (UserError $error) {
             return ['errorCode' => $error->getMessage()];
         }
 
-        $this->invalidateCache($siteParameter);
+        $this->invalidateCache(siteParameter: $siteParameter);
 
         return ['siteParameter' => $siteParameter];
     }
@@ -57,31 +57,31 @@ class UpdateSiteParameterMutation implements MutationInterface
         $locale ??= $this->requestStack->getCurrentRequest()->getLocale();
         $keyname = $siteParameter->getKeyname();
 
-        $this->siteParamRuntime->invalidateCache($keyname, $locale);
+        $this->siteParamRuntime->invalidateCache(key: $keyname, locale: $locale);
         $cacheDriver = $this->entityManager->getConfiguration()->getResultCacheImpl();
-        $cacheDriver->delete(SiteParameterRepository::getValuesIfEnabledCacheKey($locale));
-        $cacheDriver->delete(SiteParameterRepository::getValueCacheKey($locale, $keyname));
+        $cacheDriver->delete(id: SiteParameterRepository::getValuesIfEnabledCacheKey(locale: $locale));
+        $cacheDriver->delete(id: SiteParameterRepository::getValueCacheKey(locale: $locale, keyname: $keyname));
 
-        $this->cache->deleteItem(ParametersRuntime::getCacheKey($locale));
-        $this->cache->deleteItem(FooterRuntime::generateFooterLegalCacheKey($locale));
-        $this->cache->deleteItem(FooterRuntime::generateFooterSocialNetworksCacheKey($locale));
+        $this->cache->deleteItem(key: ParametersRuntime::getCacheKey(locale: $locale));
+        $this->cache->deleteItem(key: FooterRuntime::generateFooterLegalCacheKey(locale: $locale));
+        $this->cache->deleteItem(key: FooterRuntime::generateFooterSocialNetworksCacheKey(locale: $locale));
     }
 
     private function getSiteParameter(Argument $input): SiteParameter
     {
-        return $this->repository->findOneByKeyname($input->offsetGet('keyname'));
+        return $this->repository->findOneByKeyname($input->offsetGet(offset: 'keyname'));
     }
 
     private static function updateSiteParameter(SiteParameter $siteParameter, Argument $input): void
     {
-        $siteParameter->setValue($input->offsetGet('value'), $input->offsetGet('locale'));
+        $siteParameter->setValue(value: $input->offsetGet(offset: 'value'), locale: $input->offsetGet(offset: 'locale'));
     }
 
     private static function checkValue(Argument $input): void
     {
-        if (self::KEYNAME_RECEIVE_ADDRESS === $input->offsetGet('keyname')) {
-            if (!filter_var($input->offsetGet('value'), \FILTER_VALIDATE_EMAIL)) {
-                throw new UserError(self::INVALID_VALUE);
+        if (self::KEYNAME_RECEIVE_ADDRESS === $input->offsetGet(offset: 'keyname')) {
+            if (!filter_var(value: $input->offsetGet(offset: 'value'), filter: \FILTER_VALIDATE_EMAIL)) {
+                throw new UserError(message: self::INVALID_VALUE);
             }
         }
     }

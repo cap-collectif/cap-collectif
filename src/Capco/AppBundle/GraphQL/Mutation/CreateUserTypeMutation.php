@@ -26,16 +26,16 @@ class CreateUserTypeMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $data = $input->getArrayCopy();
         $userType = new UserType();
 
-        LocaleUtils::indexTranslations($data);
+        LocaleUtils::indexTranslations(values: $data);
 
-        $form = $this->formFactory->create(UserTypeType::class, $userType);
-        $form->submit($data, false);
+        $form = $this->formFactory->create(type: UserTypeType::class, data: $userType);
+        $form->submit(submittedData: $data, clearMissing: false);
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->persist($userType);

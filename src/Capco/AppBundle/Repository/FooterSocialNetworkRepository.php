@@ -17,16 +17,16 @@ class FooterSocialNetworkRepository extends EntityRepository
 
     public function getEnabled(bool $useCache = true): array
     {
-        $qb = $this->createQueryBuilder('s')
-            ->select('s.title, s.link, s.style')
+        $qb = $this->createQueryBuilder(alias: 's')
+            ->select(select: 's.title, s.link, s.style')
             ->andWhere('s.isEnabled = :enabled')
-            ->addOrderBy('s.position', 'ASC')
-            ->setParameter('enabled', true)
+            ->addOrderBy(sort: 's.position', order: 'ASC')
+            ->setParameter(key: 'enabled', value: true)
         ;
 
-        $query = $qb->getQuery()->useQueryCache(true);
+        $query = $qb->getQuery()->useQueryCache(bool: true);
         if ($useCache) {
-            $query->enableResultCache(60, self::getEnabledCacheKey());
+            $query->enableResultCache(lifetime: 60, resultCacheId: self::getEnabledCacheKey());
         }
 
         return $query->getArrayResult();
@@ -34,8 +34,8 @@ class FooterSocialNetworkRepository extends EntityRepository
 
     public function countAll(): int
     {
-        return (int) $this->createQueryBuilder('s')
-            ->select('COUNT(s.id)')
+        return (int) $this->createQueryBuilder(alias: 's')
+            ->select(select: 'COUNT(s.id)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -43,8 +43,8 @@ class FooterSocialNetworkRepository extends EntityRepository
 
     public function getNextPosition(): int
     {
-        $maxPosition = $this->createQueryBuilder('s')
-            ->select('MAX(s.position)')
+        $maxPosition = $this->createQueryBuilder(alias: 's')
+            ->select(select: 'MAX(s.position)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -57,14 +57,14 @@ class FooterSocialNetworkRepository extends EntityRepository
      */
     public function getWithPagination(?int $offset = null, ?int $limit = null): array
     {
-        $qb = $this->createQueryBuilder('s')->addOrderBy('s.position', 'ASC');
+        $qb = $this->createQueryBuilder(alias: 's')->addOrderBy(sort: 's.position', order: 'ASC');
 
         if (null !== $offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
 
         if (null !== $limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         return $qb->getQuery()->getResult();

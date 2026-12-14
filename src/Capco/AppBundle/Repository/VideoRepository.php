@@ -60,49 +60,49 @@ class VideoRepository extends EntityRepository
     // counting videos rather than joined rows (same approach as GlobalDistrictRepository).
     public function getPaginated(?string $search = null, ?int $offset = null, ?int $limit = null): Paginator
     {
-        $qb = $this->getPaginatedQueryBuilder($search)
-            ->addSelect('a')
-            ->leftJoin('v.author', 'a')
-            ->orderBy('v.position', 'ASC')
-            ->addOrderBy('v.id', 'ASC')
+        $qb = $this->getPaginatedQueryBuilder(search: $search)
+            ->addSelect(select: 'a')
+            ->leftJoin(join: 'v.author', alias: 'a')
+            ->orderBy(sort: 'v.position', order: 'ASC')
+            ->addOrderBy(sort: 'v.id', order: 'ASC')
         ;
 
         if (null !== $offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
 
         if (null !== $limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countAll(?string $search = null): int
     {
-        $qb = $this->getPaginatedQueryBuilder($search)->select('COUNT(DISTINCT v.id)');
+        $qb = $this->getPaginatedQueryBuilder(search: $search)->select(select: 'COUNT(DISTINCT v.id)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     protected function getIsEnabledQueryBuilder()
     {
-        return $this->createQueryBuilder('v')
+        return $this->createQueryBuilder(alias: 'v')
             ->andWhere('v.isEnabled = :isEnabled')
-            ->setParameter('isEnabled', true)
+            ->setParameter(key: 'isEnabled', value: true)
         ;
     }
 
     private function getPaginatedQueryBuilder(?string $search = null): QueryBuilder
     {
-        $qb = $this->createQueryBuilder('v')
-            ->leftJoin('v.translations', 't')
+        $qb = $this->createQueryBuilder(alias: 'v')
+            ->leftJoin(join: 'v.translations', alias: 't')
         ;
 
-        if (null !== $search && '' !== trim($search)) {
+        if (null !== $search && '' !== trim(string: $search)) {
             $qb
                 ->andWhere('t.title LIKE :search')
-                ->setParameter('search', '%' . trim($search) . '%')
+                ->setParameter(key: 'search', value: '%' . trim(string: $search) . '%')
             ;
         }
 

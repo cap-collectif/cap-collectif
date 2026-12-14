@@ -16,12 +16,12 @@ final class Version20181112153852 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE questionnaire ADD type VARCHAR(255) DEFAULT \'QUESTIONNAIRE\' NOT NULL'
+            sql: 'ALTER TABLE questionnaire ADD type VARCHAR(255) DEFAULT \'QUESTIONNAIRE\' NOT NULL'
         );
     }
 
@@ -29,10 +29,10 @@ final class Version20181112153852 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE questionnaire DROP type');
+        $this->addSql(sql: 'ALTER TABLE questionnaire DROP type');
     }
 }

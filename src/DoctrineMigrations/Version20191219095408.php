@@ -23,7 +23,7 @@ final class Version20191219095408 extends AbstractMigration implements Container
     public function setContainer(?ContainerInterface $container = null)
     {
         $this->container = $container;
-        $this->em = $container->get('doctrine')->getManager();
+        $this->em = $container->get(id: 'doctrine')->getManager();
         $this->generator = new UuidGenerator();
     }
 
@@ -31,30 +31,30 @@ final class Version20191219095408 extends AbstractMigration implements Container
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'CREATE TABLE site_parameter_translation (id CHAR(36) NOT NULL COMMENT \'(DC2Type:guid)\', translatable_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\', value LONGTEXT NOT NULL, locale VARCHAR(255) NOT NULL, INDEX IDX_58D8A9E72C2AC5D3 (translatable_id), UNIQUE INDEX site_parameter_translation_unique_translation (translatable_id, locale), PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB'
+            sql: 'CREATE TABLE site_parameter_translation (id CHAR(36) NOT NULL COMMENT \'(DC2Type:guid)\', translatable_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\', value LONGTEXT NOT NULL, locale VARCHAR(255) NOT NULL, INDEX IDX_58D8A9E72C2AC5D3 (translatable_id), UNIQUE INDEX site_parameter_translation_unique_translation (translatable_id, locale), PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB'
         );
         $this->addSql(
-            'ALTER TABLE site_parameter_translation ADD CONSTRAINT FK_58D8A9E72C2AC5D3 FOREIGN KEY (translatable_id) REFERENCES site_parameter (id) ON DELETE CASCADE'
+            sql: 'ALTER TABLE site_parameter_translation ADD CONSTRAINT FK_58D8A9E72C2AC5D3 FOREIGN KEY (translatable_id) REFERENCES site_parameter (id) ON DELETE CASCADE'
         );
-        $this->addSql('ALTER TABLE site_parameter CHANGE value value LONGTEXT DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE site_parameter CHANGE value value LONGTEXT DEFAULT NULL');
     }
 
     public function postUp(Schema $schema): void
     {
         $locale = $this->connection->fetchAssoc(
-            'SELECT * FROM site_parameter WHERE keyname = "global.locale"'
+            sql: 'SELECT * FROM site_parameter WHERE keyname = "global.locale"'
         )['value'];
 
-        $parameters = $this->connection->fetchAllAssociative('SELECT * FROM site_parameter');
+        $parameters = $this->connection->fetchAllAssociative(query: 'SELECT * FROM site_parameter');
         foreach ($parameters as $parameter) {
-            if (!\in_array($parameter['keyname'], SiteParameter::NOT_TRANSLATABLE)) {
+            if (!\in_array(needle: $parameter['keyname'], haystack: SiteParameter::NOT_TRANSLATABLE)) {
                 if (!empty($parameter['value'])) {
-                    $this->connection->insert('site_parameter_translation', [
+                    $this->connection->insert(table: 'site_parameter_translation', data: [
                         'id' => $this->generator->generate($this->em, null),
                         'locale' => $locale,
                         'translatable_id' => $parameter['id'],
@@ -66,13 +66,13 @@ final class Version20191219095408 extends AbstractMigration implements Container
 
         // Once all site_parameter_translation rows have been created, we can remove previous values
         foreach ($parameters as $parameter) {
-            if (!\in_array($parameter['keyname'], SiteParameter::NOT_TRANSLATABLE)) {
+            if (!\in_array(needle: $parameter['keyname'], haystack: SiteParameter::NOT_TRANSLATABLE)) {
                 $this->connection->update(
-                    'site_parameter',
-                    [
+                    table: 'site_parameter',
+                    data: [
                         'value' => null,
                     ],
-                    [
+                    criteria: [
                         'id' => $parameter['id'],
                     ]
                 );

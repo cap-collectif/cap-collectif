@@ -32,13 +32,13 @@ class ReplyRepository extends EntityRepository
     public function countPublishedForQuestionnaire(Questionnaire $questionnaire): int
     {
         $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('sclr', 'sclr');
+        $rsm->addScalarResult(columnName: 'sclr', alias: 'sclr');
         $query = $this->_em
             ->createNativeQuery(
-                'SELECT COUNT(r.id) as sclr FROM reply r USE INDEX (idx_questionnaire_published) WHERE r.published = 1 AND r.is_draft = 0 AND r.questionnaire_id = :questionnaireId',
-                $rsm
+                sql: 'SELECT COUNT(r.id) as sclr FROM reply r USE INDEX (idx_questionnaire_published) WHERE r.published = 1 AND r.is_draft = 0 AND r.questionnaire_id = :questionnaireId',
+                rsm: $rsm
             )
-            ->setParameter('questionnaireId', $questionnaire->getId())
+            ->setParameter(key: 'questionnaireId', value: $questionnaire->getId())
         ;
 
         return (int) $query->getSingleScalarResult();
@@ -49,11 +49,11 @@ class ReplyRepository extends EntityRepository
         ?int $limit = null,
         ?int $offset = null
     ): array {
-        return $this->createQueryBuilder('r')
-            ->where('r.participant = :participant')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
-            ->setParameter('participant', $participant)
+        return $this->createQueryBuilder(alias: 'r')
+            ->where(predicates: 'r.participant = :participant')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
+            ->setParameter(key: 'participant', value: $participant)
             ->getQuery()
             ->getResult()
         ;
@@ -61,10 +61,10 @@ class ReplyRepository extends EntityRepository
 
     public function countByParticipant(Participant $participant): int
     {
-        return $this->createQueryBuilder('r')
-            ->select('COUNT(r.id)')
-            ->where('r.participant = :participant')
-            ->setParameter('participant', $participant)
+        return $this->createQueryBuilder(alias: 'r')
+            ->select(select: 'COUNT(r.id)')
+            ->where(predicates: 'r.participant = :participant')
+            ->setParameter(key: 'participant', value: $participant)
             ->getQuery()
             ->getSingleScalarResult() ?? 0
         ;
@@ -76,7 +76,7 @@ class ReplyRepository extends EntityRepository
         bool $includeDraft
     ): int {
         $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('sclr', 'sclr');
+        $rsm->addScalarResult(columnName: 'sclr', alias: 'sclr');
 
         $where = '';
         $where .= $includeUnpublished ? '' : ' r.published = 1 AND';
@@ -84,12 +84,12 @@ class ReplyRepository extends EntityRepository
 
         $query = $this->_em
             ->createNativeQuery(
-                'SELECT COUNT(r.id) as sclr FROM reply r USE INDEX (idx_questionnaire_published) WHERE'
+                sql: 'SELECT COUNT(r.id) as sclr FROM reply r USE INDEX (idx_questionnaire_published) WHERE'
                     . $where
                     . ' r.questionnaire_id = :questionnaireId',
-                $rsm
+                rsm: $rsm
             )
-            ->setParameter('questionnaireId', $questionnaire->getId())
+            ->setParameter(key: 'questionnaireId', value: $questionnaire->getId())
         ;
 
         return (int) $query->getSingleScalarResult();
@@ -100,8 +100,8 @@ class ReplyRepository extends EntityRepository
         $qb = $this->getPublishedQueryBuilder()
             ->andWhere('reply.questionnaire = :questionnaire')
             ->andWhere('reply.author = :user')
-            ->setParameter('questionnaire', $questionnaire)
-            ->setParameter('user', $user)
+            ->setParameter(key: 'questionnaire', value: $questionnaire)
+            ->setParameter(key: 'user', value: $user)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -111,7 +111,7 @@ class ReplyRepository extends EntityRepository
     {
         $qb = $this->getPublishedQueryBuilder()
             ->andWhere('reply.author = :author')
-            ->setParameter('author', $user)
+            ->setParameter(key: 'author', value: $user)
         ;
 
         return $qb->getQuery()->execute();
@@ -123,8 +123,8 @@ class ReplyRepository extends EntityRepository
         int $limit,
         int $offset
     ): array {
-        $qb = $this->getPublishedNonDraftByAuthorQueryBuilder($user);
-        $qb = $this->setPublicityConstraints($viewer, $qb);
+        $qb = $this->getPublishedNonDraftByAuthorQueryBuilder(author: $user);
+        $qb = $this->setPublicityConstraints(viewer: $viewer, qb: $qb);
 
         if (
             null === $viewer
@@ -133,17 +133,17 @@ class ReplyRepository extends EntityRepository
             $qb = $qb->andWhere('reply.private = false');
         }
 
-        $qb = $qb->setMaxResults($limit)->setFirstResult($offset);
+        $qb = $qb->setMaxResults(maxResults: $limit)->setFirstResult(firstResult: $offset);
 
         return $qb->getQuery()->getResult();
     }
 
     public function countRepliesByAuthorViewerCanSee(?User $viewer, User $user): int
     {
-        $qb = $this->getPublishedNonDraftByAuthorQueryBuilder($user);
-        $qb = $qb->select('COUNT(reply)');
+        $qb = $this->getPublishedNonDraftByAuthorQueryBuilder(author: $user);
+        $qb = $qb->select(select: 'COUNT(reply)');
 
-        $qb = $this->setPublicityConstraints($viewer, $qb);
+        $qb = $this->setPublicityConstraints(viewer: $viewer, qb: $qb);
 
         if (
             null === $viewer
@@ -157,44 +157,44 @@ class ReplyRepository extends EntityRepository
 
     public function countAllByAuthor(User $author): int
     {
-        $qb = $this->getPublicPublishedNonDraftByAuthorQueryBuilder($author);
-        $qb->select('count(reply)');
+        $qb = $this->getPublicPublishedNonDraftByAuthorQueryBuilder(author: $author);
+        $qb->select(select: 'count(reply)');
 
         return $qb->getQuery()->getSingleScalarResult();
     }
 
     public function getProfileVisibleByAuthorQueryBuilder(?User $viewer, User $author): QueryBuilder
     {
-        return $this->setPublicityConstraints($viewer, $this->getPublishedNonDraftByAuthorQueryBuilder($author))
+        return $this->setPublicityConstraints(viewer: $viewer, qb: $this->getPublishedNonDraftByAuthorQueryBuilder(author: $author))
             ->andWhere('reply.private = false')
             ->andWhere('reply.completionStatus = :profileCompletionStatus')
             ->andWhere('step.isEnabled = true')
-            ->setParameter('profileCompletionStatus', ContributionCompletionStatus::COMPLETED)
+            ->setParameter(key: 'profileCompletionStatus', value: ContributionCompletionStatus::COMPLETED)
         ;
     }
 
     public function getByAuthor(User $author): iterable
     {
-        $qb = $this->getPublicPublishedNonDraftByAuthorQueryBuilder($author);
+        $qb = $this->getPublicPublishedNonDraftByAuthorQueryBuilder(author: $author);
 
         return $qb->getQuery()->getResult();
     }
 
     public function hydrateFromIds(array $ids): array
     {
-        $qb = $this->createQueryBuilder('r');
-        $qb->where('r.id IN (:ids)')->setParameter('ids', $ids);
+        $qb = $this->createQueryBuilder(alias: 'r');
+        $qb->where(predicates: 'r.id IN (:ids)')->setParameter(key: 'ids', value: $ids);
 
         return $qb->getQuery()->getResult();
     }
 
     public function hydrateFromIdsByTerm(array $ids, string $term): array
     {
-        $qb = $this->createQueryBuilder('r');
-        $qb->where('r.id IN (:ids)')
-            ->join('r.author', 'a')
+        $qb = $this->createQueryBuilder(alias: 'r');
+        $qb->where(predicates: 'r.id IN (:ids)')
+            ->join(join: 'r.author', alias: 'a')
             ->andWhere('a.username LIKE :term')
-            ->setParameters(['ids' => $ids, 'term' => "%{$term}%"])
+            ->setParameters(parameters: ['ids' => $ids, 'term' => "%{$term}%"])
         ;
 
         return $qb->getQuery()->getResult();
@@ -212,32 +212,36 @@ class ReplyRepository extends EntityRepository
         $where .= $includeDraft ? '' : ' is_draft = 0 AND';
 
         $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('id', 'id');
+        $rsm->addScalarResult(columnName: 'id', alias: 'id');
 
         // Using an ORDER BY "date" will trigger a filesort
         // This make the query too slow for such a huge table
         $nativeQuery = $this->getEntityManager()
             ->createNativeQuery(
-                'SELECT r.id FROM reply r USE INDEX (idx_questionnaire_published) WHERE'
+                sql: 'SELECT r.id FROM reply r USE INDEX (idx_questionnaire_published) WHERE'
                     . $where
                     . ' r.questionnaire_id = :questionnaire LIMIT :offset, :limit',
-                $rsm
+                rsm: $rsm
             )
-            ->setParameter('questionnaire', $questionnaire)
-            ->setParameter('offset', $offset)
-            ->setParameter('limit', $limit)
+            ->setParameter(key: 'questionnaire', value: $questionnaire)
+            ->setParameter(key: 'offset', value: $offset)
+            ->setParameter(key: 'limit', value: $limit)
         ;
 
         $result = $nativeQuery->execute();
-        $ids = array_map(fn ($data) => $data['id'], $result);
+        $ids = [];
 
-        return $this->hydrateFromIds($result);
+        foreach ($result as $key => $data) {
+            $ids[$key] = $data['id'];
+        }
+
+        return $this->hydrateFromIds(ids: $result);
     }
 
     public function findAllByAuthor(User $user): array
     {
-        $qb = $this->createQueryBuilder('r');
-        $qb->andWhere('r.author = :author')->setParameter('author', $user);
+        $qb = $this->createQueryBuilder(alias: 'r');
+        $qb->andWhere('r.author = :author')->setParameter(key: 'author', value: $user);
 
         return $qb->getQuery()->getResult();
     }
@@ -249,35 +253,35 @@ class ReplyRepository extends EntityRepository
         ?int $limit = null,
         ?int $offset = null
     ): Collection {
-        $qb = $this->createQueryBuilder('reply')
+        $qb = $this->createQueryBuilder(alias: 'reply')
             ->andWhere('reply.questionnaire = :questionnaire')
             ->andWhere('reply.author = :user')
-            ->addOrderBy('reply.publishedAt', 'DESC')
-            ->setParameter('questionnaire', $questionnaire)
-            ->setParameter('user', $user)
+            ->addOrderBy(sort: 'reply.publishedAt', order: 'DESC')
+            ->setParameter(key: 'questionnaire', value: $questionnaire)
+            ->setParameter(key: 'user', value: $user)
         ;
 
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
         if ($offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
 
         if ($excludePrivate) {
-            $qb->andWhere('reply.private = :private')->setParameter('private', false);
+            $qb->andWhere('reply.private = :private')->setParameter(key: 'private', value: false);
         }
 
-        return new ArrayCollection($qb->getQuery()->getResult());
+        return new ArrayCollection(elements: $qb->getQuery()->getResult());
     }
 
     public function getEnabledByQuestionnaireAsArray(Questionnaire $questionnaire): array
     {
-        $qb = $this->createQueryBuilder('reply')
-            ->addSelect('author')
-            ->innerJoin('reply.author', 'author')
+        $qb = $this->createQueryBuilder(alias: 'reply')
+            ->addSelect(select: 'author')
+            ->innerJoin(join: 'reply.author', alias: 'author')
             ->andWhere('reply.questionnaire = :questionnaire')
-            ->setParameter('questionnaire', $questionnaire)
+            ->setParameter(key: 'questionnaire', value: $questionnaire)
         ;
 
         return $qb->getQuery()->getArrayResult();
@@ -288,12 +292,12 @@ class ReplyRepository extends EntityRepository
      */
     public function getEnabledAnonymousByQuestionnaireAsArray(Questionnaire $questionnaire): array
     {
-        $qb = $this->createQueryBuilder('reply')
-            ->addSelect('p')
+        $qb = $this->createQueryBuilder(alias: 'reply')
+            ->addSelect(select: 'p')
             ->andWhere('reply.questionnaire = :questionnaire')
             ->andWhere('reply.author IS NULL')
-            ->join('reply.participant', 'p')
-            ->setParameter('questionnaire', $questionnaire)
+            ->join(join: 'reply.participant', alias: 'p')
+            ->setParameter(key: 'questionnaire', value: $questionnaire)
         ;
 
         return $qb->getQuery()->getArrayResult();
@@ -302,21 +306,21 @@ class ReplyRepository extends EntityRepository
     public function countByAuthorAndProject(User $author, Project $project): int
     {
         $qb = $this->getPublishedQueryBuilder()
-            ->select('COUNT(reply)')
-            ->leftJoin('reply.questionnaire', 'questionnaire')
+            ->select(select: 'COUNT(reply)')
+            ->leftJoin(join: 'reply.questionnaire', alias: 'questionnaire')
             ->andWhere('questionnaire.step IN (:steps)')
             ->andWhere('reply.author = :author')
             ->andWhere('reply.draft = false')
             ->setParameter(
-                'steps',
-                array_filter($project->getRealSteps(), fn ($step) => $step instanceof QuestionnaireStep)
+                key: 'steps',
+                value: array_filter(array: $project->getRealSteps(), callback: fn ($step) => $step instanceof QuestionnaireStep)
             )
-            ->setParameter('author', $author)
+            ->setParameter(key: 'author', value: $author)
         ;
 
         return $qb
             ->getQuery()
-            ->useQueryCache(true)
+            ->useQueryCache(bool: true)
             ->getSingleScalarResult()
         ;
     }
@@ -325,13 +329,13 @@ class ReplyRepository extends EntityRepository
     {
         // TODO: avoid leftJoin here would be better for perf
         $qb = $this->getPublishedQueryBuilder()
-            ->select('COUNT(reply)')
-            ->leftJoin('reply.questionnaire', 'questionnaire')
+            ->select(select: 'COUNT(reply)')
+            ->leftJoin(join: 'reply.questionnaire', alias: 'questionnaire')
             ->andWhere('reply.draft = false')
             ->andWhere('questionnaire.step = :step')
             ->andWhere('reply.author = :author')
-            ->setParameter('step', $step)
-            ->setParameter('author', $author)
+            ->setParameter(key: 'step', value: $step)
+            ->setParameter(key: 'author', value: $author)
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -341,10 +345,10 @@ class ReplyRepository extends EntityRepository
     {
         // TODO: avoid leftJoin here would be better for perf
         $qb = $this->getPublishedQueryBuilder()
-            ->select('COUNT(reply)')
-            ->leftJoin('reply.questionnaire', 'questionnaire')
+            ->select(select: 'COUNT(reply)')
+            ->leftJoin(join: 'reply.questionnaire', alias: 'questionnaire')
             ->andWhere('questionnaire.step = :step')
-            ->setParameter('step', $step)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -356,8 +360,8 @@ class ReplyRepository extends EntityRepository
      */
     public function countAll(): int
     {
-        return (int) $this->createQueryBuilder('q')
-            ->select('COUNT(q.id)')
+        return (int) $this->createQueryBuilder(alias: 'q')
+            ->select(select: 'COUNT(q.id)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -369,9 +373,9 @@ class ReplyRepository extends EntityRepository
      */
     public function countAnonymous(): int
     {
-        $qb = $this->createQueryBuilder('r')
-            ->select('COUNT(r.id)')
-            ->where('r.author IS NULL')
+        $qb = $this->createQueryBuilder(alias: 'r')
+            ->select(select: 'COUNT(r.id)')
+            ->where(predicates: 'r.author IS NULL')
         ;
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -382,16 +386,16 @@ class ReplyRepository extends EntityRepository
      */
     public function getQuestionnaireAnonymousRepliesWithDistinctEmails(Questionnaire $questionnaire, int $offset, int $limit): array
     {
-        $qb = $this->createQueryBuilder('reply')
-            ->join('reply.participant', 'participant')
+        $qb = $this->createQueryBuilder(alias: 'reply')
+            ->join(join: 'reply.participant', alias: 'participant')
             ->andWhere('reply.questionnaire = :questionnaire')
             ->andWhere('reply.published = 1')
             ->andWhere('participant.email IS NOT NULL')
             ->andWhere('reply.author IS NULL')
-            ->setParameter('questionnaire', $questionnaire)
-            ->groupBy('participant.email')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setParameter(key: 'questionnaire', value: $questionnaire)
+            ->groupBy(groupBy: 'participant.email')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         return $qb->getQuery()->getResult();
@@ -405,15 +409,15 @@ class ReplyRepository extends EntityRepository
      */
     public function hasNewAnonymousReplies(Questionnaire $questionnaire, \DateTime $oldestUpdateDate): mixed
     {
-        $qb = $this->createQueryBuilder('reply')
-            ->select('count(reply.id)')
-            ->join('reply.participant', 'participant')
+        $qb = $this->createQueryBuilder(alias: 'reply')
+            ->select(select: 'count(reply.id)')
+            ->join(join: 'reply.participant', alias: 'participant')
             ->andWhere('reply.author IS NULL')
             ->andWhere('reply.questionnaire = :questionnaire')
             ->andWhere('reply.published = 1')
             ->andWhere('reply.updatedAt >= :oldestUpdateDate')
-            ->setParameter('questionnaire', $questionnaire)
-            ->setParameter('oldestUpdateDate', $oldestUpdateDate->format('Y-m-d H:i:s'))
+            ->setParameter(key: 'questionnaire', value: $questionnaire)
+            ->setParameter(key: 'oldestUpdateDate', value: $oldestUpdateDate->format(format: 'Y-m-d H:i:s'))
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -425,14 +429,14 @@ class ReplyRepository extends EntityRepository
      */
     public function countByConfirmedParticipantEmail(string $email, Questionnaire $questionnaire): int
     {
-        $qb = $this->createQueryBuilder('qb')
-            ->select('COUNT(qb.id)')
-            ->join('qb.participant', 'p')
-            ->where('p.email = :email')
+        $qb = $this->createQueryBuilder(alias: 'qb')
+            ->select(select: 'COUNT(qb.id)')
+            ->join(join: 'qb.participant', alias: 'p')
+            ->where(predicates: 'p.email = :email')
             ->andWhere('p.confirmationToken IS NULL')
             ->andWhere('qb.questionnaire = :questionnaire')
-            ->setParameter('email', $email)
-            ->setParameter('questionnaire', $questionnaire)
+            ->setParameter(key: 'email', value: $email)
+            ->setParameter(key: 'questionnaire', value: $questionnaire)
         ;
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -454,15 +458,15 @@ class ReplyRepository extends EntityRepository
             $userFilter = ' AND author <> :contributor';
         }
 
-        $qb = $this->createQueryBuilder('r')
-            ->leftJoin('r.participant', 'participant')
-            ->leftJoin('r.author', 'author')
-            ->where('participant.phone = :phone AND participant.phoneConfirmed = 1' . $participantFilter)
+        $qb = $this->createQueryBuilder(alias: 'r')
+            ->leftJoin(join: 'r.participant', alias: 'participant')
+            ->leftJoin(join: 'r.author', alias: 'author')
+            ->where(predicates: 'participant.phone = :phone AND participant.phoneConfirmed = 1' . $participantFilter)
             ->orWhere('author.phone = :phone AND author.phoneConfirmed = 1' . $userFilter)
             ->andWhere('r.questionnaire = :questionnaire')
-            ->setParameter('questionnaire', $questionnaire)
-            ->setParameter('phone', $phone)
-            ->setParameter('contributor', $contributor)
+            ->setParameter(key: 'questionnaire', value: $questionnaire)
+            ->setParameter(key: 'phone', value: $phone)
+            ->setParameter(key: 'contributor', value: $contributor)
         ;
 
         return $qb->getQuery()->getResult();
@@ -473,14 +477,14 @@ class ReplyRepository extends EntityRepository
      */
     public function findRepliesByParticipantTokenAndQuestionnaire(string $participantToken, Questionnaire $questionnaire): array
     {
-        $qb = $this->createQueryBuilder('reply')
-            ->leftJoin('reply.participant', 'participant')
-            ->where('reply.questionnaire = :questionnaire')
+        $qb = $this->createQueryBuilder(alias: 'reply')
+            ->leftJoin(join: 'reply.participant', alias: 'participant')
+            ->where(predicates: 'reply.questionnaire = :questionnaire')
             ->andWhere('reply.completionStatus = :completionStatus')
             ->andWhere('participant.token = :participantToken')
-            ->setParameter('participantToken', $participantToken)
-            ->setParameter('questionnaire', $questionnaire)
-            ->setParameter('completionStatus', ContributionCompletionStatus::MISSING_REQUIREMENTS)
+            ->setParameter(key: 'participantToken', value: $participantToken)
+            ->setParameter(key: 'questionnaire', value: $questionnaire)
+            ->setParameter(key: 'completionStatus', value: ContributionCompletionStatus::MISSING_REQUIREMENTS)
         ;
 
         return $qb->getQuery()->getResult();
@@ -491,14 +495,14 @@ class ReplyRepository extends EntityRepository
      */
     public function getQuestionnaireAnonymousReplies(Questionnaire $questionnaire, int $offset, int $limit): array
     {
-        $qb = $this->createQueryBuilder('reply')
-            ->join('reply.participant', 'p')
+        $qb = $this->createQueryBuilder(alias: 'reply')
+            ->join(join: 'reply.participant', alias: 'p')
             ->andWhere('reply.questionnaire = :questionnaire')
             ->andWhere('reply.published = 1')
-            ->setParameter('questionnaire', $questionnaire)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
-            ->groupBy('p.id')
+            ->setParameter(key: 'questionnaire', value: $questionnaire)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
+            ->groupBy(groupBy: 'p.id')
         ;
 
         return $qb->getQuery()->getResult();
@@ -509,13 +513,13 @@ class ReplyRepository extends EntityRepository
      */
     public function getBatchOfReplies(string $questionnaireId, int $offset, int $limit): array
     {
-        $qb = $this->createQueryBuilder('reply')
-            ->select('reply')
-            ->where('reply.questionnaire = :questionnaireId')
-            ->setParameter('questionnaireId', $questionnaireId)
-            ->orderBy('reply.id', 'ASC')
-            ->setMaxResults($limit)
-            ->setFirstResult($offset)
+        $qb = $this->createQueryBuilder(alias: 'reply')
+            ->select(select: 'reply')
+            ->where(predicates: 'reply.questionnaire = :questionnaireId')
+            ->setParameter(key: 'questionnaireId', value: $questionnaireId)
+            ->orderBy(sort: 'reply.id', order: 'ASC')
+            ->setMaxResults(maxResults: $limit)
+            ->setFirstResult(firstResult: $offset)
         ;
 
         return $qb->getQuery()->getResult();
@@ -526,12 +530,12 @@ class ReplyRepository extends EntityRepository
      */
     public function findByParticipantEmail(string $participantEmail, Questionnaire $questionnaire): array
     {
-        return $this->createQueryBuilder('reply')
-            ->join('reply.participant', 'participant')
-            ->where('participant.email = :participantEmail')
+        return $this->createQueryBuilder(alias: 'reply')
+            ->join(join: 'reply.participant', alias: 'participant')
+            ->where(predicates: 'participant.email = :participantEmail')
             ->andWhere('participant.confirmationToken IS NULL')
             ->andWhere('reply.questionnaire = :questionnaire')
-            ->setParameters([
+            ->setParameters(parameters: [
                 'participantEmail' => $participantEmail,
                 'questionnaire' => $questionnaire,
             ])
@@ -542,34 +546,34 @@ class ReplyRepository extends EntityRepository
 
     protected function getPublishedQueryBuilder(): QueryBuilder
     {
-        return $this->createQueryBuilder('reply')->andWhere('reply.published = true');
+        return $this->createQueryBuilder(alias: 'reply')->andWhere('reply.published = true');
     }
 
     private function getPublishedNonDraftByAuthorQueryBuilder(User $author): QueryBuilder
     {
-        return $this->createQueryBuilder('reply')
-            ->leftJoin('reply.questionnaire', 'questionnaire')
-            ->leftJoin('questionnaire.step', 'step')
-            ->leftJoin('step.projectAbstractStep', 'abstractstep')
-            ->leftJoin('abstractstep.project', 'pro')
-            ->leftJoin('pro.restrictedViewerGroups', 'prvg')
-            ->leftJoin('pro.authors', 'pr_au')
+        return $this->createQueryBuilder(alias: 'reply')
+            ->leftJoin(join: 'reply.questionnaire', alias: 'questionnaire')
+            ->leftJoin(join: 'questionnaire.step', alias: 'step')
+            ->leftJoin(join: 'step.projectAbstractStep', alias: 'abstractstep')
+            ->leftJoin(join: 'abstractstep.project', alias: 'pro')
+            ->leftJoin(join: 'pro.restrictedViewerGroups', alias: 'prvg')
+            ->leftJoin(join: 'pro.authors', alias: 'pr_au')
 
             ->andWhere('reply.published = true')
             ->andWhere('reply.author = :author')
             ->andWhere('reply.draft = false')
-            ->setParameter('author', $author)
+            ->setParameter(key: 'author', value: $author)
         ;
     }
 
     private function setPublicityConstraints(?User $viewer, QueryBuilder $qb): QueryBuilder
     {
         if (null !== $viewer) {
-            $qb = $this->getContributionsViewerCanSee($qb, $viewer);
-            $qb->setParameter(':viewer', $viewer);
+            $qb = $this->getContributionsViewerCanSee(qb: $qb, viewer: $viewer);
+            $qb->setParameter(key: ':viewer', value: $viewer);
         } else {
             $qb->andWhere(
-                $qb->expr()->eq('pro.visibility', ProjectVisibilityMode::VISIBILITY_PUBLIC)
+                $qb->expr()->eq(x: 'pro.visibility', y: ProjectVisibilityMode::VISIBILITY_PUBLIC)
             );
         }
 
@@ -578,11 +582,11 @@ class ReplyRepository extends EntityRepository
 
     private function getPublicPublishedNonDraftByAuthorQueryBuilder(User $author): QueryBuilder
     {
-        return $this->createQueryBuilder('reply')
+        return $this->createQueryBuilder(alias: 'reply')
             ->andWhere('reply.published = true')
             ->andWhere('reply.author = :author')
             ->andWhere('reply.draft = false')
-            ->setParameter('author', $author)
+            ->setParameter(key: 'author', value: $author)
         ;
     }
 }

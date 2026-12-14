@@ -13,22 +13,22 @@ class ConsultationStepFormType extends AbstractStepFormType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        parent::buildForm($builder, $options);
+        parent::buildForm(builder: $builder, options: $options);
         $builder
-            ->add('consultations', CollectionType::class, [
+            ->add(child: 'consultations', type: CollectionType::class, options: [
                 'entry_type' => RelayNodeType::class,
                 'entry_options' => ['class' => Consultation::class],
                 'allow_add' => true,
                 'allow_delete' => true,
                 'by_reference' => false,
             ])
-            ->add('timeless')
+            ->add(child: 'timeless')
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => ConsultationStep::class,
         ]);

@@ -24,7 +24,7 @@ class ProjectAbstractStepAdmin extends CapcoAdmin
         string $baseControllerName,
         private readonly EntityManagerInterface $entityManager
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     public function postRemove($object): void
@@ -51,20 +51,20 @@ class ProjectAbstractStepAdmin extends CapcoAdmin
         }
 
         $form
-            ->add('position', null, [
+            ->add(name: 'position', type: null, options: [
                 'label' => 'global.position',
             ])
             ->add(
-                'step',
-                ModelListType::class,
-                [
+                name: 'step',
+                type: ModelListType::class,
+                options: [
                     'required' => true,
                     'label' => 'project.show.meta.step.title',
                     'translation_domain' => 'CapcoAppBundle',
                     'btn_delete' => false,
                     'btn_add' => 'admin.fields.project_abstractstep.steps_add',
                 ],
-                [
+                fieldDescriptionOptions: [
                     'link_parameters' => ['projectId' => $projectId],
                 ]
             )
@@ -73,6 +73,6 @@ class ProjectAbstractStepAdmin extends CapcoAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['create', 'delete', 'edit', 'show']);
+        $collection->clearExcept(routeList: ['create', 'delete', 'edit', 'show']);
     }
 }

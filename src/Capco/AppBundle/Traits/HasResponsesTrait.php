@@ -27,14 +27,14 @@ trait HasResponsesTrait
                     $currentResponse->setMedias($response->getMedias());
                 }
 
-                $currentResponse->setUpdatedAt(new \DateTime());
-                $this->setUpdatedAt(new \DateTime());
+                $currentResponse->setUpdatedAt(updatedAt: new \DateTime());
+                $this->setUpdatedAt(updatedAt: new \DateTime());
 
                 return $this;
             }
         }
 
-        $this->setResponseOn($response);
+        $this->setResponseOn(response: $response);
         $this->responses->add($response);
 
         return $this;
@@ -45,7 +45,7 @@ trait HasResponsesTrait
      */
     public function getResponses(): Collection
     {
-        $responses = new ArrayCollection($this->responses->toArray());
+        $responses = new ArrayCollection(elements: $this->responses->toArray());
         $questions = $this->getResponsesQuestions();
 
         foreach ($questions as $question) {
@@ -65,13 +65,13 @@ trait HasResponsesTrait
                         = 'select' === $question->getInputType()
                             ? null
                             : ['labels' => [], 'other' => null];
-                    $response->setValue($value);
+                    $response->setValue(value: $value);
                 } else {
                     $response = new ValueResponse();
                 }
-                $response->setQuestion($question);
-                $this->setResponseOn($response);
-                $responses->add($response);
+                $response->setQuestion(question: $question);
+                $this->setResponseOn(response: $response);
+                $responses->add(element: $response);
             }
         }
 
@@ -86,7 +86,7 @@ trait HasResponsesTrait
     public function setResponses(Collection $responses): self
     {
         foreach ($responses as $response) {
-            $this->addResponse($response);
+            $this->addResponse(response: $response);
         }
 
         return $this;

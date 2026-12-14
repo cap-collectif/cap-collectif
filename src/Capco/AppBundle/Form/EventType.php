@@ -29,49 +29,49 @@ class EventType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('translations', TranslationCollectionType::class, [
+            ->add(child: 'translations', type: TranslationCollectionType::class, options: [
                 'fields' => ['id', 'title', 'body', 'metaDescription', 'link', 'locale'],
             ])
-            ->add('title', TextType::class, [
+            ->add(child: 'title', type: TextType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('body', TextareaType::class, [
+            ->add(child: 'body', type: TextareaType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('bodyUsingJoditWysiwyg')
-            ->add('startAt', DateTimeType::class, [
+            ->add(child: 'bodyUsingJoditWysiwyg')
+            ->add(child: 'startAt', type: DateTimeType::class, options: [
                 'widget' => 'single_text',
             ])
-            ->add('endAt', DateTimeType::class, [
+            ->add(child: 'endAt', type: DateTimeType::class, options: [
                 'widget' => 'single_text',
             ])
-            ->add('enabled', CheckboxType::class)
-            ->add('guestListEnabled', CheckboxType::class)
-            ->add('link', UrlType::class)
-            ->add('media', EntityType::class, [
+            ->add(child: 'enabled', type: CheckboxType::class)
+            ->add(child: 'guestListEnabled', type: CheckboxType::class)
+            ->add(child: 'link', type: UrlType::class)
+            ->add(child: 'media', type: EntityType::class, options: [
                 'class' => Media::class,
             ])
-            ->add('metaDescription', TextType::class)
-            ->add('commentable')
-            ->add('link')
-            ->add('addressJson', TextType::class)
-            ->add('address', TextType::class)
-            ->add('city', TextType::class)
-            ->add('zipCode', TextType::class)
-            ->add('country', TextType::class)
-            ->add('customCode', TextType::class)
-            ->add('themes', RelayNodeType::class, [
+            ->add(child: 'metaDescription', type: TextType::class)
+            ->add(child: 'commentable')
+            ->add(child: 'link')
+            ->add(child: 'addressJson', type: TextType::class)
+            ->add(child: 'address', type: TextType::class)
+            ->add(child: 'city', type: TextType::class)
+            ->add(child: 'zipCode', type: TextType::class)
+            ->add(child: 'country', type: TextType::class)
+            ->add(child: 'customCode', type: TextType::class)
+            ->add(child: 'themes', type: RelayNodeType::class, options: [
                 'multiple' => true,
                 'class' => Theme::class,
             ])
-            ->add('review', EventReviewType::class)
-            ->add('authorAgreeToUsePersonalDataForEventOnly', CheckboxType::class)
-            ->add('adminAuthorizeDataTransfer', CheckboxType::class)
-            ->add('measurable', CheckboxType::class)
-            ->add('maxRegistrations', NumberType::class)
-            ->add('districts', EntityType::class, [
+            ->add(child: 'review', type: EventReviewType::class)
+            ->add(child: 'authorAgreeToUsePersonalDataForEventOnly', type: CheckboxType::class)
+            ->add(child: 'adminAuthorizeDataTransfer', type: CheckboxType::class)
+            ->add(child: 'measurable', type: CheckboxType::class)
+            ->add(child: 'maxRegistrations', type: NumberType::class)
+            ->add(child: 'districts', type: EntityType::class, options: [
                 'class' => GlobalDistrict::class,
                 'multiple' => true,
                 'required' => true,
@@ -79,12 +79,12 @@ class EventType extends AbstractType
             ])
         ;
 
-        $builder->addEventSubscriber(new EventDistrictsFieldSubscriber($this->eventDistrictsPersister));
+        $builder->addEventSubscriber(subscriber: new EventDistrictsFieldSubscriber(persister: $this->eventDistrictsPersister));
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => Event::class,
         ]);

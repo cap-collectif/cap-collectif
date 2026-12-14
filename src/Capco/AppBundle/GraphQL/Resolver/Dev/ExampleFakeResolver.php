@@ -8,6 +8,6 @@ class ExampleFakeResolver extends AbstractFakeResolver
 {
     public function __invoke(): array
     {
-        return $this->getFromClass(User::class, 10);
+        return $this->getFromClass(class: User::class, limit: 10);
     }
 }

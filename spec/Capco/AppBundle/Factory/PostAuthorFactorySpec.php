@@ -36,12 +36,12 @@ class PostAuthorFactorySpec extends ObjectBehavior
         PostAuthor $postAuthor
     ) {
         $globalIdResolver
-            ->resolve('author1', $viewer)
+            ->resolve(uuidOrGlobalId: 'author1', userOrAnon: $viewer)
             ->shouldBeCalledOnce()
             ->willReturn($author)
         ;
-        $post->containAuthor($author)->willReturn(true);
-        $post->getPostAuthor($author)->willReturn($postAuthor);
+        $post->containAuthor(author: $author)->willReturn(true);
+        $post->getPostAuthor(author: $author)->willReturn($postAuthor);
         $postAuthor->getAuthor()->willReturn($author);
         $postAuthor->getPost()->willReturn($post);
         $postAuthor->getId()->willReturn('postAuthorId');
@@ -58,21 +58,21 @@ class PostAuthorFactorySpec extends ObjectBehavior
         PostAuthor $postAuthor
     ) {
         $globalIdResolver
-            ->resolve('author1', $viewer)
+            ->resolve(uuidOrGlobalId: 'author1', userOrAnon: $viewer)
             ->shouldBeCalledOnce()
             ->willReturn($author)
         ;
-        $post->containAuthor($author)->willReturn(false);
+        $post->containAuthor(author: $author)->willReturn(false);
 
         $postAuthor->getAuthor()->willReturn($author);
         $postAuthor->getPost()->willReturn($post);
         $post
-            ->addAuthor(Argument::type(PostAuthor::class))
+            ->addAuthor(postAuthor: Argument::type(type: PostAuthor::class))
             ->shouldBeCalled()
             ->willReturn($post)
         ;
 
-        $em->persist(Argument::type(PostAuthor::class))->shouldBeCalledOnce();
+        $em->persist(Argument::type(type: PostAuthor::class))->shouldBeCalledOnce();
         $em->flush()->shouldBeCalledOnce();
 
         $payload = $this->findOrCreatePostAuthors($post, ['author1'], $viewer);

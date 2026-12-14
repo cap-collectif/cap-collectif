@@ -9,11 +9,11 @@ class Version20180226163218 extends IdToUuidMigration
 {
     public function up(Schema $schema): void
     {
-        $this->addSql('DROP INDEX questionnaire_position_unique ON questionnaire_abstractquestion');
+        $this->addSql(sql: 'DROP INDEX questionnaire_position_unique ON questionnaire_abstractquestion');
     }
 
     public function postUp(Schema $schema): void
     {
-        $this->migrate('questionnaire');
+        $this->migrate(tableName: 'questionnaire');
     }
 }

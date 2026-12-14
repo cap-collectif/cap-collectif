@@ -14,6 +14,6 @@ class AvailableQuestionnaireResolver implements QueryInterface
 
     public function __invoke(Argument $args): array
     {
-        return $this->questionnaireRepository->getAvailableQuestionnaires($args['term']);
+        return $this->questionnaireRepository->getAvailableQuestionnaires(term: $args['term']);
     }
 }

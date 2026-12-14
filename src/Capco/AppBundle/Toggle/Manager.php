@@ -264,20 +264,20 @@ class Manager
 
     public function exists(string $name): bool
     {
-        return \in_array($name, self::$toggles, true);
+        return \in_array(needle: $name, haystack: self::$toggles, strict: true);
     }
 
     public function activate(string $name): void
     {
-        $toggle = $this->createToggle($name, Toggle::ALWAYS_ACTIVE);
-        $this->dispatchEvent($toggle);
-        $this->toggleManager->add($toggle);
+        $toggle = $this->createToggle(name: $name, status: Toggle::ALWAYS_ACTIVE);
+        $this->dispatchEvent(toggle: $toggle);
+        $this->toggleManager->add(toggle: $toggle);
     }
 
     public function activateAll(): void
     {
         foreach (self::$toggles as $name) {
-            $this->activate($name);
+            $this->activate(name: $name);
         }
     }
 
@@ -287,34 +287,34 @@ class Manager
         $return = [];
 
         foreach (self::$toggles as $name) {
-            if (!$state || $state === $this->isActive($name)) {
-                $return[$name] = $this->isActive($name);
+            if (!$state || $state === $this->isActive(name: $name)) {
+                $return[$name] = $this->isActive(name: $name);
             }
         }
 
-        ksort($return);
+        ksort(array: $return);
 
         return $return;
     }
 
     public function deactivate(string $name): void
     {
-        $toggle = $this->createToggle($name, Toggle::INACTIVE);
-        $this->dispatchEvent($toggle);
-        $this->toggleManager->add($toggle);
+        $toggle = $this->createToggle(name: $name, status: Toggle::INACTIVE);
+        $this->dispatchEvent(toggle: $toggle);
+        $this->toggleManager->add(toggle: $toggle);
     }
 
     public function deactivateAll(): void
     {
         foreach (self::$toggles as $name) {
-            $this->deactivate($name);
+            $this->deactivate(name: $name);
         }
     }
 
     public function isActive(string $name): bool
     {
         if (!isset($this->knownValues[$name])) {
-            $this->knownValues[$name] = $this->toggleManager->active($name, $this->context);
+            $this->knownValues[$name] = $this->toggleManager->active(name: $name, context: $this->context);
         }
 
         return $this->knownValues[$name];
@@ -327,12 +327,12 @@ class Manager
 
     public function hasOneActive(array $names): bool
     {
-        if (0 === \count($names)) {
+        if (0 === \count(value: $names)) {
             return true;
         }
 
         foreach ($names as $name) {
-            if ($this->isActive($name)) {
+            if ($this->isActive(name: $name)) {
                 return true;
             }
         }
@@ -342,12 +342,12 @@ class Manager
 
     public function switchValue(string $name): bool
     {
-        $value = $this->isActive($name);
+        $value = $this->isActive(name: $name);
 
         if ($value) {
-            $this->deactivate($name);
+            $this->deactivate(name: $name);
         } else {
-            $this->activate($name);
+            $this->activate(name: $name);
         }
 
         return !$value;
@@ -360,7 +360,7 @@ class Manager
         }
 
         foreach ($features as $feature) {
-            if (isset($this->all(true)[$feature])) {
+            if (isset($this->all(state: true)[$feature])) {
                 return true;
             }
         }
@@ -370,7 +370,7 @@ class Manager
 
     public function set(string $name, bool $value): void
     {
-        $value ? $this->activate($name) : $this->deactivate($name);
+        $value ? $this->activate(name: $name) : $this->deactivate(name: $name);
     }
 
     public function getToggleManager(): ToggleManager
@@ -380,18 +380,18 @@ class Manager
 
     public function dispatchEvent(Toggle $toggle)
     {
-        $event = new ToggleFeatureEvent($toggle);
-        $this->dispatcher->dispatch($event, $event::NAME);
+        $event = new ToggleFeatureEvent(toggle: $toggle);
+        $this->dispatcher->dispatch(event: $event, eventName: $event::NAME);
     }
 
     private function createToggle(string $name, int $status, array $conditions = []): Toggle
     {
-        $toggle = new Toggle($name, $conditions);
+        $toggle = new Toggle(name: $name, conditions: $conditions);
 
         if (Toggle::INACTIVE === $status) {
             $toggle->deactivate();
         } else {
-            $toggle->activate($status);
+            $toggle->activate(status: $status);
         }
 
         return $toggle;

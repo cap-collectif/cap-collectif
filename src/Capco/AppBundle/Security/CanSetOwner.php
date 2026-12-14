@@ -18,9 +18,9 @@ class CanSetOwner
             return $viewer === $owner;
         }
         if ($owner instanceof Organization) {
-            return null !== $owner->getMembership($viewer);
+            return null !== $owner->getMembership(user: $viewer);
         }
 
-        throw new \RuntimeException('type of ' . $owner->getUsername() . ' not found');
+        throw new \RuntimeException(message: 'type of ' . $owner->getUsername() . ' not found');
     }
 }

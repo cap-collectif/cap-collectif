@@ -22,66 +22,66 @@ class UserIsGrantedResolverTest extends TestCase
 {
     public function testAclCanBeDisabledByContext(): void
     {
-        self::assertTrue($this->resolver(null)->isGranted(null, null, new \ArrayObject(['disable_acl' => true])));
+        self::assertTrue($this->resolver(token: null)->isGranted(user: null, viewer: null, context: new \ArrayObject(array: ['disable_acl' => true])));
     }
 
     public function testNonUserCannotBeGrantedAccess(): void
     {
-        self::assertFalse($this->resolver(null)->isGranted('anon.'));
+        self::assertFalse($this->resolver(token: null)->isGranted(user: 'anon.'));
     }
 
     public function testViewerCanAccessTheirOwnProfile(): void
     {
-        $viewer = $this->user('1', ['ROLE_USER']);
-        self::assertTrue($this->resolver($this->tokenFor($viewer))->isGranted($viewer, $viewer));
+        $viewer = $this->user(id: '1', roles: ['ROLE_USER']);
+        self::assertTrue($this->resolver(token: $this->tokenFor(user: $viewer))->isGranted(user: $viewer, viewer: $viewer));
     }
 
     public function testAdministratorCanAccessOtherProfile(): void
     {
-        $admin = $this->user('1', ['ROLE_ADMIN']);
-        self::assertTrue($this->resolver($this->tokenFor($admin))->isGranted($admin));
+        $admin = $this->user(id: '1', roles: ['ROLE_ADMIN']);
+        self::assertTrue($this->resolver(token: $this->tokenFor(user: $admin))->isGranted(user: $admin));
     }
 
     public function testViewerCannotAccessAnotherUserProfile(): void
     {
-        $viewer = $this->user('1', ['ROLE_USER']);
-        $subject = $this->user('3', ['ROLE_USER']);
-        self::assertFalse($this->resolver($this->tokenFor($viewer))->isGranted($subject, $viewer));
+        $viewer = $this->user(id: '1', roles: ['ROLE_USER']);
+        $subject = $this->user(id: '3', roles: ['ROLE_USER']);
+        self::assertFalse($this->resolver(token: $this->tokenFor(user: $viewer))->isGranted(user: $subject, viewer: $viewer));
     }
 
     public function testConnectedUserCannotAccessUnrelatedProfile(): void
     {
-        $connected = $this->user('2', ['ROLE_USER']);
-        $subject = $this->user('3', ['ROLE_USER']);
-        self::assertFalse($this->resolver($this->tokenFor($connected))->isGranted($subject));
+        $connected = $this->user(id: '2', roles: ['ROLE_USER']);
+        $subject = $this->user(id: '3', roles: ['ROLE_USER']);
+        self::assertFalse($this->resolver(token: $this->tokenFor(user: $connected))->isGranted(user: $subject));
     }
 
     public function testMembersOfSameOrganizationCanAccessEachOther(): void
     {
-        $viewer = $this->user('1', ['ROLE_USER'], 'org-1');
-        $subject = $this->user('3', ['ROLE_USER'], 'org-1');
-        self::assertTrue($this->resolver($this->tokenFor($viewer))->isGranted($subject, $viewer));
+        $viewer = $this->user(id: '1', roles: ['ROLE_USER'], organizationId: 'org-1');
+        $subject = $this->user(id: '3', roles: ['ROLE_USER'], organizationId: 'org-1');
+        self::assertTrue($this->resolver(token: $this->tokenFor(user: $viewer))->isGranted(user: $subject, viewer: $viewer));
     }
 
     public function testMembersOfDifferentOrganizationsCannotAccessEachOther(): void
     {
-        $viewer = $this->user('1', ['ROLE_USER'], 'org-1');
-        $subject = $this->user('3', ['ROLE_USER'], 'org-2');
-        self::assertFalse($this->resolver($this->tokenFor($viewer))->isGranted($subject, $viewer));
+        $viewer = $this->user(id: '1', roles: ['ROLE_USER'], organizationId: 'org-1');
+        $subject = $this->user(id: '3', roles: ['ROLE_USER'], organizationId: 'org-2');
+        self::assertFalse($this->resolver(token: $this->tokenFor(user: $viewer))->isGranted(user: $subject, viewer: $viewer));
     }
 
     public function testIsViewerMatchesTheRequestedUser(): void
     {
-        $viewer = $this->user('1', ['ROLE_USER']);
-        $subject = $this->user('1', ['ROLE_USER']);
-        self::assertTrue($this->resolver($this->tokenFor($viewer))->isViewer($viewer, $subject));
+        $viewer = $this->user(id: '1', roles: ['ROLE_USER']);
+        $subject = $this->user(id: '1', roles: ['ROLE_USER']);
+        self::assertTrue($this->resolver(token: $this->tokenFor(user: $viewer))->isViewer(user: $viewer, viewer: $subject));
     }
 
     public function testIsViewerRejectsAnotherUser(): void
     {
-        $viewer = $this->user('1', ['ROLE_USER']);
-        $subject = $this->user('2', ['ROLE_USER']);
-        self::assertFalse($this->resolver($this->tokenFor($viewer))->isViewer($viewer, $subject));
+        $viewer = $this->user(id: '1', roles: ['ROLE_USER']);
+        $subject = $this->user(id: '2', roles: ['ROLE_USER']);
+        self::assertFalse($this->resolver(token: $this->tokenFor(user: $viewer))->isViewer(user: $viewer, viewer: $subject));
     }
 
     private function resolver(?TokenInterface $token): UserIsGrantedResolver
@@ -89,7 +89,7 @@ class UserIsGrantedResolverTest extends TestCase
         $storage = $this->createStub(TokenStorageInterface::class);
         $storage->method('getToken')->willReturn($token);
 
-        return new UserIsGrantedResolver($storage, $this->createStub(LoggerInterface::class));
+        return new UserIsGrantedResolver(tokenStorage: $storage, logger: $this->createStub(LoggerInterface::class));
     }
 
     private function tokenFor(User $user): TokenInterface
@@ -103,12 +103,12 @@ class UserIsGrantedResolverTest extends TestCase
     /** @param list<string> $roles */
     private function user(string $id, array $roles, ?string $organizationId = null): User
     {
-        $user = (new User())->setId($id)->setRoles($roles);
+        $user = (new User())->setId(id: $id)->setRoles(roles: $roles);
         if (null !== $organizationId) {
-            $organization = (new Organization())->setId($organizationId);
-            $member = (new OrganizationMember())->setUser($user)->setOrganization($organization)->setRole('user');
-            $organization->addMember($member);
-            $user->addMemberOfOrganization($member);
+            $organization = (new Organization())->setId(id: $organizationId);
+            $member = (new OrganizationMember())->setUser(user: $user)->setOrganization(organization: $organization)->setRole(role: 'user');
+            $organization->addMember(member: $member);
+            $user->addMemberOfOrganization(organizationMember: $member);
         }
 
         return $user;

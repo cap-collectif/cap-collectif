@@ -34,8 +34,8 @@ class SSOController extends Controller
     {
         $user = $this->getUser();
 
-        if (!$user || !$this->toggleManager->isActive('oauth2_switch_user')) {
-            return $this->redirect('/');
+        if (!$user || !$this->toggleManager->isActive(name: 'oauth2_switch_user')) {
+            return $this->redirect(url: '/');
         }
 
         return [];
@@ -48,25 +48,25 @@ class SSOController extends Controller
     {
         $user = $this->getUser();
 
-        if (!$user || $this->toggleManager->isActive('profiles')) {
-            return $this->redirect('/');
+        if (!$user || $this->toggleManager->isActive(name: 'profiles')) {
+            return $this->redirect(url: '/');
         }
 
         $ssoConfiguration = null;
 
         if ($user->isFranceConnectAccount()) {
-            $ssoConfiguration = $this->fcRepository->findOneBy(['enabled' => 1]);
+            $ssoConfiguration = $this->fcRepository->findOneBy(criteria: ['enabled' => 1]);
         } elseif ($user->isOpenidAccount()) {
-            $ssoConfiguration = $this->authRepository->findOneBy(['enabled' => 1]);
+            $ssoConfiguration = $this->authRepository->findOneBy(criteria: ['enabled' => 1]);
         } else {
-            $ssoConfiguration = $this->ssoRepository->findOneBy(['enabled' => 1]);
+            $ssoConfiguration = $this->ssoRepository->findOneBy(criteria: ['enabled' => 1]);
         }
 
         if (!$ssoConfiguration || !$ssoConfiguration->getProfileUrl()) {
-            return $this->redirect('/');
+            return $this->redirect(url: '/');
         }
 
-        $referrer = $request->query->get('referrer', $request->getBaseUrl());
+        $referrer = $request->query->get(key: 'referrer', default: $request->getBaseUrl());
         $parameters = [
             $this->referrerResolver->getRefererParameterForProfile() => $referrer,
         ];
@@ -82,10 +82,10 @@ class SSOController extends Controller
         }
 
         return $this->redirect(
-            sprintf(
+            url: sprintf(
                 '%s?%s',
                 $ssoConfiguration->getProfileUrl(),
-                http_build_query($parameters)
+                http_build_query(data: $parameters)
             )
         );
     }

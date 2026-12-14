@@ -22,42 +22,42 @@ class DebateArgumentsResolver implements QueryInterface
 
     public function __invoke(Debate $debate, Argument $args, ?User $viewer): ConnectionInterface
     {
-        $filters = self::getFilters($args, $viewer);
-        $orderBy = self::getOrderBy($args);
+        $filters = self::getFilters(args: $args, viewer: $viewer);
+        $orderBy = self::getOrderBy(args: $args);
 
         $paginator = new ElasticsearchPaginator(
-            fn (?string $cursor, int $limit) => $this->debateSearch->searchDebateArguments(
-                $debate,
-                $limit,
-                $orderBy,
-                $filters,
-                $cursor
+            fetcher: fn (?string $cursor, int $limit) => $this->debateSearch->searchDebateArguments(
+                debate: $debate,
+                limit: $limit,
+                orderBy: $orderBy,
+                filters: $filters,
+                cursor: $cursor
             )
         );
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 
     public static function getFilters(Argument $args, ?User $viewer, ?string $value = null): array
     {
         $filters = [];
-        if ($args->offsetExists('value')) {
-            $filters['value'] = $args->offsetGet('value');
+        if ($args->offsetExists(offset: 'value')) {
+            $filters['value'] = $args->offsetGet(offset: 'value');
         }
 
         if (null === $viewer || !$viewer->isAdmin()) {
             $filters['isPublished'] = true;
         } else {
-            $filters['isPublished'] = $args->offsetGet('isPublished');
+            $filters['isPublished'] = $args->offsetGet(offset: 'isPublished');
         }
 
         if (null === $viewer || !$viewer->isAdmin()) {
             $filters['isTrashed'] = false;
         } else {
-            $filters['isTrashed'] = $args->offsetGet('isTrashed');
+            $filters['isTrashed'] = $args->offsetGet(offset: 'isTrashed');
         }
 
-        if ($value && ForOrAgainstType::isValid($value)) {
+        if ($value && ForOrAgainstType::isValid(value: $value)) {
             $filters['value'] = $value;
         }
 
@@ -66,7 +66,7 @@ class DebateArgumentsResolver implements QueryInterface
 
     public static function getOrderBy(Argument $args): ?array
     {
-        $orderBy = $args->offsetGet('orderBy');
+        $orderBy = $args->offsetGet(offset: 'orderBy');
         if (null === $orderBy) {
             $orderBy = [
                 'field' => 'PUBLISHED_AT',

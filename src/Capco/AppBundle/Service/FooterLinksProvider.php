@@ -21,20 +21,20 @@ class FooterLinksProvider
     /** @return array<array{name: string, url: string, isExternalLink: bool}> */
     public function getLinks(Request $request, string $locale): array
     {
-        $sitemapUrl = $this->router->generate('app_sitemap_html', ['_locale' => $request->getLocale()]);
+        $sitemapUrl = $this->router->generate(name: 'app_sitemap_html', parameters: ['_locale' => $request->getLocale()]);
         $links = [];
 
         foreach ($this->menuItemRepository->getPublishedFooterPages() as $menuItem) {
-            $name = $this->getTitle($menuItem, $locale);
-            $url = $this->menuItemResolver->getMenuUrl($menuItem, $request);
-            if ('' === trim($name) || $this->isSitemapUrl($url, $sitemapUrl, $request)) {
+            $name = $this->getTitle(menuItem: $menuItem, locale: $locale);
+            $url = $this->menuItemResolver->getMenuUrl(item: $menuItem, request: $request);
+            if ('' === trim(string: $name) || $this->isSitemapUrl(url: $url, sitemapUrl: $sitemapUrl, request: $request)) {
                 continue;
             }
             $links[] = ['name' => $name, 'url' => $url, 'isExternalLink' => $menuItem->isExternalLink()];
         }
 
         $links[] = [
-            'name' => $this->translator->trans('sitemap.title', [], 'CapcoAppBundle', $request->getLocale()),
+            'name' => $this->translator->trans(id: 'sitemap.title', parameters: [], domain: 'CapcoAppBundle', locale: $request->getLocale()),
             'url' => $sitemapUrl,
             'isExternalLink' => false,
         ];
@@ -44,14 +44,14 @@ class FooterLinksProvider
 
     private function getTitle(MenuItem $menuItem, string $locale): string
     {
-        $title = $menuItem->getTitle($locale, true);
-        if (\is_string($title) && '' !== trim($title)) {
+        $title = $menuItem->getTitle(locale: $locale, fallbackToDefault: true);
+        if (\is_string(value: $title) && '' !== trim(string: $title)) {
             return $title;
         }
 
         if ($menuItem->getPage()) {
-            $title = $menuItem->getPage()->getTitle($locale);
-            if (\is_string($title) && '' !== trim($title)) {
+            $title = $menuItem->getPage()->getTitle(locale: $locale);
+            if (\is_string(value: $title) && '' !== trim(string: $title)) {
                 return $title;
             }
         }
@@ -61,7 +61,7 @@ class FooterLinksProvider
 
     private function isSitemapUrl(string $url, string $sitemapUrl, Request $request): bool
     {
-        $parts = parse_url($url);
+        $parts = parse_url(url: $url);
         if (false === $parts || ($parts['path'] ?? '') !== $sitemapUrl) {
             return false;
         }
@@ -69,11 +69,11 @@ class FooterLinksProvider
             return !isset($parts['scheme']);
         }
 
-        $scheme = strtolower($parts['scheme'] ?? $request->getScheme());
+        $scheme = strtolower(string: $parts['scheme'] ?? $request->getScheme());
         $port = $parts['port'] ?? ('https' === $scheme ? 443 : 80);
 
         return $scheme === $request->getScheme()
-            && strtolower($parts['host']) === strtolower($request->getHost())
+            && strtolower(string: $parts['host']) === strtolower(string: $request->getHost())
             && $port === $request->getPort();
     }
 }

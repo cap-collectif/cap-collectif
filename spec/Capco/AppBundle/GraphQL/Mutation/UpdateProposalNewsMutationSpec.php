@@ -59,10 +59,10 @@ class UpdateProposalNewsMutationSpec extends ObjectBehavior
         Arg $arguments,
         User $viewer
     ) {
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
-        $arguments->offsetGet('postId')->willReturn('123456');
-        $globalIdResolver->resolve('123456', $viewer)->willReturn(null);
+        $arguments->offsetGet(offset: 'postId')->willReturn('123456');
+        $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn(null);
         $payload = $this->__invoke($arguments, $viewer);
         $payload['errorCode']->shouldBe(UpdateProposalNewsMutation::POST_NOT_FOUND);
     }
@@ -79,11 +79,11 @@ class UpdateProposalNewsMutationSpec extends ObjectBehavior
         $proposal->getAuthor()->willReturn($proposalAuthor);
         $viewer->getId()->willReturn('viewer');
         $viewer->isAdmin()->willReturn(false);
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
-        $arguments->offsetGet('postId')->willReturn('123456');
-        $post->isAuthor($viewer)->willReturn(false);
-        $globalIdResolver->resolve('123456', $viewer)->willReturn($post);
+        $arguments->offsetGet(offset: 'postId')->willReturn('123456');
+        $post->isAuthor(author: $viewer)->willReturn(false);
+        $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn($post);
         $payload = $this->__invoke($arguments, $viewer);
         $payload['errorCode']->shouldBe(UpdateProposalNewsMutation::ACCESS_DENIED);
     }
@@ -101,11 +101,11 @@ class UpdateProposalNewsMutationSpec extends ObjectBehavior
     ) {
         $viewer->getId()->willReturn('viewer');
         $viewer->isAdmin()->willReturn(false);
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
-        $arguments->offsetGet('postId')->willReturn('123456');
-        $globalIdResolver->resolve('123456', $viewer)->willReturn($post);
-        $post->isAuthor($viewer)->willReturn(true);
+        $arguments->offsetGet(offset: 'postId')->willReturn('123456');
+        $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn($post);
+        $post->isAuthor(author: $viewer)->willReturn(true);
         $translation = [
             'fr-FR' => [
                 'locale' => 'fr-FR',
@@ -122,10 +122,10 @@ class UpdateProposalNewsMutationSpec extends ObjectBehavior
         $formData = [
             'translations' => $translation,
         ];
-        $form->submit($formData, false)->willReturn(null);
+        $form->submit(submittedData: $formData, clearMissing: false)->willReturn(null);
         $form->isValid()->willReturn(false);
         $formFactory
-            ->create(ProposalPostType::class, Argument::type(Post::class))
+            ->create(type: ProposalPostType::class, data: Argument::type(type: Post::class))
             ->willReturn($form)
         ;
         $arguments->getArrayCopy()->willReturn($values);
@@ -150,24 +150,24 @@ class UpdateProposalNewsMutationSpec extends ObjectBehavior
         Publisher $publisher
     ) {
         $this->mockData(
-            $em,
-            $globalIdResolver,
-            $formFactory,
-            $arguments,
-            $viewer,
-            $proposal,
-            $proposalPost,
-            $proposalPostTranslation,
-            $localeRepository,
-            $proposalForm,
-            $form,
-            $configuration
+            em: $em,
+            globalIdResolver: $globalIdResolver,
+            formFactory: $formFactory,
+            arguments: $arguments,
+            viewer: $viewer,
+            proposal: $proposal,
+            proposalPost: $proposalPost,
+            proposalPostTranslation: $proposalPostTranslation,
+            localeRepository: $localeRepository,
+            proposalForm: $proposalForm,
+            form: $form,
+            configuration: $configuration
         );
 
         $configuration->isOnProposalNewsUpdate()->willReturn(true);
 
         $publisher
-            ->publish(Argument::any(), Argument::type(Message::class))
+            ->publish(messageType: Argument::any(), message: Argument::type(type: Message::class))
             ->shouldBeCalled()
         ;
 
@@ -192,27 +192,27 @@ class UpdateProposalNewsMutationSpec extends ObjectBehavior
         ProposalFormNotificationConfiguration $configuration,
         Publisher $publisher
     ) {
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
         $this->mockData(
-            $em,
-            $globalIdResolver,
-            $formFactory,
-            $arguments,
-            $viewer,
-            $proposal,
-            $proposalPost,
-            $proposalPostTranslation,
-            $localeRepository,
-            $proposalForm,
-            $form,
-            $configuration
+            em: $em,
+            globalIdResolver: $globalIdResolver,
+            formFactory: $formFactory,
+            arguments: $arguments,
+            viewer: $viewer,
+            proposal: $proposal,
+            proposalPost: $proposalPost,
+            proposalPostTranslation: $proposalPostTranslation,
+            localeRepository: $localeRepository,
+            proposalForm: $proposalForm,
+            form: $form,
+            configuration: $configuration
         );
 
         $configuration->isOnProposalNewsUpdate()->willReturn(false);
 
         $publisher
-            ->publish(Argument::any(), Argument::type(Message::class))
+            ->publish(messageType: Argument::any(), message: Argument::type(type: Message::class))
             ->shouldNotBeCalled()
         ;
 
@@ -238,13 +238,13 @@ class UpdateProposalNewsMutationSpec extends ObjectBehavior
     ) {
         $viewer->getId()->willReturn('viewer');
         $viewer->isAdmin()->willReturn(false);
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
-        $arguments->offsetGet('postId')->willReturn('123456');
-        $globalIdResolver->resolve('123456', $viewer)->willReturn($proposalPost);
-        $proposalPost->isAuthor($viewer)->willReturn(true);
+        $arguments->offsetGet(offset: 'postId')->willReturn('123456');
+        $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn($proposalPost);
+        $proposalPost->isAuthor(author: $viewer)->willReturn(true);
         $proposalPost->getId()->willReturn('123456');
-        $proposals = new ArrayCollection([$proposal->getWrappedObject()]);
+        $proposals = new ArrayCollection(elements: [$proposal->getWrappedObject()]);
         $proposalPost->getProposals()->willReturn($proposals);
         $proposal->getProposalForm()->willReturn($proposalForm);
 
@@ -253,7 +253,7 @@ class UpdateProposalNewsMutationSpec extends ObjectBehavior
 
         $proposalPost
             ->getTranslations()
-            ->willReturn(new ArrayCollection([$proposalPostTranslation->getWrappedObject()]))
+            ->willReturn(new ArrayCollection(elements: [$proposalPostTranslation->getWrappedObject()]))
         ;
 
         $translation = [
@@ -273,10 +273,10 @@ class UpdateProposalNewsMutationSpec extends ObjectBehavior
             'translations' => $translation,
         ];
 
-        $form->submit($formData, false)->willReturn(null);
+        $form->submit(submittedData: $formData, clearMissing: false)->willReturn(null);
         $form->isValid()->willReturn(true);
         $formFactory
-            ->create(ProposalPostType::class, Argument::type(Post::class))
+            ->create(type: ProposalPostType::class, data: Argument::type(type: Post::class))
             ->willReturn($form)
         ;
         $arguments->getArrayCopy()->willReturn($values);

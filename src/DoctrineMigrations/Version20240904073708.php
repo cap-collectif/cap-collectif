@@ -20,12 +20,12 @@ final class Version20240904073708 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE style CHANGE opacity opacity DOUBLE PRECISION DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE style CHANGE opacity opacity DOUBLE PRECISION DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE style CHANGE opacity opacity DOUBLE PRECISION NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE style CHANGE opacity opacity DOUBLE PRECISION NOT NULL');
     }
 }

@@ -30,66 +30,66 @@ class HomepageController extends Controller
      */
     public function homepageAction(Request $request): Response
     {
-        $afterLogoutRedirectUrl = FranceConnectLogoutHandler::consumeAfterLogoutRedirectUrl($request);
+        $afterLogoutRedirectUrl = FranceConnectLogoutHandler::consumeAfterLogoutRedirectUrl(request: $request);
         if (null !== $afterLogoutRedirectUrl) {
-            return $this->redirect($afterLogoutRedirectUrl);
+            return $this->redirect(url: $afterLogoutRedirectUrl);
         }
 
         $locale = $request->getLocale();
         $sections = $this->sectionResolver->getDisplayableEnabledOrdered();
         $eventsCount = $this->eventsResolver
             ->getEventsConnection(
-                new Argument(['isFuture' => true, 'first' => 0, 'locale' => $locale])
+                args: new Argument(rawArguments: ['isFuture' => true, 'first' => 0, 'locale' => $locale])
             )
             ->getTotalCount()
         ;
 
-        $deleteType = $request->get('deleteType');
+        $deleteType = $request->get(key: 'deleteType');
 
         if ($deleteType) {
-            $flashBag = $this->get('session')->getFlashBag();
+            $flashBag = $this->get(id: 'session')->getFlashBag();
             if (DeleteAccountType::SOFT === $deleteType) {
                 $flashBag->add(
                     'success',
-                    $this->translator->trans('account-and-contents-anonymized')
+                    $this->translator->trans(id: 'account-and-contents-anonymized')
                 );
             } elseif (DeleteAccountType::HARD === $deleteType) {
-                $flashBag->add('success', $this->translator->trans('account-and-contents-deleted'));
+                $flashBag->add('success', $this->translator->trans(id: 'account-and-contents-deleted'));
             }
         }
 
-        $response = $this->render('@CapcoApp/Homepage/homepage.html.twig', [
+        $response = $this->render(view: '@CapcoApp/Homepage/homepage.html.twig', parameters: [
             'sections' => $sections,
             'eventsCount' => $eventsCount,
         ]);
 
-        $this->addParticipationCookies($request, $response);
+        $this->addParticipationCookies(request: $request, response: $response);
 
         return $response;
     }
 
     private function addParticipationCookies(Request $request, Response $response): void
     {
-        $participationCookies = $request->get('participationCookies');
+        $participationCookies = $request->get(key: 'participationCookies');
 
         if (!$participationCookies) {
             return;
         }
 
-        $decryptedParticipationCookies = $this->encryptor->decryptData($participationCookies);
-        $cookies = json_decode($decryptedParticipationCookies, true);
+        $decryptedParticipationCookies = $this->encryptor->decryptData(encodedData: $participationCookies);
+        $cookies = json_decode(json: $decryptedParticipationCookies, associative: true);
 
-        $decryptedReplyCookie = ($cookies['replyCookie'] ?? null) ? $this->encryptor->decryptData($cookies['replyCookie']) : null;
-        $decryptedParticipantCookie = ($cookies['participantCookie'] ?? null) ? $this->encryptor->decryptData($cookies['participantCookie']) : null;
+        $decryptedReplyCookie = ($cookies['replyCookie'] ?? null) ? $this->encryptor->decryptData(encodedData: $cookies['replyCookie']) : null;
+        $decryptedParticipantCookie = ($cookies['participantCookie'] ?? null) ? $this->encryptor->decryptData(encodedData: $cookies['participantCookie']) : null;
 
         if ($decryptedReplyCookie) {
-            $replyCookie = Cookie::create(ParticipationCookieManager::REPLY_COOKIE, $decryptedReplyCookie, (new \DateTime())->modify('+1 year'), null, null, false, false);
-            $response->headers->setCookie($replyCookie);
+            $replyCookie = Cookie::create(name: ParticipationCookieManager::REPLY_COOKIE, value: $decryptedReplyCookie, expire: (new \DateTime())->modify(modifier: '+1 year'), path: null, domain: null, secure: false, httpOnly: false);
+            $response->headers->setCookie(cookie: $replyCookie);
         }
 
         if ($decryptedParticipantCookie) {
-            $participantCookie = Cookie::create(ParticipationCookieManager::PARTICIPANT_COOKIE, $decryptedParticipantCookie, (new \DateTime())->modify('+1 year'), null, null, false, false);
-            $response->headers->setCookie($participantCookie);
+            $participantCookie = Cookie::create(name: ParticipationCookieManager::PARTICIPANT_COOKIE, value: $decryptedParticipantCookie, expire: (new \DateTime())->modify(modifier: '+1 year'), path: null, domain: null, secure: false, httpOnly: false);
+            $response->headers->setCookie(cookie: $participantCookie);
         }
     }
 }

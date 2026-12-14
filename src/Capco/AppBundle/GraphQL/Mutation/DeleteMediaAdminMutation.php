@@ -19,10 +19,10 @@ class DeleteMediaAdminMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $ids = $input->offsetGet('ids');
+        $ids = $input->offsetGet(offset: 'ids');
 
-        return $this->mediaManager->removeFromIdsWithFiles($ids);
+        return $this->mediaManager->removeFromIdsWithFiles(mediaIds: $ids);
     }
 }

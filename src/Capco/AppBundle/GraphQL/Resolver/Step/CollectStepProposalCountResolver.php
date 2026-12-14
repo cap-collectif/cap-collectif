@@ -21,24 +21,24 @@ class CollectStepProposalCountResolver implements QueryInterface
     public function __invoke(CollectStep $step): int
     {
         $count = 0;
-        $args = new Argument([
+        $args = new Argument(rawArguments: [
             'first' => 0,
             'orderBy' => [['field' => 'PUBLISHED_AT', 'direction' => 'ASC']],
         ]);
 
         if ($step->getProposalForm()) {
             $promise = $this->dataLoader
-                ->load([
+                ->load(key: [
                     'form' => $step->getProposalForm(),
                     'args' => $args,
                     'viewer' => null,
                     'request' => null,
                 ])
-                ->then(function ($connection) use (&$count) {
+                ->then(onFulfilled: function ($connection) use (&$count) {
                     $count = $connection->getTotalCount();
                 })
             ;
-            $this->adapter->await($promise);
+            $this->adapter->await(promise: $promise);
         }
 
         return $count;
@@ -46,6 +46,6 @@ class CollectStepProposalCountResolver implements QueryInterface
 
     private function resolveWithMySQL(CollectStep $step): int
     {
-        return $this->proposalRepo->countPublishedProposalByStep($step);
+        return $this->proposalRepo->countPublishedProposalByStep(cs: $step);
     }
 }

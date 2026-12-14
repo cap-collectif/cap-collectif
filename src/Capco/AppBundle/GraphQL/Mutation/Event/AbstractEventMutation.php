@@ -40,17 +40,20 @@ abstract class AbstractEventMutation implements MutationInterface
             return;
         }
 
-        $arguments['districts'] = array_map(
-            fn ($districtGlobalId) => GlobalId::fromGlobalId($districtGlobalId)['id'],
-            $arguments['districts']
-        );
+        $mappedValues = [];
+
+        foreach ($arguments['districts'] as $key => $districtGlobalId) {
+            $mappedValues[$key] = GlobalId::fromGlobalId(globalId: $districtGlobalId)['id'];
+        }
+
+        $arguments['districts'] = $mappedValues;
     }
 
     protected function getEvent(string $globalId, User $viewer): Event
     {
-        $event = $this->globalIdResolver->resolve($globalId, $viewer);
+        $event = $this->globalIdResolver->resolve(uuidOrGlobalId: $globalId, userOrAnon: $viewer);
         if (!$event instanceof Event) {
-            throw new UserError('No event matching id.');
+            throw new UserError(message: 'No event matching id.');
         }
 
         return $event;
@@ -64,7 +67,7 @@ abstract class AbstractEventMutation implements MutationInterface
             && !$viewer->isAdmin()
             && !$viewer->isProjectAdmin()
         ) {
-            throw new UserError('You are not authorized to add customCode field.');
+            throw new UserError(message: 'You are not authorized to add customCode field.');
         }
     }
 
@@ -75,9 +78,9 @@ abstract class AbstractEventMutation implements MutationInterface
             && !empty($values['startAt'])
             && isset($values['endAt'])
             && !empty($values['endAt'])
-            && new \DateTime($values['startAt']) > new \DateTime($values['endAt'])
+            && new \DateTime(datetime: $values['startAt']) > new \DateTime(datetime: $values['endAt'])
         ) {
-            throw new UserError($this->translator->trans('event-before-date-error'));
+            throw new UserError(message: $this->translator->trans(id: 'event-before-date-error'));
         }
     }
 
@@ -86,7 +89,7 @@ abstract class AbstractEventMutation implements MutationInterface
         if (isset($values['guestListEnabled']) && !empty($values['guestListEnabled'])) {
             foreach ($values['translations'] as $translation) {
                 if (isset($translation['link']) && !empty($translation['link'])) {
-                    throw new UserError($this->translator->trans('error-alert-choosing-subscription-mode'));
+                    throw new UserError(message: $this->translator->trans(id: 'error-alert-choosing-subscription-mode'));
                 }
             }
         }
@@ -100,10 +103,10 @@ abstract class AbstractEventMutation implements MutationInterface
             return $viewer;
         }
 
-        $author = $this->globalIdResolver->resolve($authorId, $viewer);
+        $author = $this->globalIdResolver->resolve(uuidOrGlobalId: $authorId, userOrAnon: $viewer);
 
         if (!$author) {
-            throw new UserError("No user or organization matching id : {$authorId}");
+            throw new UserError(message: "No user or organization matching id : {$authorId}");
         }
 
         if ($viewer->isAdmin()) {
@@ -112,7 +115,7 @@ abstract class AbstractEventMutation implements MutationInterface
         if ($author instanceof User && $viewer->isAdmin()) {
             return $author;
         }
-        if ($author instanceof Organization && $viewer->isMemberOfOrganization($author)) {
+        if ($author instanceof Organization && $viewer->isMemberOfOrganization(organization: $author)) {
             return $author;
         }
 
@@ -124,11 +127,11 @@ abstract class AbstractEventMutation implements MutationInterface
         if (isset($values['projects'])) {
             $event->getProjects()->clear();
             foreach ($values['projects'] as $projectId) {
-                $project = $this->globalIdResolver->resolve($projectId, $viewer);
+                $project = $this->globalIdResolver->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer);
                 if ($project) {
-                    $event->addProject($project);
+                    $event->addProject(project: $project);
                 } else {
-                    throw new UserError('No project matching id.');
+                    throw new UserError(message: 'No project matching id.');
                 }
             }
         }
@@ -139,11 +142,11 @@ abstract class AbstractEventMutation implements MutationInterface
         if (isset($values['steps'])) {
             $event->getSteps()->clear();
             foreach ($values['steps'] as $stepId) {
-                $step = $this->globalIdResolver->resolve($stepId, $viewer);
+                $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $viewer);
                 if ($step) {
-                    $event->addStep($step);
+                    $event->addStep(step: $step);
                 } else {
-                    throw new UserError('No step matching id.');
+                    throw new UserError(message: 'No step matching id.');
                 }
             }
         }
@@ -155,34 +158,34 @@ abstract class AbstractEventMutation implements MutationInterface
         FormFactoryInterface $formFactory
     ): void {
         if (isset($values['startAt'])) {
-            $event->setStartAt(new \DateTime($values['startAt']));
+            $event->setStartAt(startAt: new \DateTime(datetime: $values['startAt']));
             unset($values['startAt']);
         }
         if (isset($values['endAt'])) {
-            $event->setEndAt(new \DateTime($values['endAt']));
+            $event->setEndAt(endAt: new \DateTime(datetime: $values['endAt']));
             unset($values['endAt']);
         }
-        if (\array_key_exists('author', $values)) {
+        if (\array_key_exists(key: 'author', array: $values)) {
             unset($values['author']);
         }
-        if (\array_key_exists('animator', $values)) {
+        if (\array_key_exists(key: 'animator', array: $values)) {
             unset($values['animator']);
         }
-        if (\array_key_exists('owner', $values)) {
+        if (\array_key_exists(key: 'owner', array: $values)) {
             unset($values['owner']);
         }
-        if (\array_key_exists('projects', $values)) {
+        if (\array_key_exists(key: 'projects', array: $values)) {
             unset($values['projects']);
         }
-        if (\array_key_exists('steps', $values)) {
+        if (\array_key_exists(key: 'steps', array: $values)) {
             unset($values['steps']);
         }
 
-        $form = $formFactory->create(EventType::class, $event);
-        $form->submit($values, false);
+        $form = $formFactory->create(type: EventType::class, data: $event);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
     }
 }

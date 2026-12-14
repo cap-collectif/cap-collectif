@@ -22,8 +22,8 @@ final class Version20201104151449 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->connection->executeQuery(
-            'UPDATE proposal_category SET color = ? WHERE color IS NULL OR color = ""',
-            [AvailableProposalCategoryColor::COLOR_1E88E5]
+            sql: 'UPDATE proposal_category SET color = ? WHERE color IS NULL OR color = ""',
+            params: [AvailableProposalCategoryColor::COLOR_1E88E5]
         );
     }
 

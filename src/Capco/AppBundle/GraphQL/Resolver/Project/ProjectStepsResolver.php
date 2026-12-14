@@ -18,14 +18,14 @@ class ProjectStepsResolver implements QueryInterface
         $projectAbstractSteps = $project
             ->getSteps()
             ->matching(
-                ProjectAbstractStepRepository::createOrderedByCritera([
+                criteria: ProjectAbstractStepRepository::createOrderedByCritera(orderings: [
                     'position' => Criteria::ASC,
                 ])
             )
         ;
 
         if ($excludePresentationStep) {
-            $projectAbstractSteps = $projectAbstractSteps->filter(function ($projectAbstractStep) {
+            $projectAbstractSteps = $projectAbstractSteps->filter(p: function ($projectAbstractStep) {
                 $step = $projectAbstractStep->getStep();
 
                 return false === $step instanceof PresentationStep;
@@ -33,7 +33,7 @@ class ProjectStepsResolver implements QueryInterface
         }
 
         $steps = $projectAbstractSteps
-            ->map(static fn (ProjectAbstractStep $pas) => $pas->getStep())
+            ->map(func: static fn (ProjectAbstractStep $pas) => $pas->getStep())
             ->toArray()
         ;
 

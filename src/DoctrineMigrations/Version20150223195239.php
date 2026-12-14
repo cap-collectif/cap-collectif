@@ -14,12 +14,12 @@ class Version20150223195239 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE event ADD country VARCHAR(255) DEFAULT NULL, ADD lat DOUBLE PRECISION DEFAULT NULL, ADD lng DOUBLE PRECISION DEFAULT NULL, DROP nbAddress'
+            sql: 'ALTER TABLE event ADD country VARCHAR(255) DEFAULT NULL, ADD lat DOUBLE PRECISION DEFAULT NULL, ADD lng DOUBLE PRECISION DEFAULT NULL, DROP nbAddress'
         );
     }
 
@@ -27,12 +27,12 @@ class Version20150223195239 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE event ADD nbAddress INT DEFAULT NULL, DROP country, DROP lat, DROP lng'
+            sql: 'ALTER TABLE event ADD nbAddress INT DEFAULT NULL, DROP country, DROP lat, DROP lng'
         );
     }
 }

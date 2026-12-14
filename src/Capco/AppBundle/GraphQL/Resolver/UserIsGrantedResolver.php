@@ -29,8 +29,8 @@ class UserIsGrantedResolver
     ): bool {
         if (
             $context
-            && $context->offsetExists('disable_acl')
-            && true === $context->offsetGet('disable_acl')
+            && $context->offsetExists(key: 'disable_acl')
+            && true === $context->offsetGet(key: 'disable_acl')
         ) {
             return true;
         }
@@ -43,13 +43,13 @@ class UserIsGrantedResolver
         }
 
         foreach ($roleRequest as $role) {
-            if ($user->hasRole($role)) {
+            if ($user->hasRole(role: $role)) {
                 return true;
             }
         }
 
         if ($viewer instanceof User) {
-            if ($user->hasRole('ROLE_USER') && $user->getId() === $viewer->getId()) {
+            if ($user->hasRole(role: 'ROLE_USER') && $user->getId() === $viewer->getId()) {
                 return true;
             }
 
@@ -61,12 +61,12 @@ class UserIsGrantedResolver
             return false;
         }
 
-        if ($user->hasRole('ROLE_USER') && $user->getId() === $token->getUser()->getId()) {
+        if ($user->hasRole(role: 'ROLE_USER') && $user->getId() === $token->getUser()->getId()) {
             return true;
         }
 
         $this->logger->warning(
-            __METHOD__
+            message: __METHOD__
                 . ' : User with id '
                 . $user->getId()
                 . ' try to get information about user with id '
@@ -87,7 +87,7 @@ class UserIsGrantedResolver
         }
 
         if ($viewer && $viewer instanceof User) {
-            if ($user->hasRole('ROLE_USER') && $user->getId() === $viewer->getId()) {
+            if ($user->hasRole(role: 'ROLE_USER') && $user->getId() === $viewer->getId()) {
                 return true;
             }
 

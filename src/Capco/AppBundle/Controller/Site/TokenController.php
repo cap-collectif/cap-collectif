@@ -43,54 +43,54 @@ class TokenController extends AbstractController
      */
     public function voteByToken(Request $request): RedirectResponse
     {
-        $tokenId = $request->get('token') ?? '';
-        $voteToken = $this->debateVoteTokenRepository->find($tokenId);
+        $tokenId = $request->get(key: 'token') ?? '';
+        $voteToken = $this->debateVoteTokenRepository->find(id: $tokenId);
         if (null === $voteToken) {
-            $this->logger->info("invalid token {$tokenId} used to vote on debate");
+            $this->logger->info(message: "invalid token {$tokenId} used to vote on debate");
             $this->addFlash(
-                'danger',
-                $this->translator->trans('invalid-token', [], 'CapcoAppBundle')
+                type: 'danger',
+                message: $this->translator->trans(id: 'invalid-token', parameters: [], domain: 'CapcoAppBundle')
             );
 
-            return $this->redirectToRoute('app_homepage');
+            return $this->redirectToRoute(route: 'app_homepage');
         }
 
-        if (self::isTokenConsumed($voteToken)) {
-            $this->logger->info("already used token {$tokenId} used to vote on debate");
+        if (self::isTokenConsumed(token: $voteToken)) {
+            $this->logger->info(message: "already used token {$tokenId} used to vote on debate");
             $this->addFlash(
-                'danger',
-                $this->translator->trans('already-used-token', [], 'CapcoAppBundle')
+                type: 'danger',
+                message: $this->translator->trans(id: 'already-used-token', parameters: [], domain: 'CapcoAppBundle')
             );
 
             return $this->connectAndRedirectToDebate(
-                $voteToken->getDebate(),
-                $voteToken->getUser()
+                debate: $voteToken->getDebate(),
+                user: $voteToken->getUser()
             );
         }
 
         try {
             $debateVote = $this->tokenManager->consumeVoteToken(
-                $voteToken,
-                $request->get('value') ?? ''
+                voteToken: $voteToken,
+                value: $request->get(key: 'value') ?? ''
             );
         } catch (\RuntimeException $exception) {
             $this->addFlash(
-                'danger',
-                $this->translator->trans($exception->getMessage(), [], 'CapcoAppBundle')
+                type: 'danger',
+                message: $this->translator->trans(id: $exception->getMessage(), parameters: [], domain: 'CapcoAppBundle')
             );
 
             return $this->connectAndRedirectToDebate(
-                $voteToken->getDebate(),
-                $voteToken->getUser()
+                debate: $voteToken->getDebate(),
+                user: $voteToken->getUser()
             );
         }
 
         $this->addFlash(
-            'success',
-            $this->translator->trans('vote.add_success', [], 'CapcoAppBundle')
+            type: 'success',
+            message: $this->translator->trans(id: 'vote.add_success', parameters: [], domain: 'CapcoAppBundle')
         );
 
-        return $this->connectAndRedirectToDebate($debateVote->getDebate(), $debateVote->getUser());
+        return $this->connectAndRedirectToDebate(debate: $debateVote->getDebate(), user: $debateVote->getUser());
     }
 
     /**
@@ -100,40 +100,40 @@ class TokenController extends AbstractController
         Request $request,
         ActionTokenRepository $repository
     ): Response {
-        $tokenId = $request->get('token') ?? '';
-        $token = $repository->find($tokenId);
+        $tokenId = $request->get(key: 'token') ?? '';
+        $token = $repository->find(id: $tokenId);
         if (null === $token) {
-            $this->logger->info(__METHOD__ . " : invalid token {$tokenId}");
+            $this->logger->info(message: __METHOD__ . " : invalid token {$tokenId}");
             $this->addFlash(
-                'danger',
-                $this->translator->trans('invalid-token', [], 'CapcoAppBundle')
+                type: 'danger',
+                message: $this->translator->trans(id: 'invalid-token', parameters: [], domain: 'CapcoAppBundle')
             );
 
-            return $this->redirectToRoute('app_homepage');
+            return $this->redirectToRoute(route: 'app_homepage');
         }
 
-        if (self::isTokenConsumed($token)) {
-            $this->logger->info("already used token {$tokenId} used to make action");
+        if (self::isTokenConsumed(token: $token)) {
+            $this->logger->info(message: "already used token {$tokenId} used to make action");
             $this->addFlash(
-                'danger',
-                $this->translator->trans('already-used-token', [], 'CapcoAppBundle')
+                type: 'danger',
+                message: $this->translator->trans(id: 'already-used-token', parameters: [], domain: 'CapcoAppBundle')
             );
 
-            return $this->redirectToRoute('app_homepage');
+            return $this->redirectToRoute(route: 'app_homepage');
         }
 
         try {
-            $successMessage = $this->tokenManager->consumeActionToken($token);
+            $successMessage = $this->tokenManager->consumeActionToken(actionToken: $token);
         } catch (\RuntimeException $exception) {
             $this->addFlash(
-                'danger',
-                $this->translator->trans($exception->getMessage(), [], 'CapcoAppBundle')
+                type: 'danger',
+                message: $this->translator->trans(id: $exception->getMessage(), parameters: [], domain: 'CapcoAppBundle')
             );
 
-            return $this->redirectToRoute('app_homepage');
+            return $this->redirectToRoute(route: 'app_homepage');
         }
 
-        return $this->createSuccessResponse($successMessage, $token);
+        return $this->createSuccessResponse(successMessage: $successMessage, token: $token);
     }
 
     /**
@@ -145,27 +145,27 @@ class TokenController extends AbstractController
         Indexer $indexer,
         Request $request
     ): RedirectResponse {
-        $token = $request->get('token') ?? '';
+        $token = $request->get(key: 'token') ?? '';
 
         /** @var DebateAnonymousArgument $argument */
         $argument = $repository->findOneByToken($token);
         if (null === $argument) {
-            $this->logger->info("invalid token {$token} used to publish argument");
+            $this->logger->info(message: "invalid token {$token} used to publish argument");
             $this->addFlash(
-                'danger',
-                $this->translator->trans('invalid-token', [], 'CapcoAppBundle')
+                type: 'danger',
+                message: $this->translator->trans(id: 'invalid-token', parameters: [], domain: 'CapcoAppBundle')
             );
 
-            return $this->redirectToRoute('app_homepage');
+            return $this->redirectToRoute(route: 'app_homepage');
         }
 
         if ($argument->isPublished()) {
             $this->addFlash(
-                'danger',
-                $this->translator->trans('argument.published.already', [], 'CapcoAppBundle')
+                type: 'danger',
+                message: $this->translator->trans(id: 'argument.published.already', parameters: [], domain: 'CapcoAppBundle')
             );
 
-            return $this->redirectToDebate($argument->getDebate());
+            return $this->redirectToDebate(debate: $argument->getDebate());
         }
 
         if (
@@ -174,21 +174,21 @@ class TokenController extends AbstractController
                 ->getStep()
                 ->isOpen()
         ) {
-            $this->addFlash('danger', $this->translator->trans('error-contribution-validation', [], 'CapcoAppBundle'));
+            $this->addFlash(type: 'danger', message: $this->translator->trans(id: 'error-contribution-validation', parameters: [], domain: 'CapcoAppBundle'));
 
-            return $this->redirectToDebate($argument->getDebate());
+            return $this->redirectToDebate(debate: $argument->getDebate());
         }
 
-        $argument->setPublishedAt(new \DateTime());
+        $argument->setPublishedAt(publishedAt: new \DateTime());
         $entityManager->flush();
-        $indexer->index(ClassUtils::getclass($argument), $argument->getId());
+        $indexer->index(entityFQN: ClassUtils::getclass(object: $argument), identifier: $argument->getId());
         $indexer->finishBulk();
         $this->addFlash(
-            'success',
-            $this->translator->trans('argument.published.confirmation', [], 'CapcoAppBundle')
+            type: 'success',
+            message: $this->translator->trans(id: 'argument.published.confirmation', parameters: [], domain: 'CapcoAppBundle')
         );
 
-        return $this->redirectToDebate($argument->getDebate());
+        return $this->redirectToDebate(debate: $argument->getDebate());
     }
 
     /**
@@ -200,25 +200,25 @@ class TokenController extends AbstractController
         ParticipantRepository $participantRepository,
         Request $request
     ): Response {
-        $email = $request->get('email');
-        $token = $request->get('token');
-        $argument = $argumentRepository->findOneBy(['email' => $email, 'token' => $token]);
+        $email = $request->get(key: 'email');
+        $token = $request->get(key: 'token');
+        $argument = $argumentRepository->findOneBy(criteria: ['email' => $email, 'token' => $token]);
         if (null === $argument) {
-            $participant = $participantRepository->findOneBy(['email' => $email, 'token' => $token]);
+            $participant = $participantRepository->findOneBy(criteria: ['email' => $email, 'token' => $token]);
             if (null === $participant) {
                 $this->logger->info(
-                    __METHOD__ . ' : invalid token and email : ' . $email . ' - ' . $token . '}'
+                    message: __METHOD__ . ' : invalid token and email : ' . $email . ' - ' . $token . '}'
                 );
                 $this->addFlash(
-                    'danger',
-                    $this->translator->trans('invalid-token', [], 'CapcoAppBundle')
+                    type: 'danger',
+                    message: $this->translator->trans(id: 'invalid-token', parameters: [], domain: 'CapcoAppBundle')
                 );
 
-                return $this->redirectToRoute('app_homepage');
+                return $this->redirectToRoute(route: 'app_homepage');
             }
-            $participant->setConsentInternalCommunication(false);
+            $participant->setConsentInternalCommunication(consentInternalCommunication: false);
         }
-        $arguments = $argumentRepository->findBy(['email' => $email]);
+        $arguments = $argumentRepository->findBy(criteria: ['email' => $email]);
 
         foreach ($arguments as $argument) {
             $argument->setConsentInternalCommunication(false);
@@ -226,42 +226,42 @@ class TokenController extends AbstractController
 
         $entityManager->flush();
 
-        return $this->render('@CapcoApp/User/unsubscribe.html.twig', ['redirectUrl' => null]);
+        return $this->render(view: '@CapcoApp/User/unsubscribe.html.twig', parameters: ['redirectUrl' => null]);
     }
 
     private function createSuccessResponse(string $successMessage, ActionToken $token): Response
     {
         if ('unsubscribe.success' === $successMessage) {
             $redirect = $this->generateUrl(
-                'capco_profile_edit',
-                [],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                route: 'capco_profile_edit',
+                parameters: [],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             );
             $redirect .= '#notifications';
 
             return $this->connect(
-                $this->render('@CapcoApp/User/unsubscribe.html.twig', ['redirectUrl' => $redirect]),
-                $token->getUser()
+                response: $this->render(view: '@CapcoApp/User/unsubscribe.html.twig', parameters: ['redirectUrl' => $redirect]),
+                user: $token->getUser()
             );
         }
 
-        return $this->redirectToRoute('app_homepage');
+        return $this->redirectToRoute(route: 'app_homepage');
     }
 
     private function connectAndRedirectToDebate(Debate $debate, User $user): RedirectResponse
     {
-        return $this->connect($this->redirectToDebate($debate), $user);
+        return $this->connect(response: $this->redirectToDebate(debate: $debate), user: $user);
     }
 
     private function connectAndRedirectToProfile(User $user): RedirectResponse
     {
-        return $this->connect($this->redirectToRoute('capco_profile_edit'), $user);
+        return $this->connect(response: $this->redirectToRoute(route: 'capco_profile_edit'), user: $user);
     }
 
     private function connect(Response $response, User $user): Response
     {
         if (null === $this->getUser()) {
-            $this->loginManager->loginUser($this->firewallName, $user);
+            $this->loginManager->loginUser(firewallName: $this->firewallName, user: $user);
         }
 
         return $response;
@@ -269,7 +269,7 @@ class TokenController extends AbstractController
 
     private function redirectToDebate(Debate $debate): RedirectResponse
     {
-        return $this->redirect($this->debateUrlResolver->__invoke($debate));
+        return $this->redirect(url: $this->debateUrlResolver->__invoke(debate: $debate));
     }
 
     private static function isTokenConsumed(AbstractUserToken $token): bool

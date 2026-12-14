@@ -15,18 +15,18 @@ class OpinionForm extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('title', TextType::class, [
+            ->add(child: 'title', type: TextType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('body', TextareaType::class, [
+            ->add(child: 'body', type: TextareaType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'user',
             ])
-            ->add('bodyUsingJoditWysiwyg')
-            ->add('appendices', CollectionType::class, [
+            ->add(child: 'bodyUsingJoditWysiwyg')
+            ->add(child: 'appendices', type: CollectionType::class, options: [
                 'entry_type' => AppendixType::class,
                 'required' => false,
                 'allow_add' => true,
@@ -37,7 +37,7 @@ class OpinionForm extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Opinion::class,
             'csrf_protection' => false,
         ]);

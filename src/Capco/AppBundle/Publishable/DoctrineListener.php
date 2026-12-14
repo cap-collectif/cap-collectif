@@ -48,12 +48,12 @@ class DoctrineListener implements EventSubscriber
         }
 
         if ($entity instanceof Comment) {
-            self::handleCommentPublished($entity);
+            self::handleCommentPublished(comment: $entity);
 
             return;
         }
 
-        self::setPublishedStatus($entity);
+        self::setPublishedStatus(entity: $entity);
     }
 
     public static function setPublishedStatus(Publishable $entity)
@@ -61,7 +61,7 @@ class DoctrineListener implements EventSubscriber
         /** @var User $author */
         $author = $entity->getAuthor();
 
-        if (!self::handleContribution($entity)) {
+        if (!self::handleContribution(entity: $entity)) {
             return;
         }
 
@@ -72,18 +72,18 @@ class DoctrineListener implements EventSubscriber
             if ($entity instanceof Proposal && $entity->requiresPriorModeration()) {
                 return;
             }
-            $entity->setPublishedAt(new \DateTime());
+            $entity->setPublishedAt(publishedAt: new \DateTime());
         }
     }
 
     public function handleCommentPublished(Comment $comment)
     {
-        $isModerationEnabled = $this->manager->isActive(Manager::moderation_comment);
+        $isModerationEnabled = $this->manager->isActive(name: Manager::moderation_comment);
         $isAnonymousComment = !$comment->getAuthor() && $comment->getAuthorEmail();
         if ($isAnonymousComment && $isModerationEnabled) {
             return;
         }
-        self::setPublishedStatus($comment);
+        self::setPublishedStatus(entity: $comment);
     }
 
     private static function handleContribution(Publishable $entity): bool
@@ -101,7 +101,7 @@ class DoctrineListener implements EventSubscriber
         }
 
         $requirements = $entity->getStep()->getRequirements();
-        $hasEmailRequirements = 1 === $requirements->filter(fn ($requirement) => Requirement::EMAIL_VERIFIED === $requirement->getType())->count();
+        $hasEmailRequirements = 1 === $requirements->filter(p: fn ($requirement) => Requirement::EMAIL_VERIFIED === $requirement->getType())->count();
 
         $participant = $entity->getParticipant();
         if ($hasEmailRequirements && $participant && !$participant->isEmailConfirmed()) {

@@ -26,7 +26,7 @@ class CasHandler
         CASSSOConfigurationRepository $repository,
         private readonly string $environment
     ) {
-        $this->configuration = $repository->findOneBy([]);
+        $this->configuration = $repository->findOneBy(criteria: []);
     }
 
     /**
@@ -43,7 +43,7 @@ class CasHandler
             \phpCAS::setNoCasServerValidation();
         } else {
             // Set the certificate of the CAS server CA and if the CN should be properly verified, Example: certificate path (/path/to/vtca_cachain.pem)
-            \phpCAS::setCasServerCACert($this->getConfiguration()->getCasCertificateFile());
+            \phpCAS::setCasServerCACert(cert: $this->getConfiguration()->getCasCertificateFile());
         }
 
         // Check CAS authentication
@@ -57,10 +57,10 @@ class CasHandler
         // $attributes = phpCAS::getAttributes();
 
         // Put returned login in session for reuse in authentication process
-        $this->session->set('cas_login', \phpCAS::getUser());
+        $this->session->set(name: 'cas_login', value: \phpCAS::getUser());
 
         // Redirect to given destination
-        return $this->redirect($destination);
+        return $this->redirect(url: $destination);
     }
 
     /**
@@ -75,21 +75,21 @@ class CasHandler
         $this->session->clear();
 
         // Logout from CAS server, disconnect user from CAS server and redirect to given destination
-        \phpCAS::logoutWithRedirectService($destination);
+        \phpCAS::logoutWithRedirectService(service: $destination);
     }
 
     protected function redirect(string $url, int $status = 302): Response
     {
-        return new RedirectResponse($url, $status);
+        return new RedirectResponse(url: $url, status: $status);
     }
 
     private function setupLogging(): void
     {
         if ('dev' === $this->environment) {
             // Enable debugging for dev environment only
-            \phpCAS::setLogger($this->logger);
+            \phpCAS::setLogger(logger: $this->logger);
             // Enable verbose error messages. Disable it in production!
-            \phpCAS::setVerbose(true);
+            \phpCAS::setVerbose(verbose: true);
         }
     }
 
@@ -100,10 +100,10 @@ class CasHandler
 
             // Initialize phpCAS
             \phpCAS::client(
-                $this->getVersion(),
-                $serverURL['host'],
-                (int) $serverURL['port'],
-                $serverURL['path']
+                server_version: $this->getVersion(),
+                server_hostname: $serverURL['host'],
+                server_port: (int) $serverURL['port'],
+                server_uri: $serverURL['path']
             );
         }
     }
@@ -122,18 +122,18 @@ class CasHandler
     private function getServerUrlParts(): array
     {
         $serverUrl = $this->getConfiguration()->getCasServerUrl();
-        $defaultPort = 'https' === parse_url($serverUrl, \PHP_URL_SCHEME) ? 443 : 80;
+        $defaultPort = 'https' === parse_url(url: $serverUrl, component: \PHP_URL_SCHEME) ? 443 : 80;
 
         return [
-            'host' => parse_url($serverUrl, \PHP_URL_HOST),
-            'port' => parse_url($serverUrl, \PHP_URL_PORT) ?? $defaultPort,
-            'path' => $this->normalizeServerPath((string) parse_url($serverUrl, \PHP_URL_PATH)),
+            'host' => parse_url(url: $serverUrl, component: \PHP_URL_HOST),
+            'port' => parse_url(url: $serverUrl, component: \PHP_URL_PORT) ?? $defaultPort,
+            'path' => $this->normalizeServerPath(path: (string) parse_url(url: $serverUrl, component: \PHP_URL_PATH)),
         ];
     }
 
     private function normalizeServerPath(string $path): string
     {
-        $trimmedPath = rtrim($path, '/');
+        $trimmedPath = rtrim(string: $path, characters: '/');
 
         if ('' === $trimmedPath) {
             return '';
@@ -143,9 +143,9 @@ class CasHandler
             $pathWasUpdated = false;
 
             foreach (['/login', '/logout'] as $endpoint) {
-                if (str_ends_with($trimmedPath, $endpoint)) {
-                    $trimmedPath = substr($trimmedPath, 0, -\strlen($endpoint));
-                    $trimmedPath = rtrim($trimmedPath, '/');
+                if (str_ends_with(haystack: $trimmedPath, needle: $endpoint)) {
+                    $trimmedPath = substr(string: $trimmedPath, offset: 0, length: -\strlen(string: $endpoint));
+                    $trimmedPath = rtrim(string: $trimmedPath, characters: '/');
                     $pathWasUpdated = true;
                 }
             }
@@ -157,7 +157,7 @@ class CasHandler
     private function getConfiguration(): CASSSOConfiguration
     {
         if (null === $this->configuration) {
-            throw new \RuntimeException(self::class . ' : configuration not found');
+            throw new \RuntimeException(message: self::class . ' : configuration not found');
         }
 
         return $this->configuration;

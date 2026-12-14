@@ -10,7 +10,7 @@ interface Publishable extends Authorable
 
     public function getPublishedAt(): ?\DateTime;
 
-    public function setPublishedAt(\DateTime $date);
+    public function setPublishedAt(\DateTime $publishedAt);
 
     public function getPublishableUntil(): ?\DateTime;
 

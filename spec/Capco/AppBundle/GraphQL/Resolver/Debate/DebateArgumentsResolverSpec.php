@@ -27,18 +27,18 @@ class DebateArgumentsResolverSpec extends ObjectBehavior
         Debate $debate,
         ElasticsearchPaginatedResult $result
     ) {
-        $args = new Argument(['first' => 0, 'after' => null]);
+        $args = new Argument(rawArguments: ['first' => 0, 'after' => null]);
         $filters = [
             'isPublished' => true,
             'isTrashed' => false,
         ];
         $debateSearch
             ->searchDebateArguments(
-                $debate,
-                \Prophecy\Argument::any(),
-                \Prophecy\Argument::any(),
-                $filters,
-                \Prophecy\Argument::any()
+                debate: $debate,
+                limit: \Prophecy\Argument::any(),
+                orderBy: \Prophecy\Argument::any(),
+                filters: $filters,
+                cursor: \Prophecy\Argument::any()
             )
             ->willReturn($result)
             ->shouldBeCalled()
@@ -56,18 +56,18 @@ class DebateArgumentsResolverSpec extends ObjectBehavior
         DebateArgument $a,
         DebateArgument $b
     ) {
-        $args = new Argument(['first' => 10, 'after' => null]);
+        $args = new Argument(rawArguments: ['first' => 10, 'after' => null]);
         $filters = [
             'isPublished' => true,
             'isTrashed' => false,
         ];
         $debateSearch
             ->searchDebateArguments(
-                $debate,
-                11,
-                \Prophecy\Argument::any(),
-                $filters,
-                \Prophecy\Argument::any()
+                debate: $debate,
+                limit: 11,
+                orderBy: \Prophecy\Argument::any(),
+                filters: $filters,
+                cursor: \Prophecy\Argument::any()
             )
             ->willReturn($result)
             ->shouldBeCalled()

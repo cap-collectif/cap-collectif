@@ -51,16 +51,16 @@ final class ProjectAdmin extends CapcoAdmin
         private readonly ProposalSelectionVoteRepository $proposalSelectionVoteRepository,
         private readonly ProposalCollectVoteRepository $proposalCollectVoteRepository
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     public function validate(ErrorElement $errorElement, $object)
     {
         if (empty($object->getAuthors())) {
             $errorElement
-                ->with('author')
-                ->addConstraint(new Required())
-                ->addViolation('global.required')
+                ->with(name: 'author')
+                ->addConstraint(constraint: new Required())
+                ->addViolation(message: 'global.required')
                 ->end()
             ;
         }
@@ -71,27 +71,39 @@ final class ProjectAdmin extends CapcoAdmin
         // @var Project $object
 
         // Index project
-        $this->elasticsearchDoctrineListener->addToMessageStack($object);
+        $this->elasticsearchDoctrineListener->addToMessageStack(entity: $object);
 
         // Index comments
-        $comments = $this->proposalCommentRepository->getCommentsByProject($object) ?? [];
+        $comments = $this->proposalCommentRepository->getCommentsByProject(project: $object) ?? [];
         if (!empty($comments)) {
-            array_map(function ($comment) {
-                $this->elasticsearchDoctrineListener->addToMessageStack($comment);
-            }, $comments);
+            $transform = function ($comment) {
+                $this->elasticsearchDoctrineListener->addToMessageStack(entity: $comment);
+            };
+
+            $mappedComments = [];
+
+            foreach ($comments as $key => $comment) {
+                $mappedComments[$key] = $transform(comment: $comment);
+            }
         }
 
         // Index Votes
-        $selectionVotes = $this->proposalSelectionVoteRepository->getVotesByProject($object) ?? [];
-        $collectVotes = $this->proposalCollectVoteRepository->getVotesByProject($object) ?? [];
+        $selectionVotes = $this->proposalSelectionVoteRepository->getVotesByProject(project: $object) ?? [];
+        $collectVotes = $this->proposalCollectVoteRepository->getVotesByProject(project: $object) ?? [];
         $votes = array_merge($collectVotes, $selectionVotes);
         if (!empty($votes)) {
-            array_map(function ($vote) {
-                $this->elasticsearchDoctrineListener->addToMessageStack($vote);
-            }, $votes);
+            $transform = function ($vote) {
+                $this->elasticsearchDoctrineListener->addToMessageStack(entity: $vote);
+            };
+
+            $mappedVotes = [];
+
+            foreach ($votes as $key => $vote) {
+                $mappedVotes[$key] = $transform(vote: $vote);
+            }
         }
 
-        parent::postUpdate($object);
+        parent::postUpdate(object: $object);
     }
 
     // For mosaic view
@@ -100,16 +112,16 @@ final class ProjectAdmin extends CapcoAdmin
         $cover = $object->getcover();
         if ($cover) {
             return new Metadata(
-                $object->getTitle(),
-                null,
-                $this->mediaProvider->generatePublicUrl(
-                    $cover,
-                    $this->mediaProvider->getFormatName($cover, 'form')
+                title: $object->getTitle(),
+                description: null,
+                image: $this->mediaProvider->generatePublicUrl(
+                    media: $cover,
+                    format: $this->mediaProvider->getFormatName(media: $cover, format: 'form')
                 )
             );
         }
 
-        return parent::getObjectMetadata($object);
+        return parent::getObjectMetadata(object: $object);
     }
 
     public function getExportFormats(): array
@@ -161,20 +173,20 @@ final class ProjectAdmin extends CapcoAdmin
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('title', null, ['label' => 'global.title'])
-            ->add('steps', null, ['label' => 'project.show.meta.step.title'])
-            ->add('events', null, ['label' => 'global.events'])
-            ->add('posts', null, ['label' => 'global.articles'])
-            ->add('visibility', null, ['label' => 'who-can-see-this-project'])
-            ->add('publishedAt', null, ['label' => 'global.publication'])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
-            ->add('opinionsRankingThreshold', null, [
+            ->add(name: 'title', type: null, filterOptions: ['label' => 'global.title'])
+            ->add(name: 'steps', type: null, filterOptions: ['label' => 'project.show.meta.step.title'])
+            ->add(name: 'events', type: null, filterOptions: ['label' => 'global.events'])
+            ->add(name: 'posts', type: null, filterOptions: ['label' => 'global.articles'])
+            ->add(name: 'visibility', type: null, filterOptions: ['label' => 'who-can-see-this-project'])
+            ->add(name: 'publishedAt', type: null, filterOptions: ['label' => 'global.publication'])
+            ->add(name: 'updatedAt', type: null, filterOptions: ['label' => 'global.maj'])
+            ->add(name: 'opinionsRankingThreshold', type: null, filterOptions: [
                 'label' => 'admin.fields.project.ranking.opinions_threshold',
             ])
-            ->add('versionsRankingThreshold', null, [
+            ->add(name: 'versionsRankingThreshold', type: null, filterOptions: [
                 'label' => 'admin.fields.project.ranking.versions_threshold',
             ])
-            ->add('includeAuthorInRanking', null, [
+            ->add(name: 'includeAuthorInRanking', type: null, filterOptions: [
                 'label' => 'admin.fields.project.ranking.include_author',
             ])
         ;
@@ -183,12 +195,12 @@ final class ProjectAdmin extends CapcoAdmin
     protected function configureListFields(ListMapper $list): void
     {
         // $this->setTemplate(
-        $list->addIdentifier('title', null, [
+        $list->addIdentifier(name: 'title', type: null, fieldDescriptionOptions: [
             'label' => 'global.title',
             'template' => '@CapcoAdmin/Project/title_list_field.html.twig',
         ]);
-        if ($this->manager->isActive('themes')) {
-            $list->add('themes', null, ['label' => 'global.themes']);
+        if ($this->manager->isActive(name: 'themes')) {
+            $list->add(name: 'themes', type: null, fieldDescriptionOptions: ['label' => 'global.themes']);
         }
 
         $actions = [
@@ -211,14 +223,14 @@ final class ProjectAdmin extends CapcoAdmin
         }
 
         $list
-            ->add('visibility', ChoiceType::class, [
+            ->add(name: 'visibility', type: ChoiceType::class, fieldDescriptionOptions: [
                 'template' => '@CapcoAdmin/Project/visibility_list_field.html.twig',
                 'choices' => ProjectVisibilityMode::REVERSE_KEY_VISIBILITY,
                 'label' => 'project-access',
                 'catalogue' => 'CapcoAppBundle',
             ])
-            ->add('publishedAt', null, ['label' => 'global.publication'])
-            ->add('_action', 'actions', [
+            ->add(name: 'publishedAt', type: null, fieldDescriptionOptions: ['label' => 'global.publication'])
+            ->add(name: '_action', type: 'actions', fieldDescriptionOptions: [
                 'label' => 'link_actions',
                 'actions' => $actions,
             ])
@@ -230,24 +242,24 @@ final class ProjectAdmin extends CapcoAdmin
         $currentUser = $this->tokenStorage->getToken()->getUser();
 
         $form
-            ->with('admin.fields.project.group_meta', ['class' => 'col-md-6'])
+            ->with(name: 'admin.fields.project.group_meta', options: ['class' => 'col-md-6'])
             ->end()
-            ->with('admin.fields.project.group_ranking', ['class' => 'col-md-6'])
+            ->with(name: 'admin.fields.project.group_ranking', options: ['class' => 'col-md-6'])
             ->end()
-            ->with('admin.fields.project.group_steps', ['class' => 'col-md-12'])
+            ->with(name: 'admin.fields.project.group_steps', options: ['class' => 'col-md-12'])
             ->end()
-            ->with('project-access', ['class' => 'col-md-6'])
+            ->with(name: 'project-access', options: ['class' => 'col-md-6'])
             ->end()
-            ->with('admin.fields.project.advanced', ['class' => 'col-md-6'])
+            ->with(name: 'admin.fields.project.advanced', options: ['class' => 'col-md-6'])
             ->end()
         ;
         if ($currentUser->hasRole('ROLE_SUPER_ADMIN')) {
-            $form->with('group.admin.parameters', ['class' => 'col-md-6'])->end();
+            $form->with(name: 'group.admin.parameters', options: ['class' => 'col-md-6'])->end();
         }
         $form
             ->end()
-            ->with('admin.fields.project.group_meta')
-            ->add('publishedAt', DateTimePickerType::class, [
+            ->with(name: 'admin.fields.project.group_meta')
+            ->add(name: 'publishedAt', type: DateTimePickerType::class, options: [
                 'label' => 'global.publication',
                 'required' => true,
                 'format' => 'dd/MM/yyyy HH:mm',
@@ -255,8 +267,8 @@ final class ProjectAdmin extends CapcoAdmin
             ])
         ;
 
-        if ($this->manager->isActive('themes')) {
-            $form->add('themes', ModelType::class, [
+        if ($this->manager->isActive(name: 'themes')) {
+            $form->add(name: 'themes', type: ModelType::class, options: [
                 'label' => 'global.themes',
                 'required' => false,
                 'multiple' => true,
@@ -267,34 +279,34 @@ final class ProjectAdmin extends CapcoAdmin
         // Ranking
         // Steps
         $form
-            ->add('cover', ModelListType::class, ['required' => false, 'label' => 'global.image'])
+            ->add(name: 'cover', type: ModelListType::class, options: ['required' => false, 'label' => 'global.image'])
             ->add(
-                'video',
-                null,
-                [
+                name: 'video',
+                type: null,
+                options: [
                     'label' => 'admin.fields.project.video',
                     'required' => false,
                     'help' => 'admin.help.project.video',
                 ],
-                ['link_parameters' => ['context' => 'project']]
+                fieldDescriptionOptions: ['link_parameters' => ['context' => 'project']]
             )
         ;
         if ($this->hasSubject()) {
-            $form->add('districts', EntityType::class, [
+            $form->add(name: 'districts', type: EntityType::class, options: [
                 'mapped' => false,
                 'class' => GlobalDistrict::class,
                 'required' => false,
                 'label' => 'proposal_form.districts',
                 'data' => $this->globalDistrictRepository
-                    ->createQueryBuilder('d')
-                    ->leftJoin('d.projectDistrictPositioners', 'positioner')
+                    ->createQueryBuilder(alias: 'd')
+                    ->leftJoin(join: 'd.projectDistrictPositioners', alias: 'positioner')
                     ->andWhere('positioner.project = :project')
-                    ->setParameter('project', $this->getSubject()->getId())
-                    ->orderBy('positioner.position', 'ASC')
+                    ->setParameter(key: 'project', value: $this->getSubject()->getId())
+                    ->orderBy(sort: 'positioner.position', order: 'ASC')
                     ->getQuery()
                     ->getResult(),
                 'choices' => $this->globalDistrictRepository->findAllOrderedByPosition(
-                    $this->getSubject()->getId()
+                    projectId: $this->getSubject()->getId()
                 ),
                 'multiple' => true,
                 'choice_label' => fn (GlobalDistrict $district) => $district->getName(),
@@ -302,25 +314,25 @@ final class ProjectAdmin extends CapcoAdmin
         }
         $form
             ->end()
-            ->with('admin.fields.project.group_ranking')
-            ->add('opinionsRankingThreshold', null, [
+            ->with(name: 'admin.fields.project.group_ranking')
+            ->add(name: 'opinionsRankingThreshold', type: null, options: [
                 'label' => 'admin.fields.project.ranking.opinions_threshold',
                 'required' => false,
             ])
-            ->add('versionsRankingThreshold', null, [
+            ->add(name: 'versionsRankingThreshold', type: null, options: [
                 'label' => 'admin.fields.project.ranking.versions_threshold',
                 'required' => false,
             ])
-            ->add('includeAuthorInRanking', null, [
+            ->add(name: 'includeAuthorInRanking', type: null, options: [
                 'label' => 'admin.fields.project.ranking.include_author',
                 'required' => false,
             ])
             ->end()
-            ->with('admin.fields.project.group_steps')
+            ->with(name: 'admin.fields.project.group_steps')
             ->add(
-                'steps',
-                CollectionType::class,
-                [
+                name: 'steps',
+                type: CollectionType::class,
+                options: [
                     'label' => 'project.show.meta.step.title',
                     'by_reference' => false,
                     'required' => false,
@@ -338,14 +350,14 @@ final class ProjectAdmin extends CapcoAdmin
                         ],
                     ],
                 ],
-                ['edit' => 'inline', 'inline' => 'table', 'sortable' => 'position']
+                fieldDescriptionOptions: ['edit' => 'inline', 'inline' => 'table', 'sortable' => 'position']
             )
             ->end()
         ;
 
         $form
-            ->with('project-access')
-            ->add('visibility', ChoiceType::class, [
+            ->with(name: 'project-access')
+            ->add(name: 'visibility', type: ChoiceType::class, options: [
                 'choices' => ProjectVisibilityMode::VISIBILITY_WITH_HELP_TEXT,
                 'label' => 'who-can-see-this-project',
                 'multiple' => false,
@@ -355,12 +367,12 @@ final class ProjectAdmin extends CapcoAdmin
                 'choice_translation_domain' => 'CapcoAppBundle',
                 'attr' => ['class' => 'project-visibility-selector'],
             ])
-            ->add('restrictedViewerGroups', null, [
+            ->add(name: 'restrictedViewerGroups', type: null, options: [
                 'attr' => ['class' => 'project-visibility-group-selector'],
             ])
             ->end()
-            ->with('admin.fields.project.advanced')
-            ->add('metaDescription', null, [
+            ->with(name: 'admin.fields.project.advanced')
+            ->add(name: 'metaDescription', type: null, options: [
                 'label' => 'global.meta.description',
                 'required' => false,
                 'help' => 'admin.help.metadescription',
@@ -368,8 +380,8 @@ final class ProjectAdmin extends CapcoAdmin
             ->end()
         ;
         if ($currentUser->hasRole('ROLE_SUPER_ADMIN')) {
-            $form->with('group.admin.parameters');
-            $form->add('opinionCanBeFollowed', null, [
+            $form->with(name: 'group.admin.parameters');
+            $form->add(name: 'opinionCanBeFollowed', type: null, options: [
                 'label' => 'enable-proposal-tracking',
                 'required' => false,
             ]);
@@ -379,37 +391,37 @@ final class ProjectAdmin extends CapcoAdmin
 
     protected function configureShowFields(ShowMapper $show): void
     {
-        $show->with('admin.fields.project.general')->end();
+        $show->with(name: 'admin.fields.project.general')->end();
 
         $show
-            ->with('admin.fields.project.general')
-            ->add('title', null, ['label' => 'global.title'])
-            ->add('visibility', null, ['label' => 'who-can-see-this-project'])
-            ->add('publishedAt', null, ['label' => 'global.publication'])
-            ->add('cover', null, [
+            ->with(name: 'admin.fields.project.general')
+            ->add(name: 'title', type: null, fieldDescriptionOptions: ['label' => 'global.title'])
+            ->add(name: 'visibility', type: null, fieldDescriptionOptions: ['label' => 'who-can-see-this-project'])
+            ->add(name: 'publishedAt', type: null, fieldDescriptionOptions: ['label' => 'global.publication'])
+            ->add(name: 'cover', type: null, fieldDescriptionOptions: [
                 'template' => '@CapcoAdmin/Project/cover_show_field.html.twig',
                 'label' => 'global.image',
             ])
-            ->add('video', null, ['label' => 'admin.fields.project.video'])
+            ->add(name: 'video', type: null, fieldDescriptionOptions: ['label' => 'admin.fields.project.video'])
         ;
 
-        if ($this->manager->isActive('themes')) {
-            $show->add('themes', null, ['label' => 'global.themes']);
+        if ($this->manager->isActive(name: 'themes')) {
+            $show->add(name: 'themes', type: null, fieldDescriptionOptions: ['label' => 'global.themes']);
         }
 
         $show
-            ->add('steps', null, ['label' => 'project.show.meta.step.title'])
-            ->add('events', null, ['label' => 'global.events'])
-            ->add('posts', null, ['label' => 'global.articles'])
-            ->add('createdAt', null, ['label' => 'global.creation'])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
-            ->add('opinionsRankingThreshold', null, [
+            ->add(name: 'steps', type: null, fieldDescriptionOptions: ['label' => 'project.show.meta.step.title'])
+            ->add(name: 'events', type: null, fieldDescriptionOptions: ['label' => 'global.events'])
+            ->add(name: 'posts', type: null, fieldDescriptionOptions: ['label' => 'global.articles'])
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: ['label' => 'global.creation'])
+            ->add(name: 'updatedAt', type: null, fieldDescriptionOptions: ['label' => 'global.maj'])
+            ->add(name: 'opinionsRankingThreshold', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.project.ranking.opinions_threshold',
             ])
-            ->add('versionsRankingThreshold', null, [
+            ->add(name: 'versionsRankingThreshold', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.project.ranking.versions_threshold',
             ])
-            ->add('includeAuthorInRanking', null, [
+            ->add(name: 'includeAuthorInRanking', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.project.ranking.include_author',
             ])
             ->end()
@@ -418,8 +430,8 @@ final class ProjectAdmin extends CapcoAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->add('duplicate');
-        $collection->clearExcept(['edit', 'delete', 'show', 'duplicate']);
-        $collection->add('preview', $this->getRouterIdParameter() . '/preview');
+        $collection->add(name: 'duplicate');
+        $collection->clearExcept(routeList: ['edit', 'delete', 'show', 'duplicate']);
+        $collection->add(name: 'preview', pattern: $this->getRouterIdParameter() . '/preview');
     }
 }

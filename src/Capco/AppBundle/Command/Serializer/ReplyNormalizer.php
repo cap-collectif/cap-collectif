@@ -24,7 +24,7 @@ class ReplyNormalizer extends BaseNormalizer implements NormalizerInterface
         private readonly MediaUrlResolver $mediaUrlResolver,
         private readonly ParticipantNormalizer $participantNormalizer,
     ) {
-        parent::__construct($translator);
+        parent::__construct(translator: $translator);
     }
 
     /**
@@ -47,48 +47,48 @@ class ReplyNormalizer extends BaseNormalizer implements NormalizerInterface
      */
     public function normalize($object, ?string $format = null, array $context = []): array
     {
-        $variant = BaseNormalizer::getVariantFromContext($context);
-        $isGrouped = ExportVariantsEnum::isGrouped($variant);
-        $isFullExport = ExportVariantsEnum::isFull($variant);
+        $variant = BaseNormalizer::getVariantFromContext(context: $context);
+        $isGrouped = ExportVariantsEnum::isGrouped(variant: $variant);
+        $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
 
         $contributor = $object->getContributor();
 
         $responseArray = [
-            self::EXPORT_CONTRIBUTION_TYPE => $this->translator->trans(self::EXPORT_CONTRIBUTION_TYPE_REPLY),
+            self::EXPORT_CONTRIBUTION_TYPE => $this->translator->trans(id: self::EXPORT_CONTRIBUTION_TYPE_REPLY),
             self::EXPORT_CONTRIBUTION_ID => $object->getId(),
             self::EXPORT_CONTRIBUTION_AUTHOR_ID => $contributor->getId() ?? '',
-            self::EXPORT_CONTRIBUTION_PUBLISHED_AT => $this->getNullableDatetime($object->getPublishedAt()),
+            self::EXPORT_CONTRIBUTION_PUBLISHED_AT => $this->getNullableDatetime(dateTime: $object->getPublishedAt()),
         ];
 
         if ($isFullExport) {
             $fullUserArray = [
-                self::EXPORT_CONTRIBUTION_PUBLISHED => $this->getReadableBoolean($object->isPublished()),
-                self::EXPORT_CONTRIBUTION_AUTHOR => $this->contributorNameResolver->resolveUsername($contributor),
+                self::EXPORT_CONTRIBUTION_PUBLISHED => $this->getReadableBoolean(value: $object->isPublished()),
+                self::EXPORT_CONTRIBUTION_AUTHOR => $this->contributorNameResolver->resolveUsername(contributor: $contributor),
                 self::EXPORT_CONTRIBUTION_AUTHOR_EMAIL => $contributor->getEmail(),
                 self::EXPORT_CONTRIBUTION_AUTHOR_PHONE => $contributor->getPhone(),
-                self::EXPORT_CONTRIBUTION_CREATED_AT => $this->getNullableDatetime($object->getCreatedAt()),
-                self::EXPORT_CONTRIBUTION_UPDATED_AT => $this->getNullableDatetime($object->getUpdatedAt()),
-                self::EXPORT_CONTRIBUTION_DRAFT => $this->getReadableBoolean($object->isDraft()),
-                self::EXPORT_CONTRIBUTION_UNDRAFT_AT => $this->getNullableDatetime($object->getUndraftAt()),
-                self::EXPORT_CONTRIBUTION_ACCOUNT => $this->getReadableBoolean($contributor instanceof User),
-                self::EXPORT_CONTRIBUTION_INTERNAL_COMM => $this->getReadableBoolean($contributor->isConsentInternalCommunication()),
+                self::EXPORT_CONTRIBUTION_CREATED_AT => $this->getNullableDatetime(dateTime: $object->getCreatedAt()),
+                self::EXPORT_CONTRIBUTION_UPDATED_AT => $this->getNullableDatetime(dateTime: $object->getUpdatedAt()),
+                self::EXPORT_CONTRIBUTION_DRAFT => $this->getReadableBoolean(value: $object->isDraft()),
+                self::EXPORT_CONTRIBUTION_UNDRAFT_AT => $this->getNullableDatetime(dateTime: $object->getUndraftAt()),
+                self::EXPORT_CONTRIBUTION_ACCOUNT => $this->getReadableBoolean(value: $contributor instanceof User),
+                self::EXPORT_CONTRIBUTION_INTERNAL_COMM => $this->getReadableBoolean(value: $contributor->isConsentInternalCommunication()),
             ];
 
             $responseArray = array_merge($responseArray, $fullUserArray);
         } elseif ($isGrouped) {
-            $contributorData = $this->participantNormalizer->getParticipantPersonnalData($contributor);
+            $contributorData = $this->participantNormalizer->getParticipantPersonnalData(contributor: $contributor);
             $responseArray = array_merge(
                 $contributorData,
                 [
                     self::EXPORT_CONTRIBUTION_ID => $object->getId(),
-                    self::EXPORT_CONTRIBUTION_PUBLISHED_AT => $this->getNullableDatetime($object->getPublishedAt()),
+                    self::EXPORT_CONTRIBUTION_PUBLISHED_AT => $this->getNullableDatetime(dateTime: $object->getPublishedAt()),
                 ]
             );
         }
 
-        $orderedQuestionColumns = $this->getOrderedQuestionColumns($object->getQuestionnaire());
+        $orderedQuestionColumns = $this->getOrderedQuestionColumns(questionnaire: $object->getQuestionnaire());
         if ([] !== $orderedQuestionColumns) {
-            $responseArray = array_merge($responseArray, array_fill_keys(array_values($orderedQuestionColumns), null));
+            $responseArray = array_merge($responseArray, array_fill_keys(keys: array_values(array: $orderedQuestionColumns), value: null));
         }
 
         /** @var AbstractResponse $response */
@@ -105,19 +105,22 @@ class ReplyNormalizer extends BaseNormalizer implements NormalizerInterface
             }
 
             if ($response instanceof MediaResponse) {
-                $mediaUrls = array_map(
-                    fn (Media $media) => $this->mediaUrlResolver->__invoke($media),
-                    $response->getMedias()->toArray()
-                );
-                $responseArray[$questionTitle] = implode(', ', $mediaUrls);
+                $transform = fn (Media $media) => $this->mediaUrlResolver->__invoke(media: $media);
+
+                $mediaUrls = [];
+
+                foreach ($response->getMedias()->toArray() as $key => $media) {
+                    $mediaUrls[$key] = $transform(media: $media);
+                }
+                $responseArray[$questionTitle] = implode(separator: ', ', array: $mediaUrls);
             } elseif ($response instanceof ValueResponse) {
-                $responseArray[$questionTitle] = $this->formattedValueResponseTypeResolver->__invoke($response);
+                $responseArray[$questionTitle] = $this->formattedValueResponseTypeResolver->__invoke(response: $response);
             } else {
                 $responseArray[$questionTitle] = null;
             }
         }
 
-        return $this->translateHeaders($responseArray);
+        return $this->translateHeaders(array: $responseArray);
     }
 
     /**

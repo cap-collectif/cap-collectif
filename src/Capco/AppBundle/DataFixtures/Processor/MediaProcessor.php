@@ -34,25 +34,25 @@ class MediaProcessor implements ProcessorInterface
         if ($object instanceof Media) {
             $this->referenceMap[$id] = $object->getProviderReference();
 
-            $object->setContext('default');
+            $object->setContext(context: 'default');
 
             $object->setBinaryContentPath(
-                $this->projectDir . '/fixtures/files/' . $object->getBinaryContentPath()
+                binaryContentPath: $this->projectDir . '/fixtures/files/' . $object->getBinaryContentPath()
             );
 
-            $binaryContent = new File($object->getBinaryContentPath());
-            $object->setContentType($binaryContent->getMimeType());
-            $object->setSize($binaryContent->getSize());
-            $object->setBinaryContent($binaryContent);
-            $object->setEnabled(true);
-            $object->setProviderName(MediaProvider::class);
+            $binaryContent = new File(path: $object->getBinaryContentPath());
+            $object->setContentType(contentType: $binaryContent->getMimeType());
+            $object->setSize(size: $binaryContent->getSize());
+            $object->setBinaryContent(binaryContent: $binaryContent);
+            $object->setEnabled(enabled: true);
+            $object->setProviderName(providerName: MediaProvider::class);
             $object->setProviderReference(
-                $object->getProviderReference() ?: $this->mediaProvider->generateName($object)
+                providerReference: $object->getProviderReference() ?: $this->mediaProvider->generateName(media: $object)
             );
 
-            $this->mediaProvider->writeBinaryContentInFile($object);
+            $this->mediaProvider->writeBinaryContentInFile(media: $object);
             if ($object->isImage()) {
-                $this->generateFormats($object);
+                $this->generateFormats(media: $object);
             }
         }
     }
@@ -72,16 +72,16 @@ class MediaProcessor implements ProcessorInterface
                 && $newProviderReference !== $object->getProviderReference()
             ) {
                 Process::fromShellCommandline(
-                    'mv /var/www/public/media/default/0001/01/'
+                    command: 'mv /var/www/public/media/default/0001/01/'
                         . $object->getProviderReference()
                         . ' /var/www/public/media/default/0001/01/'
                         . $newProviderReference
                 )->mustRun();
 
                 // Restore providerReference in fixtures
-                $object->setProviderReference($newProviderReference);
+                $object->setProviderReference(providerReference: $newProviderReference);
                 if ($object->isImage()) {
-                    $this->generateFormats($object);
+                    $this->generateFormats(media: $object);
                 }
 
                 // Flush new provider reference
@@ -94,12 +94,12 @@ class MediaProcessor implements ProcessorInterface
     protected function generateFormats(Media $media): void
     {
         foreach (['default_logo', 'default_avatar', 'default_project'] as $format) {
-            if ('svg' === pathinfo((string) $media->getProviderReference())['extension']) {
+            if ('svg' === pathinfo(path: (string) $media->getProviderReference())['extension']) {
                 continue;
             }
             $this->filterService->getUrlOfFilteredImage(
-                'default/0001/01/' . $media->getProviderReference(),
-                $format
+                path: 'default/0001/01/' . $media->getProviderReference(),
+                filter: $format
             );
         }
     }

@@ -25,15 +25,23 @@ class CommentModerationEmailTest extends MailerSnapshotCommandTestCase
         string $recipient,
         string $subject
     ): void {
-        $comment = $this->entityManager->getRepository(ProposalComment::class)->find($commentId);
+        $comment = $this->entityManager->getRepository(ProposalComment::class)->find(id: $commentId);
         self::assertInstanceOf(ProposalComment::class, $comment);
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(CommentNotifier::class)->{$method}($comment);
+        self::getContainer()->get(id: CommentNotifier::class)->{$method}($comment);
 
         self::assertCount(1, $emails->messages);
         $message = $emails->messages[0];
-        self::assertSame([$recipient], array_map(static fn ($address): string => $address->getAddress(), $message->getTo()));
+        $transform = static fn ($address): string => $address->getAddress();
+
+        $mappedValues = [];
+
+        foreach ($message->getTo() as $key => $address) {
+            $mappedValues[$key] = $transform(address: $address);
+        }
+
+        self::assertSame([$recipient], $mappedValues);
         self::assertStringContainsString($subject, (string) $message->getSubject());
         self::assertNotEmpty($message->getFrom());
         self::assertNotEmpty($message->getSubject());

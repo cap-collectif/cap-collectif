@@ -27,11 +27,11 @@ class ProposalCollectVoteRepository extends EntityRepository
 
     public function getAnonymousVotesCountByStep(CollectStep $step): int
     {
-        $qb = $this->createQueryBuilder('pv')
-            ->select('COUNT(pv.id)')
+        $qb = $this->createQueryBuilder(alias: 'pv')
+            ->select(select: 'COUNT(pv.id)')
             ->andWhere('pv.private = true')
             ->andWhere('pv.collectStep = :step')
-            ->setParameter('step', $step)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -42,13 +42,13 @@ class ProposalCollectVoteRepository extends EntityRepository
         CollectStep $step,
         User $author
     ): array {
-        return $this->createQueryBuilder('pv')
+        return $this->createQueryBuilder(alias: 'pv')
             ->andWhere('pv.user = :author')
             ->andWhere('pv.collectStep = :step')
             ->andWhere('pv.proposal IN (:ids)')
-            ->setParameter('author', $author)
-            ->setParameter('step', $step)
-            ->setParameter('ids', $ids)
+            ->setParameter(key: 'author', value: $author)
+            ->setParameter(key: 'step', value: $step)
+            ->setParameter(key: 'ids', value: $ids)
             ->getQuery()
             ->getResult()
         ;
@@ -60,14 +60,14 @@ class ProposalCollectVoteRepository extends EntityRepository
      */
     public function countByConfirmedParticipantEmail(string $email, CollectStep $step): int
     {
-        $qb = $this->createQueryBuilder('pv')
-            ->select('COUNT(pv.id)')
-            ->join('pv.participant', 'p')
-            ->where('p.email = :email')
+        $qb = $this->createQueryBuilder(alias: 'pv')
+            ->select(select: 'COUNT(pv.id)')
+            ->join(join: 'pv.participant', alias: 'p')
+            ->where(predicates: 'p.email = :email')
             ->andWhere('p.confirmationToken IS NULL')
             ->andWhere('pv.collectStep = :step')
-            ->setParameter('email', $email)
-            ->setParameter('step', $step)
+            ->setParameter(key: 'email', value: $email)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -89,15 +89,15 @@ class ProposalCollectVoteRepository extends EntityRepository
             $userFilter = ' AND author <> :contributor';
         }
 
-        $qb = $this->createQueryBuilder('v')
-            ->leftJoin('v.participant', 'participant')
-            ->leftJoin('v.user', 'author')
-            ->where('participant.phone = :phone AND participant.phoneConfirmed = 1' . $participantFilter)
+        $qb = $this->createQueryBuilder(alias: 'v')
+            ->leftJoin(join: 'v.participant', alias: 'participant')
+            ->leftJoin(join: 'v.user', alias: 'author')
+            ->where(predicates: 'participant.phone = :phone AND participant.phoneConfirmed = 1' . $participantFilter)
             ->orWhere('author.phone = :phone AND author.phoneConfirmed = 1' . $userFilter)
             ->andWhere('v.collectStep = :step')
-            ->setParameter('step', $step)
-            ->setParameter('phone', $phone)
-            ->setParameter('contributor', $contributor)
+            ->setParameter(key: 'step', value: $step)
+            ->setParameter(key: 'phone', value: $phone)
+            ->setParameter(key: 'contributor', value: $contributor)
         ;
 
         return $qb->getQuery()->getResult();
@@ -108,13 +108,13 @@ class ProposalCollectVoteRepository extends EntityRepository
         CollectStep $step,
         User $author
     ): ?ProposalCollectVote {
-        return $this->createQueryBuilder('pv')
+        return $this->createQueryBuilder(alias: 'pv')
             ->andWhere('pv.user = :author')
             ->andWhere('pv.collectStep = :step')
             ->andWhere('pv.proposal = :proposal')
-            ->setParameter('author', $author)
-            ->setParameter('step', $step)
-            ->setParameter('proposal', $proposal)
+            ->setParameter(key: 'author', value: $author)
+            ->setParameter(key: 'step', value: $step)
+            ->setParameter(key: 'proposal', value: $proposal)
             ->getQuery()
             ->getOneOrNullResult()
         ;
@@ -129,11 +129,11 @@ class ProposalCollectVoteRepository extends EntityRepository
         string $direction,
         bool $includeUnpublished
     ): Paginator {
-        $qb = $this->createQueryBuilder('pv')
+        $qb = $this->createQueryBuilder(alias: 'pv')
             ->andWhere('pv.collectStep = :step')
             ->andWhere('pv.proposal = :proposal')
-            ->setParameter('step', $step)
-            ->setParameter('proposal', $proposal)
+            ->setParameter(key: 'step', value: $step)
+            ->setParameter(key: 'proposal', value: $proposal)
         ;
 
         if (!$includeUnpublished) {
@@ -141,47 +141,47 @@ class ProposalCollectVoteRepository extends EntityRepository
         }
 
         if ('PUBLISHED_AT' === $field) {
-            $qb->addOrderBy('pv.publishedAt', $direction);
+            $qb->addOrderBy(sort: 'pv.publishedAt', order: $direction);
         }
 
         if ($limit > 0) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
-        $qb->setFirstResult($offset);
+        $qb->setFirstResult(firstResult: $offset);
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countByAuthorAndProject(User $author, Project $project): int
     {
-        return $this->createQueryBuilder('pv')
-            ->select('COUNT(DISTINCT pv.id)')
+        return $this->createQueryBuilder(alias: 'pv')
+            ->select(select: 'COUNT(DISTINCT pv.id)')
             ->andWhere('pv.user = :author')
             ->andWhere('pv.published = true')
-            ->leftJoin('pv.proposal', 'proposal')
+            ->leftJoin(join: 'pv.proposal', alias: 'proposal')
             ->andWhere('proposal.deletedAt IS NULL')
             ->andWhere('pv.collectStep IN (:steps)')
             ->setParameter(
-                'steps',
-                array_filter($project->getRealSteps(), fn ($step) => $step->isCollectStep() || $step->isSelectionStep())
+                key: 'steps',
+                value: array_filter(array: $project->getRealSteps(), callback: fn ($step) => $step->isCollectStep() || $step->isSelectionStep())
             )
-            ->setParameter('author', $author)
+            ->setParameter(key: 'author', value: $author)
             ->getQuery()
-            ->useQueryCache(true)
+            ->useQueryCache(bool: true)
             ->getSingleScalarResult()
         ;
     }
 
     public function countByAuthorAndStep(User $author, CollectStep $step): int
     {
-        return $this->createQueryBuilder('pv')
-            ->select('COUNT(DISTINCT pv.id)')
+        return $this->createQueryBuilder(alias: 'pv')
+            ->select(select: 'COUNT(DISTINCT pv.id)')
             ->andWhere('pv.collectStep = :step')
             ->andWhere('pv.user = :author')
-            ->leftJoin('pv.proposal', 'proposal')
+            ->leftJoin(join: 'pv.proposal', alias: 'proposal')
             ->andWhere('proposal.deletedAt IS NULL')
-            ->setParameter('author', $author)
-            ->setParameter('step', $step)
+            ->setParameter(key: 'author', value: $author)
+            ->setParameter(key: 'step', value: $step)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -195,31 +195,31 @@ class ProposalCollectVoteRepository extends EntityRepository
         ?string $field = null,
         ?string $direction = null
     ): Paginator {
-        $qb = $this->createQueryBuilder('pv')
+        $qb = $this->createQueryBuilder(alias: 'pv')
             ->andWhere('pv.collectStep = :step')
             ->andWhere('pv.user = :author')
-            ->leftJoin('pv.proposal', 'proposal')
+            ->leftJoin(join: 'pv.proposal', alias: 'proposal')
             ->andWhere('proposal.id IS NOT NULL')
             ->andWhere('proposal.deletedAt IS NULL')
-            ->setParameter('step', $step)
-            ->setParameter('author', $author)
+            ->setParameter(key: 'step', value: $step)
+            ->setParameter(key: 'author', value: $author)
         ;
 
         if ($field && $direction) {
             if ('PUBLISHED_AT' === $field) {
-                $qb->addOrderBy('pv.publishedAt', $direction);
+                $qb->addOrderBy(sort: 'pv.publishedAt', order: $direction);
             }
             if ('POSITION' === $field) {
-                $qb->addOrderBy('pv.position', $direction);
+                $qb->addOrderBy(sort: 'pv.position', order: $direction);
             }
         }
 
         if ($limit > 0) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
-        $qb->setFirstResult($offset);
+        $qb->setFirstResult(firstResult: $offset);
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     // TODO remove this duplicate
@@ -233,21 +233,21 @@ class ProposalCollectVoteRepository extends EntityRepository
         bool $published = true,
         ?string $completionStatus = null
     ): array {
-        $qb = $this->createQueryBuilder('pv')
+        $qb = $this->createQueryBuilder(alias: 'pv')
             ->select('pv', 'proposal')
             ->andWhere('pv.collectStep = :step')
-            ->leftJoin('pv.proposal', 'proposal')
+            ->leftJoin(join: 'pv.proposal', alias: 'proposal')
             ->andWhere('proposal.id IS NOT NULL')
             ->andWhere('proposal.deletedAt IS NULL')
-            ->setParameter('step', $step)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         if ($contributor instanceof User) {
             $qb->andWhere('pv.user = :user');
-            $qb->setParameter('user', $contributor);
+            $qb->setParameter(key: 'user', value: $contributor);
         } elseif ($contributor instanceof Participant) {
             $qb->andWhere('pv.participant = :participant');
-            $qb->setParameter('participant', $contributor);
+            $qb->setParameter(key: 'participant', value: $contributor);
         }
 
         if ($published) {
@@ -255,7 +255,7 @@ class ProposalCollectVoteRepository extends EntityRepository
         }
 
         if (null !== $completionStatus) {
-            $qb->andWhere('pv.completionStatus = :completionStatus')->setParameter('completionStatus', $completionStatus);
+            $qb->andWhere('pv.completionStatus = :completionStatus')->setParameter(key: 'completionStatus', value: $completionStatus);
         }
 
         return $qb
@@ -269,17 +269,23 @@ class ProposalCollectVoteRepository extends EntityRepository
         $userVotes = [];
         if ($user) {
             foreach ($collectStepsIds as $id) {
-                $qb = $this->createQueryBuilder('pv')
-                    ->select('proposal.id')
+                $qb = $this->createQueryBuilder(alias: 'pv')
+                    ->select(select: 'proposal.id')
                     ->andWhere('pv.collectStep = :id')
                     ->andWhere('pv.user = :user')
-                    ->leftJoin('pv.proposal', 'proposal')
+                    ->leftJoin(join: 'pv.proposal', alias: 'proposal')
                     ->andWhere('proposal.deletedAt IS NULL')
-                    ->setParameter('user', $user)
-                    ->setParameter('id', $id)
+                    ->setParameter(key: 'user', value: $user)
+                    ->setParameter(key: 'id', value: $id)
                 ;
                 $results = $qb->getQuery()->getScalarResult();
-                $userVotes[$id] = array_map(fn ($id) => $id, array_column($results, 'id'));
+                $mappedValues = [];
+
+                foreach (array_column(array: $results, column_key: 'id') as $key => $id2) {
+                    $mappedValues[$key] = $id2;
+                }
+
+                $userVotes[$id] = $mappedValues;
             }
         }
 
@@ -294,15 +300,15 @@ class ProposalCollectVoteRepository extends EntityRepository
 
     public function countVotesByStepAndUser(CollectStep $step, User $user): int
     {
-        return (int) $this->createQueryBuilder('pv')
-            ->select('COUNT(pv.id)')
-            ->leftJoin('pv.proposal', 'proposal')
+        return (int) $this->createQueryBuilder(alias: 'pv')
+            ->select(select: 'COUNT(pv.id)')
+            ->leftJoin(join: 'pv.proposal', alias: 'proposal')
             ->andWhere('proposal.id IS NOT NULL')
             ->andWhere('proposal.deletedAt IS NULL')
             ->andWhere('pv.collectStep = :collectStep')
             ->andWhere('pv.user = :user')
-            ->setParameter('collectStep', $step)
-            ->setParameter('user', $user)
+            ->setParameter(key: 'collectStep', value: $step)
+            ->setParameter(key: 'user', value: $user)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -314,12 +320,12 @@ class ProposalCollectVoteRepository extends EntityRepository
         bool $includeUnpublished
     ): array {
         $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('id', 'id');
-        $rsm->addScalarResult('total', 'total');
+        $rsm->addScalarResult(columnName: 'id', alias: 'id');
+        $rsm->addScalarResult(columnName: 'total', alias: 'total');
         // TODO includeUnpublished
         $query = $this->_em
             ->createNativeQuery(
-                "SELECT v.proposal_id as id, COUNT(v.id) as total
+                sql: "SELECT v.proposal_id as id, COUNT(v.id) as total
               FROM votes v
               WHERE v.collect_step_id = :collect_step_id
                 AND v.proposal_id IN (:ids)
@@ -327,10 +333,10 @@ class ProposalCollectVoteRepository extends EntityRepository
                 AND v.voteType IN ('proposalCollect')
               GROUP BY v.proposal_id
           ",
-                $rsm
+                rsm: $rsm
             )
-            ->setParameter('collect_step_id', $step->getId())
-            ->setParameter('ids', $ids)
+            ->setParameter(key: 'collect_step_id', value: $step->getId())
+            ->setParameter(key: 'ids', value: $ids)
         ;
 
         return $query->getResult();
@@ -341,12 +347,12 @@ class ProposalCollectVoteRepository extends EntityRepository
         CollectStep $step,
         bool $includeUnpublished
     ): int {
-        $qb = $this->createQueryBuilder('pv')
-            ->select('COUNT(pv.id)')
+        $qb = $this->createQueryBuilder(alias: 'pv')
+            ->select(select: 'COUNT(pv.id)')
             ->andWhere('pv.collectStep = :step')
             ->andWhere('pv.proposal = :proposal')
-            ->setParameter('proposal', $proposal)
-            ->setParameter('step', $step)
+            ->setParameter(key: 'proposal', value: $proposal)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         if (!$includeUnpublished) {
@@ -358,15 +364,15 @@ class ProposalCollectVoteRepository extends EntityRepository
 
     public function countVotesByProposal($proposalId, bool $includeUnpublished): int
     {
-        if (!\is_string($proposalId) && $proposalId instanceof Proposal) {
+        if (!\is_string(value: $proposalId) && $proposalId instanceof Proposal) {
             $proposalId = $proposalId->getId();
         }
 
-        $qb = $this->createQueryBuilder('pv')
-            ->select('COUNT(pv.id)')
-            ->leftJoin('pv.proposal', 'p')
+        $qb = $this->createQueryBuilder(alias: 'pv')
+            ->select(select: 'COUNT(pv.id)')
+            ->leftJoin(join: 'pv.proposal', alias: 'p')
             ->andWhere('p.id = :proposal')
-            ->setParameter('proposal', $proposalId)
+            ->setParameter(key: 'proposal', value: $proposalId)
         ;
 
         if (!$includeUnpublished) {
@@ -378,12 +384,12 @@ class ProposalCollectVoteRepository extends EntityRepository
 
     public function getCountsByProposalGroupedByStepsId(Proposal $proposal): array
     {
-        return $this->getCountsByProposalGroupedBySteps($proposal);
+        return $this->getCountsByProposalGroupedBySteps(proposal: $proposal);
     }
 
     public function getCountsByProposalGroupedByStepsTitle(Proposal $proposal): array
     {
-        return $this->getCountsByProposalGroupedBySteps($proposal, true);
+        return $this->getCountsByProposalGroupedBySteps(proposal: $proposal, asTitle: true);
     }
 
     public function getVotesForProposalByStepId(
@@ -392,19 +398,19 @@ class ProposalCollectVoteRepository extends EntityRepository
         $limit = null,
         $offset = 0
     ): array {
-        $qb = $this->createQueryBuilder('pv')
-            ->leftJoin('pv.collectStep', 'cs')
-            ->where('pv.proposal = :proposal')
+        $qb = $this->createQueryBuilder(alias: 'pv')
+            ->leftJoin(join: 'pv.collectStep', alias: 'cs')
+            ->where(predicates: 'pv.proposal = :proposal')
             ->andWhere('pv.published = true')
-            ->setParameter('proposal', $proposal)
+            ->setParameter(key: 'proposal', value: $proposal)
             ->andWhere('cs.id = :stepId')
-            ->setParameter('stepId', $stepId)
-            ->addOrderBy('pv.createdAt', 'DESC')
+            ->setParameter(key: 'stepId', value: $stepId)
+            ->addOrderBy(sort: 'pv.createdAt', order: 'DESC')
         ;
 
         if ($limit) {
-            $qb->setMaxResults($limit);
-            $qb->setFirstResult($offset);
+            $qb->setMaxResults(maxResults: $limit);
+            $qb->setFirstResult(firstResult: $offset);
         }
 
         return $qb->getQuery()->getResult();
@@ -415,24 +421,24 @@ class ProposalCollectVoteRepository extends EntityRepository
         $themeId = null,
         $districtId = null
     ): int {
-        $qb = $this->createQueryBuilder('pv')
-            ->select('COUNT(pv.id)')
-            ->leftJoin('pv.proposal', 'p')
+        $qb = $this->createQueryBuilder(alias: 'pv')
+            ->select(select: 'COUNT(pv.id)')
+            ->leftJoin(join: 'pv.proposal', alias: 'p')
             ->andWhere('pv.collectStep = :step')
-            ->setParameter('step', $step)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         if ($themeId) {
-            $qb->leftJoin('p.theme', 't')
+            $qb->leftJoin(join: 'p.theme', alias: 't')
                 ->andWhere('t.id = :themeId')
-                ->setParameter('themeId', $themeId)
+                ->setParameter(key: 'themeId', value: $themeId)
             ;
         }
 
         if ($districtId) {
-            $qb->leftJoin('p.district', 'd')
+            $qb->leftJoin(join: 'p.district', alias: 'd')
                 ->andWhere('d.id = :districtId')
-                ->setParameter('districtId', $districtId)
+                ->setParameter(key: 'districtId', value: $districtId)
             ;
         }
 
@@ -449,18 +455,18 @@ class ProposalCollectVoteRepository extends EntityRepository
         ?string $field = null,
         ?string $direction = 'ASC'
     ): array {
-        $query = $this->createQueryBuilder('pv')
+        $query = $this->createQueryBuilder(alias: 'pv')
             ->andWhere('pv.proposal = :proposal')
-            ->setParameter('proposal', $proposal)
+            ->setParameter(key: 'proposal', value: $proposal)
         ;
 
         if ('PUBLISHED_AT' === $field) {
-            $query->addOrderBy('pv.publishedAt', $direction);
+            $query->addOrderBy(sort: 'pv.publishedAt', order: $direction);
         }
 
         if ($limit) {
-            $query->setMaxResults($limit);
-            $query->setFirstResult($offset);
+            $query->setMaxResults(maxResults: $limit);
+            $query->setFirstResult(firstResult: $offset);
         }
 
         return $query->getQuery()->getResult();
@@ -470,10 +476,10 @@ class ProposalCollectVoteRepository extends EntityRepository
         CollectStep $step,
         bool $onlyAccounted = true
     ): int {
-        $qb = $this->createQueryBuilder('pv')
+        $qb = $this->createQueryBuilder(alias: 'pv')
             ->select('pv.position as position', 'cs.votesLimit as max', 'cs.votesMin as min')
             ->andWhere('pv.collectStep = :step')
-            ->innerJoin('pv.proposal', 'proposal')
+            ->innerJoin(join: 'pv.proposal', alias: 'proposal')
             ->andWhere('proposal.deletedAt IS NULL')
             ->andWhere('pv.position IS NOT NULL')
             ->andWhere('pv.published = 1')
@@ -486,7 +492,7 @@ class ProposalCollectVoteRepository extends EntityRepository
             ->andWhere('proposal.draft = 0')
             ->andWhere('proposal.trashedAt IS NULL')
             ->andWhere('proposal.published = 1')
-            ->setParameter('step', $step)
+            ->setParameter(key: 'step', value: $step)
             ->getQuery()
             ->getResult()
         ;
@@ -517,43 +523,43 @@ class ProposalCollectVoteRepository extends EntityRepository
         ?string $field = null,
         ?string $direction = null
     ): Paginator {
-        $qb = $this->createQueryBuilder('pv')
+        $qb = $this->createQueryBuilder(alias: 'pv')
             ->andWhere('pv.collectStep = :step')
-            ->join('pv.participant', 'participant', Join::WITH, 'participant.token = :token')
-            ->leftJoin('pv.proposal', 'proposal')
+            ->join(join: 'pv.participant', alias: 'participant', conditionType: Join::WITH, condition: 'participant.token = :token')
+            ->leftJoin(join: 'pv.proposal', alias: 'proposal')
             ->andWhere('proposal.id IS NOT NULL')
             ->andWhere('proposal.deletedAt IS NULL')
-            ->setParameter('step', $step)
-            ->setParameter('token', $token)
+            ->setParameter(key: 'step', value: $step)
+            ->setParameter(key: 'token', value: $token)
         ;
 
         if ($field && $direction) {
             if ('PUBLISHED_AT' === $field) {
-                $qb->addOrderBy('pv.publishedAt', $direction);
+                $qb->addOrderBy(sort: 'pv.publishedAt', order: $direction);
             }
             if ('POSITION' === $field) {
-                $qb->addOrderBy('pv.position', $direction);
+                $qb->addOrderBy(sort: 'pv.position', order: $direction);
             }
         }
 
         if ($limit > 0) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
-        $qb->setFirstResult($offset);
+        $qb->setFirstResult(firstResult: $offset);
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countByTokenAndStep(CollectStep $step, string $token): ?int
     {
-        return (int) $this->createQueryBuilder('pv')
-            ->select('COUNT(DISTINCT pv.id)')
+        return (int) $this->createQueryBuilder(alias: 'pv')
+            ->select(select: 'COUNT(DISTINCT pv.id)')
             ->andWhere('pv.collectStep = :step')
-            ->join('pv.participant', 'participant', Join::WITH, 'participant.token = :token')
-            ->leftJoin('pv.proposal', 'proposal')
+            ->join(join: 'pv.participant', alias: 'participant', conditionType: Join::WITH, condition: 'participant.token = :token')
+            ->leftJoin(join: 'pv.proposal', alias: 'proposal')
             ->andWhere('proposal.deletedAt IS NULL')
-            ->setParameter('token', $token)
-            ->setParameter('step', $step)
+            ->setParameter(key: 'token', value: $token)
+            ->setParameter(key: 'step', value: $step)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -561,8 +567,8 @@ class ProposalCollectVoteRepository extends EntityRepository
 
     public function countAll(): int
     {
-        return (int) $this->createQueryBuilder('pv')
-            ->select('COUNT(pv.id)')
+        return (int) $this->createQueryBuilder(alias: 'pv')
+            ->select(select: 'COUNT(pv.id)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -573,11 +579,11 @@ class ProposalCollectVoteRepository extends EntityRepository
      */
     public function findByParticipantAndStep(Participant $participant, CollectStep $step, bool $published = true): array
     {
-        $qb = $this->createQueryBuilder('v')
-            ->where('v.participant = :participant')
+        $qb = $this->createQueryBuilder(alias: 'v')
+            ->where(predicates: 'v.participant = :participant')
             ->andwhere('v.collectStep = :step')
-            ->setParameter('participant', $participant)
-            ->setParameter('step', $step)
+            ->setParameter(key: 'participant', value: $participant)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         if ($published) {
@@ -589,14 +595,14 @@ class ProposalCollectVoteRepository extends EntityRepository
 
     public function findOneByProposalTokenAndStep(Proposal $proposal, string $token, CollectStep $step): ?ProposalCollectVote
     {
-        $qb = $this->createQueryBuilder('pv')
-            ->join('pv.participant', 'participant')
+        $qb = $this->createQueryBuilder(alias: 'pv')
+            ->join(join: 'pv.participant', alias: 'participant')
             ->andWhere('pv.proposal = :proposal')
             ->andWhere('pv.collectStep = :step')
             ->andWhere('participant.token = :token')
-            ->setParameter('proposal', $proposal)
-            ->setParameter('step', $step)
-            ->setParameter('token', $token)
+            ->setParameter(key: 'proposal', value: $proposal)
+            ->setParameter(key: 'step', value: $step)
+            ->setParameter(key: 'token', value: $token)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -606,14 +612,14 @@ class ProposalCollectVoteRepository extends EntityRepository
         CollectStep $step,
         bool $onlyAccounted
     ): int {
-        $qb = $this->createQueryBuilder('pv')
-            ->select('COUNT(DISTINCT pv.participant)')
+        $qb = $this->createQueryBuilder(alias: 'pv')
+            ->select(select: 'COUNT(DISTINCT pv.participant)')
             ->andWhere('pv.collectStep = :step')
-            ->innerJoin('pv.proposal', 'proposal')
+            ->innerJoin(join: 'pv.proposal', alias: 'proposal')
             ->andWhere('proposal.deletedAt IS NULL')
             ->andWhere('proposal.draft = 0')
             ->andWhere('proposal.trashedAt IS NULL')
-            ->setParameter('step', $step)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         if ($onlyAccounted) {
@@ -631,12 +637,12 @@ class ProposalCollectVoteRepository extends EntityRepository
      */
     public function findByParticipantEmail(string $participantEmail, CollectStep $step): array
     {
-        return $this->createQueryBuilder('v')
-            ->join('v.participant', 'participant')
-            ->where('participant.email = :participantEmail')
+        return $this->createQueryBuilder(alias: 'v')
+            ->join(join: 'v.participant', alias: 'participant')
+            ->where(predicates: 'participant.email = :participantEmail')
             ->andWhere('participant.confirmationToken IS NULL')
             ->andWhere('v.collectStep = :step')
-            ->setParameters([
+            ->setParameters(parameters: [
                 'participantEmail' => $participantEmail,
                 'step' => $step,
             ])
@@ -650,15 +656,15 @@ class ProposalCollectVoteRepository extends EntityRepository
      */
     public function findForVotesExport(CollectStep $step): iterable
     {
-        $qb = $this->votesExportQueryBuilder($step);
+        $qb = $this->votesExportQueryBuilder(step: $step);
 
         return $qb->getQuery()->toIterable();
     }
 
     public function countForVotesExport(CollectStep $step): int
     {
-        $qb = $this->votesExportQueryBuilder($step)
-            ->select('COUNT(v)')
+        $qb = $this->votesExportQueryBuilder(step: $step)
+            ->select(select: 'COUNT(v)')
         ;
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -701,7 +707,7 @@ class ProposalCollectVoteRepository extends EntityRepository
 
         $connection = $this->_em->getConnection();
 
-        $stmt = $connection->executeQuery($sql, [
+        $stmt = $connection->executeQuery(sql: $sql, params: [
             'proposal' => $proposal->getId(),
             'stepId' => $step->getId(),
         ]);
@@ -754,7 +760,7 @@ class ProposalCollectVoteRepository extends EntityRepository
                 SQL;
 
             $votesSql = sprintf($votesSql, $votesOrderBy);
-            $votesResult = $connection->executeQuery($votesSql, ['step_id' => $step->getId()])->fetchAllAssociative();
+            $votesResult = $connection->executeQuery(sql: $votesSql, params: ['step_id' => $step->getId()])->fetchAllAssociative();
             foreach ($votesResult as $row) {
                 $votesMap[(string) $row['user_id']] = (int) $row['total_votes'];
                 $votedProposalReferencesMap[(string) $row['user_id']] = (string) ($row['voted_proposal_references'] ?? '');
@@ -777,7 +783,7 @@ class ProposalCollectVoteRepository extends EntityRepository
                 GROUP BY p.author_id
             SQL;
 
-        $proposalsResult = $connection->executeQuery($proposalsSql, ['step_id' => $step->getId()])->fetchAllAssociative();
+        $proposalsResult = $connection->executeQuery(sql: $proposalsSql, params: ['step_id' => $step->getId()])->fetchAllAssociative();
         $proposalsMap = [];
         foreach ($proposalsResult as $row) {
             $proposalsMap[(string) $row['user_id']] = (int) $row['total_proposals'];
@@ -798,7 +804,7 @@ class ProposalCollectVoteRepository extends EntityRepository
             return [];
         }
 
-        $qb = $this->createQueryBuilder('pv');
+        $qb = $this->createQueryBuilder(alias: 'pv');
 
         if ($asTitle) {
             $qb->select(
@@ -826,16 +832,16 @@ class ProposalCollectVoteRepository extends EntityRepository
             ;
         }
 
-        $qb->leftJoin('pv.collectStep', 'cs')
+        $qb->leftJoin(join: 'pv.collectStep', alias: 'cs')
             ->andWhere('pv.proposal = :proposal')
             ->andWhere('pv.published = true')
             ->andWhere('pv.isAccounted = 1')
-            ->setParameter('proposal', $proposal)
+            ->setParameter(key: 'proposal', value: $proposal)
         ;
 
         $results = $qb
             ->getQuery()
-            ->useQueryCache(true)
+            ->useQueryCache(bool: true)
             ->getResult()
         ;
         $data = [];
@@ -847,7 +853,7 @@ class ProposalCollectVoteRepository extends EntityRepository
             for ($i = $result['max']; $i > 0; --$i) {
                 $pointsAvailable[] = $i;
             }
-            $data['votesBySteps'][$result['stepId']] = \count($results);
+            $data['votesBySteps'][$result['stepId']] = \count(value: $results);
 
             if (true === $result['votesRanking'] && null !== $result['position']) {
                 if (
@@ -877,13 +883,13 @@ class ProposalCollectVoteRepository extends EntityRepository
 
     private function votesExportQueryBuilder(CollectStep $step): QueryBuilder
     {
-        return $this->createQueryBuilder('v')
-            ->join('v.proposal', 'p')
-            ->join('v.collectStep', 's')
-            ->where('v.collectStep = :step')
+        return $this->createQueryBuilder(alias: 'v')
+            ->join(join: 'v.proposal', alias: 'p')
+            ->join(join: 'v.collectStep', alias: 's')
+            ->where(predicates: 'v.collectStep = :step')
             ->andWhere('v.isAccounted = 1')
             ->andWhere('v.published = 1')
-            ->setParameter('step', $step)
+            ->setParameter(key: 'step', value: $step)
         ;
     }
 }

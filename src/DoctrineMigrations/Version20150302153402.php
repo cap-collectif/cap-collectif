@@ -40,11 +40,11 @@ class Version20150302153402 extends AbstractMigration implements ContainerAwareI
         );
         $query->setParameter('keyname', 'image.default_avatar');
         $siteImages = $query->getArrayResult();
-        $siteImagesNb = \count($siteImages);
+        $siteImagesNb = \count(value: $siteImages);
 
         if ($siteImagesNb > 1) {
             for ($i = 1; $i < $siteImagesNb; ++$i) {
-                $this->connection->delete('site_image', ['id' => $siteImages[$i]['id']]);
+                $this->connection->delete(table: 'site_image', criteria: ['id' => $siteImages[$i]['id']]);
             }
         }
     }

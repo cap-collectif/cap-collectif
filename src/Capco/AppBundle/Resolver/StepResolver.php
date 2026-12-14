@@ -13,16 +13,16 @@ class StepResolver
 
     public function getLink(?AbstractStep $step = null, bool $absolute = false): string
     {
-        return $this->urlResolver->getObjectUrl($step, $absolute);
+        return $this->urlResolver->getObjectUrl(object: $step, absolute: $absolute);
     }
 
     public function getFirstStepLinkForProject(Project $project, bool $absolute = false): string
     {
-        return $this->getLink($project->getFirstStep(), $absolute);
+        return $this->getLink(step: $project->getFirstStep(), absolute: $absolute);
     }
 
     public function getCurrentStepLinkForProject(Project $project, bool $absolute = false): string
     {
-        return $this->getLink($project->getCurrentStep(), $absolute);
+        return $this->getLink(step: $project->getCurrentStep(), absolute: $absolute);
     }
 }

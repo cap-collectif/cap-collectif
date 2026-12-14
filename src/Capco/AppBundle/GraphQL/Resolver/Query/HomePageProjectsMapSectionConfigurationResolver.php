@@ -15,6 +15,6 @@ class HomePageProjectsMapSectionConfigurationResolver implements QueryInterface
 
     public function __invoke(Argument $args): ?Section
     {
-        return $this->sectionRepository->findOneBy(['type' => 'projectsMap']);
+        return $this->sectionRepository->findOneBy(criteria: ['type' => 'projectsMap']);
     }
 }

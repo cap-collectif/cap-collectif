@@ -24,18 +24,18 @@ final class CommandTestTraitTest extends KernelTestCase
 
     public function testExportCleanupCreatesAnInitiallyMissingDirectory(): void
     {
-        $directory = sys_get_temp_dir() . '/capco-export-test-' . bin2hex(random_bytes(8));
+        $directory = sys_get_temp_dir() . '/capco-export-test-' . bin2hex(string: random_bytes(length: 8));
 
         try {
-            $this->emptyOutputDirectory($directory);
+            $this->emptyOutputDirectory(outputDir: $directory);
             self::assertDirectoryExists($directory);
-            file_put_contents($directory . '/previous.csv', 'previous export');
+            file_put_contents(filename: $directory . '/previous.csv', data: 'previous export');
 
-            $this->emptyOutputDirectory($directory);
+            $this->emptyOutputDirectory(outputDir: $directory);
 
             self::assertFileDoesNotExist($directory . '/previous.csv');
         } finally {
-            (new Filesystem())->remove($directory);
+            (new Filesystem())->remove(files: $directory);
         }
     }
 }

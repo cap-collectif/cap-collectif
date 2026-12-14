@@ -48,12 +48,12 @@ class ProposalStepVotesResolver extends AbstractExtension
 
     public function getFilters()
     {
-        return [new TwigFilter('current_votable_step', $this->getFirstVotableStepForProposal(...))];
+        return [new TwigFilter(name: 'current_votable_step', callable: $this->getFirstVotableStepForProposal(...))];
     }
 
     public function voteIsPossible($vote): bool
     {
-        return $this->checkIntanceOfProposalVote($vote);
+        return $this->checkIntanceOfProposalVote(vote: $vote);
     }
 
     public function getAmountSpentForVotes(iterable $votes): int
@@ -68,7 +68,7 @@ class ProposalStepVotesResolver extends AbstractExtension
 
     public function getCreditsLeftByStepIdForProjectAndUser(Project $project, User $user)
     {
-        $steps = $project->getSteps()->map(fn ($step) => $step->getStep());
+        $steps = $project->getSteps()->map(func: fn ($step) => $step->getStep());
         $creditsLeftByStepId = [];
         foreach ($steps as $step) {
             if (
@@ -77,7 +77,7 @@ class ProposalStepVotesResolver extends AbstractExtension
             ) {
                 $creditsLeft = $step->getBudget();
                 if ($creditsLeft > 0 && $user) {
-                    $creditsLeft -= $this->getSpentCreditsForContributor($user, $step);
+                    $creditsLeft -= $this->getSpentCreditsForContributor(contributor: $user, step: $step);
                 }
                 $creditsLeftByStepId[$step->getId()] = $creditsLeft;
             }
@@ -90,7 +90,7 @@ class ProposalStepVotesResolver extends AbstractExtension
     {
         $collection = $this->selectionStepRepository->getVotableStepsForProject($project);
         $collectSteps = $this->collectStepRepository->getCollectStepsForProject($project);
-        if (\count($collectSteps) > 0) {
+        if (\count(value: $collectSteps) > 0) {
             $step = $collectSteps[0];
             if ($step->isVotable()) {
                 $collection[] = $step;
@@ -103,7 +103,7 @@ class ProposalStepVotesResolver extends AbstractExtension
     public function getVotableStepsNotFutureForProject(Project $project)
     {
         $steps = [];
-        foreach ($this->getVotableStepsForProject($project) as $step) {
+        foreach ($this->getVotableStepsForProject(project: $project) as $step) {
             if (!$step->isFuture()) {
                 $steps[] = $step;
             }
@@ -116,19 +116,19 @@ class ProposalStepVotesResolver extends AbstractExtension
     {
         $step = null;
         $promise = $this->currentVotableStepResolver
-            ->__invoke($proposal)
-            ->then(function ($value) use (&$step) {
+            ->__invoke(proposal: $proposal)
+            ->then(onFulfilled: function ($value) use (&$step) {
                 $step = $value;
             })
         ;
-        $this->promiseAdapter->await($promise);
+        $this->promiseAdapter->await(promise: $promise);
 
         return $step;
     }
 
     public function hasVotableStepNotFuture(Project $project): bool
     {
-        return \count($this->getVotableStepsNotFutureForProject($project)) > 0;
+        return \count(value: $this->getVotableStepsNotFutureForProject(project: $project)) > 0;
     }
 
     public function getSpentCreditsForContributor(ContributorInterface $contributor, AbstractStep $step): int
@@ -142,7 +142,7 @@ class ProposalStepVotesResolver extends AbstractExtension
             $votes = $this->proposalCollectVoteRepository->getVotesByStepAndContributor($step, $contributor);
         }
 
-        return $this->getAmountSpentForVotes($votes);
+        return $this->getAmountSpentForVotes(votes: $votes);
     }
 
     private function checkIntanceOfProposalVote($vote): bool
@@ -200,7 +200,7 @@ class ProposalStepVotesResolver extends AbstractExtension
 
         if ($vote instanceof ProposalSelectionVote || $vote instanceof ProposalCollectVote) {
             if ($step && $step->isBudgetVotable() && $step->getBudget()) {
-                $left = $step->getBudget() - $this->getAmountSpentForVotes($otherVotes);
+                $left = $step->getBudget() - $this->getAmountSpentForVotes(votes: $otherVotes);
 
                 return $left >= $proposal->getEstimation();
             }

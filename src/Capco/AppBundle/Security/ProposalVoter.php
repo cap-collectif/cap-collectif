@@ -21,7 +21,7 @@ class ProposalVoter extends AbstractOwnerableVoter
     protected function supports($attribute, $subject)
     {
         if (
-            !\in_array($attribute, [
+            !\in_array(needle: $attribute, haystack: [
                 self::CHANGE_STATUS,
                 self::CHANGE_CONTENT,
                 self::EDIT,
@@ -36,7 +36,7 @@ class ProposalVoter extends AbstractOwnerableVoter
             return false;
         }
 
-        if (\in_array($attribute, [self::CREATE_PROPOSAL_FUSION, self::UPDATE_PROPOSAL_FUSION])) {
+        if (\in_array(needle: $attribute, haystack: [self::CREATE_PROPOSAL_FUSION, self::UPDATE_PROPOSAL_FUSION])) {
             return true;
         }
 
@@ -58,19 +58,19 @@ class ProposalVoter extends AbstractOwnerableVoter
         return match ($attribute) {
             self::CHANGE_STATUS => self::canChangeStatus(proposal: $subject, viewer: $viewer),
             self::EDIT, self::SELECT_PROPOSAL, self::UNSELECT_PROPOSAL, self::CHANGE_PROPOSAL_NOTATION, self::CHANGE_PROPOSAL_PROGRESS_STEPS => self::isAdminOrOwnerOrMember(ownerable: $subject->getProject(), viewer: $viewer),
-            self::CHANGE_CONTENT => self::canChangeContent($subject, $viewer),
-            self::CREATE_PROPOSAL_FUSION, self::UPDATE_PROPOSAL_FUSION => self::canFusion($subject, $viewer),
+            self::CHANGE_CONTENT => self::canChangeContent(proposal: $subject, viewer: $viewer),
+            self::CREATE_PROPOSAL_FUSION, self::UPDATE_PROPOSAL_FUSION => self::canFusion(proposals: $subject, viewer: $viewer),
             default => false,
         };
     }
 
     private static function canChangeContent(Proposal $proposal, User $viewer): bool
     {
-        if (self::isAdminOrOwnerOrMember($proposal->getProject(), $viewer)) {
+        if (self::isAdminOrOwnerOrMember(ownerable: $proposal->getProject(), viewer: $viewer)) {
             return true;
         }
 
-        return $proposal->viewerCanUpdate($viewer) && $proposal->canContribute($viewer);
+        return $proposal->viewerCanUpdate(viewer: $viewer) && $proposal->canContribute(viewer: $viewer);
     }
 
     private static function canChangeStatus(Proposal $proposal, User $viewer): bool
@@ -92,7 +92,7 @@ class ProposalVoter extends AbstractOwnerableVoter
         foreach ($proposals as $proposal) {
             $project = $proposal->getProject();
 
-            return self::isAdminOrOwnerOrMember($project, $viewer);
+            return self::isAdminOrOwnerOrMember(ownerable: $project, viewer: $viewer);
         }
 
         return true;

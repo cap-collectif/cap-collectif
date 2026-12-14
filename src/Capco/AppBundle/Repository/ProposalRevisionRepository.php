@@ -22,24 +22,24 @@ class ProposalRevisionRepository extends EntityRepository
         int $offset = 0,
         int $limit = 100
     ): Paginator {
-        $qb = $this->createQueryBuilder('pr')
-            ->leftJoin('pr.proposal', 'p')
+        $qb = $this->createQueryBuilder(alias: 'pr')
+            ->leftJoin(join: 'pr.proposal', alias: 'p')
             ->andWhere('p.id = :proposal')
-            ->setParameter('proposal', $proposal)
+            ->setParameter(key: 'proposal', value: $proposal)
         ;
 
         if ($state) {
-            $qb->andWhere('pr.state = :state')->setParameter('state', $state);
+            $qb->andWhere('pr.state = :state')->setParameter(key: 'state', value: $state);
         }
         if ($expiresBefore) {
             $qb->andWhere('pr.expiresAt < :expiresBefore')->setParameter(
-                'expiresBefore',
-                $expiresBefore
+                key: 'expiresBefore',
+                value: $expiresBefore
             );
         }
-        $qb->setFirstResult($offset)->setMaxResults($limit);
+        $qb->setFirstResult(firstResult: $offset)->setMaxResults(maxResults: $limit);
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countForProposalByStateAndExpireBefore(
@@ -47,20 +47,20 @@ class ProposalRevisionRepository extends EntityRepository
         ?string $state,
         ?\DateTime $expiresBefore
     ): int {
-        $qb = $this->createQueryBuilder('pr')
-            ->select('COUNT(pr.id)')
-            ->leftJoin('pr.proposal', 'p')
+        $qb = $this->createQueryBuilder(alias: 'pr')
+            ->select(select: 'COUNT(pr.id)')
+            ->leftJoin(join: 'pr.proposal', alias: 'p')
             ->andWhere('p.id = :proposal')
-            ->setParameter('proposal', $proposal)
+            ->setParameter(key: 'proposal', value: $proposal)
         ;
 
         if ($state) {
-            $qb->andWhere('pr.state = :state')->setParameter('state', $state);
+            $qb->andWhere('pr.state = :state')->setParameter(key: 'state', value: $state);
         }
         if ($expiresBefore) {
             $qb->andWhere('pr.expiresAt < :expiresBefore')->setParameter(
-                'expiresBefore',
-                $expiresBefore
+                key: 'expiresBefore',
+                value: $expiresBefore
             );
         }
 
@@ -74,19 +74,19 @@ class ProposalRevisionRepository extends EntityRepository
     ): Paginator {
         $expiresAt = new \DateTime();
 
-        $qb = $this->createQueryBuilder('pr')
-            ->leftJoin('pr.proposal', 'p')
+        $qb = $this->createQueryBuilder(alias: 'pr')
+            ->leftJoin(join: 'pr.proposal', alias: 'p')
             ->andWhere('p.id = :proposal')
-            ->setParameter('proposal', $proposal)
+            ->setParameter(key: 'proposal', value: $proposal)
             ->andWhere('pr.state = :state')
             ->andWhere('pr.expiresAt > :expiresAt')
-            ->setParameter('state', 'pending')
-            ->setParameter('expiresAt', $expiresAt)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setParameter(key: 'state', value: 'pending')
+            ->setParameter(key: 'expiresAt', value: $expiresAt)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function getRevisionsInPendingNotExpired(
@@ -95,16 +95,16 @@ class ProposalRevisionRepository extends EntityRepository
     ): array {
         $expiresAt = new \DateTime();
 
-        $qb = $this->createQueryBuilder('pr')
-            ->leftJoin('pr.proposal', 'p')
+        $qb = $this->createQueryBuilder(alias: 'pr')
+            ->leftJoin(join: 'pr.proposal', alias: 'p')
             ->andWhere('p.id = :proposal')
-            ->setParameter('proposal', $proposal)
+            ->setParameter(key: 'proposal', value: $proposal)
             ->andWhere('pr.state = :state')
             ->andWhere('pr.expiresAt > :expiresAt')
             ->andWhere('pr.id != :currentRevision')
-            ->setParameter('state', 'pending')
-            ->setParameter('currentRevision', $revision)
-            ->setParameter('expiresAt', $expiresAt)
+            ->setParameter(key: 'state', value: 'pending')
+            ->setParameter(key: 'currentRevision', value: $revision)
+            ->setParameter(key: 'expiresAt', value: $expiresAt)
         ;
 
         return $qb->getQuery()->getResult();
@@ -113,15 +113,15 @@ class ProposalRevisionRepository extends EntityRepository
     public function countForProposalWithRevisionsInPendingNotExpired(Proposal $proposal): int
     {
         $expiresAt = new \DateTime();
-        $qb = $this->createQueryBuilder('pr')
-            ->select('COUNT(pr.id)')
-            ->leftJoin('pr.proposal', 'p')
+        $qb = $this->createQueryBuilder(alias: 'pr')
+            ->select(select: 'COUNT(pr.id)')
+            ->leftJoin(join: 'pr.proposal', alias: 'p')
             ->andWhere('p.id = :proposal')
-            ->setParameter('proposal', $proposal)
+            ->setParameter(key: 'proposal', value: $proposal)
             ->andWhere('pr.state = :state')
             ->andWhere('pr.expiresAt > :expiresAt')
-            ->setParameter('state', 'pending')
-            ->setParameter('expiresAt', $expiresAt)
+            ->setParameter(key: 'state', value: 'pending')
+            ->setParameter(key: 'expiresAt', value: $expiresAt)
         ;
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -129,11 +129,11 @@ class ProposalRevisionRepository extends EntityRepository
 
     public function countByProposal(Proposal $proposal): int
     {
-        $qb = $this->createQueryBuilder('pr')
-            ->select('COUNT(pr.id)')
-            ->leftJoin('pr.proposal', 'p')
+        $qb = $this->createQueryBuilder(alias: 'pr')
+            ->select(select: 'COUNT(pr.id)')
+            ->leftJoin(join: 'pr.proposal', alias: 'p')
             ->andWhere('p.id = :proposal')
-            ->setParameter('proposal', $proposal)
+            ->setParameter(key: 'proposal', value: $proposal)
         ;
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -144,14 +144,14 @@ class ProposalRevisionRepository extends EntityRepository
         int $offset = 0,
         int $limit = 100
     ): Paginator {
-        $qb = $this->createQueryBuilder('pr')
-            ->leftJoin('pr.proposal', 'p')
+        $qb = $this->createQueryBuilder(alias: 'pr')
+            ->leftJoin(join: 'pr.proposal', alias: 'p')
             ->andWhere('p.id = :proposal')
-            ->setParameter('proposal', $proposal)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setParameter(key: 'proposal', value: $proposal)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 }

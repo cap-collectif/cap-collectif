@@ -19,15 +19,15 @@ class AnalysisConfigurationRepository extends EntityRepository
             $to = new \DateTime();
         }
         $from = clone $to;
-        $from->modify('-2 hours');
-        $qb = $this->createQueryBuilder('c');
+        $from->modify(modifier: '-2 hours');
+        $qb = $this->createQueryBuilder(alias: 'c');
         $qb = $qb
             // We considered all analysis not processed which have an effectiveDate already passed
-            ->andWhere($qb->expr()->between('c.effectiveDate', ':from', ':to'))
+            ->andWhere($qb->expr()->between(val: 'c.effectiveDate', x: ':from', y: ':to'))
             ->andWhere('c.effectiveDateProcessed = 0')
             ->andWhere('c.proposalForm IS NOT NULL')
-            ->leftJoin('c.proposalForm', 'proposalForm')
-            ->setParameters([
+            ->leftJoin(join: 'c.proposalForm', alias: 'proposalForm')
+            ->setParameters(parameters: [
                 'from' => $from,
                 'to' => $to,
             ])

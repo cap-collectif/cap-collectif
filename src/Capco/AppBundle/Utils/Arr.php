@@ -13,11 +13,11 @@ final class Arr
      */
     public static function path(mixed $array, mixed $path, $default = null, $delimiter = null)
     {
-        if (!\is_array($array)) {
+        if (!\is_array(value: $array)) {
             // This is not an array!
             return $default;
         }
-        if (\is_array($path)) {
+        if (\is_array(value: $path)) {
             // The path has already been separated into keys
             $keys = $path;
         } else {
@@ -30,21 +30,21 @@ final class Arr
                 $delimiter = '.';
             }
             // Remove starting delimiters and spaces
-            $path = ltrim((string) $path, "{$delimiter} ");
+            $path = ltrim(string: (string) $path, characters: "{$delimiter} ");
             // Remove ending delimiters, spaces, and wildcards
-            $path = rtrim($path, "{$delimiter} *");
+            $path = rtrim(string: $path, characters: "{$delimiter} *");
             // Split the keys by delimiter
-            $keys = explode($delimiter, $path);
+            $keys = explode(separator: $delimiter, string: $path);
         }
         do {
-            $key = array_shift($keys);
-            if (ctype_digit((string) $key)) {
+            $key = array_shift(array: $keys);
+            if (ctype_digit(text: (string) $key)) {
                 // Make the key an integer
                 $key = (int) $key;
             }
             if (isset($array[$key])) {
                 if ($keys) {
-                    if (\is_array($array[$key])) {
+                    if (\is_array(value: $array[$key])) {
                         // Dig down into the next part of the path
                         $array = $array[$key];
                     } else {
@@ -59,7 +59,7 @@ final class Arr
                 // Handle wildcards
                 $values = [];
                 foreach ($array as $arr) {
-                    if ($value = self::path($arr, implode('.', $keys))) {
+                    if ($value = self::path(array: $arr, path: implode(separator: '.', array: $keys))) {
                         $values[] = $value;
                     }
                 }

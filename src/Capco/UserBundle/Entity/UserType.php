@@ -49,24 +49,24 @@ class UserType implements EntityInterface, TranslatableInterface, \Stringable
 
     public function getName(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getName();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getName();
     }
 
     public function setName(string $name): self
     {
-        $this->translate(null, false)->setName($name);
+        $this->translate(locale: null, fallbackToDefault: false)->setName($name);
 
         return $this;
     }
 
     public function getSlug(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getSlug();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getSlug();
     }
 
     public function setSlug(string $slug): self
     {
-        $this->translate(null, false)->setSlug($slug);
+        $this->translate(locale: null, fallbackToDefault: false)->setSlug($slug);
 
         return $this;
     }

@@ -24,11 +24,11 @@ class RequirementAdmin extends CapcoAdmin
     protected function configureFormFields(FormMapper $form): void
     {
         $form
-            ->add('position', null, [
+            ->add(name: 'position', type: null, options: [
                 'label' => 'global.position',
             ])
-            ->add('type', ChoiceType::class, [
-                'choices' => array_flip(Requirement::$requirementsLabels),
+            ->add(name: 'type', type: ChoiceType::class, options: [
+                'choices' => array_flip(array: Requirement::$requirementsLabels),
                 'label' => 'group.title',
                 'required' => true,
                 'translation_domain' => 'CapcoAppBundle',
@@ -37,7 +37,7 @@ class RequirementAdmin extends CapcoAdmin
                     'placeholder' => 'help-text-for-reason-for-collection-field',
                 ],
             ])
-            ->add('label', null, [
+            ->add(name: 'label', type: null, options: [
                 'label' => 'label',
                 'required' => false,
                 'attr' => [

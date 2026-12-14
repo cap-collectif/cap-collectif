@@ -12,7 +12,7 @@ class ProposalProgressStepType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('progressSteps', CollectionType::class, [
+        $builder->add(child: 'progressSteps', type: CollectionType::class, options: [
             'entry_type' => ProgessStepType::class,
             'required' => true,
             'delete_empty' => true,
@@ -24,7 +24,7 @@ class ProposalProgressStepType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Proposal::class,
             'validation_groups' => ['changeProgressSteps'],
             'csrf_protection' => false,

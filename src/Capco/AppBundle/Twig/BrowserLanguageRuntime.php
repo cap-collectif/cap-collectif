@@ -2,7 +2,6 @@
 
 namespace Capco\AppBundle\Twig;
 
-use Capco\AppBundle\Entity\Locale;
 use Capco\AppBundle\Locale\DefaultLocaleCodeDataloader;
 use Capco\AppBundle\Locale\PublishedLocalesDataloader;
 use Capco\AppBundle\Toggle\Manager;
@@ -20,23 +19,24 @@ class BrowserLanguageRuntime implements RuntimeExtensionInterface
 
     public function getBrowserLanguage(Request $request, $viewer = null): string
     {
-        if ($this->toggleManager->isActive(Manager::multilangue)) {
-            $availableLocales = array_map(
-                fn (Locale $locale) => $locale->getCode(),
-                $this->localeDataloader->__invoke($viewer)
-            );
+        if ($this->toggleManager->isActive(name: Manager::multilangue)) {
+            $availableLocales = [];
 
-            if ($request->cookies && $request->cookies->has('locale')) {
-                $chosenLocale = $request->cookies->get('locale');
-                if (\in_array($chosenLocale, $availableLocales, true)) {
+            foreach ($this->localeDataloader->__invoke(viewer: $viewer) as $key => $locale) {
+                $availableLocales[$key] = $locale->getCode();
+            }
+
+            if ($request->cookies && $request->cookies->has(key: 'locale')) {
+                $chosenLocale = $request->cookies->get(key: 'locale');
+                if (\in_array(needle: $chosenLocale, haystack: $availableLocales, strict: true)) {
                     return $chosenLocale;
                 }
             }
             $chosenLocale = $this->defaultLocaleCodeDataloader->__invoke();
 
-            if (null !== ($acceptLanguages = $request->headers->get('Accept-Language'))) {
+            if (null !== ($acceptLanguages = $request->headers->get(key: 'Accept-Language'))) {
                 $negotiator = new LanguageNegotiator();
-                $bestLanguage = $negotiator->getBest($acceptLanguages, $availableLocales);
+                $bestLanguage = $negotiator->getBest(header: $acceptLanguages, priorities: $availableLocales);
 
                 if (null !== $bestLanguage) {
                     $chosenLocale = $bestLanguage->getValue();

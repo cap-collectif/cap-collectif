@@ -35,32 +35,32 @@ class AlphaProjectFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('title', PurifiedTextType::class, [
+            ->add(child: 'title', type: PurifiedTextType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'strip_tags' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('restrictedViewerGroups', EntityType::class, [
+            ->add(child: 'restrictedViewerGroups', type: EntityType::class, options: [
                 'class' => Group::class,
                 'multiple' => true,
             ])
-            ->add('projectType')
-            ->add('cover')
-            ->add('video')
-            ->add('headerType', ChoiceType::class, [
+            ->add(child: 'projectType')
+            ->add(child: 'cover')
+            ->add(child: 'video')
+            ->add(child: 'headerType', type: ChoiceType::class, options: [
                 'choices' => ProjectHeaderType::getAvailableTypes(),
                 'preferred_choices' => ProjectHeaderType::FULL_WIDTH,
                 'empty_data' => ProjectHeaderType::FULL_WIDTH,
                 'required' => false,
             ])
-            ->add('stepDisplayType', ChoiceType::class, [
+            ->add(child: 'stepDisplayType', type: ChoiceType::class, options: [
                 'choices' => StepDisplayType::getAvailableTypes(),
                 'preferred_choices' => StepDisplayType::NUMBERED_LIST,
                 'empty_data' => StepDisplayType::NUMBERED_LIST,
                 'required' => false,
             ])
-            ->add('coverFilterOpacityPercent', NumberType::class, [
+            ->add(child: 'coverFilterOpacityPercent', type: NumberType::class, options: [
                 'required' => false,
                 'empty_data' => (string) Project::DEFAULT_COVER_FILTER_OPACITY,
                 'attr' => [
@@ -68,52 +68,52 @@ class AlphaProjectFormType extends AbstractType
                     'max' => 100,
                 ],
             ])
-            ->add('districts', EntityType::class, [
+            ->add(child: 'districts', type: EntityType::class, options: [
                 'class' => GlobalDistrict::class,
                 'multiple' => true,
                 'required' => true,
                 'mapped' => false,
             ])
-            ->add('themes', EntityType::class, [
+            ->add(child: 'themes', type: EntityType::class, options: [
                 'class' => Theme::class,
                 'multiple' => true,
                 'choice_label' => 'id',
             ])
-            ->add('locale', EntityType::class, [
+            ->add(child: 'locale', type: EntityType::class, options: [
                 'required' => false,
                 'class' => Locale::class,
             ])
-            ->add('metaDescription')
-            ->add('isExternal')
-            ->add('publishedAt', DateTimeType::class, [
+            ->add(child: 'metaDescription')
+            ->add(child: 'isExternal')
+            ->add(child: 'publishedAt', type: DateTimeType::class, options: [
                 'required' => true,
                 'widget' => 'single_text',
             ])
-            ->add('visibility')
-            ->add('opinionCanBeFollowed')
-            ->add('archived', CheckboxType::class)
-            ->add('address', TextType::class)
-            ->add('customCode', TextType::class)
-            ->add('isProposalStepSplitViewEnabled')
+            ->add(child: 'visibility')
+            ->add(child: 'opinionCanBeFollowed')
+            ->add(child: 'archived', type: CheckboxType::class)
+            ->add(child: 'address', type: TextType::class)
+            ->add(child: 'customCode', type: TextType::class)
+            ->add(child: 'isProposalStepSplitViewEnabled')
         ;
 
-        $builder->addEventSubscriber(new GlobalDistrictsFieldSubscriber($this->persister));
+        $builder->addEventSubscriber(subscriber: new GlobalDistrictsFieldSubscriber(persister: $this->persister));
 
-        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) {
+        $builder->addEventListener(eventName: FormEvents::PRE_SUBMIT, listener: function (FormEvent $event) {
             $form = $event->getForm();
             $project = $event->getData();
             if ($project && $project['isExternal']) {
                 $form
-                    ->add('externalLink', UrlType::class, [
+                    ->add(child: 'externalLink', type: UrlType::class, options: [
                         'required' => true,
                         'constraints' => [new NotBlank()],
                     ])
-                    ->add('externalParticipantsCount')
-                    ->add('externalContributionsCount')
-                    ->add('externalVotesCount')
+                    ->add(child: 'externalParticipantsCount')
+                    ->add(child: 'externalContributionsCount')
+                    ->add(child: 'externalVotesCount')
                 ;
             } else {
-                $form->add('externalLink', UrlType::class, [
+                $form->add(child: 'externalLink', type: UrlType::class, options: [
                     'required' => false,
                 ]);
             }
@@ -122,7 +122,7 @@ class AlphaProjectFormType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Project::class,
             'csrf_protection' => false,
         ]);

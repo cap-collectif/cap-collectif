@@ -13,18 +13,18 @@ final class Version20180803144545 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE opinion ADD trashed_status ENUM(\'visible\', \'invisible\')');
-        $this->addSql('ALTER TABLE source ADD trashed_status ENUM(\'visible\', \'invisible\')');
-        $this->addSql('ALTER TABLE argument ADD trashed_status ENUM(\'visible\', \'invisible\')');
+        $this->addSql(sql: 'ALTER TABLE opinion ADD trashed_status ENUM(\'visible\', \'invisible\')');
+        $this->addSql(sql: 'ALTER TABLE source ADD trashed_status ENUM(\'visible\', \'invisible\')');
+        $this->addSql(sql: 'ALTER TABLE argument ADD trashed_status ENUM(\'visible\', \'invisible\')');
         $this->addSql(
-            'ALTER TABLE opinion_version ADD trashed_status ENUM(\'visible\', \'invisible\')'
+            sql: 'ALTER TABLE opinion_version ADD trashed_status ENUM(\'visible\', \'invisible\')'
         );
-        $this->addSql('ALTER TABLE proposal ADD trashed_status ENUM(\'visible\', \'invisible\')');
-        $this->addSql('ALTER TABLE comment ADD trashed_status ENUM(\'visible\', \'invisible\')');
+        $this->addSql(sql: 'ALTER TABLE proposal ADD trashed_status ENUM(\'visible\', \'invisible\')');
+        $this->addSql(sql: 'ALTER TABLE comment ADD trashed_status ENUM(\'visible\', \'invisible\')');
     }
 
     public function postUp(Schema $schema): void
@@ -39,7 +39,7 @@ final class Version20180803144545 extends AbstractMigration
         ];
         foreach ($tables as $table) {
             $this->connection->executeQuery(
-                'UPDATE '
+                sql: 'UPDATE '
                     . $table['key']
                     . ' o SET o.trashed_status = "visible" WHERE o.'
                     . $table['trashed']
@@ -48,7 +48,7 @@ final class Version20180803144545 extends AbstractMigration
                     . ' = 1'
             );
             $this->connection->executeQuery(
-                'UPDATE '
+                sql: 'UPDATE '
                     . $table['key']
                     . ' o SET o.trashed_status = "invisible" WHERE o.'
                     . $table['trashed']

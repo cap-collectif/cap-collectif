@@ -25,10 +25,10 @@ class WriterFactory
             Type::CSV => WriterEntityFactory::createCSVWriter(),
             Type::XLSX => WriterEntityFactory::createXLSXWriter(),
             Type::ODS => WriterEntityFactory::createODSWriter(),
-            default => throw new UnsupportedTypeException('No writers supporting the given type: ' . $writerType),
+            default => throw new UnsupportedTypeException(message: 'No writers supporting the given type: ' . $writerType),
         };
 
-        $writer->setFieldDelimiter($delimiter);
+        $writer->setFieldDelimiter(fieldDelimiter: $delimiter);
 
         return $writer;
     }

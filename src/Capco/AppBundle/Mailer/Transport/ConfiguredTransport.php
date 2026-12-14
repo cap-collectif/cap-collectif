@@ -36,25 +36,25 @@ final class ConfiguredTransport implements TransportInterface
     public function send(RawMessage $message, ?Envelope $envelope = null): ?SentMessage
     {
         if ($this->productionSmtpMailer) {
-            $sentMessage = $this->smtpTransport->send($message, $envelope);
-            $this->deliveryDetails->record(MailerType::SMTP, null);
+            $sentMessage = $this->smtpTransport->send(message: $message, envelope: $envelope);
+            $this->deliveryDetails->record(mailerType: MailerType::SMTP, messageId: null);
 
             return $sentMessage;
         }
 
-        $configuration = $this->externalServiceConfigurationRepository->findOneBy([
+        $configuration = $this->externalServiceConfigurationRepository->findOneBy(criteria: [
             'type' => ExternalServiceConfiguration::TYPE_MAILER,
         ]);
         $provider = $configuration ? $configuration->getValue() : null;
         if (!isset($this->apiDsns[$provider])) {
-            $this->logger->error($configuration ? 'unknown mailer value : ' . $provider : 'no mailer configuration');
+            $this->logger->error(message: $configuration ? 'unknown mailer value : ' . $provider : 'no mailer configuration');
             $provider = ExternalServiceConfiguration::MAILER_MANDRILL;
         }
 
-        $transport = $this->apiTransports[$provider] ??= $this->transportFactory->fromString($this->apiDsns[$provider]);
+        $transport = $this->apiTransports[$provider] ??= $this->transportFactory->fromString(dsn: $this->apiDsns[$provider]);
 
-        $sentMessage = $transport->send($message, $envelope);
-        $this->deliveryDetails->record($provider, $sentMessage ? $sentMessage->getMessageId() : null);
+        $sentMessage = $transport->send(message: $message, envelope: $envelope);
+        $this->deliveryDetails->record(mailerType: $provider, messageId: $sentMessage ? $sentMessage->getMessageId() : null);
 
         return $sentMessage;
     }

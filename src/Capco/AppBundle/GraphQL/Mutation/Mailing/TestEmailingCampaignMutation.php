@@ -31,7 +31,7 @@ class TestEmailingCampaignMutation extends AbstractEmailingCampaignMutation
         private readonly RouterInterface $router,
         private readonly Environment $twig
     ) {
-        parent::__construct($resolver, $entityManager, $authorizationChecker);
+        parent::__construct(resolver: $resolver, entityManager: $entityManager, authorizationChecker: $authorizationChecker);
     }
 
     public function __invoke(Argument $input, User $viewer): array
@@ -40,10 +40,10 @@ class TestEmailingCampaignMutation extends AbstractEmailingCampaignMutation
         $html = null;
 
         try {
-            $emailingCampaign = $this->getSendableCampaign($input, $viewer);
-            $testEmail = $this->getTestEmail($input);
+            $emailingCampaign = $this->getSendableCampaign(input: $input, viewer: $viewer);
+            $testEmail = $this->getTestEmail(input: $input);
             $html = $this->sendEmailAndGetHTML(
-                $this->createTestEmail($testEmail, $emailingCampaign)
+                message: $this->createTestEmail(testReceipt: $testEmail, emailingCampaign: $emailingCampaign)
             );
         } catch (UserError $exception) {
             $html = null;
@@ -59,7 +59,7 @@ class TestEmailingCampaignMutation extends AbstractEmailingCampaignMutation
             return false;
         }
 
-        $emailCampaign = $this->findCampaignFromGlobalId($id, $viewer);
+        $emailCampaign = $this->findCampaignFromGlobalId(globalId: $id, viewer: $viewer);
         if (!$emailCampaign) {
             return false;
         }
@@ -74,25 +74,25 @@ class TestEmailingCampaignMutation extends AbstractEmailingCampaignMutation
         string $testReceipt,
         EmailingCampaign $emailingCampaign
     ): TestEmailingCampaignMessage {
-        return new TestEmailingCampaignMessage($testReceipt, $emailingCampaign, [
-            'baseUrl' => $this->router->generate('app_homepage'),
-            'siteUrl' => $this->router->generate('app_homepage'),
-            'siteName' => $this->siteParams->getValue('global.site.fullname'),
-            'unsubscribeUrl' => $this->router->generate('app_homepage'),
+        return new TestEmailingCampaignMessage(recipientEmail: $testReceipt, emailingCampaign: $emailingCampaign, params: [
+            'baseUrl' => $this->router->generate(name: 'app_homepage'),
+            'siteUrl' => $this->router->generate(name: 'app_homepage'),
+            'siteName' => $this->siteParams->getValue(key: 'global.site.fullname'),
+            'unsubscribeUrl' => $this->router->generate(name: 'app_homepage'),
         ]);
     }
 
     private function sendEmailAndGetHTML(AbstractEmailingCampaignMessage $message): string
     {
-        $this->mailerService->sendMessage($message);
+        $this->mailerService->sendMessage(message: $message);
         $context = $message->getTemplateVars();
         $context['user_locale'] = '';
 
-        return $this->twig->render($message->getTemplate(), $context);
+        return $this->twig->render(name: $message->getTemplate(), context: $context);
     }
 
     private function getTestEmail(Argument $input): string
     {
-        return $input->offsetGet('email');
+        return $input->offsetGet(offset: 'email');
     }
 }

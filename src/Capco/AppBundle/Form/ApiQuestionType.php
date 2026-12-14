@@ -14,18 +14,18 @@ class ApiQuestionType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('type', TextType::class, [
+            ->add(child: 'type', type: TextType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('question', TextType::class, [
+            ->add(child: 'question', type: TextType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('required', CheckboxType::class, ['required' => true])
-            ->add('choices', CollectionType::class, [
+            ->add(child: 'required', type: CheckboxType::class, options: ['required' => true])
+            ->add(child: 'choices', type: CollectionType::class, options: [
                 'entry_type' => ApiQuestionChoiceType::class,
                 'allow_add' => true,
                 'required' => false,
@@ -35,7 +35,7 @@ class ApiQuestionType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'cascade_validate' => true,
         ]);

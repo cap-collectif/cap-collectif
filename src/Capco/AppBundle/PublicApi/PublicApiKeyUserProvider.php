@@ -16,7 +16,7 @@ class PublicApiKeyUserProvider implements UserProviderInterface
 
     public function loadUserByUsername($apiKey)
     {
-        return $this->userRepository->findUserByPublicApiKey($apiKey);
+        return $this->userRepository->findUserByPublicApiKey(apiKey: $apiKey);
     }
 
     public function refreshUser(UserInterface $user)

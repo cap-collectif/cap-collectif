@@ -40,7 +40,7 @@ class ConsultationStep extends AbstractStep implements ParticipativeStepInterfac
             $this->consultations = new ArrayCollection();
             foreach ($originalConsultations as $consultation) {
                 $cloneConsultation = clone $consultation;
-                $this->addConsultation($cloneConsultation);
+                $this->addConsultation(consultation: $cloneConsultation);
                 $cloneConsultation->setStep($this);
             }
         }
@@ -63,7 +63,7 @@ class ConsultationStep extends AbstractStep implements ParticipativeStepInterfac
     {
         if (!$this->consultations->contains($consultation)) {
             $this->consultations->add($consultation);
-            $consultation->setStep($this);
+            $consultation->setStep(step: $this);
         }
 
         return $this;

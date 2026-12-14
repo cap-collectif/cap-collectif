@@ -38,16 +38,16 @@ class ProposalViewerVoteDataLoader extends BatchDataLoader
         private readonly EntityManagerInterface $em
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -59,12 +59,18 @@ class ProposalViewerVoteDataLoader extends BatchDataLoader
     public function all(array $keys)
     {
         if ($this->debug) {
+            $mappedKeys = [];
+
+            foreach ($keys as $index => $key2) {
+                $mappedKeys[$index] = $this->serializeKey(key: $key2);
+            }
+
             $this->logger->info(
-                __METHOD__
+                message: __METHOD__
                     . 'called for keys : '
                     . var_export(
-                        array_map(fn ($key) => $this->serializeKey($key), $keys),
-                        true
+                        value: $mappedKeys,
+                        return: true
                     )
             );
         }
@@ -73,13 +79,13 @@ class ProposalViewerVoteDataLoader extends BatchDataLoader
             $results = [];
             foreach ($keys as $key) {
                 $this->logger->info(
-                    __METHOD__ . ' called with ' . json_encode($this->serializeKey($key))
+                    message: __METHOD__ . ' called with ' . json_encode(value: $this->serializeKey(key: $key))
                 );
 
                 $results[] = $this->resolveWithoutbatching(
-                    $key['proposal'],
-                    $key['stepId'],
-                    $key['user']
+                    proposal: $key['proposal'],
+                    stepId: $key['stepId'],
+                    user: $key['user']
                 );
             }
 
@@ -88,17 +94,15 @@ class ProposalViewerVoteDataLoader extends BatchDataLoader
 
         $stepId = $keys[0]['stepId'];
         $user = $keys[0]['user'];
-        $step = $this->globalIdResolver->resolve($stepId, $user);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $user);
 
         if (!$step) {
             // TODO fixme https://github.com/cap-collectif/platform/issues/7016
             if (!empty($stepId)) {
-                $this->logger->error('Please provide a valid stepId argument.');
+                $this->logger->error(message: 'Please provide a valid stepId argument.');
             }
 
-            return $this->getPromiseAdapter()->createAll(
-                array_map(fn ($key) => null, $keys)
-            );
+            return $this->getPromiseAdapter()->createAll(array_fill_keys(keys: array_keys(array: $keys), value: null));
         }
 
         $repo = null;
@@ -107,28 +111,36 @@ class ProposalViewerVoteDataLoader extends BatchDataLoader
         } elseif ($step instanceof SelectionStep) {
             $repo = $this->proposalSelectionVoteRepository;
         } else {
-            $this->logger->error('Please provide a Collect or Selection step');
+            $this->logger->error(message: 'Please provide a Collect or Selection step');
 
-            return $this->getPromiseAdapter()->createAll(
-                array_map(fn ($key) => null, $keys)
-            );
+            return $this->getPromiseAdapter()->createAll(array_fill_keys(keys: array_keys(array: $keys), value: null));
         }
 
-        $batchProposalIds = array_map(fn ($key) => $key['proposal']->getId(), $keys);
+        $batchProposalIds = [];
 
-        if ($this->em->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-            $this->em->getFilters()->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+        foreach ($keys as $index => $key2) {
+            $batchProposalIds[$index] = $key2['proposal']->getId();
         }
-        $votes = $repo->getByProposalIdsAndStepAndUser($batchProposalIds, $step, $user);
-        $this->em->getFilters()->enable(ContributionCompletionStatusFilter::FILTER_NAME);
 
-        $results = array_map(function ($key) use ($votes) {
+        if ($this->em->getFilters()->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)) {
+            $this->em->getFilters()->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
+        }
+        $votes = $repo->getByProposalIdsAndStepAndUser(ids: $batchProposalIds, step: $step, author: $user);
+        $this->em->getFilters()->enable(name: ContributionCompletionStatusFilter::FILTER_NAME);
+
+        $transform = function ($key) use ($votes) {
             $found = array_values(
-                array_filter($votes, fn ($vote) => $vote->getProposal()->getId() === $key['proposal']->getId())
+                array: array_filter(array: $votes, callback: fn ($vote) => $vote->getProposal()->getId() === $key['proposal']->getId())
             );
 
             return $found[0] ?? null;
-        }, $keys);
+        };
+
+        $results = [];
+
+        foreach ($keys as $index => $key2) {
+            $results[$index] = $transform(key: $key2);
+        }
 
         return $this->getPromiseAdapter()->createAll($results);
     }
@@ -152,20 +164,20 @@ class ProposalViewerVoteDataLoader extends BatchDataLoader
         string $stepId,
         $user
     ): ?AbstractVote {
-        $step = $this->globalIdResolver->resolve($stepId, $user);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $user);
 
         if ($step instanceof CollectStep) {
             return $this->proposalCollectVoteRepository->getByProposalAndStepAndUser(
-                $proposal,
-                $step,
-                $user
+                proposal: $proposal,
+                step: $step,
+                author: $user
             );
         }
         if ($step instanceof SelectionStep) {
             return $this->proposalSelectionVoteRepository->getByProposalAndStepAndUser(
-                $proposal,
-                $step,
-                $user
+                proposal: $proposal,
+                step: $step,
+                author: $user
             );
         }
 

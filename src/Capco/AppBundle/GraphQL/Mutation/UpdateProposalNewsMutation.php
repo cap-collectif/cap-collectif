@@ -40,16 +40,16 @@ class UpdateProposalNewsMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $proposalPost = $this->getPost($input, $viewer);
-            $proposalPost = $this->updateProposalNews($input, $proposalPost);
+            $proposalPost = $this->getPost(input: $input, viewer: $viewer);
+            $proposalPost = $this->updateProposalNews(input: $input, proposalPost: $proposalPost);
 
             /** @var Proposal $firstProposal */
             $firstProposal = $proposalPost->getProposals()->first();
             if (!$firstProposal) {
-                throw new UserError(self::PROPOSAL_NOT_FOUND);
+                throw new UserError(message: self::PROPOSAL_NOT_FOUND);
             }
 
             /** @var ProposalFormNotificationConfiguration $config */
@@ -60,8 +60,8 @@ class UpdateProposalNewsMutation implements MutationInterface
 
             if ($config->isOnProposalNewsUpdate()) {
                 $this->publisher->publish(
-                    'proposal_news.update',
-                    new Message(json_encode(['proposalNewsId' => $proposalPost->getId()]))
+                    messageType: 'proposal_news.update',
+                    message: new Message(body: json_encode(value: ['proposalNewsId' => $proposalPost->getId()]))
                 );
             }
 
@@ -73,15 +73,15 @@ class UpdateProposalNewsMutation implements MutationInterface
 
     private function getPost(Arg $input, User $viewer): Post
     {
-        $proposalPostGlobalId = $input->offsetGet('postId');
-        $proposalPost = $this->globalIdResolver->resolve($proposalPostGlobalId, $viewer);
+        $proposalPostGlobalId = $input->offsetGet(offset: 'postId');
+        $proposalPost = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalPostGlobalId, userOrAnon: $viewer);
         if (!$proposalPost || !$proposalPost instanceof Post) {
-            $this->logger->error('Unknown post with id: ' . $proposalPostGlobalId);
+            $this->logger->error(message: 'Unknown post with id: ' . $proposalPostGlobalId);
 
-            throw new UserError(self::POST_NOT_FOUND);
+            throw new UserError(message: self::POST_NOT_FOUND);
         }
-        if (!$proposalPost->isAuthor($viewer) && !$viewer->isAdmin()) {
-            throw new UserError(self::ACCESS_DENIED);
+        if (!$proposalPost->isAuthor(author: $viewer) && !$viewer->isAdmin()) {
+            throw new UserError(message: self::ACCESS_DENIED);
         }
 
         return $proposalPost;
@@ -91,39 +91,39 @@ class UpdateProposalNewsMutation implements MutationInterface
     {
         $values = $input->getArrayCopy();
         unset($values['postId']);
-        $form = $this->formFactory->create(ProposalPostType::class, $proposalPost);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: ProposalPostType::class, data: $proposalPost);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw new UserError(self::INVALID_DATA);
+            throw new UserError(message: self::INVALID_DATA);
         }
 
-        LocaleUtils::indexTranslations($values);
+        LocaleUtils::indexTranslations(values: $values);
 
         $translations = $proposalPost->getTranslations();
 
         /** @var PostTranslation $translation */
         foreach ($translations as $translation) {
             if (isset($values['translations'][$translation->getLocale()]['title'])) {
-                $translation->setTitle($values['translations'][$translation->getLocale()]['title']);
+                $translation->setTitle(title: $values['translations'][$translation->getLocale()]['title']);
             }
             if (isset($values['translations'][$translation->getLocale()]['body'])) {
                 $translation->setBody(
-                    AbstractMessage::escape(
-                        $values['translations'][$translation->getLocale()]['body']
+                    body: AbstractMessage::escape(
+                        string: $values['translations'][$translation->getLocale()]['body']
                     )
                 );
             }
             if (isset($values['translations'][$translation->getLocale()]['abstract'])) {
                 $translation->setAbstract(
-                    $values['translations'][$translation->getLocale()]['abstract']
+                    abstract: $values['translations'][$translation->getLocale()]['abstract']
                 );
             }
             $this->em->flush();
         }
         $firstProposal = $proposalPost->getProposals()->first();
         if (!$firstProposal) {
-            throw new UserError(self::PROPOSAL_NOT_FOUND);
+            throw new UserError(message: self::PROPOSAL_NOT_FOUND);
         }
 
         $this->em->flush();

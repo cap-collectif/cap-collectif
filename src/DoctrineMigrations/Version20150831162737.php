@@ -12,7 +12,7 @@ class Version20150831162737 extends AbstractMigration
 {
     public function up(Schema $schema): void
     {
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
 
         $colors = [
             [
@@ -54,7 +54,7 @@ class Version20150831162737 extends AbstractMigration
         ];
 
         foreach ($colors as $values) {
-            $this->connection->insert('site_color', $values);
+            $this->connection->insert(table: 'site_color', data: $values);
         }
     }
 
@@ -68,7 +68,7 @@ class Version20150831162737 extends AbstractMigration
         ];
 
         foreach ($colors as $key) {
-            $this->connection->delete('site_color', ['keyname' => $key]);
+            $this->connection->delete(table: 'site_color', criteria: ['keyname' => $key]);
         }
     }
 }

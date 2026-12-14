@@ -14,13 +14,13 @@ class Version20150617171549 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE site_color ADD category LONGTEXT NOT NULL');
-        $this->addSql('ALTER TABLE site_image ADD category LONGTEXT NOT NULL');
-        $this->addSql('ALTER TABLE site_parameter ADD category LONGTEXT NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE site_color ADD category LONGTEXT NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE site_image ADD category LONGTEXT NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE site_parameter ADD category LONGTEXT NOT NULL');
     }
 
     public function postUp(Schema $schema): void
@@ -91,9 +91,9 @@ class Version20150617171549 extends AbstractMigration
         foreach ($parameterCategories as $category => $keynames) {
             foreach ($keynames as $key) {
                 $this->connection->update(
-                    'site_parameter',
-                    ['category' => $category],
-                    ['keyname' => $key]
+                    table: 'site_parameter',
+                    data: ['category' => $category],
+                    criteria: ['keyname' => $key]
                 );
             }
         }
@@ -106,9 +106,9 @@ class Version20150617171549 extends AbstractMigration
         foreach ($imagesCategories as $category => $keynames) {
             foreach ($keynames as $key) {
                 $this->connection->update(
-                    'site_image',
-                    ['category' => $category],
-                    ['keyname' => $key]
+                    table: 'site_image',
+                    data: ['category' => $category],
+                    criteria: ['keyname' => $key]
                 );
             }
         }
@@ -157,9 +157,9 @@ class Version20150617171549 extends AbstractMigration
         foreach ($colorsCategories as $category => $keynames) {
             foreach ($keynames as $key) {
                 $this->connection->update(
-                    'site_color',
-                    ['category' => $category],
-                    ['keyname' => $key]
+                    table: 'site_color',
+                    data: ['category' => $category],
+                    criteria: ['keyname' => $key]
                 );
             }
         }
@@ -169,12 +169,12 @@ class Version20150617171549 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE site_color DROP category');
-        $this->addSql('ALTER TABLE site_image DROP category');
-        $this->addSql('ALTER TABLE site_parameter DROP category');
+        $this->addSql(sql: 'ALTER TABLE site_color DROP category');
+        $this->addSql(sql: 'ALTER TABLE site_image DROP category');
+        $this->addSql(sql: 'ALTER TABLE site_parameter DROP category');
     }
 }

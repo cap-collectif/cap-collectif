@@ -10,14 +10,14 @@ class InstanceOfExtension extends AbstractExtension
     public function getTests(): array
     {
         return [
-            new TwigTest('instanceof', $this->isInstanceof(...)),
+            new TwigTest(name: 'instanceof', callable: $this->isInstanceof(...)),
         ];
     }
 
     public function isInstanceof($object, $instance): bool
     {
-        $reflexionClass = new \ReflectionClass($instance);
+        $reflexionClass = new \ReflectionClass(objectOrClass: $instance);
 
-        return $reflexionClass->isInstance($object);
+        return $reflexionClass->isInstance(object: $object);
     }
 }

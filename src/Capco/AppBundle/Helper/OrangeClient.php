@@ -37,19 +37,19 @@ class OrangeClient
         try {
             $accessToken = $this->requestAccessToken();
             $response = $this->client->request(
-                'POST',
-                self::SEND_SMS_URL,
-                $this->getSendCodeRequestOptions($accessToken, $phone)
+                method: 'POST',
+                url: self::SEND_SMS_URL,
+                options: $this->getSendCodeRequestOptions(accessToken: $accessToken, phone: $phone)
             );
 
             return [
                 'statusCode' => $response->getStatusCode(),
-                'data' => $response->toArray(false),
+                'data' => $response->toArray(throw: false),
             ];
         } catch (\Throwable $e) {
-            $errorType = $this->getErrorType($e);
+            $errorType = $this->getErrorType(e: $e);
             $this->logger->error(
-                sprintf(
+                message: sprintf(
                     '%s Failed to send verification code: %s',
                     $errorType,
                     $e->getMessage()
@@ -57,9 +57,9 @@ class OrangeClient
             );
 
             throw new \RuntimeException(
-                sprintf('%s Error while sending SMS verification code', $errorType),
-                0,
-                $e
+                message: sprintf('%s Error while sending SMS verification code', $errorType),
+                code: 0,
+                previous: $e
             );
         }
     }
@@ -71,17 +71,17 @@ class OrangeClient
     {
         try {
             $accessToken = $this->requestAccessToken();
-            $response = $this->client->request('POST', self::VALIDATE_SMS_CODE_URL, $this->getCheckCodeRequestOptions($accessToken, $requestId, $code));
+            $response = $this->client->request(method: 'POST', url: self::VALIDATE_SMS_CODE_URL, options: $this->getCheckCodeRequestOptions(accessToken: $accessToken, requestId: $requestId, code: $code));
 
             return [
                 'statusCode' => $response->getStatusCode(),
-                'data' => $response->toArray(false),
+                'data' => $response->toArray(throw: false),
             ];
         } catch (\Throwable $e) {
-            $errorType = $this->getErrorType($e);
-            $this->logger->error(sprintf('%s error while checking SMS code: %s', $errorType, $e->getMessage()));
+            $errorType = $this->getErrorType(e: $e);
+            $this->logger->error(message: sprintf('%s error while checking SMS code: %s', $errorType, $e->getMessage()));
 
-            throw new \RuntimeException(sprintf('%s error while checking SMS verification code', $errorType), 0, $e);
+            throw new \RuntimeException(message: sprintf('%s error while checking SMS verification code', $errorType), code: 0, previous: $e);
         }
     }
 
@@ -91,9 +91,9 @@ class OrangeClient
     public function getSendCodeRequestOptions(string $accessToken, string $phone): array
     {
         $message = $this->translator->trans(
-            'phone.verify.sms.body',
-            [
-                'siteName' => $this->siteParams->getValue('global.site.fullname'),
+            id: 'phone.verify.sms.body',
+            parameters: [
+                'siteName' => $this->siteParams->getValue(key: 'global.site.fullname'),
                 'code' => '{code}',
             ]
         );
@@ -103,7 +103,7 @@ class OrangeClient
                 'Authorization' => "Bearer {$accessToken}",
                 'Content-Type' => 'application/json',
             ],
-            'body' => json_encode([
+            'body' => json_encode(value: [
                 'msisdn' => $phone,
                 'message' => $message,
                 'type' => 'SMS',
@@ -121,7 +121,7 @@ class OrangeClient
                 'Authorization' => "Bearer {$accessToken}",
                 'Content-Type' => 'application/json',
             ],
-            'body' => json_encode([
+            'body' => json_encode(value: [
                 'requestId' => $requestId,
                 'otpCode' => $code,
             ]),
@@ -132,20 +132,20 @@ class OrangeClient
     {
         try {
             $response = $this->client->request(
-                'POST',
-                self::GET_ACCESS_TOKEN_URL,
-                $this->getDefaultRequestOptions()
+                method: 'POST',
+                url: self::GET_ACCESS_TOKEN_URL,
+                options: $this->getDefaultRequestOptions()
             );
 
-            return $response->toArray(false)['access_token'];
+            return $response->toArray(throw: false)['access_token'];
         } catch (\Throwable $e) {
-            $errorType = $this->getErrorType($e);
-            $this->logger->error(sprintf('%s Failed to get access token: %s', $errorType, $e->getMessage()));
+            $errorType = $this->getErrorType(e: $e);
+            $this->logger->error(message: sprintf('%s Failed to get access token: %s', $errorType, $e->getMessage()));
 
-            throw new \RuntimeException(sprintf(
+            throw new \RuntimeException(message: sprintf(
                 '%s Error while getting access token from Orange API',
                 $errorType
-            ), 0, $e);
+            ), code: 0, previous: $e);
         }
     }
 

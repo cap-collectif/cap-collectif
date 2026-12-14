@@ -20,17 +20,17 @@ class PendingOrganizationInvitationsResolver implements QueryInterface
         ?Argument $args = null
     ): ConnectionInterface {
         $paginator = new Paginator(
-            fn (int $offset, int $limit) => $this->pendingOrganizationInvitationRepository->findPaginatedByOrganization(
-                $organization,
-                $limit,
-                $offset
+            fetcher: fn (int $offset, int $limit) => $this->pendingOrganizationInvitationRepository->findPaginatedByOrganization(
+                organization: $organization,
+                limit: $limit,
+                offset: $offset
             )
         );
 
         $totalCount = $this->pendingOrganizationInvitationRepository->countByOrganization(
-            $organization
+            organization: $organization
         );
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

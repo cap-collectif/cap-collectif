@@ -16,11 +16,11 @@ class ProjectExportContributorsResolver implements QueryInterface
     public function __invoke(Project $project): string
     {
         return $this->router->generate(
-            'app_export_project_contributors',
-            [
+            name: 'app_export_project_contributors',
+            parameters: [
                 'projectId' => $project->getId(),
             ],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

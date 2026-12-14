@@ -12,7 +12,7 @@ class ProposalFormCategoriesResolver implements QueryInterface
     {
         $categories = $form->getCategories()->toArray();
         if (CategoryOrderField::ALPHABETICAL === $order) {
-            usort($categories, fn ($a, $b) => $a->getName() <=> $b->getName());
+            usort(array: $categories, callback: fn ($a, $b) => $a->getName() <=> $b->getName());
         }
 
         return $categories;

@@ -35,7 +35,7 @@ class FooterSocialNetworksResolver
             return [];
         }
 
-        return $this->footerLinksProvider->getLinks($request, $this->resolveLocale($request));
+        return $this->footerLinksProvider->getLinks(request: $request, locale: $this->resolveLocale(request: $request));
     }
 
     public static function generateFooterLegalCacheKey(string $locale): string
@@ -51,7 +51,7 @@ class FooterSocialNetworksResolver
         $request = $this->requestStack->getCurrentRequest();
 
         $cachedItem = $this->cache->getItem(
-            self::generateFooterLegalCacheKey($request ? $request->getLocale() : '')
+            key: self::generateFooterLegalCacheKey(locale: $request ? $request->getLocale() : '')
         );
 
         if (!$cachedItem->isHit()) {
@@ -64,8 +64,8 @@ class FooterSocialNetworksResolver
                 'legal' => $legal ? $legal->getIsEnabled() : false,
                 'privacy' => $privacy ? $privacy->getIsEnabled() : false,
             ];
-            $cachedItem->set($data)->expiresAfter(RedisCache::ONE_MINUTE);
-            $this->cache->save($cachedItem);
+            $cachedItem->set(value: $data)->expiresAfter(time: RedisCache::ONE_MINUTE);
+            $this->cache->save(item: $cachedItem);
         }
 
         return $cachedItem->get();
@@ -83,13 +83,13 @@ class FooterSocialNetworksResolver
     {
         $request = $this->requestStack->getCurrentRequest();
         $cachedItem = $this->cache->getItem(
-            self::generateFooterSocialNetworksCacheKey($request ? $request->getLocale() : '')
+            key: self::generateFooterSocialNetworksCacheKey(locale: $request ? $request->getLocale() : '')
         );
 
         if (!$cachedItem->isHit()) {
             $data = $this->footerSocialNetworkRepository->getEnabled();
-            $cachedItem->set($data)->expiresAfter(RedisCache::ONE_MINUTE);
-            $this->cache->save($cachedItem);
+            $cachedItem->set(value: $data)->expiresAfter(time: RedisCache::ONE_MINUTE);
+            $this->cache->save(item: $cachedItem);
         }
 
         return $cachedItem->get();
@@ -97,6 +97,6 @@ class FooterSocialNetworksResolver
 
     private function resolveLocale(Request $request): string
     {
-        return $this->localeResolver->resolveFromRequest($request);
+        return $this->localeResolver->resolveFromRequest(request: $request);
     }
 }

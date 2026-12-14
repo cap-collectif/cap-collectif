@@ -25,7 +25,7 @@ abstract class AbstractFakeResolver implements QueryInterface
      */
     protected function getFromClass(string $class, int $limit = 1): array
     {
-        return $this->getRepository($class)->findBy([], ['id' => 'DESC'], $limit);
+        return $this->getRepository(class: $class)->findBy(criteria: [], orderBy: ['id' => 'DESC'], limit: $limit);
     }
 
     protected function getRepository(string $class): ObjectRepository

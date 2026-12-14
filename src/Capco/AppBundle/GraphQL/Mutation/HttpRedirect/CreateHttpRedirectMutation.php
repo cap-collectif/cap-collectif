@@ -30,12 +30,12 @@ class CreateHttpRedirectMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $sourceUrl = $this->urlNormalizer->normalizeSourceUrl((string) $input->offsetGet('sourceUrl'));
-        $destinationUrl = trim((string) $input->offsetGet('destinationUrl'));
-        $redirectType = (string) ($input->offsetGet('redirectType') ?? HttpRedirectType::REDIRECTION);
-        $duration = (string) ($input->offsetGet('duration') ?? (
+        $sourceUrl = $this->urlNormalizer->normalizeSourceUrl(sourceUrl: (string) $input->offsetGet(offset: 'sourceUrl'));
+        $destinationUrl = trim(string: (string) $input->offsetGet(offset: 'destinationUrl'));
+        $redirectType = (string) ($input->offsetGet(offset: 'redirectType') ?? HttpRedirectType::REDIRECTION);
+        $duration = (string) ($input->offsetGet(offset: 'duration') ?? (
             HttpRedirectType::URL_SHORTENING === $redirectType
                 ? HttpRedirectDuration::TEMPORARY
                 : HttpRedirectDuration::PERMANENT
@@ -45,15 +45,15 @@ class CreateHttpRedirectMutation implements MutationInterface
             return ['redirect' => null, 'errorCode' => HttpRedirectErrorCode::INVALID_URL];
         }
 
-        if ($this->httpRedirectRepository->isSourceUrlUsed($sourceUrl)) {
+        if ($this->httpRedirectRepository->isSourceUrlUsed(sourceUrl: $sourceUrl)) {
             return ['redirect' => null, 'errorCode' => HttpRedirectErrorCode::DUPLICATE_URL];
         }
 
         $redirect = (new HttpRedirect())
-            ->setSourceUrl($sourceUrl)
-            ->setDestinationUrl($destinationUrl)
-            ->setDuration($duration)
-            ->setRedirectType($redirectType)
+            ->setSourceUrl(sourceUrl: $sourceUrl)
+            ->setDestinationUrl(destinationUrl: $destinationUrl)
+            ->setDuration(duration: $duration)
+            ->setRedirectType(redirectType: $redirectType)
         ;
 
         $this->entityManager->persist($redirect);

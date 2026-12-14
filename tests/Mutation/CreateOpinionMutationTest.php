@@ -72,7 +72,7 @@ class CreateOpinionMutationTest extends TestCase
             ->expects($this->once())
             ->method('persist')
             ->with($this->callback(function (Opinion $opinion) use ($opinionId): bool {
-                $opinion->setId($opinionId);
+                $opinion->setId(id: $opinionId);
 
                 return true;
             }))
@@ -86,7 +86,7 @@ class CreateOpinionMutationTest extends TestCase
             ->with(
                 CapcoAppBundleMessagesTypes::OPINION_CREATE,
                 $this->callback(
-                    fn (Message $message): bool => $message->getBody() === json_encode(['opinionId' => $opinionId])
+                    fn (Message $message): bool => $message->getBody() === json_encode(value: ['opinionId' => $opinionId])
                 )
             )
         ;
@@ -111,23 +111,23 @@ class CreateOpinionMutationTest extends TestCase
         $opinionRepository->method('findCreatedSinceIntervalByAuthor')->with($viewer, 'PT1M')->willReturn([]);
 
         $mutation = new CreateOpinionMutation(
-            $formFactory,
-            $em,
-            $projectRepository,
-            $opinionTypeRepository,
-            $this->createMock(ConsultationStepRepository::class),
-            $stepRequirementsResolver,
-            $opinionRepository,
-            $publisher,
-            $globalIdResolver
+            formFactory: $formFactory,
+            em: $em,
+            projectRepository: $projectRepository,
+            opinionTypeRepository: $opinionTypeRepository,
+            consultationStepRepository: $this->createMock(ConsultationStepRepository::class),
+            stepRequirementsResolver: $stepRequirementsResolver,
+            opinionRepository: $opinionRepository,
+            publisher: $publisher,
+            globalIdResolver: $globalIdResolver
         );
 
-        $mutation(new Argument(['input' => [
+        $mutation(input: new Argument(rawArguments: ['input' => [
             'projectId' => $projectId,
             'opinionTypeId' => $opinionTypeId,
             'stepId' => $stepId,
             'title' => 'An opinion',
             'body' => 'Opinion body',
-        ]]), $viewer);
+        ]]), viewer: $viewer);
     }
 }

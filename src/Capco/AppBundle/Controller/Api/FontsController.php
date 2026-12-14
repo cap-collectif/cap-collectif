@@ -58,87 +58,87 @@ class FontsController extends AbstractController
     public function postFontAction(Request $request): JsonResponse
     {
         /** @var UploadedFile $uploadedFile */
-        $uploadedFile = $request->files->get('file');
+        $uploadedFile = $request->files->get(key: 'file');
 
         if (!$uploadedFile) {
-            return $this->json([
+            return $this->json(data: [
                 'code' => 400,
                 'message' => 'You must provide a file.',
             ]);
         }
 
-        $violations = $this->validator->validate($uploadedFile, [
-            new File([
+        $violations = $this->validator->validate(value: $uploadedFile, constraints: [
+            new File(options: [
                 'mimeTypes' => self::ALLOWED_MIMETYPES_FONTS,
                 'mimeTypesMessage' => self::MESSAGE_INVALID_FONT_FORMAT,
             ]),
         ]);
 
-        if (0 !== \count($violations)) {
+        if (0 !== \count(value: $violations)) {
             return $this->json(
-                [
+                data: [
                     'code' => 400,
-                    'message' => $violations->get(0)->getMessage(),
+                    'message' => $violations->get(offset: 0)->getMessage(),
                 ],
-                400
+                status: 400
             );
         }
 
         $uploadedFonts = [];
         if ('zip' === $uploadedFile->guessExtension()) {
-            $uploadedFonts = $this->fontProcessor->processArchive($uploadedFile);
+            $uploadedFonts = $this->fontProcessor->processArchive(archive: $uploadedFile);
         } else {
-            $uploadedFonts[] = $this->fontProcessor->processFont($uploadedFile);
+            $uploadedFonts[] = $this->fontProcessor->processFont(file: $uploadedFile);
         }
 
         foreach ($uploadedFonts as $uploadedFont) {
-            if ($this->fontRepository->findOneByUploadedFont($uploadedFont)) {
+            if ($this->fontRepository->findOneByUploadedFont(font: $uploadedFont)) {
                 continue;
             }
 
-            $font = Font::fromUploadedFont($uploadedFont);
-            $font->setFile($this->createFontMedia($uploadedFont));
+            $font = Font::fromUploadedFont(font: $uploadedFont);
+            $font->setFile($this->createFontMedia(uploadedFont: $uploadedFont));
 
             $this->em->persist($font);
         }
         $this->em->flush();
 
-        if (\count($uploadedFonts) > 0) {
+        if (\count(value: $uploadedFonts) > 0) {
             $lastUploadedFont = $this->fontRepository->getLastUploadedFont();
 
             if (!$lastUploadedFont) {
-                throw new \LogicException('Could not get last uploaded font');
+                throw new \LogicException(message: 'Could not get last uploaded font');
             }
 
-            return $this->json([
-                'id' => GlobalId::toGlobalId('Font', $lastUploadedFont->getId()),
+            return $this->json(data: [
+                'id' => GlobalId::toGlobalId(type: 'Font', id: $lastUploadedFont->getId()),
                 'isCustom' => $lastUploadedFont->isCustom(),
                 'url' => $lastUploadedFont->getFile()
-                    ? $this->mediaUrlResolver->__invoke($lastUploadedFont->getFile())
+                    ? $this->mediaUrlResolver->__invoke(media: $lastUploadedFont->getFile())
                     : null,
                 'name' => $lastUploadedFont->getName(),
                 'useAsHeading' => $lastUploadedFont->getUseAsHeading(),
                 'useAsBody' => $lastUploadedFont->getUseAsBody(),
-            ], 201);
+            ], status: 201);
         }
 
         return $this->json(
-            [
+            data: [
                 'code' => Response::HTTP_BAD_REQUEST,
                 'message' => self::MESSAGE_INVALID_FONT_FORMAT,
             ],
-            Response::HTTP_BAD_REQUEST
+            status: Response::HTTP_BAD_REQUEST
         );
     }
 
     private function createFontMedia(array $uploadedFont)
     {
-        $mediaManager = $this->get(MediaManager::class);
+        $mediaManager = $this->get(id: MediaManager::class);
 
         return $mediaManager->createFileFromUploadedFile(
             $uploadedFont['file'],
             'default',
-            sha1($uploadedFont['name'] . uniqid('', true) . random_int(11111, 99999))
+            sha1(string: $uploadedFont['name'] . uniqid(prefix: '', more_entropy: true) . random_int(min: 11111, max: 99999))
                 . '.'
                 . $uploadedFont['extension']
         );

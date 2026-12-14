@@ -16,33 +16,33 @@ final class Version20190305115017 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE questionnaire ADD private_result TINYINT(1) NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE questionnaire ADD private_result TINYINT(1) NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE questionnaire DROP private_result');
+        $this->addSql(sql: 'ALTER TABLE questionnaire DROP private_result');
     }
 
     public function postUp(Schema $schema): void
     {
-        $questionnaires = $this->connection->fetchAllAssociative('SELECT id from questionnaire');
+        $questionnaires = $this->connection->fetchAllAssociative(query: 'SELECT id from questionnaire');
 
         $data = [];
         foreach ($questionnaires as $questionnaire) {
             $data['private_result'] = true;
 
-            $this->connection->update('questionnaire', $data, ['id' => $questionnaire['id']]);
+            $this->connection->update(table: 'questionnaire', data: $data, criteria: ['id' => $questionnaire['id']]);
         }
     }
 }

@@ -26,22 +26,22 @@ class CleanDistrictFieldSubscriber implements EventSubscriberInterface
             return;
         }
 
-        self::unsetIfContainsNothing('border', $data);
-        self::unsetIfContainsNothing('background', $data);
+        self::unsetIfContainsNothing(key: 'border', data: $data);
+        self::unsetIfContainsNothing(key: 'background', data: $data);
 
-        $event->setData($data);
+        $event->setData(data: $data);
     }
 
     private static function unsetIfContainsNothing(string $key, array &$data): void
     {
-        if (\array_key_exists($key, $data) && self::containsNothing($key, $data)) {
+        if (\array_key_exists(key: $key, array: $data) && self::containsNothing(key: $key, data: $data)) {
             unset($data[$key]);
         }
     }
 
     private static function containsNothing(string $key, array $data): bool
     {
-        if (\is_array($data[$key])) {
+        if (\is_array(value: $data[$key])) {
             foreach ($data[$key] as $elt) {
                 if (null !== $elt) {
                     return false;

@@ -37,72 +37,72 @@ class UpdateProjectMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
-        $districts = $input->offsetGet('districts') ?? [];
+        $districts = $input->offsetGet(offset: 'districts') ?? [];
         unset($arguments['districts']);
-        if (!$input->offsetGet('id')) {
-            throw new UserError('You must specify a project.');
+        if (!$input->offsetGet(offset: 'id')) {
+            throw new UserError(message: 'You must specify a project.');
         }
-        $projectId = GlobalId::fromGlobalId($arguments['id'])['id'];
+        $projectId = GlobalId::fromGlobalId(globalId: $arguments['id'])['id'];
 
         $arguments['isExternal']
             = isset($arguments['externalLink'])
             || (isset($arguments['isExternal']) && $arguments['isExternal']);
 
-        $project = $this->projectRepository->find($projectId);
+        $project = $this->projectRepository->find(id: $projectId);
 
         if (!$project instanceof Project) {
-            throw new BadRequestHttpException('Sorry, please retry.');
+            throw new BadRequestHttpException(message: 'Sorry, please retry.');
         }
 
         $this->actionLogger->logGraphQLMutation(
-            $viewer,
-            LogActionType::EDIT,
-            sprintf('le projet %s', $project->getTitle()),
-            Project::class,
-            $project->getId()
+            user: $viewer,
+            actionType: LogActionType::EDIT,
+            description: sprintf('le projet %s', $project->getTitle()),
+            entityType: Project::class,
+            entityId: $project->getId()
         );
 
-        $this->transformer->setProject($project);
+        $this->transformer->setProject(project: $project);
 
         if (
-            (isset($arguments['authors']) && \count($arguments['authors']) <= 0)
-            || (0 === \count($project->getUserAuthors()) && !isset($arguments['authors']))
+            (isset($arguments['authors']) && \count(value: $arguments['authors']) <= 0)
+            || (0 === \count(value: $project->getUserAuthors()) && !isset($arguments['authors']))
         ) {
-            throw new UserError('You must specify at least one author.');
+            throw new UserError(message: 'You must specify at least one author.');
         }
 
         if (isset($arguments['authors'])) {
-            $arguments['authors'] = $this->transformer->transformUsers($arguments['authors']);
+            $arguments['authors'] = $this->transformer->transformUsers(usersGlobalId: $arguments['authors']);
         }
 
         unset($arguments['id']);
 
-        $form = $this->formFactory->create(UpdateProjectFormType::class, $project);
+        $form = $this->formFactory->create(type: UpdateProjectFormType::class, data: $project);
 
-        $form->submit($arguments, false);
+        $form->submit(submittedData: $arguments, clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . (string) $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
-        if (\count($districts) > 0) {
-            $this->districtsPersister->persist($districts, $project);
+        if (\count(value: $districts) > 0) {
+            $this->districtsPersister->persist(districtsIds: $districts, project: $project);
         }
 
         try {
             $this->entityManager->flush();
         } catch (\RuntimeException $e) {
             $this->logger->error(
-                __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
+                message: __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
             );
 
-            throw new BadRequestHttpException('Sorry, please retry.');
+            throw new BadRequestHttpException(message: 'Sorry, please retry.');
         }
 
-        $this->invalidateCache($project);
+        $this->invalidateCache(project: $project);
 
         return ['project' => $project];
     }
@@ -111,7 +111,7 @@ class UpdateProjectMutation implements MutationInterface
     {
         $cacheDriver = $this->entityManager->getConfiguration()->getResultCacheImpl();
         $cacheDriver->delete(
-            ProjectRepository::getOneWithoutVisibilityCacheKey($project->getSlug())
+            id: ProjectRepository::getOneWithoutVisibilityCacheKey(slug: $project->getSlug())
         );
     }
 }

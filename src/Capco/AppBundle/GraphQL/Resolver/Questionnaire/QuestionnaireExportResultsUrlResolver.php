@@ -20,21 +20,21 @@ class QuestionnaireExportResultsUrlResolver implements QueryInterface
     public function __invoke(Questionnaire $questionnaire): string
     {
         return $this->router->generate(
-            'app_questionnaire_download',
-            ['questionnaireId' => $questionnaire->getId()],
-            RouterInterface::ABSOLUTE_URL
+            name: 'app_questionnaire_download',
+            parameters: ['questionnaireId' => $questionnaire->getId()],
+            referenceType: RouterInterface::ABSOLUTE_URL
         );
     }
 
     public function getFileName(Questionnaire $questionnaire, bool $projectAdmin = false): string
     {
-        return ExportQuestionnaireContributionsCommand::getFileName($questionnaire, $projectAdmin);
+        return ExportQuestionnaireContributionsCommand::getFileName(questionnaire: $questionnaire, projectAdmin: $projectAdmin);
     }
 
     public function getFilePath(Questionnaire $questionnaire, bool $projectAdmin = false): string
     {
         return $this->projectDir
             . '/public/export/questionnaire'
-            . $this->getFileName($questionnaire, $projectAdmin);
+            . $this->getFileName(questionnaire: $questionnaire, projectAdmin: $projectAdmin);
     }
 }

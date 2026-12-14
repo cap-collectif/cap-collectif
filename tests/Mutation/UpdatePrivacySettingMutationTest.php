@@ -54,8 +54,8 @@ class UpdatePrivacySettingMutationTest extends TestCase
 
     public function testSavesEveryReceivedLocaleAtOnceWhenMultilangueIsActive(): void
     {
-        $siteParameter = $this->createSiteParameter('privacy-policy');
-        $frenchTranslation = $this->createTranslation($siteParameter, 'fr-FR', 'Ancienne politique');
+        $siteParameter = $this->createSiteParameter(keyname: 'privacy-policy');
+        $frenchTranslation = $this->createTranslation(siteParameter: $siteParameter, locale: 'fr-FR', value: 'Ancienne politique');
         $this->repository->method('find')->with('privacy-policy')->willReturn($siteParameter);
         $this->toggleManager->method('isActive')->with(Manager::multilangue)->willReturn(true);
         $this->translationRepository
@@ -81,7 +81,7 @@ class UpdatePrivacySettingMutationTest extends TestCase
             ->withConsecutive([$siteParameter, 'fr-FR'], [$siteParameter, 'en-GB'])
         ;
 
-        $payload = $this->invoke([
+        $payload = $this->invoke(input: [
             'id' => 'privacy-policy',
             'translations' => [
                 ['locale' => 'fr-FR', 'value' => 'Nouvelle politique'],
@@ -97,8 +97,8 @@ class UpdatePrivacySettingMutationTest extends TestCase
 
     public function testStoresTheValueUnderTheDefaultLocaleWhenMultilangueIsInactive(): void
     {
-        $siteParameter = $this->createSiteParameter('privacy-policy');
-        $frenchTranslation = $this->createTranslation($siteParameter, 'fr-FR', 'Ancienne politique');
+        $siteParameter = $this->createSiteParameter(keyname: 'privacy-policy');
+        $frenchTranslation = $this->createTranslation(siteParameter: $siteParameter, locale: 'fr-FR', value: 'Ancienne politique');
         $this->repository->method('find')->willReturn($siteParameter);
         $this->toggleManager->method('isActive')->with(Manager::multilangue)->willReturn(false);
         $this->translationRepository
@@ -117,7 +117,7 @@ class UpdatePrivacySettingMutationTest extends TestCase
         ;
 
         // The admin browses in English, but without multilangue only the default locale exists.
-        $this->invoke([
+        $this->invoke(input: [
             'id' => 'privacy-policy',
             'translations' => [['locale' => 'en-GB', 'value' => 'Single privacy policy']],
             'isEnabled' => true,
@@ -131,8 +131,8 @@ class UpdatePrivacySettingMutationTest extends TestCase
      */
     public function testAnEmptiedValueRemovesTheTranslationOfThatLocale(string $emptiedValue): void
     {
-        $siteParameter = $this->createSiteParameter('privacy-policy');
-        $englishTranslation = $this->createTranslation($siteParameter, 'en-GB', 'Old privacy policy');
+        $siteParameter = $this->createSiteParameter(keyname: 'privacy-policy');
+        $englishTranslation = $this->createTranslation(siteParameter: $siteParameter, locale: 'en-GB', value: 'Old privacy policy');
         $this->repository->method('find')->willReturn($siteParameter);
         $this->toggleManager->method('isActive')->willReturn(true);
         $this->translationRepository->method('findOneBy')->willReturn($englishTranslation);
@@ -142,7 +142,7 @@ class UpdatePrivacySettingMutationTest extends TestCase
         $this->entityManager->expects(self::once())->method('flush');
         $this->cacheInvalidator->expects(self::once())->method('invalidateCache')->with($siteParameter, 'en-GB');
 
-        $this->invoke([
+        $this->invoke(input: [
             'id' => 'privacy-policy',
             'translations' => [['locale' => 'en-GB', 'value' => $emptiedValue]],
             'isEnabled' => true,
@@ -165,7 +165,7 @@ class UpdatePrivacySettingMutationTest extends TestCase
 
     public function testRejectsASocialNetworkDescriptionLongerThan160CharactersInAnyLocale(): void
     {
-        $siteParameter = $this->createSiteParameter('privacy-policy')->setIsSocialNetworkDescription(true);
+        $siteParameter = $this->createSiteParameter(keyname: 'privacy-policy')->setIsSocialNetworkDescription(isSocialNetworkDescription: true);
         $this->repository->method('find')->willReturn($siteParameter);
         $this->toggleManager->method('isActive')->willReturn(true);
 
@@ -173,11 +173,11 @@ class UpdatePrivacySettingMutationTest extends TestCase
         $this->entityManager->expects(self::never())->method('flush');
         $this->cacheInvalidator->expects(self::never())->method('invalidateCache');
 
-        $payload = $this->invoke([
+        $payload = $this->invoke(input: [
             'id' => 'privacy-policy',
             'translations' => [
                 ['locale' => 'fr-FR', 'value' => 'Politique courte'],
-                ['locale' => 'en-GB', 'value' => str_repeat('a', 161)],
+                ['locale' => 'en-GB', 'value' => str_repeat(string: 'a', times: 161)],
             ],
             'isEnabled' => true,
         ]);
@@ -187,7 +187,7 @@ class UpdatePrivacySettingMutationTest extends TestCase
 
     public function testSavesIsEnabledAloneWhenNoValueChanged(): void
     {
-        $siteParameter = $this->createSiteParameter('privacy-policy');
+        $siteParameter = $this->createSiteParameter(keyname: 'privacy-policy');
         $this->repository->method('find')->willReturn($siteParameter);
 
         $this->toggleManager->expects(self::never())->method('isActive');
@@ -198,7 +198,7 @@ class UpdatePrivacySettingMutationTest extends TestCase
         // The Doctrine SiteParameterCacheSubscriber invalidates every published locale on postFlush.
         $this->cacheInvalidator->expects(self::never())->method('invalidateCache');
 
-        $payload = $this->invoke(['id' => 'privacy-policy', 'translations' => [], 'isEnabled' => false]);
+        $payload = $this->invoke(input: ['id' => 'privacy-policy', 'translations' => [], 'isEnabled' => false]);
 
         self::assertSame($siteParameter, $payload['siteParameter']);
         self::assertFalse($siteParameter->getIsEnabled());
@@ -206,12 +206,12 @@ class UpdatePrivacySettingMutationTest extends TestCase
 
     public function testRejectsASettingOfAnotherCategory(): void
     {
-        $siteParameter = $this->createSiteParameter('login.text.top')->setCategory('pages.login');
+        $siteParameter = $this->createSiteParameter(keyname: 'login.text.top')->setCategory(category: 'pages.login');
         $this->repository->method('find')->willReturn($siteParameter);
 
         $this->entityManager->expects(self::never())->method('flush');
 
-        $payload = $this->invoke(['id' => 'login-title', 'translations' => [], 'isEnabled' => true]);
+        $payload = $this->invoke(input: ['id' => 'login-title', 'translations' => [], 'isEnabled' => true]);
 
         self::assertSame(['errorCode' => UpdatePrivacySettingMutation::PRIVACY_PARAMETER_NOT_FOUND], $payload);
     }
@@ -224,23 +224,23 @@ class UpdatePrivacySettingMutationTest extends TestCase
     private function invoke(array $input): array
     {
         $mutation = new UpdatePrivacySettingMutation(
-            $this->repository,
-            $this->localeRepository,
-            $this->entityManager,
-            $this->cacheInvalidator,
-            $this->toggleManager
+            repository: $this->repository,
+            localeRepository: $this->localeRepository,
+            entityManager: $this->entityManager,
+            updateSiteParameterMutation: $this->cacheInvalidator,
+            toggleManager: $this->toggleManager
         );
 
-        return $mutation(new Argument(['input' => $input]));
+        return $mutation(input: new Argument(rawArguments: ['input' => $input]));
     }
 
     private function createSiteParameter(string $keyname): SiteParameter
     {
         return (new SiteParameter())
-            ->setId('privacy-' . $keyname)
-            ->setKeyname($keyname)
-            ->setCategory('pages.privacy')
-            ->setType((string) SiteParameter::TYPE_RICH_TEXT)
+            ->setId(id: 'privacy-' . $keyname)
+            ->setKeyname(keyname: $keyname)
+            ->setCategory(category: 'pages.privacy')
+            ->setType(type: (string) SiteParameter::TYPE_RICH_TEXT)
         ;
     }
 
@@ -250,11 +250,11 @@ class UpdatePrivacySettingMutationTest extends TestCase
         string $value
     ): SiteParameterTranslation {
         $translation = (new SiteParameterTranslation())
-            ->setTranslatable($siteParameter)
-            ->setLocale($locale)
-            ->setValue($value)
+            ->setTranslatable(translatable: $siteParameter)
+            ->setLocale(locale: $locale)
+            ->setValue(value: $value)
         ;
-        $siteParameter->addTranslation($translation);
+        $siteParameter->addTranslation(translation: $translation);
 
         return $translation;
     }

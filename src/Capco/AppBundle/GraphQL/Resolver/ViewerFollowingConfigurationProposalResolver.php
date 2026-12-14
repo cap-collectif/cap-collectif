@@ -20,12 +20,12 @@ class ViewerFollowingConfigurationProposalResolver implements QueryInterface
     {
         try {
             return $this->proposalViewerFollowingConfigurationDataLoader->load(
-                compact('proposal', 'viewer')
+                key: compact('proposal', 'viewer')
             );
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException('Find following proposal by user failed');
+            throw new \RuntimeException(message: 'Find following proposal by user failed');
         }
     }
 }

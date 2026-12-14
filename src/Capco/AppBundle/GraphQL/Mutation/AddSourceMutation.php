@@ -39,24 +39,24 @@ class AddSourceMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $sourceableId = $input->offsetGet('sourceableId');
-        $sourceable = $this->versionRepo->find($sourceableId);
+        $this->formatInput(input: $input);
+        $sourceableId = $input->offsetGet(offset: 'sourceableId');
+        $sourceable = $this->versionRepo->find(id: $sourceableId);
 
         if (!$sourceable) {
-            $sourceable = $this->opinionRepo->find(GlobalId::fromGlobalId($sourceableId)['id']);
+            $sourceable = $this->opinionRepo->find(id: GlobalId::fromGlobalId(globalId: $sourceableId)['id']);
         }
 
         if (!$sourceable || !$sourceable instanceof Sourceable) {
-            $this->logger->error('Unknown Sourceable with id: ' . $sourceableId);
+            $this->logger->error(message: 'Unknown Sourceable with id: ' . $sourceableId);
             $error = ['message' => 'Unknown Sourceable.'];
 
             return ['source' => null, 'sourceEdge' => null, 'userErrors' => [$error]];
         }
 
-        if (!$sourceable->canContribute($viewer)) {
+        if (!$sourceable->canContribute(user: $viewer)) {
             $this->logger->error(
-                'Can\'t add an source to an uncontributable sourceable with id: ' . $sourceableId
+                message: 'Can\'t add an source to an uncontributable sourceable with id: ' . $sourceableId
             );
             $error = ['message' => 'Can\'t add an source to an uncontributable sourceable.'];
 
@@ -72,15 +72,15 @@ class AddSourceMutation implements MutationInterface
 
         if (
             $step
-            && !$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver($viewer, $step)
+            && !$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver(user: $viewer, step: $step)
         ) {
-            $this->logger->error('You dont meets all the requirements.');
+            $this->logger->error(message: 'You dont meets all the requirements.');
             $error = ['message' => 'You dont meets all the requirements.'];
 
             return ['argument' => null, 'argumentEdge' => null, 'userErrors' => [$error]];
         }
 
-        $source = (new Source())->setType(Source::LINK)->setAuthor($viewer);
+        $source = (new Source())->setType(type: Source::LINK)->setAuthor($viewer);
         if ($sourceable instanceof Opinion) {
             $source->setOpinion($sourceable);
         }
@@ -90,19 +90,19 @@ class AddSourceMutation implements MutationInterface
 
         $values = $input->getArrayCopy();
         unset($values['sourceableId']);
-        $form = $this->formFactory->create(ApiSourceType::class, $source);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: ApiSourceType::class, data: $source);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->persist($source);
         $this->em->flush();
 
-        $this->redisStorage->recomputeUserCounters($viewer);
+        $this->redisStorage->recomputeUserCounters(user: $viewer);
 
-        $edge = new Edge(ConnectionBuilder::offsetToCursor(0), $source);
+        $edge = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: 0), node: $source);
 
         return ['source' => $source, 'sourceEdge' => $edge, 'userErrors' => []];
     }

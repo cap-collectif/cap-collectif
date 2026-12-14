@@ -33,48 +33,48 @@ class StepFactory
     public function createCollectStep(): CollectStep
     {
         return (new CollectStep())
-            ->setLabel($this->trans('step.collect.default.title'))
-            ->setTitle($this->trans('step.collect.default.title'))
-            ->setBody($this->trans('submit.your.proposal'))
-            ->setStartAt(new \DateTime('today midnight'))
-            ->setEndAt((new \DateTime('today 23:59:00'))->add(new \DateInterval('P1M')))
+            ->setLabel(label: $this->trans(id: 'step.collect.default.title'))
+            ->setTitle(title: $this->trans(id: 'step.collect.default.title'))
+            ->setBody(body: $this->trans(id: 'submit.your.proposal'))
+            ->setStartAt(startAt: new \DateTime(datetime: 'today midnight'))
+            ->setEndAt(endAt: (new \DateTime(datetime: 'today 23:59:00'))->add(interval: new \DateInterval(duration: 'P1M')))
         ;
     }
 
     public function createConsultationStep(): ConsultationStep
     {
         $problemsOpinionType = (new OpinionType())
-            ->setPosition(1)
-            ->setIsEnabled(false)
-            ->setSourceable(false)
+            ->setPosition(position: 1)
+            ->setIsEnabled(isEnabled: false)
+            ->setSourceable(sourceable: false)
             ->setVersionable(false)
-            ->setTitle($this->trans('opinion_type.problems'))
-            ->setColor(array_values(OpinionType::$colorsType)[0])
+            ->setTitle($this->trans(id: 'opinion_type.problems'))
+            ->setColor(array_values(array: OpinionType::$colorsType)[0])
             ->setDefaultFilter('positions')
         ;
 
         $solutionOpinionType = (new OpinionType())
-            ->setPosition(2)
-            ->setIsEnabled(true)
-            ->setSourceable(false)
+            ->setPosition(position: 2)
+            ->setIsEnabled(isEnabled: true)
+            ->setSourceable(sourceable: false)
             ->setVersionable(false)
-            ->setTitle($this->trans('opinion_type.solutions'))
-            ->setColor(array_values(OpinionType::$colorsType)[1])
+            ->setTitle($this->trans(id: 'opinion_type.solutions'))
+            ->setColor(array_values(array: OpinionType::$colorsType)[1])
             ->setDefaultFilter('positions')
         ;
 
         $consultation = (new Consultation())
-            ->setTitle($this->trans('consultation.default.title'))
-            ->addOpinionType($problemsOpinionType)
-            ->addOpinionType($solutionOpinionType)
+            ->setTitle(title: $this->trans(id: 'consultation.default.title'))
+            ->addOpinionType(opinionType: $problemsOpinionType)
+            ->addOpinionType(opinionType: $solutionOpinionType)
         ;
 
         return (new ConsultationStep())
-            ->setLabel($this->trans('step.types.consultation'))
-            ->setTitle($this->trans('step.consultation.default.title'))
-            ->setBody($this->trans('step.consultation.default.description'))
-            ->setStartAt(new \DateTime('today midnight'))
-            ->setEndAt((new \DateTime('today 23:59:00'))->add(new \DateInterval('P3M')))
+            ->setLabel(label: $this->trans(id: 'step.types.consultation'))
+            ->setTitle(title: $this->trans(id: 'step.consultation.default.title'))
+            ->setBody(body: $this->trans(id: 'step.consultation.default.description'))
+            ->setStartAt(startAt: new \DateTime(datetime: 'today midnight'))
+            ->setEndAt(endAt: (new \DateTime(datetime: 'today 23:59:00'))->add(interval: new \DateInterval(duration: 'P3M')))
             ->setTimeless(false)
             ->addConsultation($consultation)
         ;
@@ -84,9 +84,9 @@ class StepFactory
     {
         $debate = (new Debate());
 
-        return (new DebateStep($debate))
-            ->setLabel($this->trans('step.types.debate'))
-            ->setTitle($this->trans('step.debate.default.title'))
+        return (new DebateStep(debate: $debate))
+            ->setLabel(label: $this->trans(id: 'step.types.debate'))
+            ->setTitle(title: $this->trans(id: 'step.debate.default.title'))
             ->setDebateType(DebateType::WYSIWYG)
             ->setIsEnabled(true)
             ->setTimeless(true)
@@ -97,35 +97,35 @@ class StepFactory
     public function createOtherStep(): OtherStep
     {
         return (new OtherStep())
-            ->setTimeless(true)
-            ->setTitle($this->trans('custom-step'))
-            ->setLabel($this->trans('custom-step'))
+            ->setTimeless(timeless: true)
+            ->setTitle(title: $this->trans(id: 'custom-step'))
+            ->setLabel(label: $this->trans(id: 'custom-step'))
         ;
     }
 
     public function createQuestionnaireStep(): QuestionnaireStep
     {
         $question = (new SimpleQuestion())
-            ->setTitle($this->trans('question.default.title'))
-            ->setType(SimpleQuestion::QUESTION_TYPE_MULTILINE_TEXT)
+            ->setTitle(title: $this->trans(id: 'question.default.title'))
+            ->setType(type: SimpleQuestion::QUESTION_TYPE_MULTILINE_TEXT)
         ;
 
         $qaq = (new QuestionnaireAbstractQuestion())
-            ->setQuestion($question)
-            ->setPosition(1)
+            ->setQuestion(question: $question)
+            ->setPosition(position: 1)
         ;
 
         $questionnaire = (new Questionnaire())
-            ->setTitle($this->trans('questionnaire.default.title'))
-            ->addQuestion($qaq)
+            ->setTitle(title: $this->trans(id: 'questionnaire.default.title'))
+            ->addQuestion(question: $qaq)
         ;
 
         return (new QuestionnaireStep())
-            ->setLabel($this->trans('step.types.questionnaire'))
-            ->setTitle($this->trans('step.questionnaire.default.title'))
-            ->setIsEnabled(true)
-            ->setStartAt(new \DateTime('today midnight'))
-            ->setEndAt((new \DateTime('today 23:59:00'))->add(new \DateInterval('P1M')))
+            ->setLabel(label: $this->trans(id: 'step.types.questionnaire'))
+            ->setTitle(title: $this->trans(id: 'step.questionnaire.default.title'))
+            ->setIsEnabled(isEnabled: true)
+            ->setStartAt(startAt: new \DateTime(datetime: 'today midnight'))
+            ->setEndAt(endAt: (new \DateTime(datetime: 'today 23:59:00'))->add(interval: new \DateInterval(duration: 'P1M')))
             ->setQuestionnaire($questionnaire)
         ;
     }
@@ -133,13 +133,13 @@ class StepFactory
     public function createVoteAndSelectionStep(): SelectionStep
     {
         return (new SelectionStep())
-            ->setTitle($this->trans('step.vote_and_selection.default.title'))
-            ->setLabel($this->trans('step.vote_and_selection.default.label'))
-            ->setBody($this->trans('step.vote_and_selection.default.description'))
-            ->setStartAt(new \DateTime('today midnight'))
-            ->setEndAt((new \DateTime('today 23:59:00'))->add(new \DateInterval('P1M')))
-            ->setStatuses(new ArrayCollection([
-                $this->createStatus('put-to-the-vote', StatusColor::INFO, 1),
+            ->setTitle(title: $this->trans(id: 'step.vote_and_selection.default.title'))
+            ->setLabel(label: $this->trans(id: 'step.vote_and_selection.default.label'))
+            ->setBody(body: $this->trans(id: 'step.vote_and_selection.default.description'))
+            ->setStartAt(startAt: new \DateTime(datetime: 'today midnight'))
+            ->setEndAt(endAt: (new \DateTime(datetime: 'today 23:59:00'))->add(interval: new \DateInterval(duration: 'P1M')))
+            ->setStatuses(value: new ArrayCollection(elements: [
+                $this->createStatus(name: 'put-to-the-vote', color: StatusColor::INFO, position: 1),
             ]))
             ->setDefaultSort('random')
             ->setVoteType(1)
@@ -150,21 +150,21 @@ class StepFactory
 
     public function createAnalysisStep(): SelectionStep
     {
-        $defaultStatus = $this->createStatus('under-analysis', StatusColor::WARNING, 1);
+        $defaultStatus = $this->createStatus(name: 'under-analysis', color: StatusColor::WARNING, position: 1);
 
         return (new SelectionStep())
-            ->setTitle($this->trans('step.analysis.default.title'))
-            ->setLabel($this->trans('step.analysis.default.label'))
-            ->setBody($this->trans('step.analysis.default.description'))
-            ->setStartAt(new \DateTime('today midnight'))
-            ->setEndAt((new \DateTime('today 23:59:00'))->add(new \DateInterval('P3M')))
-            ->setStatuses(new ArrayCollection([
+            ->setTitle(title: $this->trans(id: 'step.analysis.default.title'))
+            ->setLabel(label: $this->trans(id: 'step.analysis.default.label'))
+            ->setBody(body: $this->trans(id: 'step.analysis.default.description'))
+            ->setStartAt(startAt: new \DateTime(datetime: 'today midnight'))
+            ->setEndAt(endAt: (new \DateTime(datetime: 'today 23:59:00'))->add(interval: new \DateInterval(duration: 'P3M')))
+            ->setStatuses(value: new ArrayCollection(elements: [
                 $defaultStatus,
-                $this->createStatus('put-to-the-vote', StatusColor::SUCCESS, 2),
-                $this->createStatus('not-achievable', StatusColor::DANGER, 3),
-                $this->createStatus('out-of-scope', StatusColor::DANGER, 4),
-                $this->createStatus('already-planned', StatusColor::DANGER, 5),
-                $this->createStatus('merged', StatusColor::INFO, 6),
+                $this->createStatus(name: 'put-to-the-vote', color: StatusColor::SUCCESS, position: 2),
+                $this->createStatus(name: 'not-achievable', color: StatusColor::DANGER, position: 3),
+                $this->createStatus(name: 'out-of-scope', color: StatusColor::DANGER, position: 4),
+                $this->createStatus(name: 'already-planned', color: StatusColor::DANGER, position: 5),
+                $this->createStatus(name: 'merged', color: StatusColor::INFO, position: 6),
             ]))
             ->setDefaultStatus($defaultStatus)
             ->setAllowAuthorsToAddNews(false)
@@ -177,17 +177,17 @@ class StepFactory
     public function createResultStep(): SelectionStep
     {
         return (new SelectionStep())
-            ->setTitle($this->trans('step.result.default.title'))
-            ->setLabel($this->trans('step.result.default.label'))
-            ->setBody($this->trans('step.result.default.description'))
-            ->setStartAt(new \DateTime('today midnight'))
-            ->setEndAt((new \DateTime('today 23:59:00'))->add(new \DateInterval('P1M')))
-            ->setStatuses(new ArrayCollection([
-                $this->createStatus('completed-project', StatusColor::SUCCESS, 1),
+            ->setTitle(title: $this->trans(id: 'step.result.default.title'))
+            ->setLabel(label: $this->trans(id: 'step.result.default.label'))
+            ->setBody(body: $this->trans(id: 'step.result.default.description'))
+            ->setStartAt(startAt: new \DateTime(datetime: 'today midnight'))
+            ->setEndAt(endAt: (new \DateTime(datetime: 'today 23:59:00'))->add(interval: new \DateInterval(duration: 'P1M')))
+            ->setStatuses(value: new ArrayCollection(elements: [
+                $this->createStatus(name: 'completed-project', color: StatusColor::SUCCESS, position: 1),
                 // Censé être du orange ici pour ce status mais l'enum se base sur des nom de class bootstrap
-                $this->createStatus('project-in-progress', StatusColor::WARNING, 2),
-                $this->createStatus('project-under-study', StatusColor::WARNING, 3),
-                $this->createStatus('award-winning-project', StatusColor::INFO, 4),
+                $this->createStatus(name: 'project-in-progress', color: StatusColor::WARNING, position: 2),
+                $this->createStatus(name: 'project-under-study', color: StatusColor::WARNING, position: 3),
+                $this->createStatus(name: 'award-winning-project', color: StatusColor::INFO, position: 4),
             ]))
             ->setDefaultSort('random')
             ->setVoteType(0)
@@ -198,21 +198,21 @@ class StepFactory
     public function createSelectionStep(): SelectionStep
     {
         return (new SelectionStep())
-            ->setTitle('')
+            ->setTitle(title: '')
         ;
     }
 
     private function createStatus(string $name, string $color, int $position): Status
     {
         return (new Status())
-            ->setName($this->trans($name))
-            ->setColor($color)
-            ->setPosition($position)
+            ->setName(name: $this->trans(id: $name))
+            ->setColor(color: $color)
+            ->setPosition(position: $position)
         ;
     }
 
     private function trans(string $id): string
     {
-        return $this->translator->trans($id, [], 'CapcoAppBundle', $this->locale);
+        return $this->translator->trans(id: $id, parameters: [], domain: 'CapcoAppBundle', locale: $this->locale);
     }
 }

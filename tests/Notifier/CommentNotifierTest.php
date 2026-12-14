@@ -41,7 +41,7 @@ class CommentNotifierTest extends TestCase
 {
     public function testOnCreateSendsAdminMessageForAuthenticatedCommentWhenEnabled(): void
     {
-        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(true, false);
+        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(isNotifying: true, isAnonymous: false);
 
         $mailer
             ->expects($this->once())
@@ -55,21 +55,21 @@ class CommentNotifierTest extends TestCase
             )
         ;
 
-        $notifier->onCreate($comment);
+        $notifier->onCreate(comment: $comment);
     }
 
     public function testOnCreateDoesNotSendAdminMessageWhenDisabled(): void
     {
-        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(false, false);
+        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(isNotifying: false, isAnonymous: false);
 
         $mailer->expects($this->never())->method('createAndSendMessage');
 
-        $notifier->onCreate($comment);
+        $notifier->onCreate(comment: $comment);
     }
 
     public function testOnCreateSendsAdminMessageForAnonymousCommentWhenEnabled(): void
     {
-        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(true, true);
+        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(isNotifying: true, isAnonymous: true);
 
         $mailer
             ->expects($this->once())
@@ -77,21 +77,21 @@ class CommentNotifierTest extends TestCase
             ->with(CommentCreateAdminAnonymousMessage::class, $comment, $this->isType('array'), null, 'admin@example.com')
         ;
 
-        $notifier->onCreate($comment);
+        $notifier->onCreate(comment: $comment);
     }
 
     public function testOnCreateDoesNotSendAnonymousAdminMessageWhenDisabled(): void
     {
-        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(false, true);
+        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(isNotifying: false, isAnonymous: true);
 
         $mailer->expects($this->never())->method('createAndSendMessage');
 
-        $notifier->onCreate($comment);
+        $notifier->onCreate(comment: $comment);
     }
 
     public function testOnCreateNotifiesProposalAuthorWhenTheirPreferenceIsEnabled(): void
     {
-        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(false, false, true);
+        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(isNotifying: false, isAnonymous: false, isAuthorNotified: true);
 
         $mailer
             ->expects($this->once())
@@ -99,21 +99,21 @@ class CommentNotifierTest extends TestCase
             ->with(CommentCreateAuthorMessage::class, $comment, $this->isType('array'), $this->isInstanceOf(User::class))
         ;
 
-        $notifier->onCreate($comment);
+        $notifier->onCreate(comment: $comment);
     }
 
     public function testOnCreateDoesNotNotifyProposalAuthorWhenTheirPreferenceIsDisabled(): void
     {
-        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(false, false, false);
+        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(isNotifying: false, isAnonymous: false, isAuthorNotified: false);
 
         $mailer->expects($this->never())->method('createAndSendMessage');
 
-        $notifier->onCreate($comment);
+        $notifier->onCreate(comment: $comment);
     }
 
     public function testOnUpdateSendsAdminMessageWhenEnabled(): void
     {
-        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(true, false);
+        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(isNotifying: true, isAnonymous: false);
 
         $mailer
             ->expects($this->once())
@@ -121,16 +121,16 @@ class CommentNotifierTest extends TestCase
             ->with(CommentUpdateAdminMessage::class, $comment, $this->isType('array'), null, 'admin@example.com')
         ;
 
-        $notifier->onUpdate($comment);
+        $notifier->onUpdate(comment: $comment);
     }
 
     public function testOnUpdateDoesNotSendAdminMessageWhenDisabled(): void
     {
-        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(false, false);
+        [$notifier, $comment, $mailer] = $this->createNotifierAndComment(isNotifying: false, isAnonymous: false);
 
         $mailer->expects($this->never())->method('createAndSendMessage');
 
-        $notifier->onUpdate($comment);
+        $notifier->onUpdate(comment: $comment);
     }
 
     /**
@@ -183,18 +183,18 @@ class CommentNotifierTest extends TestCase
 
         return [
             new CommentNotifier(
-                $mailer,
-                $this->createMock(SiteParameterResolver::class),
-                $commentResolver,
-                $userUrlResolver,
-                $this->createMock(UserShowNotificationsPreferencesUrlResolver::class),
-                $this->createMock(UserDisableNotificationsUrlResolver::class),
-                $this->createMock(UserShowUrlBySlugResolver::class),
-                $this->createMock(TranslatorInterface::class),
-                $commentShowUrlResolver,
-                $this->createMock(RouterInterface::class),
-                $this->createMock(LocaleResolver::class),
-                $manager
+                mailer: $mailer,
+                siteParams: $this->createMock(SiteParameterResolver::class),
+                commentResolver: $commentResolver,
+                userUrlResolver: $userUrlResolver,
+                userShowNotificationsPreferencesUrlResolver: $this->createMock(UserShowNotificationsPreferencesUrlResolver::class),
+                userDisableNotificationsUrlResolver: $this->createMock(UserDisableNotificationsUrlResolver::class),
+                userShowUrlBySlugResolver: $this->createMock(UserShowUrlBySlugResolver::class),
+                translator: $this->createMock(TranslatorInterface::class),
+                commentShowUrlResolver: $commentShowUrlResolver,
+                router: $this->createMock(RouterInterface::class),
+                localeResolver: $this->createMock(LocaleResolver::class),
+                manager: $manager
             ),
             $comment,
             $mailer,

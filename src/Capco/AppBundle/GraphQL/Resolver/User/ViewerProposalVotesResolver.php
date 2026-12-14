@@ -16,6 +16,6 @@ class ViewerProposalVotesResolver implements QueryInterface
 
     public function __invoke(User $user, Argument $args): Promise
     {
-        return $this->viewerProposalVotesDataLoader->load(compact('user', 'args'));
+        return $this->viewerProposalVotesDataLoader->load(key: compact('user', 'args'));
     }
 }

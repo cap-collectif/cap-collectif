@@ -21,15 +21,15 @@ class UserSearchQueryResolver implements QueryInterface
 
         // Search in Users via Elasticsearch
         $users = $this->userSearch->searchAllUsers(
-            $args['displayName'],
-            $args['notInIds'],
-            $args['authorsOfEventOnly'],
-            $onlyUsers,
-            $args['isMediatorCompliant']
+            terms: $args['displayName'],
+            notInIds: $args['notInIds'],
+            authorsOfEventOnly: $args['authorsOfEventOnly'],
+            onlyUsers: $onlyUsers,
+            isMediatorCompliant: $args['isMediatorCompliant']
         );
 
         // Search in Participants via repository
-        $participants = $this->searchParticipants($args);
+        $participants = $this->searchParticipants(args: $args);
 
         // Merge results
         return array_merge($users, $participants);
@@ -40,24 +40,24 @@ class UserSearchQueryResolver implements QueryInterface
      */
     private function searchParticipants(Argument $args): array
     {
-        $qb = $this->participantRepository->createQueryBuilder('p');
+        $qb = $this->participantRepository->createQueryBuilder(alias: 'p');
 
         // Filter by displayName (search in username, email, firstname, lastname)
         if ($args['displayName']) {
             $qb->andWhere(
                 $qb->expr()->orX(
-                    $qb->expr()->like('p.username', ':term'),
-                    $qb->expr()->like('p.email', ':term'),
-                    $qb->expr()->like('p.firstname', ':term'),
-                    $qb->expr()->like('p.lastname', ':term')
+                    $qb->expr()->like(x: 'p.username', y: ':term'),
+                    $qb->expr()->like(x: 'p.email', y: ':term'),
+                    $qb->expr()->like(x: 'p.firstname', y: ':term'),
+                    $qb->expr()->like(x: 'p.lastname', y: ':term')
                 )
-            )->setParameter('term', '%' . $args['displayName'] . '%');
+            )->setParameter(key: 'term', value: '%' . $args['displayName'] . '%');
         }
 
         // Filter by notInIds
-        if ($args['notInIds'] && \count($args['notInIds']) > 0) {
-            $qb->andWhere($qb->expr()->notIn('p.id', ':notInIds'))
-                ->setParameter('notInIds', $args['notInIds'])
+        if ($args['notInIds'] && \count(value: $args['notInIds']) > 0) {
+            $qb->andWhere($qb->expr()->notIn(x: 'p.id', y: ':notInIds'))
+                ->setParameter(key: 'notInIds', value: $args['notInIds'])
             ;
         }
 

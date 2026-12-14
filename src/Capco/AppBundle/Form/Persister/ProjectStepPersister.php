@@ -63,23 +63,23 @@ class ProjectStepPersister
 
     public function persist(Project $project, array $steps, User $viewer): void
     {
-        $steps = $this->normalize($steps);
-        $dbSteps = new ArrayCollection($project->getRealSteps());
-        $userSteps = new ArrayCollection($steps);
+        $steps = $this->normalize(steps: $steps);
+        $dbSteps = new ArrayCollection(elements: $project->getRealSteps());
+        $userSteps = new ArrayCollection(elements: $steps);
         foreach ($userSteps as $i => $step) {
-            [$type, $entity] = $this->getFormEntity($step);
-            $form = $this->formFactory->create($type, $entity);
+            [$type, $entity] = $this->getFormEntity(step: $step);
+            $form = $this->formFactory->create(type: $type, data: $entity);
             if ($entity instanceof CollectStep || $entity instanceof SelectionStep) {
                 $step['sendVoteConfirmationEmail'] ??= $entity->getSendVoteConfirmationEmail();
             }
             if ('questionnaire' === $step['type']) {
-                $this->removeStepInPreviousQuestionnaire($step, $dbSteps);
+                $this->removeStepInPreviousQuestionnaire(parsedStep: $step, dbSteps: $dbSteps);
             }
             if ('collect' === $step['type']) {
                 $form->remove(name: 'isProposalModerationEnabled');
                 $step['actionButtonLabel'] ??= ActionButtonLabel::VOTE;
                 $step['voteButtonIcon'] ??= VoteButtonIcon::THUMB_UP;
-                $this->removeAnalysisConfigurationInPreviousCollectStep($step, $dbSteps);
+                $this->removeAnalysisConfigurationInPreviousCollectStep(step: $step, dbSteps: $dbSteps);
             }
             if ('selection' === $step['type'] && $entity instanceof SelectionStep) {
                 $step['actionButtonLabel'] ??= $entity->getActionButtonLabel();
@@ -87,32 +87,32 @@ class ProjectStepPersister
             }
             unset($step['id']);
             if ('collect' === $step['type'] || 'selection' === $step['type']) {
-                self::setDefaultMainViewIfNeeded($step, $project);
+                self::setDefaultMainViewIfNeeded(stepData: $step, project: $project);
             } else {
                 unset($step['votesMin'], $step['allowAuthorsToAddNews']);
             }
 
-            $consultations = $this->getConsultationsFromInput($step, $viewer);
+            $consultations = $this->getConsultationsFromInput(input: $step, viewer: $viewer);
 
-            $form->submit($step);
+            $form->submit(submittedData: $step);
             if (!$form->isValid()) {
-                $this->logger->error(__METHOD__ . ' : ' . (string) $form->getErrors(true, false));
+                $this->logger->error(message: __METHOD__ . ' : ' . (string) $form->getErrors(deep: true, flatten: false));
 
-                throw GraphQLException::fromFormErrors($form);
+                throw GraphQLException::fromFormErrors(form: $form);
             }
 
             /** @var AbstractStep $stepFromData */
             $stepFromData = $form->getData();
             if ($stepFromData instanceof ConsultationStep) {
-                $this->updateConsultations($consultations, $stepFromData);
+                $this->updateConsultations(consultations: $consultations, step: $stepFromData);
             }
 
-            $this->setProjectAbstractStepToProject($project, $stepFromData, $i);
+            $this->setProjectAbstractStepToProject(project: $project, stepFromData: $stepFromData, loopCount: $i);
 
-            $this->setStatusPosition($stepFromData);
+            $this->setStatusPosition(stepFromData: $stepFromData);
         }
 
-        $this->processToDeleteSteps($dbSteps, $userSteps, $project);
+        $this->processToDeleteSteps(dbSteps: $dbSteps, userSteps: $userSteps, project: $project);
 
         $this->em->flush();
     }
@@ -122,11 +122,11 @@ class ProjectStepPersister
         Collection $userSteps,
         Project $project
     ) {
-        $stepsToDelete = Diff::fromCollectionsWithId($dbSteps, $userSteps);
+        $stepsToDelete = Diff::fromCollectionsWithId(a: $dbSteps, b: $userSteps);
         foreach ($stepsToDelete as $stepToDelete) {
-            $projectAbstractStep = $this->pasRepository->findOneBy(['step' => $stepToDelete]);
+            $projectAbstractStep = $this->pasRepository->findOneBy(criteria: ['step' => $stepToDelete]);
             if ($projectAbstractStep) {
-                $project->removeStep($projectAbstractStep);
+                $project->removeStep(step: $projectAbstractStep);
             }
         }
     }
@@ -136,20 +136,20 @@ class ProjectStepPersister
         AbstractStep $stepFromData,
         int $loopCount
     ): void {
-        $pasMatch = $this->pasRepository->findOneBy([
+        $pasMatch = $this->pasRepository->findOneBy(criteria: [
             'project' => $project,
             'step' => $stepFromData,
         ]);
         if (!$pasMatch) {
             $pas = new ProjectAbstractStep();
-            $pas->setPosition($loopCount + 1)
-                ->setProject($project)
-                ->setStep($stepFromData)
+            $pas->setPosition(position: $loopCount + 1)
+                ->setProject(project: $project)
+                ->setStep(step: $stepFromData)
             ;
-            $project->addStep($pas);
-            $stepFromData->setProjectAbstractStep($pas);
+            $project->addStep(step: $pas);
+            $stepFromData->setProjectAbstractStep(projectAbstractStep: $pas);
         } else {
-            $pasMatch->setPosition($loopCount + 1);
+            $pasMatch->setPosition(position: $loopCount + 1);
         }
     }
 
@@ -172,18 +172,26 @@ class ProjectStepPersister
      */
     private function normalize(array $steps): array
     {
-        return array_map(static function (array $step) {
+        $transform = static function (array $step) {
             $overrides = [];
             if (!empty($step['id'])) {
                 // The step we are trying to add/update is a global id, so we must decode it before fetching it to the db
-                $id = \in_array($step['type'], self::GLOBAL_ID_STEP_TYPES, true)
-                    ? GlobalId::fromGlobalId($step['id'])['id']
+                $id = \in_array(needle: $step['type'], haystack: self::GLOBAL_ID_STEP_TYPES, strict: true)
+                    ? GlobalId::fromGlobalId(globalId: $step['id'])['id']
                     : $step['id'];
-                $overrides = compact('id');
+                $overrides = compact(var_name: 'id');
             }
 
             return array_merge($step, $overrides);
-        }, $steps);
+        };
+
+        $mappedSteps = [];
+
+        foreach ($steps as $key => $step) {
+            $mappedSteps[$key] = $transform(step: $step);
+        }
+
+        return $mappedSteps;
     }
 
     /**
@@ -203,18 +211,18 @@ class ProjectStepPersister
             SelectionStep::TYPE => [SelectionStepFormType::class, new SelectionStep()],
             CollectStep::TYPE => [CollectStepFormType::class, new CollectStep()],
             QuestionnaireStep::TYPE => [QuestionnaireStepFormType::class, new QuestionnaireStep()],
-            DebateStep::TYPE => [DebateStepFormType::class, new DebateStep(new Debate())],
+            DebateStep::TYPE => [DebateStepFormType::class, new DebateStep(debate: new Debate())],
         ];
         if (isset($formTypeConfig[$step['type']])) {
             $return = $formTypeConfig[$step['type']];
         } else {
-            throw new \LogicException(sprintf('Unknown step type given: "%s"', $step['type']));
+            throw new \LogicException(message: sprintf('Unknown step type given: "%s"', $step['type']));
         }
 
-        if (self::isEditMode($step)) {
-            $entity = $this->repository->find($step['id']);
+        if (self::isEditMode(stepData: $step)) {
+            $entity = $this->repository->find(id: $step['id']);
             if (null === $entity) {
-                throw new UserError('Unknown step ' . $step['id'] . '.');
+                throw new UserError(message: 'Unknown step ' . $step['id'] . '.');
             }
             $return[1] = $entity;
         }
@@ -241,7 +249,7 @@ class ProjectStepPersister
         $consultations = [];
         if ('consultation' === $input['type'] && isset($input['consultations'])) {
             foreach ($input['consultations'] as $consultationId) {
-                $consultations[] = $this->globalIdResolver->resolve($consultationId, $viewer);
+                $consultations[] = $this->globalIdResolver->resolve(uuidOrGlobalId: $consultationId, userOrAnon: $viewer);
             }
             unset($input['consultations']);
         }
@@ -256,12 +264,12 @@ class ProjectStepPersister
         $position = 1;
         foreach ($consultations as $consultation) {
             $consultation->setPosition($position);
-            $step->addConsultation($consultation);
+            $step->addConsultation(consultation: $consultation);
             ++$position;
         }
 
         foreach ($oldConsultations as $oldConsultation) {
-            if (!$step->getConsultations()->contains($oldConsultation)) {
+            if (!$step->getConsultations()->contains(element: $oldConsultation)) {
                 $oldConsultation->clearStep();
             }
         }
@@ -284,7 +292,7 @@ class ProjectStepPersister
             return;
         }
 
-        $parsedQuestionnaire = GlobalIdResolver::getDecodedId($parsedStep['questionnaire']);
+        $parsedQuestionnaire = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $parsedStep['questionnaire']);
         $questionnaire = $currentStep->getQuestionnaire();
         $isSameQuestionnaire = $questionnaire->getId() === $parsedQuestionnaire['id'];
 

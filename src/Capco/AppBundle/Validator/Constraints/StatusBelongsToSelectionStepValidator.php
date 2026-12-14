@@ -13,8 +13,8 @@ class StatusBelongsToSelectionStepValidator extends ConstraintValidator
         $status = $protocol->getStatus();
         if ($step && $status && $status->getStep() !== $step) {
             $this->context
-                ->buildViolation($constraint->message)
-                ->atPath('status')
+                ->buildViolation(message: $constraint->message)
+                ->atPath(path: 'status')
                 ->addViolation()
             ;
         }

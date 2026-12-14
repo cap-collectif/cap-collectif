@@ -24,36 +24,36 @@ final class SendSmsPhoneValidationCodeMutationTest extends IdentityWebTestCase
     /** @dataProvider outcomes */
     public function testOnlyAcceptedSmsRequestsCreateAPendingVerification(string $kind, int $count, bool $recent, ?string $error): void
     {
-        $user = $this->account()->setPhone('+33612345678')->setPhoneConfirmed('confirmed' === $kind);
+        $user = $this->account()->setPhone(phone: '+33612345678')->setPhoneConfirmed(phoneConfirmed: 'confirmed' === $kind);
         $id = $user->getId();
         for ($i = 0; $i < $count; ++$i) {
-            $sms = (new UserPhoneVerificationSms())->setUser($user)->setPending()->setCreatedAt(new \DateTime($recent ? 'now' : '2000-01-01'));
+            $sms = (new UserPhoneVerificationSms())->setUser(user: $user)->setPending()->setCreatedAt(createdAt: new \DateTime(datetime: $recent ? 'now' : '2000-01-01'));
             $this->em->persist($sms);
         }
         $neighbor = $this->account();
         $neighborId = $neighbor->getId();
         for ($i = 0; $i < 2; ++$i) {
-            $sms = (new UserPhoneVerificationSms())->setUser($neighbor)->setPending();
+            $sms = (new UserPhoneVerificationSms())->setUser(user: $neighbor)->setPending();
             $this->em->persist($sms);
         }
         $this->em->flush();
-        $provider = $this->provider(SendSmsPhoneValidationCodeMutation::class);
-        if (\in_array($kind, ['confirmed', 'limited'], true)) {
+        $provider = $this->provider(mutation: SendSmsPhoneValidationCodeMutation::class);
+        if (\in_array(needle: $kind, haystack: ['confirmed', 'limited'], strict: true)) {
             $provider->expects(self::never())->method('sendVerificationSms');
         } else {
             $provider->expects(self::once())->method('sendVerificationSms')->with('+33612345678')->willReturn($error);
         }
-        $this->login($user->getEmail());
-        $result = $this->graphql('mutation { sendSmsPhoneValidationCode(input: {}) { errorCode } }')['sendSmsPhoneValidationCode'];
+        $this->login(email: $user->getEmail());
+        $result = $this->graphql(query: 'mutation { sendSmsPhoneValidationCode(input: {}) { errorCode } }')['sendSmsPhoneValidationCode'];
         self::assertSame($error, $result['errorCode']);
-        $user = $this->reload($id);
-        $stored = $this->em->getRepository(UserPhoneVerificationSms::class)->findBy(['user' => $user]);
+        $user = $this->reload(id: $id);
+        $stored = $this->em->getRepository(UserPhoneVerificationSms::class)->findBy(criteria: ['user' => $user]);
         self::assertCount($count + (null === $error ? 1 : 0), $stored);
         foreach ($stored as $sms) {
             self::assertSame('PENDING', $sms->getStatus());
         }
         self::assertSame('confirmed' === $kind, $user->isPhoneConfirmed());
-        self::assertCount(2, $this->em->getRepository(UserPhoneVerificationSms::class)->findBy(['user' => $neighborId]));
+        self::assertCount(2, $this->em->getRepository(UserPhoneVerificationSms::class)->findBy(criteria: ['user' => $neighborId]));
     }
 
     /** @return iterable<string, array{string, int, bool, ?string}> */
@@ -80,8 +80,8 @@ final class SendSmsPhoneValidationCodeMutationTest extends IdentityWebTestCase
         $provider = $this->createMock(SmsProviderInterface::class);
         $fetcher = $this->createStub(SmsProviderFetcher::class);
         $fetcher->method('fetch')->willReturn($provider);
-        self::getContainer()->set(SmsProviderFetcher::class, $fetcher);
-        $this->useProviderEnvironment($mutation);
+        self::getContainer()->set(id: SmsProviderFetcher::class, service: $fetcher);
+        $this->useProviderEnvironment(service: $mutation);
 
         return $provider;
     }

@@ -24,7 +24,7 @@ class QuestionnaireAbstractQuestionAdmin extends CapcoAdmin
         string $baseControllerName,
         private readonly EntityManagerInterface $entityManager
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     public function postRemove($object): void
@@ -51,21 +51,21 @@ class QuestionnaireAbstractQuestionAdmin extends CapcoAdmin
         }
 
         $form
-            ->add('position', null, [
+            ->add(name: 'position', type: null, options: [
                 'label' => 'global.position',
                 'required' => true,
             ])
             ->add(
-                'question',
-                ModelListType::class,
-                [
+                name: 'question',
+                type: ModelListType::class,
+                options: [
                     'required' => true,
                     'label' => 'admin.fields.questionnaire_abstractquestion.questions',
                     'translation_domain' => 'CapcoAppBundle',
                     'btn_delete' => false,
                     'btn_add' => 'admin.fields.questionnaire_abstractquestion.questions_add',
                 ],
-                [
+                fieldDescriptionOptions: [
                     'link_parameters' => ['questionnaireId' => $questionnaireId],
                 ]
             )
@@ -74,6 +74,6 @@ class QuestionnaireAbstractQuestionAdmin extends CapcoAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['create', 'delete', 'edit']);
+        $collection->clearExcept(routeList: ['create', 'delete', 'edit']);
     }
 }

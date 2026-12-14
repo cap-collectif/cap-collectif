@@ -18,18 +18,18 @@ class ProposalCreateProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
-        $proposal = $this->proposalRepository->find($json['proposalId']);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
+        $proposal = $this->proposalRepository->find(id: $json['proposalId']);
 
         if (!$proposal) {
             $this->logger->error(
-                self::class . 'Unable to find proposal with id: ' . $json['proposalId']
+                message: self::class . 'Unable to find proposal with id: ' . $json['proposalId']
             );
 
             return false;
         }
 
-        $this->notifier->onCreate($proposal);
+        $this->notifier->onCreate(proposal: $proposal);
 
         return true;
     }

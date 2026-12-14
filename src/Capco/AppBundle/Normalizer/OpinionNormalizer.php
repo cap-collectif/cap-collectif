@@ -38,14 +38,14 @@ class OpinionNormalizer implements NormalizerInterface, SerializerAwareInterface
     public function normalize($object, $format = null, array $context = [])
     {
         $groups
-            = isset($context['groups']) && \is_array($context['groups']) ? $context['groups'] : [];
-        $data = $this->normalizer->normalize($object, $format, $context);
+            = isset($context['groups']) && \is_array(value: $context['groups']) ? $context['groups'] : [];
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
 
         if (
-            \in_array('ElasticsearchArgumentNestedOpinion', $groups, true)
-            || \in_array('ElasticsearchVoteNestedOpinion', $groups, true)
-            || \in_array('ElasticsearchSourceNestedOpinion', $groups, true)
-            || \in_array('ElasticsearchFollowerNestedOpinion', $groups, true)
+            \in_array(needle: 'ElasticsearchArgumentNestedOpinion', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchVoteNestedOpinion', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchSourceNestedOpinion', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchFollowerNestedOpinion', haystack: $groups, strict: true)
         ) {
             return $data;
         }
@@ -54,9 +54,9 @@ class OpinionNormalizer implements NormalizerInterface, SerializerAwareInterface
         $voteCountOk = 0;
         $voteCountNok = 0;
         $voteCountMitige = 0;
-        $votes = $this->voteSearch->getVotesCountsByOpinion($object->getId());
+        $votes = $this->voteSearch->getVotesCountsByOpinion(opinionId: $object->getId());
         $data['votesCount'] = $votes->getTotalHits();
-        foreach ($votes->getAggregation('votesCounts')['buckets'] as $voteCounts) {
+        foreach ($votes->getAggregation(name: 'votesCounts')['buckets'] as $voteCounts) {
             $voteValue = $voteCounts['key'];
             if (OpinionVote::VOTE_OK === $voteValue) {
                 $voteCountOk = $voteCounts['doc_count'];
@@ -74,7 +74,7 @@ class OpinionNormalizer implements NormalizerInterface, SerializerAwareInterface
         $data['votesCountNok'] = $voteCountNok;
         $data['votesCountOk'] = $voteCountOk;
         $data['votesCountMitige'] = $voteCountMitige;
-        $data['argumentsCount'] = $this->argumentRepository->countByContributionAndType($object);
+        $data['argumentsCount'] = $this->argumentRepository->countByContributionAndType(contribution: $object);
 
         $opinionType = $object->getOpinionType();
         $step = $object->getStep();
@@ -87,38 +87,38 @@ class OpinionNormalizer implements NormalizerInterface, SerializerAwareInterface
         if ($project) {
             $showUrl = $object->getSlug()
                 ? $this->router->generate(
-                    'app_project_show_opinion',
-                    [
+                    name: 'app_project_show_opinion',
+                    parameters: [
                         'projectSlug' => $project->getSlug(),
                         'stepSlug' => $step->getSlug(),
                         'opinionTypeSlug' => $opinionType->getSlug(),
                         'opinionSlug' => $object->getSlug(),
                     ],
-                    true
+                    referenceType: true
                 )
                 : null;
             $data['_links'] = [
                 'show' => $showUrl,
                 'type' => $this->router->generate(
-                    'app_project_show_opinions',
-                    [
+                    name: 'app_project_show_opinions',
+                    parameters: [
                         'projectSlug' => $project->getSlug(),
                         'stepSlug' => $step->getSlug(),
                         'consultationSlug' => $opinionType->getConsultation()->getSlug(),
                         'opinionTypeSlug' => $opinionType->getSlug(),
                     ],
-                    true
+                    referenceType: true
                 ),
             ];
         }
         $data['userVote']
             = 'anon.' === $user
                 ? null
-                : $this->voteRepository->getByObjectUser('opinion', $object, $user);
+                : $this->voteRepository->getByObjectUser(objectType: 'opinion', object: $object, user: $user);
         $data['hasUserReported'] = 'anon.' === $user ? false : $object->userDidReport($user);
-        if (\in_array('Opinions', $groups) && $this->toggleManager->isActive('votes_evolution')) {
+        if (\in_array(needle: 'Opinions', haystack: $groups) && $this->toggleManager->isActive(name: 'votes_evolution')) {
             $data['history'] = [
-                'votes' => $this->voteRepository->getHistoryFor('opinion', $object),
+                'votes' => $this->voteRepository->getHistoryFor(objectType: 'opinion', object: $object),
             ];
         }
 

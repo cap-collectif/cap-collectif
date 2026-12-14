@@ -25,16 +25,16 @@ class ProposalProgressStepDataLoader extends BatchDataLoader
         bool $enableCache
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -50,7 +50,7 @@ class ProposalProgressStepDataLoader extends BatchDataLoader
 
         // TODO add some batching here
         foreach ($keys as $key) {
-            $connections[] = $this->resolve($key);
+            $connections[] = $this->resolve(proposal: $key);
         }
 
         return $this->getPromiseAdapter()->createAll($connections);

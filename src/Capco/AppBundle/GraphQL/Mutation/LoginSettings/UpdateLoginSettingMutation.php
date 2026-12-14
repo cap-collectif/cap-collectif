@@ -34,16 +34,16 @@ class UpdateLoginSettingMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $valuesByLocale = $this->resolveValuesByLocale((array) ($input->offsetGet('translations') ?? []));
+        $this->formatInput(input: $input);
+        $valuesByLocale = $this->resolveValuesByLocale(translations: (array) ($input->offsetGet(offset: 'translations') ?? []));
 
         try {
-            $siteParameter = $this->getSiteParameter($input);
-            $isEnabled = (bool) $input->offsetGet('isEnabled');
+            $siteParameter = $this->getSiteParameter(input: $input);
+            $isEnabled = (bool) $input->offsetGet(offset: 'isEnabled');
             $isEnabledChanged = $siteParameter->getIsEnabled() !== $isEnabled;
-            $siteParameter->setIsEnabled($isEnabled);
+            $siteParameter->setIsEnabled(isEnabled: $isEnabled);
             foreach ($valuesByLocale as $locale => $value) {
-                $this->updateValue($siteParameter, $value, $locale);
+                $this->updateValue(siteParameter: $siteParameter, value: $value, locale: $locale);
             }
             $this->entityManager->flush();
             // Earlier in the same request, site parameters may have been loaded with their translations
@@ -59,9 +59,9 @@ class UpdateLoginSettingMutation implements MutationInterface
         // A translation change is locale-specific, but the enabled state is global to the site
         // parameter. Invalidate every enabled locale when it changes so public pages do not keep
         // an enabled/disabled value from their per-locale cache.
-        $localesToInvalidate = array_keys($valuesByLocale);
+        $localesToInvalidate = array_keys(array: $valuesByLocale);
         if ($isEnabledChanged) {
-            $localesToInvalidate = array_unique([
+            $localesToInvalidate = array_unique(array: [
                 ...$localesToInvalidate,
                 ...$this->localeRepository->findEnabledLocalesCodes(),
             ]);
@@ -70,7 +70,7 @@ class UpdateLoginSettingMutation implements MutationInterface
         // Do not default to the viewer's locale: the admin may browse in a locale different from
         // the translations just saved — see UpdateSiteParameterMutation::invalidateCache().
         foreach ($localesToInvalidate as $locale) {
-            $this->updateSiteParameterMutation->invalidateCache($siteParameter, $locale);
+            $this->updateSiteParameterMutation->invalidateCache(siteParameter: $siteParameter, locale: $locale);
         }
 
         return ['siteParameter' => $siteParameter];
@@ -78,10 +78,10 @@ class UpdateLoginSettingMutation implements MutationInterface
 
     private function getSiteParameter(Argument $input): SiteParameter
     {
-        $siteParameter = $this->repository->find($input->offsetGet('id'));
+        $siteParameter = $this->repository->find(id: $input->offsetGet(offset: 'id'));
 
         if (!$siteParameter instanceof SiteParameter || self::CATEGORY !== $siteParameter->getCategory()) {
-            throw new UserError(self::SITE_PARAMETER_NOT_FOUND);
+            throw new UserError(message: self::SITE_PARAMETER_NOT_FOUND);
         }
 
         return $siteParameter;
@@ -99,7 +99,7 @@ class UpdateLoginSettingMutation implements MutationInterface
             $valuesByLocale[(string) $translation['locale']] = (string) $translation['value'];
         }
 
-        if ([] === $valuesByLocale || $this->toggleManager->isActive(Manager::multilangue)) {
+        if ([] === $valuesByLocale || $this->toggleManager->isActive(name: Manager::multilangue)) {
             return $valuesByLocale;
         }
 
@@ -107,7 +107,7 @@ class UpdateLoginSettingMutation implements MutationInterface
         // is stored under that locale whatever locale the client sent.
         $defaultLocale = $this->localeRepository->getDefaultCode();
 
-        return [$defaultLocale => $valuesByLocale[$defaultLocale] ?? array_values($valuesByLocale)[0]];
+        return [$defaultLocale => $valuesByLocale[$defaultLocale] ?? array_values(array: $valuesByLocale)[0]];
     }
 
     // Deliberately query SiteParameterTranslation directly instead of `SiteParameter::setValue($value,
@@ -122,10 +122,10 @@ class UpdateLoginSettingMutation implements MutationInterface
     {
         $translation = $this->entityManager
             ->getRepository(SiteParameterTranslation::class)
-            ->findOneBy(['translatable' => $siteParameter, 'locale' => $locale])
+            ->findOneBy(criteria: ['translatable' => $siteParameter, 'locale' => $locale])
         ;
 
-        if ('' === trim($value)) {
+        if ('' === trim(string: $value)) {
             // An emptied value removes the translation, as `mergeNewTranslations()` does for
             // translatable entities: the public side then simply has no text for this locale.
             if ($translation) {
@@ -136,15 +136,15 @@ class UpdateLoginSettingMutation implements MutationInterface
         }
 
         if ($translation) {
-            $translation->setValue($value);
+            $translation->setValue(value: $value);
 
             return;
         }
 
         $newTranslation = (new SiteParameterTranslation())
-            ->setTranslatable($siteParameter)
-            ->setLocale($locale)
-            ->setValue($value)
+            ->setTranslatable(translatable: $siteParameter)
+            ->setLocale(locale: $locale)
+            ->setValue(value: $value)
         ;
         $this->entityManager->persist($newTranslation);
     }

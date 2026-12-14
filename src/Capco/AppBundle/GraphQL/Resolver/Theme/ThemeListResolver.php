@@ -19,15 +19,15 @@ class ThemeListResolver implements QueryInterface
         $search = $args['search'] ?? null;
 
         $paginator = new Paginator(
-            fn (?int $offset = null, ?int $limit = null) => $this->themeRepository
-                ->getPaginated($search, $offset, $limit)
+            fetcher: fn (?int $offset = null, ?int $limit = null) => $this->themeRepository
+                ->getPaginated(search: $search, offset: $offset, limit: $limit)
                 ->getIterator()
                 ->getArrayCopy()
         );
 
-        $connection = $paginator->auto($args, $this->themeRepository->countPaginated($search));
+        $connection = $paginator->auto(args: $args, total: $this->themeRepository->countPaginated(search: $search));
         if (!$connection instanceof Connection) {
-            throw new \RuntimeException('Unexpected Promise result while resolving themes.');
+            throw new \RuntimeException(message: 'Unexpected Promise result while resolving themes.');
         }
 
         return $connection;

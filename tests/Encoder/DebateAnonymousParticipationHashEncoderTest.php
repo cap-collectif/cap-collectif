@@ -19,21 +19,21 @@ class DebateAnonymousParticipationHashEncoderTest extends TestCase
 {
     public function testEncodesAnonymousVote(): void
     {
-        $vote = (new DebateAnonymousVote())->setType('FOR')->setToken('supertoken');
+        $vote = (new DebateAnonymousVote())->setType(type: 'FOR')->setToken(token: 'supertoken');
 
-        self::assertSame('Rk9SOnN1cGVydG9rZW4=', (new DebateAnonymousParticipationHashEncoder())->encode($vote));
+        self::assertSame('Rk9SOnN1cGVydG9rZW4=', (new DebateAnonymousParticipationHashEncoder())->encode(participation: $vote));
     }
 
     public function testEncodesAnonymousArgument(): void
     {
-        $argument = (new DebateAnonymousArgument(new Debate()))->setType('FOR')->setToken('supertoken');
+        $argument = (new DebateAnonymousArgument(debate: new Debate()))->setType(type: 'FOR')->setToken(token: 'supertoken');
 
-        self::assertSame('Rk9SOnN1cGVydG9rZW4=', (new DebateAnonymousParticipationHashEncoder())->encode($argument));
+        self::assertSame('Rk9SOnN1cGVydG9rZW4=', (new DebateAnonymousParticipationHashEncoder())->encode(participation: $argument));
     }
 
     public function testDecodesHashToTypeAndToken(): void
     {
-        $decoded = (new DebateAnonymousParticipationHashEncoder())->decode('Rk9SOnN1cGVydG9rZW4=');
+        $decoded = (new DebateAnonymousParticipationHashEncoder())->decode(hash: 'Rk9SOnN1cGVydG9rZW4=');
 
         self::assertSame('FOR', $decoded->getType());
         self::assertSame('supertoken', $decoded->getToken());

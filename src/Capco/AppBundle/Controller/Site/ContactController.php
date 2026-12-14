@@ -18,6 +18,6 @@ class ContactController extends Controller
     {
         // The contact page is rendered by Next.js. Symfony keeps the route only
         // to preserve URL generation before handing off.
-        return new Response('', Response::HTTP_I_AM_A_TEAPOT);
+        return new Response(content: '', status: Response::HTTP_I_AM_A_TEAPOT);
     }
 }

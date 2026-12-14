@@ -30,19 +30,19 @@ class ParticipantRepository extends EntityRepository
 {
     public function findConfirmedByPhone(string $phone, ?Participant $excludedParticipant = null): ?Participant
     {
-        $qb = $this->createQueryBuilder('p')
-            ->where('p.phone = :phone')
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->where(predicates: 'p.phone = :phone')
             ->andWhere('p.phoneConfirmed = true')
-            ->setParameter('phone', $phone)
-            ->orderBy('p.createdAt', 'ASC')
-            ->addOrderBy('p.id', 'ASC')
-            ->setMaxResults(1)
+            ->setParameter(key: 'phone', value: $phone)
+            ->orderBy(sort: 'p.createdAt', order: 'ASC')
+            ->addOrderBy(sort: 'p.id', order: 'ASC')
+            ->setMaxResults(maxResults: 1)
         ;
 
         if ($excludedParticipant instanceof Participant) {
             $qb
                 ->andWhere('p != :excludedParticipant')
-                ->setParameter('excludedParticipant', $excludedParticipant)
+                ->setParameter(key: 'excludedParticipant', value: $excludedParticipant)
             ;
         }
 
@@ -55,12 +55,12 @@ class ParticipantRepository extends EntityRepository
         ?bool $consentInternalCommunication = null,
         ?bool $emailConfirmed = true,
     ): array {
-        $qb = $this->createQueryBuilder('p')
-            ->setFirstResult($offset ?? 0)
-            ->setMaxResults($limit ?? 50)
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->setFirstResult(firstResult: $offset ?? 0)
+            ->setMaxResults(maxResults: $limit ?? 50)
         ;
 
-        $qb = $this->getParticipantsWithFiltersQueryBuilder($qb, $consentInternalCommunication, $emailConfirmed);
+        $qb = $this->getParticipantsWithFiltersQueryBuilder(qb: $qb, consentInternalCommunication: $consentInternalCommunication, emailConfirmed: $emailConfirmed);
 
         return $qb
             ->getQuery()
@@ -72,11 +72,11 @@ class ParticipantRepository extends EntityRepository
         ?bool $consentInternalCommunication = null,
         ?bool $emailConfirmed = true,
     ): bool|float|int|string|null {
-        $qb = $this->createQueryBuilder('p')
-            ->select('COUNT(p.id)')
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->select(select: 'COUNT(p.id)')
         ;
 
-        $qb = $this->getParticipantsWithFiltersQueryBuilder($qb, $consentInternalCommunication, $emailConfirmed);
+        $qb = $this->getParticipantsWithFiltersQueryBuilder(qb: $qb, consentInternalCommunication: $consentInternalCommunication, emailConfirmed: $emailConfirmed);
 
         return $qb
             ->getQuery()
@@ -96,18 +96,18 @@ class ParticipantRepository extends EntityRepository
         ?array $ids = null,
         bool $idsOnly = false
     ): array {
-        $qb = $this->inactiveParticipantsReminderQuery($inactivityLimitDate)
-            ->select($idsOnly ? 'p.id' : 'p.id, p.email, p.lastContributedAt, p.anonymizationReminderEmailToken, p.anonymizationReminderMessageId')
-            ->orderBy('p.id', 'ASC')
-            ->setMaxResults($limit)
+        $qb = $this->inactiveParticipantsReminderQuery(inactivityLimitDate: $inactivityLimitDate)
+            ->select(select: $idsOnly ? 'p.id' : 'p.id, p.email, p.lastContributedAt, p.anonymizationReminderEmailToken, p.anonymizationReminderMessageId')
+            ->orderBy(sort: 'p.id', order: 'ASC')
+            ->setMaxResults(maxResults: $limit)
         ;
 
         if (null !== $afterId) {
-            $qb->andWhere('p.id > :afterId')->setParameter('afterId', $afterId);
+            $qb->andWhere('p.id > :afterId')->setParameter(key: 'afterId', value: $afterId);
         }
 
         if (null !== $ids) {
-            $qb->andWhere('p.id IN (:ids)')->setParameter('ids', $ids);
+            $qb->andWhere('p.id IN (:ids)')->setParameter(key: 'ids', value: $ids);
         }
 
         return $qb->getQuery()->getArrayResult();
@@ -115,8 +115,8 @@ class ParticipantRepository extends EntityRepository
 
     public function countInactiveParticipantsForReminder(\DateTimeInterface $inactivityLimitDate): int
     {
-        return (int) $this->inactiveParticipantsReminderQuery($inactivityLimitDate)
-            ->select('COUNT(p.id)')->getQuery()->getSingleScalarResult()
+        return (int) $this->inactiveParticipantsReminderQuery(inactivityLimitDate: $inactivityLimitDate)
+            ->select(select: 'COUNT(p.id)')->getQuery()->getSingleScalarResult()
         ;
     }
 
@@ -131,10 +131,10 @@ class ParticipantRepository extends EntityRepository
     ): bool {
         $connection = $this->getEntityManager()->getConnection();
 
-        return $connection->transactional(static function () use ($connection, $id, $email, $lastContributedAt, $messageId, $reminderDays, $sendOrCheck): bool {
+        return $connection->transactional(func: static function () use ($connection, $id, $email, $lastContributedAt, $messageId, $reminderDays, $sendOrCheck): bool {
             // Keep a concurrent purge or sender from acting on this participant while the send is in flight.
             $eligible = $connection->fetchOne(
-                <<<'SQL'
+                query: <<<'SQL'
                     SELECT id FROM participant
                     WHERE id = :id AND email = :email AND last_contributed_at = :activity
                         AND anonymized_at IS NULL AND anonymization_reminder_email_sent_at IS NULL
@@ -142,10 +142,10 @@ class ParticipantRepository extends EntityRepository
                         AND (confirmation_token IS NULL OR anonymization_reminder_message_id IS NOT NULL)
                     FOR UPDATE
                     SQL,
-                [
+                params: [
                     'id' => $id,
                     'email' => $email,
-                    'activity' => $lastContributedAt->format('Y-m-d H:i:s'),
+                    'activity' => $lastContributedAt->format(format: 'Y-m-d H:i:s'),
                     'messageId' => $messageId,
                 ]
             );
@@ -157,24 +157,24 @@ class ParticipantRepository extends EntityRepository
             if (MailChimpClient::REJECTED === $result) {
                 // An empty ID is a terminal rejection; a non-empty ID is still pending at Mailchimp.
                 $connection->executeStatement(
-                    'UPDATE participant SET anonymization_reminder_message_id = \'\' WHERE id = :id',
-                    ['id' => $id]
+                    sql: 'UPDATE participant SET anonymization_reminder_message_id = \'\' WHERE id = :id',
+                    params: ['id' => $id]
                 );
 
                 return true;
             }
             if (null !== $result) {
                 $connection->executeStatement(
-                    'UPDATE participant
+                    sql: 'UPDATE participant
                     SET anonymization_reminder_email_sent_at = IF(:sent, NOW(), NULL),
                         anonymization_eligibility_at = IF(:sent, DATE_ADD(NOW(), INTERVAL :reminderDays DAY), NULL),
                         anonymization_reminder_message_id = :messageId
                     WHERE id = :id',
-                    [
+                    params: [
                         'id' => $id,
                         'sent' => (int) (true === $result),
                         'reminderDays' => $reminderDays,
-                        'messageId' => \is_string($result) ? $result : null,
+                        'messageId' => \is_string(value: $result) ? $result : null,
                     ]
                 );
             }
@@ -189,7 +189,7 @@ class ParticipantRepository extends EntityRepository
      */
     public function add(Participant $entity, bool $flush = true): void
     {
-        $this->_em->persist($entity);
+        $this->_em->persist(entity: $entity);
         if ($flush) {
             $this->_em->flush();
         }
@@ -201,7 +201,7 @@ class ParticipantRepository extends EntityRepository
      */
     public function remove(Participant $entity, bool $flush = true): void
     {
-        $this->_em->remove($entity);
+        $this->_em->remove(entity: $entity);
         if ($flush) {
             $this->_em->flush();
         }
@@ -209,17 +209,17 @@ class ParticipantRepository extends EntityRepository
 
     public function findByMediator(Mediator $mediator, ?string $fullname = null, $orderByField = 'createdAt', $orderByDirection = 'DESC')
     {
-        $qb = $this->findByMediatorQueryBuilder($mediator, $fullname);
+        $qb = $this->findByMediatorQueryBuilder(mediator: $mediator, fullname: $fullname);
 
-        $qb->orderBy("p.{$orderByField}", $orderByDirection);
+        $qb->orderBy(sort: "p.{$orderByField}", order: $orderByDirection);
 
         return $qb->getQuery()->getResult();
     }
 
     public function countByMediator(Mediator $mediator, ?string $fullname = null)
     {
-        $qb = $this->findByMediatorQueryBuilder($mediator, $fullname)
-            ->select('COUNT(DISTINCT(p.id))')
+        $qb = $this->findByMediatorQueryBuilder(mediator: $mediator, fullname: $fullname)
+            ->select(select: 'COUNT(DISTINCT(p.id))')
         ;
 
         try {
@@ -234,7 +234,7 @@ class ParticipantRepository extends EntityRepository
      */
     public function findWithReplies(Project $project, ?QuestionnaireStep $step = null, ?string $term = null): array
     {
-        $qb = $this->findWithRepliesQueryBuilder($project, $step, $term);
+        $qb = $this->findWithRepliesQueryBuilder(project: $project, step: $step, term: $term);
 
         return $qb->getQuery()->getResult();
     }
@@ -255,7 +255,7 @@ class ParticipantRepository extends EntityRepository
         }
 
         $em = $this->getEntityManager();
-        $stmt = $em->getConnection()->prepare($sql);
+        $stmt = $em->getConnection()->prepare(sql: $sql);
 
         $params = ['project' => $project->getId()];
 
@@ -263,7 +263,7 @@ class ParticipantRepository extends EntityRepository
             $params['step'] = $step->getId();
         }
 
-        $result = $stmt->executeQuery($params);
+        $result = $stmt->executeQuery(params: $params);
         $count = $result->fetchOne();
 
         return $count ?? 0;
@@ -283,8 +283,8 @@ class ParticipantRepository extends EntityRepository
                         ) as participant
             SQL;
         $em = $this->getEntityManager();
-        $stmt = $em->getConnection()->prepare($sql);
-        $result = $stmt->executeQuery(['mediator' => $mediator->getId()]);
+        $stmt = $em->getConnection()->prepare(sql: $sql);
+        $result = $stmt->executeQuery(params: ['mediator' => $mediator->getId()]);
         $count = $result->fetchOne();
 
         return $count ?? 0;
@@ -304,8 +304,8 @@ class ParticipantRepository extends EntityRepository
                         ) as participant
             SQL;
         $em = $this->getEntityManager();
-        $stmt = $em->getConnection()->prepare($sql);
-        $result = $stmt->executeQuery(['mediator' => $mediator->getId()]);
+        $stmt = $em->getConnection()->prepare(sql: $sql);
+        $result = $stmt->executeQuery(params: ['mediator' => $mediator->getId()]);
         $count = $result->fetchOne();
 
         return $count ?? 0;
@@ -423,8 +423,8 @@ class ParticipantRepository extends EntityRepository
             $params['term'] = "%{$term}%";
         }
 
-        $stmt = $em->getConnection()->prepare($sql);
-        $stmt->execute($params);
+        $stmt = $em->getConnection()->prepare(sql: $sql);
+        $stmt->execute(params: $params);
 
         return (int) $stmt->fetchColumn();
     }
@@ -435,9 +435,9 @@ class ParticipantRepository extends EntityRepository
     public function getParticipantsWithContributionsByProject(Project $project, ?AbstractStep $step = null, ?string $term = null): array
     {
         $em = $this->getEntityManager();
-        $rsm = new ResultSetMappingBuilder($em);
+        $rsm = new ResultSetMappingBuilder(em: $em);
 
-        $rsm->addRootEntityFromClassMetadata(Participant::class, 'p');
+        $rsm->addRootEntityFromClassMetadata(class: Participant::class, alias: 'p');
 
         $where = '';
         if ($term) {
@@ -503,16 +503,16 @@ class ParticipantRepository extends EntityRepository
         }
 
         $query = $em
-            ->createNativeQuery($sql, $rsm)
-            ->setParameter('projectId', $project->getId())
+            ->createNativeQuery(sql: $sql, rsm: $rsm)
+            ->setParameter(key: 'projectId', value: $project->getId())
         ;
 
         if ($step) {
-            $query->setParameter('stepId', $step->getId());
+            $query->setParameter(key: 'stepId', value: $step->getId());
         }
 
         if ($term) {
-            $query->setParameter('term', "%{$term}%");
+            $query->setParameter(key: 'term', value: "%{$term}%");
         }
 
         return $query->getResult();
@@ -524,9 +524,9 @@ class ParticipantRepository extends EntityRepository
     public function findWithVotes(Project $project, ?AbstractStep $step = null, ?string $term = null): array
     {
         $em = $this->getEntityManager();
-        $rsm = new ResultSetMappingBuilder($em);
+        $rsm = new ResultSetMappingBuilder(em: $em);
 
-        $rsm->addRootEntityFromClassMetadata(Participant::class, 'p');
+        $rsm->addRootEntityFromClassMetadata(class: Participant::class, alias: 'p');
 
         $sql = <<<'SQL'
                         SELECT p.*
@@ -548,16 +548,16 @@ class ParticipantRepository extends EntityRepository
         $sql .= ' ORDER BY p.id, p.firstname ASC';
 
         $query = $em
-            ->createNativeQuery($sql, $rsm)
-            ->setParameter('project', $project->getId())
+            ->createNativeQuery(sql: $sql, rsm: $rsm)
+            ->setParameter(key: 'project', value: $project->getId())
         ;
 
         if ($step) {
-            $query->setParameter('step', $step->getId());
+            $query->setParameter(key: 'step', value: $step->getId());
         }
 
         if ($term) {
-            $query->setParameter('term', "%{$term}%");
+            $query->setParameter(key: 'term', value: "%{$term}%");
         }
 
         return $query->getResult();
@@ -565,11 +565,11 @@ class ParticipantRepository extends EntityRepository
 
     public function findByTokens(string $token, string $base64Token): ?Participant
     {
-        $qb = $this->createQueryBuilder('p')
-            ->where('p.token = :token')
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->where(predicates: 'p.token = :token')
             ->orWhere('p.token = :base64Token')
-            ->setParameter('token', $token)
-            ->setParameter('base64Token', $base64Token)
+            ->setParameter(key: 'token', value: $token)
+            ->setParameter(key: 'base64Token', value: $base64Token)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -580,18 +580,18 @@ class ParticipantRepository extends EntityRepository
      */
     public function getQuestionnaireParticipants(Questionnaire $questionnaire, int $offset, int $limit): array
     {
-        $qb = $this->createQueryBuilder('p')
-            ->select('p')
-            ->innerJoin('p.replies', 'r')
-            ->innerJoin('r.questionnaire', 'q')
-            ->where('q.id = :questionnaireId')
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->select(select: 'p')
+            ->innerJoin(join: 'p.replies', alias: 'r')
+            ->innerJoin(join: 'r.questionnaire', alias: 'q')
+            ->where(predicates: 'q.id = :questionnaireId')
             ->andWhere('r.draft = :draft')
-            ->groupBy('p.id')
-            ->orderBy('p.id', 'ASC')
-            ->setParameter('questionnaireId', $questionnaire->getId())
-            ->setParameter('draft', false)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->groupBy(groupBy: 'p.id')
+            ->orderBy(sort: 'p.id', order: 'ASC')
+            ->setParameter(key: 'questionnaireId', value: $questionnaire->getId())
+            ->setParameter(key: 'draft', value: false)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         return $qb->getQuery()->getResult();
@@ -608,10 +608,10 @@ class ParticipantRepository extends EntityRepository
             return [];
         }
 
-        $qb = $this->createQueryBuilder('participant');
-        $qb->where('participant.id IN (:ids)')
-            ->addOrderBy('FIELD(participant.id, :ids)')
-            ->setParameter('ids', $ids)
+        $qb = $this->createQueryBuilder(alias: 'participant');
+        $qb->where(predicates: 'participant.id IN (:ids)')
+            ->addOrderBy(sort: 'FIELD(participant.id, :ids)')
+            ->setParameter(key: 'ids', value: $ids)
         ;
 
         return $qb->getQuery()->getResult();
@@ -619,16 +619,16 @@ class ParticipantRepository extends EntityRepository
 
     public function hasNewParticipantsForAQuestionnaire(Questionnaire $questionnaire, \DateTime $mostRecentFileModificationDate): bool
     {
-        $qb = $this->createQueryBuilder('p')
-            ->select('count(p.id)')
-            ->innerJoin('p.replies', 'r')
-            ->innerJoin('r.questionnaire', 'q')
-            ->where('q.id = :questionnaireId')
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->select(select: 'count(p.id)')
+            ->innerJoin(join: 'p.replies', alias: 'r')
+            ->innerJoin(join: 'r.questionnaire', alias: 'q')
+            ->where(predicates: 'q.id = :questionnaireId')
             ->andWhere('p.updatedAt > :userLastUpdateDate')
             ->orWhere('r.updatedAt > :replyLastUpdateDate')
-            ->setParameter('questionnaireId', $questionnaire->getId())
-            ->setParameter('userLastUpdateDate', $mostRecentFileModificationDate)
-            ->setParameter('replyLastUpdateDate', $mostRecentFileModificationDate)
+            ->setParameter(key: 'questionnaireId', value: $questionnaire->getId())
+            ->setParameter(key: 'userLastUpdateDate', value: $mostRecentFileModificationDate)
+            ->setParameter(key: 'replyLastUpdateDate', value: $mostRecentFileModificationDate)
         ;
 
         return $qb->getQuery()->getSingleScalarResult() > 0;
@@ -640,7 +640,7 @@ class ParticipantRepository extends EntityRepository
             $qb->andWhere('p.consentInternalCommunication = :consentInternalCommunication');
             $qb->andWhere('p.confirmationToken IS NULL');
             $qb->andWhere('p.email IS NOT NULL');
-            $qb->setParameter('consentInternalCommunication', $consentInternalCommunication);
+            $qb->setParameter(key: 'consentInternalCommunication', value: $consentInternalCommunication);
         }
 
         if (null !== $emailConfirmed) {
@@ -658,26 +658,26 @@ class ParticipantRepository extends EntityRepository
      */
     public function findWithProposals(Project $project, ?CollectStep $step = null, ?string $term = null): array
     {
-        $qb = $this->createQueryBuilder('pr')
-            ->join('pr.proposals', 'p')
-            ->join('p.proposalForm', 'pf')
-            ->join('pf.step', 's')
-            ->join('s.projectAbstractStep', 'pas')
-            ->where('pas.project = :project')
-            ->addOrderBy('pr.id')
-            ->addOrderBy('pr.firstname', 'ASC')
-            ->setParameter('project', $project->getId())
+        $qb = $this->createQueryBuilder(alias: 'pr')
+            ->join(join: 'pr.proposals', alias: 'p')
+            ->join(join: 'p.proposalForm', alias: 'pf')
+            ->join(join: 'pf.step', alias: 's')
+            ->join(join: 's.projectAbstractStep', alias: 'pas')
+            ->where(predicates: 'pas.project = :project')
+            ->addOrderBy(sort: 'pr.id')
+            ->addOrderBy(sort: 'pr.firstname', order: 'ASC')
+            ->setParameter(key: 'project', value: $project->getId())
         ;
 
         if ($term) {
             $qb->andWhere('pr.firstname LIKE :term OR pr.lastname LIKE :term OR pr.email LIKE :term')
-                ->setParameter('term', '%' . $term . '%')
+                ->setParameter(key: 'term', value: '%' . $term . '%')
             ;
         }
 
         if ($step) {
             $qb->andWhere('pas.step = :step')
-                ->setParameter('step', $step->getId())
+                ->setParameter(key: 'step', value: $step->getId())
             ;
         }
 
@@ -718,7 +718,7 @@ class ParticipantRepository extends EntityRepository
 
         $params = ['projectId' => $project->getId(), 'participantId' => $participant->getId()];
 
-        return $em->getConnection()->executeStatement($sql, $params) > 0;
+        return $em->getConnection()->executeStatement(sql: $sql, params: $params) > 0;
     }
 
     /**
@@ -731,16 +731,16 @@ class ParticipantRepository extends EntityRepository
         ?int $offset = null,
         ?int $limit = null
     ): array {
-        $qb = $this->createQueryBuilder('p')
+        $qb = $this->createQueryBuilder(alias: 'p')
             ->innerJoin(
-                'CapcoAppBundle:MailingListUser',
-                'mlu',
-                'WITH',
-                'mlu.participant = p'
+                join: 'CapcoAppBundle:MailingListUser',
+                alias: 'mlu',
+                conditionType: 'WITH',
+                condition: 'mlu.participant = p'
             )
-            ->where('mlu.mailingList = :mailingList')
-            ->orderBy('p.createdAt')
-            ->setParameter('mailingList', $mailingList)
+            ->where(predicates: 'mlu.mailingList = :mailingList')
+            ->orderBy(sort: 'p.createdAt')
+            ->setParameter(key: 'mailingList', value: $mailingList)
         ;
         if ($validEmailOnly) {
             $qb->andWhere('p.email IS NOT NULL');
@@ -749,10 +749,10 @@ class ParticipantRepository extends EntityRepository
             $qb->andWhere('p.consentInternalCommunication = 1');
         }
         if ($offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         return $qb->getQuery()->getResult();
@@ -763,16 +763,16 @@ class ParticipantRepository extends EntityRepository
         bool $validEmailOnly = true,
         bool $consentInternalOnly = true
     ): int {
-        $qb = $this->createQueryBuilder('p')
-            ->select('count(p.id)')
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->select(select: 'count(p.id)')
             ->innerJoin(
-                'CapcoAppBundle:MailingListUser',
-                'mlu',
-                'WITH',
-                'mlu.participant = p'
+                join: 'CapcoAppBundle:MailingListUser',
+                alias: 'mlu',
+                conditionType: 'WITH',
+                condition: 'mlu.participant = p'
             )
-            ->where('mlu.mailingList = :mailingList')
-            ->setParameter('mailingList', $mailingList)
+            ->where(predicates: 'mlu.mailingList = :mailingList')
+            ->setParameter(key: 'mailingList', value: $mailingList)
         ;
         if ($validEmailOnly) {
             $qb->andWhere('p.email IS NOT NULL');
@@ -789,22 +789,22 @@ class ParticipantRepository extends EntityRepository
      */
     public function findVotersForSelection(SelectionStep $selectionStep, int $offset, int $limit): array
     {
-        $subQueryBuilder = $this->createQueryBuilder('pv');
-        $subQuery = $subQueryBuilder->select('IDENTITY(participantVote.participant)')
-            ->from('CapcoAppBundle:ProposalSelectionVote', 'participantVote')
-            ->where('participantVote.selectionStep = :selectionStep')
+        $subQueryBuilder = $this->createQueryBuilder(alias: 'pv');
+        $subQuery = $subQueryBuilder->select(select: 'IDENTITY(participantVote.participant)')
+            ->from(from: 'CapcoAppBundle:ProposalSelectionVote', alias: 'participantVote')
+            ->where(predicates: 'participantVote.selectionStep = :selectionStep')
             ->andWhere('participantVote.isAccounted = 1')
             ->getDQL()
         ;
 
-        $queryBuilder = $this->createQueryBuilder('participant');
-        $query = $queryBuilder->select('participant')
+        $queryBuilder = $this->createQueryBuilder(alias: 'participant');
+        $query = $queryBuilder->select(select: 'participant')
             ->where(
-                $queryBuilder->expr()->in('participant.id', $subQuery)
+                predicates: $queryBuilder->expr()->in(x: 'participant.id', y: $subQuery)
             )
-            ->setParameter('selectionStep', $selectionStep)
-            ->setMaxResults($limit)
-            ->setFirstResult($offset)
+            ->setParameter(key: 'selectionStep', value: $selectionStep)
+            ->setMaxResults(maxResults: $limit)
+            ->setFirstResult(firstResult: $offset)
             ->getQuery()
         ;
 
@@ -816,38 +816,38 @@ class ParticipantRepository extends EntityRepository
      */
     public function findVotersAndProposalForCollect(CollectStep $collectStep, int $offset, int $limit): array
     {
-        $qb = $this->createQueryBuilder('participant');
+        $qb = $this->createQueryBuilder(alias: 'participant');
 
         $qb
             ->distinct()
             ->leftJoin(
-                'CapcoAppBundle:ProposalCollectVote',
-                'vote',
-                'WITH',
-                'vote.participant = participant AND vote.collectStep = :collectStep AND vote.isAccounted = 1'
+                join: 'CapcoAppBundle:ProposalCollectVote',
+                alias: 'vote',
+                conditionType: 'WITH',
+                condition: 'vote.participant = participant AND vote.collectStep = :collectStep AND vote.isAccounted = 1'
             )
             ->leftJoin(
-                'CapcoAppBundle:Proposal',
-                'proposal',
-                'WITH',
-                'proposal.participant = participant'
+                join: 'CapcoAppBundle:Proposal',
+                alias: 'proposal',
+                conditionType: 'WITH',
+                condition: 'proposal.participant = participant'
             )
             ->leftJoin(
-                'proposal.proposalForm',
-                'proposalForm'
+                join: 'proposal.proposalForm',
+                alias: 'proposalForm'
             )
             ->andWhere(
                 $qb->expr()->orX(
-                    $qb->expr()->isNotNull('vote.id'),
+                    $qb->expr()->isNotNull(x: 'vote.id'),
                     $qb->expr()->andX(
                         'proposalForm.step = :collectStep',
-                        $qb->expr()->isNotNull('proposal.id')
+                        $qb->expr()->isNotNull(x: 'proposal.id')
                     )
                 )
             )
-            ->setParameter('collectStep', $collectStep)
-            ->setMaxResults($limit)
-            ->setFirstResult($offset)
+            ->setParameter(key: 'collectStep', value: $collectStep)
+            ->setMaxResults(maxResults: $limit)
+            ->setFirstResult(firstResult: $offset)
         ;
 
         return $qb->getQuery()->getResult();
@@ -855,16 +855,16 @@ class ParticipantRepository extends EntityRepository
 
     public function hasNewParticipantsForASelectionStep(SelectionStep $selectionStep, \DateTime $mostRecentFileModificationDate): bool
     {
-        $qb = $this->createQueryBuilder('p')
-            ->select('COUNT(DISTINCT p.id)')
-            ->join('CapcoAppBundle:ProposalSelectionVote', 'pv', 'WITH', 'pv.participant = p.id')
-            ->where('pv.createdAt > :date OR p.updatedAt > :date')
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->select(select: 'COUNT(DISTINCT p.id)')
+            ->join(join: 'CapcoAppBundle:ProposalSelectionVote', alias: 'pv', conditionType: 'WITH', condition: 'pv.participant = p.id')
+            ->where(predicates: 'pv.createdAt > :date OR p.updatedAt > :date')
             ->andWhere('pv.selectionStep = :selectionStep')
         ;
 
-        $qb->setParameters([
+        $qb->setParameters(parameters: [
             'selectionStep' => $selectionStep->getId(),
-            'date' => $mostRecentFileModificationDate->format('Y-m-d H:i:s'),
+            'date' => $mostRecentFileModificationDate->format(format: 'Y-m-d H:i:s'),
         ]);
 
         return ($qb->getQuery()->getSingleScalarResult() ?? 0) > 0;
@@ -872,16 +872,16 @@ class ParticipantRepository extends EntityRepository
 
     public function hasNewParticipantsForACollectStep(CollectStep $collectStep, \DateTime $mostRecentFileModificationDate): bool
     {
-        $qb = $this->createQueryBuilder('p')
-            ->select('COUNT(DISTINCT p.id)')
-            ->join('CapcoAppBundle:ProposalCollectVote', 'pv', 'WITH', 'pv.participant = p.id')
-            ->where('pv.createdAt > :date OR p.updatedAt > :date')
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->select(select: 'COUNT(DISTINCT p.id)')
+            ->join(join: 'CapcoAppBundle:ProposalCollectVote', alias: 'pv', conditionType: 'WITH', condition: 'pv.participant = p.id')
+            ->where(predicates: 'pv.createdAt > :date OR p.updatedAt > :date')
             ->andWhere('pv.collectStep = :collectStep')
         ;
 
-        $qb->setParameters([
+        $qb->setParameters(parameters: [
             'collectStep' => $collectStep->getId(),
-            'date' => $mostRecentFileModificationDate->format('Y-m-d H:i:s'),
+            'date' => $mostRecentFileModificationDate->format(format: 'Y-m-d H:i:s'),
         ]);
 
         return ($qb->getQuery()->getSingleScalarResult() ?? 0) > 0;
@@ -898,9 +898,9 @@ class ParticipantRepository extends EntityRepository
             return [];
         }
 
-        $qb = $this->createQueryBuilder('p');
-        $qb->where('p.id IN (:ids)')
-            ->setParameter('ids', $ids)
+        $qb = $this->createQueryBuilder(alias: 'p');
+        $qb->where(predicates: 'p.id IN (:ids)')
+            ->setParameter(key: 'ids', value: $ids)
         ;
 
         return $qb->getQuery()->getResult();
@@ -908,7 +908,7 @@ class ParticipantRepository extends EntityRepository
 
     private function inactiveParticipantsReminderQuery(\DateTimeInterface $inactivityLimitDate): QueryBuilder
     {
-        return $this->createQueryBuilder('p')
+        return $this->createQueryBuilder(alias: 'p')
             ->andWhere('p.anonymizedAt IS NULL')
             ->andWhere('p.lastContributedAt IS NOT NULL')
             ->andWhere('p.lastContributedAt < :inactivityLimitDate')
@@ -917,32 +917,32 @@ class ParticipantRepository extends EntityRepository
             ->andWhere('p.anonymizationReminderEmailSentAt IS NULL')
             ->andWhere("p.anonymizationReminderMessageId IS NULL OR p.anonymizationReminderMessageId <> ''")
             ->andWhere('p.confirmationToken IS NULL OR p.anonymizationReminderMessageId IS NOT NULL')
-            ->setParameter('inactivityLimitDate', $inactivityLimitDate->format('Y-m-d H:i:s'))
+            ->setParameter(key: 'inactivityLimitDate', value: $inactivityLimitDate->format(format: 'Y-m-d H:i:s'))
         ;
     }
 
     private function findWithRepliesQueryBuilder(Project $project, ?QuestionnaireStep $step = null, ?string $term = null): QueryBuilder
     {
-        $qb = $this->createQueryBuilder('p')
-            ->join('p.replies', 'r')
-            ->join('r.questionnaire', 'q')
-            ->join('q.step', 's')
-            ->join('s.projectAbstractStep', 'pas')
-            ->where('pas.project = :project')
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->join(join: 'p.replies', alias: 'r')
+            ->join(join: 'r.questionnaire', alias: 'q')
+            ->join(join: 'q.step', alias: 's')
+            ->join(join: 's.projectAbstractStep', alias: 'pas')
+            ->where(predicates: 'pas.project = :project')
             ->andWhere('r.participant IS NOT NULL')
-            ->setParameter('project', $project)
-            ->orderBy('p.createdAt', 'DESC')
+            ->setParameter(key: 'project', value: $project)
+            ->orderBy(sort: 'p.createdAt', order: 'DESC')
         ;
 
         if ($term) {
             $qb->andWhere('p.firstname LIKE :term OR p.lastname LIKE :term OR p.email LIKE :term')
-                ->setParameter('term', '%' . $term . '%')
+                ->setParameter(key: 'term', value: '%' . $term . '%')
             ;
         }
 
         if ($step) {
             $qb->andWhere('s.step = :step');
-            $qb->setParameter('step', $step);
+            $qb->setParameter(key: 'step', value: $step);
         }
 
         return $qb;
@@ -952,20 +952,20 @@ class ParticipantRepository extends EntityRepository
     {
         $step = $mediator->getStep();
 
-        $qb = $this->createQueryBuilder('p')
-            ->join('p.mediatorParticipantSteps', 'mps')
-            ->where('mps.step = :step')
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->join(join: 'p.mediatorParticipantSteps', alias: 'mps')
+            ->where(predicates: 'mps.step = :step')
             ->andWhere('mps.mediator = :mediator')
-            ->setParameter('step', $step)
-            ->setParameter('mediator', $mediator)
+            ->setParameter(key: 'step', value: $step)
+            ->setParameter(key: 'mediator', value: $mediator)
         ;
 
         if ($fullname) {
             $qb->andWhere("CONCAT(p.firstname, ' ', p.lastname) LIKE :fullname")
-                ->setParameter('fullname', "%{$fullname}%")
+                ->setParameter(key: 'fullname', value: "%{$fullname}%")
             ;
         } else {
-            $qb->orderBy('p.createdAt');
+            $qb->orderBy(sort: 'p.createdAt');
         }
 
         return $qb;

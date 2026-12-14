@@ -21,10 +21,10 @@ class DebateArgumentViewerHasVoteResolver implements QueryInterface
 
     public function __invoke(DebateArgumentInterface $debateArgument, $viewer): bool
     {
-        $this->preventNullableViewer($viewer);
+        $this->preventNullableViewer(viewer: $viewer);
 
         return null
-            !== $this->getRepository($debateArgument)->getOneByDebateArgumentAndUser(
+            !== $this->getRepository(debateArgument: $debateArgument)->getOneByDebateArgumentAndUser(
                 $debateArgument,
                 $viewer
             );

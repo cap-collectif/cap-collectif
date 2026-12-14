@@ -14,23 +14,23 @@ class Version20151015171734 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('CREATE INDEX username_idx ON fos_user (username)');
-        $this->addSql('CREATE INDEX id_username_idx ON fos_user (id, username)');
+        $this->addSql(sql: 'CREATE INDEX username_idx ON fos_user (username)');
+        $this->addSql(sql: 'CREATE INDEX id_username_idx ON fos_user (id, username)');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP INDEX username_idx ON fos_user');
-        $this->addSql('DROP INDEX id_username_idx ON fos_user');
+        $this->addSql(sql: 'DROP INDEX username_idx ON fos_user');
+        $this->addSql(sql: 'DROP INDEX id_username_idx ON fos_user');
     }
 }

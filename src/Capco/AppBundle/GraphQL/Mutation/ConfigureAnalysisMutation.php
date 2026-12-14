@@ -45,8 +45,8 @@ class ConfigureAnalysisMutation implements MutationInterface
 
     public function __invoke(Argument $args, $viewer): array
     {
-        $this->formatInput($args);
-        $this->preventNullableViewer($viewer);
+        $this->formatInput(input: $args);
+        $this->preventNullableViewer(viewer: $viewer);
 
         [
             $proposalFormId,
@@ -61,17 +61,17 @@ class ConfigureAnalysisMutation implements MutationInterface
             $body,
             $bodyUsingJoditWysiwyg,
         ] = [
-            $args->offsetGet('proposalFormId'),
-            $args->offsetGet('evaluationFormId'),
-            $args->offsetGet('analysisStepId'),
-            $args->offsetGet('effectiveDate'),
-            $args->offsetGet('favourableStatus'),
-            $args->offsetGet('unfavourableStatuses'),
-            $args->offsetGet('moveToSelectionStepId'),
-            $args->offsetGet('selectionStepStatusId'),
-            $args->offsetGet('costEstimationEnabled'),
-            $args->offsetGet('body'),
-            $args->offsetGet('bodyUsingJoditWysiwyg'),
+            $args->offsetGet(offset: 'proposalFormId'),
+            $args->offsetGet(offset: 'evaluationFormId'),
+            $args->offsetGet(offset: 'analysisStepId'),
+            $args->offsetGet(offset: 'effectiveDate'),
+            $args->offsetGet(offset: 'favourableStatus'),
+            $args->offsetGet(offset: 'unfavourableStatuses'),
+            $args->offsetGet(offset: 'moveToSelectionStepId'),
+            $args->offsetGet(offset: 'selectionStepStatusId'),
+            $args->offsetGet(offset: 'costEstimationEnabled'),
+            $args->offsetGet(offset: 'body'),
+            $args->offsetGet(offset: 'bodyUsingJoditWysiwyg'),
         ];
 
         $evaluationForm = null;
@@ -80,15 +80,15 @@ class ConfigureAnalysisMutation implements MutationInterface
         $unfavourablesStatuses = [];
         $moveToSelectionStep = null;
 
-        $proposalForm = $this->getProposalForm($proposalFormId);
+        $proposalForm = $this->getProposalForm(proposalFormId: $proposalFormId);
 
         if (
             !($analysisStep = $this->abstractStepRepository->find(
-                GlobalId::fromGlobalId($analysisStepId)['id']
+                id: GlobalId::fromGlobalId(globalId: $analysisStepId)['id']
             ))
             && !($analysisStep instanceof CollectStep || $analysisStep instanceof SelectionStep)
         ) {
-            throw new UserError('The analysis step is not an instance of a CollectStep or a SelectionStep.');
+            throw new UserError(message: 'The analysis step is not an instance of a CollectStep or a SelectionStep.');
         }
 
         if (!($analysisConfiguration = $proposalForm->getAnalysisConfiguration())) {
@@ -97,11 +97,11 @@ class ConfigureAnalysisMutation implements MutationInterface
 
         if ($favourableStatusId) {
             /** @var Status $favourableStatus */
-            $favourableStatus = $this->statusRepository->find($favourableStatusId);
+            $favourableStatus = $this->statusRepository->find(id: $favourableStatusId);
         }
 
         if (!empty($unfavourableStatusesIds)) {
-            $unfavourablesStatuses = $this->statusRepository->findBy([
+            $unfavourablesStatuses = $this->statusRepository->findBy(criteria: [
                 'id' => $unfavourableStatusesIds,
             ]);
         }
@@ -110,16 +110,16 @@ class ConfigureAnalysisMutation implements MutationInterface
         if (
             $evaluationFormId
             && !($evaluationForm = $this->questionnaireRepository->find(
-                GlobalId::fromGlobalId($evaluationFormId)['id']
+                id: GlobalId::fromGlobalId(globalId: $evaluationFormId)['id']
             ))
         ) {
-            throw new UserError('This evaluation form does not exist.');
+            throw new UserError(message: 'This evaluation form does not exist.');
         }
 
         if ($moveToSelectionStepId) {
             /** @var SelectionStep $moveToSelectionStep */
             $moveToSelectionStep = $this->selectionStepRepository->find(
-                GlobalId::fromGlobalId($moveToSelectionStepId)['id']
+                id: GlobalId::fromGlobalId(globalId: $moveToSelectionStepId)['id']
             );
 
             if ($selectionStepStatusId && $moveToSelectionStep) {
@@ -134,46 +134,46 @@ class ConfigureAnalysisMutation implements MutationInterface
             }
         }
 
-        $this->handleEvaluationFormType($analysisConfiguration, $evaluationForm);
+        $this->handleEvaluationFormType(analysisConfiguration: $analysisConfiguration, newEvaluationForm: $evaluationForm);
 
         $analysisConfiguration
-            ->setProposalForm($proposalForm)
-            ->setEvaluationForm($evaluationForm)
-            ->setAnalysisStep($analysisStep)
-            ->setEffectiveDateAndProcessed($effectiveDate ? new \DateTime($effectiveDate) : null)
-            ->setFavourableStatus($favourableStatus)
-            ->setUnfavourablesStatuses($unfavourablesStatuses)
-            ->setMoveToSelectionStep($moveToSelectionStep)
-            ->setSelectionStepStatus($chosenSelectionStepStatus)
-            ->setCostEstimationEnabled($costEstimationEnabled)
-            ->setBody($body ?? '')
-            ->setBodyUsingJoditWysiwyg($bodyUsingJoditWysiwyg ?? false)
+            ->setProposalForm(proposalForm: $proposalForm)
+            ->setEvaluationForm(evaluationForm: $evaluationForm)
+            ->setAnalysisStep(analysisStep: $analysisStep)
+            ->setEffectiveDateAndProcessed(effectiveDate: $effectiveDate ? new \DateTime(datetime: $effectiveDate) : null)
+            ->setFavourableStatus(favourableStatus: $favourableStatus)
+            ->setUnfavourablesStatuses(unfavourablesStatuses: $unfavourablesStatuses)
+            ->setMoveToSelectionStep(moveToSelectionStep: $moveToSelectionStep)
+            ->setSelectionStepStatus(selectionStepStatus: $chosenSelectionStepStatus)
+            ->setCostEstimationEnabled(costEstimationEnabled: $costEstimationEnabled)
+            ->setBody(body: $body ?? '')
+            ->setBodyUsingJoditWysiwyg(bodyUsingJoditWysiwyg: $bodyUsingJoditWysiwyg ?? false)
         ;
 
         try {
             $this->entityManager->persist($analysisConfiguration);
             $this->entityManager->flush();
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . (string) $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . (string) $exception->getMessage());
 
             throw $exception;
         }
 
-        return compact('analysisConfiguration');
+        return compact(var_name: 'analysisConfiguration');
     }
 
     public function isGranted(string $proposalFormId): bool
     {
-        $proposalForm = $this->getProposalForm($proposalFormId);
+        $proposalForm = $this->getProposalForm(proposalFormId: $proposalFormId);
 
         return $this->authorizationChecker->isGranted(ProposalFormVoter::EDIT, $proposalForm);
     }
 
     private function getProposalForm(string $proposalFormId): ProposalForm
     {
-        $proposalForm = $this->proposalFormRepository->find($proposalFormId);
+        $proposalForm = $this->proposalFormRepository->find(id: $proposalFormId);
         if (!$proposalForm) {
-            throw new UserError('This proposalForm does not exist.');
+            throw new UserError(message: 'This proposalForm does not exist.');
         }
 
         return $proposalForm;
@@ -184,11 +184,11 @@ class ConfigureAnalysisMutation implements MutationInterface
         $currentEvaluationForm = $analysisConfiguration->getEvaluationForm();
 
         if ($currentEvaluationForm) {
-            $currentEvaluationForm->setType(QuestionnaireType::QUESTIONNAIRE);
+            $currentEvaluationForm->setType(type: QuestionnaireType::QUESTIONNAIRE);
         }
 
         if ($newEvaluationForm) {
-            $newEvaluationForm->setType(QuestionnaireType::QUESTIONNAIRE_ANALYSIS);
+            $newEvaluationForm->setType(type: QuestionnaireType::QUESTIONNAIRE_ANALYSIS);
         }
     }
 }

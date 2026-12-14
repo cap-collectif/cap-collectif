@@ -16,7 +16,7 @@ final class Version20241216162334 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('
+        $this->addSql(sql: '
             delete
             from event_registration
             where id not in (select er.id
@@ -35,6 +35,6 @@ final class Version20241216162334 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        $this->throwIrreversibleMigrationException('Deleted data cannot be reversed.');
+        $this->throwIrreversibleMigrationException(message: 'Deleted data cannot be reversed.');
     }
 }

@@ -20,41 +20,41 @@ class OpinionController extends AbstractSonataCrudController
 {
     public function listAction(Request $request): Response
     {
-        if (false === $this->admin->isGranted('LIST')) {
+        if (false === $this->admin->isGranted(name: 'LIST')) {
             throw $this->createAccessDeniedException();
         }
-        $this->admin->checkAccess('list');
+        $this->admin->checkAccess(action: 'list');
 
-        $preResponse = $this->preList($request);
+        $preResponse = $this->preList(request: $request);
         if (null !== $preResponse) {
             return $preResponse;
         }
 
-        if ($listMode = $request->get('_list_mode')) {
-            $this->admin->setListMode($listMode);
+        if ($listMode = $request->get(key: '_list_mode')) {
+            $this->admin->setListMode(mode: $listMode);
         }
 
         $datagrid = $this->admin->getDatagrid();
         $formView = $datagrid->getForm()->createView();
 
         // set the theme for the current Admin Form
-        $twig = $this->get('twig');
+        $twig = $this->get(id: 'twig');
 
         $twig->getRuntime(FormRenderer::class)->setTheme($formView, $this->admin->getFilterTheme());
 
         return $this->renderWithExtraParams(
-            '@CapcoAdmin/Opinion/list.html.twig',
-            [
+            view: '@CapcoAdmin/Opinion/list.html.twig',
+            parameters: [
                 'action' => 'list',
                 'form' => $formView,
                 'datagrid' => $datagrid,
-                'csrf_token' => $this->getCsrfToken('sonata.batch'),
+                'csrf_token' => $this->getCsrfToken(intention: 'sonata.batch'),
                 'consultations' => $this->getConsultations(),
-                'export_formats' => $this->has('sonata.admin.admin_exporter')
-                    ? $this->get('sonata.admin.admin_exporter')->getAvailableFormats($this->admin)
+                'export_formats' => $this->has(id: 'sonata.admin.admin_exporter')
+                    ? $this->get(id: 'sonata.admin.admin_exporter')->getAvailableFormats($this->admin)
                     : $this->admin->getExportFormats(),
             ],
-            null
+            response: null
         );
     }
 
@@ -63,7 +63,7 @@ class OpinionController extends AbstractSonataCrudController
         // the key used to lookup the template
         $templateKey = 'edit';
 
-        if (false === $this->admin->isGranted('CREATE')) {
+        if (false === $this->admin->isGranted(name: 'CREATE')) {
             throw $this->createAccessDeniedException();
         }
 
@@ -71,30 +71,30 @@ class OpinionController extends AbstractSonataCrudController
 
         $opinionType = null;
 
-        $opinionTypeId = $request->get('opinion_type');
+        $opinionTypeId = $request->get(key: 'opinion_type');
         if ($opinionTypeId) {
-            $opinionType = $this->get(OpinionTypeRepository::class)->find($opinionTypeId);
+            $opinionType = $this->get(id: OpinionTypeRepository::class)->find($opinionTypeId);
             if ($opinionType) {
                 $object->setOpinionType($opinionType);
-                $object = $this->updateAppendicesForOpinion($object);
+                $object = $this->updateAppendicesForOpinion(opinion: $object);
             }
         }
 
         if (!$opinionType) {
-            return new RedirectResponse($this->admin->generateUrl('list'));
+            return new RedirectResponse(url: $this->admin->generateUrl(name: 'list'));
         }
 
-        $this->admin->setSubject($object);
+        $this->admin->setSubject(subject: $object);
 
-        $preResponse = $this->preCreate($request, $object);
+        $preResponse = $this->preCreate(request: $request, object: $object);
         if (null !== $preResponse) {
             return $preResponse;
         }
 
         /** @var Form $form */
         $form = $this->admin->getForm();
-        $form->setData($object);
-        $form->handleRequest($request);
+        $form->setData(modelData: $object);
+        $form->handleRequest(request: $request);
 
         if ($form->isSubmitted()) {
             $isFormValid = $form->isValid();
@@ -102,41 +102,41 @@ class OpinionController extends AbstractSonataCrudController
             // persist if the form was valid and if in preview mode the preview was approved
             if (
                 $isFormValid
-                && (!$this->isInPreviewMode($request) || $this->isPreviewApproved($request))
+                && (!$this->isInPreviewMode(request: $request) || $this->isPreviewApproved(request: $request))
             ) {
-                if (false === $this->admin->isGranted('CREATE', $object)) {
+                if (false === $this->admin->isGranted(name: 'CREATE', object: $object)) {
                     throw $this->createAccessDeniedException();
                 }
 
                 try {
-                    $object = $this->admin->create($object);
+                    $object = $this->admin->create(object: $object);
 
-                    if ($this->isXmlHttpRequest($request)) {
+                    if ($this->isXmlHttpRequest(request: $request)) {
                         return $this->renderJson(
-                            [
+                            data: [
                                 'result' => 'ok',
-                                'objectId' => $this->admin->getNormalizedIdentifier($object),
+                                'objectId' => $this->admin->getNormalizedIdentifier(model: $object),
                             ],
-                            200,
-                            []
+                            status: 200,
+                            headers: []
                         );
                     }
 
                     $this->addFlash(
-                        'sonata_flash_success',
-                        $this->admin
+                        type: 'sonata_flash_success',
+                        message: $this->admin
                             ->getTranslator()
                             ->trans(
-                                'success.creation.flash',
-                                ['name' => $this->escapeHtml($this->admin->toString($object))],
-                                'CapcoAppBundle'
+                                id: 'success.creation.flash',
+                                parameters: ['name' => $this->escapeHtml(s: $this->admin->toString(object: $object))],
+                                domain: 'CapcoAppBundle'
                             )
                     );
 
                     // redirect to edit mode
-                    return $this->redirectTo($request, $object);
+                    return $this->redirectTo(request: $request, object: $object);
                 } catch (ModelManagerException $e) {
-                    $this->handleModelManagerException($e);
+                    $this->handleModelManagerException(exception: $e);
 
                     $isFormValid = false;
                 }
@@ -144,19 +144,19 @@ class OpinionController extends AbstractSonataCrudController
 
             // show an error message if the form failed validation
             if (!$isFormValid) {
-                if (!$this->isXmlHttpRequest($request)) {
+                if (!$this->isXmlHttpRequest(request: $request)) {
                     $this->addFlash(
-                        'sonata_flash_error',
-                        $this->admin
+                        type: 'sonata_flash_error',
+                        message: $this->admin
                             ->getTranslator()
                             ->trans(
-                                'error.creation.flash',
-                                ['name' => $this->escapeHtml($this->admin->toString($object))],
-                                'CapcoAppBundle'
+                                id: 'error.creation.flash',
+                                parameters: ['name' => $this->escapeHtml(s: $this->admin->toString(object: $object))],
+                                domain: 'CapcoAppBundle'
                             )
                     );
                 }
-            } elseif ($this->isPreviewRequested($request)) {
+            } elseif ($this->isPreviewRequested(request: $request)) {
                 // pick the preview template if the form was valid and preview was requested
                 $templateKey = 'preview';
                 $this->admin->getShow();
@@ -166,19 +166,19 @@ class OpinionController extends AbstractSonataCrudController
         $view = $form->createView();
 
         // set the theme for the current Admin Form
-        $twig = $this->get('twig');
+        $twig = $this->get(id: 'twig');
 
         $twig->getRuntime(FormRenderer::class)->setTheme($view, $this->admin->getFormTheme());
 
         return $this->renderWithExtraParams(
-            "@CapcoAdmin/Opinion/{$templateKey}.html.twig",
-            [
+            view: "@CapcoAdmin/Opinion/{$templateKey}.html.twig",
+            parameters: [
                 'action' => 'create',
                 'form' => $view,
                 'object' => $object,
                 'consultations' => $this->getConsultations(),
             ],
-            null
+            response: null
         );
     }
 
@@ -187,33 +187,33 @@ class OpinionController extends AbstractSonataCrudController
         // the key used to lookup the template
         $templateKey = 'edit';
 
-        $id = $request->get($this->admin->getIdParameter());
-        $object = $this->admin->getObject($id);
+        $id = $request->get(key: $this->admin->getIdParameter());
+        $object = $this->admin->getObject(id: $id);
 
-        if (\is_object($object) && !$object->canDisplay($this->getUser())) {
+        if (\is_object(value: $object) && !$object->canDisplay($this->getUser())) {
             throw new ProjectAccessDeniedException();
         }
         if (!$object) {
-            throw new NotFoundHttpException(sprintf('unable to find the object with id : %s', $id));
+            throw new NotFoundHttpException(message: sprintf('unable to find the object with id : %s', $id));
         }
 
-        if (false === $this->admin->isGranted('EDIT', $object)) {
+        if (false === $this->admin->isGranted(name: 'EDIT', object: $object)) {
             throw $this->createAccessDeniedException();
         }
 
-        $preResponse = $this->preEdit($request, $object);
+        $preResponse = $this->preEdit(request: $request, object: $object);
         if (null !== $preResponse) {
             return $preResponse;
         }
 
-        $object = $this->updateAppendicesForOpinion($object);
+        $object = $this->updateAppendicesForOpinion(opinion: $object);
 
-        $this->admin->setSubject($object);
+        $this->admin->setSubject(subject: $object);
 
         /** @var Form $form */
         $form = $this->admin->getForm();
-        $form->setData($object);
-        $form->handleRequest($request);
+        $form->setData(modelData: $object);
+        $form->handleRequest(request: $request);
 
         if ($form->isSubmitted()) {
             $isFormValid = $form->isValid();
@@ -221,53 +221,53 @@ class OpinionController extends AbstractSonataCrudController
             // persist if the form was valid and if in preview mode the preview was approved
             if (
                 $isFormValid
-                && (!$this->isInPreviewMode($request) || $this->isPreviewApproved($request))
+                && (!$this->isInPreviewMode(request: $request) || $this->isPreviewApproved(request: $request))
             ) {
                 try {
-                    $object = $this->admin->update($object);
+                    $object = $this->admin->update(object: $object);
 
-                    if ($this->isXmlHttpRequest($request)) {
+                    if ($this->isXmlHttpRequest(request: $request)) {
                         return $this->renderJson(
-                            [
+                            data: [
                                 'result' => 'ok',
-                                'objectId' => $this->admin->getNormalizedIdentifier($object),
-                                'objectName' => $this->escapeHtml($this->admin->toString($object)),
+                                'objectId' => $this->admin->getNormalizedIdentifier(model: $object),
+                                'objectName' => $this->escapeHtml(s: $this->admin->toString(object: $object)),
                             ],
-                            200,
-                            []
+                            status: 200,
+                            headers: []
                         );
                     }
 
                     $this->addFlash(
-                        'sonata_flash_success',
-                        $this->admin
+                        type: 'sonata_flash_success',
+                        message: $this->admin
                             ->getTranslator()
                             ->trans(
-                                'success.edition.flash',
-                                ['%name%' => $this->escapeHtml($this->admin->toString($object))],
-                                'CapcoAppBundle'
+                                id: 'success.edition.flash',
+                                parameters: ['%name%' => $this->escapeHtml(s: $this->admin->toString(object: $object))],
+                                domain: 'CapcoAppBundle'
                             )
                     );
 
                     // redirect to edit mode
-                    return $this->redirectTo($request, $object);
+                    return $this->redirectTo(request: $request, object: $object);
                 } catch (ModelManagerException $e) {
-                    $this->handleModelManagerException($e);
+                    $this->handleModelManagerException(exception: $e);
 
                     $isFormValid = false;
                 } catch (LockException) {
                     $this->addFlash(
-                        'sonata_flash_error',
-                        $this->admin->getTranslator()->trans(
-                            'flash_lock_error',
-                            [
-                                '%name%' => $this->escapeHtml($this->admin->toString($object)),
+                        type: 'sonata_flash_error',
+                        message: $this->admin->getTranslator()->trans(
+                            id: 'flash_lock_error',
+                            parameters: [
+                                '%name%' => $this->escapeHtml(s: $this->admin->toString(object: $object)),
                                 '%link_start%' => '<a href="'
-                                    . $this->admin->generateObjectUrl('edit', $object)
+                                    . $this->admin->generateObjectUrl(name: 'edit', object: $object)
                                     . '">',
                                 '%link_end%' => '</a>',
                             ],
-                            'CapcoAppBundle'
+                            domain: 'CapcoAppBundle'
                         )
                     );
                 }
@@ -275,17 +275,17 @@ class OpinionController extends AbstractSonataCrudController
 
             // show an error message if the form failed validation
             if (!$isFormValid) {
-                if (!$this->isXmlHttpRequest($request)) {
+                if (!$this->isXmlHttpRequest(request: $request)) {
                     $this->addFlash(
-                        'sonata_flash_error',
-                        $this->trans(
-                            'error.edition.flash',
-                            ['%name%' => $this->escapeHtml($this->admin->toString($object))],
-                            'CapcoAppBundle'
+                        type: 'sonata_flash_error',
+                        message: $this->trans(
+                            id: 'error.edition.flash',
+                            parameters: ['%name%' => $this->escapeHtml(s: $this->admin->toString(object: $object))],
+                            domain: 'CapcoAppBundle'
                         )
                     );
                 }
-            } elseif ($this->isPreviewRequested($request)) {
+            } elseif ($this->isPreviewRequested(request: $request)) {
                 // enable the preview template if the form was valid and preview was requested
                 $templateKey = 'preview';
                 $this->admin->getShow();
@@ -295,98 +295,98 @@ class OpinionController extends AbstractSonataCrudController
         $view = $form->createView();
 
         // set the theme for the current Admin Form
-        $twig = $this->get('twig');
+        $twig = $this->get(id: 'twig');
 
         $twig->getRuntime(FormRenderer::class)->setTheme($view, $this->admin->getFormTheme());
 
         return $this->renderWithExtraParams(
-            "@CapcoAdmin/Opinion/{$templateKey}.html.twig",
-            [
+            view: "@CapcoAdmin/Opinion/{$templateKey}.html.twig",
+            parameters: [
                 'action' => 'edit',
                 'form' => $view,
                 'object' => $object,
                 'consultations' => $this->getConsultations(),
             ],
-            null
+            response: null
         );
     }
 
     public function deleteAction(?Request $request = null): Response
     {
-        $id = $request->get($this->admin->getIdParameter());
-        $object = $this->admin->getObject($id);
+        $id = $request->get(key: $this->admin->getIdParameter());
+        $object = $this->admin->getObject(id: $id);
 
         if (!$object) {
-            throw new NotFoundHttpException(sprintf('unable to find the object with id : %s', $id));
+            throw new NotFoundHttpException(message: sprintf('unable to find the object with id : %s', $id));
         }
 
         if (!$object->canDisplay($this->getUser())) {
             throw new ProjectAccessDeniedException();
         }
 
-        if (false === $this->admin->isGranted('DELETE', $object)) {
+        if (false === $this->admin->isGranted(name: 'DELETE', object: $object)) {
             throw $this->createAccessDeniedException();
         }
 
-        $preResponse = $this->preDelete($request, $object);
+        $preResponse = $this->preDelete(request: $request, object: $object);
         if (null !== $preResponse) {
             return $preResponse;
         }
 
         if ('DELETE' === $request->getMethod()) {
             // check the csrf token
-            $this->validateCsrfToken($request, 'sonata.delete');
-            $objectName = $this->admin->toString($object);
+            $this->validateCsrfToken(request: $request, intention: 'sonata.delete');
+            $objectName = $this->admin->toString(object: $object);
 
             try {
-                $this->admin->delete($object);
-                if ($this->isXmlHttpRequest($request)) {
-                    return $this->renderJson(['result' => 'ok'], 200, []);
+                $this->admin->delete(object: $object);
+                if ($this->isXmlHttpRequest(request: $request)) {
+                    return $this->renderJson(data: ['result' => 'ok'], status: 200, headers: []);
                 }
 
                 $this->addFlash(
-                    'sonata_flash_success',
-                    $this->trans(
-                        'success.delete.flash',
-                        ['%name%' => $this->escapeHtml($objectName)],
-                        'CapcoAppBundle'
+                    type: 'sonata_flash_success',
+                    message: $this->trans(
+                        id: 'success.delete.flash',
+                        parameters: ['%name%' => $this->escapeHtml(s: $objectName)],
+                        domain: 'CapcoAppBundle'
                     )
                 );
             } catch (ModelManagerException $e) {
-                $this->handleModelManagerException($e);
+                $this->handleModelManagerException(exception: $e);
 
-                if ($this->isXmlHttpRequest($request)) {
-                    return $this->renderJson(['result' => 'error'], 200, []);
+                if ($this->isXmlHttpRequest(request: $request)) {
+                    return $this->renderJson(data: ['result' => 'error'], status: 200, headers: []);
                 }
 
                 $this->addFlash(
-                    'sonata_flash_error',
-                    $this->trans(
-                        'error.delete.flash',
-                        ['%name%' => $this->escapeHtml($objectName)],
-                        'CapcoAppBundle'
+                    type: 'sonata_flash_error',
+                    message: $this->trans(
+                        id: 'error.delete.flash',
+                        parameters: ['%name%' => $this->escapeHtml(s: $objectName)],
+                        domain: 'CapcoAppBundle'
                     )
                 );
             }
 
-            return $this->redirectTo($request, $object);
+            return $this->redirectTo(request: $request, object: $object);
         }
 
         return $this->renderWithExtraParams(
-            '@CapcoAdmin/Opinion/delete.html.twig',
-            [
+            view: '@CapcoAdmin/Opinion/delete.html.twig',
+            parameters: [
                 'object' => $object,
                 'action' => 'delete',
-                'csrf_token' => $this->getCsrfToken('sonata.delete'),
+                'csrf_token' => $this->getCsrfToken(intention: 'sonata.delete'),
                 'consultations' => $this->getConsultations(),
             ],
-            null
+            response: null
         );
     }
 
     public function getConsultations()
     {
-        $rootOpinionTypes = $this->get(OpinionTypeRepository::class)
+        $rootOpinionTypes = $this->get(id: OpinionTypeRepository::class)
             ->createQueryBuilder('ot')
             ->select('ot', 'c')
             ->leftJoin('ot.consultation', 'c')
@@ -396,13 +396,13 @@ class OpinionController extends AbstractSonataCrudController
             ->getQuery()
             ->getArrayResult()
         ;
-        $otRepo = $this->get(OpinionTypeRepository::class);
+        $otRepo = $this->get(id: OpinionTypeRepository::class);
         $consultations = [];
 
         foreach ($rootOpinionTypes as $root) {
             $ct = $root['consultation']['title'];
             $root['__children'] = $otRepo->childrenHierarchy($otRepo->find($root['id']));
-            if (isset($consultations[$ct]) && \is_array($consultations[$ct])) {
+            if (isset($consultations[$ct]) && \is_array(value: $consultations[$ct])) {
                 $consultations[$ct][] = $root;
             } else {
                 $consultations[$ct] = [$root];
@@ -414,7 +414,7 @@ class OpinionController extends AbstractSonataCrudController
 
     public function updateAppendicesForOpinion(Opinion $opinion)
     {
-        $appendixTypes = $this->get('doctrine')
+        $appendixTypes = $this->get(id: 'doctrine')
             ->getManager()
             ->getRepository('CapcoAppBundle:OpinionTypeAppendixType')
             ->findBy(['opinionType' => $opinion->getOpinionType()], ['position' => 'ASC'])
@@ -426,21 +426,21 @@ class OpinionController extends AbstractSonataCrudController
             foreach ($currentAppendices as $capp) {
                 if ($capp->getAppendixType() === $otat->getAppendixType()) {
                     $found = true;
-                    $newAppendices->add($capp);
+                    $newAppendices->add(element: $capp);
 
                     break;
                 }
             }
             if (!$found) {
                 $app = new OpinionAppendix();
-                $app->setAppendixType($otat->getAppendixType());
-                $app->setOpinion($opinion);
-                $newAppendices->add($app);
+                $app->setAppendixType(appendixType: $otat->getAppendixType());
+                $app->setOpinion(opinion: $opinion);
+                $newAppendices->add(element: $app);
             }
         }
-        $opinion->setAppendices(new ArrayCollection());
+        $opinion->setAppendices(appendices: new ArrayCollection());
         foreach ($newAppendices as $app) {
-            $opinion->addAppendice($app);
+            $opinion->addAppendice(appendix: $app);
         }
 
         return $opinion;

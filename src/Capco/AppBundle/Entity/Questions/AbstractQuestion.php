@@ -183,7 +183,7 @@ abstract class AbstractQuestion implements DisplayableInBOInterface, \Stringable
     {
         if (!$this->jumps->contains($jump)) {
             $this->jumps[] = $jump;
-            $jump->setOrigin($this);
+            $jump->setOrigin(origin: $this);
         }
 
         return $this;
@@ -195,7 +195,7 @@ abstract class AbstractQuestion implements DisplayableInBOInterface, \Stringable
             $this->jumps->removeElement($jump);
             // set the owning side to null (unless already changed)
             if ($jump->getOrigin() === $this) {
-                $jump->setOrigin(null);
+                $jump->setOrigin(origin: null);
             }
         }
 
@@ -280,8 +280,8 @@ abstract class AbstractQuestion implements DisplayableInBOInterface, \Stringable
 
     public function setType($type): self
     {
-        if (\is_string($type)) {
-            return $this->setInputType($type);
+        if (\is_string(value: $type)) {
+            return $this->setInputType(type: $type);
         }
 
         $this->type = $type;
@@ -300,8 +300,8 @@ abstract class AbstractQuestion implements DisplayableInBOInterface, \Stringable
 
     public function setInputType(?string $type = null): self
     {
-        if (\in_array($type, self::$questionTypesInputs, true)) {
-            $this->setType(array_search($type, self::$questionTypesInputs, true));
+        if (\in_array(needle: $type, haystack: self::$questionTypesInputs, strict: true)) {
+            $this->setType(type: array_search(needle: $type, haystack: self::$questionTypesInputs, strict: true));
         }
 
         return $this;
@@ -358,7 +358,7 @@ abstract class AbstractQuestion implements DisplayableInBOInterface, \Stringable
     {
         $now = new \DateTime();
 
-        $this->setUpdatedAt($now);
+        $this->setUpdatedAt(updatedAt: $now);
 
         if (
             $this->getQuestionnaireAbstractQuestion()
@@ -366,7 +366,7 @@ abstract class AbstractQuestion implements DisplayableInBOInterface, \Stringable
         ) {
             $this->getQuestionnaireAbstractQuestion()
                 ->getProposalForm()
-                ->setUpdatedAt($now)
+                ->setUpdatedAt(updatedAt: $now)
             ;
         }
     }

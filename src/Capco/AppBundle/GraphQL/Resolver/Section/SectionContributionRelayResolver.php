@@ -17,32 +17,32 @@ class SectionContributionRelayResolver implements QueryInterface
 
     public function __invoke(OpinionType $section, Arg $args, $viewer): ConnectionInterface
     {
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $section,
             $args,
             $viewer
         ) {
-            $field = $args->offsetGet('orderBy')['field'];
-            $direction = $args->offsetGet('orderBy')['direction'];
+            $field = $args->offsetGet(offset: 'orderBy')['field'];
+            $direction = $args->offsetGet(offset: 'orderBy')['direction'];
             $filters = [];
 
-            if ($args->offsetExists('step')) {
-                $filters['step.id'] = $args->offsetGet('step');
+            if ($args->offsetExists(offset: 'step')) {
+                $filters['step.id'] = $args->offsetGet(offset: 'step');
             }
-            $filters['trashed'] = $args->offsetGet('trashed');
+            $filters['trashed'] = $args->offsetGet(offset: 'trashed');
             $filters['type.id'] = $section->getId();
 
-            $order = OpinionSearch::findOrderFromFieldAndDirection($field, $direction);
+            $order = OpinionSearch::findOrderFromFieldAndDirection(field: $field, direction: $direction);
 
             return $this->opinionSearch->getByCriteriaOrdered(
-                $filters,
-                $order,
-                $limit,
-                $cursor,
-                $viewer
+                filters: $filters,
+                order: $order,
+                limit: $limit,
+                cursor: $cursor,
+                viewer: $viewer
             );
         });
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 }

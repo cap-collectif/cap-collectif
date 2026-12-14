@@ -13,7 +13,7 @@ class SplFileInfo
      */
     public function buildFile(string $fileName, string $relativePath = '', string $relativePathname = ''): self
     {
-        $this->file = new BaseSplFileInfo($fileName, $relativePath, $relativePathname);
+        $this->file = new BaseSplFileInfo(file: $fileName, relativePath: $relativePath, relativePathname: $relativePathname);
 
         return $this;
     }

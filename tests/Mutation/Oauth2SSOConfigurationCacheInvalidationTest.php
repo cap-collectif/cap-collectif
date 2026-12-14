@@ -34,9 +34,9 @@ final class Oauth2SSOConfigurationCacheInvalidationTest extends TestCase
 
     public function testOpenIdCacheKeysAreScopedByEnvironment(): void
     {
-        self::assertSame(self::CACHE_KEY, OpenIDOptionsModifier::getCacheKey('test'));
-        self::assertSame('SSOConfiguration - dev - openid', OpenIDOptionsModifier::getCacheKey('dev'));
-        self::assertNotSame(OpenIDOptionsModifier::getCacheKey('dev'), OpenIDOptionsModifier::getCacheKey('test'));
+        self::assertSame(self::CACHE_KEY, OpenIDOptionsModifier::getCacheKey(environment: 'test'));
+        self::assertSame('SSOConfiguration - dev - openid', OpenIDOptionsModifier::getCacheKey(environment: 'dev'));
+        self::assertNotSame(OpenIDOptionsModifier::getCacheKey(environment: 'dev'), OpenIDOptionsModifier::getCacheKey(environment: 'test'));
     }
 
     public function testCreatingAnOauth2ConfigurationInvalidatesOpenIdOptions(): void
@@ -58,14 +58,14 @@ final class Oauth2SSOConfigurationCacheInvalidationTest extends TestCase
         $cache->expects(self::once())->method('deleteItem')->with(self::CACHE_KEY);
 
         $mutation = new CreateOauth2SSOConfigurationMutation(
-            $em,
-            $formFactory,
-            $this->createMock(LoggerInterface::class),
-            $cache,
-            'test',
+            em: $em,
+            formFactory: $formFactory,
+            logger: $this->createMock(LoggerInterface::class),
+            cache: $cache,
+            env: 'test',
         );
 
-        $result = $mutation(new Argument(['input' => []]));
+        $result = $mutation(input: new Argument(rawArguments: ['input' => []]));
 
         self::assertInstanceOf(Oauth2SSOConfiguration::class, $result['ssoConfiguration']);
     }
@@ -77,7 +77,7 @@ final class Oauth2SSOConfigurationCacheInvalidationTest extends TestCase
         $cache = $this->createMock(RedisCache::class);
         $configuration = new Oauth2SSOConfiguration();
         $id = 'oauth2-configuration';
-        $globalId = base64_encode('Oauth2SSOConfiguration:' . $id);
+        $globalId = base64_encode(string: 'Oauth2SSOConfiguration:' . $id);
 
         $repository->expects(self::once())->method('find')->with($id)->willReturn($configuration);
         $em->expects(self::once())->method('remove')->with($configuration);
@@ -85,14 +85,14 @@ final class Oauth2SSOConfigurationCacheInvalidationTest extends TestCase
         $cache->expects(self::once())->method('deleteItem')->with(self::CACHE_KEY);
 
         $mutation = new DeleteSSOConfigurationMutation(
-            $em,
-            $repository,
-            $this->createMock(LoggerInterface::class),
-            $cache,
-            'test',
+            em: $em,
+            repository: $repository,
+            logger: $this->createMock(LoggerInterface::class),
+            cache: $cache,
+            env: 'test',
         );
 
-        $result = $mutation(new Argument(['input' => ['id' => $globalId]]));
+        $result = $mutation(input: new Argument(rawArguments: ['input' => ['id' => $globalId]]));
 
         self::assertSame($globalId, $result['deletedSsoConfigurationId']);
         self::assertSame([], $result['userErrors']);
@@ -107,7 +107,7 @@ final class Oauth2SSOConfigurationCacheInvalidationTest extends TestCase
         $cache = $this->createMock(RedisCache::class);
         $configuration = new Oauth2SSOConfiguration();
         $id = 'oauth2-configuration';
-        $globalId = base64_encode('Oauth2SSOConfiguration:' . $id);
+        $globalId = base64_encode(string: 'Oauth2SSOConfiguration:' . $id);
 
         $repository->expects(self::once())->method('find')->with($id)->willReturn($configuration);
         $formFactory->expects(self::once())
@@ -120,9 +120,9 @@ final class Oauth2SSOConfigurationCacheInvalidationTest extends TestCase
         $em->expects(self::once())->method('flush');
         $cache->expects(self::once())->method('deleteItem')->with(self::CACHE_KEY);
 
-        $mutation = new UpdateOauth2SSOConfigurationMutation($em, $formFactory, $repository, $cache, 'test');
+        $mutation = new UpdateOauth2SSOConfigurationMutation(em: $em, formFactory: $formFactory, repository: $repository, cache: $cache, env: 'test');
 
-        $result = $mutation(new Argument(['input' => ['id' => $globalId]]));
+        $result = $mutation(input: new Argument(rawArguments: ['input' => ['id' => $globalId]]));
 
         self::assertSame($configuration, $result['ssoConfiguration']);
     }
@@ -134,15 +134,15 @@ final class Oauth2SSOConfigurationCacheInvalidationTest extends TestCase
         $cache = $this->createMock(RedisCache::class);
         $configuration = new Oauth2SSOConfiguration();
         $id = 'oauth2-configuration';
-        $globalId = base64_encode('Oauth2SSOConfiguration:' . $id);
+        $globalId = base64_encode(string: 'Oauth2SSOConfiguration:' . $id);
 
         $repository->expects(self::once())->method('find')->with($id)->willReturn($configuration);
         $em->expects(self::once())->method('flush');
         $cache->expects(self::once())->method('deleteItem')->with(self::CACHE_KEY);
 
-        $mutation = new ToggleSSOConfigurationStatusMutation($em, $repository, $cache, 'test');
+        $mutation = new ToggleSSOConfigurationStatusMutation(em: $em, repository: $repository, cache: $cache, env: 'test');
 
-        $result = $mutation(new Argument(['input' => ['ssoConfigurationId' => $globalId]]));
+        $result = $mutation(input: new Argument(rawArguments: ['input' => ['ssoConfigurationId' => $globalId]]));
 
         self::assertFalse($configuration->isEnabled());
         self::assertSame($configuration, $result['ssoConfiguration']);

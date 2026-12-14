@@ -16,14 +16,15 @@ class AnalyticsContributors implements Aggregatable
 
     public static function fromEs(ResultSet $set): self
     {
-        $documents = array_map(
-            static fn (array $document) => AggregatedResult::fromEs(
-                $document,
-                'participants_per_interval'
-            ),
-            $set->getAggregation('participations_per_interval')['buckets']
-        );
+        $documents = [];
 
-        return new self($set->getAggregation('participants')['value'], $documents);
+        foreach ($set->getAggregation(name: 'participations_per_interval')['buckets'] as $key => $document) {
+            $documents[$key] = AggregatedResult::fromEs(
+                response: $document,
+                customAggregation: 'participants_per_interval'
+            );
+        }
+
+        return new self(totalCount: $set->getAggregation(name: 'participants')['value'], values: $documents);
     }
 }

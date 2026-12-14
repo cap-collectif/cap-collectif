@@ -47,12 +47,12 @@ class SamlAuthenticator extends AbstractGuardAuthenticator
     public function getUser($credentials, UserProviderInterface $userProvider): ?UserInterface
     {
         if (!$credentials) {
-            throw new CustomUserMessageAuthenticationException('No credentials provided.');
+            throw new CustomUserMessageAuthenticationException(message: 'No credentials provided.');
         }
 
-        $username = $this->findUsernameInResponse($credentials);
+        $username = $this->findUsernameInResponse(attributes: $credentials);
 
-        return $this->samlUserProvider->loadUserByUsername($username);
+        return $this->samlUserProvider->loadUserByUsername(id: $username);
     }
 
     public function checkCredentials($credentials, UserInterface $user): bool
@@ -67,16 +67,16 @@ class SamlAuthenticator extends AbstractGuardAuthenticator
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response
     {
-        return new JsonResponse([
+        return new JsonResponse(data: [
             'message' => $exception->getMessageKey(),
-        ], Response::HTTP_UNAUTHORIZED);
+        ], status: Response::HTTP_UNAUTHORIZED);
     }
 
     public function start(Request $request, ?AuthenticationException $authException = null): Response
     {
-        return new JsonResponse([
+        return new JsonResponse(data: [
             'message' => 'Authentication required',
-        ], Response::HTTP_UNAUTHORIZED);
+        ], status: Response::HTTP_UNAUTHORIZED);
     }
 
     public function supportsRememberMe(): bool
@@ -91,7 +91,7 @@ class SamlAuthenticator extends AbstractGuardAuthenticator
     {
         $authAttribute = $this->getAuthenticationAttribute();
         if (!isset($attributes[$authAttribute])) {
-            throw new MissingSamlAuthAttributeException(sprintf("Attribute '%s' was not found in SAMLResponse '%s'", $authAttribute, print_r($attributes, true)));
+            throw new MissingSamlAuthAttributeException(message: sprintf("Attribute '%s' was not found in SAMLResponse '%s'", $authAttribute, print_r(value: $attributes, return: true)));
         }
 
         return $attributes[$authAttribute][0];
@@ -104,7 +104,7 @@ class SamlAuthenticator extends AbstractGuardAuthenticator
             'univ-lyon1' => 'urn:oid:0.9.2342.19200300.100.1.3',
             'cd59', 'april', 'clermont' => 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress',
             'sorbonne' => 'mail',
-            default => throw new \RuntimeException('Could not find authentication attribute for idp: ' . $this->samlIdp),
+            default => throw new \RuntimeException(message: 'Could not find authentication attribute for idp: ' . $this->samlIdp),
         };
     }
 }

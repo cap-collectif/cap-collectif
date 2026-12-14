@@ -30,51 +30,51 @@ class HttpRedirectRequestListenerTest extends TestCase
     protected function setUp(): void
     {
         $this->httpRedirectResolver = $this->createMock(HttpRedirectResolver::class);
-        $this->listener = new HttpRedirectRequestListener($this->httpRedirectResolver);
+        $this->listener = new HttpRedirectRequestListener(httpRedirectResolver: $this->httpRedirectResolver);
     }
 
     public function testItSkipsResolutionForSubRequests(): void
     {
-        $event = $this->createRequestEvent(Request::create('/projects'), HttpKernelInterface::SUB_REQUEST);
+        $event = $this->createRequestEvent(request: Request::create(uri: '/projects'), requestType: HttpKernelInterface::SUB_REQUEST);
 
         $this->httpRedirectResolver->expects(self::never())->method('resolve');
 
-        $this->listener->onKernelRequest($event);
+        $this->listener->onKernelRequest(event: $event);
 
         self::assertNull($event->getResponse());
     }
 
     public function testItSetsARedirectResponseWhenARuleMatches(): void
     {
-        $request = Request::create('/projects');
-        $event = $this->createRequestEvent($request);
+        $request = Request::create(uri: '/projects');
+        $event = $this->createRequestEvent(request: $request);
 
         $this->httpRedirectResolver
             ->expects(self::once())
             ->method('resolve')
             ->with($request)
             ->willReturn(new ResolvedHttpRedirection(
-                'https://capco.dev/test',
-                HttpRedirectDuration::PERMANENT,
-                HttpRedirectType::REDIRECTION
+                destinationUrl: 'https://capco.dev/test',
+                duration: HttpRedirectDuration::PERMANENT,
+                redirectType: HttpRedirectType::REDIRECTION
             ))
         ;
 
-        $this->listener->onKernelRequest($event);
+        $this->listener->onKernelRequest(event: $event);
 
         $response = $event->getResponse();
 
         self::assertNotNull($response);
         self::assertSame(301, $response->getStatusCode());
-        self::assertSame('https://capco.dev/test', $response->headers->get('Location'));
+        self::assertSame('https://capco.dev/test', $response->headers->get(key: 'Location'));
     }
 
     private function createRequestEvent(Request $request, int $requestType = HttpKernelInterface::MAIN_REQUEST): RequestEvent
     {
         return new RequestEvent(
-            $this->createMock(HttpKernelInterface::class),
-            $request,
-            $requestType
+            kernel: $this->createMock(HttpKernelInterface::class),
+            request: $request,
+            requestType: $requestType
         );
     }
 }

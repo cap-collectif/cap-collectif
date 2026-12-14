@@ -15,7 +15,7 @@ class StepPointsVotesCountResolver implements QueryInterface
 
     public function __invoke(AbstractStep $step, bool $onlyAccounted = true): Promise
     {
-        return $this->pointsVotesCountDataLoader->load([
+        return $this->pointsVotesCountDataLoader->load(key: [
             'step' => $step,
             'onlyAccounted' => $onlyAccounted,
         ]);

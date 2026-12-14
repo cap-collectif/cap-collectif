@@ -33,20 +33,20 @@ class AddQuestionFieldSubscriber implements EventSubscriberInterface
         }
         $form = $event->getForm();
         $question = $data->getQuestion();
-        $this->addQuestionToForm($question, $form);
+        $this->addQuestionToForm(data: $question, form: $form);
     }
 
     public function preSubmit(FormEvent $event)
     {
         // if data has an id, it is considered as a update, so we can skip
-        if (!($data = $event->getData()) || !\is_array($data) || isset($data['question']['id'])) {
+        if (!($data = $event->getData()) || !\is_array(value: $data) || isset($data['question']['id'])) {
             return;
         }
         // because of abstract inheritance, we need to handle creation and mapping to Doctrine.
         $form = $event->getForm();
         $question = null;
 
-        $data['question']['title'] = trim((string) $data['question']['title']);
+        $data['question']['title'] = trim(string: (string) $data['question']['title']);
 
         if (AbstractQuestion::QUESTION_TYPE_MEDIAS === $data['question']['type']) {
             $question = new MediaQuestion();
@@ -73,16 +73,16 @@ class AddQuestionFieldSubscriber implements EventSubscriberInterface
         }
 
         if (!$question) {
-            throw new \RuntimeException(__METHOD__ . 'Could not guess your question type.');
+            throw new \RuntimeException(message: __METHOD__ . 'Could not guess your question type.');
         }
 
         // We hydrate the question with submitted values
-        $question = $this->arrayHydrator->hydrate($question, $data['question']);
+        $question = $this->arrayHydrator->hydrate(entity: $question, data: $data['question']);
 
-        $this->addQuestionToForm($question, $form);
+        $this->addQuestionToForm(data: $question, form: $form);
 
         // We are creating so we don't need an id field
-        $form->get('question')->remove('id');
+        $form->get(name: 'question')->remove(name: 'id');
     }
 
     private function getFormType(AbstractQuestion $question): string
@@ -103,10 +103,10 @@ class AddQuestionFieldSubscriber implements EventSubscriberInterface
 
     private function addQuestionToForm(AbstractQuestion $data, FormInterface $form)
     {
-        $formElement = $this->factory->createNamed('question', $this->getFormType($data), $data, [
+        $formElement = $this->factory->createNamed(name: 'question', type: $this->getFormType(question: $data), data: $data, options: [
             'auto_initialize' => false,
         ]);
 
-        $form->add($formElement);
+        $form->add(child: $formElement);
     }
 }

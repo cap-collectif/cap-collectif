@@ -20,9 +20,9 @@ class EventSettingsQueryResolver implements QueryInterface
     public function __invoke(): array
     {
         $parameters = array_values(
-            array_filter(
-                $this->repository->findBy(['category' => 'pages.events'], ['position' => 'ASC']),
-                static fn ($parameter) => 'events.map.country' !== $parameter->getKeyname()
+            array: array_filter(
+                array: $this->repository->findBy(criteria: ['category' => 'pages.events'], orderBy: ['position' => 'ASC']),
+                callback: static fn ($parameter) => 'events.map.country' !== $parameter->getKeyname()
             )
         );
         $translationRepository = $this->entityManager->getRepository(SiteParameterTranslation::class);
@@ -32,8 +32,8 @@ class EventSettingsQueryResolver implements QueryInterface
                 continue;
             }
 
-            foreach ($translationRepository->findBy(['translatable' => $parameter]) as $translation) {
-                $parameter->addTranslation($translation);
+            foreach ($translationRepository->findBy(criteria: ['translatable' => $parameter]) as $translation) {
+                $parameter->addTranslation(translation: $translation);
             }
         }
 

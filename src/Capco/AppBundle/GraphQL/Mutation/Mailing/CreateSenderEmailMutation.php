@@ -25,11 +25,11 @@ class CreateSenderEmailMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $this->checkDomainExists($input->offsetGet('domain'));
-            $senderEmail = $this->createSenderEmail($input);
+            $this->checkDomainExists(domain: $input->offsetGet(offset: 'domain'));
+            $senderEmail = $this->createSenderEmail(input: $input);
 
             $this->em->persist($senderEmail);
             $this->em->flush();
@@ -45,15 +45,15 @@ class CreateSenderEmailMutation implements MutationInterface
     private function createSenderEmail(Argument $input): SenderEmail
     {
         return (new SenderEmail())
-            ->setLocale($input->offsetGet('locale'))
-            ->setDomain($input->offsetGet('domain'))
+            ->setLocale(locale: $input->offsetGet(offset: 'locale'))
+            ->setDomain(domain: $input->offsetGet(offset: 'domain'))
         ;
     }
 
     private function checkDomainExists(string $domain): void
     {
-        if (0 === $this->domainRepository->count(['value' => $domain])) {
-            throw new UserError(self::INVALID_DOMAIN);
+        if (0 === $this->domainRepository->count(criteria: ['value' => $domain])) {
+            throw new UserError(message: self::INVALID_DOMAIN);
         }
     }
 }

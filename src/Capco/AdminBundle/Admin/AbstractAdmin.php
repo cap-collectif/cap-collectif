@@ -348,7 +348,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         $fields = $this->configureExportFields();
 
         foreach ($this->getExtensions() as $extension) {
-            $fields = $extension->configureExportFields($this, $fields);
+            $fields = $extension->configureExportFields(admin: $this, fields: $fields);
         }
 
         return $fields;
@@ -362,9 +362,9 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         $fields = [];
 
         foreach ($this->getExportFields() as $key => $field) {
-            if (!\is_string($key)) {
-                $label = $this->getTranslationLabel($field, 'export', 'label');
-                $key = $this->getTranslator()->trans($label, [], $this->getTranslationDomain());
+            if (!\is_string(value: $key)) {
+                $label = $this->getTranslationLabel(label: $field, context: 'export', type: 'label');
+                $key = $this->getTranslator()->trans(id: $label, parameters: [], domain: $this->getTranslationDomain());
             }
 
             $fields[$key] = $field;
@@ -372,37 +372,37 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
         $query = $datagrid->getQuery();
 
-        return $this->getDataSource()->createIterator($query, $fields);
+        return $this->getDataSource()->createIterator(query: $query, fields: $fields);
     }
 
     final public function initialize(): void
     {
         if (null === $this->classnameLabel) {
-            $namespaceSeparatorPos = strrpos($this->getClass(), '\\');
+            $namespaceSeparatorPos = strrpos(haystack: $this->getClass(), needle: '\\');
             $this->classnameLabel = false !== $namespaceSeparatorPos
-                ? substr($this->getClass(), $namespaceSeparatorPos + 1)
+                ? substr(string: $this->getClass(), offset: $namespaceSeparatorPos + 1)
                 : $this->getClass();
         }
 
         $this->configure();
 
         foreach ($this->getExtensions() as $extension) {
-            $extension->configure($this);
+            $extension->configure(admin: $this);
         }
     }
 
     final public function update(object $object): object
     {
-        $this->preUpdate($object);
+        $this->preUpdate(object: $object);
         foreach ($this->getExtensions() as $extension) {
-            $extension->preUpdate($this, $object);
+            $extension->preUpdate(admin: $this, object: $object);
         }
 
-        $this->getModelManager()->update($object);
+        $this->getModelManager()->update(object: $object);
 
-        $this->postUpdate($object);
+        $this->postUpdate(object: $object);
         foreach ($this->getExtensions() as $extension) {
-            $extension->postUpdate($this, $object);
+            $extension->postUpdate(admin: $this, object: $object);
         }
 
         return $object;
@@ -410,36 +410,36 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
     final public function create(object $object): object
     {
-        $this->prePersist($object);
+        $this->prePersist(object: $object);
         foreach ($this->getExtensions() as $extension) {
-            $extension->prePersist($this, $object);
+            $extension->prePersist(admin: $this, object: $object);
         }
 
-        $this->getModelManager()->create($object);
+        $this->getModelManager()->create(object: $object);
 
-        $this->postPersist($object);
+        $this->postPersist(object: $object);
         foreach ($this->getExtensions() as $extension) {
-            $extension->postPersist($this, $object);
+            $extension->postPersist(admin: $this, object: $object);
         }
 
-        $this->createObjectSecurity($object);
+        $this->createObjectSecurity(object: $object);
 
         return $object;
     }
 
     final public function delete(object $object): void
     {
-        $this->preRemove($object);
+        $this->preRemove(object: $object);
         foreach ($this->getExtensions() as $extension) {
-            $extension->preRemove($this, $object);
+            $extension->preRemove(admin: $this, object: $object);
         }
 
-        $this->getSecurityHandler()->deleteObjectSecurity($this, $object);
-        $this->getModelManager()->delete($object);
+        $this->getSecurityHandler()->deleteObjectSecurity(admin: $this, object: $object);
+        $this->getModelManager()->delete(object: $object);
 
-        $this->postRemove($object);
+        $this->postRemove(object: $object);
         foreach ($this->getExtensions() as $extension) {
-            $extension->postRemove($this, $object);
+            $extension->postRemove(admin: $this, object: $object);
         }
     }
 
@@ -465,7 +465,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
                 // symfony 5.1+
                 $filters = $bag->all('filter');
             } else {
-                $filters = $bag->get('filter', []);
+                $filters = $bag->get(key: 'filter', default: []);
             }
             if (isset($filters[DatagridInterface::PAGE])) {
                 $filters[DatagridInterface::PAGE] = (int) $filters[DatagridInterface::PAGE];
@@ -477,25 +477,25 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
             // if filter persistence is configured
             if ($this->hasFilterPersister()) {
                 // if reset filters is asked, remove from storage
-                if ('reset' === $this->getRequest()->query->get('filters')) {
-                    $this->getFilterPersister()->reset($this->getCode());
+                if ('reset' === $this->getRequest()->query->get(key: 'filters')) {
+                    $this->getFilterPersister()->reset(adminCode: $this->getCode());
                 }
 
                 // if no filters, fetch from storage
                 // otherwise save to storage
                 if ([] === $filters) {
-                    $filters = $this->getFilterPersister()->get($this->getCode());
+                    $filters = $this->getFilterPersister()->get(adminCode: $this->getCode());
                 } else {
-                    $this->getFilterPersister()->set($this->getCode(), $filters);
+                    $this->getFilterPersister()->set(adminCode: $this->getCode(), filters: $filters);
                 }
             }
 
-            $parameters = ParametersManipulator::merge($parameters, $filters);
+            $parameters = ParametersManipulator::merge(parameters: $parameters, newParameters: $filters);
 
             if (!empty($this->datagridValues)) {
                 $orderKeys = [DatagridInterface::SORT_ORDER, DatagridInterface::SORT_BY];
                 foreach ($this->datagridValues as $key => $datagridValue) {
-                    if (\in_array($key, $orderKeys)) {
+                    if (\in_array(needle: $key, haystack: $orderKeys)) {
                         $parameters[$key] = $datagridValue;
                     }
                 }
@@ -505,24 +505,24 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
             if ($this->isChild()) {
                 $parentAssociationMapping = $this->getParentAssociationMapping();
                 if (null !== $parentAssociationMapping) {
-                    $name = str_replace('.', '__', $parentAssociationMapping);
-                    $parameters[$name] = ['value' => $this->getRequest()->get($this->getParent()->getIdParameter())];
+                    $name = str_replace(search: '.', replace: '__', subject: $parentAssociationMapping);
+                    $parameters[$name] = ['value' => $this->getRequest()->get(key: $this->getParent()->getIdParameter())];
                 }
             }
         }
 
         if (
             !isset($parameters[DatagridInterface::PER_PAGE])
-            || !\is_int($parameters[DatagridInterface::PER_PAGE])
-            || !$this->determinedPerPageValue($parameters[DatagridInterface::PER_PAGE])
+            || !\is_int(value: $parameters[DatagridInterface::PER_PAGE])
+            || !$this->determinedPerPageValue(perPage: $parameters[DatagridInterface::PER_PAGE])
         ) {
             $parameters[DatagridInterface::PER_PAGE] = $this->getMaxPerPage();
         }
 
-        $parameters = $this->configureFilterParameters($parameters);
+        $parameters = $this->configureFilterParameters(parameters: $parameters);
 
         foreach ($this->getExtensions() as $extension) {
-            $parameters = $extension->configureFilterParameters($this, $parameters);
+            $parameters = $extension->configureFilterParameters(admin: $this, parameters: $parameters);
         }
 
         return $parameters;
@@ -537,7 +537,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     final public function getParentAssociationMapping(): ?string
     {
         if (!$this->isChild()) {
-            throw new \LogicException(sprintf('Admin "%s" has no parent.', static::class));
+            throw new \LogicException(message: sprintf('Admin "%s" has no parent.', static::class));
         }
 
         $parent = $this->getParent()->getCode();
@@ -554,12 +554,12 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         if ($this->isChild()) { // the admin class is a child, prefix it with the parent route pattern
             $baseRoutePattern = $this->baseRoutePattern;
             if (null === $baseRoutePattern) {
-                preg_match(self::CLASS_REGEX, (string) $this->class, $matches);
+                preg_match(pattern: self::CLASS_REGEX, subject: (string) $this->class, matches: $matches);
 
                 if (!$matches) {
-                    throw new \LogicException(sprintf('Please define a default `baseRoutePattern` value for the admin class `%s`', static::class));
+                    throw new \LogicException(message: sprintf('Please define a default `baseRoutePattern` value for the admin class `%s`', static::class));
                 }
-                $baseRoutePattern = $this->urlize($matches[5], '-');
+                $baseRoutePattern = $this->urlize(word: $matches[5], sep: '-');
             }
 
             $this->cachedBaseRoutePattern = sprintf(
@@ -571,17 +571,17 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         } elseif (null !== $this->baseRoutePattern) {
             $this->cachedBaseRoutePattern = $this->baseRoutePattern;
         } else {
-            preg_match(self::CLASS_REGEX, (string) $this->class, $matches);
+            preg_match(pattern: self::CLASS_REGEX, subject: (string) $this->class, matches: $matches);
 
             if (!$matches) {
-                throw new \LogicException(sprintf('Please define a default `baseRoutePattern` value for the admin class `%s`', static::class));
+                throw new \LogicException(message: sprintf('Please define a default `baseRoutePattern` value for the admin class `%s`', static::class));
             }
 
             $this->cachedBaseRoutePattern = sprintf(
                 '/%s%s/%s',
-                '' === $matches[1] ? '' : $this->urlize($matches[1], '-') . '/',
-                $this->urlize($matches[3], '-'),
-                $this->urlize($matches[5], '-')
+                '' === $matches[1] ? '' : $this->urlize(word: $matches[1], sep: '-') . '/',
+                $this->urlize(word: $matches[3], sep: '-'),
+                $this->urlize(word: $matches[5], sep: '-')
             );
         }
 
@@ -602,12 +602,12 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         if ($this->isChild()) { // the admin class is a child, prefix it with the parent route name
             $baseRouteName = $this->baseRouteName;
             if (null === $baseRouteName) {
-                preg_match(self::CLASS_REGEX, (string) $this->class, $matches);
+                preg_match(pattern: self::CLASS_REGEX, subject: (string) $this->class, matches: $matches);
 
                 if (!$matches) {
-                    throw new \LogicException(sprintf('Cannot automatically determine base route name, please define a default `baseRouteName` value for the admin class `%s`', static::class));
+                    throw new \LogicException(message: sprintf('Cannot automatically determine base route name, please define a default `baseRouteName` value for the admin class `%s`', static::class));
                 }
-                $baseRouteName = $this->urlize($matches[5]);
+                $baseRouteName = $this->urlize(word: $matches[5]);
             }
 
             $this->cachedBaseRouteName = sprintf(
@@ -618,17 +618,17 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         } elseif (null !== $this->baseRouteName) {
             $this->cachedBaseRouteName = $this->baseRouteName;
         } else {
-            preg_match(self::CLASS_REGEX, (string) $this->class, $matches);
+            preg_match(pattern: self::CLASS_REGEX, subject: (string) $this->class, matches: $matches);
 
             if (!$matches) {
-                throw new \LogicException(sprintf('Cannot automatically determine base route name, please define a default `baseRouteName` value for the admin class `%s`', static::class));
+                throw new \LogicException(message: sprintf('Cannot automatically determine base route name, please define a default `baseRouteName` value for the admin class `%s`', static::class));
             }
 
             $this->cachedBaseRouteName = sprintf(
                 'admin_%s%s_%s',
-                '' === $matches[1] ? '' : $this->urlize($matches[1]) . '_',
-                $this->urlize($matches[3]),
-                $this->urlize($matches[5])
+                '' === $matches[1] ? '' : $this->urlize(word: $matches[1]) . '_',
+                $this->urlize(word: $matches[3]),
+                $this->urlize(word: $matches[5])
             );
         }
 
@@ -642,23 +642,23 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         if ($this->hasActiveSubClass()) {
             if ($this->hasParentFieldDescription()) {
-                throw new \LogicException('Feature not implemented: an embedded admin cannot have subclass');
+                throw new \LogicException(message: 'Feature not implemented: an embedded admin cannot have subclass');
             }
 
-            $subClass = $this->getRequest()->query->get('subclass');
-            \assert(\is_string($subClass));
+            $subClass = $this->getRequest()->query->get(key: 'subclass');
+            \assert(assertion: \is_string(value: $subClass));
 
-            if (!$this->hasSubClass($subClass)) {
-                throw new \LogicException(sprintf('Subclass "%s" is not defined.', $subClass));
+            if (!$this->hasSubClass(name: $subClass)) {
+                throw new \LogicException(message: sprintf('Subclass "%s" is not defined.', $subClass));
             }
 
-            return $this->getSubClass($subClass);
+            return $this->getSubClass(name: $subClass);
         }
 
         // Do not use `$this->hasSubject()` and `$this->getSubject()` here to avoid infinite loop.
         // `getSubject` uses `hasSubject()` which uses `getObject()` which uses `getClass()`.
         if (null !== $this->subject) {
-            return ClassUtils::getClass($this->subject);
+            return ClassUtils::getClass(object: $this->subject);
         }
 
         return $this->class;
@@ -681,8 +681,8 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
     final public function hasActiveSubClass(): bool
     {
-        if (\count($this->subClasses) > 0 && $this->hasRequest()) {
-            return \is_string($this->getRequest()->query->get('subclass'));
+        if (\count(value: $this->subClasses) > 0 && $this->hasRequest()) {
+            return \is_string(value: $this->getRequest()->query->get(key: 'subclass'));
         }
 
         return false;
@@ -691,22 +691,22 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     final public function getActiveSubClass(): string
     {
         if (!$this->hasActiveSubClass()) {
-            throw new \LogicException(sprintf('Admin "%s" has no active subclass.', static::class));
+            throw new \LogicException(message: sprintf('Admin "%s" has no active subclass.', static::class));
         }
 
-        return $this->getSubClass($this->getActiveSubclassCode());
+        return $this->getSubClass(name: $this->getActiveSubclassCode());
     }
 
     final public function getActiveSubclassCode(): string
     {
         if (!$this->hasActiveSubClass()) {
-            throw new \LogicException(sprintf('Admin "%s" has no active subclass.', static::class));
+            throw new \LogicException(message: sprintf('Admin "%s" has no active subclass.', static::class));
         }
 
-        $subClass = (string) $this->getRequest()->query->get('subclass');
+        $subClass = (string) $this->getRequest()->query->get(key: 'subclass');
 
-        if (!$this->hasSubClass($subClass)) {
-            throw new \LogicException(sprintf('Admin "%s" has no active subclass.', static::class));
+        if (!$this->hasSubClass(name: $subClass)) {
+            throw new \LogicException(message: sprintf('Admin "%s" has no active subclass.', static::class));
         }
 
         return $subClass;
@@ -716,7 +716,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $actions = [];
 
-        if ($this->hasRoute('delete') && $this->hasAccess('delete')) {
+        if ($this->hasRoute(name: 'delete') && $this->hasAccess(action: 'delete')) {
             $actions['delete'] = [
                 'label' => 'action_delete',
                 'translation_domain' => 'SonataAdminBundle',
@@ -724,18 +724,18 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
             ];
         }
 
-        $actions = $this->configureBatchActions($actions);
+        $actions = $this->configureBatchActions(actions: $actions);
 
         foreach ($this->getExtensions() as $extension) {
-            $actions = $extension->configureBatchActions($this, $actions);
+            $actions = $extension->configureBatchActions(admin: $this, actions: $actions);
         }
 
         foreach ($actions as $name => &$action) {
-            if (!\array_key_exists('label', $action)) {
-                $action['label'] = $this->getTranslationLabel($name, 'batch', 'label');
+            if (!\array_key_exists(key: 'label', array: $action)) {
+                $action['label'] = $this->getTranslationLabel(label: $name, context: 'batch', type: 'label');
             }
 
-            if (!\array_key_exists('translation_domain', $action)) {
+            if (!\array_key_exists(key: 'translation_domain', array: $action)) {
                 $action['translation_domain'] = $this->getTranslationDomain();
             }
         }
@@ -747,7 +747,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $routes = $this->buildRoutes();
         if (null === $routes) {
-            throw new \LogicException('Cannot access routes during the building process.');
+            throw new \LogicException(message: 'Cannot access routes during the building process.');
         }
 
         return $routes;
@@ -763,7 +763,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         $parameter = 'id';
 
         for ($i = 0; $i < $this->getChildDepth(); ++$i) {
-            $parameter = sprintf('child%s', ucfirst($parameter));
+            $parameter = sprintf('child%s', ucfirst(string: $parameter));
         }
 
         return $parameter;
@@ -771,7 +771,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
     final public function hasRoute(string $name): bool
     {
-        return $this->getRouteGenerator()->hasAdminRoute($this, $name);
+        return $this->getRouteGenerator()->hasAdminRoute(admin: $this, name: $name);
     }
 
     final public function isCurrentRoute(string $name, ?string $adminCode = null): bool
@@ -781,13 +781,13 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         }
 
         $request = $this->getRequest();
-        $route = $request->get('_route');
+        $route = $request->get(key: '_route');
 
         if (null !== $adminCode) {
             $pool = $this->getConfigurationPool();
 
-            if ($pool->hasAdminByAdminCode($adminCode)) {
-                $admin = $pool->getAdminByAdminCode($adminCode);
+            if ($pool->hasAdminByAdminCode(adminCode: $adminCode)) {
+                $admin = $pool->getAdminByAdminCode(adminCode: $adminCode);
             } else {
                 return false;
             }
@@ -795,35 +795,35 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
             $admin = $this;
         }
 
-        return $admin->getRoutes()->getRouteName($name) === $route;
+        return $admin->getRoutes()->getRouteName(name: $name) === $route;
     }
 
     final public function generateObjectUrl(string $name, object $object, array $parameters = [], int $referenceType = RoutingUrlGeneratorInterface::ABSOLUTE_PATH): string
     {
-        $parameters[$this->getIdParameter()] = $this->getUrlSafeIdentifier($object);
+        $parameters[$this->getIdParameter()] = $this->getUrlSafeIdentifier(model: $object);
 
-        return $this->generateUrl($name, $parameters, $referenceType);
+        return $this->generateUrl(name: $name, parameters: $parameters, referenceType: $referenceType);
     }
 
     final public function generateUrl(string $name, array $parameters = [], int $referenceType = RoutingUrlGeneratorInterface::ABSOLUTE_PATH): string
     {
-        return $this->getRouteGenerator()->generateUrl($this, $name, $parameters, $referenceType);
+        return $this->getRouteGenerator()->generateUrl(admin: $this, name: $name, parameters: $parameters, referenceType: $referenceType);
     }
 
     final public function generateMenuUrl(string $name, array $parameters = [], int $referenceType = RoutingUrlGeneratorInterface::ABSOLUTE_PATH): array
     {
-        return $this->getRouteGenerator()->generateMenuUrl($this, $name, $parameters, $referenceType);
+        return $this->getRouteGenerator()->generateMenuUrl(admin: $this, name: $name, parameters: $parameters, referenceType: $referenceType);
     }
 
     public function getNewInstance(): object
     {
         $object = $this->createNewInstance();
 
-        $this->appendParentObject($object);
-        $this->alterNewInstance($object);
+        $this->appendParentObject(object: $object);
+        $this->alterNewInstance(object: $object);
 
         foreach ($this->getExtensions() as $extension) {
-            $extension->alterNewInstance($this, $object);
+            $extension->alterNewInstance(admin: $this, object: $object);
         }
 
         return $object;
@@ -832,11 +832,11 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     final public function getFormBuilder(): FormBuilderInterface
     {
         $formBuilder = $this->getFormContractor()->getFormBuilder(
-            $this->getUniqId(),
-            ['data_class' => $this->getClass()] + $this->getFormOptions(),
+            name: $this->getUniqId(),
+            formOptions: ['data_class' => $this->getClass()] + $this->getFormOptions(),
         );
 
-        $this->defineFormBuilder($formBuilder);
+        $this->defineFormBuilder(formBuilder: $formBuilder);
 
         return $formBuilder;
     }
@@ -848,15 +848,15 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     final public function defineFormBuilder(FormBuilderInterface $formBuilder): void
     {
         if (!$this->hasSubject()) {
-            throw new \LogicException(sprintf('Admin "%s" has no subject.', static::class));
+            throw new \LogicException(message: sprintf('Admin "%s" has no subject.', static::class));
         }
 
-        $mapper = new FormMapper($this->getFormContractor(), $formBuilder, $this);
+        $mapper = new FormMapper(builder: $this->getFormContractor(), formBuilder: $formBuilder, admin: $this);
 
-        $this->configureFormFields($mapper);
+        $this->configureFormFields(form: $mapper);
 
         foreach ($this->getExtensions() as $extension) {
-            $extension->configureFormFields($mapper);
+            $extension->configureFormFields(form: $mapper);
         }
     }
 
@@ -865,7 +865,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         $pool = $this->getConfigurationPool();
 
         try {
-            $admin = $pool->getAdminByFieldDescription($fieldDescription);
+            $admin = $pool->getAdminByFieldDescription(fieldDescription: $fieldDescription);
         } catch (AdminClassNotFoundException) {
             // Using a fieldDescription with no admin class for the target model is a valid case.
             // Since there is no easy way to check for this case, we catch the exception instead.
@@ -873,10 +873,10 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         }
 
         if ($this->hasRequest()) {
-            $admin->setRequest($this->getRequest());
+            $admin->setRequest(request: $this->getRequest());
         }
 
-        $fieldDescription->setAssociationAdmin($admin);
+        $fieldDescription->setAssociationAdmin(associationAdmin: $admin);
     }
 
     /**
@@ -890,14 +890,14 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
             return null;
         }
 
-        $object = $this->getModelManager()->find($this->getClass(), $id);
+        $object = $this->getModelManager()->find(class: $this->getClass(), id: $id);
         if (null === $object) {
             return null;
         }
 
-        $this->alterObject($object);
+        $this->alterObject(object: $object);
         foreach ($this->getExtensions() as $extension) {
-            $extension->alterObject($this, $object);
+            $extension->alterObject(admin: $this, object: $object);
         }
 
         return $object;
@@ -907,7 +907,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $form = $this->buildForm();
         if (null === $form) {
-            throw new \LogicException('Cannot access form during the building process.');
+            throw new \LogicException(message: 'Cannot access form during the building process.');
         }
 
         return $form;
@@ -917,7 +917,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $list = $this->buildList();
         if (null === $list) {
-            throw new \LogicException('Cannot access list during the building process.');
+            throw new \LogicException(message: 'Cannot access list during the building process.');
         }
 
         return $list;
@@ -925,11 +925,11 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
     public function createQuery(): ProxyQueryInterface
     {
-        $query = $this->getModelManager()->createQuery($this->getClass());
+        $query = $this->getModelManager()->createQuery(class: $this->getClass());
 
-        $query = $this->configureQuery($query);
+        $query = $this->configureQuery(query: $query);
         foreach ($this->getExtensions() as $extension) {
-            $extension->configureQuery($this, $query);
+            $extension->configureQuery(admin: $this, query: $query);
         }
 
         return $query;
@@ -939,7 +939,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $datagrid = $this->buildDatagrid();
         if (null === $datagrid) {
-            throw new \LogicException('Cannot access datagrid during the building process.');
+            throw new \LogicException(message: 'Cannot access datagrid during the building process.');
         }
 
         return $datagrid;
@@ -948,12 +948,12 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     final public function getSideMenu(string $action, ?AdminInterface $childAdmin = null): ItemInterface
     {
         if ($this->isChild()) {
-            return $this->getParent()->getSideMenu($action, $this);
+            return $this->getParent()->getSideMenu(action: $action, childAdmin: $this);
         }
 
-        $menu = $this->buildTabMenu($action, $childAdmin);
+        $menu = $this->buildTabMenu(action: $action, childAdmin: $childAdmin);
         if (null === $menu) {
-            throw new \LogicException('Cannot access menu during the building process.');
+            throw new \LogicException(message: 'Cannot access menu during the building process.');
         }
 
         return $menu;
@@ -1014,8 +1014,8 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     final public function reorderFormGroup(string $group, array $keys): void
     {
         $formGroups = $this->getFormGroups();
-        $formGroups[$group]['fields'] = array_merge(array_flip($keys), $formGroups[$group]['fields']);
-        $this->setFormGroups($formGroups);
+        $formGroups[$group]['fields'] = array_merge(array_flip(array: $keys), $formGroups[$group]['fields']);
+        $this->setFormGroups(formGroups: $formGroups);
     }
 
     final public function getFormTabs(): array
@@ -1062,8 +1062,8 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     final public function reorderShowGroup(string $group, array $keys): void
     {
         $showGroups = $this->getShowGroups();
-        $showGroups[$group]['fields'] = array_merge(array_flip($keys), $showGroups[$group]['fields']);
-        $this->setShowGroups($showGroups);
+        $showGroups[$group]['fields'] = array_merge(array_flip(array: $keys), $showGroups[$group]['fields']);
+        $this->setShowGroups(showGroups: $showGroups);
     }
 
     final public function setParentFieldDescription(FieldDescriptionInterface $parentFieldDescription): void
@@ -1074,9 +1074,9 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     final public function getParentFieldDescription(): FieldDescriptionInterface
     {
         if (!$this->hasParentFieldDescription()) {
-            throw new \LogicException(sprintf('Admin "%s" has no parent field description.', static::class));
+            throw new \LogicException(message: sprintf('Admin "%s" has no parent field description.', static::class));
         }
-        \assert(null !== $this->parentFieldDescription);
+        \assert(assertion: null !== $this->parentFieldDescription);
 
         return $this->parentFieldDescription;
     }
@@ -1088,8 +1088,8 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
     final public function setSubject(?object $subject): void
     {
-        if (null !== $subject && !is_a($subject, $this->getClass(), true)) {
-            throw new \LogicException(sprintf('Admin "%s" does not allow this subject: %s, use the one register with this admin class %s', static::class, $subject::class, $this->getClass()));
+        if (null !== $subject && !is_a(object_or_class: $subject, class: $this->getClass(), allow_string: true)) {
+            throw new \LogicException(message: sprintf('Admin "%s" does not allow this subject: %s, use the one register with this admin class %s', static::class, $subject::class, $this->getClass()));
         }
 
         $this->subject = $subject;
@@ -1098,9 +1098,9 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     final public function getSubject(): object
     {
         if (!$this->hasSubject()) {
-            throw new \LogicException(sprintf('Admin "%s" has no subject.', static::class));
+            throw new \LogicException(message: sprintf('Admin "%s" has no subject.', static::class));
         }
-        \assert(null !== $this->subject);
+        \assert(assertion: null !== $this->subject);
 
         return $this->subject;
     }
@@ -1108,10 +1108,10 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     final public function hasSubject(): bool
     {
         if (null === $this->subject && $this->hasRequest() && !$this->hasParentFieldDescription()) {
-            $id = $this->getRequest()->get($this->getIdParameter());
+            $id = $this->getRequest()->get(key: $this->getIdParameter());
 
             if (null !== $id) {
-                $this->subject = $this->getObject($id);
+                $this->subject = $this->getObject(id: $id);
             }
         }
 
@@ -1129,8 +1129,8 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $this->buildForm();
 
-        if (!$this->hasFormFieldDescription($name)) {
-            throw new \LogicException(sprintf('Admin "%s" has no form field description for the field %s.', static::class, $name));
+        if (!$this->hasFormFieldDescription(name: $name)) {
+            throw new \LogicException(message: sprintf('Admin "%s" has no form field description for the field %s.', static::class, $name));
         }
 
         return $this->formFieldDescriptions[$name];
@@ -1143,7 +1143,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $this->buildForm();
 
-        return \array_key_exists($name, $this->formFieldDescriptions);
+        return \array_key_exists(key: $name, array: $this->formFieldDescriptions);
     }
 
     final public function addFormFieldDescription(string $name, FieldDescriptionInterface $fieldDescription): void
@@ -1178,8 +1178,8 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $this->buildShow();
 
-        if (!$this->hasShowFieldDescription($name)) {
-            throw new \LogicException(sprintf('Admin "%s" has no show field description for the field %s.', static::class, $name));
+        if (!$this->hasShowFieldDescription(name: $name)) {
+            throw new \LogicException(message: sprintf('Admin "%s" has no show field description for the field %s.', static::class, $name));
         }
 
         return $this->showFieldDescriptions[$name];
@@ -1189,7 +1189,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $this->buildShow();
 
-        return \array_key_exists($name, $this->showFieldDescriptions);
+        return \array_key_exists(key: $name, array: $this->showFieldDescriptions);
     }
 
     final public function addShowFieldDescription(string $name, FieldDescriptionInterface $fieldDescription): void
@@ -1213,8 +1213,8 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $this->buildList();
 
-        if (!$this->hasListFieldDescription($name)) {
-            throw new \LogicException(sprintf('Admin "%s" has no list field description for %s.', static::class, $name));
+        if (!$this->hasListFieldDescription(name: $name)) {
+            throw new \LogicException(message: sprintf('Admin "%s" has no list field description for %s.', static::class, $name));
         }
 
         return $this->listFieldDescriptions[$name];
@@ -1224,7 +1224,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $this->buildList();
 
-        return \array_key_exists($name, $this->listFieldDescriptions);
+        return \array_key_exists(key: $name, array: $this->listFieldDescriptions);
     }
 
     final public function addListFieldDescription(string $name, FieldDescriptionInterface $fieldDescription): void
@@ -1241,8 +1241,8 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $this->buildDatagrid();
 
-        if (!$this->hasFilterFieldDescription($name)) {
-            throw new \LogicException(sprintf('Admin "%s" has no filter field description for the field %s.', static::class, $name));
+        if (!$this->hasFilterFieldDescription(name: $name)) {
+            throw new \LogicException(message: sprintf('Admin "%s" has no filter field description for the field %s.', static::class, $name));
         }
 
         return $this->filterFieldDescriptions[$name];
@@ -1252,7 +1252,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $this->buildDatagrid();
 
-        return \array_key_exists($name, $this->filterFieldDescriptions);
+        return \array_key_exists(key: $name, array: $this->filterFieldDescriptions);
     }
 
     final public function addFilterFieldDescription(string $name, FieldDescriptionInterface $fieldDescription): void
@@ -1280,12 +1280,12 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         }
 
         if ($parentAdmin->getCode() === $child->getCode()) {
-            throw new \LogicException(sprintf('Circular reference detected! The child admin `%s` is already in the parent tree of the `%s` admin.', $child->getCode(), $this->getCode()));
+            throw new \LogicException(message: sprintf('Circular reference detected! The child admin `%s` is already in the parent tree of the `%s` admin.', $child->getCode(), $this->getCode()));
         }
 
         $this->children[$child->getCode()] = $child;
 
-        $child->setParent($this, $field);
+        $child->setParent(parent: $this, parentAssociationMapping: $field);
     }
 
     final public function hasChild(string $code): bool
@@ -1300,8 +1300,8 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
     final public function getChild(string $code): AdminInterface
     {
-        if (!$this->hasChild($code)) {
-            throw new \LogicException(sprintf('Admin "%s" has no child for the code %s.', static::class, $code));
+        if (!$this->hasChild(code: $code)) {
+            throw new \LogicException(message: sprintf('Admin "%s" has no child for the code %s.', static::class, $code));
         }
 
         return $this->getChildren()[$code];
@@ -1316,7 +1316,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     final public function getParent(): AdminInterface
     {
         if (null === $this->parent) {
-            throw new \LogicException(sprintf('Admin "%s" has no parent.', static::class));
+            throw new \LogicException(message: sprintf('Admin "%s" has no parent.', static::class));
         }
 
         return $this->parent;
@@ -1371,7 +1371,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
      */
     final public function hasChildren(): bool
     {
-        return \count($this->children) > 0;
+        return \count(value: $this->children) > 0;
     }
 
     final public function setUniqId(string $uniqId): void
@@ -1391,7 +1391,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     final public function getClassnameLabel(): string
     {
         if (null === $this->classnameLabel) {
-            throw new \LogicException(sprintf('Admin "%s" has no classname label. Did you forgot to initialize the admin ?', static::class));
+            throw new \LogicException(message: sprintf('Admin "%s" has no classname label. Did you forgot to initialize the admin ?', static::class));
         }
 
         return $this->classnameLabel;
@@ -1401,7 +1401,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $parameters = $this->configurePersistentParameters();
         foreach ($this->getExtensions() as $extension) {
-            $parameters = $extension->configurePersistentParameters($this, $parameters);
+            $parameters = $extension->configurePersistentParameters(admin: $this, parameters: $parameters);
         }
 
         return $parameters;
@@ -1447,7 +1447,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
     final public function getTranslationLabel(string $label, string $context = '', string $type = ''): string
     {
-        return $this->getLabelTranslatorStrategy()->getLabel($label, $context, $type);
+        return $this->getLabelTranslatorStrategy()->getLabel(label: $label, context: $context, type: $type);
     }
 
     final public function setRequest(Request $request): void
@@ -1455,14 +1455,14 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         $this->request = $request;
 
         foreach ($this->getChildren() as $children) {
-            $children->setRequest($request);
+            $children->setRequest(request: $request);
         }
     }
 
     final public function getRequest(): Request
     {
         if (null === $this->request) {
-            throw new \LogicException('The Request object has not been set');
+            throw new \LogicException(message: 'The Request object has not been set');
         }
 
         return $this->request;
@@ -1489,21 +1489,21 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
     public function showIn(string $context): bool
     {
-        return $this->isGranted($this->getPermissionsShow($context));
+        return $this->isGranted(name: $this->getPermissionsShow(context: $context));
     }
 
     final public function createObjectSecurity(object $object): void
     {
-        $this->getSecurityHandler()->createObjectSecurity($this, $object);
+        $this->getSecurityHandler()->createObjectSecurity(admin: $this, object: $object);
     }
 
     final public function isGranted($name, ?object $object = null): bool
     {
-        $objectRef = null !== $object ? sprintf('/%s#%s', spl_object_hash($object), $this->id($object) ?? '') : '';
-        $key = md5(json_encode($name) . $objectRef);
+        $objectRef = null !== $object ? sprintf('/%s#%s', spl_object_hash(object: $object), $this->id(model: $object) ?? '') : '';
+        $key = md5(string: json_encode(value: $name) . $objectRef);
 
-        if (!\array_key_exists($key, $this->cacheIsGranted)) {
-            $this->cacheIsGranted[$key] = $this->getSecurityHandler()->isGranted($this, $name, $object ?? $this);
+        if (!\array_key_exists(key: $key, array: $this->cacheIsGranted)) {
+            $this->cacheIsGranted[$key] = $this->getSecurityHandler()->isGranted(admin: $this, attributes: $name, object: $object ?? $this);
         }
 
         return $this->cacheIsGranted[$key];
@@ -1511,24 +1511,24 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
     final public function getUrlSafeIdentifier(object $model): ?string
     {
-        return $this->getModelManager()->getUrlSafeIdentifier($model);
+        return $this->getModelManager()->getUrlSafeIdentifier(model: $model);
     }
 
     final public function getNormalizedIdentifier(object $model): ?string
     {
-        return $this->getModelManager()->getNormalizedIdentifier($model);
+        return $this->getModelManager()->getNormalizedIdentifier(model: $model);
     }
 
     public function id(object $model): ?string
     {
-        return $this->getNormalizedIdentifier($model);
+        return $this->getNormalizedIdentifier(model: $model);
     }
 
     final public function getShow(): FieldDescriptionCollection
     {
         $show = $this->buildShow();
         if (null === $show) {
-            throw new \LogicException('Cannot access show during the building process.');
+            throw new \LogicException(message: 'Cannot access show during the building process.');
         }
 
         return $show;
@@ -1566,11 +1566,11 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
     public function toString(object $object): string
     {
-        if (method_exists($object, '__toString') && null !== $object->__toString()) {
+        if (method_exists(object_or_class: $object, method: '__toString') && null !== $object->__toString()) {
             return $object->__toString();
         }
 
-        return sprintf('%s:%s', ClassUtils::getClass($object), spl_object_hash($object));
+        return sprintf('%s:%s', ClassUtils::getClass(object: $object), spl_object_hash(object: $object));
     }
 
     final public function supportsPreviewMode(): bool
@@ -1588,8 +1588,8 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         $perPageOptions = self::DEFAULT_LIST_PER_PAGE_OPTIONS;
         $perPageOptions[] = $this->getMaxPerPage();
 
-        $perPageOptions = array_unique($perPageOptions);
-        sort($perPageOptions);
+        $perPageOptions = array_unique(array: $perPageOptions);
+        sort(array: $perPageOptions);
 
         return $perPageOptions;
     }
@@ -1599,7 +1599,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
      */
     final public function determinedPerPageValue(int $perPage): bool
     {
-        return \in_array($perPage, $this->getPerPageOptions(), true);
+        return \in_array(needle: $perPage, haystack: $this->getPerPageOptions(), strict: true);
     }
 
     final public function isAclEnabled(): bool
@@ -1609,12 +1609,12 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
     public function getObjectMetadata(object $object): MetadataInterface
     {
-        return new Metadata($this->toString($object));
+        return new Metadata(title: $this->toString(object: $object));
     }
 
     final public function setListMode(string $mode): void
     {
-        $this->getRequest()->getSession()->set(sprintf('%s.list_mode', $this->getCode()), $mode);
+        $this->getRequest()->getSession()->set(name: sprintf('%s.list_mode', $this->getCode()), value: $mode);
     }
 
     final public function getListMode(): string
@@ -1623,24 +1623,24 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
             return 'list';
         }
 
-        return $this->getRequest()->getSession()->get(sprintf('%s.list_mode', $this->getCode()), 'list');
+        return $this->getRequest()->getSession()->get(name: sprintf('%s.list_mode', $this->getCode()), default: 'list');
     }
 
     final public function checkAccess(string $action, ?object $object = null): void
     {
         $access = $this->getAccess();
 
-        if (!\array_key_exists($action, $access)) {
-            throw new \InvalidArgumentException(sprintf('Action "%s" could not be found in access mapping. Please make sure your action is defined into your admin class accessMapping property.', $action));
+        if (!\array_key_exists(key: $action, array: $access)) {
+            throw new \InvalidArgumentException(message: sprintf('Action "%s" could not be found in access mapping. Please make sure your action is defined into your admin class accessMapping property.', $action));
         }
 
-        if (!\is_array($access[$action])) {
+        if (!\is_array(value: $access[$action])) {
             $access[$action] = [$access[$action]];
         }
 
         foreach ($access[$action] as $role) {
-            if (false === $this->isGranted($role, $object)) {
-                throw new AccessDeniedException(sprintf('Access Denied to the action %s and role %s', $action, $role));
+            if (false === $this->isGranted(name: $role, object: $object)) {
+                throw new AccessDeniedException(message: sprintf('Access Denied to the action %s and role %s', $action, $role));
             }
         }
     }
@@ -1649,16 +1649,16 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $access = $this->getAccess();
 
-        if (!\array_key_exists($action, $access)) {
+        if (!\array_key_exists(key: $action, array: $access)) {
             return false;
         }
 
-        if (!\is_array($access[$action])) {
+        if (!\is_array(value: $access[$action])) {
             $access[$action] = [$access[$action]];
         }
 
         foreach ($access[$action] as $role) {
-            if (false === $this->isGranted($role, $object)) {
+            if (false === $this->isGranted(name: $role, object: $object)) {
                 return false;
             }
         }
@@ -1683,73 +1683,73 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         $buttonList = [];
 
         if (0 !== (self::MASK_OF_ACTION_CREATE & $actionBit)
-            && $this->hasRoute('create')
-            && $this->hasAccess('create')
+            && $this->hasRoute(name: 'create')
+            && $this->hasAccess(action: 'create')
         ) {
             $buttonList['create'] = [
-                'template' => $this->getTemplateRegistry()->getTemplate('button_create'),
+                'template' => $this->getTemplateRegistry()->getTemplate(name: 'button_create'),
             ];
         }
 
         $canAccessObject = 0 !== (self::MASK_OF_ACTIONS_USING_OBJECT & $actionBit)
             && null !== $object
-            && null !== $this->id($object);
+            && null !== $this->id(model: $object);
 
         if ($canAccessObject
             && 0 !== (self::MASK_OF_ACTION_EDIT & $actionBit)
-            && $this->hasRoute('edit')
-            && $this->hasAccess('edit', $object)
+            && $this->hasRoute(name: 'edit')
+            && $this->hasAccess(action: 'edit', object: $object)
         ) {
             $buttonList['edit'] = [
-                'template' => $this->getTemplateRegistry()->getTemplate('button_edit'),
+                'template' => $this->getTemplateRegistry()->getTemplate(name: 'button_edit'),
             ];
         }
 
         if ($canAccessObject
             && 0 !== (self::MASK_OF_ACTION_HISTORY & $actionBit)
-            && $this->hasRoute('history')
-            && $this->hasAccess('history', $object)
+            && $this->hasRoute(name: 'history')
+            && $this->hasAccess(action: 'history', object: $object)
         ) {
             $buttonList['history'] = [
-                'template' => $this->getTemplateRegistry()->getTemplate('button_history'),
+                'template' => $this->getTemplateRegistry()->getTemplate(name: 'button_history'),
             ];
         }
 
         if ($canAccessObject
             && 0 !== (self::MASK_OF_ACTION_ACL & $actionBit)
             && $this->isAclEnabled()
-            && $this->hasRoute('acl')
-            && $this->hasAccess('acl', $object)
+            && $this->hasRoute(name: 'acl')
+            && $this->hasAccess(action: 'acl', object: $object)
         ) {
             $buttonList['acl'] = [
-                'template' => $this->getTemplateRegistry()->getTemplate('button_acl'),
+                'template' => $this->getTemplateRegistry()->getTemplate(name: 'button_acl'),
             ];
         }
 
         if ($canAccessObject
             && 0 !== (self::MASK_OF_ACTION_SHOW & $actionBit)
-            && $this->hasRoute('show')
-            && $this->hasAccess('show', $object)
-            && \count($this->getShow()) > 0
+            && $this->hasRoute(name: 'show')
+            && $this->hasAccess(action: 'show', object: $object)
+            && \count(value: $this->getShow()) > 0
         ) {
             $buttonList['show'] = [
-                'template' => $this->getTemplateRegistry()->getTemplate('button_show'),
+                'template' => $this->getTemplateRegistry()->getTemplate(name: 'button_show'),
             ];
         }
 
         if (0 !== (self::MASK_OF_ACTION_LIST & $actionBit)
-            && $this->hasRoute('list')
-            && $this->hasAccess('list')
+            && $this->hasRoute(name: 'list')
+            && $this->hasAccess(action: 'list')
         ) {
             $buttonList['list'] = [
-                'template' => $this->getTemplateRegistry()->getTemplate('button_list'),
+                'template' => $this->getTemplateRegistry()->getTemplate(name: 'button_list'),
             ];
         }
 
-        $buttonList = $this->configureActionButtons($buttonList, $action, $object);
+        $buttonList = $this->configureActionButtons(buttonList: $buttonList, action: $action, object: $object);
 
         foreach ($this->getExtensions() as $extension) {
-            $buttonList = $extension->configureActionButtons($this, $buttonList, $action, $object);
+            $buttonList = $extension->configureActionButtons(admin: $this, list: $buttonList, action: $action, object: $object);
         }
 
         return $buttonList;
@@ -1764,29 +1764,29 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $actions = [];
 
-        if ($this->hasRoute('create') && $this->hasAccess('create')) {
+        if ($this->hasRoute(name: 'create') && $this->hasAccess(action: 'create')) {
             $actions['create'] = [
                 'label' => 'link_add',
                 'translation_domain' => 'SonataAdminBundle',
-                'template' => $this->getTemplateRegistry()->getTemplate('action_create'),
-                'url' => $this->generateUrl('create'),
+                'template' => $this->getTemplateRegistry()->getTemplate(name: 'action_create'),
+                'url' => $this->generateUrl(name: 'create'),
                 'icon' => 'fas fa-plus-circle',
             ];
         }
 
-        if ($this->hasRoute('list') && $this->hasAccess('list')) {
+        if ($this->hasRoute(name: 'list') && $this->hasAccess(action: 'list')) {
             $actions['list'] = [
                 'label' => 'link_list',
                 'translation_domain' => 'SonataAdminBundle',
-                'url' => $this->generateUrl('list'),
+                'url' => $this->generateUrl(name: 'list'),
                 'icon' => 'fas fa-list',
             ];
         }
 
-        $actions = $this->configureDashboardActions($actions);
+        $actions = $this->configureDashboardActions(actions: $actions);
 
         foreach ($this->getExtensions() as $extension) {
-            $actions = $extension->configureDashboardActions($this, $actions);
+            $actions = $extension->configureDashboardActions(admin: $this, actions: $actions);
         }
 
         return $actions;
@@ -1796,9 +1796,9 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $fieldDescriptionFactory = $this->getFieldDescriptionFactory();
 
-        $fieldDescription = $fieldDescriptionFactory->create($this->getClass(), $propertyName, $options);
+        $fieldDescription = $fieldDescriptionFactory->create(class: $this->getClass(), name: $propertyName, options: $options);
 
-        $fieldDescription->setAdmin($this);
+        $fieldDescription->setAdmin(admin: $this);
 
         return $fieldDescription;
     }
@@ -1813,7 +1813,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
      */
     protected function createNewInstance(?string $class = null): object
     {
-        return Instantiator::instantiate($class ?? $this->getClass());
+        return Instantiator::instantiate(class: $class ?? $this->getClass());
     }
 
     /**
@@ -1874,7 +1874,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
      */
     protected function configureExportFields(): array
     {
-        return $this->getModelManager()->getExportFields($this->getClass());
+        return $this->getModelManager()->getExportFields(class: $this->getClass());
     }
 
     protected function configureQuery(ProxyQueryInterface $query): ProxyQueryInterface
@@ -1889,7 +1889,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
      */
     final protected function urlize(string $word, string $sep = '_'): string
     {
-        return strtolower(preg_replace('/[^a-z0-9_]/i', $sep . '$1', $word) ?? '');
+        return strtolower(string: preg_replace(pattern: '/[^a-z0-9_]/i', replacement: $sep . '$1', subject: $word) ?? '');
     }
 
     /**
@@ -1916,10 +1916,10 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $defaultSortValues = [DatagridInterface::PAGE => 1, DatagridInterface::PER_PAGE => self::DEFAULT_LIST_PER_PAGE_RESULTS];
 
-        $this->configureDefaultSortValues($defaultSortValues);
+        $this->configureDefaultSortValues(sortValues: $defaultSortValues);
 
         foreach ($this->getExtensions() as $extension) {
-            $extension->configureDefaultSortValues($this, $defaultSortValues);
+            $extension->configureDefaultSortValues(admin: $this, sortValues: $defaultSortValues);
         }
 
         return $defaultSortValues;
@@ -1934,10 +1934,10 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $defaultFilterValues = [];
 
-        $this->configureDefaultFilterValues($defaultFilterValues);
+        $this->configureDefaultFilterValues(filterValues: $defaultFilterValues);
 
         foreach ($this->getExtensions() as $extension) {
-            $extension->configureDefaultFilterValues($this, $defaultFilterValues);
+            $extension->configureDefaultFilterValues(admin: $this, filterValues: $defaultFilterValues);
         }
 
         return $defaultFilterValues;
@@ -1950,10 +1950,10 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
     {
         $formOptions = [];
 
-        $this->configureFormOptions($formOptions);
+        $this->configureFormOptions(formOptions: $formOptions);
 
         foreach ($this->getExtensions() as $extension) {
-            $extension->configureFormOptions($this, $formOptions);
+            $extension->configureFormOptions(admin: $this, formOptions: $formOptions);
         }
 
         return $formOptions;
@@ -2029,11 +2029,11 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
      */
     protected function getSubClass(string $name): string
     {
-        if ($this->hasSubClass($name)) {
+        if ($this->hasSubClass(name: $name)) {
             return $this->subClasses[$name];
         }
 
-        throw new \LogicException(sprintf('Unable to find the subclass `%s` for admin `%s`', $name, static::class));
+        throw new \LogicException(message: sprintf('Unable to find the subclass `%s` for admin `%s`', $name, static::class));
     }
 
     /**
@@ -2058,7 +2058,7 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         ], $this->getAccessMapping());
 
         foreach ($this->getExtensions() as $extension) {
-            $access = array_merge($access, $extension->getAccessMapping($this));
+            $access = array_merge($access, $extension->getAccessMapping(admin: $this));
         }
 
         return $access;
@@ -2126,17 +2126,17 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
             if (null !== $parentAssociationMapping) {
                 $parentAdmin = $this->getParent();
-                $parentObject = $parentAdmin->getObject($this->getRequest()->get($parentAdmin->getIdParameter()));
+                $parentObject = $parentAdmin->getObject(id: $this->getRequest()->get(key: $parentAdmin->getIdParameter()));
 
                 if (null !== $parentObject) {
                     $propertyAccessor = PropertyAccess::createPropertyAccessor();
-                    $value = $propertyAccessor->getValue($object, $parentAssociationMapping);
+                    $value = $propertyAccessor->getValue(objectOrArray: $object, propertyPath: $parentAssociationMapping);
 
-                    if (\is_array($value) || $value instanceof \ArrayAccess) {
+                    if (\is_array(value: $value) || $value instanceof \ArrayAccess) {
                         $value[] = $parentObject;
-                        $propertyAccessor->setValue($object, $parentAssociationMapping, $value);
+                        $propertyAccessor->setValue(objectOrArray: $object, propertyPath: $parentAssociationMapping, value: $value);
                     } else {
-                        $propertyAccessor->setValue($object, $parentAssociationMapping, $parentObject);
+                        $propertyAccessor->setValue(objectOrArray: $object, propertyPath: $parentAssociationMapping, value: $parentObject);
                     }
                 }
 
@@ -2146,10 +2146,10 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
         if ($this->hasParentFieldDescription()) {
             $parentAdmin = $this->getParentFieldDescription()->getAdmin();
-            $parentObject = $parentAdmin->getObject($this->getRequest()->get($parentAdmin->getIdParameter()));
+            $parentObject = $parentAdmin->getObject(id: $this->getRequest()->get(key: $parentAdmin->getIdParameter()));
 
             if (null !== $parentObject) {
-                ObjectManipulator::setObject($object, $parentObject, $this->getParentFieldDescription());
+                ObjectManipulator::setObject(instance: $object, object: $parentObject, parentFieldDescription: $this->getParentFieldDescription());
             }
         }
     }
@@ -2168,34 +2168,34 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         $filterParameters = $this->getFilterParameters();
 
         // transform DatagridInterface::SORT_BY filter parameter from a string to a FieldDescriptionInterface for the datagrid.
-        if (isset($filterParameters[DatagridInterface::SORT_BY]) && \is_string($filterParameters[DatagridInterface::SORT_BY])) {
-            if ($this->hasListFieldDescription($filterParameters[DatagridInterface::SORT_BY])) {
-                $filterParameters[DatagridInterface::SORT_BY] = $this->getListFieldDescription($filterParameters[DatagridInterface::SORT_BY]);
+        if (isset($filterParameters[DatagridInterface::SORT_BY]) && \is_string(value: $filterParameters[DatagridInterface::SORT_BY])) {
+            if ($this->hasListFieldDescription(name: $filterParameters[DatagridInterface::SORT_BY])) {
+                $filterParameters[DatagridInterface::SORT_BY] = $this->getListFieldDescription(name: $filterParameters[DatagridInterface::SORT_BY]);
             } else {
                 $filterParameters[DatagridInterface::SORT_BY] = $this->createFieldDescription(
-                    $filterParameters[DatagridInterface::SORT_BY]
+                    propertyName: $filterParameters[DatagridInterface::SORT_BY]
                 );
 
-                $this->getListBuilder()->buildField(null, $filterParameters[DatagridInterface::SORT_BY]);
+                $this->getListBuilder()->buildField(type: null, fieldDescription: $filterParameters[DatagridInterface::SORT_BY]);
             }
         }
 
         // initialize the datagrid
-        $this->datagrid = $this->getDatagridBuilder()->getBaseDatagrid($this, $filterParameters);
+        $this->datagrid = $this->getDatagridBuilder()->getBaseDatagrid(admin: $this, values: $filterParameters);
 
-        $this->datagrid->getPager()->setMaxPageLinks($this->getMaxPageLinks());
+        $this->datagrid->getPager()->setMaxPageLinks(maxPageLinks: $this->getMaxPageLinks());
 
-        $mapper = new DatagridMapper($this->getDatagridBuilder(), $this->datagrid, $this);
+        $mapper = new DatagridMapper(builder: $this->getDatagridBuilder(), datagrid: $this->datagrid, admin: $this);
 
         // build the datagrid filter
-        $this->configureDatagridFilters($mapper);
+        $this->configureDatagridFilters(filter: $mapper);
 
         // ok, try to limit to add parent filter
         if ($this->isChild()) {
             $parentAssociationMapping = $this->getParentAssociationMapping();
 
-            if (null !== $parentAssociationMapping && !$mapper->has($parentAssociationMapping)) {
-                $mapper->add($parentAssociationMapping, null, [
+            if (null !== $parentAssociationMapping && !$mapper->has(key: $parentAssociationMapping)) {
+                $mapper->add(name: $parentAssociationMapping, type: null, filterOptions: [
                     'show_filter' => false,
                     'label' => false,
                     'field_type' => ModelHiddenType::class,
@@ -2203,14 +2203,14 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
                         'model_manager' => $this->getModelManager(),
                     ],
                     'operator_type' => HiddenType::class,
-                ], [
+                ], fieldDescriptionOptions: [
                     'admin_code' => $this->getParent()->getCode(),
                 ]);
             }
         }
 
         foreach ($this->getExtensions() as $extension) {
-            $extension->configureDatagridFilters($mapper);
+            $extension->configureDatagridFilters(filter: $mapper);
         }
 
         return $this->datagrid;
@@ -2228,12 +2228,12 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         $this->loaded['show'] = true;
 
         $this->show = $this->getShowBuilder()->getBaseList();
-        $mapper = new ShowMapper($this->getShowBuilder(), $this->show, $this);
+        $mapper = new ShowMapper(builder: $this->getShowBuilder(), list: $this->show, admin: $this);
 
-        $this->configureShowFields($mapper);
+        $this->configureShowFields(show: $mapper);
 
         foreach ($this->getExtensions() as $extension) {
-            $extension->configureShowFields($mapper);
+            $extension->configureShowFields(show: $mapper);
         }
 
         return $this->show;
@@ -2251,29 +2251,29 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         $this->loaded['list'] = true;
 
         $this->list = $this->getListBuilder()->getBaseList();
-        $mapper = new ListMapper($this->getListBuilder(), $this->list, $this);
+        $mapper = new ListMapper(builder: $this->getListBuilder(), list: $this->list, admin: $this);
 
-        if (\count($this->getBatchActions()) > 0 && $this->hasRequest() && !$this->getRequest()->isXmlHttpRequest()) {
-            $mapper->add(ListMapper::NAME_BATCH, ListMapper::TYPE_BATCH, [
+        if (\count(value: $this->getBatchActions()) > 0 && $this->hasRequest() && !$this->getRequest()->isXmlHttpRequest()) {
+            $mapper->add(name: ListMapper::NAME_BATCH, type: ListMapper::TYPE_BATCH, fieldDescriptionOptions: [
                 'label' => 'batch',
                 'sortable' => false,
                 'virtual_field' => true,
-                'template' => $this->getTemplateRegistry()->getTemplate('batch'),
+                'template' => $this->getTemplateRegistry()->getTemplate(name: 'batch'),
             ]);
         }
 
-        $this->configureListFields($mapper);
+        $this->configureListFields(list: $mapper);
 
         foreach ($this->getExtensions() as $extension) {
-            $extension->configureListFields($mapper);
+            $extension->configureListFields(list: $mapper);
         }
 
         if ($this->hasRequest() && $this->getRequest()->isXmlHttpRequest()) {
-            $mapper->add(ListMapper::NAME_SELECT, ListMapper::TYPE_SELECT, [
+            $mapper->add(name: ListMapper::NAME_SELECT, type: ListMapper::TYPE_SELECT, fieldDescriptionOptions: [
                 'label' => false,
                 'sortable' => false,
                 'virtual_field' => false,
-                'template' => $this->getTemplateRegistry()->getTemplate('select'),
+                'template' => $this->getTemplateRegistry()->getTemplate(name: 'select'),
             ]);
         }
 
@@ -2289,11 +2289,11 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         $this->loaded['form'] = true;
 
         $formBuilder = $this->getFormBuilder();
-        $formBuilder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event): void {
+        $formBuilder->addEventListener(eventName: FormEvents::POST_SUBMIT, listener: function (FormEvent $event): void {
             /** @phpstan-var T $data */
             $data = $event->getData();
-            $this->preValidate($data);
-        }, 100);
+            $this->preValidate(object: $data);
+        }, priority: 100);
 
         $this->form = $formBuilder->getForm();
 
@@ -2309,18 +2309,18 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
         $this->loaded['routes'] = true;
 
         $routes = new RouteCollection(
-            $this->getBaseCodeRoute(),
-            $this->getBaseRouteName(),
-            $this->getBaseRoutePattern(),
-            $this->getBaseControllerName()
+            baseCodeRoute: $this->getBaseCodeRoute(),
+            baseRouteName: $this->getBaseRouteName(),
+            baseRoutePattern: $this->getBaseRoutePattern(),
+            baseControllerName: $this->getBaseControllerName()
         );
 
-        $this->getRouteBuilder()->build($this, $routes);
+        $this->getRouteBuilder()->build(admin: $this, collection: $routes);
 
-        $this->configureRoutes($routes);
+        $this->configureRoutes(collection: $routes);
 
         foreach ($this->getExtensions() as $extension) {
-            $extension->configureRoutes($this, $routes);
+            $extension->configureRoutes(admin: $this, collection: $routes);
         }
 
         $this->routes = $routes;
@@ -2339,14 +2339,14 @@ abstract class AbstractAdmin extends AbstractTaggedAdmin implements AdminInterfa
 
         $this->loaded['tab_menu'] = true;
 
-        $menu = $this->getMenuFactory()->createItem('root');
-        $menu->setChildrenAttribute('class', 'nav navbar-nav');
-        $menu->setExtra('translation_domain', $this->getTranslationDomain());
+        $menu = $this->getMenuFactory()->createItem(name: 'root');
+        $menu->setChildrenAttribute(name: 'class', value: 'nav navbar-nav');
+        $menu->setExtra(name: 'translation_domain', value: $this->getTranslationDomain());
 
-        $this->configureTabMenu($menu, $action, $childAdmin);
+        $this->configureTabMenu(menu: $menu, action: $action, childAdmin: $childAdmin);
 
         foreach ($this->getExtensions() as $extension) {
-            $extension->configureTabMenu($this, $menu, $action, $childAdmin);
+            $extension->configureTabMenu(admin: $this, menu: $menu, action: $action, childAdmin: $childAdmin);
         }
 
         $this->menu = $menu;

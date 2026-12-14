@@ -11,7 +11,7 @@ class GraphQlAclListener
     public function onPreExecutor(ExecutorArgumentsEvent $event): void
     {
         if ($this->disableAcl) {
-            $event->setContextValue(new \ArrayObject(['disable_acl' => true]));
+            $event->setContextValue(contextValue: new \ArrayObject(array: ['disable_acl' => true]));
         }
     }
 

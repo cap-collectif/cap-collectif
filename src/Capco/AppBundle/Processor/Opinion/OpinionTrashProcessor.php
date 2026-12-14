@@ -16,12 +16,12 @@ class OpinionTrashProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
-        $opinion = $this->opinionRepository->find($json['opinionId']);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
+        $opinion = $this->opinionRepository->find(id: $json['opinionId']);
         if (!$opinion) {
-            throw new \RuntimeException('Unable to find opinion with id : ' . $json['opinionId']);
+            throw new \RuntimeException(message: 'Unable to find opinion with id : ' . $json['opinionId']);
         }
-        $this->opinionNotifier->onTrash($opinion);
+        $this->opinionNotifier->onTrash(opinion: $opinion);
 
         return true;
     }

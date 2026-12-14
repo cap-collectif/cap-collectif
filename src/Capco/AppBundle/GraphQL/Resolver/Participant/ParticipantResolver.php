@@ -20,21 +20,21 @@ class ParticipantResolver implements QueryInterface
 
     public function __invoke(Argument $args, ?\ArrayObject $context = null): ?Participant
     {
-        $token = $args->offsetGet('token');
+        $token = $args->offsetGet(offset: 'token');
 
         if (!$token) {
             return null;
         }
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($token);
-            $context?->offsetSet(self::CONTEXT_PARTICIPANT_ID, $participant->getId());
+            $participant = $this->participantHelper->getParticipantByToken(token: $token);
+            $context?->offsetSet(key: self::CONTEXT_PARTICIPANT_ID, value: $participant->getId());
 
             return $participant;
         } catch (ParticipantNotFoundException) {
             return null;
         } catch (\Exception $e) {
-            throw new UserError($e->getMessage());
+            throw new UserError(message: $e->getMessage());
         }
     }
 
@@ -45,15 +45,15 @@ class ParticipantResolver implements QueryInterface
     ): bool {
         if (
             ($context
-                && $context->offsetExists('disable_acl')
-                && true === $context->offsetGet('disable_acl'))
+                && $context->offsetExists(key: 'disable_acl')
+                && true === $context->offsetGet(key: 'disable_acl'))
             || ($viewer && ($viewer->hasBackOfficeAccess() || $viewer->isMediator()))
         ) {
             return true;
         }
 
         return $context
-            && $context->offsetExists(self::CONTEXT_PARTICIPANT_ID)
-            && $context->offsetGet(self::CONTEXT_PARTICIPANT_ID) === $participant->getId();
+            && $context->offsetExists(key: self::CONTEXT_PARTICIPANT_ID)
+            && $context->offsetGet(key: self::CONTEXT_PARTICIPANT_ID) === $participant->getId();
     }
 }

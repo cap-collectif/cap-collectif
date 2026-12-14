@@ -22,7 +22,7 @@ final class AnonymizeAccountByEmailMutationTest extends IdentityWebTestCase
     /** @dataProvider emailCasing */
     public function testAdminAnonymizesTheAccountAndSchedulesRemovalOfItsOriginalEmail(bool $differentCasing): void
     {
-        $admin = $this->account()->setRoles(['ROLE_ADMIN']);
+        $admin = $this->account()->setRoles(roles: ['ROLE_ADMIN']);
         $target = $this->account();
         $targetId = $target->getId();
         $email = $target->getEmail();
@@ -30,15 +30,15 @@ final class AnonymizeAccountByEmailMutationTest extends IdentityWebTestCase
         $neighborId = $neighbor->getId();
         $neighborEmail = $neighbor->getEmail();
         $this->em->flush();
-        $this->browser->loginUser($admin, 'main');
+        $this->browser->loginUser(user: $admin, firewallContext: 'main');
 
-        $submittedEmail = $differentCasing ? strtoupper((string) $email) : $email;
-        $payload = $this->graphql(self::MUTATION, ['input' => ['email' => $submittedEmail]])['deleteAccountByEmail'];
+        $submittedEmail = $differentCasing ? strtoupper(string: (string) $email) : $email;
+        $payload = $this->graphql(query: self::MUTATION, variables: ['input' => ['email' => $submittedEmail]])['deleteAccountByEmail'];
 
         self::assertSame(['email' => $submittedEmail, 'errorCode' => null], $payload);
-        self::assertNull($this->reload($targetId)->getEmail());
-        self::assertNotNull($this->reload($targetId)->getDeletedAccountAt());
-        self::assertSame($neighborEmail, $this->reload($neighborId)->getEmail());
+        self::assertNull($this->reload(id: $targetId)->getEmail());
+        self::assertNotNull($this->reload(id: $targetId)->getDeletedAccountAt());
+        self::assertSame($neighborEmail, $this->reload(id: $neighborId)->getEmail());
         self::assertContains(['type' => 'sendinblue', 'body' => ['method' => 'deleteUserFromSendInBlue', 'args' => ['email' => $email]]], $this->messages);
     }
 
@@ -56,29 +56,29 @@ final class AnonymizeAccountByEmailMutationTest extends IdentityWebTestCase
         $target = $this->account();
         $id = $target->getId();
         $email = $target->getEmail();
-        $this->browser->loginUser($viewer, 'main');
+        $this->browser->loginUser(user: $viewer, firewallContext: 'main');
 
-        $response = $this->graphResponse(self::MUTATION, ['input' => ['email' => $email]]);
+        $response = $this->graphResponse(query: self::MUTATION, variables: ['input' => ['email' => $email]]);
 
         self::assertSame('Access denied to this field.', $response['errors'][0]['message']);
-        self::assertSame($email, $this->reload($id)->getEmail());
-        self::assertNull($this->reload($id)->getDeletedAccountAt());
+        self::assertSame($email, $this->reload(id: $id)->getEmail());
+        self::assertNull($this->reload(id: $id)->getDeletedAccountAt());
         self::assertSame([], $this->messages);
     }
 
     public function testSuperAdminAccountCannotBeAnonymized(): void
     {
-        $admin = $this->account()->setRoles(['ROLE_ADMIN']);
-        $target = $this->account()->setRoles(['ROLE_SUPER_ADMIN']);
+        $admin = $this->account()->setRoles(roles: ['ROLE_ADMIN']);
+        $target = $this->account()->setRoles(roles: ['ROLE_SUPER_ADMIN']);
         $id = $target->getId();
         $email = $target->getEmail();
         $this->em->flush();
-        $this->browser->loginUser($admin, 'main');
+        $this->browser->loginUser(user: $admin, firewallContext: 'main');
 
-        $payload = $this->graphql(self::MUTATION, ['input' => ['email' => $email]])['deleteAccountByEmail'];
+        $payload = $this->graphql(query: self::MUTATION, variables: ['input' => ['email' => $email]])['deleteAccountByEmail'];
 
         self::assertSame('DELETION_DENIED', $payload['errorCode']);
-        self::assertSame($email, $this->reload($id)->getEmail());
+        self::assertSame($email, $this->reload(id: $id)->getEmail());
         self::assertSame([], $this->messages);
     }
 }

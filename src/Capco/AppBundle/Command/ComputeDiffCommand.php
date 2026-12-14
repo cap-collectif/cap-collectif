@@ -21,18 +21,18 @@ class ComputeDiffCommand extends Command
         private readonly OpinionModalRepository $modalRepository,
         private readonly DiffGenerator $diffGenerator
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function configure()
     {
-        $this->setName('capco:compute:diff')
-            ->setDescription('Recalculate diff')
+        $this->setName(name: 'capco:compute:diff')
+            ->setDescription(description: 'Recalculate diff')
             ->addOption(
-                'force',
-                false,
-                InputOption::VALUE_NONE,
-                'set this option to force the recompute on non empty diff'
+                name: 'force',
+                shortcut: false,
+                mode: InputOption::VALUE_NONE,
+                description: 'set this option to force the recompute on non empty diff'
             )
         ;
     }
@@ -41,12 +41,12 @@ class ComputeDiffCommand extends Command
     {
         $versions = $this->opinionVersionRepository->getAllIds();
 
-        $progress = new ProgressBar($output, \count($versions));
+        $progress = new ProgressBar(output: $output, max: \count(value: $versions));
 
         foreach ($versions as $versionId) {
-            $version = $this->opinionVersionRepository->find($versionId);
-            if ('' === $version->getDiff() || $input->getOption('force')) {
-                $this->diffGenerator->generate($version);
+            $version = $this->opinionVersionRepository->find(id: $versionId);
+            if ('' === $version->getDiff() || $input->getOption(name: 'force')) {
+                $this->diffGenerator->generate(entity: $version);
                 $this->em->flush();
             }
             $progress->advance();
@@ -54,15 +54,15 @@ class ComputeDiffCommand extends Command
         $progress->finish();
 
         $modals = $this->modalRepository->findAll();
-        $progress = new ProgressBar($output, \count($modals));
+        $progress = new ProgressBar(output: $output, max: \count(value: $modals));
         foreach ($modals as $modal) {
-            $this->diffGenerator->generate($modal);
+            $this->diffGenerator->generate(entity: $modal);
             $this->em->flush();
             $progress->advance();
         }
         $progress->finish();
 
-        $output->writeln('Computation completed');
+        $output->writeln(messages: 'Computation completed');
 
         return 0;
     }

@@ -26,7 +26,7 @@ class ProposalStatisticsNormalizer implements NormalizerInterface, SerializerAwa
 
     public function normalize($object, $format = null, array $context = [])
     {
-        return $this->normalizer->normalize($object, $format, $context);
+        return $this->normalizer->normalize(object: $object, format: $format, context: $context);
     }
 
     public function supportsNormalization($data, $format = null)

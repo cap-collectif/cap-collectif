@@ -17,14 +17,14 @@ final class Version20210913154018 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->addSql(
-            'ALTER TABLE fos_user CHANGE facebook_access_token facebook_access_token VARCHAR(511) DEFAULT NULL'
+            sql: 'ALTER TABLE fos_user CHANGE facebook_access_token facebook_access_token VARCHAR(511) DEFAULT NULL'
         );
     }
 
     public function down(Schema $schema): void
     {
         $this->addSql(
-            'ALTER TABLE fos_user CHANGE facebook_access_token facebook_access_token VARCHAR(255) CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`'
+            sql: 'ALTER TABLE fos_user CHANGE facebook_access_token facebook_access_token VARCHAR(255) CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`'
         );
     }
 }

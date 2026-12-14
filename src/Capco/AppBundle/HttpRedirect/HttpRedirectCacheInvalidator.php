@@ -18,7 +18,7 @@ class HttpRedirectCacheInvalidator
             $this->httpRedirectCache->clear();
         } catch (\Throwable $exception) {
             // Fail open: mutations should not fail when cache invalidation fails.
-            $this->logger->warning('Http redirect cache invalidation failed.', [
+            $this->logger->warning(message: 'Http redirect cache invalidation failed.', context: [
                 'exception' => $exception,
             ]);
         }

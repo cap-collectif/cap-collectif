@@ -51,7 +51,7 @@ class ProposalDistrict extends AbstractDistrict implements EntityInterface, Slug
             $this->id = null;
             foreach ($this->translations as $translation) {
                 $clonedTranslation = clone $translation;
-                $this->addTranslation($clonedTranslation);
+                $this->addTranslation(translation: $clonedTranslation);
             }
         }
     }

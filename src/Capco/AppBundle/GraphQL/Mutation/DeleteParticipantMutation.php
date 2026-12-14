@@ -29,13 +29,13 @@ class DeleteParticipantMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $participantToken = $input->offsetGet('participantToken');
+        $this->formatInput(input: $input);
+        $participantToken = $input->offsetGet(offset: 'participantToken');
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($participantToken);
+            $participant = $this->participantHelper->getParticipantByToken(token: $participantToken);
         } catch (ParticipantNotFoundException $e) {
-            throw new UserError($e->getMessage());
+            throw new UserError(message: $e->getMessage());
         }
 
         $participantId = $participant->getId();
@@ -43,26 +43,26 @@ class DeleteParticipantMutation implements MutationInterface
         $this->em->remove($participant);
         $this->em->flush();
 
-        $base64ParticipantId = GlobalId::toGlobalId('Participant', $participantId);
+        $base64ParticipantId = GlobalId::toGlobalId(type: 'Participant', id: $participantId);
 
         return ['deletedParticipantId' => $base64ParticipantId];
     }
 
     public function isGranted(string $mediatorId, string $participantToken, User $viewer): bool
     {
-        $mediator = $this->getMediator($mediatorId, $viewer);
+        $mediator = $this->getMediator(mediatorId: $mediatorId, viewer: $viewer);
 
         if ($mediator->getUser() !== $viewer) {
             return false;
         }
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($participantToken);
+            $participant = $this->participantHelper->getParticipantByToken(token: $participantToken);
         } catch (ParticipantNotFoundException $e) {
-            throw new UserError($e->getMessage());
+            throw new UserError(message: $e->getMessage());
         }
 
-        $mediatorParticipantStep = $this->mediatorParticipantStepRepository->findOneBy(['mediator' => $mediator, 'participant' => $participant]);
+        $mediatorParticipantStep = $this->mediatorParticipantStepRepository->findOneBy(criteria: ['mediator' => $mediator, 'participant' => $participant]);
 
         if (!$mediatorParticipantStep instanceof MediatorParticipantStep) {
             return false;
@@ -73,10 +73,10 @@ class DeleteParticipantMutation implements MutationInterface
 
     private function getMediator(string $mediatorId, User $viewer): Mediator
     {
-        $mediator = $this->globalIdResolver->resolve($mediatorId, $viewer);
+        $mediator = $this->globalIdResolver->resolve(uuidOrGlobalId: $mediatorId, userOrAnon: $viewer);
 
         if (!$mediator instanceof Mediator) {
-            throw new UserError("No mediator found for id {$mediatorId}");
+            throw new UserError(message: "No mediator found for id {$mediatorId}");
         }
 
         return $mediator;

@@ -22,8 +22,8 @@ class AnonymousUserProposalSmsVoteRepository extends EntityRepository
         Proposal $proposal,
         CollectStep $collectStep
     ): array {
-        $qb = $this->findByPhoneAndProposalWithinOneMinuteRangeQueryBuilder($phone, $proposal);
-        $qb->andWhere('a.collectStep = :collectStep')->setParameter('collectStep', $collectStep);
+        $qb = $this->findByPhoneAndProposalWithinOneMinuteRangeQueryBuilder(phone: $phone, proposal: $proposal);
+        $qb->andWhere('a.collectStep = :collectStep')->setParameter(key: 'collectStep', value: $collectStep);
 
         return $qb->getQuery()->getResult();
     }
@@ -33,10 +33,10 @@ class AnonymousUserProposalSmsVoteRepository extends EntityRepository
         Proposal $proposal,
         SelectionStep $selectionStep
     ): array {
-        $qb = $this->findByPhoneAndProposalWithinOneMinuteRangeQueryBuilder($phone, $proposal);
+        $qb = $this->findByPhoneAndProposalWithinOneMinuteRangeQueryBuilder(phone: $phone, proposal: $proposal);
         $qb->andWhere('a.selectionStep = :selectionStep')->setParameter(
-            'selectionStep',
-            $selectionStep
+            key: 'selectionStep',
+            value: $selectionStep
         );
 
         return $qb->getQuery()->getResult();
@@ -47,8 +47,8 @@ class AnonymousUserProposalSmsVoteRepository extends EntityRepository
         Proposal $proposal,
         CollectStep $collectStep
     ): ?AnonymousUserProposalSmsVote {
-        $qb = $this->findMostRecentSmsQueryBuilder($phone, $proposal);
-        $qb->andWhere('a.collectStep = :collectStep')->setParameter('collectStep', $collectStep);
+        $qb = $this->findMostRecentSmsQueryBuilder(phone: $phone, proposal: $proposal);
+        $qb->andWhere('a.collectStep = :collectStep')->setParameter(key: 'collectStep', value: $collectStep);
 
         return $qb->getQuery()->getResult()[0] ?? null;
     }
@@ -58,10 +58,10 @@ class AnonymousUserProposalSmsVoteRepository extends EntityRepository
         Proposal $proposal,
         SelectionStep $selectionStep
     ): ?AnonymousUserProposalSmsVote {
-        $qb = $this->findMostRecentSmsQueryBuilder($phone, $proposal);
+        $qb = $this->findMostRecentSmsQueryBuilder(phone: $phone, proposal: $proposal);
         $qb->andWhere('a.selectionStep = :selectionStep')->setParameter(
-            'selectionStep',
-            $selectionStep
+            key: 'selectionStep',
+            value: $selectionStep
         );
 
         return $qb->getQuery()->getResult()[0] ?? null;
@@ -71,10 +71,10 @@ class AnonymousUserProposalSmsVoteRepository extends EntityRepository
     {
         $status = AnonymousUserProposalSmsVote::APPROVED;
 
-        return (int) $this->createQueryBuilder('a')
-            ->select('COUNT(a.id)')
-            ->where('a.status = :status')
-            ->setParameter('status', $status)
+        return (int) $this->createQueryBuilder(alias: 'a')
+            ->select(select: 'COUNT(a.id)')
+            ->where(predicates: 'a.status = :status')
+            ->setParameter(key: 'status', value: $status)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -84,28 +84,28 @@ class AnonymousUserProposalSmsVoteRepository extends EntityRepository
         string $phone,
         Proposal $proposal
     ): QueryBuilder {
-        $fromDate = (new \DateTime())->modify('-1 minute')->format('Y-m-d H:i:s');
-        $toDate = (new \DateTime())->format('Y-m-d H:i:s');
+        $fromDate = (new \DateTime())->modify(modifier: '-1 minute')->format(format: 'Y-m-d H:i:s');
+        $toDate = (new \DateTime())->format(format: 'Y-m-d H:i:s');
 
-        return $this->createQueryBuilder('a')
+        return $this->createQueryBuilder(alias: 'a')
             ->andWhere('a.phone = :phone')
             ->andWhere('a.proposal = :proposal')
             ->andWhere('a.createdAt BETWEEN :fromDate AND :toDate')
-            ->setParameter('phone', $phone)
-            ->setParameter('proposal', $proposal)
-            ->setParameter('fromDate', $fromDate)
-            ->setParameter('toDate', $toDate)
+            ->setParameter(key: 'phone', value: $phone)
+            ->setParameter(key: 'proposal', value: $proposal)
+            ->setParameter(key: 'fromDate', value: $fromDate)
+            ->setParameter(key: 'toDate', value: $toDate)
         ;
     }
 
     private function findMostRecentSmsQueryBuilder(string $phone, Proposal $proposal): QueryBuilder
     {
-        return $this->createQueryBuilder('a')
-            ->where('a.phone = :phone')
+        return $this->createQueryBuilder(alias: 'a')
+            ->where(predicates: 'a.phone = :phone')
             ->andWhere('a.proposal = :proposal')
-            ->orderBy('a.createdAt', 'DESC')
-            ->setParameter('phone', $phone)
-            ->setParameter('proposal', $proposal)
+            ->orderBy(sort: 'a.createdAt', order: 'DESC')
+            ->setParameter(key: 'phone', value: $phone)
+            ->setParameter(key: 'proposal', value: $proposal)
         ;
     }
 }

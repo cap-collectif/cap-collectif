@@ -63,34 +63,47 @@ class OpinionAdminExportController extends AbstractController
             throw $this->createAccessDeniedException();
         }
         // Like Sonata, the file follows the filter of the list.
-        $search = $request->query->get('search');
-        $search = \is_string($search) && '' !== trim($search) ? $search : null;
+        $search = $request->query->get(key: 'search');
+        $search = \is_string(value: $search) && '' !== trim(string: $search) ? $search : null;
 
-        $this->actionLogger->logExport($viewer, 'des propositions');
+        $this->actionLogger->logExport(user: $viewer, description: 'des propositions');
 
-        $response = new StreamedResponse(function () use ($viewer, $search): void {
-            $output = fopen('php://output', 'w');
+        $response = new StreamedResponse(callback: function () use ($viewer, $search): void {
+            $output = fopen(filename: 'php://output', mode: 'w');
             if (false === $output) {
-                throw new \RuntimeException('Could not open the CSV output stream.');
+                throw new \RuntimeException(message: 'Could not open the CSV output stream.');
             }
 
             // Sonata translated each field name as a label: only "title" has a translation.
+            $transform = fn (string $field) => $this->translator->trans(id: $field, parameters: [], domain: 'CapcoAppBundle');
+
+            $mappedValues = [];
+
+            foreach (self::FIELDS as $key => $field2) {
+                $mappedValues[$key] = $transform(field: $field2);
+            }
+
             fputcsv(
-                $output,
-                array_map(fn (string $field) => $this->translator->trans($field, [], 'CapcoAppBundle'), self::FIELDS),
-                self::CSV_DELIMITER
+                stream: $output,
+                fields: $mappedValues,
+                separator: self::CSV_DELIMITER
             );
 
             $propertyAccessor = PropertyAccess::createPropertyAccessor();
             $count = 0;
-            foreach ($this->opinionRepository->iterateAdmin($viewer, $search) as $opinion) {
+            foreach ($this->opinionRepository->iterateAdmin(viewer: $viewer, search: $search) as $opinion) {
+                $transform = fn (string $field) => self::formatValue(value: $propertyAccessor->getValue(objectOrArray: $opinion, propertyPath: $field));
+
+                $mappedValues2 = [];
+
+                foreach (self::FIELDS as $key => $field2) {
+                    $mappedValues2[$key] = $transform(field: $field2);
+                }
+
                 fputcsv(
-                    $output,
-                    array_map(
-                        fn (string $field) => self::formatValue($propertyAccessor->getValue($opinion, $field)),
-                        self::FIELDS
-                    ),
-                    self::CSV_DELIMITER
+                    stream: $output,
+                    fields: $mappedValues2,
+                    separator: self::CSV_DELIMITER
                 );
 
                 // Keep memory usage flat on large lists
@@ -99,15 +112,15 @@ class OpinionAdminExportController extends AbstractController
                 }
             }
 
-            fclose($output);
+            fclose(stream: $output);
         });
 
-        $response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
+        $response->headers->set(key: 'Content-Type', values: 'text/csv; charset=UTF-8');
         $response->headers->set(
-            'Content-Disposition',
-            HeaderUtils::makeDisposition(
-                HeaderUtils::DISPOSITION_ATTACHMENT,
-                sprintf('export_opinion_%s.csv', (new \DateTime())->format('Y_m_d_H_i_s'))
+            key: 'Content-Disposition',
+            values: HeaderUtils::makeDisposition(
+                disposition: HeaderUtils::DISPOSITION_ATTACHMENT,
+                filename: sprintf('export_opinion_%s.csv', (new \DateTime())->format(format: 'Y_m_d_H_i_s'))
             )
         );
 
@@ -120,9 +133,9 @@ class OpinionAdminExportController extends AbstractController
     private static function formatValue(mixed $value): bool|float|int|string|null
     {
         if ($value instanceof \DateTimeInterface) {
-            return $value->format('r');
+            return $value->format(format: 'r');
         }
 
-        return \is_scalar($value) || null === $value ? $value : null;
+        return \is_scalar(value: $value) || null === $value ? $value : null;
     }
 }

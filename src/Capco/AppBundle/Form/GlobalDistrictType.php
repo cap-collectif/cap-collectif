@@ -13,20 +13,20 @@ class GlobalDistrictType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->add('translations', TranslationCollectionType::class, [
+        $builder->add(child: 'translations', type: TranslationCollectionType::class, options: [
             'fields' => ['id', 'name', 'locale', 'titleOnMap', 'description'],
         ]);
-        $builder->add('displayedOnMap', CheckboxType::class);
-        $builder->add('geojson', TextType::class);
-        $builder->add('border', BorderStyleType::class, ['required' => false]);
-        $builder->add('background', BackgroundStyleType::class, ['required' => false]);
-        $builder->add('cover');
-        $builder->addEventSubscriber(new CleanDistrictFieldSubscriber());
+        $builder->add(child: 'displayedOnMap', type: CheckboxType::class);
+        $builder->add(child: 'geojson', type: TextType::class);
+        $builder->add(child: 'border', type: BorderStyleType::class, options: ['required' => false]);
+        $builder->add(child: 'background', type: BackgroundStyleType::class, options: ['required' => false]);
+        $builder->add(child: 'cover');
+        $builder->addEventSubscriber(subscriber: new CleanDistrictFieldSubscriber());
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => GlobalDistrict::class,
         ]);

@@ -30,25 +30,25 @@ class RequirementsController extends Controller
      */
     public function indexAction(Request $request, string $stepId, string $contributionId): Response
     {
-        $step = $this->globalIdResolver->resolve($stepId, $this->getUser());
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $this->getUser());
 
         if (!$step instanceof AbstractStep) {
-            return $this->redirectToRoute('app_homepage');
+            return $this->redirectToRoute(route: 'app_homepage');
         }
 
         if ($step->isClosed()) {
             $this->addFlash(
-                'danger',
-                $this->translator->trans('step.closed.error', [], 'CapcoAppBundle')
+                type: 'danger',
+                message: $this->translator->trans(id: 'step.closed.error', parameters: [], domain: 'CapcoAppBundle')
             );
 
-            return $this->redirectToRoute('app_homepage');
+            return $this->redirectToRoute(route: 'app_homepage');
         }
 
-        $participantToken = $request->cookies->get(ParticipationCookieManager::PARTICIPANT_COOKIE);
+        $participantToken = $request->cookies->get(key: ParticipationCookieManager::PARTICIPANT_COOKIE);
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($participantToken);
+            $participant = $this->participantHelper->getParticipantByToken(token: $participantToken);
         } catch (ParticipantNotFoundException) {
             $participant = null;
         }
@@ -56,18 +56,18 @@ class RequirementsController extends Controller
         $user = $this->getUser();
 
         if (!$user && !$participantToken) {
-            return $this->render('@CapcoApp/Requirements/index.html.twig', ['stepId' => $stepId, 'contributionId' => $contributionId]);
+            return $this->render(view: '@CapcoApp/Requirements/index.html.twig', parameters: ['stepId' => $stepId, 'contributionId' => $contributionId]);
         }
 
         $contributor = $user ?? $participant;
 
-        $contribution = $this->globalIdResolver->resolve($contributionId, $contributor);
-        if (!$this->contributionValidator->canContributeAgain($step, $contributor, $contribution)) {
-            $url = $this->stepUrlResolver->__invoke($step) . '?toast={"variant":"danger","message":"participant-already-contributed-title"} ';
+        $contribution = $this->globalIdResolver->resolve(uuidOrGlobalId: $contributionId, userOrAnon: $contributor);
+        if (!$this->contributionValidator->canContributeAgain(step: $step, contributor: $contributor, contribution: $contribution)) {
+            $url = $this->stepUrlResolver->__invoke(step: $step) . '?toast={"variant":"danger","message":"participant-already-contributed-title"} ';
 
-            return $this->redirect($url);
+            return $this->redirect(url: $url);
         }
 
-        return $this->render('@CapcoApp/Requirements/index.html.twig', ['stepId' => $stepId, 'contributionId' => $contributionId]);
+        return $this->render(view: '@CapcoApp/Requirements/index.html.twig', parameters: ['stepId' => $stepId, 'contributionId' => $contributionId]);
     }
 }

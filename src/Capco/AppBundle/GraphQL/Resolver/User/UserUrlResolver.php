@@ -20,9 +20,9 @@ class UserUrlResolver implements QueryInterface
         }
 
         return $this->router->generate(
-            'capco_user_profile_show_all',
-            ['slug' => $user->getSlug()],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            name: 'capco_user_profile_show_all',
+            parameters: ['slug' => $user->getSlug()],
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 
@@ -33,9 +33,9 @@ class UserUrlResolver implements QueryInterface
         }
 
         return $this->router->generate(
-            'capco_user_profile_show_all',
-            ['slug' => $slug],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            name: 'capco_user_profile_show_all',
+            parameters: ['slug' => $slug],
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

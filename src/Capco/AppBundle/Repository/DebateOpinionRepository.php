@@ -17,23 +17,23 @@ class DebateOpinionRepository extends EntityRepository
 {
     public function getByDebate(Debate $debate, int $limit, int $offset): Paginator
     {
-        $qb = $this->createQueryBuilder('o')
+        $qb = $this->createQueryBuilder(alias: 'o')
             ->andWhere('o.debate = :debate')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
         ;
 
-        $qb->setFirstResult($offset);
-        $qb->setMaxResults($limit);
+        $qb->setFirstResult(firstResult: $offset);
+        $qb->setMaxResults(maxResults: $limit);
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countByDebate(Debate $debate): int
     {
-        $qb = $this->createQueryBuilder('o')
-            ->select('COUNT(o)')
+        $qb = $this->createQueryBuilder(alias: 'o')
+            ->select(select: 'COUNT(o)')
             ->andWhere('o.debate = :debate')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
         ;
 
         return (int) $qb->getQuery()->getSingleScalarResult();

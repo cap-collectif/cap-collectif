@@ -15,33 +15,33 @@ class CreateAnalyticsTestIndexCommand extends Command
         string $name,
         private readonly IndexBuilder $indexManager
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function configure(): void
     {
-        $this->setName('capco:es:create-analytics-test-index')->setDescription(
-            'Create the Elasticsearch analytics test index.'
+        $this->setName(name: 'capco:es:create-analytics-test-index')->setDescription(
+            description: 'Create the Elasticsearch analytics test index.'
         );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        $output->writeln(['Creating analytics_test index...']);
-        $mapping = Yaml::parse(file_get_contents(__DIR__ . '/config/mapping.yaml'));
-        $index = $this->indexManager->getClient()->getIndex('analytics_test');
+        $output->writeln(messages: ['Creating analytics_test index...']);
+        $mapping = Yaml::parse(input: file_get_contents(filename: __DIR__ . '/config/mapping.yaml'));
+        $index = $this->indexManager->getClient()->getIndex(name: 'analytics_test');
         if ($index->exists()) {
-            throw new \RuntimeException(sprintf('Index %s is already created, something is wrong.', $index->getName()));
+            throw new \RuntimeException(message: sprintf('Index %s is already created, something is wrong.', $index->getName()));
         }
-        $index->create($mapping);
-        $output->writeln(['Index created. Indexing documents...']);
+        $index->create(args: $mapping);
+        $output->writeln(messages: ['Index created. Indexing documents...']);
         $logs = json_decode(
-            file_get_contents(__DIR__ . '/config/logs.json'),
-            true,
-            512,
-            \JSON_THROW_ON_ERROR
+            json: file_get_contents(filename: __DIR__ . '/config/logs.json'),
+            associative: true,
+            depth: 512,
+            flags: \JSON_THROW_ON_ERROR
         );
-        $progressBar = new ProgressBar($output, \count($logs));
+        $progressBar = new ProgressBar(output: $output, max: \count(value: $logs));
         $params = [];
         $progressBar->start();
         foreach ($logs as $log) {
@@ -50,14 +50,14 @@ class CreateAnalyticsTestIndexCommand extends Command
             $progressBar->advance();
         }
 
-        $bulkRequest = $this->indexManager->getClient()->bulk($params);
+        $bulkRequest = $this->indexManager->getClient()->bulk(params: $params);
         if ($bulkRequest->getError()) {
-            $output->writeln(['An error occured when indexing documents.']);
+            $output->writeln(messages: ['An error occured when indexing documents.']);
 
             return 1;
         }
         $progressBar->finish();
-        $output->writeln([\PHP_EOL . 'Documents are indexed.']);
+        $output->writeln(messages: [\PHP_EOL . 'Documents are indexed.']);
 
         return 0;
     }

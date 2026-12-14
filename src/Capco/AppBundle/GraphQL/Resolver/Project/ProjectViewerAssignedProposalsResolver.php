@@ -21,9 +21,9 @@ class ProjectViewerAssignedProposalsResolver implements QueryInterface
 
     public function __invoke(Project $project, Arg $args, $viewer): ConnectionInterface
     {
-        $this->preventNullableViewer($viewer);
+        $this->preventNullableViewer(viewer: $viewer);
 
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $args,
             $viewer,
             $project
@@ -31,58 +31,58 @@ class ProjectViewerAssignedProposalsResolver implements QueryInterface
             $filters = [];
             $state = null;
 
-            if ($args->offsetExists('district')) {
-                $filters['district'] = $args->offsetGet('district');
+            if ($args->offsetExists(offset: 'district')) {
+                $filters['district'] = $args->offsetGet(offset: 'district');
             }
-            if ($args->offsetExists('analysts') && null !== $args->offsetGet('analysts')) {
+            if ($args->offsetExists(offset: 'analysts') && null !== $args->offsetGet(offset: 'analysts')) {
                 $analysts = [];
-                foreach ($args->offsetGet('analysts') as $analyst) {
-                    $analysts[] = GlobalIdResolver::getDecodedId($analyst)['id'];
+                foreach ($args->offsetGet(offset: 'analysts') as $analyst) {
+                    $analysts[] = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $analyst)['id'];
                 }
                 $filters['analysts'] = $analysts;
             }
-            if ($args->offsetExists('supervisor') && null !== $args->offsetGet('supervisor')) {
+            if ($args->offsetExists(offset: 'supervisor') && null !== $args->offsetGet(offset: 'supervisor')) {
                 $filters['supervisor'] = GlobalIdResolver::getDecodedId(
-                    $args->offsetGet('supervisor')
+                    uuidOrGlobalId: $args->offsetGet(offset: 'supervisor')
                 )['id'];
             }
             if (
-                $args->offsetExists('decisionMaker')
-                && null !== $args->offsetGet('decisionMaker')
+                $args->offsetExists(offset: 'decisionMaker')
+                && null !== $args->offsetGet(offset: 'decisionMaker')
             ) {
                 $filters['decisionMaker'] = GlobalIdResolver::getDecodedId(
-                    $args->offsetGet('decisionMaker')
+                    uuidOrGlobalId: $args->offsetGet(offset: 'decisionMaker')
                 )['id'];
             }
-            if ($args->offsetExists('category')) {
-                $filters['category'] = $args->offsetGet('category');
+            if ($args->offsetExists(offset: 'category')) {
+                $filters['category'] = $args->offsetGet(offset: 'category');
             }
-            if ($args->offsetExists('state')) {
-                $state = $args->offsetGet('state');
+            if ($args->offsetExists(offset: 'state')) {
+                $state = $args->offsetGet(offset: 'state');
             }
-            if ($args->offsetExists('theme')) {
-                $filters['theme'] = $args->offsetGet('theme');
+            if ($args->offsetExists(offset: 'theme')) {
+                $filters['theme'] = $args->offsetGet(offset: 'theme');
             }
-            if ($args->offsetExists('term')) {
-                $filters['term'] = $args->offsetGet('term');
+            if ($args->offsetExists(offset: 'term')) {
+                $filters['term'] = $args->offsetGet(offset: 'term');
             }
             [$direction, $field] = [
-                $args->offsetGet('orderBy')['direction'],
-                $args->offsetGet('orderBy')['field'],
+                $args->offsetGet(offset: 'orderBy')['direction'],
+                $args->offsetGet(offset: 'orderBy')['field'],
             ];
-            $order = ProposalSearch::findOrderFromFieldAndDirection($field, $direction);
+            $order = ProposalSearch::findOrderFromFieldAndDirection(field: $field, direction: $direction);
 
             return $this->proposalSearch->searchProposalAssignedToViewer(
-                $project->getId(),
-                $viewer->getId(),
-                $filters,
-                $order,
-                $state,
-                $limit,
-                $cursor
+                projectId: $project->getId(),
+                viewerId: $viewer->getId(),
+                providedFilters: $filters,
+                order: $order,
+                state: $state,
+                limit: $limit,
+                cursor: $cursor
             );
         });
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 }

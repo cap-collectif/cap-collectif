@@ -19,21 +19,21 @@ class ReferenceEventListener
         $uow = $args->getEntityManager()->getUnitOfWork();
 
         foreach ($uow->getScheduledEntityInsertions() as $entityInsertion) {
-            $classMetaData = $om->getClassMetadata($entityInsertion::class);
+            $classMetaData = $om->getClassMetadata(className: $entityInsertion::class);
 
-            if (!$this->hasTrait($classMetaData->getReflectionClass())) {
+            if (!$this->hasTrait(reflectionClass: $classMetaData->getReflectionClass())) {
                 continue;
             }
 
             if ($entityInsertion instanceof Proposal && $entityInsertion->getReference()) {
-                $this->synchronizeProposalFormReference($om, $entityInsertion);
+                $this->synchronizeProposalFormReference(om: $om, proposal: $entityInsertion);
 
                 continue;
             }
 
             // Explicit references are used by fixtures and must not be replaced.
             if (!$entityInsertion->getReference()) {
-                $this->updateReferenceIsNecessary($om, $entityInsertion);
+                $this->updateReferenceIsNecessary(om: $om, entity: $entityInsertion);
             }
         }
     }
@@ -43,8 +43,8 @@ class ReferenceEventListener
         $proposalForm = $proposal->getProposalForm();
         $reference = $proposal->getReference();
 
-        if ($om->getUnitOfWork()->isScheduledForInsert($proposalForm)) {
-            $proposalForm->synchronizeLastProposalReference($reference);
+        if ($om->getUnitOfWork()->isScheduledForInsert(entity: $proposalForm)) {
+            $proposalForm->synchronizeLastProposalReference(reference: $reference);
 
             return;
         }
@@ -64,34 +64,34 @@ class ReferenceEventListener
 
             $nextReference = $proposalFormRep->allocateNextProposalReference($proposalForm->getId());
             if (null === $nextReference) {
-                if (!$om->getUnitOfWork()->isScheduledForInsert($proposalForm)) {
-                    throw new \LogicException('Cannot allocate a proposal reference for an unknown proposal form.');
+                if (!$om->getUnitOfWork()->isScheduledForInsert(entity: $proposalForm)) {
+                    throw new \LogicException(message: 'Cannot allocate a proposal reference for an unknown proposal form.');
                 }
 
                 $nextReference = $proposalForm->allocateNextProposalReference();
             }
 
-            $entity->setReference($nextReference);
+            $entity->setReference(reference: $nextReference);
 
             return;
         }
 
         $lastEntity = $om
             ->getRepository($entity::class)
-            ->findOneBy([], ['reference' => 'DESC'])
+            ->findOneBy(criteria: [], orderBy: ['reference' => 'DESC'])
         ;
 
         if ($entity instanceof ProposalForm) {
             if (!empty($this->lastProposalFormsReferences)) {
-                $entity->setReference(end($this->lastProposalFormsReferences) + 1);
+                $entity->setReference(reference: end(array: $this->lastProposalFormsReferences) + 1);
                 $this->lastProposalFormsReferences[] = $entity->getReference();
 
                 return;
             }
             if (null === $lastEntity) {
-                $entity->setReference(1);
+                $entity->setReference(reference: 1);
             } else {
-                $entity->setReference($lastEntity->getReference() + 1);
+                $entity->setReference(reference: $lastEntity->getReference() + 1);
             }
 
             $this->lastProposalFormsReferences[] = $entity->getReference();
@@ -108,7 +108,7 @@ class ReferenceEventListener
 
     private function hasTrait(\ReflectionClass $reflectionClass): bool
     {
-        if (\in_array(self::REFERENCE_TRAIT, $reflectionClass->getTraitNames(), true)) {
+        if (\in_array(needle: self::REFERENCE_TRAIT, haystack: $reflectionClass->getTraitNames(), strict: true)) {
             return true;
         }
 

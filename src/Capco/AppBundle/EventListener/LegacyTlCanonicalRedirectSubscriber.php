@@ -32,39 +32,39 @@ class LegacyTlCanonicalRedirectSubscriber implements EventSubscriberInterface
             return;
         }
 
-        if (!$this->toggleManager->isActive(Manager::multilangue)) {
+        if (!$this->toggleManager->isActive(name: Manager::multilangue)) {
             return;
         }
 
         $request = $event->getRequest();
-        if (!\in_array($request->getMethod(), [Request::METHOD_GET, Request::METHOD_HEAD], true)) {
+        if (!\in_array(needle: $request->getMethod(), haystack: [Request::METHOD_GET, Request::METHOD_HEAD], strict: true)) {
             return;
         }
 
-        $queryLocale = $request->query->get('tl');
-        if (!\is_string($queryLocale) || '' === $queryLocale) {
+        $queryLocale = $request->query->get(key: 'tl');
+        if (!\is_string(value: $queryLocale) || '' === $queryLocale) {
             return;
         }
 
-        if ($this->isTechnicalRequest($request)) {
+        if ($this->isTechnicalRequest(request: $request)) {
             return;
         }
 
-        if ($this->isSonataAdminRequest($request)) {
+        if ($this->isSonataAdminRequest(request: $request)) {
             return;
         }
 
-        $resolvedLocale = $this->localeRepository->getValidCode($queryLocale);
+        $resolvedLocale = $this->localeRepository->getValidCode(userLocaleCode: $queryLocale);
         $targetPath = $this->localizedPathResolver->getCanonicalPathForLocale(
-            $request->getPathInfo(),
-            $resolvedLocale
+            path: $request->getPathInfo(),
+            localeCode: $resolvedLocale
         );
 
         $targetQuery = $request->query->all();
         unset($targetQuery['tl']);
 
         $targetUri = $request->getBaseUrl() . $targetPath;
-        $queryString = http_build_query($targetQuery);
+        $queryString = http_build_query(data: $targetQuery);
         if ('' !== $queryString) {
             $targetUri .= '?' . $queryString;
         }
@@ -72,7 +72,7 @@ class LegacyTlCanonicalRedirectSubscriber implements EventSubscriberInterface
         $currentUriWithoutTl = $request->getBaseUrl() . $request->getPathInfo();
         $currentQuery = $request->query->all();
         unset($currentQuery['tl']);
-        $currentQueryString = http_build_query($currentQuery);
+        $currentQueryString = http_build_query(data: $currentQuery);
         if ('' !== $currentQueryString) {
             $currentUriWithoutTl .= '?' . $currentQueryString;
         }
@@ -81,50 +81,50 @@ class LegacyTlCanonicalRedirectSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $event->setResponse(new RedirectResponse($targetUri));
+        $event->setResponse(response: new RedirectResponse(url: $targetUri));
     }
 
     private function isSonataAdminRequest(Request $request): bool
     {
-        $route = $request->attributes->get('_route');
-        if (\is_string($route)) {
-            if (str_starts_with($route, '_sonata') || str_starts_with($route, 'admin_') || str_starts_with($route, 'capco_admin')) {
+        $route = $request->attributes->get(key: '_route');
+        if (\is_string(value: $route)) {
+            if (str_starts_with(haystack: $route, needle: '_sonata') || str_starts_with(haystack: $route, needle: 'admin_') || str_starts_with(haystack: $route, needle: 'capco_admin')) {
                 return true;
             }
         }
 
         $pathInfo = $request->getPathInfo();
-        if (str_starts_with($pathInfo, '/admin')) {
+        if (str_starts_with(haystack: $pathInfo, needle: '/admin')) {
             return true;
         }
 
-        return $request->query->has('_sonata_admin') || $request->query->has('_sonata_name');
+        return $request->query->has(key: '_sonata_admin') || $request->query->has(key: '_sonata_name');
     }
 
     private function isTechnicalRequest(Request $request): bool
     {
         $pathInfo = $request->getPathInfo();
         foreach (['/api', '/graphql', '/graphiql', '/login', '/_wdt', '/_profiler'] as $excludedPrefix) {
-            if (str_starts_with($pathInfo, $excludedPrefix)) {
+            if (str_starts_with(haystack: $pathInfo, needle: $excludedPrefix)) {
                 return true;
             }
         }
 
-        $route = $request->attributes->get('_route');
-        if (!\is_string($route)) {
+        $route = $request->attributes->get(key: '_route');
+        if (!\is_string(value: $route)) {
             return false;
         }
 
         foreach (['capco_api_', 'capco_graph', 'hwi_', 'fos_user'] as $excludedRoutePrefix) {
-            if (str_starts_with($route, $excludedRoutePrefix)) {
+            if (str_starts_with(haystack: $route, needle: $excludedRoutePrefix)) {
                 return true;
             }
         }
 
         return \in_array(
-            $route,
-            ['facebook_login', 'google_login', 'openid_login', 'franceconnect_login'],
-            true
+            needle: $route,
+            haystack: ['facebook_login', 'google_login', 'openid_login', 'franceconnect_login'],
+            strict: true
         );
     }
 }

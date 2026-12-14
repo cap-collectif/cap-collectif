@@ -43,21 +43,21 @@ class RevokeAnalystsToProposalsMutation implements MutationInterface
 
     public function __invoke(Arg $input, $viewer): array
     {
-        $this->formatInput($input);
-        $this->preventNullableViewer($viewer);
+        $this->formatInput(input: $input);
+        $this->preventNullableViewer(viewer: $viewer);
 
-        $proposalIds = $input->offsetGet('proposalIds');
-        $analystIds = $input->offsetGet('analystIds');
-        $proposals = $this->globalIdResolver->resolveTypeByIds($proposalIds, $viewer, 'Proposal');
+        $proposalIds = $input->offsetGet(offset: 'proposalIds');
+        $analystIds = $input->offsetGet(offset: 'analystIds');
+        $proposals = $this->globalIdResolver->resolveTypeByIds(uuidOrGlobalIds: $proposalIds, userOrAnon: $viewer, type: 'Proposal');
         if (null === $proposals) {
             throw new UserError(message: 'Access denied to this field.');
         }
-        $connection = $this->builder->connectionFromArray($proposals, $input);
-        $connection->setTotalCount(\count($proposals));
+        $connection = $this->builder->connectionFromArray(array: $proposals, args: $input);
+        $connection->setTotalCount(totalCount: \count(value: $proposals));
 
         $analysts
-            = $analystIds && \count($analystIds) > 0
-                ? $this->globalIdResolver->resolveTypeByIds($analystIds, $viewer, 'User')
+            = $analystIds && \count(value: $analystIds) > 0
+                ? $this->globalIdResolver->resolveTypeByIds(uuidOrGlobalIds: $analystIds, userOrAnon: $viewer, type: 'User')
                 : [];
         if (null === $analysts) {
             throw new UserError(message: 'Access denied to this field.');
@@ -71,49 +71,49 @@ class RevokeAnalystsToProposalsMutation implements MutationInterface
                 )
             ) {
                 return $this->buildPayload(
-                    $connection,
-                    $viewer,
-                    ProposalAssignmentErrorCode::ACCESS_DENIED_TO_ASSIGN_ANALYST
+                    proposalConnexion: $connection,
+                    viewer: $viewer,
+                    errorMessage: ProposalAssignmentErrorCode::ACCESS_DENIED_TO_ASSIGN_ANALYST
                 );
             }
         }
 
         // Check if viewer is not analyst in proposal list
         if (
-            $this->isViewerAnalystOfProposals($proposals, $viewer)
+            $this->isViewerAnalystOfProposals(proposals: $proposals, viewer: $viewer)
             && !($viewer->isAdmin() || $viewer->isSuperAdmin())
-            && \in_array(GlobalId::toGlobalId('User', $viewer->getId()), $analystIds, true)
+            && \in_array(needle: GlobalId::toGlobalId(type: 'User', id: $viewer->getId()), haystack: $analystIds, strict: true)
         ) {
             return $this->buildPayload(
-                $connection,
-                $viewer,
-                ProposalAssignmentErrorCode::CANT_REVOKE_YOURSELF
+                proposalConnexion: $connection,
+                viewer: $viewer,
+                errorMessage: ProposalAssignmentErrorCode::CANT_REVOKE_YOURSELF
             );
         }
 
-        if ($this->someProposalsGotProposalAnalysis($proposals, $analysts) && !$viewer->isAdmin()) {
-            $connection = $this->builder->connectionFromArray($proposals, $input);
-            $connection->setTotalCount(\count($proposals));
+        if ($this->someProposalsGotProposalAnalysis(proposals: $proposals, analyzers: $analysts) && !$viewer->isAdmin()) {
+            $connection = $this->builder->connectionFromArray(array: $proposals, args: $input);
+            $connection->setTotalCount(totalCount: \count(value: $proposals));
 
             return $this->buildPayload(
-                $connection,
-                $viewer,
-                ProposalAssignmentErrorCode::IN_PROGRESS_ANALYSIS_REVOKE_ANALYST_DENIED
+                proposalConnexion: $connection,
+                viewer: $viewer,
+                errorMessage: ProposalAssignmentErrorCode::IN_PROGRESS_ANALYSIS_REVOKE_ANALYST_DENIED
             );
         }
 
         if (empty($analysts)) {
             try {
-                $this->revokeAllAnalystsFromProposals($proposals, $viewer);
-                $connection = $this->builder->connectionFromArray($proposals, $input);
-                $connection->setTotalCount(\count($proposals));
+                $this->revokeAllAnalystsFromProposals(proposals: $proposals, viewer: $viewer);
+                $connection = $this->builder->connectionFromArray(array: $proposals, args: $input);
+                $connection->setTotalCount(totalCount: \count(value: $proposals));
 
-                return $this->buildPayload($connection, $viewer);
+                return $this->buildPayload(proposalConnexion: $connection, viewer: $viewer);
             } catch (\Exception $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
             }
         } else {
-            $this->revokeAnalystsFromProposalsAndAnalysts($proposals, $analysts, $viewer);
+            $this->revokeAnalystsFromProposalsAndAnalysts(proposals: $proposals, analysts: $analysts, viewer: $viewer);
         }
 
         foreach ($analysts as $analyst) {
@@ -125,21 +125,21 @@ class RevokeAnalystsToProposalsMutation implements MutationInterface
                 $message['proposals'][] = $proposal->getId();
             }
             $this->publisher->publish(
-                CapcoAppBundleMessagesTypes::PROPOSAL_REVOKE,
-                new Message(json_encode($message))
+                messageType: CapcoAppBundleMessagesTypes::PROPOSAL_REVOKE,
+                message: new Message(body: json_encode(value: $message))
             );
         }
 
-        $connection = $this->builder->connectionFromArray($proposals, $input);
-        $connection->setTotalCount(\count($proposals));
+        $connection = $this->builder->connectionFromArray(array: $proposals, args: $input);
+        $connection->setTotalCount(totalCount: \count(value: $proposals));
 
-        return $this->buildPayload($connection, $viewer);
+        return $this->buildPayload(proposalConnexion: $connection, viewer: $viewer);
     }
 
     private function isViewerAnalystOfProposals(array $proposals, User $viewer): bool
     {
         return \count(
-            $this->proposalAnalystRepository->findBy([
+            value: $this->proposalAnalystRepository->findBy(criteria: [
                 'proposal' => $proposals,
                 'analyst' => $viewer,
             ])
@@ -153,7 +153,7 @@ class RevokeAnalystsToProposalsMutation implements MutationInterface
             $params['updatedBy'] = $analyzers;
         }
 
-        return \count($this->proposalAnalysisRepository->findBy($params)) > 0;
+        return \count(value: $this->proposalAnalysisRepository->findBy(criteria: $params)) > 0;
     }
 
     private function revokeAllAnalystsFromProposals(array $proposals, User $viewer): void
@@ -178,12 +178,12 @@ class RevokeAnalystsToProposalsMutation implements MutationInterface
         /** @var Proposal $proposal */
         foreach ($proposals as $proposal) {
             foreach ($analysts as $analyst) {
-                $proposal->removeAnalyst($analyst);
+                $proposal->removeAnalyst(analyst: $analyst);
                 if ($viewer->isAdmin() && $proposal->getAnalyses()->count() > 0) {
                     /** @var ProposalAnalysis $proposalAnalysis */
                     foreach ($proposal->getAnalyses() as $proposalAnalysis) {
                         if ($analyst === $proposalAnalysis->getUpdatedBy()) {
-                            $proposal->removeProposalAnalysis($proposalAnalysis);
+                            $proposal->removeProposalAnalysis(proposalAnalysis: $proposalAnalysis);
                         }
                     }
                 }

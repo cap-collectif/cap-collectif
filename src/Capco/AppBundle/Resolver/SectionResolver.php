@@ -9,6 +9,6 @@ class SectionResolver extends PositionableResolver
 {
     public function __construct(SectionRepository $repository, Manager $toggleManager)
     {
-        parent::__construct($repository, $toggleManager);
+        parent::__construct(repository: $repository, toggleManager: $toggleManager);
     }
 }

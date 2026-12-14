@@ -31,7 +31,7 @@ class IdentificationCodeListCSVGeneratorSpec extends ObjectBehavior
             ->getCodes()
             ->shouldBeCalledOnce()
             ->willReturn(
-                new ArrayCollection([$codeA->getWrappedObject(), $codeB->getWrappedObject()])
+                new ArrayCollection(elements: [$codeA->getWrappedObject(), $codeB->getWrappedObject()])
             )
         ;
         $codeA

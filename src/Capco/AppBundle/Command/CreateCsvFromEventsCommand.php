@@ -71,7 +71,7 @@ class CreateCsvFromEventsCommand extends BaseExportCommand
         ExportUtils $exportUtils,
         Manager $manager
     ) {
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
         $listener->disableAcl();
         $this->connectionTraversor = $connectionTraversor;
         $this->executor = $executor;
@@ -84,13 +84,13 @@ class CreateCsvFromEventsCommand extends BaseExportCommand
     {
         parent::configure();
         $this->configureSnapshot();
-        $this->setName('capco:export:events')->setDescription('Create csv file from event data');
+        $this->setName(name: 'capco:export:events')->setDescription(description: 'Create csv file from event data');
         $this->addOption(
-            'delimiter',
-            'd',
-            InputOption::VALUE_OPTIONAL,
-            'Delimiter used in csv',
-            ';'
+            name: 'delimiter',
+            shortcut: 'd',
+            mode: InputOption::VALUE_OPTIONAL,
+            description: 'Delimiter used in csv',
+            default: ';'
         );
     }
 
@@ -111,24 +111,24 @@ class CreateCsvFromEventsCommand extends BaseExportCommand
 
         if (!isset($data['data'])) {
             $this->logger->error('GraphQL Query Error: ' . $data['error']);
-            $this->logger->info('GraphQL query: ' . json_encode($data));
+            $this->logger->info('GraphQL query: ' . json_encode(value: $data));
         }
-        $this->writer = WriterFactory::create(Type::CSV, $input->getOption('delimiter'));
-        $this->writer->openToFile(sprintf('%s/public/export/%s', $this->projectRootDir, $fileName));
-        $this->writer->addRow(WriterEntityFactory::createRowFromArray(self::EVENTS_HEADERS));
+        $this->writer = WriterFactory::create(writerType: Type::CSV, delimiter: $input->getOption(name: 'delimiter'));
+        $this->writer->openToFile(outputFilePath: sprintf('%s/public/export/%s', $this->projectRootDir, $fileName));
+        $this->writer->addRow(row: WriterEntityFactory::createRowFromArray(cellValues: self::EVENTS_HEADERS));
         $writer = $this->writer;
 
-        $totalCount = Arr::path($data, 'data.events.totalCount');
-        $progress = new ProgressBar($output, (int) $totalCount);
+        $totalCount = Arr::path(array: $data, path: 'data.events.totalCount');
+        $progress = new ProgressBar(output: $output, max: (int) $totalCount);
 
         $this->connectionTraversor->traverse(
             $data,
             'events',
             function ($edge) use ($writer, $progress) {
                 $event = $edge['node'];
-                $this->handleAddressFormat($event);
+                $this->handleAddressFormat(event: $event);
                 $writer->addRow(
-                    WriterEntityFactory::createRowFromArray([
+                    row: WriterEntityFactory::createRowFromArray(cellValues: [
                         $event['_id'],
                         $event['id'],
                         $event['title'],
@@ -158,14 +158,14 @@ class CreateCsvFromEventsCommand extends BaseExportCommand
                 );
                 $progress->advance();
             },
-            fn ($pageInfo) => $this->getEventsGraphQLQuery($pageInfo['endCursor'])
+            fn ($pageInfo) => $this->getEventsGraphQLQuery(userCursor: $pageInfo['endCursor'])
         );
         $writer->close();
 
         $progress->finish();
-        $output->writeln('The export file "' . $fileName . '" has been created.');
+        $output->writeln(messages: 'The export file "' . $fileName . '" has been created.');
 
-        $this->executeSnapshot($input, $output, $fileName);
+        $this->executeSnapshot(input: $input, output: $output, id: $fileName);
 
         return 0;
     }
@@ -233,14 +233,14 @@ class CreateCsvFromEventsCommand extends BaseExportCommand
     {
         $googleMapsAddress = null;
         if ($event['googleMapsAddress']) {
-            $googleMapsAddress = GoogleMapsAddress::fromApi($event['googleMapsAddress']['json']);
+            $googleMapsAddress = GoogleMapsAddress::fromApi(response: $event['googleMapsAddress']['json']);
         }
 
         if (null === $googleMapsAddress) {
             return;
         }
 
-        $this->mapGoogleMapAddressOnEvent($event, $googleMapsAddress);
+        $this->mapGoogleMapAddressOnEvent(event: $event, address: $googleMapsAddress);
     }
 
     private function mapGoogleMapAddressOnEvent(array &$event, GoogleMapsAddress $address): void
@@ -265,13 +265,13 @@ class CreateCsvFromEventsCommand extends BaseExportCommand
                 $event['address'] .= $route;
             }
         }
-        if (\array_key_exists('postal_code', $decomposed)) {
+        if (\array_key_exists(key: 'postal_code', array: $decomposed)) {
             $event['zipCode'] = $decomposed['postal_code'];
         }
-        if (\array_key_exists('locality', $decomposed)) {
+        if (\array_key_exists(key: 'locality', array: $decomposed)) {
             $event['city'] = $decomposed['locality'];
         }
-        if (\array_key_exists('country', $decomposed)) {
+        if (\array_key_exists(key: 'country', array: $decomposed)) {
             $event['country'] = $decomposed['country'];
         }
     }

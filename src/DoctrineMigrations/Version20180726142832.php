@@ -11,13 +11,13 @@ final class Version20180726142832 extends AbstractMigration
 {
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE opinion DROP validated');
-        $this->addSql('ALTER TABLE source DROP validated');
-        $this->addSql('ALTER TABLE argument DROP validated');
+        $this->addSql(sql: 'ALTER TABLE opinion DROP validated');
+        $this->addSql(sql: 'ALTER TABLE source DROP validated');
+        $this->addSql(sql: 'ALTER TABLE argument DROP validated');
         $this->addSql(
-            'ALTER TABLE opinion_version DROP validated, CHANGE updated_at updated_at DATETIME DEFAULT NULL'
+            sql: 'ALTER TABLE opinion_version DROP validated, CHANGE updated_at updated_at DATETIME DEFAULT NULL'
         );
-        $this->addSql('ALTER TABLE comment DROP validated');
+        $this->addSql(sql: 'ALTER TABLE comment DROP validated');
     }
 
     public function down(Schema $schema): void {}

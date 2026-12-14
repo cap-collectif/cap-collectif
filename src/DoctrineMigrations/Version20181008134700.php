@@ -23,13 +23,13 @@ final class Version20181008134700 extends AbstractMigration
         ];
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         foreach ($colorsToChange as $oldColor => $newColor) {
             $this->addSql(
-                'UPDATE question_choice SET color = "'
+                sql: 'UPDATE question_choice SET color = "'
                     . $newColor
                     . '" WHERE color = "'
                     . $oldColor
@@ -42,10 +42,10 @@ final class Version20181008134700 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE fos_user DROP reset_password_token');
+        $this->addSql(sql: 'ALTER TABLE fos_user DROP reset_password_token');
     }
 }

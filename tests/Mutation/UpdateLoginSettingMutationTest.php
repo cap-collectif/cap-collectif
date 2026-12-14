@@ -27,8 +27,8 @@ class UpdateLoginSettingMutationTest extends TestCase
     public function testInvalidatesEveryEnabledLocaleWhenOnlyThePublishingStateChanges(): void
     {
         $siteParameter = (new SiteParameter())
-            ->setCategory(UpdateLoginSettingMutation::CATEGORY)
-            ->setIsEnabled(true)
+            ->setCategory(category: UpdateLoginSettingMutation::CATEGORY)
+            ->setIsEnabled(isEnabled: true)
         ;
 
         $repository = $this->createMock(SiteParameterRepository::class);
@@ -53,14 +53,14 @@ class UpdateLoginSettingMutationTest extends TestCase
         ;
 
         $mutation = new UpdateLoginSettingMutation(
-            $repository,
-            $localeRepository,
-            $entityManager,
-            $updateSiteParameterMutation,
-            $this->createMock(Manager::class)
+            repository: $repository,
+            localeRepository: $localeRepository,
+            entityManager: $entityManager,
+            updateSiteParameterMutation: $updateSiteParameterMutation,
+            toggleManager: $this->createMock(Manager::class)
         );
 
-        $payload = $mutation(new Argument(['input' => [
+        $payload = $mutation(input: new Argument(rawArguments: ['input' => [
             'id' => 'login-setting-id',
             'isEnabled' => false,
             'translations' => [],

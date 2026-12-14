@@ -24,11 +24,11 @@ final class ExportUtils
 
     public function parseCellValue($value)
     {
-        if (!\is_array($value)) {
-            if (\is_bool($value)) {
+        if (!\is_array(value: $value)) {
+            if (\is_bool(value: $value)) {
                 return true === $value ? 'Yes' : 'No';
             }
-            if ($this->snapshot && \DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $value)) {
+            if ($this->snapshot && \DateTimeImmutable::createFromFormat(format: 'Y-m-d H:i:s', datetime: $value)) {
                 return self::SNAPSHOT_DATETIME_PLACEHOLDER;
             }
 

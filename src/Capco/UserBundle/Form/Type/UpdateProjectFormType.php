@@ -27,55 +27,55 @@ class UpdateProjectFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('title', PurifiedTextType::class, [
+            ->add(child: 'title', type: PurifiedTextType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'strip_tags' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('authors', EntityType::class, [
+            ->add(child: 'authors', type: EntityType::class, options: [
                 'class' => ProjectAuthor::class,
                 'multiple' => true,
                 'choice_label' => 'id',
             ])
-            ->add('projectType', EntityType::class, [
+            ->add(child: 'projectType', type: EntityType::class, options: [
                 'required' => false,
                 'class' => ProjectType::class,
             ])
-            ->add('isExternal')
-            ->add('externalLink', UrlType::class, [
+            ->add(child: 'isExternal')
+            ->add(child: 'externalLink', type: UrlType::class, options: [
                 'constraints' => [new CheckExternalLink(), new NotBlank()],
             ])
-            ->add('externalParticipantsCount', NumberType::class, [])
-            ->add('externalContributionsCount', NumberType::class, [])
-            ->add('externalVotesCount', NumberType::class, [])
-            ->add('publishedAt', DateTimeType::class, [
+            ->add(child: 'externalParticipantsCount', type: NumberType::class, options: [])
+            ->add(child: 'externalContributionsCount', type: NumberType::class, options: [])
+            ->add(child: 'externalVotesCount', type: NumberType::class, options: [])
+            ->add(child: 'publishedAt', type: DateTimeType::class, options: [
                 'required' => true,
                 'widget' => 'single_text',
             ])
-            ->add('themes', EntityType::class, [
+            ->add(child: 'themes', type: EntityType::class, options: [
                 'class' => Theme::class,
                 'multiple' => true,
                 'choice_label' => 'id',
             ])
-            ->add('cover', EntityType::class, [
+            ->add(child: 'cover', type: EntityType::class, options: [
                 'required' => false,
                 'class' => Media::class,
             ])
-            ->add('stepDisplayType', ChoiceType::class, [
+            ->add(child: 'stepDisplayType', type: ChoiceType::class, options: [
                 'choices' => StepDisplayType::getAvailableTypes(),
                 'preferred_choices' => StepDisplayType::NUMBERED_LIST,
                 'empty_data' => StepDisplayType::NUMBERED_LIST,
                 'required' => false,
             ])
-            ->add('video', TextType::class, [
+            ->add(child: 'video', type: TextType::class, options: [
                 'required' => false,
             ])
-            ->add('locale', EntityType::class, [
+            ->add(child: 'locale', type: EntityType::class, options: [
                 'required' => false,
                 'class' => Locale::class,
             ])
-            ->add('address', PurifiedTextType::class, [
+            ->add(child: 'address', type: PurifiedTextType::class, options: [
                 'required' => false,
                 'strip_tags' => true,
                 'purify_html' => true,
@@ -86,6 +86,6 @@ class UpdateProjectFormType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults(['data_class' => Project::class, 'csrf_protection' => false]);
+        $resolver->setDefaults(defaults: ['data_class' => Project::class, 'csrf_protection' => false]);
     }
 }

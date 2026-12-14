@@ -21,28 +21,28 @@ class OrangeSmsProvider implements SmsProviderInterface
 
     public function sendVerificationSms(string $phone): ?string
     {
-        $response = $this->orangeClient->sendVerificationCode($phone);
+        $response = $this->orangeClient->sendVerificationCode(phone: $phone);
         $statusCode = $response['statusCode'];
         $data = $response['data'];
 
         switch ($statusCode) {
             case 200:
-                $this->saveToRedis($phone, $data['requestId']);
+                $this->saveToRedis(phone: $phone, requestId: $data['requestId']);
 
                 return null;  // Success
 
             case 400:
-                $this->logger->error('400 - Returned if one of the required parameters is not specified or does not have the proper format. ' . $phone);
+                $this->logger->error(message: '400 - Returned if one of the required parameters is not specified or does not have the proper format. ' . $phone);
 
                 return SendSMSErrorCode::INVALID_NUMBER;
 
             case 401:
-                $this->logger->error('401 - Returned if the token is invalid or inactive. ' . $phone);
+                $this->logger->error(message: '401 - Returned if the token is invalid or inactive. ' . $phone);
 
                 return SendSMSErrorCode::SERVER_ERROR;
 
             case 429:
-                $this->logger->error('429 - Returned if the max amount of SMS/EMAIL per hour and MSISDN/Email is reached. ' . $phone);
+                $this->logger->error(message: '429 - Returned if the max amount of SMS/EMAIL per hour and MSISDN/Email is reached. ' . $phone);
 
                 return SendSMSErrorCode::RETRY_LIMIT_REACHED;
 
@@ -50,7 +50,7 @@ class OrangeSmsProvider implements SmsProviderInterface
                 return SendSMSErrorCode::SERVER_ERROR;
 
             default:
-                $this->logger->error("Received unexpected HTTP status code: {$statusCode}. {$phone}");
+                $this->logger->error(message: "Received unexpected HTTP status code: {$statusCode}. {$phone}");
 
                 return SendSMSErrorCode::SERVER_ERROR;
         }
@@ -58,15 +58,15 @@ class OrangeSmsProvider implements SmsProviderInterface
 
     public function verifySms(string $phone, string $code): ?string
     {
-        $requestId = $this->getFromRedis($phone);
+        $requestId = $this->getFromRedis(phone: $phone);
 
         if (!$requestId) {
-            $this->logger->error("No requestId found for phone: {$phone}");
+            $this->logger->error(message: "No requestId found for phone: {$phone}");
 
             return VerifySMSErrorCode::CODE_EXPIRED;
         }
 
-        $response = $this->orangeClient->checkVerificationCode($requestId, $code);
+        $response = $this->orangeClient->checkVerificationCode(requestId: $requestId, code: $code);
         $statusCode = $response['statusCode'];
         $data = $response['data'];
 
@@ -80,32 +80,32 @@ class OrangeSmsProvider implements SmsProviderInterface
                 return null;
 
             case 400:
-                $this->logger->error('Orange SMS API - 400 - Returned if one of the required parameters is not specified or does not have the proper format. ' . $phone);
+                $this->logger->error(message: 'Orange SMS API - 400 - Returned if one of the required parameters is not specified or does not have the proper format. ' . $phone);
 
                 return VerifySMSErrorCode::SERVER_ERROR;
 
             case 401:
-                $this->logger->error('Orange SMS API - 401 - Returned if the token is invalid or inactive. ' . $phone);
+                $this->logger->error(message: 'Orange SMS API - 401 - Returned if the token is invalid or inactive. ' . $phone);
 
                 return VerifySMSErrorCode::CODE_EXPIRED;
 
             case 404:
-                $this->logger->error('Orange SMS API - 404 - Returned if the requestId was not found. ' . $phone);
+                $this->logger->error(message: 'Orange SMS API - 404 - Returned if the requestId was not found. ' . $phone);
 
                 return VerifySMSErrorCode::CODE_EXPIRED;
 
             case 429:
-                $this->logger->error('Orange SMS API - 429 - Maximum validation attempts reached (3 attempts maximum). ' . $phone);
+                $this->logger->error(message: 'Orange SMS API - 429 - Maximum validation attempts reached (3 attempts maximum). ' . $phone);
 
                 return VerifySMSErrorCode::RETRY_LIMIT_REACHED;
 
             case 500:
-                $this->logger->error('Orange SMS API - 500 - Orange Verify API Server Error. ' . $phone);
+                $this->logger->error(message: 'Orange SMS API - 500 - Orange Verify API Server Error. ' . $phone);
 
                 return VerifySMSErrorCode::SERVER_ERROR;
 
             default:
-                $this->logger->error("Received unexpected HTTP status code: {$statusCode}. {$phone}");
+                $this->logger->error(message: "Received unexpected HTTP status code: {$statusCode}. {$phone}");
 
                 return VerifySMSErrorCode::SERVER_ERROR;
         }
@@ -113,15 +113,15 @@ class OrangeSmsProvider implements SmsProviderInterface
 
     public function saveToRedis(string $phone, string $requestId): void
     {
-        $redisKey = self::REDIS_KEY_SMS_VERIFICATION . hash('sha256', $phone);
+        $redisKey = self::REDIS_KEY_SMS_VERIFICATION . hash(algo: 'sha256', data: $phone);
         $result = $this->redis->setex($redisKey, $this->redisExpirationTime, $requestId);
         if (!$result) {
-            $this->logger->error("Failed to set Redis key: {$redisKey}");
+            $this->logger->error(message: "Failed to set Redis key: {$redisKey}");
         }
     }
 
     public function getFromRedis(string $phone): ?string
     {
-        return $this->redis->get(self::REDIS_KEY_SMS_VERIFICATION . hash('sha256', $phone));
+        return $this->redis->get(self::REDIS_KEY_SMS_VERIFICATION . hash(algo: 'sha256', data: $phone));
     }
 }

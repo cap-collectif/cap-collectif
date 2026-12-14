@@ -78,30 +78,30 @@ class UpdateOtherStepMutationTest extends TestCase
         );
 
         $this->expectException(GraphQLException::class);
-        $mutation($this->argument(true), $viewer);
+        $mutation(input: $this->argument(enabled: true), viewer: $viewer);
     }
 
     public function testDisabledAssociationDoesNotCallHubApiGreen(): void
     {
-        $scenario = $this->createAssociationScenario(false, false);
-        $payload = ($scenario['mutation'])($this->argument(false), $scenario['viewer']);
+        $scenario = $this->createAssociationScenario(previousEnabled: false, enabled: false);
+        $payload = ($scenario['mutation'])(input: $this->argument(enabled: false), viewer: $scenario['viewer']);
 
         self::assertSame($scenario['step'], $payload['step']);
     }
 
     public function testUnchangedMetadataDoesNotCallHubApiGreen(): void
     {
-        $scenario = $this->createAssociationScenario(true, true);
-        $payload = ($scenario['mutation'])($this->argument(true), $scenario['viewer']);
+        $scenario = $this->createAssociationScenario(previousEnabled: true, enabled: true);
+        $payload = ($scenario['mutation'])(input: $this->argument(enabled: true), viewer: $scenario['viewer']);
 
         self::assertSame($scenario['step'], $payload['step']);
     }
 
     public function testEnablingAssociationCallsHubApiGreen(): void
     {
-        $scenario = $this->createAssociationScenario(false, true, true);
+        $scenario = $this->createAssociationScenario(previousEnabled: false, enabled: true, associateHub: true);
 
-        $payload = ($scenario['mutation'])($this->argument(true), $scenario['viewer']);
+        $payload = ($scenario['mutation'])(input: $this->argument(enabled: true), viewer: $scenario['viewer']);
 
         self::assertSame($scenario['step'], $payload['step']);
     }
@@ -153,7 +153,7 @@ class UpdateOtherStepMutationTest extends TestCase
             ->method('associateFolder')
             ->with($step, $metadata, 'project-url')
             ->willReturnCallback(static function (): void {
-                throw new \RuntimeException('folder "T0603151600" is already associated with AIOT "0003013833"', 409);
+                throw new \RuntimeException(message: 'folder "T0603151600" is already associated with AIOT "0003013833"', code: 409);
             })
         ;
 
@@ -171,11 +171,11 @@ class UpdateOtherStepMutationTest extends TestCase
             hubApiGreenClient: $hubApiGreenClient,
             toggleManager: $toggleManager,
             projectUrlResolver: $projectUrlResolver,
-            hubDocumentsStepGuard: $this->protectedProjectGuard($project)
+            hubDocumentsStepGuard: $this->protectedProjectGuard(project: $project)
         );
 
         try {
-            $mutation($this->argument(true), $viewer);
+            $mutation(input: $this->argument(enabled: true), viewer: $viewer);
             self::fail('Expected a GraphQL exception.');
         } catch (GraphQLException $exception) {
             self::assertSame(
@@ -270,7 +270,7 @@ class UpdateOtherStepMutationTest extends TestCase
 
     private function argument(bool $enabled): Argument
     {
-        return new Argument([
+        return new Argument(rawArguments: [
             'input' => [
                 'stepId' => 'step-id',
                 'operationType' => 'EDIT',
@@ -305,16 +305,16 @@ class UpdateOtherStepMutationTest extends TestCase
         ?StepAccessResolver $stepAccessResolver = null
     ): UpdateOtherStepMutation {
         return new UpdateOtherStepMutation(
-            $globalIdResolver ?? $this->createMock(GlobalIdResolver::class),
-            $entityManager ?? $this->createMock(EntityManagerInterface::class),
-            $formFactory ?? $this->createMock(FormFactoryInterface::class),
-            $logger ?? $this->createMock(LoggerInterface::class),
-            $actionLogger ?? $this->createMock(ActionLogger::class),
-            $hubApiGreenClient ?? $this->createMock(HubApiGreenClient::class),
-            $toggleManager ?? $this->createMock(Manager::class),
-            $projectUrlResolver ?? $this->createMock(ProjectUrlResolver::class),
-            $hubDocumentsStepGuard ?? $this->createMock(HubDocumentsStepGuard::class),
-            $stepAccessResolver ?? $this->createMock(StepAccessResolver::class)
+            globalIdResolver: $globalIdResolver ?? $this->createMock(GlobalIdResolver::class),
+            em: $entityManager ?? $this->createMock(EntityManagerInterface::class),
+            formFactory: $formFactory ?? $this->createMock(FormFactoryInterface::class),
+            logger: $logger ?? $this->createMock(LoggerInterface::class),
+            actionLogger: $actionLogger ?? $this->createMock(ActionLogger::class),
+            hubApiGreenClient: $hubApiGreenClient ?? $this->createMock(HubApiGreenClient::class),
+            toggleManager: $toggleManager ?? $this->createMock(Manager::class),
+            projectUrlResolver: $projectUrlResolver ?? $this->createMock(ProjectUrlResolver::class),
+            hubDocumentsStepGuard: $hubDocumentsStepGuard ?? $this->createMock(HubDocumentsStepGuard::class),
+            stepAccessResolver: $stepAccessResolver ?? $this->createMock(StepAccessResolver::class)
         );
     }
 }

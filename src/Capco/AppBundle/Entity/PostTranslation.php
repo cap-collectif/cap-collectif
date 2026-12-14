@@ -56,6 +56,6 @@ class PostTranslation implements EntityInterface, TranslationInterface
 
     public function getBody(): ?string
     {
-        return html_entity_decode((string) $this->body, \ENT_QUOTES, 'UTF-8');
+        return html_entity_decode(string: (string) $this->body, flags: \ENT_QUOTES, encoding: 'UTF-8');
     }
 }

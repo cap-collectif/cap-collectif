@@ -23,17 +23,17 @@ class UpdateFooterColorMutation implements MutationInterface
     /** @return array{siteColor?: SiteColor, errorCode?: string} */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $color = $this->repository->find($input->offsetGet('id'));
+        $this->formatInput(input: $input);
+        $color = $this->repository->find(id: $input->offsetGet(offset: 'id'));
 
         if (!$color instanceof SiteColor || 'pages.footer' !== $color->getCategory()) {
             return ['errorCode' => self::SITE_COLOR_NOT_FOUND];
         }
 
-        $color->setValue($input->offsetGet('value'));
-        $color->setIsEnabled($input->offsetGet('isEnabled'));
+        $color->setValue(value: $input->offsetGet(offset: 'value'));
+        $color->setIsEnabled(isEnabled: $input->offsetGet(offset: 'isEnabled'));
         $this->entityManager->flush();
-        $this->entityManager->getConfiguration()->getResultCacheImpl()->delete(SiteColorRepository::getValuesIfEnabledCacheKey());
+        $this->entityManager->getConfiguration()->getResultCacheImpl()->delete(id: SiteColorRepository::getValuesIfEnabledCacheKey());
 
         return ['siteColor' => $color];
     }

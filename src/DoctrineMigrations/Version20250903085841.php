@@ -19,7 +19,7 @@ final class Version20250903085841 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql("DELETE requirement FROM requirement JOIN step s ON s.id = requirement.step_id AND requirement.type = 'CONSENT_PRIVACY_POLICY' WHERE s.step_type NOT IN ('selection', 'collect', 'questionnaire')");
+        $this->addSql(sql: "DELETE requirement FROM requirement JOIN step s ON s.id = requirement.step_id AND requirement.type = 'CONSENT_PRIVACY_POLICY' WHERE s.step_type NOT IN ('selection', 'collect', 'questionnaire')");
     }
 
     public function down(Schema $schema): void {}

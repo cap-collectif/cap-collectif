@@ -28,7 +28,7 @@ class PostComment extends Comment implements ExportableContributionInterface
     public function setPost(Post $post): self
     {
         $this->post = $post;
-        $post->addComment($this);
+        $post->addComment(comment: $this);
 
         return $this;
     }
@@ -55,7 +55,7 @@ class PostComment extends Comment implements ExportableContributionInterface
 
     public function setRelatedObject($object)
     {
-        return $this->setPost($object);
+        return $this->setPost(post: $object);
     }
 
     public static function getElasticsearchSerializationGroups(): array

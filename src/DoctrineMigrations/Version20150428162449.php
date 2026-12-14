@@ -18,22 +18,22 @@ class Version20150428162449 extends AbstractMigration
     public function postUp(Schema $schema): void
     {
         // create menu active item color
-        $prevColor = $this->connection->fetchOne('SELECT value from site_color where keyname= ?', [
+        $prevColor = $this->connection->fetchOne(query: 'SELECT value from site_color where keyname= ?', params: [
             'color.main_menu.text_active',
         ]);
 
         $this->connection->update(
-            'site_color',
-            ['title' => 'Libellés du menu actif'],
-            ['keyname' => 'color.main_menu.text_active']
+            table: 'site_color',
+            data: ['title' => 'Libellés du menu actif'],
+            criteria: ['keyname' => 'color.main_menu.text_active']
         );
         $this->connection->update(
-            'site_color',
-            ['title' => 'Fond des éléments de menu au survol et actif'],
-            ['keyname' => 'color.main_menu.bg_active']
+            table: 'site_color',
+            data: ['title' => 'Fond des éléments de menu au survol et actif'],
+            criteria: ['keyname' => 'color.main_menu.bg_active']
         );
 
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
         $newColor = [
             'keyname' => 'color.main_menu.text_hover',
             'title' => 'Libellés du menu au survol',
@@ -44,7 +44,7 @@ class Version20150428162449 extends AbstractMigration
             'is_enabled' => 1,
         ];
 
-        $this->connection->insert('site_color', $newColor);
+        $this->connection->insert(table: 'site_color', data: $newColor);
     }
 
     public function down(Schema $schema): void
@@ -55,18 +55,18 @@ class Version20150428162449 extends AbstractMigration
     public function postDown(Schema $schema): void
     {
         $this->connection->update(
-            'site_color',
-            ['title' => 'Libellés du menu au survol et actif'],
-            ['keyname' => 'color.main_menu.text_active']
+            table: 'site_color',
+            data: ['title' => 'Libellés du menu au survol et actif'],
+            criteria: ['keyname' => 'color.main_menu.text_active']
         );
 
         $this->connection->update(
-            'site_color',
-            ['title' => 'Fond des éléments de menu actif'],
-            ['keyname' => 'color.main_menu.bg_active']
+            table: 'site_color',
+            data: ['title' => 'Fond des éléments de menu actif'],
+            criteria: ['keyname' => 'color.main_menu.bg_active']
         );
 
         // delete footer title color
-        $this->connection->delete('site_color', ['keyname' => 'color.main_menu.text_hover']);
+        $this->connection->delete(table: 'site_color', criteria: ['keyname' => 'color.main_menu.text_hover']);
     }
 }

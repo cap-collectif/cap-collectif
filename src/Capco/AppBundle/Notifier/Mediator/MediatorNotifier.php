@@ -22,27 +22,27 @@ class MediatorNotifier extends BaseNotifier
         LocaleResolver $localeResolver,
         private readonly StepUrlResolver $stepUrlResolver
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function onMediatorAddNewParticipant(Mediator $mediator, Participant $participant): void
     {
         $this->mailer->createAndSendMessage(
-            MediatorPubParticipateMessage::class,
-            $mediator,
-            [
+            type: MediatorPubParticipateMessage::class,
+            element: $mediator,
+            params: [
                 'baseUrl' => $this->getBaseUrl(),
                 'siteName' => $this->getSiteName(),
-                'participationUrl' => $this->stepUrlResolver->__invoke($mediator->getStep()),
-                'projectName' => $this->getMediatorProjectName($mediator),
+                'participationUrl' => $this->stepUrlResolver->__invoke(step: $mediator->getStep()),
+                'projectName' => $this->getMediatorProjectName(mediator: $mediator),
             ],
-            $participant
+            recipient: $participant
         );
     }
 
     protected function getBaseUrl(): string
     {
-        return $this->router->generate('app_homepage', [], UrlGeneratorInterface::ABSOLUTE_URL);
+        return $this->router->generate(name: 'app_homepage', parameters: [], referenceType: UrlGeneratorInterface::ABSOLUTE_URL);
     }
 
     private function getMediatorProjectName(Mediator $mediator): string

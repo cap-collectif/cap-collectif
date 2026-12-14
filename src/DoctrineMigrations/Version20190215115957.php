@@ -15,8 +15,8 @@ class Version20190215115957 extends AbstractMigration
 
     public function postUp(Schema $schema): void
     {
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
-        $this->connection->insert('site_parameter', [
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
+        $this->connection->insert(table: 'site_parameter', data: [
             'keyname' => 'homepage.jumbotron.share_button',
             'value' => 0,
             'position' => 120,

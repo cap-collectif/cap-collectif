@@ -20,22 +20,22 @@ class AuthorTypeResolver implements QueryInterface
         $currentSchemaName = $this->typeResolver->getCurrentSchemaName();
 
         if ($node instanceof Organization) {
-            return $this->typeResolver->resolve('InternalOrganization');
+            return $this->typeResolver->resolve(alias: 'InternalOrganization');
         }
         if ($node instanceof Participant) {
-            return $this->typeResolver->resolve('InternalParticipant');
+            return $this->typeResolver->resolve(alias: 'InternalParticipant');
         }
         if ($node instanceof User) {
             if ('public' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PublicUser');
+                return $this->typeResolver->resolve(alias: 'PublicUser');
             }
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewUser');
+                return $this->typeResolver->resolve(alias: 'PreviewUser');
             }
 
-            return $this->typeResolver->resolve('InternalUser');
+            return $this->typeResolver->resolve(alias: 'InternalUser');
         }
 
-        throw new UserError('Could not resolve type of Author.');
+        throw new UserError(message: 'Could not resolve type of Author.');
     }
 }

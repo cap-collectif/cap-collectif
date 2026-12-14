@@ -17,22 +17,22 @@ class ProposalStepPaperVoteCounterRepository extends EntityRepository
 {
     public function countVotesByProject(Project $project): int
     {
-        $qb = $this->createByProjectQueryBuilder($project)->select('SUM(pspvc.totalCount)');
+        $qb = $this->createByProjectQueryBuilder(project: $project)->select(select: 'SUM(pspvc.totalCount)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     public function countPointsByProject(Project $project): int
     {
-        $qb = $this->createByProjectQueryBuilder($project)->select('SUM(pspvc.totalPointsCount)');
+        $qb = $this->createByProjectQueryBuilder(project: $project)->select(select: 'SUM(pspvc.totalPointsCount)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     public function countAll(): int
     {
-        return $this->createQueryBuilder('pspvc')
-            ->select('SUM(pspvc.totalCount)')
+        return $this->createQueryBuilder(alias: 'pspvc')
+            ->select(select: 'SUM(pspvc.totalCount)')
             ->getQuery()
             ->getSingleScalarResult() ?? 0
         ;
@@ -40,12 +40,12 @@ class ProposalStepPaperVoteCounterRepository extends EntityRepository
 
     private function createByProjectQueryBuilder(Project $project): QueryBuilder
     {
-        return $this->createQueryBuilder('pspvc')
-            ->leftJoin('pspvc.step', 'step')
-            ->leftJoin('step.projectAbstractStep', 'pas')
-            ->leftJoin('pas.project', 'project')
+        return $this->createQueryBuilder(alias: 'pspvc')
+            ->leftJoin(join: 'pspvc.step', alias: 'step')
+            ->leftJoin(join: 'step.projectAbstractStep', alias: 'pas')
+            ->leftJoin(join: 'pas.project', alias: 'project')
             ->andWhere('pas.project = :project')
-            ->setParameter('project', $project)
+            ->setParameter(key: 'project', value: $project)
         ;
     }
 }

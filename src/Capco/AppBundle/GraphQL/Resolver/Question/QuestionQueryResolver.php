@@ -15,6 +15,6 @@ class QuestionQueryResolver implements QueryInterface
 
     public function __invoke(Argument $args): AbstractQuestion
     {
-        return $this->abstractQuestionRepository->find($args['id']);
+        return $this->abstractQuestionRepository->find(id: $args['id']);
     }
 }

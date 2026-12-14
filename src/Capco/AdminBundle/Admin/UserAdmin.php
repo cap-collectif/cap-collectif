@@ -12,7 +12,7 @@ class UserAdmin extends CapcoAdmin
 
     public function __construct(string $code, string $class, string $baseControllerName)
     {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     public function getBatchActions(): array
@@ -35,49 +35,49 @@ class UserAdmin extends CapcoAdmin
 
     protected function configure(): void
     {
-        $this->setTemplate('list', '@CapcoAdmin/User/list.html.twig');
+        $this->setTemplate(name: 'list', template: '@CapcoAdmin/User/list.html.twig');
     }
 
     protected function configureListFields(ListMapper $list): void
     {
         // $this->setTemplate(
         $list
-            ->addIdentifier('username', null, [
+            ->addIdentifier(name: 'username', type: null, fieldDescriptionOptions: [
                 'label' => 'global.fullname',
                 'template' => '@CapcoAdmin/User/username_list_field.html.twig',
             ])
-            ->add('email')
-            ->add('roles', null, [
+            ->add(name: 'email')
+            ->add(name: 'roles', type: null, fieldDescriptionOptions: [
                 'label' => 'global.role',
                 'template' => '@CapcoAdmin/User/roles_list_field.html.twig',
             ])
-            ->add('enabled')
-            ->add('isEmailConfirmed', null, [
+            ->add(name: 'enabled')
+            ->add(name: 'isEmailConfirmed', type: null, fieldDescriptionOptions: [
                 'label' => 'confirmed-by-email',
                 'template' => '@CapcoAdmin/User/email_confirmed_list_field.html.twig',
             ])
-            ->add('locked', null, ['editable' => true])
-            ->add('createdAt', null, ['label' => 'global.creation'])
-            ->add('deletedAccountAt', null, ['label' => 'admin.fields.proposal.deleted_at'])
+            ->add(name: 'locked', type: null, fieldDescriptionOptions: ['editable' => true])
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: ['label' => 'global.creation'])
+            ->add(name: 'deletedAccountAt', type: null, fieldDescriptionOptions: ['label' => 'admin.fields.proposal.deleted_at'])
         ;
     }
 
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('id')
-            ->add('username')
-            ->add('email')
-            ->add('confirmationToken')
-            ->add('locked')
-            ->add('phone', null, ['translation_domain' => 'CapcoAppBundle'])
+            ->add(name: 'id')
+            ->add(name: 'username')
+            ->add(name: 'email')
+            ->add(name: 'confirmationToken')
+            ->add(name: 'locked')
+            ->add(name: 'phone', type: null, filterOptions: ['translation_domain' => 'CapcoAppBundle'])
         ;
     }
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->add('exportLegacyUsers', 'export_legacy_users');
+        $collection->add(name: 'exportLegacyUsers', pattern: 'export_legacy_users');
 
-        $collection->clearExcept(['batch', 'list', 'edit', 'export', 'exportLegacyUsers']);
+        $collection->clearExcept(routeList: ['batch', 'list', 'edit', 'export', 'exportLegacyUsers']);
     }
 }

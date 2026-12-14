@@ -30,7 +30,7 @@ class ElasticsearchRabbitMQListener implements EventSubscriberInterface
     public function orderByPriority(\ArrayObject $arrayObject): array
     {
         $array = $arrayObject->getArrayCopy();
-        usort($array, static function (array $a, array $b) {
+        usort(array: $array, callback: static function (array $a, array $b) {
             $aPriority = $a['priority'];
             $bPriority = $b['priority'];
 
@@ -44,15 +44,15 @@ class ElasticsearchRabbitMQListener implements EventSubscriberInterface
     {
         if (!empty($this->messageStack)) {
             $this->logger->info(
-                '[elastic_search_rabbitmq_listener] Publishing '
-                    . \count($this->messageStack)
+                message: '[elastic_search_rabbitmq_listener] Publishing '
+                    . \count(value: $this->messageStack)
                     . ' messages to the stack.'
             );
-            $arrayObject = new \ArrayObject($this->messageStack);
-            $this->messageStack = $this->orderByPriority($arrayObject);
+            $arrayObject = new \ArrayObject(array: $this->messageStack);
+            $this->messageStack = $this->orderByPriority(arrayObject: $arrayObject);
             // deduplicate messageStack
             foreach ($this->messageStack as $message) {
-                $this->publishMessage($message['message']);
+                $this->publishMessage(message: $message['message']);
             }
             $this->messageStack = [];
             $this->bodyIndexed = [];
@@ -66,7 +66,7 @@ class ElasticsearchRabbitMQListener implements EventSubscriberInterface
 
     public function addToMessageStack(Message $message, $priority): void
     {
-        if (!\in_array($message->getBody(), $this->bodyIndexed, true)) {
+        if (!\in_array(needle: $message->getBody(), haystack: $this->bodyIndexed, strict: true)) {
             $this->messageStack[] = compact('message', 'priority');
             $this->bodyIndexed[] = $message->getBody();
         }
@@ -74,6 +74,6 @@ class ElasticsearchRabbitMQListener implements EventSubscriberInterface
 
     public function publishMessage(Message $message): void
     {
-        $this->publisher->publish(CapcoAppBundleMessagesTypes::ELASTICSEARCH_INDEXATION, $message);
+        $this->publisher->publish(messageType: CapcoAppBundleMessagesTypes::ELASTICSEARCH_INDEXATION, message: $message);
     }
 }

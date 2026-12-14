@@ -17,34 +17,34 @@ class CollectStepImapServerConfigType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('collectStep', RelayNodeType::class, ['class' => CollectStep::class])
-            ->add('serverUrl', TextType::class)
-            ->add('folder', TextType::class)
-            ->add('email', TextType::class)
-            ->add('password', TextType::class)
+            ->add(child: 'collectStep', type: RelayNodeType::class, options: ['class' => CollectStep::class])
+            ->add(child: 'serverUrl', type: TextType::class)
+            ->add(child: 'folder', type: TextType::class)
+            ->add(child: 'email', type: TextType::class)
+            ->add(child: 'password', type: TextType::class)
         ;
 
         $currentPassword = '';
-        $builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use (&$currentPassword) {
+        $builder->addEventListener(eventName: FormEvents::PRE_SET_DATA, listener: function (FormEvent $event) use (&$currentPassword) {
             $config = $event->getData();
             if ($config && $config->getId()) {
                 $currentPassword = $config->getPassword();
             }
         });
 
-        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use (&$currentPassword) {
+        $builder->addEventListener(eventName: FormEvents::PRE_SUBMIT, listener: function (FormEvent $event) use (&$currentPassword) {
             $data = $event->getData();
 
             if ('****' === $data['password']) {
                 $data['password'] = $currentPassword;
-                $event->setData($data);
+                $event->setData(data: $data);
             }
         });
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => CollectStepImapServerConfig::class,
             'csrf_protection' => false,
         ]);

@@ -15,7 +15,7 @@ class ConsultationSectionResolver implements QueryInterface
         $sections = $consultation->getOpinionTypes();
 
         $iterator = $sections->getIterator();
-        $sectionsArray = iterator_to_array($iterator);
+        $sectionsArray = iterator_to_array(iterator: $iterator);
 
         if ($sections) {
             $iterator = $sections
@@ -23,12 +23,12 @@ class ConsultationSectionResolver implements QueryInterface
                 ->getIterator()
             ;
 
-            $sectionsArray = iterator_to_array($iterator);
+            $sectionsArray = iterator_to_array(iterator: $iterator);
 
             // define ordering closure, using preferred comparison method/field
             usort(
-                $sectionsArray,
-                fn ($first, $second) => (int) $first->getPosition() <=> (int) $second->getPosition()
+                array: $sectionsArray,
+                callback: fn ($first, $second) => (int) $first->getPosition() <=> (int) $second->getPosition()
             );
         }
 

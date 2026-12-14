@@ -18,10 +18,10 @@ class DebateArgumentVoter extends Voter
     protected function supports($attribute, $subject)
     {
         if ($subject instanceof DebateArgument) {
-            return \in_array($attribute, [self::UPDATE, self::DELETE, self::PARTICIPATE]);
+            return \in_array(needle: $attribute, haystack: [self::UPDATE, self::DELETE, self::PARTICIPATE]);
         }
         if ($subject instanceof DebateAnonymousArgument) {
-            return \in_array($attribute, [self::PARTICIPATE]);
+            return \in_array(needle: $attribute, haystack: [self::PARTICIPATE]);
         }
 
         return false;
@@ -36,9 +36,9 @@ class DebateArgumentVoter extends Voter
         }
 
         return match ($attribute) {
-            self::DELETE => $this->canDelete($subject, $viewer),
-            self::UPDATE => $this->canUpdate($subject, $viewer),
-            self::PARTICIPATE => self::canParticipate($subject, $viewer),
+            self::DELETE => $this->canDelete(debateArgument: $subject, viewer: $viewer),
+            self::UPDATE => $this->canUpdate(debateArgument: $subject, viewer: $viewer),
+            self::PARTICIPATE => self::canParticipate(debateArgument: $subject, viewer: $viewer),
             default => false,
         };
     }

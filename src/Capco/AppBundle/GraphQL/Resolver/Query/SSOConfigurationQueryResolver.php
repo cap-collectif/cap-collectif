@@ -18,30 +18,30 @@ class SSOConfigurationQueryResolver implements QueryInterface
 
     public function __invoke(Arg $args): Connection
     {
-        $totalCount = $this->ssoConfigurationRepository->count([]);
+        $totalCount = $this->ssoConfigurationRepository->count(criteria: []);
         $input = $args->getArrayCopy();
         $sso = $input['ssoType'] ?? null;
-        $paginator = new Paginator(function (int $offset, int $limit) use ($sso) {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($sso) {
             try {
                 return !$sso
                     ? $this->ssoConfigurationRepository
-                        ->getPaginated($limit, $offset)
+                        ->getPaginated(limit: $limit, offset: $offset)
                         ->getIterator()
                         ->getArrayCopy()
                     : $this->ssoConfigurationRepository
-                        ->findSsoByType($limit, $offset, $sso)
+                        ->findSsoByType(limit: $limit, offset: $offset, type: $sso)
                         ->getIterator()
                         ->getArrayCopy()
                 ;
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException('Find SSO configurations failed.');
+                throw new \RuntimeException(message: 'Find SSO configurations failed.');
             }
         });
 
-        $connection = $paginator->auto($args, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

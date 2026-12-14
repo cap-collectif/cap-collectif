@@ -42,121 +42,121 @@ class Version20180424144708 extends AbstractMigration implements ContainerAwareI
     {
         $em = $this->container->get('doctrine.orm.entity_manager');
         $ideas = $this->connection->fetchAllAssociative(
-            'SELECT id,object,title,author_id,is_enabled,is_trashed,body,theme_id,created_at,updated_at,media_id FROM idea',
+            query: 'SELECT id,object,title,author_id,is_enabled,is_trashed,body,theme_id,created_at,updated_at,media_id FROM idea',
         );
         if (!empty($ideas)) {
             // ------********************************************************------
             // ------* create anonymous users from ideas for proposal votes *------
             // ------********************************************************------
-            $this->write('-> searching votes where user is not set then create if not exist');
+            $this->write(message: '-> searching votes where user is not set then create if not exist');
             $votesWithoutUser = $this->connection->fetchAllAssociative(
-                "SELECT id,email,voter_id,username FROM votes WHERE voteType = 'idea' AND voter_id IS NULL",
-                ['']
+                query: "SELECT id,email,voter_id,username FROM votes WHERE voteType = 'idea' AND voter_id IS NULL",
+                params: ['']
             );
-            $this->createUserFromAnonymous($em, $votesWithoutUser);
+            $this->createUserFromAnonymous(em: $em, votesWithoutUser: $votesWithoutUser);
             // --------------------*************************--------------------
             // --------------------* create project & step *--------------------
             // --------------------*************************--------------------
-            $this->write('-> create project boite à idées');
+            $this->write(message: '-> create project boite à idées');
             $collectStep = (new CollectStep())
-                ->setTitle('Dépôt')
-                ->setLabel('Dépôt')
+                ->setTitle(title: 'Dépôt')
+                ->setLabel(label: 'Dépôt')
                 ->setTimeless(true)
                 ->setVoteType(VoteType::SIMPLE)
             ;
             $project = (new Project())
-                ->setTitle('Boîte à idées')
+                ->setTitle(title: 'Boîte à idées')
                 ->setIsEnabled(true)
                 ->setAuthor(
                     $em
                         ->getRepository(User::class)
                         ->findOneBy(['email' => 'admin@cap-collectif.com'])
                 )
-                ->setCreatedAt(new \DateTime('now'))
-                ->setPublishedAt(new \DateTime('now'))
-                ->setUpdatedAt(new \DateTime('now'))
+                ->setCreatedAt(new \DateTime(datetime: 'now'))
+                ->setPublishedAt(new \DateTime(datetime: 'now'))
+                ->setUpdatedAt(new \DateTime(datetime: 'now'))
             ;
             $project->addStep(
                 (new ProjectAbstractStep())
-                    ->setProject($project)
-                    ->setStep($collectStep)
-                    ->setPosition(1)
+                    ->setProject(project: $project)
+                    ->setStep(step: $collectStep)
+                    ->setPosition(position: 1)
             );
             $em->persist($project);
             // --------------------*************************---------------------
             // --------------------*  create proposalForm  *---------------------
             // --------------------*************************---------------------
-            $this->write('-> create proposalForm');
+            $this->write(message: '-> create proposalForm');
             $question = (new SimpleQuestion())
-                ->setTitle('Objectif')
-                ->setType(AbstractQuestion::QUESTION_TYPE_MULTILINE_TEXT)
+                ->setTitle(title: 'Objectif')
+                ->setType(type: AbstractQuestion::QUESTION_TYPE_MULTILINE_TEXT)
             ;
             $questionnaireQuestion = (new QuestionnaireAbstractQuestion())
-                ->setPosition(0)
-                ->setQuestion($question)
+                ->setPosition(position: 0)
+                ->setQuestion(question: $question)
             ;
             $proposalForm = (new ProposalForm())
-                ->setTitle('Boîte à idées')
-                ->setDescription('Partagez vos idées !')
-                ->addQuestion($questionnaireQuestion)
-                ->setStep($project->getSteps()[0]->getStep())
+                ->setTitle(title: 'Boîte à idées')
+                ->setDescription(description: 'Partagez vos idées !')
+                ->addQuestion(question: $questionnaireQuestion)
+                ->setStep(step: $project->getSteps()[0]->getStep())
             ;
             $em->persist($proposalForm);
             // -----------------********************************-------------------
             // -----------------* import ideas into proposals  *-------------------
             // -----------------********************************-------------------
-            $this->write('-> import ideas into proposals');
-            $this->importIdeas($em, $proposalForm, $ideas);
+            $this->write(message: '-> import ideas into proposals');
+            $this->importIdeas(em: $em, proposalForm: $proposalForm, ideas: $ideas);
 
             $this->removeIdeas();
 
             return;
         }
 
-        $this->write('Skipping migration, no ideas to import...');
+        $this->write(message: 'Skipping migration, no ideas to import...');
     }
 
     public function importIdeas(EntityManager $em, ProposalForm $proposalForm, array $ideas)
     {
         $output = new ConsoleOutput();
-        $progress = new ProgressBar($output, \count($ideas));
+        $progress = new ProgressBar(output: $output, max: \count(value: $ideas));
         $questions = $proposalForm->getRealQuestions()->first();
         foreach ($ideas as $idea) {
-            $response = (new ValueResponse())->setValue($idea['object'])->setQuestion($questions);
+            $response = (new ValueResponse())->setValue(value: $idea['object'])->setQuestion(question: $questions);
             $proposal = (new Proposal())
-                ->setProposalForm($proposalForm)
-                ->setTitle($idea['title'])
+                ->setProposalForm(proposalForm: $proposalForm)
+                ->setTitle(title: $idea['title'])
                 ->setAuthor(
-                    $em->getRepository(User::class)->findOneBy(['id' => $idea['author_id']])
+                    author: $em->getRepository(entityName: User::class)->findOneBy(criteria: ['id' => $idea['author_id']])
                 )
                 ->setEnabled($idea['is_enabled'])
                 ->setIsTrashed($idea['is_trashed'])
                 ->setBody($idea['body'])
-                ->setTheme($em->getRepository(Theme::class)->findOneBy(['id' => $idea['theme_id']]))
-                ->setCreatedAt(new \DateTime($idea['created_at']))
+                ->setTheme($em->getRepository(entityName: Theme::class)->findOneBy(criteria: ['id' => $idea['theme_id']]))
+                ->setCreatedAt(new \DateTime(datetime: $idea['created_at']))
                 ->addResponse($response)
-                ->setUpdatedAt(new \DateTime($idea['updated_at']))
+                ->setUpdatedAt(new \DateTime(datetime: $idea['updated_at']))
             ;
             if ($idea['media_id']) {
                 $proposal->setMedia(
-                    $em->getRepository(Media::class)->findOneBy(['id' => $idea['media_id']])
+                    $em->getRepository(entityName: Media::class)->findOneBy(criteria: ['id' => $idea['media_id']])
                 );
             }
             // -----------------**************************************************----------------
             // -----------------* import ideas votes & create user if no account *----------------
             // -----------------**************************************************----------------
             $ideaVotes = $this->connection->fetchAllAssociative(
-                'SELECT private,created_at,voter_id,username,email,ip_address FROM votes WHERE idea_id = :id',
-                ['id' => $idea['id']]
+                query: 'SELECT private,created_at,voter_id,username,email,ip_address FROM votes WHERE idea_id = :id',
+                params: ['id' => $idea['id']]
             );
             foreach ($ideaVotes as $ideaVote) {
                 $vote = (new ProposalCollectVote())
-                    ->setProposal($proposal)
-                    ->setPrivate($ideaVote['private'])
+                    ->setProposal(proposal: $proposal)
+                    ->setPrivate(private: $ideaVote['private'])
                     ->setCollectStep($proposal->getStep())
-                    ->setCreatedAt(new \DateTime($ideaVote['created_at']))
+                    ->setCreatedAt(new \DateTime(datetime: $ideaVote['created_at']))
                     ->setUser(
-                        $em->getRepository(User::class)->findOneBy(['id' => $ideaVote['voter_id']])
+                        $em->getRepository(entityName: User::class)->findOneBy(criteria: ['id' => $ideaVote['voter_id']])
                     )
                     ->setUsername($ideaVote['username'])
                     ->setEmail($ideaVote['email'])
@@ -169,48 +169,48 @@ class Version20180424144708 extends AbstractMigration implements ContainerAwareI
             // -----------------* import ideas comments into proposal *-------------------
             // -----------------***************************************-------------------
             $ideaComments = $this->connection->fetchAllAssociative(
-                "SELECT id,author_name,author_email,author_id,author_ip,is_enabled,is_trashed,pinned,validated,created_at,updated_at,body  FROM comment WHERE objectType = 'idea' AND idea_id = :id AND parent_id IS NULL",
-                ['id' => $idea['id']]
+                query: "SELECT id,author_name,author_email,author_id,author_ip,is_enabled,is_trashed,pinned,validated,created_at,updated_at,body  FROM comment WHERE objectType = 'idea' AND idea_id = :id AND parent_id IS NULL",
+                params: ['id' => $idea['id']]
             );
             foreach ($ideaComments as $ideaComment) {
                 $proposalComment = (new ProposalComment())
                     ->setAuthor(
-                        $em
-                            ->getRepository(User::class)
-                            ->findOneBy(['id' => $ideaComment['author_id']])
+                        author: $em
+                            ->getRepository(entityName: User::class)
+                            ->findOneBy(criteria: ['id' => $ideaComment['author_id']])
                     )
-                    ->setAuthorName($ideaComment['author_name'])
-                    ->setAuthorEmail($ideaComment['author_email'])
-                    ->setAuthorIp($ideaComment['author_ip'])
+                    ->setAuthorName(authorName: $ideaComment['author_name'])
+                    ->setAuthorEmail(authorEmail: $ideaComment['author_email'])
+                    ->setAuthorIp(authorIp: $ideaComment['author_ip'])
                     ->setProposal($proposal)
                     ->setIsEnabled($ideaComment['is_enabled'])
                     ->setIsTrashed($ideaComment['is_trashed'])
                     ->setPinned($ideaComment['pinned'])
-                    ->setCreatedAt(new \DateTime($ideaComment['created_at']))
-                    ->setUpdatedAt(new \DateTime($ideaComment['updated_at']))
+                    ->setCreatedAt(new \DateTime(datetime: $ideaComment['created_at']))
+                    ->setUpdatedAt(new \DateTime(datetime: $ideaComment['updated_at']))
                     ->setBody($ideaComment['body'])
                 ;
                 $ideaCommentAnswers = $this->connection->fetchAllAssociative(
-                    'SELECT author_name,author_email,author_id,author_ip,is_enabled,is_trashed,pinned,validated,created_at,updated_at,body  FROM comment WHERE parent_id = :id',
-                    ['id' => $ideaComment['id']]
+                    query: 'SELECT author_name,author_email,author_id,author_ip,is_enabled,is_trashed,pinned,validated,created_at,updated_at,body  FROM comment WHERE parent_id = :id',
+                    params: ['id' => $ideaComment['id']]
                 );
                 if (!empty($ideaCommentAnswers)) {
                     foreach ($ideaCommentAnswers as $ideaAnswer) {
                         $answer = (new ProposalComment())
                             ->setAuthor(
-                                $em
-                                    ->getRepository(User::class)
-                                    ->findOneBy(['id' => $ideaAnswer['author_id']])
+                                author: $em
+                                    ->getRepository(entityName: User::class)
+                                    ->findOneBy(criteria: ['id' => $ideaAnswer['author_id']])
                             )
-                            ->setAuthorName($ideaAnswer['author_name'])
-                            ->setAuthorEmail($ideaAnswer['author_email'])
-                            ->setAuthorIp($ideaAnswer['author_ip'])
+                            ->setAuthorName(authorName: $ideaAnswer['author_name'])
+                            ->setAuthorEmail(authorEmail: $ideaAnswer['author_email'])
+                            ->setAuthorIp(authorIp: $ideaAnswer['author_ip'])
                             ->setProposal($proposal)
                             ->setIsEnabled($ideaAnswer['is_enabled'])
                             ->setIsTrashed($ideaAnswer['is_trashed'])
                             ->setPinned($ideaAnswer['pinned'])
-                            ->setCreatedAt(new \DateTime($ideaComment['created_at']))
-                            ->setUpdatedAt(new \DateTime($ideaComment['updated_at']))
+                            ->setCreatedAt(new \DateTime(datetime: $ideaComment['created_at']))
+                            ->setUpdatedAt(new \DateTime(datetime: $ideaComment['updated_at']))
                             ->setParent($proposalComment)
                             ->setBody($ideaComment['body'])
                         ;
@@ -221,24 +221,24 @@ class Version20180424144708 extends AbstractMigration implements ContainerAwareI
                 // -----------------*     import comments votes    *--------------------
                 // -----------------********************************--------------------
                 $ideaCommentsVotes = $this->connection->fetchAllAssociative(
-                    "SELECT updated_at,voter_id FROM votes WHERE voteType = 'comment' AND comment_id = :id",
-                    ['id' => $proposalComment->getId()]
+                    query: "SELECT updated_at,voter_id FROM votes WHERE voteType = 'comment' AND comment_id = :id",
+                    params: ['id' => $proposalComment->getId()]
                 );
                 foreach ($ideaCommentsVotes as $ideaCommentVote) {
                     $commentVote = (new CommentVote())
-                        ->setComment($proposalComment)
-                        ->setCreatedAt(new \DateTime($ideaCommentVote['updated_at']))
+                        ->setComment(comment: $proposalComment)
+                        ->setCreatedAt(createdAt: new \DateTime(datetime: $ideaCommentVote['updated_at']))
                         ->setUser(
-                            $em
-                                ->getRepository(User::class)
-                                ->findOneBy(['id' => $ideaCommentVote['voter_id']])
+                            author: $em
+                                ->getRepository(entityName: User::class)
+                                ->findOneBy(criteria: ['id' => $ideaCommentVote['voter_id']])
                         )
                     ;
                     $proposalComment->addVote($commentVote);
                 }
                 $proposal->addComment($proposalComment);
             }
-            $em->persist($proposal);
+            $em->persist(entity: $proposal);
             $progress->advance();
         }
         $em->flush();
@@ -247,27 +247,27 @@ class Version20180424144708 extends AbstractMigration implements ContainerAwareI
     public function createUserFromAnonymous(EntityManager $em, array $votesWithoutUser)
     {
         $output = new ConsoleOutput();
-        $progress = new ProgressBar($output, \count($votesWithoutUser));
+        $progress = new ProgressBar(output: $output, max: \count(value: $votesWithoutUser));
         $users = [];
         $cheaterCount = 0;
         foreach ($votesWithoutUser as $anonymous) {
-            $email = trim(strtolower((string) $anonymous['email']));
-            $username = trim((string) $anonymous['username']);
-            $emailAlreadyUsed = $em->getRepository(User::class)->findOneBy(['email' => $email]);
+            $email = trim(string: strtolower(string: (string) $anonymous['email']));
+            $username = trim(string: (string) $anonymous['username']);
+            $emailAlreadyUsed = $em->getRepository(entityName: User::class)->findOneBy(criteria: ['email' => $email]);
             if (!$emailAlreadyUsed && !$anonymous['voter_id'] && $email && !isset($users[$email])) {
                 $users[$email]['object'] = (new User())
-                    ->setEmail($email)
-                    ->setUsername($username)
-                    ->setPassword('')
+                    ->setEmail(email: $email)
+                    ->setUsername(username: $username)
+                    ->setPassword(password: '')
                 ;
                 $users[$email]['vote'][] = $anonymous['id'];
-                $em->persist($users[$email]['object']);
+                $em->persist(entity: $users[$email]['object']);
             } elseif (isset($users[$email])) {
                 $users[$email]['vote'][] = $anonymous['id'];
             } elseif ($emailAlreadyUsed) {
                 $haveVotedBeforeSignUp = $this->connection->fetchAllAssociative(
-                    "SELECT id FROM votes WHERE voteType = 'idea' AND email = :email",
-                    ['email' => $emailAlreadyUsed->getEmail()]
+                    query: "SELECT id FROM votes WHERE voteType = 'idea' AND email = :email",
+                    params: ['email' => $emailAlreadyUsed->getEmail()]
                 );
 
                 if (!$haveVotedBeforeSignUp) {
@@ -281,15 +281,15 @@ class Version20180424144708 extends AbstractMigration implements ContainerAwareI
         }
         $em->flush();
         $progress->finish();
-        $this->write('  -> ' . \count($users) . ' users created');
-        $progress = new ProgressBar($output, \count($votesWithoutUser));
+        $this->write(message: '  -> ' . \count(value: $users) . ' users created');
+        $progress = new ProgressBar(output: $output, max: \count(value: $votesWithoutUser));
         $count = 0;
         foreach ($users as $user) {
             foreach ($user['vote'] as $vote) {
                 $this->connection->update(
-                    'votes',
-                    ['voter_id' => $user['object']->getId()],
-                    ['id' => $vote]
+                    table: 'votes',
+                    data: ['voter_id' => $user['object']->getId()],
+                    criteria: ['id' => $vote]
                 );
                 ++$count;
                 $progress->advance();
@@ -297,7 +297,7 @@ class Version20180424144708 extends AbstractMigration implements ContainerAwareI
         }
         $progress->finish();
         $this->write(
-            '  -> '
+            message: '  -> '
                 . $count
                 . ' votes without user now have one ! '
                 . $cheaterCount
@@ -307,8 +307,8 @@ class Version20180424144708 extends AbstractMigration implements ContainerAwareI
 
     public function removeIdeas()
     {
-        $this->connection->executeQuery("DELETE FROM comment WHERE objectType='idea'");
-        $this->connection->executeQuery("DELETE FROM votes WHERE voteType='idea'");
+        $this->connection->executeQuery(sql: "DELETE FROM comment WHERE objectType='idea'");
+        $this->connection->executeQuery(sql: "DELETE FROM votes WHERE voteType='idea'");
     }
 
     public function postDown(Schema $schema): void {}

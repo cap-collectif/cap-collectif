@@ -156,7 +156,7 @@ class SiteParameter implements EntityInterface, TranslatableInterface, \Stringab
      */
     public function isTranslatable(): bool
     {
-        return !\in_array($this->keyname, self::NOT_TRANSLATABLE, true);
+        return !\in_array(needle: $this->keyname, haystack: self::NOT_TRANSLATABLE, strict: true);
     }
 
     public function setValue($value, ?string $locale = null): self
@@ -167,7 +167,7 @@ class SiteParameter implements EntityInterface, TranslatableInterface, \Stringab
             return $this;
         }
 
-        $this->translate($locale, false)->setValue($value);
+        $this->translate(locale: $locale, fallbackToDefault: false)->setValue($value);
 
         return $this;
     }
@@ -178,7 +178,7 @@ class SiteParameter implements EntityInterface, TranslatableInterface, \Stringab
             return $this->value;
         }
 
-        return $this->translate($locale, false)->getValue();
+        return $this->translate(locale: $locale, fallbackToDefault: false)->getValue();
     }
 
     public function getHelpText(): ?string

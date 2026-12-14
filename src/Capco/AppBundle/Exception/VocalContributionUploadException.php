@@ -8,6 +8,6 @@ final class VocalContributionUploadException extends \RuntimeException
         public readonly string $errorCode,
         public readonly int $statusCode
     ) {
-        parent::__construct($errorCode);
+        parent::__construct(message: $errorCode);
     }
 }

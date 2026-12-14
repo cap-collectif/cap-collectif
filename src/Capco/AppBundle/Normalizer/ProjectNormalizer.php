@@ -38,26 +38,26 @@ class ProjectNormalizer implements NormalizerInterface, SerializerAwareInterface
     public function normalize($object, $format = null, array $context = [])
     {
         $groups
-            = isset($context['groups']) && \is_array($context['groups']) ? $context['groups'] : [];
+            = isset($context['groups']) && \is_array(value: $context['groups']) ? $context['groups'] : [];
 
         /** @var Project $object */
-        $data = $this->normalizer->normalize($object, $format, $context);
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
 
         // Full serialization
-        if (\in_array('ElasticsearchProject', $groups, true)) {
+        if (\in_array(needle: 'ElasticsearchProject', haystack: $groups, strict: true)) {
             $data['contributionsCount'] = $this->contributionResolver->countProjectContributions(
-                $object
+                project: $object
             );
-            $data['restrictedGroupIds'] = $this->getProjectGroupIds($object);
-            $data['eventCount'] = $this->eventRepository->countByProject($object->getId());
+            $data['restrictedGroupIds'] = $this->getProjectGroupIds(project: $object);
+            $data['eventCount'] = $this->eventRepository->countByProject(projectId: $object->getId());
             $data['authors'] = [];
 
             /** @var ProjectAuthor $projectAuthor */
             foreach ($object->getAuthors() as $projectAuthor) {
                 $data['authors'][] = $this->normalizer->normalize(
-                    $projectAuthor->getAuthor(),
-                    $format,
-                    $context
+                    object: $projectAuthor->getAuthor(),
+                    format: $format,
+                    context: $context
                 );
             }
 
@@ -77,25 +77,25 @@ class ProjectNormalizer implements NormalizerInterface, SerializerAwareInterface
 
         // We do not need all fields
         if (
-            \in_array('ElasticsearchNestedProject', $groups, true)
-            || \in_array('ElasticsearchVoteNestedProject', $groups, true)
-            || \in_array('ElasticsearchCommentNestedProject', $groups, true)
-            || \in_array('ElasticsearchArgumentNestedProject', $groups, true)
-            || \in_array('ElasticsearchDebateArgumentNestedProject', $groups, true)
-            || \in_array('ElasticsearchSourceNestedProject', $groups, true)
-            || \in_array('ElasticsearchReplyNestedProject', $groups, true)
-            || \in_array('ElasticsearchOpinionNestedProject', $groups, true)
-            || \in_array('ElasticsearchVersionNestedProject', $groups, true)
-            || \in_array('ElasticsearchProposalNestedProject', $groups, true)
-            || \in_array('ElasticsearchEventNestedProject', $groups, true)
+            \in_array(needle: 'ElasticsearchNestedProject', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchVoteNestedProject', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchCommentNestedProject', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchArgumentNestedProject', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchDebateArgumentNestedProject', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchSourceNestedProject', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchReplyNestedProject', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchOpinionNestedProject', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchVersionNestedProject', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchProposalNestedProject', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchEventNestedProject', haystack: $groups, strict: true)
         ) {
-            $data['restrictedGroupIds'] = $this->getProjectGroupIds($object);
+            $data['restrictedGroupIds'] = $this->getProjectGroupIds(project: $object);
             $data['authors'] = [];
             foreach ($object->getAuthors() as $projectAuthor) {
                 $data['authors'][] = $this->normalizer->normalize(
-                    $projectAuthor->getAuthor(),
-                    $format,
-                    $context
+                    object: $projectAuthor->getAuthor(),
+                    format: $format,
+                    context: $context
                 );
             }
 
@@ -103,33 +103,33 @@ class ProjectNormalizer implements NormalizerInterface, SerializerAwareInterface
         }
 
         $links = [
-            'show' => $this->stepResolver->getFirstStepLinkForProject($object),
+            'show' => $this->stepResolver->getFirstStepLinkForProject(project: $object),
             'external' => $object->getExternalLink(),
         ];
 
-        if (\in_array('ProjectAdmin', $groups, true)) {
+        if (\in_array(needle: 'ProjectAdmin', haystack: $groups, strict: true)) {
             $links['admin'] = $this->router->generate(
-                'admin_capco_app_project_edit',
-                ['id' => $object->getId()],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                name: 'admin_capco_app_project_edit',
+                parameters: ['id' => $object->getId()],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             );
         }
 
-        $abstractSteps = $this->helper->getAbstractSteps($object);
+        $abstractSteps = $this->helper->getAbstractSteps(project: $object);
         $steps = [];
         foreach ($abstractSteps as $abstractStep) {
             $newContext = $context;
             $newContext['groups'] = ['Steps'];
-            $steps[] = $this->normalizer->normalize($abstractStep, 'json', $newContext);
+            $steps[] = $this->normalizer->normalize(object: $abstractStep, format: 'json', context: $newContext);
         }
 
         $data['_links'] = $links;
         if ($steps) {
             $data['steps'] = $steps;
         }
-        if (\in_array('Projects', $groups, true) && $object->getCover()) {
+        if (\in_array(needle: 'Projects', haystack: $groups, strict: true) && $object->getCover()) {
             $data['cover'] = [
-                'url' => $this->mediaExtension->getMediaUrl($object->getCover(), 'default_project'),
+                'url' => $this->mediaExtension->getMediaUrl(media: $object->getCover(), format: 'default_project'),
             ];
         }
 
@@ -146,6 +146,12 @@ class ProjectNormalizer implements NormalizerInterface, SerializerAwareInterface
      */
     private function getProjectGroupIds(Project $project): array
     {
-        return array_map(fn ($group) => $group->getId(), $project->getRestrictedViewerGroups()->toArray());
+        $mappedValues = [];
+
+        foreach ($project->getRestrictedViewerGroups()->toArray() as $key => $group) {
+            $mappedValues[$key] = $group->getId();
+        }
+
+        return $mappedValues;
     }
 }

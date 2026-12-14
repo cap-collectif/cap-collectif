@@ -43,43 +43,43 @@ abstract class AbstractProjectTabPersister
 
     protected function getProject(string $projectId, User $viewer): ?Project
     {
-        $project = $this->globalIdResolver->resolve($projectId, $viewer);
+        $project = $this->globalIdResolver->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer);
 
         return $project instanceof Project ? $project : null;
     }
 
     protected function getProjectTab(string $tabId, User $viewer): ?ProjectTab
     {
-        $decodedId = GlobalIdResolver::getDecodedId($tabId, true);
-        $tab = \is_string($decodedId) ? $this->em->getRepository(ProjectTab::class)->find($decodedId) : null;
+        $decodedId = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $tabId, returnId: true);
+        $tab = \is_string(value: $decodedId) ? $this->em->getRepository(ProjectTab::class)->find(id: $decodedId) : null;
 
         return $tab instanceof ProjectTab ? $tab : null;
     }
 
     protected function normalizeSlug(string $slug): string
     {
-        return $this->slugger->slug($slug)->lower()->toString();
+        return $this->slugger->slug(string: $slug)->lower()->toString();
     }
 
     protected function validateCommonFields(ProjectTab $projectTab, Argument $input, ?ProjectTab $excludedTab = null): ?string
     {
-        $normalizedSlug = $this->normalizeSlug((string) $input->offsetGet('title'));
+        $normalizedSlug = $this->normalizeSlug(slug: (string) $input->offsetGet(offset: 'title'));
 
-        if ($this->getProjectTabRepository()->isSlugUsedInProject($projectTab->getProject(), $normalizedSlug, $excludedTab)) {
+        if ($this->getProjectTabRepository()->isSlugUsedInProject(project: $projectTab->getProject(), slug: $normalizedSlug, excludedTab: $excludedTab)) {
             return self::SLUG_ALREADY_EXISTS;
         }
 
         if (
             ($projectTab instanceof ProjectTabPresentation)
-            && $this->getProjectTabRepository()->hasPresentationTab($projectTab->getProject(), $excludedTab)
+            && $this->getProjectTabRepository()->hasPresentationTab(project: $projectTab->getProject(), excludedTab: $excludedTab)
         ) {
             return self::PRESENTATION_ALREADY_EXISTS;
         }
 
         $projectTab
-            ->setTitle((string) $input->offsetGet('title'))
-            ->setSlug($normalizedSlug)
-            ->setEnabled((bool) $input->offsetGet('enabled'))
+            ->setTitle(title: (string) $input->offsetGet(offset: 'title'))
+            ->setSlug(slug: $normalizedSlug)
+            ->setEnabled(enabled: (bool) $input->offsetGet(offset: 'enabled'))
         ;
 
         return null;
@@ -91,9 +91,9 @@ abstract class AbstractProjectTabPersister
             return null;
         }
 
-        $body = $input->offsetExists('body') ? $input->offsetGet('body') : null;
-        if (null !== $body && '' !== trim((string) $body)) {
-            $projectTab->setBody((string) $body);
+        $body = $input->offsetExists(offset: 'body') ? $input->offsetGet(offset: 'body') : null;
+        if (null !== $body && '' !== trim(string: (string) $body)) {
+            $projectTab->setBody(body: (string) $body);
         }
 
         return null;
@@ -101,12 +101,12 @@ abstract class AbstractProjectTabPersister
 
     protected function replaceNewsItems(ProjectTabNews $projectTab, Argument $input, User $viewer): ?string
     {
-        if (!$input->offsetExists('newsItems') || null === $input->offsetGet('newsItems')) {
+        if (!$input->offsetExists(offset: 'newsItems') || null === $input->offsetGet(offset: 'newsItems')) {
             return self::NEWS_ITEMS_REQUIRED;
         }
 
-        $items = $input->offsetGet('newsItems');
-        if (!\is_array($items)) {
+        $items = $input->offsetGet(offset: 'newsItems');
+        if (!\is_array(value: $items)) {
             return self::INVALID_NEWS_ITEMS;
         }
 
@@ -114,39 +114,39 @@ abstract class AbstractProjectTabPersister
         $seenPositions = [];
         $newItems = [];
         foreach ($items as $itemInput) {
-            $item = $itemInput instanceof Argument ? $itemInput : new Argument($itemInput);
-            $post = $this->globalIdResolver->resolve((string) $item->offsetGet('id'), $viewer);
-            $position = (int) $item->offsetGet('position');
+            $item = $itemInput instanceof Argument ? $itemInput : new Argument(rawArguments: $itemInput);
+            $post = $this->globalIdResolver->resolve(uuidOrGlobalId: (string) $item->offsetGet(offset: 'id'), userOrAnon: $viewer);
+            $position = (int) $item->offsetGet(offset: 'position');
 
             if (!$post instanceof Post) {
                 return self::INVALID_NEWS_ITEMS;
             }
 
-            if (\in_array($post->getId(), $seenPostIds, true)) {
+            if (\in_array(needle: $post->getId(), haystack: $seenPostIds, strict: true)) {
                 return self::INVALID_NEWS_ITEMS;
             }
             $seenPostIds[] = $post->getId();
 
-            if (\in_array($position, $seenPositions, true)) {
+            if (\in_array(needle: $position, haystack: $seenPositions, strict: true)) {
                 return self::INVALID_NEWS_ITEMS;
             }
             $seenPositions[] = $position;
 
             $newItems[] = (new ProjectTabNewsItem())
-                ->setProjectTab($projectTab)
-                ->setPost($post)
-                ->setPosition($position)
+                ->setProjectTab(projectTab: $projectTab)
+                ->setPost(post: $post)
+                ->setPosition(position: $position)
             ;
         }
 
         foreach ($projectTab->getNewsItems()->toArray() as $newsItem) {
-            $projectTab->removeNewsItem($newsItem);
+            $projectTab->removeNewsItem(newsItem: $newsItem);
             $this->em->remove($newsItem);
         }
         $this->em->flush();
 
         foreach ($newItems as $newsItem) {
-            $projectTab->addNewsItem($newsItem);
+            $projectTab->addNewsItem(newsItem: $newsItem);
         }
 
         return null;
@@ -154,12 +154,12 @@ abstract class AbstractProjectTabPersister
 
     protected function replaceEventItems(ProjectTabEvents $projectTab, Argument $input, User $viewer): ?string
     {
-        if (!$input->offsetExists('eventItems') || null === $input->offsetGet('eventItems')) {
+        if (!$input->offsetExists(offset: 'eventItems') || null === $input->offsetGet(offset: 'eventItems')) {
             return self::EVENT_ITEMS_REQUIRED;
         }
 
-        $items = $input->offsetGet('eventItems');
-        if (!\is_array($items)) {
+        $items = $input->offsetGet(offset: 'eventItems');
+        if (!\is_array(value: $items)) {
             return self::INVALID_EVENT_ITEMS;
         }
 
@@ -167,39 +167,39 @@ abstract class AbstractProjectTabPersister
         $seenPositions = [];
         $newItems = [];
         foreach ($items as $itemInput) {
-            $item = $itemInput instanceof Argument ? $itemInput : new Argument($itemInput);
-            $event = $this->globalIdResolver->resolve((string) $item->offsetGet('id'), $viewer);
-            $position = (int) $item->offsetGet('position');
+            $item = $itemInput instanceof Argument ? $itemInput : new Argument(rawArguments: $itemInput);
+            $event = $this->globalIdResolver->resolve(uuidOrGlobalId: (string) $item->offsetGet(offset: 'id'), userOrAnon: $viewer);
+            $position = (int) $item->offsetGet(offset: 'position');
 
             if (!$event instanceof Event) {
                 return self::INVALID_EVENT_ITEMS;
             }
 
-            if (\in_array($event->getId(), $seenEventIds, true)) {
+            if (\in_array(needle: $event->getId(), haystack: $seenEventIds, strict: true)) {
                 return self::INVALID_EVENT_ITEMS;
             }
             $seenEventIds[] = $event->getId();
 
-            if (\in_array($position, $seenPositions, true)) {
+            if (\in_array(needle: $position, haystack: $seenPositions, strict: true)) {
                 return self::INVALID_EVENT_ITEMS;
             }
             $seenPositions[] = $position;
 
             $newItems[] = (new ProjectTabEventItem())
-                ->setProjectTab($projectTab)
-                ->setEvent($event)
-                ->setPosition($position)
+                ->setProjectTab(projectTab: $projectTab)
+                ->setEvent(event: $event)
+                ->setPosition(position: $position)
             ;
         }
 
         foreach ($projectTab->getEventItems()->toArray() as $eventItem) {
-            $projectTab->removeEventItem($eventItem);
+            $projectTab->removeEventItem(eventItem: $eventItem);
             $this->em->remove($eventItem);
         }
         $this->em->flush();
 
         foreach ($newItems as $eventItem) {
-            $projectTab->addEventItem($eventItem);
+            $projectTab->addEventItem(eventItem: $eventItem);
         }
 
         return null;
@@ -208,7 +208,7 @@ abstract class AbstractProjectTabPersister
     private function getProjectTabRepository(): ProjectTabRepository
     {
         $projectTabRepository = $this->em->getRepository(ProjectTab::class);
-        \assert($projectTabRepository instanceof ProjectTabRepository);
+        \assert(assertion: $projectTabRepository instanceof ProjectTabRepository);
 
         return $projectTabRepository;
     }

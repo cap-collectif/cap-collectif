@@ -36,33 +36,33 @@ class ContactFormMutation implements MutationInterface
 
     public function send(Argument $input, ?User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
         $id = $arguments['idContactForm'];
 
         /** @var ContactForm $contactForm */
-        $contactForm = $this->globalIdResolver->resolve($id, $viewer);
+        $contactForm = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
 
         if (!$contactForm) {
-            throw new UserError(sprintf('Unknown contact form with id "%s"', $id));
+            throw new UserError(message: sprintf('Unknown contact form with id "%s"', $id));
         }
         unset($arguments['idContactForm']);
 
-        $form = $this->formFactory->create(ContactType::class);
-        $form->submit($arguments, false);
+        $form = $this->formFactory->create(type: ContactType::class);
+        $form->submit(submittedData: $arguments, clearMissing: false);
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . (string) $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->contactNotifier->onContact(
-            $contactForm->getEmail(),
-            $arguments['email'],
-            $arguments['name'],
-            $arguments['body'],
-            $arguments['title'],
-            $contactForm->getTitle()
+            recipientEmail: $contactForm->getEmail(),
+            senderEmail: $arguments['email'],
+            senderName: $arguments['name'],
+            message: $arguments['body'],
+            object: $arguments['title'],
+            title: $contactForm->getTitle()
         );
         $this->em->flush();
 
@@ -73,34 +73,34 @@ class ContactFormMutation implements MutationInterface
 
     public function add(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
 
         /** @var ContactForm $contactForm */
         $contactForm = new ContactForm();
-        LocaleUtils::indexTranslations($arguments);
+        LocaleUtils::indexTranslations(values: $arguments);
 
-        $form = $this->formFactory->create(ContactFormType::class, $contactForm);
-        $form->submit($arguments, false);
+        $form = $this->formFactory->create(type: ContactFormType::class, data: $contactForm);
+        $form->submit(submittedData: $arguments, clearMissing: false);
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . (string) $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
         foreach ($this->localeRepository->findEnabledLocalesCodes() as $availableLocale) {
             if (isset($arguments['translations'][$availableLocale])) {
                 $translation = new ContactFormTranslation();
-                $translation->setTranslatable($contactForm);
-                $translation->setLocale($availableLocale);
+                $translation->setTranslatable(translatable: $contactForm);
+                $translation->setLocale(locale: $availableLocale);
                 if (isset($arguments['translations'][$availableLocale]['title'])) {
-                    $translation->setTitle($arguments['translations'][$availableLocale]['title']);
+                    $translation->setTitle(title: $arguments['translations'][$availableLocale]['title']);
                 }
                 if (isset($arguments['translations'][$availableLocale]['body'])) {
-                    $translation->setBody($arguments['translations'][$availableLocale]['body']);
+                    $translation->setBody(body: $arguments['translations'][$availableLocale]['body']);
                 }
                 if (isset($arguments['translations'][$availableLocale]['confidentiality'])) {
                     $translation->setConfidentiality(
-                        $arguments['translations'][$availableLocale]['confidentiality']
+                        confidentiality: $arguments['translations'][$availableLocale]['confidentiality']
                     );
                 }
             }
@@ -116,34 +116,34 @@ class ContactFormMutation implements MutationInterface
 
     public function update(Argument $input, ?User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
         $id = $arguments['id'];
 
         /** @var ContactForm $contactForm */
-        $contactForm = $this->globalIdResolver->resolve($id, $viewer);
+        $contactForm = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
 
         unset($arguments['id']);
 
         if (!$contactForm) {
-            throw new UserError('Contact Form not found.');
+            throw new UserError(message: 'Contact Form not found.');
         }
 
-        $form = $this->formFactory->create(ContactFormType::class, $contactForm);
+        $form = $this->formFactory->create(type: ContactFormType::class, data: $contactForm);
 
-        LocaleUtils::indexTranslations($arguments);
+        LocaleUtils::indexTranslations(values: $arguments);
 
-        $form->submit($arguments, false);
+        $form->submit(submittedData: $arguments, clearMissing: false);
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . (string) $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         try {
             $this->em->flush();
         } catch (DriverException $e) {
-            throw new UserError($e->getMessage());
+            throw new UserError(message: $e->getMessage());
         }
 
         return [
@@ -153,15 +153,15 @@ class ContactFormMutation implements MutationInterface
 
     public function remove(Argument $input, ?User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
         $id = $arguments['id'];
 
         /** @var ContactForm $contactForm */
-        $contactForm = $this->globalIdResolver->resolve($id, $viewer);
+        $contactForm = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
 
         if (!$contactForm) {
-            throw new UserError('Contact Form not found.');
+            throw new UserError(message: 'Contact Form not found.');
         }
 
         try {
@@ -171,7 +171,7 @@ class ContactFormMutation implements MutationInterface
             $this->em->remove($contactForm);
             $this->em->flush();
         } catch (DriverException $e) {
-            throw new UserError($e->getMessage());
+            throw new UserError(message: $e->getMessage());
         }
 
         return [

@@ -20,13 +20,13 @@ final class Version20250110092439 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE votes ADD is_created_before_workflow TINYINT(1) DEFAULT \'0\' NOT NULL');
-        $this->addSql('UPDATE votes SET is_created_before_workflow = true');
+        $this->addSql(sql: 'ALTER TABLE votes ADD is_created_before_workflow TINYINT(1) DEFAULT \'0\' NOT NULL');
+        $this->addSql(sql: 'UPDATE votes SET is_created_before_workflow = true');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE votes DROP is_created_before_workflow');
+        $this->addSql(sql: 'ALTER TABLE votes DROP is_created_before_workflow');
     }
 }

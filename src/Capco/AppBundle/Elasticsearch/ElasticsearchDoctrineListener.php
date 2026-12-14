@@ -62,56 +62,56 @@ class ElasticsearchDoctrineListener implements EventSubscriber
 
     public function postPersist(LifecycleEventArgs $args): void
     {
-        $this->process($args->getObject());
+        $this->process(entity: $args->getObject());
     }
 
     public function postUpdate(LifecycleEventArgs $args): void
     {
-        $this->process($args->getObject());
+        $this->process(entity: $args->getObject());
     }
 
     public function preRemove(LifecycleEventArgs $args): void
     {
-        $this->process($args->getObject());
+        $this->process(entity: $args->getObject());
     }
 
     public function handleEvent(LifecycleEventArgs $args): void
     {
-        $this->process($args->getObject());
+        $this->process(entity: $args->getObject());
     }
 
     public function addToMessageStack(IndexableInterface $entity): void
     {
-        $body = json_encode([
-            'class' => ClassUtils::getClass($entity),
+        $body = json_encode(value: [
+            'class' => ClassUtils::getClass(object: $entity),
             'id' => $entity->getId(),
         ]);
         $this->logger->info(
-            '[elastic_search_doctrine_listener] Adding new message to stack ' . $body
+            message: '[elastic_search_doctrine_listener] Adding new message to stack ' . $body
         );
 
         // We cannot dynamically call static methods with phpspec, so we hardcode the priority to 1.
-        if (str_contains($entity::class, 'Double')) {
+        if (str_contains(haystack: $entity::class, needle: 'Double')) {
             $priority = 1;
         } else {
             $priority = $entity::getElasticsearchPriority();
         }
-        $this->elasticsearchRabbitMQListener->addToMessageStack(new Message($body), $priority);
+        $this->elasticsearchRabbitMQListener->addToMessageStack(message: new Message(body: $body), priority: $priority);
     }
 
     public function process($entity, bool $indexAuthor = true, bool $skipProcess = false): void
     {
         if ($entity instanceof IndexableInterface) {
-            $this->addToMessageStack($entity);
+            $this->addToMessageStack(entity: $entity);
         }
         if (
             $indexAuthor
             && ($entity instanceof Authorable
-                || ($entity instanceof Contribution && method_exists($entity, 'getAuthor')))
+                || ($entity instanceof Contribution && method_exists(object_or_class: $entity, method: 'getAuthor')))
             && $entity->getAuthor()
             && $entity->getAuthor() instanceof IndexableInterface
         ) {
-            $this->addToMessageStack($entity->getAuthor());
+            $this->addToMessageStack(entity: $entity->getAuthor());
         }
         if (
             $entity instanceof ProposalAnalyst
@@ -121,30 +121,30 @@ class ElasticsearchDoctrineListener implements EventSubscriber
             || $entity instanceof ProposalDecision
             || $entity instanceof ProposalAnalysis
         ) {
-            $this->process($entity->getProposal(), false);
+            $this->process(entity: $entity->getProposal(), indexAuthor: false);
         }
         if ($entity instanceof Comment && $entity->getRelatedObject()) {
-            $this->process($entity->getRelatedObject(), false, true);
+            $this->process(entity: $entity->getRelatedObject(), indexAuthor: false, skipProcess: true);
         }
         if ($entity instanceof AbstractVote && $entity->getRelated()) {
             if ($entity->getRelated() instanceof Proposal) {
-                $this->process($entity->getRelated(), false, true);
+                $this->process(entity: $entity->getRelated(), indexAuthor: false, skipProcess: true);
             } else {
-                $this->process($entity->getRelated(), false);
+                $this->process(entity: $entity->getRelated(), indexAuthor: false);
             }
         }
         if ($entity instanceof AbstractVote && $entity->getParticipant()) {
-            $this->addToMessageStack($entity->getParticipant());
+            $this->addToMessageStack(entity: $entity->getParticipant());
         }
         if ($entity instanceof Event && $entity->getProjects()->count() > 0) {
             foreach ($entity->getProjects() as $project) {
-                $this->process($project, false);
+                $this->process(entity: $project, indexAuthor: false);
             }
         }
         if (!$skipProcess && $entity instanceof Proposal) {
             if (($comments = $entity->getComments()) && $comments->count() > 0) {
                 foreach ($comments as $comment) {
-                    $this->process($comment, false);
+                    $this->process(entity: $comment, indexAuthor: false);
                 }
             }
 
@@ -152,12 +152,12 @@ class ElasticsearchDoctrineListener implements EventSubscriber
 
             do {
                 $selectionVotes = $this->proposalSelectionVoteRepository
-                    ->getVotesForProposal($entity, self::BULK_SIZE, $offset)
+                    ->getVotesForProposal(proposal: $entity, limit: self::BULK_SIZE, offset: $offset)
                 ;
 
                 /** @var AbstractVote $vote */
                 foreach ($selectionVotes as $vote) {
-                    $this->process($vote, false);
+                    $this->process(entity: $vote, indexAuthor: false);
                 }
                 $offset += self::BULK_SIZE;
             } while (!empty($selectionVotes));
@@ -166,55 +166,55 @@ class ElasticsearchDoctrineListener implements EventSubscriber
 
             do {
                 $collectVotes = $this->proposalCollectVoteRepository
-                    ->getVotesForProposal($entity, self::BULK_SIZE, $offset)
+                    ->getVotesForProposal(proposal: $entity, limit: self::BULK_SIZE, offset: $offset)
                 ;
 
                 /** @var AbstractVote $vote */
                 foreach ($collectVotes as $vote) {
-                    $this->process($vote, false);
+                    $this->process(entity: $vote, indexAuthor: false);
                 }
                 $offset += self::BULK_SIZE;
             } while (!empty($collectVotes));
         }
 
         if ($entity instanceof Reply) {
-            $responses = $this->responseRepository->getByReply($entity);
-            if (\count($responses) > 0) {
+            $responses = $this->responseRepository->getByReply(reply: $entity);
+            if (\count(value: $responses) > 0) {
                 foreach ($responses as $response) {
-                    $this->process($response, false);
+                    $this->process(entity: $response, indexAuthor: false);
                 }
             }
             if ($entity->getParticipant()) {
-                $this->addToMessageStack($entity->getParticipant());
+                $this->addToMessageStack(entity: $entity->getParticipant());
             }
         }
 
         if ($entity instanceof Project) {
-            $entityChangeSet = $this->changeSetResolver->getEntityChangeSet($entity);
+            $entityChangeSet = $this->changeSetResolver->getEntityChangeSet(entity: $entity);
             // When visibility changes on project, all sub-data recursively (proposals, opinions, ...)
             // must be reindexed to be accordingly visible/invisible in front office.
             if (
-                \array_key_exists('visibility', $entityChangeSet)
-                || \array_key_exists('projectDistrictPositioners', $entityChangeSet)
+                \array_key_exists(key: 'visibility', array: $entityChangeSet)
+                || \array_key_exists(key: 'projectDistrictPositioners', array: $entityChangeSet)
             ) {
                 $offset = 0;
                 do {
-                    $proposals = $this->proposalRepository->getProposalsByProject($entity->getId(), self::BULK_SIZE, $offset);
+                    $proposals = $this->proposalRepository->getProposalsByProject(projectId: $entity->getId(), limit: self::BULK_SIZE, offset: $offset);
 
                     /** @var Proposal $proposal */
                     foreach ($proposals as $proposal) {
-                        $this->process($proposal, false);
+                        $this->process(entity: $proposal, indexAuthor: false);
                     }
                     $offset += self::BULK_SIZE;
                 } while (!empty($proposals));
 
                 $offset = 0;
                 do {
-                    $opinions = $this->opinionRepository->getOpinionsByProject($entity->getId(), self::BULK_SIZE, $offset);
+                    $opinions = $this->opinionRepository->getOpinionsByProject(projectId: $entity->getId(), limit: self::BULK_SIZE, offset: $offset);
 
                     /** @var Opinion $opinion */
                     foreach ($opinions as $opinion) {
-                        $this->process($opinion, false);
+                        $this->process(entity: $opinion, indexAuthor: false);
                     }
                     $offset += self::BULK_SIZE;
                 } while (!empty($opinions));
@@ -224,7 +224,7 @@ class ElasticsearchDoctrineListener implements EventSubscriber
         if ($entity instanceof UserGroup) {
             $projects = $entity->getGroup()->getProjectsVisibleByTheGroup();
             foreach ($projects as $project) {
-                $this->process($project, false);
+                $this->process(entity: $project, indexAuthor: false);
             }
         }
     }

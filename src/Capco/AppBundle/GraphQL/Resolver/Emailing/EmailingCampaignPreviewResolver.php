@@ -23,21 +23,21 @@ class EmailingCampaignPreviewResolver implements QueryInterface
      */
     public function __invoke(mixed $campaign): string
     {
-        return $this->twig->render(EmailingCampaignMessage::TEMPLATE, [
+        return $this->twig->render(name: EmailingCampaignMessage::TEMPLATE, context: [
             'baseUrl' => $this->router->generate(
-                'app_homepage',
-                [],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                name: 'app_homepage',
+                parameters: [],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             ),
             'siteUrl' => $this->router->generate(
-                'app_homepage',
-                [],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                name: 'app_homepage',
+                parameters: [],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             ),
-            'siteName' => $this->siteParams->getValue('global.site.fullname'),
+            'siteName' => $this->siteParams->getValue(key: 'global.site.fullname'),
             'unsubscribeUrl' => '#',
             'user_locale' => '',
-            'content' => self::getContentFromData($campaign),
+            'content' => self::getContentFromData(campaign: $campaign),
         ]);
     }
 

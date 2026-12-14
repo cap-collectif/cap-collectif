@@ -31,14 +31,14 @@ class OccitanieExtraMapper
 
         if (isset($this->userInfoData['birthday'])) {
             $birthday
-                = \DateTime::createFromFormat('d/m/Y', $this->userInfoData['birthday']) ?: null;
+                = \DateTime::createFromFormat(format: 'd/m/Y', datetime: $this->userInfoData['birthday']) ?: null;
 
             if ($birthday) {
-                $birthday->setTime(0, 0);
+                $birthday->setTime(hour: 0, minute: 0);
             }
         }
 
-        $this->user->setDateOfBirth($birthday);
+        $this->user->setDateOfBirth(dateOfBirth: $birthday);
     }
 
     /**
@@ -52,15 +52,15 @@ class OccitanieExtraMapper
 
         if (isset($this->userInfoData['city']) && !empty($this->userInfoData['city'])) {
             try {
-                $cityFromResponse = \GuzzleHttp\json_decode($this->userInfoData['city'], true);
+                $cityFromResponse = \GuzzleHttp\json_decode(json: $this->userInfoData['city'], assoc: true);
             } catch (InvalidArgumentException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
             }
             $city = $cityFromResponse['name'] ?? null;
             $zipCode = $cityFromResponse['code'] ?? null;
         }
 
-        $this->user->setZipCode($zipCode);
-        $this->user->setCity($city);
+        $this->user->setZipCode(zipCode: $zipCode);
+        $this->user->setCity(city: $city);
     }
 }

@@ -23,7 +23,7 @@ final class Version20240718103820 extends AbstractMigration
                             WHERE s.step_type IN ('collect', 'selection', 'questionnaire') AND (s.is_anonymous_participation_allowed = 0 AND (s.is_proposal_sms_vote_enabled = 0 OR s.is_proposal_sms_vote_enabled IS NULL));
             SQL;
 
-        $this->addSql($sql);
+        $this->addSql(sql: $sql);
     }
 
     public function down(Schema $schema): void {}

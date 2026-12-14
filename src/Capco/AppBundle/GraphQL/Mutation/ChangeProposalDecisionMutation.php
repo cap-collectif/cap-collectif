@@ -48,40 +48,40 @@ class ChangeProposalDecisionMutation implements MutationInterface
     public function __invoke(Argument $args, $viewer): array
     {
         // Step 1: validate input and access.
-        $this->formatInput($args);
-        $this->preventNullableViewer($viewer);
-        $proposal = $this->getProposal($args);
+        $this->formatInput(input: $args);
+        $this->preventNullableViewer(viewer: $viewer);
+        $proposal = $this->getProposal(args: $args);
 
-        $errorCode = $this->getErrorCode($proposal, $args);
+        $errorCode = $this->getErrorCode(proposal: $proposal, args: $args);
         if ($errorCode) {
-            return $this->buildErrorPayload($errorCode);
+            return $this->buildErrorPayload(errorCode: $errorCode);
         }
 
         // Step 2: load or create decision and capture pre-update state.
-        $proposalDecision = $this->getOrCreateProposalDecision($proposal);
+        $proposalDecision = $this->getOrCreateProposalDecision(proposal: $proposal);
         $oldState = $proposalDecision->getState();
-        $transitionContext = $this->computeDecisionTransitionContext($proposalDecision, $args, $oldState);
+        $transitionContext = $this->computeDecisionTransitionContext(proposalDecision: $proposalDecision, args: $args, oldState: $oldState);
 
         // Step 3: apply decision changes.
-        $this->updateDecision($proposalDecision, $args, $viewer);
-        $this->handleDecisionOfficialResponse($proposalDecision, $args, $viewer);
-        $this->setRefusedReasonIfAny($proposalDecision, $args);
+        $this->updateDecision(proposalDecision: $proposalDecision, args: $args, viewer: $viewer);
+        $this->handleDecisionOfficialResponse(proposalDecision: $proposalDecision, args: $args, viewer: $viewer);
+        $this->setRefusedReasonIfAny(proposalDecision: $proposalDecision, args: $args);
 
         // Step 4: update related analyses when transitioning to done.
         if ($transitionContext->isTransitionToDone) {
-            $this->setAnalysisAndStatementAsTooLate($proposal);
+            $this->setAnalysisAndStatementAsTooLate(proposal: $proposal);
         }
 
         // Step 5: route to immediate or standard flow.
         $errorCode = $this->executeDecisionFlow(
-            $proposal,
-            $proposalDecision,
-            $args,
-            $oldState,
-            $transitionContext
+            proposal: $proposal,
+            proposalDecision: $proposalDecision,
+            args: $args,
+            oldState: $oldState,
+            transitionContext: $transitionContext
         );
         if (null !== $errorCode) {
-            return $this->buildErrorPayload($errorCode);
+            return $this->buildErrorPayload(errorCode: $errorCode);
         }
 
         // Step 6: return successful payload.
@@ -99,8 +99,8 @@ class ChangeProposalDecisionMutation implements MutationInterface
             return $proposalDecision;
         }
 
-        $proposalDecision = new ProposalDecision($proposal);
-        $proposalDecision->setProposal($proposal);
+        $proposalDecision = new ProposalDecision(proposal: $proposal);
+        $proposalDecision->setProposal(proposal: $proposal);
         $this->entityManager->persist($proposalDecision);
 
         return $proposalDecision;
@@ -112,19 +112,19 @@ class ChangeProposalDecisionMutation implements MutationInterface
         string $oldState
     ): DecisionTransitionContext {
         $wasDone = ProposalStatementState::DONE === $oldState;
-        $isDoneRequested = (bool) $args->offsetGet('isDone');
+        $isDoneRequested = (bool) $args->offsetGet(offset: 'isDone');
         $isTransitionToDone = $isDoneRequested && !$wasDone;
-        $hasOfficialResponseContentChanged = $this->hasOfficialResponseContentChanged($proposalDecision, $args);
+        $hasOfficialResponseContentChanged = $this->hasOfficialResponseContentChanged(proposalDecision: $proposalDecision, args: $args);
         $shouldDispatchFinalizationEvent
             = $isTransitionToDone
-            || ($wasDone && $isDoneRequested && $this->hasDecisionOutcomeChanged($proposalDecision, $args));
+            || ($wasDone && $isDoneRequested && $this->hasDecisionOutcomeChanged(proposalDecision: $proposalDecision, args: $args));
 
         return new DecisionTransitionContext(
-            $wasDone,
-            $isDoneRequested,
-            $isTransitionToDone,
-            $hasOfficialResponseContentChanged,
-            $shouldDispatchFinalizationEvent
+            wasDone: $wasDone,
+            isDoneRequested: $isDoneRequested,
+            isTransitionToDone: $isTransitionToDone,
+            hasOfficialResponseContentChanged: $hasOfficialResponseContentChanged,
+            shouldDispatchFinalizationEvent: $shouldDispatchFinalizationEvent
         );
     }
 
@@ -135,15 +135,15 @@ class ChangeProposalDecisionMutation implements MutationInterface
         string $oldState,
         DecisionTransitionContext $transitionContext
     ): ?string {
-        $strategy = $this->resolveDecisionFlowStrategy($proposal);
+        $strategy = $this->resolveDecisionFlowStrategy(proposal: $proposal);
 
         return $strategy->execute(
-            new DecisionFlowContext(
-                $proposal,
-                $proposalDecision,
-                $args,
-                $oldState,
-                $transitionContext
+            context: new DecisionFlowContext(
+                proposal: $proposal,
+                proposalDecision: $proposalDecision,
+                args: $args,
+                oldState: $oldState,
+                transitionContext: $transitionContext
             )
         );
     }
@@ -180,17 +180,17 @@ class ChangeProposalDecisionMutation implements MutationInterface
             return ProposalStatementErrorCode::NOT_ASSIGNED_PROPOSAL;
         }
 
-        $isDoneRequested = (bool) ($args->offsetGet('isDone') ?? false);
+        $isDoneRequested = (bool) ($args->offsetGet(offset: 'isDone') ?? false);
         if (!$isDoneRequested) {
             return null;
         }
 
-        $isApproved = $args->offsetGet('isApproved');
+        $isApproved = $args->offsetGet(offset: 'isApproved');
         if (null === $isApproved) {
             return ProposalStatementErrorCode::DECISION_REQUIRED;
         }
 
-        if (false === $isApproved && null === $args->offsetGet('refusedReason')) {
+        if (false === $isApproved && null === $args->offsetGet(offset: 'refusedReason')) {
             return ProposalStatementErrorCode::REFUSED_REASON_REQUIRED;
         }
 
@@ -200,7 +200,7 @@ class ChangeProposalDecisionMutation implements MutationInterface
     private function getProposal(Argument $args): ?Proposal
     {
         return $this->proposalRepository->find(
-            GlobalId::fromGlobalId($args->offsetGet('proposalId'))['id']
+            id: GlobalId::fromGlobalId(globalId: $args->offsetGet(offset: 'proposalId'))['id']
         );
     }
 
@@ -210,11 +210,11 @@ class ChangeProposalDecisionMutation implements MutationInterface
         User $viewer
     ): void {
         $proposalDecision
-            ->setIsApproved($args->offsetGet('isApproved'))
-            ->setUpdatedBy($viewer)
-            ->setEstimatedCost((int) $args->offsetGet('estimatedCost'))
+            ->setIsApproved(isApproved: $args->offsetGet(offset: 'isApproved'))
+            ->setUpdatedBy(updatedBy: $viewer)
+            ->setEstimatedCost(estimatedCost: (int) $args->offsetGet(offset: 'estimatedCost'))
             ->setState(
-                $args->offsetGet('isDone') ?? false
+                state: $args->offsetGet(offset: 'isDone') ?? false
                     ? ProposalStatementState::DONE
                     : ProposalStatementState::IN_PROGRESS
             )
@@ -227,22 +227,22 @@ class ChangeProposalDecisionMutation implements MutationInterface
         User $viewer
     ): ?OfficialResponse {
         $officialResponse = null;
-        if (strip_tags((string) $args->offsetGet('body')) || !empty($args->offsetGet('authors'))) {
+        if (strip_tags(string: (string) $args->offsetGet(offset: 'body')) || !empty($args->offsetGet(offset: 'authors'))) {
             $officialResponse = $proposalDecision->getOfficialResponse();
             if (null === $officialResponse) {
                 $officialResponse = new OfficialResponse();
                 $officialResponse
-                    ->setProposal($proposalDecision->getProposal())
-                    ->setIsPublished(false)
+                    ->setProposal(proposal: $proposalDecision->getProposal())
+                    ->setIsPublished(isPublished: false)
                 ;
             }
-            $officialResponse->setBody($args->offsetGet('body'));
-            $this->updateDecisionOfficialResponseAuthors($officialResponse, $args, $viewer);
+            $officialResponse->setBody(body: $args->offsetGet(offset: 'body'));
+            $this->updateDecisionOfficialResponseAuthors(officialResponse: $officialResponse, args: $args, viewer: $viewer);
         } elseif ($proposalDecision->getOfficialResponse()) {
             $this->entityManager->remove($proposalDecision->getOfficialResponse());
         }
 
-        $proposalDecision->setOfficialResponse($officialResponse);
+        $proposalDecision->setOfficialResponse(officialResponse: $officialResponse);
 
         return $officialResponse;
     }
@@ -252,15 +252,15 @@ class ChangeProposalDecisionMutation implements MutationInterface
         Argument $args,
         User $viewer
     ): OfficialResponse {
-        $authors = $args->offsetGet('authors') ?? [];
+        $authors = $args->offsetGet(offset: 'authors') ?? [];
         if (!empty($authors)) {
             foreach ($authors as $authorId) {
-                $author = $this->globalIdResolver->resolve($authorId, $viewer);
+                $author = $this->globalIdResolver->resolve(uuidOrGlobalId: $authorId, userOrAnon: $viewer);
                 $officialResponseAuthor = (new OfficialResponseAuthor())
-                    ->setAuthor($author)
-                    ->setOfficialResponse($officialResponse)
+                    ->setAuthor(author: $author)
+                    ->setOfficialResponse(officialResponse: $officialResponse)
                 ;
-                $officialResponse->addAuthor($officialResponseAuthor);
+                $officialResponse->addAuthor(officialResponseAuthor: $officialResponseAuthor);
             }
         }
 
@@ -271,13 +271,13 @@ class ChangeProposalDecisionMutation implements MutationInterface
         ProposalDecision $proposalDecision,
         Argument $args
     ): bool {
-        $newIsApproved = $args->offsetGet('isApproved');
+        $newIsApproved = $args->offsetGet(offset: 'isApproved');
         $oldIsApproved = $proposalDecision->isApproved();
         if ($oldIsApproved !== $newIsApproved) {
             return true;
         }
 
-        $newEstimatedCost = (int) $args->offsetGet('estimatedCost');
+        $newEstimatedCost = (int) $args->offsetGet(offset: 'estimatedCost');
         $oldEstimatedCost = (int) ($proposalDecision->getEstimatedCost() ?? 0);
         if ($oldEstimatedCost !== $newEstimatedCost) {
             return true;
@@ -287,7 +287,7 @@ class ChangeProposalDecisionMutation implements MutationInterface
             return false;
         }
 
-        $newRefusedReasonId = $args->offsetGet('refusedReason');
+        $newRefusedReasonId = $args->offsetGet(offset: 'refusedReason');
         $oldRefusedReasonId = $proposalDecision->getRefusedReason()?->getId();
 
         return $oldRefusedReasonId !== $newRefusedReasonId;
@@ -297,13 +297,13 @@ class ChangeProposalDecisionMutation implements MutationInterface
         ProposalDecision $proposalDecision,
         Argument $args
     ): bool {
-        $newBody = (string) ($args->offsetGet('body') ?? '');
-        $newAuthors = $args->offsetGet('authors') ?? [];
-        sort($newAuthors);
+        $newBody = (string) ($args->offsetGet(offset: 'body') ?? '');
+        $newAuthors = $args->offsetGet(offset: 'authors') ?? [];
+        sort(array: $newAuthors);
 
         $officialResponse = $proposalDecision->getOfficialResponse();
         if (null === $officialResponse) {
-            return '' !== strip_tags($newBody) || !empty($newAuthors);
+            return '' !== strip_tags(string: $newBody) || !empty($newAuthors);
         }
 
         $oldBody = (string) ($officialResponse->getBody() ?? '');
@@ -319,9 +319,9 @@ class ChangeProposalDecisionMutation implements MutationInterface
             }
 
             $authorType = $author instanceof User ? 'User' : 'Organization';
-            $oldAuthors[] = GlobalId::toGlobalId($authorType, $author->getId());
+            $oldAuthors[] = GlobalId::toGlobalId(type: $authorType, id: $author->getId());
         }
-        sort($oldAuthors);
+        sort(array: $oldAuthors);
 
         return $oldAuthors !== $newAuthors;
     }
@@ -330,15 +330,15 @@ class ChangeProposalDecisionMutation implements MutationInterface
         ProposalDecision $proposalDecision,
         Argument $args
     ): ProposalDecision {
-        if (false === $args->offsetGet('isApproved') && $args->offsetGet('refusedReason')) {
-            $status = $this->statusRepository->find($args->offsetGet('refusedReason'));
-            $proposalDecision->setRefusedReason($status);
+        if (false === $args->offsetGet(offset: 'isApproved') && $args->offsetGet(offset: 'refusedReason')) {
+            $status = $this->statusRepository->find(id: $args->offsetGet(offset: 'refusedReason'));
+            $proposalDecision->setRefusedReason(refusedReason: $status);
 
             return $proposalDecision;
         }
 
         if (null !== $proposalDecision->getRefusedReason()) {
-            $proposalDecision->setRefusedReason(null);
+            $proposalDecision->setRefusedReason(refusedReason: null);
         }
 
         return $proposalDecision;
@@ -351,7 +351,7 @@ class ChangeProposalDecisionMutation implements MutationInterface
             $proposalAssessment
             && ProposalStatementState::IN_PROGRESS === $proposalAssessment->getState()
         ) {
-            $proposalAssessment->setState(ProposalStatementState::TOO_LATE);
+            $proposalAssessment->setState(state: ProposalStatementState::TOO_LATE);
         }
         if (!empty($proposal->getAnalyses())) {
             foreach ($proposal->getAnalyses() as $analysis) {

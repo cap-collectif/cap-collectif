@@ -58,13 +58,13 @@ class UpdateCollectStepMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $data = $input->getArrayCopy();
-        $collectStepId = $input->offsetGet('stepId');
-        $operationType = $input->offsetGet('operationType');
+        $collectStepId = $input->offsetGet(offset: 'stepId');
+        $operationType = $input->offsetGet(offset: 'operationType');
         $confirmPublishPendingProposals = $data['confirmPublishPendingProposals'] ?? null;
 
-        $collectStep = $this->getCollectStep($collectStepId, $viewer);
+        $collectStep = $this->getCollectStep(collectStepId: $collectStepId, viewer: $viewer);
 
         unset($data['stepId'], $data['operationType'], $data['confirmPublishPendingProposals']);
 
@@ -101,16 +101,16 @@ class UpdateCollectStepMutation implements MutationInterface
         }
 
         $this->actionLogger->logGraphQLMutation(
-            $viewer,
-            LogActionType::CREATE === $operationType ? LogActionType::CREATE : LogActionType::EDIT,
-            sprintf('l\'étape %s du projet %s', $collectStep->getTitle(), $collectStep->getProject()->getTitle()),
-            CollectStep::class,
-            $collectStep->getId()
+            user: $viewer,
+            actionType: LogActionType::CREATE === $operationType ? LogActionType::CREATE : LogActionType::EDIT,
+            description: sprintf('l\'étape %s du projet %s', $collectStep->getTitle(), $collectStep->getProject()->getTitle()),
+            entityType: CollectStep::class,
+            entityId: $collectStep->getId()
         );
 
         return [
             'collectStep' => $collectStep,
-            'proposalStepSplitViewWasDisabled' => $this->proposalStepSplitViewService->proposalStepSplitViewWasDisabled($collectStep, $data),
+            'proposalStepSplitViewWasDisabled' => $this->proposalStepSplitViewService->proposalStepSplitViewWasDisabled(step: $collectStep, data: $data),
         ];
     }
 
@@ -120,7 +120,7 @@ class UpdateCollectStepMutation implements MutationInterface
             return false;
         }
 
-        $collectStep = $this->getCollectStep($collectStepId, $viewer);
+        $collectStep = $this->getCollectStep(collectStepId: $collectStepId, viewer: $viewer);
         $project = $collectStep->getProject();
 
         return $this->authorizationChecker->isGranted(
@@ -136,9 +136,9 @@ class UpdateCollectStepMutation implements MutationInterface
 
     public function getCollectStep(string $collectStepId, User $viewer): CollectStep
     {
-        $collectStep = $this->globalIdResolver->resolve($collectStepId, $viewer);
+        $collectStep = $this->globalIdResolver->resolve(uuidOrGlobalId: $collectStepId, userOrAnon: $viewer);
         if (!$collectStep instanceof CollectStep) {
-            throw new UserError("Given collectStep id : {$collectStepId} is not valid");
+            throw new UserError(message: "Given collectStep id : {$collectStepId} is not valid");
         }
 
         return $collectStep;
@@ -165,7 +165,7 @@ class UpdateCollectStepMutation implements MutationInterface
             && (bool) $collectStep->isProposalModerationEnabled() !== $data['isProposalModerationEnabled']
             && !$this->authorizationChecker->isGranted(ProjectVoter::CHANGE_PRIOR_MODERATION, $collectStep->getProject())
         ) {
-            throw new UserError('Access denied.');
+            throw new UserError(message: 'Access denied.');
         }
 
         $previousStartAt = $collectStep->getStartAt()?->format(format: 'Y-m-d H:i:s');
@@ -276,31 +276,31 @@ class UpdateCollectStepMutation implements MutationInterface
         ?string $previousEndAt
     ): void {
         $project = $collectStep->getProject();
-        $datesChanged = $previousStartAt !== $collectStep->getStartAt()?->format('Y-m-d H:i:s')
-            || $previousEndAt !== $collectStep->getEndAt()?->format('Y-m-d H:i:s');
+        $datesChanged = $previousStartAt !== $collectStep->getStartAt()?->format(format: 'Y-m-d H:i:s')
+            || $previousEndAt !== $collectStep->getEndAt()?->format(format: 'Y-m-d H:i:s');
         if (
             !$datesChanged
             || null === $project
-            || !$this->hubDocumentsStepGuard->isProtectedDocumentsProject($project)
+            || !$this->hubDocumentsStepGuard->isProtectedDocumentsProject(project: $project)
         ) {
             return;
         }
 
-        $hubMetadata = $this->hubMetadataRepository->findOneByProject($project);
+        $hubMetadata = $this->hubMetadataRepository->findOneByProject(project: $project);
         if (!$hubMetadata?->isEnabled() || !$hubMetadata->isComplete()) {
             return;
         }
 
         try {
-            $this->hubApiGreenClient->updateConsultationDates($collectStep, $hubMetadata);
+            $this->hubApiGreenClient->updateConsultationDates(step: $collectStep, metadata: $hubMetadata);
         } catch (\RuntimeException $exception) {
-            $this->logger->error('Hub API Green consultation dates update failed while updating a collect step.', [
+            $this->logger->error(message: 'Hub API Green consultation dates update failed while updating a collect step.', context: [
                 'stepId' => $collectStep->getId(),
                 'exception' => $exception,
             ]);
 
             throw GraphQLException::fromString(
-                'La mise à jour des dates de consultation dans le Hub API Green a échoué. Réessayez.'
+                message: 'La mise à jour des dates de consultation dans le Hub API Green a échoué. Réessayez.'
             );
         }
     }

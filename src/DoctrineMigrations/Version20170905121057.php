@@ -15,26 +15,26 @@ class Version20170905121057 extends AbstractMigration implements ContainerAwareI
 
     public function setContainer(?ContainerInterface $container = null)
     {
-        $this->em = $container->get('doctrine')->getManager();
+        $this->em = $container->get(id: 'doctrine')->getManager();
         $this->generator = new UuidGenerator();
     }
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE district ADD form_id INT');
+        $this->addSql(sql: 'ALTER TABLE district ADD form_id INT');
         $this->addSql(
-            'ALTER TABLE district ADD CONSTRAINT FK_31C154875FF69B7D FOREIGN KEY (form_id) REFERENCES proposal_form (id) ON DELETE CASCADE'
+            sql: 'ALTER TABLE district ADD CONSTRAINT FK_31C154875FF69B7D FOREIGN KEY (form_id) REFERENCES proposal_form (id) ON DELETE CASCADE'
         );
-        $this->addSql('CREATE INDEX IDX_31C154875FF69B7D ON district (form_id)');
+        $this->addSql(sql: 'CREATE INDEX IDX_31C154875FF69B7D ON district (form_id)');
     }
 
     public function postUp(Schema $schema): void
     {
-        $proposalForms = $this->connection->fetchAllAssociative('SELECT * from proposal_form');
-        $districts = $this->connection->fetchAllAssociative('SELECT * from district');
-        if (0 === \count($proposalForms)) {
+        $proposalForms = $this->connection->fetchAllAssociative(query: 'SELECT * from proposal_form');
+        $districts = $this->connection->fetchAllAssociative(query: 'SELECT * from district');
+        if (0 === \count(value: $proposalForms)) {
             foreach ($districts as $district) {
-                $this->connection->delete('district', ['id' => $district['id']]);
+                $this->connection->delete(table: 'district', criteria: ['id' => $district['id']]);
             }
 
             return;
@@ -44,12 +44,12 @@ class Version20170905121057 extends AbstractMigration implements ContainerAwareI
         $formId = $proposalForms[0]['id'];
         foreach ($districts as $district) {
             $this->connection->update(
-                'district',
-                ['form_id' => $formId],
-                ['id' => $district['id']]
+                table: 'district',
+                data: ['form_id' => $formId],
+                criteria: ['id' => $district['id']]
             );
         }
-        if (1 === \count($proposalForms)) {
+        if (1 === \count(value: $proposalForms)) {
             return;
         }
 
@@ -62,18 +62,18 @@ class Version20170905121057 extends AbstractMigration implements ContainerAwareI
                 $previousDistrictId = $district['id'];
                 $newDistrictId = $this->generator->generate($this->em, null);
                 $district['id'] = $newDistrictId;
-                $this->connection->insert('district', $district);
+                $this->connection->insert(table: 'district', data: $district);
                 // We must update district for each proposal
-                $proposals = $this->connection->fetchAllAssociative('SELECT * from proposal');
+                $proposals = $this->connection->fetchAllAssociative(query: 'SELECT * from proposal');
                 foreach ($proposals as $proposal) {
                     if (
                         $proposal['district_id'] === $previousDistrictId
                         && $proposal['proposal_form_id'] === $proposalForm['id']
                     ) {
                         $this->connection->update(
-                            'proposal',
-                            ['district_id' => $newDistrictId],
-                            ['id' => $proposal['id']]
+                            table: 'proposal',
+                            data: ['district_id' => $newDistrictId],
+                            criteria: ['id' => $proposal['id']]
                         );
                     }
                 }
@@ -83,8 +83,8 @@ class Version20170905121057 extends AbstractMigration implements ContainerAwareI
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE district DROP FOREIGN KEY FK_31C154875FF69B7D');
-        $this->addSql('DROP INDEX IDX_31C154875FF69B7D ON district');
-        $this->addSql('ALTER TABLE district DROP form_id');
+        $this->addSql(sql: 'ALTER TABLE district DROP FOREIGN KEY FK_31C154875FF69B7D');
+        $this->addSql(sql: 'DROP INDEX IDX_31C154875FF69B7D ON district');
+        $this->addSql(sql: 'ALTER TABLE district DROP form_id');
     }
 }

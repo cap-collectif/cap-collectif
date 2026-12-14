@@ -41,7 +41,7 @@ class QueryUsersResolverTest extends TestCase
             ->expects(self::once())
             ->method('getAllUsers')
             ->with(2, $orderBy, null, ...$expectedFilters)
-            ->willReturn(new ElasticsearchPaginatedResult([], [], 0))
+            ->willReturn(new ElasticsearchPaginatedResult(entities: [], cursors: [], totalCount: 0))
         ;
 
         $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
@@ -53,14 +53,14 @@ class QueryUsersResolverTest extends TestCase
         ;
 
         $resolver = new QueryUsersResolver(
-            $this->createMock(UserRepository::class),
-            $this->createMock(QueryAnalyzer::class),
-            $userSearch,
-            $authorizationChecker
+            userRepo: $this->createMock(UserRepository::class),
+            queryAnalyzer: $this->createMock(QueryAnalyzer::class),
+            userSearch: $userSearch,
+            authorizationChecker: $authorizationChecker
         );
 
         $resolver(
-            new Argument([
+            args: new Argument(rawArguments: [
                 'first' => 1,
                 'superAdmin' => true,
                 'withDisabled' => true,
@@ -69,7 +69,7 @@ class QueryUsersResolverTest extends TestCase
                 'onlyProjectAdmins' => true,
                 'orderBy' => $orderBy,
             ]),
-            $this->createMock(ResolveInfo::class)
+            resolveInfo: $this->createMock(ResolveInfo::class)
         );
     }
 

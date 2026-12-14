@@ -22,46 +22,46 @@ class NodeSlugTypeResolver implements QueryInterface
     public function __invoke(SluggableInterface $node): Type
     {
         if ($node instanceof Organization) {
-            return $this->typeResolver->resolve('InternalOrganization');
+            return $this->typeResolver->resolve(alias: 'InternalOrganization');
         }
         if ($node instanceof GlobalDistrict) {
-            return $this->typeResolver->resolve('InternalGlobalDistrict');
+            return $this->typeResolver->resolve(alias: 'InternalGlobalDistrict');
         }
         if ($node instanceof ProposalDistrict) {
-            return $this->typeResolver->resolve('InternalProposalDistrict');
+            return $this->typeResolver->resolve(alias: 'InternalProposalDistrict');
         }
         if ($node instanceof Page) {
-            return $this->typeResolver->resolve('InternalPage');
+            return $this->typeResolver->resolve(alias: 'InternalPage');
         }
         if ($node instanceof Project) {
-            return $this->typeResolver->resolve('InternalProject');
+            return $this->typeResolver->resolve(alias: 'InternalProject');
         }
         $nodeClass = $node::class;
-        if (str_contains($nodeClass, 'CollectStep')) {
-            return $this->typeResolver->resolve('InternalCollectStep');
+        if (str_contains(haystack: $nodeClass, needle: 'CollectStep')) {
+            return $this->typeResolver->resolve(alias: 'InternalCollectStep');
         }
-        if (str_contains($nodeClass, 'SelectionStep')) {
-            return $this->typeResolver->resolve('InternalSelectionStep');
+        if (str_contains(haystack: $nodeClass, needle: 'SelectionStep')) {
+            return $this->typeResolver->resolve(alias: 'InternalSelectionStep');
         }
-        if (str_contains($nodeClass, 'OtherStep')) {
-            return $this->typeResolver->resolve('OtherStep');
+        if (str_contains(haystack: $nodeClass, needle: 'OtherStep')) {
+            return $this->typeResolver->resolve(alias: 'OtherStep');
         }
-        if (str_contains($nodeClass, 'ConsultationStep')) {
-            return $this->typeResolver->resolve('InternalConsultationStep');
+        if (str_contains(haystack: $nodeClass, needle: 'ConsultationStep')) {
+            return $this->typeResolver->resolve(alias: 'InternalConsultationStep');
         }
-        if (str_contains($nodeClass, 'PresentationStep')) {
-            return $this->typeResolver->resolve('PresentationStep');
+        if (str_contains(haystack: $nodeClass, needle: 'PresentationStep')) {
+            return $this->typeResolver->resolve(alias: 'PresentationStep');
         }
-        if (str_contains($nodeClass, 'RankingStep')) {
-            return $this->typeResolver->resolve('RankingStep');
+        if (str_contains(haystack: $nodeClass, needle: 'RankingStep')) {
+            return $this->typeResolver->resolve(alias: 'RankingStep');
         }
-        if (str_contains($nodeClass, 'QuestionnaireStep')) {
-            return $this->typeResolver->resolve('InternalQuestionnaireStep');
+        if (str_contains(haystack: $nodeClass, needle: 'QuestionnaireStep')) {
+            return $this->typeResolver->resolve(alias: 'InternalQuestionnaireStep');
         }
-        if (str_contains($nodeClass, 'DebateStep')) {
-            return $this->typeResolver->resolve('InternalDebateStep');
+        if (str_contains(haystack: $nodeClass, needle: 'DebateStep')) {
+            return $this->typeResolver->resolve(alias: 'InternalDebateStep');
         }
 
-        throw new UserError('Could not resolve type of Node.');
+        throw new UserError(message: 'Could not resolve type of Node.');
     }
 }

@@ -21,9 +21,9 @@ class ProposalVoteCancellationToken
 
     public function issue(AbstractProposalVote $vote, Participant|User $voter): string
     {
-        $privateKey = $this->filesystem->get('jwt/private.pem')->getContent();
+        $privateKey = $this->filesystem->get(key: 'jwt/private.pem')->getContent();
 
-        return JWT::encode([
+        return JWT::encode(payload: [
             'purpose' => self::PURPOSE,
             'voteId' => $vote->getId(),
             'stepId' => $vote->getStep()->getId(),
@@ -31,16 +31,16 @@ class ProposalVoteCancellationToken
             'account' => $voter instanceof User,
             'userId' => $voter instanceof User ? $voter->getId() : null,
             'issuedAt' => time(),
-            'recipient' => $this->recipientFingerprint($voter, $privateKey),
-        ], $privateKey, MagicLinkAuthenticator::JWT_ENCRYPTION_ALGORITHM);
+            'recipient' => $this->recipientFingerprint(voter: $voter, privateKey: $privateKey),
+        ], key: $privateKey, alg: MagicLinkAuthenticator::JWT_ENCRYPTION_ALGORITHM);
     }
 
     public function read(string $token): ?\stdClass
     {
-        $publicKey = $this->filesystem->get('jwt/public.pem')->getContent();
+        $publicKey = $this->filesystem->get(key: 'jwt/public.pem')->getContent();
 
         try {
-            $payload = JWT::decode($token, new Key($publicKey, MagicLinkAuthenticator::JWT_ENCRYPTION_ALGORITHM));
+            $payload = JWT::decode(jwt: $token, keyOrKeyArray: new Key(keyMaterial: $publicKey, algorithm: MagicLinkAuthenticator::JWT_ENCRYPTION_ALGORITHM));
         } catch (\DomainException|\InvalidArgumentException|\UnexpectedValueException) {
             return null;
         }
@@ -54,15 +54,15 @@ class ProposalVoteCancellationToken
             return false;
         }
 
-        $privateKey = $this->filesystem->get('jwt/private.pem')->getContent();
+        $privateKey = $this->filesystem->get(key: 'jwt/private.pem')->getContent();
 
-        return hash_equals($payload->recipient, $this->recipientFingerprint($voter, $privateKey));
+        return hash_equals(known_string: $payload->recipient, user_string: $this->recipientFingerprint(voter: $voter, privateKey: $privateKey));
     }
 
     private function recipientFingerprint(Participant|User $voter, string $privateKey): string
     {
         $credential = $voter instanceof Participant ? $voter->getToken() : $voter->getPassword();
 
-        return hash_hmac('sha256', json_encode([$voter->getId(), $voter->getEmail(), $credential], \JSON_THROW_ON_ERROR), $privateKey);
+        return hash_hmac(algo: 'sha256', data: json_encode(value: [$voter->getId(), $voter->getEmail(), $credential], flags: \JSON_THROW_ON_ERROR), key: $privateKey);
     }
 }

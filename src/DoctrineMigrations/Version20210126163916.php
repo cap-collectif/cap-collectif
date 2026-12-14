@@ -21,12 +21,12 @@ final class Version20210126163916 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'CREATE UNIQUE INDEX UNIQ_96A50CD7DB15B87DF4792058 ON selection (selection_step_id, proposal_id)'
+            sql: 'CREATE UNIQUE INDEX UNIQ_96A50CD7DB15B87DF4792058 ON selection (selection_step_id, proposal_id)'
         );
     }
 
@@ -34,10 +34,10 @@ final class Version20210126163916 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP INDEX UNIQ_96A50CD7DB15B87DF4792058 ON selection');
+        $this->addSql(sql: 'DROP INDEX UNIQ_96A50CD7DB15B87DF4792058 ON selection');
     }
 }

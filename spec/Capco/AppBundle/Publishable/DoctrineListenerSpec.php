@@ -27,7 +27,7 @@ class DoctrineListenerSpec extends ObjectBehavior
     {
         $author->isEmailConfirmed()->willReturn(true);
         $publishable->getAuthor()->willReturn($author);
-        $publishable->setPublishedAt(Argument::any())->shouldBeCalled();
+        $publishable->setPublishedAt(publishedAt: Argument::any())->shouldBeCalled();
         $this->setPublishedStatus($publishable);
     }
 
@@ -37,7 +37,7 @@ class DoctrineListenerSpec extends ObjectBehavior
     ) {
         $author->isEmailConfirmed()->willReturn(false);
         $publishable->getAuthor()->willReturn($author);
-        $publishable->setPublishedAt(Argument::any())->shouldNotBeCalled();
+        $publishable->setPublishedAt(publishedAt: Argument::any())->shouldNotBeCalled();
         $this->setPublishedStatus($publishable);
     }
 
@@ -55,12 +55,12 @@ class DoctrineListenerSpec extends ObjectBehavior
         Manager $manager,
         User $author
     ) {
-        $manager->isActive(Manager::moderation_comment)->shouldBeCalledOnce()->willReturn(false);
+        $manager->isActive(name: Manager::moderation_comment)->shouldBeCalledOnce()->willReturn(false);
         $comment->getAuthor()->shouldBeCalledTimes(2)->willReturn($author);
         $comment->getAuthorEmail()->willReturn(null);
 
         $author->isEmailConfirmed()->willReturn(true);
-        $comment->setPublishedAt(Argument::any())->shouldBeCalled();
+        $comment->setPublishedAt(publishedAt: Argument::any())->shouldBeCalled();
 
         $this->handleCommentPublished($comment);
     }
@@ -69,7 +69,7 @@ class DoctrineListenerSpec extends ObjectBehavior
         Comment $comment,
         Manager $manager
     ) {
-        $manager->isActive(Manager::moderation_comment)->shouldBeCalledOnce()->willReturn(true);
+        $manager->isActive(name: Manager::moderation_comment)->shouldBeCalledOnce()->willReturn(true);
         $comment->getAuthorEmail()->willReturn('abc@cap-collectif.com');
         $comment->getAuthor()->willReturn(null);
 

@@ -9,6 +9,6 @@ final class Version20200128111639 extends AbstractLocaleMigration
 {
     public function getLocales(): array
     {
-        return [new Locale('sv-SV', 'swedish')];
+        return [new Locale(code: 'sv-SV', traductionKey: 'swedish')];
     }
 }

@@ -54,31 +54,31 @@ class UpdateRegistrationFormQuestionsMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
 
         $registrationForm = $this->registrationFormRepository->findCurrent();
 
         if (!$registrationForm) {
-            throw new UserError('No registration form');
+            throw new UserError(message: 'No registration form');
         }
 
         $form = $this->formFactory->create(
-            RegistrationFormQuestionsUpdateType::class,
-            $registrationForm
+            type: RegistrationFormQuestionsUpdateType::class,
+            data: $registrationForm
         );
 
         if (isset($arguments['questions'])) {
-            $oldChoices = $this->getQuestionChoicesValues($registrationForm->getId());
-            $this->handleQuestions($form, $registrationForm, $arguments, 'registration');
+            $oldChoices = $this->getQuestionChoicesValues(questionnableId: $registrationForm->getId());
+            $this->handleQuestions(form: $form, entity: $registrationForm, arguments: $arguments, type: 'registration');
         } else {
-            $form->submit($arguments, false);
+            $form->submit(submittedData: $arguments, clearMissing: false);
         }
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . (string) $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->flush();
@@ -86,14 +86,14 @@ class UpdateRegistrationFormQuestionsMutation implements MutationInterface
         if (isset($oldChoices)) {
             // We index all the question choices synchronously to avoid a
             // difference between datas saved in db and in elasticsearch.
-            $newChoices = $this->getQuestionChoicesValues($registrationForm->getId());
-            $mergedChoices = array_unique(array_merge($oldChoices, $newChoices));
+            $newChoices = $this->getQuestionChoicesValues(questionnableId: $registrationForm->getId());
+            $mergedChoices = array_unique(array: array_merge($oldChoices, $newChoices));
 
-            if (\count($mergedChoices) < 1500) {
-                $this->indexQuestionChoicesValues($mergedChoices);
+            if (\count(value: $mergedChoices) < 1500) {
+                $this->indexQuestionChoicesValues(questionChoices: $mergedChoices);
             }
         }
 
-        return compact('registrationForm');
+        return compact(var_name: 'registrationForm');
     }
 }

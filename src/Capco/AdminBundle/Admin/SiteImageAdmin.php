@@ -25,28 +25,28 @@ class SiteImageAdmin extends AbstractAdmin
         private readonly MediaProvider $mediaProvider,
         private readonly EntityManagerInterface $entityManager
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     public function toString($object): string
     {
-        if (!\is_object($object)) {
+        if (!\is_object(value: $object)) {
             return '';
         }
 
-        if (method_exists($object, '__toString') && null !== $object->__toString()) {
+        if (method_exists(object_or_class: $object, method: '__toString') && null !== $object->__toString()) {
             return $this->getTranslator()
-                ->trans((string) $object, [], 'CapcoAppBundle')
+                ->trans(id: (string) $object, parameters: [], domain: 'CapcoAppBundle')
             ;
         }
 
-        return parent::toString($object);
+        return parent::toString(object: $object);
     }
 
     public function postUpdate($object): void
     {
         $cacheDriver = $this->entityManager->getConfiguration()->getResultCacheImpl();
-        $cacheDriver->delete(SiteImageRepository::getValuesIfEnabledCacheKey());
+        $cacheDriver->delete(id: SiteImageRepository::getValuesIfEnabledCacheKey());
     }
 
     // For mosaic view
@@ -55,26 +55,26 @@ class SiteImageAdmin extends AbstractAdmin
         $media = $object->getMedia();
         if ($media) {
             return new Metadata(
-                $object->getTitle(),
-                null,
-                $this->mediaProvider->generatePublicUrl(
-                    $media,
-                    $this->mediaProvider->getFormatName($media, 'form')
+                title: $object->getTitle(),
+                description: null,
+                image: $this->mediaProvider->generatePublicUrl(
+                    media: $media,
+                    format: $this->mediaProvider->getFormatName(media: $media, format: 'form')
                 )
             );
         }
 
-        return parent::getObjectMetadata($object);
+        return parent::getObjectMetadata(object: $object);
     }
 
     protected function configureFormFields(FormMapper $form): void
     {
         $form
-            ->add('isEnabled', null, [
+            ->add(name: 'isEnabled', type: null, options: [
                 'label' => 'global.published',
                 'required' => false,
             ])
-            ->add('media', ModelListType::class, [
+            ->add(name: 'media', type: ModelListType::class, options: [
                 'required' => false,
                 'label' => 'global.image',
                 'help' => 'admin.help.social_network_thumbnail',
@@ -84,11 +84,11 @@ class SiteImageAdmin extends AbstractAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['edit']);
+        $collection->clearExcept(routeList: ['edit']);
     }
 
     protected function configure(): void
     {
-        $this->setTemplate('edit', '@CapcoAdmin/CRUD/edit.html.twig');
+        $this->setTemplate(name: 'edit', template: '@CapcoAdmin/CRUD/edit.html.twig');
     }
 }

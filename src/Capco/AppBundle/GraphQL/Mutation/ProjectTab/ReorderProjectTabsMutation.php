@@ -18,7 +18,7 @@ class ReorderProjectTabsMutation extends AbstractProjectTabMutation implements M
         GlobalIdResolver $globalIdResolver,
         AuthorizationCheckerInterface $authorizationChecker
     ) {
-        parent::__construct($em, $globalIdResolver, $authorizationChecker);
+        parent::__construct(em: $em, globalIdResolver: $globalIdResolver, authorizationChecker: $authorizationChecker);
     }
 
     /**
@@ -26,13 +26,13 @@ class ReorderProjectTabsMutation extends AbstractProjectTabMutation implements M
      */
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->normalizeInput($input);
+        $this->normalizeInput(input: $input);
 
-        return $this->reorderProjectTabsPersister->persist($input, $viewer);
+        return $this->reorderProjectTabsPersister->persist(input: $input, viewer: $viewer);
     }
 
     public function isGranted(string $projectId, ?User $viewer = null): bool
     {
-        return $this->canEditProject($this->getProject($projectId, $viewer));
+        return $this->canEditProject(project: $this->getProject(projectId: $projectId, viewer: $viewer));
     }
 }

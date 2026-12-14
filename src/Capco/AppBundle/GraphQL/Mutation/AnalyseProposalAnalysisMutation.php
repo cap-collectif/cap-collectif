@@ -43,19 +43,19 @@ class AnalyseProposalAnalysisMutation implements MutationInterface
 
     public function __invoke(Argument $args, $viewer)
     {
-        $this->formatInput($args);
-        $this->preventNullableViewer($viewer);
+        $this->formatInput(input: $args);
+        $this->preventNullableViewer(viewer: $viewer);
 
         [$proposalId, $decision, $responses] = [
-            $args->offsetGet('proposalId'),
-            $args->offsetGet('decision'),
-            $args->offsetGet('responses'),
+            $args->offsetGet(offset: 'proposalId'),
+            $args->offsetGet(offset: 'decision'),
+            $args->offsetGet(offset: 'responses'),
         ];
 
-        $proposalId = GlobalId::fromGlobalId($proposalId)['id'];
+        $proposalId = GlobalId::fromGlobalId(globalId: $proposalId)['id'];
 
         /** @var Proposal $proposal */
-        $proposal = $this->proposalRepository->find($proposalId);
+        $proposal = $this->proposalRepository->find(id: $proposalId);
         if (!$proposal) {
             return [
                 'analysis' => null,
@@ -86,13 +86,13 @@ class AnalyseProposalAnalysisMutation implements MutationInterface
         }
 
         if (
-            !($proposalAnalysis = $this->analysisRepository->findOneBy([
+            !($proposalAnalysis = $this->analysisRepository->findOneBy(criteria: [
                 'proposal' => $proposal,
                 'updatedBy' => $viewer,
             ]))
         ) {
             $proposalAnalysis = new ProposalAnalysis();
-            $proposal->addAnalysis($proposalAnalysis);
+            $proposal->addAnalysis(proposalAnalysis: $proposalAnalysis);
         }
 
         $oldState = $proposalAnalysis->getState();
@@ -104,13 +104,13 @@ class AnalyseProposalAnalysisMutation implements MutationInterface
         ;
 
         // Handle responses
-        $responses = $this->responsesFormatter->format($responses);
-        $form = $this->formFactory->create(ProposalAnalysisType::class, $proposalAnalysis, [
+        $responses = $this->responsesFormatter->format(responses: $responses);
+        $form = $this->formFactory->create(type: ProposalAnalysisType::class, data: $proposalAnalysis, options: [
             'is_draft' => false,
         ]);
-        $form->submit(compact('responses'), false);
+        $form->submit(submittedData: compact(var_name: 'responses'), clearMissing: false);
 
-        if (!$form->isValid() && $this->handleErrors($form)) {
+        if (!$form->isValid() && $this->handleErrors(form: $form)) {
             return [
                 'analysis' => null,
                 'errorCode' => ProposalStatementErrorCode::INVALID_FORM,
@@ -122,7 +122,7 @@ class AnalyseProposalAnalysisMutation implements MutationInterface
             $this->entityManager->flush();
         } catch (\Exception $exception) {
             $this->logger->alert(
-                'An error occurred when editing ProposalAnalysis with proposal id :'
+                message: 'An error occurred when editing ProposalAnalysis with proposal id :'
                     . $proposalId
                     . '.'
                     . $exception->getMessage()
@@ -134,7 +134,7 @@ class AnalyseProposalAnalysisMutation implements MutationInterface
             ];
         }
 
-        $this->notifyIfDecision($oldState, $proposalAnalysis);
+        $this->notifyIfDecision(oldState: $oldState, proposalAnalysis: $proposalAnalysis);
 
         return ['analysis' => $proposalAnalysis, 'errorCode' => null];
     }
@@ -143,8 +143,8 @@ class AnalyseProposalAnalysisMutation implements MutationInterface
     {
         $errors = [];
         foreach ($form->getErrors() as $error) {
-            $this->logger->error(__METHOD__ . ' : ' . (string) $error->getMessage());
-            $this->logger->error(implode('', $form->getExtraData()));
+            $this->logger->error(message: __METHOD__ . ' : ' . (string) $error->getMessage());
+            $this->logger->error(message: implode(separator: '', array: $form->getExtraData()));
             $errors[] = (string) $error->getMessage();
         }
 
@@ -166,15 +166,15 @@ class AnalyseProposalAnalysisMutation implements MutationInterface
             'type' => 'analysis',
             'analysisId' => $proposalAnalysis->getId(),
             'proposalId' => $proposalAnalysis->getProposal()->getId(),
-            'date' => $updateDate->format('Y-m-d H:i:s'),
+            'date' => $updateDate->format(format: 'Y-m-d H:i:s'),
         ];
         if (
             $proposalAnalysis->getState() !== $oldState
-            && \in_array($proposalAnalysis->getState(), ProposalStatementState::getDecisionalTypes())
+            && \in_array(needle: $proposalAnalysis->getState(), haystack: ProposalStatementState::getDecisionalTypes())
         ) {
             $this->publisher->publish(
-                CapcoAppBundleMessagesTypes::PROPOSAL_ANALYSE,
-                new Message(json_encode($message))
+                messageType: CapcoAppBundleMessagesTypes::PROPOSAL_ANALYSE,
+                message: new Message(body: json_encode(value: $message))
             );
         }
     }

@@ -64,11 +64,11 @@ class MaxFolderSizeValidatorTest extends TestCase
 
         $files = [$file1, $file2]; // Total: 500KB < 1MB
 
-        $this->mockFinder($files);
+        $this->mockFinder(files: $files);
 
         $this->context->expects($this->never())->method('buildViolation');
 
-        $maxFolderSizeValidator->validate($this->getUploadedFile(), $this->constraint);
+        $maxFolderSizeValidator->validate(value: $this->getUploadedFile(), constraint: $this->constraint);
     }
 
     public function testValidateWithUploadedFileAndFolderSizeOverLimit(): void
@@ -83,7 +83,7 @@ class MaxFolderSizeValidatorTest extends TestCase
 
         $files = [$file1, $file2]; // Total: 1.1MB > 1MB
 
-        $this->mockFinder($files);
+        $this->mockFinder(files: $files);
 
         $violationBuilder = $this->createMock(ConstraintViolationBuilderInterface::class);
         $violationBuilder->expects($this->once())
@@ -100,7 +100,7 @@ class MaxFolderSizeValidatorTest extends TestCase
             ->willReturn($violationBuilder)
         ;
 
-        $maxFolderSizeValidator->validate($this->getUploadedFile(), $this->constraint);
+        $maxFolderSizeValidator->validate(value: $this->getUploadedFile(), constraint: $this->constraint);
     }
 
     public function testValidateWithEmptyFolder(): void
@@ -109,24 +109,24 @@ class MaxFolderSizeValidatorTest extends TestCase
 
         $files = [];
 
-        $this->mockFinder($files);
+        $this->mockFinder(files: $files);
 
         $this->context->expects($this->never())->method('buildViolation');
 
-        $maxFolderSizeValidator->validate($this->getUploadedFile(), $this->constraint);
+        $maxFolderSizeValidator->validate(value: $this->getUploadedFile(), constraint: $this->constraint);
     }
 
     public function testValidateVocalFolder(): void
     {
-        $maxFolderSizeValidator = new MaxVocalFolderSizeValidator(1000000, '/tmp/test', $this->finder, $this->logger);
-        $maxFolderSizeValidator->initialize($this->context);
+        $maxFolderSizeValidator = new MaxVocalFolderSizeValidator(maxSize: 1000000, projectDir: '/tmp/test', finder: $this->finder, logger: $this->logger);
+        $maxFolderSizeValidator->initialize(context: $this->context);
         $constraint = new MaxVocalFolderSize();
 
-        $this->mockFinder([], MaxVocalFolderSize::FOLDER);
+        $this->mockFinder(files: [], folder: MaxVocalFolderSize::FOLDER);
 
         $this->context->expects($this->never())->method('buildViolation');
 
-        $maxFolderSizeValidator->validate($this->getUploadedFile(), $constraint);
+        $maxFolderSizeValidator->validate(value: $this->getUploadedFile(), constraint: $constraint);
     }
 
     public function testValidateWithLargeFiles(): void
@@ -138,7 +138,7 @@ class MaxFolderSizeValidatorTest extends TestCase
 
         $files = [$file1]; // Total: 2MB > 1MB
 
-        $this->mockFinder($files);
+        $this->mockFinder(files: $files);
 
         $violationBuilder = $this->createMock(ConstraintViolationBuilderInterface::class);
         $violationBuilder->expects($this->once())
@@ -155,7 +155,7 @@ class MaxFolderSizeValidatorTest extends TestCase
             ->willReturn($violationBuilder)
         ;
 
-        $maxFolderSizeValidator->validate($this->getUploadedFile(), $this->constraint);
+        $maxFolderSizeValidator->validate(value: $this->getUploadedFile(), constraint: $this->constraint);
     }
 
     public function testValidateWithMultipleSmallFiles(): void
@@ -171,11 +171,11 @@ class MaxFolderSizeValidatorTest extends TestCase
         }
         // Total: 500KB < 1MB
 
-        $this->mockFinder($files);
+        $this->mockFinder(files: $files);
 
         $this->context->expects($this->never())->method('buildViolation');
 
-        $maxFolderSizeValidator->validate($this->getUploadedFile(), $this->constraint);
+        $maxFolderSizeValidator->validate(value: $this->getUploadedFile(), constraint: $this->constraint);
     }
 
     public function testValidateWithZeroSizeFiles(): void
@@ -190,11 +190,11 @@ class MaxFolderSizeValidatorTest extends TestCase
 
         $files = [$file1, $file2]; // Total: 0 bytes
 
-        $this->mockFinder($files);
+        $this->mockFinder(files: $files);
 
         $this->context->expects($this->never())->method('buildViolation');
 
-        $maxFolderSizeValidator->validate($this->getUploadedFile(), $this->constraint);
+        $maxFolderSizeValidator->validate(value: $this->getUploadedFile(), constraint: $this->constraint);
     }
 
     /**
@@ -215,20 +215,20 @@ class MaxFolderSizeValidatorTest extends TestCase
 
         $this->finder->expects($this->once())
             ->method('in')
-            ->with('/tmp/test/' . trim($folder, '/') . '/')
+            ->with('/tmp/test/' . trim(string: $folder, characters: '/') . '/')
             ->willReturnSelf()
         ;
 
         $this->finder->expects($this->once())
             ->method('getIterator')
-            ->willReturn(new \ArrayIterator($files))
+            ->willReturn(new \ArrayIterator(array: $files))
         ;
     }
 
     private function init(): MaxFolderSizeValidator
     {
-        $validator = new MaxFolderSizeValidator(1000000, '/tmp/test', $this->finder, $this->logger);
-        $validator->initialize($this->context);
+        $validator = new MaxFolderSizeValidator(maxSize: 1000000, projectDir: '/tmp/test', finder: $this->finder, logger: $this->logger);
+        $validator->initialize(context: $this->context);
 
         return $validator;
     }
@@ -236,11 +236,11 @@ class MaxFolderSizeValidatorTest extends TestCase
     private function getUploadedFile(): UploadedFile
     {
         return new UploadedFile(
-            __FILE__,
-            'test.txt',
-            'text/plain',
-            null,
-            true
+            path: __FILE__,
+            originalName: 'test.txt',
+            mimeType: 'text/plain',
+            error: null,
+            test: true
         );
     }
 }

@@ -9,8 +9,8 @@ class SoftDeletedFilter extends SQLFilter
 {
     public function addFilterConstraint(ClassMetadata $targetEntity, $targetTableAlias): string
     {
-        if ($targetEntity->hasField('deletedAt')) {
-            $currentDate = date('Y-m-d H:i:s');
+        if ($targetEntity->hasField(fieldName: 'deletedAt')) {
+            $currentDate = date(format: 'Y-m-d H:i:s');
 
             return "{$targetTableAlias}.deleted_at > '{$currentDate}' OR {$targetTableAlias}.deleted_at IS NULL";
         }

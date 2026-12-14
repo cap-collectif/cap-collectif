@@ -32,36 +32,36 @@ class StepContributorResolver implements QueryInterface
 
     public function __invoke(AbstractStep $step, Arg $args, ?User $viewer = null, ?\ArrayObject $context = null): ConnectionInterface
     {
-        if (true !== ($context['disable_acl'] ?? false) && !$step->canDisplay($viewer)) {
-            return ConnectionBuilder::empty(['anonymousCount' => 0]);
+        if (true !== ($context['disable_acl'] ?? false) && !$step->canDisplay(user: $viewer)) {
+            return ConnectionBuilder::empty(extraFields: ['anonymousCount' => 0]);
         }
-        if ($step instanceof QuestionnaireStep && !$this->resultsAccess->canViewResults($step->getQuestionnaire(), $context)) {
-            $connection = ConnectionBuilder::empty(['anonymousCount' => 0]);
-            $connection->setTotalCount($this->userSearch->getContributorByStep($step, 0)->getTotalCount());
+        if ($step instanceof QuestionnaireStep && !$this->resultsAccess->canViewResults(questionnaire: $step->getQuestionnaire(), context: $context)) {
+            $connection = ConnectionBuilder::empty(extraFields: ['anonymousCount' => 0]);
+            $connection->setTotalCount(totalCount: $this->userSearch->getContributorByStep(step: $step, limit: 0)->getTotalCount());
 
             return $connection;
         }
 
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use ($step) {
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use ($step) {
             try {
                 if ($step instanceof SelectionStep) {
                     return $this->selectionStepContributorSearch->findContributors(
-                        $step,
-                        $limit,
-                        $cursor
+                        step: $step,
+                        limit: $limit,
+                        cursor: $cursor
                     );
                 }
 
-                return $this->userSearch->getContributorByStep($step, $limit, $cursor);
+                return $this->userSearch->getContributorByStep(step: $step, limit: $limit, cursor: $cursor);
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException('Find contributors failed.');
+                throw new \RuntimeException(message: 'Find contributors failed.');
             }
         });
 
-        $connection = $paginator->auto($args);
-        $connection->{'anonymousCount'} = $this->getAnonymousVote($step);
+        $connection = $paginator->auto(args: $args);
+        $connection->{'anonymousCount'} = $this->getAnonymousVote(step: $step);
 
         return $connection;
     }
@@ -73,7 +73,7 @@ class StepContributorResolver implements QueryInterface
         }
 
         return $step instanceof CollectStep
-            ? $this->proposalCollectVoteRepository->getAnonymousVotesCountByStep($step)
-            : $this->proposalSelectionVoteRepository->getAnonymousVotesCountByStep($step);
+            ? $this->proposalCollectVoteRepository->getAnonymousVotesCountByStep(step: $step)
+            : $this->proposalSelectionVoteRepository->getAnonymousVotesCountByStep(selectionStep: $step);
     }
 }

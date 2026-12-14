@@ -36,7 +36,7 @@ class Version20190502122156 extends AbstractMigration implements ContainerAwareI
     public function postUp(Schema $schema): void
     {
         $em = $this->container->get('doctrine.orm.entity_manager');
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
 
         $newParameters = [
             [
@@ -76,16 +76,16 @@ class Version20190502122156 extends AbstractMigration implements ContainerAwareI
             $query = $em->createQuery(
                 'SELECT sp.id, sp.value FROM Capco\AppBundle\Entity\SiteParameter sp WHERE sp.keyname = :keyname'
             );
-            $query->setParameter('keyname', $values['keyname']);
+            $query->setParameter(key: 'keyname', value: $values['keyname']);
             $param = $query->getOneOrNullResult();
 
             if (null == $param) {
-                $this->connection->insert('site_parameter', $values);
+                $this->connection->insert(table: 'site_parameter', data: $values);
             } elseif ($param && empty($param['value'])) {
                 $this->connection->update(
-                    'site_parameter',
-                    ['value' => $values['value']],
-                    ['keyname' => $values['keyname']]
+                    table: 'site_parameter',
+                    data: ['value' => $values['value']],
+                    criteria: ['keyname' => $values['keyname']]
                 );
             }
         }

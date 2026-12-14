@@ -16,7 +16,7 @@ final class Version20250402142458 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('UPDATE consultation SET owner_id = null WHERE organizationOwner_id IS NOT NULL');
+        $this->addSql(sql: 'UPDATE consultation SET owner_id = null WHERE organizationOwner_id IS NOT NULL');
     }
 
     public function down(Schema $schema): void {}

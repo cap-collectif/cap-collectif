@@ -14,36 +14,36 @@ class EventController extends Controller
     // While route en template are not totally managed by admin next, we need to keep it
     public function createAction(Request $request): Response
     {
-        if (!$this->isGranted(EventVoter::CREATE, new Event())) {
+        if (!$this->isGranted(attribute: EventVoter::CREATE, subject: new Event())) {
             throw $this->createAccessDeniedException();
         }
 
         return $this->renderWithExtraParams(
-            '@CapcoAdmin/Event/create.html.twig',
-            [
+            view: '@CapcoAdmin/Event/create.html.twig',
+            parameters: [
                 'action' => 'create',
                 'object' => $this->admin->getNewInstance(),
             ],
-            null
+            response: null
         );
     }
 
     // While route en template are not totally managed by admin next, we need to keep it
     public function editAction(Request $request): Response
     {
-        $id = $request->get($this->admin->getIdParameter());
-        if (!$this->isGranted(EventVoter::EDIT, $this->admin->getSubject())) {
+        $id = $request->get(key: $this->admin->getIdParameter());
+        if (!$this->isGranted(attribute: EventVoter::EDIT, subject: $this->admin->getSubject())) {
             throw $this->createAccessDeniedException();
         }
 
         return $this->renderWithExtraParams(
-            '@CapcoAdmin/Event/edit.html.twig',
-            [
+            view: '@CapcoAdmin/Event/edit.html.twig',
+            parameters: [
                 'action' => 'edit',
-                'object' => $this->admin->getObject($id),
-                'eventId' => GlobalId::toGlobalId('Event', $id),
+                'object' => $this->admin->getObject(id: $id),
+                'eventId' => GlobalId::toGlobalId(type: 'Event', id: $id),
             ],
-            null
+            response: null
         );
     }
 }

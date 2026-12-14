@@ -47,20 +47,20 @@ class TusUploadController extends AbstractController
             throw new AccessDeniedException();
         }
 
-        $server->setMaxUploadSize($this->tusMediaSizeLimit);
+        $server->setMaxUploadSize(uploadSize: $this->tusMediaSizeLimit);
 
-        $server->event()->addListener(UploadCreated::NAME, function (TusEvent $event) use ($validator, $logger) {
+        $server->event()->addListener(eventName: UploadCreated::NAME, listener: function (TusEvent $event) use ($validator, $logger) {
             $file = $event->getFile();
             $metadata = $file->details()['metadata'] ?? [];
-            $this->privateUpload->isPrivate($metadata['questionId'] ?? null);
+            $this->privateUpload->isPrivate(questionId: $metadata['questionId'] ?? null);
 
             try {
-                MediaManager::assertMimeTypeIsAllowed($metadata['filetype'] ?? null, AllowedExtensions::ALLOWED_MIMETYPES_WITH_ARCHIVES);
+                MediaManager::assertMimeTypeIsAllowed(mimeType: $metadata['filetype'] ?? null, allowedMimeTypes: AllowedExtensions::ALLOWED_MIMETYPES_WITH_ARCHIVES);
             } catch (\RuntimeException $exception) {
-                throw new BadRequestHttpException($exception->getMessage(), $exception);
+                throw new BadRequestHttpException(message: $exception->getMessage(), previous: $exception);
             }
 
-            $violations = $validator->validate($file, [
+            $violations = $validator->validate(value: $file, constraints: [
                 new MaxFolderSize(),
             ]);
 
@@ -68,8 +68,8 @@ class TusUploadController extends AbstractController
 
             if (0 < $violationsCount) {
                 $logger->error(
-                    'An error occured while uploading the file',
-                    [
+                    message: 'An error occured while uploading the file',
+                    context: [
                         'method' => __METHOD__,
                         'file-path' => $file->getFilePath(),
                         'violations' => $violations,
@@ -80,37 +80,37 @@ class TusUploadController extends AbstractController
             }
         });
 
-        $server->event()->addListener(UploadComplete::NAME, function (TusEvent $event) use ($mediaManager, $em, $filesystem, $server) {
+        $server->event()->addListener(eventName: UploadComplete::NAME, listener: function (TusEvent $event) use ($mediaManager, $em, $filesystem, $server) {
             $file = $event->getFile();
             $path = $file->getFilePath();
             $name = $file->getName();
-            $mimeType = is_file($path) ? mime_content_type($path) : null;
+            $mimeType = is_file(filename: $path) ? mime_content_type(filename: $path) : null;
 
             try {
-                MediaManager::assertMimeTypeIsAllowed(false !== $mimeType ? $mimeType : null, AllowedExtensions::ALLOWED_MIMETYPES_WITH_ARCHIVES);
+                MediaManager::assertMimeTypeIsAllowed(mimeType: false !== $mimeType ? $mimeType : null, allowedMimeTypes: AllowedExtensions::ALLOWED_MIMETYPES_WITH_ARCHIVES);
             } catch (\RuntimeException $exception) {
-                $filesystem->remove($path);
+                $filesystem->remove(files: $path);
 
-                throw new BadRequestHttpException($exception->getMessage(), $exception);
+                throw new BadRequestHttpException(message: $exception->getMessage(), previous: $exception);
             }
 
             $media = $mediaManager->createImageFromPath(path: $path, mediaName: $name, createFile: false);
-            $private = $this->privateUpload->isPrivate($file->details()['metadata']['questionId'] ?? null);
+            $private = $this->privateUpload->isPrivate(questionId: $file->details()['metadata']['questionId'] ?? null);
             if ($private) {
-                $media->setMetadataValue('private_attachment', '1');
+                $media->setMetadataValue(name: 'private_attachment', value: '1');
             }
             $em->persist($media);
             $em->flush();
             if ($private) {
-                $this->privateUpload->remember($media);
+                $this->privateUpload->remember(media: $media);
             }
 
             $providerReference = $media->getProviderReference();
             $headers['File-URL'] = "/media/default/0001/01/{$providerReference}";
-            $event->getResponse()->setHeaders($headers);
+            $event->getResponse()->setHeaders(headers: $headers);
 
             $uploadDir = $server->getUploadDir();
-            $filesystem->rename($path, "{$uploadDir}/{$providerReference}");
+            $filesystem->rename(origin: $path, target: "{$uploadDir}/{$providerReference}");
         });
 
         return $server->serve();

@@ -17,6 +17,6 @@ class MenuItemChildrenResolver implements QueryInterface
      */
     public function __invoke(MenuItem $menuItem): array
     {
-        return $this->menuItemRepository->getChildrenByItem($menuItem);
+        return $this->menuItemRepository->getChildrenByItem(menuItem: $menuItem);
     }
 }

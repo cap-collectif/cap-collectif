@@ -6,6 +6,6 @@ final class DateHelper
 {
     public static function clearTimeZone(string $timezone): string
     {
-        return explode(' ', $timezone)[0];
+        return explode(separator: ' ', string: $timezone)[0];
     }
 }

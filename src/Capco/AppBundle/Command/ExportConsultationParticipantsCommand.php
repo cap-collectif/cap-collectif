@@ -33,105 +33,105 @@ class ExportConsultationParticipantsCommand extends BaseExportCommand
         private readonly UserRepository $userRepository,
         private readonly EntityManagerInterface $entityManager
     ) {
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
         $this->projectRootDir = $projectRootDir;
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
     {
-        $style = new SymfonyStyle($input, $output);
+        $style = new SymfonyStyle(input: $input, output: $output);
 
-        if (!$input->getOption('force') && !$this->toggleManager->isActive('export')) {
-            $style->error('Please enable "export" feature to run this command');
+        if (!$input->getOption(name: 'force') && !$this->toggleManager->isActive(name: 'export')) {
+            $style->error(message: 'Please enable "export" feature to run this command');
 
             return 1;
         }
 
-        $count = $this->consultationRepository->count([]);
+        $count = $this->consultationRepository->count(criteria: []);
 
         if (0 === $count) {
-            $style->error('No consultation step found');
+            $style->error(message: 'No consultation step found');
 
             return 0;
         }
 
         $consultationSteps = null;
-        if ($input->getOption('stepId')) {
-            $step = $this->consultationRepository->find($input->getOption('stepId'));
+        if ($input->getOption(name: 'stepId')) {
+            $step = $this->consultationRepository->find(id: $input->getOption(name: 'stepId'));
             $consultationSteps = $step ? [$step] : [];
         }
 
-        $count = $consultationSteps ? \count($consultationSteps) : $count;
+        $count = $consultationSteps ? \count(value: $consultationSteps) : $count;
 
-        $style->writeln(sprintf('Found %d consultations steps', $count));
+        $style->writeln(messages: sprintf('Found %d consultations steps', $count));
 
-        $style->note('Starting the export.');
-        $style->progressStart($count);
+        $style->note(message: 'Starting the export.');
+        $style->progressStart(max: $count);
         $batchSize = ConsultationParticipantExporter::BATCH_SIZE;
 
         if (null !== $consultationSteps) {
             foreach ($consultationSteps as $consultationStep) {
-                $this->exporter->initializeStyle($style);
-                $participantsIds = $this->userRepository->getParticipantsIdsConfirmedForAConsultation($consultationStep);
+                $this->exporter->initializeStyle(style: $style);
+                $participantsIds = $this->userRepository->getParticipantsIdsConfirmedForAConsultation(consultationStep: $consultationStep);
                 if ([] === $participantsIds) {
                     $style->progressAdvance();
 
                     continue;
                 }
 
-                $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->participantsFilePathResolver->getSimplifiedExportPath($consultationStep);
-                $paths[ExportVariantsEnum::FULL->value] = $this->participantsFilePathResolver->getFullExportPath($consultationStep);
-                $this->ensureExportDirectories($paths);
+                $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->participantsFilePathResolver->getSimplifiedExportPath(step: $consultationStep);
+                $paths[ExportVariantsEnum::FULL->value] = $this->participantsFilePathResolver->getFullExportPath(step: $consultationStep);
+                $this->ensureExportDirectories(filePaths: $paths);
 
                 $this->exporter->exportConsultationParticipants(
-                    $participantsIds,
-                    $paths,
-                    $input->getOption('delimiter')
+                    participantsIds: $participantsIds,
+                    paths: $paths,
+                    delimiter: $input->getOption(name: 'delimiter')
                 );
 
                 $style->progressAdvance();
 
-                $this->executeSnapshot($input, $output, self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName($consultationStep, ExportVariantsEnum::SIMPLIFIED));
-                $this->executeSnapshot($input, $output, self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName($consultationStep, ExportVariantsEnum::FULL));
+                $this->executeSnapshot(input: $input, output: $output, id: self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName(step: $consultationStep, variant: ExportVariantsEnum::SIMPLIFIED));
+                $this->executeSnapshot(input: $input, output: $output, id: self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName(step: $consultationStep, variant: ExportVariantsEnum::FULL));
             }
         } else {
             $offset = 0;
             do {
                 $consultationSteps = $this->consultationRepository
-                    ->getPaginator($batchSize, $offset)
+                    ->getPaginator(limit: $batchSize, offset: $offset)
                     ->getQuery()
                     ->getResult()
                 ;
 
                 /** @var ConsultationStep $consultationStep */
                 foreach ($consultationSteps as $consultationStep) {
-                    $this->exporter->initializeStyle($style);
-                    $participantsIds = $this->userRepository->getParticipantsIdsConfirmedForAConsultation($consultationStep);
+                    $this->exporter->initializeStyle(style: $style);
+                    $participantsIds = $this->userRepository->getParticipantsIdsConfirmedForAConsultation(consultationStep: $consultationStep);
                     if ([] === $participantsIds) {
                         $style->progressAdvance();
 
                         continue;
                     }
 
-                    $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->participantsFilePathResolver->getSimplifiedExportPath($consultationStep);
-                    $paths[ExportVariantsEnum::FULL->value] = $this->participantsFilePathResolver->getFullExportPath($consultationStep);
-                    $this->ensureExportDirectories($paths);
+                    $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->participantsFilePathResolver->getSimplifiedExportPath(step: $consultationStep);
+                    $paths[ExportVariantsEnum::FULL->value] = $this->participantsFilePathResolver->getFullExportPath(step: $consultationStep);
+                    $this->ensureExportDirectories(filePaths: $paths);
 
                     $this->exporter->exportConsultationParticipants(
-                        $participantsIds,
-                        $paths,
-                        $input->getOption('delimiter')
+                        participantsIds: $participantsIds,
+                        paths: $paths,
+                        delimiter: $input->getOption(name: 'delimiter')
                     );
 
                     $style->progressAdvance();
 
-                    $this->executeSnapshot($input, $output, self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName($consultationStep, ExportVariantsEnum::SIMPLIFIED));
-                    $this->executeSnapshot($input, $output, self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName($consultationStep, ExportVariantsEnum::FULL));
+                    $this->executeSnapshot(input: $input, output: $output, id: self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName(step: $consultationStep, variant: ExportVariantsEnum::SIMPLIFIED));
+                    $this->executeSnapshot(input: $input, output: $output, id: self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName(step: $consultationStep, variant: ExportVariantsEnum::FULL));
                 }
                 $this->entityManager->clear();
 
                 $offset += $batchSize;
-            } while (\count($consultationSteps) > 0);
+            } while (\count(value: $consultationSteps) > 0);
         }
 
         $style->progressFinish();
@@ -144,8 +144,8 @@ class ExportConsultationParticipantsCommand extends BaseExportCommand
         parent::configure();
         $this->configureSnapshot();
         $this
-            ->setName('capco:export:consultation:participants')
-            ->setDescription('Export consultation participants')
+            ->setName(name: 'capco:export:consultation:participants')
+            ->setDescription(description: 'Export consultation participants')
         ;
         $this->addOption(name: 'stepId', mode: InputOption::VALUE_REQUIRED, description: 'Only generate this step.');
     }

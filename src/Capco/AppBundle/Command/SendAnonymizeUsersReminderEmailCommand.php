@@ -35,68 +35,68 @@ class SendAnonymizeUsersReminderEmailCommand extends Command
     protected function configure(): void
     {
         $this->addOption(
-            'batchSize',
-            null,
-            InputOption::VALUE_REQUIRED,
-            'The limit of users to fetch by batch.',
-            self::DEFAULT_BATCH_SIZE
+            name: 'batchSize',
+            shortcut: null,
+            mode: InputOption::VALUE_REQUIRED,
+            description: 'The limit of users to fetch by batch.',
+            default: self::DEFAULT_BATCH_SIZE
         );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        if (!$this->manager->isActive(Manager::user_anonymization_automated)) {
-            $this->logger->warning(Manager::user_anonymization_automated . ' feature must be enabled');
-            (new SymfonyStyle($input, $output))->warning(Manager::user_anonymization_automated . ' feature must be enabled');
+        if (!$this->manager->isActive(name: Manager::user_anonymization_automated)) {
+            $this->logger->warning(message: Manager::user_anonymization_automated . ' feature must be enabled');
+            (new SymfonyStyle(input: $input, output: $output))->warning(message: Manager::user_anonymization_automated . ' feature must be enabled');
 
             return Command::SUCCESS;
         }
 
-        $batchSize = (int) $input->getOption('batchSize');
+        $batchSize = (int) $input->getOption(name: 'batchSize');
         if ($batchSize < 1) {
-            (new SymfonyStyle($input, $output))->error('The batch size must be positive.');
+            (new SymfonyStyle(input: $input, output: $output))->error(message: 'The batch size must be positive.');
 
             return Command::FAILURE;
         }
 
-        $inactivityLimitDate = (new \DateTimeImmutable())->modify('-' . $this->anonymizationInactivityDays . ' days');
+        $inactivityLimitDate = (new \DateTimeImmutable())->modify(modifier: '-' . $this->anonymizationInactivityDays . ' days');
         $afterUserId = null;
         $afterParticipantId = null;
         $scheduledUsers = 0;
         $scheduledParticipants = 0;
-        $output->writeln('Scheduling anonymization reminder batches...');
-        $total = $this->userRepository->countInactiveUsersForReminder($inactivityLimitDate)
-            + $this->participantRepository->countInactiveParticipantsForReminder($inactivityLimitDate);
+        $output->writeln(messages: 'Scheduling anonymization reminder batches...');
+        $total = $this->userRepository->countInactiveUsersForReminder(inactivityLimitDate: $inactivityLimitDate)
+            + $this->participantRepository->countInactiveParticipantsForReminder(inactivityLimitDate: $inactivityLimitDate);
         $progress = null;
         if ($total > 0) {
-            $progress = new ProgressBar($output, $total);
-            $progress->setFormat('%current%/%max% [%bar%] %percent:3s%%');
+            $progress = new ProgressBar(output: $output, max: $total);
+            $progress->setFormat(format: '%current%/%max% [%bar%] %percent:3s%%');
             $progress->start();
         }
         do {
-            $users = $this->userRepository->findInactiveUsersEmailAndAnonToken($inactivityLimitDate, $batchSize, $afterUserId, idsOnly: true);
-            $participants = $this->participantRepository->findInactiveParticipantsEmailAndAnonToken($inactivityLimitDate, $batchSize, $afterParticipantId, idsOnly: true);
-            $userIds = array_column($users, 'id');
-            $participantIds = array_column($participants, 'id');
+            $users = $this->userRepository->findInactiveUsersEmailAndAnonToken(inactivityLimitDate: $inactivityLimitDate, limit: $batchSize, afterId: $afterUserId, idsOnly: true);
+            $participants = $this->participantRepository->findInactiveParticipantsEmailAndAnonToken(inactivityLimitDate: $inactivityLimitDate, limit: $batchSize, afterId: $afterParticipantId, idsOnly: true);
+            $userIds = array_column(array: $users, column_key: 'id');
+            $participantIds = array_column(array: $participants, column_key: 'id');
             if ([] !== $userIds) {
-                $this->bus->dispatch(new AnonymizationReminderMessage($userIds, []));
-                $afterUserId = end($userIds);
-                $scheduledUsers += \count($userIds);
-                $progress?->advance(\count($userIds));
+                $this->bus->dispatch(new AnonymizationReminderMessage(userIds: $userIds, participantIds: []));
+                $afterUserId = end(array: $userIds);
+                $scheduledUsers += \count(value: $userIds);
+                $progress?->advance(step: \count(value: $userIds));
             }
             if ([] !== $participantIds) {
-                $this->bus->dispatch(new AnonymizationReminderMessage([], $participantIds));
-                $afterParticipantId = end($participantIds);
-                $scheduledParticipants += \count($participantIds);
-                $progress?->advance(\count($participantIds));
+                $this->bus->dispatch(new AnonymizationReminderMessage(userIds: [], participantIds: $participantIds));
+                $afterParticipantId = end(array: $participantIds);
+                $scheduledParticipants += \count(value: $participantIds);
+                $progress?->advance(step: \count(value: $participantIds));
             }
         } while ([] !== $userIds || [] !== $participantIds);
 
         if (null !== $progress) {
             $progress->display();
-            $output->writeln('');
+            $output->writeln(messages: '');
         }
-        $output->writeln(sprintf('Scheduling complete: %d users and %d participants queued. Emails are sent by the worker.', $scheduledUsers, $scheduledParticipants));
+        $output->writeln(messages: sprintf('Scheduling complete: %d users and %d participants queued. Emails are sent by the worker.', $scheduledUsers, $scheduledParticipants));
 
         return Command::SUCCESS;
     }

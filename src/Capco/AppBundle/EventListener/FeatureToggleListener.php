@@ -28,8 +28,8 @@ class FeatureToggleListener
     {
         $request = $event->getRequest();
         // Disabled feature flag on requested url
-        $flagsAttributes = $request->attributes->get('_feature_flags');
-        $flags = $flagsAttributes ? explode(',', (string) $flagsAttributes) : [];
+        $flagsAttributes = $request->attributes->get(key: '_feature_flags');
+        $flags = $flagsAttributes ? explode(separator: ',', string: (string) $flagsAttributes) : [];
         foreach ($flags as $flag) {
             if ($flag && !$this->manager->isActive($flag)) {
                 $message = sprintf(
@@ -39,7 +39,7 @@ class FeatureToggleListener
                 );
                 $this->logger->warning($message);
 
-                throw new NotFoundHttpException($message);
+                throw new NotFoundHttpException(message: $message);
             }
         }
     }

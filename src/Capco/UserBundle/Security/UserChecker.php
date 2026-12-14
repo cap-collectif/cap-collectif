@@ -12,8 +12,8 @@ class UserChecker implements UserCheckerInterface
     public function checkPreAuth(UserInterface $user): void
     {
         if ($user instanceof User && !$user->isEnabled()) {
-            $exception = new DisabledException('User account is disabled.');
-            $exception->setUser($user);
+            $exception = new DisabledException(message: 'User account is disabled.');
+            $exception->setUser(user: $user);
 
             throw $exception;
         }

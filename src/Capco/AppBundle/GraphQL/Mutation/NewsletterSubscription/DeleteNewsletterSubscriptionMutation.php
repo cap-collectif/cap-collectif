@@ -24,10 +24,10 @@ class DeleteNewsletterSubscriptionMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $id = (string) $input->offsetGet('id');
-        $newsletterSubscription = $this->newsletterSubscriptionRepository->find($id);
+        $id = (string) $input->offsetGet(offset: 'id');
+        $newsletterSubscription = $this->newsletterSubscriptionRepository->find(id: $id);
         if (!$newsletterSubscription instanceof NewsletterSubscription) {
             return ['deletedNewsletterSubscriptionId' => null, 'errorCode' => NewsletterSubscriptionErrorCode::NOT_FOUND];
         }

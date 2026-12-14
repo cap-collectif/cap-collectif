@@ -13,9 +13,9 @@ class Version20160503123843 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->connection->update(
-            'site_parameter',
-            ['keyname' => 'projects.pagination'],
-            ['keyname' => 'consultations.pagination']
+            table: 'site_parameter',
+            data: ['keyname' => 'projects.pagination'],
+            criteria: ['keyname' => 'consultations.pagination']
         );
     }
 

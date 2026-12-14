@@ -33,12 +33,12 @@ class CasAuthenticationExceptionListener
         if ($exception instanceof CasAuthenticationException) {
             $request->getSession() ? $request->getSession()->invalidate() : '';
             $response = new Response(
-                $this->templating->render('@CapcoApp/Default/cas_user_not_valid.html.twig', [
+                content: $this->templating->render(name: '@CapcoApp/Default/cas_user_not_valid.html.twig', context: [
                     'errorCas' => $exception->getErrorCas(),
                 ])
             );
 
-            $event->setResponse($response);
+            $event->setResponse(response: $response);
         }
     }
 }

@@ -16,15 +16,15 @@ final class Version20190809085800 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE consultation ADD position INT NOT NULL, DROP INDEX UNIQ_964685A673B21E9C, ADD INDEX IDX_964685A673B21E9C (step_id)'
+            sql: 'ALTER TABLE consultation ADD position INT NOT NULL, DROP INDEX UNIQ_964685A673B21E9C, ADD INDEX IDX_964685A673B21E9C (step_id)'
         );
         $this->addSql(
-            'CREATE UNIQUE INDEX consultation_position_unique ON consultation (step_id, position)'
+            sql: 'CREATE UNIQUE INDEX consultation_position_unique ON consultation (step_id, position)'
         );
     }
 
@@ -32,13 +32,13 @@ final class Version20190809085800 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE consultation DROP position, DROP INDEX IDX_964685A673B21E9C, ADD UNIQUE INDEX UNIQ_964685A673B21E9C (step_id)'
+            sql: 'ALTER TABLE consultation DROP position, DROP INDEX IDX_964685A673B21E9C, ADD UNIQUE INDEX UNIQ_964685A673B21E9C (step_id)'
         );
-        $this->addSql('DROP INDEX consultation_position_unique ON consultation');
+        $this->addSql(sql: 'DROP INDEX consultation_position_unique ON consultation');
     }
 }

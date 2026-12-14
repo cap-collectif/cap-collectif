@@ -32,12 +32,12 @@ class TestFeatureFlagsResetterTest extends TestCase
     {
         $host = getenv('SYMFONY_REDIS_HOST') ?: '127.0.0.1';
         $port = getenv('SYMFONY_REDIS_PORT') ?: '6379';
-        $this->redis = new Client(sprintf('tcp://%s:%s', $host, $port));
+        $this->redis = new Client(parameters: sprintf('tcp://%s:%s', $host, $port));
         foreach (Manager::$toggles as $name) {
             $key = 'testfeature_toggle__TOGGLE__' . $name;
             $this->initialValues[$key] = $this->redis->get($key);
         }
-        $this->unrelatedKey = 'devfeature_toggle__TOGGLE__resetter_test_' . bin2hex(random_bytes(8));
+        $this->unrelatedKey = 'devfeature_toggle__TOGGLE__resetter_test_' . bin2hex(string: random_bytes(length: 8));
         $this->redis->set($this->unrelatedKey, 'unchanged');
     }
 
@@ -56,28 +56,28 @@ class TestFeatureFlagsResetterTest extends TestCase
 
     public function testNoArgumentsRestoresThePresetAfterDirtyFlags(): void
     {
-        $this->runHelper('{"calendar":false,"shield_mode":true}')->mustRun();
+        $this->runHelper(overrides: '{"calendar":false,"shield_mode":true}')->mustRun();
         $this->runHelper()->mustRun();
-        $this->assertPreset([]);
+        $this->assertPreset(overrides: []);
     }
 
     public function testBooleanOverridesAndUnrelatedKeys(): void
     {
-        $this->runHelper('{"calendar":false,"shield_mode":true}')->mustRun();
-        $this->assertPreset(['calendar' => false, 'shield_mode' => true]);
+        $this->runHelper(overrides: '{"calendar":false,"shield_mode":true}')->mustRun();
+        $this->assertPreset(overrides: ['calendar' => false, 'shield_mode' => true]);
         self::assertSame('unchanged', $this->redis->get($this->unrelatedKey));
     }
 
     public function testDirectResetAndCliPersistIdenticalFlags(): void
     {
-        $count = (new FeatureFlagsResetter())->reset(['calendar' => false, 'shield_mode' => true]);
-        self::assertSame(\count(Manager::$toggles), $count);
-        $this->assertPreset(['calendar' => false, 'shield_mode' => true]);
-        $directValues = $this->redis->mget(array_keys($this->initialValues));
+        $count = (new FeatureFlagsResetter())->reset(overrides: ['calendar' => false, 'shield_mode' => true]);
+        self::assertSame(\count(value: Manager::$toggles), $count);
+        $this->assertPreset(overrides: ['calendar' => false, 'shield_mode' => true]);
+        $directValues = $this->redis->mget(array_keys(array: $this->initialValues));
 
-        $this->runHelper('{"calendar":false,"shield_mode":true}')->mustRun();
+        $this->runHelper(overrides: '{"calendar":false,"shield_mode":true}')->mustRun();
 
-        self::assertSame($directValues, $this->redis->mget(array_keys($this->initialValues)));
+        self::assertSame($directValues, $this->redis->mget(array_keys(array: $this->initialValues)));
         self::assertSame('unchanged', $this->redis->get($this->unrelatedKey));
     }
 
@@ -89,17 +89,17 @@ class TestFeatureFlagsResetterTest extends TestCase
     public function testInvalidDirectOverridesDoNotChangeAnyFlag(array $overrides): void
     {
         $resetter = new FeatureFlagsResetter();
-        $resetter->reset(['calendar' => false]);
-        $before = $this->redis->mget(array_keys($this->initialValues));
+        $resetter->reset(overrides: ['calendar' => false]);
+        $before = $this->redis->mget(array_keys(array: $this->initialValues));
 
         try {
-            $resetter->reset($overrides);
+            $resetter->reset(overrides: $overrides);
             self::fail('Invalid feature flag overrides must be rejected.');
         } catch (\InvalidArgumentException $exception) {
             self::assertStringContainsString('Unknown feature flag or non-boolean value:', $exception->getMessage());
         }
 
-        self::assertSame($before, $this->redis->mget(array_keys($this->initialValues)));
+        self::assertSame($before, $this->redis->mget(array_keys(array: $this->initialValues)));
         self::assertSame('unchanged', $this->redis->get($this->unrelatedKey));
     }
 
@@ -114,11 +114,11 @@ class TestFeatureFlagsResetterTest extends TestCase
     /** @dataProvider invalidOverrides */
     public function testInvalidInputDoesNotChangeAnyFlag(string $overrides): void
     {
-        $this->runHelper('{"calendar":false}')->mustRun();
-        $process = $this->runHelper($overrides);
+        $this->runHelper(overrides: '{"calendar":false}')->mustRun();
+        $process = $this->runHelper(overrides: $overrides);
         $process->run();
         self::assertFalse($process->isSuccessful());
-        $this->assertPreset(['calendar' => false]);
+        $this->assertPreset(overrides: ['calendar' => false]);
     }
 
     /** @return iterable<string, array{string}> */
@@ -135,22 +135,22 @@ class TestFeatureFlagsResetterTest extends TestCase
 
     private function runHelper(?string $overrides = null): Process
     {
-        $root = \dirname(__DIR__, 2);
+        $root = __DIR__ . '/../..';
         $arguments = [\PHP_BINARY, $root . '/features/graphql-api/feature-flags-resetter.php'];
         if (null !== $overrides) {
             $arguments[] = $overrides;
         }
 
-        return new Process($arguments, $root);
+        return new Process(command: $arguments, cwd: $root);
     }
 
     /** @param array<string, bool> $overrides */
     private function assertPreset(array $overrides): void
     {
-        $collection = new PredisCollection('testfeature_toggle', $this->redis);
+        $collection = new PredisCollection(namespace: 'testfeature_toggle', client: $this->redis);
         foreach (Manager::$toggles as $name) {
-            $active = $overrides[$name] ?? \in_array($name, EnvironmentPresets::TEST, true);
-            $toggle = $collection->get($name);
+            $active = $overrides[$name] ?? \in_array(needle: $name, haystack: EnvironmentPresets::TEST, strict: true);
+            $toggle = $collection->get(name: $name);
             self::assertNotNull($toggle, $name);
             self::assertSame($active ? Toggle::ALWAYS_ACTIVE : Toggle::INACTIVE, $toggle->getStatus(), $name);
         }

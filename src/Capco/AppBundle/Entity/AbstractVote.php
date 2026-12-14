@@ -280,11 +280,11 @@ abstract class AbstractVote implements EntityInterface, Publishable, VoteContrib
     public function setContributor(ContributorInterface $contributor): void
     {
         if ($contributor instanceof Participant) {
-            $this->setParticipant($contributor);
-            $this->setUser(null);
+            $this->setParticipant(participant: $contributor);
+            $this->setUser(author: null);
         } elseif ($contributor instanceof User) {
-            $this->setParticipant(null);
-            $this->setUser($contributor);
+            $this->setParticipant(participant: null);
+            $this->setUser(author: $contributor);
         }
     }
 

@@ -16,12 +16,12 @@ final class Version20180808074451 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE user_following CHANGE notified_of notified_of ENUM(\'MINIMAL\', \'ESSENTIAL\', \'ALL\')'
+            sql: 'ALTER TABLE user_following CHANGE notified_of notified_of ENUM(\'MINIMAL\', \'ESSENTIAL\', \'ALL\')'
         );
     }
 
@@ -29,12 +29,12 @@ final class Version20180808074451 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE user_following CHANGE notified_of notified_of VARCHAR(255) NOT NULL COLLATE utf8_unicode_ci'
+            sql: 'ALTER TABLE user_following CHANGE notified_of notified_of VARCHAR(255) NOT NULL COLLATE utf8_unicode_ci'
         );
     }
 }

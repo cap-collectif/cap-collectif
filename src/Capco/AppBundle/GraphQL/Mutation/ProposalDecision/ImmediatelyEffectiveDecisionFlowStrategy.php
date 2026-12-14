@@ -26,35 +26,35 @@ final class ImmediatelyEffectiveDecisionFlowStrategy implements DecisionFlowStra
             = !$transitionContext->shouldDispatchFinalizationEvent
             && $transitionContext->wasDone
             && $transitionContext->isDoneRequested
-            && $this->hasUnpublishedOfficialResponse($context->proposalDecision);
+            && $this->hasUnpublishedOfficialResponse(proposalDecision: $context->proposalDecision);
         $shouldReindexPublishedOfficialResponseWithoutEvent
             = !$transitionContext->shouldDispatchFinalizationEvent
             && $transitionContext->wasDone
             && $transitionContext->isDoneRequested
             && $transitionContext->hasOfficialResponseContentChanged
-            && $this->hasPublishedOfficialResponse($context->proposalDecision);
+            && $this->hasPublishedOfficialResponse(proposalDecision: $context->proposalDecision);
 
         if ($shouldPublishOfficialResponseWithoutEvent) {
-            $context->proposalDecision->getOfficialResponse()->setIsPublished(true);
+            $context->proposalDecision->getOfficialResponse()->setIsPublished(isPublished: true);
         }
 
         if ($transitionContext->shouldDispatchFinalizationEvent) {
-            $this->dispatchEvent($context);
+            $this->dispatchEvent(context: $context);
         }
 
         $this->entityManager->flush();
 
         if ($shouldPublishOfficialResponseWithoutEvent || $shouldReindexPublishedOfficialResponseWithoutEvent) {
             $this->indexer->index(
-                Post::class,
-                $context->proposalDecision->getOfficialResponse()->getId()
+                entityFQN: Post::class,
+                identifier: $context->proposalDecision->getOfficialResponse()->getId()
             );
         }
 
         $this->decisionFlowSideEffectsService->handlePostFlush(
-            $context->proposal,
-            $context->oldState,
-            $context->proposalDecision
+            proposal: $context->proposal,
+            oldState: $context->oldState,
+            proposalDecision: $context->proposalDecision
         );
 
         return null;
@@ -76,14 +76,14 @@ final class ImmediatelyEffectiveDecisionFlowStrategy implements DecisionFlowStra
 
     private function dispatchEvent(DecisionFlowContext $context): void
     {
-        $decision = $context->args->offsetGet('isApproved')
+        $decision = $context->args->offsetGet(offset: 'isApproved')
             ? CapcoAppBundleEvents::DECISION_APPROVED
             : CapcoAppBundleEvents::DECISION_REFUSED;
         $event = new DecisionEvent(
-            $context->proposal,
-            $context->proposal->getDecision(),
-            $context->proposal->getProposalForm()->getAnalysisConfiguration()
+            proposal: $context->proposal,
+            decision: $context->proposal->getDecision(),
+            analysisConfig: $context->proposal->getProposalForm()->getAnalysisConfiguration()
         );
-        $this->eventDispatcher->dispatch($event, $decision);
+        $this->eventDispatcher->dispatch(event: $event, eventName: $decision);
     }
 }

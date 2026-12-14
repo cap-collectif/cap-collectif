@@ -75,13 +75,13 @@ class FeaturesCategoryResolver
             return false;
         }
 
-        return $this->manager->hasOneActive(self::$categories[$category]['conditions']);
+        return $this->manager->hasOneActive(names: self::$categories[$category]['conditions']);
     }
 
     public function isAdminEnabled(/* User */ $admin): bool
     {
-        if (method_exists($admin, 'getFeatures')) {
-            return $this->manager->hasOneActive($admin->getFeatures());
+        if (method_exists(object_or_class: $admin, method: 'getFeatures')) {
+            return $this->manager->hasOneActive(names: $admin->getFeatures());
         }
 
         return true;
@@ -100,7 +100,7 @@ class FeaturesCategoryResolver
                 if ($this->authorizationChecker->isGranted($access)) {
                     foreach ($features as $feature) {
                         $toggles[$feature] = [
-                            'active' => $this->manager->isActive($feature),
+                            'active' => $this->manager->isActive(name: $feature),
                             'access' => $access,
                         ];
                     }
@@ -110,7 +110,7 @@ class FeaturesCategoryResolver
             foreach (self::$categories[$category]['features'] as $feature) {
                 if ($this->authorizationChecker->isGranted(UserRole::ROLE_ADMIN)) {
                     $toggles[$feature] = [
-                        'active' => $this->manager->isActive($feature),
+                        'active' => $this->manager->isActive(name: $feature),
                     ];
                 }
             }
@@ -125,17 +125,17 @@ class FeaturesCategoryResolver
             if (
                 ('settings.modules' === $name || 'pages.events' === $name)
                 && \in_array(
-                    $toggle,
-                    array_merge(
+                    needle: $toggle,
+                    haystack: array_merge(
                         $category['features'][UserRole::ROLE_ADMIN],
                         $category['features'][UserRole::ROLE_SUPER_ADMIN]
                     ),
-                    true
+                    strict: true
                 )
             ) {
                 return $name;
             }
-            if (\in_array($toggle, $category['features'], true)) {
+            if (\in_array(needle: $toggle, haystack: $category['features'], strict: true)) {
                 return $name;
             }
         }
@@ -148,8 +148,8 @@ class FeaturesCategoryResolver
         $categories = [];
         foreach (self::$categories as $name => $cat) {
             if (
-                0 === strrpos($name, 'pages.')
-                && $this->manager->hasOneActive($cat['conditions'])
+                0 === strrpos(haystack: $name, needle: 'pages.')
+                && $this->manager->hasOneActive(names: $cat['conditions'])
             ) {
                 $categories[] = $name;
             }
@@ -163,8 +163,8 @@ class FeaturesCategoryResolver
         $categories = [];
         foreach (self::$categories as $name => $cat) {
             if (
-                0 === strrpos($name, 'settings.')
-                && $this->manager->hasOneActive($cat['conditions'])
+                0 === strrpos(haystack: $name, needle: 'settings.')
+                && $this->manager->hasOneActive(names: $cat['conditions'])
             ) {
                 $categories[] = $name;
             }
@@ -175,10 +175,10 @@ class FeaturesCategoryResolver
 
     public function getGroupNameForCategory(string $category): ?string
     {
-        if (0 === strrpos($category, 'settings.')) {
+        if (0 === strrpos(haystack: $category, needle: 'settings.')) {
             return 'admin.group.parameters';
         }
-        if (0 === strrpos($category, 'pages.')) {
+        if (0 === strrpos(haystack: $category, needle: 'pages.')) {
             return 'admin.group.pages';
         }
 

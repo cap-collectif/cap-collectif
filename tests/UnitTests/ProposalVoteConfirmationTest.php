@@ -33,61 +33,61 @@ final class ProposalVoteConfirmationTest extends TestCase
     public function testOnlyAnEligibleConfirmedVoteQueuesAnEmail(bool $selection, bool $account, string $condition, bool $expected): void
     {
         $step = $selection ? new SelectionStep() : new CollectStep();
-        $step->setVoteType(VoteType::SIMPLE)->setSendVoteConfirmationEmail(true);
-        $vote = $selection ? (new ProposalSelectionVote())->setSelectionStep($step) : (new ProposalCollectVote())->setCollectStep($step);
-        $voter = $account ? (new User())->setEnabled(true)->setConfirmationToken(null) : new Participant();
-        $voter->setEmail('voter@example.com');
-        $account ? $vote->setUser($voter) : $vote->setParticipant($voter);
-        $vote->setId(123)->setIsAccounted(true)->setCompletedStatus();
+        $step->setVoteType(voteType: VoteType::SIMPLE)->setSendVoteConfirmationEmail(sendVoteConfirmationEmail: true);
+        $vote = $selection ? (new ProposalSelectionVote())->setSelectionStep(selectionStep: $step) : (new ProposalCollectVote())->setCollectStep(collectStep: $step);
+        $voter = $account ? (new User())->setEnabled(enabled: true)->setConfirmationToken(confirmationToken: null) : new Participant();
+        $voter->setEmail(email: 'voter@example.com');
+        $account ? $vote->setUser(author: $voter) : $vote->setParticipant(participant: $voter);
+        $vote->setId(id: 123)->setIsAccounted(isAccounted: true)->setCompletedStatus();
 
         switch ($condition) {
             case 'opt-out':
-                $step->setSendVoteConfirmationEmail(false);
+                $step->setSendVoteConfirmationEmail(sendVoteConfirmationEmail: false);
 
                 break;
 
             case 'disabled':
-                $step->setVoteType(VoteType::DISABLED);
+                $step->setVoteType(voteType: VoteType::DISABLED);
 
                 break;
 
             case 'budget':
-                $step->setVoteType(VoteType::BUDGET)->setBudget(100);
+                $step->setVoteType(voteType: VoteType::BUDGET)->setBudget(budget: 100);
 
                 break;
 
             case 'ranking':
-                $step->setVotesRanking(true)->setVotesLimit(3);
+                $step->setVotesRanking(value: true)->setVotesLimit(3);
 
                 break;
 
             case 'secret':
-                $step->setSecretBallot(true);
+                $step->setSecretBallot(secretBallot: true);
 
                 break;
 
             case 'threshold':
-                $step->setVoteThreshold(5);
+                $step->setVoteThreshold(voteThreshold: 5);
 
                 break;
 
             case 'minimum':
-                $step->setVotesMin(2);
+                $step->setVotesMin(votesMin: 2);
 
                 break;
 
             case 'maximum':
-                $step->setVotesLimit(3);
+                $step->setVotesLimit(limit: 3);
 
                 break;
 
             case 'no-email':
-                $voter->setEmail(null);
+                $voter->setEmail(email: null);
 
                 break;
 
             case 'unverified-email':
-                $voter->setConfirmationToken('unverified');
+                $voter->setConfirmationToken(confirmationToken: 'unverified');
 
                 break;
 
@@ -97,7 +97,7 @@ final class ProposalVoteConfirmationTest extends TestCase
                 break;
 
             case 'not-counted':
-                $vote->setIsAccounted(false);
+                $vote->setIsAccounted(isAccounted: false);
 
                 break;
         }
@@ -106,12 +106,12 @@ final class ProposalVoteConfirmationTest extends TestCase
         if ($expected) {
             $bus->expects($this->once())->method('dispatch')
                 ->with($this->callback(static fn ($message): bool => $message instanceof ProposalVoteConfirmationMessage && 123 === $message->voteId))
-                ->willReturn(new Envelope(new ProposalVoteConfirmationMessage(123)))
+                ->willReturn(new Envelope(message: new ProposalVoteConfirmationMessage(voteId: 123)))
             ;
         } else {
             $bus->expects($this->never())->method('dispatch');
         }
-        (new ProposalVoteConfirmation($bus, new NullLogger()))->schedule($vote);
+        (new ProposalVoteConfirmation(bus: $bus, logger: new NullLogger()))->schedule(vote: $vote);
     }
 
     /** @return iterable<string, array{bool, bool, string, bool}> */
@@ -120,7 +120,7 @@ final class ProposalVoteConfirmationTest extends TestCase
         foreach ([false, true] as $selection) {
             foreach ([false, true] as $account) {
                 foreach (['eligible', 'opt-out', 'disabled', 'budget', 'ranking', 'secret', 'threshold', 'minimum', 'maximum', 'no-email', 'unverified-email', 'incomplete', 'not-counted'] as $condition) {
-                    $expected = \in_array($condition, ['eligible', 'budget', 'secret', 'threshold'], true);
+                    $expected = \in_array(needle: $condition, haystack: ['eligible', 'budget', 'secret', 'threshold'], strict: true);
 
                     yield ($selection ? 'selection' : 'collect') . '-' . ($account ? 'account' : 'participant') . '-' . $condition => [$selection, $account, $condition, $expected];
                 }

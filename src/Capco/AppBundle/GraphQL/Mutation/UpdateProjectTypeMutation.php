@@ -24,19 +24,19 @@ class UpdateProjectTypeMutation implements MutationInterface
      */
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
 
-        $id = $args->offsetGet('id');
-        $projectType = $this->repository->find($id);
+        $id = $args->offsetGet(offset: 'id');
+        $projectType = $this->repository->find(id: $id);
         if (!$projectType instanceof ProjectType) {
-            throw new UserError(sprintf('ProjectType with id: %s not found.', $id));
+            throw new UserError(message: sprintf('ProjectType with id: %s not found.', $id));
         }
 
-        $projectType->setColor($args->offsetGet('color'));
+        $projectType->setColor(color: $args->offsetGet(offset: 'color'));
         $this->em->flush();
 
         $cacheDriver = $this->em->getConfiguration()->getResultCacheImpl();
-        $cacheDriver->delete(ProjectTypeRepository::findAllCacheKey());
+        $cacheDriver->delete(id: ProjectTypeRepository::findAllCacheKey());
 
         return ['projectType' => $projectType];
     }

@@ -30,7 +30,7 @@ class ParticipantNormalizer implements NormalizerInterface, SerializerAwareInter
      */
     public function normalize($object, $format = null, array $context = []): array
     {
-        $groups = isset($context['groups']) && \is_array($context['groups']) ? $context['groups'] : [];
+        $groups = isset($context['groups']) && \is_array(value: $context['groups']) ? $context['groups'] : [];
 
         $data = [
             'id' => $object->getId(),
@@ -45,8 +45,8 @@ class ParticipantNormalizer implements NormalizerInterface, SerializerAwareInter
             'objectType' => $object::getElasticsearchTypeName(),
         ];
 
-        if (\in_array('ElasticsearchParticipant', $groups)) {
-            $this->addParticipationCounts($data, $object);
+        if (\in_array(needle: 'ElasticsearchParticipant', haystack: $groups)) {
+            $this->addParticipationCounts(data: $data, participant: $object);
         }
 
         return $data;
@@ -62,7 +62,7 @@ class ParticipantNormalizer implements NormalizerInterface, SerializerAwareInter
      */
     private function addParticipationCounts(array &$data, Participant $participant): void
     {
-        $counts = $this->contributionCounter->getCountsForParticipant($participant);
+        $counts = $this->contributionCounter->getCountsForParticipant(participant: $participant);
 
         $data['participationsCountByProject'] = $counts['byProject'];
         $data['participationsCountByStep'] = $counts['byStep'];

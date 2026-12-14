@@ -18,16 +18,16 @@ class ProposalCategoryType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('id')
-            ->add('name', TextType::class)
-            ->add('icon', null, [
+            ->add(child: 'id')
+            ->add(child: 'name', type: TextType::class)
+            ->add(child: 'icon', type: null, options: [
                 'constraints' => [new ValidProposalCategoryIcon()],
             ])
-            ->add('color', null, [
+            ->add(child: 'color', type: null, options: [
                 'constraints' => [new ValidProposalCategoryColor()],
             ])
-            ->add('categoryImage', EntityType::class, ['class' => CategoryImage::class])
-            ->add('newCategoryImage', EntityType::class, [
+            ->add(child: 'categoryImage', type: EntityType::class, options: ['class' => CategoryImage::class])
+            ->add(child: 'newCategoryImage', type: EntityType::class, options: [
                 'class' => Media::class,
                 'mapped' => false,
             ])
@@ -36,7 +36,7 @@ class ProposalCategoryType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => ProposalCategory::class,
         ]);

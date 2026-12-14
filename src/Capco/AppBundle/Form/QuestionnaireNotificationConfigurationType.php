@@ -14,16 +14,16 @@ class QuestionnaireNotificationConfigurationType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('email', EmailType::class)
-            ->add('onQuestionnaireReplyCreate', CheckboxType::class)
-            ->add('onQuestionnaireReplyUpdate', CheckboxType::class)
-            ->add('onQuestionnaireReplyDelete', CheckboxType::class)
+            ->add(child: 'email', type: EmailType::class)
+            ->add(child: 'onQuestionnaireReplyCreate', type: CheckboxType::class)
+            ->add(child: 'onQuestionnaireReplyUpdate', type: CheckboxType::class)
+            ->add(child: 'onQuestionnaireReplyDelete', type: CheckboxType::class)
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => QuestionnaireNotificationConfiguration::class,
             'csrf_protection' => false,
         ]);

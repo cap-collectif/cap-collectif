@@ -34,29 +34,29 @@ class UpdateQuestionnaireParametersMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
 
-        $questionnaireId = GlobalId::fromGlobalId($arguments['questionnaireId'])['id'];
+        $questionnaireId = GlobalId::fromGlobalId(globalId: $arguments['questionnaireId'])['id'];
 
         /** @var Questionnaire $questionnaire */
-        $questionnaire = $this->questionnaireRepository->find($questionnaireId);
+        $questionnaire = $this->questionnaireRepository->find(id: $questionnaireId);
 
         if (!$questionnaire) {
-            throw new UserError(sprintf('Unknown questionnaire with id "%s"', $questionnaireId));
+            throw new UserError(message: sprintf('Unknown questionnaire with id "%s"', $questionnaireId));
         }
         unset($arguments['questionnaireId']);
 
         $form = $this->formFactory->create(
-            QuestionnaireParametersUpdateType::class,
-            $questionnaire
+            type: QuestionnaireParametersUpdateType::class,
+            data: $questionnaire
         );
-        $form->submit($arguments, false);
+        $form->submit(submittedData: $arguments, clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . (string) $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->flush();
@@ -66,7 +66,7 @@ class UpdateQuestionnaireParametersMutation implements MutationInterface
 
     public function isGranted(string $id, User $viewer): bool
     {
-        $questionnaire = $this->globalIdResolver->resolve($id, $viewer);
+        $questionnaire = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
 
         if ($questionnaire instanceof Questionnaire) {
             return $this->authorizationChecker->isGranted(QuestionnaireVoter::EDIT, $questionnaire);

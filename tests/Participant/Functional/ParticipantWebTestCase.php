@@ -21,7 +21,7 @@ abstract class ParticipantWebTestCase extends AccountWebTestCase
         $this->provider = $this->createMock(SmsProviderInterface::class);
         $fetcher = $this->createStub(SmsProviderFetcher::class);
         $fetcher->method('fetch')->willReturn($this->provider);
-        self::getContainer()->set(SmsProviderFetcher::class, $fetcher);
+        self::getContainer()->set(id: SmsProviderFetcher::class, service: $fetcher);
     }
 
     /**
@@ -33,34 +33,34 @@ abstract class ParticipantWebTestCase extends AccountWebTestCase
     {
         // HTTP actions must load persisted relations, not stale setup collections.
         $this->em->clear();
-        parent::request($method, $uri, $parameters, $files, $server, $content);
+        parent::request(method: $method, uri: $uri, parameters: $parameters, files: $files, server: $server, content: $content);
     }
 
     protected function participationCookies(Participant $participant): void
     {
-        $this->browser->getCookieJar()->set(new Cookie('CapcoParticipant', base64_encode($participant->getToken()), null, '/', 'capco.test', true));
-        $this->browser->getCookieJar()->set(new Cookie('CapcoAnonReply', 'replies-present', null, '/', 'capco.test', true));
+        $this->browser->getCookieJar()->set(cookie: new Cookie(name: 'CapcoParticipant', value: base64_encode(string: $participant->getToken()), expires: null, path: '/', domain: 'capco.test', secure: true));
+        $this->browser->getCookieJar()->set(cookie: new Cookie(name: 'CapcoAnonReply', value: 'replies-present', expires: null, path: '/', domain: 'capco.test', secure: true));
     }
 
     /** @return array<string, mixed> */
     protected function confirmPhone(Participant $participant): array
     {
-        return $this->graphql('mutation($input: VerifyParticipantPhoneNumberInput!) { verifyParticipantPhoneNumber(input: $input) { errorCode reconciliationMode participant { id } } }', ['input' => ['token' => base64_encode($participant->getToken()), 'code' => '123456']])['verifyParticipantPhoneNumber'];
+        return $this->graphql(query: 'mutation($input: VerifyParticipantPhoneNumberInput!) { verifyParticipantPhoneNumber(input: $input) { errorCode reconciliationMode participant { id } } }', variables: ['input' => ['token' => base64_encode(string: $participant->getToken()), 'code' => '123456']])['verifyParticipantPhoneNumber'];
     }
 
     protected function useSmsProviderFor(string $mutationClass): void
     {
         $container = self::getContainer();
-        $kernel = $container->get('kernel');
+        $kernel = $container->get(id: 'kernel');
         $providerKernel = $this->createStub(KernelInterface::class);
         $providerKernel->method('getEnvironment')->willReturn('prod');
         // Only the mutation bypasses the test-mode SMS shortcut; HTTP and SQL stay in test.
-        $container->set('kernel', $providerKernel);
+        $container->set(id: 'kernel', service: $providerKernel);
 
         try {
-            $container->get($mutationClass);
+            $container->get(id: $mutationClass);
         } finally {
-            $container->set('kernel', $kernel);
+            $container->set(id: 'kernel', service: $kernel);
         }
     }
 }

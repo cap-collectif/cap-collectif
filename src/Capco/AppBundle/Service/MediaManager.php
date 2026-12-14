@@ -24,8 +24,8 @@ class MediaManager
     {
         $fullPath = $this->projectDir . self::MEDIAS_PATH . $media->getProviderReference();
 
-        if (!$this->filesystem->exists($fullPath)) {
-            $this->logger->error(sprintf('Aborting Media deletion because the file was not found: %s', $fullPath));
+        if (!$this->filesystem->exists(files: $fullPath)) {
+            $this->logger->error(message: sprintf('Aborting Media deletion because the file was not found: %s', $fullPath));
 
             return;
         }
@@ -33,9 +33,9 @@ class MediaManager
         $this->em->remove($media);
 
         try {
-            $this->filesystem->remove($fullPath);
+            $this->filesystem->remove(files: $fullPath);
         } catch (\Throwable $e) {
-            $this->logger->error(sprintf('There was an error while removing the file %s from filesystem (but it has been correctly deleted from the database): %s', $fullPath, $e->getMessage()));
+            $this->logger->error(message: sprintf('There was an error while removing the file %s from filesystem (but it has been correctly deleted from the database): %s', $fullPath, $e->getMessage()));
         }
     }
 
@@ -46,15 +46,21 @@ class MediaManager
      */
     public function removeFromIdsWithFiles(array $mediaIds): array
     {
-        $medias = $this->mediaRepository->findBy(['id' => $mediaIds]);
+        $medias = $this->mediaRepository->findBy(criteria: ['id' => $mediaIds]);
+
+        $mappedMedias = [];
+
+        foreach ($medias as $key => $media) {
+            $mappedMedias[$key] = $media->getId();
+        }
 
         $notFoundIds = array_diff(
             $mediaIds,
-            array_map(fn (Media $media) => $media->getId(), $medias)
+            $mappedMedias
         );
-        $this->logger->error(sprintf('The following media ids were not found: %s', implode(',', $notFoundIds)));
+        $this->logger->error(message: sprintf('The following media ids were not found: %s', implode(separator: ',', array: $notFoundIds)));
 
-        return $this->bulkRemoveWithFiles($medias);
+        return $this->bulkRemoveWithFiles(medias: $medias);
     }
 
     /**
@@ -71,15 +77,15 @@ class MediaManager
                 $this->em->remove($media);
                 $deletedMediaIds[] = $media->getId();
             } catch (\Throwable $e) {
-                $this->logger->error(sprintf('The media of id: %s could not be removed from database: %s', $media->getId(), $e->getMessage()));
+                $this->logger->error(message: sprintf('The media of id: %s could not be removed from database: %s', $media->getId(), $e->getMessage()));
 
                 continue;
             }
 
             try {
-                $this->filesystem->remove($this->projectDir . self::MEDIAS_PATH . $media->getProviderReference());
+                $this->filesystem->remove(files: $this->projectDir . self::MEDIAS_PATH . $media->getProviderReference());
             } catch (\Throwable $e) {
-                $this->logger->error(sprintf('The file associated with the media of id: %s could not be removed from filesystem: %s', $media->getId(), $e->getMessage()));
+                $this->logger->error(message: sprintf('The file associated with the media of id: %s could not be removed from filesystem: %s', $media->getId(), $e->getMessage()));
             }
         }
 

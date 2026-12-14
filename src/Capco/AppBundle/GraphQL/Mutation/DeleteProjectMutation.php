@@ -31,26 +31,26 @@ class DeleteProjectMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $id = $input->offsetGet('id');
+        $this->formatInput(input: $input);
+        $id = $input->offsetGet(offset: 'id');
 
-        $project = $this->globalIdResolver->resolve($id, $viewer);
+        $project = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
         if (!$project instanceof Project) {
-            throw new UserError(sprintf('Unknown project with id "%s"', $id));
+            throw new UserError(message: sprintf('Unknown project with id "%s"', $id));
         }
 
         $this->indexer->remove(
-            ClassUtils::getClass($project),
-            $project->getId()
+            entityFQN: ClassUtils::getClass(object: $project),
+            identifier: $project->getId()
         );
         $this->indexer->finishBulk();
 
         $this->actionLogger->logGraphQLMutation(
-            $viewer,
-            LogActionType::DELETE,
-            sprintf('le projet %s', $project->getTitle()),
-            Project::class,
-            $project->getId()
+            user: $viewer,
+            actionType: LogActionType::DELETE,
+            description: sprintf('le projet %s', $project->getTitle()),
+            entityType: Project::class,
+            entityId: $project->getId()
         );
 
         $this->em->remove($project);
@@ -61,7 +61,7 @@ class DeleteProjectMutation implements MutationInterface
 
     public function isGranted(string $projectId, User $viewer): bool
     {
-        $project = $this->globalIdResolver->resolve($projectId, $viewer);
+        $project = $this->globalIdResolver->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer);
 
         if ($project) {
             return $this->authorizationChecker->isGranted(ProjectVoter::DELETE, $project);

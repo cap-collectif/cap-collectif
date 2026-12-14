@@ -26,11 +26,11 @@ class EmailingParametersController extends AbstractController
 
     private function isFeatureActivated(): bool
     {
-        return $this->get(Manager::class)->isActive(Manager::emailing_parameters);
+        return $this->get(id: Manager::class)->isActive(Manager::emailing_parameters);
     }
 
     private function redirectToHome(): RedirectResponse
     {
-        return new RedirectResponse($this->generateUrl('app_homepage'));
+        return new RedirectResponse(url: $this->generateUrl(route: 'app_homepage'));
     }
 }

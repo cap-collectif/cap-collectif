@@ -15,9 +15,9 @@ class UserShowNotificationsPreferencesUrlResolver implements QueryInterface
     public function __invoke(): string
     {
         return $this->router->generate(
-            'capco_profile_edit',
-            ['#' => 'notifications'],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            name: 'capco_profile_edit',
+            parameters: ['#' => 'notifications'],
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

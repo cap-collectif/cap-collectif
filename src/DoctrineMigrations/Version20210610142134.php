@@ -18,7 +18,7 @@ final class Version20210610142134 extends AbstractMigration implements Container
 
     public function setContainer(?ContainerInterface $container = null)
     {
-        $this->entityManager = $container->get('doctrine')->getManager();
+        $this->entityManager = $container->get(id: 'doctrine')->getManager();
         $this->uuidGenerator = new UuidGenerator();
     }
 
@@ -30,7 +30,7 @@ final class Version20210610142134 extends AbstractMigration implements Container
     public function up(Schema $schema): void
     {
         $this->addSql(
-            "CREATE TABLE sender_email_domain (
+            sql: "CREATE TABLE sender_email_domain (
                 id CHAR(36) NOT NULL COMMENT '(DC2Type:guid)',
                 value VARCHAR(255) NOT NULL,
                 service VARCHAR(255) NOT NULL,
@@ -44,7 +44,7 @@ final class Version20210610142134 extends AbstractMigration implements Container
 
     public function down(Schema $schema): void
     {
-        $this->addSql('DROP TABLE sender_email_domain');
+        $this->addSql(sql: 'DROP TABLE sender_email_domain');
     }
 
     public function postUp(Schema $schema): void
@@ -55,21 +55,21 @@ final class Version20210610142134 extends AbstractMigration implements Container
 
     private function addDefaultSenderEmailDomain(): void
     {
-        $this->addSenderEmailDomain('cap-collectif.com', 'mandrill');
-        $this->addSenderEmailDomain('cap-collectif.com', 'mailjet');
+        $this->addSenderEmailDomain(value: 'cap-collectif.com', service: 'mandrill');
+        $this->addSenderEmailDomain(value: 'cap-collectif.com', service: 'mailjet');
     }
 
     private function addCurrentSenderEmailDomainIfDifferent(): void
     {
         $senderDomain = $this->getCurrentSenderEmailDomain();
         if ('cap-collectif.com' !== $senderDomain) {
-            $this->addSenderEmailDomain($senderDomain, $this->getCurrentMailer());
+            $this->addSenderEmailDomain(value: $senderDomain, service: $this->getCurrentMailer());
         }
     }
 
     private function addSenderEmailDomain(string $value, string $service): void
     {
-        $this->connection->insert('sender_email_domain', [
+        $this->connection->insert(table: 'sender_email_domain', data: [
             'id' => $this->generateUuid(),
             'value' => $value,
             'service' => $service,
@@ -79,23 +79,23 @@ final class Version20210610142134 extends AbstractMigration implements Container
     private function getCurrentSenderEmailDomain(): string
     {
         $senderEmail = $this->connection->fetchOne(
-            'SELECT value FROM site_parameter WHERE keyname= :keyname',
-            ['keyname' => 'admin.mail.notifications.send_address']
+            query: 'SELECT value FROM site_parameter WHERE keyname= :keyname',
+            params: ['keyname' => 'admin.mail.notifications.send_address']
         );
 
-        return explode('@', (string) $senderEmail)[1];
+        return explode(separator: '@', string: (string) $senderEmail)[1];
     }
 
     private function getCurrentMailer(): string
     {
         return $this->connection->fetchOne(
-            'SELECT value FROM external_service_configuration WHERE type = :type',
-            ['type' => 'mailer']
+            query: 'SELECT value FROM external_service_configuration WHERE type = :type',
+            params: ['type' => 'mailer']
         );
     }
 
     private function generateUuid(): string
     {
-        return $this->uuidGenerator->generate($this->entityManager, null);
+        return $this->uuidGenerator->generate(em: $this->entityManager, entity: null);
     }
 }

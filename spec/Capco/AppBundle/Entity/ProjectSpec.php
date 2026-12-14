@@ -21,8 +21,8 @@ class ProjectSpec extends ObjectBehavior
     public function it_should_throw_error_when_setting_empty_authors()
     {
         $this->shouldThrow(
-            new \InvalidArgumentException('Authors array can not be empty.')
-        )->during('setAuthors', [[]]);
+            new \InvalidArgumentException(message: 'Authors array can not be empty.')
+        )->during(method: 'setAuthors', arguments: [[]]);
     }
 
     public function it_doesnt_display_votes_counter_when_no_consultations()
@@ -45,7 +45,7 @@ class ProjectSpec extends ObjectBehavior
         ProjectAbstractStep $abs
     ) {
         $abs->getStep()->willReturn($consultationStep);
-        $abs->setProject($this)->willReturn($abs);
+        $abs->setProject(project: $this)->willReturn($abs);
         $this->addStep($abs);
         $this->isContributionsCounterDisplayable()->shouldReturn(true);
     }
@@ -55,7 +55,7 @@ class ProjectSpec extends ObjectBehavior
         ProjectAbstractStep $abs
     ) {
         $abs->getStep()->willReturn($collectStep);
-        $abs->setProject($this)->willReturn($abs);
+        $abs->setProject(project: $this)->willReturn($abs);
         $this->addStep($abs);
         $this->isContributionsCounterDisplayable()->shouldReturn(true);
     }
@@ -65,7 +65,7 @@ class ProjectSpec extends ObjectBehavior
         ProjectAbstractStep $abs
     ) {
         $abs->getStep()->willReturn($questionnaireStep);
-        $abs->setProject($this)->willReturn($abs);
+        $abs->setProject(project: $this)->willReturn($abs);
         $this->addStep($abs);
         $this->isContributionsCounterDisplayable()->shouldReturn(true);
     }
@@ -75,7 +75,7 @@ class ProjectSpec extends ObjectBehavior
         ProjectAbstractStep $abs
     ) {
         $abs->getStep()->willReturn($consultationStep);
-        $abs->setProject($this)->willReturn($abs);
+        $abs->setProject(project: $this)->willReturn($abs);
         $this->addStep($abs);
         $this->isParticipantsCounterDisplayable()->shouldReturn(true);
     }
@@ -85,7 +85,7 @@ class ProjectSpec extends ObjectBehavior
         ProjectAbstractStep $abs
     ) {
         $abs->getStep()->willReturn($questionnaireStep);
-        $abs->setProject($this)->willReturn($abs);
+        $abs->setProject(project: $this)->willReturn($abs);
         $this->addStep($abs);
         $this->isParticipantsCounterDisplayable()->shouldReturn(true);
     }
@@ -95,7 +95,7 @@ class ProjectSpec extends ObjectBehavior
         ProjectAbstractStep $abs
     ) {
         $abs->getStep()->willReturn($collectStep);
-        $abs->setProject($this)->willReturn($abs);
+        $abs->setProject(project: $this)->willReturn($abs);
         $this->addStep($abs);
         $this->isParticipantsCounterDisplayable()->shouldReturn(true);
     }
@@ -106,11 +106,11 @@ class ProjectSpec extends ObjectBehavior
         ProjectAbstractStep $abs
     ) {
         $abs->getStep()->willReturn($questionnaireStep);
-        $abs->setProject($this)->willReturn($abs);
+        $abs->setProject(project: $this)->willReturn($abs);
         $consultationStep->isVotable()->willReturn(false);
         $this->addStep($abs);
         $abs->getStep()->willReturn($consultationStep);
-        $abs->setProject($this)->willReturn($abs);
+        $abs->setProject(project: $this)->willReturn($abs);
         $consultationStep->isVotable()->willReturn(true);
         $this->addStep($abs);
         $this->isVotesCounterDisplayable()->shouldReturn(true);
@@ -121,7 +121,7 @@ class ProjectSpec extends ObjectBehavior
         ProjectAbstractStep $abs
     ) {
         $abs->getStep()->willReturn($consultationStep);
-        $abs->setProject($this)->willReturn($abs);
+        $abs->setProject(project: $this)->willReturn($abs);
         $consultationStep->isVotable()->willReturn(true);
         $this->addStep($abs);
         $this->isVotesCounterDisplayable()->shouldReturn(true);
@@ -132,7 +132,7 @@ class ProjectSpec extends ObjectBehavior
         ProjectAbstractStep $abs
     ) {
         $abs->getStep()->willReturn($collectStep);
-        $abs->setProject($this)->willReturn($abs);
+        $abs->setProject(project: $this)->willReturn($abs);
         $collectStep->isVotable()->willReturn(true);
         $this->addStep($abs);
         $this->isVotesCounterDisplayable()->shouldReturn(true);
@@ -143,7 +143,7 @@ class ProjectSpec extends ObjectBehavior
         ProjectAbstractStep $abs
     ) {
         $abs->getStep()->willReturn($consultationStep);
-        $abs->setProject($this)->willReturn($abs);
+        $abs->setProject(project: $this)->willReturn($abs);
         $consultationStep->isVotable()->willReturn(true);
         $this->addStep($abs);
         $this->isVotesCounterDisplayable()->shouldReturn(true);
@@ -154,7 +154,7 @@ class ProjectSpec extends ObjectBehavior
         ProjectAbstractStep $abs
     ) {
         $abs->getStep()->willReturn($consultationStep);
-        $abs->setProject($this)->willReturn($abs);
+        $abs->setProject(project: $this)->willReturn($abs);
         $consultationStep->isVotable()->willReturn(false);
         $this->addStep($abs);
         $this->isVotesCounterDisplayable()->shouldReturn(false);
@@ -165,7 +165,7 @@ class ProjectSpec extends ObjectBehavior
         ProjectAbstractStep $abs
     ) {
         $abs->getStep()->willReturn($selectionStep);
-        $abs->setProject($this)->willReturn($abs);
+        $abs->setProject(project: $this)->willReturn($abs);
         $selectionStep->isVotable()->willReturn(false);
         $this->addStep($abs);
         $this->isParticipantsCounterDisplayable()->shouldReturn(false);
@@ -176,7 +176,7 @@ class ProjectSpec extends ObjectBehavior
         ProjectAbstractStep $abs
     ) {
         $abs->getStep()->willReturn($selectionStep);
-        $abs->setProject($this)->willReturn($abs);
+        $abs->setProject(project: $this)->willReturn($abs);
         $selectionStep->isVotable()->willReturn(true);
         $this->addStep($abs);
         $this->isParticipantsCounterDisplayable()->shouldReturn(true);

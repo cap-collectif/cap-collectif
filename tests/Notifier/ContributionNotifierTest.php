@@ -43,13 +43,13 @@ class ContributionNotifierTest extends TestCase
             ->method('getObjectUrl')
         ;
 
-        $this->createNotifier($mailer, $urlResolver)->onModeration($proposal);
+        $this->createNotifier(mailer: $mailer, urlResolver: $urlResolver)->onModeration(contribution: $proposal);
     }
 
     public function testOnModerationSendsEmailWhenAuthorHasEmail(): void
     {
         $author = new Participant();
-        $author->setEmail('participant@example.com');
+        $author->setEmail(email: 'participant@example.com');
 
         $proposal = $this->createMock(Proposal::class);
         $proposal->method('getAuthor')->willReturn($author);
@@ -80,7 +80,7 @@ class ContributionNotifierTest extends TestCase
             )
         ;
 
-        $this->createNotifier($mailer, $urlResolver)->onModeration($proposal);
+        $this->createNotifier(mailer: $mailer, urlResolver: $urlResolver)->onModeration(contribution: $proposal);
     }
 
     public function testOnModerationCanSendEmailWithoutTrashUrl(): void
@@ -123,11 +123,11 @@ class ContributionNotifierTest extends TestCase
         UrlResolver $urlResolver
     ): ContributionNotifier {
         return new ContributionNotifier(
-            $mailer,
-            $this->createMock(SiteParameterResolver::class),
-            $urlResolver,
-            $this->createMock(RouterInterface::class),
-            $this->createMock(LocaleResolver::class)
+            mailer: $mailer,
+            siteParams: $this->createMock(SiteParameterResolver::class),
+            urlResolver: $urlResolver,
+            router: $this->createMock(RouterInterface::class),
+            localeResolver: $this->createMock(LocaleResolver::class)
         );
     }
 }

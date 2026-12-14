@@ -21,13 +21,13 @@ final class Version20201118145108 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE proposal ADD tipsmeee_id VARCHAR(255) DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE proposal ADD tipsmeee_id VARCHAR(255) DEFAULT NULL');
         $this->addSql(
-            'ALTER TABLE proposal_form ADD using_tipsmeee TINYINT(1) DEFAULT \'0\' NOT NULL, ADD tipsmeee_help_text VARCHAR(255) DEFAULT NULL'
+            sql: 'ALTER TABLE proposal_form ADD using_tipsmeee TINYINT(1) DEFAULT \'0\' NOT NULL, ADD tipsmeee_help_text VARCHAR(255) DEFAULT NULL'
         );
     }
 
@@ -35,11 +35,11 @@ final class Version20201118145108 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE proposal DROP tipsmeee_id');
-        $this->addSql('ALTER TABLE proposal_form DROP using_tipsmeee, DROP tipsmeee_help_text');
+        $this->addSql(sql: 'ALTER TABLE proposal DROP tipsmeee_id');
+        $this->addSql(sql: 'ALTER TABLE proposal_form DROP using_tipsmeee, DROP tipsmeee_help_text');
     }
 }

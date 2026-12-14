@@ -23,7 +23,7 @@ class SiteParameterVoter extends Voter
      */
     protected function supports($attribute, $subject): bool
     {
-        if (!\in_array($attribute, [self::VIEW])) {
+        if (!\in_array(needle: $attribute, haystack: [self::VIEW])) {
             return false;
         }
 
@@ -41,8 +41,8 @@ class SiteParameterVoter extends Voter
         $siteParameter = $subject;
 
         return match ($attribute) {
-            self::VIEW => $this->canView($siteParameter, $viewer),
-            default => throw new \LogicException('This code should not be reached!'),
+            self::VIEW => $this->canView(siteParameter: $siteParameter, viewer: $viewer),
+            default => throw new \LogicException(message: 'This code should not be reached!'),
         };
     }
 
@@ -84,7 +84,7 @@ class SiteParameterVoter extends Voter
         ];
         $key = $siteParameter->getKeyname();
 
-        if (\in_array($key, $whiteList)) {
+        if (\in_array(needle: $key, haystack: $whiteList)) {
             return true;
         }
 

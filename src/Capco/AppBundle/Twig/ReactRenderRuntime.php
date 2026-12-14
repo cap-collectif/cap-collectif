@@ -21,10 +21,10 @@ class ReactRenderRuntime implements RuntimeExtensionInterface
             $options['rendering'] = 'client_side';
         }
 
-        if (!$this->toggleManager->isActive('server_side_rendering')) {
+        if (!$this->toggleManager->isActive(name: 'server_side_rendering')) {
             $options['rendering'] = 'client_side';
         }
 
-        return $this->extension->reactRenderComponent($componentName, $options);
+        return $this->extension->reactRenderComponent(componentName: $componentName, options: $options);
     }
 }

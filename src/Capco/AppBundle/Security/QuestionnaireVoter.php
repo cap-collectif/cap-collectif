@@ -17,7 +17,7 @@ class QuestionnaireVoter extends AbstractOwnerableVoter
     protected function supports($attribute, $subject): bool
     {
         if (
-            !\in_array($attribute, [
+            !\in_array(needle: $attribute, haystack: [
                 self::CREATE,
                 self::VIEW,
                 self::EDIT,
@@ -47,17 +47,17 @@ class QuestionnaireVoter extends AbstractOwnerableVoter
         $questionnaire = $subject;
 
         return match ($attribute) {
-            self::CREATE => self::canCreate($viewer),
-            self::VIEW => self::canView($questionnaire, $viewer),
-            self::EDIT => self::canEdit($questionnaire, $viewer),
-            self::DELETE => self::canDelete($questionnaire, $viewer),
-            self::EXPORT => self::canExport($questionnaire, $viewer),
+            self::CREATE => self::canCreate(viewer: $viewer),
+            self::VIEW => self::canView(ownerable: $questionnaire, viewer: $viewer),
+            self::EDIT => self::canEdit(ownerable: $questionnaire, viewer: $viewer),
+            self::DELETE => self::canDelete(ownerable: $questionnaire, viewer: $viewer),
+            self::EXPORT => self::canExport(questionnaire: $questionnaire, viewer: $viewer),
             default => false,
         };
     }
 
     private static function canExport(Questionnaire $questionnaire, User $viewer): bool
     {
-        return self::isAdminOrOwnerOrMember($questionnaire, $viewer);
+        return self::isAdminOrOwnerOrMember(ownerable: $questionnaire, viewer: $viewer);
     }
 }

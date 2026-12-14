@@ -23,24 +23,24 @@ class CreateFooterSocialNetworkMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        if ($errorCode = FooterSocialNetworkInputValidator::getErrorCode($input)) {
+        if ($errorCode = FooterSocialNetworkInputValidator::getErrorCode(input: $input)) {
             return ['footerSocialNetwork' => null, 'errorCode' => $errorCode];
         }
 
-        $position = $input->offsetGet('position');
+        $position = $input->offsetGet(offset: 'position');
 
         $footerSocialNetwork = (new FooterSocialNetwork())
-            ->setTitle((string) $input->offsetGet('title'))
-            ->setLink((string) $input->offsetGet('link'))
-            ->setStyle((string) $input->offsetGet('style'))
-            ->setPosition($position ?? $this->footerSocialNetworkRepository->getNextPosition())
+            ->setTitle(title: (string) $input->offsetGet(offset: 'title'))
+            ->setLink(link: (string) $input->offsetGet(offset: 'link'))
+            ->setStyle(style: (string) $input->offsetGet(offset: 'style'))
+            ->setPosition(position: $position ?? $this->footerSocialNetworkRepository->getNextPosition())
         ;
 
-        $isEnabled = $input->offsetGet('isEnabled');
+        $isEnabled = $input->offsetGet(offset: 'isEnabled');
         if (null !== $isEnabled) {
-            $footerSocialNetwork->setIsEnabled($isEnabled);
+            $footerSocialNetwork->setIsEnabled(isEnabled: $isEnabled);
         }
 
         $this->entityManager->persist($footerSocialNetwork);

@@ -22,14 +22,14 @@ abstract class AbstractCSVResponseGenerator
     ): Response {
         $rows = [];
 
-        $rows[] = self::createLine($headers, $separator);
+        $rows[] = self::createLine(row: $headers, separator: $separator);
 
         foreach ($data as $datum) {
-            $rows[] = self::createLine($datum, $separator);
+            $rows[] = self::createLine(row: $datum, separator: $separator);
         }
 
-        $response = new Response(implode("\n", $rows));
-        $response->headers->set('Content-Type', 'text/csv');
+        $response = new Response(content: implode(separator: "\n", array: $rows));
+        $response->headers->set(key: 'Content-Type', values: 'text/csv');
 
         return $response;
     }
@@ -40,17 +40,17 @@ abstract class AbstractCSVResponseGenerator
     ): string {
         $protectedRow = [];
         foreach ($row as $cell) {
-            $protectedRow[] = self::protectCell($cell);
+            $protectedRow[] = self::protectCell(cell: $cell);
         }
 
-        return implode($separator, $protectedRow);
+        return implode(separator: $separator, array: $protectedRow);
     }
 
     private static function protectCell(string $cell): string
     {
-        $cell = str_replace(["\n", "\r"], ' ', $cell);
+        $cell = str_replace(search: ["\n", "\r"], replace: ' ', subject: $cell);
         foreach (self::SEPARATORS as $s) {
-            if (strpos($cell, $s)) {
+            if (strpos(haystack: $cell, needle: $s)) {
                 return '"' . $cell . '"';
             }
         }

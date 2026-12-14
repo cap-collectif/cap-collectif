@@ -21,19 +21,19 @@ class ListCommand extends Command
 
     protected function configure()
     {
-        $this->setName('capco:toggle:list')->setDescription('Show a list of all feature toggles');
+        $this->setName(name: 'capco:toggle:list')->setDescription(description: 'Show a list of all feature toggles');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        $style = new SymfonyStyle($input, $output);
+        $style = new SymfonyStyle(input: $input, output: $output);
         $toggleManager = $this->getContainer()->get(Manager::class);
         $list = $toggleManager->all();
-        array_walk($list, function (&$value, $name) {
+        array_walk(array: $list, callback: function (&$value, $name) {
             $value = [$name, $value ? 'Yes' : 'No'];
         });
 
-        $style->table(['Name', 'Is Active?'], $list);
+        $style->table(headers: ['Name', 'Is Active?'], rows: $list);
 
         return 0;
     }

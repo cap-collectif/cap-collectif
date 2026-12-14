@@ -21,15 +21,15 @@ class UserCommentVotesResolver implements QueryInterface
     public function __invoke(User $user, ?Argument $args = null): Connection
     {
         if (!$args) {
-            $args = new Argument(['first' => 100]);
+            $args = new Argument(rawArguments: ['first' => 100]);
         }
 
         $paginator = new Paginator(
-            fn (?int $offset, ?int $limit) => $this->commentVoteRepository->findAllByVoter($user, $limit, $offset)
+            fetcher: fn (?int $offset, ?int $limit) => $this->commentVoteRepository->findAllByVoter($user, $limit, $offset)
         );
 
         $totalCount = $this->commentVoteRepository->countAllByVoter($user);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

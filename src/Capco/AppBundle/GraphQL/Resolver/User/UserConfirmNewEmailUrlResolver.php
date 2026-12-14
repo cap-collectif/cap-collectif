@@ -17,9 +17,9 @@ class UserConfirmNewEmailUrlResolver implements QueryInterface
     {
         return ($token = $user->getNewEmailConfirmationToken())
             ? $this->router->generate(
-                'account_confirm_new_email',
-                ['token' => $token],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                name: 'account_confirm_new_email',
+                parameters: ['token' => $token],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             )
             : null;
     }

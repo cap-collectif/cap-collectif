@@ -21,26 +21,26 @@ class ProposalAnalysisCommentNotifier extends BaseNotifier
         private readonly ProposalUrlResolver $proposalUrlResolver,
         private readonly RequestStack $requestStack
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function onCreate(ProposalAnalysisComment $comment, array $emailsRecipients): void
     {
         $proposal = $comment->getProposalAnalysis()->getProposal();
-        $proposalUrl = $this->proposalUrlResolver->__invoke($proposal, $this->requestStack);
+        $proposalUrl = $this->proposalUrlResolver->__invoke(proposal: $proposal, requestStack: $this->requestStack);
 
         $params = [
-            'organizationName' => $this->siteParams->getValue('global.site.organization_name'),
+            'organizationName' => $this->siteParams->getValue(key: 'global.site.organization_name'),
             'proposalUrl' => $proposalUrl,
         ];
 
         foreach ($emailsRecipients as $email) {
             $this->mailer->createAndSendMessage(
-                ProposalAnalysisCommentCreateMessage::class,
-                $comment,
-                $params,
-                null,
-                $email
+                type: ProposalAnalysisCommentCreateMessage::class,
+                element: $comment,
+                params: $params,
+                recipient: null,
+                recipientEmail: $email
             );
         }
     }

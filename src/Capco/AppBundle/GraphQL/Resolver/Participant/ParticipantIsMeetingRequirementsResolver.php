@@ -24,11 +24,11 @@ class ParticipantIsMeetingRequirementsResolver implements QueryInterface
 
     public function __invoke(Participant $participant, Argument $args, ?User $viewer = null): bool
     {
-        $stepId = $args->offsetGet('stepId');
+        $stepId = $args->offsetGet(offset: 'stepId');
 
-        $step = $this->getStep($stepId);
+        $step = $this->getStep(stepId: $stepId);
 
-        $requirements = $this->getRequirements($step, $viewer);
+        $requirements = $this->getRequirements(step: $step, viewer: $viewer);
 
         $hasRequirements = $requirements->count() > 0;
 
@@ -37,8 +37,8 @@ class ParticipantIsMeetingRequirementsResolver implements QueryInterface
         }
 
         foreach ($requirements as $requirement) {
-            if (!$this->viewerMeetsTheRequirementResolver->__invoke($requirement, $participant)) {
-                $this->logger->log(LogLevel::INFO, "Requirement {$requirement->getType()} not met");
+            if (!$this->viewerMeetsTheRequirementResolver->__invoke(requirement: $requirement, contributor: $participant)) {
+                $this->logger->log(level: LogLevel::INFO, message: "Requirement {$requirement->getType()} not met");
 
                 return false;
             }
@@ -49,10 +49,10 @@ class ParticipantIsMeetingRequirementsResolver implements QueryInterface
 
     private function getStep(string $stepId): AbstractStep
     {
-        $step = $this->globalIdResolver->resolve($stepId);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId);
 
         if (!$step instanceof AbstractStep) {
-            throw new \RuntimeException("AbstractStep not found for id : {$stepId}");
+            throw new \RuntimeException(message: "AbstractStep not found for id : {$stepId}");
         }
 
         return $step;
@@ -66,10 +66,10 @@ class ParticipantIsMeetingRequirementsResolver implements QueryInterface
             return $requirements;
         }
 
-        if ($step->isUserMediator($viewer)) {
+        if ($step->isUserMediator(user: $viewer)) {
             $mediatorOptionnalRequirements = [Requirement::PHONE, Requirement::PHONE_VERIFIED, Requirement::EMAIL_VERIFIED];
 
-            return $requirements->filter(fn ($requirement) => !\in_array($requirement->getType(), $mediatorOptionnalRequirements));
+            return $requirements->filter(p: fn ($requirement) => !\in_array(needle: $requirement->getType(), haystack: $mediatorOptionnalRequirements));
         }
 
         return $requirements;

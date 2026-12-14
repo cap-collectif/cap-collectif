@@ -37,7 +37,7 @@ class Version20150302191738 extends AbstractMigration implements ContainerAwareI
         $em = $this->container->get('doctrine.orm.entity_manager');
 
         $date = new \DateTime();
-        $created = $date->format('Y-m-d H:i:s');
+        $created = $date->format(format: 'Y-m-d H:i:s');
         $updated = $created;
 
         $values = [
@@ -59,8 +59,8 @@ class Version20150302191738 extends AbstractMigration implements ContainerAwareI
 
         if (null == $param) {
             $this->connection->executeQuery(
-                'INSERT INTO site_parameter (keyname, title, value, position, type, is_enabled, updated_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-                $values
+                sql: 'INSERT INTO site_parameter (keyname, title, value, position, type, is_enabled, updated_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                params: $values
             );
         }
     }
@@ -72,7 +72,7 @@ class Version20150302191738 extends AbstractMigration implements ContainerAwareI
 
     public function postDown(Schema $schema): void
     {
-        $this->connection->delete('site_parameter', [
+        $this->connection->delete(table: 'site_parameter', criteria: [
             'keyname' => 'homepage.jumbotron.darken',
         ]);
     }

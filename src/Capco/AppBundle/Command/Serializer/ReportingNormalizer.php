@@ -15,7 +15,7 @@ class ReportingNormalizer extends BaseNormalizer implements NormalizerInterface,
     public function __construct(
         TranslatorInterface $translator,
     ) {
-        parent::__construct($translator);
+        parent::__construct(translator: $translator);
     }
 
     /**
@@ -34,8 +34,8 @@ class ReportingNormalizer extends BaseNormalizer implements NormalizerInterface,
     public function normalize($object, $format = null, array $context = [])
     {
         $fullExportData = [];
-        $variant = BaseNormalizer::getVariantFromContext($context);
-        $isFullExport = ExportVariantsEnum::isFull($variant);
+        $variant = BaseNormalizer::getVariantFromContext(context: $context);
+        $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
 
         /** @var Reporting $object */
         $author = $object->getReporter();
@@ -44,17 +44,17 @@ class ReportingNormalizer extends BaseNormalizer implements NormalizerInterface,
             $fullExportData = [
                 self::EXPORT_PROPOSAL_REPORTINGS_ID => $object->getId(),
                 self::EXPORT_PROPOSAL_REPORTINGS_BODY => $object->getBody(),
-                self::EXPORT_PROPOSAL_REPORTINGS_CREATED_AT => $this->getNullableDatetime($object->getCreatedAt()),
+                self::EXPORT_PROPOSAL_REPORTINGS_CREATED_AT => $this->getNullableDatetime(dateTime: $object->getCreatedAt()),
                 self::EXPORT_PROPOSAL_REPORTINGS_AUTHOR_ID => $author?->getId(),
-                self::EXPORT_PROPOSAL_REPORTINGS_AUTHOR_USERNAME => $this->contributorNameResolver->resolveUsername($author),
+                self::EXPORT_PROPOSAL_REPORTINGS_AUTHOR_USERNAME => $this->contributorNameResolver->resolveUsername(contributor: $author),
                 self::EXPORT_PROPOSAL_REPORTINGS_AUTHOR_IS_EMAIL_CONFIRMED => $author?->isEmailConfirmed(),
                 self::EXPORT_PROPOSAL_REPORTINGS_AUTHOR_USER_TYPE_ID => $author?->getUserType()?->getId(),
                 self::EXPORT_PROPOSAL_REPORTINGS_AUTHOR_USER_TYPE_NAME => $author?->getUserType()?->getName(),
             ];
         }
 
-        $fullExportData[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(self::EXPORT_CONTRIBUTION_TYPE_NAME);
+        $fullExportData[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(id: self::EXPORT_CONTRIBUTION_TYPE_NAME);
 
-        return $this->translateHeaders(array_merge($fullExportData, array_keys($context['questionsResponses'])));
+        return $this->translateHeaders(array: array_merge($fullExportData, array_keys(array: $context['questionsResponses'])));
     }
 }

@@ -14,13 +14,13 @@ abstract class AbstractAdminMessage extends AbstractMessage
         array $templateVars
     ) {
         parent::__construct(
-            $recipientEmail,
-            null, // default locale
-            null, // no name for admin
-            $subject,
-            $subjectVars,
-            $template,
-            $templateVars
+            recipientEmail: $recipientEmail,
+            locale: null, // default locale
+            recipientName: null, // no name for admin
+            subject: $subject,
+            subjectVars: $subjectVars,
+            template: $template,
+            templateVars: $templateVars
         );
     }
 

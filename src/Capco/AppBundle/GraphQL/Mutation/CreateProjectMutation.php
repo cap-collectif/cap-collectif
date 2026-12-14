@@ -57,18 +57,18 @@ class CreateProjectMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
 
         if ($viewer->isOnlyProjectAdmin()) {
-            $arguments['authors'] = [GlobalId::toGlobalId('User', $viewer->getId())];
-        } elseif (\count($arguments['authors']) <= 0) {
-            throw new UserError('You must specify at least one author.');
+            $arguments['authors'] = [GlobalId::toGlobalId(type: 'User', id: $viewer->getId())];
+        } elseif (\count(value: $arguments['authors']) <= 0) {
+            throw new UserError(message: 'You must specify at least one author.');
         }
 
-        $project = (new Project())->setCreator($viewer);
+        $project = (new Project())->setCreator(creator: $viewer);
         $project->setOwner(
-            $this->settableOwnerResolver->__invoke($input->offsetGet('owner'), $viewer)
+            owner: $this->settableOwnerResolver->__invoke(ownerId: $input->offsetGet(offset: 'owner'), viewer: $viewer)
         );
 
         if (isset($arguments['owner'])) {
@@ -76,22 +76,22 @@ class CreateProjectMutation implements MutationInterface
         }
         $owner = $project->getOwner();
         if ($viewer->isOnlyProjectAdmin() || $owner instanceof Organization) {
-            $project->setVisibility(ProjectVisibilityMode::VISIBILITY_ME);
+            $project->setVisibility(visibility: ProjectVisibilityMode::VISIBILITY_ME);
         }
 
-        $form = $this->formFactory->create(ProjectFormType::class, $project);
+        $form = $this->formFactory->create(type: ProjectFormType::class, data: $project);
 
         $dataAuthors = $arguments['authors'];
         unset($arguments['authors']);
 
-        $form->submit($arguments, false);
+        $form->submit(submittedData: $arguments, clearMissing: false);
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . (string) $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
-        $this->createDefaultTabs($project);
+        $this->createDefaultTabs(project: $project);
 
         $connection = $this->em->getConnection();
         $connection->beginTransaction();
@@ -108,29 +108,29 @@ class CreateProjectMutation implements MutationInterface
                 entityId: $project->getId()
             );
 
-            $this->transformer->setProject($project);
+            $this->transformer->setProject(project: $project);
 
-            $form = $this->formFactory->create(ProjectAuthorsFormType::class, $project);
-            $form->submit(['authors' => $this->transformer->transformUsers($dataAuthors)], false);
+            $form = $this->formFactory->create(type: ProjectAuthorsFormType::class, data: $project);
+            $form->submit(submittedData: ['authors' => $this->transformer->transformUsers(usersGlobalId: $dataAuthors)], clearMissing: false);
 
             if (!$form->isValid()) {
-                $this->logger->error(__METHOD__ . ' : ' . (string) $form->getErrors(true, false));
+                $this->logger->error(message: __METHOD__ . ' : ' . (string) $form->getErrors(deep: true, flatten: false));
 
-                throw GraphQLException::fromFormErrors($form);
+                throw GraphQLException::fromFormErrors(form: $form);
             }
 
             $this->em->flush();
             $connection->commit();
         } catch (DriverException $e) {
             $this->logger->error(
-                __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
+                message: __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
             );
 
             if ($connection->isTransactionActive()) {
                 $connection->rollBack();
             }
 
-            throw new BadRequestHttpException('Sorry, please retry.');
+            throw new BadRequestHttpException(message: 'Sorry, please retry.');
         } catch (\Throwable $e) {
             if ($connection->isTransactionActive()) {
                 $connection->rollBack();
@@ -139,7 +139,7 @@ class CreateProjectMutation implements MutationInterface
             throw $e;
         }
 
-        $this->indexer->index(ClassUtils::getClass($project), $project->getId());
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $project), identifier: $project->getId());
         $this->indexer->finishBulk();
 
         return ['project' => $project];
@@ -156,14 +156,14 @@ class CreateProjectMutation implements MutationInterface
             /** @var class-string<ProjectTab> $projectTabClass */
             $projectTabClass = $defaultTab['class'];
             $projectTab = (new $projectTabClass())
-                ->setTitle($defaultTab['title'])
-                ->setSlug($this->slugger->slug($defaultTab['title'])->lower()->toString())
-                ->setEnabled(true)
-                ->setPosition($defaultTab['position'])
-                ->setProject($project)
+                ->setTitle(title: $defaultTab['title'])
+                ->setSlug(slug: $this->slugger->slug(string: $defaultTab['title'])->lower()->toString())
+                ->setEnabled(enabled: true)
+                ->setPosition(position: $defaultTab['position'])
+                ->setProject(project: $project)
             ;
 
-            $project->addTab($projectTab);
+            $project->addTab(tab: $projectTab);
         }
     }
 }

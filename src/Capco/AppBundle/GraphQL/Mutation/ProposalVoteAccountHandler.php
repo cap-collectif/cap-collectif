@@ -48,17 +48,17 @@ class ProposalVoteAccountHandler
         if ($isSelectionStep || $step instanceof CollectStep) {
             $votesMin = $step->getVotesMin();
             // Check if user has voted at least VotesMin times
-            $userVotes = $this->getUserVotesFromSpecificClass($step, $user);
+            $userVotes = $this->getUserVotesFromSpecificClass(step: $step, user: $user);
             // -1 or +1 corresponds to the vote being removed or added
-            $isAccounted = null === $votesMin || $votesMin <= \count($userVotes) + ($isAddingVote ? 1 : -1);
+            $isAccounted = null === $votesMin || $votesMin <= \count(value: $userVotes) + ($isAddingVote ? 1 : -1);
             foreach ($userVotes as $userVote) {
-                $userVote->setIsAccounted($isAccounted);
-                $this->proposalVotesDataLoader->invalidate($userVote->getProposal());
+                $userVote->setIsAccounted(isAccounted: $isAccounted);
+                $this->proposalVotesDataLoader->invalidate(proposal: $userVote->getProposal());
                 if ($updateSearchIndex) {
-                    $this->indexer->index(AbstractVote::class, $userVote->getId());
+                    $this->indexer->index(entityFQN: AbstractVote::class, identifier: $userVote->getId());
                 }
             }
-            $vote->setIsAccounted($isAccounted);
+            $vote->setIsAccounted(isAccounted: $isAccounted);
             if ($updateSearchIndex) {
                 $this->indexer->finishBulk();
             }
@@ -77,33 +77,33 @@ class ProposalVoteAccountHandler
     ): void {
         $min = $step->getVotesMin();
 
-        $existingVotes = $this->getParticipantVotesFromSpecificClass($step, $participant, published: !$publishValidatedVotes);
+        $existingVotes = $this->getParticipantVotesFromSpecificClass(step: $step, participant: $participant, published: !$publishValidatedVotes);
         if ($publishValidatedVotes) {
             $existingVotes = array_filter(
-                $existingVotes,
-                static fn (AbstractVote $existingVote): bool => ContributionCompletionStatus::COMPLETED === $existingVote->getCompletionStatus()
+                array: $existingVotes,
+                callback: static fn (AbstractVote $existingVote): bool => ContributionCompletionStatus::COMPLETED === $existingVote->getCompletionStatus()
             );
         }
-        $voteCount = \count($existingVotes);
+        $voteCount = \count(value: $existingVotes);
         if (!$isAddingVote) {
             --$voteCount;
-        } elseif (!\in_array($vote, $existingVotes, true)) {
+        } elseif (!\in_array(needle: $vote, haystack: $existingVotes, strict: true)) {
             ++$voteCount;
         }
         $isAccounted = null === $min || $min <= $voteCount;
 
         foreach ($existingVotes as $existingVote) {
             if ($isAccounted && $publishValidatedVotes && !$existingVote->isPublished()) {
-                $existingVote->setPublishedAt(new \DateTime());
+                $existingVote->setPublishedAt(publishedAt: new \DateTime());
             }
-            $existingVote->setIsAccounted($isAccounted);
-            $this->proposalVotesDataLoader->invalidate($existingVote->getProposal());
+            $existingVote->setIsAccounted(isAccounted: $isAccounted);
+            $this->proposalVotesDataLoader->invalidate(proposal: $existingVote->getProposal());
             if ($updateSearchIndex) {
-                $this->indexer->index(AbstractVote::class, $existingVote->getId());
+                $this->indexer->index(entityFQN: AbstractVote::class, identifier: $existingVote->getId());
             }
         }
 
-        $vote->setIsAccounted($isAccounted);
+        $vote->setIsAccounted(isAccounted: $isAccounted);
     }
 
     public function indexVoteAddition(
@@ -114,21 +114,21 @@ class ProposalVoteAccountHandler
     ): void {
         if ($step->isVotesRanking() && $vote->getIsAccounted() && $step->getVotesMin() === $previousVoteCount + 1) {
             // The indexed points use SQL totals, so rebuild the ballot after its votes are persisted.
-            $this->indexBallot($step, $contributor);
+            $this->indexBallot(step: $step, contributor: $contributor);
 
             return;
         }
 
-        $this->indexer->index(AbstractVote::class, $vote->getId());
+        $this->indexer->index(entityFQN: AbstractVote::class, identifier: $vote->getId());
     }
 
     public function indexBallot(CollectStep|SelectionStep $step, Participant|User $contributor): void
     {
         $ballot = $contributor instanceof User
-            ? $this->getUserVotesFromSpecificClass($step, $contributor)
-            : $this->getParticipantVotesFromSpecificClass($step, $contributor);
+            ? $this->getUserVotesFromSpecificClass(step: $step, user: $contributor)
+            : $this->getParticipantVotesFromSpecificClass(step: $step, participant: $contributor);
         foreach ($ballot as $ballotVote) {
-            $this->indexer->index(AbstractVote::class, $ballotVote->getId());
+            $this->indexer->index(entityFQN: AbstractVote::class, identifier: $ballotVote->getId());
         }
     }
 
@@ -140,24 +140,24 @@ class ProposalVoteAccountHandler
         bool $hasNewVotes
     ): bool {
         $isMeetingRequirements = $this->participantIsMeetingRequirementsResolver->__invoke(
-            $participant,
-            new Argument(['stepId' => GlobalId::toGlobalId('AbstractStep', $step->getId())]),
-            $viewer
+            participant: $participant,
+            args: new Argument(rawArguments: ['stepId' => GlobalId::toGlobalId(type: 'AbstractStep', id: $step->getId())]),
+            viewer: $viewer
         );
 
         $minimumVote = $step->getVotesMin() ?? 0;
 
         /** @var array<ProposalSelectionVote> $proposalSelectionVotes */
-        $proposalSelectionVotes = $this->proposalSelectionVoteRepository->findBy([
+        $proposalSelectionVotes = $this->proposalSelectionVoteRepository->findBy(criteria: [
             'mediator' => $mediator,
             'participant' => $participant,
         ]);
 
-        $isAccounted = $minimumVote <= \count($proposalSelectionVotes) && $isMeetingRequirements;
+        $isAccounted = $minimumVote <= \count(value: $proposalSelectionVotes) && $isMeetingRequirements;
         $newlyAccounted = false;
         foreach ($proposalSelectionVotes as $proposalSelectionVote) {
             $newlyAccounted = $newlyAccounted || ($isAccounted && !$proposalSelectionVote->getIsAccounted());
-            $proposalSelectionVote->setIsAccounted($isAccounted);
+            $proposalSelectionVote->setIsAccounted(isAccounted: $isAccounted);
         }
 
         if ($isAccounted && ($hasNewVotes || $newlyAccounted)) {
@@ -174,14 +174,14 @@ class ProposalVoteAccountHandler
     private function getUserVotesFromSpecificClass(AbstractStep $step, User $user): Paginator
     {
         if ($step instanceof SelectionStep) {
-            return $this->proposalSelectionVoteRepository->getByAuthorAndStep($user, $step);
+            return $this->proposalSelectionVoteRepository->getByAuthorAndStep(author: $user, step: $step);
         }
         if ($step instanceof CollectStep) {
-            return $this->proposalCollectVoteRepository->getByAuthorAndStep($user, $step);
+            return $this->proposalCollectVoteRepository->getByAuthorAndStep(author: $user, step: $step);
         }
         $class = $step::class;
 
-        throw new \RuntimeException("AbstractStep type {$class} not handled in getVotesFromSpecificClass");
+        throw new \RuntimeException(message: "AbstractStep type {$class} not handled in getVotesFromSpecificClass");
     }
 
     /**
@@ -190,10 +190,10 @@ class ProposalVoteAccountHandler
     private function getParticipantVotesFromSpecificClass(ProposalStepInterface $step, Participant $participant, bool $published = true): array
     {
         if ($step instanceof SelectionStep) {
-            return $this->proposalSelectionVoteRepository->getVotesByStepAndContributor($step, $participant, $published);
+            return $this->proposalSelectionVoteRepository->getVotesByStepAndContributor(step: $step, contributor: $participant, published: $published);
         }
         if ($step instanceof CollectStep) {
-            return $this->proposalCollectVoteRepository->getVotesByStepAndContributor($step, $participant, $published);
+            return $this->proposalCollectVoteRepository->getVotesByStepAndContributor(step: $step, contributor: $participant, published: $published);
         }
 
         return [];

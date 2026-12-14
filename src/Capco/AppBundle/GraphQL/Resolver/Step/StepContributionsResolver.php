@@ -19,14 +19,14 @@ class StepContributionsResolver implements QueryInterface
 
     public function __invoke(AbstractStep $step, Argument $args): Promise
     {
-        return $this->dataLoader->load(compact('step', 'args'));
+        return $this->dataLoader->load(key: compact('step', 'args'));
     }
 
     public function resolveSync(AbstractStep $step, Argument $args): Connection
     {
         $connection = new Connection();
         $this->promiseAdapter->await(
-            $this->__invoke($step, $args)->then(static function ($value) use (&$connection) {
+            promise: $this->__invoke(step: $step, args: $args)->then(onFulfilled: static function ($value) use (&$connection) {
                 $connection = $value;
             })
         );

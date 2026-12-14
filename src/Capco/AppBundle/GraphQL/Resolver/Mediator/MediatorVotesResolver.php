@@ -17,8 +17,8 @@ class MediatorVotesResolver implements QueryInterface
     public function __invoke(Mediator $mediator, Argument $args): ConnectionInterface
     {
         $votes = $mediator->getVotes();
-        $connection = $this->connectionBuilder->connectionFromArray($votes->toArray(), $args);
-        $connection->setTotalCount($votes->count());
+        $connection = $this->connectionBuilder->connectionFromArray(array: $votes->toArray(), args: $args);
+        $connection->setTotalCount(totalCount: $votes->count());
 
         return $connection;
     }

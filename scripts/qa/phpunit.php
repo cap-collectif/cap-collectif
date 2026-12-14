@@ -15,48 +15,48 @@ use Symfony\Component\Process\Process;
 function selectedPhpunitConfigurationXml(array $tests): string
 {
     if ([] === $tests) {
-        throw new InvalidArgumentException('The PHPUnit selection must not be empty.');
+        throw new InvalidArgumentException(message: 'The PHPUnit selection must not be empty.');
     }
 
     $configuration = new DOMDocument();
-    if (!$configuration->load('phpunit.xml')) {
-        throw new RuntimeException('Unable to read phpunit.xml.');
+    if (!$configuration->load(filename: 'phpunit.xml')) {
+        throw new RuntimeException(message: 'Unable to read phpunit.xml.');
     }
-    $configuration->documentElement->setAttribute('defaultTestSuite', 'Selected tests');
+    $configuration->documentElement->setAttribute(qualifiedName: 'defaultTestSuite', value: 'Selected tests');
     // The CircleCI checkout may not be writable by the application UID.
-    $paths = (new DOMXPath($configuration))->query(
-        '/phpunit/@bootstrap | /phpunit/@cacheResultFile | /phpunit/@cacheDirectory'
+    $paths = (new DOMXPath(document: $configuration))->query(
+        expression: '/phpunit/@bootstrap | /phpunit/@cacheResultFile | /phpunit/@cacheDirectory'
         . ' | /phpunit/coverage//directory | /phpunit/coverage//file | /phpunit/coverage/report/*/@outputFile'
         . ' | /phpunit/coverage/report/*/@outputDirectory | /phpunit/logging/*/@outputFile'
         . ' | /phpunit/extensions/extension/@file',
     );
     foreach ($paths as $path) {
-        if ('' !== $path->nodeValue && !str_starts_with($path->nodeValue, '/')) {
+        if ('' !== $path->nodeValue && !str_starts_with(haystack: $path->nodeValue, needle: '/')) {
             $path->nodeValue = getcwd() . '/' . $path->nodeValue;
         }
     }
-    $suites = $configuration->getElementsByTagName('testsuites')->item(0);
+    $suites = $configuration->getElementsByTagName(qualifiedName: 'testsuites')->item(index: 0);
     if (!$suites instanceof DOMElement) {
-        throw new RuntimeException('phpunit.xml must define testsuites.');
+        throw new RuntimeException(message: 'phpunit.xml must define testsuites.');
     }
     while ($suites->firstChild) {
-        $suites->removeChild($suites->firstChild);
+        $suites->removeChild(child: $suites->firstChild);
     }
-    $suite = $configuration->createElement('testsuite');
-    $suite->setAttribute('name', 'Selected tests');
-    $suites->appendChild($suite);
-    foreach (array_unique($tests) as $test) {
-        if (!is_file($test) && !is_dir($test)) {
-            throw new InvalidArgumentException(sprintf('PHPUnit selection does not exist: %s.', $test));
+    $suite = $configuration->createElement(localName: 'testsuite');
+    $suite->setAttribute(qualifiedName: 'name', value: 'Selected tests');
+    $suites->appendChild(node: $suite);
+    foreach (array_unique(array: $tests) as $test) {
+        if (!is_file(filename: $test) && !is_dir(filename: $test)) {
+            throw new InvalidArgumentException(message: sprintf('PHPUnit selection does not exist: %s.', $test));
         }
-        $element = $configuration->createElement(is_dir($test) ? 'directory' : 'file');
-        $element->appendChild($configuration->createTextNode(realpath($test)));
-        $suite->appendChild($element);
+        $element = $configuration->createElement(localName: is_dir(filename: $test) ? 'directory' : 'file');
+        $element->appendChild(node: $configuration->createTextNode(data: realpath(path: $test)));
+        $suite->appendChild(node: $element);
     }
 
     $xml = $configuration->saveXML();
     if (false === $xml) {
-        throw new RuntimeException('Unable to serialize the selected PHPUnit configuration.');
+        throw new RuntimeException(message: 'Unable to serialize the selected PHPUnit configuration.');
     }
 
     return $xml;
@@ -67,25 +67,25 @@ $status = 1;
 
 try {
     $options = [];
-    for ($index = 1; $index < \count($argv); ++$index) {
-        [$option, $value] = array_pad(explode('=', $argv[$index], 2), 2, null);
-        if (!\in_array($option, ['--tests', '--filter', '--log-junit', '--testsuite'], true)) {
-            throw new InvalidArgumentException('Unknown PHPUnit runner option: ' . $option);
+    for ($index = 1; $index < \count(value: $argv); ++$index) {
+        [$option, $value] = array_pad(array: explode(separator: '=', string: $argv[$index], limit: 2), length: 2, value: null);
+        if (!\in_array(needle: $option, haystack: ['--tests', '--filter', '--log-junit', '--testsuite'], strict: true)) {
+            throw new InvalidArgumentException(message: 'Unknown PHPUnit runner option: ' . $option);
         }
         $value ??= $argv[++$index] ?? null;
-        $key = substr($option, 2);
-        if (null === $value || str_starts_with((string) $value, '--') || isset($options[$key])) {
-            throw new InvalidArgumentException('Supply each PHPUnit runner option once, with a value: ' . $option);
+        $key = substr(string: $option, offset: 2);
+        if (null === $value || str_starts_with(haystack: (string) $value, needle: '--') || isset($options[$key])) {
+            throw new InvalidArgumentException(message: 'Supply each PHPUnit runner option once, with a value: ' . $option);
         }
         $options[$key] = $value;
     }
     $command = [PHP_BINARY, '-d', 'memory_limit=-1', 'bin/phpunit', '--color', '--testdox'];
     if (isset($options['tests'])) {
-        $selection = preg_split('/\s+/', trim((string) $options['tests']), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-        $xml = selectedPhpunitConfigurationXml($selection);
-        $configuration = tempnam(sys_get_temp_dir(), 'capco-phpunit-selected-');
-        if (false === $configuration || false === file_put_contents($configuration, $xml)) {
-            throw new RuntimeException('Unable to write the selected PHPUnit configuration.');
+        $selection = preg_split(pattern: '/\s+/', subject: trim(string: (string) $options['tests']), limit: -1, flags: PREG_SPLIT_NO_EMPTY) ?: [];
+        $xml = selectedPhpunitConfigurationXml(tests: $selection);
+        $configuration = tempnam(directory: sys_get_temp_dir(), prefix: 'capco-phpunit-selected-');
+        if (false === $configuration || false === file_put_contents(filename: $configuration, data: $xml)) {
+            throw new RuntimeException(message: 'Unable to write the selected PHPUnit configuration.');
         }
         $command[] = '--configuration=' . $configuration;
         $command[] = '--testsuite=Selected tests';
@@ -98,29 +98,29 @@ try {
     }
     $report = $options['log-junit'] ?? null;
     if (null !== $report) {
-        $directory = \dirname((string) $report);
-        if (!is_dir($directory) && !mkdir($directory, 0777, true) && !is_dir($directory)) {
-            throw new RuntimeException('Unable to create the JUnit directory.');
+        $directory = \dirname(path: (string) $report);
+        if (!is_dir(filename: $directory) && !mkdir(directory: $directory, permissions: 0777, recursive: true) && !is_dir(filename: $directory)) {
+            throw new RuntimeException(message: 'Unable to create the JUnit directory.');
         }
-        if (file_exists($report) && !unlink($report)) {
-            throw new RuntimeException('Unable to remove the previous JUnit report.');
+        if (file_exists(filename: $report) && !unlink(filename: $report)) {
+            throw new RuntimeException(message: 'Unable to remove the previous JUnit report.');
         }
         $command[] = '--log-junit=' . $report;
     }
-    $process = new Process($command);
-    $process->setTimeout(null);
-    $status = $process->run(static function (string $type, string $output): void {
-        fwrite(Process::ERR === $type ? STDERR : STDOUT, $output);
+    $process = new Process(command: $command);
+    $process->setTimeout(timeout: null);
+    $status = $process->run(callback: static function (string $type, string $output): void {
+        fwrite(stream: Process::ERR === $type ? STDERR : STDOUT, data: $output);
     });
-    if (null !== $report && (!is_file($report) || 0 === filesize($report))) {
-        throw new RuntimeException('The JUnit report is missing or empty.');
+    if (null !== $report && (!is_file(filename: $report) || 0 === filesize(filename: $report))) {
+        throw new RuntimeException(message: 'The JUnit report is missing or empty.');
     }
 } catch (Throwable $error) {
-    fwrite(STDERR, $error->getMessage() . "\n");
+    fwrite(stream: STDERR, data: $error->getMessage() . "\n");
     $status = 1;
 } finally {
-    if (\is_string($configuration) && is_file($configuration)) {
-        unlink($configuration);
+    if (\is_string(value: $configuration) && is_file(filename: $configuration)) {
+        unlink(filename: $configuration);
     }
 }
 

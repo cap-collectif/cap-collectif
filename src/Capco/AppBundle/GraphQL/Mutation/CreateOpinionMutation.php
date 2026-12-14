@@ -51,13 +51,13 @@ class CreateOpinionMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $projectId = $input->offsetGet('projectId');
-        $opinionTypeId = $input->offsetGet('opinionTypeId');
+        $this->formatInput(input: $input);
+        $projectId = $input->offsetGet(offset: 'projectId');
+        $opinionTypeId = $input->offsetGet(offset: 'opinionTypeId');
         $data = $input->getArrayCopy();
 
-        $project = $this->projectRepository->find($projectId);
-        $opinionType = $this->opinionTypeRepository->find($opinionTypeId);
+        $project = $this->projectRepository->find(id: $projectId);
+        $opinionType = $this->opinionTypeRepository->find(id: $opinionTypeId);
 
         if (!$project) {
             return ['opinion' => null, 'errorCode' => self::PROJECT_NOT_FOUND];
@@ -67,7 +67,7 @@ class CreateOpinionMutation implements MutationInterface
             return ['opinion' => null, 'errorCode' => self::OPINION_TYPE_NOT_FOUND];
         }
 
-        return $this->createOpinion($project, $opinionType, $viewer, $data);
+        return $this->createOpinion(project: $project, type: $opinionType, viewer: $viewer, data: $data);
     }
 
     private function createOpinion(
@@ -83,7 +83,7 @@ class CreateOpinionMutation implements MutationInterface
             return ['opinion' => null, 'errorCode' => self::OPINION_TYPE_NOT_ENABLED];
         }
 
-        $step = $this->globalIdResolver->resolve($stepId, $viewer);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $viewer);
 
         if (!$step) {
             return ['opinion' => null, 'errorCode' => self::UNKNOWN_STEP];
@@ -93,23 +93,23 @@ class CreateOpinionMutation implements MutationInterface
             return ['opinion' => null, 'errorCode' => self::STEP_NOT_CONTRIBUABLE];
         }
 
-        if (!$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver($viewer, $step)) {
+        if (!$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver(user: $viewer, step: $step)) {
             return ['opinion' => null, 'errorCode' => self::REQUIREMENTS_NOT_MET];
         }
 
         if (
-            \count($this->opinionRepository->findCreatedSinceIntervalByAuthor($viewer, 'PT1M')) >= 2
+            \count(value: $this->opinionRepository->findCreatedSinceIntervalByAuthor(author: $viewer, interval: 'PT1M')) >= 2
         ) {
             return ['opinion' => null, 'errorCode' => self::CONTRIBUTED_TOO_MANY_TIMES];
         }
 
         $opinion = (new Opinion())
-            ->setAuthor($viewer)
-            ->setConsultation($type->getConsultation())
-            ->setOpinionType($type)
+            ->setAuthor(author: $viewer)
+            ->setConsultation(consultation: $type->getConsultation())
+            ->setOpinionType(OpinionType: $type)
         ;
-        $form = $this->formFactory->create(OpinionForm::class, $opinion);
-        $form->submit($data, false);
+        $form = $this->formFactory->create(type: OpinionForm::class, data: $opinion);
+        $form->submit(submittedData: $data, clearMissing: false);
 
         if (!$form->isValid()) {
             return ['opinion' => null, 'errorCode' => self::INVALID_FORM];
@@ -117,18 +117,18 @@ class CreateOpinionMutation implements MutationInterface
 
         if ($project->isOpinionCanBeFollowed()) {
             $follower = new Follower();
-            $follower->setUser($viewer);
-            $follower->setOpinion($opinion);
-            $follower->setNotifiedOf(FollowerNotifiedOfInterface::ALL);
-            $opinion->addFollower($follower);
+            $follower->setUser(user: $viewer);
+            $follower->setOpinion(opinion: $opinion);
+            $follower->setNotifiedOf(notifiedOf: FollowerNotifiedOfInterface::ALL);
+            $opinion->addFollower(follower: $follower);
         }
 
         $this->em->persist($opinion);
         $this->em->flush();
 
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::OPINION_CREATE,
-            new Message(json_encode(['opinionId' => $opinion->getId()]))
+            messageType: CapcoAppBundleMessagesTypes::OPINION_CREATE,
+            message: new Message(body: json_encode(value: ['opinionId' => $opinion->getId()]))
         );
 
         return ['opinion' => $opinion];

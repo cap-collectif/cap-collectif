@@ -29,28 +29,28 @@ final class Version20210312153909 extends AbstractMigration implements Container
 
     public function postUp(Schema $schema): void
     {
-        if ('prod' !== $this->container->getParameter('kernel.environment')) {
+        if ('prod' !== $this->container->getParameter(name: 'kernel.environment')) {
             return;
         }
 
         /** @var EntityManagerInterface $em */
-        $em = $this->container->get('doctrine.orm.entity_manager');
+        $em = $this->container->get(id: 'doctrine.orm.entity_manager');
         $query = $em->createQuery(
-            "SELECT sp.id FROM Capco\\AppBundle\\Entity\\SiteParameter sp WHERE sp.keyname = 'shield.introduction'"
+            dql: "SELECT sp.id FROM Capco\\AppBundle\\Entity\\SiteParameter sp WHERE sp.keyname = 'shield.introduction'"
         );
         $translationId = $query->getOneOrNullResult()['id'];
 
         $query = $em->createQuery(
-            'SELECT spt.id FROM Capco\AppBundle\Entity\SiteParameterTranslation spt WHERE spt.translatable = :translatable'
+            dql: 'SELECT spt.id FROM Capco\AppBundle\Entity\SiteParameterTranslation spt WHERE spt.translatable = :translatable'
         );
-        $query->setParameter(':translatable', $translationId);
+        $query->setParameter(key: ':translatable', value: $translationId);
         $result = $query->getArrayResult();
 
-        if (0 === \count($result)) {
-            $this->connection->insert('site_parameter_translation', [
+        if (0 === \count(value: $result)) {
+            $this->connection->insert(table: 'site_parameter_translation', data: [
                 'id' => (new UuidGenerator())->generate(
-                    $this->container->get('doctrine')->getManager(),
-                    null
+                    em: $this->container->get(id: 'doctrine')->getManager(),
+                    entity: null
                 ),
                 'translatable_id' => $translationId,
                 'locale' => 'fr-FR',

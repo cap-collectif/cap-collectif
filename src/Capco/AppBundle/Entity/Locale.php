@@ -43,7 +43,7 @@ class Locale implements EntityInterface, \Stringable
 
     public function __construct(string $code, string $traductionKey)
     {
-        $this->setCode($code)->setTraductionKey($traductionKey);
+        $this->setCode(code: $code)->setTraductionKey(traductionKey: $traductionKey);
     }
 
     public function __toString(): string
@@ -88,7 +88,7 @@ class Locale implements EntityInterface, \Stringable
     public function disable(): self
     {
         if ($this->isPublished()) {
-            throw new LocaleConfigurationException($this->getCode() . ' : ' . LocaleConfigurationException::MESSAGE_DISABLE_PUBLISHED);
+            throw new LocaleConfigurationException(message: $this->getCode() . ' : ' . LocaleConfigurationException::MESSAGE_DISABLE_PUBLISHED);
         }
         $this->enabled = false;
 
@@ -103,7 +103,7 @@ class Locale implements EntityInterface, \Stringable
     public function publish(): self
     {
         if (!$this->isEnabled()) {
-            throw new LocaleConfigurationException($this->getCode() . ' : ' . LocaleConfigurationException::MESSAGE_PUBLISH_DISABLED);
+            throw new LocaleConfigurationException(message: $this->getCode() . ' : ' . LocaleConfigurationException::MESSAGE_PUBLISH_DISABLED);
         }
         $this->published = true;
 
@@ -125,7 +125,7 @@ class Locale implements EntityInterface, \Stringable
     public function setDefault(): self
     {
         if (!$this->isPublished()) {
-            throw new LocaleConfigurationException($this->getCode() . ' : ' . LocaleConfigurationException::MESSAGE_DEFAULT_UNPUBLISHED);
+            throw new LocaleConfigurationException(message: $this->getCode() . ' : ' . LocaleConfigurationException::MESSAGE_DEFAULT_UNPUBLISHED);
         }
         $this->default = true;
 

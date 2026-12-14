@@ -13,15 +13,15 @@ class UserNotificationsConfigurationType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('onProposalCommentMail', CheckboxType::class)
-            ->add('consentExternalCommunication', CheckboxType::class)
-            ->add('consentInternalCommunication', CheckboxType::class)
+            ->add(child: 'onProposalCommentMail', type: CheckboxType::class)
+            ->add(child: 'consentExternalCommunication', type: CheckboxType::class)
+            ->add(child: 'consentInternalCommunication', type: CheckboxType::class)
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => UserNotificationsConfiguration::class,
             'csrf_protection' => false,
         ]);

@@ -27,8 +27,8 @@ class CloudflareElasticClientSpec extends ObjectBehavior
 
     public function it_should_filter_searches(ResultSet $resultSet): void
     {
-        $startAt = new \DateTime('2022-02-23 10:55:30');
-        $endAt = new \DateTime('2022-02-23 10:55:30');
+        $startAt = new \DateTime(datetime: '2022-02-23 10:55:30');
+        $endAt = new \DateTime(datetime: '2022-02-23 10:55:30');
         $requestedFields = ['mostVisitedPages'];
 
         $searches = ['mostVisitedPages' => null];

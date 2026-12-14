@@ -148,7 +148,7 @@ class CheckGeoJsonValidatorSpec extends ObjectBehavior
         $this->initialize($context);
         $builder->addViolation()->shouldBeCalled();
         $context
-            ->buildViolation($constraint->message)
+            ->buildViolation(message: $constraint->message)
             ->willReturn($builder)
             ->shouldBeCalled()
         ;
@@ -163,11 +163,11 @@ class CheckGeoJsonValidatorSpec extends ObjectBehavior
         $this->initialize($context);
         $builder->addViolation()->shouldBeCalled();
         $context
-            ->buildViolation($constraint->message)
+            ->buildViolation(message: $constraint->message)
             ->willReturn($builder)
             ->shouldBeCalled()
         ;
-        $this->validate(json_encode('ce_test_ne_marche_pas'), $constraint);
+        $this->validate(json_encode(value: 'ce_test_ne_marche_pas'), $constraint);
     }
 
     public function it_should_not_add_violation_examples(

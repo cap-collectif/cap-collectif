@@ -23,14 +23,14 @@ class UpdateExternalServiceConfigurationMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $externalServiceConfiguration = $this->getExternalServiceConfiguration($input);
+        $this->formatInput(input: $input);
+        $externalServiceConfiguration = $this->getExternalServiceConfiguration(input: $input);
 
         try {
-            $externalServiceConfiguration->setValue($this->checkAndGetValue($input));
+            $externalServiceConfiguration->setValue(value: $this->checkAndGetValue(input: $input));
             $this->em->flush();
 
-            return compact('externalServiceConfiguration');
+            return compact(var_name: 'externalServiceConfiguration');
         } catch (UserError $e) {
             $error = $e->getMessage();
 
@@ -40,19 +40,19 @@ class UpdateExternalServiceConfigurationMutation implements MutationInterface
 
     private function getExternalServiceConfiguration(Argument $input): ExternalServiceConfiguration
     {
-        return $this->repository->findOneByType($input->offsetGet('type'));
+        return $this->repository->findOneByType($input->offsetGet(offset: 'type'));
     }
 
     private function checkAndGetValue(Argument $input): string
     {
-        $value = $input->offsetGet('value');
+        $value = $input->offsetGet(offset: 'value');
         if (
             !\in_array(
-                $value,
-                ExternalServiceConfiguration::AVAILABLE_VALUES[$input->offsetGet('type')]
+                needle: $value,
+                haystack: ExternalServiceConfiguration::AVAILABLE_VALUES[$input->offsetGet(offset: 'type')]
             )
         ) {
-            throw new UserError(self::INVALID_VALUE);
+            throw new UserError(message: self::INVALID_VALUE);
         }
 
         return $value;

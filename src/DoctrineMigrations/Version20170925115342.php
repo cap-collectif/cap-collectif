@@ -9,6 +9,6 @@ class Version20170925115342 extends IdToUuidMigration
 {
     public function postUp(Schema $schema): void
     {
-        $this->migrate('proposal_form');
+        $this->migrate(tableName: 'proposal_form');
     }
 }

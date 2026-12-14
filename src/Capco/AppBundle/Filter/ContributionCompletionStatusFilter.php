@@ -26,7 +26,7 @@ class ContributionCompletionStatusFilter extends SQLFilter
             Proposal::class,
         ];
 
-        if (\in_array($targetEntity->getName(), $validEntities)) {
+        if (\in_array(needle: $targetEntity->getName(), haystack: $validEntities)) {
             $completed = ContributionCompletionStatus::COMPLETED;
 
             return "{$targetTableAlias}.completion_status = '{$completed}'";

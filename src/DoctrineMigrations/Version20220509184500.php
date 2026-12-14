@@ -18,7 +18,7 @@ final class Version20220509184500 extends IdToUuidMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $q = $this->connection->prepare(
-            'UPDATE fos_user SET email = null WHERE email LIKE "facebook_%"'
+            sql: 'UPDATE fos_user SET email = null WHERE email LIKE "facebook_%"'
         );
         $q->executeQuery();
     }

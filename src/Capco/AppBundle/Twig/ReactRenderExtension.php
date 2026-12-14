@@ -11,9 +11,9 @@ class ReactRenderExtension extends AbstractExtension
     {
         return [
             new TwigFunction(
-                'react_render_component',
-                [ReactRenderRuntime::class, 'reactRenderIntlComponent'],
-                ['is_safe' => ['html']]
+                name: 'react_render_component',
+                callable: [ReactRenderRuntime::class, 'reactRenderIntlComponent'],
+                options: ['is_safe' => ['html']]
             ),
         ];
     }

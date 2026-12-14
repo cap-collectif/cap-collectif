@@ -17,7 +17,7 @@ class FontsQueryResolver implements QueryInterface
 
     public function __invoke(Argument $args): iterable
     {
-        $splitFontsFromSameFile = $args->offsetGet('splitFontsFromSameFile') ?? false;
+        $splitFontsFromSameFile = $args->offsetGet(offset: 'splitFontsFromSameFile') ?? false;
 
         if ($splitFontsFromSameFile) {
             return $this->repository->findBy([], ['isCustom' => 'ASC', 'name' => 'ASC']);

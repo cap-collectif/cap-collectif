@@ -18,15 +18,15 @@ class HttpRedirectListResolver implements QueryInterface
     {
         $totalCount = $this->httpRedirectRepository->countAll();
         $paginator = new Paginator(
-            fn (?int $offset = null, ?int $limit = null) => $this->httpRedirectRepository->getPaginated(
-                $offset,
-                $limit
+            fetcher: fn (?int $offset = null, ?int $limit = null) => $this->httpRedirectRepository->getPaginated(
+                offset: $offset,
+                limit: $limit
             )
         );
 
-        $connection = $paginator->auto($args, $totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
         if (!$connection instanceof Connection) {
-            throw new \RuntimeException('Unexpected Promise result while resolving http redirects.');
+            throw new \RuntimeException(message: 'Unexpected Promise result while resolving http redirects.');
         }
 
         return $connection;

@@ -22,8 +22,8 @@ class DebateAnonymousVoteRepository extends EntityRepository
      */
     public function hydrateFromIds(array $ids): array
     {
-        $qb = $this->createQueryBuilder('dav');
-        $qb->where('dav.id IN (:ids)')->setParameter('ids', $ids);
+        $qb = $this->createQueryBuilder(alias: 'dav');
+        $qb->where(predicates: 'dav.id IN (:ids)')->setParameter(key: 'ids', value: $ids);
 
         return $qb->getQuery()->getResult();
     }
@@ -35,13 +35,13 @@ class DebateAnonymousVoteRepository extends EntityRepository
      */
     public function countAnonymousContributorsByProject(Project $project): int
     {
-        return (int) $this->createQueryBuilder('dav')
-            ->select('COUNT(dav.id)')
-            ->innerJoin('dav.debate', 'd')
-            ->innerJoin('d.step', 's')
-            ->innerJoin('s.projectAbstractStep', 'pas')
-            ->where('pas.project = :project')
-            ->setParameter('project', $project)
+        return (int) $this->createQueryBuilder(alias: 'dav')
+            ->select(select: 'COUNT(dav.id)')
+            ->innerJoin(join: 'dav.debate', alias: 'd')
+            ->innerJoin(join: 'd.step', alias: 's')
+            ->innerJoin(join: 's.projectAbstractStep', alias: 'pas')
+            ->where(predicates: 'pas.project = :project')
+            ->setParameter(key: 'project', value: $project)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -49,10 +49,10 @@ class DebateAnonymousVoteRepository extends EntityRepository
 
     public function countByDebate(Debate $debate): int
     {
-        return (int) $this->createQueryBuilder('dav')
-            ->select('COUNT(dav.id)')
-            ->where('dav.debate = :debate')
-            ->setParameter('debate', $debate)
+        return (int) $this->createQueryBuilder(alias: 'dav')
+            ->select(select: 'COUNT(dav.id)')
+            ->where(predicates: 'dav.debate = :debate')
+            ->setParameter(key: 'debate', value: $debate)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -60,10 +60,10 @@ class DebateAnonymousVoteRepository extends EntityRepository
 
     public function countDistinctTokensByDebate(Debate $debate): int
     {
-        return (int) $this->createQueryBuilder('dav')
-            ->select('COUNT(DISTINCT dav.token)')
-            ->where('dav.debate = :debate')
-            ->setParameter('debate', $debate)
+        return (int) $this->createQueryBuilder(alias: 'dav')
+            ->select(select: 'COUNT(DISTINCT dav.token)')
+            ->where(predicates: 'dav.debate = :debate')
+            ->setParameter(key: 'debate', value: $debate)
             ->getQuery()
             ->getSingleScalarResult()
         ;

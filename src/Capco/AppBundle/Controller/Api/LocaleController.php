@@ -34,7 +34,7 @@ class LocaleController extends AbstractController
     {
         $user = $this->getUser();
 
-        $requestBody = json_decode($request->getContent(), true);
+        $requestBody = json_decode(json: $request->getContent(), associative: true);
         // Optional: allow clients to send the current path so we can return a locale-prefixed URL.
         $currentPath = $requestBody['currentPath'] ?? null;
         $routeName = $requestBody['routeName'] ?? null;
@@ -43,22 +43,22 @@ class LocaleController extends AbstractController
         $keptParams = $params['_route_params'] ?? [];
 
         if (null !== $user) {
-            $this->userDefaultLocaleMutation->setUserDefaultLocale($user, $localeCode);
+            $this->userDefaultLocaleMutation->setUserDefaultLocale(user: $user, code: $localeCode);
         } else {
-            $this->checkLocaleIsPublished($localeCode);
+            $this->checkLocaleIsPublished(localeCode: $localeCode);
         }
-        self::updateRequestLocale($request, $localeCode);
-        $redirectPath = $this->getRedirectPathFromCurrentPath($currentPath, $localeCode);
+        self::updateRequestLocale(request: $request, localeCode: $localeCode);
+        $redirectPath = $this->getRedirectPathFromCurrentPath(currentPath: $currentPath, localeCode: $localeCode);
         if (!$redirectPath) {
             if (!$routeName) {
                 $routeName = 'app_homepage';
             }
             $keptParams['_locale'] = $localeCode;
-            $this->handlePageSlug($routeName, $keptParams);
-            $redirectPath = $this->getRedirectPath($routeName, $keptParams);
+            $this->handlePageSlug(routeName: $routeName, params: $keptParams);
+            $redirectPath = $this->getRedirectPath(routeName: $routeName, params: $keptParams);
         }
 
-        return new JsonResponse([
+        return new JsonResponse(data: [
             'locale' => $localeCode,
             'path' => $redirectPath,
         ]);
@@ -66,24 +66,24 @@ class LocaleController extends AbstractController
 
     private function checkLocaleIsPublished(string $localeCode): void
     {
-        if (!$this->localeRepository->isCodePublished($localeCode)) {
-            throw new BadRequestHttpException("The locale with code {$localeCode} does not exist or is not enabled.");
+        if (!$this->localeRepository->isCodePublished(userLocaleCode: $localeCode)) {
+            throw new BadRequestHttpException(message: "The locale with code {$localeCode} does not exist or is not enabled.");
         }
     }
 
     private static function updateRequestLocale(Request $request, string $localeCode): void
     {
-        $request->setLocale($localeCode);
-        $request->getSession()->set('_locale', $localeCode);
+        $request->setLocale(locale: $localeCode);
+        $request->getSession()->set(name: '_locale', value: $localeCode);
     }
 
     private function getRedirectPath(string $routeName, array $params): string
     {
         try {
-            $redirectPath = $this->router->generate($routeName, $params);
+            $redirectPath = $this->router->generate(name: $routeName, parameters: $params);
         } catch (\Exception $exception) {
-            $this->logger->log(LogLevel::ERROR, $exception->getMessage());
-            $redirectPath = $this->router->generate('app_homepage', [
+            $this->logger->log(level: LogLevel::ERROR, message: $exception->getMessage());
+            $redirectPath = $this->router->generate(name: 'app_homepage', parameters: [
                 '_locale' => $params['_locale'],
             ]);
         }
@@ -98,9 +98,9 @@ class LocaleController extends AbstractController
             && isset($params['slug'], $params['_locale'])
             && 'app_page_show' === $routeName
         ) {
-            if (!$this->handleCharterSlug($params)) {
-                $page = $this->pageRepository->getBySlug($params['slug']);
-                if ($page && ($slug = $page->getSlug($params['_locale']))) {
+            if (!$this->handleCharterSlug(params: $params)) {
+                $page = $this->pageRepository->getBySlug(slug: $params['slug']);
+                if ($page && ($slug = $page->getSlug(locale: $params['_locale']))) {
                     $params['slug'] = $slug;
                 }
             }
@@ -115,14 +115,14 @@ class LocaleController extends AbstractController
     {
         foreach ($this->localeRepository->findPublishedLocales() as $locale) {
             $translation = $this->translator->trans(
-                'charter',
-                [],
-                'CapcoAppBundle',
-                $locale->getCode()
+                id: 'charter',
+                parameters: [],
+                domain: 'CapcoAppBundle',
+                locale: $locale->getCode()
             );
-            if ($params['slug'] === strtolower($translation)) {
+            if ($params['slug'] === strtolower(string: $translation)) {
                 $params['slug'] = strtolower(
-                    $this->translator->trans('charter', [], 'CapcoAppBundle', $params['_locale'])
+                    string: $this->translator->trans(id: 'charter', parameters: [], domain: 'CapcoAppBundle', locale: $params['_locale'])
                 );
 
                 return true;
@@ -134,11 +134,11 @@ class LocaleController extends AbstractController
 
     private function getRedirectPathFromCurrentPath(?string $currentPath, string $localeCode): ?string
     {
-        if (!\is_string($currentPath) || '' === $currentPath) {
+        if (!\is_string(value: $currentPath) || '' === $currentPath) {
             return null;
         }
 
-        $parsed = parse_url($currentPath);
+        $parsed = parse_url(url: $currentPath);
         if (false === $parsed) {
             return null;
         }
@@ -147,23 +147,23 @@ class LocaleController extends AbstractController
             $path = '/';
         }
         if ('/' !== $path[0]) {
-            $path = '/' . ltrim($path, '/');
+            $path = '/' . ltrim(string: $path, characters: '/');
         }
 
         $prefixes = $this->getAvailableLocalePrefixes();
-        $parts = array_values(array_filter(
-            explode('/', $path),
-            static fn (string $value): bool => '' !== $value
+        $parts = array_values(array: array_filter(
+            array: explode(separator: '/', string: $path),
+            callback: static fn (string $value): bool => '' !== $value
         ));
-        if (isset($parts[0]) && \in_array($parts[0], $prefixes, true)) {
-            array_shift($parts);
+        if (isset($parts[0]) && \in_array(needle: $parts[0], haystack: $prefixes, strict: true)) {
+            array_shift(array: $parts);
         }
 
-        $basePath = '/' . implode('/', $parts);
+        $basePath = '/' . implode(separator: '/', array: $parts);
         if ('/' === $basePath) {
             $basePath = '';
         }
-        $prefix = DefaultPatternGenerationStrategy::getLocalePrefix($localeCode);
+        $prefix = DefaultPatternGenerationStrategy::getLocalePrefix(locale: $localeCode);
         $localizedPath = '/' . $prefix . $basePath;
 
         if (isset($parsed['query']) && '' !== $parsed['query']) {
@@ -181,11 +181,12 @@ class LocaleController extends AbstractController
      */
     private function getAvailableLocalePrefixes(): array
     {
-        $prefixes = array_map(
-            fn ($locale) => DefaultPatternGenerationStrategy::getLocalePrefix($locale->getCode()),
-            $this->localeRepository->findPublishedLocales()
-        );
+        $prefixes = [];
 
-        return array_values(array_unique($prefixes));
+        foreach ($this->localeRepository->findPublishedLocales() as $key => $locale) {
+            $prefixes[$key] = DefaultPatternGenerationStrategy::getLocalePrefix(locale: $locale->getCode());
+        }
+
+        return array_values(array: array_unique(array: $prefixes));
     }
 }

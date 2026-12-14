@@ -17,14 +17,14 @@ class HttpRedirectRequestListener
             return;
         }
 
-        $redirect = $this->httpRedirectResolver->resolve($event->getRequest());
+        $redirect = $this->httpRedirectResolver->resolve(request: $event->getRequest());
         if (null === $redirect) {
             return;
         }
 
-        $event->setResponse(new RedirectResponse(
-            $redirect->getDestinationUrl(),
-            $redirect->getStatusCode()
+        $event->setResponse(response: new RedirectResponse(
+            url: $redirect->getDestinationUrl(),
+            status: $redirect->getStatusCode()
         ));
     }
 }

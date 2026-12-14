@@ -21,7 +21,7 @@ final class Version20201203122444 extends AbstractMigration implements Container
     public function setContainer(?ContainerInterface $container = null)
     {
         $this->container = $container;
-        $this->em = $this->container->get('doctrine')->getManager();
+        $this->em = $this->container->get(id: 'doctrine')->getManager();
         $this->generator = new UuidGenerator();
     }
 
@@ -33,8 +33,8 @@ final class Version20201203122444 extends AbstractMigration implements Container
     public function up(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         // schema changes are made in Version20201130152444
@@ -43,8 +43,8 @@ final class Version20201203122444 extends AbstractMigration implements Container
     public function down(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         // schema changes are made in Version20201130152444
@@ -67,27 +67,27 @@ final class Version20201203122444 extends AbstractMigration implements Container
         }
 
         foreach ($filtered as $data) {
-            $this->createOfficialResponseFromPostData($data);
+            $this->createOfficialResponseFromPostData(data: $data);
         }
 
         // add constraints
         $this->connection->exec(
-            'ALTER TABLE proposal_decision ADD CONSTRAINT FK_65F782602E3F174A FOREIGN KEY (official_response_id) REFERENCES official_response (id)'
+            sql: 'ALTER TABLE proposal_decision ADD CONSTRAINT FK_65F782602E3F174A FOREIGN KEY (official_response_id) REFERENCES official_response (id)'
         );
         $this->connection->exec(
-            'CREATE UNIQUE INDEX UNIQ_65F782602E3F174A ON proposal_decision (official_response_id)'
+            sql: 'CREATE UNIQUE INDEX UNIQ_65F782602E3F174A ON proposal_decision (official_response_id)'
         );
 
         // remove proposaldecision.post
         $this->connection->exec(
-            'ALTER TABLE proposal_decision DROP FOREIGN KEY FK_65F782604B89032C'
+            sql: 'ALTER TABLE proposal_decision DROP FOREIGN KEY FK_65F782604B89032C'
         );
-        $this->connection->exec('DROP INDEX UNIQ_65F782604B89032C ON proposal_decision');
-        $this->connection->exec('ALTER TABLE proposal_decision DROP post_id');
+        $this->connection->exec(sql: 'DROP INDEX UNIQ_65F782604B89032C ON proposal_decision');
+        $this->connection->exec(sql: 'ALTER TABLE proposal_decision DROP post_id');
 
         // remove posts that were official responses
         foreach ($officialResponsesDataInPosts as $data) {
-            $this->removeDataFromPosts($data);
+            $this->removeDataFromPosts(data: $data);
         }
     }
 
@@ -100,40 +100,40 @@ final class Version20201203122444 extends AbstractMigration implements Container
         $officialResponsesData = $this->getOfficialResponsesData();
         foreach ($officialResponsesData as $key => $officialResponseData) {
             $officialResponsesData[$key]['id'] = $this->createPostFromOfficialResponseData(
-                $officialResponseData
+                officialResponseData: $officialResponseData
             );
         }
 
         // remove new tables
-        $this->connection->exec('DROP TABLE official_response');
-        $this->connection->exec('DROP TABLE official_response_author');
+        $this->connection->exec(sql: 'DROP TABLE official_response');
+        $this->connection->exec(sql: 'DROP TABLE official_response_author');
         $this->connection->exec(
-            'ALTER TABLE proposal_decision CHANGE official_response_id post_id CHAR(36) NOT NULL COMMENT \'(DC2Type:guid)\''
+            sql: 'ALTER TABLE proposal_decision CHANGE official_response_id post_id CHAR(36) NOT NULL COMMENT \'(DC2Type:guid)\''
         );
 
         // restore posts in official responses
         foreach ($officialResponsesData as $officialResponseData) {
             if ($officialResponseData['proposal_decision_id']) {
                 $this->addPostInProposalDecision(
-                    $officialResponseData['proposal_decision_id'],
-                    $officialResponseData['id']
+                    proposalDecisionId: $officialResponseData['proposal_decision_id'],
+                    blogPostId: $officialResponseData['id']
                 );
             }
         }
 
         // restore constraints
         $this->connection->exec(
-            'ALTER TABLE proposal_decision ADD CONSTRAINT FK_65F782604B89032C FOREIGN KEY (post_id) REFERENCES blog_post (id)'
+            sql: 'ALTER TABLE proposal_decision ADD CONSTRAINT FK_65F782604B89032C FOREIGN KEY (post_id) REFERENCES blog_post (id)'
         );
         $this->connection->exec(
-            'CREATE UNIQUE INDEX UNIQ_65F782604B89032C ON proposal_decision (post_id)'
+            sql: 'CREATE UNIQUE INDEX UNIQ_65F782604B89032C ON proposal_decision (post_id)'
         );
     }
 
     private function getOfficialResponsesDataInPosts(): array
     {
         return $this->connection->fetchAllAssociative(
-            "
+            query: "
             SELECT
                 bp.id as post_id, bp.is_published, bp.published_at, bp.updated_at, bp.created_at,
                 bpt.body,
@@ -166,22 +166,22 @@ final class Version20201203122444 extends AbstractMigration implements Container
         unset($data['post_id']);
         $proposalDecisionId = $data['proposal_decision_id'];
         unset($data['proposal_decision_id']);
-        $data['id'] = $this->generator->generate($this->em, null);
-        $this->connection->insert('official_response', $data);
-        $this->addAuthorsToOfficialResponses($postId, $data);
+        $data['id'] = $this->generator->generate(em: $this->em, entity: null);
+        $this->connection->insert(table: 'official_response', data: $data);
+        $this->addAuthorsToOfficialResponses(postId: $postId, data: $data);
         if ($proposalDecisionId) {
-            $this->addOfficialResponseInProposalDecision($proposalDecisionId, $data);
+            $this->addOfficialResponseInProposalDecision(proposalDecisionId: $proposalDecisionId, data: $data);
         }
     }
 
     private function addAuthorsToOfficialResponses(string $postId, array $data): void
     {
         $authorsData = $this->connection->fetchAllAssociative(
-            'SELECT user_id FROM blog_post_authors WHERE post_id = ?',
-            [$postId]
+            query: 'SELECT user_id FROM blog_post_authors WHERE post_id = ?',
+            params: [$postId]
         );
         foreach ($authorsData as $authorsDatum) {
-            $this->connection->insert('official_response_author', [
+            $this->connection->insert(table: 'official_response_author', data: [
                 'user_id' => $authorsDatum['user_id'],
                 'official_response_id' => $data['id'],
             ]);
@@ -193,21 +193,21 @@ final class Version20201203122444 extends AbstractMigration implements Container
         array $data
     ): void {
         $this->connection->update(
-            'proposal_decision',
-            ['official_response_id' => $data['id']],
-            ['id' => $proposalDecisionId]
+            table: 'proposal_decision',
+            data: ['official_response_id' => $data['id']],
+            criteria: ['id' => $proposalDecisionId]
         );
     }
 
     private function removeDataFromPosts(array $data): void
     {
-        $this->connection->delete('blog_post', ['id' => $data['post_id']]);
+        $this->connection->delete(table: 'blog_post', criteria: ['id' => $data['post_id']]);
     }
 
     private function getOfficialResponsesData(): array
     {
         return $this->connection->fetchAllAssociative(
-            '
+            query: '
             SELECT
                 resp.id as official_response_id,
                 resp.body,
@@ -225,7 +225,7 @@ final class Version20201203122444 extends AbstractMigration implements Container
     private function createPostFromOfficialResponseData(array $officialResponseData): string
     {
         $blogPostData = [
-            'id' => $this->generator->generate($this->em, null),
+            'id' => $this->generator->generate(em: $this->em, entity: null),
             'dislayed_on_blog' => 0,
             'comments_count' => 0,
             'is_commentable' => 0,
@@ -236,13 +236,13 @@ final class Version20201203122444 extends AbstractMigration implements Container
             'updated_at' => $officialResponseData['updated_at'],
             'created_at' => $officialResponseData['created_at'],
         ];
-        $this->connection->insert('blog_post', $blogPostData);
+        $this->connection->insert(table: 'blog_post', data: $blogPostData);
 
-        $this->translatePost($blogPostData['id'], $officialResponseData);
+        $this->translatePost(blogPostId: $blogPostData['id'], data: $officialResponseData);
 
         $this->addAuthorsToPosts(
-            $officialResponseData['official_response_id'],
-            $blogPostData['id']
+            officialResponseId: $officialResponseData['official_response_id'],
+            blogPostId: $blogPostData['id']
         );
 
         return $blogPostData['id'];
@@ -251,11 +251,11 @@ final class Version20201203122444 extends AbstractMigration implements Container
     private function addAuthorsToPosts(string $officialResponseId, string $blogPostId): void
     {
         $authorsData = $this->connection->fetchAllAssociative(
-            'SELECT user_id FROM official_response_author WHERE official_response_id = ?',
-            [$officialResponseId]
+            query: 'SELECT user_id FROM official_response_author WHERE official_response_id = ?',
+            params: [$officialResponseId]
         );
         foreach ($authorsData as $authorsDatum) {
-            $this->connection->insert('blog_post_authors', [
+            $this->connection->insert(table: 'blog_post_authors', data: [
                 'user_id' => $authorsDatum['user_id'],
                 'post_id' => $blogPostId,
             ]);
@@ -265,15 +265,15 @@ final class Version20201203122444 extends AbstractMigration implements Container
     private function addPostInProposalDecision(string $proposalDecisionId, string $blogPostId): void
     {
         $this->connection->update(
-            'proposal_decision',
-            ['post_id' => $blogPostId],
-            ['id' => $proposalDecisionId]
+            table: 'proposal_decision',
+            data: ['post_id' => $blogPostId],
+            criteria: ['id' => $proposalDecisionId]
         );
     }
 
     private function translatePost(string $blogPostId, array $data): void
     {
-        $id = $this->generator->generate($this->em, null);
+        $id = $this->generator->generate(em: $this->em, entity: null);
         $blogPostTranslationData = [
             'id' => $id,
             'translatable_id' => $blogPostId,
@@ -282,6 +282,6 @@ final class Version20201203122444 extends AbstractMigration implements Container
             'body' => $data['body'],
             'locale' => $this->em->getRepository(Locale::class)->findDefaultLocale(),
         ];
-        $this->connection->insert('blog_post_translation', $blogPostTranslationData);
+        $this->connection->insert(table: 'blog_post_translation', data: $blogPostTranslationData);
     }
 }

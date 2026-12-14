@@ -30,7 +30,7 @@ trait TimestampableTrait
 
     public function setUpdatedAt(\DateTimeInterface $updatedAt): self
     {
-        if (property_exists($this, 'updatedAt')) {
+        if (property_exists(object_or_class: $this, property: 'updatedAt')) {
             $this->updatedAt = $updatedAt;
         }
 
@@ -39,7 +39,7 @@ trait TimestampableTrait
 
     public function resetUpdatedAt(): self
     {
-        if (property_exists($this, 'updatedAt')) {
+        if (property_exists(object_or_class: $this, property: 'updatedAt')) {
             $this->updatedAt = null;
         }
 
@@ -48,7 +48,7 @@ trait TimestampableTrait
 
     public function getUpdatedAt(): ?\DateTimeInterface
     {
-        if (property_exists($this, 'updatedAt')) {
+        if (property_exists(object_or_class: $this, property: 'updatedAt')) {
             return $this->updatedAt;
         }
 
@@ -57,7 +57,7 @@ trait TimestampableTrait
 
     public function getLastModifiedAt(): \DateTimeInterface
     {
-        if (property_exists($this, 'updatedAt')) {
+        if (property_exists(object_or_class: $this, property: 'updatedAt')) {
             return $this->updatedAt ?? $this->createdAt;
         }
 
@@ -68,7 +68,7 @@ trait TimestampableTrait
         \DateTimeInterface $dateSince,
         \DateInterval $interval
     ): bool {
-        if (property_exists($this, 'updatedAt') && $this->updatedAt) {
+        if (property_exists(object_or_class: $this, property: 'updatedAt') && $this->updatedAt) {
             $newDate = $dateSince->add($interval);
 
             return $newDate < $this->updatedAt;
@@ -81,7 +81,7 @@ trait TimestampableTrait
         \DateTimeInterface $dateSince,
         \DateInterval $interval
     ): bool {
-        if (method_exists($this, 'isDeleted')) {
+        if (method_exists(object_or_class: $this, method: 'isDeleted')) {
             if ($this->isDeleted() && isset($this->deletedAt)) {
                 $newDate = $dateSince->add($interval);
 

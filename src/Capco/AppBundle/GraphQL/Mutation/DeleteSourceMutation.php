@@ -26,33 +26,33 @@ class DeleteSourceMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $sourceGlobalId = $input->offsetGet('sourceId');
-        $sourceId = GlobalId::fromGlobalId($sourceGlobalId)['id'];
-        $source = $this->sourceRepo->find($sourceId);
+        $this->formatInput(input: $input);
+        $sourceGlobalId = $input->offsetGet(offset: 'sourceId');
+        $sourceId = GlobalId::fromGlobalId(globalId: $sourceGlobalId)['id'];
+        $source = $this->sourceRepo->find(id: $sourceId);
 
         if (!$source) {
-            throw new UserError('Unknown source with id: ' . $sourceId);
+            throw new UserError(message: 'Unknown source with id: ' . $sourceId);
         }
 
         if ($viewer !== $source->getAuthor() && !$viewer->isAdmin()) {
-            throw new UserError('You are not the author of source with id: ' . $sourceId);
+            throw new UserError(message: 'You are not the author of source with id: ' . $sourceId);
         }
 
         $step = $source->getStep();
 
         if (
             $step
-            && !$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver($viewer, $step)
+            && !$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver(user: $viewer, step: $step)
         ) {
-            throw new UserError('You dont meets all the requirements.');
+            throw new UserError(message: 'You dont meets all the requirements.');
         }
 
         $sourceable = $source->getRelated();
 
         $this->em->remove($source);
         $this->em->flush();
-        $this->redisStorage->recomputeUserCounters($viewer);
+        $this->redisStorage->recomputeUserCounters(user: $viewer);
 
         return ['sourceable' => $sourceable, 'deletedSourceId' => $sourceGlobalId];
     }

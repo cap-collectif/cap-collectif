@@ -24,26 +24,26 @@ class ChangeSiteFaviconMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $mediaId = $input->offsetGet('mediaId');
+        $this->formatInput(input: $input);
+        $mediaId = $input->offsetGet(offset: 'mediaId');
 
-        $media = $this->mediaRepository->find($mediaId);
+        $media = $this->mediaRepository->find(id: $mediaId);
         $siteFavicon = $this->siteImageRepository->getSiteFavicon();
 
         if (!$siteFavicon) {
-            throw new \RuntimeException('No site favicon entry!');
+            throw new \RuntimeException(message: 'No site favicon entry!');
         }
 
         if (!$media) {
-            throw new UserError('Media not found!');
+            throw new UserError(message: 'Media not found!');
         }
 
-        $siteFavicon->setMedia($media);
+        $siteFavicon->setMedia(media: $media);
 
         $this->em->flush();
 
-        $this->siteFaviconProcessor->process($siteFavicon);
+        $this->siteFaviconProcessor->process(siteFavicon: $siteFavicon);
 
-        return compact('siteFavicon');
+        return compact(var_name: 'siteFavicon');
     }
 }

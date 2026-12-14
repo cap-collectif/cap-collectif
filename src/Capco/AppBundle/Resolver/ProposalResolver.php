@@ -55,10 +55,10 @@ class ProposalResolver
             $userFollower = $follower->getUser();
             $followers[$key]['id'] = $userFollower->getId();
             $followers[$key]['email'] = $userFollower->getEmail();
-            $followers[$key]['username'] = $this->contributorNameResolver->resolveUsername($userFollower);
+            $followers[$key]['username'] = $this->contributorNameResolver->resolveUsername(contributor: $userFollower);
             $followers[$key]['firstname'] = $userFollower->getFirstname();
             $followers[$key]['lastname'] = $userFollower->getLastname();
-            $followers[$key]['followedAt'] = $follower->getFollowedAt()->format('d-m-Y H:i:s');
+            $followers[$key]['followedAt'] = $follower->getFollowedAt()->format(format: 'd-m-Y H:i:s');
             $followers[$key]['userType_name']
                 = null !== $userFollower->getUserType()
                     ? $userFollower->getUserType()->getName()
@@ -68,35 +68,35 @@ class ProposalResolver
         $path = $this->rootDir . '/public/export/';
         $proposalSlug = $proposal->getSlug();
         $date = new \DateTime();
-        $date = $date->format('d-m-Y-His');
-        $filename = str_replace('%proposal%', $proposalSlug, self::FOLLOWER_FILE_EXPORT_NAME);
-        $filename = str_replace('%date%', $date, $filename);
+        $date = $date->format(format: 'd-m-Y-His');
+        $filename = str_replace(search: '%proposal%', replace: $proposalSlug, subject: self::FOLLOWER_FILE_EXPORT_NAME);
+        $filename = str_replace(search: '%date%', replace: $date, subject: $filename);
         $filename = $filename . '.' . $fileType;
         $absolutePath = $path . $filename;
         $writer = '';
 
         try {
             /** @var WriterInterface $writer */
-            $writer = WriterEntityFactory::createWriter($fileType);
-            $writer->openToFile($absolutePath);
-            $writer->addRow(WriterEntityFactory::createRowFromArray(self::FOLLOWER_HEADER));
-            $writer->addRows($followers);
+            $writer = WriterEntityFactory::createWriter(writerType: $fileType);
+            $writer->openToFile(outputFilePath: $absolutePath);
+            $writer->addRow(row: WriterEntityFactory::createRowFromArray(cellValues: self::FOLLOWER_HEADER));
+            $writer->addRows(rows: $followers);
         } catch (SpoutException $spoutException) {
             $this->logger->addError(__METHOD__ . $spoutException->getMessage());
         }
         if ($writer instanceof WriterInterface) {
             $writer->close();
         }
-        $content = file_get_contents($absolutePath);
-        $this->deleteFile($absolutePath);
+        $content = file_get_contents(filename: $absolutePath);
+        $this->deleteFile(filename: $absolutePath);
 
         return ['content' => $content, 'filename' => $filename, 'absolutePath' => $absolutePath];
     }
 
     public function deleteFile(string $filename): bool
     {
-        if (file_exists($filename)) {
-            return unlink($filename);
+        if (file_exists(filename: $filename)) {
+            return unlink(filename: $filename);
         }
 
         return false;

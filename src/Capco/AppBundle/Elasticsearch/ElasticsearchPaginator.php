@@ -35,18 +35,18 @@ class ElasticsearchPaginator
         $results = \call_user_func($this->fetcher, $cursor, $limit ? $limit + 1 : $limit);
 
         $connection = $this->handleEntities(
-            $results->getEntities(),
-            fn ($entities) => $this->elasticsearchConnectionBuilder->connectionFromArraySlice(
-                $entities,
-                $args,
-                [
+            entities: $results->getEntities(),
+            callback: fn ($entities) => $this->elasticsearchConnectionBuilder->connectionFromArraySlice(
+                arraySlice: $entities,
+                args: $args,
+                meta: [
                     'sliceStart' => 0,
-                    'arrayLength' => \count($results->getEntities()),
+                    'arrayLength' => \count(value: $results->getEntities()),
                     'cursors' => $results->getCursors(),
                 ]
             )
         );
-        $connection->setTotalCount($results->getTotalCount());
+        $connection->setTotalCount(totalCount: $results->getTotalCount());
 
         return $connection;
     }
@@ -60,16 +60,16 @@ class ElasticsearchPaginator
         /** @var ElasticsearchPaginatedResult $results */
         $results = \call_user_func($this->fetcher, $cursor, $limit ? $limit + 1 : $limit);
 
-        $connection = $this->handleEntities($results->getEntities(), fn ($entities) => $this->elasticsearchConnectionBuilder->connectionFromArraySlice(
-            $entities,
-            $args,
-            [
+        $connection = $this->handleEntities(entities: $results->getEntities(), callback: fn ($entities) => $this->elasticsearchConnectionBuilder->connectionFromArraySlice(
+            arraySlice: $entities,
+            args: $args,
+            meta: [
                 'sliceStart' => 0,
-                'arrayLength' => \count($results->getEntities()),
+                'arrayLength' => \count(value: $results->getEntities()),
                 'cursors' => $results->getCursors(),
             ]
         ));
-        $connection->setTotalCount($results->getTotalCount());
+        $connection->setTotalCount(totalCount: $results->getTotalCount());
 
         return $connection;
     }
@@ -80,9 +80,9 @@ class ElasticsearchPaginator
     public function auto(ArgumentInterface $args): ConnectionInterface
     {
         if (isset($args['last'])) {
-            $connection = $this->backward($args);
+            $connection = $this->backward(args: $args);
         } else {
-            $connection = $this->forward($args);
+            $connection = $this->forward(args: $args);
         }
 
         return $connection;
@@ -90,12 +90,12 @@ class ElasticsearchPaginator
 
     public static function decodeCursor(string $cursor): array
     {
-        return unserialize(base64_decode($cursor), ['allowed_classes' => false]);
+        return unserialize(data: base64_decode(string: $cursor), options: ['allowed_classes' => false]);
     }
 
     public static function encodeCursor(array $cursor): string
     {
-        return base64_encode(serialize($cursor));
+        return base64_encode(string: serialize(value: $cursor));
     }
 
     /**

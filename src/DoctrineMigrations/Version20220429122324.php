@@ -17,12 +17,12 @@ final class Version20220429122324 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->addSql(
-            'ALTER TABLE response ADD ia_category_details LONGTEXT DEFAULT NULL, ADD ia_sentiment_details LONGTEXT DEFAULT NULL'
+            sql: 'ALTER TABLE response ADD ia_category_details LONGTEXT DEFAULT NULL, ADD ia_sentiment_details LONGTEXT DEFAULT NULL'
         );
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE response DROP ia_category_details, DROP ia_sentiment_details');
+        $this->addSql(sql: 'ALTER TABLE response DROP ia_category_details, DROP ia_sentiment_details');
     }
 }

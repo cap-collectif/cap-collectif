@@ -26,8 +26,8 @@ class ProposalAnalysisRelatedVoter extends AbstractOwnerableVoter
     protected function supports($attribute, $subject): bool
     {
         return \in_array(
-            $attribute,
-            [
+            needle: $attribute,
+            haystack: [
                 self::EVALUATE,
                 self::DECIDE,
                 self::VIEW,
@@ -37,7 +37,7 @@ class ProposalAnalysisRelatedVoter extends AbstractOwnerableVoter
                 self::ASSIGN_ANALYST,
                 self::ASSIGN_DECISION_MAKER,
             ],
-            true
+            strict: true
         ) && $subject instanceof Proposal;
     }
 
@@ -62,28 +62,28 @@ class ProposalAnalysisRelatedVoter extends AbstractOwnerableVoter
         }
 
         return match ($attribute) {
-            self::VIEW, self::REVISE => $this->canSee($subject, $viewer),
-            self::ANALYSE => $this->canAnalyse($subject, $viewer),
-            self::EVALUATE => $this->canEvaluate($subject, $viewer),
-            self::DECIDE => $this->canDecide($subject, $viewer),
-            self::ASSIGN_SUPERVISOR => $this->canAssignSupervisor($subject, $viewer),
-            self::ASSIGN_DECISION_MAKER => $this->canAssignDecisionMaker($subject, $viewer),
-            self::ASSIGN_ANALYST => $this->canAssignAnalyst($subject, $viewer),
+            self::VIEW, self::REVISE => $this->canSee(subject: $subject, viewer: $viewer),
+            self::ANALYSE => $this->canAnalyse(subject: $subject, viewer: $viewer),
+            self::EVALUATE => $this->canEvaluate(subject: $subject, viewer: $viewer),
+            self::DECIDE => $this->canDecide(subject: $subject, viewer: $viewer),
+            self::ASSIGN_SUPERVISOR => $this->canAssignSupervisor(subject: $subject, viewer: $viewer),
+            self::ASSIGN_DECISION_MAKER => $this->canAssignDecisionMaker(subject: $subject, viewer: $viewer),
+            self::ASSIGN_ANALYST => $this->canAssignAnalyst(subject: $subject, viewer: $viewer),
             default => false,
         };
     }
 
     private function canSee(Proposal $subject, User $viewer): bool
     {
-        return self::isAdminOrOwnerOrMember($subject->getProject(), $viewer)
+        return self::isAdminOrOwnerOrMember(ownerable: $subject->getProject(), viewer: $viewer)
             || $subject->getDecisionMaker() === $viewer
             || $subject->getSupervisor() === $viewer
-            || $subject->getAnalysts()->contains($viewer);
+            || $subject->getAnalysts()->contains(element: $viewer);
     }
 
     private function canAnalyse(Proposal $subject, User $viewer): bool
     {
-        return $subject->getAnalysts()->contains($viewer);
+        return $subject->getAnalysts()->contains(element: $viewer);
     }
 
     private function canEvaluate(Proposal $subject, User $viewer): bool
@@ -105,25 +105,25 @@ class ProposalAnalysisRelatedVoter extends AbstractOwnerableVoter
 
     private function canAssignSupervisor(Proposal $subject, User $viewer): bool
     {
-        return self::isAdminOrOwnerOrMember($subject->getProject(), $viewer)
+        return self::isAdminOrOwnerOrMember(ownerable: $subject->getProject(), viewer: $viewer)
             || $subject->getDecisionMaker() === $viewer;
     }
 
     private function canAssignDecisionMaker(Proposal $subject, User $viewer): bool
     {
-        return self::isAdminOrOwnerOrMember($subject->getProject(), $viewer);
+        return self::isAdminOrOwnerOrMember(ownerable: $subject->getProject(), viewer: $viewer);
     }
 
     private function canAssignAnalyst(Proposal $subject, User $viewer): bool
     {
         if (
-            self::isAdminOrOwnerOrMember($subject->getProject(), $viewer)
+            self::isAdminOrOwnerOrMember(ownerable: $subject->getProject(), viewer: $viewer)
             || $subject->getDecisionMaker() === $viewer
             || $subject->getSupervisor() === $viewer
         ) {
             return true;
         }
 
-        return $this->canAnalyse($subject, $viewer);
+        return $this->canAnalyse(subject: $subject, viewer: $viewer);
     }
 }

@@ -17,20 +17,20 @@ final class Version20221202104928 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE district_translation ADD slug VARCHAR(255) NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE district_translation ADD slug VARCHAR(255) NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE district_translation DROP slug');
+        $this->addSql(sql: 'ALTER TABLE district_translation DROP slug');
     }
 
     public function postUp(Schema $schema): void
     {
         $this->addSlugsInDatabase(
-            $this->generateSlugs(
-                $this->connection->fetchAllAssociative(
-                    'SELECT id, name from district_translation'
+            slugs: $this->generateSlugs(
+                data: $this->connection->fetchAllAssociative(
+                    query: 'SELECT id, name from district_translation'
                 )
             )
         );
@@ -41,9 +41,9 @@ final class Version20221202104928 extends AbstractMigration
         $slugify = new Slugify();
         $slugs = [];
         foreach ($data as $datum) {
-            $slug = $slugify->slugify($datum['name']);
-            while (\in_array($slug, $slugs)) {
-                $slug .= '-' . random_int(1, 9);
+            $slug = $slugify->slugify(string: $datum['name']);
+            while (\in_array(needle: $slug, haystack: $slugs)) {
+                $slug .= '-' . random_int(min: 1, max: 9);
             }
             $slugs[$datum['id']] = $slug;
         }
@@ -55,9 +55,9 @@ final class Version20221202104928 extends AbstractMigration
     {
         foreach ($slugs as $id => $slug) {
             $this->connection->update(
-                'district_translation',
-                ['slug' => $slug],
-                ['id' => $id]
+                table: 'district_translation',
+                data: ['slug' => $slug],
+                criteria: ['id' => $id]
             );
         }
     }

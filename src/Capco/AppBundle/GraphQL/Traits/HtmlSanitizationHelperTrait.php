@@ -6,6 +6,6 @@ trait HtmlSanitizationHelperTrait
 {
     private function hasOnlyEmptyHtmlTags(string $string): bool
     {
-        return 1 === preg_match('/^(\s*<[^>]+>\s*)+$/', $string);
+        return 1 === preg_match(pattern: '/^(\s*<[^>]+>\s*)+$/', subject: $string);
     }
 }

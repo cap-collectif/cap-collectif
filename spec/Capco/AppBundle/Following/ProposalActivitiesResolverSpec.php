@@ -84,7 +84,7 @@ class ProposalActivitiesResolverSpec extends ObjectBehavior
 
         $this->getActivitiesByRelativeTime()->shouldBe([]);
 
-        $proposalForm->getProposals()->willReturn(new ArrayCollection([]));
+        $proposalForm->getProposals()->willReturn(new ArrayCollection(elements: []));
         $proposalFormRepository->findAll()->willReturn([$proposalForm]);
         $this->getActivitiesByRelativeTime()->shouldBe([]);
     }
@@ -106,7 +106,7 @@ class ProposalActivitiesResolverSpec extends ObjectBehavior
 
     public function it_should_matching_user_without_project_activities(UserActivity $userActivity)
     {
-        $userActivity->setUserProposals(Argument::type('array'))->willReturn($userActivity);
+        $userActivity->setUserProposals(userProposals: Argument::type(type: 'array'))->willReturn($userActivity);
         $userActivity->hasUserProject()->willReturn(false);
         $userActivity->hasProposal()->willReturn(false);
         $userActivity->getUserProposals()->willReturn([]);
@@ -153,12 +153,12 @@ class ProposalActivitiesResolverSpec extends ObjectBehavior
             'projectType' => 'project type',
         ];
 
-        $userActivity->setUserProposals(Argument::type('array'))->willReturn($userActivity);
+        $userActivity->setUserProposals(userProposals: Argument::type(type: 'array'))->willReturn($userActivity);
         $userActivity->hasUserProject()->willReturn(true);
         $userActivity->hasProposal()->willReturn(true);
         $userActivity->getNotifiedOf()->willReturn('1');
         $userActivity->getUserProjects()->willReturn($userProject);
-        $userActivity->removeUserProject(Argument::type('string'))->willReturn($userActivity);
+        $userActivity->removeUserProject(projectId: Argument::type(type: 'string'))->willReturn($userActivity);
 
         $userActivity->getUserProposals()->willReturn($userProposalsComplete);
         $this->getMatchingActivitiesByUserId(
@@ -202,12 +202,12 @@ class ProposalActivitiesResolverSpec extends ObjectBehavior
             'projectTitle' => 'Project title',
             'projectType' => 'project type',
         ];
-        $userActivity->setUserProposals(Argument::type('array'))->willReturn($userActivity);
+        $userActivity->setUserProposals(userProposals: Argument::type(type: 'array'))->willReturn($userActivity);
         $userActivity->hasUserProject()->willReturn(true);
         $userActivity->hasProposal()->willReturn(true);
         $userActivity->getNotifiedOf()->willReturn('1');
         $userActivity->getUserProjects()->willReturn($userProject);
-        $userActivity->removeUserProject(Argument::type('string'))->willReturn($userActivity);
+        $userActivity->removeUserProject(projectId: Argument::type(type: 'string'))->willReturn($userActivity);
 
         $userActivity->getUserProposals()->willReturn($userProposalsComplete);
         $this->getMatchingActivitiesByUserId(

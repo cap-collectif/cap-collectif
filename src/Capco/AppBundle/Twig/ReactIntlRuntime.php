@@ -24,8 +24,8 @@ class ReactIntlRuntime implements RuntimeExtensionInterface
     {
         // by default the time zone id Europe/Paris, but if we change it can be America/Toronto (GMT-05:00)
         // so we picked the first part
-        $timeZone = $this->resolver->getValue('global.timezone');
+        $timeZone = $this->resolver->getValue(key: 'global.timezone');
 
-        return explode(' ', (string) $timeZone)[0];
+        return explode(separator: ' ', string: (string) $timeZone)[0];
     }
 }

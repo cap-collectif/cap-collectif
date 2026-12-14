@@ -17,12 +17,12 @@ class AbstractStepRepository extends EntityRepository implements SluggableStepRe
 {
     public static function createOrderedByCritera(array $orderings): Criteria
     {
-        return Criteria::create()->orderBy($orderings);
+        return Criteria::create()->orderBy(orderings: $orderings);
     }
 
     public static function createSlugCriteria(string $slug): Criteria
     {
-        return Criteria::create()->andWhere(Criteria::expr()->eq('slug', $slug));
+        return Criteria::create()->andWhere(expression: Criteria::expr()->eq(field: 'slug', value: $slug));
     }
 
     /**
@@ -30,13 +30,13 @@ class AbstractStepRepository extends EntityRepository implements SluggableStepRe
      */
     public function getOneBySlugAndProjectSlug(string $slug, string $projectSlug): ?AbstractStep
     {
-        $qb = $this->createQueryBuilder('s')
-            ->leftJoin('s.projectAbstractStep', 'pas')
-            ->leftJoin('pas.project', 'p')
+        $qb = $this->createQueryBuilder(alias: 's')
+            ->leftJoin(join: 's.projectAbstractStep', alias: 'pas')
+            ->leftJoin(join: 'pas.project', alias: 'p')
             ->andWhere('s.slug = :slug')
             ->andWhere('p.slug = :projectSlug')
-            ->setParameter('slug', $slug)
-            ->setParameter('projectSlug', $projectSlug)
+            ->setParameter(key: 'slug', value: $slug)
+            ->setParameter(key: 'projectSlug', value: $projectSlug)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -44,15 +44,15 @@ class AbstractStepRepository extends EntityRepository implements SluggableStepRe
 
     public function getByIdWithCache(string $id): ?AbstractStep
     {
-        $qb = $this->createQueryBuilder('s')
+        $qb = $this->createQueryBuilder(alias: 's')
             ->andWhere('s.id = :id')
-            ->setParameter('id', $id)
+            ->setParameter(key: 'id', value: $id)
         ;
 
         return $qb
             ->getQuery()
-            ->useQueryCache(true)
-            ->useResultCache(true, 60)
+            ->useQueryCache(bool: true)
+            ->useResultCache(useCache: true, lifetime: 60)
             ->getOneOrNullResult()
         ;
     }
@@ -99,12 +99,12 @@ class AbstractStepRepository extends EntityRepository implements SluggableStepRe
 
     public function findOneByProjectAndStepLabel(Project $project, string $stepLabel): AbstractStep
     {
-        $qb = $this->createQueryBuilder('asStep')
-            ->join('asStep.projectAbstractStep', 'paStep')
-            ->where('asStep.label = :label')
+        $qb = $this->createQueryBuilder(alias: 'asStep')
+            ->join(join: 'asStep.projectAbstractStep', alias: 'paStep')
+            ->where(predicates: 'asStep.label = :label')
             ->andWhere('paStep.project = :project')
-            ->setParameter('project', $project)
-            ->setParameter('label', $stepLabel)
+            ->setParameter(key: 'project', value: $project)
+            ->setParameter(key: 'label', value: $stepLabel)
         ;
 
         return $qb->getQuery()->getSingleResult();
@@ -112,11 +112,11 @@ class AbstractStepRepository extends EntityRepository implements SluggableStepRe
 
     public function getPaginator($limit, $offset): Paginator
     {
-        $qb = $this->createQueryBuilder('s');
+        $qb = $this->createQueryBuilder(alias: 's');
 
-        $qb->setMaxResults($limit)->setFirstResult($offset);
+        $qb->setMaxResults(maxResults: $limit)->setFirstResult(firstResult: $offset);
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     /**
@@ -124,11 +124,11 @@ class AbstractStepRepository extends EntityRepository implements SluggableStepRe
      */
     public function findAllExceptDebateQuestionnaire(): array
     {
-        return $this->createQueryBuilder('s')
-            ->where('s NOT INSTANCE OF :debateStep')
+        return $this->createQueryBuilder(alias: 's')
+            ->where(predicates: 's NOT INSTANCE OF :debateStep')
             ->andWhere('s NOT INSTANCE OF :questionnaireStep')
-            ->setParameter('debateStep', $this->_em->getClassMetadata(DebateStep::class))
-            ->setParameter('questionnaireStep', $this->_em->getClassMetadata(QuestionnaireStep::class))
+            ->setParameter(key: 'debateStep', value: $this->_em->getClassMetadata(className: DebateStep::class))
+            ->setParameter(key: 'questionnaireStep', value: $this->_em->getClassMetadata(className: QuestionnaireStep::class))
             ->getQuery()
             ->getResult()
         ;
@@ -147,13 +147,13 @@ class AbstractStepRepository extends EntityRepository implements SluggableStepRe
 
     public function getBySlug(string $slug, string $projectSlug): ?AbstractStep
     {
-        $qb = $this->createQueryBuilder('s')
-            ->leftJoin('s.projectAbstractStep', 'pas')
-            ->leftJoin('pas.project', 'p')
+        $qb = $this->createQueryBuilder(alias: 's')
+            ->leftJoin(join: 's.projectAbstractStep', alias: 'pas')
+            ->leftJoin(join: 'pas.project', alias: 'p')
             ->andWhere('s.slug = :slug')
             ->andWhere('p.slug = :projectSlug')
-            ->setParameter('slug', $slug)
-            ->setParameter('projectSlug', $projectSlug)
+            ->setParameter(key: 'slug', value: $slug)
+            ->setParameter(key: 'projectSlug', value: $projectSlug)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -161,9 +161,9 @@ class AbstractStepRepository extends EntityRepository implements SluggableStepRe
 
     protected function getIsEnabledQueryBuilder()
     {
-        return $this->createQueryBuilder('s')
+        return $this->createQueryBuilder(alias: 's')
             ->andWhere('s.isEnabled = :isEnabled')
-            ->setParameter('isEnabled', true)
+            ->setParameter(key: 'isEnabled', value: true)
         ;
     }
 }

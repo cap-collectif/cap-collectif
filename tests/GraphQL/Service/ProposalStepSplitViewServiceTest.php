@@ -33,7 +33,7 @@ class ProposalStepSplitViewServiceTest extends TestCase
         $step = $this->getMockBuilder($stepClass)->disableOriginalConstructor()->getMock();
 
         $service = $this->getSut();
-        $result = $service->shouldDisableProposalStepSplitView($step, $data);
+        $result = $service->shouldDisableProposalStepSplitView(step: $step, data: $data);
 
         $this->assertEquals($expected, $result);
     }
@@ -86,6 +86,6 @@ class ProposalStepSplitViewServiceTest extends TestCase
     {
         $emMock = $this->getMockBuilder(EntityManager::class)->disableOriginalConstructor()->getMock();
 
-        return new ProposalStepSplitViewService($emMock);
+        return new ProposalStepSplitViewService(em: $emMock);
     }
 }

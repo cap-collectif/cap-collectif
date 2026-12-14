@@ -69,7 +69,7 @@ class ProposalAssessment implements EntityInterface, Timestampable
 
     public function __construct(Proposal $proposal)
     {
-        $this->setProposal($proposal);
+        $this->setProposal(proposal: $proposal);
     }
 
     public function getProposal(): ?Proposal
@@ -84,7 +84,7 @@ class ProposalAssessment implements EntityInterface, Timestampable
         // set (or unset) the owning side of the relation if necessary
         $newAssessment = null === $proposal ? null : $this;
         if ($proposal->getAssessment() !== $newAssessment) {
-            $proposal->setAssessment($newAssessment);
+            $proposal->setAssessment(assessment: $newAssessment);
         }
 
         return $this;

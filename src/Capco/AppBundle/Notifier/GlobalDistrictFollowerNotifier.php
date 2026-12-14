@@ -26,7 +26,7 @@ class GlobalDistrictFollowerNotifier extends BaseNotifier
         private readonly MediaUrlResolver $mediaUrlResolver,
         private readonly SiteImageRuntime $siteImageRuntime
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function onNewProjectInDistrict(GlobalDistrict $district, Project $project): void
@@ -34,21 +34,21 @@ class GlobalDistrictFollowerNotifier extends BaseNotifier
         $followers = $district->getFollowers();
         foreach ($followers as $follower) {
             $this->mailer->createAndSendMessage(
-                GlobalDistrictRefererMessage::class,
-                $project,
-                [
+                type: GlobalDistrictRefererMessage::class,
+                element: $project,
+                params: [
                     'logoUrl' => $this->siteImageRuntime->getAppLogoUrl(),
                     'zoneGeoTitle' => $district->getName(),
-                    'projectsURL' => $this->urlResolver->getObjectUrl($project),
+                    'projectsURL' => $this->urlResolver->getObjectUrl(object: $project),
                     'projectThumb' => $project->getCover()
-                        ? $this->mediaUrlResolver->__invoke($project->getCover())
+                        ? $this->mediaUrlResolver->__invoke(media: $project->getCover())
                         : null,
                     'projectTitle' => $project->getTitle(),
                     'siteName' => $this->getSiteName(),
                     'baseUrl' => $this->getBaseUrl(),
                     'siteUrl' => $this->getSiteUrl(),
                 ],
-                $follower->getUser()
+                recipient: $follower->getUser()
             );
         }
     }

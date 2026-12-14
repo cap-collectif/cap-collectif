@@ -14,17 +14,17 @@ class Version20170613093357 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE proposal ADD location LONGTEXT DEFAULT NULL COMMENT \'(DC2Type:json)\''
+            sql: 'ALTER TABLE proposal ADD location LONGTEXT DEFAULT NULL COMMENT \'(DC2Type:json)\''
         );
-        $this->addSql('ALTER TABLE proposal_form ADD using_address TINYINT(1) NOT NULL');
-        $this->addSql('ALTER TABLE proposal_form ADD address_help_text VARCHAR(255) DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE proposal_form ADD using_address TINYINT(1) NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE proposal_form ADD address_help_text VARCHAR(255) DEFAULT NULL');
         $this->addSql(
-            'ALTER TABLE proposal_form ADD zoom_map INT DEFAULT NULL, ADD lat_map DOUBLE PRECISION DEFAULT NULL, ADD lng_map DOUBLE PRECISION DEFAULT NULL'
+            sql: 'ALTER TABLE proposal_form ADD zoom_map INT DEFAULT NULL, ADD lat_map DOUBLE PRECISION DEFAULT NULL, ADD lng_map DOUBLE PRECISION DEFAULT NULL'
         );
     }
 
@@ -32,13 +32,13 @@ class Version20170613093357 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE proposal DROP location');
-        $this->addSql('ALTER TABLE proposal_form DROP using_address');
-        $this->addSql('ALTER TABLE proposal_form DROP address_help_text');
-        $this->addSql('ALTER TABLE proposal_form DROP zoom_map, DROP lat_map, DROP lng_map');
+        $this->addSql(sql: 'ALTER TABLE proposal DROP location');
+        $this->addSql(sql: 'ALTER TABLE proposal_form DROP using_address');
+        $this->addSql(sql: 'ALTER TABLE proposal_form DROP address_help_text');
+        $this->addSql(sql: 'ALTER TABLE proposal_form DROP zoom_map, DROP lat_map, DROP lng_map');
     }
 }

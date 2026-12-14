@@ -24,36 +24,36 @@ class FollowerNotifierCommand extends Command
         private readonly ActivitiesService $activitiesService,
         ?string $name
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function configure()
     {
-        $this->setName('capco:follower-notifier')
+        $this->setName(name: 'capco:follower-notifier')
             ->addOption(
-                'time',
-                null,
-                InputOption::VALUE_OPTIONAL,
-                '/!\ Should be used for CI only /!\ .The relative time you want to send email.',
-                'yesterday'
+                name: 'time',
+                shortcut: null,
+                mode: InputOption::VALUE_OPTIONAL,
+                description: '/!\ Should be used for CI only /!\ .The relative time you want to send email.',
+                default: 'yesterday'
             )
-            ->setDescription('Send an email to followers')
+            ->setDescription(description: 'Send an email to followers')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        $relativeTime = $input->getOption('time');
+        $relativeTime = $input->getOption(name: 'time');
 
         $followedProposalsByUserId = $this->proposalActivitiesResolver->getFollowedByUserId();
 
         $proposalActivities = $this->proposalActivitiesResolver->getActivitiesByRelativeTime(
-            $relativeTime
+            relativeTime: $relativeTime
         );
 
         $followedProposalsActivitiesByUserId = $this->proposalActivitiesResolver->getMatchingActivitiesByUserId(
-            $followedProposalsByUserId,
-            $proposalActivities
+            activitiesByUserId: $followedProposalsByUserId,
+            proposalActivities: $proposalActivities
         );
 
         unset($proposalActivities);
@@ -61,34 +61,34 @@ class FollowerNotifierCommand extends Command
         $followersWithOpinion = $this->opinionActivitiesResolver->getFollowedByUserId();
 
         $opinionActivities = $this->opinionActivitiesResolver->getActivitiesByRelativeTime(
-            $relativeTime
+            relativeTime: $relativeTime
         );
 
         $followedOpinionsActivitiesByUserId = $this->opinionActivitiesResolver->getMatchingActivitiesByUserId(
-            $followersWithOpinion,
-            $opinionActivities
+            activitiesByUserId: $followersWithOpinion,
+            opinionActivities: $opinionActivities
         );
 
         $followedActivities = $this->activitiesService->mergeFollowedActivities(
-            $followedProposalsActivitiesByUserId,
-            $followedOpinionsActivitiesByUserId
+            followedActivitiesLeft: $followedProposalsActivitiesByUserId,
+            followedActivitiesRight: $followedOpinionsActivitiesByUserId
         );
 
-        $this->followerNotifier->setSendAt($relativeTime);
+        $this->followerNotifier->setSendAt(relativeTime: $relativeTime);
 
         foreach ($followedActivities as $userId => $activities) {
-            $this->followerNotifier->onReportActivities($activities);
+            $this->followerNotifier->onReportActivities(userActivity: $activities);
         }
 
-        $nbNewsletters = \count($followedActivities);
+        $nbNewsletters = \count(value: $followedActivities);
 
         /**
          * Prepare the notification.
          */
         $notification = sprintf('Notification correctly send to %s users', $nbNewsletters);
-        $this->logger->info($notification);
+        $this->logger->info(message: $notification);
 
-        $output->writeln('<info>' . $notification . '</info>');
+        $output->writeln(messages: '<info>' . $notification . '</info>');
 
         return 0;
     }

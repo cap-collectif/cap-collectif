@@ -17,7 +17,7 @@ class VoteNormalizer extends BaseNormalizer implements NormalizerInterface
         private readonly GeoIPReader $geoIPReader,
         private readonly DebateUrlResolver $debateUrlResolver
     ) {
-        parent::__construct($translator);
+        parent::__construct(translator: $translator);
     }
 
     public function supportsNormalization($data, $format = null, array $context = []): bool
@@ -29,8 +29,8 @@ class VoteNormalizer extends BaseNormalizer implements NormalizerInterface
 
     public function normalize($object, $format = null, array $context = []): array
     {
-        $variant = BaseNormalizer::getVariantFromContext($context);
-        $isFullExport = ExportVariantsEnum::isFull($variant);
+        $variant = BaseNormalizer::getVariantFromContext(context: $context);
+        $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
         $author = null;
 
         /** @var DebateAnonymousVote|DebateVote $object */
@@ -41,13 +41,13 @@ class VoteNormalizer extends BaseNormalizer implements NormalizerInterface
         $debate = $object->getDebate();
 
         $geoIpData = $this->geoIPReader->getGeoIPData(
-            $object->getIpAddress(),
-            ['geoip.city_name', 'geoip.country_name', 'geoip.region_name']
+            ipAddress: $object->getIpAddress(),
+            sources: ['geoip.city_name', 'geoip.country_name', 'geoip.region_name']
         );
 
         $voteArray = [
-            self::EXPORT_VOTE_PUBLISHED_AT => $this->getNullableDatetime($object->getPublishedAt()),
-            self::EXPORT_VOTE_TYPE => $this->getVoteTypeTranslated($object->getType()),
+            self::EXPORT_VOTE_PUBLISHED_AT => $this->getNullableDatetime(dateTime: $object->getPublishedAt()),
+            self::EXPORT_VOTE_TYPE => $this->getVoteTypeTranslated(type: $object->getType()),
             self::EXPORT_VOTE_AUTHOR_ID => $author?->getId(),
         ];
 
@@ -56,13 +56,13 @@ class VoteNormalizer extends BaseNormalizer implements NormalizerInterface
             $data['origin'] = $object->getOrigin();
 
             $fullExportData = [
-                self::EXPORT_VOTE_SOURCE => $this->getVoteSource($data),
+                self::EXPORT_VOTE_SOURCE => $this->getVoteSource(data: $data),
                 self::EXPORT_VOTE_AUTHOR_ZIP_CODE => null !== $author ? $author->getZipCode() : null,
-                self::EXPORT_VOTE_AUTHOR_USERNAME => $this->contributorNameResolver->resolveUsername($author),
-                self::EXPORT_VOTE_AUTHOR_IS_EMAIL_CONFIRMED => null !== $author ? $this->getReadableBoolean($author->isEmailConfirmed()) : null,
+                self::EXPORT_VOTE_AUTHOR_USERNAME => $this->contributorNameResolver->resolveUsername(contributor: $author),
+                self::EXPORT_VOTE_AUTHOR_IS_EMAIL_CONFIRMED => null !== $author ? $this->getReadableBoolean(value: $author->isEmailConfirmed()) : null,
                 self::EXPORT_VOTE_AUTHOR_EMAIL => null !== $author ? $author->getEmail() : null,
                 self::EXPORT_VOTE_AUTHOR_USER_TYPE_NAME => null !== $userType ? $userType->getName() : null,
-                self::EXPORT_VOTE_DEBATE_URL => null !== $debate ? $this->debateUrlResolver->__invoke($debate) : null,
+                self::EXPORT_VOTE_DEBATE_URL => null !== $debate ? $this->debateUrlResolver->__invoke(debate: $debate) : null,
                 self::EXPORT_VOTE_GEOIP_COUNTRY_CODE => $geoIpData['country_name'] ?? null,
                 self::EXPORT_VOTE_GEOIP_REGION_NAME => $geoIpData['region_name'] ?? null,
                 self::EXPORT_VOTE_GEOIP_CITY_NAME => $geoIpData['city_name'] ?? null,
@@ -71,7 +71,7 @@ class VoteNormalizer extends BaseNormalizer implements NormalizerInterface
             $voteArray = array_merge($voteArray, $fullExportData);
         }
 
-        return $this->translateHeaders($voteArray);
+        return $this->translateHeaders(array: $voteArray);
     }
 
     /**
@@ -91,6 +91,6 @@ class VoteNormalizer extends BaseNormalizer implements NormalizerInterface
 
     private function getVoteTypeTranslated(string $type): string
     {
-        return $this->translator->trans(self::EXPORT_VOTE_TYPES[$type]);
+        return $this->translator->trans(id: self::EXPORT_VOTE_TYPES[$type]);
     }
 }

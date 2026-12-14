@@ -22,12 +22,12 @@ class CreateSenderEmailDomainMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
             $domain = $this->manager->createSenderEmailDomain(
-                $input->offsetGet('value'),
-                $input->offsetGet('service')
+                domain: $input->offsetGet(offset: 'value'),
+                service: $input->offsetGet(offset: 'service')
             );
 
             $this->em->persist($domain);

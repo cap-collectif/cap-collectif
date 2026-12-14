@@ -16,12 +16,12 @@ final class Version20190817213936 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE sso_configuration ADD button_color VARCHAR(7) NOT NULL DEFAULT \'#7498C0\', ADD label_color VARCHAR(7) NOT NULL DEFAULT \'#FFFFFF\''
+            sql: 'ALTER TABLE sso_configuration ADD button_color VARCHAR(7) NOT NULL DEFAULT \'#7498C0\', ADD label_color VARCHAR(7) NOT NULL DEFAULT \'#FFFFFF\''
         );
     }
 
@@ -29,10 +29,10 @@ final class Version20190817213936 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE sso_configuration DROP button_color, DROP label_color');
+        $this->addSql(sql: 'ALTER TABLE sso_configuration DROP button_color, DROP label_color');
     }
 }

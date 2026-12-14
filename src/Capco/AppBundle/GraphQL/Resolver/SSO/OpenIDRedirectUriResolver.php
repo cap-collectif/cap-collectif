@@ -13,6 +13,6 @@ class OpenIDRedirectUriResolver implements QueryInterface
 
     public function __invoke(): string
     {
-        return $this->router->generate('openid_login', [], RouterInterface::ABSOLUTE_URL);
+        return $this->router->generate(name: 'openid_login', parameters: [], referenceType: RouterInterface::ABSOLUTE_URL);
     }
 }

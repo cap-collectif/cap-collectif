@@ -31,7 +31,7 @@ class ProposalVotePeriodChecker
             return false;
         }
 
-        $limitDate = $this->proposalArchiveLimitDateResolver->__invoke($proposal);
+        $limitDate = $this->proposalArchiveLimitDateResolver->__invoke(proposal: $proposal);
 
         return null !== $limitDate && $limitDate < ($now ?? new \DateTime());
     }

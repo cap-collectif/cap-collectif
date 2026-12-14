@@ -23,7 +23,7 @@ class VersionSearch extends Search
         Index $index,
         private readonly OpinionVersionRepository $opinionVersionRepo
     ) {
-        parent::__construct($index);
+        parent::__construct(index: $index);
         $this->type = 'opinionVersion';
     }
 
@@ -41,18 +41,18 @@ class VersionSearch extends Search
             if ($viewer && !$viewer->isSuperAdmin()) {
                 $subBoolQuery = new BoolQuery();
                 $projectViewerCanSeeFilters = $this->getFiltersForProjectViewerCanSee(
-                    'project',
-                    $viewer
+                    projectPath: 'project',
+                    viewer: $viewer
                 );
                 foreach ($projectViewerCanSeeFilters as $filter) {
-                    $subBoolQuery->addShould($filter);
+                    $subBoolQuery->addShould(args: $filter);
                 }
-                $boolQuery->addFilter($subBoolQuery);
+                $boolQuery->addFilter(filter: $subBoolQuery);
             }
 
             if (!$viewer) {
                 $boolQuery->addFilter(
-                    new Term([
+                    filter: new Term(term: [
                         'project.visibility' => [
                             'value' => ProjectVisibilityMode::VISIBILITY_PUBLIC,
                         ],
@@ -62,37 +62,37 @@ class VersionSearch extends Search
         }
 
         if (isset($filters['trashed']) && !$filters['trashed']) {
-            $boolQuery->addMustNot(new Exists('trashedAt'));
+            $boolQuery->addMustNot(args: new Exists(field: 'trashedAt'));
             unset($filters['trashed']);
         } else {
             unset($filters['trashed']);
         }
         foreach ($filters as $key => $value) {
-            $boolQuery->addFilter(new Term([$key => ['value' => $value]]));
+            $boolQuery->addFilter(filter: new Term(term: [$key => ['value' => $value]]));
         }
 
         if (ContributionOrderField::RANDOM === $order) {
-            $query = $this->getRandomSortedQuery($boolQuery, $seed);
-            $query->setSort(['_score' => new \stdClass(), 'id' => new \stdClass()]);
+            $query = $this->getRandomSortedQuery(query: $boolQuery, seed: $seed);
+            $query->setSort(sortArgs: ['_score' => new \stdClass(), 'id' => new \stdClass()]);
         } else {
-            $query = new Query($boolQuery);
+            $query = new Query(query: $boolQuery);
             if ($order) {
-                $query->addSort($this->getSort($order))->addSort(['id' => new \stdClass()]);
+                $query->addSort(sort: $this->getSort(order: $order))->addSort(sort: ['id' => new \stdClass()]);
             }
         }
 
-        $this->applyCursor($query, $cursor);
-        $query->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $response = $this->index->search($query);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $response = $this->index->search(query: $query);
 
-        $cursors = $this->getCursors($response);
+        $cursors = $this->getCursors(resultSet: $response);
 
         return new ElasticsearchPaginatedResult(
-            $this->getHydratedResultsFromResultSet($this->opinionVersionRepo, $response),
-            $cursors,
-            $response->getTotalHits()
+            entities: $this->getHydratedResultsFromResultSet(repository: $this->opinionVersionRepo, resultSet: $response),
+            cursors: $cursors,
+            totalCount: $response->getTotalHits()
         );
     }
 

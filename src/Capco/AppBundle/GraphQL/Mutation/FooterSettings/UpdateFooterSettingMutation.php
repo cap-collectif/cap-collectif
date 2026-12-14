@@ -34,17 +34,17 @@ class UpdateFooterSettingMutation implements MutationInterface
     /** @return array{siteParameter?: SiteParameter, errorCode?: string} */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $parameter = $this->getParameter($input);
-            $values = $this->resolveValues($parameter, (array) ($input->offsetGet('translations') ?? []));
+            $parameter = $this->getParameter(input: $input);
+            $values = $this->resolveValues(parameter: $parameter, translations: (array) ($input->offsetGet(offset: 'translations') ?? []));
             foreach ($values as $value) {
-                $this->checkValue($parameter, $value);
+                $this->checkValue(parameter: $parameter, value: $value);
             }
-            $parameter->setIsEnabled((bool) $input->offsetGet('isEnabled'));
+            $parameter->setIsEnabled(isEnabled: (bool) $input->offsetGet(offset: 'isEnabled'));
             foreach ($values as $locale => $value) {
-                $this->updateValue($parameter, $value, $locale);
+                $this->updateValue(parameter: $parameter, value: $value, locale: $locale);
             }
             $this->entityManager->flush();
             $this->entityManager->refresh($parameter);
@@ -52,8 +52,8 @@ class UpdateFooterSettingMutation implements MutationInterface
             return ['errorCode' => $error->getMessage()];
         }
 
-        foreach (array_keys($values) as $locale) {
-            $this->updateSiteParameterMutation->invalidateCache($parameter, $locale);
+        foreach (array_keys(array: $values) as $locale) {
+            $this->updateSiteParameterMutation->invalidateCache(siteParameter: $parameter, locale: $locale);
         }
 
         return ['siteParameter' => $parameter];
@@ -61,9 +61,9 @@ class UpdateFooterSettingMutation implements MutationInterface
 
     private function getParameter(Argument $input): SiteParameter
     {
-        $parameter = $this->repository->find($input->offsetGet('id'));
+        $parameter = $this->repository->find(id: $input->offsetGet(offset: 'id'));
         if (!$parameter instanceof SiteParameter || self::CATEGORY !== $parameter->getCategory()) {
-            throw new UserError(self::FOOTER_PARAMETER_NOT_FOUND);
+            throw new UserError(message: self::FOOTER_PARAMETER_NOT_FOUND);
         }
 
         return $parameter;
@@ -80,35 +80,35 @@ class UpdateFooterSettingMutation implements MutationInterface
         foreach ($translations as $translation) {
             $values[(string) $translation['locale']] = (string) $translation['value'];
         }
-        if ([] === $values || ($parameter->isTranslatable() && $this->toggleManager->isActive(Manager::multilangue))) {
+        if ([] === $values || ($parameter->isTranslatable() && $this->toggleManager->isActive(name: Manager::multilangue))) {
             return $values;
         }
 
         $defaultLocale = $this->localeRepository->getDefaultCode();
 
-        return [$defaultLocale => $values[$defaultLocale] ?? array_values($values)[0]];
+        return [$defaultLocale => $values[$defaultLocale] ?? array_values(array: $values)[0]];
     }
 
     private function checkValue(SiteParameter $parameter, string $value): void
     {
-        if (SiteParameter::TYPE_INTEGER === (int) $parameter->getType() && (!ctype_digit($value) || (int) $value <= 0)) {
-            throw new UserError(self::INVALID_VALUE);
+        if (SiteParameter::TYPE_INTEGER === (int) $parameter->getType() && (!ctype_digit(text: $value) || (int) $value <= 0)) {
+            throw new UserError(message: self::INVALID_VALUE);
         }
-        if ($parameter->isSocialNetworkDescription() && mb_strlen($value) > self::META_DESCRIPTION_MAX_LENGTH) {
-            throw new UserError(self::INVALID_VALUE);
+        if ($parameter->isSocialNetworkDescription() && mb_strlen(string: $value) > self::META_DESCRIPTION_MAX_LENGTH) {
+            throw new UserError(message: self::INVALID_VALUE);
         }
     }
 
     private function updateValue(SiteParameter $parameter, string $value, string $locale): void
     {
         if (!$parameter->isTranslatable()) {
-            $parameter->setValue($value);
+            $parameter->setValue(value: $value);
 
             return;
         }
         $repository = $this->entityManager->getRepository(SiteParameterTranslation::class);
-        $translation = $repository->findOneBy(['translatable' => $parameter, 'locale' => $locale]);
-        if ('' === trim($value)) {
+        $translation = $repository->findOneBy(criteria: ['translatable' => $parameter, 'locale' => $locale]);
+        if ('' === trim(string: $value)) {
             if ($translation) {
                 $this->entityManager->remove($translation);
             }
@@ -116,12 +116,12 @@ class UpdateFooterSettingMutation implements MutationInterface
             return;
         }
         if ($translation) {
-            $translation->setValue($value);
+            $translation->setValue(value: $value);
 
             return;
         }
         $this->entityManager->persist(
-            (new SiteParameterTranslation())->setTranslatable($parameter)->setLocale($locale)->setValue($value)
+            (new SiteParameterTranslation())->setTranslatable(translatable: $parameter)->setLocale(locale: $locale)->setValue(value: $value)
         );
     }
 }

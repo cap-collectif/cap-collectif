@@ -33,41 +33,41 @@ class AddCommentVoteMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $contributionId = $input->offsetGet('commentId');
-        $comment = $this->commentRepo->find(GlobalId::fromGlobalId($contributionId)['id']);
+        $this->formatInput(input: $input);
+        $contributionId = $input->offsetGet(offset: 'commentId');
+        $comment = $this->commentRepo->find(id: GlobalId::fromGlobalId(globalId: $contributionId)['id']);
 
         if (!$comment) {
-            throw new UserError('Unknown comment with id: ' . $contributionId);
+            throw new UserError(message: 'Unknown comment with id: ' . $contributionId);
         }
 
         if (!$comment->canVote()) {
-            throw new UserError('can not vote for : ' . $contributionId);
+            throw new UserError(message: 'can not vote for : ' . $contributionId);
         }
 
-        $previousVote = $this->commentVoteRepo->findOneBy([
+        $previousVote = $this->commentVoteRepo->findOneBy(criteria: [
             'user' => $viewer,
             'comment' => $comment,
         ]);
 
         if ($previousVote) {
-            throw new UserError('Already voted.');
+            throw new UserError(message: 'Already voted.');
         }
 
-        $vote = (new CommentVote())->setComment($comment)->setUser($viewer);
+        $vote = (new CommentVote())->setComment(comment: $comment)->setUser(author: $viewer);
 
         try {
             $this->em->persist($vote);
             $this->em->flush();
         } catch (DriverException $e) {
             // Updating comments votes count failed
-            throw new UserError($e->getMessage());
+            throw new UserError(message: $e->getMessage());
         }
-        $this->redisStorageHelper->recomputeUserCounters($viewer);
-        $this->indexer->index(ClassUtils::getClass($vote), $vote->getId());
+        $this->redisStorageHelper->recomputeUserCounters(user: $viewer);
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $vote), identifier: $vote->getId());
         $this->indexer->finishBulk();
 
-        $edge = new Edge(ConnectionBuilder::offsetToCursor(0), $vote);
+        $edge = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: 0), node: $vote);
 
         return [
             'voteEdge' => $edge,

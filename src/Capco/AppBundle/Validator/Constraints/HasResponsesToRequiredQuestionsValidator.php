@@ -34,43 +34,39 @@ class HasResponsesToRequiredQuestionsValidator extends ConstraintValidator
         if ($object instanceof Reply && $object->isDraft()) {
             return;
         }
-        $questions = $this->getQuestions($constraint, $object);
+        $questions = $this->getQuestions(constraint: $constraint, object: $object);
         $responses = $object->getResponsesArray();
 
-        if (!$this->questionsHaveAtLeastOneLogicJump($questions)) {
+        if (!$this->questionsHaveAtLeastOneLogicJump(questions: $questions)) {
             // We don't have any jump,
             // so we can run validation on every questions
             // easy peasy.
-            return $this->validateQuestions($questions, $responses, $constraint);
+            return $this->validateQuestions(questionsToValidate: $questions, responses: $responses, constraint: $constraint);
         }
 
         // Here things are more complicated,
         // because of jumps we must guess which questions are
         // available for the user.
-        $firstLogicJumpQuestion = $this->getFirstLogicJumpQuestion($questions);
+        $firstLogicJumpQuestion = $this->getFirstLogicJumpQuestion(questions: $questions);
         $questionsAvailableBeforeAnyLogicJump = $this->getQuestionsAvailableBeforeAnyLogicJump(
-            $questions,
-            $firstLogicJumpQuestion
+            questions: $questions,
+            firstLogicJumpQuestion: $firstLogicJumpQuestion
         );
 
         // We get all the fulfilled questions ids (the questions that have met all the conditions)
         $fulfilledQuestions = [];
         foreach ($questions as $question) {
+            $availableQuestionIds = [];
+            foreach (array_merge($questionsAvailableBeforeAnyLogicJump, $fulfilledQuestions) as $key => $availableQuestion) {
+                $availableQuestionIds[$key] = $availableQuestion->getId();
+            }
+
             // Is the question available to the user ?
-            if (
-                \in_array(
-                    $question->getId(),
-                    array_map(
-                        fn ($q) => $q->getId(),
-                        array_merge($questionsAvailableBeforeAnyLogicJump, $fulfilledQuestions)
-                    )
-                        ?? []
-                )
-            ) {
-                if ($this->isAnyJumpFulfilledForQuestion($question, $responses)) {
+            if (\in_array(needle: $question->getId(), haystack: $availableQuestionIds)) {
+                if ($this->isAnyJumpFulfilledForQuestion(question: $question, responses: $responses)) {
                     $fulfilledJump = null;
                     foreach ($question->getJumps() as $jump) {
-                        if ($this->isJumpFulfilledForQuestion($jump, $responses)) {
+                        if ($this->isJumpFulfilledForQuestion(jump: $jump, responses: $responses)) {
                             $fulfilledJump = $jump;
 
                             break;
@@ -92,20 +88,26 @@ class HasResponsesToRequiredQuestionsValidator extends ConstraintValidator
             $questionsAvailableBeforeAnyLogicJump,
             $fulfilledQuestions
         );
+        $mappedQuestionsToValidate = [];
+
+        foreach ($questionsToValidate as $key => $q2) {
+            $mappedQuestionsToValidate[$key] = $q2->getId();
+        }
+
         $this->logger->debug(
-            self::LOG_PREFIX_FOUND_QUESTIONS_TO_VALIDATE
+            message: self::LOG_PREFIX_FOUND_QUESTIONS_TO_VALIDATE
                 . json_encode(
-                    array_map(fn ($q) => $q->getId(), $questionsToValidate)
+                    value: $mappedQuestionsToValidate
                 )
         );
 
-        return $this->validateQuestions($questionsToValidate, $responses, $constraint);
+        return $this->validateQuestions(questionsToValidate: $questionsToValidate, responses: $responses, constraint: $constraint);
     }
 
     private function questionsHaveAtLeastOneLogicJump(iterable $questions): bool
     {
         foreach ($questions as $question) {
-            if (\count($question->getJumps()) > 0) {
+            if (\count(value: $question->getJumps()) > 0) {
                 return true;
             }
         }
@@ -116,24 +118,30 @@ class HasResponsesToRequiredQuestionsValidator extends ConstraintValidator
     private function getFirstLogicJumpQuestion(iterable $questions): AbstractQuestion
     {
         foreach ($questions as $question) {
-            if (\count($question->getJumps()) > 0) {
+            if (\count(value: $question->getJumps()) > 0) {
                 return $question;
             }
         }
 
-        throw new \RuntimeException('Should not be called if no logic jump.', 1);
+        throw new \RuntimeException(message: 'Should not be called if no logic jump.', code: 1);
     }
 
     private function getQuestionsAvailableBeforeAnyLogicJump(
         iterable $questions,
         AbstractQuestion $firstLogicJumpQuestion
     ): iterable {
+        $mappedQuestions = [];
+
+        foreach ($questions as $key => $q) {
+            $mappedQuestions[$key] = $q->getId();
+        }
+
         $indexOfFirstLogicJumpQuestion = array_search(
-            $firstLogicJumpQuestion->getId(),
-            array_map(fn ($q) => $q->getId(), $questions)
+            needle: $firstLogicJumpQuestion->getId(),
+            haystack: $mappedQuestions
         );
 
-        return \array_slice($questions, 0, $indexOfFirstLogicJumpQuestion + 1);
+        return \array_slice(array: $questions, offset: 0, length: $indexOfFirstLogicJumpQuestion + 1);
     }
 
     private function isConditionFulfilled(
@@ -152,22 +160,22 @@ class HasResponsesToRequiredQuestionsValidator extends ConstraintValidator
             LogicJumpConditionOperator::IS => match ($question->getType()) {
                 AbstractQuestion::QUESTION_TYPE_SELECT => $value->getTitle() === $response->getValue(),
                 AbstractQuestion::QUESTION_TYPE_RADIO, AbstractQuestion::QUESTION_TYPE_CHECKBOX, AbstractQuestion::QUESTION_TYPE_BUTTON, AbstractQuestion::QUESTION_TYPE_RANKING => \in_array(
-                    $value->getTitle(),
-                    $response->getValue()['labels'] ?? [],
-                    true
+                    needle: $value->getTitle(),
+                    haystack: $response->getValue()['labels'] ?? [],
+                    strict: true
                 ),
-                default => throw new \RuntimeException(self::LOGIC_JUMP_OPERATOR_NOT_SUPPORTED . ' ' . $question->getType() . ' is not supported for operator ' . $condition->getOperator()),
+                default => throw new \RuntimeException(message: self::LOGIC_JUMP_OPERATOR_NOT_SUPPORTED . ' ' . $question->getType() . ' is not supported for operator ' . $condition->getOperator()),
             },
             LogicJumpConditionOperator::IS_NOT => match ($question->getType()) {
                 AbstractQuestion::QUESTION_TYPE_SELECT => $value->getTitle() != $response->getValue(),
                 AbstractQuestion::QUESTION_TYPE_RADIO, AbstractQuestion::QUESTION_TYPE_CHECKBOX, AbstractQuestion::QUESTION_TYPE_BUTTON, AbstractQuestion::QUESTION_TYPE_RANKING => !\in_array(
-                    $value->getTitle(),
-                    $response->getValue()['labels'],
-                    true
+                    needle: $value->getTitle(),
+                    haystack: $response->getValue()['labels'],
+                    strict: true
                 ),
-                default => throw new \RuntimeException(self::LOGIC_JUMP_OPERATOR_NOT_SUPPORTED . ' ' . $question->getType() . ' is not supported for operator ' . $condition->getOperator()),
+                default => throw new \RuntimeException(message: self::LOGIC_JUMP_OPERATOR_NOT_SUPPORTED . ' ' . $question->getType() . ' is not supported for operator ' . $condition->getOperator()),
             },
-            default => throw new \RuntimeException(self::LOGIC_JUMP_OPERATOR_NOT_SUPPORTED . ' Unknown operator: ' . $condition->getOperator()),
+            default => throw new \RuntimeException(message: self::LOGIC_JUMP_OPERATOR_NOT_SUPPORTED . ' Unknown operator: ' . $condition->getOperator()),
         };
     }
 
@@ -176,8 +184,8 @@ class HasResponsesToRequiredQuestionsValidator extends ConstraintValidator
         foreach ($jump->getConditions() as $condition) {
             $conditionQuestion = $condition->getQuestion();
             $responseOnConditionQuestion = $this->getResponseForQuestion(
-                $conditionQuestion,
-                $responses
+                question: $conditionQuestion,
+                responses: $responses
             );
             if (!$responseOnConditionQuestion) {
                 return false;
@@ -185,9 +193,9 @@ class HasResponsesToRequiredQuestionsValidator extends ConstraintValidator
 
             if (
                 !$this->isConditionFulfilled(
-                    $conditionQuestion,
-                    $responseOnConditionQuestion,
-                    $condition
+                    question: $conditionQuestion,
+                    response: $responseOnConditionQuestion,
+                    condition: $condition
                 )
             ) {
                 // One condition is not fulfilled.
@@ -206,12 +214,12 @@ class HasResponsesToRequiredQuestionsValidator extends ConstraintValidator
             return true;
         }
 
-        if (0 === \count($question->getJumps())) {
+        if (0 === \count(value: $question->getJumps())) {
             return false;
         }
 
         foreach ($question->getJumps() as $jump) {
-            if ($this->isJumpFulfilledForQuestion($jump, $responses)) {
+            if ($this->isJumpFulfilledForQuestion(jump: $jump, responses: $responses)) {
                 return true;
             }
         }
@@ -239,11 +247,11 @@ class HasResponsesToRequiredQuestionsValidator extends ConstraintValidator
         }
 
         foreach ($questionsToValidate as $question) {
-            if ($question->isRequired() && !$this->hasResponseForQuestion($question, $responses)) {
+            if ($question->isRequired() && !$this->hasResponseForQuestion(question: $question, responses: $responses)) {
                 $this->context
-                    ->buildViolation($constraint->message)
-                    ->atPath('responses')
-                    ->setParameter('missing', $question->getId())
+                    ->buildViolation(message: $constraint->message)
+                    ->atPath(path: 'responses')
+                    ->setParameter(key: 'missing', value: $question->getId())
                     ->addViolation()
                 ;
 
@@ -261,12 +269,12 @@ class HasResponsesToRequiredQuestionsValidator extends ConstraintValidator
             $questionsQaq = $form->getQuestionsArray();
         } else {
             $accessor = PropertyAccess::createPropertyAccessor();
-            $form = $accessor->getValue($object, $constraint->formField);
+            $form = $accessor->getValue(objectOrArray: $object, propertyPath: $constraint->formField);
 
             $questionsQaq = $form->getQuestionsArray();
         }
 
-        usort($questionsQaq, fn ($a, $b) => $a->getPosition() <=> $b->getPosition());
+        usort(array: $questionsQaq, callback: fn ($a, $b) => $a->getPosition() <=> $b->getPosition());
 
         // Turn qaq into questions
         $questions = [];
@@ -305,12 +313,12 @@ class HasResponsesToRequiredQuestionsValidator extends ConstraintValidator
                 }
 
                 if (
-                    \is_array($value)
-                    && (\count($value['labels']) > 0 || null !== $value['other'])
+                    \is_array(value: $value)
+                    && (\count(value: $value['labels']) > 0 || null !== $value['other'])
                 ) {
                     return true;
                 }
-                if (\is_string($value) && '' !== $value) {
+                if (\is_string(value: $value) && '' !== $value) {
                     return true;
                 }
 

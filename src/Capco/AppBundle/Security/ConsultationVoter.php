@@ -15,7 +15,7 @@ class ConsultationVoter extends AbstractOwnerableVoter
     protected function supports($attribute, $subject): bool
     {
         if (
-            !\in_array($attribute, [
+            !\in_array(needle: $attribute, haystack: [
                 self::DELETE,
                 self::CREATE,
                 self::EDIT,
@@ -40,9 +40,9 @@ class ConsultationVoter extends AbstractOwnerableVoter
         }
 
         return match ($attribute) {
-            self::DELETE => self::canDelete($subject, $viewer),
-            self::CREATE => self::canCreate($viewer),
-            self::EDIT => self::canEdit($subject, $viewer),
+            self::DELETE => self::canDelete(ownerable: $subject, viewer: $viewer),
+            self::CREATE => self::canCreate(viewer: $viewer),
+            self::EDIT => self::canEdit(ownerable: $subject, viewer: $viewer),
             default => false,
         };
     }

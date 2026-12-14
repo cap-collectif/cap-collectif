@@ -26,29 +26,29 @@ class UserNotificationsConfigurationMutation implements MutationInterface
 
     public function __invoke(Argument $args, User $user): array
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
         $userNotificationsConfiguration = $user->getNotificationsConfiguration();
         $wasConsentingInternalComm = $userNotificationsConfiguration->isConsentInternalCommunication();
         $form = $this->formFactory->create(
-            UserNotificationsConfigurationType::class,
-            $userNotificationsConfiguration
+            type: UserNotificationsConfigurationType::class,
+            data: $userNotificationsConfiguration
         );
         $values = $args->getArrayCopy();
-        $form->submit($values);
+        $form->submit(submittedData: $values);
         if (!$form->isValid()) {
             $this->logger->error(
-                static::class
+                message: static::class
                     . ' changeUserNotification: '
-                    . (string) $form->getErrors(true, false)
+                    . (string) $form->getErrors(deep: true, flatten: false)
             );
 
-            throw new UserError('Could not update your notification settings.');
+            throw new UserError(message: 'Could not update your notification settings.');
         }
 
         if (true === $values['consentInternalCommunication'] && !$wasConsentingInternalComm && $user->isEmailConfirmed()) {
-            $this->sendInBluePublisher->pushToSendinblue('addEmailToSendInBlue', ['user' => $user->getEmail()]);
+            $this->sendInBluePublisher->pushToSendinblue(method: 'addEmailToSendInBlue', args: ['user' => $user->getEmail()]);
         } elseif (false === $values['consentInternalCommunication'] && $wasConsentingInternalComm && $user->isEmailConfirmed()) {
-            $this->sendInBluePublisher->pushToSendinblue('blackListUser', ['email' => $user->getEmail()]);
+            $this->sendInBluePublisher->pushToSendinblue(method: 'blackListUser', args: ['email' => $user->getEmail()]);
         }
 
         $this->entityManager->flush();

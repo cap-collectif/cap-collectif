@@ -353,7 +353,7 @@ abstract class BaseNormalizer
     public function __construct(
         protected TranslatorInterface $translator
     ) {
-        $this->contributorNameResolver = new ContributorNameResolver($translator);
+        $this->contributorNameResolver = new ContributorNameResolver(translator: $translator);
     }
 
     /**
@@ -361,8 +361,8 @@ abstract class BaseNormalizer
      */
     public static function getVariantFromContext(array $context): ExportVariantsEnum
     {
-        if (!\array_key_exists(self::EXPORT_VARIANT, $context)) {
-            throw new \InvalidArgumentException('context must contain ' . self::EXPORT_VARIANT . ' key');
+        if (!\array_key_exists(key: self::EXPORT_VARIANT, array: $context)) {
+            throw new \InvalidArgumentException(message: 'context must contain ' . self::EXPORT_VARIANT . ' key');
         }
 
         return $context[self::EXPORT_VARIANT];
@@ -370,15 +370,15 @@ abstract class BaseNormalizer
 
     public function hasUsageNameHeaders(string $path, string $delimiter): bool
     {
-        if (!is_readable($path)) {
+        if (!is_readable(filename: $path)) {
             return false;
         }
 
-        $header = (new \SplFileObject($path))->fgetcsv($delimiter, '"', '');
+        $header = (new \SplFileObject(filename: $path))->fgetcsv(separator: $delimiter, enclosure: '"', escape: '');
 
-        return \is_array($header)
-            && \in_array($this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_USAGE_FIRSTNAME), $header, true)
-            && \in_array($this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_USAGE_LASTNAME), $header, true);
+        return \is_array(value: $header)
+            && \in_array(needle: $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_USAGE_FIRSTNAME), haystack: $header, strict: true)
+            && \in_array(needle: $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_USAGE_LASTNAME), haystack: $header, strict: true);
     }
 
     protected function getReadableBoolean(bool $value): string
@@ -388,7 +388,7 @@ abstract class BaseNormalizer
 
     protected function getNullableDatetime(?\DateTimeInterface $dateTime): ?string
     {
-        return (null !== $dateTime) ? $dateTime->format('Y-m-d H:i:s') : null;
+        return (null !== $dateTime) ? $dateTime->format(format: 'Y-m-d H:i:s') : null;
     }
 
     /**
@@ -401,13 +401,13 @@ abstract class BaseNormalizer
     {
         $translatedArray = [];
         foreach ($array as $key => $value) {
-            if (\in_array($key, $excludedKeys, true)) {
+            if (\in_array(needle: $key, haystack: $excludedKeys, strict: true)) {
                 $translatedArray[$key] = $value;
 
                 continue;
             }
 
-            $translatedArray[$this->translator->trans($key)] = $value;
+            $translatedArray[$this->translator->trans(id: $key)] = $value;
         }
 
         return $translatedArray;

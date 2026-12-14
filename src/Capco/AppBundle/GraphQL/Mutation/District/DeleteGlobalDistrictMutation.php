@@ -22,17 +22,17 @@ class DeleteGlobalDistrictMutation implements MutationInterface
 
     public function __invoke(Argument $input, $viewer): array
     {
-        $this->formatInput($input);
-        $globalDistrictId = $input->offsetGet('id');
+        $this->formatInput(input: $input);
+        $globalDistrictId = $input->offsetGet(offset: 'id');
 
-        $globalDistrict = $this->globalIdResolver->resolve($globalDistrictId, $viewer);
+        $globalDistrict = $this->globalIdResolver->resolve(uuidOrGlobalId: $globalDistrictId, userOrAnon: $viewer);
 
         if (!$globalDistrict instanceof GlobalDistrict) {
             $error = [
                 'message' => sprintf('Unknown project district with id: %s', $globalDistrictId),
             ];
             $this->logger->error(
-                sprintf('Unknown project district with id: %s', $globalDistrictId)
+                message: sprintf('Unknown project district with id: %s', $globalDistrictId)
             );
 
             return ['deletedDistrictId' => null, 'userErrors' => [$error]];

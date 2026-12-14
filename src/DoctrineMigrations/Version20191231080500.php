@@ -21,21 +21,21 @@ final class Version20191231080500 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE questionnaire DROP phone_confirmation');
+        $this->addSql(sql: 'ALTER TABLE questionnaire DROP phone_confirmation');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE questionnaire ADD phone_confirmation TINYINT(1) NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE questionnaire ADD phone_confirmation TINYINT(1) NOT NULL');
     }
 }

@@ -51,13 +51,13 @@ class ProposalActivitiesResolver extends ActivitiesResolver
                 $user = $follower->getUser();
                 $userId = $user->getId();
             } catch (\RuntimeException $e) {
-                $this->logger->error(__METHOD__ . ' ' . $e->getMessage());
+                $this->logger->error(message: __METHOD__ . ' ' . $e->getMessage());
 
                 continue;
             }
-            if (!$this->isUserEmailValid($user)) {
+            if (!$this->isUserEmailValid(user: $user)) {
                 $this->logger->warning(
-                    sprintf(
+                    message: sprintf(
                         '%s doesn\'t have a valid email %s',
                         $user->getUsername(),
                         $user->getEmailCanonical()
@@ -68,27 +68,27 @@ class ProposalActivitiesResolver extends ActivitiesResolver
             }
             if (!isset($followersWithActivities[$userId])) {
                 $unfollowingPage = $this->router->generate(
-                    'capco_profile_followings_login',
-                    ['token' => $user->getNotificationsConfiguration()->getUnsubscribeToken()],
-                    UrlGeneratorInterface::ABSOLUTE_URL
+                    name: 'capco_profile_followings_login',
+                    parameters: ['token' => $user->getNotificationsConfiguration()->getUnsubscribeToken()],
+                    referenceType: UrlGeneratorInterface::ABSOLUTE_URL
                 );
                 $userActivity = new UserActivity();
-                $userActivity->setId($userId);
-                $userActivity->setEmail($user->getEmailCanonical());
-                $userActivity->setUsername($user->getUsername());
-                $userActivity->setFirstname($user->getFirstname());
-                $userActivity->setLastname($user->getLastname());
-                $userActivity->setLocale($user->getLocale());
-                $userActivity->addUserProposal($proposalId, $follower->getNotifiedOf());
-                $userActivity->setUrlManagingFollowings($unfollowingPage);
+                $userActivity->setId(id: $userId);
+                $userActivity->setEmail(email: $user->getEmailCanonical());
+                $userActivity->setUsername(username: $user->getUsername());
+                $userActivity->setFirstname(firstname: $user->getFirstname());
+                $userActivity->setLastname(lastname: $user->getLastname());
+                $userActivity->setLocale(locale: $user->getLocale());
+                $userActivity->addUserProposal(proposalId: $proposalId, notifiedOf: $follower->getNotifiedOf());
+                $userActivity->setUrlManagingFollowings(urlManagingFollowings: $unfollowingPage);
                 // @var UserActivity $followersWithActivities[$userId]
                 $followersWithActivities[$userId] = $userActivity;
 
                 continue;
             }
             $followersWithActivities[$userId]->addUserProposal(
-                $proposalId,
-                $follower->getNotifiedOf()
+                proposalId: $proposalId,
+                notifiedOf: $follower->getNotifiedOf()
             );
         }
 
@@ -97,7 +97,7 @@ class ProposalActivitiesResolver extends ActivitiesResolver
 
     public function canDisplayProposalVotes(Proposal $proposal): bool
     {
-        $currentVotableStep = $this->proposalCurrentVotableStepDataLoader->resolve($proposal);
+        $currentVotableStep = $this->proposalCurrentVotableStepDataLoader->resolve(proposal: $proposal);
         if (
             $currentVotableStep
             && ($currentVotableStep->isCollectStep() || $currentVotableStep->isSelectionStep())
@@ -110,9 +110,9 @@ class ProposalActivitiesResolver extends ActivitiesResolver
 
     public function getActivitiesByRelativeTime(string $relativeTime = 'yesterday'): array
     {
-        $yesterdayMidnight = new \DateTime($relativeTime . ' midnight');
-        $yesterdayLasTime = new \DateTime($relativeTime . ' 23:59');
-        $twentyFourHoursInterval = new \DateInterval('PT24H');
+        $yesterdayMidnight = new \DateTime(datetime: $relativeTime . ' midnight');
+        $yesterdayLasTime = new \DateTime(datetime: $relativeTime . ' 23:59');
+        $twentyFourHoursInterval = new \DateInterval(duration: 'PT24H');
         $proposalForms = $this->proposalFormRepository->findAll();
         $proposalActivities = [];
 
@@ -125,44 +125,43 @@ class ProposalActivitiesResolver extends ActivitiesResolver
                 $currentProposal = [];
                 $proposalId = $proposal->getId();
                 $proposalCommentYesterdays = $this->proposalRepository->countProposalCommentsCreatedBetween(
-                    $yesterdayMidnight,
-                    $yesterdayLasTime,
-                    $proposalId
+                    from: $yesterdayMidnight,
+                    to: $yesterdayLasTime,
+                    proposalId: $proposalId
                 );
-                $proposalVotesInYesterday = $this->canDisplayProposalVotes($proposal)
+                $proposalVotesInYesterday = $this->canDisplayProposalVotes(proposal: $proposal)
                     ? $this->proposalRepository->countProposalVotesCreatedBetween(
-                        $yesterdayMidnight,
-                        $yesterdayLasTime,
-                        $proposalId
+                        from: $yesterdayMidnight,
+                        to: $yesterdayLasTime,
+                        proposalId: $proposalId
                     )
                     : [['sVotes' => 0, 'cVotes' => 0]];
                 $proposalStepInYesterday = $this->proposalRepository->proposalStepChangedBetween(
-                    $yesterdayMidnight,
-                    $yesterdayLasTime,
-                    $proposalId
+                    from: $yesterdayMidnight,
+                    to: $yesterdayLasTime,
+                    proposalId: $proposalId
                 );
                 $proposalBlogPostInYesterday = $this->postRepository->getProposalBlogPostPublishedBetween(
-                    $yesterdayMidnight,
-                    $yesterdayLasTime,
-                    $proposalId
+                    from: $yesterdayMidnight,
+                    to: $yesterdayLasTime,
+                    proposalId: $proposalId
                 );
-                $currentProposal['posts'] = !empty($proposalBlogPostInYesterday)
-                    ? array_map(
-                        fn (Post $post): array => $this->getPostActivity($post, $proposal),
-                        $proposalBlogPostInYesterday
-                    )
-                    : false;
+                $posts = [];
+                foreach ($proposalBlogPostInYesterday as $key => $post) {
+                    $posts[$key] = $this->getPostActivity(post: $post, proposal: $proposal);
+                }
+                $currentProposal['posts'] = $posts ?: false;
                 $currentProposal[
                     'officialResponses'
                 ] = $this->officialResponseRepository->countPublishedBetween(
-                    $yesterdayMidnight,
-                    $yesterdayLasTime,
-                    $proposalId
+                    from: $yesterdayMidnight,
+                    to: $yesterdayLasTime,
+                    proposalId: $proposalId
                 );
 
                 $currentProposal['title'] = $proposal->getTitle();
                 $currentProposal['image'] = $proposal->getMedia()
-                    ? $this->mediaUrlResolver->__invoke($proposal->getMedia())
+                    ? $this->mediaUrlResolver->__invoke(media: $proposal->getMedia())
                     : null;
                 $currentProposal['category'] = $proposal->getCategory()
                     ? [
@@ -172,26 +171,26 @@ class ProposalActivitiesResolver extends ActivitiesResolver
                     : null;
                 $currentProposal['link'] = $proposal->getProject()
                     ? $this->router->generate(
-                        'app_project_show_proposal',
-                        [
+                        name: 'app_project_show_proposal',
+                        parameters: [
                             'projectSlug' => $proposal->getProject()->getSlug(),
                             'stepSlug' => $proposal->getStep()->getSlug(),
                             'proposalSlug' => $proposal->getSlug(),
                         ],
-                        UrlGeneratorInterface::ABSOLUTE_URL
+                        referenceType: UrlGeneratorInterface::ABSOLUTE_URL
                     )
                     : $this->router->generate(
-                        'app_homepage',
-                        [],
-                        UrlGeneratorInterface::ABSOLUTE_URL
+                        name: 'app_homepage',
+                        parameters: [],
+                        referenceType: UrlGeneratorInterface::ABSOLUTE_URL
                     );
                 $currentProposal['isUpdated'] = $proposal->isUpdatedInLastInterval(
-                    $yesterdayLasTime,
-                    $twentyFourHoursInterval
+                    dateSince: $yesterdayLasTime,
+                    interval: $twentyFourHoursInterval
                 );
                 $currentProposal['isDeleted'] = $proposal->isDeletedInLastInterval(
-                    $yesterdayLasTime,
-                    $twentyFourHoursInterval
+                    dateSince: $yesterdayLasTime,
+                    interval: $twentyFourHoursInterval
                 );
                 $currentProposal['comments'] = (int) $proposalCommentYesterdays[0]['countComment'];
                 $currentProposal['votes']
@@ -203,7 +202,7 @@ class ProposalActivitiesResolver extends ActivitiesResolver
                     ? $proposal->getProject()->getId()
                     : '';
 
-                $currentProposal['countActivities'] = $this->countActivities($currentProposal);
+                $currentProposal['countActivities'] = $this->countActivities(activities: $currentProposal);
                 if (0 === $currentProposal['countActivities']) {
                     unset($currentProposal);
                 } else {
@@ -235,7 +234,7 @@ class ProposalActivitiesResolver extends ActivitiesResolver
                     if (isset($proposal['countActivities']) && 0 === $proposal['countActivities']) {
                         continue;
                     }
-                    $project = $this->projectRepository->find($proposal['projectId']);
+                    $project = $this->projectRepository->find(id: $proposal['projectId']);
                     if ($project) {
                         if (FollowerNotifiedOfInterface::MINIMAL === $notifiedOf) {
                             $proposal['comments'] = self::NOT_FOLLOWED;
@@ -245,26 +244,26 @@ class ProposalActivitiesResolver extends ActivitiesResolver
                             $proposal['votes'] = self::NOT_FOLLOWED;
                         }
 
-                        $proposal['countActivities'] = $this->countActivities($proposal);
+                        $proposal['countActivities'] = $this->countActivities(activities: $proposal);
                         if (0 === $proposal['countActivities']) {
                             continue;
                         }
                         $currentProject = [];
-                        if ($userActivity->getUserProject($proposal['projectId'])) {
-                            $currentProject = $userActivity->getUserProject($proposal['projectId']);
+                        if ($userActivity->getUserProject(projectId: $proposal['projectId'])) {
+                            $currentProject = $userActivity->getUserProject(projectId: $proposal['projectId']);
                         }
 
                         $currentProject['proposals'][$proposalId] = $proposal;
                         $currentProject['projectTitle'] = $project->getTitle();
 
-                        $userActivity->addUserProject($currentProject, $proposal['projectId']);
+                        $userActivity->addUserProject(userProject: $currentProject, projectId: $proposal['projectId']);
                     }
                 }
             }
 
             foreach ($userActivity->getUserProjects() as $projectId => $project) {
                 if (empty($project['proposals'])) {
-                    $userActivity->removeUserProject($projectId);
+                    $userActivity->removeUserProject(projectId: $projectId);
 
                     continue;
                 }
@@ -273,10 +272,10 @@ class ProposalActivitiesResolver extends ActivitiesResolver
                         $project['countActivities'] = 0;
                     }
                     $project['countActivities'] += $proposal['countActivities'];
-                    $userActivity->addUserProject($project, $projectId);
+                    $userActivity->addUserProject(userProject: $project, projectId: $projectId);
                 }
             }
-            $userActivity->setUserProposals([]);
+            $userActivity->setUserProposals(userProposals: []);
             // check if user got a project and remove user without project
             if (!$userActivity->hasUserProject()) {
                 unset($activitiesByUserId[$userId]);
@@ -295,12 +294,12 @@ class ProposalActivitiesResolver extends ActivitiesResolver
     private function getPostActivity(Post $post, Proposal $proposal): array
     {
         $proposalAuthor = $proposal->getAuthor();
-        $authors = array_values($post->getAuthors()->toArray());
+        $authors = array_values(array: $post->getAuthors()->toArray());
         $proposalAuthorAsPostAuthor = null === $proposalAuthor
             ? null
-            : array_values(array_filter(
-                $authors,
-                static fn (PostAuthor $author): bool => $author->getAuthor() === $proposalAuthor
+            : array_values(array: array_filter(
+                array: $authors,
+                callback: static fn (PostAuthor $author): bool => $author->getAuthor() === $proposalAuthor
             ))[0] ?? null;
         // Display the proposal author when they co-signed the post, so the badge matches the displayed name
         $displayedAuthor = $proposalAuthorAsPostAuthor ?? $authors[0] ?? null;
@@ -309,11 +308,11 @@ class ProposalActivitiesResolver extends ActivitiesResolver
             'title' => $post->getTitle(),
             'abstract' => (string) $post->getAbstractOrBeginningOfTheText(),
             'link' => $this->router->generate(
-                'app_blog_show',
-                ['slug' => $post->getSlug()],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                name: 'app_blog_show',
+                parameters: ['slug' => $post->getSlug()],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             ),
-            'image' => $post->getMedia() ? $this->mediaUrlResolver->__invoke($post->getMedia()) : null,
+            'image' => $post->getMedia() ? $this->mediaUrlResolver->__invoke(media: $post->getMedia()) : null,
             'authorName' => $displayedAuthor?->getUsername(),
             'isPublishedByProposalAuthor' => null !== $proposalAuthorAsPostAuthor,
         ];

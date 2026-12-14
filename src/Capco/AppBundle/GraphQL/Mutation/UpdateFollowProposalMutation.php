@@ -24,33 +24,33 @@ final class UpdateFollowProposalMutation implements MutationInterface
     public function __invoke(string $proposalId, string $notifiedOf, User $user): array
     {
         /** @var Proposal $proposal */
-        $proposal = $this->globalIdResolver->resolve($proposalId, $user);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $user);
 
         if (!$proposal) {
-            throw new UserError('Can\'t find the proposal');
+            throw new UserError(message: 'Can\'t find the proposal');
         }
         if (!$user instanceof User) {
-            throw new UserError('User is different than user follower');
+            throw new UserError(message: 'User is different than user follower');
         }
 
         /** @var Follower $follower */
-        $follower = $this->followerRepository->findOneBy([
+        $follower = $this->followerRepository->findOneBy(criteria: [
             'user' => $user,
             'proposal' => $proposal,
         ]);
 
         if (!$follower) {
-            throw new UserError('Can\'t find the follower');
+            throw new UserError(message: 'Can\'t find the follower');
         }
 
         if ($notifiedOf) {
-            $follower->setNotifiedOf($notifiedOf);
+            $follower->setNotifiedOf(notifiedOf: $notifiedOf);
             $this->em->flush();
         }
 
-        $totalCount = $this->followerRepository->countFollowersOfProposal($proposal);
+        $totalCount = $this->followerRepository->countFollowersOfProposal(proposal: $proposal);
 
-        $edge = new Edge(ConnectionBuilder::offsetToCursor($totalCount), $user);
+        $edge = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: $totalCount), node: $user);
 
         return ['proposal' => $proposal, 'follower' => $follower, 'followerEdge' => $edge];
     }

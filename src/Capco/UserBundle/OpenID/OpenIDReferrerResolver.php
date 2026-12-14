@@ -36,7 +36,7 @@ class OpenIDReferrerResolver
                 break;
 
             default:
-                str_starts_with($instanceName, 'qa-')
+                str_starts_with(haystack: $instanceName, needle: 'qa-')
                     ? $this->refererResolver = new KeycloakReferrerResolver()
                     : $this->refererResolver = new DefaultReferrerResolver();
         }

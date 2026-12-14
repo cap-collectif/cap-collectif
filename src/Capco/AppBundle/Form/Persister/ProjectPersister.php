@@ -41,45 +41,45 @@ class ProjectPersister
         $arguments = $input->getArrayCopy();
 
         if ($viewer->isOnlyProjectAdmin()) {
-            $arguments['authors'] = [GlobalId::toGlobalId('User', $viewer->getId())];
-        } elseif (\count($arguments['authors']) <= 0) {
-            throw new UserError('You must specify at least one author.');
+            $arguments['authors'] = [GlobalId::toGlobalId(type: 'User', id: $viewer->getId())];
+        } elseif (\count(value: $arguments['authors']) <= 0) {
+            throw new UserError(message: 'You must specify at least one author.');
         }
 
         $project = (new Project())
-            ->setOwner($this->settableOwnerResolver->__invoke($input->offsetGet('owner'), $viewer))
-            ->setCreator($viewer)
+            ->setOwner(owner: $this->settableOwnerResolver->__invoke(ownerId: $input->offsetGet(offset: 'owner'), viewer: $viewer))
+            ->setCreator(creator: $viewer)
         ;
         if (isset($arguments['owner'])) {
             unset($arguments['owner']);
         }
         if (!empty($arguments['restrictedViewerGroups'])) {
-            $arguments = $this->getRestrictedViewerGroups($arguments);
+            $arguments = $this->getRestrictedViewerGroups(arguments: $arguments);
         }
 
         if ($editMode) {
-            $project = $this->getProject($arguments, $input->offsetGet('projectId'), $viewer);
+            $project = $this->getProject(arguments: $arguments, projectId: $input->offsetGet(offset: 'projectId'), viewer: $viewer);
 
             unset($arguments['projectId']);
         }
-        $this->notifyOnNewProjectInDistrict($arguments, $project);
+        $this->notifyOnNewProjectInDistrict(arguments: $arguments, project: $project);
 
-        $form = $this->formFactory->create(AlphaProjectFormType::class, $project);
+        $form = $this->formFactory->create(type: AlphaProjectFormType::class, data: $project);
 
         [$dataAuthors, $steps] = [$arguments['authors'], $arguments['steps']];
         unset($arguments['authors'], $arguments['steps']);
-        $form->submit($arguments);
+        $form->submit(submittedData: $arguments);
 
         if (!$editMode && $viewer->isOnlyProjectAdmin()) {
             // We force the project to restrict it's visibility when a project admin
             // create a new project, but this should only apply on creation
-            $project->setVisibility(ProjectVisibilityMode::VISIBILITY_ME);
+            $project->setVisibility(visibility: ProjectVisibilityMode::VISIBILITY_ME);
         }
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . (string) $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         try {
@@ -87,31 +87,31 @@ class ProjectPersister
             $this->em->flush();
         } catch (DriverException $e) {
             $this->logger->error(
-                __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
+                message: __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
             );
 
-            throw new BadRequestHttpException('Sorry, please retry.');
+            throw new BadRequestHttpException(message: 'Sorry, please retry.');
         }
 
-        $this->transformer->setProject($project);
+        $this->transformer->setProject(project: $project);
 
-        $form = $this->formFactory->create(ProjectAuthorsFormType::class, $project);
+        $form = $this->formFactory->create(type: ProjectAuthorsFormType::class, data: $project);
 
-        $form->submit(['authors' => $this->transformer->transformUsers($dataAuthors)], false);
+        $form->submit(submittedData: ['authors' => $this->transformer->transformUsers(usersGlobalId: $dataAuthors)], clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . (string) $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         try {
             $this->em->flush();
-            $this->stepPersister->persist($project, $steps, $viewer);
+            $this->stepPersister->persist(project: $project, steps: $steps, viewer: $viewer);
         } catch (DriverException $e) {
-            $this->logger->error(__METHOD__ . ' => ' . $e->getCode() . ' : ' . $e->getMessage());
+            $this->logger->error(message: __METHOD__ . ' => ' . $e->getCode() . ' : ' . $e->getMessage());
 
-            throw new BadRequestHttpException('Sorry, please retry.');
+            throw new BadRequestHttpException(message: 'Sorry, please retry.');
         }
 
         return $project;
@@ -119,26 +119,29 @@ class ProjectPersister
 
     private function getRestrictedViewerGroups($arguments)
     {
-        $arguments['restrictedViewerGroups'] = array_map(
-            fn ($groupGlobalId) => GlobalId::fromGlobalId($groupGlobalId)['id'],
-            $arguments['restrictedViewerGroups']
-        );
+        $mappedValues = [];
+
+        foreach ($arguments['restrictedViewerGroups'] as $key => $groupGlobalId) {
+            $mappedValues[$key] = GlobalId::fromGlobalId(globalId: $groupGlobalId)['id'];
+        }
+
+        $arguments['restrictedViewerGroups'] = $mappedValues;
 
         return $arguments;
     }
 
     private function getProject(array &$arguments, string $projectId, User $viewer): Project
     {
-        $projectId = GlobalId::fromGlobalId($projectId)['id'];
-        $project = $this->repository->find($projectId);
+        $projectId = GlobalId::fromGlobalId(globalId: $projectId)['id'];
+        $project = $this->repository->find(id: $projectId);
         if (!$project) {
-            throw new UserError(sprintf('Unknown project "%d"', $projectId));
+            throw new UserError(message: sprintf('Unknown project "%d"', $projectId));
         }
         if (
             ProjectVisibilityMode::VISIBILITY_ADMIN === $arguments['visibility']
             && $viewer->isOnlyProjectAdmin()
         ) {
-            throw new UserError('Access denied to this field.');
+            throw new UserError(message: 'Access denied to this field.');
         }
 
         return $project;
@@ -149,10 +152,13 @@ class ProjectPersister
         $previousDistricts = $project->getProjectDistrictPositionersIds();
 
         if (!empty($arguments['districts'])) {
-            $arguments['districts'] = array_map(
-                fn ($districtGlobalId) => GlobalId::fromGlobalId($districtGlobalId)['id'],
-                $arguments['districts']
-            );
+            $mappedValues = [];
+
+            foreach ($arguments['districts'] as $key => $districtGlobalId) {
+                $mappedValues[$key] = GlobalId::fromGlobalId(globalId: $districtGlobalId)['id'];
+            }
+
+            $arguments['districts'] = $mappedValues;
         }
 
         $newDistricts = array_diff($arguments['districts'], $previousDistricts);
@@ -160,9 +166,9 @@ class ProjectPersister
         if ($newDistricts) {
             foreach ($newDistricts as $id) {
                 $this->publisher->publish(
-                    CapcoAppBundleMessagesTypes::PROJECT_DISTRICT_NOTIFICATION,
-                    new Message(
-                        json_encode([
+                    messageType: CapcoAppBundleMessagesTypes::PROJECT_DISTRICT_NOTIFICATION,
+                    message: new Message(
+                        body: json_encode(value: [
                             'globalDistrict' => $id,
                             'projectId' => $project->getId(),
                         ])

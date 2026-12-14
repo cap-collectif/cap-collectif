@@ -26,16 +26,16 @@ final class UserIdentityResolversTest extends ResponseVisibilityWebTestCase
 {
     public function testTheGeneratedRegistrationLinkConfirmsItsAccount(): void
     {
-        $user = $this->account()->setConfirmationToken(str_repeat('a', 43));
+        $user = $this->account()->setConfirmationToken(confirmationToken: str_repeat(string: 'a', times: 43));
         $this->em->flush();
         $id = $user->getId();
-        $this->browser->request('GET', '/health-check');
-        $url = self::getContainer()->get(UserRegistrationConfirmationUrlResolver::class)($user);
-        $this->browser->request('GET', $url);
+        $this->browser->request(method: 'GET', uri: '/health-check');
+        $url = self::getContainer()->get(id: UserRegistrationConfirmationUrlResolver::class)($user);
+        $this->browser->request(method: 'GET', uri: $url);
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        self::assertTrue($this->reload($id)->isEmailConfirmed());
-        $this->assertViewer(true, $id);
-        self::assertNull(self::getContainer()->get(UserRegistrationConfirmationUrlResolver::class)($this->reload($id)));
+        self::assertTrue($this->reload(id: $id)->isEmailConfirmed());
+        $this->assertViewer(authenticated: true, userId: $id);
+        self::assertNull(self::getContainer()->get(id: UserRegistrationConfirmationUrlResolver::class)($this->reload(id: $id)));
     }
 
     /**
@@ -46,15 +46,21 @@ final class UserIdentityResolversTest extends ResponseVisibilityWebTestCase
     public function testResponsesExposeOnlyTheAnswersVisibleToTheViewer(string $viewer, array $expectedTitles): void
     {
         $author = $this->account();
-        $this->contribution('Proposal', $author);
+        $this->contribution(type: 'Proposal', author: $author);
         if ('author' === $viewer) {
-            $this->login($author->getEmail());
+            $this->login(email: $author->getEmail());
         } elseif ('other' === $viewer) {
-            $this->login($this->account()->getEmail());
+            $this->login(email: $this->account()->getEmail());
         }
         $this->em->clear();
-        $result = $this->graphql('query($id: ID!) { node(id: $id) { ... on User { responses { edges { node { question { title } } } } } } }', ['id' => GlobalId::toGlobalId('User', $author->getId())]);
-        $titles = array_map(static fn (array $edge): string => $edge['node']['question']['title'], $result['node']['responses']['edges']);
+        $result = $this->graphql(query: 'query($id: ID!) { node(id: $id) { ... on User { responses { edges { node { question { title } } } } } } }', variables: ['id' => GlobalId::toGlobalId(type: 'User', id: $author->getId())]);
+        $transform = static fn (array $edge): string => $edge['node']['question']['title'];
+
+        $titles = [];
+
+        foreach ($result['node']['responses']['edges'] as $key => $edge) {
+            $titles[$key] = $transform(edge: $edge);
+        }
         self::assertSame($expectedTitles, $titles);
     }
 
@@ -74,46 +80,46 @@ final class UserIdentityResolversTest extends ResponseVisibilityWebTestCase
         $other = $this->account();
         $id = $user->getId();
         $otherId = $other->getId();
-        $this->login($user->getEmail());
-        $user = $this->reload($id);
-        $url = self::getContainer()->get(UserDisableNotificationsUrlResolver::class)($user);
-        $this->browser->request('GET', $url);
-        self::assertSame('/profile/edit-profile?%23=notifications', $this->browser->getResponse()->headers->get('Location'));
-        self::assertFalse($this->reload($id)->getNotificationsConfiguration()->isOnProposalCommentMail());
-        self::assertTrue($this->reload($otherId)->getNotificationsConfiguration()->isOnProposalCommentMail());
+        $this->login(email: $user->getEmail());
+        $user = $this->reload(id: $id);
+        $url = self::getContainer()->get(id: UserDisableNotificationsUrlResolver::class)($user);
+        $this->browser->request(method: 'GET', uri: $url);
+        self::assertSame('/profile/edit-profile?%23=notifications', $this->browser->getResponse()->headers->get(key: 'Location'));
+        self::assertFalse($this->reload(id: $id)->getNotificationsConfiguration()->isOnProposalCommentMail());
+        self::assertTrue($this->reload(id: $otherId)->getNotificationsConfiguration()->isOnProposalCommentMail());
     }
 
     public function testTheArchiveLinkAuthenticatesItsAccountAndOpensTheExportSection(): void
     {
         $user = $this->account();
         $id = $user->getId();
-        $this->browser->request('GET', '/health-check');
-        $url = self::getContainer()->get(UserLoginAndShowDataUrlResolver::class)($user);
-        $this->browser->request('GET', $url);
-        self::assertSame('/profile/edit-profile?%23=export', $this->browser->getResponse()->headers->get('Location'));
-        $this->assertViewer(true, $id);
+        $this->browser->request(method: 'GET', uri: '/health-check');
+        $url = self::getContainer()->get(id: UserLoginAndShowDataUrlResolver::class)($user);
+        $this->browser->request(method: 'GET', uri: $url);
+        self::assertSame('/profile/edit-profile?%23=export', $this->browser->getResponse()->headers->get(key: 'Location'));
+        $this->assertViewer(authenticated: true, userId: $id);
     }
 
     public function testTheNotificationPreferencesLinkOpensTheEditableProfile(): void
     {
-        $this->login($this->account()->getEmail());
-        $this->setFeature('server_side_rendering', false);
-        $url = self::getContainer()->get(UserShowNotificationsPreferencesUrlResolver::class)();
-        parse_str((string) parse_url((string) $url, \PHP_URL_QUERY), $parameters);
+        $this->login(email: $this->account()->getEmail());
+        $this->setFeature(feature: 'server_side_rendering', enabled: false);
+        $url = self::getContainer()->get(id: UserShowNotificationsPreferencesUrlResolver::class)();
+        parse_str(string: (string) parse_url(url: (string) $url, component: \PHP_URL_QUERY), result: $parameters);
         self::assertSame('notifications', $parameters['#']);
-        $this->browser->request('GET', $url);
+        $this->browser->request(method: 'GET', uri: $url);
         self::assertSame(200, $this->browser->getResponse()->getStatusCode());
         self::assertStringContainsString('EditProfileApp', (string) $this->browser->getResponse()->getContent());
     }
 
     public function testThePasswordResetLinkOpensTheFormForItsResetToken(): void
     {
-        $user = $this->account()->setResetPasswordToken('reset-token-' . bin2hex(random_bytes(8)));
-        $user->setPasswordRequestedAt(new \DateTime());
+        $user = $this->account()->setResetPasswordToken(token: 'reset-token-' . bin2hex(string: random_bytes(length: 8)));
+        $user->setPasswordRequestedAt(passwordRequestedAt: new \DateTime());
         $this->em->flush();
-        $this->setFeature('server_side_rendering', false);
-        $url = self::getContainer()->get(UserResettingPasswordUrlResolver::class)($user);
-        $this->browser->request('GET', $url);
+        $this->setFeature(feature: 'server_side_rendering', enabled: false);
+        $url = self::getContainer()->get(id: UserResettingPasswordUrlResolver::class)($user);
+        $this->browser->request(method: 'GET', uri: $url);
         self::assertSame(200, $this->browser->getResponse()->getStatusCode());
         self::assertStringContainsString($user->getResetPasswordToken(), (string) $this->browser->getResponse()->getContent());
     }
@@ -133,20 +139,20 @@ final class UserIdentityResolversTest extends ResponseVisibilityWebTestCase
             ['Unrelated article', $author, '2020-01-02'],
             ['Another owners matching article', $otherAuthor, '2020-01-04'],
         ] as [$title, $owner, $date]) {
-            $post = (new Post())->setTitle($title)->setBody($title)->setOwner($owner)->setCreator($owner)->setIsPublished(true)->setPublishedAt(new \DateTime('2020-01-01'));
+            $post = (new Post())->setTitle(title: $title)->setBody(body: $title)->setOwner(owner: $owner)->setCreator(creator: $owner)->setIsPublished(isPublished: true)->setPublishedAt(publishedAt: new \DateTime(datetime: '2020-01-01'));
             $post->mergeNewTranslations();
             $this->em->persist($post);
             $this->em->flush();
-            $post->setUpdatedAt(new \DateTime($date));
+            $post->setUpdatedAt(updatedAt: new \DateTime(datetime: $date));
             $this->em->flush();
-            $this->indexForSearch(Post::class, $post->getId());
+            $this->indexForSearch(class: Post::class, id: $post->getId());
         }
         $this->em->clear();
 
-        $result = $this->graphql('query($id: ID!) { node(id: $id) { ... on User { posts' . $arguments . ' { totalCount pageInfo { hasNextPage } edges { node { title } } } } } }', ['id' => GlobalId::toGlobalId('User', $author->getId())]);
+        $result = $this->graphql(query: 'query($id: ID!) { node(id: $id) { ... on User { posts' . $arguments . ' { totalCount pageInfo { hasNextPage } edges { node { title } } } } } }', variables: ['id' => GlobalId::toGlobalId(type: 'User', id: $author->getId())]);
 
         self::assertSame($total, $result['node']['posts']['totalCount']);
-        self::assertSame($expectedTitles, array_column(array_column($result['node']['posts']['edges'], 'node'), 'title'));
+        self::assertSame($expectedTitles, array_column(array: array_column(array: $result['node']['posts']['edges'], column_key: 'node'), column_key: 'title'));
         self::assertSame($hasNextPage, $result['node']['posts']['pageInfo']['hasNextPage']);
     }
 

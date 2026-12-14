@@ -13,7 +13,7 @@ class ProjectAuthorsFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('authors', EntityType::class, [
+        $builder->add(child: 'authors', type: EntityType::class, options: [
             'class' => ProjectAuthor::class,
             'multiple' => true,
             'choice_label' => 'id',
@@ -22,6 +22,6 @@ class ProjectAuthorsFormType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults(['data_class' => Project::class, 'csrf_protection' => false]);
+        $resolver->setDefaults(defaults: ['data_class' => Project::class, 'csrf_protection' => false]);
     }
 }

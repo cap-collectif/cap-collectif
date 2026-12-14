@@ -27,13 +27,13 @@ class DeleteSSOConfigurationMutation implements MutationInterface
 
     public function __invoke(Arg $input): array
     {
-        $this->formatInput($input);
-        $ssoConfigurationId = GlobalId::fromGlobalId($input->offsetGet('id'))['id'];
+        $this->formatInput(input: $input);
+        $ssoConfigurationId = GlobalId::fromGlobalId(globalId: $input->offsetGet(offset: 'id'))['id'];
 
-        $ssoConfiguration = $this->repository->find($ssoConfigurationId);
+        $ssoConfiguration = $this->repository->find(id: $ssoConfigurationId);
 
         if (!$ssoConfiguration) {
-            $this->logger->error("Unknown SSO Configuration with id: {$ssoConfigurationId}");
+            $this->logger->error(message: "Unknown SSO Configuration with id: {$ssoConfigurationId}");
 
             return [
                 'userErrors' => [
@@ -47,9 +47,9 @@ class DeleteSSOConfigurationMutation implements MutationInterface
         $this->em->remove($ssoConfiguration);
         $this->em->flush();
         if ($ssoConfiguration instanceof Oauth2SSOConfiguration) {
-            $this->cache->deleteItem(OpenIDOptionsModifier::getCacheKey($this->env));
+            $this->cache->deleteItem(key: OpenIDOptionsModifier::getCacheKey(environment: $this->env));
         }
 
-        return ['deletedSsoConfigurationId' => $input->offsetGet('id'), 'userErrors' => []];
+        return ['deletedSsoConfigurationId' => $input->offsetGet(offset: 'id'), 'userErrors' => []];
     }
 }

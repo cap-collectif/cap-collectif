@@ -18,11 +18,11 @@ class GroupPendingInvitationsResolver implements QueryInterface
     public function __invoke(Group $group, Argument $args): ConnectionInterface
     {
         $paginator = new Paginator(
-            fn (int $offset, int $limit) => $this->userInviteRepository->getPendingInvitations($limit, $offset, $group)
+            fetcher: fn (int $offset, int $limit) => $this->userInviteRepository->getPendingInvitations(limit: $limit, offset: $offset, group: $group)
         );
 
         $totalCount = $group->getUserInvites()->count();
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

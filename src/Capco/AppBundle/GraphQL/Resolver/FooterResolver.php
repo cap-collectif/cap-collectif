@@ -23,9 +23,9 @@ class FooterResolver implements QueryInterface
         $socialNetworks = $this->footerSocialNetworksResolver->getFooterSocialNetworks();
         $links = $this->footerSocialNetworksResolver->getFooterLinks();
         $legals = $this->footerSocialNetworksResolver->getLegalsPages();
-        $cookiesPath = $this->router->generate('app_cookies');
-        $privacyPath = $this->router->generate('app_privacy');
-        $legalPath = $this->router->generate('app_legal');
+        $cookiesPath = $this->router->generate(name: 'app_cookies');
+        $privacyPath = $this->router->generate(name: 'app_privacy');
+        $legalPath = $this->router->generate(name: 'app_legal');
 
         return [
             'socialNetworks' => $socialNetworks,
@@ -34,8 +34,8 @@ class FooterResolver implements QueryInterface
             'cookiesPath' => $cookiesPath,
             'privacyPath' => $privacyPath,
             'legalPath' => $legalPath,
-            'title' => $this->siteParameterResolver->getValue('footer.text.title'),
-            'body' => $this->siteParameterResolver->getValue('footer.text.body'),
+            'title' => $this->siteParameterResolver->getValue(key: 'footer.text.title'),
+            'body' => $this->siteParameterResolver->getValue(key: 'footer.text.body'),
         ];
     }
 }

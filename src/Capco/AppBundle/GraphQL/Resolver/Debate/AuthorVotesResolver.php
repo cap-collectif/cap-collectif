@@ -18,22 +18,22 @@ class AuthorVotesResolver implements QueryInterface
     public function __invoke(User $author, ?Argument $args = null): ConnectionInterface
     {
         if (!$args) {
-            $args = new Argument(['first' => 0]);
+            $args = new Argument(rawArguments: ['first' => 0]);
         }
 
-        $paginator = new Paginator(function (int $offset, int $limit) use ($author) {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($author) {
             if (0 === $offset && 0 === $limit) {
                 return [];
             }
 
             return $this->repository
-                ->getPublishedByAuthor($author, $limit, $offset)
+                ->getPublishedByAuthor(author: $author, limit: $limit, offset: $offset)
                 ->getIterator()
                 ->getArrayCopy()
             ;
         });
-        $totalCount = $this->repository->countPublishedByAuthor($author);
+        $totalCount = $this->repository->countPublishedByAuthor(author: $author);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

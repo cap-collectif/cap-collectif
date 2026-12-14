@@ -20,14 +20,14 @@ class AnswerAdmin extends CapcoAdmin
     protected function configureFormFields(FormMapper $form): void
     {
         $form
-            ->add('title', null, [
+            ->add(name: 'title', type: null, options: [
                 'label' => 'global.title',
                 'required' => false,
             ])
-            ->add('author', null, [
+            ->add(name: 'author', type: null, options: [
                 'label' => 'global.author',
             ])
-            ->add('body', CKEditorType::class, [
+            ->add(name: 'body', type: CKEditorType::class, options: [
                 'label' => 'global.contenu',
                 'config_name' => 'admin_editor',
                 'required' => true,
@@ -37,6 +37,6 @@ class AnswerAdmin extends CapcoAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['create', 'edit', 'delete']);
+        $collection->clearExcept(routeList: ['create', 'edit', 'delete']);
     }
 }

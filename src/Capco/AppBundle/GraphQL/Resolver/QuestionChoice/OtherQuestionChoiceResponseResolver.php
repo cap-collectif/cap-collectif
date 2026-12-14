@@ -21,14 +21,14 @@ class OtherQuestionChoiceResponseResolver implements QueryInterface
 
     public function __invoke(MultipleChoiceQuestion $question, Arg $args, ?User $viewer = null, ?\ArrayObject $context = null): ConnectionInterface
     {
-        if (!$this->resultsAccess->canViewQuestionResults($question, $context)) {
+        if (!$this->resultsAccess->canViewQuestionResults(question: $question, context: $context)) {
             return ConnectionBuilder::empty();
         }
 
         $paginator = new ElasticsearchPaginator(
-            fn (?string $cursor, int $limit) => $this->responseSearch->getOtherReponsesByQuestion($question, $limit, $cursor)
+            fetcher: fn (?string $cursor, int $limit) => $this->responseSearch->getOtherReponsesByQuestion(question: $question, limit: $limit, cursor: $cursor)
         );
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 }

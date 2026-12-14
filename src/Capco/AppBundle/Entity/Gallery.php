@@ -173,7 +173,7 @@ class Gallery implements EntityInterface
         $this->galleryHasMedias = new ArrayCollection();
 
         foreach ($galleryHasMedias as $galleryHasMedia) {
-            $this->addGalleryHasMedia($galleryHasMedia);
+            $this->addGalleryHasMedia(galleryHasMedia: $galleryHasMedia);
         }
 
         return $this;
@@ -181,7 +181,7 @@ class Gallery implements EntityInterface
 
     public function removeGalleryHasMedia(GalleryHasMedia $galleryHasMedia): self
     {
-        $this->galleryHasMedias->removeElement($galleryHasMedia);
+        $this->galleryHasMedias->removeElement(element: $galleryHasMedia);
 
         return $this;
     }
@@ -196,6 +196,6 @@ class Gallery implements EntityInterface
             static fn (GalleryHasMedia $a, GalleryHasMedia $b): int => $a->getPosition() <=> $b->getPosition()
         );
 
-        $this->setGalleryHasMedias($iterator);
+        $this->setGalleryHasMedias(galleryHasMedias: $iterator);
     }
 }

@@ -17,6 +17,6 @@ class ProposalFormProposalsResolver implements QueryInterface
 
     public function __invoke(ProposalForm $form, Arg $args, $viewer, RequestStack $request): Promise
     {
-        return $this->dataLoader->load(compact('form', 'args', 'viewer', 'request'));
+        return $this->dataLoader->load(key: compact('form', 'args', 'viewer', 'request'));
     }
 }

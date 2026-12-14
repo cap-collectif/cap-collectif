@@ -17,18 +17,18 @@ final class Version20220329000000 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->addSql(
-            'ALTER TABLE emailing_campaign ADD project_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
+            sql: 'ALTER TABLE emailing_campaign ADD project_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
         );
         $this->addSql(
-            'ALTER TABLE emailing_campaign ADD CONSTRAINT FK_6016BF9B166D1F9C FOREIGN KEY (project_id) REFERENCES project (id)'
+            sql: 'ALTER TABLE emailing_campaign ADD CONSTRAINT FK_6016BF9B166D1F9C FOREIGN KEY (project_id) REFERENCES project (id)'
         );
-        $this->addSql('CREATE INDEX IDX_6016BF9B166D1F9C ON emailing_campaign (project_id)');
+        $this->addSql(sql: 'CREATE INDEX IDX_6016BF9B166D1F9C ON emailing_campaign (project_id)');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE emailing_campaign DROP FOREIGN KEY FK_6016BF9B166D1F9C');
-        $this->addSql('DROP INDEX IDX_6016BF9B166D1F9C ON emailing_campaign');
-        $this->addSql('ALTER TABLE emailing_campaign DROP project_id');
+        $this->addSql(sql: 'ALTER TABLE emailing_campaign DROP FOREIGN KEY FK_6016BF9B166D1F9C');
+        $this->addSql(sql: 'DROP INDEX IDX_6016BF9B166D1F9C ON emailing_campaign');
+        $this->addSql(sql: 'ALTER TABLE emailing_campaign DROP project_id');
     }
 }

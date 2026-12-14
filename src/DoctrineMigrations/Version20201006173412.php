@@ -21,13 +21,13 @@ final class Version20201006173412 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE analysis_configuration DROP FOREIGN KEY FK_A247F75D973720C1');
+        $this->addSql(sql: 'ALTER TABLE analysis_configuration DROP FOREIGN KEY FK_A247F75D973720C1');
         $this->addSql(
-            'ALTER TABLE analysis_configuration ADD CONSTRAINT FK_A247F75D973720C1 FOREIGN KEY (selection_step) REFERENCES step (id) ON DELETE SET NULL'
+            sql: 'ALTER TABLE analysis_configuration ADD CONSTRAINT FK_A247F75D973720C1 FOREIGN KEY (selection_step) REFERENCES step (id) ON DELETE SET NULL'
         );
     }
 
@@ -35,13 +35,13 @@ final class Version20201006173412 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE analysis_configuration DROP FOREIGN KEY FK_A247F75D973720C1');
+        $this->addSql(sql: 'ALTER TABLE analysis_configuration DROP FOREIGN KEY FK_A247F75D973720C1');
         $this->addSql(
-            'ALTER TABLE analysis_configuration ADD CONSTRAINT FK_A247F75D973720C1 FOREIGN KEY (selection_step) REFERENCES step (id)'
+            sql: 'ALTER TABLE analysis_configuration ADD CONSTRAINT FK_A247F75D973720C1 FOREIGN KEY (selection_step) REFERENCES step (id)'
         );
     }
 }

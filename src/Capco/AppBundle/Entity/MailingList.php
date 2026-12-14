@@ -85,7 +85,7 @@ class MailingList implements EntityInterface, Ownerable, CreatableInterface
 
     public function addMailingListUser(MailingListUser $mailingListUser): self
     {
-        if (!$this->mailingListUsers->contains($mailingListUser)) {
+        if (!$this->mailingListUsers->contains(element: $mailingListUser)) {
             $this->mailingListUsers->add($mailingListUser);
         }
 
@@ -94,7 +94,7 @@ class MailingList implements EntityInterface, Ownerable, CreatableInterface
 
     public function removeMailingListUser(MailingListUser $mailingListUser): self
     {
-        $this->mailingListUsers->removeElement($mailingListUser);
+        $this->mailingListUsers->removeElement(element: $mailingListUser);
 
         return $this;
     }
@@ -130,9 +130,9 @@ class MailingList implements EntityInterface, Ownerable, CreatableInterface
 
     public function addEmailingCampaign(EmailingCampaign $emailingCampaign): self
     {
-        if (!$this->emailingCampaigns->contains($emailingCampaign)) {
+        if (!$this->emailingCampaigns->contains(element: $emailingCampaign)) {
             $this->emailingCampaigns[] = $emailingCampaign;
-            $emailingCampaign->setMailingList($this);
+            $emailingCampaign->setMailingList(mailingList: $this);
         }
 
         return $this;
@@ -140,10 +140,10 @@ class MailingList implements EntityInterface, Ownerable, CreatableInterface
 
     public function removeEmailingCampaign(EmailingCampaign $emailingCampaign): self
     {
-        if ($this->emailingCampaigns->contains($emailingCampaign)) {
-            $this->emailingCampaigns->removeElement($emailingCampaign);
+        if ($this->emailingCampaigns->contains(element: $emailingCampaign)) {
+            $this->emailingCampaigns->removeElement(element: $emailingCampaign);
             if ($emailingCampaign->getMailingList() === $this) {
-                $emailingCampaign->setMailingList(null);
+                $emailingCampaign->setMailingList(mailingList: null);
             }
         }
 

@@ -37,9 +37,9 @@ class DeleteOrganizationMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $organizationId = $input->offsetGet('organizationId');
-        $organization = $this->globalIdResolver->resolve($organizationId, $viewer);
+        $this->formatInput(input: $input);
+        $organizationId = $input->offsetGet(offset: 'organizationId');
+        $organization = $this->globalIdResolver->resolve(uuidOrGlobalId: $organizationId, userOrAnon: $viewer);
         if (!$organization instanceof Organization) {
             return ['errorCode' => self::ORGANIZATION_NOT_FOUND];
         }
@@ -48,9 +48,9 @@ class DeleteOrganizationMutation implements MutationInterface
         }
 
         $organization->removeMembers();
-        $this->anonymize($organization);
-        $this->removePendingOrganizationsInvitations($organization);
-        $this->handleProjectsAfterOrganizationAnonymization($organization);
+        $this->anonymize(organization: $organization);
+        $this->removePendingOrganizationsInvitations(organization: $organization);
+        $this->handleProjectsAfterOrganizationAnonymization(organization: $organization);
         $this->em->flush();
 
         return ['deletedOrganization' => $organization];
@@ -58,9 +58,9 @@ class DeleteOrganizationMutation implements MutationInterface
 
     public function removePendingOrganizationsInvitations(Organization $organization): void
     {
-        $pendingOrganizationInvitations = $this->pendingOrganizationInvitationRepository->findBy(['organization' => $organization]);
+        $pendingOrganizationInvitations = $this->pendingOrganizationInvitationRepository->findBy(criteria: ['organization' => $organization]);
         foreach ($pendingOrganizationInvitations as $pendingOrganizationInvitation) {
-            $userInvite = $this->userInviteRepository->findOneBy(['token' => $pendingOrganizationInvitation->getToken()]);
+            $userInvite = $this->userInviteRepository->findOneBy(criteria: ['token' => $pendingOrganizationInvitation->getToken()]);
             if ($userInvite) {
                 $this->em->remove($userInvite);
             }
@@ -71,24 +71,24 @@ class DeleteOrganizationMutation implements MutationInterface
     private function anonymize(Organization $organization): void
     {
         $deletedOrganizationsCount = $this->organizationRepository->countDeletedOrganization();
-        $title = "{$this->translator->trans('deleted-organization')} {$deletedOrganizationsCount}";
-        $slug = strtolower($this->slugger->slug($title)->toString());
+        $title = "{$this->translator->trans(id: 'deleted-organization')} {$deletedOrganizationsCount}";
+        $slug = strtolower(string: $this->slugger->slug(string: $title)->toString());
 
         $organization
-            ->setTitle($title)
-            ->setBody('')
-            ->setSlug($slug)
-            ->setEmail('')
-            ->setDeletedAt(new \DateTime())
-            ->setLogo(null)
-            ->setBanner(null)
-            ->setOrganizationSocialNetworks(null)
+            ->setTitle(title: $title)
+            ->setBody(body: '')
+            ->setSlug(slug: $slug)
+            ->setEmail(email: '')
+            ->setDeletedAt(deletedAt: new \DateTime())
+            ->setLogo(logo: null)
+            ->setBanner(banner: null)
+            ->setOrganizationSocialNetworks(organizationSocialNetworks: null)
         ;
     }
 
     private function handleProjectsAfterOrganizationAnonymization(Organization $organization): void
     {
-        $projects = $this->projectRepository->findBy(['organizationOwner' => $organization]);
+        $projects = $this->projectRepository->findBy(criteria: ['organizationOwner' => $organization]);
 
         foreach ($projects as $project) {
             $project->setArchived(true);

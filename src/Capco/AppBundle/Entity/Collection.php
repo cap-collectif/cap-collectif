@@ -87,7 +87,7 @@ class Collection implements EntityInterface, \Stringable
     public function setName(string $name): self
     {
         $this->name = $name;
-        $this->setSlug($name);
+        $this->setSlug(slug: $name);
 
         return $this;
     }
@@ -111,7 +111,7 @@ class Collection implements EntityInterface, \Stringable
 
     public function setSlug(string $slug): self
     {
-        $this->slug = Slugify::create()->slugify($slug);
+        $this->slug = Slugify::create()->slugify(string: $slug);
 
         return $this;
     }
@@ -138,8 +138,8 @@ class Collection implements EntityInterface, \Stringable
      */
     public function prePersist(): void
     {
-        $this->setCreatedAt(new \DateTime());
-        $this->setUpdatedAt(new \DateTime());
+        $this->setCreatedAt(createdAt: new \DateTime());
+        $this->setUpdatedAt(updatedAt: new \DateTime());
     }
 
     /**
@@ -147,7 +147,7 @@ class Collection implements EntityInterface, \Stringable
      */
     public function preUpdate(): void
     {
-        $this->setUpdatedAt(new \DateTime());
+        $this->setUpdatedAt(updatedAt: new \DateTime());
     }
 
     public function setCreatedAt(\DateTime $createdAt): self

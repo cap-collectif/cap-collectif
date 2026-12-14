@@ -26,21 +26,21 @@ class ProcessingProposalCommand extends Command
 
     protected function configure()
     {
-        $this->setName('capco:process_proposals')
-            ->setDescription('A method to update a proposal\'s state')
+        $this->setName(name: 'capco:process_proposals')
+            ->setDescription(description: 'A method to update a proposal\'s state')
             ->addOption(
-                'time',
-                't',
-                InputOption::VALUE_OPTIONAL,
-                '/!\ Should be used for CI only /!\ .The relative time you want to change
+                name: 'time',
+                shortcut: 't',
+                mode: InputOption::VALUE_OPTIONAL,
+                description: '/!\ Should be used for CI only /!\ .The relative time you want to change
                  the proposal\'s. state'
             )
             ->addOption(
-                'message',
-                'm',
-                InputOption::VALUE_OPTIONAL,
-                'The message option is used to know if a message should be sent using RabbitMQ',
-                self::MESSAGE_YES
+                name: 'message',
+                shortcut: 'm',
+                mode: InputOption::VALUE_OPTIONAL,
+                description: 'The message option is used to know if a message should be sent using RabbitMQ',
+                default: self::MESSAGE_YES
             )
         ;
     }
@@ -48,26 +48,26 @@ class ProcessingProposalCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output)
     {
         $count = 0;
-        $time = $input->getOption('time');
-        $shouldSendMessage = $input->getOption('message');
+        $time = $input->getOption(name: 'time');
+        $shouldSendMessage = $input->getOption(name: 'message');
         $sendMessage = self::MESSAGE_YES === $shouldSendMessage;
-        $time = \DateTime::createFromFormat('Y-m-d H:i:s', $time ?: date('Y-m-d H:i:s'));
+        $time = \DateTime::createFromFormat(format: 'Y-m-d H:i:s', datetime: $time ?: date(format: 'Y-m-d H:i:s'));
 
         // We get all analysis configurations within a two hour interval before the given time.
         // AnalysisConfiguration exposes the application date of a proposal selection as "effectiveDate"
         /** @var AnalysisConfiguration[] $unprocessedAnalysisConfig */
         $unprocessedAnalysisConfig = $this->analysisConfigurationRepository->findNotProcessedAnalysisConfiguration(
-            $time
+            to: $time
         );
 
         foreach ($unprocessedAnalysisConfig as $analysisConfig) {
             $count += $this->analysisConfigurationManager->processAnalysisConfiguration(
-                $analysisConfig,
-                $sendMessage
+                config: $analysisConfig,
+                sendMessage: $sendMessage
             );
         }
 
-        $output->write("{$count} proposals have been processed.", true);
+        $output->write(messages: "{$count} proposals have been processed.", newline: true);
 
         return 0;
     }

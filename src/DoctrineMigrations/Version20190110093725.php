@@ -13,11 +13,11 @@ final class Version20190110093725 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->connection->delete('menu_item', ['link' => 'confidentialite']);
+        $this->connection->delete(table: 'menu_item', criteria: ['link' => 'confidentialite']);
     }
 
     public function down(Schema $schema): void {}

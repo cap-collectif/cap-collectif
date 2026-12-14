@@ -5,10 +5,7 @@ namespace Capco\Tests\Mutation;
 use Capco\AppBundle\Elasticsearch\Indexer;
 use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Entity\Proposal;
-use Capco\AppBundle\Entity\Questionnaire;
-use Capco\AppBundle\Entity\Reply;
 use Capco\AppBundle\Entity\Steps\CollectStep;
-use Capco\AppBundle\Entity\Steps\QuestionnaireStep;
 use Capco\AppBundle\GraphQL\Mutation\ProposalVoteAccountHandler;
 use Capco\AppBundle\GraphQL\Mutation\ValidateContributionMutation;
 use Capco\AppBundle\GraphQL\Resolver\GlobalIdResolver;
@@ -24,7 +21,6 @@ use Capco\AppBundle\Service\ProjectParticipantsTotalCountCacheHandler;
 use Capco\AppBundle\Service\ProposalVoteConfirmation;
 use Capco\AppBundle\Service\ReplyCounterIndexer;
 use Capco\AppBundle\Toggle\Manager;
-use Capco\UserBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Overblog\GraphQLBundle\Definition\Argument;
 use PHPUnit\Framework\TestCase;
@@ -51,15 +47,8 @@ class ValidateModeratedContributionMutationTest extends TestCase
 
     private ValidateContributionMutation $validateContributionMutation;
 
-    private User $viewer;
-
     private Participant $participant;
 
-    private Reply $reply;
-
-    private Questionnaire $questionnaire;
-
-    private QuestionnaireStep $questionnaireStep;
     private ProposalVoteAccountHandler $proposalVoteAccountHandler;
 
     private Indexer $indexer;
@@ -88,11 +77,7 @@ class ValidateModeratedContributionMutationTest extends TestCase
         $this->stepUrlResolver = $this->createMock(UrlResolver::class);
         $this->participantHelper = $this->createMock(ParticipantHelper::class);
         $this->replyCounterIndexer = $this->createMock(ReplyCounterIndexer::class);
-        $this->viewer = $this->createMock(User::class);
         $this->participant = $this->createMock(Participant::class);
-        $this->reply = $this->createMock(Reply::class);
-        $this->questionnaire = $this->createMock(Questionnaire::class);
-        $this->questionnaireStep = $this->createMock(QuestionnaireStep::class);
         $this->proposalVoteAccountHandler = $this->createMock(ProposalVoteAccountHandler::class);
         $this->indexer = $this->createMock(Indexer::class);
         $this->proposalSelectionVoteRepository = $this->createMock(ProposalSelectionVoteRepository::class);
@@ -103,23 +88,23 @@ class ValidateModeratedContributionMutationTest extends TestCase
         $this->collectStepRepository = $this->createMock(CollectStepRepository::class);
         $this->toggleManager = $this->createMock(Manager::class);
         $this->validateContributionMutation = new ValidateContributionMutation(
-            $em,
-            $this->globalIdResolver,
-            $this->participantIsMeetingRequirementsResolver,
-            $this->viewerIsMeetingRequirementsResolver,
-            $this->stepUrlResolver,
-            $this->participantHelper,
-            $this->replyCounterIndexer,
-            $this->proposalVoteAccountHandler,
-            $this->indexer,
-            $this->proposalSelectionVoteRepository,
-            $this->proposalCollectVoteRepository,
-            $this->projectParticipantsTotalCountCacheHandler,
-            $this->participantRepository,
-            $this->publisher,
-            $this->collectStepRepository,
-            $this->toggleManager,
-            $this->createMock(ProposalVoteConfirmation::class)
+            em: $em,
+            globalIdResolver: $this->globalIdResolver,
+            participantIsMeetingRequirementsResolver: $this->participantIsMeetingRequirementsResolver,
+            viewerIsMeetingRequirementsResolver: $this->viewerIsMeetingRequirementsResolver,
+            stepUrlResolver: $this->stepUrlResolver,
+            participantHelper: $this->participantHelper,
+            replyCounterIndexer: $this->replyCounterIndexer,
+            proposalVoteAccountHandler: $this->proposalVoteAccountHandler,
+            indexer: $this->indexer,
+            proposalSelectionVoteRepository: $this->proposalSelectionVoteRepository,
+            proposalCollectVoteRepository: $this->proposalCollectVoteRepository,
+            projectParticipantsTotalCountCacheHandler: $this->projectParticipantsTotalCountCacheHandler,
+            paritcipantRepository: $this->participantRepository,
+            publisher: $this->publisher,
+            collectStepRepository: $this->collectStepRepository,
+            toggleManager: $this->toggleManager,
+            proposalVoteConfirmation: $this->createMock(ProposalVoteConfirmation::class)
         );
     }
 

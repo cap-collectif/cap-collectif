@@ -24,19 +24,19 @@ class DeleteCustomDomainMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $siteSettings = $this->siteSettingsRepository->findSiteSetting();
         $capcoDomain = $siteSettings->getCapcoDomain();
 
         try {
-            $statusCode = $this->deployerClient->updateCurrentDomain($capcoDomain);
+            $statusCode = $this->deployerClient->updateCurrentDomain(customDomain: $capcoDomain);
         } catch (\Exception) {
             return ['siteSettings' => $siteSettings, 'errorCode' => self::ERROR_DEPLOYER_API];
         }
 
         if (201 === $statusCode) {
-            $siteSettings->setCustomDomain(null);
-            $siteSettings->setStatus(SiteSettingsStatus::IDLE);
+            $siteSettings->setCustomDomain(customDomain: null);
+            $siteSettings->setStatus(status: SiteSettingsStatus::IDLE);
             $this->em->flush();
 
             return ['siteSettings' => $siteSettings, 'errorCode' => null];

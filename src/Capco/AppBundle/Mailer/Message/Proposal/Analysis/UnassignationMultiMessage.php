@@ -13,7 +13,7 @@ class UnassignationMultiMessage extends AbstractExternalMessage
     public static function getMySubjectVars(array $proposals, array $params): array
     {
         return [
-            'count' => \count($proposals),
+            'count' => \count(value: $proposals),
         ];
     }
 

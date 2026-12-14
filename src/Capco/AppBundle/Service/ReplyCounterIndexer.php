@@ -16,22 +16,22 @@ class ReplyCounterIndexer
 
     public function syncIndex(Reply $reply): void
     {
-        if (!$this->canIndex($reply)) {
+        if (!$this->canIndex(reply: $reply)) {
             return;
         }
 
         $contributor = $reply->getContributor();
 
-        $this->indexer->index(Reply::class, $reply->getId());
+        $this->indexer->index(entityFQN: Reply::class, identifier: $reply->getId());
         $this->indexer->finishBulk();
 
         if ($contributor instanceof User) {
-            $this->indexer->index(User::class, $contributor->getId());
+            $this->indexer->index(entityFQN: User::class, identifier: $contributor->getId());
             $this->indexer->finishBulk();
         }
 
         if ($contributor instanceof Participant) {
-            $this->indexer->index(Participant::class, $contributor->getId());
+            $this->indexer->index(entityFQN: Participant::class, identifier: $contributor->getId());
             $this->indexer->finishBulk();
         }
     }

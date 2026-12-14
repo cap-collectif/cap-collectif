@@ -37,20 +37,20 @@ class ProposalNormalizer implements NormalizerInterface, SerializerAwareInterfac
     public function normalize($object, $format = null, array $context = [])
     {
         $groups
-            = isset($context['groups']) && \is_array($context['groups']) ? $context['groups'] : [];
-        $data = $this->normalizer->normalize($object, $format, $context);
+            = isset($context['groups']) && \is_array(value: $context['groups']) ? $context['groups'] : [];
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
 
-        if (\in_array('ElasticsearchNestedProposal', $groups)) {
+        if (\in_array(needle: 'ElasticsearchNestedProposal', haystack: $groups)) {
             return $data;
         }
 
         $data['progressStatus'] = $object->getGlobalProgressStatus();
-        $data = $this->countPointsAndVotes($object, $data);
+        $data = $this->countPointsAndVotes(proposal: $object, data: $data);
         foreach (
             $publicResponses = $this->proposalResponsesResolver->__invoke(
-                $object,
-                null,
-                new \ArrayObject(['disable_acl' => false])
+                proposal: $object,
+                viewer: null,
+                context: new \ArrayObject(array: ['disable_acl' => false])
             ) as $publicResponse
         ) {
             if (
@@ -58,7 +58,7 @@ class ProposalNormalizer implements NormalizerInterface, SerializerAwareInterfac
                 && ($publicResponseValue['id'] = $publicResponse->getId())
             ) {
                 $responseValue = $publicResponse->getValue();
-                if (!\is_array($responseValue)) {
+                if (!\is_array(value: $responseValue)) {
                     $publicResponseValue['textValue'] = $responseValue;
                 } else {
                     $publicResponseValue['objectValue'] = $responseValue;
@@ -68,14 +68,14 @@ class ProposalNormalizer implements NormalizerInterface, SerializerAwareInterfac
         }
 
         if ($object->isCommentable()) {
-            $args = new Argument([
+            $args = new Argument(rawArguments: [
                 'orderBy' => ['field' => 'PUBLISHED_AT', 'direction' => 'DESC'],
                 'first' => 0,
             ]);
             $commentsConnection = $this->commentableCommentsDataLoader->resolve(
-                $object,
-                $args,
-                null
+                commentable: $object,
+                args: $args,
+                viewer: null
             );
             $data['commentsCount'] = $commentsConnection->{'totalCountWithAnswers'};
         } else {
@@ -101,40 +101,40 @@ class ProposalNormalizer implements NormalizerInterface, SerializerAwareInterfac
         $totalPointsCount = 0;
 
         $selectionCount = $this->proposalSelectionVoteRepository->getCountsByProposalGroupedByStepsId(
-            $proposal
+            proposal: $proposal
         );
         $selectionSmsCount = $this->proposalSelectionVoteRepository->getCountsByProposalGroupedBySteps(
-            $proposal
+            proposal: $proposal
         );
         $collectCount = $this->proposalCollectVoteRepository->getCountsByProposalGroupedByStepsId(
-            $proposal
+            proposal: $proposal
         );
 
         foreach ([$selectionCount, $selectionSmsCount, $collectCount] as $votesCount) {
             [$stepCounter, $totalNumericVoteCount, $totalVoteCount] = $this->votesCount(
-                $votesCount['votesBySteps'],
-                $stepCounter,
-                $totalNumericVoteCount,
-                $totalVoteCount
+                votesCount: $votesCount['votesBySteps'],
+                stepCounter: $stepCounter,
+                totalNumericVoteCount: $totalNumericVoteCount,
+                totalVoteCount: $totalVoteCount
             );
         }
 
         foreach ([$selectionCount, $collectCount] as $pointsCount) {
             [$stepCounter, $totalNumericPointsCount, $totalPointsCount] = $this->pointsCount(
-                $pointsCount['pointsBySteps'],
-                $stepCounter,
-                $totalNumericPointsCount,
-                $totalPointsCount
+                countPoints: $pointsCount['pointsBySteps'],
+                stepCounter: $stepCounter,
+                totalNumericPointsCount: $totalNumericPointsCount,
+                totalPointsCount: $totalPointsCount
             );
         }
 
-        $paperVoteCounters = $this->proposalStepPaperVoteCounterRepository->findBy([
+        $paperVoteCounters = $this->proposalStepPaperVoteCounterRepository->findBy(criteria: [
             'proposal' => $proposal,
         ]);
         foreach ($paperVoteCounters as $paperVoteCounter) {
             $stepId = $paperVoteCounter->getStep()->getId();
             if (!isset($stepCounter[$stepId])) {
-                $stepCounter[$stepId] = self::emptyStepCounter($stepId);
+                $stepCounter[$stepId] = self::emptyStepCounter(stepId: $stepId);
             }
             $stepCounter[$stepId]['paperVotes'] += $paperVoteCounter->getTotalCount();
             $stepCounter[$stepId]['paperPoints'] += $paperVoteCounter->getTotalPointsCount();
@@ -147,7 +147,7 @@ class ProposalNormalizer implements NormalizerInterface, SerializerAwareInterfac
             $totalPointsCount += $paperVoteCounter->getTotalPointsCount();
         }
 
-        $data['countByStep'] = array_values($stepCounter);
+        $data['countByStep'] = array_values(array: $stepCounter);
         $data['numericVotesCount'] = $totalNumericVoteCount;
         $data['numericPointsCount'] = $totalNumericPointsCount;
         $data['paperVotesCount'] = $totalPaperVoteCount;
@@ -175,7 +175,7 @@ class ProposalNormalizer implements NormalizerInterface, SerializerAwareInterfac
     {
         foreach ($votesCount as $stepId => $value) {
             if (!isset($stepCounter[$stepId])) {
-                $stepCounter[$stepId] = self::emptyStepCounter($stepId);
+                $stepCounter[$stepId] = self::emptyStepCounter(stepId: $stepId);
             }
             $stepCounter[$stepId]['numericVotes'] += $value;
             $stepCounter[$stepId]['votes'] += $value;
@@ -190,7 +190,7 @@ class ProposalNormalizer implements NormalizerInterface, SerializerAwareInterfac
     {
         foreach ($countPoints as $stepId => $value) {
             if (!isset($stepCounter[$stepId])) {
-                $stepCounter[$stepId] = self::emptyStepCounter($stepId);
+                $stepCounter[$stepId] = self::emptyStepCounter(stepId: $stepId);
             }
             $stepCounter[$stepId]['numericPoints'] += $value;
             $stepCounter[$stepId]['points'] += $value;

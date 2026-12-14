@@ -45,7 +45,7 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
             $toggleManager,
             $logger,
             $captchaChecker,
-            new RequestGuesser(new RequestStack()),
+            new RequestGuesser(requestStack: new RequestStack()),
             $formFactory,
             $entityManager,
             $newsletterSubscriptionRepository,
@@ -62,8 +62,8 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
 
     public function it_should_have_newsletter_toggle_on(Manager $toggleManager, Arg $args)
     {
-        $toggleManager->isActive(Manager::newsletter)->willReturn(false);
-        $this->getMockedGraphQLArgumentFormatted($args);
+        $toggleManager->isActive(name: Manager::newsletter)->willReturn(false);
+        $this->getMockedGraphQLArgumentFormatted(argument: $args);
 
         $payload = $this->__invoke($args);
         $payload->shouldHaveCount(1);
@@ -82,31 +82,31 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         SendInBluePublisher $sendInBluePublisher,
         Arg $args
     ) {
-        $this->getMockedGraphQLArgumentFormatted($args);
-        $request = Request::create('', 'POST', [], [], [], ['REMOTE_ADDR' => '']);
+        $this->getMockedGraphQLArgumentFormatted(argument: $args);
+        $request = Request::create(uri: '', method: 'POST', parameters: [], cookies: [], files: [], server: ['REMOTE_ADDR' => '']);
 
         $this->beConstructedWithRequest(
-            $request,
-            $toggleManager,
-            $logger,
-            $captchaChecker,
-            $formFactory,
-            $entityManager,
-            $newsletterSubscriptionRepository,
-            $userRepository,
-            $rateLimiter,
-            $sendInBluePublisher
+            request: $request,
+            toggleManager: $toggleManager,
+            logger: $logger,
+            captchaChecker: $captchaChecker,
+            formFactory: $formFactory,
+            entityManager: $entityManager,
+            newsletterSubscriptionRepository: $newsletterSubscriptionRepository,
+            userRepository: $userRepository,
+            rateLimiter: $rateLimiter,
+            sendInBluePublisher: $sendInBluePublisher
         );
 
         $email = 'something@email.com';
 
-        $toggleManager->isActive(Manager::newsletter)->willReturn(true);
+        $toggleManager->isActive(name: Manager::newsletter)->willReturn(true);
         $toggleManager
-            ->hasOneActive([Manager::captcha, Manager::turnstile_captcha])
+            ->hasOneActive(names: [Manager::captcha, Manager::turnstile_captcha])
             ->willReturn(true)
         ;
         $captchaChecker
-            ->__invoke(Argument::type('string'), Argument::type('string'))
+            ->__invoke(captcha: Argument::type(type: 'string'), ip: Argument::type(type: 'string'))
             ->shouldNotBeCalled()
         ;
         $args->getArrayCopy()->willReturn(['email' => $email]);
@@ -128,32 +128,32 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         SendInBluePublisher $sendInBluePublisher,
         Arg $args
     ) {
-        $this->getMockedGraphQLArgumentFormatted($args);
-        $request = Request::create('', 'POST', [], [], [], ['REMOTE_ADDR' => '']);
+        $this->getMockedGraphQLArgumentFormatted(argument: $args);
+        $request = Request::create(uri: '', method: 'POST', parameters: [], cookies: [], files: [], server: ['REMOTE_ADDR' => '']);
 
         $this->beConstructedWithRequest(
-            $request,
-            $toggleManager,
-            $logger,
-            $captchaChecker,
-            $formFactory,
-            $entityManager,
-            $newsletterSubscriptionRepository,
-            $userRepository,
-            $rateLimiter,
-            $sendInBluePublisher
+            request: $request,
+            toggleManager: $toggleManager,
+            logger: $logger,
+            captchaChecker: $captchaChecker,
+            formFactory: $formFactory,
+            entityManager: $entityManager,
+            newsletterSubscriptionRepository: $newsletterSubscriptionRepository,
+            userRepository: $userRepository,
+            rateLimiter: $rateLimiter,
+            sendInBluePublisher: $sendInBluePublisher
         );
 
         $email = 'something@email.com';
         $captcha = 'whatever';
 
-        $toggleManager->isActive(Manager::newsletter)->willReturn(true);
+        $toggleManager->isActive(name: Manager::newsletter)->willReturn(true);
         $toggleManager
-            ->hasOneActive([Manager::captcha, Manager::turnstile_captcha])
+            ->hasOneActive(names: [Manager::captcha, Manager::turnstile_captcha])
             ->willReturn(true)
         ;
         $captchaChecker
-            ->__invoke($captcha, '')
+            ->__invoke(captcha: $captcha, ip: '')
             ->shouldBeCalled()
             ->willReturn(false)
         ;
@@ -177,19 +177,19 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         FormInterface $form,
         SendInBluePublisher $sendInBluePublisher
     ) {
-        $this->getMockedGraphQLArgumentFormatted($args);
+        $this->getMockedGraphQLArgumentFormatted(argument: $args);
         $email = $this->getEmailToSubscribe(
-            $toggleManager,
-            $logger,
-            $captchaChecker,
-            $formFactory,
-            $entityManager,
-            $newsletterSubscriptionRepository,
-            $userRepository,
-            $rateLimiter,
-            $args,
-            $form,
-            $sendInBluePublisher
+            toggleManager: $toggleManager,
+            logger: $logger,
+            captchaChecker: $captchaChecker,
+            formFactory: $formFactory,
+            entityManager: $entityManager,
+            newsletterSubscriptionRepository: $newsletterSubscriptionRepository,
+            userRepository: $userRepository,
+            rateLimiter: $rateLimiter,
+            args: $args,
+            form: $form,
+            sendInBluePublisher: $sendInBluePublisher
         );
 
         $this->__invoke($args);
@@ -209,45 +209,45 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         FormInterface $form,
         SendInBluePublisher $sendInBluePublisher
     ) {
-        $this->getMockedGraphQLArgumentFormatted($args);
-        $request = Request::create('', 'POST', [], [], [], ['REMOTE_ADDR' => '']);
+        $this->getMockedGraphQLArgumentFormatted(argument: $args);
+        $request = Request::create(uri: '', method: 'POST', parameters: [], cookies: [], files: [], server: ['REMOTE_ADDR' => '']);
 
         $this->beConstructedWithRequest(
-            $request,
-            $toggleManager,
-            $logger,
-            $captchaChecker,
-            $formFactory,
-            $entityManager,
-            $newsletterSubscriptionRepository,
-            $userRepository,
-            $rateLimiter,
-            $sendInBluePublisher
+            request: $request,
+            toggleManager: $toggleManager,
+            logger: $logger,
+            captchaChecker: $captchaChecker,
+            formFactory: $formFactory,
+            entityManager: $entityManager,
+            newsletterSubscriptionRepository: $newsletterSubscriptionRepository,
+            userRepository: $userRepository,
+            rateLimiter: $rateLimiter,
+            sendInBluePublisher: $sendInBluePublisher
         );
 
         $email = '';
 
-        $toggleManager->isActive(Manager::newsletter)->willReturn(true);
+        $toggleManager->isActive(name: Manager::newsletter)->willReturn(true);
         $toggleManager
-            ->hasOneActive([Manager::captcha, Manager::turnstile_captcha])
+            ->hasOneActive(names: [Manager::captcha, Manager::turnstile_captcha])
             ->willReturn(false)
         ;
         $args->getArrayCopy()->willReturn(['email' => $email]);
 
         $formFactory
             ->create(
-                NewsletterSubscriptionType::class,
-                Argument::type(NewsletterSubscription::class)
+                type: NewsletterSubscriptionType::class,
+                data: Argument::type(type: NewsletterSubscription::class)
             )
             ->shouldBeCalledOnce()
             ->willReturn($form)
         ;
-        $form->submit(['email' => $email], false)->shouldBeCalledOnce();
+        $form->submit(submittedData: ['email' => $email], clearMissing: false)->shouldBeCalledOnce();
         $form->isValid()->willReturn(false);
-        $form->getErrors(Argument::any(), Argument::any())->willReturn([]);
+        $form->getErrors(deep: Argument::any(), flatten: Argument::any())->willReturn([]);
         $form->all()->willReturn([]);
 
-        $this->shouldThrow(GraphQLException::class)->during('__invoke', [$args]);
+        $this->shouldThrow(GraphQLException::class)->during(method: '__invoke', arguments: [$args]);
     }
 
     public function it_should_subscribe_new_email(
@@ -264,23 +264,23 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         FormInterface $form,
         SendInBluePublisher $sendInBluePublisher
     ) {
-        $this->getMockedGraphQLArgumentFormatted($args);
+        $this->getMockedGraphQLArgumentFormatted(argument: $args);
         $email = $this->getEmailToSubscribe(
-            $toggleManager,
-            $logger,
-            $captchaChecker,
-            $formFactory,
-            $entityManager,
-            $newsletterSubscriptionRepository,
-            $userRepository,
-            $rateLimiter,
-            $args,
-            $form,
-            $sendInBluePublisher
+            toggleManager: $toggleManager,
+            logger: $logger,
+            captchaChecker: $captchaChecker,
+            formFactory: $formFactory,
+            entityManager: $entityManager,
+            newsletterSubscriptionRepository: $newsletterSubscriptionRepository,
+            userRepository: $userRepository,
+            rateLimiter: $rateLimiter,
+            args: $args,
+            form: $form,
+            sendInBluePublisher: $sendInBluePublisher
         );
 
         $sendInBluePublisher
-            ->pushToSendinblue(Argument::type('string'), Argument::type('array'))
+            ->pushToSendinblue(method: Argument::type(type: 'string'), args: Argument::type(type: 'array'))
             ->shouldBeCalledOnce()
         ;
 
@@ -302,32 +302,32 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         FormInterface $form,
         SendInBluePublisher $sendInBluePublisher
     ) {
-        $this->getMockedGraphQLArgumentFormatted($args);
+        $this->getMockedGraphQLArgumentFormatted(argument: $args);
         $email = $this->getEmailToSubscribe(
-            $toggleManager,
-            $logger,
-            $captchaChecker,
-            $formFactory,
-            $entityManager,
-            $newsletterSubscriptionRepository,
-            $userRepository,
-            $rateLimiter,
-            $args,
-            $form,
-            $sendInBluePublisher
+            toggleManager: $toggleManager,
+            logger: $logger,
+            captchaChecker: $captchaChecker,
+            formFactory: $formFactory,
+            entityManager: $entityManager,
+            newsletterSubscriptionRepository: $newsletterSubscriptionRepository,
+            userRepository: $userRepository,
+            rateLimiter: $rateLimiter,
+            args: $args,
+            form: $form,
+            sendInBluePublisher: $sendInBluePublisher
         );
 
         $newsletterSubscription = new NewsletterSubscription();
-        $newsletterSubscription->setEmail($email);
-        $newsletterSubscription->setIsEnabled(false);
+        $newsletterSubscription->setEmail(email: $email);
+        $newsletterSubscription->setIsEnabled(isEnabled: false);
         $newsletterSubscriptionRepository
-            ->findOneBy(Argument::type('array'))
+            ->findOneBy(criteria: Argument::type(type: 'array'))
             ->shouldBeCalledOnce()
             ->willReturn($newsletterSubscription)
         ;
 
         $sendInBluePublisher
-            ->pushToSendinblue(Argument::type('string'), Argument::type('array'))
+            ->pushToSendinblue(method: Argument::type(type: 'string'), args: Argument::type(type: 'array'))
             ->shouldBeCalledOnce()
         ;
 
@@ -349,33 +349,33 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         FormInterface $form,
         SendInBluePublisher $sendInBluePublisher
     ) {
-        $this->getMockedGraphQLArgumentFormatted($args);
+        $this->getMockedGraphQLArgumentFormatted(argument: $args);
         $email = $this->getEmailToSubscribe(
-            $toggleManager,
-            $logger,
-            $captchaChecker,
-            $formFactory,
-            $entityManager,
-            $newsletterSubscriptionRepository,
-            $userRepository,
-            $rateLimiter,
-            $args,
-            $form,
-            $sendInBluePublisher
+            toggleManager: $toggleManager,
+            logger: $logger,
+            captchaChecker: $captchaChecker,
+            formFactory: $formFactory,
+            entityManager: $entityManager,
+            newsletterSubscriptionRepository: $newsletterSubscriptionRepository,
+            userRepository: $userRepository,
+            rateLimiter: $rateLimiter,
+            args: $args,
+            form: $form,
+            sendInBluePublisher: $sendInBluePublisher
         );
 
         $user = new User();
-        $user->setEmail($email);
-        $user->setConsentExternalCommunication(false);
-        $user->getNotificationsConfiguration()->setUser($user);
+        $user->setEmail(email: $email);
+        $user->setConsentExternalCommunication(consentExternalCommunication: false);
+        $user->getNotificationsConfiguration()->setUser(user: $user);
         $userRepository
-            ->findOneBy(Argument::type('array'))
+            ->findOneBy(criteria: Argument::type(type: 'array'))
             ->shouldBeCalledOnce()
             ->willReturn($user)
         ;
 
         $sendInBluePublisher
-            ->pushToSendinblue(Argument::type('string'), Argument::type('array'))
+            ->pushToSendinblue(method: Argument::type(type: 'string'), args: Argument::type(type: 'array'))
             ->shouldBeCalledOnce()
         ;
 
@@ -396,25 +396,25 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         SendInBluePublisher $sendInBluePublisher,
         Arg $args
     ) {
-        $this->getMockedGraphQLArgumentFormatted($args);
-        $request = Request::create('', 'POST', [], [], [], ['REMOTE_ADDR' => '']);
+        $this->getMockedGraphQLArgumentFormatted(argument: $args);
+        $request = Request::create(uri: '', method: 'POST', parameters: [], cookies: [], files: [], server: ['REMOTE_ADDR' => '']);
 
         $this->beConstructedWithRequest(
-            $request,
-            $toggleManager,
-            $logger,
-            $captchaChecker,
-            $formFactory,
-            $entityManager,
-            $newsletterSubscriptionRepository,
-            $userRepository,
-            $rateLimiter,
-            $sendInBluePublisher
+            request: $request,
+            toggleManager: $toggleManager,
+            logger: $logger,
+            captchaChecker: $captchaChecker,
+            formFactory: $formFactory,
+            entityManager: $entityManager,
+            newsletterSubscriptionRepository: $newsletterSubscriptionRepository,
+            userRepository: $userRepository,
+            rateLimiter: $rateLimiter,
+            sendInBluePublisher: $sendInBluePublisher
         );
-        $toggleManager->isActive(Manager::newsletter)->willReturn(true);
+        $toggleManager->isActive(name: Manager::newsletter)->willReturn(true);
 
         $rateLimiter
-            ->canDoAction(Argument::type('string'), Argument::type('string'))
+            ->canDoAction(action: Argument::type(type: 'string'), identifier: Argument::type(type: 'string'))
             ->willReturn(false)
         ;
 
@@ -436,11 +436,11 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         SendInBluePublisher $sendInBluePublisher
     ): void {
         $requestStack = new RequestStack();
-        $requestStack->push($request);
+        $requestStack->push(request: $request);
 
-        $rateLimiter->setLimit(Argument::type('int'))->willReturn($rateLimiter);
+        $rateLimiter->setLimit(limit: Argument::type(type: 'int'))->willReturn($rateLimiter);
         $rateLimiter
-            ->canDoAction(Argument::type('string'), Argument::type('string'))
+            ->canDoAction(action: Argument::type(type: 'string'), identifier: Argument::type(type: 'string'))
             ->willReturn(true)
         ;
 
@@ -448,7 +448,7 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
             $toggleManager,
             $logger,
             $captchaChecker,
-            new RequestGuesser($requestStack),
+            new RequestGuesser(requestStack: $requestStack),
             $formFactory,
             $entityManager,
             $newsletterSubscriptionRepository,
@@ -471,42 +471,42 @@ class SubscribeNewsletterMutationSpec extends ObjectBehavior
         FormInterface $form,
         SendInBluePublisher $sendInBluePublisher
     ): string {
-        $request = Request::create('', 'POST', [], [], [], ['REMOTE_ADDR' => '']);
+        $request = Request::create(uri: '', method: 'POST', parameters: [], cookies: [], files: [], server: ['REMOTE_ADDR' => '']);
 
         $this->beConstructedWithRequest(
-            $request,
-            $toggleManager,
-            $logger,
-            $captchaChecker,
-            $formFactory,
-            $entityManager,
-            $newsletterSubscriptionRepository,
-            $userRepository,
-            $rateLimiter,
-            $sendInBluePublisher
+            request: $request,
+            toggleManager: $toggleManager,
+            logger: $logger,
+            captchaChecker: $captchaChecker,
+            formFactory: $formFactory,
+            entityManager: $entityManager,
+            newsletterSubscriptionRepository: $newsletterSubscriptionRepository,
+            userRepository: $userRepository,
+            rateLimiter: $rateLimiter,
+            sendInBluePublisher: $sendInBluePublisher
         );
 
         $email = 'something@email.com';
 
-        $toggleManager->isActive(Manager::newsletter)->willReturn(true);
+        $toggleManager->isActive(name: Manager::newsletter)->willReturn(true);
         $args->getArrayCopy()->willReturn(['email' => $email]);
         $toggleManager
-            ->hasOneActive([Manager::captcha, Manager::turnstile_captcha])
+            ->hasOneActive(names: [Manager::captcha, Manager::turnstile_captcha])
             ->willReturn(false)
         ;
         $captchaChecker
-            ->__invoke(Argument::type('string'), Argument::type('string'))
+            ->__invoke(captcha: Argument::type(type: 'string'), ip: Argument::type(type: 'string'))
             ->shouldNotBeCalled()
         ;
         $formFactory
             ->create(
-                NewsletterSubscriptionType::class,
-                Argument::type(NewsletterSubscription::class)
+                type: NewsletterSubscriptionType::class,
+                data: Argument::type(type: NewsletterSubscription::class)
             )
             ->shouldBeCalledOnce()
             ->willReturn($form)
         ;
-        $form->submit(['email' => $email], false)->shouldBeCalledOnce();
+        $form->submit(submittedData: ['email' => $email], clearMissing: false)->shouldBeCalledOnce();
         $form
             ->isValid()
             ->shouldBeCalledOnce()

@@ -41,7 +41,7 @@ class ProposalReconcillierTest extends TestCase
     protected function setUp(): void
     {
         $this->em = $this->createMock(EntityManagerInterface::class);
-        $this->proposalReconcillier = new ProposalReconcillier($this->em);
+        $this->proposalReconcillier = new ProposalReconcillier(em: $this->em);
 
         $this->participant = $this->createMock(Participant::class);
         $this->viewer = $this->createMock(User::class);
@@ -49,12 +49,12 @@ class ProposalReconcillierTest extends TestCase
         $proposalForm = $this->createMock(ProposalForm::class);
         $this->collectStep = $this->createMock(CollectStep::class);
 
-        $this->participant->method('getProposals')->willReturn(new ArrayCollection([$this->proposal]));
+        $this->participant->method('getProposals')->willReturn(new ArrayCollection(elements: [$this->proposal]));
         $this->proposal->method('getProposalForm')->willReturn($proposalForm);
         $proposalForm->method('getStep')->willReturn($this->collectStep);
         $this->collectStep->method('isClosed')->willReturn(false);
         $this->collectStep->method('getRequirements')->willReturnCallback(
-            fn () => new ArrayCollection($this->requirements)
+            fn () => new ArrayCollection(elements: $this->requirements)
         );
     }
 
@@ -107,9 +107,9 @@ class ProposalReconcillierTest extends TestCase
         $this->participant->method('isEmailConfirmed')->willReturn(true);
         $this->viewer->method('isEmailConfirmed')->willReturn(true);
 
-        $response = (new ValueResponse())->setParticipant($this->participant);
+        $response = (new ValueResponse())->setParticipant(participant: $this->participant);
         $this->proposal->method('getId')->willReturn('transferred-proposal-id');
-        $this->proposal->method('getResponses')->willReturn(new ArrayCollection([$response]));
+        $this->proposal->method('getResponses')->willReturn(new ArrayCollection(elements: [$response]));
         $this->proposal->expects($this->once())->method('setContributor')->with($this->viewer);
 
         self::assertSame(
@@ -130,11 +130,11 @@ class ProposalReconcillierTest extends TestCase
         $this->requirements = [$ssoRequirement];
 
         $targetParticipant = $this->createMock(Participant::class);
-        $response = (new ValueResponse())->setParticipant($this->participant);
-        $this->proposal->method('getResponses')->willReturn(new ArrayCollection([$response]));
+        $response = (new ValueResponse())->setParticipant(participant: $this->participant);
+        $this->proposal->method('getResponses')->willReturn(new ArrayCollection(elements: [$response]));
         $this->proposal->expects($this->once())->method('setContributor')->with($targetParticipant);
 
-        $this->proposalReconcillier->reconcile($this->participant, $targetParticipant);
+        $this->proposalReconcillier->reconcile(participant: $this->participant, contributorTarget: $targetParticipant);
 
         $this->assertSame($targetParticipant, $response->getParticipant());
         $this->assertNull($response->getUser());
@@ -155,7 +155,7 @@ class ProposalReconcillierTest extends TestCase
 
         $this->proposal->expects($this->once())->method('setContributor')->with($this->viewer);
 
-        $this->proposalReconcillier->reconcile($this->participant, $this->viewer);
+        $this->proposalReconcillier->reconcile(participant: $this->participant, contributorTarget: $this->viewer);
     }
 
     private function disableCompletionStatusFilter(): void

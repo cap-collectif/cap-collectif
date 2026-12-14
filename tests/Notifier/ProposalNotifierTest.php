@@ -223,7 +223,7 @@ class ProposalNotifierTest extends TestCase
 
         $proposal = $this->createMock(Proposal::class);
         $proposal->method('getProposalForm')->willReturn($proposalForm);
-        $proposal->method('getDeletedAt')->willReturn(new \DateTimeImmutable('2026-07-23 10:00:00'));
+        $proposal->method('getDeletedAt')->willReturn(new \DateTimeImmutable(datetime: '2026-07-23 10:00:00'));
         $proposal->method('getAnalysts')->willReturn(new ArrayCollection());
 
         $mailer = $this->createMock(MailerService::class);

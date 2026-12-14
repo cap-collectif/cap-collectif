@@ -27,29 +27,29 @@ class ParticipantRepliesResolver implements QueryInterface
 
     public function __invoke(Participant $participant, ?User $viewer, ?Argument $args = null, ?\ArrayObject $context = null): ConnectionInterface|Promise
     {
-        $args ??= new Argument(['first' => 0]);
-        $this->protectArguments($args);
+        $args ??= new Argument(rawArguments: ['first' => 0]);
+        $this->protectArguments(args: $args);
 
-        $query = $this->replyRepository->createQueryBuilder('reply')
-            ->andWhere('reply.participant = :contributor')->setParameter('contributor', $participant)
+        $query = $this->replyRepository->createQueryBuilder(alias: 'reply')
+            ->andWhere('reply.participant = :contributor')->setParameter(key: 'contributor', value: $participant)
         ;
-        $this->resultsAccess->restrictReplyQuery($query, 'reply', $viewer, $context);
+        $this->resultsAccess->restrictReplyQuery(query: $query, alias: 'reply', viewer: $viewer, context: $context);
         $filters = $this->entityManager->getFilters();
-        $wasEnabled = $filters->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME);
+        $wasEnabled = $filters->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME);
         if ($wasEnabled) {
-            $filters->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+            $filters->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
 
         try {
-            $totalCount = (int) (clone $query)->select('COUNT(reply.id)')->getQuery()->getSingleScalarResult();
-            $paginator = new Paginator(fn (int $offset, int $limit) => (clone $query)
-                ->orderBy('reply.createdAt', 'DESC')->addOrderBy('reply.id', 'ASC')
-                ->setFirstResult($offset)->setMaxResults($limit)->getQuery()->getResult());
+            $totalCount = (int) (clone $query)->select(select: 'COUNT(reply.id)')->getQuery()->getSingleScalarResult();
+            $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => (clone $query)
+                ->orderBy(sort: 'reply.createdAt', order: 'DESC')->addOrderBy(sort: 'reply.id', order: 'ASC')
+                ->setFirstResult(firstResult: $offset)->setMaxResults(maxResults: $limit)->getQuery()->getResult());
 
-            return $paginator->auto($args, $totalCount);
+            return $paginator->auto(args: $args, total: $totalCount);
         } finally {
             if ($wasEnabled) {
-                $filters->enable(ContributionCompletionStatusFilter::FILTER_NAME);
+                $filters->enable(name: ContributionCompletionStatusFilter::FILTER_NAME);
             }
         }
     }

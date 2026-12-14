@@ -27,43 +27,43 @@ final class RegisterMutationTest extends IdentityWebTestCase
     {
         $email = $this->uniqueEmail();
         $creator = $this->account();
-        $organization = (new Organization())->setTitle('Registration organization')->setBody('Organization')->setEmail($this->uniqueEmail());
-        $invitation = (new PendingOrganizationInvitation())->setEmail($email)->setOrganization($organization)->setCreator($creator)->setRole('user')->setToken(bin2hex(random_bytes(16)))->setExpiresAt(new \DateTime('2100-01-01'));
+        $organization = (new Organization())->setTitle(title: 'Registration organization')->setBody(body: 'Organization')->setEmail(email: $this->uniqueEmail());
+        $invitation = (new PendingOrganizationInvitation())->setEmail(email: $email)->setOrganization(organization: $organization)->setCreator(creator: $creator)->setRole(role: 'user')->setToken(token: bin2hex(string: random_bytes(length: 16)))->setExpiresAt(expiresAt: new \DateTime(datetime: '2100-01-01'));
         $this->em->persist($organization);
         $this->em->persist($invitation);
         $this->em->flush();
         $invitationId = $invitation->getId();
         $organizationId = $organization->getId();
-        $result = $this->register($email, $invitation->getToken());
+        $result = $this->register(email: $email, invitationToken: $invitation->getToken());
         self::assertNull($result['errorsCode']);
         $this->em->clear();
-        $user = $this->em->getRepository(User::class)->findOneBy(['email' => $email]);
+        $user = $this->em->getRepository(User::class)->findOneBy(criteria: ['email' => $email]);
         self::assertInstanceOf(User::class, $user);
-        self::assertTrue(password_verify(self::PASSWORD, (string) $user->getPassword()));
-        $member = $this->em->getRepository(OrganizationMember::class)->findOneBy(['user' => $user, 'organization' => $organizationId]);
+        self::assertTrue(password_verify(password: self::PASSWORD, hash: (string) $user->getPassword()));
+        $member = $this->em->getRepository(OrganizationMember::class)->findOneBy(criteria: ['user' => $user, 'organization' => $organizationId]);
         self::assertInstanceOf(OrganizationMember::class, $member);
         self::assertSame('user', $member->getRole());
-        self::assertNull($this->em->find(PendingOrganizationInvitation::class, $invitationId));
+        self::assertNull($this->em->find(className: PendingOrganizationInvitation::class, id: $invitationId));
     }
 
     public function testRegistrationRateLimitRefusesFourthRequestWithoutCreatingAccount(): void
     {
-        $ip = '198.18.' . random_int(0, 255) . '.' . random_int(1, 254);
-        $this->browser->setServerParameter('REMOTE_ADDR', $ip);
-        $this->useProviderEnvironment(RateLimiter::class);
-        $cache = self::getContainer()->get(RedisCache::class);
+        $ip = '198.18.' . random_int(min: 0, max: 255) . '.' . random_int(min: 1, max: 254);
+        $this->browser->setServerParameter(key: 'REMOTE_ADDR', value: $ip);
+        $this->useProviderEnvironment(service: RateLimiter::class);
+        $cache = self::getContainer()->get(id: RedisCache::class);
         $key = 'rateLimiterCacheKey-RegisterMutation-' . $ip;
 
         try {
             for ($attempt = 0; $attempt < 3; ++$attempt) {
-                self::assertNull($this->register($this->uniqueEmail())['errorsCode']);
+                self::assertNull($this->register(email: $this->uniqueEmail())['errorsCode']);
             }
             $email = $this->uniqueEmail();
-            $refused = $this->register($email);
+            $refused = $this->register(email: $email);
             self::assertSame(['RATE_LIMIT_REACHED'], $refused['errorsCode']);
             self::assertNull($refused['user']);
             $this->em->clear();
-            self::assertNull($this->em->getRepository(User::class)->findOneBy(['email' => $email]));
+            self::assertNull($this->em->getRepository(User::class)->findOneBy(criteria: ['email' => $email]));
         } finally {
             $cache->deleteItem($key);
         }

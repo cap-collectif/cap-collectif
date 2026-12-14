@@ -21,19 +21,19 @@ final class Version20210514142903 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE project ADD owner_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
+            sql: 'ALTER TABLE project ADD owner_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
         );
         $this->addSql(
-            'ALTER TABLE project ADD CONSTRAINT FK_2FB3D0EE7E3C61F9 FOREIGN KEY (owner_id) REFERENCES fos_user (id)'
+            sql: 'ALTER TABLE project ADD CONSTRAINT FK_2FB3D0EE7E3C61F9 FOREIGN KEY (owner_id) REFERENCES fos_user (id)'
         );
-        $this->addSql('CREATE INDEX IDX_2FB3D0EE7E3C61F9 ON project (owner_id)');
+        $this->addSql(sql: 'CREATE INDEX IDX_2FB3D0EE7E3C61F9 ON project (owner_id)');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE project DROP FOREIGN KEY FK_2FB3D0EE7E3C61F9');
-        $this->addSql('DROP INDEX IDX_2FB3D0EE7E3C61F9 ON project');
-        $this->addSql('ALTER TABLE project DROP owner_id');
+        $this->addSql(sql: 'ALTER TABLE project DROP FOREIGN KEY FK_2FB3D0EE7E3C61F9');
+        $this->addSql(sql: 'DROP INDEX IDX_2FB3D0EE7E3C61F9 ON project');
+        $this->addSql(sql: 'ALTER TABLE project DROP owner_id');
     }
 }

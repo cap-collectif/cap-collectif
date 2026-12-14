@@ -34,17 +34,17 @@ final class MenuItemUrlTest extends TestCase
     public function testTwigMenuPreservesUrlComponents(string $link, string $expected): void
     {
         $request = new Request();
-        $request->setLocale('fr-FR');
-        $item = (new MenuItem())->setLink($link);
+        $request->setLocale(locale: 'fr-FR');
+        $item = (new MenuItem())->setLink(link: $link);
         $resolver = new MenuItemResolver(
-            $this->createStub(MenuItemRepository::class),
-            $this->createStub(Manager::class),
-            new MenuItemUrlGenerator($this->createRouter(), Validation::createValidator()),
-            $this->createStub(RedisCache::class),
-            new RequestStack()
+            repository: $this->createStub(MenuItemRepository::class),
+            toggleManager: $this->createStub(Manager::class),
+            urlGenerator: new MenuItemUrlGenerator(router: $this->createRouter(), validator: Validation::createValidator()),
+            cache: $this->createStub(RedisCache::class),
+            requestStack: new RequestStack()
         );
 
-        self::assertSame($expected, $resolver->getMenuUrl($item, $request));
+        self::assertSame($expected, $resolver->getMenuUrl(item: $item, request: $request));
     }
 
     /**
@@ -53,18 +53,18 @@ final class MenuItemUrlTest extends TestCase
     public function testGraphQLMenuPreservesUrlComponents(string $link, string $expected): void
     {
         $request = new Request();
-        $request->setLocale('fr-FR');
+        $request->setLocale(locale: 'fr-FR');
         $requestStack = new RequestStack();
-        $requestStack->push($request);
+        $requestStack->push(request: $request);
         $localeResolver = $this->createStub(GraphQLLocaleResolver::class);
         $localeResolver->method('resolveFromRequest')->willReturn('fr-FR');
-        $item = (new MenuItem())->setLink($link);
+        $item = (new MenuItem())->setLink(link: $link);
         $resolver = new MenuItemLinkResolver(
-            new MenuItemUrlGenerator($this->createRouter(), Validation::createValidator()),
-            $localeResolver
+            urlGenerator: new MenuItemUrlGenerator(router: $this->createRouter(), validator: Validation::createValidator()),
+            localeResolver: $localeResolver
         );
 
-        self::assertSame($expected, $resolver($item, $requestStack));
+        self::assertSame($expected, $resolver(item: $item, requestStack: $requestStack));
     }
 
     /**
@@ -92,12 +92,12 @@ final class MenuItemUrlTest extends TestCase
     private function createRouter(): RouterInterface
     {
         $routes = new RouteCollection();
-        $routes->add('app_homepage', new Route('/', ['_locale' => 'fr-FR']));
-        $routes->add('app_project', new Route('/projects', ['_locale' => 'fr-FR']));
-        $routes->add('capco_app_cms', new Route('/{url}', [], ['url' => '.*']));
+        $routes->add(name: 'app_homepage', route: new Route(path: '/', defaults: ['_locale' => 'fr-FR']));
+        $routes->add(name: 'app_project', route: new Route(path: '/projects', defaults: ['_locale' => 'fr-FR']));
+        $routes->add(name: 'capco_app_cms', route: new Route(path: '/{url}', defaults: [], requirements: ['url' => '.*']));
         $context = new RequestContext();
-        $matcher = new UrlMatcher($routes, $context);
-        $generator = new UrlGenerator($routes, $context);
+        $matcher = new UrlMatcher(routes: $routes, context: $context);
+        $generator = new UrlGenerator(routes: $routes, context: $context);
         $router = $this->createStub(RouterInterface::class);
         $router->method('match')->willReturnCallback($matcher->match(...));
         $router->method('generate')->willReturnCallback($generator->generate(...));

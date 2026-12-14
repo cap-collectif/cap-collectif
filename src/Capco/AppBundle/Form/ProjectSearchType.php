@@ -24,46 +24,46 @@ class ProjectSearchType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('term', SearchType::class, [
+            ->add(child: 'term', type: SearchType::class, options: [
                 'required' => false,
             ])
-            ->add('orderBy', ChoiceType::class, [
+            ->add(child: 'orderBy', type: ChoiceType::class, options: [
                 'required' => false,
                 'choices' => Project::$sortOrderLabels,
                 'placeholder' => false,
             ])
         ;
 
-        $builder->add('type', EntityType::class, [
+        $builder->add(child: 'type', type: EntityType::class, options: [
             'required' => false,
             'class' => ProjectType::class,
             'choice_value' => 'slug',
         ]);
 
-        if ($this->toggleManager->isActive('themes')) {
-            $builder->add('theme', EntityType::class, [
+        if ($this->toggleManager->isActive(name: 'themes')) {
+            $builder->add(child: 'theme', type: EntityType::class, options: [
                 'required' => false,
                 'class' => 'CapcoAppBundle:Theme',
                 'choice_value' => 'slug',
                 'query_builder' => fn (ThemeRepository $tr) => $tr
-                    ->createQueryBuilder('t')
-                    ->where('t.isEnabled = :enabled')
-                    ->setParameter('enabled', true),
+                    ->createQueryBuilder(alias: 't')
+                    ->where(predicates: 't.isEnabled = :enabled')
+                    ->setParameter(key: 'enabled', value: true),
                 'placeholder' => 'global.select_themes',
             ]);
         }
 
-        $builder->add('page', IntegerType::class, ['required' => false]);
-        $builder->add('archived', TextType::class, ['required' => false]);
+        $builder->add(child: 'page', type: IntegerType::class, options: ['required' => false]);
+        $builder->add(child: 'archived', type: TextType::class, options: ['required' => false]);
 
-        if ($this->toggleManager->isActive('project_form')) {
-            $builder->add('limit', IntegerType::class, ['required' => false]);
+        if ($this->toggleManager->isActive(name: 'project_form')) {
+            $builder->add(child: 'limit', type: IntegerType::class, options: ['required' => false]);
         }
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
         ]);
     }

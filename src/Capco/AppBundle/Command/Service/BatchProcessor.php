@@ -36,22 +36,22 @@ class BatchProcessor
 
         do {
             $queryBuilder = $this->entityManager->createQueryBuilder()
-                ->select($alias)
-                ->from($entityClass, $alias)
+                ->select(select: $alias)
+                ->from(from: $entityClass, alias: $alias)
             ;
 
             if (isset($conditionJoin, $aliasJoin)) {
-                $queryBuilder->leftJoin($conditionJoin, $aliasJoin);
+                $queryBuilder->leftJoin(join: $conditionJoin, alias: $aliasJoin);
             }
 
             $queryBuilder
-                ->where($condition)
-                ->setFirstResult($offset)
-                ->setMaxResults($batchSize)
+                ->where(predicates: $condition)
+                ->setFirstResult(firstResult: $offset)
+                ->setMaxResults(maxResults: $batchSize)
             ;
 
             foreach ($parameters as $key => $value) {
-                $queryBuilder->setParameter($key, $value);
+                $queryBuilder->setParameter(key: $key, value: $value);
             }
 
             $iterableResult = $queryBuilder->getQuery()->toIterable();

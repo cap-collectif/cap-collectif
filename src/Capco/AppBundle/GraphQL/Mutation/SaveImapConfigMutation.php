@@ -43,11 +43,11 @@ class SaveImapConfigMutation implements MutationInterface
      */
     public function __invoke(string $serverUrl, string $folder, string $email, string $password, string $stepId, ?string $id): array
     {
-        if (!$this->isEmailAvailable($email, $stepId)) {
+        if (!$this->isEmailAvailable(email: $email, stepId: $stepId)) {
             return ['errorCode' => self::EMAIL_ALREADY_USED];
         }
 
-        $config = $id ? $this->collectStepImapServerConfigRepository->find($id) : new CollectStepImapServerConfig();
+        $config = $id ? $this->collectStepImapServerConfigRepository->find(id: $id) : new CollectStepImapServerConfig();
 
         // when editing we do not query the password in the UI, instead we replace it with ****
         // so when we test the connection in edit mode and the user did not modify their password we need to replace it with the existing password
@@ -55,10 +55,10 @@ class SaveImapConfigMutation implements MutationInterface
             $password = $config->getPassword();
         }
 
-        $client = new ImapClient($serverUrl, $email, $password);
+        $client = new ImapClient(serverUrl: $serverUrl, login: $email, password: $password);
 
         try {
-            $client->testConnection($folder);
+            $client->testConnection(folderPath: $folder);
         } catch (FolderNotFoundException) {
             return ['errorCode' => self::FOLDER_NOT_FOUND];
         } catch (AuthenticationFailedException) {
@@ -67,18 +67,18 @@ class SaveImapConfigMutation implements MutationInterface
             return ['errorCode' => self::CONNECTION_TO_SERVER_FAILED];
         }
 
-        $form = $this->formFactory->create(CollectStepImapServerConfigType::class, $config);
+        $form = $this->formFactory->create(type: CollectStepImapServerConfigType::class, data: $config);
 
-        $form->submit([
+        $form->submit(submittedData: [
             'collectStep' => $stepId,
             'email' => $email,
             'folder' => $folder,
             'password' => $password,
             'serverUrl' => $serverUrl,
-        ], false);
+        ], clearMissing: false);
 
         if (!$form->isValid()) {
-            throw new UserError('form not valid');
+            throw new UserError(message: 'form not valid');
         }
 
         $step = $config->getCollectStep();
@@ -92,10 +92,10 @@ class SaveImapConfigMutation implements MutationInterface
 
     public function isGranted(string $stepId, User $user): bool
     {
-        $step = $this->globalIdResolver->resolve($stepId, $user);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $user);
 
         if (!$step instanceof CollectStep) {
-            throw new \Exception('Step must be instance of CollectStep or is not accessible for given user.');
+            throw new \Exception(message: 'Step must be instance of CollectStep or is not accessible for given user.');
         }
 
         return $this->authorizationChecker->isGranted(ProjectVoter::EDIT, $step->getProject());
@@ -103,16 +103,16 @@ class SaveImapConfigMutation implements MutationInterface
 
     private function isEmailAvailable(string $email, string $stepId): bool
     {
-        $config = $this->collectStepImapServerConfigRepository->findOneBy(['email' => $email]);
+        $config = $this->collectStepImapServerConfigRepository->findOneBy(criteria: ['email' => $email]);
 
         if (!$config) {
             return true;
         }
 
-        $step = $this->globalIdResolver->resolve($stepId);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId);
 
         if (!$step instanceof CollectStep) {
-            throw new \Exception('Step must be instance of CollectStep');
+            throw new \Exception(message: 'Step must be instance of CollectStep');
         }
 
         return $step === $config->getCollectStep();

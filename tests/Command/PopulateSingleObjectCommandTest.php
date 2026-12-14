@@ -56,23 +56,23 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
     protected function setUp(): void
     {
         self::bootKernel();
-        $indexer = self::getContainer()->get(Indexer::class);
+        $indexer = self::getContainer()->get(id: Indexer::class);
         self::assertInstanceOf(Indexer::class, $indexer);
         $this->indexer = $indexer;
         $this->originalIndex = $this->indexer->getIndex();
-        $this->isolatedIndex = $this->originalIndex->getClient()->getIndex('test_single_object_' . bin2hex(random_bytes(8)));
-        $this->isolatedIndex->create(['settings' => ['refresh_interval' => '-1']]);
-        $this->indexer->setIndex($this->isolatedIndex);
+        $this->isolatedIndex = $this->originalIndex->getClient()->getIndex(name: 'test_single_object_' . bin2hex(string: random_bytes(length: 8)));
+        $this->isolatedIndex->create(args: ['settings' => ['refresh_interval' => '-1']]);
+        $this->indexer->setIndex(index: $this->isolatedIndex);
 
-        $application = new Application(self::$kernel);
-        $this->commandTester = new CommandTester($application->find('capco:es:populate'));
+        $application = new Application(kernel: self::$kernel);
+        $this->commandTester = new CommandTester(command: $application->find(name: 'capco:es:populate'));
     }
 
     protected function tearDown(): void
     {
         try {
             if ($this->indexer && $this->originalIndex) {
-                $this->indexer->setIndex($this->originalIndex);
+                $this->indexer->setIndex(index: $this->originalIndex);
             }
             if ($this->isolatedIndex && $this->isolatedIndex->exists()) {
                 $this->isolatedIndex->delete();
@@ -92,7 +92,7 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
      */
     public function testIndexesOnlyTheRequestedProposalAndRefreshesItImmediately(bool $useGlobalId): void
     {
-        $proposals = self::getContainer()->get('doctrine')->getRepository(Proposal::class)->findBy([], ['id' => 'ASC']);
+        $proposals = self::getContainer()->get(id: 'doctrine')->getRepository(Proposal::class)->findBy([], ['id' => 'ASC']);
         $proposal = null;
         foreach ($proposals as $candidate) {
             if ($candidate->isIndexable()) {
@@ -102,19 +102,19 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
             }
         }
         self::assertNotNull($proposal, 'The test fixtures must contain an indexable proposal.');
-        $this->isolatedIndex->addDocuments([
-            new Document('proposal:' . $proposal->getId(), ['proposalTitle' => 'Outdated title']),
-            new Document('proposal:untouched', ['title' => 'Untouched proposal']),
+        $this->isolatedIndex->addDocuments(docs: [
+            new Document(id: 'proposal:' . $proposal->getId(), data: ['proposalTitle' => 'Outdated title']),
+            new Document(id: 'proposal:untouched', data: ['title' => 'Untouched proposal']),
         ]);
         $this->isolatedIndex->refresh();
 
-        $id = $useGlobalId ? GlobalId::toGlobalId('Proposal', $proposal->getId()) : $proposal->getId();
-        $this->commandTester->execute(['type' => 'proposal', '--id' => $id]);
+        $id = $useGlobalId ? GlobalId::toGlobalId(type: 'Proposal', id: $proposal->getId()) : $proposal->getId();
+        $this->commandTester->execute(input: ['type' => 'proposal', '--id' => $id]);
 
         self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
         self::assertSame(2, $this->isolatedIndex->count());
-        self::assertSame($proposal->getTitle(), $this->isolatedIndex->getDocument('proposal:' . $proposal->getId())->getData()['proposalTitle']);
-        self::assertSame(['title' => 'Untouched proposal'], $this->isolatedIndex->getDocument('proposal:untouched')->getData());
+        self::assertSame($proposal->getTitle(), $this->isolatedIndex->getDocument(id: 'proposal:' . $proposal->getId())->getData()['proposalTitle']);
+        self::assertSame(['title' => 'Untouched proposal'], $this->isolatedIndex->getDocument(id: 'proposal:untouched')->getData());
     }
 
     /**
@@ -122,30 +122,30 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
      */
     public function testDeletesOnlyTheRequestedOrphan(string $type, string $identifier, string $id): void
     {
-        self::assertNull(self::getContainer()->get('doctrine')->getRepository($this->indexer->getClassesToIndex()[$type])->find($id));
+        self::assertNull(self::getContainer()->get(id: 'doctrine')->getRepository($this->indexer->getClassesToIndex()[$type])->find($id));
         $documentId = $type . ':' . $id;
         $neighbor = ['objectType' => $type, 'marker' => 'Other orphan'];
         $otherType = 'proposal' === $type ? 'user' : 'proposal';
         $otherDocument = ['objectType' => $otherType];
-        $this->isolatedIndex->addDocuments([
-            new Document($documentId, ['objectType' => $type]),
-            new Document($type . ':other-orphan', $neighbor),
-            new Document($otherType . ':' . $id, $otherDocument),
+        $this->isolatedIndex->addDocuments(docs: [
+            new Document(id: $documentId, data: ['objectType' => $type]),
+            new Document(id: $type . ':other-orphan', data: $neighbor),
+            new Document(id: $otherType . ':' . $id, data: $otherDocument),
         ]);
         $this->isolatedIndex->refresh();
 
-        $this->commandTester->execute(['type' => $type, '--id' => $identifier]);
+        $this->commandTester->execute(input: ['type' => $type, '--id' => $identifier]);
 
         self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
         self::assertSame(2, $this->isolatedIndex->count());
-        self::assertSame($neighbor, $this->isolatedIndex->getDocument($type . ':other-orphan')->getData());
-        self::assertSame($otherDocument, $this->isolatedIndex->getDocument($otherType . ':' . $id)->getData());
+        self::assertSame($neighbor, $this->isolatedIndex->getDocument(id: $type . ':other-orphan')->getData());
+        self::assertSame($otherDocument, $this->isolatedIndex->getDocument(id: $otherType . ':' . $id)->getData());
 
-        $this->commandTester->execute(['type' => $type, '--id' => $identifier]);
+        $this->commandTester->execute(input: ['type' => $type, '--id' => $identifier]);
 
         self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
         self::assertSame(2, $this->isolatedIndex->count());
-        $filters = self::getContainer()->get('doctrine')->getManager()->getFilters();
+        $filters = self::getContainer()->get(id: 'doctrine')->getManager()->getFilters();
         self::assertTrue($filters->isEnabled('softdeleted'));
         self::assertTrue($filters->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME));
     }
@@ -161,21 +161,21 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
 
         yield 'numeric ID' => ['proposal', '999999999', '999999999'];
 
-        yield 'numeric Global ID' => ['proposal', GlobalId::toGlobalId('Proposal', '999999999'), '999999999'];
+        yield 'numeric Global ID' => ['proposal', GlobalId::toGlobalId(type: 'Proposal', id: '999999999'), '999999999'];
 
-        yield 'proposal Global ID' => ['proposal', GlobalId::toGlobalId('Proposal', $id), $id];
+        yield 'proposal Global ID' => ['proposal', GlobalId::toGlobalId(type: 'Proposal', id: $id), $id];
 
-        yield 'version alias' => ['opinionVersion', GlobalId::toGlobalId('Version', $id), $id];
+        yield 'version alias' => ['opinionVersion', GlobalId::toGlobalId(type: 'Version', id: $id), $id];
 
-        yield 'version vote alias' => ['vote', GlobalId::toGlobalId('VersionVote', $id), $id];
+        yield 'version vote alias' => ['vote', GlobalId::toGlobalId(type: 'VersionVote', id: $id), $id];
 
-        yield 'abstract vote' => ['vote', GlobalId::toGlobalId('AbstractVote', $id), $id];
+        yield 'abstract vote' => ['vote', GlobalId::toGlobalId(type: 'AbstractVote', id: $id), $id];
 
-        yield 'response subtype' => ['response', GlobalId::toGlobalId('MediaResponse', $id), $id];
+        yield 'response subtype' => ['response', GlobalId::toGlobalId(type: 'MediaResponse', id: $id), $id];
 
-        yield 'district alias' => ['district', GlobalId::toGlobalId('District', $id), $id];
+        yield 'district alias' => ['district', GlobalId::toGlobalId(type: 'District', id: $id), $id];
 
-        yield 'anonymous debate argument alias' => ['debateAnonymousArgument', GlobalId::toGlobalId('DebateArgument', $id), $id];
+        yield 'anonymous debate argument alias' => ['debateAnonymousArgument', GlobalId::toGlobalId(type: 'DebateArgument', id: $id), $id];
     }
 
     /**
@@ -183,7 +183,7 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
      */
     public function testIndexesAnIncompleteProposal(bool $useGlobalId): void
     {
-        $manager = self::getContainer()->get('doctrine')->getManager();
+        $manager = self::getContainer()->get(id: 'doctrine')->getManager();
         $proposal = $this->indexableProposal();
         $id = $proposal->getId();
         $title = $proposal->getTitle();
@@ -194,21 +194,21 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
             $connection->update('proposal', ['completion_status' => ContributionCompletionStatus::MISSING_REQUIREMENTS], ['id' => $id]);
             $manager->clear();
             self::assertNull($manager->getRepository(Proposal::class)->find($id));
-            $this->isolatedIndex->addDocuments([
-                new Document('proposal:' . $id, ['proposalTitle' => 'Outdated title']),
-                new Document('proposal:untouched', ['title' => 'Untouched proposal']),
+            $this->isolatedIndex->addDocuments(docs: [
+                new Document(id: 'proposal:' . $id, data: ['proposalTitle' => 'Outdated title']),
+                new Document(id: 'proposal:untouched', data: ['title' => 'Untouched proposal']),
             ]);
             $this->isolatedIndex->refresh();
 
-            $identifier = $useGlobalId ? GlobalId::toGlobalId('Proposal', $id) : $id;
-            $this->commandTester->execute(['type' => 'proposal', '--id' => $identifier]);
+            $identifier = $useGlobalId ? GlobalId::toGlobalId(type: 'Proposal', id: $id) : $id;
+            $this->commandTester->execute(input: ['type' => 'proposal', '--id' => $identifier]);
 
             self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
             self::assertSame(2, $this->isolatedIndex->count());
-            $data = $this->isolatedIndex->getDocument('proposal:' . $id)->getData();
+            $data = $this->isolatedIndex->getDocument(id: 'proposal:' . $id)->getData();
             self::assertSame($title, $data['proposalTitle']);
             self::assertSame(ContributionCompletionStatus::MISSING_REQUIREMENTS, $data['completionStatus']);
-            self::assertSame(['title' => 'Untouched proposal'], $this->isolatedIndex->getDocument('proposal:untouched')->getData());
+            self::assertSame(['title' => 'Untouched proposal'], $this->isolatedIndex->getDocument(id: 'proposal:untouched')->getData());
             self::assertTrue($manager->getFilters()->isEnabled('softdeleted'));
             self::assertTrue($manager->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME));
         } finally {
@@ -222,37 +222,37 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
      */
     public function testRemovesTheDocumentOfASoftDeletedProposal(bool $useGlobalId): void
     {
-        $manager = self::getContainer()->get('doctrine')->getManager();
+        $manager = self::getContainer()->get(id: 'doctrine')->getManager();
         $id = $manager->getConnection()->fetchOne('SELECT id FROM proposal WHERE deleted_at IS NOT NULL LIMIT 1');
         self::assertNotFalse($id, 'The fixtures must include a soft-deleted proposal.');
         self::assertNull($manager->getRepository(Proposal::class)->find($id));
-        $this->isolatedIndex->addDocuments([
-            new Document('proposal:' . $id, ['proposalTitle' => 'Deleted proposal']),
-            new Document('proposal:untouched', ['title' => 'Untouched proposal']),
+        $this->isolatedIndex->addDocuments(docs: [
+            new Document(id: 'proposal:' . $id, data: ['proposalTitle' => 'Deleted proposal']),
+            new Document(id: 'proposal:untouched', data: ['title' => 'Untouched proposal']),
         ]);
         $this->isolatedIndex->refresh();
 
-        $identifier = $useGlobalId ? GlobalId::toGlobalId('Proposal', $id) : $id;
-        $this->commandTester->execute(['type' => 'proposal', '--id' => $identifier]);
+        $identifier = $useGlobalId ? GlobalId::toGlobalId(type: 'Proposal', id: $id) : $id;
+        $this->commandTester->execute(input: ['type' => 'proposal', '--id' => $identifier]);
 
         self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
         self::assertSame(1, $this->isolatedIndex->count());
-        self::assertSame(['title' => 'Untouched proposal'], $this->isolatedIndex->getDocument('proposal:untouched')->getData());
+        self::assertSame(['title' => 'Untouched proposal'], $this->isolatedIndex->getDocument(id: 'proposal:untouched')->getData());
         self::assertTrue($manager->getFilters()->isEnabled('softdeleted'));
         self::assertTrue($manager->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME));
     }
 
     public function testRestoresFiltersAfterPopulatingAType(): void
     {
-        $manager = self::getContainer()->get('doctrine')->getManager();
+        $manager = self::getContainer()->get(id: 'doctrine')->getManager();
         $statistics = $manager->getRepository(ProposalStatistics::class)->findOneBy([]);
         self::assertNotNull($statistics, 'The fixtures must contain proposal statistics.');
         $documentId = 'statistics:' . $statistics->getId();
 
-        $this->commandTester->execute(['type' => 'statistics']);
+        $this->commandTester->execute(input: ['type' => 'statistics']);
 
         self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
-        self::assertSame('statistics', $this->isolatedIndex->getDocument($documentId)->getData()['objectType']);
+        self::assertSame('statistics', $this->isolatedIndex->getDocument(id: $documentId)->getData()['objectType']);
         self::assertTrue($manager->getFilters()->isEnabled('softdeleted'));
         self::assertTrue($manager->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME));
     }
@@ -264,19 +264,19 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
      */
     public function testRestoresFiltersAfterBulkPopulationFails(array $arguments): void
     {
-        $this->isolatedIndex->setSettings(['index.blocks.write' => true]);
+        $this->isolatedIndex->setSettings(data: ['index.blocks.write' => true]);
 
         try {
-            $this->commandTester->execute($arguments);
+            $this->commandTester->execute(input: $arguments);
 
             self::assertSame(Command::FAILURE, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
             self::assertStringContainsString('index write (api)', $this->commandTester->getDisplay());
             self::assertSame(0, $this->isolatedIndex->count());
-            $filters = self::getContainer()->get('doctrine')->getManager()->getFilters();
+            $filters = self::getContainer()->get(id: 'doctrine')->getManager()->getFilters();
             self::assertTrue($filters->isEnabled('softdeleted'));
             self::assertTrue($filters->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME));
         } finally {
-            $this->isolatedIndex->setSettings(['index.blocks.write' => false]);
+            $this->isolatedIndex->setSettings(data: ['index.blocks.write' => false]);
         }
     }
 
@@ -293,11 +293,11 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
     public function testPreservesInitiallyDisabledFilters(): void
     {
         $proposal = $this->indexableProposal();
-        $filters = self::getContainer()->get('doctrine')->getManager()->getFilters();
+        $filters = self::getContainer()->get(id: 'doctrine')->getManager()->getFilters();
         $filters->disable('softdeleted');
         $filters->disable(ContributionCompletionStatusFilter::FILTER_NAME);
 
-        $this->commandTester->execute(['type' => 'proposal', '--id' => $proposal->getId()]);
+        $this->commandTester->execute(input: ['type' => 'proposal', '--id' => $proposal->getId()]);
 
         self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
         self::assertFalse($filters->isEnabled('softdeleted'));
@@ -309,7 +309,7 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
      */
     public function testGlobalIdReadsTheTargetOnlyOnce(bool $exists): void
     {
-        $manager = self::getContainer()->get('doctrine')->getManager();
+        $manager = self::getContainer()->get(id: 'doctrine')->getManager();
         $id = $exists ? $this->indexableProposal()->getId() : '00000000-0000-0000-0000-000000000000';
         $manager->clear();
         $configuration = $manager->getConnection()->getConfiguration();
@@ -318,15 +318,15 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
         $configuration->setSQLLogger($logger);
 
         try {
-            $this->commandTester->execute(['type' => 'proposal', '--id' => GlobalId::toGlobalId('Proposal', $id)]);
+            $this->commandTester->execute(input: ['type' => 'proposal', '--id' => GlobalId::toGlobalId(type: 'Proposal', id: $id)]);
         } finally {
             $configuration->setSQLLogger($previousLogger);
         }
 
         self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
         self::assertSame($exists ? 1 : 0, $this->isolatedIndex->count());
-        $targetReads = array_filter($logger->queries, static fn (array $query): bool => 1 === preg_match('/FROM proposal (\w+) .*WHERE \1\.id = \?/s', (string) $query['sql'])
-            && \in_array($id, $query['params'] ?? [], true));
+        $targetReads = array_filter(array: $logger->queries, callback: static fn (array $query): bool => 1 === preg_match(pattern: '/FROM proposal (\w+) .*WHERE \1\.id = \?/s', subject: (string) $query['sql'])
+            && \in_array(needle: $id, haystack: $query['params'] ?? [], strict: true));
         self::assertCount(1, $targetReads, 'A Global ID must not trigger a second SQL read of the same target.');
     }
 
@@ -346,17 +346,17 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
     public function testPreservesAUserWithTheRequestedProposalId(bool $useGlobalId): void
     {
         $userId = 'duplicatesUserConnectedFranceConnect';
-        self::assertNotNull(self::getContainer()->get('doctrine')->getRepository(User::class)->find($userId));
-        self::assertNull(self::getContainer()->get('doctrine')->getRepository(Proposal::class)->find($userId));
-        $this->isolatedIndex->addDocuments([new Document('user:' . $userId, ['username' => 'Unchanged user'])]);
+        self::assertNotNull(self::getContainer()->get(id: 'doctrine')->getRepository(User::class)->find($userId));
+        self::assertNull(self::getContainer()->get(id: 'doctrine')->getRepository(Proposal::class)->find($userId));
+        $this->isolatedIndex->addDocuments(docs: [new Document(id: 'user:' . $userId, data: ['username' => 'Unchanged user'])]);
         $this->isolatedIndex->refresh();
 
-        $id = $useGlobalId ? GlobalId::toGlobalId('User', $userId) : $userId;
-        $this->commandTester->execute(['type' => 'proposal', '--id' => $id]);
+        $id = $useGlobalId ? GlobalId::toGlobalId(type: 'User', id: $userId) : $userId;
+        $this->commandTester->execute(input: ['type' => 'proposal', '--id' => $id]);
 
         self::assertSame($useGlobalId ? Command::INVALID : Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
         self::assertSame(1, $this->isolatedIndex->count());
-        self::assertSame(['username' => 'Unchanged user'], $this->isolatedIndex->getDocument('user:' . $userId)->getData());
+        self::assertSame(['username' => 'Unchanged user'], $this->isolatedIndex->getDocument(id: 'user:' . $userId)->getData());
     }
 
     /**
@@ -375,13 +375,13 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
     public function testRejectsInvalidTargetIdentifiersWithoutDeletingAnything(string $identifier): void
     {
         $data = ['objectType' => 'proposal'];
-        $this->isolatedIndex->addDocuments([new Document('proposal:missing-orphan', $data)]);
+        $this->isolatedIndex->addDocuments(docs: [new Document(id: 'proposal:missing-orphan', data: $data)]);
         $this->isolatedIndex->refresh();
 
-        $this->commandTester->execute(['type' => 'proposal', '--id' => $identifier]);
+        $this->commandTester->execute(input: ['type' => 'proposal', '--id' => $identifier]);
 
         self::assertSame(Command::INVALID, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
-        self::assertSame($data, $this->isolatedIndex->getDocument('proposal:missing-orphan')->getData());
+        self::assertSame($data, $this->isolatedIndex->getDocument(id: 'proposal:missing-orphan')->getData());
     }
 
     /**
@@ -393,28 +393,28 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
 
         yield 'whitespace ID' => [' '];
 
-        yield 'wrong type for a deleted object' => [GlobalId::toGlobalId('User', 'missing-orphan')];
+        yield 'wrong type for a deleted object' => [GlobalId::toGlobalId(type: 'User', id: 'missing-orphan')];
 
-        yield 'unknown type for a deleted object' => [GlobalId::toGlobalId('UnknownType', 'missing-orphan')];
+        yield 'unknown type for a deleted object' => [GlobalId::toGlobalId(type: 'UnknownType', id: 'missing-orphan')];
     }
 
     public function testAutomaticIndexationRemovesTheDocumentOfADeletedObject(): void
     {
         $deletedId = '00000000-0000-0000-0000-000000000000';
-        self::assertNull(self::getContainer()->get('doctrine')->getRepository(Proposal::class)->find($deletedId));
-        $this->isolatedIndex->addDocuments([
-            new Document('proposal:' . $deletedId, ['title' => 'Deleted proposal']),
-            new Document('proposal:untouched', ['title' => 'Untouched proposal']),
+        self::assertNull(self::getContainer()->get(id: 'doctrine')->getRepository(Proposal::class)->find($deletedId));
+        $this->isolatedIndex->addDocuments(docs: [
+            new Document(id: 'proposal:' . $deletedId, data: ['title' => 'Deleted proposal']),
+            new Document(id: 'proposal:untouched', data: ['title' => 'Untouched proposal']),
         ]);
         $this->isolatedIndex->refresh();
-        $processor = new IndexationProcessor($this->indexer, new NullLogger());
-        $message = new Message(json_encode(['class' => Proposal::class, 'id' => $deletedId], \JSON_THROW_ON_ERROR));
+        $processor = new IndexationProcessor(indexer: $this->indexer, logger: new NullLogger());
+        $message = new Message(body: json_encode(value: ['class' => Proposal::class, 'id' => $deletedId], flags: \JSON_THROW_ON_ERROR));
 
-        $processed = $processor->process($message, []);
+        $processed = $processor->process(message: $message, options: []);
 
         self::assertTrue($processed);
         self::assertSame(1, $this->isolatedIndex->count());
-        self::assertSame(['title' => 'Untouched proposal'], $this->isolatedIndex->getDocument('proposal:untouched')->getData());
+        self::assertSame(['title' => 'Untouched proposal'], $this->isolatedIndex->getDocument(id: 'proposal:untouched')->getData());
     }
 
     /**
@@ -424,22 +424,22 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
     {
         $id = $delete ? '00000000-0000-0000-0000-000000000000' : $this->indexableProposal()->getId();
         $data = ['marker' => 'Unchanged document'];
-        $this->isolatedIndex->addDocuments([new Document('proposal:' . $id, $data)]);
+        $this->isolatedIndex->addDocuments(docs: [new Document(id: 'proposal:' . $id, data: $data)]);
         $this->isolatedIndex->refresh();
-        $this->isolatedIndex->setSettings(['index.blocks.write' => true]);
+        $this->isolatedIndex->setSettings(data: ['index.blocks.write' => true]);
 
         try {
-            $this->commandTester->execute(['type' => 'proposal', '--id' => $id]);
+            $this->commandTester->execute(input: ['type' => 'proposal', '--id' => $id]);
 
             self::assertSame(Command::FAILURE, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
             self::assertStringContainsString('index write (api)', $this->commandTester->getDisplay());
             self::assertStringNotContainsString('All the documents are LIVE!', $this->commandTester->getDisplay());
-            self::assertSame($data, $this->isolatedIndex->getDocument('proposal:' . $id)->getData());
-            $filters = self::getContainer()->get('doctrine')->getManager()->getFilters();
+            self::assertSame($data, $this->isolatedIndex->getDocument(id: 'proposal:' . $id)->getData());
+            $filters = self::getContainer()->get(id: 'doctrine')->getManager()->getFilters();
             self::assertTrue($filters->isEnabled('softdeleted'));
             self::assertTrue($filters->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME));
         } finally {
-            $this->isolatedIndex->setSettings(['index.blocks.write' => false]);
+            $this->isolatedIndex->setSettings(data: ['index.blocks.write' => false]);
         }
     }
 
@@ -458,21 +458,21 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
      */
     public function testRejectsMismatchedGlobalIdTypeEvenWhenTheRawIdExists(string $type, string $class, string $globalIdType): void
     {
-        $entity = self::getContainer()->get('doctrine')->getRepository($class)->findOneBy([]);
+        $entity = self::getContainer()->get(id: 'doctrine')->getRepository($class)->findOneBy([]);
         self::assertNotNull($entity);
         $documentId = $type . ':' . $entity->getId();
         $data = ['marker' => 'Unchanged document'];
-        $this->isolatedIndex->addDocuments([new Document($documentId, $data)]);
+        $this->isolatedIndex->addDocuments(docs: [new Document(id: $documentId, data: $data)]);
         $this->isolatedIndex->refresh();
 
-        $this->commandTester->execute(['type' => $type, '--id' => GlobalId::toGlobalId($globalIdType, $entity->getId())]);
+        $this->commandTester->execute(input: ['type' => $type, '--id' => GlobalId::toGlobalId(type: $globalIdType, id: $entity->getId())]);
 
         self::assertSame(Command::INVALID, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
         self::assertStringContainsString('does not match', $this->commandTester->getDisplay());
         self::assertStringNotContainsString('All the documents are LIVE!', $this->commandTester->getDisplay());
         self::assertSame(1, $this->isolatedIndex->count());
-        self::assertSame($data, $this->isolatedIndex->getDocument($documentId)->getData());
-        $filters = self::getContainer()->get('doctrine')->getManager()->getFilters();
+        self::assertSame($data, $this->isolatedIndex->getDocument(id: $documentId)->getData());
+        $filters = self::getContainer()->get(id: 'doctrine')->getManager()->getFilters();
         self::assertTrue($filters->isEnabled('softdeleted'));
         self::assertTrue($filters->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME));
     }
@@ -497,7 +497,7 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
     public function testIndexesSupportedGlobalIdTypes(string $type, string $class, string $globalIdType): void
     {
         $entity = null;
-        foreach (self::getContainer()->get('doctrine')->getRepository($class)->findBy([], null, 500) as $candidate) {
+        foreach (self::getContainer()->get(id: 'doctrine')->getRepository($class)->findBy([], null, 500) as $candidate) {
             if ($candidate instanceof IndexableInterface && $candidate->isIndexable()) {
                 $entity = $candidate;
 
@@ -506,14 +506,14 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
         }
         self::assertNotNull($entity, sprintf('The fixtures must contain an indexable %s.', $globalIdType));
         $documentId = $type . ':' . $entity->getId();
-        $this->isolatedIndex->addDocuments([new Document($documentId, ['marker' => 'Outdated document'])]);
+        $this->isolatedIndex->addDocuments(docs: [new Document(id: $documentId, data: ['marker' => 'Outdated document'])]);
         $this->isolatedIndex->refresh();
 
-        $this->commandTester->execute(['type' => $type, '--id' => GlobalId::toGlobalId($globalIdType, $entity->getId())]);
+        $this->commandTester->execute(input: ['type' => $type, '--id' => GlobalId::toGlobalId(type: $globalIdType, id: $entity->getId())]);
 
         self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
         self::assertSame(1, $this->isolatedIndex->count());
-        $data = $this->isolatedIndex->getDocument($documentId)->getData();
+        $data = $this->isolatedIndex->getDocument(id: $documentId)->getData();
         self::assertSame($type, $data['objectType']);
         self::assertArrayNotHasKey('marker', $data);
     }
@@ -544,7 +544,7 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
 
     public function testTypeWithoutIdStillIndexesMultipleProposals(): void
     {
-        $this->commandTester->execute(['type' => 'proposal']);
+        $this->commandTester->execute(input: ['type' => 'proposal']);
         $this->isolatedIndex->refresh();
 
         self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
@@ -570,18 +570,18 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
             }
         };
         $client = $this->isolatedIndex->getClient();
-        $client->setLogger($logger);
+        $client->setLogger(logger: $logger);
 
         try {
-            $this->commandTester->execute($input);
+            $this->commandTester->execute(input: $input);
         } finally {
-            $client->setLogger(self::getContainer()->get(ElasticsearchLogger::class));
+            $client->setLogger(logger: self::getContainer()->get(id: ElasticsearchLogger::class));
         }
 
         self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
-        self::assertGreaterThan(1, \count(array_filter($logger->paths, static fn (string $path): bool => str_ends_with($path, '_bulk'))));
-        $typeCount = isset($input['type']) ? 1 : \count($this->indexer->getClassesToIndex());
-        self::assertSame(array_fill(0, $typeCount, $this->isolatedIndex->getName() . '/_refresh'), array_values(array_filter($logger->paths, static fn (string $path): bool => str_ends_with($path, '/_refresh'))));
+        self::assertGreaterThan(1, \count(value: array_filter(array: $logger->paths, callback: static fn (string $path): bool => str_ends_with(haystack: $path, needle: '_bulk'))));
+        $typeCount = isset($input['type']) ? 1 : \count(value: $this->indexer->getClassesToIndex());
+        self::assertSame(array_fill(start_index: 0, count: $typeCount, value: $this->isolatedIndex->getName() . '/_refresh'), array_values(array: array_filter(array: $logger->paths, callback: static fn (string $path): bool => str_ends_with(haystack: $path, needle: '/_refresh'))));
         self::assertGreaterThan(Indexer::BULK_SIZE, $this->isolatedIndex->count());
     }
 
@@ -600,34 +600,34 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
      */
     public function testBulkPopulationSynchronizesEveryProposalAcrossBatchBoundaries(int $offset): void
     {
-        $manager = self::getContainer()->get('doctrine')->getManager();
-        $expected = $this->indexer->withIndexingFiltersDisabled(function () use ($manager, $offset): array {
+        $manager = self::getContainer()->get(id: 'doctrine')->getManager();
+        $expected = $this->indexer->withIndexingFiltersDisabled(operation: function () use ($manager, $offset): array {
             $query = $manager->getRepository(Proposal::class)->createQueryBuilder('p')->orderBy('p.id')->getQuery();
             $expected = [];
             $documents = [];
             foreach ($query->iterate() as $position => $row) {
                 $proposal = $row[0];
                 $documentId = 'proposal:' . $proposal->getId();
-                $documents[] = new Document($documentId, ['marker' => 'Stale document']);
+                $documents[] = new Document(id: $documentId, data: ['marker' => 'Stale document']);
                 if ($position < $offset) {
                     $expected[$documentId] = ['marker' => 'Stale document'];
                 } elseif ($proposal->isIndexable()) {
                     $expected[$documentId] = ['proposalTitle' => $proposal->getTitle()];
                 }
             }
-            self::assertGreaterThan(2 * Indexer::BULK_SIZE, \count($documents));
-            $this->isolatedIndex->addDocuments($documents);
+            self::assertGreaterThan(2 * Indexer::BULK_SIZE, \count(value: $documents));
+            $this->isolatedIndex->addDocuments(docs: $documents);
             $this->isolatedIndex->refresh();
             $manager->clear();
 
             return $expected;
         });
 
-        $this->commandTester->execute(['type' => 'proposal', 'offset' => $offset]);
+        $this->commandTester->execute(input: ['type' => 'proposal', 'offset' => $offset]);
 
         self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
-        self::assertSame(\count($expected), $this->isolatedIndex->count());
-        $scroll = $this->isolatedIndex->createSearch((new Query())->setSize(100))->scroll('2m');
+        self::assertSame(\count(value: $expected), $this->isolatedIndex->count());
+        $scroll = $this->isolatedIndex->createSearch(query: (new Query())->setSize(size: 100))->scroll(expiryTime: '2m');
 
         try {
             foreach ($scroll as $page) {
@@ -661,22 +661,22 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
 
     public function testIndexesStatisticsWithTheirObjectType(): void
     {
-        $statistics = self::getContainer()->get('doctrine')->getRepository(ProposalStatistics::class)->findOneBy([]);
+        $statistics = self::getContainer()->get(id: 'doctrine')->getRepository(ProposalStatistics::class)->findOneBy([]);
         self::assertNotNull($statistics, 'The fixtures must contain proposal statistics.');
         $id = $statistics->getId();
         $messageCount = $statistics->getNbrOfMessagesSentToAuthor();
 
-        $this->commandTester->execute(['type' => 'statistics', '--id' => $id]);
+        $this->commandTester->execute(input: ['type' => 'statistics', '--id' => $id]);
 
         self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
-        $data = $this->isolatedIndex->getDocument('statistics:' . $id)->getData();
+        $data = $this->isolatedIndex->getDocument(id: 'statistics:' . $id)->getData();
         self::assertSame('statistics', $data['objectType'] ?? null);
         self::assertSame($messageCount, $data['nbrOfMessagesSentToAuthor']);
     }
 
     public function testTypeWithOffsetStillSkipsEarlierObjects(): void
     {
-        $this->commandTester->execute(['type' => 'proposal', 'offset' => \PHP_INT_MAX]);
+        $this->commandTester->execute(input: ['type' => 'proposal', 'offset' => \PHP_INT_MAX]);
         $this->isolatedIndex->refresh();
 
         self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
@@ -690,15 +690,15 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
      */
     public function testRejectsInvalidInputsWithoutChangingTheIndex(array $input): void
     {
-        $this->isolatedIndex->addDocuments([new Document('proposal:untouched', ['title' => 'Untouched proposal'])]);
+        $this->isolatedIndex->addDocuments(docs: [new Document(id: 'proposal:untouched', data: ['title' => 'Untouched proposal'])]);
         $this->isolatedIndex->refresh();
 
-        $this->commandTester->execute($input);
+        $this->commandTester->execute(input: $input);
 
         self::assertSame(Command::INVALID, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
         self::assertStringContainsString('[ERROR]', $this->commandTester->getDisplay());
         self::assertSame(1, $this->isolatedIndex->count());
-        self::assertSame(['title' => 'Untouched proposal'], $this->isolatedIndex->getDocument('proposal:untouched')->getData());
+        self::assertSame(['title' => 'Untouched proposal'], $this->isolatedIndex->getDocument(id: 'proposal:untouched')->getData());
     }
 
     /**
@@ -719,7 +719,7 @@ final class PopulateSingleObjectCommandTest extends KernelTestCase implements Fe
 
     private function indexableProposal(): Proposal
     {
-        foreach (self::getContainer()->get('doctrine')->getRepository(Proposal::class)->findBy([], null, 500) as $proposal) {
+        foreach (self::getContainer()->get(id: 'doctrine')->getRepository(Proposal::class)->findBy([], null, 500) as $proposal) {
             if ($proposal->isIndexable()) {
                 return $proposal;
             }

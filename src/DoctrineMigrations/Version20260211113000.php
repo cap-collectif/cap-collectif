@@ -16,11 +16,11 @@ final class Version20260211113000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE sso_configuration ADD post_logout_redirect_uri LONGTEXT DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE sso_configuration ADD post_logout_redirect_uri LONGTEXT DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE sso_configuration DROP post_logout_redirect_uri');
+        $this->addSql(sql: 'ALTER TABLE sso_configuration DROP post_logout_redirect_uri');
     }
 }

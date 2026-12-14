@@ -25,19 +25,19 @@ class SectionOpinionsResolver implements QueryInterface
         ?User $viewer,
         RequestStack $request
     ): ConnectionInterface {
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $section,
             $args,
             $viewer,
             $request
         ) {
             [$field, $direction, $includeTrashed, $author] = [
-                $args->offsetGet('orderBy')['field'],
-                $args->offsetGet('orderBy')['direction'],
-                $args->offsetGet('includeTrashed'),
-                $args->offsetGet('author'),
+                $args->offsetGet(offset: 'orderBy')['field'],
+                $args->offsetGet(offset: 'orderBy')['direction'],
+                $args->offsetGet(offset: 'includeTrashed'),
+                $args->offsetGet(offset: 'author'),
             ];
-            $order = OpinionSearch::findOrderFromFieldAndDirection($field, $direction);
+            $order = OpinionSearch::findOrderFromFieldAndDirection(field: $field, direction: $direction);
             $filters = ['type.id' => $section->getId(), 'published' => true];
 
             if (!$includeTrashed) {
@@ -45,21 +45,21 @@ class SectionOpinionsResolver implements QueryInterface
             }
 
             if ($author) {
-                $filters['author.id'] = GlobalId::fromGlobalId($author)['id'];
+                $filters['author.id'] = GlobalId::fromGlobalId(globalId: $author)['id'];
             }
 
-            $seed = Search::generateSeed($request, $viewer);
+            $seed = Search::generateSeed(requestStack: $request, viewer: $viewer);
 
             return $this->opinionSearch->getByCriteriaOrdered(
-                $filters,
-                $order,
-                $limit,
-                $cursor,
-                $viewer,
-                $seed
+                filters: $filters,
+                order: $order,
+                limit: $limit,
+                cursor: $cursor,
+                viewer: $viewer,
+                seed: $seed
             );
         });
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 }

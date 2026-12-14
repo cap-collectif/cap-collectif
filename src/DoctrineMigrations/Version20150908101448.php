@@ -18,7 +18,7 @@ class Version20150908101448 extends AbstractMigration
         ];
 
         foreach ($newKeys as $old => $new) {
-            $this->connection->update('site_color', ['keyname' => $new], ['keyname' => $old]);
+            $this->connection->update(table: 'site_color', data: ['keyname' => $new], criteria: ['keyname' => $old]);
         }
     }
 

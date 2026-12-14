@@ -16,16 +16,16 @@ class ParticipantEmailProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
-        $participant = $this->participantRepository->find($json['participantId']);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
+        $participant = $this->participantRepository->find(id: $json['participantId']);
         $redirectUrl = $json['redirectUrl'];
         $partipationCookies = $json['participationCookies'];
 
         if (!$participant) {
-            throw new \RuntimeException('Unable to find participant with id : ' . $json['participantId']);
+            throw new \RuntimeException(message: 'Unable to find participant with id : ' . $json['participantId']);
         }
 
-        $this->notifier->sendEmailConfirmation($participant, $redirectUrl, $partipationCookies);
+        $this->notifier->sendEmailConfirmation(participant: $participant, redirectUrl: $redirectUrl, participationCookies: $partipationCookies);
 
         return true;
     }

@@ -14,12 +14,12 @@ class Version20151029143301 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE synthesis_element ADD published_parent_children_count INT NOT NULL'
+            sql: 'ALTER TABLE synthesis_element ADD published_parent_children_count INT NOT NULL'
         );
     }
 
@@ -27,10 +27,10 @@ class Version20151029143301 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE synthesis_element DROP published_parent_children_count');
+        $this->addSql(sql: 'ALTER TABLE synthesis_element DROP published_parent_children_count');
     }
 }

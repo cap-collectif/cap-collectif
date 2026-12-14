@@ -16,14 +16,14 @@ class ChangePasswordFormType extends AbstractType
     {
         $constraint = [
             new NotBlank(),
-            new UserPassword(['message' => 'user.password.not_current']),
+            new UserPassword(options: ['message' => 'user.password.not_current']),
         ];
         $builder
-            ->add('current_password', PasswordType::class, [
+            ->add(child: 'current_password', type: PasswordType::class, options: [
                 'mapped' => false,
                 'constraints' => $constraint,
             ])
-            ->add('new_password', TextType::class, [
+            ->add(child: 'new_password', type: TextType::class, options: [
                 'mapped' => false,
                 'constraints' => [new PasswordComplexity(), new NotBlank()],
             ])

@@ -16,14 +16,14 @@ class UserAccountConfirmationParticipationProcessor implements ProcessorInterfac
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         $id = $json['userId'];
-        $user = $this->userRepository->find($id);
+        $user = $this->userRepository->find(id: $id);
         if (!$user) {
-            throw new \RuntimeException('Unable to find user with id : ' . $id);
+            throw new \RuntimeException(message: 'Unable to find user with id : ' . $id);
         }
 
-        $this->notifier->onAccountConfirmationParticipation($user);
+        $this->notifier->onAccountConfirmationParticipation(user: $user);
 
         return true;
     }

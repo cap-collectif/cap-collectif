@@ -76,15 +76,15 @@ class UpdatePostMutationSpec extends ObjectBehavior
         PostAuthorFactory $postAuthorFactory
     ) {
         $id = 'abc';
-        $input->offsetGet('id')->willReturn($id);
-        $globalIdResolver->resolve($id, $viewer)->willReturn($post);
+        $input->offsetGet(offset: 'id')->willReturn($id);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($post);
 
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input->getArrayCopy()->willReturn($this->data);
-        $input->offsetGet('authors')->willReturn(['VXNlcjp1c2VyVGhlbw==']);
+        $input->offsetGet(offset: 'authors')->willReturn(['VXNlcjp1c2VyVGhlbw==']);
 
         $postAuthorFactory
-            ->findOrCreatePostAuthors($post, ['VXNlcjp1c2VyVGhlbw=='], $viewer)
+            ->findOrCreatePostAuthors(post: $post, authorsId: ['VXNlcjp1c2VyVGhlbw=='], viewer: $viewer)
             ->shouldBeCalledOnce()
             ->willReturn(['postAuthorId'])
         ;
@@ -92,8 +92,8 @@ class UpdatePostMutationSpec extends ObjectBehavior
         $data = $this->data;
         $data['authors'] = ['postAuthorId'];
 
-        $formFactory->create(PostType::class, $post)->willReturn($form);
-        $form->submit($data, false)->shouldBeCalled();
+        $formFactory->create(type: PostType::class, data: $post)->willReturn($form);
+        $form->submit(submittedData: $data, clearMissing: false)->shouldBeCalled();
 
         $form->isValid()->willReturn(true);
 
@@ -117,15 +117,15 @@ class UpdatePostMutationSpec extends ObjectBehavior
         FormErrorIterator $formErrorIterator
     ) {
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('id')->willReturn($id);
-        $globalIdResolver->resolve($id, $viewer)->willReturn($post);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'id')->willReturn($id);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($post);
 
         $input->getArrayCopy()->willReturn($this->data);
-        $input->offsetGet('authors')->willReturn(['VXNlcjp1c2VyVGhlbw==']);
+        $input->offsetGet(offset: 'authors')->willReturn(['VXNlcjp1c2VyVGhlbw==']);
 
         $postAuthorFactory
-            ->findOrCreatePostAuthors($post, ['VXNlcjp1c2VyVGhlbw=='], $viewer)
+            ->findOrCreatePostAuthors(post: $post, authorsId: ['VXNlcjp1c2VyVGhlbw=='], viewer: $viewer)
             ->shouldBeCalledOnce()
             ->willReturn(['postAuthorId'])
         ;
@@ -133,13 +133,13 @@ class UpdatePostMutationSpec extends ObjectBehavior
         $data = $this->data;
         $data['authors'] = ['postAuthorId'];
 
-        $formFactory->create(PostType::class, $post)->willReturn($form);
-        $form->submit($data, false)->shouldBeCalled();
+        $formFactory->create(type: PostType::class, data: $post)->willReturn($form);
+        $form->submit(submittedData: $data, clearMissing: false)->shouldBeCalled();
 
         $form->isValid()->willReturn(false);
-        $form->getErrors(true, false)->willReturn($formErrorIterator);
+        $form->getErrors(deep: true, flatten: false)->willReturn($formErrorIterator);
         $formErrorIterator->__toString()->willReturn('error');
-        $logger->error(Argument::any())->shouldBeCalled();
+        $logger->error(message: Argument::any())->shouldBeCalled();
 
         $em->flush()->shouldNotBeCalled();
 
@@ -154,7 +154,7 @@ class UpdatePostMutationSpec extends ObjectBehavior
         GlobalIdResolver $globalIdResolver
     ) {
         $postId = 'abc';
-        $globalIdResolver->resolve($postId, $viewer)->willReturn(null);
+        $globalIdResolver->resolve(uuidOrGlobalId: $postId, userOrAnon: $viewer)->willReturn(null);
 
         $this->isGranted($postId, $viewer)->shouldReturn(false);
     }
@@ -166,7 +166,7 @@ class UpdatePostMutationSpec extends ObjectBehavior
         AuthorizationCheckerInterface $authorizationChecker
     ) {
         $postId = 'abc';
-        $globalIdResolver->resolve($postId, $viewer)->willReturn($post);
+        $globalIdResolver->resolve(uuidOrGlobalId: $postId, userOrAnon: $viewer)->willReturn($post);
         $authorizationChecker->isGranted(PostVoter::EDIT, $post)->shouldBeCalled()->willReturn(true);
 
         $this->isGranted($postId, $viewer);

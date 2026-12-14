@@ -24,12 +24,12 @@ class LoadProdDataCommandTest extends TestCase
     public function testForceOptionLoadsFixturesAndToggles(): void
     {
         $command = $this->createCommand();
-        $commandTester = new CommandTester($command);
+        $commandTester = new CommandTester(command: $command);
 
-        self::assertTrue($command->getDefinition()->hasOption('force'));
-        self::assertFalse($command->getDefinition()->getOption('force')->acceptValue());
+        self::assertTrue($command->getDefinition()->hasOption(name: 'force'));
+        self::assertFalse($command->getDefinition()->getOption(name: 'force')->acceptValue());
 
-        $commandTester->execute([
+        $commandTester->execute(input: [
             '--force' => true,
             '--env' => 'test',
         ]);
@@ -45,7 +45,7 @@ class LoadProdDataCommandTest extends TestCase
     private function createCommand(): TestableLoadProdDataCommand
     {
         return new TestableLoadProdDataCommand(
-            $this->createMock(ManagerRegistry::class)
+            managerRegistry: $this->createMock(ManagerRegistry::class)
         );
     }
 }
@@ -59,13 +59,13 @@ class TestableLoadProdDataCommand extends LoadProdDataCommand
 
     public function __construct(ManagerRegistry $managerRegistry)
     {
-        parent::__construct('capco:load-prod-data', $managerRegistry);
+        parent::__construct(name: 'capco:load-prod-data', doctrine: $managerRegistry);
     }
 
     protected function configure(): void
     {
         parent::configure();
-        $this->addOption('env', null, InputOption::VALUE_REQUIRED, '', 'test');
+        $this->addOption(name: 'env', shortcut: null, mode: InputOption::VALUE_REQUIRED, description: '', default: 'test');
     }
 
     protected function loadFixtures(OutputInterface $output, string $env = 'dev'): void

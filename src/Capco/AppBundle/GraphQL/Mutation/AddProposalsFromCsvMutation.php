@@ -64,23 +64,23 @@ class AddProposalsFromCsvMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         /** @var Media $media */
-        $media = $this->mediaRepository->find($input->offsetGet('csvToImport'));
+        $media = $this->mediaRepository->find(id: $input->offsetGet(offset: 'csvToImport'));
         $this->importProposalsFromCsv->setFilePath(
-            '/public/media/default/0001/01/' . $media->getProviderReference()
+            filePath: '/public/media/default/0001/01/' . $media->getProviderReference()
         );
-        $this->importProposalsFromCsv->setDelimiter($input->offsetGet('delimiter'));
+        $this->importProposalsFromCsv->setDelimiter(delimiter: $input->offsetGet(offset: 'delimiter'));
 
         /** @var ProposalForm $proposalForm */
-        $proposalForm = $this->proposalFormRepository->find($input->offsetGet('proposalFormId'));
+        $proposalForm = $this->proposalFormRepository->find(id: $input->offsetGet(offset: 'proposalFormId'));
         $viewerIsNotProjectOwner
             = $viewer->isOnlyProjectAdmin() && $proposalForm->getProject()->getOwner() !== $viewer;
         if (!$proposalForm || $viewerIsNotProjectOwner) {
             return [
                 'importableProposals' => 0,
-                'importedProposals' => $this->getConnection([], $input),
+                'importedProposals' => $this->getConnection(proposals: [], args: $input),
                 'importedProposalsArray' => [],
                 'badLines' => [],
                 'lineErrors' => [],
@@ -91,26 +91,26 @@ class AddProposalsFromCsvMutation implements MutationInterface
                     : self::PROPOSAL_FORM_NOT_FOUND,
             ];
         }
-        $this->importProposalsFromCsv->setProposalForm($proposalForm);
-        $dryRun = $input->offsetGet('dryRun');
+        $this->importProposalsFromCsv->setProposalForm(proposalForm: $proposalForm);
+        $dryRun = $input->offsetGet(offset: 'dryRun');
 
         try {
-            $proposals = $this->importProposalsFromCsv->import($dryRun, true, false);
+            $proposals = $this->importProposalsFromCsv->import(dryRun: $dryRun, skipDuplicateLines: true, isCli: false);
             $this->em->remove($media);
             $importedProposalsArray = $proposals['importedProposals'];
             $proposals['importedProposals'] = $this->getConnection(
-                $proposals['importedProposals'],
-                $input
+                proposals: $proposals['importedProposals'],
+                args: $input
             );
 
             return [
                 'importableProposals' => $proposals['importableProposals'],
                 'importedProposals' => $proposals['importedProposals'],
                 'importedProposalsArray' => $importedProposalsArray,
-                'badLines' => array_keys($proposals['badLines']),
+                'badLines' => array_keys(array: $proposals['badLines']),
                 'lineErrors' => $proposals['lineErrors'],
                 'duplicates' => $proposals['duplicates'],
-                'mandatoryMissing' => array_keys($proposals['mandatoryMissing']),
+                'mandatoryMissing' => array_keys(array: $proposals['mandatoryMissing']),
                 'errorCode' => null,
                 'project' => $proposalForm->getProject(),
             ];
@@ -118,7 +118,7 @@ class AddProposalsFromCsvMutation implements MutationInterface
             return match ($exception->getMessage()) {
                 self::EMPTY_FILE => [
                     'importableProposals' => 0,
-                    'importedProposals' => $this->getConnection([], $input),
+                    'importedProposals' => $this->getConnection(proposals: [], args: $input),
                     'importedProposalsArray' => [],
                     'badLines' => [],
                     'lineErrors' => [],
@@ -128,7 +128,7 @@ class AddProposalsFromCsvMutation implements MutationInterface
                 ],
                 self::BAD_DATA_MODEL => [
                     'importableProposals' => 0,
-                    'importedProposals' => $this->getConnection([], $input),
+                    'importedProposals' => $this->getConnection(proposals: [], args: $input),
                     'importedProposalsArray' => [],
                     'badLines' => [],
                     'lineErrors' => [],
@@ -138,7 +138,7 @@ class AddProposalsFromCsvMutation implements MutationInterface
                 ],
                 self::TOO_MUCH_LINES => [
                     'importableProposals' => 0,
-                    'importedProposals' => $this->getConnection([], $input),
+                    'importedProposals' => $this->getConnection(proposals: [], args: $input),
                     'importedProposalsArray' => [],
                     'badLines' => [],
                     'lineErrors' => [],
@@ -154,10 +154,10 @@ class AddProposalsFromCsvMutation implements MutationInterface
     public function getConnection(array $proposals, Argument $args): ConnectionInterface
     {
         $connection = $this->connectionBuilder->connectionFromArray(
-            array_values($proposals),
-            $args
+            array: array_values(array: $proposals),
+            args: $args
         );
-        $connection->setTotalCount(\count($proposals));
+        $connection->setTotalCount(totalCount: \count(value: $proposals));
 
         return $connection;
     }
@@ -167,7 +167,7 @@ class AddProposalsFromCsvMutation implements MutationInterface
         if (!$viewer) {
             return false;
         }
-        $proposalform = $this->globalIdResolver->resolve($proposalformId, $viewer);
+        $proposalform = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalformId, userOrAnon: $viewer);
 
         if ($proposalform) {
             return $this->authorizationChecker->isGranted(

@@ -35,12 +35,12 @@ class CreateMailingListMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $error = null;
         $mailingList = null;
 
         try {
-            $mailingList = $this->createMailingList($input, $viewer);
+            $mailingList = $this->createMailingList(input: $input, viewer: $viewer);
             $this->entityManager->persist($mailingList);
             $this->entityManager->flush();
         } catch (UserError $userError) {
@@ -64,25 +64,25 @@ class CreateMailingListMutation implements MutationInterface
     {
         foreach ($contributors as $contributor) {
             $mailingListUser = new MailingListUser();
-            $mailingListUser->setMailingList($mailingList);
-            $mailingListUser->setContributor($contributor);
+            $mailingListUser->setMailingList(mailingList: $mailingList);
+            $mailingListUser->setContributor(contributor: $contributor);
             $this->entityManager->persist($mailingListUser);
         }
     }
 
     private function createMailingList(Argument $input, User $viewer): MailingList
     {
-        $users = $this->getUsers($input);
-        $project = $this->getProject($input, $viewer);
+        $users = $this->getUsers(input: $input);
+        $project = $this->getProject(input: $input, viewer: $viewer);
 
         $mailingList = new MailingList();
-        $mailingList->setName($input->offsetGet('name'));
-        $this->addContributors($mailingList, $users);
+        $mailingList->setName(name: $input->offsetGet(offset: 'name'));
+        $this->addContributors(mailingList: $mailingList, contributors: $users);
         $mailingList->setOwner(
-            $this->settableOwnerResolver->__invoke($input->offsetGet('owner'), $viewer)
+            owner: $this->settableOwnerResolver->__invoke(ownerId: $input->offsetGet(offset: 'owner'), viewer: $viewer)
         );
-        $mailingList->setProject($project);
-        $mailingList->setCreator($viewer);
+        $mailingList->setProject(project: $project);
+        $mailingList->setCreator(creator: $viewer);
 
         return $mailingList;
     }
@@ -90,11 +90,11 @@ class CreateMailingListMutation implements MutationInterface
     private function getUsers(Argument $input): array
     {
         $users = [];
-        $userIds = $input->offsetGet('userIds') ?? [];
+        $userIds = $input->offsetGet(offset: 'userIds') ?? [];
         foreach ($userIds as $globalId) {
-            $contributor = $this->globalIDResolver->resolve($globalId);
+            $contributor = $this->globalIDResolver->resolve(uuidOrGlobalId: $globalId);
             if (!$contributor instanceof ContributorInterface) {
-                throw new UserError(CreateMailingListErrorCode::ID_NOT_FOUND_USER);
+                throw new UserError(message: CreateMailingListErrorCode::ID_NOT_FOUND_USER);
             }
 
             if (!$contributor->isConsentInternalCommunication() || !empty($contributor->getConfirmationToken())) {
@@ -104,7 +104,7 @@ class CreateMailingListMutation implements MutationInterface
             $users[] = $contributor;
         }
         if (empty($users)) {
-            throw new UserError(CreateMailingListErrorCode::EMPTY_USERS);
+            throw new UserError(message: CreateMailingListErrorCode::EMPTY_USERS);
         }
 
         return $users;
@@ -112,21 +112,21 @@ class CreateMailingListMutation implements MutationInterface
 
     private function getProject(Argument $input, User $viewer): ?Project
     {
-        if (null === $input->offsetGet('project')) {
+        if (null === $input->offsetGet(offset: 'project')) {
             return null;
         }
 
-        $projectId = GlobalId::fromGlobalId($input->offsetGet('project'))['id'];
+        $projectId = GlobalId::fromGlobalId(globalId: $input->offsetGet(offset: 'project'))['id'];
         if (null === $projectId) {
-            throw new UserError(CreateMailingListErrorCode::ID_NOT_FOUND_PROJECT);
+            throw new UserError(message: CreateMailingListErrorCode::ID_NOT_FOUND_PROJECT);
         }
 
-        $project = $this->projectRepository->find($projectId);
+        $project = $this->projectRepository->find(id: $projectId);
         if (
             null === $project
             || !$this->authorizationChecker->isGranted(ProjectVoter::VIEW, $project)
         ) {
-            throw new UserError(CreateMailingListErrorCode::ID_NOT_FOUND_PROJECT);
+            throw new UserError(message: CreateMailingListErrorCode::ID_NOT_FOUND_PROJECT);
         }
 
         return $project;

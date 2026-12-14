@@ -25,8 +25,8 @@ class HubMetadataTypeTest extends TestCase
 {
     public function testMetadataIsOptionalWhenAssociationIsDisabled(): void
     {
-        $form = $this->createForm(false);
-        $form->submit([
+        $form = $this->createForm(required: false);
+        $form->submit(submittedData: [
             'enabled' => false,
             'aiotCode' => '',
             'folderNumber' => '',
@@ -38,8 +38,8 @@ class HubMetadataTypeTest extends TestCase
 
     public function testMetadataIsRequiredWhenAssociationIsEnabled(): void
     {
-        $form = $this->createForm(true);
-        $form->submit([
+        $form = $this->createForm(required: true);
+        $form->submit(submittedData: [
             'enabled' => true,
             'aiotCode' => '',
             'folderNumber' => '',
@@ -52,10 +52,10 @@ class HubMetadataTypeTest extends TestCase
     private function createForm(bool $required): FormInterface
     {
         return Forms::createFormFactoryBuilder()
-            ->addExtension(new CoreExtension())
-            ->addExtension(new ValidatorExtension(Validation::createValidator()))
+            ->addExtension(extension: new CoreExtension())
+            ->addExtension(extension: new ValidatorExtension(validator: Validation::createValidator()))
             ->getFormFactory()
-            ->create(HubMetadataType::class, new HubMetadata(), [
+            ->create(type: HubMetadataType::class, data: new HubMetadata(), options: [
                 'hub_metadata_required' => $required,
             ])
         ;

@@ -17,7 +17,7 @@ class MagicLinkNotifier extends BaseNotifier
         SiteParameterResolver $siteParams,
         LocaleResolver $localeResolver
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function sendEmail(User $user, string $magicLinkUrl, string $variant): void
@@ -25,10 +25,10 @@ class MagicLinkNotifier extends BaseNotifier
         $params = ['magicLinkUrl' => $magicLinkUrl, 'variant' => $variant];
 
         $this->mailer->createAndSendMessage(
-            MagicLinkMessage::class,
-            $user,
-            $params,
-            $user
+            type: MagicLinkMessage::class,
+            element: $user,
+            params: $params,
+            recipient: $user
         );
     }
 }

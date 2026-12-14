@@ -19,7 +19,7 @@ final class AddressProvider extends BaseProvider
         Generator $generator,
         private readonly Generator $faker
     ) {
-        parent::__construct($generator);
+        parent::__construct(generator: $generator);
     }
 
     public function generateAddress(
@@ -30,8 +30,8 @@ final class AddressProvider extends BaseProvider
         [$latitudeMin, $latitudeMax] = $latitudeConfig;
         [$longitudeMin, $longitudeMax] = $longitudeConfig;
 
-        $latitude = $this->faker->randomFloat($nbDecimals, $latitudeMin, $latitudeMax);
-        $longitude = $this->faker->randomFloat($nbDecimals, $longitudeMin, $longitudeMax);
+        $latitude = $this->faker->randomFloat(nbMaxDecimals: $nbDecimals, min: $latitudeMin, max: $latitudeMax);
+        $longitude = $this->faker->randomFloat(nbMaxDecimals: $nbDecimals, min: $longitudeMin, max: $longitudeMax);
 
         // we could use reverserGeocodingAddress method from Utils/Map.php to generate the address, but it would make too much API calls, so we just hard code an adress and replace the lat/lng
         $fakeAddress = [
@@ -126,6 +126,6 @@ final class AddressProvider extends BaseProvider
             ],
         ];
 
-        return json_encode($fakeAddress);
+        return json_encode(value: $fakeAddress);
     }
 }

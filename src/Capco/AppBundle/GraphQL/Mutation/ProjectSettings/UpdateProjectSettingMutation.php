@@ -32,37 +32,37 @@ class UpdateProjectSettingMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $locale = $input->offsetGet('locale');
+        $this->formatInput(input: $input);
+        $locale = $input->offsetGet(offset: 'locale');
 
         try {
-            $siteParameter = $this->repository->find($input->offsetGet('id'));
+            $siteParameter = $this->repository->find(id: $input->offsetGet(offset: 'id'));
             if (!$siteParameter instanceof SiteParameter || 'pages.projects' !== $siteParameter->getCategory()) {
-                throw new UserError(self::PROJECT_PARAMETER_NOT_FOUND);
+                throw new UserError(message: self::PROJECT_PARAMETER_NOT_FOUND);
             }
 
-            $value = (string) $input->offsetGet('value');
-            if (SiteParameter::TYPE_INTEGER === (int) $siteParameter->getType() && (!ctype_digit($value) || (int) $value <= 0)) {
-                throw new UserError(self::INVALID_VALUE);
+            $value = (string) $input->offsetGet(offset: 'value');
+            if (SiteParameter::TYPE_INTEGER === (int) $siteParameter->getType() && (!ctype_digit(text: $value) || (int) $value <= 0)) {
+                throw new UserError(message: self::INVALID_VALUE);
             }
 
             // The entity may already be managed with a translation collection that was initialized
             // for only one locale. Complete it before updating so setValue() finds an existing
             // translation and the validator reads the value that is actually being edited.
-            $this->loadTranslations($siteParameter);
-            $siteParameter->setValue($value, $locale);
-            $siteParameter->setCurrentLocale($locale);
-            $siteParameter->setIsEnabled((bool) $input->offsetGet('isEnabled'));
+            $this->loadTranslations(siteParameter: $siteParameter);
+            $siteParameter->setValue(value: $value, locale: $locale);
+            $siteParameter->setCurrentLocale(locale: $locale);
+            $siteParameter->setIsEnabled(isEnabled: (bool) $input->offsetGet(offset: 'isEnabled'));
             $siteParameter->mergeNewTranslations();
-            if (0 !== $this->validator->validate($siteParameter)->count()) {
-                throw new UserError(self::INVALID_VALUE);
+            if (0 !== $this->validator->validate(value: $siteParameter)->count()) {
+                throw new UserError(message: self::INVALID_VALUE);
             }
             $this->entityManager->flush();
         } catch (UserError $error) {
             return ['errorCode' => $error->getMessage()];
         }
 
-        $this->updateSiteParameterMutation->invalidateCache($siteParameter, $locale);
+        $this->updateSiteParameterMutation->invalidateCache(siteParameter: $siteParameter, locale: $locale);
 
         return ['siteParameter' => $siteParameter];
     }
@@ -75,11 +75,11 @@ class UpdateProjectSettingMutation implements MutationInterface
 
         $translations = $this->entityManager
             ->getRepository(SiteParameterTranslation::class)
-            ->findBy(['translatable' => $siteParameter])
+            ->findBy(criteria: ['translatable' => $siteParameter])
         ;
 
         foreach ($translations as $translation) {
-            $siteParameter->addTranslation($translation);
+            $siteParameter->addTranslation(translation: $translation);
         }
     }
 }

@@ -11,7 +11,7 @@ class DeleteEmailingCampaignsErrorCode implements EnumType
 
     public static function isValid($value): bool
     {
-        return \in_array($value, self::ALL, true);
+        return \in_array(needle: $value, haystack: self::ALL, strict: true);
     }
 
     public static function getAvailableTypes(): array
@@ -21,6 +21,6 @@ class DeleteEmailingCampaignsErrorCode implements EnumType
 
     public static function getAvailableTypesToString(): string
     {
-        return implode(' | ', self::ALL);
+        return implode(separator: ' | ', array: self::ALL);
     }
 }

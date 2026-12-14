@@ -38,9 +38,9 @@ class ProposalFormRepositoryTest extends TestCase
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('getConnection')->willReturn($connection);
-        $repository = new ProposalFormRepository($entityManager, new ClassMetadata(ProposalForm::class));
+        $repository = new ProposalFormRepository(em: $entityManager, class: new ClassMetadata(entityName: ProposalForm::class));
 
-        self::assertSame(106, $repository->allocateNextProposalReference('proposal-form-id'));
+        self::assertSame(106, $repository->allocateNextProposalReference(formId: 'proposal-form-id'));
     }
 
     /**
@@ -57,9 +57,9 @@ class ProposalFormRepositoryTest extends TestCase
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('getConnection')->willReturn($connection);
-        $repository = new ProposalFormRepository($entityManager, new ClassMetadata(ProposalForm::class));
+        $repository = new ProposalFormRepository(em: $entityManager, class: new ClassMetadata(entityName: ProposalForm::class));
 
-        self::assertNull($repository->allocateNextProposalReference('new-proposal-form-id'));
+        self::assertNull($repository->allocateNextProposalReference(formId: 'new-proposal-form-id'));
     }
 
     /**
@@ -82,9 +82,9 @@ class ProposalFormRepositoryTest extends TestCase
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->method('getConnection')->willReturn($connection);
-        $repository = new ProposalFormRepository($entityManager, new ClassMetadata(ProposalForm::class));
+        $repository = new ProposalFormRepository(em: $entityManager, class: new ClassMetadata(entityName: ProposalForm::class));
 
-        $repository->synchronizeLastProposalReference('proposal-form-id', 106);
+        $repository->synchronizeLastProposalReference(formId: 'proposal-form-id', reference: 106);
     }
 
     /**
@@ -110,7 +110,7 @@ class ProposalFormRepositoryTest extends TestCase
     public function testNewProposalFormSynchronizesWithAnExplicitReference(): void
     {
         $proposalForm = new ProposalForm();
-        $proposalForm->synchronizeLastProposalReference(106);
+        $proposalForm->synchronizeLastProposalReference(reference: 106);
 
         self::assertSame(107, $proposalForm->allocateNextProposalReference());
     }

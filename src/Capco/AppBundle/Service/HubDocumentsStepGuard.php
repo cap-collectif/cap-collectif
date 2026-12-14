@@ -22,15 +22,15 @@ class HubDocumentsStepGuard
         }
 
         return $step->getHubMetadata()?->isEnabled()
-            && $this->isProtectedDocumentsProject($step->getProject());
+            && $this->isProtectedDocumentsProject(project: $step->getProject());
     }
 
     public function isProtectedDocumentsProject(?Project $project): bool
     {
-        if (!$this->toggleManager->isActive(Manager::hub_api_green) || null === $project) {
+        if (!$this->toggleManager->isActive(name: Manager::hub_api_green) || null === $project) {
             return false;
         }
 
-        return \in_array($project->getProjectType()?->getSlug(), self::HUB_DOCUMENTS_PROJECT_TYPES, true);
+        return \in_array(needle: $project->getProjectType()?->getSlug(), haystack: self::HUB_DOCUMENTS_PROJECT_TYPES, strict: true);
     }
 }

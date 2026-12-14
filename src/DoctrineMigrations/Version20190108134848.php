@@ -13,8 +13,8 @@ class Version20190108134848 extends AbstractMigration
 
     public function postUp(Schema $schema): void
     {
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
-        $this->connection->insert('site_parameter', [
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
+        $this->connection->insert(table: 'site_parameter', data: [
             'keyname' => 'proposal.pagination',
             'value' => 50,
             'position' => 1,

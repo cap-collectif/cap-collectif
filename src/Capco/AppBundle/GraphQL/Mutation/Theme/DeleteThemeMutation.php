@@ -26,10 +26,10 @@ class DeleteThemeMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $id = $input->offsetGet('id');
-        $theme = $this->themeRepository->find($id);
+        $id = $input->offsetGet(offset: 'id');
+        $theme = $this->themeRepository->find(id: $id);
         if (!$theme instanceof Theme) {
             return ['deletedThemeId' => null, 'errorCode' => ThemeErrorCode::NOT_FOUND];
         }

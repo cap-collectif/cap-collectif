@@ -12,7 +12,7 @@ use Castor\Attribute\AsTask;
 #[AsTask(description: 'Clear the Symfony cache in the application container.', aliases: ['cc'])]
 function clearCache(string $environment = 'dev'): void
 {
-    Shared\clearCache($environment);
+    Shared\clearCache(environment: $environment);
 }
 
 /** @param list<string> $arguments */
@@ -23,19 +23,19 @@ function console(
     #[AsArgsAfterOptionEnd]
     array $arguments = [],
 ): void {
-    Shared\console($commandName, $environment, $arguments);
+    Shared\console(commandName: $commandName, environment: $environment, arguments: $arguments);
 }
 
 #[AsTask(description: 'Enable a feature flag locally.', aliases: ['enable'])]
 function toggleEnable(#[AsArgument] string $toggle, string $environment = 'test'): void
 {
-    Shared\toggleEnable($toggle, $environment);
+    Shared\toggleEnable(toggle: $toggle, environment: $environment);
 }
 
 #[AsTask(description: 'Disable a feature flag locally.', aliases: ['disable'])]
 function toggleDisable(#[AsArgument] string $toggle, string $environment = 'test'): void
 {
-    Shared\toggleDisable($toggle, $environment);
+    Shared\toggleDisable(toggle: $toggle, environment: $environment);
 }
 
 #[AsTask(description: 'Erase and recreate the local RabbitMQ vhost and queues.', aliases: ['rabbitmq'])]
@@ -59,7 +59,7 @@ function stopConsumers(): void
 #[AsTask(description: 'Consume a Swarrot queue in the local application container.')]
 function swarrotConsume(string $name): void
 {
-    Shared\swarrotConsume($name);
+    Shared\swarrotConsume(name: $name);
 }
 
 #[AsTask(description: 'Generate the default local environment file.')]
@@ -72,17 +72,17 @@ function setupDefaultEnvVars(): void
 #[AsTask(description: 'Run Composer in the application container; defaults to installing dependencies with project options.', aliases: ['composer'])]
 function composer(#[AsArgsAfterOptionEnd] array $arguments = []): void
 {
-    Shared\composer($arguments);
+    Shared\composer(arguments: $arguments);
 }
 
 #[AsTask(description: 'Install Symfony assets in the application container.', aliases: ['assets'])]
 function installAssets(string $environment = 'dev'): void
 {
-    Shared\installAssets($environment);
+    Shared\installAssets(environment: $environment);
 }
 
 #[AsTask(description: 'Clear Symfony cache and generate PHP GraphQL classes, schemas and both Relay frontends.', aliases: ['graphql'])]
 function generateGraphql(string $environment = 'dev', bool $backendOnly = false): void
 {
-    Shared\generateGraphql($environment, $backendOnly);
+    Shared\generateGraphql(environment: $environment, backendOnly: $backendOnly);
 }

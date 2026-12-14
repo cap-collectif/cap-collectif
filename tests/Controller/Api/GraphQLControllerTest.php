@@ -32,7 +32,7 @@ class GraphQLControllerTest extends KernelTestCase implements FeatureFlagsAwareT
      */
     public function testPreflightResponseHasTheExpectedCorsHeaders(string $path, string $origin): void
     {
-        $response = $this->createClient()->request(Request::METHOD_OPTIONS, $path, [
+        $response = $this->createClient()->request(method: Request::METHOD_OPTIONS, uri: $path, options: [
             'headers' => ['Origin' => $origin],
         ]);
 
@@ -48,16 +48,16 @@ class GraphQLControllerTest extends KernelTestCase implements FeatureFlagsAwareT
     public function testPostRequestReturnsAnEmptyNodeList(string $path, string $origin): void
     {
         $response = $this->createClient()->request(
-            Request::METHOD_POST,
-            $path,
-            [
+            method: Request::METHOD_POST,
+            uri: $path,
+            options: [
                 'headers' => ['Origin' => $origin],
                 'json' => ['query' => '{ nodes(ids: []) { id } }'],
             ]
         );
 
         self::assertSame(200, $response->getStatusCode());
-        $content = json_decode((string) $response->getBody(), true, 512, \JSON_THROW_ON_ERROR);
+        $content = json_decode(json: (string) $response->getBody(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
 
         self::assertSame([], $content['data']['nodes']);
     }
@@ -71,7 +71,7 @@ class GraphQLControllerTest extends KernelTestCase implements FeatureFlagsAwareT
 
     public function testPostRequestWithInvalidGraphQLSyntaxReturnsBadRequest(): void
     {
-        $response = $this->createClient()->request(Request::METHOD_POST, '/graphql/internal', [
+        $response = $this->createClient()->request(method: Request::METHOD_POST, uri: '/graphql/internal', options: [
             'http_errors' => false,
             'headers' => [
                 'Accept' => 'application/json',
@@ -86,7 +86,7 @@ class GraphQLControllerTest extends KernelTestCase implements FeatureFlagsAwareT
 
     private function createClient(): Client
     {
-        return new Client([
+        return new Client(config: [
             'base_uri' => 'https://capco.test',
             'verify' => false,
         ]);

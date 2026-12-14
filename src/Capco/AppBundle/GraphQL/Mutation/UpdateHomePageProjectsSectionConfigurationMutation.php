@@ -29,14 +29,14 @@ class UpdateHomePageProjectsSectionConfigurationMutation implements MutationInte
 
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
 
         /**
          * @var Section $section
          */
-        $section = $this->sectionRepository->findOneBy(['type' => 'projects']);
+        $section = $this->sectionRepository->findOneBy(criteria: ['type' => 'projects']);
 
-        [$nbObjects, $projects] = [$args->offsetGet('nbObjects'), $args->offsetGet('projects')];
+        [$nbObjects, $projects] = [$args->offsetGet(offset: 'nbObjects'), $args->offsetGet(offset: 'projects')];
 
         $arguments = $args->getArrayCopy();
 
@@ -51,7 +51,7 @@ class UpdateHomePageProjectsSectionConfigurationMutation implements MutationInte
 
         unset($arguments['projects']);
         $arguments['sectionProjects'] = $sectionProjectsFormInput;
-        LocaleUtils::indexTranslations($arguments);
+        LocaleUtils::indexTranslations(values: $arguments);
 
         $maxProjectsDisplay = 9;
 
@@ -62,9 +62,9 @@ class UpdateHomePageProjectsSectionConfigurationMutation implements MutationInte
             ];
         }
 
-        $form = $this->formFactory->create(SectionType::class, $section);
+        $form = $this->formFactory->create(type: SectionType::class, data: $section);
 
-        $form->submit($arguments, false);
+        $form->submit(submittedData: $arguments, clearMissing: false);
 
         if ($form->isSubmitted() && !$form->isValid()) {
             return ['errorCode' => self::INVALID_FORM];

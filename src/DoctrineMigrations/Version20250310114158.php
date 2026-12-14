@@ -21,7 +21,7 @@ final class Version20250310114158 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
 
-        $this->addSql("UPDATE step SET default_sort = 'random' WHERE step_type = 'collect'");
+        $this->addSql(sql: "UPDATE step SET default_sort = 'random' WHERE step_type = 'collect'");
     }
 
     public function down(Schema $schema): void

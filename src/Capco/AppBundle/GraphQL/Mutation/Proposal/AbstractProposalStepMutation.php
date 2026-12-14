@@ -42,7 +42,7 @@ abstract class AbstractProposalStepMutation
     public function isGranted(array $stepsIds, ?User $viewer, string $accessType): bool
     {
         foreach ($stepsIds as $stepId) {
-            $step = $this->globalIdResolver->resolve($stepId, $viewer);
+            $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $viewer);
             if (
                 !$step
                 || !$step->getProject()
@@ -58,27 +58,27 @@ abstract class AbstractProposalStepMutation
     protected function getConnection(array $proposals, Argument $args): ConnectionInterface
     {
         $connection = $this->connectionBuilder->connectionFromArray(
-            array_values($proposals),
-            $args
+            array: array_values(array: $proposals),
+            args: $args
         );
-        $connection->setTotalCount(\count($proposals));
+        $connection->setTotalCount(totalCount: \count(value: $proposals));
 
         return $connection;
     }
 
     protected function publish(array $proposals): void
     {
-        $this->updateStatusPublish($proposals);
-        $this->reindexProposals($proposals);
+        $this->updateStatusPublish(proposals: $proposals);
+        $this->reindexProposals(proposals: $proposals);
     }
 
     protected function updateStatusPublish(array $proposals): void
     {
         foreach ($proposals as $proposal) {
             $this->publisher->publish(
-                CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE_STATUS,
-                new Message(
-                    json_encode([
+                messageType: CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE_STATUS,
+                message: new Message(
+                    body: json_encode(value: [
                         'proposalId' => $proposal->getId(),
                         'date' => new \DateTime(),
                     ])
@@ -90,14 +90,14 @@ abstract class AbstractProposalStepMutation
     protected function reindexProposals(array $proposals): void
     {
         foreach ($proposals as $proposal) {
-            $this->indexer->index(Proposal::class, $proposal->getId());
+            $this->indexer->index(entityFQN: Proposal::class, identifier: $proposal->getId());
         }
         $this->indexer->finishBulk();
     }
 
     protected function getSelection(Proposal $proposal, SelectionStep $step): ?Selection
     {
-        return $this->selectionRepository->findOneBy([
+        return $this->selectionRepository->findOneBy(criteria: [
             'proposal' => $proposal,
             'selectionStep' => $step,
         ]);
@@ -108,9 +108,9 @@ abstract class AbstractProposalStepMutation
         $status = null;
 
         if ($id) {
-            $status = $this->entityManager->getRepository(Status::class)->find($id);
+            $status = $this->entityManager->getRepository(Status::class)->find(id: $id);
             if (null === $status) {
-                throw new UserError(ProposalStepErrorCode::NO_VALID_STATUS);
+                throw new UserError(message: ProposalStepErrorCode::NO_VALID_STATUS);
             }
 
             $this->project = $status->getStep()->getProject();
@@ -125,11 +125,11 @@ abstract class AbstractProposalStepMutation
         $proposals = [];
         $proposalForm = null;
         foreach ($ids as $id) {
-            $this->addProposalIfValid($this->globalIdResolver->resolve($id, $user), $proposals);
+            $this->addProposalIfValid(proposal: $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $user), proposals: $proposals);
         }
 
         if (empty($proposals)) {
-            throw new UserError(ProposalStepErrorCode::NO_VALID_PROPOSAL);
+            throw new UserError(message: ProposalStepErrorCode::NO_VALID_PROPOSAL);
         }
 
         return $proposals;
@@ -139,11 +139,11 @@ abstract class AbstractProposalStepMutation
     {
         $steps = [];
         foreach ($ids as $id) {
-            $this->addStepIfValid($this->globalIdResolver->resolve($id, $user), $steps);
+            $this->addStepIfValid(step: $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $user), steps: $steps);
         }
 
         if (empty($steps)) {
-            throw new UserError(ProposalStepErrorCode::NO_VALID_STEP);
+            throw new UserError(message: ProposalStepErrorCode::NO_VALID_STEP);
         }
 
         return $steps;
@@ -157,7 +157,7 @@ abstract class AbstractProposalStepMutation
             && (null === $this->project || $proposal->getProject() === $this->project)
             && (null === $this->step
                 || $proposal->getStep() === $this->step
-                || \in_array($this->step, $proposal->getSelectionSteps()))
+                || \in_array(needle: $this->step, haystack: $proposal->getSelectionSteps()))
         ) {
             $proposals[$proposal->getId()] = $proposal;
             $this->project = $proposal->getProject();

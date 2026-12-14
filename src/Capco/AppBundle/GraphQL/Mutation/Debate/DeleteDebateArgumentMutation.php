@@ -15,22 +15,22 @@ class DeleteDebateArgumentMutation extends AbstractDebateArgumentMutation implem
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $debateArgument = $this->getArgument($input, $viewer);
+            $debateArgument = $this->getArgument(input: $input, viewer: $viewer);
             $debateArgumentId = $debateArgument->getId();
-            $this->checkDeleteRightsOnArgument($debateArgument);
+            $this->checkDeleteRightsOnArgument(argument: $debateArgument);
             $this->em->remove($debateArgument);
             $this->em->flush();
-            $this->indexer->remove(DebateArgument::class, $debateArgumentId);
+            $this->indexer->remove(entityFQN: DebateArgument::class, identifier: $debateArgumentId);
             $this->indexer->finishBulk();
         } catch (UserError $error) {
             return ['errorCode' => $error->getMessage()];
         }
 
         return [
-            'deletedDebateArgumentId' => $input->offsetGet('id'),
+            'deletedDebateArgumentId' => $input->offsetGet(offset: 'id'),
             'debate' => $debateArgument->getDebate(),
         ];
     }

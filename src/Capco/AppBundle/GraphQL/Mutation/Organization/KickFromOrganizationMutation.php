@@ -29,15 +29,15 @@ class KickFromOrganizationMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $organization = $this->getOrganization($input, $viewer);
-            $user = $this->getUser($input, $viewer);
-            self::checkIsMemberOfOrganization($organization, $user);
-            $deletedMemberShipId = $this->doKick($organization, $user);
+            $organization = $this->getOrganization(input: $input, viewer: $viewer);
+            $user = $this->getUser(input: $input, viewer: $viewer);
+            self::checkIsMemberOfOrganization(organization: $organization, user: $user);
+            $deletedMemberShipId = $this->doKick(organization: $organization, user: $user);
 
-            return compact('deletedMemberShipId');
+            return compact(var_name: 'deletedMemberShipId');
         } catch (UserError $exception) {
             return ['errorCode' => $exception->getMessage()];
         }
@@ -54,9 +54,9 @@ class KickFromOrganizationMutation implements MutationInterface
             }
         }
 
-        $memberShipToCancelId = GlobalId::toGlobalId('OrganizationMember', $memberShipToCancel->getId());
+        $memberShipToCancelId = GlobalId::toGlobalId(type: 'OrganizationMember', id: $memberShipToCancel->getId());
 
-        $organization->removeMember($memberShipToCancel);
+        $organization->removeMember(member: $memberShipToCancel);
         $this->manager->remove($memberShipToCancel);
         $this->manager->flush();
 
@@ -66,26 +66,26 @@ class KickFromOrganizationMutation implements MutationInterface
     private function getOrganization(Argument $input, User $viewer): Organization
     {
         $organization = $this->resolver->resolve(
-            $input->offsetGet('organizationId'),
-            $viewer
+            uuidOrGlobalId: $input->offsetGet(offset: 'organizationId'),
+            userOrAnon: $viewer
         );
 
         if ($organization && $this->authorizationChecker->isGranted(OrganizationVoter::KICK, $organization)) {
             return $organization;
         }
 
-        throw new UserError(self::ORGANIZATION_NOT_FOUND);
+        throw new UserError(message: self::ORGANIZATION_NOT_FOUND);
     }
 
     private function getUser(Argument $input, User $viewer): User
     {
         $user = $this->resolver->resolve(
-            $input->offsetGet('userId'),
-            $viewer
+            uuidOrGlobalId: $input->offsetGet(offset: 'userId'),
+            userOrAnon: $viewer
         );
 
         if (null === $user) {
-            throw new UserError(self::USER_NOT_MEMBER);
+            throw new UserError(message: self::USER_NOT_MEMBER);
         }
 
         return $user;
@@ -93,8 +93,8 @@ class KickFromOrganizationMutation implements MutationInterface
 
     private static function checkIsMemberOfOrganization(Organization $organization, User $user): void
     {
-        if (!$organization->isUserMember($user)) {
-            throw new UserError(self::USER_NOT_MEMBER);
+        if (!$organization->isUserMember(user: $user)) {
+            throw new UserError(message: self::USER_NOT_MEMBER);
         }
     }
 }

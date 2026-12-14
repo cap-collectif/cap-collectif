@@ -27,16 +27,16 @@ class ProposalViewerFollowingConfigurationDataLoader extends BatchDataLoader
         bool $enableCache
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -48,16 +48,26 @@ class ProposalViewerFollowingConfigurationDataLoader extends BatchDataLoader
     public function all(array $keys)
     {
         $user = $keys[0]['viewer'];
-        $batchProposalIds = array_map(fn ($key) => $key['proposal']->getId(), $keys);
+        $batchProposalIds = [];
 
-        $followers = $this->followerRepository->getByProposalIdsAndUser($batchProposalIds, $user);
-        $results = array_map(function ($key) use ($followers) {
+        foreach ($keys as $index => $key2) {
+            $batchProposalIds[$index] = $key2['proposal']->getId();
+        }
+
+        $followers = $this->followerRepository->getByProposalIdsAndUser(ids: $batchProposalIds, user: $user);
+        $transform = function ($key) use ($followers) {
             $found = array_values(
-                array_filter($followers, fn ($follower) => $follower->getProposal()->getId() === $key['proposal']->getId())
+                array: array_filter(array: $followers, callback: fn ($follower) => $follower->getProposal()->getId() === $key['proposal']->getId())
             );
 
             return isset($found[0]) ? $found[0]->getNotifiedOf() : null;
-        }, $keys);
+        };
+
+        $results = [];
+
+        foreach ($keys as $index => $key2) {
+            $results[$index] = $transform(key: $key2);
+        }
 
         return $this->getPromiseAdapter()->createAll($results);
     }
@@ -72,7 +82,7 @@ class ProposalViewerFollowingConfigurationDataLoader extends BatchDataLoader
 
     private function resolve(Proposal $proposal, User $viewer): ?string
     {
-        $follower = $this->followerRepository->findOneBy([
+        $follower = $this->followerRepository->findOneBy(criteria: [
             'proposal' => $proposal,
             'user' => $viewer,
         ]);

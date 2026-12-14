@@ -22,7 +22,7 @@ final class Version20190320141742 extends AbstractMigration implements Container
 
     public function setContainer(?ContainerInterface $container = null)
     {
-        $this->em = $container->get('doctrine')->getManager();
+        $this->em = $container->get(id: 'doctrine')->getManager();
         $this->generator = new UuidGenerator();
     }
 
@@ -30,35 +30,35 @@ final class Version20190320141742 extends AbstractMigration implements Container
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'CREATE TABLE contact_form (id CHAR(36) NOT NULL COMMENT \'(DC2Type:guid)\', email VARCHAR(255) NOT NULL, interlocutor VARCHAR(255) NOT NULL, title VARCHAR(255) NOT NULL, slug VARCHAR(255) NOT NULL, body LONGTEXT NOT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE UTF8_unicode_ci ENGINE = InnoDB'
+            sql: 'CREATE TABLE contact_form (id CHAR(36) NOT NULL COMMENT \'(DC2Type:guid)\', email VARCHAR(255) NOT NULL, interlocutor VARCHAR(255) NOT NULL, title VARCHAR(255) NOT NULL, slug VARCHAR(255) NOT NULL, body LONGTEXT NOT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE UTF8_unicode_ci ENGINE = InnoDB'
         );
     }
 
     public function postUp(Schema $schema): void
     {
         $contactBody = $this->connection->fetchOne(
-            'SELECT value FROM site_parameter WHERE keyname = :keyname',
-            ['keyname' => 'contact.content.body']
+            query: 'SELECT value FROM site_parameter WHERE keyname = :keyname',
+            params: ['keyname' => 'contact.content.body']
         );
 
         $contactMail = $this->connection->fetchOne(
-            'SELECT value FROM site_parameter WHERE keyname = :keyname',
-            ['keyname' => 'admin.mail.contact']
+            query: 'SELECT value FROM site_parameter WHERE keyname = :keyname',
+            params: ['keyname' => 'admin.mail.contact']
         );
 
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
 
         $contactTitle = $this->connection->fetchOne(
-            'SELECT value FROM site_parameter WHERE keyname = :keyname',
-            ['keyname' => 'contact.title']
+            query: 'SELECT value FROM site_parameter WHERE keyname = :keyname',
+            params: ['keyname' => 'contact.title']
         );
         if (!$contactTitle) {
-            $this->connection->insert('site_parameter', [
+            $this->connection->insert(table: 'site_parameter', data: [
                 'keyname' => 'contact.title',
                 'value' => 'Contact',
                 'created_at' => $date,
@@ -72,7 +72,7 @@ final class Version20190320141742 extends AbstractMigration implements Container
 
         if ($contactBody && $contactMail) {
             $uuid = $this->generator->generate($this->em, null);
-            $this->connection->insert('contact_form', [
+            $this->connection->insert(table: 'contact_form', data: [
                 'id' => $uuid,
                 'title' => 'Contact',
                 'body' => $contactBody,
@@ -85,10 +85,10 @@ final class Version20190320141742 extends AbstractMigration implements Container
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP TABLE contact_form');
+        $this->addSql(sql: 'DROP TABLE contact_form');
     }
 }

@@ -94,24 +94,24 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
         private readonly MessageBusInterface $messageBus,
     ) {
         parent::__construct(
-            $logger,
-            $globalIdResolver,
-            $em,
-            $formFactory,
-            $proposalFormRepository,
-            $redisStorageHelper,
-            $proposalFormProposalsDataLoader,
-            $indexer,
-            $toggleManager,
-            $responsesFormatter,
-            $proposalRepository,
-            $publisher,
-            $participantIsMeetingRequirementsResolver,
-            $viewerIsMeetingRequirementsResolver,
-            $participantHelper,
-            $participantRepository,
-            $participantsTotalCountCacheHandler,
-            $tokenGenerator
+            logger: $logger,
+            globalIdResolver: $globalIdResolver,
+            em: $em,
+            formFactory: $formFactory,
+            proposalFormRepository: $proposalFormRepository,
+            redisStorageHelper: $redisStorageHelper,
+            proposalFormProposalsDataLoader: $proposalFormProposalsDataLoader,
+            indexer: $indexer,
+            toggleManager: $toggleManager,
+            responsesFormatter: $responsesFormatter,
+            proposalRepository: $proposalRepository,
+            publisher: $publisher,
+            participantIsMeetingRequirementsResolver: $participantIsMeetingRequirementsResolver,
+            viewerIsMeetingRequirementsResolver: $viewerIsMeetingRequirementsResolver,
+            participantHelper: $participantHelper,
+            participantRepository: $participantRepository,
+            participantsTotalCountCacheHandler: $participantsTotalCountCacheHandler,
+            tokenGenerator: $tokenGenerator
         );
     }
 
@@ -119,39 +119,43 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
     {
         return $this->authorizationChecker->isGranted(
             $accessType,
-            $this->getProposal($id, $viewer)
+            $this->getProposal(id: $id, viewer: $viewer)
         );
     }
 
     public function isGrantedFusion(array $ids, ?User $viewer, string $accessType): bool
     {
-        $proposals = array_map(fn ($id) => $this->getProposal($id, $viewer), $ids);
+        $proposals = [];
+
+        foreach ($ids as $key => $id) {
+            $proposals[$key] = $this->getProposal(id: $id, viewer: $viewer);
+        }
 
         return $this->authorizationChecker->isGranted($accessType, $proposals);
     }
 
     public function changeNotation(Argument $input, $user)
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
 
         /** @var Proposal $proposal */
-        $proposal = $this->globalIdResolver->resolve($values['proposalId'], $user);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $values['proposalId'], userOrAnon: $user);
         unset($values['proposalId']); // This only useful to retrieve the proposal
 
         foreach ($values['likers'] as &$userGlobalId) {
-            $userGlobalId = GlobalIdResolver::getDecodedId($userGlobalId)['id'];
+            $userGlobalId = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $userGlobalId)['id'];
         }
 
-        $form = $this->formFactory->create(ProposalNotationType::class, $proposal);
-        $form->submit($values);
+        $form = $this->formFactory->create(type: ProposalNotationType::class, data: $proposal);
+        $form->submit(submittedData: $values);
 
         if (!$form->isValid()) {
-            throw new UserError('Input not valid : ' . $form->getErrors(true, false));
+            throw new UserError(message: 'Input not valid : ' . $form->getErrors(deep: true, flatten: false));
         }
 
         $this->em->flush();
-        $this->proposalLikersDataLoader->invalidate($proposal);
+        $this->proposalLikersDataLoader->invalidate(proposal: $proposal);
 
         return ['proposal' => $proposal];
     }
@@ -159,15 +163,15 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
     public function changeEvaluers(Argument $input, $user)
     {
         $values = $input->getArrayCopy();
-        $proposal = $this->globalIdResolver->resolve($values['proposalId'], $user);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $values['proposalId'], userOrAnon: $user);
 
         unset($values['proposalId']);
 
-        $form = $this->formFactory->create(ProposalEvaluersType::class, $proposal);
-        $form->submit($values);
+        $form = $this->formFactory->create(type: ProposalEvaluersType::class, data: $proposal);
+        $form->submit(submittedData: $values);
 
         if (!$form->isValid()) {
-            throw new UserError('Input not valid : ' . $form->getErrors(true, false));
+            throw new UserError(message: 'Input not valid : ' . $form->getErrors(deep: true, flatten: false));
         }
 
         $this->em->flush();
@@ -177,10 +181,10 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
 
     public function changeFollowers(string $proposalId, $user)
     {
-        $proposal = $this->globalIdResolver->resolve($proposalId, $user);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $user);
 
         if (!$proposal) {
-            throw new UserError('Cant find the proposal');
+            throw new UserError(message: 'Cant find the proposal');
         }
 
         $proposal->addFollower($user);
@@ -191,13 +195,13 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
 
     public function changeProgressSteps(Argument $input, $user): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
 
         /** @var Proposal $proposal */
-        $proposal = $this->globalIdResolver->resolve($values['proposalId'], $user);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $values['proposalId'], userOrAnon: $user);
         if (!$proposal) {
-            throw new UserError(sprintf('Unknown proposal with id "%s"', $values['proposalId']));
+            throw new UserError(message: sprintf('Unknown proposal with id "%s"', $values['proposalId']));
         }
 
         if ($proposal->isAwaitingEmailConfirmationForPriorModeration()) {
@@ -206,15 +210,15 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
 
         unset($values['proposalId']); // This only useful to retrieve the proposal
 
-        $form = $this->formFactory->create(ProposalProgressStepType::class, $proposal);
-        $form->submit($values);
+        $form = $this->formFactory->create(type: ProposalProgressStepType::class, data: $proposal);
+        $form->submit(submittedData: $values);
 
         if (!$form->isValid()) {
-            throw new UserError('Input not valid : ' . $form->getErrors(true, false));
+            throw new UserError(message: 'Input not valid : ' . $form->getErrors(deep: true, flatten: false));
         }
 
         $this->em->flush();
-        $this->invalidateCache($proposal);
+        $this->invalidateCache(proposal: $proposal);
 
         return ['proposal' => $proposal];
     }
@@ -224,37 +228,37 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
      */
     public function changeCollectStatus(Argument $arguments, ?User $user = null): array
     {
-        $this->formatInput($arguments);
+        $this->formatInput(input: $arguments);
         $values = $arguments->getArrayCopy();
         $statusId = $values['statusId'] ?? null;
         $proposalId = $values['proposalId'] ?? null;
 
-        $proposal = $this->globalIdResolver->resolve($proposalId, $user);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $user);
         if (!$proposal instanceof Proposal) {
-            throw new UserError(sprintf('Unknown proposal with id "%s"', $proposalId));
+            throw new UserError(message: sprintf('Unknown proposal with id "%s"', $proposalId));
         }
 
         $status = null;
         if ($statusId) {
-            $status = $this->container->get(StatusRepository::class)?->find($statusId);
+            $status = $this->container->get(id: StatusRepository::class)?->find($statusId);
         }
-        $proposal->setStatus($status);
+        $proposal->setStatus(status: $status);
         $this->em->flush();
 
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE_STATUS,
-            new Message(
-                json_encode([
+            messageType: CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE_STATUS,
+            message: new Message(
+                body: json_encode(value: [
                     'proposalId' => $proposal->getId(),
                     'date' => new \DateTime(),
-                ], \JSON_THROW_ON_ERROR)
+                ], flags: \JSON_THROW_ON_ERROR)
             )
         );
 
-        $this->invalidateCache($proposal);
+        $this->invalidateCache(proposal: $proposal);
 
         // Synchronously index
-        $this->indexer->index(ClassUtils::getClass($proposal), $proposal->getId());
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $proposal), identifier: $proposal->getId());
         $this->indexer->finishBulk();
 
         return ['proposal' => $proposal];
@@ -267,50 +271,50 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
         ?string $statusId = null
     ): array {
         $proposalGlobalId = $proposalId;
-        $proposalId = GlobalIdResolver::getDecodedId($proposalId);
-        $stepId = GlobalIdResolver::getDecodedId($stepId);
+        $proposalId = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $proposalId);
+        $stepId = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $stepId);
 
         /** @var Selection $selection */
-        $selection = $this->container->get(SelectionRepository::class)->findOneBy([
-            'proposal' => \is_array($proposalId) ? $proposalId['id'] : $proposalId,
-            'selectionStep' => \is_array($stepId) ? $stepId['id'] : $stepId,
+        $selection = $this->container->get(id: SelectionRepository::class)->findOneBy([
+            'proposal' => \is_array(value: $proposalId) ? $proposalId['id'] : $proposalId,
+            'selectionStep' => \is_array(value: $stepId) ? $stepId['id'] : $stepId,
         ]);
 
         if (!$selection) {
-            throw new UserError('Cant find the selection');
+            throw new UserError(message: 'Cant find the selection');
         }
 
         $status = null;
         if ($statusId) {
             /** @var Status $status */
-            $status = $this->container->get(StatusRepository::class)->find($statusId);
+            $status = $this->container->get(id: StatusRepository::class)->find($statusId);
         }
 
-        $selection->setStatus($status);
+        $selection->setStatus(status: $status);
         $this->em->flush();
 
         $proposal = $this->globalIdResolver->resolve(
-            \is_array($proposalId) ? $proposalId['id'] : $proposalId,
-            $user
+            uuidOrGlobalId: \is_array(value: $proposalId) ? $proposalId['id'] : $proposalId,
+            userOrAnon: $user
         );
         if (!$proposal instanceof Proposal) {
-            throw new UserError(sprintf('Unknown proposal with id "%s"', $proposalGlobalId));
+            throw new UserError(message: sprintf('Unknown proposal with id "%s"', $proposalGlobalId));
         }
 
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE_STATUS,
-            new Message(
-                json_encode([
+            messageType: CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE_STATUS,
+            message: new Message(
+                body: json_encode(value: [
                     'proposalId' => $proposal->getId(),
                     'date' => new \DateTime(),
                 ])
             )
         );
 
-        $this->invalidateCache($proposal);
+        $this->invalidateCache(proposal: $proposal);
 
         // Synchronously index
-        $this->indexer->index(ClassUtils::getClass($proposal), $proposal->getId());
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $proposal), identifier: $proposal->getId());
         $this->indexer->finishBulk();
 
         return ['proposal' => $proposal];
@@ -319,32 +323,32 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
     public function unselectProposal(string $proposalId, string $stepId, $user): array
     {
         $proposalGlobalId = $proposalId;
-        $proposalId = GlobalIdResolver::getDecodedId($proposalId);
-        $stepId = GlobalIdResolver::getDecodedId($stepId);
+        $proposalId = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $proposalId);
+        $stepId = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $stepId);
 
-        $selection = $this->container->get(SelectionRepository::class)->findOneBy([
-            'proposal' => \is_array($proposalId) ? $proposalId['id'] : $proposalId,
-            'selectionStep' => \is_array($stepId) ? $stepId['id'] : $stepId,
+        $selection = $this->container->get(id: SelectionRepository::class)->findOneBy([
+            'proposal' => \is_array(value: $proposalId) ? $proposalId['id'] : $proposalId,
+            'selectionStep' => \is_array(value: $stepId) ? $stepId['id'] : $stepId,
         ]);
 
         if (!$selection) {
-            throw new UserError('Cant find the selection');
+            throw new UserError(message: 'Cant find the selection');
         }
         $this->em->remove($selection);
         $this->em->flush();
 
         $proposal = $this->globalIdResolver->resolve(
-            \is_array($proposalId) ? $proposalId['id'] : $proposalId,
-            $user
+            uuidOrGlobalId: \is_array(value: $proposalId) ? $proposalId['id'] : $proposalId,
+            userOrAnon: $user
         );
         if (!$proposal instanceof Proposal) {
-            throw new UserError(sprintf('Unknown proposal with id "%s"', $proposalGlobalId));
+            throw new UserError(message: sprintf('Unknown proposal with id "%s"', $proposalGlobalId));
         }
 
-        $this->invalidateCache($proposal);
+        $this->invalidateCache(proposal: $proposal);
 
         // Synchronously index
-        $this->indexer->index(ClassUtils::getClass($proposal), $proposal->getId());
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $proposal), identifier: $proposal->getId());
         $this->indexer->finishBulk();
 
         return ['proposal' => $proposal];
@@ -357,50 +361,50 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
         ?string $statusId = null
     ): array {
         $proposalGlobalId = $proposalId;
-        $proposalId = GlobalIdResolver::getDecodedId($proposalId);
-        $stepId = GlobalIdResolver::getDecodedId($stepId);
+        $proposalId = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $proposalId);
+        $stepId = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $stepId);
 
-        $selection = $this->container->get(SelectionRepository::class)->findOneBy([
-            'proposal' => \is_array($proposalId) ? $proposalId['id'] : $proposalId,
-            'selectionStep' => \is_array($stepId) ? $stepId['id'] : $stepId,
+        $selection = $this->container->get(id: SelectionRepository::class)->findOneBy([
+            'proposal' => \is_array(value: $proposalId) ? $proposalId['id'] : $proposalId,
+            'selectionStep' => \is_array(value: $stepId) ? $stepId['id'] : $stepId,
         ]);
         if ($selection) {
-            throw new UserError('Already selected');
+            throw new UserError(message: 'Already selected');
         }
 
         $selectionStatus = null;
 
         if ($statusId) {
-            $selectionStatus = $this->container->get(StatusRepository::class)->find($statusId);
+            $selectionStatus = $this->container->get(id: StatusRepository::class)->find($statusId);
         }
 
-        $proposal = $this->globalIdResolver->resolve($proposalId['id'], $user);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId['id'], userOrAnon: $user);
         if (!$proposal instanceof Proposal) {
-            throw new UserError(sprintf('Unknown proposal with id "%s"', $proposalGlobalId));
+            throw new UserError(message: sprintf('Unknown proposal with id "%s"', $proposalGlobalId));
         }
-        $step = $this->globalIdResolver->resolve($stepId['id'], $user);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId['id'], userOrAnon: $user);
         $selection = new Selection();
-        $selection->setSelectionStep($step);
-        $selection->setStatus($selectionStatus);
-        $proposal->addSelection($selection);
+        $selection->setSelectionStep(selectionStep: $step);
+        $selection->setStatus(status: $selectionStatus);
+        $proposal->addSelection(selection: $selection);
 
         $this->em->persist($selection);
         $this->em->flush();
 
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE_STATUS,
-            new Message(
-                json_encode([
+            messageType: CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE_STATUS,
+            message: new Message(
+                body: json_encode(value: [
                     'proposalId' => $proposal->getId(),
                     'date' => new \DateTime(),
                 ])
             )
         );
 
-        $this->invalidateCache($proposal);
+        $this->invalidateCache(proposal: $proposal);
 
         // Synchronously index
-        $this->indexer->index(ClassUtils::getClass($proposal), $proposal->getId());
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $proposal), identifier: $proposal->getId());
         $this->indexer->finishBulk();
 
         return ['proposal' => $proposal];
@@ -408,16 +412,16 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
 
     public function changePublicationStatus(Argument $values, $user): array
     {
-        $this->formatInput($values);
-        if ($user && $user->isAdmin() && $this->em->getFilters()->isEnabled('softdeleted')) {
+        $this->formatInput(input: $values);
+        if ($user && $user->isAdmin() && $this->em->getFilters()->isEnabled(name: 'softdeleted')) {
             // If user is an admin, we allow to retrieve deleted proposal
-            $this->em->getFilters()->disable('softdeleted');
+            $this->em->getFilters()->disable(name: 'softdeleted');
         }
 
         /** @var Proposal $proposal */
-        $proposal = $this->globalIdResolver->resolve($values['proposalId'], $user);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $values['proposalId'], userOrAnon: $user);
         if (!$proposal) {
-            throw new UserError(sprintf('Unknown proposal with id "%s"', $values['proposalId']));
+            throw new UserError(message: sprintf('Unknown proposal with id "%s"', $values['proposalId']));
         }
 
         // A deferred proposal has not entered the moderation workflow yet. No status
@@ -645,10 +649,10 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
             ));
         }
 
-        $this->invalidateCache($proposal);
+        $this->invalidateCache(proposal: $proposal);
 
         // Synchronously index
-        $this->indexer->index(ClassUtils::getClass($proposal), $proposal->getId());
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $proposal), identifier: $proposal->getId());
         $this->indexer->finishBulk();
 
         return ['proposal' => $proposal];
@@ -656,41 +660,41 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
 
     public function changeContent(Argument $input, ?User $viewer = null): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
         $publishRequested = false === ($values['draft'] ?? null);
         $emailToken = $values['emailToken'] ?? null;
         $participantToken = $values['participantToken'] ?? null;
         if ($participantToken) {
-            $participantToken = base64_decode((string) $participantToken);
+            $participantToken = base64_decode(string: (string) $participantToken);
         }
 
         /** @var Proposal $proposal */
-        $proposal = $this->globalIdResolver->resolve($values['id'], $viewer);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $values['id'], userOrAnon: $viewer);
         if (!$proposal && !$viewer && $emailToken) {
-            $candidate = $this->globalIdResolver->resolve($values['id'], null, new \ArrayObject(['disable_acl' => true]));
-            if ($candidate instanceof Proposal && !$candidate->isDeleted() && $candidate->getEmailToken() && hash_equals($candidate->getEmailToken(), $emailToken)) {
+            $candidate = $this->globalIdResolver->resolve(uuidOrGlobalId: $values['id'], userOrAnon: null, context: new \ArrayObject(array: ['disable_acl' => true]));
+            if ($candidate instanceof Proposal && !$candidate->isDeleted() && $candidate->getEmailToken() && hash_equals(known_string: $candidate->getEmailToken(), user_string: $emailToken)) {
                 $proposal = $candidate;
             }
         }
 
         if (!$proposal) {
             $error = sprintf('Unknown proposal with id "%s"', $values['id']);
-            $this->logger->error($error);
+            $this->logger->error(message: $error);
 
-            throw new UserError($error);
+            throw new UserError(message: $error);
         }
 
         $proposalForm = $proposal->getProposalForm();
         $proposalParticipant = null;
 
-        ['canEdit' => $canEdit] = $this->proposalAccessResolver->__invoke($proposal, new Argument([
+        ['canEdit' => $canEdit] = $this->proposalAccessResolver->__invoke(proposal: $proposal, args: new Argument(rawArguments: [
             'participantToken' => $participantToken,
             'emailToken' => $emailToken,
-        ]), $viewer);
+        ]), viewer: $viewer);
 
         if (!$canEdit) {
-            throw new UserError("Can't edit proposal");
+            throw new UserError(message: "Can't edit proposal");
         }
 
         if (!$viewer) {
@@ -726,23 +730,23 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
 
         if (isset($values['likers'])) {
             foreach ($values['likers'] as &$userGlobalId) {
-                $userGlobalId = GlobalIdResolver::getDecodedId($userGlobalId)['id'];
+                $userGlobalId = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $userGlobalId)['id'];
             }
         }
 
-        $shouldTriggerWorkflow = $this->getShouldTriggerWorkflow($proposalForm, $viewer ?? $proposalParticipant);
+        $shouldTriggerWorkflow = $this->getShouldTriggerWorkflow(proposalForm: $proposalForm, contributor: $viewer ?? $proposalParticipant);
 
         // Save the previous draft status to send the good notif.
         $wasDraft = $proposal->isDraft();
-        $previousContent = !$viewer && $proposalParticipant ? $this->proposalContent($proposal) : null;
+        $previousContent = !$viewer && $proposalParticipant ? $this->proposalContent(proposal: $proposal) : null;
 
-        $proposalRevisionsEnabled = $this->toggleManager->isActive(Manager::proposal_revisions);
+        $proposalRevisionsEnabled = $this->toggleManager->isActive(name: Manager::proposal_revisions);
         // catch all revisions with state pending or expired
         $revisions = $proposalRevisionsEnabled
             ? $proposal
                 ->getRevisions()
                 ->filter(
-                    fn (ProposalRevision $revision) => ProposalRevisionStateType::REVISED
+                    p: fn (ProposalRevision $revision) => ProposalRevisionStateType::REVISED
                         !== $revision->getState()
                 )
             : [];
@@ -872,25 +876,25 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
             $sendNotification = true;
         } elseif ($wasInRevision) {
             $proposalQueue = CapcoAppBundleMessagesTypes::PROPOSAL_REVISION_REVISE;
-            $messageData['date'] = $now->format('Y-m-d H:i:s');
+            $messageData['date'] = $now->format(format: 'Y-m-d H:i:s');
             $sendNotification = true;
         } else {
-            $sendNotification = !($proposal->viewerIsAdminOrOwner($viewer) && $author !== $viewer);
+            $sendNotification = !($proposal->viewerIsAdminOrOwner(viewer: $viewer) && $author !== $viewer);
             $proposalQueue = CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE;
             $messageData['date'] = $proposal->getLastModifiedAt()
-                ? $proposal->getLastModifiedAt()->format('Y-m-d H:i:s')
-                : $now->format('Y-m-d H:i:s');
+                ? $proposal->getLastModifiedAt()->format(format: 'Y-m-d H:i:s')
+                : $now->format(format: 'Y-m-d H:i:s');
         }
         if ($sendNotification && (!$proposal->isWaitingForPriorModeration() || ($wasDraft && $proposal->isPendingPriorModerationDecision()))) {
-            $this->publisher->publish($proposalQueue, new Message(json_encode($messageData)));
+            $this->publisher->publish(messageType: $proposalQueue, message: new Message(body: json_encode(value: $messageData)));
         }
         if (isset($values['likers'])) {
-            $this->proposalLikersDataLoader->invalidate($proposal);
+            $this->proposalLikersDataLoader->invalidate(proposal: $proposal);
         }
 
-        $this->invalidateCache($proposal);
+        $this->invalidateCache(proposal: $proposal);
 
-        $this->indexer->index(ClassUtils::getClass($proposal), $proposal->getId());
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $proposal), identifier: $proposal->getId());
         $this->indexer->finishBulk();
 
         $participantAuthenticationRequired = !$viewer
@@ -899,7 +903,7 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
             && ($shouldTriggerWorkflow || ContributionCompletionStatus::MISSING_REQUIREMENTS === $proposal->getCompletionStatus())
             && $this->participantAuthentication->getParticipant()?->getId() !== $proposalParticipant->getId();
         if ($participantAuthenticationRequired) {
-            $this->workflowAuthentication->request($proposal);
+            $this->workflowAuthentication->request(proposal: $proposal);
         }
 
         return ['proposal' => $proposal, 'shouldTriggerWorkflow' => $shouldTriggerWorkflow, 'participantAuthenticationRequired' => $participantAuthenticationRequired];
@@ -916,67 +920,67 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
         $socialNetworks
             = !$create && $proposal->getProposalSocialNetworks()
                 ? $proposal->getProposalSocialNetworks()
-                : (new ProposalSocialNetworks())->setProposal($proposal);
+                : (new ProposalSocialNetworks())->setProposal(proposal: $proposal);
 
-        $proposal->setProposalSocialNetworks($socialNetworks);
+        $proposal->setProposalSocialNetworks(proposalSocialNetworks: $socialNetworks);
         if ($proposalForm->isUsingWebPage()) {
             if (empty($values['webPageUrl'])) {
-                $socialNetworks->setWebPageUrl(null);
+                $socialNetworks->setWebPageUrl(webPageUrl: null);
             } elseif (
                 !empty($values['webPageUrl'])
-                && filter_var($values['webPageUrl'], \FILTER_VALIDATE_URL)
+                && filter_var(value: $values['webPageUrl'], filter: \FILTER_VALIDATE_URL)
             ) {
-                $socialNetworks->setWebPageUrl($values['webPageUrl']);
+                $socialNetworks->setWebPageUrl(webPageUrl: $values['webPageUrl']);
             }
         }
         if ($proposalForm->isUsingFacebook()) {
             if (empty($values['facebookUrl'])) {
-                $socialNetworks->setFacebookUrl(null);
+                $socialNetworks->setFacebookUrl(facebookUrl: null);
             } elseif (
                 !empty($values['facebookUrl'])
-                && filter_var($values['facebookUrl'], \FILTER_VALIDATE_URL)
+                && filter_var(value: $values['facebookUrl'], filter: \FILTER_VALIDATE_URL)
             ) {
-                $socialNetworks->setFacebookUrl($values['facebookUrl']);
+                $socialNetworks->setFacebookUrl(facebookUrl: $values['facebookUrl']);
             }
         }
         if ($proposalForm->isUsingTwitter()) {
             if (empty($values['twitterUrl'])) {
-                $socialNetworks->setTwitterUrl(null);
+                $socialNetworks->setTwitterUrl(twitterUrl: null);
             } elseif (
                 !empty($values['twitterUrl'])
-                && filter_var($values['twitterUrl'], \FILTER_VALIDATE_URL)
+                && filter_var(value: $values['twitterUrl'], filter: \FILTER_VALIDATE_URL)
             ) {
-                $socialNetworks->setTwitterUrl($values['twitterUrl']);
+                $socialNetworks->setTwitterUrl(twitterUrl: $values['twitterUrl']);
             }
         }
         if ($proposalForm->isUsingInstagram()) {
             if (empty($values['instagramUrl'])) {
-                $socialNetworks->setInstagramUrl(null);
+                $socialNetworks->setInstagramUrl(instagramUrl: null);
             } elseif (
                 !empty($values['instagramUrl'])
-                && filter_var($values['instagramUrl'], \FILTER_VALIDATE_URL)
+                && filter_var(value: $values['instagramUrl'], filter: \FILTER_VALIDATE_URL)
             ) {
-                $socialNetworks->setInstagramUrl($values['instagramUrl']);
+                $socialNetworks->setInstagramUrl(instagramUrl: $values['instagramUrl']);
             }
         }
         if ($proposalForm->isUsingLinkedIn()) {
             if (empty($values['linkedInUrl'])) {
-                $socialNetworks->setLinkedInUrl(null);
+                $socialNetworks->setLinkedInUrl(linkedInUrl: null);
             } elseif (
                 !empty($values['linkedInUrl'])
-                && filter_var($values['linkedInUrl'], \FILTER_VALIDATE_URL)
+                && filter_var(value: $values['linkedInUrl'], filter: \FILTER_VALIDATE_URL)
             ) {
-                $socialNetworks->setLinkedInUrl($values['linkedInUrl']);
+                $socialNetworks->setLinkedInUrl(linkedInUrl: $values['linkedInUrl']);
             }
         }
         if ($proposalForm->isUsingYoutube()) {
             if (empty($values['youtubeUrl'])) {
-                $socialNetworks->setYoutubeUrl(null);
+                $socialNetworks->setYoutubeUrl(youtubeUrl: null);
             } elseif (
                 !empty($values['youtubeUrl'])
-                && filter_var($values['youtubeUrl'], \FILTER_VALIDATE_URL)
+                && filter_var(value: $values['youtubeUrl'], filter: \FILTER_VALIDATE_URL)
             ) {
-                $socialNetworks->setYoutubeUrl($values['youtubeUrl']);
+                $socialNetworks->setYoutubeUrl(youtubeUrl: $values['youtubeUrl']);
             }
         }
 
@@ -997,7 +1001,7 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
     public function invalidateCache(Proposal $proposal): void
     {
         $cacheDriver = $this->em->getConfiguration()->getResultCacheImpl();
-        $cacheDriver->delete(ProposalRepository::getOneBySlugCacheKey($proposal->getSlug()));
+        $cacheDriver->delete(id: ProposalRepository::getOneBySlugCacheKey(id: $proposal->getSlug()));
     }
 
     private function auditModerationDecision(
@@ -1034,9 +1038,9 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
                 $draft = $values['draft'];
                 if (!$draft) {
                     if ($author && $author->isEmailConfirmed() && !$proposal->requiresPriorModeration()) {
-                        $proposal->setPublishedAt(new \DateTime());
+                        $proposal->setPublishedAt(publishedAt: new \DateTime());
                     }
-                    $proposal->setDraft(false);
+                    $proposal->setDraft(draft: false);
                 }
             }
             unset($values['draft']);
@@ -1064,20 +1068,20 @@ class ProposalMutation extends CreateProposalMutation implements ContainerAwareI
             $socialNetworks?->getInstagramUrl(),
             $socialNetworks?->getLinkedInUrl(),
             $socialNetworks?->getYoutubeUrl(),
-            ResponsesFormatter::contents($proposal->getResponses()),
+            ResponsesFormatter::contents(responses: $proposal->getResponses()),
         ];
     }
 
     private function getProposal(string $id, ?User $viewer): ?Proposal
     {
-        return $this->globalIdResolver->resolve($id, $viewer);
+        return $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
     }
 
     private function getShouldTriggerWorkflow(ProposalForm $proposalForm, ContributorInterface $contributor): bool
     {
         $consentInternalCommunication = $contributor->isConsentInternalCommunication();
         $username = $contributor->getUsername();
-        $proposalCount = $this->proposalRepository->getProposalCountByStepAndContributor($proposalForm->getStep(), $contributor);
+        $proposalCount = $this->proposalRepository->getProposalCountByStepAndContributor(step: $proposalForm->getStep(), contributor: $contributor);
 
         return (!$consentInternalCommunication || !$username) && 1 === $proposalCount;
     }

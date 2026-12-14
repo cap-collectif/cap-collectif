@@ -48,25 +48,25 @@ class ResettingController extends AbstractController
 
     public function requestAction(): Response
     {
-        return $this->render('@CapcoUser/Resetting/request.html.twig');
+        return $this->render(view: '@CapcoUser/Resetting/request.html.twig');
     }
 
     public function resetAction(Request $request, string $token): Response
     {
-        $user = $this->userRepository->findOneBy(['resetPasswordToken' => $token]);
+        $user = $this->userRepository->findOneBy(criteria: ['resetPasswordToken' => $token]);
         if (null === $user) {
-            throw new NotFoundHttpException(sprintf('The user with "confirmation token" does not exist for value "%s"', $token));
+            throw new NotFoundHttpException(message: sprintf('The user with "confirmation token" does not exist for value "%s"', $token));
         }
         if (
             !$user->isPasswordRequestNonExpired(
-                $this->container->getParameter('user.resetting.token_ttl')
+                ttl: $this->container->getParameter('user.resetting.token_ttl')
             )
         ) {
-            return new RedirectResponse($this->router->generate('capco_user_resetting_request'));
+            return new RedirectResponse(url: $this->router->generate(name: 'capco_user_resetting_request'));
         }
 
-        $form = $this->formFactory->create(RecreatePasswordFormType::class, $user);
-        $form->handleRequest($request);
+        $form = $this->formFactory->create(type: RecreatePasswordFormType::class, data: $user);
+        $form->handleRequest(request: $request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             if (!$user->isEmailConfirmed()) {
@@ -83,22 +83,22 @@ class ResettingController extends AbstractController
 
             $this->entityManager->flush();
             $this->addFlash(
-                'user_success',
-                $this->translator->trans('resetting.flash.success', [], 'CapcoAppBundle')
+                type: 'user_success',
+                message: $this->translator->trans(id: 'resetting.flash.success', parameters: [], domain: 'CapcoAppBundle')
             );
 
-            $response = new RedirectResponse($this->getRedirectionUrl($user));
-            $this->authenticateUser($user, $response);
+            $response = new RedirectResponse(url: $this->getRedirectionUrl(user: $user));
+            $this->authenticateUser(user: $user, response: $response);
 
             return $response;
         }
 
-        $render = $this->twig->render('@CapcoUser/Resetting/reset.html.twig', [
+        $render = $this->twig->render(name: '@CapcoUser/Resetting/reset.html.twig', context: [
             'token' => $token,
             'form' => $form->createView(),
         ]);
         $response = new Response();
-        $response->setContent($render);
+        $response->setContent(content: $render);
 
         return $response;
     }
@@ -108,46 +108,46 @@ class ResettingController extends AbstractController
      */
     public function sendEmailAction(Request $request): Response
     {
-        $email = $request->request->get('email');
-        $errors = $this->get('validator')->validate($email, new EmailConstraint());
+        $email = $request->request->get(key: 'email');
+        $errors = $this->get(id: 'validator')->validate($email, new EmailConstraint());
 
-        if (\count($errors) > 0) {
-            $render = $this->twig->render('@CapcoUser/Resetting/request.html.twig', [
+        if (\count(value: $errors) > 0) {
+            $render = $this->twig->render(name: '@CapcoUser/Resetting/request.html.twig', context: [
                 'invalid_email' => $email,
             ]);
 
-            return (new Response())->setContent($render);
+            return (new Response())->setContent(content: $render);
         }
 
         /** @var User $user */
-        $user = $this->userRepository->findOneByCanonicalEmail($email);
+        $user = $this->userRepository->findOneByCanonicalEmail(email: $email);
 
         if (
             null !== $user
             && !$user->isPasswordRequestNonExpired(
-                $this->container->getParameter('user.resetting.token_ttl')
+                ttl: $this->container->getParameter('user.resetting.token_ttl')
             )
         ) {
             if (null === $user->getResetPasswordToken()) {
                 $token = $this->tokenGenerator->generateToken();
-                $user->setResetPasswordToken($token);
+                $user->setResetPasswordToken(token: $token);
             }
 
-            $this->session->set(static::SESSION_EMAIL, $email);
+            $this->session->set(name: static::SESSION_EMAIL, value: $email);
 
             $this->mailerService->createAndSendMessage(
-                UserResettingPasswordMessage::class,
-                $user,
-                ['confirmationURL' => $this->userResettingPasswordUrlResolver->__invoke($user)],
-                $user
+                type: UserResettingPasswordMessage::class,
+                element: $user,
+                params: ['confirmationURL' => $this->userResettingPasswordUrlResolver->__invoke(user: $user)],
+                recipient: $user
             );
-            $user->setPasswordRequestedAt(new \DateTime());
+            $user->setPasswordRequestedAt(passwordRequestedAt: new \DateTime());
             $this->entityManager->flush();
         }
 
-        $this->session->set(static::SESSION_EMAIL, $email);
+        $this->session->set(name: static::SESSION_EMAIL, value: $email);
 
-        return new RedirectResponse($this->router->generate('capco_user_resetting_check_email'));
+        return new RedirectResponse(url: $this->router->generate(name: 'capco_user_resetting_check_email'));
     }
 
     /**
@@ -155,10 +155,10 @@ class ResettingController extends AbstractController
      */
     public function checkEmailAction(Request $request): Response
     {
-        $email = $this->session->get(static::SESSION_EMAIL);
-        $this->session->remove(static::SESSION_EMAIL);
+        $email = $this->session->get(name: static::SESSION_EMAIL);
+        $this->session->remove(name: static::SESSION_EMAIL);
 
-        return $this->render('@CapcoUser/Resetting/checkEmail.html.twig', ['email' => $email]);
+        return $this->render(view: '@CapcoUser/Resetting/checkEmail.html.twig', parameters: ['email' => $email]);
     }
 
     /**
@@ -166,7 +166,7 @@ class ResettingController extends AbstractController
      */
     protected function getRedirectionUrl(UserInterface $user): string
     {
-        return $this->router->generate('app_homepage');
+        return $this->router->generate(name: 'app_homepage');
     }
 
     /**
@@ -176,8 +176,8 @@ class ResettingController extends AbstractController
     {
         try {
             $this->loginManager->loginUser(
-                $this->firewallName,
-                $user
+                firewallName: $this->firewallName,
+                user: $user
             );
         } catch (AccountStatusException) {
             // We simply do not authenticate users which do not pass the user

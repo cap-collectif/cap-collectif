@@ -17,9 +17,9 @@ class ProposalOfficialResponseResolver implements QueryInterface
     public function __invoke(Proposal $proposal, ?User $viewer = null): ?OfficialResponse
     {
         if ($viewer && $viewer->isAdmin()) {
-            return $this->repository->getByProposal($proposal, false);
+            return $this->repository->getByProposal(proposal: $proposal, onlyPublished: false);
         }
 
-        return $this->repository->getByProposal($proposal);
+        return $this->repository->getByProposal(proposal: $proposal);
     }
 }

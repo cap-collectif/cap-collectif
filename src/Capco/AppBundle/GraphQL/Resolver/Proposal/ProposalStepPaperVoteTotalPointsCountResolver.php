@@ -12,17 +12,17 @@ class ProposalStepPaperVoteTotalPointsCountResolver extends ProposalStepPaperVot
 {
     public function __invoke(Proposal $proposal, Argument $args, ?User $viewer = null): int
     {
-        return $this->count($proposal, $this->getStep($args, $viewer), $viewer);
+        return $this->count(proposal: $proposal, step: $this->getStep(args: $args, viewer: $viewer), viewer: $viewer);
     }
 
     private function count(Proposal $proposal, ?AbstractStep $step, ?User $viewer = null): int
     {
         $counter = 0;
-        if ($step && !$step->canResolverDisplayBallot($viewer)) {
+        if ($step && !$step->canResolverDisplayBallot(viewer: $viewer)) {
             return $counter;
         }
 
-        foreach ($this->getPaperVotes($proposal, $step) as $paperVote) {
+        foreach ($this->getPaperVotes(proposal: $proposal, step: $step) as $paperVote) {
             $counter += $paperVote->getTotalPointsCount();
         }
 

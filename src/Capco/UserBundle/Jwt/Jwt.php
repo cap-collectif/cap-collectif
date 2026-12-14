@@ -12,6 +12,6 @@ class Jwt
      */
     public function decode(string $jwt, $keyOrKeyArray): \stdClass
     {
-        return FirebaseJWT::decode($jwt, $keyOrKeyArray);
+        return FirebaseJWT::decode(jwt: $jwt, keyOrKeyArray: $keyOrKeyArray);
     }
 }

@@ -31,17 +31,17 @@ class SelectionStepNormalizer implements NormalizerInterface, SerializerAwareInt
     public function normalize($object, $format = null, array $context = [])
     {
         $groups
-            = isset($context['groups']) && \is_array($context['groups']) ? $context['groups'] : [];
+            = isset($context['groups']) && \is_array(value: $context['groups']) ? $context['groups'] : [];
         $project = $object->getProject();
-        $data = $this->normalizer->normalize($object, $format, $context);
-        if (\in_array('Steps', $groups)) {
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
+        if (\in_array(needle: 'Steps', haystack: $groups)) {
             $counters = [];
-            $counters['proposals'] = \count($object->getProposals());
+            $counters['proposals'] = \count(value: $object->getProposals());
 
             if ($object->isVotable()) {
-                $counters['votes'] = $this->votesCountDataLoader->resolve($object);
+                $counters['votes'] = $this->votesCountDataLoader->resolve(step: $object);
                 $counters['voters'] = $this->userSearch
-                    ->getContributorByStep($object, 0)
+                    ->getContributorByStep(step: $object, limit: 0)
                     ->getTotalCount()
                 ;
             }
@@ -61,12 +61,12 @@ class SelectionStepNormalizer implements NormalizerInterface, SerializerAwareInt
             $data['counters'] = $counters;
             if ($project) {
                 $data['_links']['show'] = $this->router->generate(
-                    'app_project_show_selection',
-                    [
+                    name: 'app_project_show_selection',
+                    parameters: [
                         'projectSlug' => $project->getSlug(),
                         'stepSlug' => $object->getSlug(),
                     ],
-                    true
+                    referenceType: true
                 );
             }
 

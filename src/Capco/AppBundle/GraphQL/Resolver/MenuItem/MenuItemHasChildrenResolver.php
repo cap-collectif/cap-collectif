@@ -14,6 +14,6 @@ class MenuItemHasChildrenResolver implements QueryInterface
 
     public function __invoke(MenuItem $menuItem): bool
     {
-        return $this->menuItemRepository->hasChildren($menuItem);
+        return $this->menuItemRepository->hasChildren(menuItem: $menuItem);
     }
 }

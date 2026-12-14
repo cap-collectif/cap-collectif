@@ -8,20 +8,20 @@ class MultipleChoiceQuestionRepository extends EntityRepository
 {
     public function findMultipleChoiceQuestionsByQuestionable(string $questionnableId)
     {
-        $qb = $this->createQueryBuilder('mcq');
+        $qb = $this->createQueryBuilder(alias: 'mcq');
 
         return $qb
-            ->leftJoin('mcq.questionnaireAbstractQuestion', 'qaq')
+            ->leftJoin(join: 'mcq.questionnaireAbstractQuestion', alias: 'qaq')
             ->andWhere(
                 $qb
                     ->expr()
                     ->orX(
-                        $qb->expr()->eq('qaq.questionnaire', ':questionnableId'),
-                        $qb->expr()->eq('qaq.proposalForm', ':questionnableId'),
-                        $qb->expr()->eq('qaq.registrationForm', ':questionnableId')
+                        $qb->expr()->eq(x: 'qaq.questionnaire', y: ':questionnableId'),
+                        $qb->expr()->eq(x: 'qaq.proposalForm', y: ':questionnableId'),
+                        $qb->expr()->eq(x: 'qaq.registrationForm', y: ':questionnableId')
                     )
             )
-            ->setParameter('questionnableId', $questionnableId)
+            ->setParameter(key: 'questionnableId', value: $questionnableId)
             ->getQuery()
             ->getResult()
         ;

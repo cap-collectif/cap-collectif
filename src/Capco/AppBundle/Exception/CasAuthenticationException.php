@@ -19,7 +19,7 @@ class CasAuthenticationException extends HttpException
         array $headers = [],
         int $code = 0
     ) {
-        parent::__construct(403, $message, $previous, $headers, $code);
+        parent::__construct(statusCode: 403, message: $message, previous: $previous, headers: $headers, code: $code);
     }
 
     public function getErrorCas(): string

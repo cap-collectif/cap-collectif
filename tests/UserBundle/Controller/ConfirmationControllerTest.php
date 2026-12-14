@@ -32,15 +32,15 @@ final class ConfirmationControllerTest extends IdentityWebTestCase
     {
         $user = $this->account();
         $id = $user->getId();
-        $token = str_repeat('a', 43);
-        $user->setEnabled(false)->setConfirmationToken($token);
+        $token = str_repeat(string: 'a', times: 43);
+        $user->setEnabled(enabled: false)->setConfirmationToken(confirmationToken: $token);
         $this->em->flush();
-        $this->browser->request('GET', '/account/email_confirmation/' . $token);
+        $this->browser->request(method: 'GET', uri: '/account/email_confirmation/' . $token);
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertNull($this->reload($id)->getConfirmationToken());
-        self::assertNotNull($this->reload($id)->getConfirmedAccountAt());
-        self::assertTrue($this->reload($id)->isEnabled());
-        $this->assertViewer(true, $id);
+        self::assertNull($this->reload(id: $id)->getConfirmationToken());
+        self::assertNotNull($this->reload(id: $id)->getConfirmedAccountAt());
+        self::assertTrue($this->reload(id: $id)->isEnabled());
+        $this->assertViewer(authenticated: true, userId: $id);
     }
 
     public function testEmailConfirmationPublishesProposalFiledBeforePriorModerationWasActivated(): void
@@ -122,13 +122,13 @@ final class ConfirmationControllerTest extends IdentityWebTestCase
     /** @dataProvider accountConfirmationPaths */
     public function testAccountConfirmationPublishesOnlyItsAuthorsAssociatedContent(string $path): void
     {
-        $author = $this->account()->setConfirmationToken(str_repeat('a', 43))->setEnabled(false);
-        $author->setNewEmailToConfirm($this->uniqueEmail())->setNewEmailConfirmationToken('pending');
-        $neighbor = $this->account()->setConfirmationToken(str_repeat('b', 43));
-        $proposal = $this->em->getRepository(Proposal::class)->findOneBy([]);
+        $author = $this->account()->setConfirmationToken(confirmationToken: str_repeat(string: 'a', times: 43))->setEnabled(enabled: false);
+        $author->setNewEmailToConfirm(email: $this->uniqueEmail())->setNewEmailConfirmationToken(token: 'pending');
+        $neighbor = $this->account()->setConfirmationToken(confirmationToken: str_repeat(string: 'b', times: 43));
+        $proposal = $this->em->getRepository(Proposal::class)->findOneBy(criteria: []);
         self::assertNotNull($proposal);
-        $comment = (new ProposalComment())->setProposal($proposal)->setAuthor($author)->setBody('Pending account contribution');
-        $neighborComment = (new ProposalComment())->setProposal($proposal)->setAuthor($neighbor)->setBody('Neighbor contribution');
+        $comment = (new ProposalComment())->setProposal(proposal: $proposal)->setAuthor(author: $author)->setBody(body: 'Pending account contribution');
+        $neighborComment = (new ProposalComment())->setProposal(proposal: $proposal)->setAuthor(author: $neighbor)->setBody(body: 'Neighbor contribution');
         $this->em->persist($comment);
         $this->em->persist($neighborComment);
         $this->em->flush();
@@ -137,24 +137,24 @@ final class ConfirmationControllerTest extends IdentityWebTestCase
         $neighborId = $neighbor->getId();
         $this->em->clear();
 
-        $this->browser->request('GET', $path);
+        $this->browser->request(method: 'GET', uri: $path);
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertSame('/', $this->browser->getResponse()->headers->get('Location'));
+        self::assertSame('/', $this->browser->getResponse()->headers->get(key: 'Location'));
         $this->em->clear();
-        $comment = $this->em->find(ProposalComment::class, $commentId);
+        $comment = $this->em->find(className: ProposalComment::class, id: $commentId);
         self::assertNotNull($comment->getPublishedAt());
         self::assertSame('Pending account contribution', $comment->getBody());
-        $neighborComment = $this->em->find(ProposalComment::class, $neighborCommentId);
+        $neighborComment = $this->em->find(className: ProposalComment::class, id: $neighborCommentId);
         self::assertNull($neighborComment->getPublishedAt());
         self::assertSame('Neighbor contribution', $neighborComment->getBody());
-        self::assertSame(str_repeat('b', 43), $this->reload($neighborId)->getConfirmationToken());
+        self::assertSame(str_repeat(string: 'b', times: 43), $this->reload(id: $neighborId)->getConfirmationToken());
     }
 
     /** @return iterable<string, array{string}> */
     public static function accountConfirmationPaths(): iterable
     {
-        yield 'initial email confirmation' => ['/account/email_confirmation/' . str_repeat('a', 43)];
+        yield 'initial email confirmation' => ['/account/email_confirmation/' . str_repeat(string: 'a', times: 43)];
 
         yield 'pending email confirms an unconfirmed account' => ['/account/new_email_confirmation/pending'];
     }
@@ -165,21 +165,21 @@ final class ConfirmationControllerTest extends IdentityWebTestCase
         $user = $this->account();
         $id = $user->getId();
         $email = $user->getEmail();
-        $user->setConfirmationToken(str_repeat('a', 43))->setNewEmailToConfirm($this->uniqueEmail())->setNewEmailConfirmationToken('pending');
+        $user->setConfirmationToken(confirmationToken: str_repeat(string: 'a', times: 43))->setNewEmailToConfirm(email: $this->uniqueEmail())->setNewEmailConfirmationToken(token: 'pending');
         $this->em->flush();
-        $this->browser->request('GET', $path);
+        $this->browser->request(method: 'GET', uri: $path);
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        $user = $this->reload($id);
+        $user = $this->reload(id: $id);
         self::assertSame($email, $user->getEmail());
-        self::assertSame(str_repeat('a', 43), $user->getConfirmationToken());
+        self::assertSame(str_repeat(string: 'a', times: 43), $user->getConfirmationToken());
         self::assertSame('pending', $user->getNewEmailConfirmationToken());
-        $this->assertViewer(false);
+        $this->assertViewer(authenticated: false);
     }
 
     /** @return iterable<string, array{string}> */
     public static function unknownConfirmationUrls(): iterable
     {
-        yield 'unknown account token' => ['/account/email_confirmation/' . str_repeat('b', 43)];
+        yield 'unknown account token' => ['/account/email_confirmation/' . str_repeat(string: 'b', times: 43)];
 
         yield 'unknown pending email token' => ['/account/new_email_confirmation/missing'];
     }
@@ -189,30 +189,30 @@ final class ConfirmationControllerTest extends IdentityWebTestCase
         $user = $this->account();
         $id = $user->getId();
         $email = $this->uniqueEmail();
-        $user->setConfirmationToken(str_repeat('a', 43))->setNewEmailToConfirm($email)->setNewEmailConfirmationToken('pending');
+        $user->setConfirmationToken(confirmationToken: str_repeat(string: 'a', times: 43))->setNewEmailToConfirm(email: $email)->setNewEmailConfirmationToken(token: 'pending');
         $this->em->flush();
-        $this->browser->request('GET', '/account/new_email_confirmation/pending');
+        $this->browser->request(method: 'GET', uri: '/account/new_email_confirmation/pending');
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        $user = $this->reload($id);
+        $user = $this->reload(id: $id);
         self::assertSame($email, $user->getEmail());
         self::assertNull($user->getNewEmailToConfirm());
         self::assertNull($user->getNewEmailConfirmationToken());
         self::assertNull($user->getConfirmationToken());
         self::assertTrue($user->isEmailConfirmed());
-        $this->assertViewer(true, $id);
+        $this->assertViewer(authenticated: true, userId: $id);
     }
 
     public function testAnonymousCommentConfirmationConsumesOnlyItsToken(): void
     {
-        $proposal = $this->em->getRepository(Proposal::class)->findOneBy([]);
-        $comment = (new ProposalComment())->setProposal($proposal)->setBody('Retained comment')->setAuthorEmail($this->uniqueEmail())->setConfirmationToken('comment-token');
+        $proposal = $this->em->getRepository(Proposal::class)->findOneBy(criteria: []);
+        $comment = (new ProposalComment())->setProposal(proposal: $proposal)->setBody(body: 'Retained comment')->setAuthorEmail(authorEmail: $this->uniqueEmail())->setConfirmationToken(confirmationToken: 'comment-token');
         $this->em->persist($comment);
         $this->em->flush();
         $id = $comment->getId();
-        $this->browser->request('GET', '/comment/email_confirmation/comment-token');
+        $this->browser->request(method: 'GET', uri: '/comment/email_confirmation/comment-token');
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
         $this->em->clear();
-        $comment = $this->em->find(ProposalComment::class, $id);
+        $comment = $this->em->find(className: ProposalComment::class, id: $id);
         self::assertNull($comment->getConfirmationToken());
         self::assertSame('Retained comment', $comment->getBody());
     }
@@ -220,16 +220,16 @@ final class ConfirmationControllerTest extends IdentityWebTestCase
     public function testParticipantConfirmationPersistsEmailAndUsesRequestedRedirect(): void
     {
         $email = $this->uniqueEmail();
-        $participant = (new Participant())->setToken('participation-token')->setEmail($this->uniqueEmail())->setConfirmationToken('unconfirmed')->setNewEmailToConfirm($email)->setNewEmailConfirmationToken('participant-confirmation');
+        $participant = (new Participant())->setToken(token: 'participation-token')->setEmail(email: $this->uniqueEmail())->setConfirmationToken(confirmationToken: 'unconfirmed')->setNewEmailToConfirm(newEmailToConfirm: $email)->setNewEmailConfirmationToken(newEmailConfirmationToken: 'participant-confirmation');
         $this->em->persist($participant);
         $this->em->flush();
         $id = $participant->getId();
-        $cookies = self::getContainer()->get(Encryptor::class)->encryptData('{}');
-        $this->browser->request('GET', '/participant/new_email_confirmation/participant-confirmation', ['redirectUrl' => '/projects', 'participationCookies' => $cookies]);
+        $cookies = self::getContainer()->get(id: Encryptor::class)->encryptData('{}');
+        $this->browser->request(method: 'GET', uri: '/participant/new_email_confirmation/participant-confirmation', parameters: ['redirectUrl' => '/projects', 'participationCookies' => $cookies]);
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertSame('/projects', $this->browser->getResponse()->headers->get('Location'));
+        self::assertSame('/projects', $this->browser->getResponse()->headers->get(key: 'Location'));
         $this->em->clear();
-        $participant = $this->em->find(Participant::class, $id);
+        $participant = $this->em->find(className: Participant::class, id: $id);
         self::assertSame($email, $participant->getEmail());
         self::assertNull($participant->getNewEmailToConfirm());
         self::assertNull($participant->getNewEmailConfirmationToken());
@@ -343,17 +343,17 @@ final class ConfirmationControllerTest extends IdentityWebTestCase
     {
         $email = $this->uniqueEmail();
         $pendingEmail = $this->uniqueEmail();
-        $participant = (new Participant())->setToken('participant-' . bin2hex(random_bytes(8)))->setEmail($email)->setConfirmationToken('unconfirmed')->setNewEmailToConfirm($pendingEmail)->setNewEmailConfirmationToken('pending');
+        $participant = (new Participant())->setToken(token: 'participant-' . bin2hex(string: random_bytes(length: 8)))->setEmail(email: $email)->setConfirmationToken(confirmationToken: 'unconfirmed')->setNewEmailToConfirm(newEmailToConfirm: $pendingEmail)->setNewEmailConfirmationToken(newEmailConfirmationToken: 'pending');
         $this->em->persist($participant);
         $this->em->flush();
         $id = $participant->getId();
 
-        $this->browser->request('GET', '/participant/new_email_confirmation/missing');
+        $this->browser->request(method: 'GET', uri: '/participant/new_email_confirmation/missing');
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertSame('/', $this->browser->getResponse()->headers->get('Location'));
+        self::assertSame('/', $this->browser->getResponse()->headers->get(key: 'Location'));
         $this->em->clear();
-        $participant = $this->em->find(Participant::class, $id);
+        $participant = $this->em->find(className: Participant::class, id: $id);
         self::assertSame($email, $participant->getEmail());
         self::assertSame($pendingEmail, $participant->getNewEmailToConfirm());
         self::assertSame('pending', $participant->getNewEmailConfirmationToken());

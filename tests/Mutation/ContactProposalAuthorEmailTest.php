@@ -26,19 +26,19 @@ class ContactProposalAuthorEmailTest extends EmailWebTestCase
     /** @dataProvider contactScenarios */
     public function testContactProposalAuthorRespectsCaptchaAndSendsToAuthor(bool $captchaValid): void
     {
-        $proposal = $this->em->getRepository(Proposal::class)->find('proposal109');
+        $proposal = $this->em->getRepository(Proposal::class)->find(id: 'proposal109');
         self::assertInstanceOf(Proposal::class, $proposal);
         $emails = $this->emails;
         $captcha = $this->createStub(CaptchaChecker::class);
         $captcha->method('__invoke')->willReturn($captchaValid);
-        self::getContainer()->set(CaptchaChecker::class, $captcha);
+        self::getContainer()->set(id: CaptchaChecker::class, service: $captcha);
         $initialContactCount = $proposal->getStatistics()?->getNbrOfMessagesSentToAuthor() ?? 0;
         $this->em->clear();
 
         $result = $this->graphql(
-            'mutation($input: ContactProposalAuthorInput!) { contactProposalAuthor(input: $input) { error } }',
-            ['input' => [
-                'proposalId' => GlobalId::toGlobalId('Proposal', 'proposal109'),
+            query: 'mutation($input: ContactProposalAuthorInput!) { contactProposalAuthor(input: $input) { error } }',
+            variables: ['input' => [
+                'proposalId' => GlobalId::toGlobalId(type: 'Proposal', id: 'proposal109'),
                 'captcha' => 'known-captcha',
                 'senderName' => 'Ada',
                 'replyEmail' => 'ada@example.com',
@@ -46,7 +46,7 @@ class ContactProposalAuthorEmailTest extends EmailWebTestCase
             ]]
         )['contactProposalAuthor'];
         $this->em->clear();
-        $proposal = $this->em->find(Proposal::class, 'proposal109');
+        $proposal = $this->em->find(className: Proposal::class, id: 'proposal109');
         self::assertInstanceOf(Proposal::class, $proposal);
 
         if (!$captchaValid) {

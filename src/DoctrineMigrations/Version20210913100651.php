@@ -25,11 +25,11 @@ final class Version20210913100651 extends AbstractMigration
     public function postUp(Schema $schema): void
     {
         $keyname = 'admin.mail.notifications.send_name';
-        $mainData = $this->getMainData($keyname);
+        $mainData = $this->getMainData(keyname: $keyname);
         if (null === $mainData['value']) {
-            $translatedData = $this->getTranslatedData($mainData['id']);
+            $translatedData = $this->getTranslatedData(id: $mainData['id']);
             if ($translatedData) {
-                $this->updateMainData($mainData['id'], $translatedData);
+                $this->updateMainData(id: $mainData['id'], value: $translatedData);
             }
         }
     }
@@ -37,19 +37,19 @@ final class Version20210913100651 extends AbstractMigration
     private function getMainData(string $keyname): array
     {
         return $this->connection->fetchAssociative(
-            'SELECT id, value FROM site_parameter WHERE keyname= "' . $keyname . '"'
+            query: 'SELECT id, value FROM site_parameter WHERE keyname= "' . $keyname . '"'
         );
     }
 
     private function getTranslatedData(string $id)
     {
         return $this->connection->fetchOne(
-            'SELECT value FROM site_parameter_translation WHERE translatable_id= "' . $id . '"'
+            query: 'SELECT value FROM site_parameter_translation WHERE translatable_id= "' . $id . '"'
         );
     }
 
     private function updateMainData(string $id, $value): void
     {
-        $this->connection->update('site_parameter', ['value' => $value], ['id' => $id]);
+        $this->connection->update(table: 'site_parameter', data: ['value' => $value], criteria: ['id' => $id]);
     }
 }

@@ -16,11 +16,12 @@ class AnalyticsComments implements Aggregatable
 
     public static function fromEs(ResultSet $set): self
     {
-        $documents = array_map(
-            static fn (array $document) => AggregatedResult::fromEs($document),
-            $set->getAggregation('comments')['buckets']
-        );
+        $documents = [];
 
-        return new self($set->getTotalHits(), $documents);
+        foreach ($set->getAggregation(name: 'comments')['buckets'] as $key => $document) {
+            $documents[$key] = AggregatedResult::fromEs(response: $document);
+        }
+
+        return new self(totalCount: $set->getTotalHits(), values: $documents);
     }
 }

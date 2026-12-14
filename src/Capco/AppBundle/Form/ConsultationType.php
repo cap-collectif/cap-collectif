@@ -13,20 +13,20 @@ class ConsultationType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('title', TextType::class, [
+            ->add(child: 'title', type: TextType::class, options: [
                 'empty_data' => '',
             ])
-            ->add('description', TextType::class, [
+            ->add(child: 'description', type: TextType::class, options: [
                 'empty_data' => '',
             ])
-            ->add('position')
-            ->add('illustration')
+            ->add(child: 'position')
+            ->add(child: 'illustration')
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => Consultation::class,
         ]);

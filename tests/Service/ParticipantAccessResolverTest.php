@@ -43,8 +43,8 @@ class ParticipantAccessResolverTest extends TestCase
             'questionnaire' => [['replyId' => 'reply', 'token' => 'token']],
         ]);
 
-        $resolver = new ParticipantAccessResolver($participantHelper, $decoder);
+        $resolver = new ParticipantAccessResolver(participantHelper: $participantHelper, capcoAnonReplyDecoder: $decoder);
 
-        self::assertTrue($resolver->canViewReplyFromCookie($reply, 'cookie'));
+        self::assertTrue($resolver->canViewReplyFromCookie(reply: $reply, cookie: 'cookie'));
     }
 }

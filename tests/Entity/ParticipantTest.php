@@ -34,10 +34,10 @@ final class ParticipantTest extends TestCase
 
     public function testConfirmationAndPendingEmailChangeHaveSeparateTokens(): void
     {
-        $participant = (new Participant())->setToken('participation')->setEmail('first@example.com');
-        $participant->setConfirmationToken('confirmation')->setNewEmailToConfirm('second@example.com')->setNewEmailConfirmationToken('email-change');
+        $participant = (new Participant())->setToken(token: 'participation')->setEmail(email: 'first@example.com');
+        $participant->setConfirmationToken(confirmationToken: 'confirmation')->setNewEmailToConfirm(newEmailToConfirm: 'second@example.com')->setNewEmailConfirmationToken(newEmailConfirmationToken: 'email-change');
         self::assertFalse($participant->isEmailConfirmed());
-        $participant->setConfirmationToken(null);
+        $participant->setConfirmationToken(confirmationToken: null);
         self::assertTrue($participant->isEmailConfirmed());
         self::assertSame('first@example.com', $participant->getEmail());
         self::assertSame('second@example.com', $participant->getNewEmailToConfirm());
@@ -47,15 +47,15 @@ final class ParticipantTest extends TestCase
 
     public function testTransferringAssociatedContentPreservesConsentAndContent(): void
     {
-        $participant = (new Participant())->setConsentSmsCommunication(true)->setConsentInternalCommunication(true)->setConsentPrivacyPolicy(true);
-        $proposal = (new Proposal())->setTitle('Associated content');
+        $participant = (new Participant())->setConsentSmsCommunication(consentSmsCommunication: true)->setConsentInternalCommunication(consentInternalCommunication: true)->setConsentPrivacyPolicy(consentPrivacyPolicy: true);
+        $proposal = (new Proposal())->setTitle(title: 'Associated content');
         $reply = new Reply();
         $vote = new ProposalSelectionVote();
-        $participant->addProposal($proposal)->addReply($reply)->addVote($vote);
+        $participant->addProposal(proposal: $proposal)->addReply(reply: $reply)->addVote(vote: $vote);
         $user = new User();
-        $proposal->setContributor($user);
-        $reply->setContributor($user);
-        $vote->setContributor($user);
+        $proposal->setContributor(contributor: $user);
+        $reply->setContributor(contributor: $user);
+        $vote->setContributor(contributor: $user);
         self::assertTrue($participant->getConsentSmsCommunication());
         self::assertTrue($participant->isConsentInternalCommunication());
         self::assertTrue($participant->isConsentPrivacyPolicy());
@@ -78,16 +78,16 @@ final class ParticipantTest extends TestCase
         $proposal = new Proposal();
         $reply = new Reply();
         $vote = new ProposalSelectionVote();
-        $participant->addProposal($proposal)->addProposal($proposal)->addReply($reply)->addReply($reply)->addVote($vote)->addVote($vote);
+        $participant->addProposal(proposal: $proposal)->addProposal(proposal: $proposal)->addReply(reply: $reply)->addReply(reply: $reply)->addVote(vote: $vote)->addVote(vote: $vote);
         self::assertCount(1, $participant->getProposals());
         self::assertCount(1, $participant->getReplies());
         self::assertCount(1, $participant->getVotes());
-        $target->addProposal($proposal)->addReply($reply)->addVote($vote);
-        $participant->removeProposal($proposal)->removeReply($reply)->removeVote($vote);
+        $target->addProposal(proposal: $proposal)->addReply(reply: $reply)->addVote(vote: $vote);
+        $participant->removeProposal(proposal: $proposal)->removeReply(reply: $reply)->removeVote(vote: $vote);
         self::assertSame($target, $proposal->getParticipant());
         self::assertSame($target, $reply->getParticipant());
         self::assertSame($target, $vote->getParticipant());
-        $target->removeProposal($proposal)->removeReply($reply)->removeVote($vote);
+        $target->removeProposal(proposal: $proposal)->removeReply(reply: $reply)->removeVote(vote: $vote);
         self::assertNull($proposal->getParticipant());
         self::assertNull($reply->getParticipant());
         self::assertNull($vote->getParticipant());

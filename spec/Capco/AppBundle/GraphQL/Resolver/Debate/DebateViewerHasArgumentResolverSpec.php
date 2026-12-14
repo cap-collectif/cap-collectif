@@ -27,7 +27,7 @@ class DebateViewerHasArgumentResolverSpec extends ObjectBehavior
         User $viewer
     ) {
         $repository
-            ->countByDebateAndUser($debate, $viewer)
+            ->countByDebateAndUser(debate: $debate, user: $viewer)
             ->willReturn(1)
             ->shouldBeCalled()
         ;
@@ -41,7 +41,7 @@ class DebateViewerHasArgumentResolverSpec extends ObjectBehavior
         User $viewer
     ) {
         $repository
-            ->countByDebateAndUser($debate, $viewer)
+            ->countByDebateAndUser(debate: $debate, user: $viewer)
             ->willReturn(0)
             ->shouldBeCalled()
         ;
@@ -51,11 +51,11 @@ class DebateViewerHasArgumentResolverSpec extends ObjectBehavior
 
     public function it_throws_if_viewer_has_no_session(Debate $debate)
     {
-        $this->shouldThrow(UserWarning::class)->during('__invoke', [$debate, null]);
+        $this->shouldThrow(UserWarning::class)->during(method: '__invoke', arguments: [$debate, null]);
     }
 
     public function it_throws_if_viewer_has_an_anonymous_session(Debate $debate)
     {
-        $this->shouldThrow(UserWarning::class)->during('__invoke', [$debate, 'anon.']);
+        $this->shouldThrow(UserWarning::class)->during(method: '__invoke', arguments: [$debate, 'anon.']);
     }
 }

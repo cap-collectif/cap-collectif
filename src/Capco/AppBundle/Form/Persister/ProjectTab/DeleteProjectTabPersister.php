@@ -12,15 +12,15 @@ class DeleteProjectTabPersister extends AbstractProjectTabPersister
      */
     public function persist(Argument $input, User $viewer): array
     {
-        $tabId = (string) $input->offsetGet('tabId');
-        $projectTab = $this->getProjectTab($tabId, $viewer);
+        $tabId = (string) $input->offsetGet(offset: 'tabId');
+        $projectTab = $this->getProjectTab(tabId: $tabId, viewer: $viewer);
         if (!$projectTab) {
             return ['deletedProjectTabId' => null, 'errorCode' => self::PROJECT_TAB_NOT_FOUND];
         }
 
         $project = $projectTab->getProject();
         if ($project) {
-            $project->removeTab($projectTab);
+            $project->removeTab(tab: $projectTab);
             $position = 1;
             foreach ($project->getTabs() as $remainingTab) {
                 $remainingTab->setPosition($position++);

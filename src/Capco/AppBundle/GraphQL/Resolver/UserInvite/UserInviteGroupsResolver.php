@@ -21,26 +21,26 @@ class UserInviteGroupsResolver implements QueryInterface
     {
         $totalCount = $userInvite->getGroups()->count();
 
-        $args = new Argument([
+        $args = new Argument(rawArguments: [
             'first' => $totalCount,
         ]);
 
-        $paginator = new Paginator(function () use ($userInvite) {
+        $paginator = new Paginator(fetcher: function () use ($userInvite) {
             try {
                 $arguments = $userInvite
                     ->getGroups()
-                    ->map(fn ($group) => $group)
+                    ->map(func: fn ($group) => $group)
                     ->toArray()
                 ;
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \Error('Error during fetching groups of ' . $userInvite->getEmail());
+                throw new \Error(message: 'Error during fetching groups of ' . $userInvite->getEmail());
             }
 
             return $arguments;
         });
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

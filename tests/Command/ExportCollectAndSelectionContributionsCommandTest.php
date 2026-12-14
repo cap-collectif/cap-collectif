@@ -91,23 +91,23 @@ class ExportCollectAndSelectionContributionsCommandTest extends KernelTestCase
     public function testCommand(): void
     {
         foreach (self::OUTPUT_DIRECTORIES_STEP_TYPE as $outputDir) {
-            $this->emptyOutputDirectory($outputDir);
+            $this->emptyOutputDirectory(outputDir: $outputDir);
         }
 
         $actualOutputs = $this->executeCommand(
             name: self::CAPCO_EXPORT_COLLECT_SELECTION_CONTRIBUTIONS,
-            outputDirs: array_values(self::OUTPUT_DIRECTORIES_STEP_TYPE),
+            outputDirs: array_values(array: self::OUTPUT_DIRECTORIES_STEP_TYPE),
             customOptions: [
                 '--selectionSteps' => InputOption::VALUE_NONE,
                 '--collectSteps' => InputOption::VALUE_NONE,
             ]
         );
 
-        $completedFileNames = $this->getCompletedFileNames(self::FULL_SUFFIX, array_merge(...array_values(self::EXPECTED_FILE_NAMES)));
-        $simplifiedFileNames = $this->getCompletedFileNames(self::SIMPLIFIED_SUFFIX, array_merge(...array_values(self::EXPECTED_FILE_NAMES)));
-        $groupedFileNames = $this->getCompletedFileNames(self::GROUPED_SUFFIX, array_merge(...array_values(self::EXPECTED_FILE_NAMES)));
+        $completedFileNames = $this->getCompletedFileNames(suffix: self::FULL_SUFFIX, expectedFileNames: array_merge(...array_values(array: self::EXPECTED_FILE_NAMES)));
+        $simplifiedFileNames = $this->getCompletedFileNames(suffix: self::SIMPLIFIED_SUFFIX, expectedFileNames: array_merge(...array_values(array: self::EXPECTED_FILE_NAMES)));
+        $groupedFileNames = $this->getCompletedFileNames(suffix: self::GROUPED_SUFFIX, expectedFileNames: array_merge(...array_values(array: self::EXPECTED_FILE_NAMES)));
 
-        $this->assertOutputs($actualOutputs, [
+        $this->assertOutputs(actualOutputs: $actualOutputs, expectedFiles: [
             self::EXPECTED_DIRECTORY . '/collect' => [...$completedFileNames, ...$groupedFileNames],
             self::EXPECTED_DIRECTORY . '/selection' => [...$simplifiedFileNames, ...$groupedFileNames],
         ]);
@@ -135,7 +135,7 @@ class ExportCollectAndSelectionContributionsCommandTest extends KernelTestCase
     {
         foreach ($expectedFiles as $expectedDir => $files) {
             $finder = new Finder();
-            $finder->files()->in($expectedDir)->name($files);
+            $finder->files()->in(dirs: $expectedDir)->name(patterns: $files);
 
             foreach ($finder as $file) {
                 $expectedFileName = $file->getRelativePathname();
@@ -145,14 +145,14 @@ class ExportCollectAndSelectionContributionsCommandTest extends KernelTestCase
                 if (!$isDirectory) {
                     $this->assertArrayHasKey($expectedFileName, $actualOutputs);
 
-                    $expectedOutput = file_get_contents($expectedDir . '/' . $expectedFileName);
+                    $expectedOutput = file_get_contents(filename: $expectedDir . '/' . $expectedFileName);
                     $actualOutput = $actualOutputs[$expectedFileName];
                     $this->assertIsString($expectedOutput);
                     $this->assertIsString($actualOutput);
 
                     $this->assertSame(
-                        $this->normalizePhpVersionDependentFixtureRows($expectedFileName, $expectedOutput),
-                        $this->normalizePhpVersionDependentFixtureRows($expectedFileName, $actualOutput),
+                        $this->normalizePhpVersionDependentFixtureRows(fileName: $expectedFileName, output: $expectedOutput),
+                        $this->normalizePhpVersionDependentFixtureRows(fileName: $expectedFileName, output: $actualOutput),
                         $expectedFileName
                     );
                 }
@@ -163,15 +163,15 @@ class ExportCollectAndSelectionContributionsCommandTest extends KernelTestCase
     private function normalizePhpVersionDependentFixtureRows(string $fileName, string $output): string
     {
         foreach (self::OUTPUTS_WITH_PHP_VERSION_DEPENDENT_PROPOSAL_LOCATION_ROWS as $outputPrefix) {
-            if (!str_starts_with($fileName, $outputPrefix)) {
+            if (!str_starts_with(haystack: $fileName, needle: $outputPrefix)) {
                 continue;
             }
 
             $dynamicFixtureRowsCount = 0;
             $stableRows = [];
 
-            foreach (explode("\n", $output) as $row) {
-                if (str_contains($row, 'proposalLocation')) {
+            foreach (explode(separator: "\n", string: $output) as $row) {
+                if (str_contains(haystack: $row, needle: 'proposalLocation')) {
                     ++$dynamicFixtureRowsCount;
 
                     continue;
@@ -181,7 +181,7 @@ class ExportCollectAndSelectionContributionsCommandTest extends KernelTestCase
             }
 
             // These volume fixtures use Faker-generated values that differ between PHP versions.
-            return implode("\n", $stableRows) . "\n__phpVersionDependentFixtureRows:" . $dynamicFixtureRowsCount;
+            return implode(separator: "\n", array: $stableRows) . "\n__phpVersionDependentFixtureRows:" . $dynamicFixtureRowsCount;
         }
 
         return $output;

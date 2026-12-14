@@ -33,11 +33,17 @@ class ProposalBusinessEmailTest extends MailerSnapshotCommandTestCase
      */
     public function testAnalysisAssignmentAndRevocationReachOnlyAssignedUser(bool $assigned, array $proposalIds): void
     {
-        $analyst = self::getContainer()->get(UserRepository::class)->find('userMickael');
+        $analyst = self::getContainer()->get(id: UserRepository::class)->find('userMickael');
         self::assertNotNull($analyst);
-        $proposals = array_map(fn (string $id): object => $this->entity(Proposal::class, $id), $proposalIds);
+        $transform = fn (string $id): object => $this->entity(class: Proposal::class, id: $id);
+
+        $proposals = [];
+
+        foreach ($proposalIds as $key => $id) {
+            $proposals[$key] = $transform(id: $id);
+        }
         $emails = $this->captureEmails();
-        $notifier = self::getContainer()->get(AnalysisNotifier::class);
+        $notifier = self::getContainer()->get(id: AnalysisNotifier::class);
 
         if ($assigned) {
             $notifier->onAssignation($analyst, $proposals, 'admin.global.evaluers');
@@ -46,7 +52,7 @@ class ProposalBusinessEmailTest extends MailerSnapshotCommandTestCase
         }
 
         self::assertCount(1, $emails->messages);
-        $this->assertBusinessEmail($emails->messages[0], $analyst->getEmail());
+        $this->assertBusinessEmail(message: $emails->messages[0], recipient: $analyst->getEmail());
         foreach ($proposals as $proposal) {
             self::assertStringContainsString($proposal->getTitle(), (string) $emails->messages[0]->getHtmlBody());
         }
@@ -66,27 +72,27 @@ class ProposalBusinessEmailTest extends MailerSnapshotCommandTestCase
 
     public function testProposalCreationNotifiesAdministrationAndAcknowledgesAuthor(): void
     {
-        $proposal = $this->entity(Proposal::class, 'proposal1');
+        $proposal = $this->entity(class: Proposal::class, id: 'proposal1');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(ProposalNotifier::class)->onCreate($proposal);
+        self::getContainer()->get(id: ProposalNotifier::class)->onCreate($proposal);
 
         self::assertCount(2, $emails->messages);
-        $authorMessage = $emails->getMessageForRecipient($proposal->getAuthor()->getEmail());
-        $this->assertBusinessEmail($authorMessage, $proposal->getAuthor()->getEmail());
+        $authorMessage = $emails->getMessageForRecipient(recipient: $proposal->getAuthor()->getEmail());
+        $this->assertBusinessEmail(message: $authorMessage, recipient: $proposal->getAuthor()->getEmail());
         self::assertSame('acknowledgement-of-receipt', $authorMessage->getSubject());
-        $this->assertBusinessEmail($emails->getMessageForRecipient('dev@cap-collectif.com'), 'dev@cap-collectif.com');
+        $this->assertBusinessEmail(message: $emails->getMessageForRecipient(recipient: 'dev@cap-collectif.com'), recipient: 'dev@cap-collectif.com');
         foreach ($emails->messages as $message) {
-            $this->assertBusinessEmail($message);
+            $this->assertBusinessEmail(message: $message);
         }
     }
 
     public function testProposalWithoutAcknowledgementConfigurationDoesNotEmailItsAuthor(): void
     {
-        $proposal = $this->entity(Proposal::class, 'proposal22');
+        $proposal = $this->entity(class: Proposal::class, id: 'proposal22');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(ProposalNotifier::class)->onCreate($proposal);
+        self::getContainer()->get(id: ProposalNotifier::class)->onCreate($proposal);
 
         $recipients = [];
         foreach ($emails->messages as $message) {
@@ -100,46 +106,46 @@ class ProposalBusinessEmailTest extends MailerSnapshotCommandTestCase
 
     public function testProposalUpdateAcknowledgesTheAuthor(): void
     {
-        $proposal = $this->entity(Proposal::class, 'proposal10');
+        $proposal = $this->entity(class: Proposal::class, id: 'proposal10');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(ProposalNotifier::class)->onUpdate($proposal, new \DateTime('2017-02-02'));
+        self::getContainer()->get(id: ProposalNotifier::class)->onUpdate($proposal, new \DateTime(datetime: '2017-02-02'));
 
         self::assertCount(2, $emails->messages);
-        $message = $emails->getMessageForRecipient($proposal->getAuthor()->getEmail());
-        $this->assertBusinessEmail($message, $proposal->getAuthor()->getEmail());
-        $this->assertBusinessEmail($emails->getMessageForRecipient('dev@cap-collectif.com'), 'dev@cap-collectif.com');
+        $message = $emails->getMessageForRecipient(recipient: $proposal->getAuthor()->getEmail());
+        $this->assertBusinessEmail(message: $message, recipient: $proposal->getAuthor()->getEmail());
+        $this->assertBusinessEmail(message: $emails->getMessageForRecipient(recipient: 'dev@cap-collectif.com'), recipient: 'dev@cap-collectif.com');
         self::assertSame('acknowledgement-of-receipt', $message->getSubject());
         self::assertStringContainsString($proposal->getSlug(), (string) $message->getHtmlBody());
     }
 
     public function testProposalDeletionNotifiesAdministration(): void
     {
-        $proposal = $this->entity(Proposal::class, 'proposal12');
-        $proposal->setDeletedAt(new \DateTime('2018-01-01'));
+        $proposal = $this->entity(class: Proposal::class, id: 'proposal12');
+        $proposal->setDeletedAt(new \DateTime(datetime: '2018-01-01'));
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(ProposalNotifier::class)->onDelete($proposal);
+        self::getContainer()->get(id: ProposalNotifier::class)->onDelete($proposal);
 
         self::assertCount(1, $emails->messages);
-        $this->assertBusinessEmail($emails->messages[0], 'dev@cap-collectif.com');
+        $this->assertBusinessEmail(message: $emails->messages[0], recipient: 'dev@cap-collectif.com');
         self::assertStringContainsString('notification.contribution.delete.body', (string) $emails->messages[0]->getHtmlBody());
         foreach ($emails->messages as $message) {
-            $this->assertBusinessEmail($message);
+            $this->assertBusinessEmail(message: $message);
         }
     }
 
     /** @dataProvider proposalChangeScenarios */
     public function testProposalChangesNotifyAssignedReviewers(string $change): void
     {
-        $proposal = $this->entity(Proposal::class, 'proposal110');
+        $proposal = $this->entity(class: Proposal::class, id: 'proposal110');
         $emails = $this->captureEmails();
-        $notifier = self::getContainer()->get(ProposalNotifier::class);
+        $notifier = self::getContainer()->get(id: ProposalNotifier::class);
 
         if ('updated' === $change) {
-            $notifier->onUpdate($proposal, new \DateTime('2020-01-02'));
+            $notifier->onUpdate($proposal, new \DateTime(datetime: '2020-01-02'));
         } else {
-            $proposal->setDeletedAt(new \DateTime('2020-01-02'));
+            $proposal->setDeletedAt(new \DateTime(datetime: '2020-01-02'));
             $notifier->onDelete($proposal, $proposal->getSupervisor(), $proposal->getDecisionMaker());
         }
 
@@ -147,8 +153,8 @@ class ProposalBusinessEmailTest extends MailerSnapshotCommandTestCase
         self::assertCount(3, $reviewers);
         foreach ($reviewers as $reviewer) {
             self::assertNotNull($reviewer);
-            $message = $emails->getMessageForRecipient($reviewer->getEmail());
-            $this->assertBusinessEmail($message, $reviewer->getEmail());
+            $message = $emails->getMessageForRecipient(recipient: $reviewer->getEmail());
+            $this->assertBusinessEmail(message: $message, recipient: $reviewer->getEmail());
             self::assertStringContainsString($proposal->getTitle(), (string) $message->getHtmlBody());
         }
     }
@@ -163,37 +169,37 @@ class ProposalBusinessEmailTest extends MailerSnapshotCommandTestCase
 
     public function testOfficialAnswerIsSentToProposalAuthor(): void
     {
-        $proposal = $this->entity(Proposal::class, 'proposalIdf4');
-        $post = $this->entity(Post::class, 'post18');
+        $proposal = $this->entity(class: Proposal::class, id: 'proposalIdf4');
+        $post = $this->entity(class: Post::class, id: 'post18');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(ProposalNotifier::class)->onOfficialAnswer($proposal, $post);
+        self::getContainer()->get(id: ProposalNotifier::class)->onOfficialAnswer($proposal, $post);
 
         self::assertCount(1, $emails->messages);
-        $this->assertBusinessEmail($emails->messages[0], $proposal->getAuthor()->getEmail());
-        self::assertStringContainsString(json_encode('Très bien tout ça je valide', \JSON_THROW_ON_ERROR), (string) $emails->messages[0]->getHtmlBody());
+        $this->assertBusinessEmail(message: $emails->messages[0], recipient: $proposal->getAuthor()->getEmail());
+        self::assertStringContainsString(json_encode(value: 'Très bien tout ça je valide', flags: \JSON_THROW_ON_ERROR), (string) $emails->messages[0]->getHtmlBody());
     }
 
     /** @dataProvider analysisPublicationScenarios */
     public function testAnalysisPublicationNotifiesAppropriateRoles(string $method, string $proposalId): void
     {
-        $proposal = $this->entity(Proposal::class, $proposalId);
+        $proposal = $this->entity(class: Proposal::class, id: $proposalId);
         $emails = $this->captureEmails();
-        $notifier = self::getContainer()->get(ProposalNotifier::class);
+        $notifier = self::getContainer()->get(id: ProposalNotifier::class);
 
         if ('onAnalysisPublication' === $method) {
-            $analysis = $this->entity(ProposalAnalysis::class, 'proposalAnalysis1');
-            $notifier->{$method}($proposal, new \DateTime('2020-01-01'), $analysis);
+            $analysis = $this->entity(class: ProposalAnalysis::class, id: 'proposalAnalysis1');
+            $notifier->{$method}($proposal, new \DateTime(datetime: '2020-01-01'), $analysis);
         } elseif ('onLastAnalysisPublication' === $method) {
             $notifier->{$method}($proposal);
         } else {
-            $notifier->{$method}($proposal, new \DateTime('2020-01-01'));
+            $notifier->{$method}($proposal, new \DateTime(datetime: '2020-01-01'));
         }
 
         self::assertNotEmpty($emails->messages);
         $actualRecipients = [];
         foreach ($emails->messages as $message) {
-            $this->assertBusinessEmail($message);
+            $this->assertBusinessEmail(message: $message);
             foreach ($message->getTo() as $address) {
                 $actualRecipients[] = $address->getAddress();
             }
@@ -203,7 +209,7 @@ class ProposalBusinessEmailTest extends MailerSnapshotCommandTestCase
         } else {
             self::assertContains($proposal->getSupervisor()->getEmail(), $actualRecipients);
         }
-        if (\in_array($method, ['onAnalysisPublication', 'onLastAnalysisPublication'], true)) {
+        if (\in_array(needle: $method, haystack: ['onAnalysisPublication', 'onLastAnalysisPublication'], strict: true)) {
             self::assertContains($proposal->getDecisionMaker()->getEmail(), $actualRecipients);
             self::assertCount(2, $emails->messages);
         }
@@ -228,11 +234,11 @@ class ProposalBusinessEmailTest extends MailerSnapshotCommandTestCase
 
     public function testCompletedRevisionNotifiesAssignedReviewers(): void
     {
-        $proposal = $this->entity(Proposal::class, 'proposalIdf1');
-        $revision = $this->entity(ProposalRevision::class, 'proposalRevision2');
+        $proposal = $this->entity(class: Proposal::class, id: 'proposalIdf1');
+        $revision = $this->entity(class: ProposalRevision::class, id: 'proposalRevision2');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(ProposalRevisionNotifier::class)->onUpdate([$revision], $proposal, '2020-01-02');
+        self::getContainer()->get(id: ProposalRevisionNotifier::class)->onUpdate([$revision], $proposal, '2020-01-02');
 
         $expectedRecipients = [];
         foreach ([$proposal->getSupervisor(), $proposal->getDecisionMaker(), ...$proposal->getAnalysts()->toArray()] as $reviewer) {
@@ -240,27 +246,38 @@ class ProposalBusinessEmailTest extends MailerSnapshotCommandTestCase
                 $expectedRecipients[] = $reviewer->getEmail();
             }
         }
-        $expectedRecipients = array_values(array_unique($expectedRecipients));
+        $expectedRecipients = array_values(array: array_unique(array: $expectedRecipients));
         self::assertNotEmpty($expectedRecipients);
-        self::assertCount(\count($expectedRecipients), $emails->messages);
-        self::assertEqualsCanonicalizing($expectedRecipients, array_map(
-            static fn (Email $message): string => $message->getTo()[0]->getAddress(),
-            $emails->messages
-        ));
+        self::assertCount(\count(value: $expectedRecipients), $emails->messages);
+        $transform = static fn (Email $message): string => $message->getTo()[0]->getAddress();
+
+        $mappedValues = [];
+
+        foreach ($emails->messages as $key => $message2) {
+            $mappedValues[$key] = $transform(message: $message2);
+        }
+
+        self::assertEqualsCanonicalizing($expectedRecipients, $mappedValues);
         foreach ($emails->messages as $message) {
-            $this->assertBusinessEmail($message);
+            $this->assertBusinessEmail(message: $message);
         }
     }
 
     /** @dataProvider newsScenarios */
     public function testProposalNewsOnlyNotifiesSubscribedAdministrators(string $method): void
     {
-        $post = $this->entity(Post::class, 'post18');
-        $subscribers = self::getContainer()->get(UserRepository::class)->findBy(['subscribedToProposalNews' => true]);
-        $expectedRecipients = array_map(static fn ($user): string => $user->getEmail(), $subscribers);
+        $post = $this->entity(class: Post::class, id: 'post18');
+        $subscribers = self::getContainer()->get(id: UserRepository::class)->findBy(['subscribedToProposalNews' => true]);
+        $transform = static fn ($user): string => $user->getEmail();
+
+        $expectedRecipients = [];
+
+        foreach ($subscribers as $key => $user) {
+            $expectedRecipients[$key] = $transform(user: $user);
+        }
         self::assertNotEmpty($expectedRecipients);
         $emails = $this->captureEmails();
-        $notifier = self::getContainer()->get(ProposalNewsNotifier::class);
+        $notifier = self::getContainer()->get(id: ProposalNewsNotifier::class);
 
         if ('onDelete' === $method) {
             $notifier->onDelete(['proposalName' => 'Proposal news', 'projectName' => 'The project', 'postAuthor' => 'Author']);
@@ -268,10 +285,10 @@ class ProposalBusinessEmailTest extends MailerSnapshotCommandTestCase
             $notifier->{$method}($post);
         }
 
-        self::assertCount(\count($expectedRecipients), $emails->messages);
+        self::assertCount(\count(value: $expectedRecipients), $emails->messages);
         $actualRecipients = [];
         foreach ($emails->messages as $message) {
-            $this->assertBusinessEmail($message);
+            $this->assertBusinessEmail(message: $message);
             $actualRecipients[] = $message->getTo()[0]->getAddress();
         }
         self::assertEqualsCanonicalizing($expectedRecipients, $actualRecipients);
@@ -290,7 +307,7 @@ class ProposalBusinessEmailTest extends MailerSnapshotCommandTestCase
     /** @param class-string $class */
     private function entity(string $class, string $id): object
     {
-        $entity = $this->entityManager->getRepository($class)->find($id);
+        $entity = $this->entityManager->getRepository($class)->find(id: $id);
         self::assertInstanceOf($class, $entity);
 
         return $entity;
@@ -299,7 +316,15 @@ class ProposalBusinessEmailTest extends MailerSnapshotCommandTestCase
     private function assertBusinessEmail(Email $message, ?string $recipient = null): void
     {
         if (null !== $recipient) {
-            self::assertSame([$recipient], array_map(static fn (Address $address): string => $address->getAddress(), $message->getTo()));
+            $transform = static fn (Address $address): string => $address->getAddress();
+
+            $mappedValues = [];
+
+            foreach ($message->getTo() as $key => $address) {
+                $mappedValues[$key] = $transform(address: $address);
+            }
+
+            self::assertSame([$recipient], $mappedValues);
         } else {
             self::assertNotEmpty($message->getTo());
         }

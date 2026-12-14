@@ -61,7 +61,7 @@ class ContributorsFetcher
             $sql .= ' LIMIT ' . $limit;
         }
 
-        return $this->em->getConnection()->fetchAllAssociative($sql, [
+        return $this->em->getConnection()->fetchAllAssociative(query: $sql, params: [
             'userType' => RecipientType::User->value,
             'participantType' => RecipientType::Participant->value,
             'emailingCampaign' => $emailingCampaign->getId(),

@@ -22,13 +22,13 @@ final class DecisionFlowSideEffectsService
         string $oldState,
         ProposalDecision $proposalDecision
     ): void {
-        $this->indexProposal($proposal);
-        $this->notifyIfDecision($oldState, $proposalDecision);
+        $this->indexProposal(proposal: $proposal);
+        $this->notifyIfDecision(oldState: $oldState, proposalDecision: $proposalDecision);
     }
 
     private function indexProposal(Proposal $proposal): void
     {
-        $this->indexer->index(Proposal::class, $proposal->getId());
+        $this->indexer->index(entityFQN: Proposal::class, identifier: $proposal->getId());
         $this->indexer->finishBulk();
     }
 
@@ -37,17 +37,17 @@ final class DecisionFlowSideEffectsService
         $message = [
             'type' => 'decision',
             'proposalId' => $proposalDecision->getProposal()->getId(),
-            'date' => $proposalDecision->getUpdatedAt()->format('Y-m-d H:i:s'),
+            'date' => $proposalDecision->getUpdatedAt()->format(format: 'Y-m-d H:i:s'),
         ];
 
         if (
             ProposalStatementState::DONE === $proposalDecision->getState()
             && $proposalDecision->getState() != $oldState
         ) {
-            $encodedMessage = json_encode($message) ?: '';
+            $encodedMessage = json_encode(value: $message) ?: '';
             $this->publisher->publish(
-                CapcoAppBundleMessagesTypes::PROPOSAL_ANALYSE,
-                new Message($encodedMessage)
+                messageType: CapcoAppBundleMessagesTypes::PROPOSAL_ANALYSE,
+                message: new Message(body: $encodedMessage)
             );
         }
     }

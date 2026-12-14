@@ -9,6 +9,6 @@ class StepsExtension extends AbstractExtension
 {
     public function getFilters(): array
     {
-        return [new TwigFilter('capco_first_step_link', [StepsRuntime::class, 'getFirstStepLink'])];
+        return [new TwigFilter(name: 'capco_first_step_link', callable: [StepsRuntime::class, 'getFirstStepLink'])];
     }
 }

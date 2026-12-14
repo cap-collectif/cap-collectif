@@ -17,7 +17,7 @@ class Version20150910154228 extends AbstractMigration
     public function preUp(Schema $schema): void
     {
         $consultationsOpinions = $this->connection->fetchAllAssociative(
-            '
+            query: '
           SELECT consultationstep_id as step, opiniontype_id as ot FROM consultationstep_opiniontypes
         '
         );
@@ -28,7 +28,7 @@ class Version20150910154228 extends AbstractMigration
         }
 
         $consultationTypes = $this->connection->fetchAllAssociative(
-            '
+            query: '
             SELECT ctot.consultationtype_id as ct, ctot.opiniontype_id as ot, ct.title as ct_title
             FROM consultationtype_opiniontypes ctot
             LEFT JOIN consultation_type ct ON ct.id = ctot.consultationtype_id
@@ -53,29 +53,29 @@ class Version20150910154228 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP TABLE consultationstep_opiniontypes');
-        $this->addSql('DROP TABLE consultationtype_opiniontypes');
-        $this->addSql('ALTER TABLE step ADD consultation_type_id INT DEFAULT NULL');
+        $this->addSql(sql: 'DROP TABLE consultationstep_opiniontypes');
+        $this->addSql(sql: 'DROP TABLE consultationtype_opiniontypes');
+        $this->addSql(sql: 'ALTER TABLE step ADD consultation_type_id INT DEFAULT NULL');
         $this->addSql(
-            'ALTER TABLE step ADD CONSTRAINT FK_43B9FE3C804F7D71 FOREIGN KEY (consultation_type_id) REFERENCES consultation_type (id) ON DELETE SET NULL'
+            sql: 'ALTER TABLE step ADD CONSTRAINT FK_43B9FE3C804F7D71 FOREIGN KEY (consultation_type_id) REFERENCES consultation_type (id) ON DELETE SET NULL'
         );
-        $this->addSql('CREATE INDEX IDX_43B9FE3C804F7D71 ON step (consultation_type_id)');
-        $this->addSql('ALTER TABLE consultation_type DROP enabled');
+        $this->addSql(sql: 'CREATE INDEX IDX_43B9FE3C804F7D71 ON step (consultation_type_id)');
+        $this->addSql(sql: 'ALTER TABLE consultation_type DROP enabled');
         $this->addSql(
-            'ALTER TABLE opinion_type ADD parent_id INT DEFAULT NULL, ADD consultation_type_id INT DEFAULT NULL, ADD lft INT NOT NULL, ADD rgt INT NOT NULL, ADD root INT DEFAULT NULL, ADD lvl INT NOT NULL'
-        );
-        $this->addSql(
-            'ALTER TABLE opinion_type ADD CONSTRAINT FK_F11F2BF0727ACA70 FOREIGN KEY (parent_id) REFERENCES opinion_type (id) ON DELETE CASCADE'
+            sql: 'ALTER TABLE opinion_type ADD parent_id INT DEFAULT NULL, ADD consultation_type_id INT DEFAULT NULL, ADD lft INT NOT NULL, ADD rgt INT NOT NULL, ADD root INT DEFAULT NULL, ADD lvl INT NOT NULL'
         );
         $this->addSql(
-            'ALTER TABLE opinion_type ADD CONSTRAINT FK_F11F2BF0804F7D71 FOREIGN KEY (consultation_type_id) REFERENCES consultation_type (id) ON DELETE CASCADE'
+            sql: 'ALTER TABLE opinion_type ADD CONSTRAINT FK_F11F2BF0727ACA70 FOREIGN KEY (parent_id) REFERENCES opinion_type (id) ON DELETE CASCADE'
         );
-        $this->addSql('CREATE INDEX IDX_F11F2BF0727ACA70 ON opinion_type (parent_id)');
-        $this->addSql('CREATE INDEX IDX_F11F2BF0804F7D71 ON opinion_type (consultation_type_id)');
+        $this->addSql(
+            sql: 'ALTER TABLE opinion_type ADD CONSTRAINT FK_F11F2BF0804F7D71 FOREIGN KEY (consultation_type_id) REFERENCES consultation_type (id) ON DELETE CASCADE'
+        );
+        $this->addSql(sql: 'CREATE INDEX IDX_F11F2BF0727ACA70 ON opinion_type (parent_id)');
+        $this->addSql(sql: 'CREATE INDEX IDX_F11F2BF0804F7D71 ON opinion_type (consultation_type_id)');
     }
 
     public function postUp(Schema $schema): void
@@ -85,7 +85,7 @@ class Version20150910154228 extends AbstractMigration
         foreach ($this->steps as $sid => $step) {
             $typeFound = null;
             foreach ($this->cts as $ctid => $ct) {
-                if ($this->isSame($step['ots'], $ct['ots'])) {
+                if ($this->isSame(array1: $step['ots'], array2: $ct['ots'])) {
                     $typeFound = $ctid;
 
                     break;
@@ -93,7 +93,7 @@ class Version20150910154228 extends AbstractMigration
             }
             if (null === $typeFound) {
                 $title = 'Défaut ' . $countNew;
-                $this->connection->insert('consultation_type', ['title' => $title]);
+                $this->connection->insert(table: 'consultation_type', data: ['title' => $title]);
                 $typeFound = $this->connection->lastInsertId();
                 ++$countNew;
                 foreach ($step['ots'] as $ot) {
@@ -102,9 +102,9 @@ class Version20150910154228 extends AbstractMigration
                 $this->cts[$typeFound]['ots'] = $step['ots'];
             }
             $this->connection->update(
-                'step',
-                ['consultation_type_id' => $typeFound],
-                ['id' => $sid]
+                table: 'step',
+                data: ['consultation_type_id' => $typeFound],
+                criteria: ['id' => $sid]
             );
         }
 
@@ -113,21 +113,21 @@ class Version20150910154228 extends AbstractMigration
             foreach ($ot['cts'] as $key => $ctid) {
                 if (0 === $key) {
                     $this->connection->update(
-                        'opinion_type',
-                        ['consultation_type_id' => $ctid],
-                        ['id' => $otid]
+                        table: 'opinion_type',
+                        data: ['consultation_type_id' => $ctid],
+                        criteria: ['id' => $otid]
                     );
                 } else {
                     $values = $this->connection->fetchAllAssociative(
-                        'SELECT * from opinion_type WHERE id = ?',
-                        [$otid]
+                        query: 'SELECT * from opinion_type WHERE id = ?',
+                        params: [$otid]
                     )[0];
                     $values['consultation_type_id'] = $ctid;
                     unset($values['id']);
-                    $this->connection->insert('opinion_type', $values);
+                    $this->connection->insert(table: 'opinion_type', data: $values);
                     $newOt = $this->connection->lastInsertId();
                     $q = $this->connection->prepare(
-                        '
+                        sql: '
                         UPDATE opinion SET opinion_type_id = ?
                         WHERE id IN (
                             SELECT o2.id
@@ -138,9 +138,9 @@ class Version20150910154228 extends AbstractMigration
                         )
                     '
                     );
-                    $q->bindValue(1, $newOt);
-                    $q->bindValue(2, $otid);
-                    $q->bindValue(3, $ctid);
+                    $q->bindValue(param: 1, value: $newOt);
+                    $q->bindValue(param: 2, value: $otid);
+                    $q->bindValue(param: 3, value: $ctid);
                     $q->execute();
                 }
             }
@@ -150,7 +150,7 @@ class Version20150910154228 extends AbstractMigration
     public function preDown(Schema $schema): void
     {
         $consultationTypes = $this->connection->fetchAllAssociative(
-            '
+            query: '
             SELECT id as ot, consultation_type_id as type FROM opinion_type
         '
         );
@@ -161,10 +161,10 @@ class Version20150910154228 extends AbstractMigration
         }
 
         $this->steps = $this->connection->fetchAllAssociative(
-            '
+            query: '
             SELECT id as step, consultation_type_id as type FROM step WHERE step_type = ?
         ',
-            ['consultation']
+            params: ['consultation']
         );
     }
 
@@ -172,39 +172,39 @@ class Version20150910154228 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'CREATE TABLE consultationstep_opiniontypes (consultationstep_id INT NOT NULL, opiniontype_id INT NOT NULL, INDEX IDX_A2063B6F562C6E32 (consultationstep_id), INDEX IDX_A2063B6F35365590 (opiniontype_id), PRIMARY KEY(consultationstep_id, opiniontype_id)) DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci ENGINE = InnoDB'
+            sql: 'CREATE TABLE consultationstep_opiniontypes (consultationstep_id INT NOT NULL, opiniontype_id INT NOT NULL, INDEX IDX_A2063B6F562C6E32 (consultationstep_id), INDEX IDX_A2063B6F35365590 (opiniontype_id), PRIMARY KEY(consultationstep_id, opiniontype_id)) DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci ENGINE = InnoDB'
         );
         $this->addSql(
-            'CREATE TABLE consultationtype_opiniontypes (consultationtype_id INT NOT NULL, opiniontype_id INT NOT NULL, INDEX IDX_1E2A76B8E0D2FC3D (consultationtype_id), INDEX IDX_1E2A76B835365590 (opiniontype_id), PRIMARY KEY(consultationtype_id, opiniontype_id)) DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci ENGINE = InnoDB'
+            sql: 'CREATE TABLE consultationtype_opiniontypes (consultationtype_id INT NOT NULL, opiniontype_id INT NOT NULL, INDEX IDX_1E2A76B8E0D2FC3D (consultationtype_id), INDEX IDX_1E2A76B835365590 (opiniontype_id), PRIMARY KEY(consultationtype_id, opiniontype_id)) DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci ENGINE = InnoDB'
         );
         $this->addSql(
-            'ALTER TABLE consultationstep_opiniontypes ADD CONSTRAINT FK_4D64269135365590 FOREIGN KEY (opiniontype_id) REFERENCES opinion_type (id) ON DELETE CASCADE'
+            sql: 'ALTER TABLE consultationstep_opiniontypes ADD CONSTRAINT FK_4D64269135365590 FOREIGN KEY (opiniontype_id) REFERENCES opinion_type (id) ON DELETE CASCADE'
         );
         $this->addSql(
-            'ALTER TABLE consultationstep_opiniontypes ADD CONSTRAINT FK_4D642691562C6E32 FOREIGN KEY (consultationstep_id) REFERENCES step (id) ON DELETE CASCADE'
+            sql: 'ALTER TABLE consultationstep_opiniontypes ADD CONSTRAINT FK_4D642691562C6E32 FOREIGN KEY (consultationstep_id) REFERENCES step (id) ON DELETE CASCADE'
         );
         $this->addSql(
-            'ALTER TABLE consultationtype_opiniontypes ADD CONSTRAINT FK_93E3748435365590 FOREIGN KEY (opiniontype_id) REFERENCES opinion_type (id) ON DELETE CASCADE'
+            sql: 'ALTER TABLE consultationtype_opiniontypes ADD CONSTRAINT FK_93E3748435365590 FOREIGN KEY (opiniontype_id) REFERENCES opinion_type (id) ON DELETE CASCADE'
         );
         $this->addSql(
-            'ALTER TABLE consultationtype_opiniontypes ADD CONSTRAINT FK_93E37484E0D2FC3D FOREIGN KEY (consultationtype_id) REFERENCES consultation_type (id) ON DELETE CASCADE'
+            sql: 'ALTER TABLE consultationtype_opiniontypes ADD CONSTRAINT FK_93E37484E0D2FC3D FOREIGN KEY (consultationtype_id) REFERENCES consultation_type (id) ON DELETE CASCADE'
         );
-        $this->addSql('ALTER TABLE consultation_type ADD enabled TINYINT(1) NOT NULL');
-        $this->addSql('ALTER TABLE opinion_type DROP FOREIGN KEY FK_F11F2BF0727ACA70');
-        $this->addSql('ALTER TABLE opinion_type DROP FOREIGN KEY FK_F11F2BF0804F7D71');
-        $this->addSql('DROP INDEX IDX_F11F2BF0727ACA70 ON opinion_type');
-        $this->addSql('DROP INDEX IDX_F11F2BF0804F7D71 ON opinion_type');
+        $this->addSql(sql: 'ALTER TABLE consultation_type ADD enabled TINYINT(1) NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE opinion_type DROP FOREIGN KEY FK_F11F2BF0727ACA70');
+        $this->addSql(sql: 'ALTER TABLE opinion_type DROP FOREIGN KEY FK_F11F2BF0804F7D71');
+        $this->addSql(sql: 'DROP INDEX IDX_F11F2BF0727ACA70 ON opinion_type');
+        $this->addSql(sql: 'DROP INDEX IDX_F11F2BF0804F7D71 ON opinion_type');
         $this->addSql(
-            'ALTER TABLE opinion_type DROP parent_id, DROP consultation_type_id, DROP lft, DROP rgt, DROP root, DROP lvl'
+            sql: 'ALTER TABLE opinion_type DROP parent_id, DROP consultation_type_id, DROP lft, DROP rgt, DROP root, DROP lvl'
         );
-        $this->addSql('ALTER TABLE step DROP FOREIGN KEY FK_43B9FE3C804F7D71');
-        $this->addSql('DROP INDEX IDX_43B9FE3C804F7D71 ON step');
-        $this->addSql('ALTER TABLE step DROP consultation_type_id');
+        $this->addSql(sql: 'ALTER TABLE step DROP FOREIGN KEY FK_43B9FE3C804F7D71');
+        $this->addSql(sql: 'DROP INDEX IDX_43B9FE3C804F7D71 ON step');
+        $this->addSql(sql: 'ALTER TABLE step DROP consultation_type_id');
     }
 
     public function postDown(Schema $schema): void
@@ -212,7 +212,7 @@ class Version20150910154228 extends AbstractMigration
         foreach ($this->steps as $s) {
             $ots = $this->cts[$s['type']];
             foreach ($ots as $ot) {
-                $this->connection->insert('consultationstep_opiniontypes', [
+                $this->connection->insert(table: 'consultationstep_opiniontypes', data: [
                     'consultationstep_id' => $s['step'],
                     'opiniontype_id' => $ot,
                 ]);
@@ -221,7 +221,7 @@ class Version20150910154228 extends AbstractMigration
 
         foreach ($this->cts as $ct => $ots) {
             foreach ($ots as $ot) {
-                $this->connection->insert('consultationtype_opiniontypes', [
+                $this->connection->insert(table: 'consultationtype_opiniontypes', data: [
                     'consultationtype_id' => $ct,
                     'opiniontype_id' => $ot,
                 ]);
@@ -232,11 +232,11 @@ class Version20150910154228 extends AbstractMigration
     private function isSame($array1, $array2)
     {
         $passed = true;
-        if (\count($array1) !== \count($array2)) {
+        if (\count(value: $array1) !== \count(value: $array2)) {
             return false;
         }
 
-        for ($i = 0; $i < \count($array1); ++$i) {
+        for ($i = 0; $i < \count(value: $array1); ++$i) {
             if ($array1[$i] !== $array2[$i]) {
                 $passed = false;
 

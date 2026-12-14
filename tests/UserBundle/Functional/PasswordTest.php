@@ -29,14 +29,14 @@ final class PasswordTest extends AccountWebTestCase
         $user = $this->account();
         $id = $user->getId();
         $email = $user->getEmail();
-        $this->login($email);
-        $payload = $this->change(self::PASSWORD, self::NEW_PASSWORD);
+        $this->login(email: $email);
+        $payload = $this->change(current: self::PASSWORD, new: self::NEW_PASSWORD);
         self::assertNull($payload['error']);
-        self::assertTrue(password_verify(self::NEW_PASSWORD, (string) $this->reload($id)->getPassword()));
+        self::assertTrue(password_verify(password: self::NEW_PASSWORD, hash: (string) $this->reload(id: $id)->getPassword()));
         self::assertSame([['type' => 'user.password', 'body' => ['userId' => $id]]], $this->messages);
         $this->logout();
-        $this->login($email, self::PASSWORD, false);
-        $this->login($email, self::NEW_PASSWORD);
+        $this->login(email: $email, password: self::PASSWORD, accepted: false);
+        $this->login(email: $email, password: self::NEW_PASSWORD);
     }
 
     /** @dataProvider invalidPasswordChanges */
@@ -45,12 +45,12 @@ final class PasswordTest extends AccountWebTestCase
         $user = $this->account();
         $id = $user->getId();
         $hash = $user->getPassword();
-        $this->login($user->getEmail());
+        $this->login(email: $user->getEmail());
         // The current API exposes the same message for both validation failures.
-        $payload = $this->change($current, $new);
+        $payload = $this->change(current: $current, new: $new);
         self::assertSame('user.password.not_current', $payload['error']);
-        self::assertSame(base64_encode('User:' . $id), $payload['user']['id']);
-        self::assertSame($hash, $this->reload($id)->getPassword());
+        self::assertSame(base64_encode(string: 'User:' . $id), $payload['user']['id']);
+        self::assertSame($hash, $this->reload(id: $id)->getPassword());
         self::assertSame([], $this->messages);
     }
 
@@ -68,38 +68,38 @@ final class PasswordTest extends AccountWebTestCase
         $id = $user->getId();
         $email = $user->getEmail();
         $this->mailer->expects(self::once())->method('createAndSendMessage');
-        $this->request('POST', '/resetting/send-email', ['email' => $email]);
-        $knownLocation = $this->browser->getResponse()->headers->get('Location');
+        $this->request(method: 'POST', uri: '/resetting/send-email', parameters: ['email' => $email]);
+        $knownLocation = $this->browser->getResponse()->headers->get(key: 'Location');
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        $user = $this->reload($id);
+        $user = $this->reload(id: $id);
         self::assertNotNull($user->getResetPasswordToken());
         self::assertNotNull($user->getPasswordRequestedAt());
         $token = $user->getResetPasswordToken();
         $requestedAt = $user->getPasswordRequestedAt();
-        $this->request('POST', '/resetting/send-email', ['email' => $email]);
-        self::assertSame($knownLocation, $this->browser->getResponse()->headers->get('Location'));
-        $user = $this->reload($id);
+        $this->request(method: 'POST', uri: '/resetting/send-email', parameters: ['email' => $email]);
+        self::assertSame($knownLocation, $this->browser->getResponse()->headers->get(key: 'Location'));
+        $user = $this->reload(id: $id);
         self::assertSame($token, $user->getResetPasswordToken());
         self::assertEquals($requestedAt, $user->getPasswordRequestedAt());
-        $this->request('POST', '/resetting/send-email', ['email' => $this->uniqueEmail()]);
-        self::assertSame($knownLocation, $this->browser->getResponse()->headers->get('Location'));
+        $this->request(method: 'POST', uri: '/resetting/send-email', parameters: ['email' => $this->uniqueEmail()]);
+        self::assertSame($knownLocation, $this->browser->getResponse()->headers->get(key: 'Location'));
     }
 
     /** @dataProvider resetEmailCasing */
     public function testResetRequestFindsAnEmailWithDifferentCasing(bool $uppercaseStoredEmail): void
     {
         $email = $this->uniqueEmail();
-        $storedEmail = $uppercaseStoredEmail ? strtoupper($email) : $email;
-        $submittedEmail = $uppercaseStoredEmail ? $email : strtoupper($email);
-        $user = $this->account($storedEmail);
+        $storedEmail = $uppercaseStoredEmail ? strtoupper(string: $email) : $email;
+        $submittedEmail = $uppercaseStoredEmail ? $email : strtoupper(string: $email);
+        $user = $this->account(email: $storedEmail);
         $id = $user->getId();
         self::assertSame($email, $user->getEmailCanonical());
         $this->mailer->expects(self::once())->method('createAndSendMessage');
 
-        $this->request('POST', '/resetting/send-email', ['email' => $submittedEmail]);
+        $this->request(method: 'POST', uri: '/resetting/send-email', parameters: ['email' => $submittedEmail]);
 
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        $persisted = $this->reload($id);
+        $persisted = $this->reload(id: $id);
         self::assertSame($storedEmail, $persisted->getEmail());
         self::assertNotNull($persisted->getResetPasswordToken());
         self::assertNotNull($persisted->getPasswordRequestedAt());
@@ -118,14 +118,14 @@ final class PasswordTest extends AccountWebTestCase
         $user = $this->resetAccount();
         $id = $user->getId();
         $token = $user->getResetPasswordToken();
-        $user->setPasswordRequestedAt(new \DateTime('2000-01-01 00:00:00 UTC'));
+        $user->setPasswordRequestedAt(passwordRequestedAt: new \DateTime(datetime: '2000-01-01 00:00:00 UTC'));
         $this->em->flush();
         $this->mailer->expects(self::once())->method('createAndSendMessage');
         $beforeRequest = new \DateTimeImmutable();
-        $this->request('POST', '/resetting/send-email', ['email' => $user->getEmail()]);
+        $this->request(method: 'POST', uri: '/resetting/send-email', parameters: ['email' => $user->getEmail()]);
         $afterRequest = new \DateTimeImmutable();
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        $user = $this->reload($id);
+        $user = $this->reload(id: $id);
         self::assertSame($token, $user->getResetPasswordToken());
         self::assertNotNull($user->getPasswordRequestedAt());
         self::assertGreaterThanOrEqual($beforeRequest->getTimestamp(), $user->getPasswordRequestedAt()->getTimestamp());
@@ -137,16 +137,16 @@ final class PasswordTest extends AccountWebTestCase
         $user = $this->resetAccount();
         $id = $user->getId();
         $email = $user->getEmail();
-        $user->setConfirmationToken(str_repeat('a', 43));
-        $user->setEnabled(false);
+        $user->setConfirmationToken(confirmationToken: str_repeat(string: 'a', times: 43));
+        $user->setEnabled(enabled: false);
         $this->em->flush();
-        self::assertNull($this->reset($user->getResetPasswordToken(), self::NEW_PASSWORD)['error']);
-        $user = $this->reload($id);
+        self::assertNull($this->reset(token: $user->getResetPasswordToken(), password: self::NEW_PASSWORD)['error']);
+        $user = $this->reload(id: $id);
         self::assertTrue($user->isEnabled());
         self::assertTrue($user->isEmailConfirmed());
         self::assertNotNull($user->getConfirmedAccountAt());
         $this->logout();
-        $this->login($email, self::NEW_PASSWORD);
+        $this->login(email: $email, password: self::NEW_PASSWORD);
     }
 
     /** @dataProvider rejectedResets */
@@ -154,15 +154,15 @@ final class PasswordTest extends AccountWebTestCase
     {
         $user = $this->resetAccount();
         $id = $user->getId();
-        $user = $this->reload($id);
+        $user = $this->reload(id: $id);
         $hash = $user->getPassword();
         $token = $user->getResetPasswordToken();
         $requestedAt = $user->getPasswordRequestedAt();
         $this->mailer->expects(self::never())->method('createAndSendMessage');
-        self::assertSame($error, $this->reset($unknownToken ? 'unknown-token' : $token, $password)['error']);
-        $this->assertViewer(false);
+        self::assertSame($error, $this->reset(token: $unknownToken ? 'unknown-token' : $token, password: $password)['error']);
+        $this->assertViewer(authenticated: false);
         self::assertSame([], $this->messages);
-        $user = $this->reload($id);
+        $user = $this->reload(id: $id);
         self::assertSame($hash, $user->getPassword());
         self::assertSame($token, $user->getResetPasswordToken());
         self::assertEquals($requestedAt, $user->getPasswordRequestedAt());
@@ -178,27 +178,27 @@ final class PasswordTest extends AccountWebTestCase
 
     public function testHttpResetRejectsUnknownTokenWithoutAuthenticating(): void
     {
-        $this->request('GET', '/resetting/reset/unknown-token');
+        $this->request(method: 'GET', uri: '/resetting/reset/unknown-token');
         self::assertSame(404, $this->browser->getResponse()->getStatusCode());
-        $this->assertViewer(false);
+        $this->assertViewer(authenticated: false);
     }
 
     public function testCharacterizationGapGraphqlAcceptsExpiredAndReplayedResetToken(): void
     {
         $user = $this->resetAccount();
-        $user->setPasswordRequestedAt(new \DateTime('2000-01-01 00:00:00 UTC'));
+        $user->setPasswordRequestedAt(passwordRequestedAt: new \DateTime(datetime: '2000-01-01 00:00:00 UTC'));
         $this->em->flush();
         $id = $user->getId();
         $email = $user->getEmail();
         $token = $user->getResetPasswordToken();
-        $this->request('GET', '/resetting/reset/' . $token);
+        $this->request(method: 'GET', uri: '/resetting/reset/' . $token);
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        self::assertSame('/resetting/request', parse_url((string) $this->browser->getResponse()->headers->get('Location'), \PHP_URL_PATH));
-        self::assertNull($this->reset($token, self::NEW_PASSWORD)['error']);
-        self::assertSame($token, $this->reload($id)->getResetPasswordToken());
-        self::assertNull($this->reset($token, 'Replayed789!')['error']);
+        self::assertSame('/resetting/request', parse_url(url: (string) $this->browser->getResponse()->headers->get(key: 'Location'), component: \PHP_URL_PATH));
+        self::assertNull($this->reset(token: $token, password: self::NEW_PASSWORD)['error']);
+        self::assertSame($token, $this->reload(id: $id)->getResetPasswordToken());
+        self::assertNull($this->reset(token: $token, password: 'Replayed789!')['error']);
         $this->logout();
-        $this->login($email, 'Replayed789!');
+        $this->login(email: $email, password: 'Replayed789!');
     }
 
     public function testCharacterizationGapHttpResetHashesPasswordButKeepsTokenReplayable(): void
@@ -207,14 +207,14 @@ final class PasswordTest extends AccountWebTestCase
         $id = $user->getId();
         $email = $user->getEmail();
         $token = $user->getResetPasswordToken();
-        $this->submitHttpReset($token, self::NEW_PASSWORD);
+        $this->submitHttpReset(token: $token, password: self::NEW_PASSWORD);
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        self::assertTrue(password_verify(self::NEW_PASSWORD, (string) $this->reload($id)->getPassword()));
-        self::assertSame($token, $this->reload($id)->getResetPasswordToken());
-        $this->submitHttpReset($token, 'Replayed789!');
+        self::assertTrue(password_verify(password: self::NEW_PASSWORD, hash: (string) $this->reload(id: $id)->getPassword()));
+        self::assertSame($token, $this->reload(id: $id)->getResetPasswordToken());
+        $this->submitHttpReset(token: $token, password: 'Replayed789!');
         self::assertTrue($this->browser->getResponse()->isRedirection());
         $this->logout();
-        $this->login($email, 'Replayed789!');
+        $this->login(email: $email, password: 'Replayed789!');
     }
 
     /** @dataProvider passwordUpdates */
@@ -223,26 +223,26 @@ final class PasswordTest extends AccountWebTestCase
         $user = $this->resetAccount();
         $id = $user->getId();
         $email = $user->getEmail();
-        $this->login($email);
+        $this->login(email: $email);
         $firstSessionId = $this->browser->getRequest()->getSession()->getId();
         $firstCookies = $this->browser->getCookieJar()->all();
-        $this->selectSession([]);
-        $this->login($email);
+        $this->selectSession(cookies: []);
+        $this->login(email: $email);
         self::assertNotSame($firstSessionId, $this->browser->getRequest()->getSession()->getId());
         if ('change' === $operation) {
-            self::assertNull($this->change(self::PASSWORD, self::NEW_PASSWORD)['error']);
+            self::assertNull($this->change(current: self::PASSWORD, new: self::NEW_PASSWORD)['error']);
         } elseif ('graphql-reset' === $operation) {
-            self::assertNull($this->reset($user->getResetPasswordToken(), self::NEW_PASSWORD)['error']);
+            self::assertNull($this->reset(token: $user->getResetPasswordToken(), password: self::NEW_PASSWORD)['error']);
         } else {
-            $this->submitHttpReset($user->getResetPasswordToken(), self::NEW_PASSWORD);
+            $this->submitHttpReset(token: $user->getResetPasswordToken(), password: self::NEW_PASSWORD);
             self::assertTrue($this->browser->getResponse()->isRedirection());
         }
-        $this->assertViewer(true, $id);
+        $this->assertViewer(authenticated: true, accountId: $id);
         $currentCookies = $this->browser->getCookieJar()->all();
-        $this->selectSession($firstCookies);
-        $this->assertViewer(false);
-        $this->selectSession($currentCookies);
-        $this->assertViewer(true, $id);
+        $this->selectSession(cookies: $firstCookies);
+        $this->assertViewer(authenticated: false);
+        $this->selectSession(cookies: $currentCookies);
+        $this->assertViewer(authenticated: true, accountId: $id);
     }
 
     /** @return iterable<string, array{string}> */
@@ -260,19 +260,19 @@ final class PasswordTest extends AccountWebTestCase
         $user = $this->account();
         $id = $user->getId();
         $email = $user->getEmail();
-        $this->login($email);
+        $this->login(email: $email);
         $firstSessionId = $this->browser->getRequest()->getSession()->getId();
         $firstCookies = $this->browser->getCookieJar()->all();
-        $this->selectSession([]);
-        $this->login($email);
+        $this->selectSession(cookies: []);
+        $this->login(email: $email);
         self::assertNotSame($firstSessionId, $this->browser->getRequest()->getSession()->getId());
-        $payload = $this->graphql('mutation { deleteAccount(input: {type: SOFT}) { errorCode userId } }')['deleteAccount'];
+        $payload = $this->graphql(query: 'mutation { deleteAccount(input: {type: SOFT}) { errorCode userId } }')['deleteAccount'];
         self::assertNull($payload['errorCode']);
-        self::assertSame(base64_encode('User:' . $id), $payload['userId']);
-        self::assertNull($this->reload($id)->getEmail());
-        $this->selectSession($firstCookies);
-        $this->assertViewer(false);
-        $this->login($email, self::PASSWORD, false);
+        self::assertSame(base64_encode(string: 'User:' . $id), $payload['userId']);
+        self::assertNull($this->reload(id: $id)->getEmail());
+        $this->selectSession(cookies: $firstCookies);
+        $this->assertViewer(authenticated: false);
+        $this->login(email: $email, password: self::PASSWORD, accepted: false);
     }
 
     /** @param array<Cookie> $cookies */
@@ -283,30 +283,30 @@ final class PasswordTest extends AccountWebTestCase
         if ($session->isStarted()) {
             $session->save();
         }
-        $session->setId('');
+        $session->setId(id: '');
         $this->browser->getCookieJar()->clear();
         foreach ($cookies as $cookie) {
-            $this->browser->getCookieJar()->set($cookie);
+            $this->browser->getCookieJar()->set(cookie: $cookie);
         }
     }
 
     /** @return array<string, mixed> */
     private function change(string $current, string $new): array
     {
-        return $this->graphql(self::CHANGE, ['input' => ['current_password' => $current, 'new_password' => $new]])['updateProfilePassword'];
+        return $this->graphql(query: self::CHANGE, variables: ['input' => ['current_password' => $current, 'new_password' => $new]])['updateProfilePassword'];
     }
 
     /** @return array<string, mixed> */
     private function reset(string $token, string $password): array
     {
-        return $this->graphql(self::RESET, ['input' => ['token' => $token, 'password' => $password]])['resetPassword'];
+        return $this->graphql(query: self::RESET, variables: ['input' => ['token' => $token, 'password' => $password]])['resetPassword'];
     }
 
     private function resetAccount(): User
     {
         $user = $this->account();
-        $user->setResetPasswordToken(bin2hex(random_bytes(16)));
-        $user->setPasswordRequestedAt(new \DateTime());
+        $user->setResetPasswordToken(token: bin2hex(string: random_bytes(length: 16)));
+        $user->setPasswordRequestedAt(passwordRequestedAt: new \DateTime());
         $this->em->flush();
 
         return $user;
@@ -314,19 +314,19 @@ final class PasswordTest extends AccountWebTestCase
 
     private function submitHttpReset(string $token, string $password): void
     {
-        $this->request('GET', '/resetting/reset/' . $token);
+        $this->request(method: 'GET', uri: '/resetting/reset/' . $token);
         self::assertSame(200, $this->browser->getResponse()->getStatusCode());
         // The page renders React rather than a form, so obtain the real form's CSRF token.
-        $stack = self::getContainer()->get('request_stack');
+        $stack = self::getContainer()->get(id: 'request_stack');
         $stack->push($this->browser->getRequest());
 
         try {
-            $csrfToken = self::getContainer()->get('security.csrf.token_manager')->getToken('recreate_password_form')->getValue();
+            $csrfToken = self::getContainer()->get(id: 'security.csrf.token_manager')->getToken('recreate_password_form')->getValue();
             $this->browser->getRequest()->getSession()->save();
         } finally {
             $stack->pop();
         }
-        $this->request('POST', '/resetting/reset/' . $token, [
+        $this->request(method: 'POST', uri: '/resetting/reset/' . $token, parameters: [
             'recreate_password_form' => ['_token' => $csrfToken, 'plainPassword' => ['first' => $password, 'second' => $password]],
         ]);
     }

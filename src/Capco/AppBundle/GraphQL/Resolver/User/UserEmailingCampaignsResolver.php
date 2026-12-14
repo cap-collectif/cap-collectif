@@ -18,39 +18,39 @@ class UserEmailingCampaignsResolver implements QueryInterface
 
     public function __invoke(User $viewer, Argument $argument): ConnectionInterface
     {
-        self::checkAffiliation($viewer, $argument);
+        self::checkAffiliation(viewer: $viewer, args: $argument);
 
         $totalCount = 0;
-        $paginator = new Paginator(function (int $offset, int $limit) use (
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
             &$totalCount,
             $viewer,
             $argument
         ) {
             $results = $this->repository->search(
-                $offset,
-                $limit,
-                $argument->offsetGet('status'),
-                $argument->offsetGet('orderBy')['field'],
-                $argument->offsetGet('orderBy')['direction'],
-                $argument->offsetGet('term'),
-                $argument->offsetGet('affiliations') ?? [],
-                $viewer
+                offset: $offset,
+                limit: $limit,
+                status: $argument->offsetGet(offset: 'status'),
+                orderByField: $argument->offsetGet(offset: 'orderBy')['field'],
+                orderByDirection: $argument->offsetGet(offset: 'orderBy')['direction'],
+                search: $argument->offsetGet(offset: 'term'),
+                affiliations: $argument->offsetGet(offset: 'affiliations') ?? [],
+                user: $viewer
             );
-            $totalCount = \count($results);
+            $totalCount = \count(value: $results);
 
             return $results;
         });
 
-        $connection = $paginator->auto($argument, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $argument, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }
 
     private function checkAffiliation(User $viewer, Argument $args): void
     {
-        if (!$viewer->isAdmin() && !$args->offsetGet('affiliations')) {
-            throw new UserError('cannot request without affiliation');
+        if (!$viewer->isAdmin() && !$args->offsetGet(offset: 'affiliations')) {
+            throw new UserError(message: 'cannot request without affiliation');
         }
     }
 }

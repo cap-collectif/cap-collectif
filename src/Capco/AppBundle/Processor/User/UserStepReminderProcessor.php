@@ -14,13 +14,13 @@ class UserStepReminderProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
 
         $this->notifier->remindingEmailConfirmationBeforeStepEnd(
-            $json['email'],
-            $json['username'],
-            $json['confirmationUrl'],
-            $json['projectTitle']
+            email: $json['email'],
+            username: $json['username'],
+            urlConfirmation: $json['confirmationUrl'],
+            projectTitle: $json['projectTitle']
         );
 
         return true;

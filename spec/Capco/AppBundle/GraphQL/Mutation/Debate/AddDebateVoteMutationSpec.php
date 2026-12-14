@@ -59,27 +59,27 @@ class AddDebateVoteMutationSpec extends ObjectBehavior
     ) {
         $debateId = '123';
 
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
 
-        $input->offsetGet('debateId')->willReturn($debateId);
+        $input->offsetGet(offset: 'debateId')->willReturn($debateId);
         $input
-            ->offsetGet('widgetOriginURI')
+            ->offsetGet(offset: 'widgetOriginURI')
             ->shouldBeCalled()
             ->willReturn(null)
         ;
-        $input->offsetGet('type')->willReturn('AGAINST');
+        $input->offsetGet(offset: 'type')->willReturn('AGAINST');
 
-        $globalIdResolver->resolve($debateId, $viewer)->willReturn($debate);
+        $globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: $viewer)->willReturn($debate);
 
         $repository
-            ->getOneByDebateAndUser($debate, $viewer)
+            ->getOneByDebateAndUser(debate: $debate, user: $viewer)
             ->willReturn(null)
             ->shouldBeCalled()
         ;
 
-        $debate->viewerCanParticipate($viewer)->willReturn(true);
+        $debate->viewerCanParticipate(viewer: $viewer)->willReturn(true);
 
-        $em->persist(Argument::type(DebateVote::class))->shouldBeCalled();
+        $em->persist(Argument::type(type: DebateVote::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
         $payload = $this->__invoke($input, $viewer);
@@ -100,25 +100,25 @@ class AddDebateVoteMutationSpec extends ObjectBehavior
         User $viewer
     ) {
         $debateId = '123';
-        $input->offsetGet('debateId')->willReturn($debateId);
+        $input->offsetGet(offset: 'debateId')->willReturn($debateId);
 
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
 
         $input
-            ->offsetGet('widgetOriginURI')
+            ->offsetGet(offset: 'widgetOriginURI')
             ->shouldBeCalled()
             ->willReturn(null)
         ;
-        $input->offsetGet('type')->willReturn('AGAINST');
+        $input->offsetGet(offset: 'type')->willReturn('AGAINST');
 
-        $globalIdResolver->resolve($debateId, $viewer)->willReturn($debate);
+        $globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: $viewer)->willReturn($debate);
 
         $debateVote->getId()->willReturn('456');
-        $repository->getOneByDebateAndUser($debate, $viewer)->willReturn($debateVote);
+        $repository->getOneByDebateAndUser(debate: $debate, user: $viewer)->willReturn($debateVote);
 
-        $debate->viewerCanParticipate($viewer)->willReturn(true);
+        $debate->viewerCanParticipate(viewer: $viewer)->willReturn(true);
 
-        $em->persist(Argument::type(DebateVote::class))->shouldBeCalled();
+        $em->persist(Argument::type(type: DebateVote::class))->shouldBeCalled();
         $em->remove($debateVote)->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
@@ -138,17 +138,17 @@ class AddDebateVoteMutationSpec extends ObjectBehavior
     ) {
         $debateId = '123';
 
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
 
-        $input->offsetGet('debateId')->willReturn($debateId);
-        $input->offsetGet('widgetOriginURI')->willReturn(null);
-        $input->offsetGet('type')->willReturn('AGAINST');
+        $input->offsetGet(offset: 'debateId')->willReturn($debateId);
+        $input->offsetGet(offset: 'widgetOriginURI')->willReturn(null);
+        $input->offsetGet(offset: 'type')->willReturn('AGAINST');
 
-        $globalIdResolver->resolve($debateId, $viewer)->willReturn($debate);
+        $globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: $viewer)->willReturn($debate);
 
-        $debate->viewerCanParticipate($viewer)->willReturn(false);
+        $debate->viewerCanParticipate(viewer: $viewer)->willReturn(false);
 
-        $em->persist(Argument::type(DebateVote::class))->shouldNotBeCalled();
+        $em->persist(Argument::type(type: DebateVote::class))->shouldNotBeCalled();
         $em->flush()->shouldNotBeCalled();
 
         $payload = $this->__invoke($input, $viewer);
@@ -167,11 +167,11 @@ class AddDebateVoteMutationSpec extends ObjectBehavior
     ) {
         $debateId = '123';
 
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
 
-        $input->offsetGet('debateId')->willReturn($debateId);
-        $input->offsetGet('widgetOriginURI')->willReturn(null);
-        $globalIdResolver->resolve($debateId, $viewer)->willReturn(null);
+        $input->offsetGet(offset: 'debateId')->willReturn($debateId);
+        $input->offsetGet(offset: 'widgetOriginURI')->willReturn(null);
+        $globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: $viewer)->willReturn(null);
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(3);
@@ -190,19 +190,19 @@ class AddDebateVoteMutationSpec extends ObjectBehavior
         DriverException $exception
     ) {
         $debateId = '123';
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('debateId')->willReturn($debateId);
-        $input->offsetGet('widgetOriginURI')->willReturn(null);
-        $input->offsetGet('type')->willReturn('AGAINST');
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'debateId')->willReturn($debateId);
+        $input->offsetGet(offset: 'widgetOriginURI')->willReturn(null);
+        $input->offsetGet(offset: 'type')->willReturn('AGAINST');
 
-        $globalIdResolver->resolve($debateId, $viewer)->willReturn($debate);
+        $globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: $viewer)->willReturn($debate);
 
-        $repository->getOneByDebateAndUser($debate, $viewer)->willReturn(null);
-        $debate->viewerCanParticipate($viewer)->willReturn(true);
+        $repository->getOneByDebateAndUser(debate: $debate, user: $viewer)->willReturn(null);
+        $debate->viewerCanParticipate(viewer: $viewer)->willReturn(true);
 
-        $em->persist(Argument::type(DebateVote::class))->shouldBeCalled();
+        $em->persist(Argument::type(type: DebateVote::class))->shouldBeCalled();
         $em->flush()->willThrow($exception->getWrappedObject());
 
-        $this->shouldThrow(UserError::class)->during('__invoke', [$input, $viewer]);
+        $this->shouldThrow(UserError::class)->during(method: '__invoke', arguments: [$input, $viewer]);
     }
 }

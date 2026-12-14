@@ -17,12 +17,12 @@ class Version20150428151557 extends AbstractMigration
 
     public function postUp(Schema $schema): void
     {
-        $menu = $this->connection->fetchOne('SELECT id from menu where type = ?', [1]);
+        $menu = $this->connection->fetchOne(query: 'SELECT id from menu where type = ?', params: [1]);
 
         $this->connection->update(
-            'menu_item',
-            ['menu_id' => $menu],
-            ['link' => 'members', 'is_deletable' => 0]
+            table: 'menu_item',
+            data: ['menu_id' => $menu],
+            criteria: ['link' => 'members', 'is_deletable' => 0]
         );
     }
 

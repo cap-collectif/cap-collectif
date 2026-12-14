@@ -14,8 +14,8 @@ class AbstractVoteRepository extends EntityRepository
 {
     public function countPublished(): int
     {
-        return $this->createQueryBuilder('v')
-            ->select('COUNT(DISTINCT v.id)')
+        return $this->createQueryBuilder(alias: 'v')
+            ->select(select: 'COUNT(DISTINCT v.id)')
             ->andWhere('v.published = true')
             ->getQuery()
             ->getSingleScalarResult()
@@ -24,8 +24,8 @@ class AbstractVoteRepository extends EntityRepository
 
     public function countUnpublished(): int
     {
-        return $this->createQueryBuilder('v')
-            ->select('COUNT(DISTINCT v.id)')
+        return $this->createQueryBuilder(alias: 'v')
+            ->select(select: 'COUNT(DISTINCT v.id)')
             ->andWhere('v.published = false')
             ->getQuery()
             ->getSingleScalarResult()
@@ -34,10 +34,10 @@ class AbstractVoteRepository extends EntityRepository
 
     public function countAllByAuthor(User $user): int
     {
-        $qb = $this->createQueryBuilder('v');
-        $qb->select('count(DISTINCT v)')
+        $qb = $this->createQueryBuilder(alias: 'v');
+        $qb->select(select: 'count(DISTINCT v)')
             ->andWhere('v.user = :author')
-            ->setParameter('author', $user)
+            ->setParameter(key: 'author', value: $user)
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -45,19 +45,19 @@ class AbstractVoteRepository extends EntityRepository
 
     public function findAllVotes(int $limit, int $offset): Paginator
     {
-        $qb = $this->createQueryBuilder('v');
+        $qb = $this->createQueryBuilder(alias: 'v');
 
         $qb->andWhere('v.published = true');
 
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         if ($offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     /**
@@ -71,30 +71,30 @@ class AbstractVoteRepository extends EntityRepository
             = 'SELECT * FROM votes WHERE (private = 0 OR private IS NULL) AND voter_id = :user_id LIMIT :offset, :limit';
 
         $rsm = new ResultSetMapping();
-        $rsm->addEntityResult(AbstractVote::class, 'v');
-        $rsm->addFieldResult('v', 'id', 'id');
-        $rsm->addFieldResult('v', 'created_at', 'createdAt');
-        $rsm->addFieldResult('v', 'publishedAt', 'publishedAt');
-        $rsm->addFieldResult('v', 'published', 'published');
-        $rsm->addMetaResult('v', 'comment_id', 'comment_id');
-        $rsm->addMetaResult('v', 'opinion_id', 'opinion_id');
-        $rsm->addMetaResult('v', 'argument_id', 'argument_id');
-        $rsm->addMetaResult('v', 'source_id', 'source_id');
-        $rsm->addMetaResult('v', 'proposal_id', 'proposal_id');
-        $rsm->addMetaResult('v', 'voter_id', 'voter_id');
-        $rsm->addMetaResult('v', 'private', 'private');
-        $rsm->addMetaResult('v', 'value', 'value');
-        $rsm->addMetaResult('v', 'selection_step_id', 'selection_step_id');
-        $rsm->addMetaResult('v', 'collect_step_id', 'collect_step_id');
-        $rsm->addMetaResult('v', 'opinion_version_id', 'opinion_version_id');
-        $rsm->addMetaResult('v', 'voteType', 'voteType');
-        $rsm->setDiscriminatorColumn('v', 'voteType');
+        $rsm->addEntityResult(class: AbstractVote::class, alias: 'v');
+        $rsm->addFieldResult(alias: 'v', columnName: 'id', fieldName: 'id');
+        $rsm->addFieldResult(alias: 'v', columnName: 'created_at', fieldName: 'createdAt');
+        $rsm->addFieldResult(alias: 'v', columnName: 'publishedAt', fieldName: 'publishedAt');
+        $rsm->addFieldResult(alias: 'v', columnName: 'published', fieldName: 'published');
+        $rsm->addMetaResult(alias: 'v', columnName: 'comment_id', fieldName: 'comment_id');
+        $rsm->addMetaResult(alias: 'v', columnName: 'opinion_id', fieldName: 'opinion_id');
+        $rsm->addMetaResult(alias: 'v', columnName: 'argument_id', fieldName: 'argument_id');
+        $rsm->addMetaResult(alias: 'v', columnName: 'source_id', fieldName: 'source_id');
+        $rsm->addMetaResult(alias: 'v', columnName: 'proposal_id', fieldName: 'proposal_id');
+        $rsm->addMetaResult(alias: 'v', columnName: 'voter_id', fieldName: 'voter_id');
+        $rsm->addMetaResult(alias: 'v', columnName: 'private', fieldName: 'private');
+        $rsm->addMetaResult(alias: 'v', columnName: 'value', fieldName: 'value');
+        $rsm->addMetaResult(alias: 'v', columnName: 'selection_step_id', fieldName: 'selection_step_id');
+        $rsm->addMetaResult(alias: 'v', columnName: 'collect_step_id', fieldName: 'collect_step_id');
+        $rsm->addMetaResult(alias: 'v', columnName: 'opinion_version_id', fieldName: 'opinion_version_id');
+        $rsm->addMetaResult(alias: 'v', columnName: 'voteType', fieldName: 'voteType');
+        $rsm->setDiscriminatorColumn(alias: 'v', discrColumn: 'voteType');
 
         $nativeQuery = $this->getEntityManager()
-            ->createNativeQuery($sqlRequest, $rsm)
-            ->setParameter('user_id', $user->getId())
-            ->setParameter('offset', $offset)
-            ->setParameter('limit', $limit)
+            ->createNativeQuery(sql: $sqlRequest, rsm: $rsm)
+            ->setParameter(key: 'user_id', value: $user->getId())
+            ->setParameter(key: 'offset', value: $offset)
+            ->setParameter(key: 'limit', value: $limit)
         ;
 
         return $nativeQuery->execute();
@@ -107,15 +107,15 @@ class AbstractVoteRepository extends EntityRepository
     {
         $qb = $this->getEntityManager()
             ->createQueryBuilder()
-            ->from(sprintf('Capco\AppBundle\Entity\%sVote', ucfirst((string) $objectType)), 'v')
+            ->from(from: sprintf('Capco\AppBundle\Entity\%sVote', ucfirst(string: (string) $objectType)), alias: 'v')
             ->andWhere('v.published = true')
-            ->addOrderBy('v.createdAt', 'ASC')
+            ->addOrderBy(sort: 'v.createdAt', order: 'ASC')
         ;
-        if (\in_array($objectType, ['opinion', 'opinionVersion'], true)) {
-            $qb->addOrderBy('v.updatedAt', 'ASC')
+        if (\in_array(needle: $objectType, haystack: ['opinion', 'opinionVersion'], strict: true)) {
+            $qb->addOrderBy(sort: 'v.updatedAt', order: 'ASC')
                 ->addSelect('v.updatedAt', 'v.value')
                 ->andWhere(sprintf('v.%s = :object', $objectType))
-                ->setParameter('object', $object)
+                ->setParameter(key: 'object', value: $object)
             ;
         }
 
@@ -127,9 +127,9 @@ class AbstractVoteRepository extends EntityRepository
             if (isset($counts[$vote['value']])) {
                 ++$counts[$vote['value']];
                 $counts['date'] = (new \DateTime(
-                    $vote['updatedAt'] ?? $vote['createdAt']
+                    datetime: $vote['updatedAt'] ?? $vote['createdAt']
                 ))->getTimestamp();
-                $result[] = array_values($counts);
+                $result[] = array_values(array: $counts);
             }
         }
 
@@ -140,15 +140,15 @@ class AbstractVoteRepository extends EntityRepository
     {
         $qb = $this->getEntityManager()
             ->createQueryBuilder()
-            ->from(sprintf('Capco\AppBundle\Entity\%sVote', ucfirst((string) $objectType)), 'v')
+            ->from(from: sprintf('Capco\AppBundle\Entity\%sVote', ucfirst(string: (string) $objectType)), alias: 'v')
             ->andWhere('v.published = true')
         ;
-        if (\in_array($objectType, ['opinion', 'opinionVersion'], true)) {
-            $qb->addSelect('v.value')
+        if (\in_array(needle: $objectType, haystack: ['opinion', 'opinionVersion'], strict: true)) {
+            $qb->addSelect(select: 'v.value')
                 ->andWhere(sprintf('v.%s = :object', $objectType))
                 ->andWhere('v.user = :user')
-                ->setParameter('user', $user)
-                ->setParameter('object', $object)
+                ->setParameter(key: 'user', value: $user)
+                ->setParameter(key: 'object', value: $object)
             ;
         }
 
@@ -159,8 +159,8 @@ class AbstractVoteRepository extends EntityRepository
 
     public function hydrateFromIds(array $ids): array
     {
-        $qb = $this->createQueryBuilder('v');
-        $qb->where('v.id IN (:ids)')->setParameter('ids', $ids);
+        $qb = $this->createQueryBuilder(alias: 'v');
+        $qb->where(predicates: 'v.id IN (:ids)')->setParameter(key: 'ids', value: $ids);
 
         return $qb->getQuery()->getResult();
     }
@@ -175,7 +175,7 @@ class AbstractVoteRepository extends EntityRepository
         $count = 0;
 
         foreach ($consultations as $consultation) {
-            $count += $this->getVotesFromConsultation($consultation);
+            $count += $this->getVotesFromConsultation(consultation: $consultation);
         }
 
         return $count;
@@ -235,13 +235,13 @@ class AbstractVoteRepository extends EntityRepository
 
         return $this->getEntityManager()
             ->getConnection()
-            ->executeQuery($sql)
+            ->executeQuery(sql: $sql)
             ->fetchAll()[0]['result']
         ;
     }
 
     protected function getQueryBuilder()
     {
-        return $this->createQueryBuilder('v')->andWhere('v.published = true');
+        return $this->createQueryBuilder(alias: 'v')->andWhere('v.published = true');
     }
 }

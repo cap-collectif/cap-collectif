@@ -22,25 +22,25 @@ class QueryUserTypesResolver implements QueryInterface
     public function __invoke(Argument $args): ConnectionInterface|Promise
     {
         try {
-            $total = $this->userTypeRepository->count([]);
+            $total = $this->userTypeRepository->count(criteria: []);
         } catch (\Throwable $e) {
-            $this->logger->error(sprintf('Error while counting userTypes: %s', $e->getMessage()));
+            $this->logger->error(message: sprintf('Error while counting userTypes: %s', $e->getMessage()));
             $total = 0;
         }
 
-        $orderBy = $args->offsetGet('orderBy') ?? [
+        $orderBy = $args->offsetGet(offset: 'orderBy') ?? [
             'field' => UserTypeOrderField::UPDATED_AT,
             'direction' => OrderDirection::DESC,
         ];
 
-        $paginator = new Paginator(function (int $offset, int $limit) use ($total, $orderBy) {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($total, $orderBy) {
             if (0 === $total) {
                 return [];
             }
 
-            return $this->userTypeRepository->findAllPaginated($offset, $limit, $orderBy);
+            return $this->userTypeRepository->findAllPaginated(offset: $offset, limit: $limit, orderBy: $orderBy);
         });
 
-        return $paginator->auto($args, $total);
+        return $paginator->auto(args: $args, total: $total);
     }
 }

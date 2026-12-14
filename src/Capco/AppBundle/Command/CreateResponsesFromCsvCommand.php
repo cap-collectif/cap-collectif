@@ -28,26 +28,26 @@ class CreateResponsesFromCsvCommand extends Command
 
     protected function configure()
     {
-        $this->setName('capco:import:responses-from-csv')
-            ->setDescription('Import responses from CSV file')
+        $this->setName(name: 'capco:import:responses-from-csv')
+            ->setDescription(description: 'Import responses from CSV file')
             ->addOption(
-                'force',
-                false,
-                InputOption::VALUE_NONE,
-                'set this option to force the rebuild'
+                name: 'force',
+                shortcut: false,
+                mode: InputOption::VALUE_NONE,
+                description: 'set this option to force the rebuild'
             )
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        return $this->import($input, $output);
+        return $this->import(input: $input, output: $output);
     }
 
     protected function import(InputInterface $input, OutputInterface $output): int
     {
-        if (!$input->getOption('force')) {
-            $output->writeln('Please set the --force option to run this command');
+        if (!$input->getOption(name: 'force')) {
+            $output->writeln(messages: 'Please set the --force option to run this command');
 
             return 1;
         }
@@ -69,7 +69,7 @@ class CreateResponsesFromCsvCommand extends Command
             ;
             if (!$author) {
                 $output->writeln(
-                    'Author '
+                    messages: 'Author '
                     . $row['email']
                     . ' does not exist. Create it manually before importing.'
                 );
@@ -84,7 +84,7 @@ class CreateResponsesFromCsvCommand extends Command
             ;
             if (!$questionnaire) {
                 $output->writeln(
-                    'Questionnaire '
+                    messages: 'Questionnaire '
                     . $row['questionnaire_id']
                     . ' does not exist. Create it manually before importing.'
                 );
@@ -100,12 +100,12 @@ class CreateResponsesFromCsvCommand extends Command
             ;
             if (!$reply) {
                 $reply = new Reply();
-                $reply->setAuthor($author);
-                $reply->setQuestionnaire($questionnaire);
+                $reply->setAuthor(author: $author);
+                $reply->setQuestionnaire(questionnaire: $questionnaire);
                 $reply->setCreatedAt(
-                    \DateTime::createFromFormat('Y-m-d H:i:s', $row['created_at'])
+                    createdAt: \DateTime::createFromFormat(format: 'Y-m-d H:i:s', datetime: $row['created_at'])
                 );
-                $reply->setPrivate($row['private']);
+                $reply->setPrivate(private: $row['private']);
                 $em->persist($reply);
             }
 
@@ -115,14 +115,14 @@ class CreateResponsesFromCsvCommand extends Command
                 ->find($row['question_id'])
             ;
             $response = new ValueResponse();
-            $response->setReply($reply);
-            $response->setQuestion($question);
-            $response->setValue($row['value']);
+            $response->setReply(reply: $reply);
+            $response->setQuestion(question: $question);
+            $response->setValue(value: $row['value']);
             $em->persist($response);
             $em->flush();
         }
 
-        $output->writeln(\count($responses) . ' responses have been created !');
+        $output->writeln(messages: \count(value: $responses) . ' responses have been created !');
 
         return 0;
     }

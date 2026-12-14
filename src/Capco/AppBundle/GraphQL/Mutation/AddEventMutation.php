@@ -40,41 +40,41 @@ class AddEventMutation extends AbstractEventMutation
         private readonly SettableOwnerResolver $settableOwnerResolver,
     ) {
         parent::__construct(
-            $em,
-            $globalIdResolver,
-            $formFactory,
-            $indexer,
-            $publisher,
-            $authorizationChecker,
-            $translator
+            em: $em,
+            globalIdResolver: $globalIdResolver,
+            formFactory: $formFactory,
+            indexer: $indexer,
+            publisher: $publisher,
+            authorizationChecker: $authorizationChecker,
+            translator: $translator
         );
     }
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
 
         try {
-            self::checkCustomCode($values, $viewer);
-            self::checkDates($values);
-            self::checkRegistrationTypes($values);
+            self::checkCustomCode(values: $values, viewer: $viewer);
+            self::checkDates(values: $values);
+            self::checkRegistrationTypes(values: $values);
             $event = new Event();
             $event->setOwner(
-                $this->settableOwnerResolver->__invoke($input->offsetGet('owner'), $viewer)
+                owner: $this->settableOwnerResolver->__invoke(ownerId: $input->offsetGet(offset: 'owner'), viewer: $viewer)
             );
-            $event->setCreator($viewer);
-            $author = $this->getAuthor($values, $viewer);
-            $event->setAuthor($author);
-            LocaleUtils::indexTranslations($values);
-            $this->setProjects($event, $viewer, $values);
-            $this->setSteps($event, $viewer, $values);
-            $this->setDistricts($values);
+            $event->setCreator(creator: $viewer);
+            $author = $this->getAuthor(values: $values, viewer: $viewer);
+            $event->setAuthor(author: $author);
+            LocaleUtils::indexTranslations(values: $values);
+            $this->setProjects(event: $event, viewer: $viewer, values: $values);
+            $this->setSteps(event: $event, viewer: $viewer, values: $values);
+            $this->setDistricts(arguments: $values);
 
             if ($viewer->isOnlyUser() && !$viewer->isOrganizationMember()) {
-                $event->setReview(new EventReview());
+                $event->setReview(review: new EventReview());
             }
-            $this->submitEventFormData($event, $values, $this->formFactory);
+            $this->submitEventFormData(event: $event, values: $values, formFactory: $this->formFactory);
         } catch (UserError $error) {
             return [
                 'eventEdge' => null,
@@ -86,23 +86,23 @@ class AddEventMutation extends AbstractEventMutation
             $this->em->persist($event);
             $this->em->flush();
         } catch (DriverException $e) {
-            throw new UserError($e->getMessage());
+            throw new UserError(message: $e->getMessage());
         }
 
-        $this->indexer->index(ClassUtils::getClass($event), $event->getId());
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $event), identifier: $event->getId());
         $this->indexer->finishBulk();
         if (!$viewer->isProjectAdmin() && !$viewer->isOrganizationMember()) {
             $this->publisher->publish(
-                'event.create',
-                new Message(
-                    json_encode([
+                messageType: 'event.create',
+                message: new Message(
+                    body: json_encode(value: [
                         'eventId' => $event->getId(),
                     ])
                 )
             );
         }
 
-        $edge = new Edge(ConnectionBuilder::offsetToCursor(0), $event);
+        $edge = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: 0), node: $event);
 
         return ['eventEdge' => $edge, 'userErrors' => []];
     }

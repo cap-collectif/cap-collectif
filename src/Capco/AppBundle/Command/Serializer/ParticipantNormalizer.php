@@ -24,7 +24,7 @@ class ParticipantNormalizer extends BaseNormalizer implements NormalizerInterfac
         private readonly UserUrlResolver $userUrlResolver,
         TranslatorInterface $translator
     ) {
-        parent::__construct($translator);
+        parent::__construct(translator: $translator);
     }
 
     /**
@@ -41,15 +41,15 @@ class ParticipantNormalizer extends BaseNormalizer implements NormalizerInterfac
 
     public function normalize($object, $format = null, array $context = [])
     {
-        $variant = BaseNormalizer::getVariantFromContext($context);
-        $isFullExport = ExportVariantsEnum::isFull($variant);
+        $variant = BaseNormalizer::getVariantFromContext(context: $context);
+        $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
 
         if (!$object instanceof ContributorInterface) {
-            throw new \InvalidArgumentException('Object must be an instance of ContributorInterface.');
+            throw new \InvalidArgumentException(message: 'Object must be an instance of ContributorInterface.');
         }
 
         /** @var ContributorInterface $object */
-        $userArray = $this->getParticipantPersonnalData($object);
+        $userArray = $this->getParticipantPersonnalData(contributor: $object);
 
         $isUser = $object instanceof User;
 
@@ -57,28 +57,28 @@ class ParticipantNormalizer extends BaseNormalizer implements NormalizerInterfac
             $fullExportData = [
                 self::EXPORT_PARTICIPANT_USER_CREATED_AT => $object->getCreatedAt() ? $object->getCreatedAt()->format('Y-m-d H:i:s') : null,
                 self::EXPORT_PARTICIPANT_USER_UPDATED_AT => $object->getUpdatedAt() ? $object->getUpdatedAt()->format('Y-m-d H:i:s') : null,
-                self::EXPORT_PARTICIPANT_USER_LAST_LOGIN => $isUser ? $object->getLastLogin() ? $object->getLastLogin()->format('Y-m-d H:i:s') : null : null,
-                self::EXPORT_PARTICIPANT_USER_ROLES_TEXT => $isUser ? $this->userRolesTextResolver->resolve($object) : null,
-                self::EXPORT_PARTICIPANT_USER_ENABLED => $isUser ? $this->getReadableBoolean($object->isEnabled()) : null,
-                self::EXPORT_PARTICIPANT_USER_IS_EMAIL_CONFIRMED => $this->getReadableBoolean($object->isEmailConfirmed()),
-                self::EXPORT_PARTICIPANT_USER_LOCKED => $isUser ? $this->getReadableBoolean($object->isLocked()) : null,
-                self::EXPORT_PARTICIPANT_USER_IS_PHONE_CONFIRMED => $this->getReadableBoolean($object->isPhoneConfirmed()),
+                self::EXPORT_PARTICIPANT_USER_LAST_LOGIN => $isUser ? $object->getLastLogin() ? $object->getLastLogin()->format(format: 'Y-m-d H:i:s') : null : null,
+                self::EXPORT_PARTICIPANT_USER_ROLES_TEXT => $isUser ? $this->userRolesTextResolver->resolve(user: $object) : null,
+                self::EXPORT_PARTICIPANT_USER_ENABLED => $isUser ? $this->getReadableBoolean(value: $object->isEnabled()) : null,
+                self::EXPORT_PARTICIPANT_USER_IS_EMAIL_CONFIRMED => $this->getReadableBoolean(value: $object->isEmailConfirmed()),
+                self::EXPORT_PARTICIPANT_USER_LOCKED => $isUser ? $this->getReadableBoolean(value: $object->isLocked()) : null,
+                self::EXPORT_PARTICIPANT_USER_IS_PHONE_CONFIRMED => $this->getReadableBoolean(value: $object->isPhoneConfirmed()),
                 self::EXPORT_PARTICIPANT_GENDER => $isUser ? $object->getGender() : null,
                 self::EXPORT_PARTICIPANT_WEBSITE_URL => $isUser ? $object->getWebsiteUrl() : null,
                 self::EXPORT_PARTICIPANT_BIOGRAPHY => $isUser ? $object->getBiography() : null,
-                self::EXPORT_PARTICIPANT_IS_FRANCE_CONNECT_ASSOCIATED => $isUser ? $this->getReadableBoolean($object->isFranceConnectAccount()) : null,
+                self::EXPORT_PARTICIPANT_IS_FRANCE_CONNECT_ASSOCIATED => $isUser ? $this->getReadableBoolean(value: $object->isFranceConnectAccount()) : null,
             ];
 
             $userArray = array_merge($userArray, $fullExportData);
         }
 
         if (isset($context['step']) && $context['step']->isVotable()) {
-            $userArray[self::EXPORT_PARTICIPANT_VOTES_TOTAL_COUNT_PER_STEP] = $this->getParticipantVoteCountPerStep($object, $context['step']);
-            $userArray[self::EXPORT_PARTICIPANT_PROPOSAL_COUNT_PER_STEP] = $this->getProposalCountPerStep($object, $context['step']);
-            $userArray[ExportHeaders::EXPORT_USER_VOTES_PROPOSAL_IDS] = $this->quoteReferenceValue($this->getVotedProposalReferencesPerStep($object, $context['step']));
+            $userArray[self::EXPORT_PARTICIPANT_VOTES_TOTAL_COUNT_PER_STEP] = $this->getParticipantVoteCountPerStep(contributor: $object, step: $context['step']);
+            $userArray[self::EXPORT_PARTICIPANT_PROPOSAL_COUNT_PER_STEP] = $this->getProposalCountPerStep(contributor: $object, step: $context['step']);
+            $userArray[ExportHeaders::EXPORT_USER_VOTES_PROPOSAL_IDS] = $this->quoteReferenceValue(value: $this->getVotedProposalReferencesPerStep(contributor: $object, step: $context['step']));
         }
 
-        return $this->translateHeaders($userArray);
+        return $this->translateHeaders(array: $userArray);
     }
 
     /**
@@ -107,20 +107,20 @@ class ParticipantNormalizer extends BaseNormalizer implements NormalizerInterfac
 
         return [
             self::EXPORT_PARTICIPANT_USER_ID => $contributor->getId(),
-            self::EXPORT_PARTICIPANT_USERNAME => $this->contributorNameResolver->resolveUsername($contributor),
+            self::EXPORT_PARTICIPANT_USERNAME => $this->contributorNameResolver->resolveUsername(contributor: $contributor),
             self::EXPORT_PARTICIPANT_USER_EMAIL => $contributor->getEmail(),
-            self::EXPORT_PARTICIPANT_CONSENT_INTERNAL_COMMUNICATION => $this->getReadableBoolean($contributor->isConsentInternalCommunication()),
+            self::EXPORT_PARTICIPANT_CONSENT_INTERNAL_COMMUNICATION => $this->getReadableBoolean(value: $contributor->isConsentInternalCommunication()),
             self::EXPORT_PARTICIPANT_PHONE => $contributor->getPhone(),
             self::EXPORT_PARTICIPANT_TYPE => $isUser ? $contributor->getUserType()?->getName() : '',
             self::EXPORT_PARTICIPANT_FIRSTNAME => $contributor->getFirstName(),
             self::EXPORT_PARTICIPANT_LASTNAME => $contributor->getLastName(),
             ExportHeaders::EXPORT_PARTICIPANT_USAGE_FIRSTNAME => $contributor->getUsageFirstname(),
             ExportHeaders::EXPORT_PARTICIPANT_USAGE_LASTNAME => $contributor->getUsageLastname(),
-            self::EXPORT_PARTICIPANT_DATE_OF_BIRTH => $contributor->getDateOfBirth()?->format('Y-m-d H:i:s') ?? null,
+            self::EXPORT_PARTICIPANT_DATE_OF_BIRTH => $contributor->getDateOfBirth()?->format(format: 'Y-m-d H:i:s') ?? null,
             self::EXPORT_PARTICIPANT_POSTAL_ADDRESS => $contributor->getPostalAddress()?->getFormatted() ?? null,
             self::EXPORT_PARTICIPANT_ZIP_CODE => $contributor->getZipCode(),
             self::EXPORT_PARTICIPANT_CITY => $contributor->getCity(),
-            self::EXPORT_PARTICIPANT_PROFILE_URL => $isUser ? $this->userUrlResolver->__invoke($contributor) : null,
+            self::EXPORT_PARTICIPANT_PROFILE_URL => $isUser ? $this->userUrlResolver->__invoke(user: $contributor) : null,
             self::EXPORT_PARTICIPANT_IDENTIFICATION_CODE => $contributor->getUserIdentificationCode()?->getIdentificationCode() ?? null,
         ];
     }
@@ -146,15 +146,15 @@ class ParticipantNormalizer extends BaseNormalizer implements NormalizerInterfac
             }
 
             $selectionSteps = array_filter(
-                $proposal->getSelectionSteps(),
-                static fn (SelectionStep $selectionStep) => $selectionStep->getId() === $step->getId()
+                array: $proposal->getSelectionSteps(),
+                callback: static fn (SelectionStep $selectionStep) => $selectionStep->getId() === $step->getId()
             );
 
             if (empty($selectionSteps)) {
                 return false;
             }
 
-            $proposalStep = reset($selectionSteps);
+            $proposalStep = reset(array: $selectionSteps);
 
             return $proposalStep->getId() === $step->getId() && $proposal->isPublished();
         };
@@ -181,7 +181,7 @@ class ParticipantNormalizer extends BaseNormalizer implements NormalizerInterfac
             fn (AbstractVote $vote) => $vote->getProposal() ? $vote->getProposal()->getFullReference() : null
         )->toArray();
 
-        return implode(',', array_filter($votedProposalReferences));
+        return implode(separator: ',', array: array_filter(array: $votedProposalReferences));
     }
 
     private function quoteReferenceValue(mixed $value): mixed

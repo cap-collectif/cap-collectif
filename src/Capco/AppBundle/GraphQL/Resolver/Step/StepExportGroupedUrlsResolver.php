@@ -20,13 +20,13 @@ class StepExportGroupedUrlsResolver implements QueryInterface
     public function __invoke(AbstractStep $step): array
     {
         $exportUrl = $this->router->generate(
-            'app_project_download',
-            [
+            name: 'app_project_download',
+            parameters: [
                 'projectSlug' => $step->getProject()->getSlug(),
                 'stepSlug' => $step->getSlug(),
                 'grouped' => 'true',
             ],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
 
         return [

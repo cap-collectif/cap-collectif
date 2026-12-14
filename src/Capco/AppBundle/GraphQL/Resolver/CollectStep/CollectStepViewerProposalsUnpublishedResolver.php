@@ -16,6 +16,6 @@ class CollectStepViewerProposalsUnpublishedResolver implements QueryInterface
 
     public function __invoke(CollectStep $collectStep, Argument $args, ?User $user)
     {
-        return $this->resolver->__invoke($collectStep->getProposalForm(), $args, $user);
+        return $this->resolver->__invoke(form: $collectStep->getProposalForm(), args: $args, viewer: $user);
     }
 }

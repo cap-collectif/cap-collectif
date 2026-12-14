@@ -23,7 +23,7 @@ class ValidCustomCodeContentValidatorTest extends TestCase
      */
     public function testValidatesTheWholeDocument(?string $content, bool $valid): void
     {
-        $violations = Validation::createValidator()->validate($content, new ValidCustomCodeContent());
+        $violations = Validation::createValidator()->validate(value: $content, constraints: new ValidCustomCodeContent());
 
         self::assertCount($valid ? 0 : 1, $violations);
     }

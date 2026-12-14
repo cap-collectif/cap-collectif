@@ -37,9 +37,9 @@ class DecisionSubscriber implements EventSubscriberInterface
     public function publishPostIfAny(ProposalDecision $decision): void
     {
         if ($officialResponsePost = $decision->getOfficialResponse()) {
-            $officialResponsePost->setIsPublished(true);
+            $officialResponsePost->setIsPublished(isPublished: true);
             $this->entityManager->flush();
-            $this->indexer->index(Post::class, $officialResponsePost->getId());
+            $this->indexer->index(entityFQN: Post::class, identifier: $officialResponsePost->getId());
             $this->indexer->finishBulk();
         }
     }
@@ -51,33 +51,33 @@ class DecisionSubscriber implements EventSubscriberInterface
         $analysisConfig = $decisionEvent->getAnalysisConfig();
         $analysisStep = $analysisConfig->getAnalysisStep();
 
-        $this->applyCostDecision($analysisConfig, $decision, $proposal);
+        $this->applyCostDecision(analysisConfig: $analysisConfig, decision: $decision, proposal: $proposal);
 
         $favourableStatus = $analysisConfig->getFavourableStatus();
         $moveToStep = $analysisConfig->getMoveToSelectionStep();
 
         // Let's publish official response
-        $this->publishPostIfAny($decision);
+        $this->publishPostIfAny(decision: $decision);
 
         // Let's apply favourable status
-        $this->applyProposalStatus($proposal, $analysisStep, $favourableStatus);
+        $this->applyProposalStatus(proposal: $proposal, step: $analysisStep, status: $favourableStatus);
 
         // Let's apply move
         if ($moveToStep) {
-            $moveToselection = $this->selectionRepository->findOneBy([
+            $moveToselection = $this->selectionRepository->findOneBy(criteria: [
                 'proposal' => $proposal,
                 'selectionStep' => $moveToStep,
             ]);
             if (!$moveToselection) {
                 $moveToselection = new Selection();
-                $moveToselection->setSelectionStep($moveToStep);
-                $moveToselection->setStatus($analysisConfig->getSelectionStepStatus());
-                $proposal->addSelection($moveToselection);
+                $moveToselection->setSelectionStep(selectionStep: $moveToStep);
+                $moveToselection->setStatus(status: $analysisConfig->getSelectionStepStatus());
+                $proposal->addSelection(selection: $moveToselection);
                 $this->entityManager->persist($moveToselection);
             }
         }
 
-        $this->indexer->index(Proposal::class, $proposal->getId());
+        $this->indexer->index(entityFQN: Proposal::class, identifier: $proposal->getId());
         $this->indexer->finishBulk();
     }
 
@@ -89,16 +89,16 @@ class DecisionSubscriber implements EventSubscriberInterface
         $analysisStep = $analysisConfig->getAnalysisStep();
 
         // Let's publish official response
-        $this->publishPostIfAny($decision);
+        $this->publishPostIfAny(decision: $decision);
 
-        $this->applyCostDecision($analysisConfig, $decision, $proposal);
+        $this->applyCostDecision(analysisConfig: $analysisConfig, decision: $decision, proposal: $proposal);
 
         $refusedStatus = $decision->getRefusedReason();
 
         // Let's apply refused status
-        $this->applyProposalStatus($proposal, $analysisStep, $refusedStatus);
+        $this->applyProposalStatus(proposal: $proposal, step: $analysisStep, status: $refusedStatus);
 
-        $this->indexer->index(Proposal::class, $proposal->getId());
+        $this->indexer->index(entityFQN: Proposal::class, identifier: $proposal->getId());
         $this->indexer->finishBulk();
     }
 
@@ -109,17 +109,17 @@ class DecisionSubscriber implements EventSubscriberInterface
     ): void {
         if ($status) {
             if ($step instanceof SelectionStep) {
-                $analysisSelection = $this->selectionRepository->findOneBy([
+                $analysisSelection = $this->selectionRepository->findOneBy(criteria: [
                     'proposal' => $proposal,
                     'selectionStep' => $step,
                 ]);
                 if (!$analysisSelection) {
-                    throw new \RuntimeException('This should not happen', 1);
+                    throw new \RuntimeException(message: 'This should not happen', code: 1);
                 }
                 $analysisSelection->setStatus($status);
             }
             if ($step instanceof CollectStep) {
-                $proposal->setStatus($status);
+                $proposal->setStatus(status: $status);
             }
         }
     }
@@ -133,7 +133,7 @@ class DecisionSubscriber implements EventSubscriberInterface
             $estimatedCost = $decision->getEstimatedCost();
 
             if ($estimatedCost) {
-                $proposal->setEstimation($estimatedCost);
+                $proposal->setEstimation(estimation: $estimatedCost);
             }
         }
     }

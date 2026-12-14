@@ -25,14 +25,14 @@ class UpdateHomePageProjectsMapSectionConfigurationMutation implements MutationI
 
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
-        $section = $this->sectionRepository->findOneBy(['type' => 'projectsMap']);
+        $this->formatInput(input: $args);
+        $section = $this->sectionRepository->findOneBy(criteria: ['type' => 'projectsMap']);
 
         $arguments = $args->getArrayCopy();
-        LocaleUtils::indexTranslations($arguments);
+        LocaleUtils::indexTranslations(values: $arguments);
 
-        $form = $this->formFactory->create(SectionType::class, $section);
-        $form->submit($arguments, false);
+        $form = $this->formFactory->create(type: SectionType::class, data: $section);
+        $form->submit(submittedData: $arguments, clearMissing: false);
 
         if ($form->isSubmitted() && !$form->isValid()) {
             return ['errorCode' => self::INVALID_FORM];

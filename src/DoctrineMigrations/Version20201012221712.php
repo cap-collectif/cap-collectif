@@ -21,12 +21,12 @@ final class Version20201012221712 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE question ADD response_colors_disabled TINYINT(1) DEFAULT \'0\', ADD grouped_responses_enabled TINYINT(1) DEFAULT \'0\''
+            sql: 'ALTER TABLE question ADD response_colors_disabled TINYINT(1) DEFAULT \'0\', ADD grouped_responses_enabled TINYINT(1) DEFAULT \'0\''
         );
     }
 
@@ -34,12 +34,12 @@ final class Version20201012221712 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE question DROP response_colors_disabled, DROP grouped_responses_enabled'
+            sql: 'ALTER TABLE question DROP response_colors_disabled, DROP grouped_responses_enabled'
         );
     }
 }

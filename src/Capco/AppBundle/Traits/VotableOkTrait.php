@@ -13,7 +13,7 @@ trait VotableOkTrait
     public function resetVotes()
     {
         foreach ($this->votes as $vote) {
-            $this->removeVote($vote);
+            $this->removeVote(vote: $vote);
         }
 
         return $this;
@@ -21,7 +21,7 @@ trait VotableOkTrait
 
     public function userHasVote(?User $user = null): bool
     {
-        return null !== $this->userGetVote($user);
+        return null !== $this->userGetVote(user: $user);
     }
 
     public function userGetVote(?User $user = null): ?AbstractVote
@@ -54,7 +54,7 @@ trait VotableOkTrait
 
     public function addVote(AbstractVote $vote)
     {
-        if (!$this->votes->contains($vote)) {
+        if (!$this->votes->contains(element: $vote)) {
             $this->votes->add($vote);
         }
 
@@ -63,8 +63,8 @@ trait VotableOkTrait
 
     public function removeVote(AbstractVote $vote)
     {
-        if ($this->votes->contains($vote)) {
-            $this->votes->removeElement($vote);
+        if ($this->votes->contains(element: $vote)) {
+            $this->votes->removeElement(element: $vote);
         }
 
         return $this;

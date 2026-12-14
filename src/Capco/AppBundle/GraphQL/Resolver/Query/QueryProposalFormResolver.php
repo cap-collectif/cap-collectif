@@ -14,11 +14,11 @@ class QueryProposalFormResolver implements QueryInterface
 
     public function __invoke(Argument $argument): array
     {
-        $query = $argument->offsetGet('query');
+        $query = $argument->offsetGet(offset: 'query');
         if (!$query) {
             return $this->repository->findAll();
         }
 
-        return $this->repository->searchByTerm($query);
+        return $this->repository->searchByTerm(term: $query);
     }
 }

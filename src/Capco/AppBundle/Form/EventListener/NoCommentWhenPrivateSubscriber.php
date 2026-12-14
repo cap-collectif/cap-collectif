@@ -17,12 +17,12 @@ class NoCommentWhenPrivateSubscriber implements EventSubscriberInterface
     public function postSubmit(FormEvent $event)
     {
         $form = $event->getForm();
-        if ($form->has('comment') && $form->has('private')) {
-            $comment = $form->get('comment')->getData();
-            $private = $form->get('private')->getData();
+        if ($form->has(name: 'comment') && $form->has(name: 'private')) {
+            $comment = $form->get(name: 'comment')->getData();
+            $private = $form->get(name: 'private')->getData();
             if (!empty($comment) && true === $private) {
                 $form['private']->addError(
-                    new FormError('You can not add a comment when voting anonymously.')
+                    error: new FormError(message: 'You can not add a comment when voting anonymously.')
                 );
             }
         }

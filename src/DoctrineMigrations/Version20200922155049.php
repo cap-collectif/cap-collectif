@@ -21,17 +21,17 @@ final class Version20200922155049 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE proposal_form DROP FOREIGN KEY FK_72E9E834A247F75D');
+        $this->addSql(sql: 'ALTER TABLE proposal_form DROP FOREIGN KEY FK_72E9E834A247F75D');
         $this->addSql(
-            'ALTER TABLE proposal_form ADD CONSTRAINT FK_72E9E834A247F75D FOREIGN KEY (analysis_configuration) REFERENCES analysis_configuration (id) ON DELETE SET NULL'
+            sql: 'ALTER TABLE proposal_form ADD CONSTRAINT FK_72E9E834A247F75D FOREIGN KEY (analysis_configuration) REFERENCES analysis_configuration (id) ON DELETE SET NULL'
         );
-        $this->addSql('ALTER TABLE logic_jump DROP FOREIGN KEY FK_DD5F9E8D816C6140');
+        $this->addSql(sql: 'ALTER TABLE logic_jump DROP FOREIGN KEY FK_DD5F9E8D816C6140');
         $this->addSql(
-            'ALTER TABLE logic_jump ADD CONSTRAINT FK_DD5F9E8D816C6140 FOREIGN KEY (destination_id) REFERENCES question (id) ON DELETE SET NULL'
+            sql: 'ALTER TABLE logic_jump ADD CONSTRAINT FK_DD5F9E8D816C6140 FOREIGN KEY (destination_id) REFERENCES question (id) ON DELETE SET NULL'
         );
     }
 
@@ -39,17 +39,17 @@ final class Version20200922155049 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE proposal_form DROP FOREIGN KEY FK_72E9E834A247F75D');
+        $this->addSql(sql: 'ALTER TABLE proposal_form DROP FOREIGN KEY FK_72E9E834A247F75D');
         $this->addSql(
-            'ALTER TABLE proposal_form ADD CONSTRAINT FK_72E9E834A247F75D FOREIGN KEY (analysis_configuration) REFERENCES analysis_configuration (id)'
+            sql: 'ALTER TABLE proposal_form ADD CONSTRAINT FK_72E9E834A247F75D FOREIGN KEY (analysis_configuration) REFERENCES analysis_configuration (id)'
         );
-        $this->addSql('ALTER TABLE logic_jump DROP FOREIGN KEY FK_DD5F9E8D816C6140');
+        $this->addSql(sql: 'ALTER TABLE logic_jump DROP FOREIGN KEY FK_DD5F9E8D816C6140');
         $this->addSql(
-            'ALTER TABLE logic_jump ADD CONSTRAINT FK_DD5F9E8D816C6140 FOREIGN KEY (destination_id) REFERENCES question (id)'
+            sql: 'ALTER TABLE logic_jump ADD CONSTRAINT FK_DD5F9E8D816C6140 FOREIGN KEY (destination_id) REFERENCES question (id)'
         );
     }
 }

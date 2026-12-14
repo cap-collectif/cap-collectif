@@ -21,21 +21,21 @@ final class Version20210106142100 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE step ADD allow_authors_to_add_news TINYINT(1) DEFAULT \'0\'');
+        $this->addSql(sql: 'ALTER TABLE step ADD allow_authors_to_add_news TINYINT(1) DEFAULT \'0\'');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE step DROP allow_authors_to_add_news');
+        $this->addSql(sql: 'ALTER TABLE step DROP allow_authors_to_add_news');
     }
 }

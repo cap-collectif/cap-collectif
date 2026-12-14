@@ -23,14 +23,14 @@ class VoteResolver
 
     public function getRelatedObjectUrl(Vote $vote, $absolute = false)
     {
-        $object = $this->getRelatedObject($vote);
+        $object = $this->getRelatedObject(vote: $vote);
 
         return $this->urlResolver->getObjectUrl($object, $absolute);
     }
 
     public function getRelatedObjectAdminUrl(Vote $vote, $absolute = false)
     {
-        $object = $this->getRelatedObject($vote);
+        $object = $this->getRelatedObject(vote: $vote);
 
         return $this->urlResolver->getAdminObjectUrl($object, $absolute);
     }

@@ -23,31 +23,31 @@ class QuestionnaireController extends AbstractController
         TranslatorInterface $translator,
         Request $request
     ): RedirectResponse {
-        $token = $request->get('token') ?? '';
-        $participant = $repository->findOneBy(['confirmationToken' => $token]);
+        $token = $request->get(key: 'token') ?? '';
+        $participant = $repository->findOneBy(criteria: ['confirmationToken' => $token]);
         if (null === $participant) {
-            $logger->info("invalid token {$token} used to confirm anonymous email");
-            $this->addFlash('danger', $translator->trans('invalid-token', [], 'CapcoAppBundle'));
+            $logger->info(message: "invalid token {$token} used to confirm anonymous email");
+            $this->addFlash(type: 'danger', message: $translator->trans(id: 'invalid-token', parameters: [], domain: 'CapcoAppBundle'));
 
-            return $this->redirectToRoute('app_homepage');
+            return $this->redirectToRoute(route: 'app_homepage');
         }
 
         if ($participant->isEmailConfirmed()) {
             $this->addFlash(
-                'danger',
-                $translator->trans('email.published.already', [], 'CapcoAppBundle')
+                type: 'danger',
+                message: $translator->trans(id: 'email.published.already', parameters: [], domain: 'CapcoAppBundle')
             );
 
-            return $this->redirectToRoute('app_homepage');
+            return $this->redirectToRoute(route: 'app_homepage');
         }
 
-        $participant->setConfirmationToken(null);
+        $participant->setConfirmationToken(confirmationToken: null);
         $entityManager->flush();
         $this->addFlash(
-            'success',
-            $translator->trans('thanks-email-confirmation', [], 'CapcoAppBundle')
+            type: 'success',
+            message: $translator->trans(id: 'thanks-email-confirmation', parameters: [], domain: 'CapcoAppBundle')
         );
 
-        return $this->redirectToRoute('app_homepage');
+        return $this->redirectToRoute(route: 'app_homepage');
     }
 }

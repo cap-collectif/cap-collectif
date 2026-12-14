@@ -25,7 +25,7 @@ class AppLogNormalizerTest extends TestCase
 
         $translator = $this->createMock(TranslatorInterface::class);
 
-        $this->logAdminNormalizer = new AppLogNormalizer($translator);
+        $this->logAdminNormalizer = new AppLogNormalizer(translator: $translator);
 
         $translator->method('trans')
             ->willReturnCallback(fn ($key) => $key)
@@ -46,20 +46,20 @@ class AppLogNormalizerTest extends TestCase
     public function testNormalize(array $context, array $expectedResult): void
     {
         $user = new User();
-        $user->setId(1);
-        $user->setEmail('test@test.com');
-        $user->setUsername('test');
+        $user->setId(id: 1);
+        $user->setEmail(email: 'test@test.com');
+        $user->setUsername(username: 'test');
 
         $log = new AppLog();
-        $log->setCreatedAt(new \DateTime('1990-11-30'));
-        $log->setDescription('Une description');
-        $log->setActionType('SHOW');
-        $log->setIp('127.0.0.1');
-        $log->setEntityId(1);
-        $log->setEntityType(Project::class);
-        $log->setUser($user);
+        $log->setCreatedAt(createdAt: new \DateTime(datetime: '1990-11-30'));
+        $log->setDescription(description: 'Une description');
+        $log->setActionType(actionType: 'SHOW');
+        $log->setIp(ip: '127.0.0.1');
+        $log->setEntityId(entityId: 1);
+        $log->setEntityType(entityType: Project::class);
+        $log->setUser(user: $user);
 
-        $result = $this->logAdminNormalizer->normalize($log, null, $context);
+        $result = $this->logAdminNormalizer->normalize(object: $log, format: null, context: $context);
 
         $this->assertEquals($expectedResult, $result);
     }
@@ -91,8 +91,8 @@ class AppLogNormalizerTest extends TestCase
      */
     public function testSupportsNormalization(): void
     {
-        $this->assertTrue($this->logAdminNormalizer->supportsNormalization(new AppLog(), 'csv', [BaseNormalizer::IS_EXPORT_NORMALIZER => true]));
-        $this->assertFalse($this->logAdminNormalizer->supportsNormalization(new AppLog(), 'csv'));
-        $this->assertFalse($this->logAdminNormalizer->supportsNormalization(new \stdClass(), 'csv', [BaseNormalizer::IS_EXPORT_NORMALIZER => true]));
+        $this->assertTrue($this->logAdminNormalizer->supportsNormalization(data: new AppLog(), format: 'csv', context: [BaseNormalizer::IS_EXPORT_NORMALIZER => true]));
+        $this->assertFalse($this->logAdminNormalizer->supportsNormalization(data: new AppLog(), format: 'csv'));
+        $this->assertFalse($this->logAdminNormalizer->supportsNormalization(data: new \stdClass(), format: 'csv', context: [BaseNormalizer::IS_EXPORT_NORMALIZER => true]));
     }
 }

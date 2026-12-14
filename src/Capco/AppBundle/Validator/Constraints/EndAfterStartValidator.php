@@ -15,8 +15,8 @@ class EndAfterStartValidator extends ConstraintValidator
             && $protocol->getEndAt() < $protocol->getStartAt()
         ) {
             $this->context
-                ->buildViolation($constraint->message)
-                ->atPath('endAt')
+                ->buildViolation(message: $constraint->message)
+                ->atPath(path: 'endAt')
                 ->addViolation()
             ;
         }

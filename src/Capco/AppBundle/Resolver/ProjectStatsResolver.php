@@ -59,7 +59,7 @@ class ProjectStatsResolver
         $selectionSteps = $this->selectionStepRepo->getVotableStepsForProject($project);
         $collectSteps = $this->collectStepRepo->getCollectStepsForProject($project);
         $steps = array_merge($collectSteps, $selectionSteps);
-        usort($steps, fn ($a, $b) => $a->getProjectAbstractStep()->getPosition()
+        usort(array: $steps, callback: fn ($a, $b) => $a->getProjectAbstractStep()->getPosition()
             <=> $b->getProjectAbstractStep()->getPosition());
 
         $stepsWithData = [];
@@ -68,7 +68,7 @@ class ProjectStatsResolver
             $s['id'] = $step->getId();
             $s['title'] = $step->getTitle();
             $s['type'] = $step->getType();
-            $s['stats'] = $this->getStatsForStep($step, 10);
+            $s['stats'] = $this->getStatsForStep(step: $step, limit: 10);
             if ($step instanceof SelectionStep) {
                 $s['usingThemes'] = $step->getProposalForm()->isUsingThemes();
                 $s['usingCategories'] = $step->getProposalForm()->isUsingCategories();
@@ -84,15 +84,15 @@ class ProjectStatsResolver
     {
         $stats = [];
         if ('collect' === $step->getType()) {
-            $stats['themes'] = $this->getStatsForStepByKey($step, 'themes', $limit);
-            $stats['districts'] = $this->getStatsForStepByKey($step, 'districts', $limit);
-            $stats['categories'] = $this->getStatsForStepByKey($step, 'categories', $limit);
-            $stats['userTypes'] = $this->getStatsForStepByKey($step, 'userTypes', $limit);
+            $stats['themes'] = $this->getStatsForStepByKey(step: $step, key: 'themes', limit: $limit);
+            $stats['districts'] = $this->getStatsForStepByKey(step: $step, key: 'districts', limit: $limit);
+            $stats['categories'] = $this->getStatsForStepByKey(step: $step, key: 'categories', limit: $limit);
+            $stats['userTypes'] = $this->getStatsForStepByKey(step: $step, key: 'userTypes', limit: $limit);
             if ($step->getProposalForm() && $step->getProposalForm()->isCostable()) {
-                $stats['costs'] = $this->getStatsForStepByKey($step, 'costs', $limit);
+                $stats['costs'] = $this->getStatsForStepByKey(step: $step, key: 'costs', limit: $limit);
             }
         } elseif ('selection' === $step->getType()) {
-            $stats['votes'] = $this->getStatsForStepByKey($step, 'votes', $limit);
+            $stats['votes'] = $this->getStatsForStepByKey(step: $step, key: 'votes', limit: $limit);
         }
 
         return $stats;
@@ -118,12 +118,12 @@ class ProjectStatsResolver
                     $locale = $this->requestStack->getCurrentRequest()
                         ? $this->requestStack->getCurrentRequest()->getLocale()
                         : 'fr-FR';
-                    $data['total'] = $this->countThemes($locale);
+                    $data['total'] = $this->countThemes(locale: $locale);
                     $data['values'] = $this->getThemesWithProposalsCountForStep(
-                        $step,
-                        $locale,
-                        $count,
-                        $limit
+                        step: $step,
+                        locale: $locale,
+                        count: $count,
+                        limit: $limit
                     );
                 }
 
@@ -132,9 +132,9 @@ class ProjectStatsResolver
             case 'districts':
                 if ('collect' === $step->getType()) {
                     $data['values'] = $this->getDistrictsWithProposalsCountForStep(
-                        $step,
-                        $count,
-                        $limit
+                        step: $step,
+                        count: $count,
+                        limit: $limit
                     );
                     $data['total'] = $this->countDistricts();
                 }
@@ -144,9 +144,9 @@ class ProjectStatsResolver
             case 'userTypes':
                 if ('collect' === $step->getType()) {
                     $data['values'] = $this->getUserTypesWithProposalsCountForStep(
-                        $step,
-                        $count,
-                        $limit
+                        step: $step,
+                        count: $count,
+                        limit: $limit
                     );
                     $data['total'] = $this->countUserTypes();
                 }
@@ -155,7 +155,7 @@ class ProjectStatsResolver
 
             case 'costs':
                 if ('collect' === $step->getType()) {
-                    $data['values'] = $this->getProposalsWithCostsForStep($step, $limit);
+                    $data['values'] = $this->getProposalsWithCostsForStep(step: $step, limit: $limit);
                     $data['total'] = $this->collectStepProposalCountResolver->__invoke($step);
                 }
 
@@ -164,17 +164,17 @@ class ProjectStatsResolver
             case 'votes':
                 if ('selection' === $step->getType()) {
                     $data['values'] = $this->getProposalsWithVotesCountForSelectionStep(
-                        $step,
-                        $limit,
-                        $themeId,
-                        $districtId,
-                        $categoryId
+                        step: $step,
+                        limit: $limit,
+                        themeId: $themeId,
+                        districtId: $districtId,
+                        categoryId: $categoryId
                     );
                     $data['total'] = $this->getProposalsCountForSelectionStep(
-                        $step,
-                        $themeId,
-                        $districtId,
-                        $categoryId
+                        step: $step,
+                        themeId: $themeId,
+                        districtId: $districtId,
+                        categoryId: $categoryId
                     );
                 }
 
@@ -182,9 +182,9 @@ class ProjectStatsResolver
 
             case 'categories':
                 $data['values'] = $this->getCategoriesWithProposalsCountForStep(
-                    $step,
-                    $count,
-                    $limit
+                    step: $step,
+                    count: $count,
+                    limit: $limit
                 );
                 $data['total'] = $this->categoryRepo->countAll();
 
@@ -201,7 +201,7 @@ class ProjectStatsResolver
     ): array {
         $data = $this->categoryRepo->getCategoriesWithProposalsCountForStep($step, $limit);
 
-        return $this->addPercentages($data, $count);
+        return $this->addPercentages(values: $data, base: $count);
     }
 
     public function getThemesWithProposalsCountForStep(
@@ -212,7 +212,7 @@ class ProjectStatsResolver
     ): array {
         $data = $this->themeRepo->getThemesWithProposalsCountForStep($step, $locale, $limit);
 
-        return $this->addPercentages($data, $count);
+        return $this->addPercentages(values: $data, base: $count);
     }
 
     public function countThemes(string $locale): int
@@ -227,7 +227,7 @@ class ProjectStatsResolver
     ): array {
         $data = $this->districtRepo->getDistrictsWithProposalsCountForStep($step, $limit);
 
-        return $this->addPercentages($data, $count);
+        return $this->addPercentages(values: $data, base: $count);
     }
 
     public function countDistricts(): int
@@ -242,7 +242,7 @@ class ProjectStatsResolver
     ): array {
         $data = $this->userTypeRepo->getUserTypesWithProposalsCountForStep($step, $limit);
 
-        return $this->addPercentages($data, $count);
+        return $this->addPercentages(values: $data, base: $count);
     }
 
     public function countUserTypes(): int
@@ -254,7 +254,7 @@ class ProjectStatsResolver
     {
         $data = $this->proposalRepo->getProposalsWithCostsForStep($step, $limit);
 
-        return $this->addPercentages($data, $this->getTotalCostForStep($step));
+        return $this->addPercentages(values: $data, base: $this->getTotalCostForStep(step: $step));
     }
 
     public function getTotalCostForStep(CollectStep $step): int
@@ -278,8 +278,8 @@ class ProjectStatsResolver
         );
 
         return $this->addPercentages(
-            $data,
-            $this->getVotesCountForSelectionStep($step, $themeId, $districtId, $categoryId)
+            values: $data,
+            base: $this->getVotesCountForSelectionStep(step: $step, themeId: $themeId, districtId: $districtId, categoryId: $categoryId)
         );
     }
 
@@ -317,7 +317,7 @@ class ProjectStatsResolver
         foreach ($values as $value) {
             $percentage = 0;
             if ($base && $value['value']) {
-                $percentage = round(($value['value'] / $base) * 100, 2);
+                $percentage = round(num: ($value['value'] / $base) * 100, precision: 2);
             }
             $value['percentage'] = $percentage;
             $newValues[] = $value;
@@ -332,6 +332,6 @@ class ProjectStatsResolver
         $collectSteps = $this->collectStepRepo->getCollectStepsForProject($project);
         $steps = array_merge($collectSteps, $selectionSteps);
 
-        return \count($steps) > 0;
+        return \count(value: $steps) > 0;
     }
 }

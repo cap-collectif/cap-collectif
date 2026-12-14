@@ -32,7 +32,7 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
         AnalysisConfigurationRepository $analysisConfigurationRepository,
         ActionLogger $actionLogger
     ) {
-        $actionLogger->logGraphQLMutation(Argument::any(), Argument::any(), Argument::any(), Argument::any(), Argument::any())->willReturn(true);
+        $actionLogger->logGraphQLMutation(user: Argument::any(), actionType: Argument::any(), description: Argument::any(), entityType: Argument::any(), entityId: Argument::any())->willReturn(true);
 
         $this->beConstructedWith(
             $em,
@@ -56,12 +56,12 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
         Questionnaire $questionnaire
     ) {
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted($arguments);
-        $arguments->offsetGet('id')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments->offsetGet(offset: 'id')->willReturn($id);
 
-        $globalIdResolver->resolve($id, $viewer)->willReturn($questionnaire);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($questionnaire);
 
-        $em->remove(Argument::type(Questionnaire::class))->shouldBeCalled();
+        $em->remove(Argument::type(type: Questionnaire::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
         $this->__invoke($arguments, $viewer, new RequestStack())->shouldReturn([
@@ -78,18 +78,18 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
         ProposalForm $proposalForm
     ) {
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted($arguments);
-        $arguments->offsetGet('id')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments->offsetGet(offset: 'id')->willReturn($id);
 
-        $globalIdResolver->resolve($id, $viewer)->willReturn($questionnaire);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($questionnaire);
 
         $questionnaire->getProposalForm()->willReturn($proposalForm);
         $questionnaire->getStep()->shouldBeCalledOnce()->willReturn(null);
-        $proposalForm->setEvaluationForm(null)->shouldBeCalled();
+        $proposalForm->setEvaluationForm(evaluationForm: null)->shouldBeCalled();
         $questionnaire->getTitle()->willReturn('Titre du questionnaire');
         $questionnaire->getId()->willReturn(1);
 
-        $em->remove(Argument::type(Questionnaire::class))->shouldBeCalled();
+        $em->remove(Argument::type(type: Questionnaire::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
         $this->__invoke($arguments, $viewer, new RequestStack())->shouldReturn([
@@ -107,18 +107,18 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
         AnalysisConfiguration $analysisConfiguration
     ) {
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted($arguments);
-        $arguments->offsetGet('id')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments->offsetGet(offset: 'id')->willReturn($id);
 
-        $globalIdResolver->resolve($id, $viewer)->willReturn($questionnaire);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($questionnaire);
 
         $analysisConfigurationRepository
-            ->findOneBy(['evaluationForm' => $questionnaire])
+            ->findOneBy(criteria: ['evaluationForm' => $questionnaire])
             ->willReturn($analysisConfiguration)
         ;
-        $analysisConfiguration->setEvaluationForm(null)->shouldBeCalled();
+        $analysisConfiguration->setEvaluationForm(evaluationForm: null)->shouldBeCalled();
 
-        $em->remove(Argument::type(Questionnaire::class))->shouldBeCalled();
+        $em->remove(Argument::type(type: Questionnaire::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
         $this->__invoke($arguments, $viewer, new RequestStack())->shouldReturn([
@@ -131,7 +131,7 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
         GlobalIdResolver $globalIdResolver
     ) {
         $postId = 'abc';
-        $globalIdResolver->resolve($postId, $viewer)->willReturn(null);
+        $globalIdResolver->resolve(uuidOrGlobalId: $postId, userOrAnon: $viewer)->willReturn(null);
 
         $this->isGranted($postId, $viewer)->shouldReturn(false);
     }
@@ -143,7 +143,7 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
         AuthorizationCheckerInterface $authorizationChecker
     ) {
         $postId = 'abc';
-        $globalIdResolver->resolve($postId, $viewer)->willReturn($questionnaire);
+        $globalIdResolver->resolve(uuidOrGlobalId: $postId, userOrAnon: $viewer)->willReturn($questionnaire);
         $authorizationChecker
             ->isGranted(QuestionnaireVoter::DELETE, $questionnaire)
             ->shouldBeCalled()
@@ -164,17 +164,17 @@ class DeleteQuestionnaireMutationSpec extends ObjectBehavior
         Project $project
     ) {
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted($arguments);
-        $arguments->offsetGet('id')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments->offsetGet(offset: 'id')->willReturn($id);
 
-        $globalIdResolver->resolve($id, $viewer)->willReturn($questionnaire);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($questionnaire);
 
         $questionnaire->getProposalForm()->willReturn($proposalForm);
         $questionnaire->getStep()->shouldBeCalledOnce()->willReturn($questionnaireStep);
-        $questionnaireStep->setQuestionnaire(null)->shouldBeCalledOnce();
+        $questionnaireStep->setQuestionnaire(questionnaire: null)->shouldBeCalledOnce();
         $project->getTitle()->shouldBeCalledOnce()->willReturn('Mon projet');
         $questionnaireStep->getProject()->shouldBeCalledOnce()->willReturn($project);
-        $proposalForm->setEvaluationForm(null)->shouldBeCalled();
+        $proposalForm->setEvaluationForm(evaluationForm: null)->shouldBeCalled();
         $questionnaire->getTitle()->shouldBeCalled()->willReturn('Titre du questionnaire');
         $questionnaire->getId()->shouldBeCalled()->willReturn('1');
 

@@ -23,54 +23,54 @@ class PersonalDataFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('firstname', TextType::class, ['trim' => false])
-            ->add('lastname', TextType::class, ['trim' => false])
-            ->add('usageFirstname', TextType::class, ['trim' => false])
-            ->add('usageLastname', TextType::class, ['trim' => false])
-            ->add('username', PurifiedTextType::class, [
+            ->add(child: 'firstname', type: TextType::class, options: ['trim' => false])
+            ->add(child: 'lastname', type: TextType::class, options: ['trim' => false])
+            ->add(child: 'usageFirstname', type: TextType::class, options: ['trim' => false])
+            ->add(child: 'usageLastname', type: TextType::class, options: ['trim' => false])
+            ->add(child: 'username', type: PurifiedTextType::class, options: [
                 'strip_tags' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('postalAddress', PurifiedTextType::class, [
+            ->add(child: 'postalAddress', type: PurifiedTextType::class, options: [
                 'strip_tags' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('address', PurifiedTextType::class, [
+            ->add(child: 'address', type: PurifiedTextType::class, options: [
                 'strip_tags' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('address2', PurifiedTextType::class, [
+            ->add(child: 'address2', type: PurifiedTextType::class, options: [
                 'strip_tags' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('zipCode')
-            ->add('city', PurifiedTextType::class, [
+            ->add(child: 'zipCode')
+            ->add(child: 'city', type: PurifiedTextType::class, options: [
                 'strip_tags' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('phone', TelType::class, [
+            ->add(child: 'phone', type: TelType::class, options: [
                 'constraints' => [new CheckPhoneNumber()],
             ])
-            ->add('email', EmailType::class)
-            ->add('phoneConfirmed')
-            ->add('birthPlace')
-            ->add('dateOfBirth', DateType::class, [
+            ->add(child: 'email', type: EmailType::class)
+            ->add(child: 'phoneConfirmed')
+            ->add(child: 'birthPlace')
+            ->add(child: 'dateOfBirth', type: DateType::class, options: [
                 'widget' => 'single_text',
             ])
-            ->add('gender', ChoiceType::class, ['choices' => array_keys(User::getGenderList())])
-            ->add('userIdentificationCode', EntityType::class, [
+            ->add(child: 'gender', type: ChoiceType::class, options: ['choices' => array_keys(array: User::getGenderList())])
+            ->add(child: 'userIdentificationCode', type: EntityType::class, options: [
                 'class' => UserIdentificationCode::class,
                 'invalid_message' => CheckIdentificationCode::BAD_CODE,
                 'constraints' => [new CheckIdentificationCode()],
             ])
-            ->add('consentInternalCommunication')
-            ->add('consentPrivacyPolicy')
-            ->add('media', EntityType::class, [
+            ->add(child: 'consentInternalCommunication')
+            ->add(child: 'consentPrivacyPolicy')
+            ->add(child: 'media', type: EntityType::class, options: [
                 'class' => Media::class,
             ])
         ;
@@ -78,7 +78,7 @@ class PersonalDataFormType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => User::class,
             'csrf_protection' => false,
         ]);

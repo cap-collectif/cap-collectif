@@ -18,11 +18,11 @@ class Version20150323115900 extends AbstractMigration
     public function postUp(Schema $schema): void
     {
         $this->connection->update(
-            'section',
-            [
+            table: 'section',
+            data: [
                 'teaser' => "Inscrivez-vous à la lettre d'information pour rester informé de l'actualité.",
             ],
-            ['type' => 'newsletter']
+            criteria: ['type' => 'newsletter']
         );
     }
 

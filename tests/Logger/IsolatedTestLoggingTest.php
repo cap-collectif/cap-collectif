@@ -23,22 +23,22 @@ final class IsolatedTestLoggingTest extends KernelTestCase
     {
         self::bootKernel();
         $container = self::getContainer();
-        $logger = $container->get('logger');
-        $marker = 'Isolated test logging ' . bin2hex(random_bytes(8));
+        $logger = $container->get(id: 'logger');
+        $marker = 'Isolated test logging ' . bin2hex(string: random_bytes(length: 8));
         for ($index = 0; $index < 256; ++$index) {
-            $logger->warning($marker . ' ' . str_repeat('warning ', 128));
+            $logger->warning($marker . ' ' . str_repeat(string: 'warning ', times: 128));
         }
 
-        $log = fopen($container->getParameter('kernel.logs_dir') . '/test.log', 'r');
+        $log = fopen(filename: $container->getParameter(name: 'kernel.logs_dir') . '/test.log', mode: 'r');
         self::assertIsResource($log);
 
         try {
-            fseek($log, -4096, \SEEK_END);
-            $contents = stream_get_contents($log);
+            fseek(stream: $log, offset: -4096, whence: \SEEK_END);
+            $contents = stream_get_contents(stream: $log);
             self::assertIsString($contents);
             self::assertStringContainsString($marker, $contents);
         } finally {
-            fclose($log);
+            fclose(stream: $log);
         }
     }
 }

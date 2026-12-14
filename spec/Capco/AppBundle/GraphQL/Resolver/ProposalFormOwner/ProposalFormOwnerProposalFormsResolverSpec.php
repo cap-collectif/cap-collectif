@@ -39,28 +39,28 @@ class ProposalFormOwnerProposalFormsResolverSpec extends ObjectBehavior
         ];
         $args->getArrayCopy()->willReturn($input);
 
-        $args->offsetGet('query')->willReturn($input['query']);
-        $args->offsetGet('orderBy')->willReturn($input['orderBy']);
-        $args->offsetGet('affiliations')->willReturn($input['affiliations']);
-        $args->offsetGet('availableOnly')->willReturn($input['availableOnly']);
-        $args->offsetExists('last')->willReturn(false);
-        $args->offsetExists('first')->willReturn(false);
-        $args->offsetExists('after')->willReturn(false);
+        $args->offsetGet(offset: 'query')->willReturn($input['query']);
+        $args->offsetGet(offset: 'orderBy')->willReturn($input['orderBy']);
+        $args->offsetGet(offset: 'affiliations')->willReturn($input['affiliations']);
+        $args->offsetGet(offset: 'availableOnly')->willReturn($input['availableOnly']);
+        $args->offsetExists(offset: 'last')->willReturn(false);
+        $args->offsetExists(offset: 'first')->willReturn(false);
+        $args->offsetExists(offset: 'after')->willReturn(false);
 
         $repository
             ->getAll(
-                \Prophecy\Argument::any(),
-                \Prophecy\Argument::any(),
-                $input['affiliations'],
-                $viewer,
-                null,
-                \Prophecy\Argument::any(),
-                \Prophecy\Argument::any(),
-                false
+                offset: \Prophecy\Argument::any(),
+                limit: \Prophecy\Argument::any(),
+                affiliations: $input['affiliations'],
+                user: $viewer,
+                query: null,
+                orderByField: \Prophecy\Argument::any(),
+                orderByDirection: \Prophecy\Argument::any(),
+                availableOnly: false
             )
             ->willReturn([$proposalForm])
         ;
-        $repository->countAll($input['affiliations'], $viewer, null, false)->willReturn(1);
+        $repository->countAll(affiliations: $input['affiliations'], user: $viewer, query: null, availableOnly: false)->willReturn(1);
 
         $return = $this->__invoke($args, $viewer);
         $return->shouldHaveType(Connection::class);
@@ -82,13 +82,13 @@ class ProposalFormOwnerProposalFormsResolverSpec extends ObjectBehavior
         ];
         $args->getArrayCopy()->willReturn($input);
 
-        $args->offsetGet('query')->willReturn($input['query']);
-        $args->offsetGet('orderBy')->willReturn($input['orderBy']);
-        $args->offsetGet('affiliations')->willReturn($input['affiliations']);
-        $args->offsetGet('availableOnly')->willReturn($input['availableOnly']);
-        $args->offsetExists('last')->willReturn(false);
-        $args->offsetExists('first')->willReturn(false);
-        $args->offsetExists('after')->willReturn(false);
+        $args->offsetGet(offset: 'query')->willReturn($input['query']);
+        $args->offsetGet(offset: 'orderBy')->willReturn($input['orderBy']);
+        $args->offsetGet(offset: 'affiliations')->willReturn($input['affiliations']);
+        $args->offsetGet(offset: 'availableOnly')->willReturn($input['availableOnly']);
+        $args->offsetExists(offset: 'last')->willReturn(false);
+        $args->offsetExists(offset: 'first')->willReturn(false);
+        $args->offsetExists(offset: 'after')->willReturn(false);
 
         $viewer->isAdmin()->willReturn(false);
 
@@ -116,30 +116,30 @@ class ProposalFormOwnerProposalFormsResolverSpec extends ObjectBehavior
         ];
         $args->getArrayCopy()->willReturn($input);
 
-        $args->offsetGet('query')->willReturn($input['query']);
-        $args->offsetGet('orderBy')->willReturn($input['orderBy']);
-        $args->offsetGet('affiliations')->willReturn($input['affiliations']);
-        $args->offsetGet('availableOnly')->willReturn($input['availableOnly']);
-        $args->offsetExists('last')->willReturn(false);
-        $args->offsetExists('first')->willReturn(false);
-        $args->offsetExists('after')->willReturn(false);
+        $args->offsetGet(offset: 'query')->willReturn($input['query']);
+        $args->offsetGet(offset: 'orderBy')->willReturn($input['orderBy']);
+        $args->offsetGet(offset: 'affiliations')->willReturn($input['affiliations']);
+        $args->offsetGet(offset: 'availableOnly')->willReturn($input['availableOnly']);
+        $args->offsetExists(offset: 'last')->willReturn(false);
+        $args->offsetExists(offset: 'first')->willReturn(false);
+        $args->offsetExists(offset: 'after')->willReturn(false);
 
         $viewer->isAdmin()->willReturn(true);
 
         $repository
             ->getAll(
-                \Prophecy\Argument::any(),
-                \Prophecy\Argument::any(),
-                $input['affiliations'],
-                $viewer,
-                null,
-                \Prophecy\Argument::any(),
-                \Prophecy\Argument::any(),
-                false
+                offset: \Prophecy\Argument::any(),
+                limit: \Prophecy\Argument::any(),
+                affiliations: $input['affiliations'],
+                user: $viewer,
+                query: null,
+                orderByField: \Prophecy\Argument::any(),
+                orderByDirection: \Prophecy\Argument::any(),
+                availableOnly: false
             )
             ->willReturn([$proposalForm])
         ;
-        $repository->countAll($input['affiliations'], $viewer, null, false)->willReturn(1);
+        $repository->countAll(affiliations: $input['affiliations'], user: $viewer, query: null, availableOnly: false)->willReturn(1);
 
         $return = $this->__invoke($args, $viewer);
         $return->shouldHaveType(Connection::class);

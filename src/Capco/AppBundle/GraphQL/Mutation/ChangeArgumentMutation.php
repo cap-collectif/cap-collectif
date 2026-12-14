@@ -36,41 +36,41 @@ class ChangeArgumentMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $user): array
     {
-        $this->formatInput($input);
-        $argumentGlobalId = $input->offsetGet('argumentId');
-        $argumentId = GlobalId::fromGlobalId($argumentGlobalId)['id'];
-        $argument = $this->argumentRepo->find($argumentId);
+        $this->formatInput(input: $input);
+        $argumentGlobalId = $input->offsetGet(offset: 'argumentId');
+        $argumentId = GlobalId::fromGlobalId(globalId: $argumentGlobalId)['id'];
+        $argument = $this->argumentRepo->find(id: $argumentId);
 
         if (!$argument) {
-            throw new UserError('Unknown argument with id: ' . $argumentId);
+            throw new UserError(message: 'Unknown argument with id: ' . $argumentId);
         }
 
         if ($user !== $argument->getAuthor()) {
-            throw new UserError("Can't update the argument of someone else.");
+            throw new UserError(message: "Can't update the argument of someone else.");
         }
 
         if (!$argument->canContribute($user)) {
-            throw new UserError("Can't update uncontributable argument.");
+            throw new UserError(message: "Can't update uncontributable argument.");
         }
 
         $values = $input->getArrayCopy();
         unset($values['argumentId']);
 
-        $form = $this->formFactory->create(ArgumentType::class, $argument);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: ArgumentType::class, data: $argument);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
-        $argument = $this->resetVotes($argument);
+        $argument = $this->resetVotes(argument: $argument);
 
         $this->em->flush();
         $this->indexer->finishBulk();
 
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::ARGUMENT_UPDATE,
-            new Message(json_encode(['argumentId' => $argument->getId()]))
+            messageType: CapcoAppBundleMessagesTypes::ARGUMENT_UPDATE,
+            message: new Message(body: json_encode(value: ['argumentId' => $argument->getId()]))
         );
 
         return ['argument' => $argument];
@@ -79,7 +79,7 @@ class ChangeArgumentMutation implements MutationInterface
     private function resetVotes(Argument $argument): Argument
     {
         foreach ($argument->getVotes() as $vote) {
-            $this->indexer->remove(ClassUtils::getClass($vote), $vote->getId());
+            $this->indexer->remove(entityFQN: ClassUtils::getClass(object: $vote), identifier: $vote->getId());
         }
         $argument->resetVotes();
 

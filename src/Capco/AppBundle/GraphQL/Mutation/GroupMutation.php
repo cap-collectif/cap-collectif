@@ -44,21 +44,21 @@ class GroupMutation implements MutationInterface
     {
         $group = new Group();
 
-        $form = $this->formFactory->create(GroupCreateType::class, $group);
+        $form = $this->formFactory->create(type: GroupCreateType::class, data: $group);
 
-        $form->submit(['title' => $title, 'description' => $description], false);
+        $form->submit(submittedData: ['title' => $title, 'description' => $description], clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' create: ' . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' create: ' . (string) $form->getErrors(deep: true, flatten: false));
 
-            throw new UserError('Can\'t create this group.');
+            throw new UserError(message: 'Can\'t create this group.');
         }
 
         if (!$dryRun) {
             $this->entityManager->persist($group);
         }
 
-        [$importedUsers, $notFoundEmails, $alreadyImportedUsers] = $this->groupService->addUsersToGroupFromEmail($emails, $group, $dryRun, true);
+        [$importedUsers, $notFoundEmails, $alreadyImportedUsers] = $this->groupService->addUsersToGroupFromEmail(emails: $emails, group: $group, dryRun: $dryRun, isNewGroup: true);
 
         if (!$dryRun) {
             $this->entityManager->flush();
@@ -88,28 +88,28 @@ class GroupMutation implements MutationInterface
         array $toRemoveUserIds,
         User $user
     ): array {
-        $group = $this->globalIdResolver->resolve($groupId, $user);
+        $group = $this->globalIdResolver->resolve(uuidOrGlobalId: $groupId, userOrAnon: $user);
 
         if (!$group) {
-            throw new UserError(sprintf('Unknown group with id "%d"', $groupId));
+            throw new UserError(message: sprintf('Unknown group with id "%d"', $groupId));
         }
 
-        $form = $this->formFactory->create(GroupCreateType::class, $group);
-        $form->submit(['title' => $title, 'description' => $description], false);
+        $form = $this->formFactory->create(type: GroupCreateType::class, data: $group);
+        $form->submit(submittedData: ['title' => $title, 'description' => $description], clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' update: ' . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' update: ' . (string) $form->getErrors(deep: true, flatten: false));
 
-            throw new UserError('Can\'t update this group.');
+            throw new UserError(message: 'Can\'t update this group.');
         }
 
-        [$importedUsers, $notFoundEmails, $alreadyImportedUsers] = $this->groupService->addUsersToGroupFromEmail($emails, $group);
+        [$importedUsers, $notFoundEmails, $alreadyImportedUsers] = $this->groupService->addUsersToGroupFromEmail(emails: $emails, group: $group);
 
         if ([] !== $toAddUserIds) {
-            $this->groupService->addUsersInGroupFromIds($toAddUserIds, $group);
+            $this->groupService->addUsersInGroupFromIds(users: $toAddUserIds, group: $group);
         }
 
-        $this->groupService->deleteUsersInGroup($toRemoveUserIds, $group);
+        $this->groupService->deleteUsersInGroup(userIds: $toRemoveUserIds, group: $group);
 
         $this->entityManager->flush();
 
@@ -124,18 +124,18 @@ class GroupMutation implements MutationInterface
     public function delete(string $groupId, User $user): array
     {
         /** @var ?Group $group */
-        $group = $this->globalIdResolver->resolve($groupId, $user);
+        $group = $this->globalIdResolver->resolve(uuidOrGlobalId: $groupId, userOrAnon: $user);
 
         if (!$group) {
-            throw new UserError(sprintf('Unknown group with id "%s"', $groupId));
+            throw new UserError(message: sprintf('Unknown group with id "%s"', $groupId));
         }
         $isGroupUsedInCampaign = $this->emailingCampaignRepository->countEmailingCampaignUsingGroup(
-            $group
+            group: $group
         );
         if (!$group->isDeletable() && !$isGroupUsedInCampaign) {
-            throw new UserError(sprintf('This group can\'t be deleted because it\'s protected "%s"', $groupId));
+            throw new UserError(message: sprintf('This group can\'t be deleted because it\'s protected "%s"', $groupId));
         }
-        if ($this->wouldLeaveCustomProjectsWithoutGroups($group)) {
+        if ($this->wouldLeaveCustomProjectsWithoutGroups(group: $group)) {
             return ['deletedGroupId' => null, 'errorCode' => self::LAST_RESTRICTED_VIEWER_GROUP];
         }
 
@@ -143,10 +143,10 @@ class GroupMutation implements MutationInterface
             $this->entityManager->remove($group);
             $this->entityManager->flush();
         } catch (\Exception $e) {
-            $this->logger->error(__METHOD__ . ' delete: ' . $group->getId());
-            $this->logger->error(__METHOD__ . ' : ' . $e->getMessage());
+            $this->logger->error(message: __METHOD__ . ' delete: ' . $group->getId());
+            $this->logger->error(message: __METHOD__ . ' : ' . $e->getMessage());
 
-            throw new UserError('Can\'t delete this group.');
+            throw new UserError(message: 'Can\'t delete this group.');
         }
 
         return ['deletedGroupId' => $groupId, 'errorCode' => null];
@@ -157,9 +157,9 @@ class GroupMutation implements MutationInterface
      */
     public function deleteUserInGroup(string $userId, string $groupId, mixed $viewer): array
     {
-        $group = $this->globalIdResolver->resolve($groupId, $viewer);
+        $group = $this->globalIdResolver->resolve(uuidOrGlobalId: $groupId, userOrAnon: $viewer);
 
-        $this->groupService->deleteUsersInGroup([$userId], $group);
+        $this->groupService->deleteUsersInGroup(userIds: [$userId], group: $group);
 
         $this->entityManager->flush();
 
@@ -169,15 +169,15 @@ class GroupMutation implements MutationInterface
     public function createAndAddUserInGroup(User $user, string $groupName): void
     {
         /** @var Group $group */
-        $group = $this->groupRepository->getOneByTitle($groupName);
+        $group = $this->groupRepository->getOneByTitle(title: $groupName);
 
         if (!$group) {
             $group = new Group();
             $group
-                ->setTitle($groupName)
-                ->setIsDeletable(false)
-                ->setDescription('Group for ' . $groupName . ' Users')
-                ->setSlug('group-' . $groupName)
+                ->setTitle(title: $groupName)
+                ->setIsDeletable(isDeletable: false)
+                ->setDescription(description: 'Group for ' . $groupName . ' Users')
+                ->setSlug(slug: 'group-' . $groupName)
             ;
 
             $this->entityManager->persist($group);
@@ -186,14 +186,14 @@ class GroupMutation implements MutationInterface
 
         if (!$group) {
             $error = sprintf('Cannot find the group "%g"', $group->getId());
-            $this->logger->error(__METHOD__ . ' addUsersInGroup: ' . $error);
+            $this->logger->error(message: __METHOD__ . ' addUsersInGroup: ' . $error);
 
-            throw new UserError($error);
+            throw new UserError(message: $error);
         }
 
         $this->groupService->addUsersInGroupFromIds(
-            [GlobalId::toGlobalId('User', $user->getId())],
-            $group
+            users: [GlobalId::toGlobalId(type: 'User', id: $user->getId())],
+            group: $group
         );
 
         $this->entityManager->flush();

@@ -15,6 +15,6 @@ class FacebookSSOConfigurationRepository extends EntityRepository
     // one and only one configuration is expected
     public function get(): ?FacebookSSOConfiguration
     {
-        return $this->findOneBy([]);
+        return $this->findOneBy(criteria: []);
     }
 }

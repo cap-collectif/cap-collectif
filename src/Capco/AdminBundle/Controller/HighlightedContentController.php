@@ -13,11 +13,11 @@ class HighlightedContentController extends PositionableController
         Pool $pool,
         private readonly HighlightedContentResolver $resolver
     ) {
-        parent::__construct(HighlightedContentResolver::class, $breadcrumbsBuilder, $pool);
+        parent::__construct(resolverName: HighlightedContentResolver::class, breadcrumbsBuilder: $breadcrumbsBuilder, pool: $pool);
     }
 
     protected function move($object, $relativePosition, $resolver = null)
     {
-        parent::move($object, $relativePosition, $this->resolver);
+        parent::move(object: $object, relativePosition: $relativePosition, resolver: $this->resolver);
     }
 }

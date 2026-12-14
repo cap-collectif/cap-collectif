@@ -16,11 +16,11 @@ class VocalContributionConnectionResolver implements QueryInterface
 
     public function __invoke(Argument $args, ?User $viewer = null): ConnectionInterface|Promise
     {
-        $status = $args->offsetGet('status');
-        $totalCount = $this->repository->countForAdmin($status);
-        $paginator = new Paginator(fn (int $offset, int $limit) => $this->repository->findForAdmin($status, $offset, $limit));
-        $connection = $paginator->auto($args, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $status = $args->offsetGet(offset: 'status');
+        $totalCount = $this->repository->countForAdmin(status: $status);
+        $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $this->repository->findForAdmin(status: $status, offset: $offset, limit: $limit));
+        $connection = $paginator->auto(args: $args, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

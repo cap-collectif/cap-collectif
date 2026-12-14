@@ -18,7 +18,7 @@ class EventReviewApprovedMessage extends AbstractExternalMessage
     public static function getMyTemplateVars(Event $event, array $params): array
     {
         $var = [
-            'eventTitle' => self::escape($event->getTitle()),
+            'eventTitle' => self::escape(string: $event->getTitle()),
             'eventUrl' => $params['eventURL'],
             'eventURLExcerpt' => $params['eventURLExcerpt'],
             'baseUrl' => $params['baseURL'],
@@ -48,7 +48,7 @@ class EventReviewApprovedMessage extends AbstractExternalMessage
     public static function getMySubjectVars(Event $event, array $params): array
     {
         return [
-            '{eventTitle}' => self::escape($event->getTitle()),
+            '{eventTitle}' => self::escape(string: $event->getTitle()),
             '{PlateformName}' => $params['siteName'],
         ];
     }

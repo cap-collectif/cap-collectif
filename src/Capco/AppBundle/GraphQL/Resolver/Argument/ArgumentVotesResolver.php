@@ -18,24 +18,24 @@ class ArgumentVotesResolver implements QueryInterface
     public function __invoke(Argument $argument, ?Arg $args = null): ConnectionInterface
     {
         if (null === $args) {
-            $args = new Arg([
+            $args = new Arg(rawArguments: [
                 'first' => 0,
             ]);
         }
 
         $totalCount = 0;
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $argument,
             &$totalCount
         ) {
-            $response = $this->voteSearch->searchArgumentVotes($argument, $limit, $cursor);
+            $response = $this->voteSearch->searchArgumentVotes(argument: $argument, limit: $limit, cursor: $cursor);
             $totalCount = $response->getTotalCount();
 
             return $response;
         });
 
-        $connection = $paginator->auto($args);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

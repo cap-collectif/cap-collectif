@@ -41,7 +41,7 @@ class DebateContributionExporter extends ContributionExporter
         $this->serializer = $this->initializeSerializer();
         $this->context['export_debate_contributions'] = true;
 
-        parent::__construct($this->entityManager, $this->serializer, $fileSystem, $this->contributionsFilePathResolver);
+        parent::__construct(entityManager: $this->entityManager, serializer: $this->serializer, fileSystem: $fileSystem, filePathResolverContributions: $this->contributionsFilePathResolver);
     }
 
     public function exportDebateContributions(
@@ -49,13 +49,13 @@ class DebateContributionExporter extends ContributionExporter
         OutputInterface $output,
         ?string $delimiter
     ): void {
-        $this->setDelimiter($delimiter);
+        $this->setDelimiter(delimiter: $delimiter);
         $debateStep = $debate->getStep();
-        $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->contributionsFilePathResolver->getSimplifiedExportPath($debateStep);
-        $paths[ExportVariantsEnum::FULL->value] = $this->contributionsFilePathResolver->getFullExportPath($debateStep);
+        $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->contributionsFilePathResolver->getSimplifiedExportPath(step: $debateStep);
+        $paths[ExportVariantsEnum::FULL->value] = $this->contributionsFilePathResolver->getFullExportPath(step: $debateStep);
 
-        if ($this->shouldExport($debate, $paths)) {
-            $this->exportContributionsInBatches($debate, $output);
+        if ($this->shouldExport(debate: $debate, paths: $paths)) {
+            $this->exportContributionsInBatches(debate: $debate, output: $output);
         }
     }
 
@@ -65,9 +65,9 @@ class DebateContributionExporter extends ContributionExporter
      */
     public function renderTableSummaryDataPerDebate(array $headers, array $valuesPerRow, string $style, OutputInterface $output): void
     {
-        (new Table($output))
-            ->setHeaders($headers)
-            ->setRows($valuesPerRow)
+        (new Table(output: $output))
+            ->setHeaders(headers: $headers)
+            ->setRows(rows: $valuesPerRow)
             ->setStyle($style)
             ->render()
         ;
@@ -75,10 +75,10 @@ class DebateContributionExporter extends ContributionExporter
 
     protected function getOldestUpdateDate(string $simplifiedPath, string $fullPath): \DateTime
     {
-        $simplifiedFileDate = filemtime($simplifiedPath);
-        $fullFileDate = filemtime($fullPath);
+        $simplifiedFileDate = filemtime(filename: $simplifiedPath);
+        $fullFileDate = filemtime(filename: $fullPath);
 
-        return (new \DateTime())->setTimestamp(min($simplifiedFileDate, $fullFileDate));
+        return (new \DateTime())->setTimestamp(timestamp: min($simplifiedFileDate, $fullFileDate));
     }
 
     /**
@@ -86,16 +86,16 @@ class DebateContributionExporter extends ContributionExporter
      */
     private function shouldExport(Debate $debate, array $paths): bool
     {
-        if (!file_exists($paths[ExportVariantsEnum::SIMPLIFIED->value]) || !file_exists($paths[ExportVariantsEnum::FULL->value])) {
+        if (!file_exists(filename: $paths[ExportVariantsEnum::SIMPLIFIED->value]) || !file_exists(filename: $paths[ExportVariantsEnum::FULL->value])) {
             return true;
         }
 
-        $oldestUpdateDate = $this->getOldestUpdateDate($paths[ExportVariantsEnum::SIMPLIFIED->value], $paths[ExportVariantsEnum::FULL->value]);
+        $oldestUpdateDate = $this->getOldestUpdateDate(simplifiedPath: $paths[ExportVariantsEnum::SIMPLIFIED->value], fullPath: $paths[ExportVariantsEnum::FULL->value]);
 
         try {
-            return $this->debateRepository->hasNewArgumentsForADebate($debate, $oldestUpdateDate);
+            return $this->debateRepository->hasNewArgumentsForADebate(debate: $debate, mostRecentFileModificationDate: $oldestUpdateDate);
         } catch (\Exception $e) {
-            $this->logger->error($e->getMessage());
+            $this->logger->error(message: $e->getMessage());
 
             return false;
         }
@@ -108,39 +108,39 @@ class DebateContributionExporter extends ContributionExporter
         $withHeader = true;
         $argumentOffset = 0;
 
-        $progressBar = new ProgressBar($output);
-        $progressBar->setFormat("\n%current%/%max% %message% [%bar%] %percent%%\n");
-        $progressBar->setMessage('processed argument(s) ');
+        $progressBar = new ProgressBar(output: $output);
+        $progressBar->setFormat(format: "\n%current%/%max% %message% [%bar%] %percent%%\n");
+        $progressBar->setMessage(message: 'processed argument(s) ');
 
         do {
             /** @var ExportableDebateContributionInterface[] $contributions */
             $contributions = $this->debateRepository->getDebateArgumentsAndDebateAnonymousArgumentsConfirmed(
-                $debate,
-                $argumentOffset,
-                self::BATCH_SIZE
+                debate: $debate,
+                anonymousArgumentsOffset: $argumentOffset,
+                maxResults: self::BATCH_SIZE
             );
 
-            $progressBar->setMaxSteps($progressBar->getMaxSteps() + \count($contributions));
+            $progressBar->setMaxSteps(max: $progressBar->getMaxSteps() + \count(value: $contributions));
 
             $this->exportContributions(
-                $contributions,
-                $debate->getStep(),
-                $withHeader
+                opinionContributions: $contributions,
+                step: $debate->getStep(),
+                withHeaders: $withHeader
             );
 
-            $valuesPerRow = $this->getValuesPerRow($debate, $contributions);
+            $valuesPerRow = $this->getValuesPerRow(debate: $debate, debateArguments: $contributions);
             $this->renderTableSummaryDataPerDebate(
-                self::HEADERS_TABLE_SUMMARY,
-                $valuesPerRow,
-                self::STYLE_TABLE_SUMMARY,
-                $output
+                headers: self::HEADERS_TABLE_SUMMARY,
+                valuesPerRow: $valuesPerRow,
+                style: self::STYLE_TABLE_SUMMARY,
+                output: $output
             );
 
             $this->entityManager->clear();
             $withHeader = false;
             $argumentOffset += self::BATCH_SIZE;
-            $progressBar->advance($progressBar->getMaxSteps());
-        } while (self::BATCH_SIZE === \count($contributions));
+            $progressBar->advance(step: $progressBar->getMaxSteps());
+        } while (self::BATCH_SIZE === \count(value: $contributions));
 
         $progressBar->finish();
     }
@@ -148,10 +148,10 @@ class DebateContributionExporter extends ContributionExporter
     private function initializeSerializer(): SerializerInterface
     {
         return new Serializer(
-            [
+            normalizers: [
                 $this->debateArgumentInterfaceNormalizer,
             ],
-            [new CsvEncoder()],
+            encoders: [new CsvEncoder()],
         );
     }
 
@@ -163,20 +163,20 @@ class DebateContributionExporter extends ContributionExporter
     private function getValuesPerRow(Debate $debate, array $debateArguments): array
     {
         $debateAnonymousArguments = array_filter(
-            $debateArguments,
-            fn (ExportableDebateContributionInterface $argument) => $argument instanceof DebateAnonymousArgument
+            array: $debateArguments,
+            callback: fn (ExportableDebateContributionInterface $argument) => $argument instanceof DebateAnonymousArgument
         );
 
         $debateArguments = array_filter(
-            $debateArguments,
-            fn (ExportableDebateContributionInterface $argument) => $argument instanceof DebateArgument
+            array: $debateArguments,
+            callback: fn (ExportableDebateContributionInterface $argument) => $argument instanceof DebateArgument
         );
 
         return [
             [
                 $debate->getId(),
-                \count($debateArguments),
-                \count($debateAnonymousArguments),
+                \count(value: $debateArguments),
+                \count(value: $debateAnonymousArguments),
             ],
         ];
     }

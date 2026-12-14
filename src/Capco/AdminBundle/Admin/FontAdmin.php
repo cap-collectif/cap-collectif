@@ -11,6 +11,6 @@ class FontAdmin extends AbstractAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['list']);
+        $collection->clearExcept(routeList: ['list']);
     }
 }

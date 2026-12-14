@@ -8,12 +8,12 @@ trait SluggableTranslatableTitleTrait
 
     public function getSlug(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getSlug();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getSlug();
     }
 
     public function setSlug(string $slug): self
     {
-        $this->translate(null, false)->setSlug($slug);
+        $this->translate(locale: null, fallbackToDefault: false)->setSlug($slug);
 
         return $this;
     }

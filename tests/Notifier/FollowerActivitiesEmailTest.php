@@ -35,11 +35,11 @@ class FollowerActivitiesEmailTest extends MailerSnapshotCommandTestCase
         array $expectedFragments = []
     ): void {
         $emails = $this->captureEmails();
-        $notifier = self::getContainer()->get(FollowerNotifier::class);
+        $notifier = self::getContainer()->get(id: FollowerNotifier::class);
         self::assertInstanceOf(FollowerNotifier::class, $notifier);
-        $notifier->setSendAt('2017-10-02');
+        $notifier->setSendAt(relativeTime: '2017-10-02');
 
-        $notifier->onReportActivities($this->userActivity($userProjects));
+        $notifier->onReportActivities(userActivity: $this->userActivity(userProjects: $userProjects));
 
         self::assertCount(1, $emails->messages);
         $message = $emails->messages[0];
@@ -48,10 +48,10 @@ class FollowerActivitiesEmailTest extends MailerSnapshotCommandTestCase
         }
 
         if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
-            $this->updateEmailSnapshot($message, self::SNAPSHOT_DIRECTORY . $snapshot);
+            $this->updateEmailSnapshot(message: $message, snapshotFilename: self::SNAPSHOT_DIRECTORY . $snapshot);
         }
 
-        $this->assertEmailMatchesSnapshot($message, self::SNAPSHOT_DIRECTORY . $snapshot);
+        $this->assertEmailMatchesSnapshot(message: $message, snapshotFilename: self::SNAPSHOT_DIRECTORY . $snapshot);
     }
 
     /**
@@ -61,27 +61,27 @@ class FollowerActivitiesEmailTest extends MailerSnapshotCommandTestCase
     {
         yield 'two projects with several proposals' => [
             [
-                'project1' => self::project('Vos solutions pour la vie étudiante', [
-                    self::proposal('EcoCorpo', [
+                'project1' => self::project(title: 'Vos solutions pour la vie étudiante', proposals: [
+                    self::proposal(title: 'EcoCorpo', activities: [
                         'votes' => 8,
                         'comments' => 3,
-                        'posts' => [self::post('Eco Corpo s’agrandit !', true)],
+                        'posts' => [self::post(title: 'Eco Corpo s’agrandit !', isPublishedByProposalAuthor: true)],
                     ]),
-                    self::proposal('Une recyclerie de vélos sur le campus', [
+                    self::proposal(title: 'Une recyclerie de vélos sur le campus', activities: [
                         'votes' => 5,
-                        'posts' => [self::post('Premier atelier de réparation ce jeudi', true)],
+                        'posts' => [self::post(title: 'Premier atelier de réparation ce jeudi', isPublishedByProposalAuthor: true)],
                     ]),
-                    self::proposal('Une bibliothèque d’objets partagés', [
+                    self::proposal(title: 'Une bibliothèque d’objets partagés', activities: [
                         'votes' => 12,
                         'comments' => 4,
-                        'lastStep' => self::step('Vote', 'Retenue', StatusColor::SUCCESS),
+                        'lastStep' => self::step(title: 'Vote', statusName: 'Retenue', statusColor: StatusColor::SUCCESS),
                     ]),
                 ]),
-                'project2' => self::project('Budget participatif des lycées', [
-                    self::proposal('Un jardin partagé au lycée', [
-                        'lastStep' => self::step('Réalisation', 'En cours', StatusColor::WARNING),
+                'project2' => self::project(title: 'Budget participatif des lycées', proposals: [
+                    self::proposal(title: 'Un jardin partagé au lycée', activities: [
+                        'lastStep' => self::step(title: 'Réalisation', statusName: 'En cours', statusColor: StatusColor::WARNING),
                         'officialResponses' => 1,
-                        'posts' => [self::post('Les premiers bacs de culture sont installés', false)],
+                        'posts' => [self::post(title: 'Les premiers bacs de culture sont installés', isPublishedByProposalAuthor: false)],
                     ]),
                 ]),
             ],
@@ -90,53 +90,58 @@ class FollowerActivitiesEmailTest extends MailerSnapshotCommandTestCase
         ];
 
         yield 'only news' => [
-            ['project1' => self::project('Projet', [self::proposal('Proposition', ['posts' => [self::post('Actualité', true)]])])],
+            ['project1' => self::project(title: 'Projet', proposals: [self::proposal(title: 'Proposition', activities: ['posts' => [self::post(title: 'Actualité', isPublishedByProposalAuthor: true)]])])],
             'only_news.html',
         ];
 
         yield 'only official response' => [
-            ['project1' => self::project('Projet', [self::proposal('Proposition', ['officialResponses' => 1])])],
+            ['project1' => self::project(title: 'Projet', proposals: [self::proposal(title: 'Proposition', activities: ['officialResponses' => 1])])],
             'only_official_response.html',
         ];
 
         yield 'only step change' => [
-            ['project1' => self::project('Projet', [
-                self::proposal('Proposition', ['lastStep' => self::step('Vote', 'Retenue', StatusColor::SUCCESS)]),
+            ['project1' => self::project(title: 'Projet', proposals: [
+                self::proposal(title: 'Proposition', activities: ['lastStep' => self::step(title: 'Vote', statusName: 'Retenue', statusColor: StatusColor::SUCCESS)]),
             ])],
             'only_step.html',
         ];
 
         yield 'only votes' => [
-            ['project1' => self::project('Projet', [self::proposal('Proposition', ['votes' => 1])])],
+            ['project1' => self::project(title: 'Projet', proposals: [self::proposal(title: 'Proposition', activities: ['votes' => 1])])],
             'only_votes.html',
         ];
 
         yield 'only comments' => [
-            ['project1' => self::project('Projet', [self::proposal('Proposition', ['comments' => 2])])],
+            ['project1' => self::project(title: 'Projet', proposals: [self::proposal(title: 'Proposition', activities: ['comments' => 2])])],
             'only_comments.html',
             ['email.follower-activities.read-comments'],
         ];
 
         yield 'all activities' => [
-            ['project1' => self::project('Projet', [
-                self::proposal('Proposition', [
+            ['project1' => self::project(title: 'Projet', proposals: [
+                self::proposal(title: 'Proposition', activities: [
                     'votes' => 2,
                     'comments' => 1,
-                    'lastStep' => self::step('Vote', 'Retenue', StatusColor::SUCCESS),
+                    'lastStep' => self::step(title: 'Vote', statusName: 'Retenue', statusColor: StatusColor::SUCCESS),
                     'officialResponses' => 1,
-                    'posts' => [self::post('Actualité du porteur', true), self::post('Actualité de l’administrateur', false)],
+                    'posts' => [self::post(title: 'Actualité du porteur', isPublishedByProposalAuthor: true), self::post(title: 'Actualité de l’administrateur', isPublishedByProposalAuthor: false)],
                 ]),
             ])],
             'all_activities.html',
         ];
 
+        $transform = static fn (int $index): array => self::post(title: "Actualité {$index}", isPublishedByProposalAuthor: true);
+
+        $posts = [];
+
+        foreach (range(start: 1, end: 5) as $key => $index2) {
+            $posts[$key] = $transform(index: $index2);
+        }
+
         yield 'more than three news' => [
-            ['project1' => self::project('Projet', [
-                self::proposal('Proposition', [
-                    'posts' => array_map(
-                        static fn (int $index): array => self::post("Actualité {$index}", true),
-                        range(1, 5)
-                    ),
+            ['project1' => self::project(title: 'Projet', proposals: [
+                self::proposal(title: 'Proposition', activities: [
+                    'posts' => $posts,
                 ]),
             ])],
             'more_than_three_news.html',
@@ -144,57 +149,72 @@ class FollowerActivitiesEmailTest extends MailerSnapshotCommandTestCase
         ];
 
         yield 'news without image' => [
-            ['project1' => self::project('Projet', [
-                self::proposal('Proposition', ['posts' => [self::post('Distribution décalée à jeudi', true, null)]]),
+            ['project1' => self::project(title: 'Projet', proposals: [
+                self::proposal(title: 'Proposition', activities: ['posts' => [self::post(title: 'Distribution décalée à jeudi', isPublishedByProposalAuthor: true, image: null)]]),
             ])],
             'news_without_image.html',
             ['news-placeholder.png'],
         ];
 
         yield 'proposals without image' => [
-            ['project1' => self::project('Projet', [
-                self::proposal('Avec catégorie', [
+            ['project1' => self::project(title: 'Projet', proposals: [
+                self::proposal(title: 'Avec catégorie', activities: [
                     'votes' => 1,
                     'image' => null,
                     'category' => ['color' => '#317E5B', 'icon' => 'recycle'],
                 ]),
-                self::proposal('Sans catégorie', ['votes' => 1, 'image' => null]),
+                self::proposal(title: 'Sans catégorie', activities: ['votes' => 1, 'image' => null]),
             ])],
             'proposals_without_image.html',
             ['category/recycle.png'],
         ];
 
+        $transform = static fn (?string $color): array => self::proposal(
+            title: "Statut {$color}",
+            activities: ['lastStep' => self::step(title: 'Vote', statusName: null === $color ? null : "Statut {$color}", statusColor: $color)]
+        );
+
+        $mappedValues = [];
+
+        foreach ([StatusColor::SUCCESS, StatusColor::WARNING, StatusColor::INFO, StatusColor::DANGER, StatusColor::NORMAL] as $color) {
+            $mappedValues[] = $transform(color: $color);
+        }
+
         yield 'step statuses' => [
-            ['project1' => self::project('Projet', array_map(
-                static fn (?string $color): array => self::proposal(
-                    "Statut {$color}",
-                    ['lastStep' => self::step('Vote', null === $color ? null : "Statut {$color}", $color)]
-                ),
-                [StatusColor::SUCCESS, StatusColor::WARNING, StatusColor::INFO, StatusColor::DANGER, StatusColor::NORMAL]
-            ))],
+            ['project1' => self::project(title: 'Projet', proposals: $mappedValues)],
             'step_statuses.html',
             ['tag tag-success', 'tag tag-warning', 'tag tag-info', 'tag tag-danger', 'tag tag-default'],
         ];
 
         yield 'step with primary status and without status' => [
-            ['project1' => self::project('Projet', [
-                self::proposal('Statut primaire', ['lastStep' => self::step('Vote', 'Primaire', StatusColor::PRIMARY)]),
-                self::proposal('Sans statut', ['lastStep' => self::step('Vote', null, null)]),
+            ['project1' => self::project(title: 'Projet', proposals: [
+                self::proposal(title: 'Statut primaire', activities: ['lastStep' => self::step(title: 'Vote', statusName: 'Primaire', statusColor: StatusColor::PRIMARY)]),
+                self::proposal(title: 'Sans statut', activities: ['lastStep' => self::step(title: 'Vote', statusName: null, statusColor: null)]),
             ])],
             'step_primary_and_without_status.html',
             ['tag tag-primary'],
         ];
 
+        $transform = static fn (int $index): array => self::proposal(title: "Proposition {$index}", activities: ['votes' => 1]);
+
+        $mappedValues2 = [];
+
+        foreach (range(start: 1, end: 4) as $index2) {
+            $mappedValues2[] = $transform(index: $index2);
+        }
+
+        $transform = static fn (int $index): array => self::proposal(title: "Proposition {$index}", activities: ['votes' => 1]);
+
+        $mappedValues3 = [];
+
+        foreach (range(start: 5, end: 8) as $index2) {
+            $mappedValues3[] = $transform(index: $index2);
+        }
+
         yield 'more than five proposals' => [
             [
-                'project1' => self::project('Projet 1', array_map(
-                    static fn (int $index): array => self::proposal("Proposition {$index}", ['votes' => 1]),
-                    range(1, 4)
-                )),
-                'project2' => self::project('Projet 2', array_map(
-                    static fn (int $index): array => self::proposal("Proposition {$index}", ['votes' => 1]),
-                    range(5, 8)
-                )),
+                'project1' => self::project(title: 'Projet 1', proposals: $mappedValues2),
+                'project2' => self::project(title: 'Projet 2', proposals: $mappedValues3),
             ],
             'more_than_five_proposals.html',
             ['email.follower-activities.other-proposals {&quot;num&quot;:3}'],
@@ -207,12 +227,12 @@ class FollowerActivitiesEmailTest extends MailerSnapshotCommandTestCase
     private function userActivity(array $userProjects): UserActivity
     {
         return (new UserActivity())
-            ->setId('user5')
-            ->setUsername('Camille')
-            ->setEmail('camille@test.com')
-            ->setLocale('fr-FR')
-            ->setUrlManagingFollowings('https://capco.test/profile/followings/token')
-            ->setUserProjects($userProjects)
+            ->setId(id: 'user5')
+            ->setUsername(username: 'Camille')
+            ->setEmail(email: 'camille@test.com')
+            ->setLocale(locale: 'fr-FR')
+            ->setUrlManagingFollowings(urlManagingFollowings: 'https://capco.test/profile/followings/token')
+            ->setUserProjects(userProjects: $userProjects)
         ;
     }
 
@@ -240,7 +260,7 @@ class FollowerActivitiesEmailTest extends MailerSnapshotCommandTestCase
     {
         return $activities + [
             'title' => $title,
-            'link' => 'https://capco.test/project/projet/collect/collecte/proposals/' . md5($title),
+            'link' => 'https://capco.test/project/projet/collect/collecte/proposals/' . md5(string: $title),
             'image' => self::IMAGE,
             'category' => null,
             'votes' => 0,
@@ -267,7 +287,7 @@ class FollowerActivitiesEmailTest extends MailerSnapshotCommandTestCase
         return [
             'title' => $title,
             'abstract' => 'Après le succès de la première distribution, Eco Corpo passe à cinquante paniers par semaine dès la rentrée.',
-            'link' => 'https://capco.test/blog/' . md5($title),
+            'link' => 'https://capco.test/blog/' . md5(string: $title),
             'image' => $image,
             'authorName' => $isPublishedByProposalAuthor ? 'AEST' : 'La Région Citoyenne',
             'isPublishedByProposalAuthor' => $isPublishedByProposalAuthor,

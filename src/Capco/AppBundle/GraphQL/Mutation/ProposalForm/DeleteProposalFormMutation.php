@@ -23,16 +23,16 @@ class DeleteProposalFormMutation extends AbstractProposalFormMutation
         AuthorizationCheckerInterface $authorizationChecker,
         private readonly ActionLogger $actionLogger
     ) {
-        parent::__construct($em, $globalIdResolver, $authorizationChecker);
+        parent::__construct(em: $em, globalIdResolver: $globalIdResolver, authorizationChecker: $authorizationChecker);
     }
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $id = $input->offsetGet('id');
-            $proposalForm = $this->getProposalForm($id, $viewer);
+            $id = $input->offsetGet(offset: 'id');
+            $proposalForm = $this->getProposalForm(id: $id, viewer: $viewer);
 
             $proposalFormId = $proposalForm->getId();
             $title = $proposalForm->getTitle();
@@ -45,11 +45,11 @@ class DeleteProposalFormMutation extends AbstractProposalFormMutation
             }
 
             $this->actionLogger->logGraphQLMutation(
-                $viewer,
-                LogActionType::DELETE,
-                $actionDescription,
-                ProposalForm::class,
-                $proposalFormId
+                user: $viewer,
+                actionType: LogActionType::DELETE,
+                description: $actionDescription,
+                entityType: ProposalForm::class,
+                entityId: $proposalFormId
             );
 
             $this->em->remove($proposalForm);

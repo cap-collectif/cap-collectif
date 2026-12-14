@@ -22,27 +22,27 @@ class OwnerProjectsResolver implements QueryInterface
         Argument $args,
         ?User $viewer = null
     ): ConnectionInterface {
-        $orderBy = $this->getOrderBy($args);
+        $orderBy = $this->getOrderBy(args: $args);
 
         $totalCount = 0;
-        $paginator = new Paginator(function (int $offset, int $limit) use ($args, $orderBy, $viewer, $owner, &$totalCount): array {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($args, $orderBy, $viewer, $owner, &$totalCount): array {
             $result = $this->repository->getByOwnerPaginated(
-                $owner,
-                $offset,
-                $limit,
-                $viewer,
-                $orderBy,
-                $args->offsetGet('status'),
-                $args->offsetGet('query')
+                owner: $owner,
+                offset: $offset,
+                limit: $limit,
+                viewer: $viewer,
+                orderBy: $orderBy,
+                status: $args->offsetGet(offset: 'status'),
+                term: $args->offsetGet(offset: 'query')
             );
 
-            $totalCount = \count($result);
+            $totalCount = \count(value: $result);
 
             return $result;
         });
 
-        $connection = $paginator->auto($args, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

@@ -21,9 +21,9 @@ class ProjectLabelMetaRuntime implements RuntimeExtensionInterface
             ? $currentStep->getProject()->getProjectType()
             : false;
         $title = $projectType ? $projectType->getTitle() : false;
-        $transKey = self::getTransKeyFromLabel($label, $title);
+        $transKey = self::getTransKeyFromLabel(label: $label, title: $title);
 
-        return $this->translator->trans($transKey, ['count' => $count], 'CapcoAppBundle');
+        return $this->translator->trans(id: $transKey, parameters: ['count' => $count], domain: 'CapcoAppBundle');
     }
 
     private static function getTransKeyFromLabel(string $label, string $title): string

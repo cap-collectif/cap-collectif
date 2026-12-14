@@ -25,17 +25,17 @@ class UpdateAppearanceColorMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $siteColor = $this->repository->findOneBy(['id' => $input->offsetGet('id')]);
+        $this->formatInput(input: $input);
+        $siteColor = $this->repository->findOneBy(criteria: ['id' => $input->offsetGet(offset: 'id')]);
 
         if (!$siteColor instanceof SiteColor || 'settings.appearance' !== $siteColor->getCategory()) {
             return ['errorCode' => self::SITE_COLOR_NOT_FOUND];
         }
 
-        $siteColor->setValue($input->offsetGet('value'));
-        $siteColor->setIsEnabled($input->offsetGet('isEnabled'));
+        $siteColor->setValue(value: $input->offsetGet(offset: 'value'));
+        $siteColor->setIsEnabled(isEnabled: $input->offsetGet(offset: 'isEnabled'));
         $this->entityManager->flush();
-        $this->entityManager->getConfiguration()->getResultCacheImpl()->delete(SiteColorRepository::getValuesIfEnabledCacheKey());
+        $this->entityManager->getConfiguration()->getResultCacheImpl()->delete(id: SiteColorRepository::getValuesIfEnabledCacheKey());
 
         return ['siteColor' => $siteColor];
     }

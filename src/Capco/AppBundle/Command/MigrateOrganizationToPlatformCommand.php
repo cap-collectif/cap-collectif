@@ -31,9 +31,9 @@ class MigrateOrganizationToPlatformCommand extends Command
 
     public function deleteProjects(string $orgaId): void
     {
-        $ids = $this->getTableIdsExcludingOrganization('project', $orgaId);
+        $ids = $this->getTableIdsExcludingOrganization(table: 'project', orgaId: $orgaId);
         foreach ($ids as $id) {
-            $project = $this->projectRepository->find($id);
+            $project = $this->projectRepository->find(id: $id);
             $this->em->remove($project);
         }
         $this->em->flush();
@@ -41,9 +41,9 @@ class MigrateOrganizationToPlatformCommand extends Command
 
     public function deleteQuestionnaires(string $orgaId)
     {
-        $ids = $this->getTableIdsExcludingOrganization('questionnaire', $orgaId);
+        $ids = $this->getTableIdsExcludingOrganization(table: 'questionnaire', orgaId: $orgaId);
         foreach ($ids as $id) {
-            $questionnaire = $this->questionnaireRepository->find($id);
+            $questionnaire = $this->questionnaireRepository->find(id: $id);
             $this->em->remove($questionnaire);
         }
         $this->em->flush();
@@ -51,9 +51,9 @@ class MigrateOrganizationToPlatformCommand extends Command
 
     public function deleteProposalForms(string $orgaId)
     {
-        $ids = $this->getTableIdsExcludingOrganization('proposal_form', $orgaId);
+        $ids = $this->getTableIdsExcludingOrganization(table: 'proposal_form', orgaId: $orgaId);
         foreach ($ids as $id) {
-            $proposalForm = $this->proposalFormRepository->find($id);
+            $proposalForm = $this->proposalFormRepository->find(id: $id);
             $this->em->remove($proposalForm);
         }
         $this->em->flush();
@@ -61,19 +61,19 @@ class MigrateOrganizationToPlatformCommand extends Command
 
     public function deleteEvents(string $orgaId)
     {
-        $ids = $this->getTableIdsExcludingOrganization('event', $orgaId);
-        $idsJoined = sprintf("'%s'", implode("','", $ids));
+        $ids = $this->getTableIdsExcludingOrganization(table: 'event', orgaId: $orgaId);
+        $idsJoined = sprintf("'%s'", implode(separator: "','", array: $ids));
 
         // I don't know why passing as params does not work
         $sql = "DELETE FROM event WHERE id IN ({$idsJoined})";
-        $this->executeStatement($sql);
+        $this->executeStatement(sql: $sql);
     }
 
     public function deletePosts(string $orgaId)
     {
-        $ids = $this->getTableIdsExcludingOrganization('blog_post', $orgaId);
+        $ids = $this->getTableIdsExcludingOrganization(table: 'blog_post', orgaId: $orgaId);
         foreach ($ids as $id) {
-            $posts = $this->postRepository->find($id);
+            $posts = $this->postRepository->find(id: $id);
             $this->em->remove($posts);
         }
         $this->em->flush();
@@ -81,9 +81,9 @@ class MigrateOrganizationToPlatformCommand extends Command
 
     public function deleteEmailingCampaign(string $orgaId)
     {
-        $ids = $this->getTableIdsExcludingOrganization('emailing_campaign', $orgaId);
+        $ids = $this->getTableIdsExcludingOrganization(table: 'emailing_campaign', orgaId: $orgaId);
         foreach ($ids as $id) {
-            $emailingCampaign = $this->emailingCampaignRepository->find($id);
+            $emailingCampaign = $this->emailingCampaignRepository->find(id: $id);
             $this->em->remove($emailingCampaign);
         }
         $this->em->flush();
@@ -91,9 +91,9 @@ class MigrateOrganizationToPlatformCommand extends Command
 
     public function deleteMailingList(string $orgaId)
     {
-        $ids = $this->getTableIdsExcludingOrganization('mailing_list', $orgaId);
+        $ids = $this->getTableIdsExcludingOrganization(table: 'mailing_list', orgaId: $orgaId);
         foreach ($ids as $id) {
-            $mailingList = $this->mailingListRepository->find($id);
+            $mailingList = $this->mailingListRepository->find(id: $id);
             $this->em->remove($mailingList);
         }
         $this->em->flush();
@@ -105,7 +105,7 @@ class MigrateOrganizationToPlatformCommand extends Command
 
         foreach ($tablesWithOrganizationOwner as $table) {
             $sql = "UPDATE {$table} SET owner_id = :ownerId, creator_id = :ownerId, organizationOwner_id = null WHERE organizationOwner_id = :organizationId";
-            $this->executeStatement($sql, [
+            $this->executeStatement(sql: $sql, params: [
                 'ownerId' => $ownerId,
                 'organizationId' => $organizationId,
             ]);
@@ -116,12 +116,12 @@ class MigrateOrganizationToPlatformCommand extends Command
     {
         $value = $value ? 1 : 0;
         $sql = "SET FOREIGN_KEY_CHECKS = {$value}";
-        $this->executeStatement($sql, ['value' => $value]);
+        $this->executeStatement(sql: $sql, params: ['value' => $value]);
     }
 
     public function dropUnUsedTable()
     {
-        $this->setForeignKeyChecks(false);
+        $this->setForeignKeyChecks(value: false);
         $tables = [
             'user_type',
             'user_type_translation',
@@ -190,14 +190,14 @@ class MigrateOrganizationToPlatformCommand extends Command
         ];
         foreach ($tables as $table) {
             $sql = "DROP TABLE {$table}";
-            $this->executeStatement($sql);
+            $this->executeStatement(sql: $sql);
         }
-        $this->setForeignKeyChecks(true);
+        $this->setForeignKeyChecks(value: true);
     }
 
     public function emptyUnusedTable()
     {
-        $this->setForeignKeyChecks(false);
+        $this->setForeignKeyChecks(value: false);
         $tables = [
             'user_type',
             'user_type_translation',
@@ -267,15 +267,15 @@ class MigrateOrganizationToPlatformCommand extends Command
         ];
         foreach ($tables as $table) {
             $sql = "DELETE FROM {$table}";
-            $this->executeStatement($sql);
+            $this->executeStatement(sql: $sql);
         }
-        $this->setForeignKeyChecks(true);
+        $this->setForeignKeyChecks(value: true);
     }
 
     public function deleteOrphanMedia()
     {
         $defaultMedias = ['Media Urbanisme', 'Media Santé', 'Media Sport', 'Media Scolarité', 'Media Securité', 'MediaSolidarite', 'Media Qualité De Vie', 'Media Propreté', 'Media Mobilité', 'Media Jeunesse', 'Media Environnement', 'Media Culture', 'Media PMR', 'Media Attractivité', 'Media Agriculture', 'Titre du média', 'Titre du média', 'Titre du média', 'Image de la barre de votes', 'Instagram', 'Capco', 'Youtube', 'Twitter', 'RSS', 'LinkedIn', 'Google', 'Facebook', 'Flickr', 'Picto', 'Header', 'Logo'];
-        $defaultMediasJoined = sprintf("'%s'", implode("','", $defaultMedias));
+        $defaultMediasJoined = sprintf("'%s'", implode(separator: "','", array: $defaultMedias));
 
         $sql = "
             SELECT m.id, m.provider_reference
@@ -306,26 +306,34 @@ class MigrateOrganizationToPlatformCommand extends Command
         ";
 
         $connection = $this->em->getConnection();
-        $statement = $connection->prepare($sql);
+        $statement = $connection->prepare(sql: $sql);
         $query = $statement->executeQuery();
         $rows = $query->fetchAllAssociative();
 
-        $ids = array_map(fn ($row) => $row['id'], $rows);
+        $ids = [];
 
-        $ids = sprintf("'%s'", implode("','", $ids));
+        foreach ($rows as $key => $row2) {
+            $ids[$key] = $row2['id'];
+        }
+
+        $ids = sprintf("'%s'", implode(separator: "','", array: $ids));
 
         $sql = "DELETE FROM media__media WHERE id NOT IN ({$ids})";
-        $this->executeStatement($sql);
+        $this->executeStatement(sql: $sql);
 
-        $filesToKeep = array_map(fn ($row) => $row['provider_reference'], $rows);
+        $filesToKeep = [];
 
-        $allFiles = scandir('public/media/default/0001/01');
+        foreach ($rows as $key => $row2) {
+            $filesToKeep[$key] = $row2['provider_reference'];
+        }
+
+        $allFiles = scandir(directory: 'public/media/default/0001/01');
         unset($allFiles[0], $allFiles[1]);
 
         $filesToRemove = array_diff($allFiles, $filesToKeep);
         foreach ($filesToRemove as $filename) {
             $path = "public/media/default/0001/01/{$filename}";
-            unlink($path);
+            unlink(filename: $path);
         }
     }
 
@@ -338,81 +346,85 @@ class MigrateOrganizationToPlatformCommand extends Command
                 WHERE pdp.district_id IS NOT NULL OR p.district_id IS NOT NULL';
 
         $connection = $this->em->getConnection();
-        $statement = $connection->prepare($sql);
+        $statement = $connection->prepare(sql: $sql);
         $query = $statement->executeQuery();
         $rows = $query->fetchAllAssociative();
 
-        $ids = array_map(fn ($row) => $row['id'], $rows);
+        $ids = [];
 
-        $ids = sprintf("'%s'", implode("','", $ids));
+        foreach ($rows as $key => $row) {
+            $ids[$key] = $row['id'];
+        }
 
-        $this->executeStatement("DELETE FROM district_translation WHERE translatable_id NOT IN ({$ids})");
-        $this->executeStatement("DELETE FROM district WHERE id NOT IN ({$ids})");
+        $ids = sprintf("'%s'", implode(separator: "','", array: $ids));
+
+        $this->executeStatement(sql: "DELETE FROM district_translation WHERE translatable_id NOT IN ({$ids})");
+        $this->executeStatement(sql: "DELETE FROM district WHERE id NOT IN ({$ids})");
     }
 
     protected function configure()
     {
-        $this->setName('capco:migrate:orga-to-platform')
-            ->setDescription('A command to migrate project data from an organization to a standalone platform.')
+        $this->setName(name: 'capco:migrate:orga-to-platform')
+            ->setDescription(description: 'A command to migrate project data from an organization to a standalone platform.')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $orgaId = ''; // fill with the orga id from where you are moving the projects
-        $owner = $this->userRepository->findOneBy(['email' => '']); // fill with the owner that will own the projets
+        $owner = $this->userRepository->findOneBy(criteria: ['email' => '']); // fill with the owner that will own the projets
         $ownerId = $owner->getId();
 
-        $this->deleteProjects($orgaId);
+        $this->deleteProjects(orgaId: $orgaId);
         $this->em->clear();
-        $output->writeln('<info>DELETE PROJECTS</info>');
+        $output->writeln(messages: '<info>DELETE PROJECTS</info>');
 
-        $this->deleteProposalForms($orgaId);
+        $this->deleteProposalForms(orgaId: $orgaId);
         $this->em->clear();
-        $output->writeln('<info>DELETE PROPOSALFORMS</info>');
+        $output->writeln(messages: '<info>DELETE PROPOSALFORMS</info>');
 
-        $this->deleteQuestionnaires($orgaId);
+        $this->deleteQuestionnaires(orgaId: $orgaId);
         $this->em->clear();
-        $output->writeln('<info>DELETE QUESTIONNAIRES</info>');
+        $output->writeln(messages: '<info>DELETE QUESTIONNAIRES</info>');
 
-        $this->deleteEvents($orgaId);
+        $this->deleteEvents(orgaId: $orgaId);
         $this->em->clear();
-        $output->writeln('<info>DELETE EVENTS</info>');
+        $output->writeln(messages: '<info>DELETE EVENTS</info>');
 
-        $this->deletePosts($orgaId);
+        $this->deletePosts(orgaId: $orgaId);
         $this->em->clear();
-        $output->writeln('<info>DELETE POSTS</info>');
+        $output->writeln(messages: '<info>DELETE POSTS</info>');
 
-        $this->deleteMailingList($orgaId);
+        $this->deleteMailingList(orgaId: $orgaId);
         $this->em->clear();
-        $output->writeln('<info>DELETE MAILING_LIST</info>');
+        $output->writeln(messages: '<info>DELETE MAILING_LIST</info>');
 
-        $this->deleteEmailingCampaign($orgaId);
+        $this->deleteEmailingCampaign(orgaId: $orgaId);
         $this->em->clear();
-        $output->writeln('<info>DELETE EMAILING_CAMPAIGN</info>');
+        $output->writeln(messages: '<info>DELETE EMAILING_CAMPAIGN</info>');
 
         $this->deleteDistrict();
-        $output->writeln('<info>DELETE DISTRICT</info>');
+        $output->writeln(messages: '<info>DELETE DISTRICT</info>');
 
-        $this->migrateOrganizationToUser($orgaId, $ownerId);
-        $output->writeln('<info>MIGRATING ORGA TO USER</info>');
+        $this->migrateOrganizationToUser(organizationId: $orgaId, ownerId: $ownerId);
+        $output->writeln(messages: '<info>MIGRATING ORGA TO USER</info>');
 
-        $this->migrateAuthor($orgaId, $ownerId);
-        $output->writeln('<info>MIGRATING ORGA AUTHOR TO USER</info>');
+        $this->migrateAuthor(organizationId: $orgaId, userId: $ownerId);
+        $output->writeln(messages: '<info>MIGRATING ORGA AUTHOR TO USER</info>');
 
         $this->emptyUnusedTable();
-        $output->writeln('<info>EMPTY UNUSED TABLE</info>');
+        $output->writeln(messages: '<info>EMPTY UNUSED TABLE</info>');
 
         $this->deleteUsers();
-        $output->writeln('<info>DELETE USERS</info>');
+        $output->writeln(messages: '<info>DELETE USERS</info>');
 
         $this->deleteOrphanMedia();
-        $output->writeln('<info>DELETE MEDIAS</info>');
+        $output->writeln(messages: '<info>DELETE MEDIAS</info>');
 
         $this->dropUnUsedTable();
-        $output->writeln('<info>DROPPING UNUSED TABLE</info>');
+        $output->writeln(messages: '<info>DROPPING UNUSED TABLE</info>');
 
-        $output->writeln('DONE');
+        $output->writeln(messages: 'DONE');
 
         return 0;
     }
@@ -423,7 +435,7 @@ class MigrateOrganizationToPlatformCommand extends Command
 
         foreach ($tablesWithOrganizationOwner as $table) {
             $sql = "UPDATE {$table} SET user_id = :userId, organization_id = null WHERE organization_id = :organizationId";
-            $this->executeStatement($sql, [
+            $this->executeStatement(sql: $sql, params: [
                 'userId' => $userId,
                 'organizationId' => $organizationId,
             ]);
@@ -439,13 +451,19 @@ class MigrateOrganizationToPlatformCommand extends Command
         }
 
         $connection = $this->em->getConnection();
-        $statement = $connection->prepare($sql);
-        $query = $statement->executeQuery([
+        $statement = $connection->prepare(sql: $sql);
+        $query = $statement->executeQuery(params: [
             'orgaId' => $orgaId,
         ]);
         $row = $query->fetchAllAssociative();
 
-        return array_map(fn ($row) => $row['id'], $row);
+        $mappedRow = [];
+
+        foreach ($row as $key => $row2) {
+            $mappedRow[$key] = $row2['id'];
+        }
+
+        return $mappedRow;
     }
 
     private function deleteUsers()
@@ -455,39 +473,27 @@ class MigrateOrganizationToPlatformCommand extends Command
         $usersIdThatHasContributed = [];
 
         foreach ($users as $user) {
-            if (0 === \count($user->getContributions())) {
+            if (0 === \count(value: $user->getContributions())) {
                 continue;
             }
             $usersIdThatHasContributed[] = $user->getId();
         }
 
-        // was originally used for annecy who needed to keep a list of users given a csv file, I let it like it is if we need to reuse the same logic someday
-        $emailsFromCSV = [];
+        $usersToKeepEmail = array_unique(array: $usersIdThatHasContributed);
 
-        $csvUsersId = array_map(function ($email) {
-            $user = $this->userRepository->findOneBy(['email' => $email]);
-            if (!$user) {
-                return null;
-            }
-
-            return $user->getId();
-        }, $emailsFromCSV);
-
-        $usersToKeepEmail = array_unique(array_merge($usersIdThatHasContributed, $csvUsersId));
-
-        $capcoAdminUser = $this->userRepository->findOneBy(['email' => 'admin@cap-collectif.com']);
+        $capcoAdminUser = $this->userRepository->findOneBy(criteria: ['email' => 'admin@cap-collectif.com']);
         $usersToKeepEmail[] = $capcoAdminUser->getId();
-        $usersToKeepEmail = sprintf("'%s'", implode("','", $usersToKeepEmail));
+        $usersToKeepEmail = sprintf("'%s'", implode(separator: "','", array: $usersToKeepEmail));
 
-        $this->executeStatement("DELETE FROM action_token WHERE user_id NOT IN ({$usersToKeepEmail})");
-        $this->executeStatement("DELETE FROM fos_user WHERE id NOT IN ({$usersToKeepEmail}) OR email IS NULL");
+        $this->executeStatement(sql: "DELETE FROM action_token WHERE user_id NOT IN ({$usersToKeepEmail})");
+        $this->executeStatement(sql: "DELETE FROM fos_user WHERE id NOT IN ({$usersToKeepEmail}) OR email IS NULL");
     }
 
     private function executeStatement(string $sql, array $params = []): int
     {
         $connection = $this->em->getConnection();
-        $statement = $connection->prepare($sql);
+        $statement = $connection->prepare(sql: $sql);
 
-        return $statement->executeStatement($params);
+        return $statement->executeStatement(params: $params);
     }
 }

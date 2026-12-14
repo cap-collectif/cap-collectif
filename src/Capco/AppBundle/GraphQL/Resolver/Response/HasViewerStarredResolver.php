@@ -10,6 +10,6 @@ class HasViewerStarredResolver implements QueryInterface
 {
     public function __invoke(AbstractResponse $response, User $user): bool
     {
-        return $response->getStarCrafters()->contains($user);
+        return $response->getStarCrafters()->contains(element: $user);
     }
 }

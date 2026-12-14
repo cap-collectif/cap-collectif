@@ -28,34 +28,34 @@ class ProposalAnalysisCommentVoterTest extends AuthorizationTestCase
 
         self::assertSame(
             VoterInterface::ACCESS_DENIED,
-            (new ProposalAnalysisCommentVoter())->vote($token, new ProposalAnalysisComment(), [ProposalAnalysisCommentVoter::CREATE])
+            (new ProposalAnalysisCommentVoter())->vote(token: $token, subject: new ProposalAnalysisComment(), attributes: [ProposalAnalysisCommentVoter::CREATE])
         );
     }
 
     /** @dataProvider concernedViewers */
     public function testOnlyViewersConcernedByTheAnalysisCanCreateAComment(string $role, int $expected): void
     {
-        $viewer = (new User())->setId('viewer-id');
-        $other = (new User())->setId('other-user-id');
+        $viewer = (new User())->setId(id: 'viewer-id');
+        $other = (new User())->setId(id: 'other-user-id');
         $analysis = (new ProposalAnalysis());
         $proposal = new Proposal();
-        $analysis->setProposal($proposal);
-        $analysis->setUpdatedBy('analyst' === $role ? $viewer : $other);
+        $analysis->setProposal(proposal: $proposal);
+        $analysis->setUpdatedBy(updatedBy: 'analyst' === $role ? $viewer : $other);
         if ('supervisor' === $role) {
-            $proposal->setSupervisor(new ProposalSupervisor($proposal, $viewer));
+            $proposal->setSupervisor(proposalSupervisor: new ProposalSupervisor(proposal: $proposal, supervisor: $viewer));
         } elseif ('decision maker' === $role) {
-            $proposal->setProposalDecisionMaker(new ProposalDecisionMaker($proposal, $viewer));
+            $proposal->setProposalDecisionMaker(proposalDecisionMaker: new ProposalDecisionMaker(proposal: $proposal, decisionMaker: $viewer));
         } elseif ('assigned without analysis' === $role) {
-            $proposal->addAnalysts([$viewer]);
+            $proposal->addAnalysts(analysts: [$viewer]);
         }
         $comment = (new ProposalAnalysisComment());
-        $comment->setProposalAnalysis($analysis);
+        $comment->setProposalAnalysis(proposalAnalysis: $analysis);
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($viewer);
 
         self::assertSame(
             $expected,
-            (new ProposalAnalysisCommentVoter())->vote($token, $comment, [ProposalAnalysisCommentVoter::CREATE])
+            (new ProposalAnalysisCommentVoter())->vote(token: $token, subject: $comment, attributes: [ProposalAnalysisCommentVoter::CREATE])
         );
     }
 

@@ -17,12 +17,12 @@ final class Version20210826143705 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->addSql(
-            'ALTER TABLE notifications_configuration ADD email VARCHAR(255) DEFAULT NULL'
+            sql: 'ALTER TABLE notifications_configuration ADD email VARCHAR(255) DEFAULT NULL'
         );
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE notifications_configuration DROP email');
+        $this->addSql(sql: 'ALTER TABLE notifications_configuration DROP email');
     }
 }

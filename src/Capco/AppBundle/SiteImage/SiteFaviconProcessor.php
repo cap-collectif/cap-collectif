@@ -99,10 +99,10 @@ class SiteFaviconProcessor
             $siteFavicons = $this->siteFaviconExtension->getSiteFavicons();
 
             try {
-                $image = $this->getSourceImageFromMedia($siteFavicon->getMedia());
+                $image = $this->getSourceImageFromMedia(media: $siteFavicon->getMedia());
                 if ($image) {
-                    [$r, $g, $b] = ColorThief::getColor($image);
-                    $color = Text::rgbToHex($r, $g, $b);
+                    [$r, $g, $b] = ColorThief::getColor(sourceImage: $image);
+                    $color = Text::rgbToHex(r: $r, g: $g, b: $b);
                 } else {
                     $color = self::DEFAULT_COLOR;
                 }
@@ -110,8 +110,8 @@ class SiteFaviconProcessor
                 $color = self::DEFAULT_COLOR;
             }
 
-            $this->generateWebManifestFile($siteFavicons, $siteFavicon, $color);
-            $this->generateBrowserConfigFile($siteFavicons, $color);
+            $this->generateWebManifestFile(siteFavicons: $siteFavicons, siteFavicon: $siteFavicon, color: $color);
+            $this->generateBrowserConfigFile(siteFavicons: $siteFavicons, color: $color);
         } else {
             $this->dumpWebManifestFile();
             $this->dumpBrowserConfigFile();
@@ -120,9 +120,9 @@ class SiteFaviconProcessor
 
     private function getSizeFromFilter(string $filter): string
     {
-        $exploded = explode('_', $filter);
+        $exploded = explode(separator: '_', string: $filter);
 
-        return end($exploded);
+        return end(array: $exploded);
     }
 
     private function generateBrowserConfigFile(
@@ -131,7 +131,7 @@ class SiteFaviconProcessor
     ): void {
         foreach (['favicon_70', 'favicon_150', 'favicon_310'] as $filter) {
             $path = $siteFavicons[$filter];
-            $size = $this->getSizeFromFilter($filter);
+            $size = $this->getSizeFromFilter(filter: $filter);
 
             $tilename = sprintf('square%sx%slogo', $size, $size);
             $this->browserConfig['msapplication']['tile'][$tilename]['@src'] = $path;
@@ -146,7 +146,7 @@ class SiteFaviconProcessor
         SiteImage $siteFavicon,
         ?string $color = self::DEFAULT_COLOR
     ): void {
-        $siteName = $this->siteResolver->getValue('global.site.fullname');
+        $siteName = $this->siteResolver->getValue(key: 'global.site.fullname');
 
         $this->webManifest['name'] = $siteName;
         $this->webManifest['short_name'] = $siteName;
@@ -164,7 +164,7 @@ class SiteFaviconProcessor
             ] as $filter => $density
         ) {
             $path = $siteFavicons[$filter];
-            $size = $this->getSizeFromFilter($filter);
+            $size = $this->getSizeFromFilter(filter: $filter);
 
             $this->webManifest['icons'][] = [
                 'src' => $path,
@@ -181,14 +181,14 @@ class SiteFaviconProcessor
     {
         try {
             $this->filesystem->dumpFile(
-                $this->webDir . self::BROWSERCONFIG_FILENAME,
-                $this->serializer->serialize($this->browserConfig, 'xml', [
+                filename: $this->webDir . self::BROWSERCONFIG_FILENAME,
+                content: $this->serializer->serialize(data: $this->browserConfig, format: 'xml', context: [
                     'xml_root_node_name' => 'browserconfig',
                 ])
             );
         } catch (\Exception) {
             $this->logger->error(
-                'Could not write browserconfig file into web root. Please check your permissions'
+                message: 'Could not write browserconfig file into web root. Please check your permissions'
             );
         }
     }
@@ -197,29 +197,29 @@ class SiteFaviconProcessor
     {
         try {
             $this->filesystem->dumpFile(
-                $this->webDir . self::WEB_MANIFEST_FILENAME,
-                $this->serializer->serialize($this->webManifest, 'json')
+                filename: $this->webDir . self::WEB_MANIFEST_FILENAME,
+                content: $this->serializer->serialize(data: $this->webManifest, format: 'json')
             );
         } catch (\Exception) {
             $this->logger->error(
-                'Could not write manifest file into web root. Please check your permissions'
+                message: 'Could not write manifest file into web root. Please check your permissions'
             );
         }
     }
 
     private function getSourceImageFromMedia(Media $media): ?string
     {
-        $context = stream_context_create([
+        $context = stream_context_create(options: [
             'ssl' => [
                 'verify_peer' => false,
                 'verify_peer_name' => false,
             ],
         ]);
 
-        $url = $this->urlResolver->__invoke($media);
-        $result = file_get_contents($url, false, $context);
+        $url = $this->urlResolver->__invoke(media: $media);
+        $result = file_get_contents(filename: $url, use_include_path: false, context: $context);
         if (false === $result) {
-            $this->logger->error('Could not get content of ' . $url);
+            $this->logger->error(message: 'Could not get content of ' . $url);
 
             return null;
         }

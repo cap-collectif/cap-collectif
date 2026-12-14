@@ -12,7 +12,6 @@ use Elastica\Index;
 use Elastica\Query;
 use Elastica\Query\BoolQuery;
 use Elastica\Query\Term;
-use Elastica\Result;
 use Elastica\ResultSet;
 
 class ReplySearch extends Search
@@ -21,7 +20,7 @@ class ReplySearch extends Search
         Index $index,
         private readonly ReplyRepository $replyRepository
     ) {
-        parent::__construct($index);
+        parent::__construct(index: $index);
         $this->type = 'reply';
     }
 
@@ -31,25 +30,25 @@ class ReplySearch extends Search
         int $limit,
         ?string $cursor
     ): ElasticsearchPaginatedResult {
-        $boolQuery = (new BoolQuery())->addFilter(new Term(['step.id' => $stepId]));
-        $boolQuery->addFilter(new Term(['completionStatus' => ContributionCompletionStatus::COMPLETED]));
+        $boolQuery = (new BoolQuery())->addFilter(filter: new Term(term: ['step.id' => $stepId]));
+        $boolQuery->addFilter(filter: new Term(term: ['completionStatus' => ContributionCompletionStatus::COMPLETED]));
 
         foreach ($filters as $key => $filter) {
-            $boolQuery->addFilter(new Term([$key => $filter]));
+            $boolQuery->addFilter(filter: new Term(term: [$key => $filter]));
         }
 
-        $query = new Query($boolQuery);
-        $query->setSort(['createdAt' => 'DESC', 'id' => new \stdClass()]);
-        $this->addObjectTypeFilter($query, $this->type);
-        $this->applyCursor($query, $cursor);
-        $query->setSource(['id', 'objectType'])->setSize($limit);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
-        $cursors = $this->getCursors($resultSet);
+        $query = new Query(query: $boolQuery);
+        $query->setSort(sortArgs: ['createdAt' => 'DESC', 'id' => new \stdClass()]);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSource(params: ['id', 'objectType'])->setSize(size: $limit);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $resultSet);
 
-        $replies = $this->getRepliesHydratedResults($resultSet);
+        $replies = $this->getRepliesHydratedResults(set: $resultSet);
 
-        return new ElasticsearchPaginatedResult($replies, $cursors, $resultSet->getTotalHits());
+        return new ElasticsearchPaginatedResult(entities: $replies, cursors: $cursors, totalCount: $resultSet->getTotalHits());
     }
 
     public function getAdminRepliesByStep(
@@ -60,63 +59,63 @@ class ReplySearch extends Search
         ?string $term = null,
         ?array $orderBy = null
     ): ElasticsearchPaginatedResult {
-        $boolQuery = (new BoolQuery())->addFilter(new Term(['step.id' => $stepId]));
-        $boolQuery->addFilter(new Term(['completionStatus' => ContributionCompletionStatus::COMPLETED]));
+        $boolQuery = (new BoolQuery())->addFilter(filter: new Term(term: ['step.id' => $stepId]));
+        $boolQuery->addFilter(filter: new Term(term: ['completionStatus' => ContributionCompletionStatus::COMPLETED]));
 
         if ($filtersStatus) {
             $filterBoolQuery = new BoolQuery();
             foreach ($filtersStatus as $filter) {
-                $filterBoolQuery->addShould(new Term(['replyStatus' => $filter]));
+                $filterBoolQuery->addShould(args: new Term(term: ['replyStatus' => $filter]));
             }
-            $boolQuery->addFilter($filterBoolQuery);
+            $boolQuery->addFilter(filter: $filterBoolQuery);
         }
 
-        $query = new Query($boolQuery);
-        $this->handleSort($query, $orderBy);
-        $this->addObjectTypeFilter($query, $this->type);
-        $this->applyCursor($query, $cursor);
-        $query->setSource(['id', 'objectType'])->setSize($limit);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
-        $cursors = $this->getCursors($resultSet);
+        $query = new Query(query: $boolQuery);
+        $this->handleSort(query: $query, orderBy: $orderBy);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSource(params: ['id', 'objectType'])->setSize(size: $limit);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $resultSet);
 
-        $replies = $this->getRepliesHydratedResults($resultSet, $term);
+        $replies = $this->getRepliesHydratedResults(set: $resultSet, term: $term);
 
-        $totalCount = $term ? \count($replies) : $resultSet->getTotalHits();
+        $totalCount = $term ? \count(value: $replies) : $resultSet->getTotalHits();
 
-        return new ElasticsearchPaginatedResult($replies, $cursors, $totalCount);
+        return new ElasticsearchPaginatedResult(entities: $replies, cursors: $cursors, totalCount: $totalCount);
     }
 
     public function countQuestionnaireParticipants(string $stepId): int
     {
         $boolQuery = (new BoolQuery())
-            ->addFilter(new Term(['step.id' => $stepId]))
-            ->addFilter(new Term(['draft' => false]))
-            ->addFilter(new Term(['published' => true]))
-            ->addFilter(new Term(['completionStatus' => 'COMPLETED']))
+            ->addFilter(filter: new Term(term: ['step.id' => $stepId]))
+            ->addFilter(filter: new Term(term: ['draft' => false]))
+            ->addFilter(filter: new Term(term: ['published' => true]))
+            ->addFilter(filter: new Term(term: ['completionStatus' => 'COMPLETED']))
         ;
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
 
-        $this->addObjectTypeFilter($query, 'reply');
+        $this->addObjectTypeFilter(query: $query, type: 'reply');
 
         $query
-            ->setSource(['id'])
-            ->setSize(0)
-            ->setTrackTotalHits(true)
+            ->setSource(params: ['id'])
+            ->setSize(size: 0)
+            ->setTrackTotalHits(trackTotalHits: true)
         ;
 
-        $authenticatedParticipantsAggs = new Cardinality('authenticatedParticipants');
-        $authenticatedParticipantsAggs->setField('author.id');
-        $query->addAggregation($authenticatedParticipantsAggs);
+        $authenticatedParticipantsAggs = new Cardinality(name: 'authenticatedParticipants');
+        $authenticatedParticipantsAggs->setField(field: 'author.id');
+        $query->addAggregation(agg: $authenticatedParticipantsAggs);
 
-        $allParticipantsAggs = new AggregationTerms('allParticipants');
-        $allParticipantsAggs->setField('replyType');
-        $query->addAggregation($allParticipantsAggs);
+        $allParticipantsAggs = new AggregationTerms(name: 'allParticipants');
+        $allParticipantsAggs->setField(field: 'replyType');
+        $query->addAggregation(agg: $allParticipantsAggs);
 
-        $resultSet = $this->index->search($query);
-        $authenticatedParticipants = $resultSet->getAggregation('authenticatedParticipants');
-        $allParticipants = $resultSet->getAggregation('allParticipants');
+        $resultSet = $this->index->search(query: $query);
+        $authenticatedParticipants = $resultSet->getAggregation(name: 'authenticatedParticipants');
+        $allParticipants = $resultSet->getAggregation(name: 'allParticipants');
 
         $anonymousParticipantsCount = 0;
         foreach ($allParticipants['buckets'] as $bucket) {
@@ -130,31 +129,43 @@ class ReplySearch extends Search
 
     public function getRepliesHydratedResults(ResultSet $set, ?string $term = null): array
     {
-        $informations = array_map(
-            static fn (Result $result) => [
-                'id' => $result->getDocument()->get('id'),
-                'objectType' => $result->getDocument()->get('objectType'),
-                'geoip' => $result->getDocument()->has('geoip')
-                    ? $result->getDocument()->get('geoip')
+        $informations = [];
+
+        foreach ($set->getResults() as $key => $result) {
+            $informations[$key] = [
+                'id' => $result->getDocument()->get(key: 'id'),
+                'objectType' => $result->getDocument()->get(key: 'objectType'),
+                'geoip' => $result->getDocument()->has(key: 'geoip')
+                    ? $result->getDocument()->get(key: 'geoip')
                     : null,
-            ],
-            $set->getResults()
-        );
-        $ids = array_map(static fn (array $information) => $information['id'], $informations);
+            ];
+        }
+        $ids = [];
+
+        foreach ($informations as $key => $information2) {
+            $ids[$key] = $information2['id'];
+        }
+
+        $mappedInformations = [];
+
+        foreach ($informations as $key => $information2) {
+            $mappedInformations[$key] = $information2['objectType'];
+        }
 
         $types = array_unique(
-            array_map(static fn (array $information) => $information['objectType'], $informations)
+            array: $mappedInformations
         );
         $map = [];
         foreach ($types as $type) {
             $typeInformations = array_filter(
-                $informations,
-                static fn (array $information) => $information['objectType'] === $type
+                array: $informations,
+                callback: static fn (array $information) => $information['objectType'] === $type
             );
-            $typeIds = array_map(
-                static fn (array $information) => $information['id'],
-                $typeInformations
-            );
+            $typeIds = [];
+
+            foreach ($typeInformations as $key => $information2) {
+                $typeIds[$key] = $information2['id'];
+            }
             $map[$type] = $typeIds;
         }
         // We can't use findById because we would lost the correct order given by ES
@@ -162,15 +173,15 @@ class ReplySearch extends Search
         $results = [];
         foreach ($map as $objectIds) {
             $results = $term
-                ? $this->replyRepository->hydrateFromIdsByTerm($objectIds, $term)
-                : $this->replyRepository->hydrateFromIds($objectIds);
+                ? $this->replyRepository->hydrateFromIdsByTerm(ids: $objectIds, term: $term)
+                : $this->replyRepository->hydrateFromIds(ids: $objectIds);
         }
 
         // We have to restore the correct order of ids, because Doctrine has lost it, see:
         // https://stackoverflow.com/questions/28563738/symfony-2-doctrine-find-by-ordered-array-of-id/28578750
-        usort($results, static fn ($a, $b) => array_search($a->getId(), $ids, false) <=> array_search($b->getId(), $ids, false));
+        usort(array: $results, callback: static fn ($a, $b) => array_search(needle: $a->getId(), haystack: $ids, strict: false) <=> array_search(needle: $b->getId(), haystack: $ids, strict: false));
 
-        $this->addGeoIpData($results, $informations);
+        $this->addGeoIpData(results: $results, informations: $informations);
 
         return $results;
     }
@@ -178,11 +189,11 @@ class ReplySearch extends Search
     private function handleSort(Query &$query, ?array $orderBy = null): void
     {
         if (!$orderBy) {
-            $query->setSort(['createdAt' => 'DESC', 'id' => new \stdClass()]);
+            $query->setSort(sortArgs: ['createdAt' => 'DESC', 'id' => new \stdClass()]);
 
             return;
         }
         $field = ReplyOrderField::SORT_FIELD[$orderBy['field']];
-        $query->setSort([$field => $orderBy['direction'], 'id' => new \stdClass()]);
+        $query->setSort(sortArgs: [$field => $orderBy['direction'], 'id' => new \stdClass()]);
     }
 }

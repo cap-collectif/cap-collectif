@@ -15,8 +15,8 @@ class ExternalServiceConfigurationRepository extends EntityRepository
 {
     public function findTwilioConfig(): array
     {
-        $qb = $this->createQueryBuilder('e')
-            ->where("e.type LIKE '%twilio%'")
+        $qb = $this->createQueryBuilder(alias: 'e')
+            ->where(predicates: "e.type LIKE '%twilio%'")
         ;
 
         return $qb->getQuery()->getResult();

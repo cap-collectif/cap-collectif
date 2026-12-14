@@ -89,7 +89,7 @@ class GroupServiceTest extends TestCase
 
         $addUsersToGroupFromEmailService = $this->init();
 
-        $actual = $addUsersToGroupFromEmailService->addUsersToGroupFromEmail($emails, $group, $dryRun, $isNewGroup);
+        $actual = $addUsersToGroupFromEmailService->addUsersToGroupFromEmail(emails: $emails, group: $group, dryRun: $dryRun, isNewGroup: $isNewGroup);
 
         self::assertEquals($expected, $actual);
     }
@@ -97,21 +97,21 @@ class GroupServiceTest extends TestCase
     public function addUsersToGroupFromEmailProvider(): \Generator
     {
         $group = new Group();
-        $group->setId('group1');
-        $group->setTitle('Groupe de test');
-        $group->setDescription('Groupe de test');
+        $group->setId(id: 'group1');
+        $group->setTitle(title: 'Groupe de test');
+        $group->setDescription(description: 'Groupe de test');
 
         $alreadyImportedUser = new User();
-        $alreadyImportedUser->setId('alreadyImportedUser');
-        $alreadyImportedUser->setEmail('alreadyImportedMail@cap-collectif.com');
+        $alreadyImportedUser->setId(id: 'alreadyImportedUser');
+        $alreadyImportedUser->setEmail(email: 'alreadyImportedMail@cap-collectif.com');
 
         $toImportUser = new User();
-        $toImportUser->setId('toImportUser');
-        $toImportUser->setEmail('toImportMail@cap-collectif.com');
+        $toImportUser->setId(id: 'toImportUser');
+        $toImportUser->setEmail(email: 'toImportMail@cap-collectif.com');
 
         $userInGroup = new UserGroup();
-        $userInGroup->setGroup($group);
-        $userInGroup->setUser($alreadyImportedUser);
+        $userInGroup->setGroup(group: $group);
+        $userInGroup->setUser(user: $alreadyImportedUser);
 
         yield 'without dryRun' => [
             'emails' => [
@@ -225,7 +225,7 @@ class GroupServiceTest extends TestCase
 
         $groupService = $this->init();
 
-        $actual = $groupService->addUsersInGroupFromIds($userIds, $group);
+        $actual = $groupService->addUsersInGroupFromIds(users: $userIds, group: $group);
 
         self::assertEquals(['group' => $group], $actual);
     }
@@ -233,8 +233,8 @@ class GroupServiceTest extends TestCase
     public function addUsersInGroupFromIdsProvider(): \Generator
     {
         $group = new Group();
-        $group->setId('group1');
-        $group->setTitle('Groupe de test');
+        $group->setId(id: 'group1');
+        $group->setTitle(title: 'Groupe de test');
 
         yield 'with no user ids' => [
             'userIds' => [],
@@ -244,10 +244,10 @@ class GroupServiceTest extends TestCase
         ];
 
         $user1 = new User();
-        $user1->setId('VXNlcjpDaHJpc3RvcGhlQ2Fzc291');
+        $user1->setId(id: 'VXNlcjpDaHJpc3RvcGhlQ2Fzc291');
 
         $user2 = new User();
-        $user2->setId('VXNlcjphZG1pbkNhcGNv');
+        $user2->setId(id: 'VXNlcjphZG1pbkNhcGNv');
 
         yield 'with two user ids' => [
             'userIds' => ['VXNlcjpDaHJpc3RvcGhlQ2Fzc291', 'VXNlcjphZG1pbkNhcGNv'],
@@ -303,28 +303,28 @@ class GroupServiceTest extends TestCase
 
         $groupService = $this->init();
 
-        $groupService->deleteUsersInGroup($userIds, $group);
+        $groupService->deleteUsersInGroup(userIds: $userIds, group: $group);
     }
 
     public function deleteUsersInGroupProvider(): \Generator
     {
         $group = new Group();
-        $group->setId('group1');
-        $group->setTitle('Groupe de test');
+        $group->setId(id: 'group1');
+        $group->setTitle(title: 'Groupe de test');
 
         $user1 = new User();
-        $user1->setId('ChristopheCassou');
+        $user1->setId(id: 'ChristopheCassou');
 
         $user2 = new User();
-        $user2->setId('adminCapco');
+        $user2->setId(id: 'adminCapco');
 
         $userGroup1 = new UserGroup();
-        $userGroup1->setUser($user1);
-        $userGroup1->setGroup($group);
+        $userGroup1->setUser(user: $user1);
+        $userGroup1->setGroup(group: $group);
 
         $userGroup2 = new UserGroup();
-        $userGroup2->setUser($user2);
-        $userGroup2->setGroup($group);
+        $userGroup2->setUser(user: $user2);
+        $userGroup2->setGroup(group: $group);
 
         yield 'with no user id' => [
             'userIds' => [],
@@ -357,10 +357,10 @@ class GroupServiceTest extends TestCase
     private function init(): GroupService
     {
         return new GroupService(
-            $this->userRepository,
-            $this->userGroupRepository,
-            $this->entityManager,
-            new Logger('test')
+            userRepository: $this->userRepository,
+            userGroupRepository: $this->userGroupRepository,
+            entityManager: $this->entityManager,
+            logger: new Logger(name: 'test')
         );
     }
 }

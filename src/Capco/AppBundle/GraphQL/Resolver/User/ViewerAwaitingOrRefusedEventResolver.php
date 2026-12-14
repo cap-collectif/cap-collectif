@@ -25,34 +25,34 @@ class ViewerAwaitingOrRefusedEventResolver implements QueryInterface
     public function __invoke($viewer, $user, ?Argument $args = null): Connection
     {
         if (!$args) {
-            $args = new Argument(['first' => 0]);
+            $args = new Argument(rawArguments: ['first' => 0]);
         }
-        $this->protectArguments($args);
+        $this->protectArguments(args: $args);
         $viewer = $viewer instanceof User ? $viewer : null;
 
-        $paginator = new Paginator(function (int $offset, int $limit) use ($viewer, $user) {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($viewer, $user) {
             try {
                 $events = $this->eventRepository->getByUserAndReviewStatus(
-                    $viewer,
-                    $user,
-                    [EventReviewStatusType::AWAITING, EventReviewStatusType::REFUSED],
-                    $offset,
-                    $limit
+                    viewer: $viewer,
+                    user: $user,
+                    status: [EventReviewStatusType::AWAITING, EventReviewStatusType::REFUSED],
+                    offset: $offset,
+                    limit: $limit
                 );
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new UserError('Error during fetching arguments of ' . $viewer->getLastname());
+                throw new UserError(message: 'Error during fetching arguments of ' . $viewer->getLastname());
             }
 
             return $events;
         });
 
-        $totalCount = $this->eventRepository->countByUserAndReviewStatus($viewer, $user, [
+        $totalCount = $this->eventRepository->countByUserAndReviewStatus(viewer: $viewer, user: $user, status: [
             EventReviewStatusType::AWAITING,
             EventReviewStatusType::REFUSED,
         ]);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

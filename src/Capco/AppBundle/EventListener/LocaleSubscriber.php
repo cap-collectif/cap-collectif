@@ -21,17 +21,17 @@ class LocaleSubscriber implements EventSubscriberInterface
 
     public function onKernelRequest(RequestEvent $event)
     {
-        $timeZone = $this->siteParameters->getValue('global.timezone');
+        $timeZone = $this->siteParameters->getValue(key: 'global.timezone');
         if ($timeZone && date_default_timezone_get() !== $timeZone) {
-            date_default_timezone_set(DateHelper::clearTimeZone($timeZone));
+            date_default_timezone_set(timezoneId: DateHelper::clearTimeZone(timezone: $timeZone));
         }
 
         $request = $event->getRequest();
 
-        $resolvedLocale = $this->requestLocaleResolver->resolve($request);
-        $request->setLocale($resolvedLocale);
-        $request->attributes->set('_locale', $resolvedLocale);
-        $this->persistLocale($request, $resolvedLocale);
+        $resolvedLocale = $this->requestLocaleResolver->resolve(request: $request);
+        $request->setLocale(locale: $resolvedLocale);
+        $request->attributes->set(key: '_locale', value: $resolvedLocale);
+        $this->persistLocale(request: $request, locale: $resolvedLocale);
     }
 
     public static function getSubscribedEvents()
@@ -44,7 +44,7 @@ class LocaleSubscriber implements EventSubscriberInterface
 
     private function persistLocale(Request $request, string $locale): void
     {
-        if (!$this->toggleManager->isActive(Manager::multilangue)) {
+        if (!$this->toggleManager->isActive(name: Manager::multilangue)) {
             return;
         }
 
@@ -53,8 +53,8 @@ class LocaleSubscriber implements EventSubscriberInterface
         }
 
         $session = $request->getSession();
-        if ($session->get('_locale') !== $locale) {
-            $session->set('_locale', $locale);
+        if ($session->get(name: '_locale') !== $locale) {
+            $session->set(name: '_locale', value: $locale);
         }
     }
 }

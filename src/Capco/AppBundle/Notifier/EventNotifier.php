@@ -31,17 +31,17 @@ class EventNotifier extends BaseNotifier
         LocaleResolver $localeResolver,
         private readonly EntityManagerInterface $entityManager
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
         $this->siteParams = $siteParams;
     }
 
     public function onCreate(Event $event): bool
     {
-        $url = $this->eventUrlResolver->__invoke($event, true);
-        $urlExcerpt = substr($url, 0, 21);
+        $url = $this->eventUrlResolver->__invoke(event: $event, isAdminUrl: true);
+        $urlExcerpt = substr(string: $url, offset: 0, length: 21);
         $urlExcerpt .= '…';
 
-        return $this->mailer->createAndSendMessage(EventCreateAdminMessage::class, $event, [
+        return $this->mailer->createAndSendMessage(type: EventCreateAdminMessage::class, element: $event, params: [
             'eventURL' => $url,
             'username' => 'admin',
             'eventURLExcerpt' => $urlExcerpt,
@@ -50,11 +50,11 @@ class EventNotifier extends BaseNotifier
 
     public function onUpdate(Event $event): bool
     {
-        $url = $this->eventUrlResolver->__invoke($event, true);
-        $urlExcerpt = substr($url, 0, 21);
+        $url = $this->eventUrlResolver->__invoke(event: $event, isAdminUrl: true);
+        $urlExcerpt = substr(string: $url, offset: 0, length: 21);
         $urlExcerpt .= '…';
 
-        return $this->mailer->createAndSendMessage(EventEditAdminMessage::class, $event, [
+        return $this->mailer->createAndSendMessage(type: EventEditAdminMessage::class, element: $event, params: [
             'eventURL' => $url,
             'username' => 'admin',
             'eventURLExcerpt' => $urlExcerpt,
@@ -65,16 +65,16 @@ class EventNotifier extends BaseNotifier
     {
         $eventParticipants = $event['eventParticipants'] ?? null;
         $filters = $this->entityManager->getFilters();
-        if ($filters->isEnabled('softdeleted')) {
-            $filters->disable('softdeleted');
+        if ($filters->isEnabled(name: 'softdeleted')) {
+            $filters->disable(name: 'softdeleted');
         }
 
         /** @var Event $event */
-        $event = $this->eventRepository->find($event['eventId']);
+        $event = $this->eventRepository->find(id: $event['eventId']);
         if (!$event) {
-            throw new NotFoundHttpException('event not found');
+            throw new NotFoundHttpException(message: 'event not found');
         }
-        $this->mailer->createAndSendMessage(EventDeleteAdminMessage::class, $event, [
+        $this->mailer->createAndSendMessage(type: EventDeleteAdminMessage::class, element: $event, params: [
             'username' => 'Admin',
         ]);
         $messages = [];
@@ -84,22 +84,22 @@ class EventNotifier extends BaseNotifier
                 $recipient = null;
                 if (isset($participant['username']) && !empty($participant['username'])) {
                     $recipient = new User();
-                    $recipient->setEmail($participant['email']);
-                    $recipient->setUsername($participant['username']);
+                    $recipient->setEmail(email: $participant['email']);
+                    $recipient->setUsername(username: $participant['username']);
                 } elseif (isset($participant['u_username']) && !empty($participant['u_username'])) {
                     $recipient = new User();
-                    $recipient->setEmail($participant['u_email']);
-                    $recipient->setUsername($participant['u_username']);
+                    $recipient->setEmail(email: $participant['u_email']);
+                    $recipient->setUsername(username: $participant['u_username']);
                 }
                 if ($recipient) {
                     $messages[$recipient->getUsername()] = $this->mailer->createAndSendMessage(
-                        EventDeleteMessage::class,
-                        $event,
-                        [
-                            'eventURL' => $this->eventUrlResolver->__invoke($event),
+                        type: EventDeleteMessage::class,
+                        element: $event,
+                        params: [
+                            'eventURL' => $this->eventUrlResolver->__invoke(event: $event),
                             'username' => $recipient->getUsername(),
                         ],
-                        $recipient
+                        recipient: $recipient
                     );
                 }
             }
@@ -111,28 +111,28 @@ class EventNotifier extends BaseNotifier
     public function onReview(Event $event): bool
     {
         if (!$event->getAuthor()) {
-            throw new \RuntimeException('Event author cant be empty');
+            throw new \RuntimeException(message: 'Event author cant be empty');
         }
         if (!$event->getReview()) {
-            throw new \RuntimeException('Event review cant be empty');
+            throw new \RuntimeException(message: 'Event review cant be empty');
         }
-        $url = $this->eventUrlResolver->__invoke($event);
-        $urlExcerpt = substr($url, 0, 21);
+        $url = $this->eventUrlResolver->__invoke(event: $event);
+        $urlExcerpt = substr(string: $url, offset: 0, length: 21);
         $urlExcerpt .= '…';
         if (EventReviewStatusType::APPROVED === $event->getReview()->getStatus()) {
             return $this->mailer->createAndSendMessage(
-                EventReviewApprovedMessage::class,
-                $event,
-                ['eventURL' => $url, 'eventURLExcerpt' => $urlExcerpt],
-                $event->getAuthor()
+                type: EventReviewApprovedMessage::class,
+                element: $event,
+                params: ['eventURL' => $url, 'eventURLExcerpt' => $urlExcerpt],
+                recipient: $event->getAuthor()
             );
         }
 
         return $this->mailer->createAndSendMessage(
-            EventReviewRefusedMessage::class,
-            $event,
-            ['eventURL' => $url, 'eventURLExcerpt' => $urlExcerpt],
-            $event->getAuthor()
+            type: EventReviewRefusedMessage::class,
+            element: $event,
+            params: ['eventURL' => $url, 'eventURLExcerpt' => $urlExcerpt],
+            recipient: $event->getAuthor()
         );
     }
 }

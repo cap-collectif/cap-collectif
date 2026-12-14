@@ -35,13 +35,13 @@ final class SentryListenerTest extends TestCase
         ;
 
         $security = $this->createMock(Security::class);
-        $security->method('getUser')->willReturn(new User('dev', null, ['ROLE_INTERNAL_HUB']));
+        $security->method('getUser')->willReturn(new User(username: 'dev', password: null, roles: ['ROLE_INTERNAL_HUB']));
 
-        $listener = new SentryListener($hub, $security, new NullLogger());
-        $listener->onKernelRequest(new RequestEvent(
-            $this->createMock(HttpKernelInterface::class),
-            Request::create('/graphql/internal'),
-            HttpKernelInterface::MAIN_REQUEST
+        $listener = new SentryListener(hub: $hub, security: $security, logger: new NullLogger());
+        $listener->onKernelRequest(event: new RequestEvent(
+            kernel: $this->createMock(HttpKernelInterface::class),
+            request: Request::create(uri: '/graphql/internal'),
+            requestType: HttpKernelInterface::MAIN_REQUEST
         ));
 
         $userData = $scope->getUser();

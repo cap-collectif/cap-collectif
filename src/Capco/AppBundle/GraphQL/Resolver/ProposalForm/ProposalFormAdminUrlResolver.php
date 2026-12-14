@@ -16,11 +16,11 @@ class ProposalFormAdminUrlResolver implements QueryInterface
     public function __invoke(ProposalForm $proposalForm): string
     {
         return $this->router->generate(
-            'admin_capco_app_proposalform_edit',
-            [
+            name: 'admin_capco_app_proposalform_edit',
+            parameters: [
                 'id' => $proposalForm->getId(),
             ],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

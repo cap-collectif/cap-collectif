@@ -22,29 +22,29 @@ final class UpdateProfilePersonalDataMutationTest extends IdentityWebTestCase
     /** @dataProvider franceConnectEdits */
     public function testFranceConnectIdentityRequiresAnAdministrativeOverride(string $role, bool $includeUserId, bool $canOverride): void
     {
-        $this->setFeatureFlags(['login_franceconnect' => true]);
-        $configuration = $this->em->getRepository(FranceConnectSSOConfiguration::class)->find('franceConnect');
+        $this->setFeatureFlags(overrides: ['login_franceconnect' => true]);
+        $configuration = $this->em->getRepository(FranceConnectSSOConfiguration::class)->find(id: 'franceConnect');
         self::assertNotNull($configuration);
-        $configuration->setAllowedData(['given_name' => true, 'family_name' => true, 'birthdate' => true]);
+        $configuration->setAllowedData(allowedData: ['given_name' => true, 'family_name' => true, 'birthdate' => true]);
         $viewer = $this->account();
-        $viewer->addRole($role);
-        $viewer->setFirstname('Certified')->setLastname('Identity')->setDateOfBirth(new \DateTime('1990-01-01'));
-        $viewer->setFranceConnectId('review-' . $viewer->getId())->setFranceConnectData(['given_name', 'family_name', 'birthdate']);
+        $viewer->addRole(role: $role);
+        $viewer->setFirstname(firstname: 'Certified')->setLastname(lastname: 'Identity')->setDateOfBirth(dateOfBirth: new \DateTime(datetime: '1990-01-01'));
+        $viewer->setFranceConnectId(franceConnectId: 'review-' . $viewer->getId())->setFranceConnectData(franceConnectData: ['given_name', 'family_name', 'birthdate']);
         $viewerId = $viewer->getId();
         $this->em->flush();
-        $this->login($viewer->getEmail());
+        $this->login(email: $viewer->getEmail());
         $input = ['firstname' => 'Changed', 'lastname' => 'Name', 'dateOfBirth' => '2000-02-02'];
         if ($includeUserId) {
-            $input['userId'] = GlobalId::toGlobalId('User', $viewerId);
+            $input['userId'] = GlobalId::toGlobalId(type: 'User', id: $viewerId);
         }
 
-        $result = $this->graphql('mutation($input: UpdateProfilePersonalDataInput!) { updateProfilePersonalData(input: $input) { errorCode } }', ['input' => $input]);
+        $result = $this->graphql(query: 'mutation($input: UpdateProfilePersonalDataInput!) { updateProfilePersonalData(input: $input) { errorCode } }', variables: ['input' => $input]);
 
         self::assertNull($result['updateProfilePersonalData']['errorCode']);
-        $viewer = $this->reload($viewerId);
+        $viewer = $this->reload(id: $viewerId);
         self::assertSame($canOverride ? 'Changed' : 'Certified', $viewer->getFirstname());
         self::assertSame($canOverride ? 'Name' : 'Identity', $viewer->getLastname());
-        self::assertSame($canOverride ? '2000-02-02' : '1990-01-01', $viewer->getDateOfBirth()->format('Y-m-d'));
+        self::assertSame($canOverride ? '2000-02-02' : '1990-01-01', $viewer->getDateOfBirth()->format(format: 'Y-m-d'));
         self::assertSame($canOverride ? [] : ['given_name', 'family_name', 'birthdate'], $viewer->getFranceConnectData());
     }
 
@@ -66,26 +66,26 @@ final class UpdateProfilePersonalDataMutationTest extends IdentityWebTestCase
     public function testPersonalDataAuthorizationProtectsOtherAccounts(string $role, bool $self, bool $allowed): void
     {
         $viewer = $this->account();
-        $viewer->addRole($role);
+        $viewer->addRole(role: $role);
         $viewerId = $viewer->getId();
         $viewerName = $viewer->getUsername();
         $target = $self ? $viewer : $this->account();
         $targetId = $target->getId();
         $original = $target->getUsername();
         $this->em->flush();
-        $this->login($viewer->getEmail());
-        $result = $this->graphResponse('mutation($input: UpdateProfilePersonalDataInput!) { updateProfilePersonalData(input: $input) { user { id } errorCode } }', ['input' => ['userId' => GlobalId::toGlobalId('User', $targetId), 'username' => 'Updated name']]);
+        $this->login(email: $viewer->getEmail());
+        $result = $this->graphResponse(query: 'mutation($input: UpdateProfilePersonalDataInput!) { updateProfilePersonalData(input: $input) { user { id } errorCode } }', variables: ['input' => ['userId' => GlobalId::toGlobalId(type: 'User', id: $targetId), 'username' => 'Updated name']]);
         if ($allowed) {
             self::assertArrayNotHasKey('errors', $result);
             self::assertNull($result['data']['updateProfilePersonalData']['errorCode']);
-            self::assertSame(GlobalId::toGlobalId('User', $targetId), $result['data']['updateProfilePersonalData']['user']['id']);
-            self::assertSame('Updated name', $this->reload($targetId)->getUsername());
+            self::assertSame(GlobalId::toGlobalId(type: 'User', id: $targetId), $result['data']['updateProfilePersonalData']['user']['id']);
+            self::assertSame('Updated name', $this->reload(id: $targetId)->getUsername());
         } else {
             self::assertSame('Only a SUPER_ADMIN can edit data from another user. Or the account owner', $result['errors'][0]['message']);
-            self::assertSame($original, $this->reload($targetId)->getUsername());
+            self::assertSame($original, $this->reload(id: $targetId)->getUsername());
         }
         if (!$self) {
-            self::assertSame($viewerName, $this->reload($viewerId)->getUsername());
+            self::assertSame($viewerName, $this->reload(id: $viewerId)->getUsername());
         }
     }
 
@@ -107,7 +107,7 @@ final class UpdateProfilePersonalDataMutationTest extends IdentityWebTestCase
 
     public function testOmittingTheUserIdUpdatesOnlyTheViewersPersonalData(): void
     {
-        $viewer = $this->account()->setPhone('+33612345678')->setPhoneConfirmed(true);
+        $viewer = $this->account()->setPhone(phone: '+33612345678')->setPhoneConfirmed(phoneConfirmed: true);
         $viewerId = $viewer->getId();
         $neighbor = $this->account();
         $neighborId = $neighbor->getId();
@@ -115,18 +115,18 @@ final class UpdateProfilePersonalDataMutationTest extends IdentityWebTestCase
         $neighborEmail = $neighbor->getEmail();
         $newEmail = $this->uniqueEmail();
         $this->em->flush();
-        $this->login($viewer->getEmail());
+        $this->login(email: $viewer->getEmail());
 
-        $result = $this->graphql('mutation($input: UpdateProfilePersonalDataInput!) { updateProfilePersonalData(input: $input) { user { id } errorCode } }', ['input' => ['username' => 'Updated personal data', 'email' => $newEmail]])['updateProfilePersonalData'];
+        $result = $this->graphql(query: 'mutation($input: UpdateProfilePersonalDataInput!) { updateProfilePersonalData(input: $input) { user { id } errorCode } }', variables: ['input' => ['username' => 'Updated personal data', 'email' => $newEmail]])['updateProfilePersonalData'];
 
         self::assertNull($result['errorCode']);
-        self::assertSame(GlobalId::toGlobalId('User', $viewerId), $result['user']['id']);
-        $viewer = $this->reload($viewerId);
+        self::assertSame(GlobalId::toGlobalId(type: 'User', id: $viewerId), $result['user']['id']);
+        $viewer = $this->reload(id: $viewerId);
         self::assertSame('Updated personal data', $viewer->getUsername());
         self::assertSame($newEmail, $viewer->getEmail());
         self::assertSame('+33612345678', $viewer->getPhone());
         self::assertTrue($viewer->isPhoneConfirmed());
-        $neighbor = $this->reload($neighborId);
+        $neighbor = $this->reload(id: $neighborId);
         self::assertSame($neighborName, $neighbor->getUsername());
         self::assertSame($neighborEmail, $neighbor->getEmail());
     }

@@ -36,13 +36,13 @@ final class SendAnonymizeUsersReminderEmailCommandTest extends DatabaseCommandTe
 
     public function testDisabledFlagDoesNotScheduleReminders(): void
     {
-        $this->setFeatureFlags([Manager::user_anonymization_automated => false]);
+        $this->setFeatureFlags(overrides: [Manager::user_anonymization_automated => false]);
         $transport = new InMemoryTransport();
-        self::getContainer()->set('test.messenger.transport.anonymization_reminders', $transport);
-        $application = new Application(self::$kernel);
-        $tester = new CommandTester($application->find('capco:send_anonymize_users_reminder_email_command'));
+        self::getContainer()->set(id: 'test.messenger.transport.anonymization_reminders', service: $transport);
+        $application = new Application(kernel: self::$kernel);
+        $tester = new CommandTester(command: $application->find(name: 'capco:send_anonymize_users_reminder_email_command'));
 
-        self::assertSame(Command::SUCCESS, $tester->execute([]));
+        self::assertSame(Command::SUCCESS, $tester->execute(input: []));
         self::assertStringContainsString('feature must be enabled', $tester->getDisplay());
         self::assertCount(0, $transport->getSent());
     }
@@ -50,13 +50,13 @@ final class SendAnonymizeUsersReminderEmailCommandTest extends DatabaseCommandTe
     public function testReportsWhenThereAreNoRemindersToSchedule(): void
     {
         $connection = $this->entityManager->getConnection();
-        $connection->executeStatement('UPDATE participant SET anonymization_reminder_email_sent_at = NOW()');
-        $connection->executeStatement('UPDATE fos_user SET anonymization_reminder_email_sent_at = NOW()');
+        $connection->executeStatement(sql: 'UPDATE participant SET anonymization_reminder_email_sent_at = NOW()');
+        $connection->executeStatement(sql: 'UPDATE fos_user SET anonymization_reminder_email_sent_at = NOW()');
         $transport = new InMemoryTransport();
-        self::getContainer()->set('test.messenger.transport.anonymization_reminders', $transport);
-        $tester = $this->createCommandTester('capco:send_anonymize_users_reminder_email_command');
+        self::getContainer()->set(id: 'test.messenger.transport.anonymization_reminders', service: $transport);
+        $tester = $this->createCommandTester(commandName: 'capco:send_anonymize_users_reminder_email_command');
 
-        self::assertSame(Command::SUCCESS, $tester->execute([]));
+        self::assertSame(Command::SUCCESS, $tester->execute(input: []));
         self::assertStringContainsString('Scheduling complete: 0 users and 0 participants queued.', $tester->getDisplay());
         self::assertCount(0, $transport->getSent());
     }
@@ -70,20 +70,20 @@ final class SendAnonymizeUsersReminderEmailCommandTest extends DatabaseCommandTe
         $participants->method('countInactiveParticipantsForReminder')->willReturn(0);
         $participants->method('findInactiveParticipantsEmailAndAnonToken')->willReturn([]);
         $bus = $this->createMock(MessageBusInterface::class);
-        $bus->method('dispatch')->willReturnCallback(static fn (object $message): Envelope => new Envelope($message));
-        $manager = self::getContainer()->get(Manager::class);
+        $bus->method('dispatch')->willReturnCallback(static fn (object $message): Envelope => new Envelope(message: $message));
+        $manager = self::getContainer()->get(id: Manager::class);
         self::assertInstanceOf(Manager::class, $manager);
         $command = new SendAnonymizeUsersReminderEmailCommand(
-            365,
-            $users,
-            $participants,
-            $manager,
-            new NullLogger(),
-            $bus
+            anonymizationInactivityDays: 365,
+            userRepository: $users,
+            participantRepository: $participants,
+            manager: $manager,
+            logger: new NullLogger(),
+            bus: $bus
         );
-        $tester = new CommandTester($command);
+        $tester = new CommandTester(command: $command);
 
-        self::assertSame(Command::SUCCESS, $tester->execute(['--batchSize' => '1']));
+        self::assertSame(Command::SUCCESS, $tester->execute(input: ['--batchSize' => '1']));
         self::assertStringContainsString('1/3', $tester->getDisplay());
         self::assertStringNotContainsString('3/3', $tester->getDisplay());
         self::assertStringContainsString('Scheduling complete: 1 users and 0 participants queued.', $tester->getDisplay());
@@ -92,26 +92,26 @@ final class SendAnonymizeUsersReminderEmailCommandTest extends DatabaseCommandTe
     public function testSchedulesParticipantsInSeparateBatches(): void
     {
         $connection = $this->entityManager->getConnection();
-        $connection->executeStatement('UPDATE participant SET anonymization_reminder_email_sent_at = NOW()');
-        $connection->executeStatement('UPDATE fos_user SET anonymization_reminder_email_sent_at = NOW()');
+        $connection->executeStatement(sql: 'UPDATE participant SET anonymization_reminder_email_sent_at = NOW()');
+        $connection->executeStatement(sql: 'UPDATE fos_user SET anonymization_reminder_email_sent_at = NOW()');
         $participants = [];
         foreach (['first', 'second', 'third'] as $name) {
             $participant = (new Participant())
-                ->setToken('scheduler-' . $name)
-                ->setEmail($name . '@example.test')
-                ->setLastContributedAt(new \DateTime('1904-05-17'))
-                ->setAnonymizationReminderEmailToken('token-' . $name)
+                ->setToken(token: 'scheduler-' . $name)
+                ->setEmail(email: $name . '@example.test')
+                ->setLastContributedAt(lastContributedAt: new \DateTime(datetime: '1904-05-17'))
+                ->setAnonymizationReminderEmailToken(anonymizationReminderEmailToken: 'token-' . $name)
             ;
             $this->entityManager->persist($participant);
             $participants[] = $participant;
         }
         $this->entityManager->flush();
         $transport = new InMemoryTransport();
-        self::getContainer()->set('test.messenger.transport.anonymization_reminders', $transport);
-        $application = new Application(self::$kernel);
-        $tester = new CommandTester($application->find('capco:send_anonymize_users_reminder_email_command'));
+        self::getContainer()->set(id: 'test.messenger.transport.anonymization_reminders', service: $transport);
+        $application = new Application(kernel: self::$kernel);
+        $tester = new CommandTester(command: $application->find(name: 'capco:send_anonymize_users_reminder_email_command'));
 
-        self::assertSame(Command::SUCCESS, $tester->execute(['--batchSize' => '2']));
+        self::assertSame(Command::SUCCESS, $tester->execute(input: ['--batchSize' => '2']));
         self::assertStringContainsString('3/3', $tester->getDisplay());
         self::assertStringContainsString('Scheduling complete: 0 users and 3 participants queued.', $tester->getDisplay());
         $envelopes = $transport->getSent();
@@ -122,34 +122,42 @@ final class SendAnonymizeUsersReminderEmailCommandTest extends DatabaseCommandTe
         self::assertInstanceOf(AnonymizationReminderMessage::class, $second);
         self::assertCount(2, $first->participantIds);
         self::assertCount(1, $second->participantIds);
-        self::assertEqualsCanonicalizing(array_map(static fn ($participant): string => $participant->getId(), $participants), array_merge($first->participantIds, $second->participantIds));
+        $transform = static fn ($participant): string => $participant->getId();
+
+        $mappedParticipants = [];
+
+        foreach ($participants as $key => $participant2) {
+            $mappedParticipants[$key] = $transform(participant: $participant2);
+        }
+
+        self::assertEqualsCanonicalizing($mappedParticipants, array_merge($first->participantIds, $second->participantIds));
         self::assertSame([], $first->userIds);
     }
 
     public function testSchedulesReminderProcessingWithoutSendingMail(): void
     {
         $connection = $this->entityManager->getConnection();
-        $connection->executeStatement('UPDATE participant SET anonymization_reminder_email_sent_at = NOW()');
-        $connection->executeStatement('UPDATE fos_user SET anonymization_reminder_email_sent_at = NOW()');
+        $connection->executeStatement(sql: 'UPDATE participant SET anonymization_reminder_email_sent_at = NOW()');
+        $connection->executeStatement(sql: 'UPDATE fos_user SET anonymization_reminder_email_sent_at = NOW()');
         $ids = [];
         foreach (['first', 'second', 'third'] as $name) {
-            $user = (new User())->setUsername('scheduler-' . $name)->setEmail($name . '@example.test')->setEnabled(true)->setCreatedAt(new \DateTime('1904-05-17'));
+            $user = (new User())->setUsername(username: 'scheduler-' . $name)->setEmail(email: $name . '@example.test')->setEnabled(enabled: true)->setCreatedAt(createdAt: new \DateTime(datetime: '1904-05-17'));
             $user->clearLastLogin();
-            $user->setAnonymizationReminderEmailToken('token-' . $name);
+            $user->setAnonymizationReminderEmailToken(anonymizationReminderEmailToken: 'token-' . $name);
             $this->entityManager->persist($user);
             $ids[] = $user;
         }
         $this->entityManager->flush();
         $transport = new InMemoryTransport();
-        self::getContainer()->set('test.messenger.transport.anonymization_reminders', $transport);
+        self::getContainer()->set(id: 'test.messenger.transport.anonymization_reminders', service: $transport);
         $mailChimpClient = $this->createMock(MailChimpClient::class);
         $mailChimpClient->expects(self::never())->method('sendSingleMessage');
         $mailChimpClient->expects(self::never())->method('wasMessageSent');
-        self::getContainer()->set(MailChimpClient::class, $mailChimpClient);
-        $application = new Application(self::$kernel);
-        $tester = new CommandTester($application->find('capco:send_anonymize_users_reminder_email_command'));
+        self::getContainer()->set(id: MailChimpClient::class, service: $mailChimpClient);
+        $application = new Application(kernel: self::$kernel);
+        $tester = new CommandTester(command: $application->find(name: 'capco:send_anonymize_users_reminder_email_command'));
 
-        self::assertSame(Command::SUCCESS, $tester->execute(['--batchSize' => '2']), $tester->getDisplay());
+        self::assertSame(Command::SUCCESS, $tester->execute(input: ['--batchSize' => '2']), $tester->getDisplay());
         self::assertStringContainsString('3/3', $tester->getDisplay());
         self::assertStringContainsString('Scheduling complete: 3 users and 0 participants queued.', $tester->getDisplay());
         $envelopes = $transport->getSent();
@@ -160,17 +168,25 @@ final class SendAnonymizeUsersReminderEmailCommandTest extends DatabaseCommandTe
         self::assertInstanceOf(AnonymizationReminderMessage::class, $second);
         self::assertCount(2, $first->userIds);
         self::assertCount(1, $second->userIds);
-        self::assertEqualsCanonicalizing(array_map(static fn ($user): string => $user->getId(), $ids), array_merge($first->userIds, $second->userIds));
+        $transform = static fn ($user): string => $user->getId();
+
+        $mappedIds = [];
+
+        foreach ($ids as $key => $user2) {
+            $mappedIds[$key] = $transform(user: $user2);
+        }
+
+        self::assertEqualsCanonicalizing($mappedIds, array_merge($first->userIds, $second->userIds));
         self::assertSame([], $first->participantIds);
     }
 
     public function testUsesCreationDateForUsersWithoutLogin(): void
     {
         $connection = $this->entityManager->getConnection();
-        $connection->executeStatement('UPDATE participant SET anonymization_reminder_email_sent_at = NOW()');
-        $connection->executeStatement('UPDATE fos_user SET anonymization_reminder_email_sent_at = NOW()');
-        $old = (new User())->setUsername('no-login-old')->setEmail('no-login-old@example.test')->setCreatedAt(new \DateTime('1904-05-17'));
-        $recent = (new User())->setUsername('no-login-recent')->setEmail('no-login-recent@example.test')->setCreatedAt(new \DateTime());
+        $connection->executeStatement(sql: 'UPDATE participant SET anonymization_reminder_email_sent_at = NOW()');
+        $connection->executeStatement(sql: 'UPDATE fos_user SET anonymization_reminder_email_sent_at = NOW()');
+        $old = (new User())->setUsername(username: 'no-login-old')->setEmail(email: 'no-login-old@example.test')->setCreatedAt(createdAt: new \DateTime(datetime: '1904-05-17'));
+        $recent = (new User())->setUsername(username: 'no-login-recent')->setEmail(email: 'no-login-recent@example.test')->setCreatedAt(createdAt: new \DateTime());
         $old->clearLastLogin();
         $recent->clearLastLogin();
         $this->entityManager->persist($old);
@@ -178,9 +194,9 @@ final class SendAnonymizeUsersReminderEmailCommandTest extends DatabaseCommandTe
         $this->entityManager->flush();
 
         $transport = new InMemoryTransport();
-        self::getContainer()->set('test.messenger.transport.anonymization_reminders', $transport);
-        $tester = $this->createCommandTester('capco:send_anonymize_users_reminder_email_command');
-        self::assertSame(Command::SUCCESS, $tester->execute([]), $tester->getDisplay());
+        self::getContainer()->set(id: 'test.messenger.transport.anonymization_reminders', service: $transport);
+        $tester = $this->createCommandTester(commandName: 'capco:send_anonymize_users_reminder_email_command');
+        self::assertSame(Command::SUCCESS, $tester->execute(input: []), $tester->getDisplay());
 
         $envelopes = $transport->getSent();
         self::assertCount(1, $envelopes);

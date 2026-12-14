@@ -24,7 +24,7 @@ final class UserArchiveGeneratedMessage extends AbstractExternalMessage
             'downloadUrl' => $params['downloadURL'],
             'business' => 'Cap Collectif',
             'businessUrl' => 'https://cap-collectif.com/',
-            'to' => self::escape($archive->getUser()->getEmail()),
+            'to' => self::escape(string: $archive->getUser()->getEmail()),
             'baseUrl' => $params['siteURL'],
         ];
     }

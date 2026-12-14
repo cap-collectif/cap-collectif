@@ -13,11 +13,11 @@ class Sanitizer
      */
     public static function escape(mixed $query, ?array $exclude = null): string
     {
-        self::ensureString($query);
+        self::ensureString(variable: $query);
 
-        $reservedCharacters = self::reservedCharacters($exclude);
+        $reservedCharacters = self::reservedCharacters(excludeCharacters: $exclude);
 
-        return str_replace(array_keys($reservedCharacters), $reservedCharacters, (string) $query);
+        return str_replace(search: array_keys(array: $reservedCharacters), replace: $reservedCharacters, subject: (string) $query);
     }
 
     /**
@@ -25,11 +25,11 @@ class Sanitizer
      */
     protected static function ensureString(mixed $variable): void
     {
-        if (\is_string($variable)) {
+        if (\is_string(value: $variable)) {
             return;
         }
 
-        throw new \RuntimeException('Query must be a string');
+        throw new \RuntimeException(message: 'Query must be a string');
     }
 
     /**
@@ -44,10 +44,10 @@ class Sanitizer
     {
         $reservedCharacters = self::prepareReservedCharacters();
 
-        if (\is_array($excludeCharacters)) {
+        if (\is_array(value: $excludeCharacters)) {
             $reservedCharacters = self::excludeReservedCharacters(
-                $reservedCharacters,
-                $excludeCharacters
+                reservedCharacters: $reservedCharacters,
+                excludeCharacters: $excludeCharacters
             );
         }
 
@@ -62,17 +62,20 @@ class Sanitizer
      */
     protected static function prepareReservedCharacters(): array
     {
+        $mappedValues = [];
+
+        foreach (self::escapeWithSlashes() as $key => $reservedString) {
+            $mappedValues[$key] = implode(separator: '', array: preg_filter(pattern: '/^/', replacement: '\\', subject: str_split(string: (string) $reservedString)));
+        }
+
         return array_merge(
             array_combine(
-                self::escapeWithSlashes(),
-                array_map(
-                    fn ($reservedString) => implode('', preg_filter('/^/', '\\', str_split((string) $reservedString))),
-                    self::escapeWithSlashes()
-                )
+                keys: self::escapeWithSlashes(),
+                values: $mappedValues
             ),
             array_combine(
-                self::replaceWithSpace(),
-                array_fill(0, \count(self::replaceWithSpace()), '\ ')
+                keys: self::replaceWithSpace(),
+                values: array_fill(start_index: 0, count: \count(value: self::replaceWithSpace()), value: '\ ')
             )
         );
     }
@@ -138,9 +141,9 @@ class Sanitizer
         array $excludeCharacters
     ): array {
         return array_filter(
-            $reservedCharacters,
-            fn ($reservedCharacter) => !\in_array($reservedCharacter, $excludeCharacters, true),
-            \ARRAY_FILTER_USE_KEY
+            array: $reservedCharacters,
+            callback: fn ($reservedCharacter) => !\in_array(needle: $reservedCharacter, haystack: $excludeCharacters, strict: true),
+            mode: \ARRAY_FILTER_USE_KEY
         );
     }
 }

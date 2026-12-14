@@ -31,10 +31,10 @@ class IndexationProcessorTest extends TestCase
         $indexer->expects(self::once())->method('index')->with($class, $id);
         $indexer->expects(self::once())->method('finishBulk');
 
-        $processor = new IndexationProcessor($indexer, $this->createStub(LoggerInterface::class));
+        $processor = new IndexationProcessor(indexer: $indexer, logger: $this->createStub(LoggerInterface::class));
 
         self::assertTrue(
-            $processor->process(new Message(json_encode(compact('class', 'id'), \JSON_THROW_ON_ERROR)), [])
+            $processor->process(message: new Message(body: json_encode(value: compact('class', 'id'), flags: \JSON_THROW_ON_ERROR)), options: [])
         );
     }
 

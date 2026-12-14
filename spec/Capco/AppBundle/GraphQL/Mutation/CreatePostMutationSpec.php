@@ -80,24 +80,24 @@ class CreatePostMutationSpec extends ObjectBehavior
     ) {
         $rawInput['input'] = $this->data;
 
-        $this->getMockedGraphQLArgumentFormatted($input, $rawInput, $this->data);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input, rawInput: $rawInput, values: $this->data);
 
         $viewer->isAdmin()->willReturn(true);
         $viewer->isOnlyProjectAdmin()->willReturn(false);
 
         $input->getArrayCopy()->willReturn($this->data);
-        $input->offsetGet('authors')->willReturn(['VXNlcjp1c2VyVGhlbw==']);
+        $input->offsetGet(offset: 'authors')->willReturn(['VXNlcjp1c2VyVGhlbw==']);
         $settableOwnerResolver
-            ->__invoke(null, $viewer)
+            ->__invoke(ownerId: null, viewer: $viewer)
             ->shouldBeCalled()
             ->willReturn($viewer)
         ;
 
         $postAuthorFactory
             ->findOrCreatePostAuthors(
-                Argument::type(Post::class),
-                ['VXNlcjp1c2VyVGhlbw=='],
-                $viewer
+                post: Argument::type(type: Post::class),
+                authorsId: ['VXNlcjp1c2VyVGhlbw=='],
+                viewer: $viewer
             )
             ->shouldBeCalledOnce()
             ->willReturn(['postAuthorId'])
@@ -106,12 +106,12 @@ class CreatePostMutationSpec extends ObjectBehavior
         $data = $this->data;
         $data['authors'] = ['postAuthorId'];
 
-        $formFactory->create(PostType::class, Argument::type(Post::class))->willReturn($form);
-        $form->submit($data, false)->shouldBeCalled();
+        $formFactory->create(type: PostType::class, data: Argument::type(type: Post::class))->willReturn($form);
+        $form->submit(submittedData: $data, clearMissing: false)->shouldBeCalled();
 
         $form->isValid()->willReturn(true);
 
-        $em->persist(Argument::type(Post::class))->shouldBeCalled();
+        $em->persist(Argument::type(type: Post::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
         $payload = $this->__invoke($input, $viewer);
@@ -134,24 +134,24 @@ class CreatePostMutationSpec extends ObjectBehavior
     ) {
         $rawInput['input'] = $this->data;
 
-        $this->getMockedGraphQLArgumentFormatted($input, $rawInput, $this->data);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input, rawInput: $rawInput, values: $this->data);
 
         $viewer->isAdmin()->willReturn(true);
         $viewer->isOnlyProjectAdmin()->willReturn(false);
 
         $input->getArrayCopy()->willReturn($this->data);
-        $input->offsetGet('authors')->willReturn(['VXNlcjp1c2VyVGhlbw==']);
+        $input->offsetGet(offset: 'authors')->willReturn(['VXNlcjp1c2VyVGhlbw==']);
         $settableOwnerResolver
-            ->__invoke(null, $viewer)
+            ->__invoke(ownerId: null, viewer: $viewer)
             ->shouldBeCalled()
             ->willReturn($viewer)
         ;
 
         $postAuthorFactory
             ->findOrCreatePostAuthors(
-                Argument::type(Post::class),
-                ['VXNlcjp1c2VyVGhlbw=='],
-                $viewer
+                post: Argument::type(type: Post::class),
+                authorsId: ['VXNlcjp1c2VyVGhlbw=='],
+                viewer: $viewer
             )
             ->shouldBeCalledOnce()
             ->willReturn(['postAuthorId'])
@@ -160,12 +160,12 @@ class CreatePostMutationSpec extends ObjectBehavior
         $data = $this->data;
         $data['authors'] = ['postAuthorId'];
 
-        $formFactory->create(PostType::class, Argument::type(Post::class))->willReturn($form);
-        $form->submit($data, false)->shouldBeCalled();
+        $formFactory->create(type: PostType::class, data: Argument::type(type: Post::class))->willReturn($form);
+        $form->submit(submittedData: $data, clearMissing: false)->shouldBeCalled();
 
         $form->isValid()->willReturn(false);
 
-        $em->persist(Argument::type(Post::class))->shouldNotBeCalled();
+        $em->persist(Argument::type(type: Post::class))->shouldNotBeCalled();
         $em->flush()->shouldNotBeCalled();
 
         $payload = $this->__invoke($input, $viewer);
@@ -185,24 +185,24 @@ class CreatePostMutationSpec extends ObjectBehavior
     ) {
         $rawInput['input'] = $this->data;
 
-        $this->getMockedGraphQLArgumentFormatted($input, $rawInput, $this->data);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input, rawInput: $rawInput, values: $this->data);
 
         $viewer->isAdmin()->willReturn(false);
         $viewer->isOnlyProjectAdmin()->willReturn(true);
 
         $input->getArrayCopy()->willReturn($this->data);
-        $input->offsetGet('authors')->willReturn(['VXNlcjp1c2VyVGhlbw==']);
+        $input->offsetGet(offset: 'authors')->willReturn(['VXNlcjp1c2VyVGhlbw==']);
         $settableOwnerResolver
-            ->__invoke(null, $viewer)
+            ->__invoke(ownerId: null, viewer: $viewer)
             ->shouldBeCalled()
             ->willReturn($viewer)
         ;
 
         $postAuthorFactory
             ->findOrCreatePostAuthors(
-                Argument::type(Post::class),
-                ['VXNlcjp1c2VyVGhlbw=='],
-                $viewer
+                post: Argument::type(type: Post::class),
+                authorsId: ['VXNlcjp1c2VyVGhlbw=='],
+                viewer: $viewer
             )
             ->shouldBeCalledOnce()
             ->willReturn(['postAuthorId'])
@@ -211,12 +211,12 @@ class CreatePostMutationSpec extends ObjectBehavior
         $data = $this->data;
         $data['authors'] = ['postAuthorId'];
 
-        $formFactory->create(PostType::class, Argument::type(Post::class))->willReturn($form);
-        $form->submit($data, false)->shouldBeCalled();
+        $formFactory->create(type: PostType::class, data: Argument::type(type: Post::class))->willReturn($form);
+        $form->submit(submittedData: $data, clearMissing: false)->shouldBeCalled();
 
         $form->isValid()->willReturn(true);
 
-        $em->persist(Argument::type(Post::class))->shouldBeCalled();
+        $em->persist(Argument::type(type: Post::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
         $payload = $this->__invoke($input, $viewer);
@@ -243,7 +243,7 @@ class CreatePostMutationSpec extends ObjectBehavior
 
         $rawInput['input'] = $data;
 
-        $this->getMockedGraphQLArgumentFormatted($input, $rawInput, $data);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input, rawInput: $rawInput, values: $data);
 
         unset($data['authors']);
         $data['owner'] = $organizationId;
@@ -253,17 +253,17 @@ class CreatePostMutationSpec extends ObjectBehavior
             ->willReturn($data)
         ;
         $settableOwnerResolver
-            ->__invoke($data['owner'], $viewer)
+            ->__invoke(ownerId: $data['owner'], viewer: $viewer)
             ->shouldBeCalled()
             ->willReturn($organization)
         ;
         unset($data['owner']);
-        $formFactory->create(PostType::class, Argument::type(Post::class))->willReturn($form);
-        $form->submit($data, false)->shouldBeCalled();
+        $formFactory->create(type: PostType::class, data: Argument::type(type: Post::class))->willReturn($form);
+        $form->submit(submittedData: $data, clearMissing: false)->shouldBeCalled();
 
         $form->isValid()->willReturn(true);
 
-        $em->persist(Argument::type(Post::class))->shouldBeCalled();
+        $em->persist(Argument::type(type: Post::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
         $payload = $this->__invoke($input, $viewer);
@@ -278,7 +278,7 @@ class CreatePostMutationSpec extends ObjectBehavior
     public function it_should_call_voter(AuthorizationCheckerInterface $authorizationChecker)
     {
         $authorizationChecker
-            ->isGranted(PostVoter::CREATE, Argument::type(Post::class))
+            ->isGranted(PostVoter::CREATE, Argument::type(type: Post::class))
             ->shouldBeCalled()
             ->willReturn(true)
         ;

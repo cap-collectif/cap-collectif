@@ -10,8 +10,8 @@ class SectionExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('capco_is_first_section', [SectionRuntime::class, 'isFirstSection']),
-            new TwigFilter('capco_is_last_section', [SectionRuntime::class, 'isLastSection']),
+            new TwigFilter(name: 'capco_is_first_section', callable: [SectionRuntime::class, 'isFirstSection']),
+            new TwigFilter(name: 'capco_is_last_section', callable: [SectionRuntime::class, 'isLastSection']),
         ];
     }
 }

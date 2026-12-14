@@ -27,7 +27,7 @@ class ConsultationController extends CRUDController
         private readonly ConsultationStepRepository $consultationStepRepository,
         private readonly ActionLogger $actionLogger
     ) {
-        parent::__construct($breadcrumbsBuilder, $pool);
+        parent::__construct(breadcrumbsBuilder: $breadcrumbsBuilder, pool: $pool);
     }
 
     public function editAction(Request $request): Response
@@ -38,43 +38,43 @@ class ConsultationController extends CRUDController
         // the key used to lookup the template
         $templateKey = 'edit';
 
-        $id = $request->get($this->admin->getIdParameter());
-        $existingObject = $this->admin->getObject($id);
+        $id = $request->get(key: $this->admin->getIdParameter());
+        $existingObject = $this->admin->getObject(id: $id);
 
         if (!$existingObject) {
-            throw $this->createNotFoundException(sprintf('unable to find the object with id: %s', $id));
+            throw $this->createNotFoundException(message: sprintf('unable to find the object with id: %s', $id));
         }
 
-        $this->checkParentChildAssociation($request, $existingObject);
+        $this->checkParentChildAssociation(request: $request, object: $existingObject);
 
-        $this->admin->checkAccess('edit', $existingObject);
+        $this->admin->checkAccess(action: 'edit', object: $existingObject);
 
-        $preResponse = $this->preEdit($request, $existingObject);
+        $preResponse = $this->preEdit(request: $request, object: $existingObject);
         if (null !== $preResponse) {
             return $preResponse;
         }
 
-        $this->admin->setSubject($existingObject);
-        $objectId = $this->admin->getNormalizedIdentifier($existingObject);
+        $this->admin->setSubject(subject: $existingObject);
+        $objectId = $this->admin->getNormalizedIdentifier(model: $existingObject);
 
         // start changed parts
         /** * @var User $viewer */
         $viewer = $this->getUser();
         $organization = $viewer->getOrganization();
 
-        $consultationSteps = $organization ? $this->consultationStepRepository->findByOrganization($organization) : $this->consultationStepRepository->findAll();
+        $consultationSteps = $organization ? $this->consultationStepRepository->findByOrganization(organization: $organization) : $this->consultationStepRepository->findAll();
 
         /** @var Form $form */
         $form = $this->admin->getForm();
-        $form->add('step', EntityType::class, [
+        $form->add(child: 'step', type: EntityType::class, options: [
             'class' => ConsultationStep::class,
             'choices' => $consultationSteps,
             'required' => false,
         ]);
         // end changed parts
 
-        $form->setData($existingObject);
-        $form->handleRequest($request);
+        $form->setData(modelData: $existingObject);
+        $form->handleRequest(request: $request);
 
         if ($form->isSubmitted()) {
             $isFormValid = $form->isValid();
@@ -82,12 +82,12 @@ class ConsultationController extends CRUDController
             // persist if the form was valid and if in preview mode the preview was approved
             if (
                 $isFormValid
-                && (!$this->isInPreviewMode($request) || $this->isPreviewApproved($request))
+                && (!$this->isInPreviewMode(request: $request) || $this->isPreviewApproved(request: $request))
             ) {
                 $submittedObject = $form->getData();
-                if ($form->has('districts')) {
-                    $submittedDistricts = $form->get('districts')
-                        ? $form->get('districts')->getData()
+                if ($form->has(name: 'districts')) {
+                    $submittedDistricts = $form->get(name: 'districts')
+                        ? $form->get(name: 'districts')->getData()
                         : null;
 
                     if (null !== $submittedDistricts) {
@@ -101,9 +101,9 @@ class ConsultationController extends CRUDController
                         foreach ($submittedDistricts as $district) {
                             $positioner = new ProjectDistrictPositioner();
                             $positioner
-                                ->setDistrict($district)
-                                ->setProject($existingObject)
-                                ->setPosition($position++)
+                                ->setDistrict(district: $district)
+                                ->setProject(project: $existingObject)
+                                ->setPosition(position: $position++)
                             ;
 
                             $positioners[] = $positioner;
@@ -112,7 +112,7 @@ class ConsultationController extends CRUDController
                     }
                 }
 
-                $this->admin->setSubject($submittedObject);
+                $this->admin->setSubject(subject: $submittedObject);
 
                 try {
                     $projectTitle = $existingObject->getStep()?->getProject()?->getTitle();
@@ -137,56 +137,56 @@ class ConsultationController extends CRUDController
                         description: $actionDescription,
                     );
 
-                    $existingObject = $this->admin->update($submittedObject);
+                    $existingObject = $this->admin->update(object: $submittedObject);
 
-                    if ($this->isXmlHttpRequest($request)) {
+                    if ($this->isXmlHttpRequest(request: $request)) {
                         return $this->renderJson(
-                            [
+                            data: [
                                 'result' => 'ok',
                                 'objectId' => $objectId,
                                 'objectName' => $this->escapeHtml(
-                                    $this->admin->toString($existingObject)
+                                    s: $this->admin->toString(object: $existingObject)
                                 ),
                             ],
-                            200,
-                            []
+                            status: 200,
+                            headers: []
                         );
                     }
 
                     $this->addFlash(
-                        'sonata_flash_success',
-                        $this->trans(
-                            'success.edition.flash',
-                            [
+                        type: 'sonata_flash_success',
+                        message: $this->trans(
+                            id: 'success.edition.flash',
+                            parameters: [
                                 'name' => $this->escapeHtml(
-                                    $this->admin->toString($existingObject)
+                                    s: $this->admin->toString(object: $existingObject)
                                 ),
                             ],
-                            'SonataAdminBundle'
+                            domain: 'SonataAdminBundle'
                         )
                     );
 
                     // redirect to edit mode
-                    return $this->redirectTo($request, $existingObject);
+                    return $this->redirectTo(request: $request, object: $existingObject);
                 } catch (ModelManagerException $e) {
-                    $this->handleModelManagerException($e);
+                    $this->handleModelManagerException(exception: $e);
 
                     $isFormValid = false;
                 } catch (LockException) {
                     $this->addFlash(
-                        'sonata_flash_error',
-                        $this->trans(
-                            'flash_lock_error',
-                            [
+                        type: 'sonata_flash_error',
+                        message: $this->trans(
+                            id: 'flash_lock_error',
+                            parameters: [
                                 'name' => $this->escapeHtml(
-                                    $this->admin->toString($existingObject)
+                                    s: $this->admin->toString(object: $existingObject)
                                 ),
                                 'link_start' => '<a href="'
-                                    . $this->admin->generateObjectUrl('edit', $existingObject)
+                                    . $this->admin->generateObjectUrl(name: 'edit', object: $existingObject)
                                     . '">',
                                 'link_end' => '</a>',
                             ],
-                            'SonataAdminBundle'
+                            domain: 'SonataAdminBundle'
                         )
                     );
                 }
@@ -194,21 +194,21 @@ class ConsultationController extends CRUDController
 
             // show an error message if the form failed validation
             if (!$isFormValid) {
-                if (!$this->isXmlHttpRequest($request)) {
+                if (!$this->isXmlHttpRequest(request: $request)) {
                     $this->addFlash(
-                        'sonata_flash_error',
-                        $this->trans(
-                            'error.edition.flash',
-                            [
+                        type: 'sonata_flash_error',
+                        message: $this->trans(
+                            id: 'error.edition.flash',
+                            parameters: [
                                 'name' => $this->escapeHtml(
-                                    $this->admin->toString($existingObject)
+                                    s: $this->admin->toString(object: $existingObject)
                                 ),
                             ],
-                            'SonataAdminBundle'
+                            domain: 'SonataAdminBundle'
                         )
                     );
                 }
-            } elseif ($this->isPreviewRequested($request)) {
+            } elseif ($this->isPreviewRequested(request: $request)) {
                 // enable the preview template if the form was valid and preview was requested
                 $templateKey = 'preview';
                 $this->admin->getShow();
@@ -217,35 +217,35 @@ class ConsultationController extends CRUDController
 
         $formView = $form->createView();
         // set the theme for the current Admin Form
-        $this->setFormTheme($formView, $this->admin->getFormTheme());
+        $this->setFormTheme(formView: $formView, theme: $this->admin->getFormTheme());
 
-        $template = $this->admin->getTemplateRegistry()->getTemplate($templateKey);
+        $template = $this->admin->getTemplateRegistry()->getTemplate(name: $templateKey);
 
         return $this->renderWithExtraParams(
-            $template,
-            [
+            view: $template,
+            parameters: [
                 'action' => 'edit',
                 'form' => $formView,
                 'object' => $existingObject,
                 'objectId' => $objectId,
             ],
-            null
+            response: null
         );
     }
 
     protected function redirectTo(Request $request, object $object): RedirectResponse
     {
-        if (null !== $request->get('btn_update_and_list')) {
-            return new RedirectResponse('/admin-next/forms?formType=CONSULTATION');
+        if (null !== $request->get(key: 'btn_update_and_list')) {
+            return new RedirectResponse(url: '/admin-next/forms?formType=CONSULTATION');
         }
 
-        return parent::redirectTo($request, $object);
+        return parent::redirectTo(request: $request, object: $object);
     }
 
     private function throwIfNoAccess()
     {
         $consultation = $this->admin->getSubject();
-        if (!$this->isGranted(ConsultationVoter::EDIT, $consultation)) {
+        if (!$this->isGranted(attribute: ConsultationVoter::EDIT, subject: $consultation)) {
             throw $this->createAccessDeniedException();
         }
     }

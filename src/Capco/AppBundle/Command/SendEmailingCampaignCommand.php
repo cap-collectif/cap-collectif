@@ -27,24 +27,24 @@ class SendEmailingCampaignCommand extends Command
 
     protected function configure()
     {
-        $this->setName('capco:send-emailing-campaign')
+        $this->setName(name: 'capco:send-emailing-campaign')
             ->addOption(
-                'time',
-                null,
-                InputOption::VALUE_OPTIONAL,
-                '/!\ Should be used for CI only /!\ .The relative time you want to send email.',
-                'now'
+                name: 'time',
+                shortcut: null,
+                mode: InputOption::VALUE_OPTIONAL,
+                description: '/!\ Should be used for CI only /!\ .The relative time you want to send email.',
+                default: 'now'
             )
-            ->addOption('campaignId', null, InputOption::VALUE_OPTIONAL, 'Send a single campaign by giving an id')
-            ->setDescription('Send all emailing campaigns planned with past date or send a single one by giving an id')
+            ->addOption(name: 'campaignId', shortcut: null, mode: InputOption::VALUE_OPTIONAL, description: 'Send a single campaign by giving an id')
+            ->setDescription(description: 'Send all emailing campaigns planned with past date or send a single one by giving an id')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        $campaignId = $input->getOption('campaignId');
+        $campaignId = $input->getOption(name: 'campaignId');
         if ($campaignId) {
-            $this->sendSingleCampaign($campaignId, $output);
+            $this->sendSingleCampaign(emailingCampaignId: $campaignId, output: $output);
 
             return 0;
         }
@@ -53,68 +53,68 @@ class SendEmailingCampaignCommand extends Command
             // Planned campaigns are retrieved from DB one by one to avoid concurrency when this command
             // is running multiple times in parallel (cronjob is planned every 5 min but timeout is 15 min
             // for campaigns with many users).
-            $emailingCampaigns = $this->getEmailingCampaignsToBeSend($input);
+            $emailingCampaigns = $this->getEmailingCampaignsToBeSend(input: $input);
 
-            if (\count($emailingCampaigns) > 0) {
-                $this->send($emailingCampaigns[0], $output);
+            if (\count(value: $emailingCampaigns) > 0) {
+                $this->send(emailingCampaign: $emailingCampaigns[0], output: $output);
             }
-        } while (\count($emailingCampaigns) > 1);
+        } while (\count(value: $emailingCampaigns) > 1);
 
         return 0;
     }
 
     private function sendSingleCampaign(string $emailingCampaignId, OutputInterface $output)
     {
-        $emailingCampaign = $this->emailingCampaignRepository->find($emailingCampaignId);
+        $emailingCampaign = $this->emailingCampaignRepository->find(id: $emailingCampaignId);
 
         if (!$emailingCampaign) {
-            throw new \Exception("EmailingCampaign with id : {$emailingCampaignId} not found");
+            throw new \Exception(message: "EmailingCampaign with id : {$emailingCampaignId} not found");
         }
 
-        $this->send($emailingCampaign, $output);
+        $this->send(emailingCampaign: $emailingCampaign, output: $output);
     }
 
     private function getEmailingCampaignsToBeSend(InputInterface $input): array
     {
-        $dateTime = new \DateTime($input->getOption('time'));
+        $dateTime = new \DateTime(datetime: $input->getOption(name: 'time'));
 
-        return $this->repository->findPlannedOrSending($dateTime);
+        return $this->repository->findPlannedOrSending(sendAt: $dateTime);
     }
 
     private function send(EmailingCampaign $emailingCampaign, OutputInterface $output): void
     {
-        $emailingCampaign->setStatus(EmailingCampaignStatus::SENDING);
-        $this->persistAndFlush($emailingCampaign);
-        $this->logBefore($output, $emailingCampaign);
+        $emailingCampaign->setStatus(status: EmailingCampaignStatus::SENDING);
+        $this->persistAndFlush(emailingCampaign: $emailingCampaign);
+        $this->logBefore(output: $output, emailingCampaign: $emailingCampaign);
 
         try {
-            $count = $this->sender->send($emailingCampaign);
-            $this->persistAndFlush($emailingCampaign);
-            $this->logAfter($output, $count);
+            $count = $this->sender->send(emailingCampaign: $emailingCampaign);
+            $this->persistAndFlush(emailingCampaign: $emailingCampaign);
+            $this->logAfter(output: $output, count: $count);
         } catch (\Exception $exception) {
-            $this->logFail($output, $exception);
+            $this->logFail(output: $output, exception: $exception);
         }
     }
 
     private function logBefore(OutputInterface $output, EmailingCampaign $emailingCampaign): void
     {
         $output->writeln(
-            '<info>Sending EmailingCampaign ' . $emailingCampaign->getName() . '</info>'
+            messages: '<info>Sending EmailingCampaign ' . $emailingCampaign->getName() . '</info>'
         );
-        $this->omarDjinn->sendBefore($emailingCampaign);
+        $this->omarDjinn->sendBefore(emailingCampaign: $emailingCampaign);
     }
 
     private function logAfter(OutputInterface $output, int $count): void
     {
-        $output->writeln("<info>Sent to {$count} recipients</info>");
-        $this->omarDjinn->sendAfter($count);
+        $output->writeln(messages: "<info>Sent to {$count} recipients</info>");
+        $this->omarDjinn->sendAfter(count: $count);
     }
 
     private function logFail(OutputInterface $output, \Exception $exception): void
     {
         $errorMessage = $exception->getMessage();
-        $output->writeln('<error>' . $errorMessage . '</error>');
-        $this->omarDjinn->sendFail($errorMessage);
+        $output->writeln(messages: '<error>' . $errorMessage . '</error>');
+        $this->omarDjinn->sendFail(errorMessage: $errorMessage);
     }
 
     private function persistAndFlush(EmailingCampaign $emailingCampaign): void

@@ -12,14 +12,14 @@ class SimpleQuestionType extends AbstractQuestionType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        parent::buildForm($builder, $options);
-        $builder->add('isRangeBetween', CheckboxType::class, ['required' => false]);
-        $builder->add('rangeMin', NumberType::class, ['required' => false]);
-        $builder->add('rangeMax', NumberType::class, ['required' => false]);
+        parent::buildForm(builder: $builder, options: $options);
+        $builder->add(child: 'isRangeBetween', type: CheckboxType::class, options: ['required' => false]);
+        $builder->add(child: 'rangeMin', type: NumberType::class, options: ['required' => false]);
+        $builder->add(child: 'rangeMax', type: NumberType::class, options: ['required' => false]);
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults(['csrf_protection' => false, 'data_class' => SimpleQuestion::class]);
+        $resolver->setDefaults(defaults: ['csrf_protection' => false, 'data_class' => SimpleQuestion::class]);
     }
 }

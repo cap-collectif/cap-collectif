@@ -20,28 +20,28 @@ class UpdateRegistrationFormCommunicationMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
 
         $registrationForm = $this->registrationFormRepository->findCurrent();
         if (!$registrationForm) {
-            throw new UserError('No registration form');
+            throw new UserError(message: 'No registration form');
         }
 
         if (isset($arguments['topTextDisplayed'])) {
-            $registrationForm->setTopTextDisplayed($arguments['topTextDisplayed']);
+            $registrationForm->setTopTextDisplayed(topTextDisplayed: $arguments['topTextDisplayed']);
         }
         if (isset($arguments['bottomTextDisplayed'])) {
-            $registrationForm->setBottomTextDisplayed($arguments['bottomTextDisplayed']);
+            $registrationForm->setBottomTextDisplayed(bottomTextDisplayed: $arguments['bottomTextDisplayed']);
         }
 
-        $registrationForm->setTopTextUsingJoditWysiwyg($arguments['topTextUsingJoditWysiwyg'] ?? false);
-        $registrationForm->setBottomTextUsingJoditWysiwyg($arguments['bottomTextUsingJoditWysiwyg'] ?? false);
+        $registrationForm->setTopTextUsingJoditWysiwyg(topTextUsingJoditWysiwyg: $arguments['topTextUsingJoditWysiwyg'] ?? false);
+        $registrationForm->setBottomTextUsingJoditWysiwyg(bottomTextUsingJoditWysiwyg: $arguments['bottomTextUsingJoditWysiwyg'] ?? false);
 
         if (isset($arguments['translations'])) {
             foreach ($arguments['translations'] as $translation) {
                 $registrationForm
-                    ->translate($translation['locale'], false)
+                    ->translate(locale: $translation['locale'], fallbackToDefault: false)
                     ->setTopText($translation['topText'] ?? '')
                     ->setBottomText($translation['bottomText'] ?? '')
                 ;
@@ -51,6 +51,6 @@ class UpdateRegistrationFormCommunicationMutation implements MutationInterface
 
         $this->em->flush();
 
-        return compact('registrationForm');
+        return compact(var_name: 'registrationForm');
     }
 }

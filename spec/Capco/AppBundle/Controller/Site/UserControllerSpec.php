@@ -58,10 +58,10 @@ class UserControllerSpec extends ObjectBehavior
         Organization $organization
     ) {
         $fakeEmail = 'toto@gmail.com';
-        $expectedResponse = new RedirectResponse('/admin-next/projects');
+        $expectedResponse = new RedirectResponse(url: '/admin-next/projects');
 
         $request
-            ->get('token')
+            ->get(key: 'token')
             ->willReturn('fakeToken')
         ;
 
@@ -76,12 +76,12 @@ class UserControllerSpec extends ObjectBehavior
         ;
 
         $userRepository
-            ->findOneByEmail($fakeEmail)
+            ->findOneByEmail(email: $fakeEmail)
             ->willReturn($user)
         ;
 
         $userInviteRepository
-            ->findOneByToken('fakeToken')
+            ->findOneByToken(token: 'fakeToken')
             ->willReturn($userInvite)
         ;
 

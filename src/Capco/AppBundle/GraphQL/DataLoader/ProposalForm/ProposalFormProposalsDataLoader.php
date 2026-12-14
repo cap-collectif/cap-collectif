@@ -43,16 +43,16 @@ class ProposalFormProposalsDataLoader extends BatchDataLoader
         private readonly ParticipantHelper $participantHelper
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -64,12 +64,18 @@ class ProposalFormProposalsDataLoader extends BatchDataLoader
     public function all(array $keys)
     {
         if ($this->debug && $this->enableCache) {
+            $mappedKeys = [];
+
+            foreach ($keys as $index => $key2) {
+                $mappedKeys[$index] = $this->serializeKey(key: $key2);
+            }
+
             $this->logger->info(
-                __METHOD__
+                message: __METHOD__
                     . 'called for keys : '
                     . var_export(
-                        array_map(fn ($key) => $this->serializeKey($key), $keys),
-                        true
+                        value: $mappedKeys,
+                        return: true
                     )
             );
         }
@@ -78,10 +84,10 @@ class ProposalFormProposalsDataLoader extends BatchDataLoader
 
         foreach ($keys as $key) {
             $connections[] = $this->resolve(
-                $key['form'],
-                $key['args'],
-                $key['viewer'] ?? null,
-                $key['request']
+                form: $key['form'],
+                args: $key['args'],
+                viewer: $key['viewer'] ?? null,
+                request: $key['request']
             );
         }
 
@@ -117,7 +123,7 @@ class ProposalFormProposalsDataLoader extends BatchDataLoader
 
             if (!$viewer instanceof User && $proposalForm->getStep()?->isPrivate()) {
                 $cacheKey['participantId'] = $this
-                    ->getParticipant($args->offsetGet('participantToken'))
+                    ->getParticipant(participantToken: $args->offsetGet('participantToken'))
                     ?->getId()
                 ;
             }
@@ -154,26 +160,26 @@ class ProposalFormProposalsDataLoader extends BatchDataLoader
             $filters['analysts'],
             $participantToken,
         ] = [
-            $args->offsetGet('term'),
-            $args->offsetGet('includeUnpublished'),
-            $args->offsetGet('author'),
-            $args->offsetGet('affiliations'),
-            $args->offsetGet('orderBy'),
-            $args->offsetGet('step'),
-            $args->offsetGet('state'),
-            $args->offsetGet('district'),
-            $args->offsetGet('theme'),
-            $args->offsetGet('userType'),
-            $args->offsetGet('category'),
-            $args->offsetGet('status'),
-            $args->offsetGet('progressStatus'),
-            $args->offsetGet('trashedStatus'),
-            $args->offsetGet('includeDraft'),
-            $args->offsetGet('excludeViewerVotes'),
-            $args->offsetGet('analysts'),
-            $args->offsetGet('participantToken'),
+            $args->offsetGet(offset: 'term'),
+            $args->offsetGet(offset: 'includeUnpublished'),
+            $args->offsetGet(offset: 'author'),
+            $args->offsetGet(offset: 'affiliations'),
+            $args->offsetGet(offset: 'orderBy'),
+            $args->offsetGet(offset: 'step'),
+            $args->offsetGet(offset: 'state'),
+            $args->offsetGet(offset: 'district'),
+            $args->offsetGet(offset: 'theme'),
+            $args->offsetGet(offset: 'userType'),
+            $args->offsetGet(offset: 'category'),
+            $args->offsetGet(offset: 'status'),
+            $args->offsetGet(offset: 'progressStatus'),
+            $args->offsetGet(offset: 'trashedStatus'),
+            $args->offsetGet(offset: 'includeDraft'),
+            $args->offsetGet(offset: 'excludeViewerVotes'),
+            $args->offsetGet(offset: 'analysts'),
+            $args->offsetGet(offset: 'participantToken'),
         ];
-        $emptyConnection = ConnectionBuilder::empty(['fusionCount' => 0]);
+        $emptyConnection = ConnectionBuilder::empty(extraFields: ['fusionCount' => 0]);
         if (!$form->getStep()) {
             return $emptyConnection;
         }
@@ -196,41 +202,41 @@ class ProposalFormProposalsDataLoader extends BatchDataLoader
          */
         if (!$isExporting && $form->getStep()->isPrivate()) {
             if (!$viewer instanceof User) {
-                $participant = $this->getParticipant($participantToken);
+                $participant = $this->getParticipant(participantToken: $participantToken);
 
                 if (!$participant) {
                     return $emptyConnection;
                 }
 
-                $paginator = new Paginator(function (int $offset, int $limit) use (
+                $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
                     $form,
                     $direction,
                     $field,
                     $participant,
                     &$totalCount
                 ) {
-                    $totalCount = $this->proposalRepo->countProposalsByFormAndParticipant($form, $participant);
+                    $totalCount = $this->proposalRepo->countProposalsByFormAndParticipant(form: $form, participant: $participant);
 
                     return $this->proposalRepo
                         ->getProposalsByFormAndParticipant(
-                            $form,
-                            $participant,
-                            $offset,
-                            $limit,
-                            $field,
-                            $direction
+                            form: $form,
+                            participant: $participant,
+                            first: $offset,
+                            offset: $limit,
+                            field: $field,
+                            direction: $direction
                         )
                         ->getIterator()
                         ->getArrayCopy()
                     ;
                 });
 
-                $connection = $paginator->auto($args, $totalCount);
+                $connection = $paginator->auto(args: $args, total: $totalCount);
                 if (!$connection instanceof ConnectionInterface) {
-                    throw new \RuntimeException('Expected participant proposals pagination to return a connection.');
+                    throw new \RuntimeException(message: 'Expected participant proposals pagination to return a connection.');
                 }
-                $connection->setTotalCount($totalCount);
-                $connection->{'fusionCount'} = $this->getFusionsCount($form);
+                $connection->setTotalCount(totalCount: $totalCount);
+                $connection->{'fusionCount'} = $this->getFusionsCount(form: $form);
 
                 return $connection;
             }
@@ -239,8 +245,8 @@ class ProposalFormProposalsDataLoader extends BatchDataLoader
                 if (!$viewer->isAdmin()) {
                     return $emptyConnection;
                 }
-                $filters['author'] = $args->offsetGet('author');
-            } elseif (!$viewer->isAdmin() && (!$organization || !$viewer->isMemberOfOrganization($organization))) {
+                $filters['author'] = $args->offsetGet(offset: 'author');
+            } elseif (!$viewer->isAdmin() && (!$organization || !$viewer->isMemberOfOrganization(organization: $organization))) {
                 $filters['restrictedViewerId'] = $viewer->getId();
             }
         } elseif ($author) {
@@ -248,10 +254,10 @@ class ProposalFormProposalsDataLoader extends BatchDataLoader
         }
 
         if ($affiliations) {
-            if (\in_array(ProposalAffiliations::OWNER, $affiliations, true)) {
+            if (\in_array(needle: ProposalAffiliations::OWNER, haystack: $affiliations, strict: true)) {
                 $filters['author'] = $viewer->getId();
-            } elseif (\in_array(ProposalAffiliations::EVALUER, $affiliations, true)) {
-                $paginator = new Paginator(function (int $offset, int $limit) use (
+            } elseif (\in_array(needle: ProposalAffiliations::EVALUER, haystack: $affiliations, strict: true)) {
+                $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
                     $form,
                     $direction,
                     $field,
@@ -260,34 +266,38 @@ class ProposalFormProposalsDataLoader extends BatchDataLoader
                 ) {
                     $totalCount
                         = $viewer instanceof User
-                            ? $this->proposalRepo->countProposalsByFormAndEvaluer($form, $viewer)
+                            ? $this->proposalRepo->countProposalsByFormAndEvaluer(form: $form, user: $viewer)
                             : $totalCount;
 
                     return $this->proposalRepo
                         ->getProposalsByFormAndEvaluer(
-                            $form,
-                            $viewer,
-                            $offset,
-                            $limit,
-                            $field,
-                            $direction
+                            form: $form,
+                            user: $viewer,
+                            first: $offset,
+                            offset: $limit,
+                            field: $field,
+                            direction: $direction
                         )
                         ->getIterator()
                         ->getArrayCopy()
                     ;
                 });
 
-                $connection = $paginator->auto($args, $totalCount);
-                $connection->setTotalCount($totalCount);
-                $connection->{'fusionCount'} = $this->getFusionsCount($form);
+                $connection = $paginator->auto(args: $args, total: $totalCount);
+                $connection->setTotalCount(totalCount: $totalCount);
+                $connection->{'fusionCount'} = $this->getFusionsCount(form: $form);
 
                 return $connection;
             }
         }
 
-        $orders = array_map(fn ($order) => ProposalSearch::findOrderFromFieldAndDirection($order['field'], $order['direction']), $ordersBy);
+        $orders = [];
 
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        foreach ($ordersBy as $key => $order) {
+            $orders[$key] = ProposalSearch::findOrderFromFieldAndDirection(field: $order['field'], direction: $order['direction']);
+        }
+
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $form,
             $orders,
             $viewer,
@@ -297,20 +307,20 @@ class ProposalFormProposalsDataLoader extends BatchDataLoader
         ) {
             $filters['proposalForm'] = $form->getId();
             $filters['collectStep'] = $form->getStep()->getId();
-            $seed = Search::generateSeed($request, $viewer);
+            $seed = Search::generateSeed(requestStack: $request, viewer: $viewer);
 
             return $this->proposalSearch->searchProposals(
-                $limit,
-                $filters,
-                $seed,
-                $cursor,
-                $term,
-                $orders
+                limit: $limit,
+                providedFilters: $filters,
+                seed: $seed,
+                cursor: $cursor,
+                term: $term,
+                orders: $orders
             );
         });
 
-        $connection = $paginator->auto($args);
-        $connection->{'fusionCount'} = $this->getFusionsCount($form);
+        $connection = $paginator->auto(args: $args);
+        $connection->{'fusionCount'} = $this->getFusionsCount(form: $form);
 
         return $connection;
     }
@@ -322,7 +332,7 @@ class ProposalFormProposalsDataLoader extends BatchDataLoader
         }
 
         try {
-            return $this->participantHelper->getParticipantByToken($participantToken);
+            return $this->participantHelper->getParticipantByToken(token: $participantToken);
         } catch (ParticipantNotFoundException) {
             return null;
         }
@@ -331,16 +341,16 @@ class ProposalFormProposalsDataLoader extends BatchDataLoader
     private function getFusionsCount(ProposalForm $form): int
     {
         if (!$this->enableCache) {
-            return $this->proposalRepo->countFusionsByProposalForm($form);
+            return $this->proposalRepo->countFusionsByProposalForm(form: $form);
         }
 
         $cacheItem = $this->cache->getItem(
-            'ProposalFormProposalsDataLoader-getFusionsCount-' . $form->getId()
+            key: 'ProposalFormProposalsDataLoader-getFusionsCount-' . $form->getId()
         );
         if (!$cacheItem->isHit()) {
-            $value = $this->proposalRepo->countFusionsByProposalForm($form);
-            $cacheItem->set($value)->expiresAfter(self::CACHE_TIME_FUSION_COUNT);
-            $this->cache->save($cacheItem);
+            $value = $this->proposalRepo->countFusionsByProposalForm(form: $form);
+            $cacheItem->set(value: $value)->expiresAfter(time: self::CACHE_TIME_FUSION_COUNT);
+            $this->cache->save(item: $cacheItem);
         }
 
         return $cacheItem->get();

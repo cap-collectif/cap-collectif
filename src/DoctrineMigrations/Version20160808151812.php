@@ -14,12 +14,12 @@ class Version20160808151812 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE proposal_form CHANGE updated_at updated_at DATETIME DEFAULT NULL'
+            sql: 'ALTER TABLE proposal_form CHANGE updated_at updated_at DATETIME DEFAULT NULL'
         );
     }
 
@@ -27,10 +27,10 @@ class Version20160808151812 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE proposal_form CHANGE updated_at updated_at DATETIME NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE proposal_form CHANGE updated_at updated_at DATETIME NOT NULL');
     }
 }

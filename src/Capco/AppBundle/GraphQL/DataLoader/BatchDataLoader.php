@@ -30,30 +30,30 @@ abstract class BatchDataLoader extends DataLoader
         private readonly Stopwatch $stopwatch,
         protected bool $enableCache
     ) {
-        $options = new Option([
+        $options = new Option(params: [
             'cacheKeyFn' => function ($key) {
-                $serializedKey = $this->serializeKey($key);
+                $serializedKey = $this->serializeKey(key: $key);
 
                 return str_replace(
-                    ':',
-                    '',
-                    $this->cachePrefix
+                    search: ':',
+                    replace: '',
+                    subject: $this->cachePrefix
                     . '-['
-                    . (\is_string($serializedKey)
+                    . (\is_string(value: $serializedKey)
                         ? $serializedKey
-                        : base64_encode(var_export($this->serializeKey($key), true)))
+                        : base64_encode(string: var_export(value: $this->serializeKey(key: $key), return: true)))
                     . ']-'
                 );
             },
         ]);
         parent::__construct(
-            function ($ids) use ($batchFunction) {
-                $this->collector->addBatchFunction($ids, $batchFunction);
+            batchLoadFn: function ($ids) use ($batchFunction) {
+                $this->collector->addBatchFunction(arguments: $ids, function: $batchFunction);
 
                 return $batchFunction($ids);
             },
-            $promiseFactory,
-            $options
+            promiseFactory: $promiseFactory,
+            options: $options
         );
     }
 
@@ -65,7 +65,7 @@ abstract class BatchDataLoader extends DataLoader
     public function invalidateAll(): void
     {
         if ($this->cache instanceof TagAwareAdapterInterface) {
-            $this->cache->invalidateTags([$this->cachePrefix]);
+            $this->cache->invalidateTags(tags: [$this->cachePrefix]);
         }
     }
 
@@ -89,60 +89,60 @@ abstract class BatchDataLoader extends DataLoader
         $result = null;
 
         if ($this->enableCache) {
-            $cacheKey = $this->getCacheKeyFromKey($key);
+            $cacheKey = $this->getCacheKeyFromKey(key: $key);
             $this->collector->incrementCacheRead();
-            $cacheItem = $this->cache->getItem($cacheKey);
+            $cacheItem = $this->cache->getItem(key: $cacheKey);
         }
 
         if ($this->debug) {
-            $this->stopwatch->start(self::DATALOADER_PROFILING_EVENT_NAME . $this->cachePrefix);
+            $this->stopwatch->start(name: self::DATALOADER_PROFILING_EVENT_NAME . $this->cachePrefix);
         }
 
         if (!$this->enableCache || !$cacheItem->isHit()) {
             if ($this->debug && $this->enableCache) {
                 $this->logger->info(
-                    static::class
+                    message: static::class
                     . ' Cache MISS for: '
-                    . var_export($this->serializeKey($key), true)
+                    . var_export(value: $this->serializeKey(key: $key), return: true)
                 );
             }
-            $promise = parent::load($key);
+            $promise = parent::load(key: $key);
             if ($promise instanceof Promise) {
-                $promise->then(function ($value) use ($key, &$result, $cacheItem) {
-                    $this->prime($key, $value);
-                    $parts = explode('\\', static::class);
-                    $subtype = array_pop($parts);
+                $promise->then(onFulfilled: function ($value) use ($key, &$result, $cacheItem) {
+                    $this->prime(key: $key, value: $value);
+                    $parts = explode(separator: '\\', string: static::class);
+                    $subtype = array_pop(array: $parts);
                     $duration = $this->stopwatch
-                        ->stop(self::DATALOADER_PROFILING_EVENT_NAME . $this->cachePrefix)
+                        ->stop(name: self::DATALOADER_PROFILING_EVENT_NAME . $this->cachePrefix)
                         ->getDuration()
                     ;
 
                     if ($this->debug) {
                         $this->collector->addCacheMiss(
-                            $this->serializeKey($key),
-                            $subtype,
-                            $duration,
-                            $value
+                            key: $this->serializeKey(key: $key),
+                            subtype: $subtype,
+                            duration: $duration,
+                            value: $value
                         );
                     }
 
                     if ($this->enableCache) {
                         $cacheItem
-                            ->set($this->normalizeValue($value))
-                            ->expiresAfter($this->cacheTtl)
+                            ->set(value: $this->normalizeValue(value: $value))
+                            ->expiresAfter(time: $this->cacheTtl)
                         ;
                         if ($this->cache instanceof TagAwareAdapterInterface) {
                             $cacheItem->tag(
-                                array_merge($this->getCacheTag($key), [$this->cachePrefix])
+                                tags: array_merge($this->getCacheTag(key: $key), [$this->cachePrefix])
                             );
                         }
-                        $this->cache->save($cacheItem);
+                        $this->cache->save(item: $cacheItem);
                     } else {
                         $result = $value;
                     }
 
                     if ($this->debug && $this->enableCache) {
-                        $this->logger->info('Saved key into cache with value : ');
+                        $this->logger->info(message: 'Saved key into cache with value : ');
                     }
                 });
             }
@@ -151,20 +151,20 @@ abstract class BatchDataLoader extends DataLoader
         }
 
         if ($this->enableCache) {
-            $value = $this->denormalizeValue($cacheItem->get());
+            $value = $this->denormalizeValue(value: $cacheItem->get());
             if ($this->debug) {
-                $parts = explode('\\', static::class);
-                $subtype = array_pop($parts);
+                $parts = explode(separator: '\\', string: static::class);
+                $subtype = array_pop(array: $parts);
                 $duration = $this->stopwatch
-                    ->stop(self::DATALOADER_PROFILING_EVENT_NAME . $this->cachePrefix)
+                    ->stop(name: self::DATALOADER_PROFILING_EVENT_NAME . $this->cachePrefix)
                     ->getDuration()
                 ;
                 $this->collector->addCacheHit(
-                    $this->serializeKey($key),
-                    $subtype,
-                    $duration,
-                    $value,
-                    $cacheItem->getKey()
+                    key: $this->serializeKey(key: $key),
+                    subtype: $subtype,
+                    duration: $duration,
+                    value: $value,
+                    cacheKey: $cacheItem->getKey()
                 );
             }
 

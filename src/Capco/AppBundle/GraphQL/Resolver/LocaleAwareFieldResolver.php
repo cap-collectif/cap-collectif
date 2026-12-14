@@ -24,23 +24,23 @@ class LocaleAwareFieldResolver
     {
         $fieldName = $info->fieldName;
 
-        if (\is_array($parentValue) && \array_key_exists($fieldName, $parentValue)) {
+        if (\is_array(value: $parentValue) && \array_key_exists(key: $fieldName, array: $parentValue)) {
             $value = $parentValue[$fieldName];
 
             return $value instanceof \Closure ? $value($parentValue, $args, $context, $info) : $value;
         }
 
-        if (!\is_object($parentValue)) {
+        if (!\is_object(value: $parentValue)) {
             return null;
         }
 
-        $method = $this->resolveMethod($parentValue, $fieldName);
+        $method = $this->resolveMethod(object: $parentValue, fieldName: $fieldName);
         if (null !== $method) {
             if (
                 $parentValue instanceof TranslatableInterface
-                && $this->methodSupportsLocaleArgument($parentValue, $method)
+                && $this->methodSupportsLocaleArgument(object: $parentValue, method: $method)
             ) {
-                $locale = $this->graphqlLocaleResolver->resolve($args);
+                $locale = $this->graphqlLocaleResolver->resolve(args: $args);
 
                 return $parentValue->{$method}($locale);
             }
@@ -48,16 +48,16 @@ class LocaleAwareFieldResolver
             return $parentValue->{$method}();
         }
 
-        $objectProperties = get_object_vars($parentValue);
+        $objectProperties = get_object_vars(object: $parentValue);
 
-        return \array_key_exists($fieldName, $objectProperties) ? $objectProperties[$fieldName] : null;
+        return \array_key_exists(key: $fieldName, array: $objectProperties) ? $objectProperties[$fieldName] : null;
     }
 
     private function resolveMethod(object $object, string $fieldName): ?string
     {
         foreach (self::PREFIXES as $prefix) {
-            $method = $prefix . str_replace('_', '', $fieldName);
-            if (\is_callable([$object, $method])) {
+            $method = $prefix . str_replace(search: '_', replace: '', subject: $fieldName);
+            if (\is_callable(value: [$object, $method])) {
                 return $method;
             }
         }

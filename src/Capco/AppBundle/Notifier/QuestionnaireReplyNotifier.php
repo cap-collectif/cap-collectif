@@ -42,12 +42,12 @@ class QuestionnaireReplyNotifier extends BaseNotifier
         private readonly QuestionnaireRepository $questionnaireRepository
     ) {
         $this->defaultLocale = $localeResolver->getDefaultLocaleCodeForRequest();
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function onCreate(Reply $reply): void
     {
-        if (!$this->isValidReply($reply)) {
+        if (!$this->isValidReply(reply: $reply)) {
             return;
         }
 
@@ -57,7 +57,7 @@ class QuestionnaireReplyNotifier extends BaseNotifier
         /** @var QuestionnaireStep $questionnaireStep */
         $questionnaireStep = $questionnaire->getStep();
         if (!$reply->getPublishedAt()) {
-            $this->logger->error(__METHOD__ . ' bad reply', [
+            $this->logger->error(message: __METHOD__ . ' bad reply', context: [
                 'cause' => sprintf('Reply %s dont have published date', $reply->getId()),
             ]);
 
@@ -68,34 +68,34 @@ class QuestionnaireReplyNotifier extends BaseNotifier
 
         $userUrl = !$isAnonReply
             ? $this->router->generate(
-                'capco_user_profile_show_all',
-                ['slug' => $reply->getAuthor()->getSlug(), '_locale' => $this->defaultLocale],
-                RouterInterface::ABSOLUTE_URL
+                name: 'capco_user_profile_show_all',
+                parameters: ['slug' => $reply->getAuthor()->getSlug(), '_locale' => $this->defaultLocale],
+                referenceType: RouterInterface::ABSOLUTE_URL
             )
             : null;
 
         $configUrl = $this->router->generate(
-            'admin_capco_app_questionnaire_edit',
-            ['id' => $questionnaire->getId(), '_locale' => $this->defaultLocale],
-            RouterInterface::ABSOLUTE_URL
+            name: 'admin_capco_app_questionnaire_edit',
+            parameters: ['id' => $questionnaire->getId(), '_locale' => $this->defaultLocale],
+            referenceType: RouterInterface::ABSOLUTE_URL
         );
         $replyUrl = $this->router->generate(
-            'app_project_show_questionnaire_reply',
-            [
+            name: 'app_project_show_questionnaire_reply',
+            parameters: [
                 'projectSlug' => $questionnaireStep->getProject()->getSlug(),
                 'stepSlug' => $questionnaireStep->getSlug(),
-                'replyId' => GlobalId::toGlobalId('Reply', $reply->getId()),
+                'replyId' => GlobalId::toGlobalId(type: 'Reply', id: $reply->getId()),
             ],
-            RouterInterface::ABSOLUTE_URL
+            referenceType: RouterInterface::ABSOLUTE_URL
         );
 
         $params = [
             'date' => $this->getLongDate(
-                $reply->getPublishedAt(),
-                $this->defaultLocale,
-                $this->siteParams->getValue('global.timezone')
+                dateTime: $reply->getPublishedAt(),
+                locale: $this->defaultLocale,
+                timezone: $this->siteParams->getValue(key: 'global.timezone')
             ),
-            'time' => $this->getTime($reply->getPublishedAt()),
+            'time' => $this->getTime(dateTime: $reply->getPublishedAt()),
             'userURL' => $userUrl,
             'configURL' => $configUrl,
         ];
@@ -106,44 +106,44 @@ class QuestionnaireReplyNotifier extends BaseNotifier
                 : QuestionnaireReplyCreateAdminMessage::class;
 
             $this->mailer->createAndSendMessage(
-                $messageType,
-                $reply,
-                $params,
-                null,
-                $this->getRecipientEmail($questionnaire)
+                type: $messageType,
+                element: $reply,
+                params: $params,
+                recipient: null,
+                recipientEmail: $this->getRecipientEmail(questionnaire: $questionnaire)
             );
         }
 
         if ($isAnonReply) {
-            $this->confirmAnonymousEmail($reply);
+            $this->confirmAnonymousEmail(replyAnonymous: $reply);
         } elseif ($questionnaire->isAcknowledgeReplies()) {
             if ($reply->getStep()) {
                 $params['endDate'] = $reply->getStep()->getEndAt()
                     ? $this->getLongDate(
-                        $reply->getStep()->getEndAt(),
-                        $reply->getAuthor()->getLocale() ?? $this->defaultLocale,
-                        $this->siteParams->getValue('global.timezone')
+                        dateTime: $reply->getStep()->getEndAt(),
+                        locale: $reply->getAuthor()->getLocale() ?? $this->defaultLocale,
+                        timezone: $this->siteParams->getValue(key: 'global.timezone')
                     )
                     : null;
                 $params['stepURL'] = $replyUrl;
                 $params['date'] = $this->getLongDate(
-                    $reply->getPublishedAt(),
-                    $this->defaultLocale,
-                    $this->siteParams->getValue('global.timezone')
+                    dateTime: $reply->getPublishedAt(),
+                    locale: $this->defaultLocale,
+                    timezone: $this->siteParams->getValue(key: 'global.timezone')
                 );
             }
             $this->mailer->createAndSendMessage(
-                QuestionnaireAcknowledgeReplyCreateMessage::class,
-                $reply,
-                $params,
-                $reply->getAuthor()
+                type: QuestionnaireAcknowledgeReplyCreateMessage::class,
+                element: $reply,
+                params: $params,
+                recipient: $reply->getAuthor()
             );
         }
     }
 
     public function onUpdate(Reply $reply): void
     {
-        if (!$this->isValidReply($reply)) {
+        if (!$this->isValidReply(reply: $reply)) {
             return;
         }
 
@@ -154,7 +154,7 @@ class QuestionnaireReplyNotifier extends BaseNotifier
         $questionnaireStep = $questionnaire->getStep();
 
         if (!$reply->getUpdatedAt()) {
-            $this->logger->error(__METHOD__ . ' bad reply', [
+            $this->logger->error(message: __METHOD__ . ' bad reply', context: [
                 'cause' => sprintf('Reply %s dont have updated date', $reply->getId()),
             ]);
 
@@ -165,24 +165,24 @@ class QuestionnaireReplyNotifier extends BaseNotifier
 
         $userUrl = !$isAnonReply
             ? $this->router->generate(
-                'capco_user_profile_show_all',
-                ['slug' => $reply->getAuthor()->getSlug(), '_locale' => $this->defaultLocale],
-                RouterInterface::ABSOLUTE_URL
+                name: 'capco_user_profile_show_all',
+                parameters: ['slug' => $reply->getAuthor()->getSlug(), '_locale' => $this->defaultLocale],
+                referenceType: RouterInterface::ABSOLUTE_URL
             )
             : null;
         $configUrl = $this->router->generate(
-            'admin_capco_app_questionnaire_edit',
-            ['id' => $questionnaire->getId(), '_locale' => $this->defaultLocale],
-            RouterInterface::ABSOLUTE_URL
+            name: 'admin_capco_app_questionnaire_edit',
+            parameters: ['id' => $questionnaire->getId(), '_locale' => $this->defaultLocale],
+            referenceType: RouterInterface::ABSOLUTE_URL
         );
         $replyUrl = $this->router->generate(
-            'app_project_show_questionnaire_reply',
-            [
+            name: 'app_project_show_questionnaire_reply',
+            parameters: [
                 'projectSlug' => $questionnaireStep->getProject()->getSlug(),
                 'stepSlug' => $questionnaireStep->getSlug(),
-                'replyId' => GlobalId::toGlobalId('Reply', $reply->getId()),
+                'replyId' => GlobalId::toGlobalId(type: 'Reply', id: $reply->getId()),
             ],
-            RouterInterface::ABSOLUTE_URL
+            referenceType: RouterInterface::ABSOLUTE_URL
         );
 
         if ($questionnaire->isNotifyResponseUpdate()) {
@@ -191,35 +191,35 @@ class QuestionnaireReplyNotifier extends BaseNotifier
                 : QuestionnaireReplyUpdateAdminMessage::class;
 
             $this->mailer->createAndSendMessage(
-                $messageType,
-                $reply,
-                [
+                type: $messageType,
+                element: $reply,
+                params: [
                     'date' => $this->getLongDate(
-                        $reply->getUpdatedAt(),
-                        $this->defaultLocale,
-                        $this->siteParams->getValue('global.timezone')
+                        dateTime: $reply->getUpdatedAt(),
+                        locale: $this->defaultLocale,
+                        timezone: $this->siteParams->getValue(key: 'global.timezone')
                     ),
-                    'time' => $this->getTime($reply->getUpdatedAt()),
+                    'time' => $this->getTime(dateTime: $reply->getUpdatedAt()),
                     'userURL' => $userUrl,
                     'configURL' => $configUrl,
                 ],
-                null,
-                $this->getRecipientEmail($questionnaire)
+                recipient: null,
+                recipientEmail: $this->getRecipientEmail(questionnaire: $questionnaire)
             );
         }
         if ($questionnaire->isAcknowledgeReplies() && !$isAnonReply) {
             $params = [
                 'date' => $this->getLongDate(
-                    $reply->getUpdatedAt(),
-                    $locale = $reply->getAuthor()->getLocale() ?? $this->defaultLocale,
-                    $this->siteParams->getValue('global.timezone')
+                    dateTime: $reply->getUpdatedAt(),
+                    locale: $locale = $reply->getAuthor()->getLocale() ?? $this->defaultLocale,
+                    timezone: $this->siteParams->getValue(key: 'global.timezone')
                 ),
-                'time' => $this->getTime($reply->getUpdatedAt()),
+                'time' => $this->getTime(dateTime: $reply->getUpdatedAt()),
                 'endDate' => $reply->getStep()->getEndAt()
                     ? $this->getLongDate(
-                        $reply->getStep()->getEndAt(),
-                        $locale = $reply->getAuthor()->getLocale() ?? $this->defaultLocale,
-                        $this->siteParams->getValue('global.timezone')
+                        dateTime: $reply->getStep()->getEndAt(),
+                        locale: $locale = $reply->getAuthor()->getLocale() ?? $this->defaultLocale,
+                        timezone: $this->siteParams->getValue(key: 'global.timezone')
                     )
                     : null,
                 'userURL' => $userUrl,
@@ -227,10 +227,10 @@ class QuestionnaireReplyNotifier extends BaseNotifier
                 'stepURL' => $replyUrl,
             ];
             $this->mailer->createAndSendMessage(
-                QuestionnaireAcknowledgeReplyUpdateMessage::class,
-                $reply,
-                $params,
-                $reply->getAuthor()
+                type: QuestionnaireAcknowledgeReplyUpdateMessage::class,
+                element: $reply,
+                params: $params,
+                recipient: $reply->getAuthor()
             );
         }
     }
@@ -252,43 +252,43 @@ class QuestionnaireReplyNotifier extends BaseNotifier
      */
     public function onDelete(array $reply): bool
     {
-        $questionnaire = $this->questionnaireRepository->find($reply['questionnaire_id']);
+        $questionnaire = $this->questionnaireRepository->find(id: $reply['questionnaire_id']);
         $isAnonReply = $reply['is_anon_reply'];
 
         $userUrl = !$isAnonReply
             ? $this->router->generate(
-                'capco_user_profile_show_all',
-                ['slug' => $reply['author_slug'], '_locale' => $this->defaultLocale],
-                RouterInterface::ABSOLUTE_URL
+                name: 'capco_user_profile_show_all',
+                parameters: ['slug' => $reply['author_slug'], '_locale' => $this->defaultLocale],
+                referenceType: RouterInterface::ABSOLUTE_URL
             )
             : null;
 
         $configUrl = $this->router->generate(
-            'admin_capco_app_questionnaire_edit',
-            ['id' => $reply['questionnaire_id'], '_locale' => $this->defaultLocale],
-            RouterInterface::ABSOLUTE_URL
+            name: 'admin_capco_app_questionnaire_edit',
+            parameters: ['id' => $reply['questionnaire_id'], '_locale' => $this->defaultLocale],
+            referenceType: RouterInterface::ABSOLUTE_URL
         );
-        $date = \DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $reply['deleted_at']);
+        $date = \DateTimeImmutable::createFromFormat(format: 'Y-m-d H:i:s', datetime: $reply['deleted_at']);
 
         $messageType = $isAnonReply
             ? QuestionnaireReplyAnonymousDeleteAdminMessage::class
             : QuestionnaireReplyDeleteAdminMessage::class;
 
         return $this->mailer->createAndSendMessage(
-            $messageType,
-            $reply,
-            [
+            type: $messageType,
+            element: $reply,
+            params: [
                 'userURL' => $userUrl,
                 'configURL' => $configUrl,
                 'date' => $this->getLongDate(
-                    $date,
-                    $this->defaultLocale,
-                    $this->siteParams->getValue('global.timezone')
+                    dateTime: $date,
+                    locale: $this->defaultLocale,
+                    timezone: $this->siteParams->getValue(key: 'global.timezone')
                 ),
-                'time' => $this->getTime($date),
+                'time' => $this->getTime(dateTime: $date),
             ],
-            null,
-            $this->getRecipientEmail($questionnaire)
+            recipient: null,
+            recipientEmail: $this->getRecipientEmail(questionnaire: $questionnaire)
         );
     }
 
@@ -296,7 +296,7 @@ class QuestionnaireReplyNotifier extends BaseNotifier
     {
         $questionnaire = $reply->getQuestionnaire();
         if (!$questionnaire) {
-            $this->logger->error(__METHOD__ . ' bad survey', [
+            $this->logger->error(message: __METHOD__ . ' bad survey', context: [
                 'cause' => sprintf('reply %s dont have questionnaire', $reply->getId()),
             ]);
 
@@ -304,14 +304,14 @@ class QuestionnaireReplyNotifier extends BaseNotifier
         }
         $questionnaireStep = $questionnaire->getStep();
         if (!$questionnaireStep) {
-            $this->logger->error(__METHOD__ . ' bad survey', [
+            $this->logger->error(message: __METHOD__ . ' bad survey', context: [
                 'cause' => sprintf('survey %s dont have step', $questionnaire->getId()),
             ]);
 
             return false;
         }
         if (!$reply->getStep()) {
-            $this->logger->error(__METHOD__ . ' bad reply', [
+            $this->logger->error(message: __METHOD__ . ' bad reply', context: [
                 'cause' => sprintf('reply %s dont have step', $reply->getId()),
             ]);
 
@@ -326,24 +326,24 @@ class QuestionnaireReplyNotifier extends BaseNotifier
         $participant = $replyAnonymous->getParticipant();
         if ($participant && !$participant->isEmailConfirmed() && $participant->getConfirmationToken()) {
             $this->mailer->createAndSendMessage(
-                QuestionnaireReplyAnonymousCreateConfirmMessage::class,
-                $replyAnonymous,
-                [
+                type: QuestionnaireReplyAnonymousCreateConfirmMessage::class,
+                element: $replyAnonymous,
+                params: [
                     'organizationName' => $this->siteParams->getValue(
-                        'global.site.organization_name'
+                        key: 'global.site.organization_name'
                     ),
                     'baseUrl' => $this->router->generate(
-                        'app_homepage',
-                        ['token' => $participant->getConfirmationToken()],
-                        UrlGeneratorInterface::ABSOLUTE_URL
+                        name: 'app_homepage',
+                        parameters: ['token' => $participant->getConfirmationToken()],
+                        referenceType: UrlGeneratorInterface::ABSOLUTE_URL
                     ),
                     'subscribeUrl' => $this->router->generate(
-                        'capco_app_questionnaire_confirm_anonymous_email',
-                        ['token' => $participant->getConfirmationToken()],
-                        UrlGeneratorInterface::ABSOLUTE_URL
+                        name: 'capco_app_questionnaire_confirm_anonymous_email',
+                        parameters: ['token' => $participant->getConfirmationToken()],
+                        referenceType: UrlGeneratorInterface::ABSOLUTE_URL
                     ),
                 ],
-                (new User())->setEmail($participant->getEmail())
+                recipient: (new User())->setEmail(email: $participant->getEmail())
             );
         }
     }

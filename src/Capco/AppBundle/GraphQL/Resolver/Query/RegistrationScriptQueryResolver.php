@@ -13,7 +13,7 @@ class RegistrationScriptQueryResolver implements QueryInterface
 
     public function __invoke(): string
     {
-        $codeParameter = $this->siteParameterRepository->findOneBy([
+        $codeParameter = $this->siteParameterRepository->findOneBy(criteria: [
             'keyname' => SiteParameterRepository::REGISTRATION_PAGE_CODE_KEYNAME,
         ]);
 

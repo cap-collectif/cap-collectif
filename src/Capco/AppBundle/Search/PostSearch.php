@@ -19,7 +19,7 @@ class PostSearch extends Search
         Index $index,
         private readonly PostRepository $postRepository
     ) {
-        parent::__construct($index);
+        parent::__construct(index: $index);
         $this->type = 'post';
     }
 
@@ -36,31 +36,31 @@ class PostSearch extends Search
 
         if ($searchQuery) {
             $queryString = new Query\MultiMatch();
-            $queryString->setQuery($searchQuery);
-            $queryString->setFields(['title', 'body', 'abstract']);
-            $boolQuery->addMust($queryString);
+            $queryString->setQuery(query: $searchQuery);
+            $queryString->setFields(fields: ['title', 'body', 'abstract']);
+            $boolQuery->addMust(args: $queryString);
         }
 
-        if ($affiliations && \in_array(PostAffiliation::OWNER, $affiliations, true)) {
-            $boolQuery->addFilter(new Term(['owner.id' => $author->getId()]));
+        if ($affiliations && \in_array(needle: PostAffiliation::OWNER, haystack: $affiliations, strict: true)) {
+            $boolQuery->addFilter(filter: new Term(term: ['owner.id' => $author->getId()]));
         }
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
 
         if ($orderByField && $orderByDirection) {
-            $query->addSort($this->getUserSort($orderByField, $orderByDirection));
+            $query->addSort(sort: $this->getUserSort(field: $orderByField, direction: $orderByDirection));
         }
 
-        $this->addObjectTypeFilter($query, $this->type);
-        $this->applyCursor($query, $cursor);
-        $query->setSource(['id'])->setSize($limit);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSource(params: ['id'])->setSize(size: $limit);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
 
-        $cursors = $this->getCursors($resultSet);
-        $posts = $this->getHydratedResultsFromResultSet($this->postRepository, $resultSet);
+        $cursors = $this->getCursors(resultSet: $resultSet);
+        $posts = $this->getHydratedResultsFromResultSet(repository: $this->postRepository, resultSet: $resultSet);
 
-        return new ElasticsearchPaginatedResult($posts, $cursors, $resultSet->getTotalHits());
+        return new ElasticsearchPaginatedResult(entities: $posts, cursors: $cursors, totalCount: $resultSet->getTotalHits());
     }
 
     private function getUserSort($field, $direction): array
@@ -68,7 +68,7 @@ class PostSearch extends Search
         $sortField = match ($field) {
             PostOrderField::UPDATED_AT => PostOrderField::SORT_FIELD[PostOrderField::UPDATED_AT],
             PostOrderField::CREATED_AT => PostOrderField::SORT_FIELD[PostOrderField::CREATED_AT],
-            default => throw new \RuntimeException("Unknown order: {$field}"),
+            default => throw new \RuntimeException(message: "Unknown order: {$field}"),
         };
 
         return [$sortField => ['order' => $direction], 'id' => new \stdClass()];

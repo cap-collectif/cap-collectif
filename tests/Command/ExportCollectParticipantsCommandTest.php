@@ -46,7 +46,7 @@ class ExportCollectParticipantsCommandTest extends KernelTestCase
     {
         $this->emptyOutputDirectory();
 
-        $actualOutputs = $this->executeCommand(self::COMMAND, [self::OUTPUT_DIRECTORY], [
+        $actualOutputs = $this->executeCommand(name: self::COMMAND, outputDirs: [self::OUTPUT_DIRECTORY], customOptions: [
             '--stepId' => self::BUDGET_PARTICIPATIF_RENNES_COLLECT_STEP_ID,
         ]);
 
@@ -67,7 +67,7 @@ class ExportCollectParticipantsCommandTest extends KernelTestCase
     {
         $this->emptyOutputDirectory();
 
-        $em = self::$kernel->getContainer()->get('doctrine')->getManager();
+        $em = self::$kernel->getContainer()->get(id: 'doctrine')->getManager();
         $connection = $em->getConnection();
         $connection->beginTransaction();
 
@@ -76,7 +76,7 @@ class ExportCollectParticipantsCommandTest extends KernelTestCase
             $proposal->setTrashedStatus(null);
             $em->flush();
 
-            $actualOutputs = $this->executeCommand(self::COMMAND, [self::OUTPUT_DIRECTORY], [
+            $actualOutputs = $this->executeCommand(name: self::COMMAND, outputDirs: [self::OUTPUT_DIRECTORY], customOptions: [
                 '--stepId' => self::BUDGET_PARTICIPATIF_RENNES_COLLECT_STEP_ID,
             ]);
 
@@ -97,57 +97,57 @@ class ExportCollectParticipantsCommandTest extends KernelTestCase
     {
         $this->emptyOutputDirectory();
 
-        $actualOutputs = $this->executeCommand(self::COMMAND);
+        $actualOutputs = $this->executeCommand(name: self::COMMAND);
 
-        $fullFileNames = self::getCompletedFileNames(self::FULL_SUFFIX);
-        $simplifiedFileNames = self::getCompletedFileNames(self::SIMPLIFIED_SUFFIX);
+        $fullFileNames = self::getCompletedFileNames(suffix: self::FULL_SUFFIX);
+        $simplifiedFileNames = self::getCompletedFileNames(suffix: self::SIMPLIFIED_SUFFIX);
 
-        $this->assertOutputs($actualOutputs, array_merge($simplifiedFileNames, $fullFileNames));
+        $this->assertOutputs(actualOutputs: $actualOutputs, expectedFiles: array_merge($simplifiedFileNames, $fullFileNames));
     }
 
     public function testIfFileIsGeneratedIfAUserWasUpdated(): void
     {
-        [$commandTester, $options] = $this->executeFirstCommand(self::COMMAND);
+        [$commandTester, $options] = $this->executeFirstCommand(name: self::COMMAND);
 
-        $this->updateUser('user1');
+        $this->updateUser(id: 'user1');
 
-        $code = $commandTester->execute($options);
+        $code = $commandTester->execute(input: $options);
 
         $this->assertStringContainsString('participants_bp-avec-vote-classement_collecte-avec-vote-classement-limite_simplified.csv', $commandTester->getDisplay());
         $this->assertStringContainsString('participants_bp-avec-vote-classement_collecte-avec-vote-classement-limite.csv', $commandTester->getDisplay());
         $this->assertSame(0, $code);
 
-        $this->resetUserUpdatedAt('user1');
+        $this->resetUserUpdatedAt(id: 'user1');
     }
 
     public function testIfFileIsGeneratedIfThereIsANewVote(): void
     {
-        [$commandTester, $options] = $this->executeFirstCommand(self::COMMAND);
+        [$commandTester, $options] = $this->executeFirstCommand(name: self::COMMAND);
 
-        $this->addVote('user1', 'collectQuestionVoteAvecClassement', 'proposal18');
+        $this->addVote(id: 'user1', collectStepId: 'collectQuestionVoteAvecClassement', proposalId: 'proposal18');
 
-        $code = $commandTester->execute($options);
+        $code = $commandTester->execute(input: $options);
 
         $this->assertStringContainsString('collecte-avec-vote-simple-limite-1_simplified.csv', $commandTester->getDisplay());
         $this->assertStringContainsString('collecte-avec-vote-simple-limite-1', $commandTester->getDisplay());
         $this->assertSame(0, $code);
 
-        $this->deleteVote('user1', 'collectQuestionVoteAvecClassement');
+        $this->deleteVote(id: 'user1', collectStepId: 'collectQuestionVoteAvecClassement');
     }
 
     private function addVote(string $id, string $collectStepId, string $proposalId): void
     {
-        $em = self::$kernel->getContainer()->get('doctrine')->getManager();
+        $em = self::$kernel->getContainer()->get(id: 'doctrine')->getManager();
         $user = $em->getRepository('CapcoUserBundle:User')->findOneBy(['id' => $id]);
         $collectStep = $em->getRepository('CapcoAppBundle:Steps\CollectStep')->findOneBy(['id' => $collectStepId]);
         $proposal = $em->getRepository('CapcoAppBundle:Proposal')->findOneBy(['id' => $proposalId]);
 
         $vote = new ProposalCollectVote();
-        $vote->setUser($user);
-        $vote->setCollectStep($collectStep);
-        $vote->setProposal($proposal);
-        $vote->setCreatedAt(new \DateTime('+ 1 day'));
-        $vote->setIsAccounted(true);
+        $vote->setUser(author: $user);
+        $vote->setCollectStep(collectStep: $collectStep);
+        $vote->setProposal(proposal: $proposal);
+        $vote->setCreatedAt(createdAt: new \DateTime(datetime: '+ 1 day'));
+        $vote->setIsAccounted(isAccounted: true);
 
         $em->persist($vote);
         $em->flush();
@@ -155,7 +155,7 @@ class ExportCollectParticipantsCommandTest extends KernelTestCase
 
     private function deleteVote(string $id, string $collectStepId): void
     {
-        $em = self::$kernel->getContainer()->get('doctrine')->getManager();
+        $em = self::$kernel->getContainer()->get(id: 'doctrine')->getManager();
         $user = $em->getRepository('CapcoUserBundle:User')->findOneBy(['id' => $id]);
         $vote = $em->getRepository('CapcoAppBundle:ProposalCollectVote')->findOneBy(['user' => $user, 'collectStep' => $collectStepId]);
 

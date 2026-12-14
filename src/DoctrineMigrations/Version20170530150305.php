@@ -14,12 +14,12 @@ class Version20170530150305 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE fos_user ADD profile_page_indexed TINYINT(1) DEFAULT \'1\' NOT NULL'
+            sql: 'ALTER TABLE fos_user ADD profile_page_indexed TINYINT(1) DEFAULT \'1\' NOT NULL'
         );
     }
 
@@ -27,10 +27,10 @@ class Version20170530150305 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE fos_user DROP profile_page_indexed');
+        $this->addSql(sql: 'ALTER TABLE fos_user DROP profile_page_indexed');
     }
 }

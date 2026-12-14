@@ -17,9 +17,9 @@ class LogicJumpConditionTypeResolver implements QueryInterface
     public function __invoke(AbstractLogicJumpCondition $node)
     {
         if ($node instanceof MultipleChoiceQuestionLogicJumpCondition) {
-            return $this->typeResolver->resolve('MultipleChoiceQuestionLogicJumpCondition');
+            return $this->typeResolver->resolve(alias: 'MultipleChoiceQuestionLogicJumpCondition');
         }
 
-        throw GraphQLException::fromString('Could not resolve type of LogicJumpCondition');
+        throw GraphQLException::fromString(message: 'Could not resolve type of LogicJumpCondition');
     }
 }

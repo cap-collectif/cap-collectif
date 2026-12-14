@@ -30,39 +30,39 @@ class DeleteAnonymousReplyMutation implements MutationInterface
 
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
 
-        $reply = $this->getReply($args);
+        $reply = $this->getReply(argument: $args);
 
-        $replyId = $args->offsetGet('replyId');
+        $replyId = $args->offsetGet(offset: 'replyId');
         $replyDatabaseId = $reply->getId();
         $questionnaire = $reply->getQuestionnaire();
         $participant = $reply->getParticipant();
 
         if ($participant instanceof Participant) {
-            $participant->removeReply($reply);
+            $participant->removeReply(reply: $reply);
         }
 
         $this->em->remove($reply);
         $this->em->flush();
 
-        $this->indexer->remove(Reply::class, $replyDatabaseId);
+        $this->indexer->remove(entityFQN: Reply::class, identifier: $replyDatabaseId);
         $this->indexer->finishBulk();
 
         if ($participant instanceof Participant) {
-            $this->indexer->index(Participant::class, $participant->getId());
+            $this->indexer->index(entityFQN: Participant::class, identifier: $participant->getId());
             $this->indexer->finishBulk();
         }
 
         if ($questionnaire && $questionnaire->isNotifyResponseDelete()) {
             $step = $reply->getStep();
             $this->publisher->publish(
-                'questionnaire.reply',
-                new Message(
-                    json_encode([
+                messageType: 'questionnaire.reply',
+                message: new Message(
+                    body: json_encode(value: [
                         'reply' => [
                             'author_slug' => '',
-                            'deleted_at' => (new \DateTimeImmutable('now'))->format('Y-m-d H:i:s'),
+                            'deleted_at' => (new \DateTimeImmutable(datetime: 'now'))->format(format: 'Y-m-d H:i:s'),
                             'project_title' => $step->getProject()->getTitle(),
                             'questionnaire_step_title' => $step->getTitle(),
                             'questionnaire_id' => $questionnaire->getId(),
@@ -80,27 +80,27 @@ class DeleteAnonymousReplyMutation implements MutationInterface
 
     private function getReply(Argument $argument): Reply
     {
-        $replyId = $argument->offsetGet('replyId');
+        $replyId = $argument->offsetGet(offset: 'replyId');
 
         $participant = $this->participantAuthentication->getParticipant();
         if (!$participant) {
-            throw new UserError('Participant not found.');
+            throw new UserError(message: 'Participant not found.');
         }
 
         /** * @var Reply $reply  */
-        $reply = $this->globalIdResolver->resolve($replyId, $participant);
+        $reply = $this->globalIdResolver->resolve(uuidOrGlobalId: $replyId, userOrAnon: $participant);
 
         if (null === $reply) {
-            throw new UserError('Reply not found');
+            throw new UserError(message: 'Reply not found');
         }
 
         $replyParticipant = $reply->getParticipant();
         if (null === $replyParticipant) {
-            throw new UserError('Reply is not anonymous');
+            throw new UserError(message: 'Reply is not anonymous');
         }
 
         if ($replyParticipant->getId() !== $participant->getId()) {
-            throw new UserError('Given token does not match corresponding Participant');
+            throw new UserError(message: 'Given token does not match corresponding Participant');
         }
 
         return $reply;

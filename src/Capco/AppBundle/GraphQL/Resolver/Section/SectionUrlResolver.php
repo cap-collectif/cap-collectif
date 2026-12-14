@@ -19,8 +19,8 @@ class SectionUrlResolver implements QueryInterface
         $project = $step->getProject();
 
         return $this->router->generate(
-            'app_project_show_opinions',
-            [
+            name: 'app_project_show_opinions',
+            parameters: [
                 'projectSlug' => $project->getSlug(),
                 'stepSlug' => $step->getSlug(),
                 'consultationSlug' => $type->getConsultation()
@@ -28,7 +28,7 @@ class SectionUrlResolver implements QueryInterface
                     : '',
                 'opinionTypeSlug' => $type->getSlug(),
             ],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

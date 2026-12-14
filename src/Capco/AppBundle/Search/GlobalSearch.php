@@ -35,7 +35,7 @@ class GlobalSearch extends Search
 
     public function __construct(Index $index, ElasticaToDoctrineTransformer $transformer)
     {
-        parent::__construct($index);
+        parent::__construct(index: $index);
         $this->transformer = $transformer;
     }
 
@@ -43,38 +43,38 @@ class GlobalSearch extends Search
     {
         $boolQuery = new Query\BoolQuery();
         $boolQuery = $this->searchTermsInMultipleFields(
-            $boolQuery,
-            self::SEARCH_FIELDS,
-            $terms,
-            'phrase_prefix'
+            query: $boolQuery,
+            fields: self::SEARCH_FIELDS,
+            terms: $terms,
+            type: 'phrase_prefix'
         );
 
-        $query = new Query($boolQuery);
-        $query->setSort([
+        $query = new Query(query: $boolQuery);
+        $query->setSort(sortArgs: [
             $sortField => ['order' => $sortOrder],
         ]);
 
         $pagination = self::RESULTS_PER_PAGE;
         $from = ($page - 1) * $pagination;
-        $query->setFrom($from);
-        $query->setSize($pagination);
+        $query->setFrom(from: $from);
+        $query->setSize(size: $pagination);
 
         if ('all' === $type) {
             foreach (self::FILTERED_OUT_TYPES as $filteredOutType) {
-                $this->addObjectNotTypeFilter($query, $filteredOutType);
+                $this->addObjectNotTypeFilter(query: $query, type: $filteredOutType);
             }
         } else {
-            $this->addObjectTypeFilter($query, $type);
+            $this->addObjectTypeFilter(query: $query, type: $type);
         }
 
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
         $results = $this->transformer->hybridTransform($resultSet->getResults());
 
         return [
             'count' => $resultSet->getTotalHits(),
             'results' => $results,
-            'pages' => ceil($resultSet->getTotalHits() / $pagination),
+            'pages' => ceil(num: $resultSet->getTotalHits() / $pagination),
         ];
     }
 }

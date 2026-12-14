@@ -46,11 +46,11 @@ final class LocaleProvider implements LocaleProviderInterface
         }
 
         try {
-            if ($this->parameterBag->has('locale')) {
-                return (string) $this->parameterBag->get('locale');
+            if ($this->parameterBag->has(name: 'locale')) {
+                return (string) $this->parameterBag->get(name: 'locale');
             }
 
-            return (string) $this->parameterBag->get('kernel.default_locale');
+            return (string) $this->parameterBag->get(name: 'kernel.default_locale');
         } catch (InvalidArgumentException|ParameterNotFoundException) {
             return null;
         }

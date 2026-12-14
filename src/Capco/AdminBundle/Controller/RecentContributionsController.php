@@ -22,14 +22,14 @@ class RecentContributionsController extends Controller
      */
     public function indexAction()
     {
-        $resolver = $this->get(RecentContributionsResolver::class);
+        $resolver = $this->get(id: RecentContributionsResolver::class);
         $contributions = $resolver->getRecentContributions();
 
         return [
             'contributions' => $contributions,
             'recentContributions' => true,
             'base_template' => '@CapcoAdmin/standard_layout.html.twig',
-            'admin_pool' => $this->get('sonata.admin.pool'),
+            'admin_pool' => $this->get(id: 'sonata.admin.pool'),
         ];
     }
 
@@ -42,19 +42,19 @@ class RecentContributionsController extends Controller
      */
     public function showAction(mixed $type, mixed $id)
     {
-        $resolver = $this->get(RecentContributionsResolver::class);
+        $resolver = $this->get(id: RecentContributionsResolver::class);
 
         $contribution = $resolver->getContributionByTypeAndId($type, $id);
 
         if (!$contribution) {
-            throw $this->createNotFoundException('Contribution not found');
+            throw $this->createNotFoundException(message: 'Contribution not found');
         }
 
         return [
             'contribution' => $contribution,
             'recentContributions' => true,
             'base_template' => '@CapcoAdmin/standard_layout.html.twig',
-            'admin_pool' => $this->get('sonata.admin.pool'),
+            'admin_pool' => $this->get(id: 'sonata.admin.pool'),
         ];
     }
 
@@ -65,22 +65,22 @@ class RecentContributionsController extends Controller
      */
     public function validateAction(mixed $type, mixed $id)
     {
-        $resolver = $this->get(RecentContributionsResolver::class);
-        $em = $this->get('doctrine')->getManager();
+        $resolver = $this->get(id: RecentContributionsResolver::class);
+        $em = $this->get(id: 'doctrine')->getManager();
         $contribution = $resolver->getEntityByTypeAndId($type, $id);
 
         if (!$contribution) {
-            throw $this->createNotFoundException('Contribution not found');
+            throw $this->createNotFoundException(message: 'Contribution not found');
         }
 
         $em->flush();
 
         $this->addFlash(
-            'sonata_flash_success',
-            $this->get('translator')->trans('admin.global.validate', [], 'CapcoAppBundle')
+            type: 'sonata_flash_success',
+            message: $this->get(id: 'translator')->trans('admin.global.validate', [], 'CapcoAppBundle')
         );
 
-        return $this->redirectToRoute('capco_admin_contributions_index');
+        return $this->redirectToRoute(route: 'capco_admin_contributions_index');
     }
 
     /**
@@ -90,39 +90,39 @@ class RecentContributionsController extends Controller
      */
     public function unpublishAction(Request $request, mixed $type, mixed $id)
     {
-        $resolver = $this->get(RecentContributionsResolver::class);
-        $em = $this->get('doctrine')->getManager();
+        $resolver = $this->get(id: RecentContributionsResolver::class);
+        $em = $this->get(id: 'doctrine')->getManager();
         $contribution = $resolver->getEntityByTypeAndId($type, $id);
 
         if (!$contribution) {
-            throw $this->createNotFoundException('Contribution not found');
+            throw $this->createNotFoundException(message: 'Contribution not found');
         }
 
         if ('POST' === $request->getMethod()) {
-            $motives = $request->get('motives');
+            $motives = $request->get(key: 'motives');
             $contribution->setTrashedStatus(Trashable::STATUS_INVISIBLE);
             $contribution->setTrashedReason($motives);
             $em->flush();
-            $this->get(ContributionNotifier::class)->onModeration($contribution);
+            $this->get(id: ContributionNotifier::class)->onModeration($contribution);
 
             $this->addFlash(
-                'sonata_flash_success',
-                $this->get('translator')->trans('admin.global.unpublish', [], 'CapcoAppBundle')
+                type: 'sonata_flash_success',
+                message: $this->get(id: 'translator')->trans('admin.global.unpublish', [], 'CapcoAppBundle')
             );
 
-            return $this->redirectToRoute('capco_admin_contributions_index');
+            return $this->redirectToRoute(route: 'capco_admin_contributions_index');
         }
 
         return $this->render(
-            '@CapcoAdmin/RecentContributions/confirm.html.twig',
-            [
+            view: '@CapcoAdmin/RecentContributions/confirm.html.twig',
+            parameters: [
                 'type' => $type,
                 'id' => $id,
                 'del_action' => 'unpublish',
                 'base_template' => '@CapcoAdmin/standard_layout.html.twig',
-                'admin_pool' => $this->get('sonata.admin.pool'),
+                'admin_pool' => $this->get(id: 'sonata.admin.pool'),
             ],
-            null
+            response: null
         );
     }
 
@@ -133,39 +133,39 @@ class RecentContributionsController extends Controller
      */
     public function trashAction(Request $request, mixed $type, mixed $id)
     {
-        $resolver = $this->get(RecentContributionsResolver::class);
-        $em = $this->get('doctrine')->getManager();
+        $resolver = $this->get(id: RecentContributionsResolver::class);
+        $em = $this->get(id: 'doctrine')->getManager();
         $contribution = $resolver->getEntityByTypeAndId($type, $id);
 
         if (!$contribution) {
-            throw $this->createNotFoundException('Contribution not found');
+            throw $this->createNotFoundException(message: 'Contribution not found');
         }
 
         if ('POST' === $request->getMethod()) {
-            $motives = $request->get('motives');
+            $motives = $request->get(key: 'motives');
             $contribution->setTrashedStatus(Trashable::STATUS_VISIBLE);
             $contribution->setTrashedReason($motives);
             $em->flush();
-            $this->get(ContributionNotifier::class)->onModeration($contribution);
+            $this->get(id: ContributionNotifier::class)->onModeration($contribution);
 
             $this->addFlash(
-                'sonata_flash_success',
-                $this->get('translator')->trans('admin.global.trash', [], 'CapcoAppBundle')
+                type: 'sonata_flash_success',
+                message: $this->get(id: 'translator')->trans('admin.global.trash', [], 'CapcoAppBundle')
             );
 
-            return $this->redirectToRoute('capco_admin_contributions_index');
+            return $this->redirectToRoute(route: 'capco_admin_contributions_index');
         }
 
         return $this->render(
-            '@CapcoAdmin/RecentContributions/confirm.html.twig',
-            [
+            view: '@CapcoAdmin/RecentContributions/confirm.html.twig',
+            parameters: [
                 'type' => $type,
                 'id' => $id,
                 'del_action' => 'trash',
                 'base_template' => '@CapcoAdmin/standard_layout.html.twig',
-                'admin_pool' => $this->get('sonata.admin.pool'),
+                'admin_pool' => $this->get(id: 'sonata.admin.pool'),
             ],
-            null
+            response: null
         );
     }
 }

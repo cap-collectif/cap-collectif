@@ -27,23 +27,23 @@ class CollectStepViewerProposalDraftResolver implements QueryInterface
 
     public function __invoke(CollectStep $step, $viewer, Argument $args): ConnectionInterface
     {
-        $viewer = $this->preventNullableViewer($viewer);
-        $proposalForm = $this->proposalFormRepository->findOneBy([
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
+        $proposalForm = $this->proposalFormRepository->findOneBy(criteria: [
             'step' => $step->getId(),
         ]);
 
         if (!$proposalForm) {
-            throw new UserError(sprintf('Unknown proposal form for step "%d"', $step->getId()));
+            throw new UserError(message: sprintf('Unknown proposal form for step "%d"', $step->getId()));
         }
 
         $filters = $this->entityManager->getFilters();
-        $wasEnabled = $filters->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME);
+        $wasEnabled = $filters->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME);
         if ($wasEnabled) {
-            $filters->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+            $filters->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
 
         try {
-            $proposals = $this->proposalRepository->findBy([
+            $proposals = $this->proposalRepository->findBy(criteria: [
                 'draft' => true,
                 'deletedAt' => null,
                 'author' => $viewer,
@@ -51,12 +51,12 @@ class CollectStepViewerProposalDraftResolver implements QueryInterface
             ]);
         } finally {
             if ($wasEnabled) {
-                $filters->enable(ContributionCompletionStatusFilter::FILTER_NAME);
+                $filters->enable(name: ContributionCompletionStatusFilter::FILTER_NAME);
             }
         }
 
-        $connection = $this->builder->connectionFromArray($proposals, $args);
-        $connection->setTotalCount(\count($proposals));
+        $connection = $this->builder->connectionFromArray(array: $proposals, args: $args);
+        $connection->setTotalCount(totalCount: \count(value: $proposals));
         $connection->{'fusionCount'} = 0;
 
         return $connection;

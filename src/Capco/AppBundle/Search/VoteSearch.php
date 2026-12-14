@@ -42,7 +42,7 @@ class VoteSearch extends Search
         private readonly ProjectRepository $projectRepository,
         private readonly AbstractStepRepository $abstractStepRepository
     ) {
-        parent::__construct($index);
+        parent::__construct(index: $index);
         $this->type = 'vote';
         $this->index = $index;
     }
@@ -56,19 +56,19 @@ class VoteSearch extends Search
         bool $onlyAccounted = false
     ): ElasticsearchPaginatedResult {
         $query = $this->createVotesByAuthorViewerCanSeeQuery(
-            $author,
-            $viewer,
-            $contribuableId,
-            $onlyAccounted
+            author: $author,
+            viewer: $viewer,
+            contribuableId: $contribuableId,
+            onlyAccounted: $onlyAccounted
         );
-        $this->applyCursor($query, $cursor);
-        $query->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $response = $this->index->search($query);
-        $cursors = $this->getCursors($response);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $response = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $response);
 
-        return $this->getData($cursors, $response);
+        return $this->getData(cursors: $cursors, response: $response);
     }
 
     public function getVotesByUser(
@@ -77,15 +77,15 @@ class VoteSearch extends Search
         ?string $cursor = null,
         bool $onlyAccounted = false
     ): ElasticsearchPaginatedResult {
-        $query = $this->createVotesByUserQuery($user, $onlyAccounted);
-        $this->applyCursor($query, $cursor);
-        $query->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $response = $this->index->search($query);
-        $cursors = $this->getCursors($response);
+        $query = $this->createVotesByUserQuery(user: $user, onlyAccounted: $onlyAccounted);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $response = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $response);
 
-        return $this->getData($cursors, $response);
+        return $this->getData(cursors: $cursors, response: $response);
     }
 
     public function getPublicVotesByAuthor(
@@ -94,53 +94,53 @@ class VoteSearch extends Search
         ?string $cursor = null,
         bool $onlyAccounted = false
     ): ElasticsearchPaginatedResult {
-        $query = $this->createPublicVotesByAuthorQuery($author, $onlyAccounted);
-        $this->applyCursor($query, $cursor);
-        $query->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $response = $this->index->search($query);
-        $cursors = $this->getCursors($response);
+        $query = $this->createPublicVotesByAuthorQuery(author: $author, onlyAccounted: $onlyAccounted);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $response = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $response);
 
-        return $this->getData($cursors, $response);
+        return $this->getData(cursors: $cursors, response: $response);
     }
 
     public function getVotesCountsByOpinion(string $opinionId): ResultSet
     {
         $boolQuery = new BoolQuery();
         $boolQuery
-            ->addFilter(new Term(['opinion.id' => $opinionId]))
-            ->addFilter(new Term(['opinion.published' => true]))
+            ->addFilter(filter: new Term(term: ['opinion.id' => $opinionId]))
+            ->addFilter(filter: new Term(term: ['opinion.published' => true]))
         ;
 
-        $query = new Query($boolQuery);
-        $query->setSize(0);
-        $agg = new Terms('votesCounts');
-        $agg->setField('value')->setSize(Search::BIG_INT_VALUE);
-        $query->addAggregation($agg);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
+        $query = new Query(query: $boolQuery);
+        $query->setSize(size: 0);
+        $agg = new Terms(name: 'votesCounts');
+        $agg->setField(field: 'value')->setSize(size: Search::BIG_INT_VALUE);
+        $query->addAggregation(agg: $agg);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
 
-        return $this->index->search($query);
+        return $this->index->search(query: $query);
     }
 
     public function getVotesCountsByVersion(string $versionId): ResultSet
     {
         $boolQuery = new BoolQuery();
         $boolQuery
-            ->addFilter(new Term(['opinionVersion.id' => $versionId]))
-            ->addFilter(new Term(['opinionVersion.published' => true]))
+            ->addFilter(filter: new Term(term: ['opinionVersion.id' => $versionId]))
+            ->addFilter(filter: new Term(term: ['opinionVersion.published' => true]))
         ;
 
-        $query = new Query($boolQuery);
-        $query->setSize(0);
-        $agg = new Terms('votesCounts');
-        $agg->setField('value')->setSize(Search::BIG_INT_VALUE);
-        $query->addAggregation($agg);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
+        $query = new Query(query: $boolQuery);
+        $query->setSize(size: 0);
+        $agg = new Terms(name: 'votesCounts');
+        $agg->setField(field: 'value')->setSize(size: Search::BIG_INT_VALUE);
+        $query->addAggregation(agg: $agg);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
 
-        return $this->index->search($query);
+        return $this->index->search(query: $query);
     }
 
     public function getSortField(string $field): string
@@ -153,7 +153,7 @@ class VoteSearch extends Search
 
     public function searchProposalVotes(array $keys): array
     {
-        $resultSets = $this->proposalVotesQuery($keys);
+        $resultSets = $this->proposalVotesQuery(keys: $keys);
         $results = [];
         $points = [];
         foreach ($resultSets as $resultKey => $resultSet) {
@@ -162,7 +162,7 @@ class VoteSearch extends Search
             }
 
             if (!empty($resultSet->getResults())) {
-                $map = array_map(static function (Result $result) use ($keys) {
+                $transform = static function (Result $result) use ($keys) {
                     if (
                         isset(
                             $result->getHit()['_source']['proposal'],
@@ -190,14 +190,20 @@ class VoteSearch extends Search
                     }
 
                     return 0;
-                }, $resultSet->getResults());
+                };
+
+                $map = [];
+
+                foreach ($resultSet->getResults() as $key => $result) {
+                    $map[$key] = $transform(result: $result);
+                }
                 $points[$resultKey] += $map[0];
             }
 
             $connection = new ElasticsearchPaginatedResult(
-                $this->getHydratedResultsFromResultSet($this->abstractVoteRepository, $resultSet),
-                $this->getCursors($resultSet),
-                $resultSet->getTotalHits()
+                entities: $this->getHydratedResultsFromResultSet(repository: $this->abstractVoteRepository, resultSet: $resultSet),
+                cursors: $this->getCursors(resultSet: $resultSet),
+                totalCount: $resultSet->getTotalHits()
             );
             $connection->totalPointsCount = $points[$resultKey];
             $results[] = $connection;
@@ -212,12 +218,12 @@ class VoteSearch extends Search
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
         return $this->searchEntityVotes(
-            $argument->getId(),
-            'argument.id',
-            $limit,
-            [],
-            null,
-            $cursor
+            entityId: $argument->getId(),
+            entityIdTerm: 'argument.id',
+            limit: $limit,
+            filters: [],
+            sort: null,
+            cursor: $cursor
         );
     }
 
@@ -228,12 +234,12 @@ class VoteSearch extends Search
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
         return $this->searchEntityVotes(
-            $debateArgument->getId(),
-            'debateArgument.id',
-            $limit,
-            [],
-            $orderBy,
-            $cursor
+            entityId: $debateArgument->getId(),
+            entityIdTerm: 'debateArgument.id',
+            limit: $limit,
+            filters: [],
+            sort: $orderBy,
+            cursor: $cursor
         );
     }
 
@@ -247,13 +253,13 @@ class VoteSearch extends Search
         $terms = ['objectType' => ['debateAnonymousVote', 'vote']];
 
         return $this->searchEntityVotes(
-            $debate->getId(),
-            'debate.id',
-            $limit,
-            $filters,
-            $orderBy,
-            $cursor,
-            $terms
+            entityId: $debate->getId(),
+            entityIdTerm: 'debate.id',
+            limit: $limit,
+            filters: $filters,
+            sort: $orderBy,
+            cursor: $cursor,
+            terms: $terms
         );
     }
 
@@ -271,13 +277,13 @@ class VoteSearch extends Search
         unset($filters['anonymous']);
 
         return $this->searchEntityVotes(
-            $step->getId(),
-            'step.id',
-            $limit,
-            $filters,
-            $orderBy,
-            $cursor,
-            $terms
+            entityId: $step->getId(),
+            entityIdTerm: 'step.id',
+            limit: $limit,
+            filters: $filters,
+            sort: $orderBy,
+            cursor: $cursor,
+            terms: $terms
         )->getTotalCount();
     }
 
@@ -286,7 +292,7 @@ class VoteSearch extends Search
         int $limit,
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
-        return $this->searchEntityVotes($comment->getId(), 'comment.id', $limit, [], null, $cursor);
+        return $this->searchEntityVotes(entityId: $comment->getId(), entityIdTerm: 'comment.id', limit: $limit, filters: [], sort: null, cursor: $cursor);
     }
 
     public function searchSourceVotes(
@@ -294,7 +300,7 @@ class VoteSearch extends Search
         int $limit,
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
-        return $this->searchEntityVotes($source->getId(), 'source.id', $limit, [], null, $cursor);
+        return $this->searchEntityVotes(entityId: $source->getId(), entityIdTerm: 'source.id', limit: $limit, filters: [], sort: null, cursor: $cursor);
     }
 
     public function searchConsultationVotes(
@@ -303,10 +309,10 @@ class VoteSearch extends Search
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
         $boolQuery = (new BoolQuery())->addFilter(
-            new Term(['consultation.id' => $consultation->getId()])
+            filter: new Term(term: ['consultation.id' => $consultation->getId()])
         );
 
-        return $this->createConsultationVotesQuery($boolQuery, $limit, $cursor);
+        return $this->createConsultationVotesQuery(boolQuery: $boolQuery, limit: $limit, cursor: $cursor);
     }
 
     public function searchConsultationStepVotes(
@@ -315,10 +321,10 @@ class VoteSearch extends Search
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
         $boolQuery = (new BoolQuery())->addFilter(
-            new Term(['step.id' => $consultationStep->getId()])
+            filter: new Term(term: ['step.id' => $consultationStep->getId()])
         );
 
-        return $this->createConsultationVotesQuery($boolQuery, $limit, $cursor);
+        return $this->createConsultationVotesQuery(boolQuery: $boolQuery, limit: $limit, cursor: $cursor);
     }
 
     private function createConsultationVotesQuery(
@@ -326,27 +332,27 @@ class VoteSearch extends Search
         int $limit,
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
-        $boolQuery->addFilter(new Term(['published' => true]))->addFilter(
-            (new BoolQuery())
-                ->addShould((new BoolQuery())->addFilter(new Exists('opinion.id')))
-                ->addShould((new BoolQuery())->addFilter(new Exists('opinionVersion.id')))
-                ->addShould((new BoolQuery())->addFilter(new Exists('argument.id')))
-                ->addShould((new BoolQuery())->addFilter(new Exists('source.id')))
+        $boolQuery->addFilter(filter: new Term(term: ['published' => true]))->addFilter(
+            filter: (new BoolQuery())
+                ->addShould(args: (new BoolQuery())->addFilter(filter: new Exists(field: 'opinion.id')))
+                ->addShould(args: (new BoolQuery())->addFilter(filter: new Exists(field: 'opinionVersion.id')))
+                ->addShould(args: (new BoolQuery())->addFilter(filter: new Exists(field: 'argument.id')))
+                ->addShould(args: (new BoolQuery())->addFilter(filter: new Exists(field: 'source.id')))
         );
 
-        $query = new Query($boolQuery);
-        $query->setSize($limit);
-        $this->applyCursor($query, $cursor);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $response = $this->index->search($query);
-        $cursors = $this->getCursors($response);
+        $query = new Query(query: $boolQuery);
+        $query->setSize(size: $limit);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $response = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $response);
 
         if (0 === $limit && null === $cursor) {
-            return new ElasticsearchPaginatedResult([], [], $response->getTotalHits());
+            return new ElasticsearchPaginatedResult(entities: [], cursors: [], totalCount: $response->getTotalHits());
         }
 
-        return $this->getData($cursors, $response);
+        return $this->getData(cursors: $cursors, response: $response);
     }
 
     private function searchEntityVotes(
@@ -359,21 +365,21 @@ class VoteSearch extends Search
         ?array $terms = []
     ): ElasticsearchPaginatedResult {
         $boolQuery = new BoolQuery();
-        $boolQuery->addFilter(new Term([$entityIdTerm => $entityId]));
+        $boolQuery->addFilter(filter: new Term(term: [$entityIdTerm => $entityId]));
         $boolQuery->addFilter(
-            (new BoolQuery())
+            filter: (new BoolQuery())
                 ->addShould(
-                    (new BoolQuery())
-                        ->addFilter(new Exists('isAccounted'))
-                        ->addFilter(new Term(['isAccounted' => true]))
+                    args: (new BoolQuery())
+                        ->addFilter(filter: new Exists(field: 'isAccounted'))
+                        ->addFilter(filter: new Term(term: ['isAccounted' => true]))
                 )
-                ->addShould((new BoolQuery())->addMustNot(new Exists('isAccounted')))
+                ->addShould(args: (new BoolQuery())->addMustNot(args: new Exists(field: 'isAccounted')))
         );
 
         if (!empty($terms)) {
             foreach ($terms as $key => $value) {
                 if (null !== $key && null !== $value) {
-                    $boolQuery->addFilter(new QueryTerms($key, $value));
+                    $boolQuery->addFilter(filter: new QueryTerms(field: $key, terms: $value));
                 }
             }
         }
@@ -381,56 +387,56 @@ class VoteSearch extends Search
         if (!empty($filters)) {
             foreach ($filters as $key => $value) {
                 if (null !== $key && null !== $value) {
-                    $boolQuery->addFilter(new Term([$key => $value]));
+                    $boolQuery->addFilter(filter: new Term(term: [$key => $value]));
                 }
             }
         } else {
-            $boolQuery->addFilter(new Term(['published' => true]));
+            $boolQuery->addFilter(filter: new Term(term: ['published' => true]));
         }
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
         if ($sort) {
-            $this->setSortWithId($query, [
-                $this->getSortField($sort['field']) => ['order' => $sort['direction']],
+            $this->setSortWithId(query: $query, sortArgs: [
+                $this->getSortField(field: $sort['field']) => ['order' => $sort['direction']],
             ]);
         }
 
-        $query->setTrackTotalHits(true);
-        $this->applyCursor($query, $cursor);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $this->applyCursor(query: $query, cursor: $cursor);
         if (!isset($terms['objectType'])) {
-            $this->addObjectTypeFilter($query, $this->type);
+            $this->addObjectTypeFilter(query: $query, type: $this->type);
         }
-        $query->setSource(['id', 'objectType', 'geoip']);
-        $query->setSize($limit);
-        $response = $this->index->search($query);
-        $cursors = $this->getCursors($response);
+        $query->setSource(params: ['id', 'objectType', 'geoip']);
+        $query->setSize(size: $limit);
+        $response = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $response);
 
         if (0 === $limit && null === $cursor) {
-            return new ElasticsearchPaginatedResult([], [], $response->getTotalHits());
+            return new ElasticsearchPaginatedResult(entities: [], cursors: [], totalCount: $response->getTotalHits());
         }
 
-        return $this->getData($cursors, $response);
+        return $this->getData(cursors: $cursors, response: $response);
     }
 
     private function proposalVotesQuery(array $keys)
     {
         $client = $this->index->getClient();
-        $globalQuery = new \Elastica\Multi\Search($client);
+        $globalQuery = new \Elastica\Multi\Search(client: $client);
 
         foreach ($keys as $key) {
             $boolQuery = new BoolQuery();
-            $boolQuery->addFilter(new Term(['proposal.id' => $key['proposal']->getId()]));
+            $boolQuery->addFilter(filter: new Term(term: ['proposal.id' => $key['proposal']->getId()]));
             $step = $key['step'] ?? null;
             if ($step) {
-                $boolQuery->addFilter(new Term(['step.id' => $step->getId()]));
+                $boolQuery->addFilter(filter: new Term(term: ['step.id' => $step->getId()]));
             }
 
             if (!$key['includeUnpublished']) {
-                $boolQuery->addFilter(new Term(['published' => true]));
+                $boolQuery->addFilter(filter: new Term(term: ['published' => true]));
             }
 
             if (!$key['includeNotAccounted']) {
-                $boolQuery->addFilter(new Term(['isAccounted' => true]));
+                $boolQuery->addFilter(filter: new Term(term: ['isAccounted' => true]));
             }
             [$cursor, $field, $direction, $limit] = [
                 $key['args']->offsetGet('after'),
@@ -439,21 +445,21 @@ class VoteSearch extends Search
                 $key['args']->offsetGet('first'),
             ];
 
-            $query = new Query($boolQuery);
-            $this->setSortWithId($query, [
-                $this->getSortField($field) => ['order' => $direction],
+            $query = new Query(query: $boolQuery);
+            $this->setSortWithId(query: $query, sortArgs: [
+                $this->getSortField(field: $field) => ['order' => $direction],
             ]);
             if ($limit) {
-                $query->setSize($limit + 1);
+                $query->setSize(size: $limit + 1);
             }
-            $this->applyCursor($query, $cursor);
+            $this->applyCursor(query: $query, cursor: $cursor);
 
-            $searchQuery = $this->index->createSearch($query);
-            $this->addObjectTypeFilter($query, $this->type);
-            $query->setTrackTotalHits(true);
+            $searchQuery = $this->index->createSearch(query: $query);
+            $this->addObjectTypeFilter(query: $query, type: $this->type);
+            $query->setTrackTotalHits(trackTotalHits: true);
             //            dd(json_encode($query->toArray()));
-            $searchQuery->setQuery($query);
-            $globalQuery->addSearch($searchQuery);
+            $searchQuery->setQuery(query: $query);
+            $globalQuery->addSearch(search: $searchQuery);
         }
 
         $responses = $globalQuery->search();
@@ -464,15 +470,15 @@ class VoteSearch extends Search
     private function getData(array $cursors, ResultSet $response): ElasticsearchPaginatedResult
     {
         return new ElasticsearchPaginatedResult(
-            $this->getHydratedResultsFromRepositories(
-                [
+            entities: $this->getHydratedResultsFromRepositories(
+                repositories: [
                     AbstractVote::getElasticsearchTypeName() => $this->abstractVoteRepository,
                     DebateAnonymousVote::getElasticsearchTypeName() => $this->debateAnonymousVoteRepository,
                 ],
-                $response
+                set: $response
             ),
-            $cursors,
-            $response->getTotalHits()
+            cursors: $cursors,
+            totalCount: $response->getTotalHits()
         );
     }
 
@@ -487,10 +493,10 @@ class VoteSearch extends Search
         $canOrganizationView = false;
 
         if ($contribuableId) {
-            $globalId = GlobalId::fromGlobalId($contribuableId);
+            $globalId = GlobalId::fromGlobalId(globalId: $contribuableId);
             [$type, $id] = [$globalId['type'], $globalId['id']];
-            if ($type === ucfirst(Project::getElasticsearchTypeName())) {
-                $project = $this->projectRepository->find($id);
+            if ($type === ucfirst(string: Project::getElasticsearchTypeName())) {
+                $project = $this->projectRepository->find(id: $id);
                 $projectOwner = $project->getOwner();
                 if ($projectOwner instanceof Organization && $viewer->getOrganization() === $projectOwner) {
                     $canOrganizationView = true;
@@ -498,14 +504,14 @@ class VoteSearch extends Search
 
                 $boolQuery
                     ->addFilter(
-                        new Term([
+                        filter: new Term(term: [
                             'project.id' => ['value' => $id],
                         ])
                     )
-                    ->addFilter(new Exists('project'))
+                    ->addFilter(filter: new Exists(field: 'project'))
                 ;
-            } elseif (strpos((string) $type, 'Step')) {
-                $step = $this->abstractStepRepository->find($id);
+            } elseif (strpos(haystack: (string) $type, needle: 'Step')) {
+                $step = $this->abstractStepRepository->find(id: $id);
                 $project = $step->getProject();
                 $projectOwner = $project->getOwner();
                 if ($projectOwner instanceof Organization && $viewer->getOrganization() === $projectOwner) {
@@ -513,81 +519,81 @@ class VoteSearch extends Search
                 }
                 $boolQuery
                     ->addFilter(
-                        new Term([
+                        filter: new Term(term: [
                             'step.id' => ['value' => $id],
                         ])
                     )
-                    ->addFilter(new Exists('step'))
+                    ->addFilter(filter: new Exists(field: 'step'))
                 ;
             } else {
-                throw new UserError('The contribuableId "' . $contribuableId . '" does not match any Project or Step.');
+                throw new UserError(message: 'The contribuableId "' . $contribuableId . '" does not match any Project or Step.');
             }
         }
 
         $conditions = [
-            new Term(['user.id' => ['value' => $author->getId()]]),
-            new Term(['published' => ['value' => true]]),
+            new Term(term: ['user.id' => ['value' => $author->getId()]]),
+            new Term(term: ['published' => ['value' => true]]),
         ];
 
         if ($onlyAccounted) {
-            $boolQuery->addFilter(new Term(['isAccounted' => ['value' => true]]));
+            $boolQuery->addFilter(filter: new Term(term: ['isAccounted' => ['value' => true]]));
         }
 
         $projectViewerCanSeeShouldQuery = new BoolQuery();
-        foreach ($this->getFiltersForProjectViewerCanSee('project', $viewer) as $filter) {
-            $projectViewerCanSeeShouldQuery->addShould($filter);
+        foreach ($this->getFiltersForProjectViewerCanSee(projectPath: 'project', viewer: $viewer) as $filter) {
+            $projectViewerCanSeeShouldQuery->addShould(args: $filter);
         }
 
         $hidePrivate = $viewer !== $author && (!$viewer->isAdmin() && !$canOrganizationView);
 
         if ($hidePrivate) {
-            $conditions[] = new Term(['private' => ['value' => false]]);
+            $conditions[] = new Term(term: ['private' => ['value' => false]]);
             $firstShouldQuery = (new BoolQuery())
-                ->addMustNot(new Exists('proposal'))
-                ->addMustNot(new Exists('comment'))
-                ->addFilter(new Exists('project'))
-                ->addFilter($projectViewerCanSeeShouldQuery)
+                ->addMustNot(args: new Exists(field: 'proposal'))
+                ->addMustNot(args: new Exists(field: 'comment'))
+                ->addFilter(filter: new Exists(field: 'project'))
+                ->addFilter(filter: $projectViewerCanSeeShouldQuery)
             ;
 
             $secondShouldQuery = (new BoolQuery())
-                ->addMustNot(new Exists('comment'))
-                ->addMust(new Exists('proposal'))
-                ->addMust($projectViewerCanSeeShouldQuery)
+                ->addMustNot(args: new Exists(field: 'comment'))
+                ->addMust(args: new Exists(field: 'proposal'))
+                ->addMust(args: $projectViewerCanSeeShouldQuery)
             ;
 
             $thirdShouldQuerySubMustQuery = (new BoolQuery())->addMust(
-                $projectViewerCanSeeShouldQuery
+                args: $projectViewerCanSeeShouldQuery
             );
 
             if (!$viewer->isAdmin()) {
-                $secondShouldQuery->addMust(new Term(['proposal.visible' => ['value' => true]]));
+                $secondShouldQuery->addMust(args: new Term(term: ['proposal.visible' => ['value' => true]]));
                 $thirdShouldQuerySubMustQuery->addMust(
-                    new Term(['proposal.visible' => ['value' => true]])
+                    args: new Term(term: ['proposal.visible' => ['value' => true]])
                 );
             }
 
             $thirdShouldQuery = (new BoolQuery())
                 ->addFilter(
-                    (new BoolQuery())
-                        ->addShould((new BoolQuery())->addMustNot(new Exists('proposal')))
-                        ->addShould($thirdShouldQuerySubMustQuery)
+                    filter: (new BoolQuery())
+                        ->addShould(args: (new BoolQuery())->addMustNot(args: new Exists(field: 'proposal')))
+                        ->addShould(args: $thirdShouldQuerySubMustQuery)
                 )
-                ->addFilter(new Exists('comment'))
-                ->addMustNot(new Exists('comment.trashedStatus'))
+                ->addFilter(filter: new Exists(field: 'comment'))
+                ->addMustNot(args: new Exists(field: 'comment.trashedStatus'))
             ;
 
             $conditions[] = (new BoolQuery())
-                ->addShould($firstShouldQuery)
-                ->addShould($secondShouldQuery)
-                ->addShould($thirdShouldQuery)
+                ->addShould(args: $firstShouldQuery)
+                ->addShould(args: $secondShouldQuery)
+                ->addShould(args: $thirdShouldQuery)
             ;
         }
 
         foreach ($conditions as $condition) {
-            $boolQuery->addFilter($condition);
+            $boolQuery->addFilter(filter: $condition);
         }
-        $query = new Query($boolQuery);
-        $query->addSort(['createdAt' => ['order' => 'DESC'], 'id' => new \stdClass()]);
+        $query = new Query(query: $boolQuery);
+        $query->addSort(sort: ['createdAt' => ['order' => 'DESC'], 'id' => new \stdClass()]);
 
         return $query;
     }
@@ -600,14 +606,14 @@ class VoteSearch extends Search
 
         $boolQuery
             ->addFilter(
-                (new BoolQuery())
+                filter: (new BoolQuery())
                     ->addShould(
-                        (new BoolQuery())
-                            ->addMustNot(new Exists('comment'))
-                            ->addMustNot(new Exists('proposal'))
-                            ->addFilter(new Exists('project'))
+                        args: (new BoolQuery())
+                            ->addMustNot(args: new Exists(field: 'comment'))
+                            ->addMustNot(args: new Exists(field: 'proposal'))
+                            ->addFilter(filter: new Exists(field: 'project'))
                             ->addFilter(
-                                new Term([
+                                filter: new Term(term: [
                                     'project.visibility' => [
                                         'value' => ProjectVisibilityMode::VISIBILITY_PUBLIC,
                                     ],
@@ -615,12 +621,12 @@ class VoteSearch extends Search
                             )
                     )
                     ->addShould(
-                        (new BoolQuery())
-                            ->addMustNot(new Exists('comment'))
-                            ->addFilter(new Exists('proposal'))
-                            ->addFilter(new Term(['proposal.visible' => ['value' => true]]))
+                        args: (new BoolQuery())
+                            ->addMustNot(args: new Exists(field: 'comment'))
+                            ->addFilter(filter: new Exists(field: 'proposal'))
+                            ->addFilter(filter: new Term(term: ['proposal.visible' => ['value' => true]]))
                             ->addFilter(
-                                new Term([
+                                filter: new Term(term: [
                                     'project.visibility' => [
                                         'value' => ProjectVisibilityMode::VISIBILITY_PUBLIC,
                                     ],
@@ -628,18 +634,18 @@ class VoteSearch extends Search
                             )
                     )
                     ->addShould(
-                        (new BoolQuery())
-                            ->addFilter(new Exists('comment'))
+                        args: (new BoolQuery())
+                            ->addFilter(filter: new Exists(field: 'comment'))
                             ->addFilter(
-                                (new BoolQuery())
+                                filter: (new BoolQuery())
                                     ->addShould(
-                                        (new BoolQuery())
+                                        args: (new BoolQuery())
                                             ->addFilter(
-                                                new Term(['proposal.visible' => ['value' => true]])
+                                                filter: new Term(term: ['proposal.visible' => ['value' => true]])
                                             )
                                             ->addFilter(
-                                                (new BoolQuery())->addFilter(
-                                                    new Term([
+                                                filter: (new BoolQuery())->addFilter(
+                                                    filter: new Term(term: [
                                                         'project.visibility' => [
                                                             'value' => ProjectVisibilityMode::VISIBILITY_PUBLIC,
                                                         ],
@@ -648,22 +654,22 @@ class VoteSearch extends Search
                                             )
                                     )
                                     ->addShould(
-                                        (new BoolQuery())->addMustNot(new Exists('proposal'))
+                                        args: (new BoolQuery())->addMustNot(args: new Exists(field: 'proposal'))
                                     )
                             )
-                            ->addMustNot(new Exists('comment.trashedStatus'))
+                            ->addMustNot(args: new Exists(field: 'comment.trashedStatus'))
                     )
             )
-            ->addFilter(new Term(['published' => ['value' => true]]))
-            ->addFilter(new Term(['user.id' => ['value' => $author->getId()]]))
-            ->addFilter(new Term(['private' => ['value' => false]]))
+            ->addFilter(filter: new Term(term: ['published' => ['value' => true]]))
+            ->addFilter(filter: new Term(term: ['user.id' => ['value' => $author->getId()]]))
+            ->addFilter(filter: new Term(term: ['private' => ['value' => false]]))
         ;
 
         if ($onlyAccounted) {
-            $boolQuery->addFilter(new Term(['isAccounted' => ['value' => true]]));
+            $boolQuery->addFilter(filter: new Term(term: ['isAccounted' => ['value' => true]]));
         }
-        $query = new Query($boolQuery);
-        $query->addSort(['createdAt' => ['order' => 'DESC'], 'id' => new \stdClass()]);
+        $query = new Query(query: $boolQuery);
+        $query->addSort(sort: ['createdAt' => ['order' => 'DESC'], 'id' => new \stdClass()]);
 
         return $query;
     }
@@ -672,14 +678,14 @@ class VoteSearch extends Search
     {
         $boolQuery = new BoolQuery();
         $boolQuery
-            ->addFilter(new Term(['user.id' => ['value' => $user->getId()]]))
-            ->addFilter(new Term(['published' => ['value' => true]]))
+            ->addFilter(filter: new Term(term: ['user.id' => ['value' => $user->getId()]]))
+            ->addFilter(filter: new Term(term: ['published' => ['value' => true]]))
         ;
         if ($onlyAccounted) {
-            $boolQuery->addFilter(new Term(['isAccounted' => ['value' => true]]));
+            $boolQuery->addFilter(filter: new Term(term: ['isAccounted' => ['value' => true]]));
         }
-        $query = new Query($boolQuery);
-        $query->addSort(['createdAt' => ['order' => 'DESC'], 'id' => new \stdClass()]);
+        $query = new Query(query: $boolQuery);
+        $query->addSort(sort: ['createdAt' => ['order' => 'DESC'], 'id' => new \stdClass()]);
 
         return $query;
     }

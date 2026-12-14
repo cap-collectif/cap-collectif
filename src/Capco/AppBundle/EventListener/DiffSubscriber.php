@@ -23,12 +23,12 @@ class DiffSubscriber implements EventSubscriber
 
     public function prePersist(LifecycleEventArgs $args)
     {
-        $this->generateDiff($args);
+        $this->generateDiff(args: $args);
     }
 
     public function preUpdate(LifecycleEventArgs $args)
     {
-        $this->generateDiff($args);
+        $this->generateDiff(args: $args);
     }
 
     private function generateDiff(LifecycleEventArgs $args)

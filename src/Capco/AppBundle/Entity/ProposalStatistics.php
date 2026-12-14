@@ -23,7 +23,7 @@ class ProposalStatistics extends AbstractStatistics implements EntityInterface, 
 
     public function __construct(int $nbrOfMessagesSentToAuthor = 0)
     {
-        parent::__construct($nbrOfMessagesSentToAuthor);
+        parent::__construct(nbrOfMessagesSentToAuthor: $nbrOfMessagesSentToAuthor);
     }
 
     public function getProposal(): ?Proposal

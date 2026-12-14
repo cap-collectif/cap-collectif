@@ -16,7 +16,7 @@ class OpinionAppendixNormalizer extends BaseNormalizer implements NormalizerInte
         TranslatorInterface $translator,
         private readonly OpinionNormalizer $opinionNormalizer
     ) {
-        parent::__construct($translator);
+        parent::__construct(translator: $translator);
     }
 
     /**
@@ -33,8 +33,8 @@ class OpinionAppendixNormalizer extends BaseNormalizer implements NormalizerInte
 
     public function normalize($object, $format = null, array $context = [])
     {
-        $variant = BaseNormalizer::getVariantFromContext($context);
-        $isFullExport = ExportVariantsEnum::isFull($variant);
+        $variant = BaseNormalizer::getVariantFromContext(context: $context);
+        $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
 
         /** @var AppendixType $appendixType */
         $appendixType = $object->getAppendixType();
@@ -51,9 +51,9 @@ class OpinionAppendixNormalizer extends BaseNormalizer implements NormalizerInte
             ];
         }
 
-        $opinionArray = $this->opinionNormalizer->normalize($object->getOpinion(), null, [BaseNormalizer::EXPORT_VARIANT => $variant, 'skip' => true]);
-        $contextElementArray[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(self::EXPORT_CONTRIBUTION_TYPE_NAME);
+        $opinionArray = $this->opinionNormalizer->normalize(object: $object->getOpinion(), format: null, context: [BaseNormalizer::EXPORT_VARIANT => $variant, 'skip' => true]);
+        $contextElementArray[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(id: self::EXPORT_CONTRIBUTION_TYPE_NAME);
 
-        return $this->translateHeaders(array_merge((array) $opinionArray, $contextElementArray));
+        return $this->translateHeaders(array: array_merge((array) $opinionArray, $contextElementArray));
     }
 }

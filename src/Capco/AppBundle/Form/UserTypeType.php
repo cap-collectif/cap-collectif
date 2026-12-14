@@ -14,20 +14,20 @@ class UserTypeType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('translations', TranslationCollectionType::class, [
+            ->add(child: 'translations', type: TranslationCollectionType::class, options: [
                 'fields' => ['name', 'slug', 'locale'],
                 'fields_options' => [
                     'name' => ['required' => true],
                     'slug' => ['required' => true],
                 ],
             ])
-            ->add('media', RelayNodeType::class, ['class' => Media::class])
+            ->add(child: 'media', type: RelayNodeType::class, options: ['class' => Media::class])
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => UserType::class,
             'csrf_protection' => false,
         ]);

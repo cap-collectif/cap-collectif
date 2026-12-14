@@ -14,6 +14,6 @@ class StepsRuntime implements RuntimeExtensionInterface
 
     public function getFirstStepLink(Project $project, bool $absolute = false): string
     {
-        return $this->resolver->getFirstStepLinkForProject($project, $absolute);
+        return $this->resolver->getFirstStepLinkForProject(project: $project, absolute: $absolute);
     }
 }

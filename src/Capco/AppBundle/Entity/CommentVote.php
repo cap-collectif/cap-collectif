@@ -31,7 +31,7 @@ class CommentVote extends AbstractVote implements ExportableContributionInterfac
     {
         if (null !== $comment) {
             $this->comment = $comment;
-            $comment->addVote($this);
+            $comment->addVote(vote: $this);
         }
 
         return $this;

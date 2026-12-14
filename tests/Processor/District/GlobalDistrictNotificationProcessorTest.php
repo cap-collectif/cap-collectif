@@ -23,25 +23,25 @@ class GlobalDistrictNotificationProcessorTest extends MailerSnapshotCommandTestC
     public function testProcessorEmailMatchesSnapshot(): void
     {
         $emails = $this->captureEmails();
-        $this->processor()->process($this->message(), []);
-        $message = $emails->getMessageForRecipient('maxime.auriau@cap-collectif.com');
+        $this->processor()->process(message: $this->message(), options: []);
+        $message = $emails->getMessageForRecipient(recipient: 'maxime.auriau@cap-collectif.com');
 
         $this->assertEmailMetadata(
-            $message,
-            'maxime.auriau@cap-collectif.com',
-            'new-project-in-district'
+            message: $message,
+            recipient: 'maxime.auriau@cap-collectif.com',
+            subject: 'new-project-in-district'
         );
 
         if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
-            $this->updateEmailSnapshot($message, 'projectDistrictNotification.html');
+            $this->updateEmailSnapshot(message: $message, snapshotFilename: 'projectDistrictNotification.html');
         }
 
-        $this->assertEmailMatchesSnapshot($message, 'projectDistrictNotification.html');
+        $this->assertEmailMatchesSnapshot(message: $message, snapshotFilename: 'projectDistrictNotification.html');
     }
 
     private function processor(): GlobalDistrictNotificationProcessor
     {
-        $processor = self::getContainer()->get(GlobalDistrictNotificationProcessor::class);
+        $processor = self::getContainer()->get(id: GlobalDistrictNotificationProcessor::class);
         self::assertInstanceOf(GlobalDistrictNotificationProcessor::class, $processor);
 
         return $processor;
@@ -49,9 +49,9 @@ class GlobalDistrictNotificationProcessorTest extends MailerSnapshotCommandTestC
 
     private function message(): Message
     {
-        return new Message(json_encode([
+        return new Message(body: json_encode(value: [
             'projectId' => 'project2',
             'globalDistrict' => 'globalDistrict7',
-        ], \JSON_THROW_ON_ERROR));
+        ], flags: \JSON_THROW_ON_ERROR));
     }
 }

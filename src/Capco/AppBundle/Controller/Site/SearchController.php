@@ -24,11 +24,11 @@ class SearchController extends Controller
         $sortField = '_score';
         $sortOrder = 'desc';
 
-        $page = (int) $request->get('page', 1);
+        $page = (int) $request->get(key: 'page', default: 1);
 
-        $form = $this->createForm(SearchForm::class, $searchParams, ['method' => 'GET']);
+        $form = $this->createForm(type: SearchForm::class, data: $searchParams, options: ['method' => 'GET']);
 
-        $form->handleRequest($request);
+        $form->handleRequest(request: $request);
         if ($form->isSubmitted() && $form->isValid()) {
             $searchParams = $form->getData();
         }
@@ -58,7 +58,7 @@ class SearchController extends Controller
                 if (!$proposal->getStep()) {
                     continue;
                 }
-                if (!$proposal->viewerCanSee($this->getUser())) {
+                if (!$proposal->viewerCanSee(viewer: $this->getUser())) {
                     unset($searchResults['results'][$key]);
                     --$searchResults['count'];
                 }
@@ -69,7 +69,7 @@ class SearchController extends Controller
                 $searchResult->getTransformed() instanceof Project
                 && ($project = $searchResult->getTransformed())
             ) {
-                if (!$project->canDisplay($this->getUser())) {
+                if (!$project->canDisplay(user: $this->getUser())) {
                     unset($searchResults['results'][$key]);
                     --$searchResults['count'];
                 }

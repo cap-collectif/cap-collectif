@@ -19,9 +19,9 @@ trait TextableTrait
 
     public function getBodyText(): ?string
     {
-        $result = Text::cleanNewline($this->body);
+        $result = Text::cleanNewline(value: $this->body);
 
-        return Text::htmlToString($result);
+        return Text::htmlToString(str: $result);
     }
 
     public function setBody(?string $body = null): self
@@ -33,7 +33,7 @@ trait TextableTrait
 
     public function getBodyExcerpt(int $nb = 100): string
     {
-        $excerpt = substr($this->body, 0, $nb);
+        $excerpt = substr(string: $this->body, offset: 0, length: $nb);
         $excerpt .= '…';
 
         return $excerpt;
@@ -41,13 +41,13 @@ trait TextableTrait
 
     public function getBodyTextExcerpt(int $nb = 100): string
     {
-        $text = Text::htmlToString($this->getBody());
+        $text = Text::htmlToString(str: $this->getBody());
 
-        if (\strlen($text) > $nb) {
-            $text = substr($text, 0, $nb);
+        if (\strlen(string: $text) > $nb) {
+            $text = substr(string: $text, offset: 0, length: $nb);
             $text .= '[…]';
         }
 
-        return Text::htmlToString($text);
+        return Text::htmlToString(str: $text);
     }
 }

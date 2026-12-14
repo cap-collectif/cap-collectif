@@ -21,23 +21,23 @@ class IsActiveCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setName('capco:toggle:isActive')
-            ->setDescription('Check if a feature toggle is active (outputs "true" or "false")')
-            ->addArgument('toggle', InputArgument::REQUIRED, 'The name of the feature toggle to check')
+            ->setName(name: 'capco:toggle:isActive')
+            ->setDescription(description: 'Check if a feature toggle is active (outputs "true" or "false")')
+            ->addArgument(name: 'toggle', mode: InputArgument::REQUIRED, description: 'The name of the feature toggle to check')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $toggleName = $input->getArgument('toggle');
+        $toggleName = $input->getArgument(name: 'toggle');
 
-        if (!$this->manager->exists($toggleName)) {
-            $output->writeln('unknown');
+        if (!$this->manager->exists(name: $toggleName)) {
+            $output->writeln(messages: 'unknown');
 
             return Command::FAILURE;
         }
 
-        $output->writeln($this->manager->isActive($toggleName) ? 'true' : 'false');
+        $output->writeln(messages: $this->manager->isActive(name: $toggleName) ? 'true' : 'false');
 
         return Command::SUCCESS;
     }

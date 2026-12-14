@@ -15,10 +15,10 @@ class FollowerActivitiesDigestTest extends TestCase
 {
     public function testDisplaysAtMostFiveProposalsAcrossProjects(): void
     {
-        $digest = FollowerActivitiesDigest::build([
-            'project1' => self::project(4),
-            'project2' => self::project(3),
-            'project3' => self::project(1),
+        $digest = FollowerActivitiesDigest::build(userProjects: [
+            'project1' => self::project(proposalCount: 4),
+            'project2' => self::project(proposalCount: 3),
+            'project3' => self::project(proposalCount: 1),
         ]);
 
         self::assertSame(8, $digest['proposalCount']);
@@ -30,7 +30,7 @@ class FollowerActivitiesDigestTest extends TestCase
 
     public function testEndButtonIsATertiaryLinkWhenSeveralProposals(): void
     {
-        $digest = FollowerActivitiesDigest::build(['project1' => self::project(2)]);
+        $digest = FollowerActivitiesDigest::build(userProjects: ['project1' => self::project(proposalCount: 2)]);
 
         self::assertSame(
             ['label' => 'email.follower-activities.see-proposal', 'variant' => FollowerActivitiesDigest::BUTTON_TERTIARY],
@@ -40,15 +40,15 @@ class FollowerActivitiesDigestTest extends TestCase
 
     public function testEndButtonIsPrimaryWhenSingleProposal(): void
     {
-        $digest = FollowerActivitiesDigest::build(['project1' => self::project(1, ['votes' => 2])]);
+        $digest = FollowerActivitiesDigest::build(userProjects: ['project1' => self::project(proposalCount: 1, activities: ['votes' => 2])]);
 
         self::assertSame(FollowerActivitiesDigest::BUTTON_PRIMARY, $digest['projects'][0]['proposals'][0]['endButton']['variant']);
     }
 
     public function testOfficialResponseButtonIsPrimaryWhenItIsTheOnlyNewsOfTheProposal(): void
     {
-        $digest = FollowerActivitiesDigest::build([
-            'project1' => self::project(2, ['votes' => 0, 'officialResponses' => 1]),
+        $digest = FollowerActivitiesDigest::build(userProjects: [
+            'project1' => self::project(proposalCount: 2, activities: ['votes' => 0, 'officialResponses' => 1]),
         ]);
 
         self::assertSame(FollowerActivitiesDigest::BUTTON_PRIMARY, $digest['projects'][0]['proposals'][0]['officialResponseButton']);
@@ -56,8 +56,8 @@ class FollowerActivitiesDigestTest extends TestCase
 
     public function testOfficialResponseButtonStaysSecondaryWithOtherNewsInASingleProposalEmail(): void
     {
-        $digest = FollowerActivitiesDigest::build([
-            'project1' => self::project(1, ['votes' => 2, 'officialResponses' => 1]),
+        $digest = FollowerActivitiesDigest::build(userProjects: [
+            'project1' => self::project(proposalCount: 1, activities: ['votes' => 2, 'officialResponses' => 1]),
         ]);
 
         self::assertSame(FollowerActivitiesDigest::BUTTON_SECONDARY, $digest['projects'][0]['proposals'][0]['officialResponseButton']);
@@ -65,7 +65,7 @@ class FollowerActivitiesDigestTest extends TestCase
 
     public function testOfficialResponseButtonReplacesEndButton(): void
     {
-        $digest = FollowerActivitiesDigest::build(['project1' => self::project(2, ['votes' => 1, 'officialResponses' => 1])]);
+        $digest = FollowerActivitiesDigest::build(userProjects: ['project1' => self::project(proposalCount: 2, activities: ['votes' => 1, 'officialResponses' => 1])]);
         $proposal = $digest['projects'][0]['proposals'][0];
 
         self::assertTrue($proposal['hasOfficialResponse']);
@@ -75,7 +75,7 @@ class FollowerActivitiesDigestTest extends TestCase
 
     public function testEndButtonInvitesToReadCommentsWhenOnlyComments(): void
     {
-        $digest = FollowerActivitiesDigest::build(['project1' => self::project(1, ['votes' => 0, 'comments' => 2])]);
+        $digest = FollowerActivitiesDigest::build(userProjects: ['project1' => self::project(proposalCount: 1, activities: ['votes' => 0, 'comments' => 2])]);
 
         self::assertSame(
             'email.follower-activities.read-comments',
@@ -87,33 +87,33 @@ class FollowerActivitiesDigestTest extends TestCase
     {
         $post = [
             'title' => 'Post',
-            'abstract' => str_repeat('mot ', 40),
+            'abstract' => str_repeat(string: 'mot ', times: 40),
             'link' => 'https://capco.test/blog/post',
             'image' => null,
             'authorName' => 'Author',
             'isPublishedByProposalAuthor' => true,
         ];
-        $digest = FollowerActivitiesDigest::build([
-            'project1' => self::project(1, ['posts' => array_fill(0, 5, $post)]),
+        $digest = FollowerActivitiesDigest::build(userProjects: [
+            'project1' => self::project(proposalCount: 1, activities: ['posts' => array_fill(start_index: 0, count: 5, value: $post)]),
         ]);
         $proposal = $digest['projects'][0]['proposals'][0];
 
         self::assertCount(3, $proposal['posts']);
         self::assertSame(5, $proposal['postCount']);
         self::assertSame(2, $proposal['hiddenPostCount']);
-        self::assertLessThanOrEqual(FollowerActivitiesDigest::POST_ABSTRACT_MAX_LENGTH + 1, mb_strlen((string) $proposal['posts'][0]['abstract']));
+        self::assertLessThanOrEqual(FollowerActivitiesDigest::POST_ABSTRACT_MAX_LENGTH + 1, mb_strlen(string: (string) $proposal['posts'][0]['abstract']));
         self::assertStringEndsWith('mot…', $proposal['posts'][0]['abstract']);
     }
 
     public function testStepTagUsesTheStatusColorAndIsHiddenWithoutStatus(): void
     {
-        $digest = FollowerActivitiesDigest::build([
+        $digest = FollowerActivitiesDigest::build(userProjects: [
             'project1' => [
                 'projectTitle' => 'Project',
                 'proposals' => [
-                    'withStatus' => self::proposal(['lastStep' => ['titleStep' => 'Vote', 'sName' => 'Retenue', 'sColor' => StatusColor::SUCCESS]]),
-                    'unknownColor' => self::proposal(['lastStep' => ['titleStep' => 'Vote', 'sName' => 'Status', 'sColor' => 'unknown']]),
-                    'withoutStatus' => self::proposal(['lastStep' => ['titleStep' => 'Vote', 'sName' => null, 'sColor' => null]]),
+                    'withStatus' => self::proposal(activities: ['lastStep' => ['titleStep' => 'Vote', 'sName' => 'Retenue', 'sColor' => StatusColor::SUCCESS]]),
+                    'unknownColor' => self::proposal(activities: ['lastStep' => ['titleStep' => 'Vote', 'sName' => 'Status', 'sColor' => 'unknown']]),
+                    'withoutStatus' => self::proposal(activities: ['lastStep' => ['titleStep' => 'Vote', 'sName' => null, 'sColor' => null]]),
                 ],
             ],
         ]);
@@ -126,7 +126,7 @@ class FollowerActivitiesDigestTest extends TestCase
 
     public function testPrimaryTagIsDerivedFromThePlatformColor(): void
     {
-        $digest = FollowerActivitiesDigest::build([], '#E60000', '#FFFFFF');
+        $digest = FollowerActivitiesDigest::build(userProjects: [], primaryColor: '#E60000', primaryTextColor: '#FFFFFF');
 
         self::assertSame('#E60000', $digest['colors']['primary']);
         self::assertSame('#FBD9D9', $digest['tagColors'][StatusColor::PRIMARY]['background']);
@@ -135,7 +135,7 @@ class FollowerActivitiesDigestTest extends TestCase
 
     public function testFallsBackToDefaultColorsWhenPlatformColorIsInvalid(): void
     {
-        $digest = FollowerActivitiesDigest::build([], 'rgb(0, 0, 0)', null);
+        $digest = FollowerActivitiesDigest::build(userProjects: [], primaryColor: 'rgb(0, 0, 0)', primaryTextColor: null);
 
         self::assertSame(FollowerActivitiesDigest::DEFAULT_PRIMARY_COLOR, $digest['colors']['primary']);
         self::assertSame(FollowerActivitiesDigest::DEFAULT_PRIMARY_TEXT_COLOR, $digest['colors']['primaryText']);
@@ -150,7 +150,7 @@ class FollowerActivitiesDigestTest extends TestCase
     {
         $proposals = [];
         for ($index = 0; $index < $proposalCount; ++$index) {
-            $proposals["proposal{$index}"] = self::proposal($activities);
+            $proposals["proposal{$index}"] = self::proposal(activities: $activities);
         }
 
         return ['projectTitle' => 'Project', 'proposals' => $proposals];

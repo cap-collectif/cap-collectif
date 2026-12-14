@@ -19,13 +19,13 @@ class QueryProposalFromSlugResolver implements QueryInterface
 
     public function __invoke(Argument $args, $viewer): ?Proposal
     {
-        $proposal = $this->repository->getOneBySlug($args->offsetGet('slug'));
+        $proposal = $this->repository->getOneBySlug(slug: $args->offsetGet(offset: 'slug'));
 
         if (!$proposal) {
             return null;
         }
 
-        $participant = $viewer ? null : $this->getParticipant($args);
+        $participant = $viewer ? null : $this->getParticipant(args: $args);
         $participantCanSeeProposal = $participant && $proposal->getParticipant() === $participant;
         $emailToken = $args->offsetGet(offset: 'emailToken');
         $emailTokenCanSeeProposal = !$viewer
@@ -53,13 +53,13 @@ class QueryProposalFromSlugResolver implements QueryInterface
 
     private function getParticipant(Argument $args): ?Participant
     {
-        $participantToken = $args->offsetGet('participantToken');
+        $participantToken = $args->offsetGet(offset: 'participantToken');
         if (!$participantToken) {
             return null;
         }
 
         try {
-            return $this->participantHelper->getParticipantByToken($participantToken);
+            return $this->participantHelper->getParticipantByToken(token: $participantToken);
         } catch (ParticipantNotFoundException) {
             return null;
         }

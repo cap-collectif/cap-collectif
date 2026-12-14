@@ -16,12 +16,12 @@ final class Version20190107145203 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'CREATE TABLE map_token (id CHAR(36) NOT NULL COMMENT \'(DC2Type:guid)\', initial_public_token VARCHAR(255) DEFAULT NULL, public_token VARCHAR(255) DEFAULT NULL, secret_token VARCHAR(255) DEFAULT NULL, provider ENUM(\'MAPBOX\'), style_owner VARCHAR(255) DEFAULT NULL, style_id VARCHAR(255) DEFAULT NULL, created_at DATETIME NOT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE UTF8_unicode_ci ENGINE = InnoDB'
+            sql: 'CREATE TABLE map_token (id CHAR(36) NOT NULL COMMENT \'(DC2Type:guid)\', initial_public_token VARCHAR(255) DEFAULT NULL, public_token VARCHAR(255) DEFAULT NULL, secret_token VARCHAR(255) DEFAULT NULL, provider ENUM(\'MAPBOX\'), style_owner VARCHAR(255) DEFAULT NULL, style_id VARCHAR(255) DEFAULT NULL, created_at DATETIME NOT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE UTF8_unicode_ci ENGINE = InnoDB'
         );
     }
 
@@ -29,10 +29,10 @@ final class Version20190107145203 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP TABLE map_token');
+        $this->addSql(sql: 'DROP TABLE map_token');
     }
 }

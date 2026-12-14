@@ -9,7 +9,7 @@ class RegistrationFormRepository extends EntityRepository
 {
     public function findCurrent(): ?RegistrationForm
     {
-        return $this->createQueryBuilder('f')
+        return $this->createQueryBuilder(alias: 'f')
             ->getQuery()
             ->getOneOrNullResult()
         ;

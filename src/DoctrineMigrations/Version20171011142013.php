@@ -9,7 +9,7 @@ class Version20171011142013 extends IdToUuidMigration
 {
     public function postUp(Schema $schema): void
     {
-        $this->migrate('question_choice');
-        $this->migrate('progress_step');
+        $this->migrate(tableName: 'question_choice');
+        $this->migrate(tableName: 'progress_step');
     }
 }

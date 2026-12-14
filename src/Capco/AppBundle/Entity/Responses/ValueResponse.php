@@ -34,12 +34,12 @@ class ValueResponse extends AbstractResponse implements EntityInterface, CivicIA
     {
         $this->value = $value;
 
-        if (\is_string($value)) {
-            $decodeValue = json_decode($value, true);
+        if (\is_string(value: $value)) {
+            $decodeValue = json_decode(json: $value, associative: true);
             $this->value = $decodeValue ?: $value;
         }
 
-        if (is_numeric($value)) {
+        if (is_numeric(value: $value)) {
             $this->value = "{$value}";
         }
 

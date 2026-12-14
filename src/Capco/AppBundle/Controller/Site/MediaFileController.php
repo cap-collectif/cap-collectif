@@ -12,12 +12,12 @@ class MediaFileController extends AbstractController
 
     public function __invoke(string $path): BinaryFileResponse
     {
-        $root = realpath($this->projectDir . '/public/media');
-        $file = realpath($root . '/' . $path);
-        if (!$root || !$file || !str_starts_with($file, $root . '/') || !is_file($file)) {
+        $root = realpath(path: $this->projectDir . '/public/media');
+        $file = realpath(path: $root . '/' . $path);
+        if (!$root || !$file || !str_starts_with(haystack: $file, needle: $root . '/') || !is_file(filename: $file)) {
             throw new NotFoundHttpException();
         }
 
-        return new BinaryFileResponse($file, 200, ['Cache-Control' => 'private, no-store'], false, null, false, false);
+        return new BinaryFileResponse(file: $file, status: 200, headers: ['Cache-Control' => 'private, no-store'], public: false, contentDisposition: null, autoEtag: false, autoLastModified: false);
     }
 }

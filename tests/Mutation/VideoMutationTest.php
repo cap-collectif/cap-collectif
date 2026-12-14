@@ -55,7 +55,7 @@ class VideoMutationTest extends TestCase
 
         self::assertSame(
             ['video' => null, 'errorCode' => VideoErrorCode::TITLE_REQUIRED],
-            $this->createMutation()(new Argument(['input' => [
+            $this->createMutation()(input: new Argument(rawArguments: ['input' => [
                 'link' => 'https://example.test/video',
                 'translations' => [['locale' => 'en-GB', 'title' => 'English title']],
             ]]))
@@ -92,10 +92,10 @@ class VideoMutationTest extends TestCase
         ;
         $this->entityManager->expects(self::once())->method('flush');
 
-        $result = $this->createMutation()(new Argument(['input' => [
+        $result = $this->createMutation()(input: new Argument(rawArguments: ['input' => [
             'link' => ' https://example.test/video ',
             'translations' => [['locale' => 'fr-FR', 'title' => ' Video title ', 'body' => null]],
-            'author' => GlobalId::toGlobalId('User', 'user-id'),
+            'author' => GlobalId::toGlobalId(type: 'User', id: 'user-id'),
             'media' => 'media-id',
             'isEnabled' => false,
             'position' => 2,
@@ -109,7 +109,7 @@ class VideoMutationTest extends TestCase
         self::assertSame($author, $persistedVideo->getAuthor());
         self::assertSame($media, $persistedVideo->getMedia());
 
-        $translation = $persistedVideo->getTranslations()->get('fr-FR');
+        $translation = $persistedVideo->getTranslations()->get(key: 'fr-FR');
         self::assertInstanceOf(VideoTranslation::class, $translation);
         self::assertSame('Video title', $translation->getTitle());
         self::assertSame('', $translation->getBody());
@@ -122,21 +122,21 @@ class VideoMutationTest extends TestCase
 
         self::assertSame(
             ['video' => null, 'errorCode' => VideoErrorCode::NOT_FOUND],
-            $this->updateMutation()(new Argument(['input' => ['id' => 'missing-video']]))
+            $this->updateMutation()(input: new Argument(rawArguments: ['input' => ['id' => 'missing-video']]))
         );
     }
 
     public function testUpdateClearsExplicitlyNullRelations(): void
     {
         $video = new Video();
-        $video->setAuthor($this->createMock(User::class));
-        $video->setMedia($this->createMock(Media::class));
+        $video->setAuthor(author: $this->createMock(User::class));
+        $video->setMedia(media: $this->createMock(Media::class));
 
         $this->videoRepository->expects(self::once())->method('find')->with('video-id')->willReturn($video);
         $this->localeRepository->expects(self::once())->method('getDefaultCode')->willReturn('fr-FR');
         $this->entityManager->expects(self::once())->method('flush');
 
-        $result = $this->updateMutation()(new Argument(['input' => [
+        $result = $this->updateMutation()(input: new Argument(rawArguments: ['input' => [
             'id' => 'video-id',
             'link' => 'https://example.test/video',
             'translations' => [['locale' => 'fr-FR', 'title' => 'Video title']],
@@ -160,8 +160,8 @@ class VideoMutationTest extends TestCase
 
         self::assertSame(
             ['deletedVideoId' => 'video-id', 'errorCode' => null],
-            (new DeleteVideoMutation($this->entityManager, $this->videoRepository))(
-                new Argument(['input' => ['id' => 'video-id']])
+            (new DeleteVideoMutation(em: $this->entityManager, videoRepository: $this->videoRepository))(
+                input: new Argument(rawArguments: ['input' => ['id' => 'video-id']])
             )
         );
     }
@@ -174,8 +174,8 @@ class VideoMutationTest extends TestCase
 
         self::assertSame(
             ['deletedVideoId' => null, 'errorCode' => VideoErrorCode::NOT_FOUND],
-            (new DeleteVideoMutation($this->entityManager, $this->videoRepository))(
-                new Argument(['input' => ['id' => 'missing-video']])
+            (new DeleteVideoMutation(em: $this->entityManager, videoRepository: $this->videoRepository))(
+                input: new Argument(rawArguments: ['input' => ['id' => 'missing-video']])
             )
         );
     }
@@ -183,21 +183,21 @@ class VideoMutationTest extends TestCase
     private function createMutation(): CreateVideoMutation
     {
         return new CreateVideoMutation(
-            $this->entityManager,
-            $this->userRepository,
-            $this->mediaRepository,
-            $this->localeRepository
+            em: $this->entityManager,
+            userRepository: $this->userRepository,
+            mediaRepository: $this->mediaRepository,
+            localeRepository: $this->localeRepository
         );
     }
 
     private function updateMutation(): UpdateVideoMutation
     {
         return new UpdateVideoMutation(
-            $this->entityManager,
-            $this->videoRepository,
-            $this->userRepository,
-            $this->mediaRepository,
-            $this->localeRepository
+            em: $this->entityManager,
+            videoRepository: $this->videoRepository,
+            userRepository: $this->userRepository,
+            mediaRepository: $this->mediaRepository,
+            localeRepository: $this->localeRepository
         );
     }
 }

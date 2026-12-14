@@ -14,6 +14,6 @@ class ProposalPostsCountResolver implements QueryInterface
 
     public function __invoke(Proposal $proposal): int
     {
-        return $this->postRepository->countPublishedPostsByProposal($proposal);
+        return $this->postRepository->countPublishedPostsByProposal(proposal: $proposal);
     }
 }

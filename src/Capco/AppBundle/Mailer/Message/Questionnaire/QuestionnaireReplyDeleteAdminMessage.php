@@ -14,8 +14,8 @@ final class QuestionnaireReplyDeleteAdminMessage extends AbstractAdminMessage
     public static function getMyTemplateVars(array $arrayReply, array $params): array
     {
         return [
-            'projectTitle' => self::escape($arrayReply['project_title']),
-            'siteName' => self::escape($params['siteName']),
+            'projectTitle' => self::escape(string: $arrayReply['project_title']),
+            'siteName' => self::escape(string: $params['siteName']),
             'date' => $params['date'],
             'time' => $params['time'],
             'authorName' => $arrayReply['author_name'],
@@ -31,8 +31,8 @@ final class QuestionnaireReplyDeleteAdminMessage extends AbstractAdminMessage
     public static function getMySubjectVars(array $arrayReply, array $params): array
     {
         return [
-            '{authorName}' => self::escape($arrayReply['author_name']),
-            '{questionnaireStepTitle}' => self::escape($arrayReply['questionnaire_step_title']),
+            '{authorName}' => self::escape(string: $arrayReply['author_name']),
+            '{questionnaireStepTitle}' => self::escape(string: $arrayReply['questionnaire_step_title']),
         ];
     }
 }

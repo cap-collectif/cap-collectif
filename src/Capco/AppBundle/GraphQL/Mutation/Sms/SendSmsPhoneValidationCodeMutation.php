@@ -33,25 +33,25 @@ class SendSmsPhoneValidationCodeMutation implements MutationInterface
     {
         $env = $this->kernel->getEnvironment();
 
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         if ($viewer->isPhoneConfirmed()) {
             return ['errorCode' => SendSMSErrorCode::PHONE_ALREADY_CONFIRMED];
         }
 
-        if (!$this->canRetry($viewer)) {
+        if (!$this->canRetry(viewer: $viewer)) {
             return ['errorCode' => SendSMSErrorCode::RETRY_LIMIT_REACHED];
         }
 
         $recipientNumber = $viewer->getPhone();
 
         if ('test' !== $env) {
-            $sendVerificationSmsErrorCode = $this->smsProvider->sendVerificationSms($recipientNumber);
+            $sendVerificationSmsErrorCode = $this->smsProvider->sendVerificationSms(phone: $recipientNumber);
             if ($sendVerificationSmsErrorCode) {
                 return ['errorCode' => $sendVerificationSmsErrorCode];
             }
 
             $userPhoneVerificationSms = (new UserPhoneVerificationSms())
-                ->setUser($viewer)
+                ->setUser(user: $viewer)
                 ->setPending()
             ;
 
@@ -69,9 +69,9 @@ class SendSmsPhoneValidationCodeMutation implements MutationInterface
     private function canRetry(User $viewer): bool
     {
         $userPhoneVerificationSmsList = $this->userPhoneVerificationSmsRepository->findSmsWithinOneMinuteRange(
-            $viewer
+            entity: $viewer
         );
 
-        return \count($userPhoneVerificationSmsList) < self::RETRY_PER_MINUTE;
+        return \count(value: $userPhoneVerificationSmsList) < self::RETRY_PER_MINUTE;
     }
 }

@@ -12,7 +12,7 @@ class Version20160615193504 extends AbstractMigration
 {
     public function up(Schema $schema): void
     {
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
         $values = [
             'keyname' => 'blog.content.body',
             'category' => 'pages.blog',
@@ -24,7 +24,7 @@ class Version20160615193504 extends AbstractMigration
             'is_enabled' => 1,
         ];
 
-        $this->connection->insert('site_parameter', $values);
+        $this->connection->insert(table: 'site_parameter', data: $values);
     }
 
     public function down(Schema $schema): void

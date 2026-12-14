@@ -14,7 +14,7 @@ use function Castor\run;
 #[AsTask(description: 'Check local prerequisites, pinned tool versions and Docker availability; report all failures before exiting.', aliases: ['doctor'])]
 function doctor(): void
 {
-    $package = json_decode(file_get_contents('package.json') ?: '{}', true, 512, \JSON_THROW_ON_ERROR);
+    $package = json_decode(json: file_get_contents(filename: 'package.json') ?: '{}', associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
     $checks = [
         'Tools without version checks' => [
             ['Git', ['git', '--version'], null],
@@ -27,8 +27,8 @@ function doctor(): void
             ['curl', ['curl', '--version'], null],
         ],
         'Tools with version checks' => [
-            ['Node.js', ['node', '--version'], trim(file_get_contents('.nvmrc') ?: '')],
-            ['Yarn via Corepack', ['corepack', 'yarn', '--version'], str_replace('yarn@', '', (string) ($package['packageManager'] ?? ''))],
+            ['Node.js', ['node', '--version'], trim(string: file_get_contents(filename: '.nvmrc') ?: '')],
+            ['Yarn via Corepack', ['corepack', 'yarn', '--version'], str_replace(search: 'yarn@', replace: '', subject: (string) ($package['packageManager'] ?? ''))],
         ],
     ];
 
@@ -42,14 +42,14 @@ function doctor(): void
         io()->section($section);
 
         foreach ($sectionChecks as [$label, $command, $expectedVersion]) {
-            if (!doctorCheck($label, $command, $expectedVersion)) {
+            if (!doctorCheck(label: $label, command: $command, expectedVersion: $expectedVersion)) {
                 $failures[] = $label;
             }
         }
     }
 
     if ([] !== $failures) {
-        throw new \RuntimeException('Local prerequisites are not ready: ' . implode(', ', $failures) . '. See doc/installation-locale.md.');
+        throw new \RuntimeException(message: 'Local prerequisites are not ready: ' . implode(separator: ', ', array: $failures) . '. See doc/installation-locale.md.');
     }
 
     io()->success('All local prerequisites are ready.');
@@ -58,7 +58,7 @@ function doctor(): void
 /** @param list<string> $command */
 function doctorCheck(string $label, array $command, ?string $expectedVersion = null): bool
 {
-    if (null === (new ExecutableFinder())->find($command[0])) {
+    if (null === (new ExecutableFinder())->find(name: $command[0])) {
         io()->writeln(sprintf('<error>[MISSING] %s: executable "%s" not found in PATH.</error>', $label, $command[0]));
 
         return false;
@@ -79,17 +79,17 @@ function doctorCheck(string $label, array $command, ?string $expectedVersion = n
     if (!$process->isSuccessful()) {
         $message = 'Docker daemon' === $label
             ? 'Docker is installed, but its daemon is stopped or inaccessible.'
-            : 'Command failed: ' . implode(' ', $command);
+            : 'Command failed: ' . implode(separator: ' ', array: $command);
         io()->writeln(sprintf('<error>[ERROR] %s: %s</error>', $label, $message));
-        io()->text(trim((string) ($process->getErrorOutput() ?: $process->getOutput())));
+        io()->text(trim(string: (string) ($process->getErrorOutput() ?: $process->getOutput())));
 
         return false;
     }
 
-    $output = trim((string) ($process->getOutput() ?: $process->getErrorOutput()));
+    $output = trim(string: (string) ($process->getOutput() ?: $process->getErrorOutput()));
 
     if (null !== $expectedVersion
-        && ('' === $expectedVersion || !preg_match('/(?<![0-9.])v?' . preg_quote(ltrim($expectedVersion, 'v'), '/') . '(?![0-9.])/', $output))
+        && ('' === $expectedVersion || !preg_match(pattern: '/(?<![0-9.])v?' . preg_quote(str: ltrim(string: $expectedVersion, characters: 'v'), delimiter: '/') . '(?![0-9.])/', subject: $output))
     ) {
         io()->writeln(sprintf('<error>[VERSION] %s: expected %s, got %s.</error>', $label, $expectedVersion ?: 'a pinned version in the repository', $output));
 
@@ -129,7 +129,7 @@ function configureVhosts(string $mode = 'symfony_bin'): void
     run('echo "# Added by cap-collectif" | sudo tee -a /etc/hosts', context: $context);
 
     foreach ($domains as $domain) {
-        $escapedDomain = escapeshellarg($domain);
+        $escapedDomain = escapeshellarg(arg: $domain);
         run(
             "if ! grep -F {$escapedDomain} /etc/hosts | grep -F 127.0.0.1 >/dev/null; then printf '127.0.0.1 %s\\n' {$escapedDomain} | sudo tee -a /etc/hosts; fi",
             context: $context,
@@ -149,7 +149,7 @@ function generateSsl(): void
     $directory = 'infrastructure/services/local/nginx/ssl';
     $certificate = $directory . '/capco.pem';
 
-    if (is_file($certificate)) {
+    if (is_file(filename: $certificate)) {
         return;
     }
 
@@ -162,7 +162,7 @@ function generateSsl(): void
         '*.cap.co', 'capco.dev', '*.capco.dev', 'capco.prod', '*.capco.prod',
         'capco.test', '*.capco.test', 'capco.paris.fr',
     ]);
-    run('cat ' . escapeshellarg($directory . '/capco.crt') . ' > ' . escapeshellarg($certificate) . ' && cat ' . escapeshellarg($directory . '/capco.key') . ' >> ' . escapeshellarg($certificate));
+    run('cat ' . escapeshellarg(arg: $directory . '/capco.crt') . ' > ' . escapeshellarg(arg: $certificate) . ' && cat ' . escapeshellarg(arg: $directory . '/capco.key') . ' >> ' . escapeshellarg(arg: $certificate));
 }
 
 #[AsTask(description: 'Install the repository prepare-commit-msg hook.')]

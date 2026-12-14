@@ -18,16 +18,16 @@ class ProposalNewsDeleteProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         $id = $json['proposalNewsId'];
-        $this->notifier->onDelete([
+        $this->notifier->onDelete(proposalNews: [
             'postId' => $id,
             'proposalName' => $json['proposalName'],
             'projectName' => $json['projectName'],
             'postAuthor' => $json['postAuthor'],
         ]);
 
-        $this->logger->info(__METHOD__ . ' : message sends to administrator');
+        $this->logger->info(message: __METHOD__ . ' : message sends to administrator');
 
         return true;
     }

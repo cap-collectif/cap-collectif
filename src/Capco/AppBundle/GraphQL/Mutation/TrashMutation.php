@@ -28,13 +28,13 @@ class TrashMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $trashable = $this->getTrashable($input, $viewer);
-            self::trash($trashable, $input);
+            $trashable = $this->getTrashable(input: $input, viewer: $viewer);
+            self::trash(trashable: $trashable, input: $input);
             $this->em->flush();
-            $this->reindex($trashable);
+            $this->reindex(trashable: $trashable);
 
             return ['trashable' => $trashable];
         } catch (UserError $error) {
@@ -44,9 +44,9 @@ class TrashMutation implements MutationInterface
 
     private function getTrashable(Arg $input, User $viewer): Trashable
     {
-        $trashable = $this->globalIdResolver->resolve($input->offsetGet('id'), $viewer);
+        $trashable = $this->globalIdResolver->resolve(uuidOrGlobalId: $input->offsetGet(offset: 'id'), userOrAnon: $viewer);
         if (!$trashable instanceof Trashable) {
-            throw new UserError(self::TRASHABLE_NOT_FOUND);
+            throw new UserError(message: self::TRASHABLE_NOT_FOUND);
         }
 
         return $trashable;
@@ -55,15 +55,15 @@ class TrashMutation implements MutationInterface
     private function reindex(Trashable $trashable): void
     {
         if ($trashable instanceof IndexableInterface) {
-            $this->indexer->index(ClassUtils::getClass($trashable), $trashable->getId());
+            $this->indexer->index(entityFQN: ClassUtils::getClass(object: $trashable), identifier: $trashable->getId());
             $this->indexer->finishBulk();
         }
     }
 
     private static function trash(Trashable $trashable, Arg $input): Trashable
     {
-        $trashable->setTrashedStatus($input->offsetGet('trashedStatus'));
-        $trashable->setTrashedReason(strip_tags((string) $input->offsetGet('trashedReason')));
+        $trashable->setTrashedStatus(status: $input->offsetGet(offset: 'trashedStatus'));
+        $trashable->setTrashedReason(trashedReason: strip_tags(string: (string) $input->offsetGet(offset: 'trashedReason')));
 
         return $trashable;
     }

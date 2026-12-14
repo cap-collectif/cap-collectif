@@ -15,7 +15,7 @@ class PendingOrganizationInvitationVoter extends Voter
     {
         $organization = $invitation->getOrganization();
 
-        return $viewer->isAdmin() || $organization->isUserAdmin($viewer);
+        return $viewer->isAdmin() || $organization->isUserAdmin(user: $viewer);
     }
 
     protected function supports($attribute, $subject): bool
@@ -40,7 +40,7 @@ class PendingOrganizationInvitationVoter extends Voter
         }
 
         return match ($attribute) {
-            self::DELETE => $this->canDelete($subject, $viewer),
+            self::DELETE => $this->canDelete(invitation: $subject, viewer: $viewer),
             default => false,
         };
     }

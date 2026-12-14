@@ -21,7 +21,7 @@ final class Version20221012154405 extends AbstractMigration implements Container
 
     public function setContainer(?ContainerInterface $container = null)
     {
-        $this->em = $container->get('doctrine')->getManager();
+        $this->em = $container->get(id: 'doctrine')->getManager();
         $this->connection = $this->em->getConnection();
         $this->generator = new UuidGenerator();
     }
@@ -34,21 +34,21 @@ final class Version20221012154405 extends AbstractMigration implements Container
     public function postUp(Schema $schema): void
     {
         $table = 'blog_post_authors';
-        $rows = $this->connection->fetchAllAssociative('SELECT post_id, user_id from ' . $table);
-        if (\count($rows) > 0) {
-            $this->write('-> Generating ' . \count($rows) . ' UUID(s)...');
+        $rows = $this->connection->fetchAllAssociative(query: 'SELECT post_id, user_id from ' . $table);
+        if (\count(value: $rows) > 0) {
+            $this->write(message: '-> Generating ' . \count(value: $rows) . ' UUID(s)...');
             foreach ($rows as $row) {
                 $postId = $row['post_id'];
                 $userId = $row['user_id'];
-                $uuid = $this->generator->generate($this->em, null);
+                $uuid = $this->generator->generate(em: $this->em, entity: null);
                 $this->connection->update(
-                    $table,
-                    ['id' => $uuid],
-                    ['post_id' => $postId, 'user_id' => $userId]
+                    table: $table,
+                    data: ['id' => $uuid],
+                    criteria: ['post_id' => $postId, 'user_id' => $userId]
                 );
             }
         }
-        $this->connection->executeQuery('ALTER TABLE blog_post_authors ADD PRIMARY KEY (id)');
+        $this->connection->executeQuery(sql: 'ALTER TABLE blog_post_authors ADD PRIMARY KEY (id)');
     }
 
     public function up(Schema $schema): void

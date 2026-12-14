@@ -11,14 +11,14 @@ class SiteImageExtension extends AbstractExtension
     {
         return [
             new TwigFunction(
-                'capco_site_image_media',
-                [SiteImageRuntime::class, 'getSiteImageMedia'],
-                ['is_safe' => ['html']]
+                name: 'capco_site_image_media',
+                callable: [SiteImageRuntime::class, 'getSiteImageMedia'],
+                options: ['is_safe' => ['html']]
             ),
             new TwigFunction(
-                'app_logo_url',
-                [SiteImageRuntime::class, 'getAppLogoUrl'],
-                ['is_safe' => ['html']]
+                name: 'app_logo_url',
+                callable: [SiteImageRuntime::class, 'getAppLogoUrl'],
+                options: ['is_safe' => ['html']]
             ),
         ];
     }

@@ -18,20 +18,20 @@ class NodeSlugResolver implements QueryInterface
 
     public function __invoke(Argument $argument): ?SluggableInterface
     {
-        $entity = $argument->offsetGet('entity');
-        $slug = $argument->offsetGet('slug');
-        $projectSlug = $argument->offsetGet('projectSlug');
+        $entity = $argument->offsetGet(offset: 'entity');
+        $slug = $argument->offsetGet(offset: 'slug');
+        $projectSlug = $argument->offsetGet(offset: 'projectSlug');
 
         $repository = $this->em->getRepository($entity);
 
         $result = match (true) {
-            $repository instanceof SluggableRepositoryInterface => $repository->getBySlug($slug),
-            $repository instanceof SluggableStepRepositoryInterface => $repository->getBySlug($slug, $projectSlug),
-            default => throw new UserError('Class not found or does not implement SluggableInterface or SluggableStepRepositoryInterface.'),
+            $repository instanceof SluggableRepositoryInterface => $repository->getBySlug(slug: $slug),
+            $repository instanceof SluggableStepRepositoryInterface => $repository->getBySlug(slug: $slug, projectSlug: $projectSlug),
+            default => throw new UserError(message: 'Class not found or does not implement SluggableInterface or SluggableStepRepositoryInterface.'),
         };
 
         if (null === $result) {
-            throw new UserError('Entity not found.');
+            throw new UserError(message: 'Entity not found.');
         }
 
         return $result;

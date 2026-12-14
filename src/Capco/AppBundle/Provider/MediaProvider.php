@@ -20,10 +20,10 @@ class MediaProvider
 
     public function generatePublicUrl(Media $media, string $format): string
     {
-        $path = $this->prefixSlash($this->getImagePath($media));
+        $path = $this->prefixSlash(path: $this->getImagePath(media: $media));
 
         if ('admin' !== $format && 'reference' !== $format) {
-            $path = $this->cacheManager->getBrowserPath($path, $format);
+            $path = $this->cacheManager->getBrowserPath(path: $path, filter: $format);
         }
 
         return $path;
@@ -41,10 +41,10 @@ class MediaProvider
     public function getOrGenerateReferenceFile(Media $media): \Gaufrette\File
     {
         if (Media::VOCAL_CONTRIBUTION_CONTEXT === $media->getContext()) {
-            throw new \LogicException('Voice messages must be read through the protected admin route.');
+            throw new \LogicException(message: 'Voice messages must be read through the protected admin route.');
         }
 
-        return $this->filesystem->get($this->getImagePath($media), true);
+        return $this->filesystem->get(key: $this->getImagePath(media: $media), create: true);
     }
 
     public function writeBinaryContentInFile(Media $media): void
@@ -55,13 +55,13 @@ class MediaProvider
 
         try {
             if (Media::VOCAL_CONTRIBUTION_CONTEXT === $media->getContext()) {
-                (new LocalFilesystem())->copy($media->getBinaryContent()->getPathname(), $this->getPrivateVoiceMessagePath($media));
+                (new LocalFilesystem())->copy(originFile: $media->getBinaryContent()->getPathname(), targetFile: $this->getPrivateVoiceMessagePath(media: $media));
             } else {
-                $this->setFileContents($media);
+                $this->setFileContents(media: $media);
             }
         } catch (\Throwable $exception) {
             if (Media::VOCAL_CONTRIBUTION_CONTEXT === $media->getContext()) {
-                $this->removePrivateVoiceMessageFile($media);
+                $this->removePrivateVoiceMessageFile(media: $media);
             }
 
             throw $exception;
@@ -72,28 +72,28 @@ class MediaProvider
     public function getPrivateVoiceMessagePath(Media $media): string
     {
         if (Media::VOCAL_CONTRIBUTION_CONTEXT !== $media->getContext()) {
-            throw new \InvalidArgumentException('Expected a voice message.');
+            throw new \InvalidArgumentException(message: 'Expected a voice message.');
         }
 
-        return $this->projectDir . '/' . self::PRIVATE_VOICE_MESSAGES_DIRECTORY . '/' . basename($media->getProviderReference());
+        return $this->projectDir . '/' . self::PRIVATE_VOICE_MESSAGES_DIRECTORY . '/' . basename(path: $media->getProviderReference());
     }
 
     public function removePrivateVoiceMessageFile(Media $media): void
     {
-        (new LocalFilesystem())->remove($this->getPrivateVoiceMessagePath($media));
+        (new LocalFilesystem())->remove(files: $this->getPrivateVoiceMessagePath(media: $media));
     }
 
     public function generateName(Media $media): string
     {
-        return $this->generateId($media) . '.' . $media->getBinaryContent()->guessExtension();
+        return $this->generateId(media: $media) . '.' . $media->getBinaryContent()->guessExtension();
     }
 
     protected function setFileContents(Media $media, ?string $contents = null): void
     {
-        $file = $this->getOrGenerateReferenceFile($media);
+        $file = $this->getOrGenerateReferenceFile(media: $media);
 
         if ($contents) {
-            $file->setContent($contents);
+            $file->setContent(content: $contents);
 
             return;
         }
@@ -101,14 +101,14 @@ class MediaProvider
         $binaryContent = $media->getBinaryContent();
         if ($binaryContent instanceof File) {
             $file->setContent(
-                file_get_contents($binaryContent->getRealPath() ?: $binaryContent->getPathname())
+                content: file_get_contents(filename: $binaryContent->getRealPath() ?: $binaryContent->getPathname())
             );
         }
     }
 
     protected function getImagePath(Media $media): string
     {
-        return $this->getDirectoryPath($media) . '/' . $media->getProviderReference();
+        return $this->getDirectoryPath(media: $media) . '/' . $media->getProviderReference();
     }
 
     protected function getDirectoryPath(Media $media): string
@@ -118,11 +118,11 @@ class MediaProvider
 
     protected function generateId(Media $media): string
     {
-        return sha1($media->getName() . uniqid() . random_int(11111, 99999));
+        return sha1(string: $media->getName() . uniqid() . random_int(min: 11111, max: 99999));
     }
 
     protected function prefixSlash(string $path): string
     {
-        return '/' . ltrim($path, '/');
+        return '/' . ltrim(string: $path, characters: '/');
     }
 }

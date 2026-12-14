@@ -11,13 +11,13 @@ trait ShieldRoleChangeTrait
     /** @param array{roles?: null|list<null|string>, ...} $input */
     private function checkShieldRoleChange(User $user, array $input, bool $controlsEnabled): void
     {
-        if ($controlsEnabled || !\array_key_exists('roles', $input)) {
+        if ($controlsEnabled || !\array_key_exists(key: 'roles', array: $input)) {
             return;
         }
 
         $role = UserRole::ROLE_SHIELD_AUTHORIZED_USER;
-        if ($user->hasRole($role) !== \in_array($role, $input['roles'] ?? [], true)) {
-            throw new UserError('The authorized-user shield role is disabled.');
+        if ($user->hasRole(role: $role) !== \in_array(needle: $role, haystack: $input['roles'] ?? [], strict: true)) {
+            throw new UserError(message: 'The authorized-user shield role is disabled.');
         }
     }
 }

@@ -24,12 +24,12 @@ class DeleteSourceCategoryMutation implements MutationInterface
      */
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
 
-        $id = $args->offsetGet('id');
-        $sourceCategory = $this->repository->find($id);
+        $id = $args->offsetGet(offset: 'id');
+        $sourceCategory = $this->repository->find(id: $id);
         if (!$sourceCategory instanceof SourceCategory) {
-            throw new UserError(sprintf('SourceCategory with id: %s not found.', $id));
+            throw new UserError(message: sprintf('SourceCategory with id: %s not found.', $id));
         }
 
         $this->em->remove($sourceCategory);

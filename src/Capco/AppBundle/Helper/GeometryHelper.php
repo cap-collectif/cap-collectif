@@ -10,19 +10,19 @@ class GeometryHelper
         $point = \geoPHP::load("POINT({$lon} {$lat})", 'wkt');
 
         if ('MultiPolygon' === $geometry->getGeomType()) {
-            return self::pointInMultiPolygon($geometry, $point);
+            return self::pointInMultiPolygon(multiPolygon: $geometry, point: $point);
         }
         if ('Polygon' === $geometry->getGeomType()) {
-            return self::pointInPolygon($geometry, $point);
+            return self::pointInPolygon(polygon: $geometry, point: $point);
         }
 
-        throw new \Exception(self::class . ' : geometry type not handled : ' . $geometry->getGeomType());
+        throw new \Exception(message: self::class . ' : geometry type not handled : ' . $geometry->getGeomType());
     }
 
     public static function pointInMultiPolygon(\MultiPolygon $multiPolygon, \Point $point): bool
     {
         foreach ($multiPolygon->getComponents() as $polygon) {
-            if (self::pointInPolygon($polygon, $point)) {
+            if (self::pointInPolygon(polygon: $polygon, point: $point)) {
                 return true;
             }
         }
@@ -33,20 +33,20 @@ class GeometryHelper
     // https://en.wikipedia.org/wiki/Point_in_polygon
     public static function pointInPolygon(\Polygon $polygon, \Point $point): bool
     {
-        if (self::isPointVertexOfPolygon($polygon, $point)) {
+        if (self::isPointVertexOfPolygon(polygon: $polygon, point: $point)) {
             return true;
         }
 
         $intersections = 0;
         foreach ($polygon->getComponents() as $polygonComponent) {
             $points = $polygonComponent->getPoints();
-            for ($i = 1; $i < \count($points); ++$i) {
+            for ($i = 1; $i < \count(value: $points); ++$i) {
                 $vertexA = $points[$i - 1];
                 $vertexB = $points[$i];
-                if (self::isPointOnHorizontalBoundary($vertexA, $vertexB, $point)) {
+                if (self::isPointOnHorizontalBoundary(vertexA: $vertexA, vertexB: $vertexB, point: $point)) {
                     return true;
                 }
-                if (self::doesIntersect($vertexA, $vertexB, $point)) {
+                if (self::doesIntersect(vertexA: $vertexA, vertexB: $vertexB, point: $point)) {
                     ++$intersections;
                 }
             }

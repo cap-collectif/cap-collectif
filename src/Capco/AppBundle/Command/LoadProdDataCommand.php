@@ -75,37 +75,37 @@ class LoadProdDataCommand extends Command
         string $name,
         private readonly ManagerRegistry $doctrine
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function configure()
     {
-        $this->setName('capco:load-prod-data')
-            ->setDescription('A bunch of fixtures to start using the application')
+        $this->setName(name: 'capco:load-prod-data')
+            ->setDescription(description: 'A bunch of fixtures to start using the application')
             ->addOption(
-                'force',
-                false,
-                InputOption::VALUE_NONE,
-                'set this option to force the rebuild'
+                name: 'force',
+                shortcut: false,
+                mode: InputOption::VALUE_NONE,
+                description: 'set this option to force the rebuild'
             )
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        if (!$input->getOption('force')) {
+        if (!$input->getOption(name: 'force')) {
             $output->writeln(
-                'This command will add some demo data in your project, if you\'re sure that you want those data, go ahead and add --force'
+                messages: 'This command will add some demo data in your project, if you\'re sure that you want those data, go ahead and add --force'
             );
-            $output->writeln('Please set the --force option to run this command');
+            $output->writeln(messages: 'Please set the --force option to run this command');
 
             return;
         }
-        $env = $input->getOption('env');
-        $this->loadFixtures($output, $env);
-        $this->loadToggles($output, $env);
+        $env = $input->getOption(name: 'env');
+        $this->loadFixtures(output: $output, env: $env);
+        $this->loadToggles(output: $output, env: $env);
 
-        $output->writeln('Load prod data completed');
+        $output->writeln(messages: 'Load prod data completed');
 
         return 0;
     }
@@ -177,50 +177,50 @@ class LoadProdDataCommand extends Command
         $classes = 'prod' === $env ? $classesProd : $classesDev;
         foreach ($classes as $class) {
             /** @var ClassMetadata $metadata */
-            $metadata = $manager->getClassMetaData($class);
-            $metadata->setIdGeneratorType(ClassMetadata::GENERATOR_TYPE_NONE);
-            $metadata->setIdGenerator(new AssignedGenerator());
+            $metadata = $manager->getClassMetaData(className: $class);
+            $metadata->setIdGeneratorType(generatorType: ClassMetadata::GENERATOR_TYPE_NONE);
+            $metadata->setIdGenerator(generator: new AssignedGenerator());
         }
         $this->runCommands(
-            [
+            commands: [
                 'hautelook:fixtures:load' => ['-e' => $env],
             ],
-            $output
+            output: $output
         );
-        $this->translateBaseParameters($output);
+        $this->translateBaseParameters(output: $output);
     }
 
     protected function loadToggles(OutputInterface $output, string $env = 'dev')
     {
-        $command = $this->getApplication()->find('capco:reset-feature-flags');
-        $input = new ArrayInput([
+        $command = $this->getApplication()->find(name: 'capco:reset-feature-flags');
+        $input = new ArrayInput(parameters: [
             '--force' => true,
             '--env' => $env,
         ]);
-        $input->setInteractive(false);
-        $command->run($input, $output);
+        $input->setInteractive(interactive: false);
+        $command->run(input: $input, output: $output);
     }
 
     private function translateBaseParameters(OutputInterface $output): void
     {
         $this->runCommands(
-            [
+            commands: [
                 'capco:reset:translate-parameters' => [
                     '--defaultLocale' => 'fr-FR',
                 ],
             ],
-            $output
+            output: $output
         );
     }
 
     private function runCommands(array $commands, $output)
     {
         foreach ($commands as $key => $value) {
-            $input = new ArrayInput($value);
-            $input->setInteractive(false);
+            $input = new ArrayInput(parameters: $value);
+            $input->setInteractive(interactive: false);
             $this->getApplication()
-                ->find($key)
-                ->run($input, $output)
+                ->find(name: $key)
+                ->run(input: $input, output: $output)
             ;
         }
     }

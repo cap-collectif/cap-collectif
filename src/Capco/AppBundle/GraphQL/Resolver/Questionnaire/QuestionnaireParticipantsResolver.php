@@ -18,12 +18,12 @@ class QuestionnaireParticipantsResolver implements QueryInterface
 
     public function __invoke(Questionnaire $questionnaire, Arg $args, ?User $viewer = null): ConnectionInterface
     {
-        $totalCount = $questionnaire->canDisplay($viewer) && $questionnaire->getStep()
-            ? $this->replySearch->countQuestionnaireParticipants($questionnaire->getStep()->getId())
+        $totalCount = $questionnaire->canDisplay(user: $viewer) && $questionnaire->getStep()
+            ? $this->replySearch->countQuestionnaireParticipants(stepId: $questionnaire->getStep()->getId())
             : 0;
 
         $connection = ConnectionBuilder::empty();
-        $connection->setTotalCount($totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

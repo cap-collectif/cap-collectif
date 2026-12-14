@@ -26,14 +26,14 @@ class ProposalContributorVoteResolver implements QueryInterface
 
     public function __invoke(Proposal $proposal, Arg $args, ?User $viewer = null): ?AbstractVote
     {
-        $base64Token = $args->offsetGet('token');
-        $stepId = $args->offsetGet('step');
+        $base64Token = $args->offsetGet(offset: 'token');
+        $stepId = $args->offsetGet(offset: 'step');
 
-        $step = $this->globalIdResolver->resolve($stepId, $viewer);
-        $token = base64_decode((string) $base64Token);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $viewer);
+        $token = base64_decode(string: (string) $base64Token);
 
-        if ($this->em->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-            $this->em->getFilters()->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+        if ($this->em->getFilters()->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)) {
+            $this->em->getFilters()->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
 
         if (!$step instanceof ProposalStepInterface) {
@@ -41,9 +41,9 @@ class ProposalContributorVoteResolver implements QueryInterface
         }
 
         if ($step instanceof SelectionStep) {
-            return $this->proposalSelectionVoteRepository->findOneByProposalTokenAndStep($proposal, $token, $step);
+            return $this->proposalSelectionVoteRepository->findOneByProposalTokenAndStep(proposal: $proposal, token: $token, step: $step);
         }
 
-        return $this->proposalCollectVoteRepository->findOneByProposalTokenAndStep($proposal, $token, $step);
+        return $this->proposalCollectVoteRepository->findOneByProposalTokenAndStep(proposal: $proposal, token: $token, step: $step);
     }
 }

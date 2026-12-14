@@ -33,29 +33,29 @@ class AddDebateOpinionMutation implements MutationInterface
 
     public function __invoke(Arg $input): array
     {
-        $this->formatInput($input);
-        $debateId = $input->offsetGet('debateId');
-        $debate = $this->globalIdResolver->resolve($debateId, null);
+        $this->formatInput(input: $input);
+        $debateId = $input->offsetGet(offset: 'debateId');
+        $debate = $this->globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: null);
 
         if (!$debate || !$debate instanceof Debate) {
-            $this->logger->error('Unknown argument `debateId`.', ['id' => $debateId]);
+            $this->logger->error(message: 'Unknown argument `debateId`.', context: ['id' => $debateId]);
 
-            return $this->generateErrorPayload(self::UNKNOWN_DEBATE);
+            return $this->generateErrorPayload(message: self::UNKNOWN_DEBATE);
         }
 
-        $debateOpinion = (new DebateOpinion())->setDebate($debate);
+        $debateOpinion = (new DebateOpinion())->setDebate(debate: $debate);
 
         $values = $input->getArrayCopy();
         unset($values['debateId']);
-        $form = $this->formFactory->create(DebateOpinionType::class, $debateOpinion);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: DebateOpinionType::class, data: $debateOpinion);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->logger->error('Invalid `DebateOpinionType` form data.', [
-                'errors' => GraphQLException::getPlainErrors($form),
+            $this->logger->error(message: 'Invalid `DebateOpinionType` form data.', context: [
+                'errors' => GraphQLException::getPlainErrors(form: $form),
             ]);
 
-            return $this->generateErrorPayload(self::INVALID_FORM);
+            return $this->generateErrorPayload(message: self::INVALID_FORM);
         }
 
         $this->em->persist($debateOpinion);

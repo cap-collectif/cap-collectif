@@ -17,20 +17,20 @@ final class Version20201116152348 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE fos_user ADD postal_address LONGTEXT DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE fos_user ADD postal_address LONGTEXT DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE fos_user DROP postal_address');
+        $this->addSql(sql: 'ALTER TABLE fos_user DROP postal_address');
     }
 }

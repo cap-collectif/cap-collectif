@@ -32,51 +32,51 @@ class VoiceMessageControllerTest extends TestCase
         $authorization = $this->createStub(AuthorizationCheckerInterface::class);
         $authorization->method('isGranted')->willReturn($isAdmin);
         $container = new Container();
-        $container->set('security.authorization_checker', $authorization);
+        $container->set(id: 'security.authorization_checker', service: $authorization);
         $controller = new VoiceMessageController();
-        $controller->setContainer($container);
+        $controller->setContainer(container: $container);
         $toggleManager = $this->createStub(Manager::class);
         $toggleManager->method('isActive')->willReturn(true);
-        $media = (new Media())->setContext(Media::VOCAL_CONTRIBUTION_CONTEXT)->setName('voice.webm')->setContentType('audio/webm');
+        $media = (new Media())->setContext(context: Media::VOCAL_CONTRIBUTION_CONTEXT)->setName(name: 'voice.webm')->setContentType(contentType: 'audio/webm');
         $repository = $this->createMock(MediaRepository::class);
         $vocalRepository = $this->createMock(VocalContributionRepository::class);
         $repository->expects($isAdmin ? self::once() : self::never())->method('findOneBy')
             ->with(['id' => 'voice-id', 'context' => Media::VOCAL_CONTRIBUTION_CONTEXT])->willReturn($media)
         ;
         $provider = $this->createMock(MediaProvider::class);
-        $path = tempnam(sys_get_temp_dir(), 'voice-test-');
-        file_put_contents($path, 'private audio');
+        $path = tempnam(directory: sys_get_temp_dir(), prefix: 'voice-test-');
+        file_put_contents(filename: $path, data: 'private audio');
         $provider->expects($isAdmin ? self::once() : self::never())->method('getPrivateVoiceMessagePath')->willReturn($path);
         $vocalRepository->expects($isAdmin ? self::once() : self::never())->method('findOneBy')->willReturn(
-            (new VocalContribution())->setId('vocal-id')->setMedia($media)
+            (new VocalContribution())->setId(id: 'vocal-id')->setMedia(media: $media)
         );
 
         try {
             if (!$isAdmin) {
                 $this->expectException(AccessDeniedException::class);
             }
-            $request = Request::create('/admin/voice-messages/file', 'GET', ['download' => $download]);
-            $request->headers->set('Range', 'bytes=0-3');
+            $request = Request::create(uri: '/admin/voice-messages/file', method: 'GET', parameters: ['download' => $download]);
+            $request->headers->set(key: 'Range', values: 'bytes=0-3');
             $response = $controller->fileAction(
-                'voice-id',
-                $request,
-                $toggleManager,
-                $repository,
-                $provider,
-                $vocalRepository,
-                new VocalContributionFilenameResolver()
+                vocalId: 'voice-id',
+                request: $request,
+                toggleManager: $toggleManager,
+                mediaRepository: $repository,
+                mediaProvider: $provider,
+                vocalContributionRepository: $vocalRepository,
+                filenameResolver: new VocalContributionFilenameResolver()
             );
-            $response->prepare($request);
+            $response->prepare(request: $request);
             self::assertSame(206, $response->getStatusCode());
-            self::assertSame('audio/webm', $response->headers->get('Content-Type'));
-            self::assertTrue($response->headers->hasCacheControlDirective('private'));
-            self::assertTrue($response->headers->hasCacheControlDirective('no-store'));
-            self::assertStringStartsWith($download ? 'attachment;' : 'inline;', $response->headers->get('Content-Disposition'));
+            self::assertSame('audio/webm', $response->headers->get(key: 'Content-Type'));
+            self::assertTrue($response->headers->hasCacheControlDirective(key: 'private'));
+            self::assertTrue($response->headers->hasCacheControlDirective(key: 'no-store'));
+            self::assertStringStartsWith($download ? 'attachment;' : 'inline;', $response->headers->get(key: 'Content-Disposition'));
             ob_start();
             $response->sendContent();
             self::assertSame('priv', ob_get_clean());
         } finally {
-            unlink($path);
+            unlink(filename: $path);
         }
     }
 
@@ -94,37 +94,37 @@ class VoiceMessageControllerTest extends TestCase
         $authorization = $this->createStub(AuthorizationCheckerInterface::class);
         $authorization->method('isGranted')->willReturn(true);
         $container = new Container();
-        $container->set('security.authorization_checker', $authorization);
+        $container->set(id: 'security.authorization_checker', service: $authorization);
         $controller = new VoiceMessageController();
-        $controller->setContainer($container);
+        $controller->setContainer(container: $container);
         $toggleManager = $this->createStub(Manager::class);
         $toggleManager->method('isActive')->willReturn(true);
-        $media = (new Media())->setContext(Media::VOCAL_CONTRIBUTION_CONTEXT)->setContentType('audio/webm');
-        $vocal = (new VocalContribution())->setId('vocal-id')->setMedia($media);
+        $media = (new Media())->setContext(context: Media::VOCAL_CONTRIBUTION_CONTEXT)->setContentType(contentType: 'audio/webm');
+        $vocal = (new VocalContribution())->setId(id: 'vocal-id')->setMedia(media: $media);
         $mediaRepository = $this->createMock(MediaRepository::class);
         $mediaRepository->expects(self::never())->method('findOneBy');
         $vocalRepository = $this->createMock(VocalContributionRepository::class);
         $vocalRepository->expects(self::once())->method('find')->with('vocal-id')->willReturn($vocal);
         $vocalRepository->expects(self::never())->method('findOneBy');
         $provider = $this->createMock(MediaProvider::class);
-        $path = tempnam(sys_get_temp_dir(), 'voice-test-');
-        file_put_contents($path, 'private audio');
+        $path = tempnam(directory: sys_get_temp_dir(), prefix: 'voice-test-');
+        file_put_contents(filename: $path, data: 'private audio');
         $provider->expects(self::once())->method('getPrivateVoiceMessagePath')->with($media)->willReturn($path);
 
         try {
             $response = $controller->fileAction(
-                GlobalId::toGlobalId('VocalContribution', 'vocal-id'),
-                Request::create('/admin/voice-messages/file'),
-                $toggleManager,
-                $mediaRepository,
-                $provider,
-                $vocalRepository,
-                new VocalContributionFilenameResolver()
+                vocalId: GlobalId::toGlobalId(type: 'VocalContribution', id: 'vocal-id'),
+                request: Request::create(uri: '/admin/voice-messages/file'),
+                toggleManager: $toggleManager,
+                mediaRepository: $mediaRepository,
+                mediaProvider: $provider,
+                vocalContributionRepository: $vocalRepository,
+                filenameResolver: new VocalContributionFilenameResolver()
             );
 
-            self::assertSame('audio/webm', $response->headers->get('Content-Type'));
+            self::assertSame('audio/webm', $response->headers->get(key: 'Content-Type'));
         } finally {
-            unlink($path);
+            unlink(filename: $path);
         }
     }
 }

@@ -10,22 +10,22 @@ trait ProposalCollectVoteRepositoryTrait
         CollectStep $step,
         bool $onlyAccounted,
     ): int {
-        $qb = $this->createQueryBuilder('pv')
+        $qb = $this->createQueryBuilder(alias: 'pv')
             ->andWhere('pv.collectStep = :step')
-            ->innerJoin('pv.proposal', 'proposal')
+            ->innerJoin(join: 'pv.proposal', alias: 'proposal')
             ->andWhere('proposal.deletedAt IS NULL')
             ->andWhere('pv.published = 1')
             ->andWhere('proposal.draft = 0')
             ->andWhere('proposal.trashedAt IS NULL')
             ->andWhere('proposal.published = 1')
-            ->setParameter('step', $step)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         if ($onlyAccounted) {
             $qb->andWhere('pv.isAccounted = 1');
         }
 
-        $qb->select('COUNT(DISTINCT pv.id)');
+        $qb->select(select: 'COUNT(DISTINCT pv.id)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
@@ -35,23 +35,29 @@ trait ProposalCollectVoteRepositoryTrait
         CollectStep $step,
         bool $onlyAccounted,
     ): array {
-        $qb = $this->createQueryBuilder('pv')
+        $qb = $this->createQueryBuilder(alias: 'pv')
             ->andWhere('pv.collectStep = :step')
-            ->innerJoin('pv.proposal', 'proposal')
+            ->innerJoin(join: 'pv.proposal', alias: 'proposal')
             ->andWhere('proposal.deletedAt IS NULL')
             ->andWhere('pv.published = 1')
             ->andWhere('proposal.draft = 0')
             ->andWhere('proposal.trashedAt IS NULL')
             ->andWhere('proposal.published = 1')
-            ->setParameter('step', $step)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         if ($onlyAccounted) {
             $qb->andWhere('pv.isAccounted = 1');
         }
 
-        $qb->select('DISTINCT pv.id');
+        $qb->select(select: 'DISTINCT pv.id');
 
-        return array_map(fn ($row) => (int) $row['id'], $qb->getQuery()->getResult());
+        $mappedValues = [];
+
+        foreach ($qb->getQuery()->getResult() as $row) {
+            $mappedValues[] = (int) $row['id'];
+        }
+
+        return $mappedValues;
     }
 }

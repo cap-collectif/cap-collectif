@@ -24,11 +24,11 @@ final class ViewerMeetsTheRequirementResolverTest extends IdentityWebTestCase
     public function testRequirementsAreMetOnlyWithAProfileValue(string $type, string $setter, ?string $value, bool $met): void
     {
         $viewer = $this->account();
-        $viewer->{$setter}('DATE_OF_BIRTH' === $type && null !== $value ? new \DateTime($value) : $value);
+        $viewer->{$setter}('DATE_OF_BIRTH' === $type && null !== $value ? new \DateTime(datetime: $value) : $value);
         $this->em->flush();
-        $requirement = $this->requirement($type);
-        $this->login($viewer->getEmail());
-        $result = $this->graphql('query($id: ID!) { node(id: $id) { ... on Requirement { viewerMeetsTheRequirement } } }', ['id' => GlobalId::toGlobalId('Requirement', $requirement->getId())]);
+        $requirement = $this->requirement(type: $type);
+        $this->login(email: $viewer->getEmail());
+        $result = $this->graphql(query: 'query($id: ID!) { node(id: $id) { ... on Requirement { viewerMeetsTheRequirement } } }', variables: ['id' => GlobalId::toGlobalId(type: 'Requirement', id: $requirement->getId())]);
         self::assertSame($met, $result['node']['viewerMeetsTheRequirement']);
     }
 
@@ -46,9 +46,9 @@ final class ViewerMeetsTheRequirementResolverTest extends IdentityWebTestCase
 
     private function requirement(string $type): Requirement
     {
-        $step = $this->em->getRepository(CollectStep::class)->findOneBy([]);
+        $step = $this->em->getRepository(CollectStep::class)->findOneBy(criteria: []);
         self::assertNotNull($step);
-        $requirement = (new Requirement())->setStep($step)->setType($type)->setPosition(100);
+        $requirement = (new Requirement())->setStep(step: $step)->setType(type: $type)->setPosition(position: 100);
         $this->em->persist($requirement);
         $this->em->flush();
 

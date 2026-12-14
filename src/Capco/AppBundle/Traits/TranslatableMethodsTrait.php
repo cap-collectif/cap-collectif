@@ -31,10 +31,10 @@ trait TranslatableMethodsTrait
      */
     public function setTranslations(iterable $translations): void
     {
-        $this->ensureIsIterableOrCollection($translations);
+        $this->ensureIsIterableOrCollection(translations: $translations);
 
         foreach ($translations as $translation) {
-            $this->addTranslation($translation);
+            $this->addTranslation(translation: $translation);
         }
     }
 
@@ -54,15 +54,15 @@ trait TranslatableMethodsTrait
     public function addTranslation(TranslationInterface $translation): void
     {
         $this->getTranslations()
-            ->set($translation->getLocale(), $translation)
+            ->set(key: $translation->getLocale(), value: $translation)
         ;
-        $translation->setTranslatable($this);
+        $translation->setTranslatable(translatable: $this);
     }
 
     public function removeTranslation(TranslationInterface $translation): void
     {
         $this->getTranslations()
-            ->removeElement($translation)
+            ->removeElement(element: $translation)
         ;
     }
 
@@ -75,7 +75,7 @@ trait TranslatableMethodsTrait
      */
     public function translate(?string $locale = null, bool $fallbackToDefault = true): TranslationInterface
     {
-        return $this->doTranslate($locale, $fallbackToDefault);
+        return $this->doTranslate(locale: $locale, fallbackToDefault: $fallbackToDefault);
     }
 
     /**
@@ -84,10 +84,10 @@ trait TranslatableMethodsTrait
     public function mergeNewTranslations(): void
     {
         foreach ($this->getNewTranslations() as $newTranslation) {
-            if (!$newTranslation->isEmpty() && !$this->getTranslations()->contains($newTranslation)) {
-                $this->addTranslation($newTranslation);
+            if (!$newTranslation->isEmpty() && !$this->getTranslations()->contains(element: $newTranslation)) {
+                $this->addTranslation(translation: $newTranslation);
                 $this->getNewTranslations()
-                    ->removeElement($newTranslation)
+                    ->removeElement(element: $newTranslation)
                 ;
             }
         }
@@ -97,7 +97,7 @@ trait TranslatableMethodsTrait
                 continue;
             }
 
-            $this->removeTranslation($translation);
+            $this->removeTranslation(translation: $translation);
         }
     }
 
@@ -129,11 +129,11 @@ trait TranslatableMethodsTrait
     public function getTranslationBySlug(string $slug): TranslationInterface
     {
         $translation = $this->getTranslations()->filter(
-            fn (TranslationInterface $translation) => $translation->getSlug() === $slug
+            p: fn (TranslationInterface $translation) => $translation->getSlug() === $slug
         )->first();
 
         if (false === $translation) {
-            throw new \InvalidArgumentException('Translation not found with slug: ' . $slug);
+            throw new \InvalidArgumentException(message: 'Translation not found with slug: ' . $slug);
         }
 
         return $translation;
@@ -152,13 +152,13 @@ trait TranslatableMethodsTrait
             $locale = $this->getCurrentLocale();
         }
 
-        $foundTranslation = $this->findTranslationByLocale($locale);
+        $foundTranslation = $this->findTranslationByLocale(locale: $locale);
         if ($foundTranslation && !$foundTranslation->isEmpty()) {
             return $foundTranslation;
         }
 
         if ($fallbackToDefault) {
-            $fallbackTranslation = $this->resolveFallbackTranslation($locale);
+            $fallbackTranslation = $this->resolveFallbackTranslation(locale: $locale);
             if (null !== $fallbackTranslation) {
                 return $fallbackTranslation;
             }
@@ -172,12 +172,12 @@ trait TranslatableMethodsTrait
 
         /** @var TranslationInterface $translation */
         $translation = new $translationEntityClass();
-        $translation->setLocale($locale);
+        $translation->setLocale(locale: $locale);
 
         $this->getNewTranslations()
-            ->set($translation->getLocale(), $translation)
+            ->set(key: $translation->getLocale(), value: $translation)
         ;
-        $translation->setTranslatable($this);
+        $translation->setTranslatable(translatable: $this);
 
         return $translation;
     }
@@ -192,11 +192,11 @@ trait TranslatableMethodsTrait
     protected function proxyCurrentLocaleTranslation(string $method, array $arguments = [])
     {
         // allow $entity->name call $entity->getName() in templates
-        if (!method_exists(self::getTranslationEntityClass(), $method)) {
-            $method = 'get' . ucfirst($method);
+        if (!method_exists(object_or_class: self::getTranslationEntityClass(), method: $method)) {
+            $method = 'get' . ucfirst(string: $method);
         }
 
-        $translation = $this->translate($this->getCurrentLocale());
+        $translation = $this->translate(locale: $this->getCurrentLocale());
 
         return $translation->{$method}(...$arguments);
     }
@@ -207,7 +207,7 @@ trait TranslatableMethodsTrait
     private function findTranslationByLocale(string $locale, bool $withNewTranslations = true): ?TranslationInterface
     {
         $translation = $this->getTranslations()
-            ->get($locale)
+            ->get(key: $locale)
         ;
 
         if ($translation) {
@@ -216,7 +216,7 @@ trait TranslatableMethodsTrait
 
         if ($withNewTranslations) {
             return $this->getNewTranslations()
-                ->get($locale)
+                ->get(key: $locale)
             ;
         }
 
@@ -225,8 +225,8 @@ trait TranslatableMethodsTrait
 
     private function computeFallbackLocale(string $locale): ?string
     {
-        if (false !== strrchr($locale, '_')) {
-            return substr($locale, 0, -\strlen(strrchr($locale, '_')));
+        if (false !== strrchr(haystack: $locale, needle: '_')) {
+            return substr(string: $locale, offset: 0, length: -\strlen(string: strrchr(haystack: $locale, needle: '_')));
         }
 
         return null;
@@ -243,26 +243,26 @@ trait TranslatableMethodsTrait
             return;
         }
 
-        if (is_iterable($translations)) {
+        if (is_iterable(value: $translations)) {
             return;
         }
 
         throw new TranslatableException(
-            sprintf('$translations parameter must be iterable or %s', Collection::class)
+            message: sprintf('$translations parameter must be iterable or %s', Collection::class)
         );
     }
 
     private function resolveFallbackTranslation(string $locale): ?TranslationInterface
     {
-        $fallbackLocale = $this->computeFallbackLocale($locale);
+        $fallbackLocale = $this->computeFallbackLocale(locale: $locale);
 
         if (null !== $fallbackLocale) {
-            $translation = $this->findTranslationByLocale($fallbackLocale);
+            $translation = $this->findTranslationByLocale(locale: $fallbackLocale);
             if ($translation && !$translation->isEmpty()) {
                 return $translation;
             }
         }
 
-        return $this->findTranslationByLocale($this->getDefaultLocale(), false);
+        return $this->findTranslationByLocale(locale: $this->getDefaultLocale(), withNewTranslations: false);
     }
 }

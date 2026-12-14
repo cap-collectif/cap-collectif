@@ -38,36 +38,36 @@ class RemoveDebateVoteMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $debateId = $input->offsetGet('debateId');
-        $debate = $this->globalIdResolver->resolve($debateId, $viewer);
+        $this->formatInput(input: $input);
+        $debateId = $input->offsetGet(offset: 'debateId');
+        $debate = $this->globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: $viewer);
 
         if (!$debate || !($debate instanceof Debate)) {
-            $this->logger->error('Unknown argument `debateId`.', ['id' => $debateId]);
+            $this->logger->error(message: 'Unknown argument `debateId`.', context: ['id' => $debateId]);
 
-            return $this->generateErrorPayload(self::UNKNOWN_DEBATE);
+            return $this->generateErrorPayload(message: self::UNKNOWN_DEBATE);
         }
 
-        if (!$debate->viewerCanParticipate($viewer)) {
-            $this->logger->error('The debate is not open.', ['id' => $debateId]);
+        if (!$debate->viewerCanParticipate(viewer: $viewer)) {
+            $this->logger->error(message: 'The debate is not open.', context: ['id' => $debateId]);
 
-            return $this->generateErrorPayload(self::CLOSED_DEBATE);
+            return $this->generateErrorPayload(message: self::CLOSED_DEBATE);
         }
 
-        $previousVote = $this->voteRepository->getOneByDebateAndUser($debate, $viewer);
+        $previousVote = $this->voteRepository->getOneByDebateAndUser(debate: $debate, user: $viewer);
 
         if (!$previousVote) {
-            $this->logger->error('No vote found for `debateId` and viewer.', [
+            $this->logger->error(message: 'No vote found for `debateId` and viewer.', context: [
                 'id' => $debateId,
                 'viewer' => $viewer->getId(),
             ]);
 
-            return $this->generateErrorPayload(self::NO_VOTE_FOUND);
+            return $this->generateErrorPayload(message: self::NO_VOTE_FOUND);
         }
 
         $previousVoteId = $previousVote->getId();
         $previousArgumentId = null;
-        $previousArgument = $this->argumentRepository->getOneByDebateAndUser($debate, $viewer);
+        $previousArgument = $this->argumentRepository->getOneByDebateAndUser(debate: $debate, user: $viewer);
 
         // We also delete the debate argument of the user, if any.
         if ($previousArgument) {
@@ -79,21 +79,21 @@ class RemoveDebateVoteMutation implements MutationInterface
             $this->em->remove($previousVote);
             $this->em->flush();
             if ($previousArgumentId) {
-                $this->indexer->remove(DebateArgument::class, $previousArgumentId);
+                $this->indexer->remove(entityFQN: DebateArgument::class, identifier: $previousArgumentId);
             }
-            $this->indexer->remove(DebateVote::class, $previousVoteId);
+            $this->indexer->remove(entityFQN: DebateVote::class, identifier: $previousVoteId);
             $this->indexer->finishBulk();
-            $this->indexer->index(User::class, $viewer->getId());
+            $this->indexer->index(entityFQN: User::class, identifier: $viewer->getId());
             $this->indexer->finishBulk();
         } catch (DriverException $e) {
             $this->logger->error(
-                __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
+                message: __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
             );
 
-            throw new UserError('Internal error, please try again.');
+            throw new UserError(message: 'Internal error, please try again.');
         }
 
-        return $this->generateSuccessFulPayload($debate, $previousVoteId, $previousArgumentId);
+        return $this->generateSuccessFulPayload(debate: $debate, voteId: $previousVoteId, argumentId: $previousArgumentId);
     }
 
     private function generateSuccessFulPayload(
@@ -103,9 +103,9 @@ class RemoveDebateVoteMutation implements MutationInterface
     ): array {
         return [
             'deletedArgumentId' => $argumentId
-                ? GlobalId::toGlobalId('DebateArgument', $argumentId)
+                ? GlobalId::toGlobalId(type: 'DebateArgument', id: $argumentId)
                 : null,
-            'deletedVoteId' => GlobalId::toGlobalId('DebateVote', $voteId),
+            'deletedVoteId' => GlobalId::toGlobalId(type: 'DebateVote', id: $voteId),
             'debate' => $debate,
             'errorCode' => null,
         ];

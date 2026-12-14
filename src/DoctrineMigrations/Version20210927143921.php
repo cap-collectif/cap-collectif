@@ -20,7 +20,7 @@ final class Version20210927143921 extends AbstractMigration implements Container
     public function setContainer(?ContainerInterface $container = null)
     {
         $this->container = $container;
-        $this->em = $container->get('doctrine')->getManager();
+        $this->em = $container->get(id: 'doctrine')->getManager();
         $this->generator = new UuidGenerator();
     }
 
@@ -33,8 +33,8 @@ final class Version20210927143921 extends AbstractMigration implements Container
 
     public function postUp(Schema $schema): void
     {
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
-        $this->connection->insert('site_parameter', [
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
+        $this->connection->insert(table: 'site_parameter', data: [
             'id' => $this->generator->generate($this->em, null),
             'keyname' => 'admin.analytics.hotjarid',
             'value' => null,
@@ -49,7 +49,7 @@ final class Version20210927143921 extends AbstractMigration implements Container
 
     public function down(Schema $schema): void
     {
-        $this->addSql("
+        $this->addSql(sql: "
             DELETE FROM site_parameter WHERE keyname='admin.analytics.hotjarid'
         ");
     }

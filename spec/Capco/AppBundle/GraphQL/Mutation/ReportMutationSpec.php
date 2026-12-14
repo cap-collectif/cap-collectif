@@ -44,19 +44,19 @@ class ReportMutationSpec extends ObjectBehavior
     ) {
         $id = 'debateArgumentId';
 
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('reportableId')->willReturn($id);
-        $input->offsetGet('body')->willReturn('nul');
-        $input->offsetGet('type')->willReturn(2);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'reportableId')->willReturn($id);
+        $input->offsetGet(offset: 'body')->willReturn('nul');
+        $input->offsetGet(offset: 'type')->willReturn(2);
 
-        $globalIdResolver->resolve($id, $viewer)->willReturn($debateArgument);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($debateArgument);
         $debateArgument->getReports()->willReturn(new ArrayCollection());
-        $debateArgument->addReport(Argument::type(Reporting::class))->willReturn($debateArgument);
+        $debateArgument->addReport(report: Argument::type(type: Reporting::class))->willReturn($debateArgument);
 
-        $em->persist(Argument::type(Reporting::class))->shouldBeCalled();
+        $em->persist(Argument::type(type: Reporting::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
         $publisher
-            ->publish(CapcoAppBundleMessagesTypes::REPORT, Argument::type(Message::class))
+            ->publish(messageType: CapcoAppBundleMessagesTypes::REPORT, message: Argument::type(type: Message::class))
             ->shouldBeCalled()
         ;
 
@@ -71,9 +71,9 @@ class ReportMutationSpec extends ObjectBehavior
         User $viewer
     ) {
         $id = 'wrongId';
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('reportableId')->willReturn($id);
-        $globalIdResolver->resolve($id, $viewer)->willReturn(null);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'reportableId')->willReturn($id);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn(null);
 
         $this->__invoke($input, $viewer)->shouldBe(['errorCode' => 'REPORTABLE_NOT_FOUND']);
     }
@@ -84,9 +84,9 @@ class ReportMutationSpec extends ObjectBehavior
         User $viewer
     ) {
         $id = 'wrongId';
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('reportableId')->willReturn($id);
-        $globalIdResolver->resolve($id, $viewer)->willReturn($viewer);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'reportableId')->willReturn($id);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($viewer);
 
         $this->__invoke($input, $viewer)->shouldBe(['errorCode' => 'REPORTABLE_NOT_FOUND']);
     }
@@ -99,9 +99,9 @@ class ReportMutationSpec extends ObjectBehavior
         Reporting $report
     ) {
         $id = 'debateArgumentId';
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('reportableId')->willReturn($id);
-        $globalIdResolver->resolve($id, $viewer)->willReturn($debateArgument);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'reportableId')->willReturn($id);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($debateArgument);
         $debateArgument->getReports()->willReturn([$report]);
         $report->getReporter()->willReturn($viewer);
 

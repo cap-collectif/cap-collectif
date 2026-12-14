@@ -16,9 +16,9 @@ class PendingOrganizationInvitationValidator extends ConstraintValidator
             || (!$pendingInvitaton->getEmail() && !$pendingInvitaton->getUser())
         ) {
             $this->context
-                ->buildViolation($constraint->message)
-                ->atPath('email')
-                ->atPath('user')
+                ->buildViolation(message: $constraint->message)
+                ->atPath(path: 'email')
+                ->atPath(path: 'user')
                 ->addViolation()
             ;
         }

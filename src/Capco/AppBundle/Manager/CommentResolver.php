@@ -87,21 +87,21 @@ class CommentResolver
 
     public function getUrlOfObjectByTypeAndId($objectType, $objectId, $absolute = false)
     {
-        $object = $this->getObjectByTypeAndId($objectType, $objectId);
+        $object = $this->getObjectByTypeAndId(objectType: $objectType, objectId: $objectId);
 
         return $this->urlResolver->getObjectUrl($object, $absolute);
     }
 
     public function getUrlOfRelatedObject(Comment $comment, $absolute = false)
     {
-        $object = $this->getRelatedObject($comment);
+        $object = $this->getRelatedObject(comment: $comment);
 
         return $this->urlResolver->getObjectUrl($object, $absolute);
     }
 
     public function getAdminUrlOfRelatedObject(Comment $comment, $absolute = false)
     {
-        $object = $this->getRelatedObject($comment);
+        $object = $this->getRelatedObject(comment: $comment);
 
         return $this->urlResolver->getAdminObjectUrl($object, $absolute);
     }
@@ -117,7 +117,7 @@ class CommentResolver
 
     public function setObjectOnComment($object, Comment $comment)
     {
-        $comment->setRelatedObject($object);
+        $comment->setRelatedObject(object: $object);
 
         return $comment;
     }

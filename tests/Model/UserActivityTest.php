@@ -17,8 +17,8 @@ class UserActivityTest extends TestCase
     public function testCanAddUserOpinions(): void
     {
         $activity = new UserActivity();
-        $activity->addUserOpinion('opinion1', 'ALL');
-        $activity->addUserOpinion('opinion2', 'ALL');
+        $activity->addUserOpinion(opinionId: 'opinion1', notifiedOf: 'ALL');
+        $activity->addUserOpinion(opinionId: 'opinion2', notifiedOf: 'ALL');
 
         self::assertSame([
             'opinion1' => 'ALL',
@@ -29,9 +29,9 @@ class UserActivityTest extends TestCase
     public function testAddingAnOpinionReplacesOnlyItsVisibility(): void
     {
         $activity = new UserActivity();
-        $activity->addUserOpinion('opinion1', 'ALL');
-        $activity->addUserOpinion('opinion2', 'ALL');
-        $activity->addUserOpinion('opinion1', 'AUTHOR');
+        $activity->addUserOpinion(opinionId: 'opinion1', notifiedOf: 'ALL');
+        $activity->addUserOpinion(opinionId: 'opinion2', notifiedOf: 'ALL');
+        $activity->addUserOpinion(opinionId: 'opinion1', notifiedOf: 'AUTHOR');
         self::assertSame(['opinion1' => 'AUTHOR', 'opinion2' => 'ALL'], $activity->getUserOpinions());
     }
 }

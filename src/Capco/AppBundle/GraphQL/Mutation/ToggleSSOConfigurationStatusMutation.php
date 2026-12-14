@@ -26,21 +26,21 @@ class ToggleSSOConfigurationStatusMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $ssoConfigurationId = GlobalId::fromGlobalId($input->offsetGet('ssoConfigurationId'))['id'];
-        $ssoConfiguration = $this->repository->find($ssoConfigurationId);
+        $this->formatInput(input: $input);
+        $ssoConfigurationId = GlobalId::fromGlobalId(globalId: $input->offsetGet(offset: 'ssoConfigurationId'))['id'];
+        $ssoConfiguration = $this->repository->find(id: $ssoConfigurationId);
 
         if (!$ssoConfiguration) {
-            throw new UserError('SSO configuration is not activated.');
+            throw new UserError(message: 'SSO configuration is not activated.');
         }
 
-        $ssoConfiguration->setEnabled(!$ssoConfiguration->isEnabled());
+        $ssoConfiguration->setEnabled(enabled: !$ssoConfiguration->isEnabled());
 
         $this->em->flush();
         if ($ssoConfiguration instanceof Oauth2SSOConfiguration) {
-            $this->cache->deleteItem(OpenIDOptionsModifier::getCacheKey($this->env));
+            $this->cache->deleteItem(key: OpenIDOptionsModifier::getCacheKey(environment: $this->env));
         }
 
-        return compact('ssoConfiguration');
+        return compact(var_name: 'ssoConfiguration');
     }
 }

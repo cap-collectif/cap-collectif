@@ -33,29 +33,29 @@ class UpdateThemeMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $theme = $this->themeRepository->find($input->offsetGet('id'));
+        $theme = $this->themeRepository->find(id: $input->offsetGet(offset: 'id'));
         if (!$theme instanceof Theme) {
             return ['theme' => null, 'errorCode' => ThemeErrorCode::NOT_FOUND];
         }
 
-        $translations = $input->offsetGet('translations') ?? [];
-        $errorCode = $this->validateTranslations($translations, $this->localeRepository->getDefaultCode());
+        $translations = $input->offsetGet(offset: 'translations') ?? [];
+        $errorCode = $this->validateTranslations(translations: $translations, defaultLocale: $this->localeRepository->getDefaultCode());
         if ($errorCode) {
             return ['theme' => null, 'errorCode' => $errorCode];
         }
 
-        $this->applyTranslations($theme, $translations);
-        $this->applyFields($theme, $input);
-        $this->applyAuthorAndMedia($theme, $input, $this->userRepository, $this->mediaRepository);
+        $this->applyTranslations(theme: $theme, translations: $translations);
+        $this->applyFields(theme: $theme, input: $input);
+        $this->applyAuthorAndMedia(theme: $theme, input: $input, userRepository: $this->userRepository, mediaRepository: $this->mediaRepository);
         // Gedmo only watches a few Theme columns, while most edits change other fields or the translations.
-        $theme->setUpdatedAt(new \DateTime());
+        $theme->setUpdatedAt(updatedAt: new \DateTime());
 
         $this->em->flush();
 
         // Translations are not indexable, so changing only them would not trigger ElasticsearchDoctrineListener.
-        $this->indexer->index(Theme::class, $theme->getId());
+        $this->indexer->index(entityFQN: Theme::class, identifier: $theme->getId());
         $this->indexer->finishBulk();
 
         return ['theme' => $theme, 'errorCode' => null];

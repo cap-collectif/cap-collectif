@@ -88,44 +88,44 @@ class ShieldListener
             return;
         }
 
-        if (!$this->manager->isActive('shield_mode')) {
+        if (!$this->manager->isActive(name: 'shield_mode')) {
             return;
         }
 
         // Authenticated users pass the shield only when its optional role restriction allows them.
         $user = $this->tokenStorage->getToken()?->getUser();
         $authenticated = $user instanceof UserInterface;
-        if ($authenticated && $this->isAllowed($user)) {
+        if ($authenticated && $this->isAllowed(user: $user)) {
             return;
         }
 
         $request = $event->getRequest();
-        $route = $request->get('_route');
+        $route = $request->get(key: '_route');
 
-        if (\in_array($route, self::AVAILABLE_ROUTES, true)) {
+        if (\in_array(needle: $route, haystack: self::AVAILABLE_ROUTES, strict: true)) {
             return;
         }
 
-        if (str_contains((string) $route, '_imagine')) {
+        if (str_contains(haystack: (string) $route, needle: '_imagine')) {
             return;
         }
 
         $response = new Response(
-            $this->templating->render('@CapcoApp/Default/shield.html.twig', [
+            content: $this->templating->render(name: '@CapcoApp/Default/shield.html.twig', context: [
                 'locale' => $request->getLocale(),
                 'accessDenied' => $authenticated,
             ]),
-            $authenticated ? Response::HTTP_FORBIDDEN : Response::HTTP_OK
+            status: $authenticated ? Response::HTTP_FORBIDDEN : Response::HTTP_OK
         );
-        $event->setResponse($response);
+        $event->setResponse(response: $response);
     }
 
     private function isAllowed(UserInterface $user): bool
     {
-        if (!$this->manager->isActive(Manager::shield_authorization_controls) || !$this->manager->isActive(Manager::shield_authorized_users_only)) {
+        if (!$this->manager->isActive(name: Manager::shield_authorization_controls) || !$this->manager->isActive(name: Manager::shield_authorized_users_only)) {
             return true;
         }
 
-        return \in_array(UserRole::ROLE_SHIELD_AUTHORIZED_USER, $this->hierarchy->getReachableRoleNames($user->getRoles()), true);
+        return \in_array(needle: UserRole::ROLE_SHIELD_AUTHORIZED_USER, haystack: $this->hierarchy->getReachableRoleNames(roles: $user->getRoles()), strict: true);
     }
 }

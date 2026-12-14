@@ -32,23 +32,23 @@ class CommentNormalizer implements NormalizerInterface, SerializerAwareInterface
     public function normalize($object, $format = null, array $context = [])
     {
         $groups
-            = isset($context['groups']) && \is_array($context['groups']) ? $context['groups'] : [];
-        $data = $this->normalizer->normalize($object, $format, $context);
+            = isset($context['groups']) && \is_array(value: $context['groups']) ? $context['groups'] : [];
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
         if ($groups === $object::getElasticsearchSerializationGroups()) {
             return $data;
         }
 
         $data['_links'] = [
             'edit' => $this->router->generate(
-                'app_comment_edit',
-                ['commentId' => $object->getId()],
-                true
+                name: 'app_comment_edit',
+                parameters: ['commentId' => $object->getId()],
+                referenceType: true
             ),
         ];
 
-        $data['hasUserVoted'] = $this->hasUserVoted($object);
-        $data['hasUserReported'] = $this->hasUserReported($object);
-        $data['canEdit'] = $this->canEdit($object);
+        $data['hasUserVoted'] = $this->hasUserVoted(comment: $object);
+        $data['hasUserReported'] = $this->hasUserReported(comment: $object);
+        $data['canEdit'] = $this->canEdit(comment: $object);
 
         return $data;
     }
@@ -68,7 +68,7 @@ class CommentNormalizer implements NormalizerInterface, SerializerAwareInterface
             return false;
         }
 
-        return $comment->canContribute($user) && $comment->getAuthor() === $user;
+        return $comment->canContribute(user: $user) && $comment->getAuthor() === $user;
     }
 
     private function hasUserVoted(Comment $comment): bool
@@ -79,7 +79,7 @@ class CommentNormalizer implements NormalizerInterface, SerializerAwareInterface
             return false;
         }
 
-        return $comment->userHasVote($user);
+        return $comment->userHasVote(user: $user);
     }
 
     private function hasUserReported(Comment $comment): bool
@@ -90,6 +90,6 @@ class CommentNormalizer implements NormalizerInterface, SerializerAwareInterface
             return false;
         }
 
-        return $comment->userDidReport($user);
+        return $comment->userDidReport(user: $user);
     }
 }

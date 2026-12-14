@@ -12,6 +12,6 @@ class EntityChangeSetResolver
 
     public function getEntityChangeSet(object $entity): array
     {
-        return $this->em->getUnitOfWork()->getEntityChangeSet($entity);
+        return $this->em->getUnitOfWork()->getEntityChangeSet(entity: $entity);
     }
 }

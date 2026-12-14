@@ -58,7 +58,7 @@ abstract class AbstractMessage
         $this->senderEmail = $senderEmail;
         $this->senderName = $senderName;
 
-        $this->addRecipient($recipientEmail, $locale, $recipientName, []);
+        $this->addRecipient(recipientEmail: $recipientEmail, locale: $locale, recipientName: $recipientName, vars: []);
     }
 
     /**
@@ -133,28 +133,28 @@ abstract class AbstractMessage
         array $vars = []
     ) {
         // : void
-        $key = mb_strtolower($recipientEmail);
+        $key = mb_strtolower(string: $recipientEmail);
 
         $this->recipients[$key] = new MessageRecipient(
-            $recipientEmail,
-            $locale,
-            $recipientName,
-            $vars
+            emailAddress: $recipientEmail,
+            locale: $locale,
+            fullName: $recipientName,
+            vars: $vars
         );
     }
 
     final public function getRecipients(): array
     {
-        return array_values($this->recipients);
+        return array_values(array: $this->recipients);
     }
 
     final public function getRecipient($key /* :?MessageRecipient */)
     {
-        if (!\is_int($key) && !\is_string($key)) {
-            throw new \InvalidArgumentException('Recipient key must be an integer index or valid email address string.');
+        if (!\is_int(value: $key) && !\is_string(value: $key)) {
+            throw new \InvalidArgumentException(message: 'Recipient key must be an integer index or valid email address string.');
         }
 
-        if (\is_string($key) && isset($this->recipients[$key = mb_strtolower($key)])) {
+        if (\is_string(value: $key) && isset($this->recipients[$key = mb_strtolower(string: $key)])) {
             return $this->recipients[$key];
         }
 
@@ -237,7 +237,7 @@ abstract class AbstractMessage
 
     public function getSitename(): string
     {
-        return $this->sitename ? self::escape($this->sitename) : 'Cap Collectif';
+        return $this->sitename ? self::escape(string: $this->sitename) : 'Cap Collectif';
     }
 
     public function setSiteUrl(string $value): self
@@ -254,11 +254,11 @@ abstract class AbstractMessage
 
     final public static function escape(string $string): string
     {
-        return htmlspecialchars($string, \ENT_NOQUOTES, 'UTF-8', false);
+        return htmlspecialchars(string: $string, flags: \ENT_NOQUOTES, encoding: 'UTF-8', double_encode: false);
     }
 
     final protected static function cleanHtml(string $string): string
     {
-        return Text::htmlToString($string);
+        return Text::htmlToString(str: $string);
     }
 }

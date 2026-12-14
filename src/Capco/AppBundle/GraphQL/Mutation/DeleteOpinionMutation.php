@@ -24,22 +24,22 @@ class DeleteOpinionMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $user): array
     {
-        $this->formatInput($input);
-        $opinionGlobalId = $input->offsetGet('opinionId');
-        $opinionId = GlobalId::fromGlobalId($opinionGlobalId)['id'];
-        $opinion = $this->opinionRepo->find($opinionId);
+        $this->formatInput(input: $input);
+        $opinionGlobalId = $input->offsetGet(offset: 'opinionId');
+        $opinionId = GlobalId::fromGlobalId(globalId: $opinionGlobalId)['id'];
+        $opinion = $this->opinionRepo->find(id: $opinionId);
 
         if (!$opinion) {
-            throw new UserError("Unknown opinion with id: {$opinionId}");
+            throw new UserError(message: "Unknown opinion with id: {$opinionId}");
         }
 
         if ($user !== $opinion->getAuthor()) {
-            throw new UserError('You are not the author of opinion with id: ' . $opinionId);
+            throw new UserError(message: 'You are not the author of opinion with id: ' . $opinionId);
         }
 
         $this->em->remove($opinion);
         $this->em->flush();
-        $this->redisStorage->recomputeUserCounters($user);
+        $this->redisStorage->recomputeUserCounters(user: $user);
 
         return ['deletedOpinionId' => $opinionGlobalId];
     }

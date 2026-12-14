@@ -16,11 +16,11 @@ final class Version20261012120000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql("ALTER TABLE step ADD is_vocal_contribution_enabled TINYINT(1) DEFAULT '0'");
+        $this->addSql(sql: "ALTER TABLE step ADD is_vocal_contribution_enabled TINYINT(1) DEFAULT '0'");
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE step DROP is_vocal_contribution_enabled');
+        $this->addSql(sql: 'ALTER TABLE step DROP is_vocal_contribution_enabled');
     }
 }

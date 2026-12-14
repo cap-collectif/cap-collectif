@@ -2,7 +2,6 @@
 
 namespace Capco\AppBundle\Twig;
 
-use Capco\AppBundle\Entity\Locale;
 use Capco\AppBundle\Locale\PublishedLocalesDataloader;
 use Capco\AppBundle\Toggle\Manager;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -18,20 +17,26 @@ class LocaleLanguageRuntime implements RuntimeExtensionInterface
 
     public function getLocaleMap($viewer = null): array
     {
-        if (!$this->manager->isActive(Manager::multilangue)) {
+        if (!$this->manager->isActive(name: Manager::multilangue)) {
             return [];
         }
 
-        $publishedLocales = $this->localesDataloader->__invoke($viewer);
+        $publishedLocales = $this->localesDataloader->__invoke(viewer: $viewer);
 
-        return array_map(fn (Locale $locale) => [
-            'translationKey' => $this->translator->trans(
-                $locale->getTraductionKey(),
-                [],
-                'CapcoAppBundle',
-                $locale->getCode()
-            ),
-            'code' => $locale->getCode(),
-        ], $publishedLocales);
+        $mappedPublishedLocales = [];
+
+        foreach ($publishedLocales as $key => $locale) {
+            $mappedPublishedLocales[$key] = [
+                'translationKey' => $this->translator->trans(
+                    id: $locale->getTraductionKey(),
+                    parameters: [],
+                    domain: 'CapcoAppBundle',
+                    locale: $locale->getCode()
+                ),
+                'code' => $locale->getCode(),
+            ];
+        }
+
+        return $mappedPublishedLocales;
     }
 }

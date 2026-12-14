@@ -20,13 +20,16 @@ class GlobalDistrictsPersister
 
     public function persist(array $districtsIds, Project $project): void
     {
-        $districtsIds = array_map(
-            fn ($districtGlobalId) => GlobalIdResolver::getDecodedId($districtGlobalId, true),
-            $districtsIds
-        );
-        $districtEntities = $this->globalDistrictRepository->findByIds($districtsIds);
+        $mappedDistrictsIds = [];
 
-        $oldPositioners = $this->districtPositionerRepository->findBy([
+        foreach ($districtsIds as $key2 => $districtGlobalId) {
+            $mappedDistrictsIds[$key2] = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $districtGlobalId, returnId: true);
+        }
+
+        $districtsIds = $mappedDistrictsIds;
+        $districtEntities = $this->globalDistrictRepository->findByIds(ids: $districtsIds);
+
+        $oldPositioners = $this->districtPositionerRepository->findBy(criteria: [
             'project' => $project,
         ]);
 
@@ -39,7 +42,7 @@ class GlobalDistrictsPersister
         }
 
         foreach ($oldPositioners as $key => $oldPositioner) {
-            if (!\in_array($oldPositioner->getDistrict()->getId(), $districtsIds, true)) {
+            if (!\in_array(needle: $oldPositioner->getDistrict()->getId(), haystack: $districtsIds, strict: true)) {
                 $oldPositioner->setProject(null);
                 $oldPositioner->setDistrict(null);
                 $this->em->remove($oldPositioner);
@@ -48,16 +51,16 @@ class GlobalDistrictsPersister
         }
 
         if ([] !== $oldPositioners) {
-            $project->setProjectDistrictPositioners(new ArrayCollection($oldPositioners));
+            $project->setProjectDistrictPositioners(projectDistrictPositioners: new ArrayCollection(elements: $oldPositioners));
         }
 
-        $this->recomputePositions($oldPositioners);
+        $this->recomputePositions(oldPositioners: $oldPositioners);
 
-        $nextPosition = $this->districtPositionerRepository->getNextAvailablePosition($project);
+        $nextPosition = $this->districtPositionerRepository->getNextAvailablePosition(project: $project);
         foreach ($districtEntities as $district) {
             $hasPosition = array_filter(
-                $oldPositioners,
-                fn (ProjectDistrictPositioner $positioner) => $positioner->getDistrict()->getId() === $district->getId()
+                array: $oldPositioners,
+                callback: fn (ProjectDistrictPositioner $positioner) => $positioner->getDistrict()->getId() === $district->getId()
             );
 
             if ($hasPosition) {
@@ -66,9 +69,9 @@ class GlobalDistrictsPersister
 
             $positioner = new ProjectDistrictPositioner();
             $positioner
-                ->setProject($project)
-                ->setDistrict($district)
-                ->setPosition($nextPosition++)
+                ->setProject(project: $project)
+                ->setDistrict(district: $district)
+                ->setPosition(position: $nextPosition++)
             ;
 
             $this->em->persist($positioner);

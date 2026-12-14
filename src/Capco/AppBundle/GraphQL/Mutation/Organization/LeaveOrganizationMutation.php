@@ -25,15 +25,15 @@ class LeaveOrganizationMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $organizationId = $input->offsetGet('organizationId');
-        $organization = $this->globalIdResolver->resolve($organizationId, $viewer);
+        $this->formatInput(input: $input);
+        $organizationId = $input->offsetGet(offset: 'organizationId');
+        $organization = $this->globalIdResolver->resolve(uuidOrGlobalId: $organizationId, userOrAnon: $viewer);
 
         if (!$organization instanceof Organization) {
             return ['errorCode' => self::ORGANIZATION_NOT_FOUND];
         }
-        $organizations = $viewer->removeOrganization($organization);
-        $organizationMember = $this->repository->findOneBy([
+        $organizations = $viewer->removeOrganization(organization: $organization);
+        $organizationMember = $this->repository->findOneBy(criteria: [
             'user' => $viewer,
             'organization' => $organization,
         ]);

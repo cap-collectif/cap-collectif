@@ -14,15 +14,15 @@ class BorderStyleType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('enabled', CheckboxType::class);
-        $builder->add('color', TextType::class);
-        $builder->add('opacity', TextType::class);
-        $builder->add('size', IntegerType::class);
+        $builder->add(child: 'enabled', type: CheckboxType::class);
+        $builder->add(child: 'color', type: TextType::class);
+        $builder->add(child: 'opacity', type: TextType::class);
+        $builder->add(child: 'size', type: IntegerType::class);
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => BorderStyle::class,
         ]);

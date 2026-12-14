@@ -16,15 +16,15 @@ class SmsOrderRepository extends EntityRepository
 {
     public function findPaginated(int $offset, int $limit, ?string $filter = null): array
     {
-        $qb = $this->createQueryBuilder('s')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+        $qb = $this->createQueryBuilder(alias: 's')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         if (SmsOrdersFilters::PROCESSED === $filter || SmsOrdersFilters::UNPROCESSED === $filter) {
             $filterValue = SmsOrdersFilters::PROCESSED === $filter;
-            $qb->where('s.isProcessed = :isProcessed');
-            $qb->setParameter('isProcessed', $filterValue);
+            $qb->where(predicates: 's.isProcessed = :isProcessed');
+            $qb->setParameter(key: 'isProcessed', value: $filterValue);
         }
 
         return $qb
@@ -34,14 +34,14 @@ class SmsOrderRepository extends EntityRepository
 
     public function countAll(?string $filter = null): int
     {
-        $qb = $this->createQueryBuilder('s')
-            ->select('count(s.id)')
+        $qb = $this->createQueryBuilder(alias: 's')
+            ->select(select: 'count(s.id)')
         ;
 
         if (SmsOrdersFilters::PROCESSED === $filter || SmsOrdersFilters::UNPROCESSED === $filter) {
             $filterValue = SmsOrdersFilters::PROCESSED === $filter;
-            $qb->where('s.isProcessed = :isProcessed');
-            $qb->setParameter('isProcessed', $filterValue);
+            $qb->where(predicates: 's.isProcessed = :isProcessed');
+            $qb->setParameter(key: 'isProcessed', value: $filterValue);
         }
 
         return $qb->getQuery()->getSingleScalarResult();

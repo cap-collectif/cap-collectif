@@ -28,9 +28,9 @@ final class CasUserProviderTest extends IdentityWebTestCase
     {
         try {
             if (null !== $this->casIdentifier && isset($this->em)) {
-                $account = $this->em->getRepository(User::class)->findOneBy(['casId' => $this->casIdentifier]);
+                $account = $this->em->getRepository(User::class)->findOneBy(criteria: ['casId' => $this->casIdentifier]);
                 if (null !== $account) {
-                    self::getContainer()->get('snc_redis.default')->srem('recalculate_user_counters', [$account->getId()]);
+                    self::getContainer()->get(id: 'snc_redis.default')->srem('recalculate_user_counters', [$account->getId()]);
                 }
             }
         } finally {
@@ -41,19 +41,19 @@ final class CasUserProviderTest extends IdentityWebTestCase
     /** @dataProvider accountStates */
     public function testCasLoginCreatesOrReusesItsLocalAccountWithoutOverwritingItsProfile(bool $existing): void
     {
-        $configuration = $this->em->getRepository(CASSSOConfiguration::class)->findOneBy([]) ?? new CASSSOConfiguration();
-        $configuration->setEnabled(true);
+        $configuration = $this->em->getRepository(CASSSOConfiguration::class)->findOneBy(criteria: []) ?? new CASSSOConfiguration();
+        $configuration->setEnabled(enabled: true);
         $this->em->persist($configuration);
         $this->em->flush();
-        $this->setFeature('login_cas', true);
-        $identifier = 'cas-' . bin2hex(random_bytes(8));
+        $this->setFeature(feature: 'login_cas', enabled: true);
+        $identifier = 'cas-' . bin2hex(string: random_bytes(length: 8));
         $this->casIdentifier = $identifier;
         $expectedEmail = $identifier . '@fake-email-cap-collectif.com';
         $expectedUsername = $identifier;
         $existingId = null;
         $existingPassword = null;
         if ($existing) {
-            $account = $this->account()->setCasId($identifier)->setUsername('Updated CAS profile');
+            $account = $this->account()->setCasId(casId: $identifier)->setUsername(username: 'Updated CAS profile');
             $expectedEmail = $account->getEmail();
             $expectedUsername = 'Updated CAS profile';
             $existingId = $account->getId();
@@ -61,14 +61,14 @@ final class CasUserProviderTest extends IdentityWebTestCase
             $this->em->flush();
         }
         $cas = $this->createStub(CasHandler::class);
-        self::getContainer()->set(CasHandler::class, $cas);
-        $session = self::getContainer()->get('session');
+        self::getContainer()->set(id: CasHandler::class, service: $cas);
+        $session = self::getContainer()->get(id: 'session');
         $session->set('cas_login', $identifier);
         $session->save();
-        $this->browser->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
-        $viewer = $this->graphql('{ viewer { id username email } }')['viewer'];
+        $this->browser->getCookieJar()->set(cookie: new Cookie(name: $session->getName(), value: $session->getId()));
+        $viewer = $this->graphql(query: '{ viewer { id username email } }')['viewer'];
         $this->em->clear();
-        $user = $this->em->getRepository(User::class)->findOneBy(['casId' => $identifier]);
+        $user = $this->em->getRepository(User::class)->findOneBy(criteria: ['casId' => $identifier]);
         self::assertNotNull($user);
         self::assertSame($expectedUsername, $user->getUsername());
         self::assertSame($expectedEmail, $user->getEmail());
@@ -76,18 +76,18 @@ final class CasUserProviderTest extends IdentityWebTestCase
         self::assertCount(1, $user->getUserGroups());
         self::assertSame('CAS', $user->getUserGroups()->first()->getGroup()->getTitle());
         $id = $user->getId();
-        self::assertSame(GlobalId::toGlobalId('User', $id), $viewer['id']);
+        self::assertSame(GlobalId::toGlobalId(type: 'User', id: $id), $viewer['id']);
         self::assertSame($expectedUsername, $viewer['username']);
         self::assertSame($expectedEmail, $viewer['email']);
         if ($existing) {
             self::assertSame($existingId, $id);
             self::assertSame($existingPassword, $user->getPassword());
         }
-        $viewer = $this->graphql('{ viewer { id } }')['viewer'];
-        self::assertSame(GlobalId::toGlobalId('User', $id), $viewer['id']);
+        $viewer = $this->graphql(query: '{ viewer { id } }')['viewer'];
+        self::assertSame(GlobalId::toGlobalId(type: 'User', id: $id), $viewer['id']);
         $this->em->clear();
-        self::assertCount(1, $this->em->getRepository(User::class)->findBy(['casId' => $identifier]));
-        $persisted = $this->em->find(User::class, $id);
+        self::assertCount(1, $this->em->getRepository(User::class)->findBy(criteria: ['casId' => $identifier]));
+        $persisted = $this->em->find(className: User::class, id: $id);
         self::assertCount(1, $persisted->getUserGroups());
         self::assertSame($expectedUsername, $persisted->getUsername());
         self::assertSame($expectedEmail, $persisted->getEmail());
@@ -107,30 +107,30 @@ final class CasUserProviderTest extends IdentityWebTestCase
     /** @dataProvider disabledCasConfigurations */
     public function testCasSessionDoesNotAuthenticateWhenCasIsDisabled(bool $configurationEnabled, bool $featureEnabled): void
     {
-        $configuration = $this->em->getRepository(CASSSOConfiguration::class)->findOneBy([]) ?? new CASSSOConfiguration();
-        $configuration->setEnabled($configurationEnabled);
+        $configuration = $this->em->getRepository(CASSSOConfiguration::class)->findOneBy(criteria: []) ?? new CASSSOConfiguration();
+        $configuration->setEnabled(enabled: $configurationEnabled);
         $this->em->persist($configuration);
-        $this->setFeature('login_cas', $featureEnabled);
-        $identifier = 'cas-disabled-' . bin2hex(random_bytes(8));
-        $account = $this->account()->setCasId($identifier);
+        $this->setFeature(feature: 'login_cas', enabled: $featureEnabled);
+        $identifier = 'cas-disabled-' . bin2hex(string: random_bytes(length: 8));
+        $account = $this->account()->setCasId(casId: $identifier);
         $id = $account->getId();
         $email = $account->getEmail();
         $password = $account->getPassword();
         $this->em->flush();
-        self::getContainer()->set(CasHandler::class, $this->createStub(CasHandler::class));
-        $session = self::getContainer()->get('session');
+        self::getContainer()->set(id: CasHandler::class, service: $this->createStub(CasHandler::class));
+        $session = self::getContainer()->get(id: 'session');
         $session->set('cas_login', $identifier);
         $session->save();
-        $this->browser->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
+        $this->browser->getCookieJar()->set(cookie: new Cookie(name: $session->getName(), value: $session->getId()));
 
-        $this->assertViewer(false);
+        $this->assertViewer(authenticated: false);
 
-        $account = $this->reload($id);
+        $account = $this->reload(id: $id);
         self::assertSame($identifier, $account->getCasId());
         self::assertSame($email, $account->getEmail());
         self::assertSame($password, $account->getPassword());
         self::assertCount(0, $account->getUserGroups());
-        self::assertCount(1, $this->em->getRepository(User::class)->findBy(['casId' => $identifier]));
+        self::assertCount(1, $this->em->getRepository(User::class)->findBy(criteria: ['casId' => $identifier]));
     }
 
     /** @return iterable<string, array{bool, bool}> */

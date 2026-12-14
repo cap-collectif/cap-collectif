@@ -37,10 +37,10 @@ class MediatorVotesMutation
      */
     public function isGranted(array $proposals, string $mediatorId, ?User $viewer = null): bool
     {
-        $isFeatureFlagEnabled = $this->manager->isActive('mediator');
+        $isFeatureFlagEnabled = $this->manager->isActive(name: 'mediator');
 
         if (!$isFeatureFlagEnabled) {
-            throw new UserError('Feature flag mediator must be enabled');
+            throw new UserError(message: 'Feature flag mediator must be enabled');
         }
 
         if (!$viewer) {
@@ -51,15 +51,15 @@ class MediatorVotesMutation
             return false;
         }
 
-        $mediator = $this->globalIdResolver->resolve($mediatorId, $viewer);
+        $mediator = $this->globalIdResolver->resolve(uuidOrGlobalId: $mediatorId, userOrAnon: $viewer);
         if (!$mediator instanceof Mediator || $mediator->getUser() !== $viewer) {
             return false;
         }
         $step = $mediator->getStep();
 
         foreach ($proposals as $proposalId) {
-            $proposal = $this->globalIdResolver->resolve($proposalId, $viewer);
-            if (!\in_array($step, $proposal->getSelectionSteps())) {
+            $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $viewer);
+            if (!\in_array(needle: $step, haystack: $proposal->getSelectionSteps())) {
                 return false;
             }
         }
@@ -78,17 +78,17 @@ class MediatorVotesMutation
         }
 
         if ($step instanceof SelectionStep) {
-            $votes = $this->proposalSelectionVoteRepository->findExistingContributorByStepAndPhoneNumber($step, $phone, $contributor);
-            if (\count($votes) > 0) {
-                $contributor->setPhoneConfirmed(false);
+            $votes = $this->proposalSelectionVoteRepository->findExistingContributorByStepAndPhoneNumber(step: $step, phone: $phone, contributor: $contributor);
+            if (\count(value: $votes) > 0) {
+                $contributor->setPhoneConfirmed(phoneConfirmed: false);
                 $this->entityManager->flush();
 
                 throw new ContributorAlreadyUsedPhoneException();
             }
         } elseif ($step instanceof CollectStep) {
-            $votes = $this->proposalCollectVoteRepository->findExistingContributorByStepAndPhoneNumber($step, $phone, $contributor);
-            if (\count($votes) > 0) {
-                $contributor->setPhoneConfirmed(false);
+            $votes = $this->proposalCollectVoteRepository->findExistingContributorByStepAndPhoneNumber(step: $step, phone: $phone, contributor: $contributor);
+            if (\count(value: $votes) > 0) {
+                $contributor->setPhoneConfirmed(phoneConfirmed: false);
                 $this->entityManager->flush();
 
                 throw new ContributorAlreadyUsedPhoneException();
@@ -99,9 +99,9 @@ class MediatorVotesMutation
     protected function handleCheckboxes(Participant $participant, array $checkboxes)
     {
         $token = $participant->getToken();
-        $input = new Argument(['input' => [
+        $input = new Argument(rawArguments: ['input' => [
             'values' => $checkboxes, 'participantToken' => $token,
         ]]);
-        $this->updateParticipantRequirementMutation->__invoke($input);
+        $this->updateParticipantRequirementMutation->__invoke(input: $input);
     }
 }

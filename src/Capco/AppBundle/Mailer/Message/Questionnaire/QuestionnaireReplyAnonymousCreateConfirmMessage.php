@@ -14,7 +14,7 @@ final class QuestionnaireReplyAnonymousCreateConfirmMessage extends AbstractExte
     public static function getMyTemplateVars(Reply $reply, array $params): array
     {
         return [
-            'organizationName' => self::escape($params['organizationName']),
+            'organizationName' => self::escape(string: $params['organizationName']),
             'baseUrl' => $params['baseURL'],
             'subscribeUrl' => $params['subscribeUrl'],
         ];
@@ -23,7 +23,7 @@ final class QuestionnaireReplyAnonymousCreateConfirmMessage extends AbstractExte
     public static function getMySubjectVars(Reply $reply, array $params): array
     {
         return [
-            '{siteName}' => self::escape($params['organizationName']),
+            '{siteName}' => self::escape(string: $params['organizationName']),
         ];
     }
 }

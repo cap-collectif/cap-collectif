@@ -20,27 +20,27 @@ class CommentReportingsResolver implements QueryInterface
     public function __invoke(Comment $comment, Argument $arguments): Connection
     {
         try {
-            $paginator = new Paginator(function (int $offset, int $limit) use (
+            $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
                 $comment,
                 $arguments
             ) {
-                $field = $arguments->offsetGet('orderBy')['field'];
-                $direction = $arguments->offsetGet('orderBy')['direction'];
+                $field = $arguments->offsetGet(offset: 'orderBy')['field'];
+                $direction = $arguments->offsetGet(offset: 'orderBy')['direction'];
 
                 return $this->repository
-                    ->getByComment($comment, $offset, $limit, $field, $direction)
+                    ->getByComment(comment: $comment, offset: $offset, limit: $limit, field: $field, direction: $direction)
                     ->getIterator()
                     ->getArrayCopy()
                 ;
             });
 
-            $totalCount = $this->repository->countForComment($comment);
+            $totalCount = $this->repository->countForComment(comment: $comment);
 
-            return $paginator->auto($arguments, $totalCount);
+            return $paginator->auto(args: $arguments, total: $totalCount);
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException('Could not find proposals for selection step');
+            throw new \RuntimeException(message: 'Could not find proposals for selection step');
         }
     }
 }

@@ -28,18 +28,18 @@ class CreateThemeMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $translations = $input->offsetGet('translations') ?? [];
-        $errorCode = $this->validateTranslations($translations, $this->localeRepository->getDefaultCode());
+        $translations = $input->offsetGet(offset: 'translations') ?? [];
+        $errorCode = $this->validateTranslations(translations: $translations, defaultLocale: $this->localeRepository->getDefaultCode());
         if ($errorCode) {
             return ['theme' => null, 'errorCode' => $errorCode];
         }
 
         $theme = new Theme();
-        $this->applyTranslations($theme, $translations);
-        $this->applyFields($theme, $input);
-        $this->applyAuthorAndMedia($theme, $input, $this->userRepository, $this->mediaRepository);
+        $this->applyTranslations(theme: $theme, translations: $translations);
+        $this->applyFields(theme: $theme, input: $input);
+        $this->applyAuthorAndMedia(theme: $theme, input: $input, userRepository: $this->userRepository, mediaRepository: $this->mediaRepository);
 
         $this->em->persist($theme);
         $this->em->flush();

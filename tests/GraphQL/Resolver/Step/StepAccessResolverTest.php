@@ -31,11 +31,11 @@ class StepAccessResolverTest extends TestCase
         $authorizationChecker->expects($this->once())->method('isGranted')->with(ProjectVoter::EDIT, $project)->willReturn(true);
 
         $resolver = new StepAccessResolver(
-            $authorizationChecker,
-            $this->createMock(HubDocumentsStepGuard::class)
+            authorizationChecker: $authorizationChecker,
+            hubDocumentsStepGuard: $this->createMock(HubDocumentsStepGuard::class)
         );
 
-        self::assertTrue($resolver->canEdit($step, $viewer));
+        self::assertTrue($resolver->canEdit(step: $step, viewer: $viewer));
     }
 
     public function testCanDeleteRejectsProtectedSteps(): void
@@ -48,9 +48,9 @@ class StepAccessResolverTest extends TestCase
         $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authorizationChecker->expects($this->never())->method('isGranted');
 
-        $resolver = new StepAccessResolver($authorizationChecker, $hubDocumentsStepGuard);
+        $resolver = new StepAccessResolver(authorizationChecker: $authorizationChecker, hubDocumentsStepGuard: $hubDocumentsStepGuard);
 
-        self::assertFalse($resolver->canDelete($step, $viewer));
+        self::assertFalse($resolver->canDelete(step: $step, viewer: $viewer));
     }
 
     public function testCanDeleteDelegatesToProjectPermission(): void
@@ -65,9 +65,9 @@ class StepAccessResolverTest extends TestCase
         $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authorizationChecker->expects($this->once())->method('isGranted')->with(ProjectVoter::DELETE, $project)->willReturn(true);
 
-        $resolver = new StepAccessResolver($authorizationChecker, $hubDocumentsStepGuard);
+        $resolver = new StepAccessResolver(authorizationChecker: $authorizationChecker, hubDocumentsStepGuard: $hubDocumentsStepGuard);
 
-        self::assertTrue($resolver->canDelete($step, $viewer));
+        self::assertTrue($resolver->canDelete(step: $step, viewer: $viewer));
     }
 
     public function testCanDeleteRejectsWhenProjectPermissionIsDenied(): void
@@ -82,9 +82,9 @@ class StepAccessResolverTest extends TestCase
         $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authorizationChecker->expects($this->once())->method('isGranted')->with(ProjectVoter::DELETE, $project)->willReturn(false);
 
-        $resolver = new StepAccessResolver($authorizationChecker, $hubDocumentsStepGuard);
+        $resolver = new StepAccessResolver(authorizationChecker: $authorizationChecker, hubDocumentsStepGuard: $hubDocumentsStepGuard);
 
-        self::assertFalse($resolver->canDelete($step, $viewer));
+        self::assertFalse($resolver->canDelete(step: $step, viewer: $viewer));
     }
 
     public function testCanDeleteRejectsCollectStepWithSelectionStepForNonSuperAdmin(): void
@@ -102,9 +102,9 @@ class StepAccessResolverTest extends TestCase
         $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authorizationChecker->expects($this->never())->method('isGranted');
 
-        $resolver = new StepAccessResolver($authorizationChecker, $hubDocumentsStepGuard);
+        $resolver = new StepAccessResolver(authorizationChecker: $authorizationChecker, hubDocumentsStepGuard: $hubDocumentsStepGuard);
 
-        self::assertFalse($resolver->canDelete($step, $viewer));
+        self::assertFalse($resolver->canDelete(step: $step, viewer: $viewer));
     }
 
     public function testCanDeleteAllowsCollectStepWithSelectionStepForSuperAdmin(): void
@@ -122,8 +122,8 @@ class StepAccessResolverTest extends TestCase
         $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authorizationChecker->expects($this->once())->method('isGranted')->with(ProjectVoter::DELETE, $project)->willReturn(true);
 
-        $resolver = new StepAccessResolver($authorizationChecker, $hubDocumentsStepGuard);
+        $resolver = new StepAccessResolver(authorizationChecker: $authorizationChecker, hubDocumentsStepGuard: $hubDocumentsStepGuard);
 
-        self::assertTrue($resolver->canDelete($step, $viewer));
+        self::assertTrue($resolver->canDelete(step: $step, viewer: $viewer));
     }
 }

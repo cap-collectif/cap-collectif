@@ -15,7 +15,7 @@ class VideoResolver implements QueryInterface
 
     public function __invoke(Argument $args): ?Video
     {
-        $video = $this->videoRepository->find($args->offsetGet('id'));
+        $video = $this->videoRepository->find(id: $args->offsetGet(offset: 'id'));
 
         return $video instanceof Video ? $video : null;
     }

@@ -15,6 +15,6 @@ final class ParticipantEmailAllowedResolver implements QueryInterface
 
     public function __invoke(string $email): bool
     {
-        return 0 === \count($this->validator->validate($email, [new NotBlank(), new NotThrowableEmail()]));
+        return 0 === \count(value: $this->validator->validate(value: $email, constraints: [new NotBlank(), new NotThrowableEmail()]));
     }
 }

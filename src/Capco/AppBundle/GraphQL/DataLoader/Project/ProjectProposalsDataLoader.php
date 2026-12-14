@@ -31,16 +31,16 @@ class ProjectProposalsDataLoader extends BatchDataLoader
         bool $enableCache
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -54,7 +54,7 @@ class ProjectProposalsDataLoader extends BatchDataLoader
         $results = [];
 
         foreach ($keys as $key) {
-            $results[] = $this->resolveWithoutBatch($key['project'], $key['args'], $key['viewer']);
+            $results[] = $this->resolveWithoutBatch(project: $key['project'], args: $key['args'], viewer: $key['viewer']);
         }
 
         return $this->getPromiseAdapter()->createAll($results);
@@ -88,16 +88,16 @@ class ProjectProposalsDataLoader extends BatchDataLoader
             $ordersBy,
             $isExporting,
         ] = [
-            $args->offsetGet('term'),
-            $args->offsetGet('state'),
-            $args->offsetGet('step'),
-            $args->offsetGet('category'),
-            $args->offsetGet('status'),
-            $args->offsetGet('district'),
-            $args->offsetGet('trashedStatus'),
-            $args->offsetGet('theme'),
-            $args->offsetGet('orderBy'),
-            $args->offsetGet('includeUnpublished'),
+            $args->offsetGet(offset: 'term'),
+            $args->offsetGet(offset: 'state'),
+            $args->offsetGet(offset: 'step'),
+            $args->offsetGet(offset: 'category'),
+            $args->offsetGet(offset: 'status'),
+            $args->offsetGet(offset: 'district'),
+            $args->offsetGet(offset: 'trashedStatus'),
+            $args->offsetGet(offset: 'theme'),
+            $args->offsetGet(offset: 'orderBy'),
+            $args->offsetGet(offset: 'includeUnpublished'),
         ];
 
         if (!$isExporting) {
@@ -106,19 +106,20 @@ class ProjectProposalsDataLoader extends BatchDataLoader
             }
         }
 
-        $orders = array_map(
-            fn ($order) => ProposalSearch::findOrderFromFieldAndDirection($order['field'], $order['direction']),
-            $ordersBy
-        );
+        $orders = [];
 
-        $paginator = new ElasticsearchPaginator(fn (?string $cursor, int $limit) => $this->proposalSearch->searchProposalsByProject(
-            $project,
-            $orders[0],
-            $providedFilters,
-            $limit,
-            $cursor
+        foreach ($ordersBy as $key => $order) {
+            $orders[$key] = ProposalSearch::findOrderFromFieldAndDirection(field: $order['field'], direction: $order['direction']);
+        }
+
+        $paginator = new ElasticsearchPaginator(fetcher: fn (?string $cursor, int $limit) => $this->proposalSearch->searchProposalsByProject(
+            project: $project,
+            order: $orders[0],
+            providedFilters: $providedFilters,
+            limit: $limit,
+            cursor: $cursor
         ));
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 }

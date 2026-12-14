@@ -11,7 +11,7 @@ class AnalyticsContributorContribution
 
     public static function fromEs(array $document): self
     {
-        return new self($document['key'], $document['doc_count']);
+        return new self(type: $document['key'], totalCount: $document['doc_count']);
     }
 
     public function getType(): string

@@ -12,12 +12,12 @@ class SectionSectionResolver implements QueryInterface
     {
         $iterator = $type->getChildren()->getIterator();
 
-        $typeChildren = iterator_to_array($iterator);
+        $typeChildren = iterator_to_array(iterator: $iterator);
 
         // define ordering closure, using preferred comparison method/field
         usort(
-            $typeChildren,
-            fn ($first, $second) => (int) $first->getPosition() <=> (int) $second->getPosition()
+            array: $typeChildren,
+            callback: fn ($first, $second) => (int) $first->getPosition() <=> (int) $second->getPosition()
         );
 
         return $typeChildren;

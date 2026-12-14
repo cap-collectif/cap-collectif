@@ -28,15 +28,15 @@ class OpinionRepository extends EntityRepository
 
     public function hydrateFromIds(array $ids): array
     {
-        $qb = $this->createQueryBuilder('o');
+        $qb = $this->createQueryBuilder(alias: 'o');
         $qb->addSelect('aut', 'oc', 'oot', 'autm', 'ocs')
-            ->leftJoin('o.author', 'aut')
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('o.OpinionType', 'oot')
-            ->leftJoin('aut.media', 'autm')
-            ->leftJoin('oc.step', 'ocs')
-            ->where('o.id IN (:ids)')
-            ->setParameter('ids', $ids)
+            ->leftJoin(join: 'o.author', alias: 'aut')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'o.OpinionType', alias: 'oot')
+            ->leftJoin(join: 'aut.media', alias: 'autm')
+            ->leftJoin(join: 'oc.step', alias: 'ocs')
+            ->where(predicates: 'o.id IN (:ids)')
+            ->setParameter(key: 'ids', value: $ids)
         ;
 
         return $qb->getQuery()->getResult();
@@ -45,14 +45,14 @@ class OpinionRepository extends EntityRepository
     public function getOpinionsByProject(string $projectId, ?int $limit = null, ?int $offset = null): array
     {
         $qb = $this->getIsEnabledQueryBuilder();
-        $qb->leftJoin('o.consultation', 'oc')
-            ->leftJoin('oc.step', 's')
-            ->leftJoin('s.projectAbstractStep', 'cas')
-            ->leftJoin('cas.project', 'c')
-            ->andWhere($qb->expr()->eq('c.id', ':projectId'))
-            ->setParameter(':projectId', $projectId)
-            ->setMaxResults($limit)
-            ->setFirstResult($offset)
+        $qb->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 's')
+            ->leftJoin(join: 's.projectAbstractStep', alias: 'cas')
+            ->leftJoin(join: 'cas.project', alias: 'c')
+            ->andWhere($qb->expr()->eq(x: 'c.id', y: ':projectId'))
+            ->setParameter(key: ':projectId', value: $projectId)
+            ->setMaxResults(maxResults: $limit)
+            ->setFirstResult(firstResult: $offset)
         ;
 
         return $qb->getQuery()->getResult();
@@ -64,15 +64,15 @@ class OpinionRepository extends EntityRepository
     public function getOpinionsByConsultationStepWithUserConfirmed(ConsultationStep $consultationStep, int $offset, int $limit): array
     {
         $cstepId = $consultationStep->getId();
-        $query = $this->createQueryBuilder('o');
-        $query->leftJoin('o.author', 'a')
-            ->leftJoin('o.consultation', 'cs')
+        $query = $this->createQueryBuilder(alias: 'o');
+        $query->leftJoin(join: 'o.author', alias: 'a')
+            ->leftJoin(join: 'o.consultation', alias: 'cs')
             ->andWhere('a.confirmationToken IS NULL')
             ->andWhere('cs.step = :consultationStep')
-            ->setParameter(':consultationStep', $cstepId)
-            ->orderBy('o.createdAt', 'DESC')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setParameter(key: ':consultationStep', value: $cstepId)
+            ->orderBy(sort: 'o.createdAt', order: 'DESC')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         return $query->getQuery()->getResult();
@@ -80,8 +80,8 @@ class OpinionRepository extends EntityRepository
 
     public function getOpinionsByConsultationStepWithUserConfirmedCount(ConsultationStep $consultationStep): int
     {
-        $query = $this->getOpinionsByConsultationStepWithUserConfirmedQuery($consultationStep);
-        $query->select('COUNT(o.id)');
+        $query = $this->getOpinionsByConsultationStepWithUserConfirmedQuery(consultationStep: $consultationStep);
+        $query->select(select: 'COUNT(o.id)');
 
         return (int) $query->getQuery()->getSingleScalarResult();
     }
@@ -91,15 +91,15 @@ class OpinionRepository extends EntityRepository
      */
     public function getOpinionsByConsultationStepWithUserConfirmedIterator(ConsultationStep $consultationStep): iterable
     {
-        $query = $this->getOpinionsByConsultationStepWithUserConfirmedQuery($consultationStep);
-        $opinionsQuery = $query->orderBy('o.createdAt', 'DESC');
+        $query = $this->getOpinionsByConsultationStepWithUserConfirmedQuery(consultationStep: $consultationStep);
+        $opinionsQuery = $query->orderBy(sort: 'o.createdAt', order: 'DESC');
 
         return $opinionsQuery->getQuery()->toIterable();
     }
 
     public function getRecentOrdered(): array
     {
-        $qb = $this->createQueryBuilder('o')
+        $qb = $this->createQueryBuilder(alias: 'o')
             ->select(
                 'o.id',
                 'o.title',
@@ -110,11 +110,11 @@ class OpinionRepository extends EntityRepository
                 'o.trashedAt as trashed',
                 'c.title as project'
             )
-            ->leftJoin('o.author', 'a')
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('oc.step', 's')
-            ->leftJoin('s.projectAbstractStep', 'cas')
-            ->leftJoin('cas.project', 'c')
+            ->leftJoin(join: 'o.author', alias: 'a')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 's')
+            ->leftJoin(join: 's.projectAbstractStep', alias: 'cas')
+            ->leftJoin(join: 'cas.project', alias: 'c')
         ;
 
         return $qb->getQuery()->getArrayResult();
@@ -122,7 +122,7 @@ class OpinionRepository extends EntityRepository
 
     public function getArrayById(string $id)
     {
-        $qb = $this->createQueryBuilder('o')
+        $qb = $this->createQueryBuilder(alias: 'o')
             ->select(
                 'o.id',
                 'o.title',
@@ -134,30 +134,30 @@ class OpinionRepository extends EntityRepository
                 'o.body as body',
                 'c.title as project'
             )
-            ->leftJoin('o.author', 'a')
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('oc.step', 's')
-            ->leftJoin('s.projectAbstractStep', 'cas')
-            ->leftJoin('cas.project', 'c')
-            ->where('o.id = :id')
-            ->setParameter('id', $id)
+            ->leftJoin(join: 'o.author', alias: 'a')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 's')
+            ->leftJoin(join: 's.projectAbstractStep', alias: 'cas')
+            ->leftJoin(join: 'cas.project', alias: 'c')
+            ->where(predicates: 'o.id = :id')
+            ->setParameter(key: 'id', value: $id)
         ;
 
-        return $qb->getQuery()->getOneOrNullResult(Query::HYDRATE_ARRAY);
+        return $qb->getQuery()->getOneOrNullResult(hydrationMode: Query::HYDRATE_ARRAY);
     }
 
     public function getOne(string $id)
     {
         $qb = $this->getIsEnabledQueryBuilder()
             ->addSelect('a', 'm', 'ot', 'oc', 'ocs', 'appendix')
-            ->leftJoin('o.author', 'a')
-            ->leftJoin('a.media', 'm')
-            ->leftJoin('o.OpinionType', 'ot')
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('oc.step', 'ocs')
-            ->leftJoin('o.appendices', 'appendix')
+            ->leftJoin(join: 'o.author', alias: 'a')
+            ->leftJoin(join: 'a.media', alias: 'm')
+            ->leftJoin(join: 'o.OpinionType', alias: 'ot')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 'ocs')
+            ->leftJoin(join: 'o.appendices', alias: 'appendix')
             ->andWhere('o.id = :id')
-            ->setParameter('id', $id)
+            ->setParameter(key: 'id', value: $id)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -171,17 +171,17 @@ class OpinionRepository extends EntityRepository
         string $projectSlug,
         string $stepSlug
     ): ?Opinion {
-        $qb = $this->createQueryBuilder('o')
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('oc.step', 's')
-            ->leftJoin('s.projectAbstractStep', 'pas')
-            ->leftJoin('pas.project', 'p')
+        $qb = $this->createQueryBuilder(alias: 'o')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 's')
+            ->leftJoin(join: 's.projectAbstractStep', alias: 'pas')
+            ->leftJoin(join: 'pas.project', alias: 'p')
             ->andWhere('o.slug = :slug')
             ->andWhere('s.slug = :stepSlug')
             ->andWhere('p.slug = :projectSlug')
-            ->setParameter('slug', $slug)
-            ->setParameter('stepSlug', $stepSlug)
-            ->setParameter('projectSlug', $projectSlug)
+            ->setParameter(key: 'slug', value: $slug)
+            ->setParameter(key: 'stepSlug', value: $stepSlug)
+            ->setParameter(key: 'projectSlug', value: $projectSlug)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -192,18 +192,18 @@ class OpinionRepository extends EntityRepository
      */
     public function getTrashedByProject(Project $project)
     {
-        $qb = $this->createQueryBuilder('o')
+        $qb = $this->createQueryBuilder(alias: 'o')
             ->addSelect('ot', 'oc', 's', 'aut', 'm', 'oc')
-            ->leftJoin('o.OpinionType', 'ot')
-            ->leftJoin('o.author', 'aut')
-            ->leftJoin('aut.media', 'm')
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('oc.step', 's')
-            ->leftJoin('s.projectAbstractStep', 'pas')
+            ->leftJoin(join: 'o.OpinionType', alias: 'ot')
+            ->leftJoin(join: 'o.author', alias: 'aut')
+            ->leftJoin(join: 'aut.media', alias: 'm')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 's')
+            ->leftJoin(join: 's.projectAbstractStep', alias: 'pas')
             ->andWhere('pas.project = :project')
             ->andWhere('o.trashedAt IS NOT NULL')
-            ->setParameter('project', $project)
-            ->orderBy('o.trashedAt', 'DESC')
+            ->setParameter(key: 'project', value: $project)
+            ->orderBy(sort: 'o.trashedAt', order: 'DESC')
         ;
 
         return $qb->getQuery()->getResult();
@@ -212,19 +212,19 @@ class OpinionRepository extends EntityRepository
     public function countByAuthorAndProject(User $user, Project $project): int
     {
         $qb = $this->getIsEnabledQueryBuilder()
-            ->select('count(DISTINCT o)')
+            ->select(select: 'count(DISTINCT o)')
             ->andWhere('o.author = :author')
-            ->innerJoin('o.consultation', 'oc', 'WITH', 'oc.step IN (:steps)')
+            ->innerJoin(join: 'o.consultation', alias: 'oc', conditionType: 'WITH', condition: 'oc.step IN (:steps)')
             ->setParameter(
-                'steps',
-                array_filter($project->getRealSteps(), fn ($step) => $step->isConsultationStep())
+                key: 'steps',
+                value: array_filter(array: $project->getRealSteps(), callback: fn ($step) => $step->isConsultationStep())
             )
-            ->setParameter('author', $user)
+            ->setParameter(key: 'author', value: $user)
         ;
 
         return $qb
             ->getQuery()
-            ->useQueryCache(true)
+            ->useQueryCache(bool: true)
             ->getSingleScalarResult()
         ;
     }
@@ -232,11 +232,11 @@ class OpinionRepository extends EntityRepository
     public function countByAuthorAndStep(User $user, ConsultationStep $step): int
     {
         $qb = $this->getIsEnabledQueryBuilder()
-            ->select('count(DISTINCT o)')
-            ->innerJoin('o.consultation', 'oc', 'WITH', 'oc.step = :step')
+            ->select(select: 'count(DISTINCT o)')
+            ->innerJoin(join: 'o.consultation', alias: 'oc', conditionType: 'WITH', condition: 'oc.step = :step')
             ->andWhere('o.author = :author')
-            ->setParameter('author', $user)
-            ->setParameter('step', $step)
+            ->setParameter(key: 'author', value: $user)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -245,11 +245,11 @@ class OpinionRepository extends EntityRepository
     public function countByAuthorAndConsultation(User $user, Consultation $consultation): int
     {
         $qb = $this->getIsEnabledQueryBuilder()
-            ->select('count(DISTINCT o)')
+            ->select(select: 'count(DISTINCT o)')
             ->andWhere('o.consultation = :consultation')
             ->andWhere('o.author = :author')
-            ->setParameter('author', $user)
-            ->setParameter('consultation', $consultation)
+            ->setParameter(key: 'author', value: $user)
+            ->setParameter(key: 'consultation', value: $consultation)
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -257,10 +257,10 @@ class OpinionRepository extends EntityRepository
 
     public function countAllByAuthor(User $user): int
     {
-        $qb = $this->createQueryBuilder('o');
-        $qb->select('count(DISTINCT o)')
+        $qb = $this->createQueryBuilder(alias: 'o');
+        $qb->select(select: 'count(DISTINCT o)')
             ->andWhere('o.author = :author')
-            ->setParameter('author', $user)
+            ->setParameter(key: 'author', value: $user)
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -268,8 +268,8 @@ class OpinionRepository extends EntityRepository
 
     public function findAllByAuthor(User $user): array
     {
-        $qb = $this->createQueryBuilder('o');
-        $qb->andWhere('o.author = :author')->setParameter('author', $user);
+        $qb = $this->createQueryBuilder(alias: 'o');
+        $qb->andWhere('o.author = :author')->setParameter(key: 'author', value: $user);
 
         return $qb->getQuery()->getResult();
     }
@@ -278,13 +278,13 @@ class OpinionRepository extends EntityRepository
     {
         if (!$viewer) {
             $qb->andWhere(
-                $qb->expr()->eq('pro.visibility', ProjectVisibilityMode::VISIBILITY_PUBLIC)
+                $qb->expr()->eq(x: 'pro.visibility', y: ProjectVisibilityMode::VISIBILITY_PUBLIC)
             );
         } elseif (!$viewer->isSuperAdmin()) {
-            $qb->setParameter('viewer', $viewer);
+            $qb->setParameter(key: 'viewer', value: $viewer);
             // The call of the function below filters the contributions according to the visibility
             // of the project containing it, as well as the privileges of the connected user.
-            $qb = $this->getContributionsViewerCanSee($qb, $viewer);
+            $qb = $this->getContributionsViewerCanSee(qb: $qb, viewer: $viewer);
         }
 
         return $qb;
@@ -298,24 +298,24 @@ class OpinionRepository extends EntityRepository
         bool $includeTrashed = false
     ) {
         $qb = $this->getIsEnabledQueryBuilder()
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('oc.step', 'step')
-            ->leftJoin('step.projectAbstractStep', 'pAs')
-            ->leftJoin('pAs.project', 'pro')
-            ->leftJoin('pro.restrictedViewerGroups', 'prvg')
-            ->leftJoin('pro.authors', 'pr_au')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 'step')
+            ->leftJoin(join: 'step.projectAbstractStep', alias: 'pAs')
+            ->leftJoin(join: 'pAs.project', alias: 'pro')
+            ->leftJoin(join: 'pro.restrictedViewerGroups', alias: 'prvg')
+            ->leftJoin(join: 'pro.authors', alias: 'pr_au')
             ->andWhere('o.author = :author')
             ->andWhere('o.published = true')
             ->andWhere('step.isEnabled = true')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
-            ->setParameter('author', $user)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
+            ->setParameter(key: 'author', value: $user)
         ;
 
         if (!$includeTrashed) {
             $qb->andWhere('o.trashedAt IS NULL');
         }
-        $qb = $this->handleOpinionVisibility($qb, $viewer);
+        $qb = $this->handleOpinionVisibility(qb: $qb, viewer: $viewer);
 
         return $qb->getQuery()->getResult();
     }
@@ -323,24 +323,24 @@ class OpinionRepository extends EntityRepository
     public function countByUser(User $user, bool $includeTrashed = false, ?User $viewer = null): int
     {
         $qb = $this->getIsEnabledQueryBuilder()
-            ->select('COUNT(o.id)')
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('oc.step', 'step')
-            ->leftJoin('step.projectAbstractStep', 'pAs')
-            ->leftJoin('pAs.project', 'pro')
-            ->leftJoin('pro.restrictedViewerGroups', 'prvg')
-            ->leftJoin('pro.authors', 'pr_au')
+            ->select(select: 'COUNT(o.id)')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 'step')
+            ->leftJoin(join: 'step.projectAbstractStep', alias: 'pAs')
+            ->leftJoin(join: 'pAs.project', alias: 'pro')
+            ->leftJoin(join: 'pro.restrictedViewerGroups', alias: 'prvg')
+            ->leftJoin(join: 'pro.authors', alias: 'pr_au')
             ->andWhere('o.author = :author')
             ->andWhere('o.published = true')
             ->andWhere('step.isEnabled = true')
-            ->setParameter('author', $user)
+            ->setParameter(key: 'author', value: $user)
         ;
 
         if (!$includeTrashed) {
             $qb->andWhere('o.trashedAt IS NULL');
         }
 
-        $qb = $this->handleOpinionVisibility($qb, $viewer);
+        $qb = $this->handleOpinionVisibility(qb: $qb, viewer: $viewer);
 
         return $qb->getQuery()->getSingleScalarResult();
     }
@@ -359,19 +359,19 @@ class OpinionRepository extends EntityRepository
         }
 
         $qb = $this->getIsEnabledQueryBuilder()
-            ->select('COUNT(o)')
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('oc.step', 'step')
-            ->leftJoin('step.projectAbstractStep', 'pAs')
-            ->leftJoin('pAs.project', 'pro')
-            ->leftJoin('pro.restrictedViewerGroups', 'prvg')
-            ->leftJoin('pro.authors', 'pr_au')
+            ->select(select: 'COUNT(o)')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 'step')
+            ->leftJoin(join: 'step.projectAbstractStep', alias: 'pAs')
+            ->leftJoin(join: 'pAs.project', alias: 'pro')
+            ->leftJoin(join: 'pro.restrictedViewerGroups', alias: 'prvg')
+            ->leftJoin(join: 'pro.authors', alias: 'pr_au')
             ->andWhere('o.OpinionType = :opinionTypeId')
-            ->setParameter('opinionTypeId', $opinionType)
+            ->setParameter(key: 'opinionTypeId', value: $opinionType)
         ;
 
         if ($author) {
-            $qb->andWhere('o.author = :author')->setParameter('author', $author);
+            $qb->andWhere('o.author = :author')->setParameter(key: 'author', value: $author);
         }
 
         if (!$includeTrashed) {
@@ -379,12 +379,12 @@ class OpinionRepository extends EntityRepository
         }
 
         if (!$bypassVisibilityCheck) {
-            $qb = $this->handleOpinionVisibility($qb, $viewer);
+            $qb = $this->handleOpinionVisibility(qb: $qb, viewer: $viewer);
         }
 
         return $qb
             ->getQuery()
-            ->useQueryCache(true)
+            ->useQueryCache(bool: true)
             ->getSingleScalarResult()
         ;
     }
@@ -392,9 +392,9 @@ class OpinionRepository extends EntityRepository
     public function countByStep(AbstractStep $step, bool $includeTrashed = false): int
     {
         $qb = $this->getIsEnabledQueryBuilder()
-            ->select('COUNT(o)')
-            ->innerJoin('o.consultation', 'oc', 'WITH', 'oc.step = :step')
-            ->setParameter('step', $step)
+            ->select(select: 'COUNT(o)')
+            ->innerJoin(join: 'o.consultation', alias: 'oc', conditionType: 'WITH', condition: 'oc.step = :step')
+            ->setParameter(key: 'step', value: $step)
         ;
 
         if (!$includeTrashed) {
@@ -403,7 +403,7 @@ class OpinionRepository extends EntityRepository
 
         return $qb
             ->getQuery()
-            ->useQueryCache(true)
+            ->useQueryCache(bool: true)
             ->getSingleScalarResult()
         ;
     }
@@ -412,12 +412,12 @@ class OpinionRepository extends EntityRepository
         Consultation $consultation,
         User $author
     ): array {
-        return $this->createQueryBuilder('o')
-            ->innerJoin('o.consultation', 'oc', 'WITH', 'oc.step = :step')
+        return $this->createQueryBuilder(alias: 'o')
+            ->innerJoin(join: 'o.consultation', alias: 'oc', conditionType: 'WITH', condition: 'oc.step = :step')
             ->andWhere('o.published = false')
             ->andWhere('o.author = :author')
-            ->setParameter('author', $author)
-            ->setParameter('step', $consultation->getStep())
+            ->setParameter(key: 'author', value: $author)
+            ->setParameter(key: 'step', value: $consultation->getStep())
             ->getQuery()
             ->getResult()
         ;
@@ -428,37 +428,37 @@ class OpinionRepository extends EntityRepository
         int $first = 0,
         int $offset = 100
     ): Paginator {
-        $query = $this->createQueryBuilder('o')
-            ->leftJoin('o.followers', 'f')
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('oc.step', 'step')
-            ->leftJoin('step.projectAbstractStep', 'project_abstract_step')
-            ->leftJoin('project_abstract_step.project', 'project')
+        $query = $this->createQueryBuilder(alias: 'o')
+            ->leftJoin(join: 'o.followers', alias: 'f')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 'step')
+            ->leftJoin(join: 'step.projectAbstractStep', alias: 'project_abstract_step')
+            ->leftJoin(join: 'project_abstract_step.project', alias: 'project')
             ->andWhere('f.user = :user')
             ->andWhere('f.opinion IS NOT NULL')
             ->andWhere('project.opinionCanBeFollowed = true')
-            ->setParameter('user', $user)
-            ->setMaxResults($offset)
-            ->setFirstResult($first)
+            ->setParameter(key: 'user', value: $user)
+            ->setMaxResults(maxResults: $offset)
+            ->setFirstResult(firstResult: $first)
         ;
 
-        return new Paginator($query);
+        return new Paginator(query: $query);
     }
 
     public function countFollowingOpinionByUser(User $user): int
     {
-        $query = $this->createQueryBuilder('o');
+        $query = $this->createQueryBuilder(alias: 'o');
         $query
-            ->select('COUNT(o.id)')
-            ->leftJoin('o.followers', 'f')
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('oc.step', 'step')
-            ->leftJoin('step.projectAbstractStep', 'project_abstract_step')
-            ->leftJoin('project_abstract_step.project', 'project')
+            ->select(select: 'COUNT(o.id)')
+            ->leftJoin(join: 'o.followers', alias: 'f')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 'step')
+            ->leftJoin(join: 'step.projectAbstractStep', alias: 'project_abstract_step')
+            ->leftJoin(join: 'project_abstract_step.project', alias: 'project')
             ->andWhere('f.user = :user')
             ->andWhere('f.opinion IS NOT NULL')
             ->andWhere('project.opinionCanBeFollowed = true')
-            ->setParameter('user', $user)
+            ->setParameter(key: 'user', value: $user)
         ;
 
         return (int) $query->getQuery()->getSingleScalarResult();
@@ -466,13 +466,13 @@ class OpinionRepository extends EntityRepository
 
     public function countPublishedContributionsByStep(ConsultationStep $cs): int
     {
-        $query = $this->createQueryBuilder('o');
+        $query = $this->createQueryBuilder(alias: 'o');
         $query
-            ->select('COUNT(o.id)')
-            ->innerJoin('o.consultation', 'oc', 'WITH', 'oc.step = :cs')
+            ->select(select: 'COUNT(o.id)')
+            ->innerJoin(join: 'o.consultation', alias: 'oc', conditionType: 'WITH', condition: 'oc.step = :cs')
             ->andWhere('o.published = 1')
             ->andWhere('o.trashedAt IS NULL')
-            ->setParameter('cs', $cs)
+            ->setParameter(key: 'cs', value: $cs)
         ;
 
         return (int) $query->getQuery()->getSingleScalarResult();
@@ -480,13 +480,13 @@ class OpinionRepository extends EntityRepository
 
     public function countPublishedContributionsByConsultation(Consultation $consultation): int
     {
-        $query = $this->createQueryBuilder('o');
+        $query = $this->createQueryBuilder(alias: 'o');
         $query
-            ->select('COUNT(o.id)')
+            ->select(select: 'COUNT(o.id)')
             ->andWhere('o.published = 1')
             ->andWhere('o.consultation = :consultation')
             ->andWhere('o.trashedAt IS NULL')
-            ->setParameter('consultation', $consultation)
+            ->setParameter(key: 'consultation', value: $consultation)
         ;
 
         return (int) $query->getQuery()->getSingleScalarResult();
@@ -494,13 +494,13 @@ class OpinionRepository extends EntityRepository
 
     public function countTrashedContributionsByStep(ConsultationStep $cs): int
     {
-        $query = $this->createQueryBuilder('o');
+        $query = $this->createQueryBuilder(alias: 'o');
         $query
-            ->select('COUNT(o.id)')
-            ->innerJoin('o.consultation', 'oc', 'WITH', 'oc.step = :cs')
+            ->select(select: 'COUNT(o.id)')
+            ->innerJoin(join: 'o.consultation', alias: 'oc', conditionType: 'WITH', condition: 'oc.step = :cs')
             ->andWhere('o.published = 1')
             ->andWhere('o.trashedAt IS NOT NULL')
-            ->setParameter('cs', $cs)
+            ->setParameter(key: 'cs', value: $cs)
         ;
 
         return (int) $query->getQuery()->getSingleScalarResult();
@@ -508,13 +508,13 @@ class OpinionRepository extends EntityRepository
 
     public function countTrashedContributionsByConsultation(Consultation $consultation): int
     {
-        $query = $this->createQueryBuilder('o');
+        $query = $this->createQueryBuilder(alias: 'o');
         $query
-            ->select('COUNT(o.id)')
+            ->select(select: 'COUNT(o.id)')
             ->andWhere('o.published = 1')
             ->andWhere('o.consultation = :consultation')
             ->andWhere('o.trashedAt IS NOT NULL')
-            ->setParameter('consultation', $consultation)
+            ->setParameter(key: 'consultation', value: $consultation)
         ;
 
         return (int) $query->getQuery()->getSingleScalarResult();
@@ -532,39 +532,39 @@ class OpinionRepository extends EntityRepository
     ): array|Paginator {
         $qb = $this->getIsEnabledQueryBuilder()
             ->addSelect('ot', 'oc', 's', 'aut', 'm')
-            ->leftJoin('o.OpinionType', 'ot')
-            ->leftJoin('o.Author', 'aut')
-            ->leftJoin('aut.media', 'm')
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('oc.step', 's')
-            ->leftJoin('s.projectAbstractStep', 'cas')
+            ->leftJoin(join: 'o.OpinionType', alias: 'ot')
+            ->leftJoin(join: 'o.Author', alias: 'aut')
+            ->leftJoin(join: 'aut.media', alias: 'm')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 's')
+            ->leftJoin(join: 's.projectAbstractStep', alias: 'cas')
             ->andWhere('cas.project = :project')
             ->andWhere('o.trashedAt IS NULL')
-            ->setParameter('project', $project)
+            ->setParameter(key: 'project', value: $project)
         ;
         if (null !== $excludedAuthor) {
-            $qb->andWhere('aut.id != :author')->setParameter('author', $excludedAuthor);
+            $qb->andWhere('aut.id != :author')->setParameter(key: 'author', value: $excludedAuthor);
         }
 
         if ($orderByRanking) {
             $qb
-                ->orderBy('o.ranking', 'ASC')
-                ->addOrderBy('o.votesCountOk', 'DESC')
-                ->addOrderBy('o.votesCountNok', 'ASC')
-                ->addOrderBy('o.updatedAt', 'DESC')
+                ->orderBy(sort: 'o.ranking', order: 'ASC')
+                ->addOrderBy(sort: 'o.votesCountOk', order: 'DESC')
+                ->addOrderBy(sort: 'o.votesCountNok', order: 'ASC')
+                ->addOrderBy(sort: 'o.updatedAt', order: 'DESC')
             ;
         }
 
-        $qb->addOrderBy('o.updatedAt', 'DESC');
+        $qb->addOrderBy(sort: 'o.updatedAt', order: 'DESC');
 
         if (null !== $limit && 0 < $limit) {
             $query = $qb
                 ->getQuery()
-                ->setFirstResult(($page - 1) * $limit)
-                ->setMaxResults($limit)
+                ->setFirstResult(firstResult: ($page - 1) * $limit)
+                ->setMaxResults(maxResults: $limit)
             ;
 
-            return new Paginator($query);
+            return new Paginator(query: $query);
         }
 
         return $qb->getQuery()->getResult();
@@ -577,15 +577,15 @@ class OpinionRepository extends EntityRepository
      */
     public function getAdminPaginated(User $viewer, ?string $search, int $offset, int $limit): array
     {
-        return $this->getAdminQueryBuilder($viewer, $search)
+        return $this->getAdminQueryBuilder(viewer: $viewer, search: $search)
             ->addSelect('author', 'opinionType')
-            ->leftJoin('o.author', 'author')
-            ->leftJoin('o.OpinionType', 'opinionType')
-            ->orderBy('o.title', 'ASC')
+            ->leftJoin(join: 'o.author', alias: 'author')
+            ->leftJoin(join: 'o.OpinionType', alias: 'opinionType')
+            ->orderBy(sort: 'o.title', order: 'ASC')
             // Tie-breaker: several opinions can share the same title.
-            ->addOrderBy('o.id', 'ASC')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->addOrderBy(sort: 'o.id', order: 'ASC')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
             ->getQuery()
             ->getResult()
         ;
@@ -593,8 +593,8 @@ class OpinionRepository extends EntityRepository
 
     public function countAdmin(User $viewer, ?string $search): int
     {
-        return (int) $this->getAdminQueryBuilder($viewer, $search)
-            ->select('COUNT(o.id)')
+        return (int) $this->getAdminQueryBuilder(viewer: $viewer, search: $search)
+            ->select(select: 'COUNT(o.id)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -605,9 +605,9 @@ class OpinionRepository extends EntityRepository
      */
     public function iterateAdmin(User $viewer, ?string $search): iterable
     {
-        return $this->getAdminQueryBuilder($viewer, $search)
-            ->orderBy('o.title', 'ASC')
-            ->addOrderBy('o.id', 'ASC')
+        return $this->getAdminQueryBuilder(viewer: $viewer, search: $search)
+            ->orderBy(sort: 'o.title', order: 'ASC')
+            ->addOrderBy(sort: 'o.id', order: 'ASC')
             ->getQuery()
             ->toIterable()
         ;
@@ -615,7 +615,7 @@ class OpinionRepository extends EntityRepository
 
     protected function getIsEnabledQueryBuilder($alias = 'o'): QueryBuilder
     {
-        return $this->createQueryBuilder($alias)->andWhere($alias . '.published = true');
+        return $this->createQueryBuilder(alias: $alias)->andWhere($alias . '.published = true');
     }
 
     /**
@@ -624,10 +624,10 @@ class OpinionRepository extends EntityRepository
      */
     private function getAdminQueryBuilder(User $viewer, ?string $search): QueryBuilder
     {
-        $qb = $this->createQueryBuilder('o');
+        $qb = $this->createQueryBuilder(alias: 'o');
 
-        if (null !== $search && '' !== trim($search)) {
-            $qb->andWhere('o.title LIKE :search')->setParameter('search', '%' . trim($search) . '%');
+        if (null !== $search && '' !== trim(string: $search)) {
+            $qb->andWhere('o.title LIKE :search')->setParameter(key: 'search', value: '%' . trim(string: $search) . '%');
         }
 
         if ($viewer->isSuperAdmin()) {
@@ -636,10 +636,10 @@ class OpinionRepository extends EntityRepository
 
         // Only many-to-one joins and an EXISTS on the project authors: the SQL limit counts opinions, not joined rows.
         return $qb
-            ->innerJoin('o.consultation', 'adminConsultation')
-            ->innerJoin('adminConsultation.step', 'adminStep')
-            ->leftJoin('adminStep.projectAbstractStep', 'adminProjectAbstractStep')
-            ->leftJoin('adminProjectAbstractStep.project', 'adminProject')
+            ->innerJoin(join: 'o.consultation', alias: 'adminConsultation')
+            ->innerJoin(join: 'adminConsultation.step', alias: 'adminStep')
+            ->leftJoin(join: 'adminStep.projectAbstractStep', alias: 'adminProjectAbstractStep')
+            ->leftJoin(join: 'adminProjectAbstractStep.project', alias: 'adminProject')
             ->andWhere(
                 $qb->expr()->orX(
                     'adminProject.visibility >= :adminVisibility',
@@ -652,21 +652,21 @@ class OpinionRepository extends EntityRepository
                     )
                 )
             )
-            ->setParameter('adminVisibility', ProjectVisibilityMode::VISIBILITY_ADMIN)
-            ->setParameter('meVisibility', ProjectVisibilityMode::VISIBILITY_ME)
-            ->setParameter('viewer', $viewer)
+            ->setParameter(key: 'adminVisibility', value: ProjectVisibilityMode::VISIBILITY_ADMIN)
+            ->setParameter(key: 'meVisibility', value: ProjectVisibilityMode::VISIBILITY_ME)
+            ->setParameter(key: 'viewer', value: $viewer)
         ;
     }
 
     private function getOpinionsByConsultationStepWithUserConfirmedQuery(ConsultationStep $consultationStep): QueryBuilder
     {
         $cstepId = $consultationStep->getId();
-        $query = $this->createQueryBuilder('o');
-        $query->leftJoin('o.author', 'a')
-            ->leftJoin('o.consultation', 'cs')
+        $query = $this->createQueryBuilder(alias: 'o');
+        $query->leftJoin(join: 'o.author', alias: 'a')
+            ->leftJoin(join: 'o.consultation', alias: 'cs')
             ->andWhere('a.confirmationToken IS NULL')
             ->andWhere('cs.step = :consultationStep')
-            ->setParameter(':consultationStep', $cstepId)
+            ->setParameter(key: ':consultationStep', value: $cstepId)
         ;
 
         return $query;

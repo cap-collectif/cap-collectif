@@ -15,7 +15,7 @@ class SenderEmailRepository extends EntityRepository
 {
     public function getDefault(): SenderEmail
     {
-        return $this->findOneBy([
+        return $this->findOneBy(criteria: [
             'isDefault' => true,
         ]);
     }

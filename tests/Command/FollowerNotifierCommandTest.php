@@ -25,20 +25,20 @@ class FollowerNotifierCommandTest extends MailerSnapshotCommandTestCase
         array $snapshots
     ): void {
         $emails = $this->captureEmails();
-        $commandTester = $this->createCommandTester('capco:follower-notifier');
+        $commandTester = $this->createCommandTester(commandName: 'capco:follower-notifier');
 
-        $commandTester->execute(['--time' => $time]);
+        $commandTester->execute(input: ['--time' => $time]);
 
         self::assertSame(0, $commandTester->getStatusCode(), $commandTester->getDisplay());
         self::assertCount($expectedEmailCount, $emails->messages);
 
         foreach ($snapshots as [$recipient, $snapshot]) {
-            $message = $emails->getMessageForRecipient($recipient);
-            $this->assertEmailMetadata($message, $recipient, 'your-activity-summary-of');
+            $message = $emails->getMessageForRecipient(recipient: $recipient);
+            $this->assertEmailMetadata(message: $message, recipient: $recipient, subject: 'your-activity-summary-of');
             if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
-                $this->updateEmailSnapshot($message, $snapshot);
+                $this->updateEmailSnapshot(message: $message, snapshotFilename: $snapshot);
             }
-            $this->assertEmailMatchesSnapshot($message, $snapshot);
+            $this->assertEmailMatchesSnapshot(message: $message, snapshotFilename: $snapshot);
         }
     }
 

@@ -25,7 +25,7 @@ class SessionListener implements EventSubscriberInterface
         }
 
         $response = $event->getResponse();
-        $response->headers->remove(self::NO_AUTO_CACHE_CONTROL_HEADER);
+        $response->headers->remove(key: self::NO_AUTO_CACHE_CONTROL_HEADER);
 
         if (!$this->session->isStarted()) {
             return;

@@ -22,15 +22,15 @@ class MigrationCommandTest extends KernelTestCase
     public function testMigrationsRunFromScratch(): void
     {
         self::bootKernel();
-        $application = new Application(self::$kernel);
+        $application = new Application(kernel: self::$kernel);
 
-        $this->runCommand($application, 'doctrine:database:drop', [
+        $this->runCommand(application: $application, command: 'doctrine:database:drop', arguments: [
             '--force' => true,
             '--if-exists' => true,
         ]);
-        $this->runCommand($application, 'doctrine:database:create');
-        $this->runCommand($application, 'doctrine:migrations:migrate');
-        $this->runCommand($application, 'doctrine:schema:validate');
+        $this->runCommand(application: $application, command: 'doctrine:database:create');
+        $this->runCommand(application: $application, command: 'doctrine:migrations:migrate');
+        $this->runCommand(application: $application, command: 'doctrine:schema:validate');
     }
 
     /**
@@ -38,11 +38,11 @@ class MigrationCommandTest extends KernelTestCase
      */
     private function runCommand(Application $application, string $command, array $arguments = []): void
     {
-        $tester = new CommandTester($application->find($command));
+        $tester = new CommandTester(command: $application->find(name: $command));
         ob_start();
 
         try {
-            $tester->execute($arguments, ['interactive' => false]);
+            $tester->execute(input: $arguments, options: ['interactive' => false]);
         } finally {
             $directOutput = ob_get_clean();
         }

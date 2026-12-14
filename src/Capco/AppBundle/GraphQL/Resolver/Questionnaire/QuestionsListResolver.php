@@ -16,11 +16,11 @@ class QuestionsListResolver implements QueryInterface
 
     public function __invoke(Questionnaire $questionnaire, Argument $args): iterable
     {
-        $filter = $args->offsetGet('filter');
+        $filter = $args->offsetGet(offset: 'filter');
 
         return match ($filter) {
-            QuestionsFilterType::JUMPS_ONLY => $this->repository->findWithJumpsOrWithAlwaysJumpDestinationByQuestionnaire($questionnaire),
-            default => $this->repository->findByQuestionnaire($questionnaire),
+            QuestionsFilterType::JUMPS_ONLY => $this->repository->findWithJumpsOrWithAlwaysJumpDestinationByQuestionnaire(questionnaire: $questionnaire),
+            default => $this->repository->findByQuestionnaire(questionnaire: $questionnaire),
         };
     }
 }

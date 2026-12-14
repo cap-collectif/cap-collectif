@@ -30,22 +30,22 @@ class Version20150408151960 extends AbstractMigration implements ContainerAwareI
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
     }
 
     public function postUp(Schema $schema): void
     {
-        $menuId = $this->connection->fetchOne('SELECT id FROM menu WHERE type = 2');
+        $menuId = $this->connection->fetchOne(query: 'SELECT id FROM menu WHERE type = 2');
 
         if (!$menuId) {
-            $this->connection->insert('menu', ['type' => 2]);
+            $this->connection->insert(table: 'menu', data: ['type' => 2]);
             $menuId = $this->connection->lastInsertId();
         }
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
 
-        $this->connection->insert('menu_item', [
+        $this->connection->insert(table: 'menu_item', data: [
             'menu_id' => $menuId,
             'title' => 'Confidentialité',
             'position' => 5,
@@ -62,13 +62,13 @@ class Version20150408151960 extends AbstractMigration implements ContainerAwareI
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
     }
 
     public function postDown(Schema $schema): void
     {
-        $this->connection->delete('menu_item', ['link' => 'confidentialite']);
+        $this->connection->delete(table: 'menu_item', criteria: ['link' => 'confidentialite']);
     }
 }

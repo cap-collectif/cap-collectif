@@ -46,45 +46,45 @@ class UpdateContactPageMutation implements MutationInterface
 
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
-        $locale = $args->offsetGet('locale');
+        $this->formatInput(input: $args);
+        $locale = $args->offsetGet(offset: 'locale');
         $updated = $return = [];
         foreach (self::CONTACT_PARAMETERS as $graphqlKey => $dbKey) {
-            if ($args->offsetExists($graphqlKey)) {
-                $parameter = $this->getParameter($dbKey);
+            if ($args->offsetExists(offset: $graphqlKey)) {
+                $parameter = $this->getParameter(keyname: $dbKey);
                 $return[$graphqlKey]
                     = self::CONTACT_PAGE_PICTO_KEYNAME === $dbKey
                         ? $this->updateImageValue(
-                            $parameter,
-                            (string) $args->offsetGet($graphqlKey)
+                            image: $parameter,
+                            value: (string) $args->offsetGet(offset: $graphqlKey)
                         )
                         : $this->updateSiteParameterValue(
-                            $parameter,
-                            (string) $args->offsetGet($graphqlKey),
-                            $locale
+                            parameter: $parameter,
+                            value: (string) $args->offsetGet(offset: $graphqlKey),
+                            locale: $locale
                         );
                 $updated[] = $dbKey;
             }
         }
 
         if (empty($updated)) {
-            throw new \RuntimeException('Site parameters not found');
+            throw new \RuntimeException(message: 'Site parameters not found');
         }
 
         $this->em->flush();
 
         foreach ($updated as $dbKey) {
-            $cacheKey = SiteParameterRuntime::getCacheKey($dbKey, $this->locale);
+            $cacheKey = SiteParameterRuntime::getCacheKey(key: $dbKey, locale: $this->locale);
 
-            $this->cache->delete($cacheKey);
-            $data = $this->resolver->getValue($dbKey, $this->locale);
+            $this->cache->delete(key: $cacheKey);
+            $data = $this->resolver->getValue(key: $dbKey, locale: $this->locale);
 
             /** @var CacheItemInterface $cachedItem */
             $cachedItem = $this->cache->getItem(
-                SiteParameterRuntime::getCacheKey($dbKey, $this->locale)
+                key: SiteParameterRuntime::getCacheKey(key: $dbKey, locale: $this->locale)
             );
-            $cachedItem->set($data)->expiresAfter(RedisCache::ONE_MINUTE);
-            $this->cache->save($cachedItem);
+            $cachedItem->set(value: $data)->expiresAfter(time: RedisCache::ONE_MINUTE);
+            $this->cache->save(item: $cachedItem);
         }
 
         return $return;
@@ -92,7 +92,7 @@ class UpdateContactPageMutation implements MutationInterface
 
     private function updateImageValue(SiteImage $image, string $value): SiteImage
     {
-        $image->setMedia($this->mediaRepository->find($value));
+        $image->setMedia(media: $this->mediaRepository->find(id: $value));
 
         return $image;
     }
@@ -103,19 +103,19 @@ class UpdateContactPageMutation implements MutationInterface
         ?string $locale = null
     ): string {
         if ($parameter->isTranslatable()) {
-            $updatedTranslation = $this->updateOldTranslationIfAny($parameter, $value, $locale);
+            $updatedTranslation = $this->updateOldTranslationIfAny(parameter: $parameter, newTranslation: $value, locale: $locale);
             if (null === $updatedTranslation) {
                 $updatedTranslation = $this->createAndPersistNewTranslation(
-                    $parameter,
-                    $value,
-                    $locale
+                    parameter: $parameter,
+                    newValue: $value,
+                    locale: $locale
                 );
             }
 
             return $updatedTranslation->getValue();
         }
 
-        $parameter->setValue($value);
+        $parameter->setValue(value: $value);
 
         return $parameter->getValue();
     }
@@ -126,16 +126,16 @@ class UpdateContactPageMutation implements MutationInterface
         ?string $locale = null
     ): ?TranslationInterface {
         if (null === $locale) {
-            return $this->updateDefaultTranslation($parameter, $newTranslation);
+            return $this->updateDefaultTranslation(parameter: $parameter, newTranslation: $newTranslation);
         }
 
         $oldTranslation = $this->em
             ->getRepository(SiteParameterTranslation::class)
-            ->findOneBy(['translatable' => $parameter, 'locale' => $locale])
+            ->findOneBy(criteria: ['translatable' => $parameter, 'locale' => $locale])
         ;
         if ($oldTranslation) {
             if ($oldTranslation->getLocale() === $locale) {
-                $oldTranslation->setValue($newTranslation);
+                $oldTranslation->setValue(value: $newTranslation);
                 $this->em->persist($oldTranslation);
 
                 return $oldTranslation;
@@ -149,7 +149,7 @@ class UpdateContactPageMutation implements MutationInterface
         SiteParameter $parameter,
         string $newTranslation
     ): ?TranslationInterface {
-        $parameter->setValue($newTranslation);
+        $parameter->setValue(value: $newTranslation);
         $this->em->persist($parameter);
 
         return $parameter->getTranslations()->first() ?: null;
@@ -161,9 +161,9 @@ class UpdateContactPageMutation implements MutationInterface
         string $locale
     ): SiteParameterTranslation {
         $newTranslation = (new SiteParameterTranslation())
-            ->setTranslatable($parameter)
-            ->setLocale($locale)
-            ->setValue($newValue)
+            ->setTranslatable(translatable: $parameter)
+            ->setLocale(locale: $locale)
+            ->setValue(value: $newValue)
         ;
         $this->em->persist($newTranslation);
 
@@ -177,6 +177,6 @@ class UpdateContactPageMutation implements MutationInterface
                 ? $this->imageRepository
                 : $this->siteParameterRepository;
 
-        return $repo->findOneBy(['keyname' => $keyname]);
+        return $repo->findOneBy(criteria: ['keyname' => $keyname]);
     }
 }

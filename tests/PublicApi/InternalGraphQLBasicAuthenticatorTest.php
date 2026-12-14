@@ -22,12 +22,12 @@ final class InternalGraphQLBasicAuthenticatorTest extends TestCase
     public function testAuthenticatesCredentialsFromOnePassword(): void
     {
         $authenticator = $this->createAuthenticator();
-        $request = Request::create('/graphql/internal', 'POST');
-        $request->headers->set('Authorization', 'Basic ' . base64_encode('dev:secret'));
+        $request = Request::create(uri: '/graphql/internal', method: 'POST');
+        $request->headers->set(key: 'Authorization', values: 'Basic ' . base64_encode(string: 'dev:secret'));
 
         $user = $authenticator->getUser(
-            $authenticator->getCredentials($request),
-            $this->createMock(UserProviderInterface::class)
+            credentials: $authenticator->getCredentials(request: $request),
+            userProvider: $this->createMock(UserProviderInterface::class)
         );
 
         self::assertNotNull($user);
@@ -38,12 +38,12 @@ final class InternalGraphQLBasicAuthenticatorTest extends TestCase
     public function testRejectsInvalidPassword(): void
     {
         $authenticator = $this->createAuthenticator();
-        $request = Request::create('/graphql/internal', 'POST');
-        $request->headers->set('Authorization', 'Basic ' . base64_encode('dev:wrong'));
+        $request = Request::create(uri: '/graphql/internal', method: 'POST');
+        $request->headers->set(key: 'Authorization', values: 'Basic ' . base64_encode(string: 'dev:wrong'));
 
         $user = $authenticator->getUser(
-            $authenticator->getCredentials($request),
-            $this->createMock(UserProviderInterface::class)
+            credentials: $authenticator->getCredentials(request: $request),
+            userProvider: $this->createMock(UserProviderInterface::class)
         );
 
         self::assertNull($user);
@@ -51,30 +51,30 @@ final class InternalGraphQLBasicAuthenticatorTest extends TestCase
 
     private function createAuthenticator(): InternalGraphQLBasicAuthenticator
     {
-        $httpClient = new MockHttpClient([
-            new MockResponse(json_encode([
+        $httpClient = new MockHttpClient(responseFactory: [
+            new MockResponse(body: json_encode(value: [
                 ['id' => 'item-id', 'title' => 'dev'],
-            ], \JSON_THROW_ON_ERROR)),
-            new MockResponse(json_encode([
+            ], flags: \JSON_THROW_ON_ERROR)),
+            new MockResponse(body: json_encode(value: [
                 'fields' => [
                     ['purpose' => 'USERNAME', 'value' => 'dev'],
                     ['purpose' => 'PASSWORD', 'value' => 'secret'],
                 ],
-            ], \JSON_THROW_ON_ERROR)),
-            new MockResponse(json_encode([
+            ], flags: \JSON_THROW_ON_ERROR)),
+            new MockResponse(body: json_encode(value: [
                 ['id' => 'item-id', 'title' => 'dev'],
-            ], \JSON_THROW_ON_ERROR)),
-            new MockResponse(json_encode([
+            ], flags: \JSON_THROW_ON_ERROR)),
+            new MockResponse(body: json_encode(value: [
                 'fields' => [
                     ['purpose' => 'USERNAME', 'value' => 'dev'],
                     ['purpose' => 'PASSWORD', 'value' => 'secret'],
                 ],
-            ], \JSON_THROW_ON_ERROR)),
+            ], flags: \JSON_THROW_ON_ERROR)),
         ]);
 
         return new InternalGraphQLBasicAuthenticator(
-            new OnePasswordClient($httpClient, 'https://connect.example', 'connect-token', 'vault'),
-            'dev'
+            onePasswordClient: new OnePasswordClient(httpClient: $httpClient, connectUrl: 'https://connect.example', connectToken: 'connect-token', vaultId: 'vault'),
+            instanceName: 'dev'
         );
     }
 }

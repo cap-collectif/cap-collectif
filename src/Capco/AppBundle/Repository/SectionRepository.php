@@ -17,12 +17,12 @@ class SectionRepository extends EntityRepository implements PositionableReposito
      */
     public function getAllOrderedByPosition()
     {
-        $qb = $this->createQueryBuilder('s')
+        $qb = $this->createQueryBuilder(alias: 's')
             ->addSelect('step', 'pas', 'project')
-            ->leftJoin('s.step', 'step')
-            ->leftJoin('step.projectAbstractStep', 'pas')
-            ->leftJoin('pas.project', 'project')
-            ->orderBy('s.position', 'ASC')
+            ->leftJoin(join: 's.step', alias: 'step')
+            ->leftJoin(join: 'step.projectAbstractStep', alias: 'pas')
+            ->leftJoin(join: 'pas.project', alias: 'project')
+            ->orderBy(sort: 's.position', order: 'ASC')
         ;
 
         return $qb->getQuery()->execute();
@@ -37,10 +37,10 @@ class SectionRepository extends EntityRepository implements PositionableReposito
     {
         $qb = $this->getIsEnabledQueryBuilder()
             ->addSelect('step', 'pas', 'project')
-            ->leftJoin('s.step', 'step')
-            ->leftJoin('step.projectAbstractStep', 'pas')
-            ->leftJoin('pas.project', 'project')
-            ->orderBy('s.position', 'ASC')
+            ->leftJoin(join: 's.step', alias: 'step')
+            ->leftJoin(join: 'step.projectAbstractStep', alias: 'pas')
+            ->leftJoin(join: 'pas.project', alias: 'project')
+            ->orderBy(sort: 's.position', order: 'ASC')
         ;
 
         return $qb->getQuery()->execute();
@@ -51,9 +51,9 @@ class SectionRepository extends EntityRepository implements PositionableReposito
      */
     protected function getIsEnabledQueryBuilder()
     {
-        return $this->createQueryBuilder('s')
+        return $this->createQueryBuilder(alias: 's')
             ->andWhere('s.enabled = :enabled')
-            ->setParameter('enabled', true)
+            ->setParameter(key: 'enabled', value: true)
         ;
     }
 }

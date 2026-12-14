@@ -32,20 +32,20 @@ class FeatureToggleCommandTest extends KernelTestCase implements FeatureFlagsAwa
     {
         self::bootKernel();
 
-        $featureManager = self::getContainer()->get(Manager::class);
-        \assert($featureManager instanceof Manager);
+        $featureManager = self::getContainer()->get(id: Manager::class);
+        \assert(assertion: $featureManager instanceof Manager);
         $this->featureManager = $featureManager;
 
-        $contextFactory = self::getContainer()->get('qandidate.toggle.user_context_factory');
-        \assert($contextFactory instanceof ContextFactory);
+        $contextFactory = self::getContainer()->get(id: 'qandidate.toggle.user_context_factory');
+        \assert(assertion: $contextFactory instanceof ContextFactory);
         $this->context = $contextFactory->createContext();
     }
 
     public function testDisableActiveFeature(): void
     {
-        $this->setFeatureFlags([Manager::zipcode_at_register => true]);
+        $this->setFeatureFlags(overrides: [Manager::zipcode_at_register => true]);
 
-        $commandTester = $this->executeCommand('capco:toggle:disable');
+        $commandTester = $this->executeCommand(commandName: 'capco:toggle:disable');
 
         self::assertSame(0, $commandTester->getStatusCode(), $commandTester->getDisplay());
         self::assertFalse($this->isFeatureActive());
@@ -53,9 +53,9 @@ class FeatureToggleCommandTest extends KernelTestCase implements FeatureFlagsAwa
 
     public function testEnableInactiveFeature(): void
     {
-        $this->setFeatureFlags([Manager::zipcode_at_register => false]);
+        $this->setFeatureFlags(overrides: [Manager::zipcode_at_register => false]);
 
-        $commandTester = $this->executeCommand('capco:toggle:enable');
+        $commandTester = $this->executeCommand(commandName: 'capco:toggle:enable');
 
         self::assertSame(0, $commandTester->getStatusCode(), $commandTester->getDisplay());
         self::assertTrue($this->isFeatureActive());
@@ -63,9 +63,9 @@ class FeatureToggleCommandTest extends KernelTestCase implements FeatureFlagsAwa
 
     public function testEnableActiveFeatureIsIdempotent(): void
     {
-        $this->setFeatureFlags([Manager::zipcode_at_register => true]);
+        $this->setFeatureFlags(overrides: [Manager::zipcode_at_register => true]);
 
-        $commandTester = $this->executeCommand('capco:toggle:enable');
+        $commandTester = $this->executeCommand(commandName: 'capco:toggle:enable');
 
         self::assertSame(0, $commandTester->getStatusCode(), $commandTester->getDisplay());
         self::assertTrue($this->isFeatureActive());
@@ -74,9 +74,9 @@ class FeatureToggleCommandTest extends KernelTestCase implements FeatureFlagsAwa
 
     public function testDisableInactiveFeatureIsIdempotent(): void
     {
-        $this->setFeatureFlags([Manager::zipcode_at_register => false]);
+        $this->setFeatureFlags(overrides: [Manager::zipcode_at_register => false]);
 
-        $commandTester = $this->executeCommand('capco:toggle:disable');
+        $commandTester = $this->executeCommand(commandName: 'capco:toggle:disable');
 
         self::assertSame(0, $commandTester->getStatusCode(), $commandTester->getDisplay());
         self::assertFalse($this->isFeatureActive());
@@ -88,7 +88,7 @@ class FeatureToggleCommandTest extends KernelTestCase implements FeatureFlagsAwa
      */
     public function testUnknownFeatureFails(string $commandName): void
     {
-        $commandTester = $this->executeCommand($commandName, 'zipcode_at_registere');
+        $commandTester = $this->executeCommand(commandName: $commandName, toggle: 'zipcode_at_registere');
 
         self::assertSame(1, $commandTester->getStatusCode());
         self::assertStringContainsString(
@@ -111,9 +111,9 @@ class FeatureToggleCommandTest extends KernelTestCase implements FeatureFlagsAwa
         string $commandName,
         string $toggle = Manager::zipcode_at_register
     ): CommandTester {
-        $application = new Application(self::$kernel);
-        $commandTester = new CommandTester($application->find($commandName));
-        $commandTester->execute(['toggle' => $toggle]);
+        $application = new Application(kernel: self::$kernel);
+        $commandTester = new CommandTester(command: $application->find(name: $commandName));
+        $commandTester->execute(input: ['toggle' => $toggle]);
 
         return $commandTester;
     }
@@ -122,7 +122,7 @@ class FeatureToggleCommandTest extends KernelTestCase implements FeatureFlagsAwa
     {
         return $this->featureManager
             ->getToggleManager()
-            ->active(Manager::zipcode_at_register, $this->context)
+            ->active(name: Manager::zipcode_at_register, context: $this->context)
         ;
     }
 }

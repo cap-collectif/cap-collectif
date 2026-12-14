@@ -28,11 +28,11 @@ class OpinionTypesResolver
             }
         }
 
-        throw new NotFoundHttpException('This type does not exist for this consultation step');
+        throw new NotFoundHttpException(message: 'This type does not exist for this consultation step');
     }
 
     public function getAvailableLinkTypesForConsultation(Consultation $consultation)
     {
-        return $this->opinionTypeRepo->getLinkableOpinionTypesForConsultation($consultation);
+        return $this->opinionTypeRepo->getLinkableOpinionTypesForConsultation(consultation: $consultation);
     }
 }

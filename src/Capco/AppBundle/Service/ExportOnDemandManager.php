@@ -22,38 +22,38 @@ final class ExportOnDemandManager
     public function ensureExportAvailable(ExportOnDemandRequest $request): ExportOnDemandAvailability
     {
         $process = new Process(
-            $this->buildCommand($request->getCommandName(), $request->getCommandOptions()),
-            $this->kernel->getProjectDir()
+            command: $this->buildCommand(commandName: $request->getCommandName(), commandOptions: $request->getCommandOptions()),
+            cwd: $this->kernel->getProjectDir()
         );
-        $process->setTimeout(self::SYNC_TIMEOUT_SECONDS);
+        $process->setTimeout(timeout: self::SYNC_TIMEOUT_SECONDS);
 
         try {
             $process->run();
         } catch (ProcessTimedOutException $exception) {
-            $this->logger->warning('Export on-demand sync attempt timed out', [
+            $this->logger->warning(message: 'Export on-demand sync attempt timed out', context: [
                 'command' => $request->getCommandName(),
                 'timeout' => self::SYNC_TIMEOUT_SECONDS,
                 'exception' => $exception->getMessage(),
             ]);
 
-            if (file_exists($request->getFilePath())) {
-                $removed = @unlink($request->getFilePath());
+            if (file_exists(filename: $request->getFilePath())) {
+                $removed = @unlink(filename: $request->getFilePath());
                 if ($removed) {
-                    $this->logger->info('Export on-demand sync cleanup removed file after timeout', [
+                    $this->logger->info(message: 'Export on-demand sync cleanup removed file after timeout', context: [
                         'file_path' => $request->getFilePath(),
                     ]);
                 } else {
-                    $this->logger->warning('Export on-demand sync cleanup failed to remove file after timeout', [
+                    $this->logger->warning(message: 'Export on-demand sync cleanup failed to remove file after timeout', context: [
                         'file_path' => $request->getFilePath(),
                     ]);
                 }
             }
 
-            $this->dispatchAsync($request);
+            $this->dispatchAsync(request: $request);
 
             return ExportOnDemandAvailability::REQUESTED;
         } catch (\Throwable $exception) {
-            $this->logger->warning('Export on-demand sync attempt failed', [
+            $this->logger->warning(message: 'Export on-demand sync attempt failed', context: [
                 'command' => $request->getCommandName(),
                 'exception' => $exception->getMessage(),
             ]);
@@ -62,7 +62,7 @@ final class ExportOnDemandManager
         }
 
         if (!$process->isSuccessful()) {
-            $this->logger->warning('Export on-demand sync attempt failed', [
+            $this->logger->warning(message: 'Export on-demand sync attempt failed', context: [
                 'command' => $request->getCommandName(),
                 'exit_code' => $process->getExitCode(),
                 'exit_code_text' => $process->getExitCodeText(),
@@ -73,11 +73,11 @@ final class ExportOnDemandManager
             return ExportOnDemandAvailability::FAILED;
         }
 
-        if (file_exists($request->getFilePath())) {
+        if (file_exists(filename: $request->getFilePath())) {
             return ExportOnDemandAvailability::AVAILABLE;
         }
 
-        $this->logger->warning('Export on-demand sync finished but file missing', [
+        $this->logger->warning(message: 'Export on-demand sync finished but file missing', context: [
             'command' => $request->getCommandName(),
             'file_path' => $request->getFilePath(),
         ]);

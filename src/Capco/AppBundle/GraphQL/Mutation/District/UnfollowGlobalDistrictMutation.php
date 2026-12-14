@@ -29,22 +29,22 @@ class UnfollowGlobalDistrictMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $globalDistrictId = $input->offsetGet('globalDistrictId');
-        $globalDistrict = $this->globalDistrictRepository->find($globalDistrictId);
+        $this->formatInput(input: $input);
+        $globalDistrictId = $input->offsetGet(offset: 'globalDistrictId');
+        $globalDistrict = $this->globalDistrictRepository->find(id: $globalDistrictId);
 
         if (!$globalDistrict instanceof GlobalDistrict) {
-            return $this->generateErrorPayload(self::DISTRICT_NOT_FOUND);
+            return $this->generateErrorPayload(message: self::DISTRICT_NOT_FOUND);
         }
 
-        $follower = $this->followerRepository->findOneBy([
+        $follower = $this->followerRepository->findOneBy(criteria: [
             'user' => $viewer,
             'globalDistrict' => $globalDistrict,
         ]);
         if (!$follower instanceof Follower) {
-            return $this->generateErrorPayload(self::FOLLOWER_NOT_FOUND);
+            return $this->generateErrorPayload(message: self::FOLLOWER_NOT_FOUND);
         }
-        $globalDistrict->removeFollower($follower);
+        $globalDistrict->removeFollower(follower: $follower);
         $this->entityManager->remove($follower);
         $this->entityManager->flush();
 

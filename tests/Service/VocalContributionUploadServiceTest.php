@@ -37,31 +37,31 @@ class VocalContributionUploadServiceTest extends TestCase
     {
         parent::setUp();
         $this->originalPath = (string) getenv('PATH');
-        $this->fixtureDirectory = sys_get_temp_dir() . '/vocal-upload-' . bin2hex(random_bytes(8));
-        self::assertTrue(mkdir($this->fixtureDirectory));
+        $this->fixtureDirectory = sys_get_temp_dir() . '/vocal-upload-' . bin2hex(string: random_bytes(length: 8));
+        self::assertTrue(mkdir(directory: $this->fixtureDirectory));
 
         $this->ffprobePath = $this->fixtureDirectory . '/ffprobe';
-        self::assertNotFalse(file_put_contents($this->ffprobePath, "#!/bin/sh\nprintf 'audio\\n10\\n'\n"));
-        self::assertTrue(chmod($this->ffprobePath, 0755));
+        self::assertNotFalse(file_put_contents(filename: $this->ffprobePath, data: "#!/bin/sh\nprintf 'audio\\n10\\n'\n"));
+        self::assertTrue(chmod(filename: $this->ffprobePath, permissions: 0755));
         $this->files[] = $this->ffprobePath;
-        putenv('PATH=' . $this->fixtureDirectory . \PATH_SEPARATOR . $this->originalPath);
+        putenv(assignment: 'PATH=' . $this->fixtureDirectory . \PATH_SEPARATOR . $this->originalPath);
     }
 
     protected function tearDown(): void
     {
         foreach ($this->files as $file) {
-            if (file_exists($file)) {
-                unlink($file);
+            if (file_exists(filename: $file)) {
+                unlink(filename: $file);
             }
         }
-        rmdir($this->fixtureDirectory);
-        putenv('PATH=' . $this->originalPath);
+        rmdir(directory: $this->fixtureDirectory);
+        putenv(assignment: 'PATH=' . $this->originalPath);
         parent::tearDown();
     }
 
     public function testPersistsAnAuthenticatedVocalContribution(): void
     {
-        $path = $this->createFile(1024, 'audio');
+        $path = $this->createFile(size: 1024, contents: 'audio');
         $file = $this->createMock(UploadedFile::class);
         $file->method('getError')->willReturn(\UPLOAD_ERR_OK);
         $file->method('getSize')->willReturn(1024);
@@ -70,7 +70,7 @@ class VocalContributionUploadServiceTest extends TestCase
         $file->method('getPathname')->willReturn($path);
         $file->method('guessExtension')->willReturn('webm');
 
-        $media = (new Media())->setContentType('audio/webm');
+        $media = (new Media())->setContentType(contentType: 'audio/webm');
         $mediaManager = $this->createMock(MediaManager::class);
         $mediaManager->expects(self::once())
             ->method('validateUploadedFile')
@@ -102,17 +102,17 @@ class VocalContributionUploadServiceTest extends TestCase
         $collectStepRepository->method('findVocalContributionStep')->willReturn(new CollectStep());
         $user = new User();
         $service = new VocalContributionUploadService(
-            $mediaManager,
-            $this->createStub(MediaProvider::class),
-            $entityManager,
-            $this->createStub(ParticipantHelper::class),
-            $toggleManager,
-            new VocalContributionDurationResolver(),
-            $collectStepRepository,
-            '10M'
+            mediaManager: $mediaManager,
+            mediaProvider: $this->createStub(MediaProvider::class),
+            entityManager: $entityManager,
+            participantHelper: $this->createStub(ParticipantHelper::class),
+            toggleManager: $toggleManager,
+            durationResolver: new VocalContributionDurationResolver(),
+            collectStepRepository: $collectStepRepository,
+            mediaSizeLimit: '10M'
         );
 
-        $contribution = $service->upload($file, $user, null);
+        $contribution = $service->upload(file: $file, user: $user, participantToken: null);
 
         self::assertSame($media, $contribution->getMedia());
         self::assertSame($user, $contribution->getUser());
@@ -121,18 +121,18 @@ class VocalContributionUploadServiceTest extends TestCase
 
     public function testRejectsFilesLargerThanConfiguredLimitWith413(): void
     {
-        $path = $this->createFile(10 * 1024 * 1024 + 1);
+        $path = $this->createFile(size: 10 * 1024 * 1024 + 1);
 
         $this->assertUploadRejected(
-            new UploadedFile($path, 'voice.webm', null, \UPLOAD_ERR_OK, true),
-            413
+            file: new UploadedFile(path: $path, originalName: 'voice.webm', mimeType: null, error: \UPLOAD_ERR_OK, test: true),
+            expectedStatus: 413
         );
     }
 
     public function testAcceptsUploadWhenDurationProbeTimesOut(): void
     {
-        self::assertNotFalse(file_put_contents($this->ffprobePath, "#!/bin/sh\nsleep 4\n"));
-        $path = $this->createFile(1024, 'audio');
+        self::assertNotFalse(file_put_contents(filename: $this->ffprobePath, data: "#!/bin/sh\nsleep 4\n"));
+        $path = $this->createFile(size: 1024, contents: 'audio');
         $file = $this->createMock(UploadedFile::class);
         $file->method('getError')->willReturn(\UPLOAD_ERR_OK);
         $file->method('getSize')->willReturn(1024);
@@ -141,7 +141,7 @@ class VocalContributionUploadServiceTest extends TestCase
         $file->method('getPathname')->willReturn($path);
         $file->method('guessExtension')->willReturn('webm');
 
-        $media = (new Media())->setContentType('audio/webm');
+        $media = (new Media())->setContentType(contentType: 'audio/webm');
         $mediaManager = $this->createMock(MediaManager::class);
         $mediaManager->expects(self::once())->method('validateUploadedFile');
         $mediaManager->expects(self::once())
@@ -160,17 +160,17 @@ class VocalContributionUploadServiceTest extends TestCase
         $collectStepRepository = $this->createStub(CollectStepRepository::class);
         $collectStepRepository->method('findVocalContributionStep')->willReturn(new CollectStep());
         $service = new VocalContributionUploadService(
-            $mediaManager,
-            $this->createStub(MediaProvider::class),
-            $entityManager,
-            $this->createStub(ParticipantHelper::class),
-            $toggleManager,
-            new VocalContributionDurationResolver(),
-            $collectStepRepository,
-            '10M'
+            mediaManager: $mediaManager,
+            mediaProvider: $this->createStub(MediaProvider::class),
+            entityManager: $entityManager,
+            participantHelper: $this->createStub(ParticipantHelper::class),
+            toggleManager: $toggleManager,
+            durationResolver: new VocalContributionDurationResolver(),
+            collectStepRepository: $collectStepRepository,
+            mediaSizeLimit: '10M'
         );
 
-        $contribution = $service->upload($file, new User(), null);
+        $contribution = $service->upload(file: $file, user: new User(), participantToken: null);
 
         self::assertSame($media, $contribution->getMedia());
         self::assertNull($media->getLength());
@@ -178,18 +178,18 @@ class VocalContributionUploadServiceTest extends TestCase
 
     public function testRejectsUnsupportedMimeTypesWith415(): void
     {
-        $path = $this->createFile(1024, 'not an audio file');
+        $path = $this->createFile(size: 1024, contents: 'not an audio file');
 
         $this->assertUploadRejected(
-            new UploadedFile($path, 'voice.webm', null, \UPLOAD_ERR_OK, true),
-            415
+            file: new UploadedFile(path: $path, originalName: 'voice.webm', mimeType: null, error: \UPLOAD_ERR_OK, test: true),
+            expectedStatus: 415
         );
     }
 
     private function assertUploadRejected(UploadedFile $file, int $expectedStatus): void
     {
         try {
-            $this->service()->upload($file, null, null);
+            $this->service()->upload(file: $file, user: null, participantToken: null);
             self::fail('The upload should have been rejected.');
         } catch (VocalContributionUploadException $exception) {
             self::assertSame('INVALID_VOICE_MESSAGE', $exception->errorCode);
@@ -203,34 +203,34 @@ class VocalContributionUploadServiceTest extends TestCase
         $toggleManager->method('isActive')->willReturn(true);
 
         return new VocalContributionUploadService(
-            $this->createMock(MediaManager::class),
-            $this->createStub(MediaProvider::class),
-            $this->createStub(EntityManagerInterface::class),
-            $this->createStub(ParticipantHelper::class),
-            $toggleManager,
-            new VocalContributionDurationResolver(),
-            $this->createStub(CollectStepRepository::class),
-            '10M'
+            mediaManager: $this->createMock(MediaManager::class),
+            mediaProvider: $this->createStub(MediaProvider::class),
+            entityManager: $this->createStub(EntityManagerInterface::class),
+            participantHelper: $this->createStub(ParticipantHelper::class),
+            toggleManager: $toggleManager,
+            durationResolver: new VocalContributionDurationResolver(),
+            collectStepRepository: $this->createStub(CollectStepRepository::class),
+            mediaSizeLimit: '10M'
         );
     }
 
     private function createFile(int $size, string $contents = ''): string
     {
-        $path = tempnam(sys_get_temp_dir(), 'vocal-upload-');
+        $path = tempnam(directory: sys_get_temp_dir(), prefix: 'vocal-upload-');
         self::assertNotFalse($path);
         $this->files[] = $path;
 
         if ('' !== $contents) {
-            file_put_contents($path, $contents);
+            file_put_contents(filename: $path, data: $contents);
         } else {
             if ($size < 0) {
-                throw new \InvalidArgumentException('The file size must be positive.');
+                throw new \InvalidArgumentException(message: 'The file size must be positive.');
             }
 
-            $handle = fopen($path, 'w');
+            $handle = fopen(filename: $path, mode: 'w');
             self::assertIsResource($handle);
-            ftruncate($handle, $size);
-            fclose($handle);
+            ftruncate(stream: $handle, size: $size);
+            fclose(stream: $handle);
         }
 
         return $path;

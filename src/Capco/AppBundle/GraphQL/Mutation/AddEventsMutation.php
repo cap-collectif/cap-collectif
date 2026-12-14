@@ -48,19 +48,19 @@ class AddEventsMutation extends AbstractEventMutation
         private readonly GlobalDistrictRepository $globalDistrictRepository
     ) {
         parent::__construct(
-            $em,
-            $globalIdResolver,
-            $formFactory,
-            $indexer,
-            $publisher,
-            $authorizationChecker,
-            $translator
+            em: $em,
+            globalIdResolver: $globalIdResolver,
+            formFactory: $formFactory,
+            indexer: $indexer,
+            publisher: $publisher,
+            authorizationChecker: $authorizationChecker,
+            translator: $translator
         );
     }
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $importedEvents = [];
         $notFoundEmails = [];
         $notFoundThemes = [];
@@ -68,23 +68,23 @@ class AddEventsMutation extends AbstractEventMutation
         $notFoundProjects = [];
         $brokenDates = [];
 
-        foreach ($input->offsetGet('events') as $eventInput) {
+        foreach ($input->offsetGet(offset: 'events') as $eventInput) {
             foreach ($eventInput as &$ev) {
                 $ev = '' === $ev ? null : $ev;
             }
             unset($ev);
-            $this->defaultTranslation($eventInput);
+            $this->defaultTranslation(values: $eventInput);
 
-            $this->handleAddress($eventInput);
+            $this->handleAddress(eventInput: $eventInput);
 
             /** @var User $user */
-            $author = $this->userRepo->findOneByEmail($eventInput['authorEmail'] ?? '');
+            $author = $this->userRepo->findOneByEmail(email: $eventInput['authorEmail'] ?? '');
 
             $eventInput['startAt'] = $eventInput['startAt']
-                ? $this->parseStringDate($eventInput['startAt'])
+                ? $this->parseStringDate(stringDate: $eventInput['startAt'])
                 : null;
             $eventInput['endAt'] = $eventInput['endAt']
-                ? $this->parseStringDate($eventInput['endAt'])
+                ? $this->parseStringDate(stringDate: $eventInput['endAt'])
                 : null;
 
             if (null === $eventInput['startAt']) {
@@ -96,10 +96,10 @@ class AddEventsMutation extends AbstractEventMutation
             if ($author) {
                 unset($eventInput['authorEmail']);
 
-                if (\is_array($eventInput['themes']) && !empty($eventInput['themes'])) {
+                if (\is_array(value: $eventInput['themes']) && !empty($eventInput['themes'])) {
                     $themeIds = [];
                     foreach ($eventInput['themes'] as $key => $themeTitle) {
-                        $theme = $this->themeRepo->findOneWithTitle($themeTitle);
+                        $theme = $this->themeRepo->findOneWithTitle(term: $themeTitle);
                         if (!$theme) {
                             $notFoundThemes[] = $themeTitle;
                             unset($eventInput['themes'][$key]);
@@ -111,10 +111,10 @@ class AddEventsMutation extends AbstractEventMutation
                     $eventInput['themes'] = $themeIds;
                 }
 
-                if (\is_array($eventInput['districts']) && !empty($eventInput['districts'])) {
+                if (\is_array(value: $eventInput['districts']) && !empty($eventInput['districts'])) {
                     $districtIds = [];
                     foreach ($eventInput['districts'] as $key => $districtTitle) {
-                        $district = $this->globalDistrictRepository->findOneByTitle($districtTitle);
+                        $district = $this->globalDistrictRepository->findOneByTitle(title: $districtTitle);
                         if (!$district) {
                             $notFoundDistricts[] = $districtTitle;
                             unset($eventInput['districts'][$key]);
@@ -126,21 +126,21 @@ class AddEventsMutation extends AbstractEventMutation
                     $eventInput['districts'] = $districtIds;
                 }
 
-                if ($this->validateDates($eventInput['startAt'], $eventInput['endAt'])) {
+                if ($this->validateDates(startAt: $eventInput['startAt'], endAt: $eventInput['endAt'])) {
                     $event = (new Event())
-                        ->setAuthor($author)
+                        ->setAuthor(author: $author)
                         ->setOwner(
-                            $this->settableOwnerResolver->__invoke(
-                                $input->offsetGet('owner'),
-                                $viewer
+                            owner: $this->settableOwnerResolver->__invoke(
+                                ownerId: $input->offsetGet(offset: 'owner'),
+                                viewer: $viewer
                             )
                         )
-                        ->setCreator($viewer)
+                        ->setCreator(creator: $viewer)
                     ;
 
-                    if (\is_array($eventInput['projects']) && !empty($eventInput['projects'])) {
+                    if (\is_array(value: $eventInput['projects']) && !empty($eventInput['projects'])) {
                         foreach ($eventInput['projects'] as $key => $projectTitle) {
-                            $project = $this->projectRepository->findOneBy([
+                            $project = $this->projectRepository->findOneBy(criteria: [
                                 'title' => $projectTitle,
                             ]);
                             if (!$project) {
@@ -149,20 +149,20 @@ class AddEventsMutation extends AbstractEventMutation
 
                                 continue;
                             }
-                            $event->addProject($project);
+                            $event->addProject(project: $project);
                         }
                     }
                     unset($eventInput['projects']);
 
-                    $this->setSteps($event, $viewer, $eventInput);
+                    $this->setSteps(event: $event, viewer: $viewer, values: $eventInput);
                     unset($eventInput['steps']);
 
-                    LocaleUtils::indexTranslations($eventInput);
+                    LocaleUtils::indexTranslations(values: $eventInput);
 
-                    $form = $this->formFactory->create(EventType::class, $event);
-                    $form->submit($eventInput, false);
+                    $form = $this->formFactory->create(type: EventType::class, data: $event);
+                    $form->submit(submittedData: $eventInput, clearMissing: false);
                     if ($form->isSubmitted() && !$form->isValid()) {
-                        throw GraphQLException::fromFormErrors($form);
+                        throw GraphQLException::fromFormErrors(form: $form);
                     }
 
                     foreach (
@@ -170,36 +170,36 @@ class AddEventsMutation extends AbstractEventMutation
                     ) {
                         if (isset($eventInput['translations'][$availableLocale])) {
                             $translation = new EventTranslation();
-                            $translation->setTranslatable($event);
-                            $translation->setLocale($availableLocale);
+                            $translation->setTranslatable(translatable: $event);
+                            $translation->setLocale(locale: $availableLocale);
                             if (isset($eventInput['translations'][$availableLocale]['title'])) {
                                 $translation->setTitle(
-                                    $eventInput['translations'][$availableLocale]['title']
+                                    title: $eventInput['translations'][$availableLocale]['title']
                                 );
                             }
                             if (isset($eventInput['translations'][$availableLocale]['body'])) {
                                 $translation->setBody(
-                                    $eventInput['translations'][$availableLocale]['body']
+                                    body: $eventInput['translations'][$availableLocale]['body']
                                 );
                             }
                             if (isset($eventInput['translations'][$availableLocale]['metaDescription'])) {
                                 $translation->setMetaDescription(
-                                    $eventInput['translations'][$availableLocale]['metaDescription']
+                                    metaDescription: $eventInput['translations'][$availableLocale]['metaDescription']
                                 );
                             }
                             if (isset($eventInput['translations'][$availableLocale]['link'])) {
                                 $translation->setLink(
-                                    $eventInput['translations'][$availableLocale]['link']
+                                    link: $eventInput['translations'][$availableLocale]['link']
                                 );
                             }
-                            $event->addTranslation($translation);
+                            $event->addTranslation(translation: $translation);
                         }
                     }
                     $this->em->persist($event);
 
                     $importedEvents[] = $event;
                 } else {
-                    $brokenDates[] = $this->checkIsAValidDate($eventInput['startAt'])
+                    $brokenDates[] = $this->checkIsAValidDate(dateString: $eventInput['startAt'])
                         ? $eventInput['endAt']
                         : $eventInput['startAt'];
                 }
@@ -208,33 +208,33 @@ class AddEventsMutation extends AbstractEventMutation
             }
         }
 
-        if (false === $input->offsetGet('dryRun')) {
+        if (false === $input->offsetGet(offset: 'dryRun')) {
             $this->em->flush();
         }
 
         return [
             'importedEvents' => $importedEvents,
             'userErrors' => [],
-            'notFoundEmails' => array_unique($notFoundEmails),
-            'notFoundThemes' => array_unique($notFoundThemes),
-            'notFoundProjects' => array_unique($notFoundProjects),
-            'brokenDates' => array_unique($brokenDates),
-            'notFoundDistricts' => array_unique($notFoundDistricts),
+            'notFoundEmails' => array_unique(array: $notFoundEmails),
+            'notFoundThemes' => array_unique(array: $notFoundThemes),
+            'notFoundProjects' => array_unique(array: $notFoundProjects),
+            'brokenDates' => array_unique(array: $brokenDates),
+            'notFoundDistricts' => array_unique(array: $notFoundDistricts),
         ];
     }
 
     public function validateDates(string $startAt, ?string $endAt): bool
     {
         if ($endAt) {
-            return $this->checkIsAValidDate($startAt) && $this->checkIsAValidDate($endAt);
+            return $this->checkIsAValidDate(dateString: $startAt) && $this->checkIsAValidDate(dateString: $endAt);
         }
 
-        return $this->checkIsAValidDate($startAt);
+        return $this->checkIsAValidDate(dateString: $startAt);
     }
 
     private function checkIsAValidDate($dateString)
     {
-        return (bool) strtotime((string) $dateString);
+        return (bool) strtotime(datetime: (string) $dateString);
     }
 
     /**
@@ -258,7 +258,7 @@ class AddEventsMutation extends AbstractEventMutation
                     $values['link']
                 );
             } else {
-                throw new UserError('must provide title and body');
+                throw new UserError(message: 'must provide title and body');
             }
         }
 
@@ -267,9 +267,9 @@ class AddEventsMutation extends AbstractEventMutation
 
     private function parseStringDate(string $stringDate): string
     {
-        $stringDate = str_replace('/', '-', $stringDate);
+        $stringDate = str_replace(search: '/', replace: '-', subject: $stringDate);
 
-        return (new \DateTime($stringDate))->format('Y-m-d H:i:s');
+        return (new \DateTime(datetime: $stringDate))->format(format: 'Y-m-d H:i:s');
     }
 
     private function handleAddress(array &$eventInput): void
@@ -280,11 +280,11 @@ class AddEventsMutation extends AbstractEventMutation
         $country = $eventInput['country'] ?? '';
 
         if (!$address) {
-            $addressJson = $this->map->getFormattedAddress("{$zipCode} {$city} {$country}");
+            $addressJson = $this->map->getFormattedAddress(address: "{$zipCode} {$city} {$country}");
             if (!$addressJson) {
                 return;
             }
-            $addressJsonArray = json_decode((string) $addressJson, true);
+            $addressJsonArray = json_decode(json: (string) $addressJson, associative: true);
             if (!$addressJsonArray) {
                 return;
             }
@@ -293,7 +293,7 @@ class AddEventsMutation extends AbstractEventMutation
 
             return;
         }
-        $addressJson = $this->map->getFormattedAddress("{$address} {$zipCode} {$city} {$country}");
+        $addressJson = $this->map->getFormattedAddress(address: "{$address} {$zipCode} {$city} {$country}");
         $eventInput['addressJson'] = $addressJson;
     }
 }

@@ -23,29 +23,29 @@ class ConsultationContributionsResolver implements QueryInterface
         $viewer,
         RequestStack $request
     ): ConnectionInterface {
-        $includeTrashed = $args->offsetGet('includeTrashed');
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $includeTrashed = $args->offsetGet(offset: 'includeTrashed');
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $consultation,
             $includeTrashed,
             $args,
             $viewer,
             $request
         ) {
-            $field = $args->offsetGet('orderBy')['field'];
-            $direction = $args->offsetGet('orderBy')['direction'];
-            $order = ContributionSearch::findOrderFromFieldAndDirection($field, $direction);
-            $seed = Search::generateSeed($request, $viewer);
+            $field = $args->offsetGet(offset: 'orderBy')['field'];
+            $direction = $args->offsetGet(offset: 'orderBy')['direction'];
+            $order = ContributionSearch::findOrderFromFieldAndDirection(field: $field, direction: $direction);
+            $seed = Search::generateSeed(requestStack: $request, viewer: $viewer);
 
             return $this->contributionSearch->getContributionsByConsultation(
-                $consultation->getId(),
-                $order,
-                $seed,
-                $limit,
-                $cursor,
-                $includeTrashed
+                consultationId: $consultation->getId(),
+                order: $order,
+                seed: $seed,
+                limit: $limit,
+                cursor: $cursor,
+                includeTrashed: $includeTrashed
             );
         });
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 }

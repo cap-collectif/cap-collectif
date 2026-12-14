@@ -33,31 +33,31 @@ class EmailingCampaignRepository extends EntityRepository
         array $affiliations = [],
         ?User $user = null
     ): array {
-        $qb = $this->createQueryBuilder('ec');
-        $qb->leftJoin('ec.mailingList', 'ml')->select('ec', 'ml');
+        $qb = $this->createQueryBuilder(alias: 'ec');
+        $qb->leftJoin(join: 'ec.mailingList', alias: 'ml')->select('ec', 'ml');
         if ($status) {
-            $qb->where('ec.status = :status')->setParameter('status', $status);
+            $qb->where(predicates: 'ec.status = :status')->setParameter(key: 'status', value: $status);
         } else {
-            $qb->where('ec.status != :status')->setParameter('status', 'ARCHIVED');
+            $qb->where(predicates: 'ec.status != :status')->setParameter(key: 'status', value: 'ARCHIVED');
         }
         if ($search) {
-            $qb->andWhere('ec.name LIKE :name')->setParameter('name', "%{$search}%");
+            $qb->andWhere('ec.name LIKE :name')->setParameter(key: 'name', value: "%{$search}%");
         }
         if ($orderByField && $orderByDirection) {
-            $qb->orderBy('ec.' . self::ORDERS[$orderByField], $orderByDirection);
+            $qb->orderBy(sort: 'ec.' . self::ORDERS[$orderByField], order: $orderByDirection);
         }
         if (
             $affiliations
-            && \in_array(EmailingCampaignAffiliation::OWNER, $affiliations)
+            && \in_array(needle: EmailingCampaignAffiliation::OWNER, haystack: $affiliations)
             && $user
         ) {
-            $qb->andWhere('ec.owner = :user')->setParameter('user', $user);
+            $qb->andWhere('ec.owner = :user')->setParameter(key: 'user', value: $user);
         }
 
         return $qb
             ->getQuery()
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
             ->getResult()
         ;
     }
@@ -67,14 +67,14 @@ class EmailingCampaignRepository extends EntityRepository
      */
     public function findPlannedOrSending(\DateTimeInterface $sendAt): array
     {
-        return $this->createQueryBuilder('ec')
-            ->where('ec.status in (:statuses)')
+        return $this->createQueryBuilder(alias: 'ec')
+            ->where(predicates: 'ec.status in (:statuses)')
             ->andWhere('ec.sendAt < :sendAt')
-            ->setParameter('statuses', [
+            ->setParameter(key: 'statuses', value: [
                 EmailingCampaignStatus::PLANNED,
                 EmailingCampaignStatus::SENDING,
             ])
-            ->setParameter('sendAt', $sendAt)
+            ->setParameter(key: 'sendAt', value: $sendAt)
             ->getQuery()
             ->getResult()
         ;
@@ -82,10 +82,10 @@ class EmailingCampaignRepository extends EntityRepository
 
     public function countEmailingCampaignUsingGroup(Group $group): int
     {
-        return (int) $this->createQueryBuilder('ec')
-            ->select('COUNT(ec.id)')
+        return (int) $this->createQueryBuilder(alias: 'ec')
+            ->select(select: 'COUNT(ec.id)')
             ->andWhere('ec.emailingGroup = :group')
-            ->setParameter('group', $group)
+            ->setParameter(key: 'group', value: $group)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -100,36 +100,36 @@ class EmailingCampaignRepository extends EntityRepository
         ?string $orderByDirection,
         ?string $search
     ): array {
-        $qb = $this->getByOwnerQueryBuilder($owner);
-        $qb->leftJoin('ec.mailingList', 'ml')->select('ec', 'ml');
+        $qb = $this->getByOwnerQueryBuilder(owner: $owner);
+        $qb->leftJoin(join: 'ec.mailingList', alias: 'ml')->select('ec', 'ml');
         if ($status) {
-            $qb->andWhere('ec.status = :status')->setParameter('status', $status);
+            $qb->andWhere('ec.status = :status')->setParameter(key: 'status', value: $status);
         } else {
-            $qb->andWhere('ec.status != :status')->setParameter('status', 'ARCHIVED');
+            $qb->andWhere('ec.status != :status')->setParameter(key: 'status', value: 'ARCHIVED');
         }
         if ($search) {
-            $qb->andWhere('ec.name LIKE :name')->setParameter('name', "%{$search}%");
+            $qb->andWhere('ec.name LIKE :name')->setParameter(key: 'name', value: "%{$search}%");
         }
         if ($orderByField && $orderByDirection) {
-            $qb->orderBy('ec.' . self::ORDERS[$orderByField], $orderByDirection);
+            $qb->orderBy(sort: 'ec.' . self::ORDERS[$orderByField], order: $orderByDirection);
         }
 
         return $qb
             ->getQuery()
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
             ->getResult()
         ;
     }
 
     public function countByOwner(Owner $owner, ?string $status = null): int
     {
-        $qb = $this->getByOwnerQueryBuilder($owner)->select('count(ec.id)');
+        $qb = $this->getByOwnerQueryBuilder(owner: $owner)->select(select: 'count(ec.id)');
 
         if ($status) {
-            $qb->andWhere('ec.status = :status')->setParameter('status', $status);
+            $qb->andWhere('ec.status = :status')->setParameter(key: 'status', value: $status);
         } else {
-            $qb->andWhere('ec.status != :status')->setParameter('status', 'ARCHIVED');
+            $qb->andWhere('ec.status != :status')->setParameter(key: 'status', value: 'ARCHIVED');
         }
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -139,9 +139,9 @@ class EmailingCampaignRepository extends EntityRepository
     {
         $ownerField = $owner instanceof User ? 'ec.owner' : 'ec.organizationOwner';
 
-        return $this->createQueryBuilder('ec')
-            ->where("{$ownerField} = :owner")
-            ->setParameter('owner', $owner)
+        return $this->createQueryBuilder(alias: 'ec')
+            ->where(predicates: "{$ownerField} = :owner")
+            ->setParameter(key: 'owner', value: $owner)
         ;
     }
 }

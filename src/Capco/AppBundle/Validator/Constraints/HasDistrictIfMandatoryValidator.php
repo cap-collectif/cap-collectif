@@ -19,11 +19,11 @@ class HasDistrictIfMandatoryValidator extends ConstraintValidator
         }
 
         if (
-            $this->toggleManager->isActive('districts')
+            $this->toggleManager->isActive(name: 'districts')
             && $object->getProposalForm()->isUsingDistrict()
             && $object->getProposalForm()->isDistrictMandatory()
         ) {
-            $this->context->buildViolation($constraint->message)->addViolation();
+            $this->context->buildViolation(message: $constraint->message)->addViolation();
         }
     }
 }

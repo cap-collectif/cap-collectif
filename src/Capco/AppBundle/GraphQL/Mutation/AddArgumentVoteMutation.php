@@ -35,51 +35,51 @@ class AddArgumentVoteMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $contributionGlobalId = $input->offsetGet('argumentId');
-        $contributionId = GlobalId::fromGlobalId($contributionGlobalId)['id'];
-        $argument = $this->argumentRepo->find($contributionId);
+        $this->formatInput(input: $input);
+        $contributionGlobalId = $input->offsetGet(offset: 'argumentId');
+        $contributionId = GlobalId::fromGlobalId(globalId: $contributionGlobalId)['id'];
+        $argument = $this->argumentRepo->find(id: $contributionId);
 
         if (!$argument) {
-            throw new UserError('Unknown argument with id: ' . $contributionId);
+            throw new UserError(message: 'Unknown argument with id: ' . $contributionId);
         }
 
         if (!$argument->canContribute($viewer)) {
-            throw new UserError('Uncontribuable argument.');
+            throw new UserError(message: 'Uncontribuable argument.');
         }
 
-        $previousVote = $this->argumentVoteRepo->findOneBy([
+        $previousVote = $this->argumentVoteRepo->findOneBy(criteria: [
             'user' => $viewer,
             'argument' => $argument,
         ]);
 
         if ($previousVote) {
-            throw new UserError('Already voted.');
+            throw new UserError(message: 'Already voted.');
         }
 
         $step = $argument->getStep();
 
         if (
             $step
-            && !$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver($viewer, $step)
+            && !$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver(user: $viewer, step: $step)
         ) {
-            throw new UserError('You dont meets all the requirements.');
+            throw new UserError(message: 'You dont meets all the requirements.');
         }
 
-        $vote = (new ArgumentVote())->setArgument($argument)->setUser($viewer);
+        $vote = (new ArgumentVote())->setArgument(argument: $argument)->setUser(author: $viewer);
 
         try {
             $this->em->persist($vote);
             $this->em->flush();
-            $this->redisStorageHelper->recomputeUserCounters($viewer);
-            $this->indexer->index(ClassUtils::getClass($vote), $vote->getId());
+            $this->redisStorageHelper->recomputeUserCounters(user: $viewer);
+            $this->indexer->index(entityFQN: ClassUtils::getClass(object: $vote), identifier: $vote->getId());
             $this->indexer->finishBulk();
         } catch (DriverException $e) {
             // Updating arguments votes count failed
-            throw new UserError($e->getMessage());
+            throw new UserError(message: $e->getMessage());
         }
 
-        $edge = new Edge(ConnectionBuilder::offsetToCursor(0), $vote);
+        $edge = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: 0), node: $vote);
 
         return [
             'voteEdge' => $edge,

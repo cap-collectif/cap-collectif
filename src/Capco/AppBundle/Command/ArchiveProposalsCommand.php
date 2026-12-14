@@ -38,23 +38,23 @@ class ArchiveProposalsCommand extends Command
         /** * @var AbstractStep[] $steps  */
         foreach ($steps as $step) {
             $voteThreshold = $step->getVoteThreshold();
-            $proposals = $this->proposalRepository->findArchivableByStep($step, $voteThreshold);
+            $proposals = $this->proposalRepository->findArchivableByStep(step: $step, voteThreshold: $voteThreshold);
 
             $count = 0;
 
             /** * @var Proposal $proposal  */
             foreach ($proposals as $proposal) {
-                $dateLimit = $this->getProposalArchivedDateLimit($proposal);
+                $dateLimit = $this->getProposalArchivedDateLimit(proposal: $proposal);
                 if ($dateLimit < $now) {
                     ++$count;
                     $proposal->setIsArchived(true);
-                    $this->indexer->index(Proposal::class, $proposal->getId());
+                    $this->indexer->index(entityFQN: Proposal::class, identifier: $proposal->getId());
                 }
             }
 
             $this->indexer->finishBulk();
 
-            $output->writeln("Archiving {$count} proposals for step : {$step->getTitle()}");
+            $output->writeln(messages: "Archiving {$count} proposals for step : {$step->getTitle()}");
             $this->em->flush();
         }
 
@@ -63,12 +63,12 @@ class ArchiveProposalsCommand extends Command
 
     protected function configure()
     {
-        $this->setName('capco:archiving-proposals');
-        $this->setDescription('Archiving proposals that did not reach enough votes after a configured limit date.');
+        $this->setName(name: 'capco:archiving-proposals');
+        $this->setDescription(description: 'Archiving proposals that did not reach enough votes after a configured limit date.');
     }
 
     private function getProposalArchivedDateLimit(Proposal $proposal): \DateTime
     {
-        return $this->proposalArchiveLimitDateResolver->__invoke($proposal);
+        return $this->proposalArchiveLimitDateResolver->__invoke(proposal: $proposal);
     }
 }

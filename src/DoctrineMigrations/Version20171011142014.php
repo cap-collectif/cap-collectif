@@ -12,10 +12,10 @@ class Version20171011142014 extends AbstractMigration
     public function postUp(Schema $schema): void
     {
         // We need every proposal form to have a notification configuration
-        $proposalForms = $this->connection->fetchAllAssociative('SELECT * from proposal_form');
+        $proposalForms = $this->connection->fetchAllAssociative(query: 'SELECT * from proposal_form');
         foreach ($proposalForms as $proposalForm) {
             if (!$proposalForm['notification_configuration_id']) {
-                $this->connection->insert('notifications_configuration', [
+                $this->connection->insert(table: 'notifications_configuration', data: [
                     'entity' => 'proposalForm',
                     'on_create' => 0,
                     'on_update' => 0,
@@ -23,22 +23,22 @@ class Version20171011142014 extends AbstractMigration
                 ]);
                 $id = $this->connection->lastInsertId();
                 $this->connection->update(
-                    'proposal_form',
-                    ['notification_configuration_id' => $id],
-                    ['id' => $proposalForm['id']]
+                    table: 'proposal_form',
+                    data: ['notification_configuration_id' => $id],
+                    criteria: ['id' => $proposalForm['id']]
                 );
             }
         }
 
         // Make sure blog post slug is unique
-        $posts = $this->connection->fetchAllAssociative('SELECT * from blog_post');
+        $posts = $this->connection->fetchAllAssociative(query: 'SELECT * from blog_post');
         $count = 0;
         foreach ($posts as $post) {
             if ('reponse-officielle' === $post['slug']) {
                 $this->connection->update(
-                    'blog_post',
-                    ['slug' => 'reponse-officielle-' . $count],
-                    ['id' => $post['id']]
+                    table: 'blog_post',
+                    data: ['slug' => 'reponse-officielle-' . $count],
+                    criteria: ['id' => $post['id']]
                 );
                 ++$count;
             }

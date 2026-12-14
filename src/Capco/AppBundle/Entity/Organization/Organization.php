@@ -74,12 +74,12 @@ class Organization implements EntityInterface, TranslatableInterface, Author, Pr
 
     public function getBody(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getBody();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getBody();
     }
 
     public function setBody(?string $body = null): self
     {
-        $this->translate(null, false)->setBody($body);
+        $this->translate(locale: null, fallbackToDefault: false)->setBody($body);
 
         return $this;
     }
@@ -120,12 +120,12 @@ class Organization implements EntityInterface, TranslatableInterface, Author, Pr
 
     public function isUserMember(User $user): bool
     {
-        return $this->getUsersMember()->contains($user);
+        return $this->getUsersMember()->contains(element: $user);
     }
 
     public function isUserAdmin(User $user): bool
     {
-        $memberShip = $this->getMembership($user);
+        $memberShip = $this->getMembership(user: $user);
 
         return $memberShip && $memberShip->isAdmin();
     }
@@ -287,7 +287,7 @@ class Organization implements EntityInterface, TranslatableInterface, Author, Pr
     public function removeMembers(): void
     {
         foreach ($this->getMembers() as $member) {
-            $this->removeMember($member);
+            $this->removeMember(member: $member);
         }
     }
 

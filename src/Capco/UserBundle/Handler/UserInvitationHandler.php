@@ -25,14 +25,14 @@ class UserInvitationHandler
 
     public function handleUserOrganizationInvite(User $user): void
     {
-        if (!$user->getEmail() || $this->organizationInvitationRepository->countByEmail($user->getEmail()) < 1) {
+        if (!$user->getEmail() || $this->organizationInvitationRepository->countByEmail(email: $user->getEmail()) < 1) {
             return;
         }
 
         $this->contributionManager->confirmAndPublish(contributor: $user, confirm: static fn (User $confirmedUser) => $confirmedUser->confirmAccount());
         $this->contributionManager->publishContributions(contributor: $user);
         if ($user->isConsentInternalCommunication()) {
-            $this->sendInBluePublisher->pushToSendinblue('addEmailToSendInBlue', ['email' => $user->getEmail()]);
+            $this->sendInBluePublisher->pushToSendinblue(method: 'addEmailToSendInBlue', args: ['email' => $user->getEmail()]);
         }
     }
 
@@ -42,31 +42,31 @@ class UserInvitationHandler
         if (!$email) {
             return;
         }
-        $invitation = $this->userInviteRepository->findOneByEmailAndNotExpired($email);
+        $invitation = $this->userInviteRepository->findOneByEmailAndNotExpired(email: $email);
 
         if (!$invitation) {
             return;
         }
 
         foreach ($invitation->getGroups() as $group) {
-            $userGroup = (new UserGroup())->setGroup($group)->setUser($user);
+            $userGroup = (new UserGroup())->setGroup(group: $group)->setUser(user: $user);
             $this->em->persist($userGroup);
         }
 
         if (
-            $this->manager->isActive(Manager::project_admin)
+            $this->manager->isActive(name: Manager::project_admin)
             && $invitation->isProjectAdmin()
         ) {
-            $user->addRole(UserRole::ROLE_PROJECT_ADMIN);
+            $user->addRole(role: UserRole::ROLE_PROJECT_ADMIN);
         }
         if ($invitation->isAdmin()) {
-            $user->addRole(UserRole::ROLE_ADMIN);
+            $user->addRole(role: UserRole::ROLE_ADMIN);
         }
 
         $this->contributionManager->confirmAndPublish(contributor: $user, confirm: static fn (User $confirmedUser) => $confirmedUser->confirmAccount());
         $this->contributionManager->publishContributions(contributor: $user);
         if ($user->isConsentInternalCommunication()) {
-            $this->sendInBluePublisher->pushToSendinblue('addEmailToSendInBlue', ['email' => $user->getEmail()]);
+            $this->sendInBluePublisher->pushToSendinblue(method: 'addEmailToSendInBlue', args: ['email' => $user->getEmail()]);
         }
     }
 }

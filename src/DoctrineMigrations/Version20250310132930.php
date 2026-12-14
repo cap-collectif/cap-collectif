@@ -26,26 +26,26 @@ final class Version20250310132930 extends AbstractMigration implements Container
 
     public function setContainer(?ContainerInterface $container = null): void
     {
-        $this->em = $container->get('doctrine')->getManager();
+        $this->em = $container->get(id: 'doctrine')->getManager();
     }
 
     public function up(Schema $schema): void
     {
         $participantRepository = $this->em->getRepository(Participant::class);
         $questionnaireRepository = $this->em->getRepository(Questionnaire::class);
-        $anonReplies = $this->connection->fetchAllAssociative('SELECT * FROM reply_anonymous');
+        $anonReplies = $this->connection->fetchAllAssociative(query: 'SELECT * FROM reply_anonymous');
 
         $tokens = [];
         foreach ($anonReplies as $anonReply) {
             $token = $anonReply['token'];
-            if (\in_array($token, $tokens, true)) {
+            if (\in_array(needle: $token, haystack: $tokens, strict: true)) {
                 continue;
             }
             $participant = (new Participant())
-                ->setToken($token)
-                ->setEmail($anonReply['participant_email'])
-                ->setCreatedAt(new \DateTime($anonReply['created_at']))
-                ->setLastContributedAt(new \DateTime($anonReply['created_at']))
+                ->setToken(token: $token)
+                ->setEmail(email: $anonReply['participant_email'])
+                ->setCreatedAt(createdAt: new \DateTime(datetime: $anonReply['created_at']))
+                ->setLastContributedAt(lastContributedAt: new \DateTime(datetime: $anonReply['created_at']))
             ;
             $tokens[] = $token;
             $this->em->persist($participant);
@@ -55,10 +55,10 @@ final class Version20250310132930 extends AbstractMigration implements Container
 
         foreach ($anonReplies as $anonReply) {
             $token = $anonReply['token'];
-            $participant = $participantRepository->findOneBy(['token' => $token]);
-            $questionnaire = $questionnaireRepository->find($anonReply['questionnaire_id']);
-            $this->addSql('INSERT INTO reply (id, questionnaire_id, participant_id, created_at, private, published, updated_at, is_draft)
-                                VALUES (:id, :questionnaireId, :participantId, :createdAt, :private, :published, :updatedAt, :isDraft)', [
+            $participant = $participantRepository->findOneBy(criteria: ['token' => $token]);
+            $questionnaire = $questionnaireRepository->find(id: $anonReply['questionnaire_id']);
+            $this->addSql(sql: 'INSERT INTO reply (id, questionnaire_id, participant_id, created_at, private, published, updated_at, is_draft)
+                                VALUES (:id, :questionnaireId, :participantId, :createdAt, :private, :published, :updatedAt, :isDraft)', params: [
                 'id' => $anonReply['id'],
                 'questionnaireId' => $questionnaire->getId(),
                 'participantId' => $participant->getId(),
@@ -70,11 +70,11 @@ final class Version20250310132930 extends AbstractMigration implements Container
             ]);
         }
 
-        $this->addSql('UPDATE response set response.reply_id = reply_anonymous_id WHERE reply_anonymous_id IS NOT NULL AND reply_id IS NULL');
-        $this->addSql('ALTER TABLE response DROP FOREIGN KEY FK_3E7B0BFBEAFE8437');
-        $this->addSql('DROP TABLE reply_anonymous');
-        $this->addSql('DROP INDEX IDX_3E7B0BFBEAFE8437 ON response');
-        $this->addSql('ALTER TABLE response DROP reply_anonymous_id');
+        $this->addSql(sql: 'UPDATE response set response.reply_id = reply_anonymous_id WHERE reply_anonymous_id IS NOT NULL AND reply_id IS NULL');
+        $this->addSql(sql: 'ALTER TABLE response DROP FOREIGN KEY FK_3E7B0BFBEAFE8437');
+        $this->addSql(sql: 'DROP TABLE reply_anonymous');
+        $this->addSql(sql: 'DROP INDEX IDX_3E7B0BFBEAFE8437 ON response');
+        $this->addSql(sql: 'ALTER TABLE response DROP reply_anonymous_id');
     }
 
     public function down(Schema $schema): void {}

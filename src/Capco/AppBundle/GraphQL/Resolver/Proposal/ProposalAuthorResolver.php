@@ -18,6 +18,6 @@ class ProposalAuthorResolver implements QueryInterface
 
     public function __invoke(Proposal $proposal): Promise
     {
-        return $this->proposalAuthorDataLoader->load(compact('proposal'));
+        return $this->proposalAuthorDataLoader->load(compact(var_name: 'proposal'));
     }
 }

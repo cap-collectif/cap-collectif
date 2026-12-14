@@ -26,8 +26,8 @@ class QuestionnaireReplyAccessTest extends WebTestCase
     /** @dataProvider credentials */
     public function testReplyPageCredentialPrecedence(?string $participantToken, bool $replyCookie, ?string $userId, string $replyId, bool $allowed): void
     {
-        $client = self::createClient(['environment' => 'test']);
-        $entityManager = self::getContainer()->get('doctrine')->getManager();
+        $client = self::createClient(options: ['environment' => 'test']);
+        $entityManager = self::getContainer()->get(id: 'doctrine')->getManager();
         $reply = $entityManager->find(Reply::class, $replyId);
         self::assertInstanceOf(Reply::class, $reply);
         $step = $reply->getQuestionnaire()->getStep();
@@ -35,38 +35,38 @@ class QuestionnaireReplyAccessTest extends WebTestCase
             'projectSlug' => $step->getProject()->getSlug(),
             'stepSlug' => $step->getSlug(),
         ];
-        $router = self::getContainer()->get('router');
+        $router = self::getContainer()->get(id: 'router');
         $questionnaireUrl = $router->generate('app_project_show_questionnaire', $parameters);
         $replyUrl = $router->generate('app_project_show_questionnaire_reply', $parameters + [
-            'replyId' => GlobalId::toGlobalId('Reply', $replyId),
+            'replyId' => GlobalId::toGlobalId(type: 'Reply', id: $replyId),
         ]);
 
         if ($userId) {
             $user = $entityManager->find(User::class, $userId);
             self::assertInstanceOf(User::class, $user);
-            $client->loginUser($user);
+            $client->loginUser(user: $user);
         }
         if (null !== $participantToken) {
-            $client->getCookieJar()->set(new Cookie('CapcoParticipant', base64_encode($participantToken)));
+            $client->getCookieJar()->set(cookie: new Cookie(name: 'CapcoParticipant', value: base64_encode(string: $participantToken)));
         }
         if ($replyCookie) {
-            $cookie = base64_encode(json_encode([
-                GlobalId::toGlobalId('Questionnaire', 'questionnaireAnonymous') => [[
-                    'replyId' => GlobalId::toGlobalId('Reply', 'replyAnonymous1'),
+            $cookie = base64_encode(string: json_encode(value: [
+                GlobalId::toGlobalId(type: 'Questionnaire', id: 'questionnaireAnonymous') => [[
+                    'replyId' => GlobalId::toGlobalId(type: 'Reply', id: 'replyAnonymous1'),
                     'token' => 'fakeToken1',
                 ]],
-            ], \JSON_THROW_ON_ERROR));
-            $client->getCookieJar()->set(new Cookie('CapcoAnonReply', $cookie));
+            ], flags: \JSON_THROW_ON_ERROR));
+            $client->getCookieJar()->set(cookie: new Cookie(name: 'CapcoAnonReply', value: $cookie));
         }
 
         $entityManager->clear();
-        $client->request('GET', $replyUrl);
+        $client->request(method: 'GET', uri: $replyUrl);
 
         if ($allowed) {
             self::assertResponseIsSuccessful();
             self::assertStringContainsString('ProjectStepPageApp', (string) $client->getResponse()->getContent());
         } else {
-            self::assertResponseRedirects($questionnaireUrl);
+            self::assertResponseRedirects(expectedLocation: $questionnaireUrl);
         }
     }
 

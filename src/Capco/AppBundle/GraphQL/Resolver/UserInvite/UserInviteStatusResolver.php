@@ -18,7 +18,7 @@ class UserInviteStatusResolver implements QueryInterface
 
     public function __invoke(UserInvite $userInvite): string
     {
-        if ($this->userRepository->findOneByEmail($userInvite->getEmail())) {
+        if ($this->userRepository->findOneByEmail(email: $userInvite->getEmail())) {
             return UserInviteStatus::ACCEPTED;
         }
 
@@ -29,8 +29,8 @@ class UserInviteStatusResolver implements QueryInterface
         /** @var UserInviteEmailMessage $lastEmailMessage */
         if (
             ($lastEmailMessage = $this->emailMessageRepository->findOneBy(
-                ['invitation' => $userInvite],
-                ['createdAt' => 'DESC']
+                criteria: ['invitation' => $userInvite],
+                orderBy: ['createdAt' => 'DESC']
             ))
             && UserInviteEmailMessage::SEND_FAILURE === $lastEmailMessage->getInternalStatus()
         ) {

@@ -19,7 +19,7 @@ class ActionTokenRepository extends EntityRepository
 {
     public function getUnusedUserActionToken(User $user, string $action): ?ActionToken
     {
-        return $this->findOneBy([
+        return $this->findOneBy(criteria: [
             'user' => $user,
             'action' => $action,
             'consumptionDate' => null,
@@ -28,7 +28,7 @@ class ActionTokenRepository extends EntityRepository
 
     public function getUserActionToken(User $user, string $action): ?ActionToken
     {
-        return $this->findOneBy([
+        return $this->findOneBy(criteria: [
             'user' => $user,
             'action' => $action,
         ]);
@@ -55,13 +55,21 @@ class ActionTokenRepository extends EntityRepository
             return [];
         }
 
-        $userParamsPlaceholders = implode(',', array_map(fn (string $userParam) => ':' . $userParam, array_keys($userParams)));
+        $transform = fn (string $userParam) => ':' . $userParam;
+
+        $mappedValues = [];
+
+        foreach (array_keys(array: $userParams) as $key => $userParam) {
+            $mappedValues[$key] = $transform(userParam: $userParam);
+        }
+
+        $userParamsPlaceholders = implode(separator: ',', array: $mappedValues);
 
         $sql
             = 'SELECT user_id, token, IF(consumption_date IS NOT NULL, 1, 0) as reset_date FROM action_token
             WHERE user_id IN (' . $userParamsPlaceholders . ') AND action = :action';
 
-        $queryResult = $this->getEntityManager()->getConnection()->fetchAllAssociative($sql, [
+        $queryResult = $this->getEntityManager()->getConnection()->fetchAllAssociative(query: $sql, params: [
             'action' => ActionToken::UNSUBSCRIBE,
             ...$userParams,
         ]);
@@ -85,8 +93,8 @@ class ActionTokenRepository extends EntityRepository
     public function saveNewTokensFromRecipients(array $recipients): void
     {
         $filteredRecipients = array_filter(
-            $recipients,
-            fn (EmailCampaignRecipient $recipient) => $recipient->isCreateTokenInDatabase()
+            array: $recipients,
+            callback: fn (EmailCampaignRecipient $recipient) => $recipient->isCreateTokenInDatabase()
                 && RecipientType::User === $recipient->getType()
                 && null !== $recipient->getId(),
         );
@@ -107,9 +115,9 @@ class ActionTokenRepository extends EntityRepository
             $userIdParams['userId_' . $i] = $recipient->getId();
         }
 
-        $sql .= implode(',', $valuesSQL);
+        $sql .= implode(separator: ',', array: $valuesSQL);
 
-        $this->getEntityManager()->getConnection()->executeQuery($sql, [
+        $this->getEntityManager()->getConnection()->executeQuery(sql: $sql, params: [
             'action' => ActionToken::UNSUBSCRIBE,
             ...$tokenParams,
             ...$userIdParams,
@@ -144,13 +152,21 @@ class ActionTokenRepository extends EntityRepository
             return;
         }
 
-        $placeHolders = implode(',', array_map(fn (string $recipientParam) => ':' . $recipientParam, array_keys($recipientParams)));
+        $transform = fn (string $recipientParam) => ':' . $recipientParam;
+
+        $mappedValues = [];
+
+        foreach (array_keys(array: $recipientParams) as $key => $recipientParam) {
+            $mappedValues[$key] = $transform(recipientParam: $recipientParam);
+        }
+
+        $placeHolders = implode(separator: ',', array: $mappedValues);
 
         $sql
             = ' UPDATE action_token SET consumption_date = NULL
              WHERE user_id IN (' . $placeHolders . ') AND action = :action';
 
-        $this->getEntityManager()->getConnection()->executeQuery($sql, [
+        $this->getEntityManager()->getConnection()->executeQuery(sql: $sql, params: [
             'action' => ActionToken::UNSUBSCRIBE,
             ...$recipientParams,
         ]);

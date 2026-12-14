@@ -24,12 +24,12 @@ class TestEmailingCampaignEmailTest extends EmailWebTestCase
 {
     public function testIncompleteCampaignDoesNotSendTestEmail(): void
     {
-        $viewer = $this->em->getRepository(User::class)->find('user1');
+        $viewer = $this->em->getRepository(User::class)->find(id: 'user1');
         self::assertInstanceOf(User::class, $viewer);
-        $this->browser->loginUser($viewer, 'main');
+        $this->browser->loginUser(user: $viewer, firewallContext: 'main');
         $emails = $this->emails;
 
-        $result = $this->previewCampaign('CampaignToProjectWithOwner');
+        $result = $this->previewCampaign(campaignId: 'CampaignToProjectWithOwner');
 
         self::assertSame(SendEmailingCampaignErrorCode::CANNOT_BE_SENT, $result['error']);
         self::assertNull($result['html']);
@@ -38,11 +38,11 @@ class TestEmailingCampaignEmailTest extends EmailWebTestCase
 
     public function testCampaignPreviewSendsExactlyOneEmailToTheTestAddress(): void
     {
-        $viewer = $this->em->getRepository(User::class)->find('user1');
+        $viewer = $this->em->getRepository(User::class)->find(id: 'user1');
         self::assertInstanceOf(User::class, $viewer);
-        $this->browser->loginUser($viewer, 'main');
+        $this->browser->loginUser(user: $viewer, firewallContext: 'main');
         $emails = $this->emails;
-        $result = $this->previewCampaign('CampaignToCovidParticipants');
+        $result = $this->previewCampaign(campaignId: 'CampaignToCovidParticipants');
 
         self::assertNull($result['error']);
         self::assertNotEmpty($result['html']);
@@ -59,9 +59,9 @@ class TestEmailingCampaignEmailTest extends EmailWebTestCase
     private function previewCampaign(string $campaignId): array
     {
         return $this->graphql(
-            'mutation($input: TestEmailingCampaignInput!) { testEmailingCampaign(input: $input) { error html } }',
-            ['input' => [
-                'id' => GlobalId::toGlobalId('EmailingCampaign', $campaignId),
+            query: 'mutation($input: TestEmailingCampaignInput!) { testEmailingCampaign(input: $input) { error html } }',
+            variables: ['input' => [
+                'id' => GlobalId::toGlobalId(type: 'EmailingCampaign', id: $campaignId),
                 'email' => 'preview-recipient@example.com',
             ]]
         )['testEmailingCampaign'];

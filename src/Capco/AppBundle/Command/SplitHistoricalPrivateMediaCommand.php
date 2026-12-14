@@ -26,20 +26,20 @@ class SplitHistoricalPrivateMediaCommand extends Command
 
     protected function configure(): void
     {
-        $this->addOption('format', null, InputOption::VALUE_REQUIRED, 'Output format: text or json.', 'text')
-            ->addOption('apply', null, InputOption::VALUE_NONE, 'Apply changes; default is a read-only simulation.')
-            ->addOption('maintenance-confirmed', null, InputOption::VALUE_NONE, 'Confirm web writes, imports, workers and media purges are stopped for the entire run.')
-            ->addOption('media-id', null, InputOption::VALUE_REQUIRED, 'Limit the run to one media ID.')
-            ->addOption('batch-size', null, InputOption::VALUE_REQUIRED, 'Number of contents or media IDs per batch.', '100')
+        $this->addOption(name: 'format', shortcut: null, mode: InputOption::VALUE_REQUIRED, description: 'Output format: text or json.', default: 'text')
+            ->addOption(name: 'apply', shortcut: null, mode: InputOption::VALUE_NONE, description: 'Apply changes; default is a read-only simulation.')
+            ->addOption(name: 'maintenance-confirmed', shortcut: null, mode: InputOption::VALUE_NONE, description: 'Confirm web writes, imports, workers and media purges are stopped for the entire run.')
+            ->addOption(name: 'media-id', shortcut: null, mode: InputOption::VALUE_REQUIRED, description: 'Limit the run to one media ID.')
+            ->addOption(name: 'batch-size', shortcut: null, mode: InputOption::VALUE_REQUIRED, description: 'Number of contents or media IDs per batch.', default: '100')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $started = hrtime(true);
-        $json = 'json' === $input->getOption('format');
+        $started = hrtime(as_number: true);
+        $json = 'json' === $input->getOption(name: 'format');
         $report = [
-            'mode' => $input->getOption('apply') ? 'apply' : 'simulation',
+            'mode' => $input->getOption(name: 'apply') ? 'apply' : 'simulation',
             'completed' => false,
             'checked_media_count' => 0,
             'eligible_media_ids' => [],
@@ -50,16 +50,16 @@ class SplitHistoricalPrivateMediaCommand extends Command
         $display = $json ? new NullOutput() : $output;
 
         try {
-            $code = $this->runAudit($input, $display, $report);
+            $code = $this->runAudit(input: $input, output: $display, report: $report);
         } catch (\Throwable $error) {
             $message = $error::class . ': audit interrupted; results are incomplete.';
             $report['errors'][] = ['media_id' => null, 'message' => $message];
-            (new SymfonyStyle($input, $display))->error($message);
+            (new SymfonyStyle(input: $input, output: $display))->error(message: $message);
             $code = self::FAILURE;
         }
-        $report['duration_seconds'] = round((hrtime(true) - $started) / 1e9, 3);
+        $report['duration_seconds'] = round(num: (hrtime(as_number: true) - $started) / 1e9, precision: 3);
         if ($json) {
-            $output->writeln(json_encode($report, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
+            $output->writeln(messages: json_encode(value: $report, flags: \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
         }
 
         return $code;
@@ -68,113 +68,113 @@ class SplitHistoricalPrivateMediaCommand extends Command
     /** @param array{mode: string, completed: bool, checked_media_count: int, eligible_media_ids: list<string>, converted_media_ids: list<string>, errors: list<array{media_id: ?string, message: string}>, duration_seconds: float} $report */
     private function runAudit(InputInterface $input, OutputInterface $output, array &$report): int
     {
-        $io = new SymfonyStyle($input, $output);
-        if (!\in_array($input->getOption('format'), ['text', 'json'], true)) {
-            $io->error('format must be text or json.');
+        $io = new SymfonyStyle(input: $input, output: $output);
+        if (!\in_array(needle: $input->getOption(name: 'format'), haystack: ['text', 'json'], strict: true)) {
+            $io->error(message: 'format must be text or json.');
 
             return self::INVALID;
         }
-        $apply = (bool) $input->getOption('apply');
-        if ($apply && !$input->getOption('maintenance-confirmed')) {
+        $apply = (bool) $input->getOption(name: 'apply');
+        if ($apply && !$input->getOption(name: 'maintenance-confirmed')) {
             $report['errors'][] = ['media_id' => null, 'message' => 'Stop all writes and media purges, then pass --maintenance-confirmed.'];
-            $io->error('Stop all writes and media purges, then pass --maintenance-confirmed.');
+            $io->error(message: 'Stop all writes and media purges, then pass --maintenance-confirmed.');
 
             return self::INVALID;
         }
-        $batchSize = filter_var($input->getOption('batch-size'), \FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 1000]]);
+        $batchSize = filter_var(value: $input->getOption(name: 'batch-size'), filter: \FILTER_VALIDATE_INT, options: ['options' => ['min_range' => 1, 'max_range' => 1000]]);
         if (false === $batchSize) {
             $report['errors'][] = ['media_id' => null, 'message' => 'batch-size must be between 1 and 1000.'];
-            $io->error('batch-size must be between 1 and 1000.');
+            $io->error(message: 'batch-size must be between 1 and 1000.');
 
             return self::INVALID;
         }
         $connection = $this->em->getConnection();
-        if ($apply && 1 !== (int) $connection->fetchOne("SELECT GET_LOCK('capco-historical-media-split', 0)")) {
+        if ($apply && 1 !== (int) $connection->fetchOne(query: "SELECT GET_LOCK('capco-historical-media-split', 0)")) {
             $report['errors'][] = ['media_id' => null, 'message' => 'Another historical conversion is running.'];
-            $io->error('Another historical conversion is running.');
+            $io->error(message: 'Another historical conversion is running.');
 
             return self::FAILURE;
         }
         $filters = $this->em->getFilters();
-        $filtered = $filters->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME);
+        $filtered = $filters->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME);
         if ($filtered) {
-            $filters->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+            $filters->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
         $last = '';
         $converted = $errors = 0;
         $results = [];
 
         try {
-            $io->section('Inventory of content references');
-            $progress = new ProgressBar($output);
-            $progress->setFormat(' %current% contents [%elapsed:6s%] %message%');
-            $progress->setMessage('Starting');
-            $progress->minSecondsBetweenRedraws(1);
+            $io->section(message: 'Inventory of content references');
+            $progress = new ProgressBar(output: $output);
+            $progress->setFormat(format: ' %current% contents [%elapsed:6s%] %message%');
+            $progress->setMessage(message: 'Starting');
+            $progress->minSecondsBetweenRedraws(seconds: 1);
             $progress->start();
-            $inventory = $this->documents->inventory($batchSize, static function (int $advance, string $class) use ($progress): void {
-                $progress->setMessage($class);
+            $inventory = $this->documents->inventory(batchSize: $batchSize, progress: static function (int $advance, string $class) use ($progress): void {
+                $progress->setMessage(message: $class);
                 if ($advance) {
                     $progress->advance();
                 }
-            }, $input->getOption('media-id'));
-            $progress->setMessage('Inventory complete');
+            }, mediaId: $input->getOption(name: 'media-id'));
+            $progress->setMessage(message: 'Inventory complete');
             $progress->finish();
-            $io->newLine(2);
-            $io->text(sprintf('Inventory complete: %d contents, %d referenced media.', $progress->getProgress(), \count($inventory)));
-            $io->section('Checking media');
-            $total = $input->getOption('media-id') ? 1 : $this->em->getRepository(Media::class)->count([]);
-            $io->progressStart($total);
+            $io->newLine(count: 2);
+            $io->text(message: sprintf('Inventory complete: %d contents, %d referenced media.', $progress->getProgress(), \count(value: $inventory)));
+            $io->section(message: 'Checking media');
+            $total = $input->getOption(name: 'media-id') ? 1 : $this->em->getRepository(Media::class)->count(criteria: []);
+            $io->progressStart(max: $total);
             do {
-                $query = $this->em->createQueryBuilder()->select('m.id')->from(Media::class, 'm')->where('m.id > :last')->setParameter('last', $last)->orderBy('m.id')->setMaxResults($batchSize);
-                if ($input->getOption('media-id')) {
-                    $query->andWhere('m.id = :id')->setParameter('id', $input->getOption('media-id'));
+                $query = $this->em->createQueryBuilder()->select(select: 'm.id')->from(from: Media::class, alias: 'm')->where(predicates: 'm.id > :last')->setParameter(key: 'last', value: $last)->orderBy(sort: 'm.id')->setMaxResults(maxResults: $batchSize);
+                if ($input->getOption(name: 'media-id')) {
+                    $query->andWhere('m.id = :id')->setParameter(key: 'id', value: $input->getOption(name: 'media-id'));
                 }
                 $rows = $query->getQuery()->getScalarResult();
                 foreach ($rows as $row) {
                     $last = $row['id'];
 
                     try {
-                        $media = $this->em->find(Media::class, $last);
+                        $media = $this->em->find(className: Media::class, id: $last);
                         $references = $inventory[$last] ?? [];
-                        $plan = $this->split->inspect($media, $references);
+                        $plan = $this->split->inspect(media: $media, references: $references);
                         if ($plan['public'] || $plan['classify']) {
                             $report['eligible_media_ids'][] = $last;
                             if ($apply) {
-                                $this->split->apply($media, $references);
+                                $this->split->apply(media: $media, references: $references);
                                 $report['converted_media_ids'][] = $last;
                             }
-                            $results[] = sprintf('%s: %d public reference(s), %d confidential reference(s), %s', $last, $plan['public'], \count($plan['private']), $plan['public'] && $plan['private'] ? 'private copy required' : 'no copy required');
+                            $results[] = sprintf('%s: %d public reference(s), %d confidential reference(s), %s', $last, $plan['public'], \count(value: $plan['private']), $plan['public'] && $plan['private'] ? 'private copy required' : 'no copy required');
                             ++$converted;
                         }
                     } catch (\Throwable $error) {
                         ++$errors;
                         $message = \RuntimeException::class === $error::class ? $error->getMessage() : $error::class . ': conversion failed; original remains private.';
                         $report['errors'][] = ['media_id' => $last, 'message' => $message];
-                        $io->error($last . ': ' . $message);
+                        $io->error(message: $last . ': ' . $message);
                     } finally {
                         ++$report['checked_media_count'];
                         $this->em->clear();
                         $io->progressAdvance();
                     }
                 }
-            } while (\count($rows) === $batchSize);
+            } while (\count(value: $rows) === $batchSize);
             $io->progressFinish();
         } finally {
             if ($filtered) {
-                $filters->enable(ContributionCompletionStatusFilter::FILTER_NAME);
+                $filters->enable(name: ContributionCompletionStatusFilter::FILTER_NAME);
             }
             if ($apply) {
-                $connection->executeQuery("SELECT RELEASE_LOCK('capco-historical-media-split')");
+                $connection->executeQuery(sql: "SELECT RELEASE_LOCK('capco-historical-media-split')");
             }
         }
         $report['completed'] = true;
-        $io->section($apply ? 'Converted media IDs' : 'Eligible media IDs');
+        $io->section(message: $apply ? 'Converted media IDs' : 'Eligible media IDs');
         if ($results) {
-            $io->listing($results);
+            $io->listing(elements: $results);
         } else {
-            $io->text('None.');
+            $io->text(message: 'None.');
         }
-        $io->text(sprintf('%s: %d media, %d errors.', $apply ? 'Applied' : 'Simulation', $converted, $errors));
+        $io->text(message: sprintf('%s: %d media, %d errors.', $apply ? 'Applied' : 'Simulation', $converted, $errors));
 
         return $errors ? self::FAILURE : self::SUCCESS;
     }

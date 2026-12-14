@@ -24,12 +24,12 @@ class EvaluationFormResolver implements QueryInterface
         if ($user instanceof User) {
             $proposalForm = $evaluationForm->getProposalForm();
             $isEvaluer = $this->proposalRepository->isViewerAnEvaluerOfAProposalOnForm(
-                $proposalForm,
-                $user
+                form: $proposalForm,
+                user: $user
             );
         }
         $viewerCanSeePrivateQuestion = $isEvaluer || ($user instanceof User && $user->isAdmin());
 
-        return $questions->filter(fn ($question) => !$question->isPrivate() || $viewerCanSeePrivateQuestion);
+        return $questions->filter(p: fn ($question) => !$question->isPrivate() || $viewerCanSeePrivateQuestion);
     }
 }

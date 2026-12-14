@@ -16,12 +16,12 @@ final class QuestionnaireAcknowledgeReplyUpdateMessage extends AbstractExternalM
     {
         return [
             'projectTitle' => self::escape(
-                $reply
+                string: $reply
                     ->getStep()
                     ->getProject()
                     ->getTitle()
             ),
-            'siteName' => self::escape($params['siteName']),
+            'siteName' => self::escape(string: $params['siteName']),
             'date' => $params['date'],
             'time' => $params['time'],
             'authorName' => $reply->getAuthor() ? $reply->getAuthor()->getUsername() : '',

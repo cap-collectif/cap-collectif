@@ -14,23 +14,23 @@ class Version20151027183518 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE proposal DROP vote_count_nok, DROP vote_count_mitige');
+        $this->addSql(sql: 'ALTER TABLE proposal DROP vote_count_nok, DROP vote_count_mitige');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE proposal ADD vote_count_nok INT NOT NULL, ADD vote_count_mitige INT NOT NULL'
+            sql: 'ALTER TABLE proposal ADD vote_count_nok INT NOT NULL, ADD vote_count_mitige INT NOT NULL'
         );
     }
 }

@@ -51,9 +51,9 @@ class ReplyReconcilierTest extends TestCase
         $this->questionnaireRepository = $this->createMock(QuestionnaireRepository::class);
 
         $this->replyReconcilier = new ReplyReconcilier(
-            $this->em,
-            $this->replyRepository,
-            $this->questionnaireRepository
+            em: $this->em,
+            replyRepository: $this->replyRepository,
+            questionnaireRepository: $this->questionnaireRepository
         );
 
         $this->participant = $this->createMock(Participant::class);
@@ -74,7 +74,7 @@ class ReplyReconcilierTest extends TestCase
         $emailRequirement = $this->createMock(Requirement::class);
         $emailRequirement->method('getType')->willReturn(Requirement::EMAIL_VERIFIED);
 
-        $requirements = new ArrayCollection([$emailRequirement]);
+        $requirements = new ArrayCollection(elements: [$emailRequirement]);
         $this->questionnaireStep->method('getRequirements')->willReturn($requirements);
 
         $participantEmail = $isSameEmail ? 'toto@capco.com' : 'zozo@capco.com';
@@ -90,7 +90,7 @@ class ReplyReconcilierTest extends TestCase
         $phoneRequirement = $this->createMock(Requirement::class);
         $phoneRequirement->method('getType')->willReturn(Requirement::PHONE_VERIFIED);
 
-        $requirements = new ArrayCollection([$phoneRequirement]);
+        $requirements = new ArrayCollection(elements: [$phoneRequirement]);
         $this->questionnaireStep->method('getRequirements')->willReturn($requirements);
 
         $participantPhone = $isSamePhone ? '+33601020304' : '+33699999999';
@@ -120,7 +120,7 @@ class ReplyReconcilierTest extends TestCase
 
         $this->questionnaireStep->expects($this->never())->method('getRequirements');
 
-        $this->replyReconcilier->reconcile($this->participant, $this->viewer);
+        $this->replyReconcilier->reconcile(participant: $this->participant, contributorTarget: $this->viewer);
     }
 
     public function testShouldNotReconcileWhenParticipantHasNotTheSameEmailAsViewer(): void
@@ -131,9 +131,9 @@ class ReplyReconcilierTest extends TestCase
 
         $this->questionnaireStep->method('isClosed')->willReturn(false);
 
-        $this->setUpRequirement(false);
+        $this->setUpRequirement(isSameEmail: false);
 
-        $this->replyReconcilier->reconcile($this->participant, $this->viewer);
+        $this->replyReconcilier->reconcile(participant: $this->participant, contributorTarget: $this->viewer);
 
         $this->replyRepository->expects($this->never())->method('findBy')->with(['
             questionnaire' => $this->questionnaire,
@@ -166,7 +166,7 @@ class ReplyReconcilierTest extends TestCase
 
         $this->questionnaire->method('isMultipleRepliesAllowed')->willReturn(false);
 
-        $this->replyReconcilier->reconcile($this->participant, $this->viewer);
+        $this->replyReconcilier->reconcile(participant: $this->participant, contributorTarget: $this->viewer);
 
         $reply->expects($this->never())->method('setContributor');
     }
@@ -203,7 +203,7 @@ class ReplyReconcilierTest extends TestCase
 
         $this->em->expects($this->once())->method('flush');
 
-        $this->replyReconcilier->reconcile($this->participant, $this->viewer);
+        $this->replyReconcilier->reconcile(participant: $this->participant, contributorTarget: $this->viewer);
     }
 
     public function testShouldReconcileWhenPhoneVerifiedRequirementMatches(): void
@@ -234,7 +234,7 @@ class ReplyReconcilierTest extends TestCase
         $reply->expects($this->once())->method('setContributor')->with($this->viewer);
         $this->em->expects($this->once())->method('flush');
 
-        $this->replyReconcilier->reconcile($this->participant, $this->viewer);
+        $this->replyReconcilier->reconcile(participant: $this->participant, contributorTarget: $this->viewer);
     }
 
     private function disableCompletionStatusFilter(): void

@@ -15,20 +15,20 @@ class UpdateDebateArgumentMutation extends AbstractDebateArgumentMutation implem
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $debateArgument = $this->getArgument($input, $viewer);
-            $this->checkUpdateRightsOnArgument($debateArgument);
-            $debateArgument->setBody(strip_tags((string) $input->offsetGet('body')));
+            $debateArgument = $this->getArgument(input: $input, viewer: $viewer);
+            $this->checkUpdateRightsOnArgument(argument: $debateArgument);
+            $debateArgument->setBody(body: strip_tags(string: (string) $input->offsetGet(offset: 'body')));
 
             $this->em->flush();
-            $this->indexer->index(DebateArgument::class, $debateArgument->getId());
+            $this->indexer->index(entityFQN: DebateArgument::class, identifier: $debateArgument->getId());
             $this->indexer->finishBulk();
         } catch (UserError $error) {
             return ['errorCode' => $error->getMessage()];
         }
 
-        return compact('debateArgument');
+        return compact(var_name: 'debateArgument');
     }
 }

@@ -23,30 +23,30 @@ class DuplicateProposalFormMutation extends AbstractProposalFormMutation
         private readonly TranslatorInterface $translator,
         AuthorizationCheckerInterface $authorizationChecker
     ) {
-        parent::__construct($entityManager, $globalIdResolver, $authorizationChecker);
+        parent::__construct(em: $entityManager, globalIdResolver: $globalIdResolver, authorizationChecker: $authorizationChecker);
     }
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $id = $input->offsetGet('id');
-            $proposalForm = $this->getProposalForm($id, $viewer);
+            $id = $input->offsetGet(offset: 'id');
+            $proposalForm = $this->getProposalForm(id: $id, viewer: $viewer);
 
-            $clone = $this->cloneProposalForm($proposalForm);
-            $this->resetTitle($proposalForm, $clone);
-            $this->setOwner($clone, $viewer);
+            $clone = $this->cloneProposalForm(model: $proposalForm);
+            $this->resetTitle(old: $proposalForm, clone: $clone);
+            $this->setOwner(clone: $clone, viewer: $viewer);
 
             $proposalFormEvaluationForm = $clone->getEvaluationForm() ?? null;
             $analysisConfigurationEvaluationForm = $clone->getAnalysisConfiguration() ? $clone->getAnalysisConfiguration()->getEvaluationForm() : null;
 
             if ($proposalFormEvaluationForm) {
-                $this->updateEvaluationForm($proposalFormEvaluationForm);
+                $this->updateEvaluationForm(evaluationForm: $proposalFormEvaluationForm);
             }
 
             if ($analysisConfigurationEvaluationForm) {
-                $this->updateEvaluationForm($analysisConfigurationEvaluationForm);
+                $this->updateEvaluationForm(evaluationForm: $analysisConfigurationEvaluationForm);
             }
 
             $this->em->persist($clone);
@@ -63,13 +63,13 @@ class DuplicateProposalFormMutation extends AbstractProposalFormMutation
      */
     private function resetTitle(ProposalForm $old, ProposalForm $clone): void
     {
-        $clone->setTitle($this->translator->trans('copy-of') . ' ' . $old->getTitle());
-        $clone->setSlug('copy-of' . $old->getSlug());
+        $clone->setTitle(title: $this->translator->trans(id: 'copy-of') . ' ' . $old->getTitle());
+        $clone->setSlug(slug: 'copy-of' . $old->getSlug());
     }
 
     private function setOwner(ProposalForm $clone, User $viewer): void
     {
-        $clone->setOwner($viewer);
+        $clone->setOwner(owner: $viewer);
     }
 
     private function cloneProposalForm(ProposalForm $model): ProposalForm
@@ -80,7 +80,7 @@ class DuplicateProposalFormMutation extends AbstractProposalFormMutation
 
     private function updateEvaluationForm(Questionnaire $evaluationForm): void
     {
-        $evaluationForm->setSlug('copy-of-' . $evaluationForm->getSlug());
-        $evaluationForm->setTitle($this->translator->trans('copy-of') . ' ' . $evaluationForm->getTitle());
+        $evaluationForm->setSlug(slug: 'copy-of-' . $evaluationForm->getSlug());
+        $evaluationForm->setTitle(title: $this->translator->trans(id: 'copy-of') . ' ' . $evaluationForm->getTitle());
     }
 }

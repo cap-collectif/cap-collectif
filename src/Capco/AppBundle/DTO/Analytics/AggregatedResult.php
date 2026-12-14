@@ -14,10 +14,10 @@ class AggregatedResult
         $isHistogram = isset($response['key_as_string']);
         $key = $isHistogram ? 'key_as_string' : 'key';
         if ($customAggregation) {
-            return new self($response[$key], $response[$customAggregation]['value']);
+            return new self(key: $response[$key], totalCount: $response[$customAggregation]['value']);
         }
 
-        return new self($response[$key], $response['doc_count']);
+        return new self(key: $response[$key], totalCount: $response['doc_count']);
     }
 
     public function getKey(): string

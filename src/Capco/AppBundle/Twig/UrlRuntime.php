@@ -33,14 +33,14 @@ class UrlRuntime implements RuntimeExtensionInterface
         }
 
         // We replace `pattern` by italic format (<i>pattern</i>)
-        return preg_replace('/(`(.*?)`)/', '<i>\2</i>', $string);
+        return preg_replace(pattern: '/(`(.*?)`)/', replacement: '<i>\2</i>', subject: $string);
     }
 
     public function getUsort(array $data, string $property = 'name'): array
     {
         usort(
-            $data,
-            static fn ($data1, $data2) => $data1->{$property} <=> $data2->{$property}
+            array: $data,
+            callback: static fn ($data1, $data2) => $data1->{$property} <=> $data2->{$property}
         );
 
         return $data;

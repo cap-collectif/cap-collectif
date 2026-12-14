@@ -19,9 +19,9 @@ class LocalizedEntityUpdateSubscriber implements EventSubscriber
         $entity = $args->getEntity();
         if ($entity instanceof TranslationInterface) {
             $translatable = $entity->getTranslatable();
-            if (method_exists($translatable, 'setUpdatedAt')) {
+            if (method_exists(object_or_class: $translatable, method: 'setUpdatedAt')) {
                 $translatable->setUpdatedAt(new \DateTime());
-                $args->getEntityManager()->persist($translatable);
+                $args->getEntityManager()->persist(entity: $translatable);
                 $args->getEntityManager()->flush();
             }
         }

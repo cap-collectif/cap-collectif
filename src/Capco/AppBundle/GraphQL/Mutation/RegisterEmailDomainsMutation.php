@@ -24,19 +24,19 @@ class RegisterEmailDomainsMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         if (!$viewer || !$viewer->isAdmin()) {
-            throw new AccessDeniedHttpException('Not authorized.');
+            throw new AccessDeniedHttpException(message: 'Not authorized.');
         }
         $data = $input->getArrayCopy();
 
         $registrationForm = $this->registrationFormRepository->findCurrent();
 
         $form = $this->formFactory->create(
-            AdminConfigureRegistrationType::class,
-            $registrationForm
+            type: AdminConfigureRegistrationType::class,
+            data: $registrationForm
         );
-        $form->submit($data, false);
+        $form->submit(submittedData: $data, clearMissing: false);
         $this->em->flush();
 
         return ['domains' => $registrationForm->getDomains()->toArray()];

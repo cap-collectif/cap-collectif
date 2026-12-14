@@ -30,16 +30,16 @@ class ProposalVotesDataLoader extends BatchDataLoader
         bool $enableCache
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -51,16 +51,22 @@ class ProposalVotesDataLoader extends BatchDataLoader
     public function all(array $keys)
     {
         if ($this->debug) {
+            $mappedKeys = [];
+
+            foreach ($keys as $index => $key) {
+                $mappedKeys[$index] = $this->serializeKey(key: $key);
+            }
+
             $this->logger->info(
-                __METHOD__
+                message: __METHOD__
                     . 'called for keys : '
                     . var_export(
-                        array_map(fn ($key) => $this->serializeKey($key), $keys),
-                        true
+                        value: $mappedKeys,
+                        return: true
                     )
             );
         }
-        $connections = $this->resolveBatch($keys);
+        $connections = $this->resolveBatch(keys: $keys);
 
         return $this->getPromiseAdapter()->createAll($connections);
     }
@@ -78,9 +84,9 @@ class ProposalVotesDataLoader extends BatchDataLoader
 
     private function resolveBatch(array $keys): array
     {
-        $paginatedResults = $this->voteSearch->searchProposalVotes($keys);
+        $paginatedResults = $this->voteSearch->searchProposalVotes(keys: $keys);
 
-        return $this->transformPaginatedResultstoConnections($paginatedResults, $keys);
+        return $this->transformPaginatedResultstoConnections(paginatedResults: $paginatedResults, keys: $keys);
     }
 
     private function transformPaginatedResultstoConnections(
@@ -91,15 +97,15 @@ class ProposalVotesDataLoader extends BatchDataLoader
         if (!empty($paginatedResults)) {
             $index = 0;
             foreach ($keys as $i => $key) {
-                $paginator = new ElasticsearchPaginator(static fn (?string $cursor, int $limit) => $paginatedResults[$index]);
-                $connections[$i] = $paginator->auto($key['args']);
+                $paginator = new ElasticsearchPaginator(fetcher: static fn (?string $cursor, int $limit) => $paginatedResults[$index]);
+                $connections[$i] = $paginator->auto(args: $key['args']);
                 if (isset($paginatedResults[$index], $paginatedResults[$index]->totalPointsCount)) {
                     $edges = $connections[$i]->getEdges();
                     $connections[$i] = new ExtraFieldsConnection(
-                        \is_array($edges) ? $edges : iterator_to_array($edges, false),
-                        $connections[$i]->getPageInfo()
+                        edges: \is_array(value: $edges) ? $edges : iterator_to_array(iterator: $edges, preserve_keys: false),
+                        pageInfo: $connections[$i]->getPageInfo()
                     );
-                    $connections[$i]->setTotalCount($paginatedResults[$index]->getTotalCount());
+                    $connections[$i]->setTotalCount(totalCount: $paginatedResults[$index]->getTotalCount());
                     $connections[$i]->{'totalPointsCount'}
                         = $paginatedResults[$index]->totalPointsCount;
                 }

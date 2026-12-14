@@ -31,24 +31,24 @@ class UpdateUserReplyMutation extends ReplyMutation implements MutationInterface
         private GlobalIdResolver $globalIdResolver,
         ValidatePhoneReusabilityMutation $validatePhoneReusabilityMutation
     ) {
-        parent::__construct($validatePhoneReusabilityMutation);
+        parent::__construct(validatePhoneReusabilityMutation: $validatePhoneReusabilityMutation);
     }
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $reply = $this->getReply($input->offsetGet('replyId'), $viewer);
+        $this->formatInput(input: $input);
+        $reply = $this->getReply(id: $input->offsetGet(offset: 'replyId'), viewer: $viewer);
         $wasDraft = $reply->isDraft();
 
         //        if (!$this->canReusePhone($reply, null, $viewer)) {
         //            return ['errorCode' => ValidatePhoneReusabilityMutation::PHONE_ALREADY_USED];
         //        }
 
-        $reply = $this->updateReply($reply, $input, $wasDraft);
+        $reply = $this->updateReply(reply: $reply, input: $input, wasDraft: $wasDraft);
         $this->em->flush();
 
-        if (self::shouldNotify($reply)) {
-            $this->notify($reply, $wasDraft);
+        if (self::shouldNotify(reply: $reply)) {
+            $this->notify(reply: $reply, wasDraft: $wasDraft);
         }
 
         return ['reply' => $reply];
@@ -57,9 +57,9 @@ class UpdateUserReplyMutation extends ReplyMutation implements MutationInterface
     private function notify(Reply $reply, bool $wasDraft): void
     {
         $this->publisher->publish(
-            'questionnaire.reply',
-            new Message(
-                json_encode([
+            messageType: 'questionnaire.reply',
+            message: new Message(
+                body: json_encode(value: [
                     'replyId' => $reply->getId(),
                     'state' => $wasDraft
                         ? QuestionnaireReplyNotifier::QUESTIONNAIRE_REPLY_CREATE_STATE
@@ -71,13 +71,13 @@ class UpdateUserReplyMutation extends ReplyMutation implements MutationInterface
 
     private function getReply(string $id, User $viewer): Reply
     {
-        $reply = $this->globalIdResolver->resolve($id, $viewer);
+        $reply = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
 
         if (!$reply instanceof Reply) {
-            throw new UserError('Reply not found.');
+            throw new UserError(message: 'Reply not found.');
         }
         if ($reply->getAuthor() !== $viewer) {
-            throw new UserError('You are not allowed to update this reply.');
+            throw new UserError(message: 'You are not allowed to update this reply.');
         }
 
         return $reply;
@@ -85,12 +85,12 @@ class UpdateUserReplyMutation extends ReplyMutation implements MutationInterface
 
     private function updateReply(Reply $reply, Argument $input, bool $wasDraft): Reply
     {
-        $form = $this->formFactory->create(ReplyType::class, $reply, [
+        $form = $this->formFactory->create(type: ReplyType::class, data: $reply, options: [
             'anonymousAllowed' => $reply->getQuestionnaire()->isAnonymousAllowed(),
         ]);
-        $form->submit($this->formatValuesForForm($input), false);
+        $form->submit(submittedData: $this->formatValuesForForm(argument: $input), clearMissing: false);
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
         if (
             $wasDraft
@@ -99,7 +99,7 @@ class UpdateUserReplyMutation extends ReplyMutation implements MutationInterface
                 ->getStep()
                 ->isOpen()
         ) {
-            DoctrineListener::setPublishedStatus($reply);
+            DoctrineListener::setPublishedStatus(entity: $reply);
         }
 
         return $reply;
@@ -109,7 +109,7 @@ class UpdateUserReplyMutation extends ReplyMutation implements MutationInterface
     {
         $values = $argument->getArrayCopy();
         unset($values['replyId']);
-        $values['responses'] = $this->responsesFormatter->format($values['responses']);
+        $values['responses'] = $this->responsesFormatter->format(responses: $values['responses']);
 
         return $values;
     }

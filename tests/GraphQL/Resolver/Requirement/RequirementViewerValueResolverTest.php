@@ -27,11 +27,11 @@ final class RequirementViewerValueResolverTest extends IdentityWebTestCase
     public function testTheViewerSeesTheirOwnProfileValue(string $type, string $setter, string $fragment, ?string $value, ?string $expected): void
     {
         $viewer = $this->account();
-        $viewer->{$setter}('DATE_OF_BIRTH' === $type && null !== $value ? new \DateTime($value) : $value);
+        $viewer->{$setter}('DATE_OF_BIRTH' === $type && null !== $value ? new \DateTime(datetime: $value) : $value);
         $this->em->flush();
-        $requirement = $this->requirement($type);
-        $this->login($viewer->getEmail());
-        $result = $this->graphql('query($id: ID!) { node(id: $id) { ... on ' . $fragment . ' } }', ['id' => GlobalId::toGlobalId('Requirement', $requirement->getId())]);
+        $requirement = $this->requirement(type: $type);
+        $this->login(email: $viewer->getEmail());
+        $result = $this->graphql(query: 'query($id: ID!) { node(id: $id) { ... on ' . $fragment . ' } }', variables: ['id' => GlobalId::toGlobalId(type: 'Requirement', id: $requirement->getId())]);
         self::assertArrayHasKey('profileValue', $result['node']);
         self::assertSame($expected, $result['node']['profileValue']);
     }
@@ -61,17 +61,17 @@ final class RequirementViewerValueResolverTest extends IdentityWebTestCase
     {
         $viewer = $this->account();
         $other = $this->account();
-        $requirement = $this->requirement('CHECKBOX');
-        $otherRequirement = $this->requirement('CHECKBOX');
-        $this->em->persist(new UserRequirement($other, $requirement, true));
-        $this->em->persist(new UserRequirement($viewer, $otherRequirement, true));
+        $requirement = $this->requirement(type: 'CHECKBOX');
+        $otherRequirement = $this->requirement(type: 'CHECKBOX');
+        $this->em->persist(new UserRequirement(user: $other, requirement: $requirement, value: true));
+        $this->em->persist(new UserRequirement(user: $viewer, requirement: $otherRequirement, value: true));
         if (null !== $value) {
-            $this->em->persist(new UserRequirement($viewer, $requirement, $value));
+            $this->em->persist(new UserRequirement(user: $viewer, requirement: $requirement, value: $value));
         }
         $this->em->flush();
-        $this->login($viewer->getEmail());
+        $this->login(email: $viewer->getEmail());
         $this->em->clear();
-        $result = $this->graphql('query($id: ID!) { node(id: $id) { ... on Requirement { viewerMeetsTheRequirement } } }', ['id' => GlobalId::toGlobalId('Requirement', $requirement->getId())]);
+        $result = $this->graphql(query: 'query($id: ID!) { node(id: $id) { ... on Requirement { viewerMeetsTheRequirement } } }', variables: ['id' => GlobalId::toGlobalId(type: 'Requirement', id: $requirement->getId())]);
         self::assertSame($expected, $result['node']['viewerMeetsTheRequirement']);
     }
 
@@ -87,11 +87,11 @@ final class RequirementViewerValueResolverTest extends IdentityWebTestCase
 
     public function testTheParticipantBirthDateIsNullWithoutAToken(): void
     {
-        $requirement = $this->requirement('DATE_OF_BIRTH');
-        $this->login($this->account()->getEmail());
+        $requirement = $this->requirement(type: 'DATE_OF_BIRTH');
+        $this->login(email: $this->account()->getEmail());
 
-        $result = $this->graphql('query($id: ID!) { node(id: $id) { ... on DateOfBirthRequirement { participantDateOfBirth } } }', [
-            'id' => GlobalId::toGlobalId('Requirement', $requirement->getId()),
+        $result = $this->graphql(query: 'query($id: ID!) { node(id: $id) { ... on DateOfBirthRequirement { participantDateOfBirth } } }', variables: [
+            'id' => GlobalId::toGlobalId(type: 'Requirement', id: $requirement->getId()),
         ]);
 
         self::assertSame(['participantDateOfBirth' => null], $result['node']);
@@ -100,24 +100,24 @@ final class RequirementViewerValueResolverTest extends IdentityWebTestCase
     public function testAcknowledgementsAreIsolatedForEachIdentityAndRequirement(): void
     {
         $viewer = $this->account();
-        $token = bin2hex(random_bytes(16));
-        $participant = (new Participant())->setToken($token);
-        $first = $this->requirement('CHECKBOX')->setOptional(true);
-        $second = $this->requirement('CHECKBOX')->setOptional(true);
+        $token = bin2hex(string: random_bytes(length: 16));
+        $participant = (new Participant())->setToken(token: $token);
+        $first = $this->requirement(type: 'CHECKBOX')->setOptional(optional: true);
+        $second = $this->requirement(type: 'CHECKBOX')->setOptional(optional: true);
         $this->em->persist($participant);
-        $this->em->persist(new UserRequirement($viewer, $first, false));
-        $this->em->persist(new ParticipantRequirement($participant, $second, false));
+        $this->em->persist(new UserRequirement(user: $viewer, requirement: $first, value: false));
+        $this->em->persist(new ParticipantRequirement(participant: $participant, requirement: $second, value: false));
         $this->em->flush();
-        $this->login($viewer->getEmail());
+        $this->login(email: $viewer->getEmail());
 
-        $result = $this->graphql(<<<'GRAPHQL'
+        $result = $this->graphql(query: <<<'GRAPHQL'
             query ($first: ID!, $second: ID!, $token: String!) {
               first: node(id: $first) { ... on Requirement { viewerHasAnswered participantHasAnswered(token: $token) } }
               second: node(id: $second) { ... on Requirement { viewerHasAnswered participantHasAnswered(token: $token) } }
             }
-            GRAPHQL, [
-            'first' => GlobalId::toGlobalId('Requirement', $first->getId()),
-            'second' => GlobalId::toGlobalId('Requirement', $second->getId()),
+            GRAPHQL, variables: [
+            'first' => GlobalId::toGlobalId(type: 'Requirement', id: $first->getId()),
+            'second' => GlobalId::toGlobalId(type: 'Requirement', id: $second->getId()),
             'token' => $token,
         ]);
 
@@ -127,9 +127,9 @@ final class RequirementViewerValueResolverTest extends IdentityWebTestCase
 
     private function requirement(string $type): Requirement
     {
-        $step = $this->em->getRepository(CollectStep::class)->findOneBy([]);
+        $step = $this->em->getRepository(CollectStep::class)->findOneBy(criteria: []);
         self::assertNotNull($step);
-        $requirement = (new Requirement())->setStep($step)->setType($type)->setPosition(100);
+        $requirement = (new Requirement())->setStep(step: $step)->setType(type: $type)->setPosition(position: 100);
         $this->em->persist($requirement);
         $this->em->flush();
 

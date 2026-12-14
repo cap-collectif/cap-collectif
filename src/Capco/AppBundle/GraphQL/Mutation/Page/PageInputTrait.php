@@ -22,7 +22,7 @@ trait PageInputTrait
     {
         $defaultLocaleTranslation = null;
         foreach ($translations as $translation) {
-            if ('' === trim((string) ($translation['title'] ?? ''))) {
+            if ('' === trim(string: (string) ($translation['title'] ?? ''))) {
                 return PageErrorCode::TITLE_REQUIRED;
             }
             if (($translation['locale'] ?? null) === $defaultLocale) {
@@ -34,7 +34,7 @@ trait PageInputTrait
             return PageErrorCode::TITLE_REQUIRED;
         }
 
-        if (self::isBodyEmpty($defaultLocaleTranslation['body'] ?? null)) {
+        if (self::isBodyEmpty(body: $defaultLocaleTranslation['body'] ?? null)) {
             return PageErrorCode::BODY_REQUIRED;
         }
 
@@ -47,12 +47,12 @@ trait PageInputTrait
     private function applyTranslations(Page $page, iterable $translations): void
     {
         foreach ($translations as $translationInput) {
-            $translation = $page->translate((string) $translationInput['locale'], false);
-            $translation->setTitle(trim((string) $translationInput['title']));
+            $translation = $page->translate(locale: (string) $translationInput['locale'], fallbackToDefault: false);
+            $translation->setTitle(trim(string: (string) $translationInput['title']));
             // The "body" column is NOT NULL with no default, so an empty content must be stored as ''.
             $translation->setBody($translationInput['body'] ?? '');
             // Sonata stripped the tags of the meta description, which is rendered as plain text.
-            $metaDescription = trim(strip_tags((string) ($translationInput['metaDescription'] ?? '')));
+            $metaDescription = trim(string: strip_tags(string: (string) ($translationInput['metaDescription'] ?? '')));
             $translation->setMetaDescription('' === $metaDescription ? null : $metaDescription);
         }
         $page->mergeNewTranslations();
@@ -62,24 +62,24 @@ trait PageInputTrait
     // through GlobalIdResolver::resolve(), which cannot look up a raw media id and would silently drop it.
     private function applyCoverAndCustomCode(Page $page, Argument $input, MediaRepository $mediaRepository): void
     {
-        if ($input->offsetExists('cover')) {
-            $coverId = $input->offsetGet('cover');
-            $cover = $coverId ? $mediaRepository->find(GlobalIdResolver::getDecodedId((string) $coverId, true)) : null;
+        if ($input->offsetExists(offset: 'cover')) {
+            $coverId = $input->offsetGet(offset: 'cover');
+            $cover = $coverId ? $mediaRepository->find(id: GlobalIdResolver::getDecodedId(uuidOrGlobalId: (string) $coverId, returnId: true)) : null;
             if ($coverId && !$cover instanceof Media) {
-                throw new UserError(sprintf('Unknown media with id: %s', $coverId));
+                throw new UserError(message: sprintf('Unknown media with id: %s', $coverId));
             }
-            $page->setCover($cover);
+            $page->setCover(cover: $cover);
         }
 
-        if ($input->offsetExists('customCode')) {
-            $customCode = $input->offsetGet('customCode');
-            $page->setCustomCode(null === $customCode || '' === trim((string) $customCode) ? null : (string) $customCode);
+        if ($input->offsetExists(offset: 'customCode')) {
+            $customCode = $input->offsetGet(offset: 'customCode');
+            $page->setCustomCode(customCode: null === $customCode || '' === trim(string: (string) $customCode) ? null : (string) $customCode);
         }
     }
 
     private static function isBodyEmpty(?string $body): bool
     {
         // Media-only contents are not empty even though they have no text.
-        return '' === trim(html_entity_decode(strip_tags((string) $body, '<img><iframe><video><audio>')), " \t\n\r\0\x0B\u{00A0}");
+        return '' === trim(string: html_entity_decode(string: strip_tags(string: (string) $body, allowed_tags: '<img><iframe><video><audio>')), characters: " \t\n\r\0\x0B\u{00A0}");
     }
 }

@@ -33,24 +33,24 @@ class UpdateUserMutation implements MutationInterface
      */
     public function __invoke(Argument $input, User $viewer, bool $shieldAuthorizationControls): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
 
-        $user = $this->getUser($arguments);
-        $this->checkShieldRoleChange($user, $arguments, $shieldAuthorizationControls);
-        $this->handlePhone($arguments, $user);
-        $this->handleUserType($arguments);
+        $user = $this->getUser(arguments: $arguments);
+        $this->checkShieldRoleChange(user: $user, input: $arguments, controlsEnabled: $shieldAuthorizationControls);
+        $this->handlePhone(arguments: $arguments, user: $user);
+        $this->handleUserType(arguments: $arguments);
 
-        $form = $this->formFactory->create(UserDataFormType::class, $user, [
+        $form = $this->formFactory->create(type: UserDataFormType::class, data: $user, options: [
             'csrf_protection' => false,
         ]);
 
-        $form->submit($arguments, false);
+        $form->submit(submittedData: $arguments, clearMissing: false);
 
-        $validationErrors = $this->getFormValidationErrors($form);
+        $validationErrors = $this->getFormValidationErrors(form: $form);
 
         if (!empty($validationErrors)) {
-            return ['user' => null, 'validationErrors' => json_encode($validationErrors)];
+            return ['user' => null, 'validationErrors' => json_encode(value: $validationErrors)];
         }
 
         $this->em->flush();
@@ -64,10 +64,10 @@ class UpdateUserMutation implements MutationInterface
     private function getUser(array &$arguments): User
     {
         $userId = $arguments['userId'];
-        $user = $this->globalIdResolver->resolve($userId);
+        $user = $this->globalIdResolver->resolve(uuidOrGlobalId: $userId);
 
         if (!$user instanceof User) {
-            throw new UserError('User not found.');
+            throw new UserError(message: 'User not found.');
         }
 
         unset($arguments['userId']);
@@ -94,9 +94,9 @@ class UpdateUserMutation implements MutationInterface
     private function handleUserType(array &$arguments): void
     {
         $userType = $arguments['user_type'] ?? null;
-        $toggleEnabled = $this->toggleManager->isActive(Manager::user_type);
+        $toggleEnabled = $this->toggleManager->isActive(name: Manager::user_type);
         if ($userType && !$toggleEnabled) {
-            throw new UserError('user_type feature is not enabled.');
+            throw new UserError(message: 'user_type feature is not enabled.');
         }
     }
 }

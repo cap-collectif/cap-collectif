@@ -35,7 +35,7 @@ class NodeTypeResolverSpec extends ObjectBehavior
         ContributorTypeResolver $contributorTypeResolver,
         ActionLogger $actionLogger
     ) {
-        $actionLogger->logGraphQLMutation(Argument::any(), Argument::any(), Argument::any(), Argument::any(), Argument::any())->willReturn(true);
+        $actionLogger->logGraphQLMutation(user: Argument::any(), actionType: Argument::any(), description: Argument::any(), entityType: Argument::any(), entityId: Argument::any())->willReturn(true);
 
         $this->beConstructedWith(
             $typeResolver,
@@ -62,7 +62,7 @@ class NodeTypeResolverSpec extends ObjectBehavior
     ): void {
         $typeResolver->getCurrentSchemaName()->willReturn('internal');
         $typeResolver
-            ->resolve('InternalDebate')
+            ->resolve(alias: 'InternalDebate')
             ->shouldBeCalled()
             ->willReturn($type)
         ;
@@ -77,7 +77,7 @@ class NodeTypeResolverSpec extends ObjectBehavior
     ): void {
         $typeResolver->getCurrentSchemaName()->willReturn('internal');
         $typeResolver
-            ->resolve('InternalDebateStep')
+            ->resolve(alias: 'InternalDebateStep')
             ->shouldBeCalled()
             ->willReturn($type)
         ;
@@ -92,7 +92,7 @@ class NodeTypeResolverSpec extends ObjectBehavior
     ): void {
         $typeResolver->getCurrentSchemaName()->willReturn('internal');
         $typeResolver
-            ->resolve('InternalDebateOpinion')
+            ->resolve(alias: 'InternalDebateOpinion')
             ->shouldBeCalled()
             ->willReturn($type)
         ;
@@ -107,7 +107,7 @@ class NodeTypeResolverSpec extends ObjectBehavior
     ): void {
         $typeResolver->getCurrentSchemaName()->willReturn('internal');
         $typeResolver
-            ->resolve('InternalDebateArgument')
+            ->resolve(alias: 'InternalDebateArgument')
             ->shouldBeCalled()
             ->willReturn($type)
         ;
@@ -122,7 +122,7 @@ class NodeTypeResolverSpec extends ObjectBehavior
     ): void {
         $typeResolver->getCurrentSchemaName()->willReturn('internal');
         $typeResolver
-            ->resolve('InternalDebateArticle')
+            ->resolve(alias: 'InternalDebateArticle')
             ->shouldBeCalled()
             ->willReturn($type)
         ;
@@ -138,7 +138,7 @@ class NodeTypeResolverSpec extends ObjectBehavior
     ): void {
         $typeResolver->getCurrentSchemaName()->willReturn('internal');
         $responseTypeResolver
-            ->__invoke($response)
+            ->__invoke(response: $response)
             ->shouldBeCalled()
             ->willReturn($type)
         ;

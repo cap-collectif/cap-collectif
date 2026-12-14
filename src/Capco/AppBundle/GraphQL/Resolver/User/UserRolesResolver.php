@@ -12,7 +12,7 @@ class UserRolesResolver implements QueryInterface
 
     public function __invoke(User $user, $viewer): array
     {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
         if ($user === $viewer || $viewer->isAdmin()) {
             return $user->getRoles();
         }

@@ -10,7 +10,7 @@ class RequestLocaleResolver extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('request_locale', [RequestLocaleRuntime::class, 'getRequestLocale']),
+            new TwigFunction(name: 'request_locale', callable: [RequestLocaleRuntime::class, 'getRequestLocale']),
         ];
     }
 }

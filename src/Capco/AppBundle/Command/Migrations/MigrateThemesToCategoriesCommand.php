@@ -26,50 +26,50 @@ class MigrateThemesToCategoriesCommand extends Command
 
     protected function configure()
     {
-        $this->setName('capco:migrate:theme-to-categories')
-            ->setDescription('Transform all themes in category for a specified collect step.')
+        $this->setName(name: 'capco:migrate:theme-to-categories')
+            ->setDescription(description: 'Transform all themes in category for a specified collect step.')
             ->addArgument(
-                'step',
-                InputArgument::REQUIRED,
-                'Please provide the slug of the collect step you want to migrate'
+                name: 'step',
+                mode: InputArgument::REQUIRED,
+                description: 'Please provide the slug of the collect step you want to migrate'
             )
             ->addOption(
-                'force',
-                false,
-                InputOption::VALUE_NONE,
-                'set this option to force the migration'
+                name: 'force',
+                shortcut: false,
+                mode: InputOption::VALUE_NONE,
+                description: 'set this option to force the migration'
             )
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        if (!$input->getOption('force')) {
+        if (!$input->getOption(name: 'force')) {
             $output->writeln(
-                'This command will permanently alter some data in your project, if you\'re sure you want to execute this migration, go ahead and add --force'
+                messages: 'This command will permanently alter some data in your project, if you\'re sure you want to execute this migration, go ahead and add --force'
             );
-            $output->writeln('Please set the --force option to run this command');
+            $output->writeln(messages: 'Please set the --force option to run this command');
 
             return 1;
         }
 
-        return $this->migrate($input, $output);
+        return $this->migrate(input: $input, output: $output);
     }
 
     private function migrate(InputInterface $input, OutputInterface $output)
     {
-        $collectStepSlug = $input->getArgument('step');
+        $collectStepSlug = $input->getArgument(name: 'step');
 
-        $collectStep = $this->collectStepRepository->findOneBy([
+        $collectStep = $this->collectStepRepository->findOneBy(criteria: [
             'slug' => $collectStepSlug,
         ]);
         if (!$collectStep || !($form = $collectStep->getProposalForm())) {
             $output->writeln(
-                '<error>Unknown collect step'
+                messages: '<error>Unknown collect step'
                     . $collectStepSlug
                     . '. Please provide an existing collect step slug that is linked to a proposal form.</error>'
             );
-            $output->writeln('<error>Cancelled. No migration executed.</error>');
+            $output->writeln(messages: '<error>Cancelled. No migration executed.</error>');
 
             return 1;
         }
@@ -79,14 +79,14 @@ class MigrateThemesToCategoriesCommand extends Command
         $themes = $this->themeRepository->findAll();
 
         foreach ($themes as $theme) {
-            $proposals = $this->proposalRepository->findBy([
+            $proposals = $this->proposalRepository->findBy(criteria: [
                 'proposalForm' => $form,
                 'theme' => $theme,
             ]);
-            if (\count($proposals) > 0) {
+            if (\count(value: $proposals) > 0) {
                 $category = new ProposalCategory();
-                $category->setName($theme->translate()->getTitle());
-                $category->setForm($form);
+                $category->setName(name: $theme->translate()->getTitle());
+                $category->setForm(form: $form);
                 $this->entityManager->persist($category);
                 foreach ($proposals as $proposal) {
                     $proposal->setTheme(null);
@@ -102,7 +102,7 @@ class MigrateThemesToCategoriesCommand extends Command
         $form->setCategoryMandatory(true);
         $this->entityManager->flush();
 
-        $output->writeln('Migration executed, ' . $count . ' categories created.');
+        $output->writeln(messages: 'Migration executed, ' . $count . ' categories created.');
 
         return 0;
     }

@@ -25,10 +25,10 @@ class CreateIndexCommand extends Command
 
     protected function configure(): void
     {
-        $this->setName('capco:es:create')
-            ->setDescription('Create the Elasticsearch Indexes.')
+        $this->setName(name: 'capco:es:create')
+            ->setDescription(description: 'Create the Elasticsearch Indexes.')
             ->setDefinition(
-                new InputDefinition([new InputOption('populate', 'p', InputOption::VALUE_NONE)])
+                definition: new InputDefinition(definition: [new InputOption(name: 'populate', shortcut: 'p', mode: InputOption::VALUE_NONE)])
             )
         ;
     }
@@ -57,39 +57,39 @@ class CreateIndexCommand extends Command
             ],
         ]);
         if ($newPipeline->getError()) {
-            $output->writeln(['An error occurred when creating pipeline.']);
+            $output->writeln(messages: ['An error occurred when creating pipeline.']);
         } else {
-            $output->writeln(['Pipeline <info>geoip</info> has been added.']);
+            $output->writeln(messages: ['Pipeline <info>geoip</info> has been added.']);
         }
         $this->indexManager->slowDownRefresh($newIndex);
 
-        $output->writeln([sprintf('Index <info>%s</info> created.', $newIndex->getName())]);
+        $output->writeln(messages: [sprintf('Index <info>%s</info> created.', $newIndex->getName())]);
 
         $this->indexManager->speedUpRefresh($newIndex);
 
-        if (true === $input->getOption('populate')) {
-            $output->writeln('<info>Populating new index...</info>');
+        if (true === $input->getOption(name: 'populate')) {
+            $output->writeln(messages: '<info>Populating new index...</info>');
 
             try {
                 $this->indexer->setIndex($newIndex);
                 $this->indexer->indexAll($output, true);
                 $this->indexer->finishBulk(true);
             } catch (\RuntimeException $e) {
-                $output->writeln('<error>' . $e->getMessage() . '</error>');
+                $output->writeln(messages: '<error>' . $e->getMessage() . '</error>');
 
                 return 1;
             }
 
-            $output->writeln('<info>All the documents are LIVE!</info>');
+            $output->writeln(messages: '<info>All the documents are LIVE!</info>');
         }
 
-        $markAsLiveCommand = $this->getApplication()->find('capco:es:set-live-index');
+        $markAsLiveCommand = $this->getApplication()->find(name: 'capco:es:set-live-index');
         $markAsLiveCommand->run(
-            new ArrayInput([
+            input: new ArrayInput(parameters: [
                 'index' => $newIndex->getName(),
                 '--isJustCreated' => true,
             ]),
-            $output,
+            output: $output,
         );
 
         return 0;

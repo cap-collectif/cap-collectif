@@ -51,52 +51,52 @@ class RemoveProposalSmsVoteMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $proposalId = $input->offsetGet('proposalId');
-        $stepId = $input->offsetGet('stepId');
-        $token = $input->offsetGet('token');
+        $this->formatInput(input: $input);
+        $proposalId = $input->offsetGet(offset: 'proposalId');
+        $stepId = $input->offsetGet(offset: 'stepId');
+        $token = $input->offsetGet(offset: 'token');
 
-        $proposal = $this->globalIdResolver->resolve($proposalId);
-        $step = $this->globalIdResolver->resolve($stepId);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId);
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($token);
+            $participant = $this->participantHelper->getParticipantByToken(token: $token);
         } catch (ParticipantNotFoundException) {
             return ['errorCode' => self::PARTICIPANT_NOT_FOUND];
         }
 
         if (!$proposal) {
-            throw new UserError('Unknown proposal with id: ' . $proposalId);
+            throw new UserError(message: 'Unknown proposal with id: ' . $proposalId);
         }
         if (!$step) {
-            throw new UserError('Unknown step with id: ' . $stepId);
+            throw new UserError(message: 'Unknown step with id: ' . $stepId);
         }
 
         if ($step instanceof CollectStep) {
-            $currentVote = $this->proposalCollectVoteRepository->findOneBy([
+            $currentVote = $this->proposalCollectVoteRepository->findOneBy(criteria: [
                 'participant' => $participant,
                 'proposal' => $proposal,
                 'collectStep' => $step,
             ]);
         } elseif ($step instanceof SelectionStep) {
-            $currentVote = $this->proposalSelectionVoteRepository->findOneBy([
+            $currentVote = $this->proposalSelectionVoteRepository->findOneBy(criteria: [
                 'participant' => $participant,
                 'proposal' => $proposal,
                 'selectionStep' => $step,
             ]);
         } else {
-            throw new UserError('Wrong step with id: ' . $stepId);
+            throw new UserError(message: 'Wrong step with id: ' . $stepId);
         }
 
         if (!$currentVote instanceof AbstractVote) {
-            throw new UserError('You have not voted for this proposal in this step.');
+            throw new UserError(message: 'You have not voted for this proposal in this step.');
         }
 
         if (!$step->isOpen()) {
-            throw new UserError('This step is no longer contributable.');
+            throw new UserError(message: 'This step is no longer contributable.');
         }
 
-        return $this->removeVote($currentVote, $step, $participant);
+        return $this->removeVote(currentVote: $currentVote, step: $step, participant: $participant);
     }
 
     /** @return array{proposal: Proposal, previousVoteId: int|string, step: CollectStep|SelectionStep, participant: Participant} */
@@ -106,36 +106,36 @@ class RemoveProposalSmsVoteMutation implements MutationInterface
         Participant $participant,
         bool $updateSearchIndex = true,
     ): array {
-        $this->removePendingVotes($step, $participant);
+        $this->removePendingVotes(step: $step, participant: $participant);
 
         $this->proposalVoteAccountHandler->checkIfParticipantVotesAreStillAccounted(
-            $step,
-            $currentVote,
-            $participant,
-            false,
-            $updateSearchIndex,
+            step: $step,
+            vote: $currentVote,
+            participant: $participant,
+            isAddingVote: false,
+            updateSearchIndex: $updateSearchIndex,
         );
 
         $previousVoteId = $currentVote->getId();
         $wasAccounted = $currentVote->getIsAccounted();
 
         $proposal = $currentVote->getProposal();
-        \assert($proposal instanceof Proposal);
+        \assert(assertion: $proposal instanceof Proposal);
         if ($updateSearchIndex) {
-            $this->indexer->remove(ClassUtils::getClass($currentVote), $previousVoteId);
+            $this->indexer->remove(entityFQN: ClassUtils::getClass(object: $currentVote), identifier: $previousVoteId);
         }
         $this->em->remove($currentVote);
         $this->em->flush();
         if ($updateSearchIndex) {
-            $this->indexer->index(ClassUtils::getClass($proposal), $proposal->getId());
+            $this->indexer->index(entityFQN: ClassUtils::getClass(object: $proposal), identifier: $proposal->getId());
             $this->indexer->finishBulk();
         }
 
-        $this->proposalVotesDataLoader->invalidate($proposal);
-        $this->proposalViewerVoteDataLoader->invalidate($proposal);
-        $this->proposalViewerHasVoteDataLoader->invalidate($proposal);
+        $this->proposalVotesDataLoader->invalidate(proposal: $proposal);
+        $this->proposalViewerVoteDataLoader->invalidate(proposal: $proposal);
+        $this->proposalViewerHasVoteDataLoader->invalidate(proposal: $proposal);
 
-        $hasAlreadyParticipatedInThisProject = $this->participantRepository->findWithContributionsByProjectAndParticipant($step->getProject(), $participant);
+        $hasAlreadyParticipatedInThisProject = $this->participantRepository->findWithContributionsByProjectAndParticipant(project: $step->getProject(), participant: $participant);
         $this->participantsTotalCountCacheHandler->decrementTotalCount(
             project: $step->getProject(),
             conditionCallBack: fn ($cachedItem) => $cachedItem->isHit() && !$hasAlreadyParticipatedInThisProject && $wasAccounted
@@ -162,19 +162,19 @@ class RemoveProposalSmsVoteMutation implements MutationInterface
             return;
         }
 
-        if ($this->em->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-            $this->em->getFilters()->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+        if ($this->em->getFilters()->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)) {
+            $this->em->getFilters()->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
 
         if ($step instanceof SelectionStep) {
-            $votes = $this->proposalSelectionVoteRepository->getVotesByStepAndContributor($step, $participant, false);
+            $votes = $this->proposalSelectionVoteRepository->getVotesByStepAndContributor(step: $step, contributor: $participant, published: false);
         } else {
-            $votes = $this->proposalCollectVoteRepository->getVotesByStepAndContributor($step, $participant, false);
+            $votes = $this->proposalCollectVoteRepository->getVotesByStepAndContributor(step: $step, contributor: $participant, published: false);
         }
 
-        $this->em->getFilters()->enable(ContributionCompletionStatusFilter::FILTER_NAME);
+        $this->em->getFilters()->enable(name: ContributionCompletionStatusFilter::FILTER_NAME);
 
-        if ($step->getVotesMin() === \count($votes)) {
+        if ($step->getVotesMin() === \count(value: $votes)) {
             foreach ($votes as $vote) {
                 if (ContributionCompletionStatus::MISSING_REQUIREMENTS === $vote->getCompletionStatus()) {
                     $this->em->remove($vote);

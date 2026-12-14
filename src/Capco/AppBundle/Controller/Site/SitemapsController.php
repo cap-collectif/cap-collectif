@@ -23,7 +23,7 @@ class SitemapsController extends Controller
      */
     public function htmlSitemapAction(): Response
     {
-        return new Response('', Response::HTTP_I_AM_A_TEAPOT);
+        return new Response(content: '', status: Response::HTTP_I_AM_A_TEAPOT);
     }
 
     /**
@@ -33,7 +33,7 @@ class SitemapsController extends Controller
      */
     public function sitemapAction(): array
     {
-        $toggleManager = $this->get(Manager::class);
+        $toggleManager = $this->get(id: Manager::class);
 
         if ($toggleManager->isActive('shield_mode')) {
             throw $this->createAccessDeniedException();
@@ -41,14 +41,14 @@ class SitemapsController extends Controller
 
         $em = $this->getDoctrine()->getManager();
         $urls = [];
-        $hostname = $this->get('request_stack')
+        $hostname = $this->get(id: 'request_stack')
             ->getCurrentRequest()
             ->getHost()
         ;
 
         // Homepage
         $urls[] = [
-            'loc' => $this->get('router')->generate(
+            'loc' => $this->get(id: 'router')->generate(
                 'app_homepage',
                 [],
                 RouterInterface::ABSOLUTE_URL
@@ -59,7 +59,7 @@ class SitemapsController extends Controller
 
         // Contact
         $urls[] = [
-            'loc' => $this->get('router')->generate(
+            'loc' => $this->get(id: 'router')->generate(
                 'app_contact',
                 [],
                 RouterInterface::ABSOLUTE_URL
@@ -70,11 +70,11 @@ class SitemapsController extends Controller
 
         // Pages
         foreach (
-            $em->getRepository('CapcoAppBundle:Page')->findBy(['isEnabled' => true]) as $page
+            $em->getRepository('CapcoAppBundle:Page')->findBy(criteria: ['isEnabled' => true]) as $page
         ) {
             foreach ($page->getTranslations() as $translation) {
                 $urls[] = [
-                    'loc' => $this->get('router')->generate(
+                    'loc' => $this->get(id: 'router')->generate(
                         'app_page_show',
                         [
                             'slug' => $translation->getSlug(),
@@ -91,7 +91,7 @@ class SitemapsController extends Controller
         // Themes
         if ($toggleManager->isActive('themes')) {
             $urls[] = [
-                'loc' => $this->get('router')->generate(
+                'loc' => $this->get(id: 'router')->generate(
                     'app_theme',
                     [],
                     RouterInterface::ABSOLUTE_URL
@@ -99,9 +99,9 @@ class SitemapsController extends Controller
                 'changefreq' => 'weekly',
                 'priority' => '0.5',
             ];
-            foreach ($this->get(ThemeRepository::class)->findBy(['isEnabled' => true]) as $theme) {
+            foreach ($this->get(id: ThemeRepository::class)->findBy(['isEnabled' => true]) as $theme) {
                 $urls[] = [
-                    'loc' => $this->get('router')->generate(
+                    'loc' => $this->get(id: 'router')->generate(
                         'app_theme_show',
                         [
                             'slug' => $theme->translate()->getSlug(),
@@ -118,7 +118,7 @@ class SitemapsController extends Controller
         // Blog
         if ($toggleManager->isActive('blog')) {
             $urls[] = [
-                'loc' => $this->get('router')->generate(
+                'loc' => $this->get(id: 'router')->generate(
                     'app_blog',
                     [],
                     RouterInterface::ABSOLUTE_URL
@@ -126,9 +126,9 @@ class SitemapsController extends Controller
                 'changefreq' => 'daily',
                 'priority' => '1.0',
             ];
-            foreach ($this->get(PostRepository::class)->findBy(['isPublished' => true]) as $post) {
+            foreach ($this->get(id: PostRepository::class)->findBy(['isPublished' => true]) as $post) {
                 $urls[] = [
-                    'loc' => $this->get('router')->generate(
+                    'loc' => $this->get(id: 'router')->generate(
                         'app_blog_show',
                         [
                             'slug' => $post->getSlug(),
@@ -145,7 +145,7 @@ class SitemapsController extends Controller
         // Events
         if ($toggleManager->isActive('calendar')) {
             $urls[] = [
-                'loc' => $this->get('router')->generate(
+                'loc' => $this->get(id: 'router')->generate(
                     'app_event',
                     [],
                     RouterInterface::ABSOLUTE_URL
@@ -155,10 +155,10 @@ class SitemapsController extends Controller
             ];
 
             /** @var Event $event */
-            foreach ($this->get(EventRepository::class)->findBy(['enabled' => true]) as $event) {
+            foreach ($this->get(id: EventRepository::class)->findBy(['enabled' => true]) as $event) {
                 if ($event->getSlug()) {
                     $urls[] = [
-                        'loc' => $this->get('router')->generate(
+                        'loc' => $this->get(id: 'router')->generate(
                             'app_event_show',
                             [
                                 'slug' => $event->getSlug(),
@@ -166,7 +166,7 @@ class SitemapsController extends Controller
                             RouterInterface::ABSOLUTE_URL
                         ),
                         'priority' => '1.0',
-                        'lastmod' => $event->getLastModifiedAt()->format(\DateTime::W3C),
+                        'lastmod' => $event->getLastModifiedAt()->format(format: \DateTime::W3C),
                         'changefreq' => 'daily',
                     ];
                 }
@@ -175,7 +175,7 @@ class SitemapsController extends Controller
 
         // Projects
         $urls[] = [
-            'loc' => $this->get('router')->generate(
+            'loc' => $this->get(id: 'router')->generate(
                 'app_project',
                 [],
                 RouterInterface::ABSOLUTE_URL
@@ -184,8 +184,8 @@ class SitemapsController extends Controller
             'priority' => '0.5',
         ];
 
-        $stepUrlResolver = $this->get(StepUrlResolver::class);
-        $stepRepository = $this->get(AbstractStepRepository::class);
+        $stepUrlResolver = $this->get(id: StepUrlResolver::class);
+        $stepRepository = $this->get(id: AbstractStepRepository::class);
 
         /** @var AbstractStep $step */
         foreach ($stepRepository->findBy(['isEnabled' => true]) as $step) {
@@ -193,7 +193,7 @@ class SitemapsController extends Controller
                 $urls[] = [
                     'loc' => $stepUrlResolver->__invoke($step),
                     'priority' => '0.5',
-                    'lastmod' => $step->getLastModifiedAt()->format(\DateTime::W3C),
+                    'lastmod' => $step->getLastModifiedAt()->format(format: \DateTime::W3C),
                     'changefreq' => 'weekly',
                 ];
             }

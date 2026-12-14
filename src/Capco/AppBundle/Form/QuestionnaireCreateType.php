@@ -12,17 +12,17 @@ class QuestionnaireCreateType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('title', TextType::class, [
+        $builder->add(child: 'title', type: TextType::class, options: [
             'purify_html' => true,
             'purify_html_profile' => 'admin',
             'trim' => true,
         ]);
-        $builder->add('type');
+        $builder->add(child: 'type');
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => Questionnaire::class,
         ]);

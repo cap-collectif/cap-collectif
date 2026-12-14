@@ -19,8 +19,8 @@ final class Version20181113145503 extends AbstractMigration
 
     public function postUp(Schema $schema): void
     {
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
-        $this->connection->insert('menu_item', [
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
+        $this->connection->insert(table: 'menu_item', data: [
             'title' => 'Développeurs',
             'link' => 'developer',
             'is_enabled' => 0,

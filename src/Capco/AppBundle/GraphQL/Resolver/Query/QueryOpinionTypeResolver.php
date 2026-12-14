@@ -15,10 +15,10 @@ class QueryOpinionTypeResolver implements QueryInterface
 
     public function __invoke(Argument $args): array
     {
-        $user = $args->offsetGet('user');
+        $user = $args->offsetGet(offset: 'user');
 
         if ($user) {
-            return $this->repository->getByUser(GlobalId::fromGlobalId($user)['id']);
+            return $this->repository->getByUser(user: GlobalId::fromGlobalId(globalId: $user)['id']);
         }
 
         return $this->repository->findAll();

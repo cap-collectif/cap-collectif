@@ -16,7 +16,7 @@ class LocaleSwitcherListener
     public function onBlock(BlockEvent $event, $eventName)
     {
         // We hide locale switcher when multilangue is disabled
-        if (!$this->toggleManager->isActive('multilangue')) {
+        if (!$this->toggleManager->isActive(name: 'multilangue')) {
             return;
         }
 
@@ -31,10 +31,10 @@ class LocaleSwitcherListener
         }
 
         $block = new Block();
-        $block->setSettings($settings);
-        $block->setName(LocaleSwitcherBlockService::class);
-        $block->setType(LocaleSwitcherBlockService::class);
+        $block->setSettings(settings: $settings);
+        $block->setName(name: LocaleSwitcherBlockService::class);
+        $block->setType(type: LocaleSwitcherBlockService::class);
 
-        $event->addBlock($block);
+        $event->addBlock(block: $block);
     }
 }

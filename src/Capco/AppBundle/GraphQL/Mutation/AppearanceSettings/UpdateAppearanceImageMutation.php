@@ -27,17 +27,17 @@ class UpdateAppearanceImageMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $siteImage = $this->repository->findOneBy(['id' => $input->offsetGet('id')]);
+        $this->formatInput(input: $input);
+        $siteImage = $this->repository->findOneBy(criteria: ['id' => $input->offsetGet(offset: 'id')]);
 
         if (!$siteImage instanceof SiteImage || 'settings.appearance' !== $siteImage->getCategory()) {
             return ['errorCode' => self::SITE_IMAGE_NOT_FOUND];
         }
 
-        $siteImage->setMedia($input->offsetGet('mediaId') ? $this->mediaRepository->find($input->offsetGet('mediaId')) : null);
-        $siteImage->setIsEnabled($input->offsetGet('isEnabled'));
+        $siteImage->setMedia(media: $input->offsetGet(offset: 'mediaId') ? $this->mediaRepository->find(id: $input->offsetGet(offset: 'mediaId')) : null);
+        $siteImage->setIsEnabled(isEnabled: $input->offsetGet(offset: 'isEnabled'));
         $this->entityManager->flush();
-        $this->entityManager->getConfiguration()->getResultCacheImpl()->delete(SiteImageRepository::getValuesIfEnabledCacheKey());
+        $this->entityManager->getConfiguration()->getResultCacheImpl()->delete(id: SiteImageRepository::getValuesIfEnabledCacheKey());
 
         return ['siteImage' => $siteImage];
     }

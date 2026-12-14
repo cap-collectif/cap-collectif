@@ -18,12 +18,12 @@ class CreateCASSSOConfigurationMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $configuration = new CASSSOConfiguration();
-        $configuration->setName($input->offsetGet('name'));
-        $configuration->setCasServerUrl($input->offsetGet('casServerUrl'));
-        $configuration->setCasVersion($input->offsetGet('casVersion'));
-        $configuration->setCasCertificateFile(self::generateFile($input));
+        $configuration->setName(name: $input->offsetGet(offset: 'name'));
+        $configuration->setCasServerUrl(casServerUrl: $input->offsetGet(offset: 'casServerUrl'));
+        $configuration->setCasVersion(casVersion: $input->offsetGet(offset: 'casVersion'));
+        $configuration->setCasCertificateFile(casCertificateFile: self::generateFile(input: $input));
 
         $this->em->persist($configuration);
         $this->em->flush();
@@ -34,9 +34,9 @@ class CreateCASSSOConfigurationMutation implements MutationInterface
     private static function generateFile(Argument $input): string
     {
         $path = getenv('SYMFONY_CAS_CERTIFICATE_DIRECTORY');
-        is_dir($path) || mkdir($path);
-        $fileURI = $path . '/' . str_replace('', '_', (string) $input->offsetGet('name')) . '.crt';
-        file_put_contents($fileURI, $input->offsetGet('casCertificate'));
+        is_dir(filename: $path) || mkdir(directory: $path);
+        $fileURI = $path . '/' . str_replace(search: '', replace: '_', subject: (string) $input->offsetGet(offset: 'name')) . '.crt';
+        file_put_contents(filename: $fileURI, data: $input->offsetGet(offset: 'casCertificate'));
 
         return $fileURI;
     }

@@ -27,7 +27,7 @@ class EventOwnerEventsResolverSpec extends ObjectBehavior
         EventSearch $eventSearch,
         User $viewer
     ) {
-        $args = new Arg([
+        $args = new Arg(rawArguments: [
             'first' => 100,
             'orderBy' => [
                 'field' => 'START_AT',
@@ -43,18 +43,18 @@ class EventOwnerEventsResolverSpec extends ObjectBehavior
 
         $eventSearch
             ->searchEvents(
-                null,
-                101,
-                'abc',
-                ['status' => null],
-                [
+                cursor: null,
+                limit: 101,
+                terms: 'abc',
+                providedFilters: ['status' => null],
+                orderBy: [
                     'field' => 'START_AT',
                     'direction' => 'DESC',
                 ],
-                null,
-                $viewer,
-                false,
-                true
+                affiliations: null,
+                user: $viewer,
+                onlyWhenAuthor: false,
+                showProjectAdmin: true
             )
             ->shouldBeCalled()
             ->willReturn($paginatedResult)

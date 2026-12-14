@@ -19,15 +19,15 @@ class HelpBlockService extends AbstractBlockService
         ?Response $response = null
     ): Response {
         return $this->renderResponse(
-            $blockContext->getTemplate(),
-            ['settings' => $blockContext->getSettings(), 'block' => $blockContext->getBlock()],
-            $response
+            view: $blockContext->getTemplate(),
+            parameters: ['settings' => $blockContext->getSettings(), 'block' => $blockContext->getBlock()],
+            response: $response
         );
     }
 
     public function configureSettings(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'title' => 'Besoin d\'aide ?',
             'template' => '@CapcoAdmin/Block/help.html.twig',
         ]);

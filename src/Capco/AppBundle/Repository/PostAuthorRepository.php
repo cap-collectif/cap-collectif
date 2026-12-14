@@ -11,10 +11,10 @@ class PostAuthorRepository extends EntityRepository
 {
     public function findByAuthorAndPost(Author $author, Post $post): ?PostAuthor
     {
-        return $this->createQueryBuilder('pa')
-            ->where('pa.post = :post')
+        return $this->createQueryBuilder(alias: 'pa')
+            ->where(predicates: 'pa.post = :post')
             ->andWhere('pa.author = :author OR pa.organization = :author')
-            ->setParameters(['author' => $author, 'post' => $post])
+            ->setParameters(parameters: ['author' => $author, 'post' => $post])
             ->getQuery()
             ->getOneOrNullResult()
         ;

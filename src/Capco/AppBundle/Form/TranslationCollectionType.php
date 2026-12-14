@@ -33,8 +33,8 @@ class TranslationCollectionType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        parent::buildForm($builder, $options);
-        $builder->addEventSubscriber($this->subscriber);
+        parent::buildForm(builder: $builder, options: $options);
+        $builder->addEventSubscriber(subscriber: $this->subscriber);
     }
 
     public function buildView(FormView $view, FormInterface $form, array $options): void
@@ -45,7 +45,7 @@ class TranslationCollectionType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'by_reference' => false,
             'locales' => $this->availableLocales,
             'default_locale' => $this->defaultLocale,

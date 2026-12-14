@@ -39,35 +39,35 @@ class PreConfigureProjectQuestionnairePersister
 
         foreach ($questionnairesInput as $questionnaireInput) {
             ['questionnaire' => $questionnaire] = $this->createQuestionnaireMutation->__invoke(
-                new Argument([
+                input: new Argument(rawArguments: [
                     'input' => [
                         'title' => $questionnaireInput['title'],
                         'owner' => $ownerId,
                     ],
                 ]),
-                $viewer,
-                $toLogUserAction
+                viewer: $viewer,
+                toLogUserAction: $toLogUserAction
             );
 
-            $questionsWithJumps = $this->getQuestionsWithJumps($questionnaireInput);
+            $questionsWithJumps = $this->getQuestionsWithJumps(questionnaireInput: $questionnaireInput);
 
             /** * @var Questionnaire $updatedQuestionnaire */
             ['questionnaire' => $updatedQuestionnaire] = $this->updateQuestionnaireConfigurationMutation->__invoke(
-                new Argument([
+                input: new Argument(rawArguments: [
                     'input' => [
                         'questionnaireId' => GlobalId::toGlobalId(
-                            'Questionnaire',
-                            $questionnaire->getId()
+                            type: 'Questionnaire',
+                            id: $questionnaire->getId()
                         ),
                         'questions' => $questionnaireInput['questions'],
                         'description' => $questionnaireInput['description'],
                     ],
                 ]),
-                $viewer,
-                true
+                viewer: $viewer,
+                toLogUserAction: true
             );
 
-            $this->addJumpsToQuestionnaire($updatedQuestionnaire, $questionsWithJumps);
+            $this->addJumpsToQuestionnaire(questionnaire: $updatedQuestionnaire, questionsWithJumps: $questionsWithJumps);
 
             $questionnaireTitleToIdMap[$questionnaireInput['title']] = $questionnaire->getId();
         }
@@ -104,18 +104,18 @@ class PreConfigureProjectQuestionnairePersister
 
             /** * @var MultipleChoiceQuestion $question */
             $question = $this->abstractQuestionRepository->findOneByQuestionnaireAndTitle(
-                $questionnaire,
-                $title
+                questionnaire: $questionnaire,
+                questionTitle: $title
             );
 
             $alwaysJumpDestinationQuestionString
                 = $questionsWithJump['alwaysJumpDestinationQuestion'];
             if ($alwaysJumpDestinationQuestionString) {
                 $alwaysJumpDestinationQuestion = $this->abstractQuestionRepository->findOneByQuestionnaireAndTitle(
-                    $questionnaire,
-                    $alwaysJumpDestinationQuestionString
+                    questionnaire: $questionnaire,
+                    questionTitle: $alwaysJumpDestinationQuestionString
                 );
-                $question->setAlwaysJumpDestinationQuestion($alwaysJumpDestinationQuestion);
+                $question->setAlwaysJumpDestinationQuestion(alwaysJumpDestinationQuestion: $alwaysJumpDestinationQuestion);
             }
 
             $jumpsArray = $questionsWithJump['jumps'];
@@ -125,16 +125,16 @@ class PreConfigureProjectQuestionnairePersister
 
             foreach ($jumpsArray as $jumpArrayIndex => $jumpArray) {
                 $jump = new LogicJump();
-                $jump->setPosition($jumpArrayIndex);
+                $jump->setPosition(position: $jumpArrayIndex);
                 $this->addJumpConditions(
-                    $jumpArray['conditions'],
-                    $question,
-                    $questionnaire,
-                    $jump
+                    conditions: $jumpArray['conditions'],
+                    question: $question,
+                    questionnaire: $questionnaire,
+                    jump: $jump
                 );
-                $this->addOrigin($questionnaire, $jumpArray['origin'], $jump);
-                $this->addDestination($questionnaire, $jumpArray['destination'], $jump);
-                $question->addJump($jump);
+                $this->addOrigin(questionnaire: $questionnaire, originTitle: $jumpArray['origin'], jump: $jump);
+                $this->addDestination(questionnaire: $questionnaire, destinationTitle: $jumpArray['destination'], jump: $jump);
+                $question->addJump(jump: $jump);
                 $this->em->persist($jump);
             }
         }
@@ -149,20 +149,20 @@ class PreConfigureProjectQuestionnairePersister
     ): void {
         foreach ($conditions as $conditionIndex => $condition) {
             $choiceValue = $this->questionChoiceRepository->findOneByQuestionAndTitle(
-                $question,
-                $condition['value']
+                question: $question,
+                title: $condition['value']
             );
             $operator = $condition['operator'];
             $jumpQuestion = $this->abstractQuestionRepository->findOneByQuestionnaireAndTitle(
-                $questionnaire,
-                $condition['question']
+                questionnaire: $questionnaire,
+                questionTitle: $condition['question']
             );
             $logicJumpCondition = (new MultipleChoiceQuestionLogicJumpCondition())
-                ->setValue($choiceValue)
-                ->setOperator($operator)
-                ->setQuestion($jumpQuestion)
-                ->setPosition($conditionIndex)
-                ->setJump($jump)
+                ->setValue(value: $choiceValue)
+                ->setOperator(operator: $operator)
+                ->setQuestion(question: $jumpQuestion)
+                ->setPosition(position: $conditionIndex)
+                ->setJump(jump: $jump)
             ;
             $this->em->persist($logicJumpCondition);
         }
@@ -174,10 +174,10 @@ class PreConfigureProjectQuestionnairePersister
         LogicJump $jump
     ): void {
         $destination = $this->abstractQuestionRepository->findOneByQuestionnaireAndTitle(
-            $questionnaire,
-            $destinationTitle
+            questionnaire: $questionnaire,
+            questionTitle: $destinationTitle
         );
-        $jump->setDestination($destination);
+        $jump->setDestination(destination: $destination);
     }
 
     private function addOrigin(
@@ -186,9 +186,9 @@ class PreConfigureProjectQuestionnairePersister
         LogicJump $jump
     ): void {
         $origin = $this->abstractQuestionRepository->findOneByQuestionnaireAndTitle(
-            $questionnaire,
-            $originTitle
+            questionnaire: $questionnaire,
+            questionTitle: $originTitle
         );
-        $jump->setOrigin($origin);
+        $jump->setOrigin(origin: $origin);
     }
 }

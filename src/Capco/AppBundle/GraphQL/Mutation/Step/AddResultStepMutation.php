@@ -19,10 +19,10 @@ class AddResultStepMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         /** @var SelectionStep $step */
-        ['step' => $step] = $this->addStepService->addStep($input, $viewer, 'RESULT');
+        ['step' => $step] = $this->addStepService->addStep(input: $input, viewer: $viewer, stepType: 'RESULT');
 
         return ['step' => $step];
     }

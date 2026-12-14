@@ -26,7 +26,7 @@ class TwilioClient
         string $twilioToken,
         private readonly HttpClientInterface $httpClient
     ) {
-        $this->client = new Client($twilioSid, $twilioToken);
+        $this->client = new Client(username: $twilioSid, password: $twilioToken);
     }
 
     public function sendVerificationCode(string $phone): array
@@ -34,14 +34,14 @@ class TwilioClient
         $serviceSid = $this->getVerifyServiceSid();
 
         $url = "https://verify.twilio.com/v2/Services/{$serviceSid}/Verifications";
-        $response = $this->httpClient->request('POST', $url, [
+        $response = $this->httpClient->request(method: 'POST', url: $url, options: [
             'auth_basic' => $this->getSubAccountCredentials(),
             'body' => ['To' => $phone, 'Channel' => 'sms'],
         ]);
 
         return [
             'statusCode' => $response->getStatusCode(),
-            'data' => $response->toArray(false),
+            'data' => $response->toArray(throw: false),
         ];
     }
 
@@ -49,28 +49,28 @@ class TwilioClient
     {
         $serviceSid = $this->getVerifyServiceSid();
         $url = "https://verify.twilio.com/v2/Services/{$serviceSid}/VerificationCheck";
-        $response = $this->httpClient->request('POST', $url, [
+        $response = $this->httpClient->request(method: 'POST', url: $url, options: [
             'auth_basic' => $this->getSubAccountCredentials(),
             'body' => ['To' => $phone, 'Code' => $code],
         ]);
 
         return [
             'statusCode' => $response->getStatusCode(),
-            'data' => $response->toArray(false),
+            'data' => $response->toArray(throw: false),
         ];
     }
 
     public function createVerifyService(string $serviceName): array
     {
         $url = 'https://verify.twilio.com/v2/Services';
-        $response = $this->httpClient->request('POST', $url, [
+        $response = $this->httpClient->request(method: 'POST', url: $url, options: [
             'auth_basic' => $this->getSubAccountCredentials(),
             'body' => ['FriendlyName' => $serviceName],
         ]);
 
         return [
             'statusCode' => $response->getStatusCode(),
-            'data' => $response->toArray(false),
+            'data' => $response->toArray(throw: false),
         ];
     }
 
@@ -78,14 +78,14 @@ class TwilioClient
     {
         $serviceSid = $this->getVerifyServiceSid();
         $url = "https://verify.twilio.com/v2/Services/{$serviceSid}";
-        $response = $this->httpClient->request('POST', $url, [
+        $response = $this->httpClient->request(method: 'POST', url: $url, options: [
             'auth_basic' => $this->getSubAccountCredentials(),
             'body' => ['FriendlyName' => $serviceName],
         ]);
 
         return [
             'statusCode' => $response->getStatusCode(),
-            'data' => $response->toArray(false),
+            'data' => $response->toArray(throw: false),
         ];
     }
 
@@ -94,12 +94,12 @@ class TwilioClient
      */
     public function createSubAccount(string $name): AccountInstance
     {
-        return $this->client->api->v2010->accounts->create(['friendlyName' => $name]);
+        return $this->client->api->v2010->accounts->create(options: ['friendlyName' => $name]);
     }
 
     private function getVerifyServiceSid(): string
     {
-        $config = $this->externalServiceConfigurationRepository->findOneBy([
+        $config = $this->externalServiceConfigurationRepository->findOneBy(criteria: [
             'type' => ExternalServiceConfiguration::TWILIO_VERIFY_SERVICE_SID,
         ]);
 
@@ -108,10 +108,10 @@ class TwilioClient
 
     private function getSubAccountCredentials(): array
     {
-        $sid = $this->externalServiceConfigurationRepository->findOneBy([
+        $sid = $this->externalServiceConfigurationRepository->findOneBy(criteria: [
             'type' => ExternalServiceConfiguration::TWILIO_SUBACCOUNT_SID,
         ]);
-        $token = $this->externalServiceConfigurationRepository->findOneBy([
+        $token = $this->externalServiceConfigurationRepository->findOneBy(criteria: [
             'type' => ExternalServiceConfiguration::TWILIO_SUBACCOUNT_AUTH_TOKEN,
         ]);
 

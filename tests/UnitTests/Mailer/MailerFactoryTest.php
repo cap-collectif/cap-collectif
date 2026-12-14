@@ -15,7 +15,7 @@ class MailerFactoryTest extends TestCase
     public function testResolvesTypedTranslationKeysButKeepsTwigTemplates(): void
     {
         $method = new \ReflectionMethod(MailerFactory::class, 'resolveTranslationKey');
-        $method->setAccessible(true);
+        $method->setAccessible(accessible: true);
 
         self::assertSame(
             'notification.comment.subject.project',

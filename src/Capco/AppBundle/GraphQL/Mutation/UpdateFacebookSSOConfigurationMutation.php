@@ -20,22 +20,22 @@ class UpdateFacebookSSOConfigurationMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $facebookSSOConfiguration = $this->getConfiguration();
 
-        $facebookSSOConfiguration->setClientId($input->offsetGet('clientId'));
-        $facebookSSOConfiguration->setSecret($input->offsetGet('secret'));
-        $facebookSSOConfiguration->setEnabled($input->offsetGet('enabled'));
-        $facebookSSOConfiguration->setName('Facebook');
+        $facebookSSOConfiguration->setClientId(clientId: $input->offsetGet(offset: 'clientId'));
+        $facebookSSOConfiguration->setSecret(secret: $input->offsetGet(offset: 'secret'));
+        $facebookSSOConfiguration->setEnabled(enabled: $input->offsetGet(offset: 'enabled'));
+        $facebookSSOConfiguration->setName(name: 'Facebook');
 
         $this->em->flush();
 
-        return compact('facebookSSOConfiguration');
+        return compact(var_name: 'facebookSSOConfiguration');
     }
 
     private function getConfiguration(): FacebookSSOConfiguration
     {
-        $configuration = $this->repository->findOneBy([]);
+        $configuration = $this->repository->findOneBy(criteria: []);
         if (null === $configuration) {
             $configuration = new FacebookSSOConfiguration();
             $this->em->persist($configuration);

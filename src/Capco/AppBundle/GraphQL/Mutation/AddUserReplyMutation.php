@@ -46,70 +46,70 @@ class AddUserReplyMutation extends ReplyMutation implements MutationInterface
         private readonly ReplyCounterIndexer $replyCounterIndexer,
         ValidatePhoneReusabilityMutation $validatePhoneReusabilityMutation
     ) {
-        parent::__construct($validatePhoneReusabilityMutation);
+        parent::__construct(validatePhoneReusabilityMutation: $validatePhoneReusabilityMutation);
     }
 
     public function __invoke(Argument $input, User $user): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
 
         /** @var Questionnaire $questionnaire */
-        $questionnaire = $this->globalIdResolver->resolve($values['questionnaireId'], $user);
+        $questionnaire = $this->globalIdResolver->resolve(uuidOrGlobalId: $values['questionnaireId'], userOrAnon: $user);
         unset($values['questionnaireId']);
 
-        if (!$this->canContributeAgain($questionnaire, $user)) {
+        if (!$this->canContributeAgain(questionnaire: $questionnaire, user: $user)) {
             return ['errorCode' => self::CONTRIBUTION_NOT_ALLOWED, 'shouldTriggerConsentInternalCommunication' => false];
         }
 
         if (!$questionnaire->isMultipleRepliesAllowed()) {
-            $previousReply = $this->replyRepo->getOneForUserAndQuestionnaire($questionnaire, $user);
+            $previousReply = $this->replyRepo->getOneForUserAndQuestionnaire(questionnaire: $questionnaire, user: $user);
             if ((bool) $previousReply) {
-                throw new UserError('Only one reply by user is allowed for this questionnaire.');
+                throw new UserError(message: 'Only one reply by user is allowed for this questionnaire.');
             }
         }
 
         $step = $questionnaire->getStep();
 
         $reply = (new Reply())
-            ->setAuthor($user)
-            ->setQuestionnaire($questionnaire)
-            ->setNavigator($this->requestGuesser->getUserAgent())
-            ->setIpAddress($this->requestGuesser->getClientIp())
+            ->setAuthor(author: $user)
+            ->setQuestionnaire(questionnaire: $questionnaire)
+            ->setNavigator(navigator: $this->requestGuesser->getUserAgent())
+            ->setIpAddress(ipAddress: $this->requestGuesser->getClientIp())
         ;
 
-        $isMeetingRequirements = $this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver($user, $step);
+        $isMeetingRequirements = $this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver(user: $user, step: $step);
         if (!$isMeetingRequirements) {
             $reply->setMissingRequirementsStatus();
         } else {
             $reply->setCompletedStatus();
         }
 
-        $values['responses'] = $this->responsesFormatter->format($values['responses']);
+        $values['responses'] = $this->responsesFormatter->format(responses: $values['responses']);
 
-        $form = $this->formFactory->create(ReplyType::class, $reply, [
+        $form = $this->formFactory->create(type: ReplyType::class, data: $reply, options: [
             'anonymousAllowed' => $questionnaire->isAnonymousAllowed(),
         ]);
-        $form->submit($values, false);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->handleErrors($form);
+            $this->handleErrors(form: $form);
         }
 
         $this->em->persist($reply);
         $this->em->flush();
 
-        if (!$this->canReusePhone($reply, null, $user)) {
+        if (!$this->canReusePhone(reply: $reply, participantToken: null, viewer: $user)) {
             return ['errorCode' => ValidatePhoneReusabilityMutation::PHONE_ALREADY_USED, 'shouldTriggerConsentInternalCommunication' => false];
         }
 
-        $this->replyCounterIndexer->syncIndex($reply);
+        $this->replyCounterIndexer->syncIndex(reply: $reply);
 
         if (!$reply->isDraft()) {
             $this->publisher->publish(
-                'questionnaire.reply',
-                new Message(
-                    json_encode([
+                messageType: 'questionnaire.reply',
+                message: new Message(
+                    body: json_encode(value: [
                         'replyId' => $reply->getId(),
                         'state' => QuestionnaireReplyNotifier::QUESTIONNAIRE_REPLY_CREATE_STATE,
                     ])
@@ -117,7 +117,7 @@ class AddUserReplyMutation extends ReplyMutation implements MutationInterface
             );
         }
 
-        $shouldTriggerConsentInternalCommunication = $this->getShouldTriggerConsentInternalCommunication($reply, $questionnaire, $user);
+        $shouldTriggerConsentInternalCommunication = $this->getShouldTriggerConsentInternalCommunication(reply: $reply, questionnaire: $questionnaire, user: $user);
 
         return ['questionnaire' => $questionnaire, 'reply' => $reply, 'errorCode' => null,
             'shouldTriggerConsentInternalCommunication' => $shouldTriggerConsentInternalCommunication,
@@ -130,7 +130,7 @@ class AddUserReplyMutation extends ReplyMutation implements MutationInterface
             return false;
         }
 
-        $repliesCount = $this->replyRepo->count(['questionnaire' => $questionnaire, 'author' => $user, 'draft' => false]);
+        $repliesCount = $this->replyRepo->count(criteria: ['questionnaire' => $questionnaire, 'author' => $user, 'draft' => false]);
         $consentInternalCommunication = $user->isConsentInternalCommunication();
 
         return !$consentInternalCommunication && 1 === $repliesCount;
@@ -140,25 +140,25 @@ class AddUserReplyMutation extends ReplyMutation implements MutationInterface
     {
         $errors = [];
         foreach ($form->getErrors() as $error) {
-            $this->logger->error(__METHOD__ . ' : ' . $error->getMessage());
-            $this->logger->error(implode('', $form->getExtraData()));
+            $this->logger->error(message: __METHOD__ . ' : ' . $error->getMessage());
+            $this->logger->error(message: implode(separator: '', array: $form->getExtraData()));
             $errors[] = (string) $error->getMessage();
         }
         if (!empty($errors)) {
-            throw new UserErrors($errors);
+            throw new UserErrors(errors: $errors);
         }
     }
 
     private function canContributeAgain(Questionnaire $questionnaire, User $user): bool
     {
         $step = $questionnaire->getStep();
-        $hasEmailVerifiedRequirement = $step->getRequirements()->filter(fn (Requirement $requirement) => Requirement::EMAIL_VERIFIED === $requirement->getType())->count() > 0;
+        $hasEmailVerifiedRequirement = $step->getRequirements()->filter(p: fn (Requirement $requirement) => Requirement::EMAIL_VERIFIED === $requirement->getType())->count() > 0;
 
         if (!$hasEmailVerifiedRequirement) {
-            return $questionnaire->canContribute($user);
+            return $questionnaire->canContribute(viewer: $user);
         }
 
-        $existingParticipantAlreadyContributedWithSameEmail = \count($this->replyRepo->findByParticipantEmail($user->getEmail(), $questionnaire)) > 0;
+        $existingParticipantAlreadyContributedWithSameEmail = \count(value: $this->replyRepo->findByParticipantEmail(participantEmail: $user->getEmail(), questionnaire: $questionnaire)) > 0;
 
         if ($existingParticipantAlreadyContributedWithSameEmail) {
             return false;

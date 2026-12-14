@@ -21,12 +21,12 @@ final class Version20200409152337 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE analysis_configuration CHANGE selection_step selection_step CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
+            sql: 'ALTER TABLE analysis_configuration CHANGE selection_step selection_step CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
         );
     }
 
@@ -34,12 +34,12 @@ final class Version20200409152337 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE analysis_configuration CHANGE selection_step selection_step CHAR(36) CHARACTER SET utf8 NOT NULL COLLATE `utf8_unicode_ci` COMMENT \'(DC2Type:guid)\''
+            sql: 'ALTER TABLE analysis_configuration CHANGE selection_step selection_step CHAR(36) CHARACTER SET utf8 NOT NULL COLLATE `utf8_unicode_ci` COMMENT \'(DC2Type:guid)\''
         );
     }
 }

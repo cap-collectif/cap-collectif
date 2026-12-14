@@ -17,7 +17,7 @@ final class Version20261120120000 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // GREATEST returns NULL when no validated contribution can corroborate the existing date.
-        $this->addSql(<<<'SQL'
+        $this->addSql(sql: <<<'SQL'
             UPDATE participant p
             LEFT JOIN (
                 SELECT participant_id, MAX(activity_at) AS last_activity_at
@@ -65,6 +65,6 @@ final class Version20261120120000 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        $this->throwIrreversibleMigrationException('Prior participant activity dates cannot be reconstructed.');
+        $this->throwIrreversibleMigrationException(message: 'Prior participant activity dates cannot be reconstructed.');
     }
 }

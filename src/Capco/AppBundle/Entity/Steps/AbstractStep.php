@@ -220,14 +220,14 @@ abstract class AbstractStep implements EntityInterface, DisplayableInBOInterface
         if ($this->id) {
             $this->id = null;
             $this->slug = $this->getSlug();
-            $this->createdAt = new \DateTime('now');
+            $this->createdAt = new \DateTime(datetime: 'now');
             $this->statuses = new ArrayCollection();
 
             $originalRequirements = $this->requirements;
             $this->requirements = new ArrayCollection();
             foreach ($originalRequirements as $requirement) {
                 $clonedRequirement = clone $requirement;
-                $this->addRequirement($clonedRequirement);
+                $this->addRequirement(requirement: $clonedRequirement);
             }
         }
     }
@@ -306,7 +306,7 @@ abstract class AbstractStep implements EntityInterface, DisplayableInBOInterface
     {
         $this->projectAbstractStep = $projectAbstractStep;
         if ($projectAbstractStep && $this->hubMetadata && $projectAbstractStep->getProject()) {
-            $this->hubMetadata->setProject($projectAbstractStep->getProject());
+            $this->hubMetadata->setProject(project: $projectAbstractStep->getProject());
         }
 
         return $this;
@@ -326,7 +326,7 @@ abstract class AbstractStep implements EntityInterface, DisplayableInBOInterface
     {
         if (!$this->statuses->contains($status)) {
             $this->statuses->add($status);
-            $status->setStep($this);
+            $status->setStep(step: $this);
         }
 
         return $this;
@@ -371,10 +371,10 @@ abstract class AbstractStep implements EntityInterface, DisplayableInBOInterface
     {
         $this->hubMetadata = $hubMetadata;
         if ($hubMetadata && $hubMetadata->getStep() !== $this) {
-            $hubMetadata->setStep($this);
+            $hubMetadata->setStep(step: $this);
         }
         if ($hubMetadata && $this->getProject()) {
-            $hubMetadata->setProject($this->getProject());
+            $hubMetadata->setProject(project: $this->getProject());
         }
 
         return $this;
@@ -402,23 +402,23 @@ abstract class AbstractStep implements EntityInterface, DisplayableInBOInterface
      */
     public function canDisplay($user = null): bool
     {
-        return $this->getProject() && $this->getProject()->canDisplay($user);
+        return $this->getProject() && $this->getProject()->canDisplay(user: $user);
     }
 
     public function viewerCanSeeInBo($user = null): bool
     {
-        return $this->getProject() ? $this->getProject()->canDisplay($user) : true;
+        return $this->getProject() ? $this->getProject()->canDisplay(user: $user) : true;
     }
 
     public function canContribute($user = null): bool
     {
-        return $this->isActive($user) && $this->isOpen();
+        return $this->isActive(user: $user) && $this->isOpen();
     }
 
     public function isActive($user = null): bool
     {
         return $this->getProject()
-            && $this->getProject()->canContribute($user)
+            && $this->getProject()->canContribute(user: $user)
             && $this->getIsEnabled();
     }
 
@@ -470,7 +470,7 @@ abstract class AbstractStep implements EntityInterface, DisplayableInBOInterface
     public function setStatuses(Collection $value): self
     {
         foreach ($value as $item) {
-            $this->addStatus($item);
+            $this->addStatus(status: $item);
         }
 
         return $this;
@@ -547,7 +547,7 @@ abstract class AbstractStep implements EntityInterface, DisplayableInBOInterface
         }
 
         $project = $this->getProject();
-        if ($project->getOwner() instanceof Organization && $viewer->isMemberOfOrganization($project->getOwner())) {
+        if ($project->getOwner() instanceof Organization && $viewer->isMemberOfOrganization(organization: $project->getOwner())) {
             return true;
         }
 
@@ -569,9 +569,9 @@ abstract class AbstractStep implements EntityInterface, DisplayableInBOInterface
 
     public function addMediator(Mediator $mediator): self
     {
-        if (!$this->mediators->contains($mediator)) {
+        if (!$this->mediators->contains(element: $mediator)) {
             $this->mediators[] = $mediator;
-            $mediator->setStep($this);
+            $mediator->setStep(step: $this);
         }
 
         return $this;
@@ -579,10 +579,10 @@ abstract class AbstractStep implements EntityInterface, DisplayableInBOInterface
 
     public function removeMediator(Mediator $mediator): self
     {
-        if ($this->mediators->removeElement($mediator)) {
+        if ($this->mediators->removeElement(element: $mediator)) {
             // set the owning side to null (unless already changed)
             if ($mediator->getStep() === $this) {
-                $mediator->setStep(null);
+                $mediator->setStep(step: null);
             }
         }
 

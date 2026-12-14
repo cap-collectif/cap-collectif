@@ -16,9 +16,9 @@ class ProjectVotableStepsResolver implements QueryInterface
 
     public function __invoke(Project $project): iterable
     {
-        $collection = $this->selectionStepRepository->getVotableStepsForProject($project);
-        $collectSteps = $this->collectStepRepository->getCollectStepsForProject($project);
-        if (\count($collectSteps) > 0) {
+        $collection = $this->selectionStepRepository->getVotableStepsForProject(project: $project);
+        $collectSteps = $this->collectStepRepository->getCollectStepsForProject(project: $project);
+        if (\count(value: $collectSteps) > 0) {
             $step = $collectSteps[0];
             if ($step->isVotable()) {
                 $collection[] = $step;

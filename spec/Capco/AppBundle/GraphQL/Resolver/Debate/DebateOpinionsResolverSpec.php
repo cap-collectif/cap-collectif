@@ -24,9 +24,9 @@ class DebateOpinionsResolverSpec extends ObjectBehavior
 
     public function it_resolve_empty_connection(DebateOpinionRepository $repository, Debate $debate)
     {
-        $args = new Argument(['first' => 0, 'after' => null]);
+        $args = new Argument(rawArguments: ['first' => 0, 'after' => null]);
         $repository
-            ->countByDebate($debate)
+            ->countByDebate(debate: $debate)
             ->willReturn(0)
             ->shouldBeCalled()
         ;
@@ -40,18 +40,18 @@ class DebateOpinionsResolverSpec extends ObjectBehavior
         DebateOpinion $a,
         DebateOpinion $b
     ) {
-        $args = new Argument(['first' => 10, 'after' => null]);
+        $args = new Argument(rawArguments: ['first' => 10, 'after' => null]);
         $repository
-            ->getByDebate($debate, 11, 0)
+            ->getByDebate(debate: $debate, limit: 11, offset: 0)
             ->willReturn($paginator)
             ->shouldBeCalled()
         ;
         $repository
-            ->countByDebate($debate)
+            ->countByDebate(debate: $debate)
             ->willReturn(2)
             ->shouldBeCalled()
         ;
-        $paginator->getIterator()->willReturn(new \ArrayIterator([$a, $b]));
+        $paginator->getIterator()->willReturn(new \ArrayIterator(array: [$a, $b]));
         $this->__invoke($debate, $args)->shouldReturnConnection();
     }
 }

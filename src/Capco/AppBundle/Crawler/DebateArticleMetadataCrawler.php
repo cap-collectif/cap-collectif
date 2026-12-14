@@ -18,7 +18,7 @@ class DebateArticleMetadataCrawler
     public function completeArticle(DebateArticle $debateArticle): DebateArticle
     {
         $url = $debateArticle->getUrl();
-        if (null === $url || '' === trim($url)) {
+        if (null === $url || '' === trim(string: $url)) {
             throw new \RuntimeException(message: 'no url in debateArticle');
         }
         $metadata = $this->call(url: $url);
@@ -91,21 +91,21 @@ class DebateArticleMetadataCrawler
     {
         $normalized = $this->normalizeUrl(url: $url);
         $attempts = [$normalized];
-        if ($normalized !== $url && str_starts_with($normalized, 'https://')) {
-            $attempts[] = 'http://' . substr($normalized, 8);
+        if ($normalized !== $url && str_starts_with(haystack: $normalized, needle: 'https://')) {
+            $attempts[] = 'http://' . substr(string: $normalized, offset: 8);
         }
 
-        return array_values(array_unique($attempts));
+        return array_values(array: array_unique(array: $attempts));
     }
 
     private function normalizeUrl(string $url): string
     {
-        $trimmed = trim($url);
+        $trimmed = trim(string: $url);
         if ('' === $trimmed) {
             return $trimmed;
         }
-        if (!preg_match('#^https?://#i', $trimmed)) {
-            return 'https://' . ltrim($trimmed, '/');
+        if (!preg_match(pattern: '#^https?://#i', subject: $trimmed)) {
+            return 'https://' . ltrim(string: $trimmed, characters: '/');
         }
 
         return $trimmed;
@@ -131,11 +131,11 @@ class DebateArticleMetadataCrawler
             );
 
             $statusCode = $response->getStatusCode();
-            $content = $response->getContent(false);
+            $content = $response->getContent(throw: false);
             if ($statusCode < Response::HTTP_OK || $statusCode >= Response::HTTP_MULTIPLE_CHOICES) {
                 return ['error' => sprintf('HTTP %d when fetching %s', $statusCode, $url)];
             }
-            if ('' === trim($content)) {
+            if ('' === trim(string: $content)) {
                 return ['error' => 'Empty response body'];
             }
         } catch (\Throwable $exception) {
@@ -210,27 +210,27 @@ class DebateArticleMetadataCrawler
      */
     private function parseMetaTags(string $html): array
     {
-        $document = new \DOMDocument('1.0', 'UTF-8');
-        $previous = libxml_use_internal_errors(true);
-        $document->loadHTML($html, \LIBXML_NONET | \LIBXML_NOWARNING | \LIBXML_NOERROR);
+        $document = new \DOMDocument(version: '1.0', encoding: 'UTF-8');
+        $previous = libxml_use_internal_errors(use_errors: true);
+        $document->loadHTML(source: $html, options: \LIBXML_NONET | \LIBXML_NOWARNING | \LIBXML_NOERROR);
         libxml_clear_errors();
-        libxml_use_internal_errors($previous);
+        libxml_use_internal_errors(use_errors: $previous);
 
-        $xpath = new \DOMXPath($document);
-        $metaNodes = $xpath->query('//meta[@content]');
+        $xpath = new \DOMXPath(document: $document);
+        $metaNodes = $xpath->query(expression: '//meta[@content]');
         $metaByName = [];
         $metaByProperty = [];
         if ($metaNodes) {
             foreach ($metaNodes as $metaNode) {
-                $content = trim($metaNode->getAttribute('content'));
+                $content = trim(string: $metaNode->getAttribute('content'));
                 if ('' === $content) {
                     continue;
                 }
-                $name = strtolower(trim($metaNode->getAttribute('name')));
+                $name = strtolower(string: trim(string: $metaNode->getAttribute('name')));
                 if ('' !== $name) {
                     $metaByName[$name] = $content;
                 }
-                $property = strtolower(trim($metaNode->getAttribute('property')));
+                $property = strtolower(string: trim(string: $metaNode->getAttribute('property')));
                 if ('' !== $property) {
                     $metaByProperty[$property] = $content;
                 }
@@ -238,9 +238,9 @@ class DebateArticleMetadataCrawler
         }
 
         $title = null;
-        $titleNodes = $xpath->query('//title');
+        $titleNodes = $xpath->query(expression: '//title');
         if ($titleNodes && $titleNodes->length > 0) {
-            $title = trim((string) $titleNodes->item(0)->textContent);
+            $title = trim(string: (string) $titleNodes->item(index: 0)->textContent);
             if ('' === $title) {
                 $title = null;
             }
@@ -255,7 +255,7 @@ class DebateArticleMetadataCrawler
 
     private function resolveUrl(string $baseUrl, string $maybeRelative): string
     {
-        if (str_starts_with($maybeRelative, 'data:')) {
+        if (str_starts_with(haystack: $maybeRelative, needle: 'data:')) {
             return $maybeRelative;
         }
 
@@ -264,8 +264,8 @@ class DebateArticleMetadataCrawler
 
     private function extractHost(string $url): ?string
     {
-        $host = parse_url($url, \PHP_URL_HOST);
-        if (\is_string($host) && '' !== $host) {
+        $host = parse_url(url: $url, component: \PHP_URL_HOST);
+        if (\is_string(value: $host) && '' !== $host) {
             return $host;
         }
 
@@ -277,10 +277,10 @@ class DebateArticleMetadataCrawler
         if ($value instanceof \DateTimeInterface) {
             return $value;
         }
-        if (\is_array($value) && isset($value['date']) && \is_string($value['date'])) {
+        if (\is_array(value: $value) && isset($value['date']) && \is_string(value: $value['date'])) {
             $value = $value['date'];
         }
-        if (\is_string($value) && '' !== $value) {
+        if (\is_string(value: $value) && '' !== $value) {
             try {
                 return new \DateTimeImmutable(datetime: $value);
             } catch (\Exception) {

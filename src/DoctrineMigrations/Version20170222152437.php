@@ -13,12 +13,12 @@ class Version20170222152437 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
 
-        $this->connection->insert('site_parameter', [
+        $this->connection->insert(table: 'site_parameter', data: [
             'keyname' => 'homepage.meta_description',
             'category' => 'pages.homepage',
             'value' => '',
@@ -33,10 +33,10 @@ class Version20170222152437 extends AbstractMigration
     public function down(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->connection->delete('site_parameter', ['keyname' => 'homepage.meta_description']);
+        $this->connection->delete(table: 'site_parameter', criteria: ['keyname' => 'homepage.meta_description']);
     }
 }

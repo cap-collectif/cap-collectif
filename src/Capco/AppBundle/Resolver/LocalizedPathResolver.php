@@ -15,15 +15,15 @@ class LocalizedPathResolver
 
     public function getCanonicalPathForLocale(string $path, string $localeCode): string
     {
-        $normalizedPath = self::normalizePath($path);
-        $basePath = $this->stripLocalePrefix($normalizedPath);
+        $normalizedPath = self::normalizePath(path: $path);
+        $basePath = $this->stripLocalePrefix(path: $normalizedPath);
         $defaultLocale = $this->localeResolver->getDefaultLocaleCode();
 
         if ($localeCode === $defaultLocale) {
             return $basePath;
         }
 
-        $prefix = DefaultPatternGenerationStrategy::getLocalePrefix($localeCode);
+        $prefix = DefaultPatternGenerationStrategy::getLocalePrefix(locale: $localeCode);
 
         if ('/' === $basePath) {
             return '/' . $prefix . '/';
@@ -34,21 +34,21 @@ class LocalizedPathResolver
 
     public function stripLocalePrefix(string $path): string
     {
-        $normalizedPath = self::normalizePath($path);
-        $parts = array_values(array_filter(
-            explode('/', $normalizedPath),
-            static fn (string $value): bool => '' !== $value
+        $normalizedPath = self::normalizePath(path: $path);
+        $parts = array_values(array: array_filter(
+            array: explode(separator: '/', string: $normalizedPath),
+            callback: static fn (string $value): bool => '' !== $value
         ));
 
-        if (isset($parts[0]) && \in_array($parts[0], $this->getPublishedLocalePrefixes(), true)) {
-            array_shift($parts);
+        if (isset($parts[0]) && \in_array(needle: $parts[0], haystack: $this->getPublishedLocalePrefixes(), strict: true)) {
+            array_shift(array: $parts);
         }
 
         if ([] === $parts) {
             return '/';
         }
 
-        return '/' . implode('/', $parts);
+        return '/' . implode(separator: '/', array: $parts);
     }
 
     /**
@@ -56,12 +56,15 @@ class LocalizedPathResolver
      */
     private function getPublishedLocalePrefixes(): array
     {
-        $prefixes = array_map(
-            static fn (Locale $locale): string => DefaultPatternGenerationStrategy::getLocalePrefix($locale->getCode()),
-            $this->localeRepository->findPublishedLocales()
-        );
+        $transform = static fn (Locale $locale): string => DefaultPatternGenerationStrategy::getLocalePrefix(locale: $locale->getCode());
 
-        return array_values(array_unique($prefixes));
+        $prefixes = [];
+
+        foreach ($this->localeRepository->findPublishedLocales() as $key => $locale) {
+            $prefixes[$key] = $transform(locale: $locale);
+        }
+
+        return array_values(array: array_unique(array: $prefixes));
     }
 
     private static function normalizePath(string $path): string
@@ -71,7 +74,7 @@ class LocalizedPathResolver
         }
 
         if ('/' !== $path[0]) {
-            return '/' . ltrim($path, '/');
+            return '/' . ltrim(string: $path, characters: '/');
         }
 
         return $path;

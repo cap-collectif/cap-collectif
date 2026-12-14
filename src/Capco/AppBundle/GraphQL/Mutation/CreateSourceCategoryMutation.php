@@ -20,15 +20,15 @@ class CreateSourceCategoryMutation implements MutationInterface
      */
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
 
-        $title = trim((string) $args->offsetGet('title'));
+        $title = trim(string: (string) $args->offsetGet(offset: 'title'));
         if ('' === $title) {
-            throw new UserError('Title cannot be empty.');
+            throw new UserError(message: 'Title cannot be empty.');
         }
 
         $sourceCategory = new SourceCategory();
-        $sourceCategory->setTitle($title);
+        $sourceCategory->setTitle(title: $title);
         $sourceCategory->mergeNewTranslations();
 
         $this->em->persist($sourceCategory);

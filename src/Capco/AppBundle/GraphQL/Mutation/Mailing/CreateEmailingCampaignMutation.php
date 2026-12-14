@@ -30,19 +30,19 @@ class CreateEmailingCampaignMutation extends AbstractEmailingCampaignMutation
         GlobalIdResolver $globalIdResolver,
         private readonly SettableOwnerResolver $settableOwnerResolver
     ) {
-        parent::__construct($globalIdResolver, $entityManager, $authorizationChecker);
+        parent::__construct(resolver: $globalIdResolver, entityManager: $entityManager, authorizationChecker: $authorizationChecker);
     }
 
     public function __invoke(Argument $input, User $viewer): array
     {
         try {
-            $this->formatInput($input);
-            $this->checkSingleInput($input);
-            $emailingCampaign = $this->createDefaultCampaign($viewer);
+            $this->formatInput(input: $input);
+            $this->checkSingleInput(input: $input);
+            $emailingCampaign = $this->createDefaultCampaign(viewer: $viewer);
             $emailingCampaign->setOwner(
-                $this->settableOwnerResolver->__invoke($input->offsetGet('owner'), $viewer)
+                owner: $this->settableOwnerResolver->__invoke(ownerId: $input->offsetGet(offset: 'owner'), viewer: $viewer)
             );
-            $this->setReceiptIfAny($emailingCampaign, $input, $viewer);
+            $this->setReceiptIfAny(emailingCampaign: $emailingCampaign, input: $input, viewer: $viewer);
 
             $this->entityManager->persist($emailingCampaign);
             $this->entityManager->flush();
@@ -53,7 +53,7 @@ class CreateEmailingCampaignMutation extends AbstractEmailingCampaignMutation
             ];
         }
 
-        return compact('emailingCampaign');
+        return compact(var_name: 'emailingCampaign');
     }
 
     public function isGranted(): bool
@@ -68,14 +68,14 @@ class CreateEmailingCampaignMutation extends AbstractEmailingCampaignMutation
     {
         $emailingCampaign = new EmailingCampaign();
         $emailingCampaign->setName(
-            $this->translator->trans('global.campaign.new', [], 'CapcoAppBundle')
+            name: $this->translator->trans(id: 'global.campaign.new', parameters: [], domain: 'CapcoAppBundle')
         );
-        $emailingCampaign->setSenderEmail($this->senderEmailResolver->__invoke());
+        $emailingCampaign->setSenderEmail(senderEmail: $this->senderEmailResolver->__invoke());
         $emailingCampaign->setSenderName(
-            $this->siteParams->getValue('admin.mail.notifications.send_name')
+            senderName: $this->siteParams->getValue(key: 'admin.mail.notifications.send_name')
                 ?? $emailingCampaign->getSenderEmail()
         );
-        $emailingCampaign->setCreator($viewer);
+        $emailingCampaign->setCreator(creator: $viewer);
 
         return $emailingCampaign;
     }
@@ -85,14 +85,14 @@ class CreateEmailingCampaignMutation extends AbstractEmailingCampaignMutation
         Argument $input,
         User $viewer
     ): EmailingCampaign {
-        if ($mailingListId = $input->offsetGet('mailingList')) {
-            $this->setMailingList($emailingCampaign, $mailingListId, $viewer);
+        if ($mailingListId = $input->offsetGet(offset: 'mailingList')) {
+            $this->setMailingList(emailingCampaign: $emailingCampaign, mailingListId: $mailingListId, viewer: $viewer);
         }
-        if ($emailingGroupId = $input->offsetGet('emailingGroup')) {
-            $emailingCampaign->setEmailingGroup($this->findGroup($emailingGroupId, $viewer));
+        if ($emailingGroupId = $input->offsetGet(offset: 'emailingGroup')) {
+            $emailingCampaign->setEmailingGroup(emailingGroup: $this->findGroup(globalId: $emailingGroupId, viewer: $viewer));
         }
-        if ($projectId = $input->offsetGet('project')) {
-            $emailingCampaign->setProject($this->findProject($projectId, $viewer));
+        if ($projectId = $input->offsetGet(offset: 'project')) {
+            $emailingCampaign->setProject(project: $this->findProject(globalId: $projectId, viewer: $viewer));
         }
 
         return $emailingCampaign;
@@ -103,12 +103,12 @@ class CreateEmailingCampaignMutation extends AbstractEmailingCampaignMutation
         string $mailingListId,
         User $viewer
     ): void {
-        if ($viewer->isAdmin() && \in_array($mailingListId, EmailingCampaignInternalList::ALL)) {
-            $emailingCampaign->setMailingInternal($mailingListId);
+        if ($viewer->isAdmin() && \in_array(needle: $mailingListId, haystack: EmailingCampaignInternalList::ALL)) {
+            $emailingCampaign->setMailingInternal(mailingInternal: $mailingListId);
         } else {
-            $mailingList = $this->findMailingList($mailingListId, $viewer);
-            $emailingCampaign->setMailingList($mailingList);
-            $mailingList->setIsDeletable(false);
+            $mailingList = $this->findMailingList(globalId: $mailingListId, viewer: $viewer);
+            $emailingCampaign->setMailingList(mailingList: $mailingList);
+            $mailingList->setIsDeletable(isDeletable: false);
         }
     }
 }

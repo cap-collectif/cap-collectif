@@ -14,12 +14,12 @@ class AvailableLocalesQueryResolver implements QueryInterface
 
     public function __invoke(Argument $args, $viewer): array
     {
-        $includeDisabled = $args->offsetGet('includeDisabled');
+        $includeDisabled = $args->offsetGet(offset: 'includeDisabled');
         $isSuperAdmin = $viewer ? $viewer->isSuperAdmin() : false;
         if ($includeDisabled) {
-            return $this->localeRepository->findAll($isSuperAdmin);
+            return $this->localeRepository->findAll(isSuperAdmin: $isSuperAdmin);
         }
 
-        return $this->localeRepository->findPublishedLocales($isSuperAdmin);
+        return $this->localeRepository->findPublishedLocales(isSuperAdmin: $isSuperAdmin);
     }
 }

@@ -20,14 +20,14 @@ class ProposalAssignationProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $decoded = json_decode((string) $message->getBody(), true);
-        $assigned = $this->userRepository->find($decoded['assigned']);
+        $decoded = json_decode(json: (string) $message->getBody(), associative: true);
+        $assigned = $this->userRepository->find(id: $decoded['assigned']);
         $role = $decoded['role'];
-        $proposals = $this->proposalRepository->findByProposalIds($decoded['proposals']);
+        $proposals = $this->proposalRepository->findByProposalIds(proposalIds: $decoded['proposals']);
 
         if (!$assigned) {
             $this->logger->error(
-                sprintf('%s Unable to find user with id: %s', self::class, $decoded['assigned'])
+                message: sprintf('%s Unable to find user with id: %s', self::class, $decoded['assigned'])
             );
 
             return false;
@@ -35,17 +35,17 @@ class ProposalAssignationProcessor implements ProcessorInterface
 
         if (empty($proposals)) {
             $this->logger->error(
-                sprintf(
+                message: sprintf(
                     '%s Unable to find any proposal with ids: %s',
                     self::class,
-                    implode(', ', $decoded['proposals'])
+                    implode(separator: ', ', array: $decoded['proposals'])
                 )
             );
 
             return false;
         }
 
-        $this->notifier->onAssignation($assigned, $proposals, $role);
+        $this->notifier->onAssignation(analyst: $assigned, proposals: $proposals, roleKey: $role);
 
         return true;
     }

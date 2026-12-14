@@ -22,30 +22,30 @@ class ProposalRevisionProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
 
-        $proposalRevision = $this->getProposalRevisionFromMessage($json);
+        $proposalRevision = $this->getProposalRevisionFromMessage(json: $json);
         if (!$proposalRevision) {
             return false;
         }
 
-        $proposal = $this->getProposalFromMessage($json);
+        $proposal = $this->getProposalFromMessage(json: $json);
         if (!$proposal) {
             return false;
         }
 
-        $this->notifier->onCreate($proposalRevision, $proposal);
+        $this->notifier->onCreate(revision: $proposalRevision, proposal: $proposal);
 
         return true;
     }
 
     private function getProposalRevisionFromMessage(array $json): ?ProposalRevision
     {
-        $proposalRevision = $this->proposalRevisionRepository->find($json['proposalRevisionId']);
+        $proposalRevision = $this->proposalRevisionRepository->find(id: $json['proposalRevisionId']);
 
         if (empty($proposalRevision)) {
             $this->logger->error(
-                self::class
+                message: self::class
                     . ' - Unable to find revision with for proposal revision id: '
                     . $json['proposalRevisionId']
             );
@@ -56,11 +56,11 @@ class ProposalRevisionProcessor implements ProcessorInterface
 
     private function getProposalFromMessage(array $json): ?Proposal
     {
-        $proposal = $this->proposalRepository->find($json['proposalId']);
+        $proposal = $this->proposalRepository->find(id: $json['proposalId']);
 
         if (empty($proposal)) {
             $this->logger->error(
-                self::class . ' - Unable to find proposal with for id: ' . $json['proposalId']
+                message: self::class . ' - Unable to find proposal with for id: ' . $json['proposalId']
             );
         }
 

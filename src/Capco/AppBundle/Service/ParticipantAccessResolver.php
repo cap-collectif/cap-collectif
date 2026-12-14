@@ -18,10 +18,10 @@ class ParticipantAccessResolver
         }
 
         try {
-            $replies = $this->capcoAnonReplyDecoder->decode($cookie)[$reply->getQuestionnaire()->getId()] ?? [];
+            $replies = $this->capcoAnonReplyDecoder->decode(anonReplyBase64: $cookie)[$reply->getQuestionnaire()->getId()] ?? [];
             foreach ($replies as $replyAccess) {
                 if ($replyAccess['replyId'] === $reply->getId()) {
-                    $participant = $this->participantHelper->getParticipantByToken($replyAccess['token']);
+                    $participant = $this->participantHelper->getParticipantByToken(token: $replyAccess['token']);
 
                     return $reply->getParticipant()?->getId() === $participant->getId();
                 }

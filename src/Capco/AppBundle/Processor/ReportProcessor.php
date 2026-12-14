@@ -17,20 +17,20 @@ class ReportProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
 
-        $report = $this->getReport($json);
+        $report = $this->getReport(json: $json);
         if (!$report) {
             return false;
         }
 
-        $this->notifier->onCreate($report);
+        $this->notifier->onCreate(report: $report);
 
         return true;
     }
 
     private function getReport(array $json): ?Reporting
     {
-        return $this->repository->find($json['reportingId']);
+        return $this->repository->find(id: $json['reportingId']);
     }
 }

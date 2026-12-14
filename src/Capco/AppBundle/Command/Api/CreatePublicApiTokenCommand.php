@@ -28,28 +28,28 @@ class CreatePublicApiTokenCommand extends Command
     protected function configure(): void
     {
         $this
-            ->addArgument('userEmail', InputArgument::REQUIRED, 'The user email.')
+            ->addArgument(name: 'userEmail', mode: InputArgument::REQUIRED, description: 'The user email.')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $io = new SymfonyStyle($input, $output);
-        $userEmail = $input->getArgument('userEmail');
+        $io = new SymfonyStyle(input: $input, output: $output);
+        $userEmail = $input->getArgument(name: 'userEmail');
 
-        $user = $this->userRepo->findOneByEmail($userEmail);
+        $user = $this->userRepo->findOneByEmail(email: $userEmail);
 
         if (!$user) {
-            $io->error(sprintf('User not found: %s', $userEmail));
+            $io->error(message: sprintf('User not found: %s', $userEmail));
 
             return Command::FAILURE;
         }
 
-        $token = new PublicApiToken($user, bin2hex(random_bytes(16)));
+        $token = new PublicApiToken(user: $user, value: bin2hex(string: random_bytes(length: 16)));
         $this->em->persist($token);
         $this->em->flush();
 
-        $io->info(sprintf('Successfully generated token: %s', $token->getValue()));
+        $io->info(message: sprintf('Successfully generated token: %s', $token->getValue()));
 
         return Command::SUCCESS;
     }

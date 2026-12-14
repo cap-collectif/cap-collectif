@@ -14,6 +14,6 @@ class EventIsCompleteAndRegistrationPossibleResolver implements QueryInterface
 
     public function __invoke(Event $event): bool
     {
-        return $this->helper->isCompleteAndRegistrationPossibleResolver($event);
+        return $this->helper->isCompleteAndRegistrationPossibleResolver(event: $event);
     }
 }

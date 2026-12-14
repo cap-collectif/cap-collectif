@@ -22,14 +22,14 @@ class ViewerStepVotesResolver implements QueryInterface
 
     public function __invoke(AbstractStep $step, $user, Argument $args): Promise
     {
-        $args->offsetSet('stepId', $step->getId());
-        if (!$user && !$args->offsetGet('token')) {
+        $args->offsetSet(offset: 'stepId', value: $step->getId());
+        if (!$user && !$args->offsetGet(offset: 'token')) {
             $args->offsetSet(
-                'token',
-                $this->requestStack->getCurrentRequest()?->cookies->get(ParticipationCookieManager::PARTICIPANT_COOKIE)
+                offset: 'token',
+                value: $this->requestStack->getCurrentRequest()?->cookies->get(key: ParticipationCookieManager::PARTICIPANT_COOKIE)
             );
         }
 
-        return $this->dataLoader->load(compact('user', 'args'));
+        return $this->dataLoader->load(key: compact('user', 'args'));
     }
 }

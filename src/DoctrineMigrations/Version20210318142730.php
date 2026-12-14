@@ -19,6 +19,6 @@ final class Version20210318142730 extends IdToUuidMigration
 
     public function postUp(Schema $schema): void
     {
-        $this->migrate('debate_anonymous_vote');
+        $this->migrate(tableName: 'debate_anonymous_vote');
     }
 }

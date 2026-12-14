@@ -14,6 +14,6 @@ class MediatorTotalParticipantsAccountedResolver implements QueryInterface
 
     public function __invoke(Mediator $mediator): int
     {
-        return $this->participantRepository->countTotalAccountedByMediator($mediator);
+        return $this->participantRepository->countTotalAccountedByMediator(mediator: $mediator);
     }
 }

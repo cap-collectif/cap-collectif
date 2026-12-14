@@ -21,12 +21,12 @@ final class Version20210128144209 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE step DROP opinion_count, DROP trashed_opinion_count, DROP opinion_versions_count, DROP trashed_opinion_versions_count, DROP argument_count, DROP trashed_argument_count, DROP sources_count, DROP trashed_sources_count'
+            sql: 'ALTER TABLE step DROP opinion_count, DROP trashed_opinion_count, DROP opinion_versions_count, DROP trashed_opinion_versions_count, DROP argument_count, DROP trashed_argument_count, DROP sources_count, DROP trashed_sources_count'
         );
     }
 
@@ -34,12 +34,12 @@ final class Version20210128144209 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE step ADD opinion_count INT DEFAULT NULL, ADD trashed_opinion_count INT DEFAULT NULL, ADD opinion_versions_count INT DEFAULT NULL, ADD trashed_opinion_versions_count INT DEFAULT NULL, ADD argument_count INT DEFAULT NULL, ADD trashed_argument_count INT DEFAULT NULL, ADD sources_count INT DEFAULT NULL, ADD trashed_sources_count INT DEFAULT NULL'
+            sql: 'ALTER TABLE step ADD opinion_count INT DEFAULT NULL, ADD trashed_opinion_count INT DEFAULT NULL, ADD opinion_versions_count INT DEFAULT NULL, ADD trashed_opinion_versions_count INT DEFAULT NULL, ADD argument_count INT DEFAULT NULL, ADD trashed_argument_count INT DEFAULT NULL, ADD sources_count INT DEFAULT NULL, ADD trashed_sources_count INT DEFAULT NULL'
         );
     }
 }

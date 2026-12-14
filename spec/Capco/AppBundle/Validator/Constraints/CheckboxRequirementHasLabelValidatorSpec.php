@@ -25,7 +25,7 @@ class CheckboxRequirementHasLabelValidatorSpec extends ObjectBehavior
         $this->initialize($context);
         $builder->addViolation()->shouldBeCalled();
         $context
-            ->buildViolation($constraint->message)
+            ->buildViolation(message: $constraint->message)
             ->willReturn($builder)
             ->shouldBeCalled()
         ;

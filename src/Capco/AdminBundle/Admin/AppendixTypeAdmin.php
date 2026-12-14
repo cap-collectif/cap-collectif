@@ -23,10 +23,10 @@ class AppendixTypeAdmin extends CapcoAdmin
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('title', null, [
+            ->add(name: 'title', type: null, filterOptions: [
                 'label' => 'global.title',
             ])
-            ->add('helpText', null, [
+            ->add(name: 'helpText', type: null, filterOptions: [
                 'label' => 'global.help.text',
             ])
         ;
@@ -35,13 +35,13 @@ class AppendixTypeAdmin extends CapcoAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->addIdentifier('title', null, [
+            ->addIdentifier(name: 'title', type: null, fieldDescriptionOptions: [
                 'label' => 'global.title',
             ])
-            ->add('helpText', null, [
+            ->add(name: 'helpText', type: null, fieldDescriptionOptions: [
                 'label' => 'global.help.text',
             ])
-            ->add('_action', 'actions', [
+            ->add(name: '_action', type: 'actions', fieldDescriptionOptions: [
                 'label' => 'link_actions',
                 'actions' => [
                     'edit' => [],
@@ -54,10 +54,10 @@ class AppendixTypeAdmin extends CapcoAdmin
     protected function configureShowFields(ShowMapper $show): void
     {
         $show
-            ->add('title', null, [
+            ->add(name: 'title', type: null, fieldDescriptionOptions: [
                 'label' => 'global.title',
             ])
-            ->add('helpText', null, [
+            ->add(name: 'helpText', type: null, fieldDescriptionOptions: [
                 'label' => 'global.help.text',
             ])
         ;
@@ -66,11 +66,11 @@ class AppendixTypeAdmin extends CapcoAdmin
     protected function configureFormFields(FormMapper $form): void
     {
         $form
-            ->add('title', null, [
+            ->add(name: 'title', type: null, options: [
                 'label' => 'global.title',
                 'required' => true,
             ])
-            ->add('helpText', null, [
+            ->add(name: 'helpText', type: null, options: [
                 'label' => 'global.help.text',
                 'required' => false,
             ])
@@ -79,11 +79,11 @@ class AppendixTypeAdmin extends CapcoAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['create', 'delete', 'list', 'edit']);
+        $collection->clearExcept(routeList: ['create', 'delete', 'list', 'edit']);
     }
 
     protected function configure(): void
     {
-        $this->setTemplate('edit', '@CapcoAdmin/CRUD/edit.html.twig');
+        $this->setTemplate(name: 'edit', template: '@CapcoAdmin/CRUD/edit.html.twig');
     }
 }

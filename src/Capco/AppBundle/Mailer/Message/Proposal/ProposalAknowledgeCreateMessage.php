@@ -22,7 +22,7 @@ final class ProposalAknowledgeCreateMessage extends AbstractExternalMessage
     {
         return [
             'projectTitle' => self::escape(
-                $proposal
+                string: $proposal
                     ->getStep()
                     ->getProject()
                     ->getTitle()
@@ -54,11 +54,11 @@ final class ProposalAknowledgeCreateMessage extends AbstractExternalMessage
 
     public static function mockData(ContainerInterface $container)
     {
-        $proposal = $container->get(ProposalRepository::class)->find('proposal1');
+        $proposal = $container->get(id: ProposalRepository::class)->find('proposal1');
 
         return [
             'projectTitle' => self::escape(
-                $proposal
+                string: $proposal
                     ->getStep()
                     ->getProject()
                     ->getTitle()

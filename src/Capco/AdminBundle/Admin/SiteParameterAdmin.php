@@ -26,50 +26,50 @@ class SiteParameterAdmin extends AbstractAdmin
         string $baseControllerName,
         private readonly UpdateSiteParameterMutation $updateSiteParameterMutation
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     public function toString($object): string
     {
-        if (!\is_object($object)) {
+        if (!\is_object(value: $object)) {
             return '';
         }
 
-        if (method_exists($object, '__toString') && null !== $object->__toString()) {
-            return $this->getTranslator()->trans((string) $object, [], 'CapcoAppBundle');
+        if (method_exists(object_or_class: $object, method: '__toString') && null !== $object->__toString()) {
+            return $this->getTranslator()->trans(id: (string) $object, parameters: [], domain: 'CapcoAppBundle');
         }
 
-        return parent::toString($object);
+        return parent::toString(object: $object);
     }
 
     public function postPersist($object): void
     {
-        $this->updateSiteParameterMutation->invalidateCache($object);
+        $this->updateSiteParameterMutation->invalidateCache(siteParameter: $object);
     }
 
     public function postUpdate($object): void
     {
-        $this->updateSiteParameterMutation->invalidateCache($object);
+        $this->updateSiteParameterMutation->invalidateCache(siteParameter: $object);
     }
 
     protected function getHelpText(?string $text = null): ?string
     {
         $txt = '';
-        $texts = explode(' ', (string) $text);
-        if (\count($texts) > 1) {
+        $texts = explode(separator: ' ', string: (string) $text);
+        if (\count(value: $texts) > 1) {
             foreach ($texts as $splittedText) {
-                $txt .= ' ' . $this->getTranslator()->trans($splittedText, [], 'CapcoAppBundle');
+                $txt .= ' ' . $this->getTranslator()->trans(id: $splittedText, parameters: [], domain: 'CapcoAppBundle');
             }
 
             return $txt;
         }
 
-        return $this->getTranslator()->trans($text, [], 'CapcoAppBundle');
+        return $this->getTranslator()->trans(id: $text, parameters: [], domain: 'CapcoAppBundle');
     }
 
     protected function configureFormFields(FormMapper $form): void
     {
-        $form->add('isEnabled', null, [
+        $form->add(name: 'isEnabled', type: null, options: [
             'label' => 'global.published',
             'required' => false,
         ]);
@@ -80,7 +80,7 @@ class SiteParameterAdmin extends AbstractAdmin
         // Some parameters are very specific
         switch ($subject->getKeyname()) {
             case 'homepage.jumbotron.margin':
-                $form->add('value', ChoiceType::class, [
+                $form->add(name: 'value', type: ChoiceType::class, options: [
                     'label' => 'global.value',
                     'required' => false,
                     'choices' => [
@@ -91,17 +91,17 @@ class SiteParameterAdmin extends AbstractAdmin
                         'Marges importantes (200px)' => 200,
                     ],
 
-                    'help' => $this->getHelpText($subject->getHelpText()),
+                    'help' => $this->getHelpText(text: $subject->getHelpText()),
                 ]);
 
                 return;
 
             case 'global.timezone':
-                $form->add('value', ChoiceType::class, [
+                $form->add(name: 'value', type: ChoiceType::class, options: [
                     'label' => 'global.timezone',
                     'required' => false,
                     'choices' => $this->getTimezonesList(),
-                    'help' => $this->getHelpText($subject->getHelpText()),
+                    'help' => $this->getHelpText(text: $subject->getHelpText()),
                 ]);
 
                 return;
@@ -116,42 +116,42 @@ class SiteParameterAdmin extends AbstractAdmin
                 $options = [
                     'label' => 'global.value',
                     'required' => false,
-                    'help' => $this->getHelpText($subject->getHelpText()),
+                    'help' => $this->getHelpText(text: $subject->getHelpText()),
                 ];
                 if ($subject->isSocialNetworkDescription()) {
                     $options['help'] = 'admin.help.metadescription';
                     $options['attr']['max_length'] = 160;
                 }
-                $form->add('value', TextType::class, $options);
+                $form->add(name: 'value', type: TextType::class, options: $options);
 
                 break;
 
             case SiteParameter::TYPE_RICH_TEXT:
                 // Decode the html to be display in BO
                 // $subject->setValue(html_entity_decode($subject->getValue()));
-                $form->add('value', CKEditorType::class, [
+                $form->add(name: 'value', type: CKEditorType::class, options: [
                     'label' => 'global.value',
                     'required' => false,
                     'config_name' => 'admin_editor',
-                    'help' => $this->getHelpText($subject->getHelpText()),
+                    'help' => $this->getHelpText(text: $subject->getHelpText()),
                 ]);
 
                 break;
 
             case SiteParameter::TYPE_INTEGER:
-                $form->add('value', IntegerType::class, [
+                $form->add(name: 'value', type: IntegerType::class, options: [
                     'label' => 'global.value',
                     'required' => false,
-                    'help' => $this->getHelpText($subject->getHelpText()),
+                    'help' => $this->getHelpText(text: $subject->getHelpText()),
                 ]);
 
                 break;
 
             case SiteParameter::TYPE_JS:
-                $form->add('value', TextareaType::class, [
+                $form->add(name: 'value', type: TextareaType::class, options: [
                     'label' => 'global.value',
                     'required' => false,
-                    'help' => $this->getHelpText($subject->getHelpText()),
+                    'help' => $this->getHelpText(text: $subject->getHelpText()),
                     'attr' => [
                         'rows' => 10,
                         'placeholder' => '<script type="text/javascript"> </script>',
@@ -161,58 +161,58 @@ class SiteParameterAdmin extends AbstractAdmin
                 break;
 
             case SiteParameter::TYPE_EMAIL:
-                $form->add('value', EmailType::class, [
+                $form->add(name: 'value', type: EmailType::class, options: [
                     'label' => 'global.value',
                     'required' => false,
                     'attr' => ['placeholder' => 'hello@exemple.com'],
-                    'help' => $this->getHelpText($subject->getHelpText()),
+                    'help' => $this->getHelpText(text: $subject->getHelpText()),
                 ]);
 
                 break;
 
             case SiteParameter::TYPE_INTERN_URL:
             case SiteParameter::TYPE_URL:
-                $form->add('value', UrlType::class, [
+                $form->add(name: 'value', type: UrlType::class, options: [
                     'label' => 'global.value',
                     'required' => false,
-                    'help' => $this->getHelpText($subject->getHelpText()),
+                    'help' => $this->getHelpText(text: $subject->getHelpText()),
                 ]);
 
                 break;
 
             case SiteParameter::TYPE_TEL_NB:
-                $form->add('value', null, [
+                $form->add(name: 'value', type: null, options: [
                     'label' => 'global.value',
                     'required' => false,
-                    'help' => $this->getHelpText($subject->getHelpText()),
+                    'help' => $this->getHelpText(text: $subject->getHelpText()),
                 ]);
 
                 break;
 
             case SiteParameter::TYPE_BOOLEAN:
-                $form->add('value', ChoiceType::class, [
+                $form->add(name: 'value', type: ChoiceType::class, options: [
                     'label' => 'global.value',
                     'required' => false,
                     'translation_domain' => 'CapcoAppBundle',
                     'choices' => ['global.enabled' => '1', 'global.disabled' => '0'],
-                    'help' => $this->getHelpText($subject->getHelpText()),
+                    'help' => $this->getHelpText(text: $subject->getHelpText()),
                 ]);
 
                 break;
 
             default:
-                throw new \RuntimeException('Could not guess how to render your parameter.', 1);
+                throw new \RuntimeException(message: 'Could not guess how to render your parameter.', code: 1);
         }
     }
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['edit']);
+        $collection->clearExcept(routeList: ['edit']);
     }
 
     protected function configure(): void
     {
-        $this->setTemplate('edit', '@CapcoAdmin/CRUD/edit.html.twig');
+        $this->setTemplate(name: 'edit', template: '@CapcoAdmin/CRUD/edit.html.twig');
     }
 
     private function getTimezonesList(): array

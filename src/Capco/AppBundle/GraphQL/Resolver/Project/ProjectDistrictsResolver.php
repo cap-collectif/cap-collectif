@@ -17,14 +17,14 @@ class ProjectDistrictsResolver implements QueryInterface
 
     public function __invoke(Project $project, Argument $args): ConnectionInterface
     {
-        $totalCount = $this->positionerRepository->count(['project' => $project]);
-        $paginator = new Paginator(function (int $offset, int $limit) use ($project) {
+        $totalCount = $this->positionerRepository->count(criteria: ['project' => $project]);
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($project) {
             $districts = [];
             $positioners = $this->positionerRepository->findBy(
-                ['project' => $project->getId()],
-                ['position' => 'ASC'],
-                $limit,
-                $offset
+                criteria: ['project' => $project->getId()],
+                orderBy: ['position' => 'ASC'],
+                limit: $limit,
+                offset: $offset
             );
             foreach ($positioners as $positioner) {
                 $districts[] = $positioner->getDistrict();
@@ -33,6 +33,6 @@ class ProjectDistrictsResolver implements QueryInterface
             return $districts;
         });
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

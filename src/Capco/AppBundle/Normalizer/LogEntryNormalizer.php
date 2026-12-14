@@ -29,13 +29,13 @@ class LogEntryNormalizer implements NormalizerInterface, SerializerAwareInterfac
     public function normalize($object, $format = null, array $context = [])
     {
         $groups
-            = isset($context['groups']) && \is_array($context['groups']) ? $context['groups'] : [];
-        $data = $this->normalizer->normalize($object, $format, $context);
-        if (\in_array('Elasticsearch', $groups)) {
+            = isset($context['groups']) && \is_array(value: $context['groups']) ? $context['groups'] : [];
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
+        if (\in_array(needle: 'Elasticsearch', haystack: $groups)) {
             return $data;
         }
 
-        $data['sentences'] = $this->logManager->getSentencesForLog($object);
+        $data['sentences'] = $this->logManager->getSentencesForLog(log: $object);
 
         return $data;
     }

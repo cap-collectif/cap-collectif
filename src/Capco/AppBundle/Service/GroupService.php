@@ -32,20 +32,28 @@ class GroupService
             return [[], [], []];
         }
 
-        $emails = array_unique($emails);
+        $emails = array_unique(array: $emails);
 
-        $users = $this->userRepository->findBy(['email' => $emails]);
+        $users = $this->userRepository->findBy(criteria: ['email' => $emails]);
 
-        $userEmails = array_map(fn ($user) => $user->getEmail(), $users);
-        $userIds = array_map(fn ($user) => $user->getId(), $users);
+        $userEmails = [];
 
-        $notFoundEmails = array_values(array_diff($emails, $userEmails));
+        foreach ($users as $key => $user2) {
+            $userEmails[$key] = $user2->getEmail();
+        }
+        $userIds = [];
+
+        foreach ($users as $key => $user2) {
+            $userIds[$key] = $user2->getId();
+        }
+
+        $notFoundEmails = array_values(array: array_diff($emails, $userEmails));
 
         $alreadyImportedUsersByIds = [];
         $alreadyImportedUsers = [];
 
         if (!$isNewGroup) {
-            foreach ($this->userGroupRepository->findUsersByGroup($userIds, $group->getId()) as $alreadyImportedUser) {
+            foreach ($this->userGroupRepository->findUsersByGroup(userIds: $userIds, groupId: $group->getId()) as $alreadyImportedUser) {
                 $alreadyImportedUsersByIds[$alreadyImportedUser->getUser()->getId()] = $alreadyImportedUser->getUser();
                 $alreadyImportedUsers[] = $alreadyImportedUser->getUser();
             }
@@ -54,13 +62,13 @@ class GroupService
         $importedUsers = [];
 
         foreach ($users as $user) {
-            if (\array_key_exists($user->getId(), $alreadyImportedUsersByIds)) {
+            if (\array_key_exists(key: $user->getId(), array: $alreadyImportedUsersByIds)) {
                 continue;
             }
 
             if (!$dryRun) {
                 $userGroup = new UserGroup();
-                $userGroup->setUser($user)->setGroup($group);
+                $userGroup->setUser(user: $user)->setGroup(group: $group);
 
                 $this->entityManager->persist($userGroup);
             }
@@ -82,14 +90,22 @@ class GroupService
      */
     public function addUsersInGroupFromIds(array $users, Group $group): array
     {
-        $userIds = array_filter(array_map(fn (string $userId) => GlobalId::fromGlobalId($userId)['id'] ?? null, $users));
+        $transform = fn (string $userId) => GlobalId::fromGlobalId(globalId: $userId)['id'] ?? null;
 
-        $usersWithoutGroup = $this->userRepository->findUsersNotInGroup($userIds, $group->getId());
+        $mappedUsers = [];
+
+        foreach ($users as $key => $userId) {
+            $mappedUsers[$key] = $transform(userId: $userId);
+        }
+
+        $userIds = array_filter(array: $mappedUsers);
+
+        $usersWithoutGroup = $this->userRepository->findUsersNotInGroup(userIds: $userIds, groupId: $group->getId());
 
         try {
             foreach ($usersWithoutGroup as $user) {
                 $userGroup = new UserGroup();
-                $userGroup->setUser($user)->setGroup($group);
+                $userGroup->setUser(user: $user)->setGroup(group: $group);
 
                 $this->entityManager->persist($userGroup);
             }
@@ -97,7 +113,7 @@ class GroupService
             return ['group' => $group];
         } catch (\Exception $e) {
             $this->logger->error(
-                __METHOD__
+                message: __METHOD__
                 . ' addUsersInGroup: '
                 . sprintf(
                     'Cannot add users in group with id "%g. Cause : %s"',
@@ -106,7 +122,7 @@ class GroupService
                 )
             );
 
-            throw new UserError('Can\'t add users in group.');
+            throw new UserError(message: 'Can\'t add users in group.');
         }
     }
 
@@ -119,26 +135,38 @@ class GroupService
             return;
         }
 
-        $userIds = array_filter(array_map(fn (string $userId) => GlobalId::fromGlobalId($userId)['id'] ?? null, $userIds));
+        $transform = fn (string $userId) => GlobalId::fromGlobalId(globalId: $userId)['id'] ?? null;
+
+        $mappedUserIds = [];
+
+        foreach ($userIds as $key => $userId2) {
+            $mappedUserIds[$key] = $transform(userId: $userId2);
+        }
+
+        $userIds = array_filter(array: $mappedUserIds);
 
         /** @var UserGroup[] $usersInGroup */
-        $usersInGroup = $this->userGroupRepository->findBy([
+        $usersInGroup = $this->userGroupRepository->findBy(criteria: [
             'user' => $userIds,
             'group' => $group->getId(),
         ]);
 
-        $notUserInGroupIds = array_filter($userIds, function ($userId) use ($usersInGroup) {
-            $userInGroupIds = array_map(fn (UserGroup $userGroup) => $userGroup->getUser()->getId(), $usersInGroup);
+        $notUserInGroupIds = array_filter(array: $userIds, callback: function ($userId) use ($usersInGroup) {
+            $userInGroupIds = [];
 
-            return !\in_array($userId, $userInGroupIds);
+            foreach ($usersInGroup as $key => $userGroup) {
+                $userInGroupIds[$key] = $userGroup->getUser()->getId();
+            }
+
+            return !\in_array(needle: $userId, haystack: $userInGroupIds);
         });
 
         if ([] !== $notUserInGroupIds) {
-            $error = sprintf('Cannot find the users "%u" in group "%g"', implode(',', $notUserInGroupIds), $group->getId());
+            $error = sprintf('Cannot find the users "%u" in group "%g"', implode(separator: ',', array: $notUserInGroupIds), $group->getId());
 
-            $this->logger->error(__METHOD__ . ' deleteUserInGroup: ' . $error);
+            $this->logger->error(message: __METHOD__ . ' deleteUserInGroup: ' . $error);
 
-            throw new UserError('Can\'t delete these users in group.');
+            throw new UserError(message: 'Can\'t delete these users in group.');
         }
 
         foreach ($usersInGroup as $userGroup) {

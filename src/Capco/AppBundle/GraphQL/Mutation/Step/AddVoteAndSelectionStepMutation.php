@@ -22,20 +22,20 @@ class AddVoteAndSelectionStepMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         /** * @var SelectionStep $step  */
-        ['step' => $step] = $this->addStepService->addStep($input, $viewer, 'VOTE_AND_SELECTION');
+        ['step' => $step] = $this->addStepService->addStep(input: $input, viewer: $viewer, stepType: 'VOTE_AND_SELECTION');
 
         $requirements = [
-            (new Requirement())->setType(Requirement::FIRSTNAME),
-            (new Requirement())->setType(Requirement::LASTNAME),
-            (new Requirement())->setType(Requirement::DATE_OF_BIRTH),
-            (new Requirement())->setType(Requirement::POSTAL_ADDRESS),
+            (new Requirement())->setType(type: Requirement::FIRSTNAME),
+            (new Requirement())->setType(type: Requirement::LASTNAME),
+            (new Requirement())->setType(type: Requirement::DATE_OF_BIRTH),
+            (new Requirement())->setType(type: Requirement::POSTAL_ADDRESS),
         ];
 
         foreach ($requirements as $index => $requirement) {
-            $requirement->setPosition($index);
+            $requirement->setPosition(position: $index);
             $this->em->persist($requirement);
             $step->addRequirement($requirement);
         }

@@ -21,15 +21,15 @@ class FeatureChecker
 
     public function isServiceEnabled(string $service): bool
     {
-        if ('openid' === $service && $this->manager->isActive('login_openid')) {
-            return (bool) $this->oauth2SSOConfigurationRepository->findOneBy(['enabled' => true]);
+        if ('openid' === $service && $this->manager->isActive(name: 'login_openid')) {
+            return (bool) $this->oauth2SSOConfigurationRepository->findOneBy(criteria: ['enabled' => true]);
         }
 
-        if ('facebook' === $service && $this->manager->isActive('login_facebook')) {
-            return (bool) $this->facebookSSOConfigurationRepository->findOneBy(['enabled' => true]);
+        if ('facebook' === $service && $this->manager->isActive(name: 'login_facebook')) {
+            return (bool) $this->facebookSSOConfigurationRepository->findOneBy(criteria: ['enabled' => true]);
         }
 
-        if (!$this->manager->isActive(self::FEATURE_PREFIX . $service)) {
+        if (!$this->manager->isActive(name: self::FEATURE_PREFIX . $service)) {
             $this->errors[] = 'Service ' . $service . ' is not enabled';
 
             return false;

@@ -24,13 +24,13 @@ class CasAuthenticator extends AbstractGuardAuthenticator
 
     public function supports(Request $request): bool
     {
-        return null !== $request->getSession()->get('cas_login');
+        return null !== $request->getSession()->get(name: 'cas_login');
     }
 
     public function getCredentials(Request $request): ?string
     {
-        $casId = $request->getSession()->get('cas_login');
-        $this->logger->info('CAS ID found in session: ' . $casId);
+        $casId = $request->getSession()->get(name: 'cas_login');
+        $this->logger->info(message: 'CAS ID found in session: ' . $casId);
 
         return $casId;
     }
@@ -38,10 +38,10 @@ class CasAuthenticator extends AbstractGuardAuthenticator
     public function getUser($credentials, UserProviderInterface $userProvider): ?UserInterface
     {
         if (!$credentials) {
-            throw new AuthenticationException('No CAS ID provided.');
+            throw new AuthenticationException(message: 'No CAS ID provided.');
         }
 
-        return $this->casUserProvider->loadUserByUsername($credentials);
+        return $this->casUserProvider->loadUserByUsername(casId: $credentials);
     }
 
     public function checkCredentials($credentials, UserInterface $user): bool
@@ -56,16 +56,16 @@ class CasAuthenticator extends AbstractGuardAuthenticator
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response
     {
-        return new JsonResponse([
+        return new JsonResponse(data: [
             'message' => 'CAS Authentication Failed: ' . $exception->getMessageKey(),
-        ], Response::HTTP_UNAUTHORIZED);
+        ], status: Response::HTTP_UNAUTHORIZED);
     }
 
     public function start(Request $request, ?AuthenticationException $authException = null): Response
     {
-        return new JsonResponse([
+        return new JsonResponse(data: [
             'message' => 'Authentication required',
-        ], Response::HTTP_UNAUTHORIZED);
+        ], status: Response::HTTP_UNAUTHORIZED);
     }
 
     public function supportsRememberMe(): bool

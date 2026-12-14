@@ -37,9 +37,9 @@ class Version20150202184849 extends AbstractMigration implements ContainerAwareI
         if (null != $siteImage) {
             $mediaId = $siteImage['m'];
             if (null != $mediaId) {
-                $this->connection->delete('media__media', ['id' => $mediaId]);
+                $this->connection->delete(table: 'media__media', criteria: ['id' => $mediaId]);
             }
-            $this->connection->delete('site_image', ['id' => $siteImage['id']]);
+            $this->connection->delete(table: 'site_image', criteria: ['id' => $siteImage['id']]);
         }
     }
 }

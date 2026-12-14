@@ -24,18 +24,18 @@ class ArgumentableViewerArgumentsUnpublishedResolver implements QueryInterface
         Argument $args,
         $viewer
     ): ConnectionInterface {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
 
-        $type = $args->offsetGet('type');
+        $type = $args->offsetGet(offset: 'type');
 
         $unpublishedArguments = $this->argumentRepository->getUnpublishedByContributionAndTypeAndAuthor(
-            $argumentable,
-            $type,
-            $viewer
+            contribution: $argumentable,
+            type: $type,
+            author: $viewer
         );
 
-        $connection = $this->builder->connectionFromArray($unpublishedArguments, $args);
-        $connection->setTotalCount(\count($unpublishedArguments));
+        $connection = $this->builder->connectionFromArray(array: $unpublishedArguments, args: $args);
+        $connection->setTotalCount(totalCount: \count(value: $unpublishedArguments));
 
         return $connection;
     }

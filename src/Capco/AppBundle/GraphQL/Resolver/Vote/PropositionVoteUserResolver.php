@@ -16,7 +16,7 @@ class PropositionVoteUserResolver implements QueryInterface
     public function __invoke(AbstractVote $vote, \ArrayObject $context, ?User $viewer = null): ?Author
     {
         if ($vote instanceof AbstractProposalVote) {
-            return self::canSeeAnonymous($vote, $context, $viewer) ? $vote->getAuthor() : null;
+            return self::canSeeAnonymous(vote: $vote, context: $context, viewer: $viewer) ? $vote->getAuthor() : null;
         }
 
         return $vote->getAuthor();
@@ -28,6 +28,6 @@ class PropositionVoteUserResolver implements QueryInterface
                 && $vote->getAuthor()
                 && $viewer->getId() === $vote->getAuthor()->getId())
             || !$vote->isPrivate()
-            || $this->isACLDisabled($context);
+            || $this->isACLDisabled(context: $context);
     }
 }

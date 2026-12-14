@@ -16,7 +16,7 @@ final class Version20240507130415 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('
+        $this->addSql(sql: '
             DELETE FROM analysis_configuration_process
             WHERE analysisConfiguration_id IN (
                 SELECT proposal_form.analysis_configuration

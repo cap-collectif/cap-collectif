@@ -27,33 +27,33 @@ final class PlatformAccessTest extends IdentityWebTestCase
 
     public function testAnonymousVisitorStillSeesTheExistingShield(): void
     {
-        $this->browser->request('GET', '/');
+        $this->browser->request(method: 'GET', uri: '/');
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('id="shield-mode"', (string) $this->browser->getResponse()->getContent());
         self::assertStringContainsString('ShieldApp', (string) $this->browser->getResponse()->getContent());
-        $this->graphql('{ projects { totalCount } }');
+        $this->graphql(query: '{ projects { totalCount } }');
     }
 
     public function testDeniedUserKeepsGraphqlAndLogoutAccess(): void
     {
-        $this->browser->loginUser($this->account());
-        $this->browser->request('GET', '/');
-        self::assertResponseStatusCodeSame(403);
+        $this->browser->loginUser(user: $this->account());
+        $this->browser->request(method: 'GET', uri: '/');
+        self::assertResponseStatusCodeSame(expectedCode: 403);
         self::assertStringContainsString('id="shield-mode"', (string) $this->browser->getResponse()->getContent());
-        $shieldProps = $this->browser->getCrawler()->filter('script[data-component-name="ShieldApp"]');
+        $shieldProps = $this->browser->getCrawler()->filter(selector: 'script[data-component-name="ShieldApp"]');
         self::assertCount(1, $shieldProps);
-        $props = json_decode($shieldProps->text(), true, 512, \JSON_THROW_ON_ERROR);
+        $props = json_decode(json: $shieldProps->text(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
         self::assertTrue($props['accessDenied']);
-        $this->graphql('{ viewer { id } projects { totalCount } }');
-        $this->browser->request('GET', '/logout');
+        $this->graphql(query: '{ viewer { id } projects { totalCount } }');
+        $this->browser->request(method: 'GET', uri: '/logout');
         self::assertTrue($this->browser->getResponse()->isRedirection());
     }
 
     public function testDeniedUserCannotReadTheSitemapThroughGraphql(): void
     {
-        $this->browser->loginUser($this->account());
+        $this->browser->loginUser(user: $this->account());
 
-        $response = $this->graphResponse('{ sitemap { homeUrl projects { title } } }');
+        $response = $this->graphResponse(query: '{ sitemap { homeUrl projects { title } } }');
 
         self::assertNotEmpty($response['errors'] ?? []);
         self::assertSame(['sitemap'], $response['errors'][0]['path']);
@@ -63,11 +63,11 @@ final class PlatformAccessTest extends IdentityWebTestCase
     public function testAuthorizedUserCanReadTheSitemapThroughGraphql(): void
     {
         $user = $this->account();
-        $user->addRole('ROLE_SHIELD_AUTHORIZED_USER');
+        $user->addRole(role: 'ROLE_SHIELD_AUTHORIZED_USER');
         $this->em->flush();
-        $this->browser->loginUser($user);
+        $this->browser->loginUser(user: $user);
 
-        $sitemap = $this->graphql('{ sitemap { homeUrl } }')['sitemap'];
+        $sitemap = $this->graphql(query: '{ sitemap { homeUrl } }')['sitemap'];
 
         self::assertNotEmpty($sitemap['homeUrl']);
     }
@@ -76,10 +76,10 @@ final class PlatformAccessTest extends IdentityWebTestCase
     public function testAuthorizedUsersPassTheShield(string $role): void
     {
         $user = $this->account();
-        $user->addRole($role);
+        $user->addRole(role: $role);
         $this->em->flush();
-        $this->browser->loginUser($user);
-        $this->browser->request('GET', '/');
+        $this->browser->loginUser(user: $user);
+        $this->browser->request(method: 'GET', uri: '/');
         self::assertResponseIsSuccessful();
         self::assertStringNotContainsString('id="shield-mode"', (string) $this->browser->getResponse()->getContent());
     }
@@ -97,39 +97,39 @@ final class PlatformAccessTest extends IdentityWebTestCase
     public function testRevocationAppliesToAnExistingSession(): void
     {
         $user = $this->account();
-        $user->addRole('ROLE_SHIELD_AUTHORIZED_USER');
+        $user->addRole(role: 'ROLE_SHIELD_AUTHORIZED_USER');
         $this->em->flush();
-        $this->browser->loginUser($user);
-        $this->browser->request('GET', '/');
+        $this->browser->loginUser(user: $user);
+        $this->browser->request(method: 'GET', uri: '/');
         self::assertResponseIsSuccessful();
-        $sessionUser = self::getContainer()->get('security.token_storage')->getToken()?->getUser();
+        $sessionUser = self::getContainer()->get(id: 'security.token_storage')->getToken()?->getUser();
         self::assertInstanceOf(User::class, $sessionUser);
 
         // Revoke access on a separate instance, leaving the authenticated user's snapshot intact.
-        $updatedUser = $this->reload($user->getId());
+        $updatedUser = $this->reload(id: $user->getId());
         self::assertNotSame($sessionUser, $updatedUser);
-        $updatedUser->removeRole('ROLE_SHIELD_AUTHORIZED_USER');
+        $updatedUser->removeRole(role: 'ROLE_SHIELD_AUTHORIZED_USER');
         $this->em->flush();
         $this->em->clear();
         self::assertContains('ROLE_SHIELD_AUTHORIZED_USER', $sessionUser->getRoles());
-        $this->browser->request('GET', '/');
-        self::assertResponseStatusCodeSame(403);
-        $this->assertViewer(true, $user->getId());
+        $this->browser->request(method: 'GET', uri: '/');
+        self::assertResponseStatusCodeSame(expectedCode: 403);
+        $this->assertViewer(authenticated: true, userId: $user->getId());
     }
 
     /** @dataProvider shieldControls */
     public function testDisablingShieldControlPreservesTheRestrictionSetting(string $control): void
     {
-        $this->browser->loginUser($this->account());
-        $this->setFeatureFlags([$control => false]);
-        $this->browser->request('GET', '/');
+        $this->browser->loginUser(user: $this->account());
+        $this->setFeatureFlags(overrides: [$control => false]);
+        $this->browser->request(method: 'GET', uri: '/');
         self::assertResponseIsSuccessful();
         self::assertStringNotContainsString('id="shield-mode"', (string) $this->browser->getResponse()->getContent());
-        $flags = $this->graphql('{ featureFlags { type enabled } }')['featureFlags'];
-        self::assertTrue(array_column($flags, 'enabled', 'type')['shield_authorized_users_only']);
-        $this->setFeatureFlags([$control => true]);
-        $this->browser->request('GET', '/');
-        self::assertResponseStatusCodeSame(403);
+        $flags = $this->graphql(query: '{ featureFlags { type enabled } }')['featureFlags'];
+        self::assertTrue(array_column(array: $flags, column_key: 'enabled', index_key: 'type')['shield_authorized_users_only']);
+        $this->setFeatureFlags(overrides: [$control => true]);
+        $this->browser->request(method: 'GET', uri: '/');
+        self::assertResponseStatusCodeSame(expectedCode: 403);
     }
 
     /** @return iterable<string, array{string}> */
@@ -142,18 +142,18 @@ final class PlatformAccessTest extends IdentityWebTestCase
 
     public function testShieldWithoutRoleRestrictionAllowsOrdinaryUsers(): void
     {
-        $this->setFeatureFlags(['shield_authorized_users_only' => false]);
-        $this->browser->loginUser($this->account());
-        $this->browser->request('GET', '/');
+        $this->setFeatureFlags(overrides: ['shield_authorized_users_only' => false]);
+        $this->browser->loginUser(user: $this->account());
+        $this->browser->request(method: 'GET', uri: '/');
         self::assertResponseIsSuccessful();
         self::assertStringNotContainsString('id="shield-mode"', (string) $this->browser->getResponse()->getContent());
     }
 
     public function testMediaStillReachesItsExistingHandler(): void
     {
-        $this->browser->loginUser($this->account());
-        $this->browser->request('GET', '/media/default/0001/01/not-a-file.jpg');
-        self::assertResponseStatusCodeSame(404);
+        $this->browser->loginUser(user: $this->account());
+        $this->browser->request(method: 'GET', uri: '/media/default/0001/01/not-a-file.jpg');
+        self::assertResponseStatusCodeSame(expectedCode: 404);
     }
 
     /** @dataProvider passwordResetRoles */
@@ -161,40 +161,40 @@ final class PlatformAccessTest extends IdentityWebTestCase
     {
         $user = $this->account();
         if ($authorized) {
-            $user->addRole('ROLE_SHIELD_AUTHORIZED_USER');
+            $user->addRole(role: 'ROLE_SHIELD_AUTHORIZED_USER');
         }
         $id = $user->getId();
         $roles = $user->getRoles();
         $this->em->flush();
         if ($authenticated) {
-            $this->browser->loginUser($user);
+            $this->browser->loginUser(user: $user);
         }
 
-        $this->browser->request('GET', '/resetting/request');
+        $this->browser->request(method: 'GET', uri: '/resetting/request');
         self::assertResponseIsSuccessful();
-        self::assertSelectorNotExists('script[data-component-name="NavbarApp"]');
-        $this->browser->request('POST', '/resetting/send-email', ['email' => $user->getEmail()]);
-        self::assertResponseRedirects('/resetting/check-email');
+        self::assertSelectorNotExists(selector: 'script[data-component-name="NavbarApp"]');
+        $this->browser->request(method: 'POST', uri: '/resetting/send-email', parameters: ['email' => $user->getEmail()]);
+        self::assertResponseRedirects(expectedLocation: '/resetting/check-email');
         $this->browser->followRedirect();
         self::assertResponseIsSuccessful();
-        self::assertSelectorNotExists('script[data-component-name="NavbarApp"]');
-        $token = $this->reload($id)->getResetPasswordToken();
+        self::assertSelectorNotExists(selector: 'script[data-component-name="NavbarApp"]');
+        $token = $this->reload(id: $id)->getResetPasswordToken();
         self::assertNotNull($token);
-        $this->browser->request('GET', '/resetting/reset/' . $token);
+        $this->browser->request(method: 'GET', uri: '/resetting/reset/' . $token);
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('script[data-component-name="ResetPasswordApp"]');
-        self::assertSelectorNotExists('script[data-component-name="NavbarApp"]');
+        self::assertSelectorExists(selector: 'script[data-component-name="ResetPasswordApp"]');
+        self::assertSelectorNotExists(selector: 'script[data-component-name="NavbarApp"]');
 
         $payload = $this->graphql(
-            'mutation($input: ResetPasswordInput!) { resetPassword(input: $input) { user { id } error } }',
-            ['input' => ['token' => $token, 'password' => 'Changed456!']]
+            query: 'mutation($input: ResetPasswordInput!) { resetPassword(input: $input) { user { id } error } }',
+            variables: ['input' => ['token' => $token, 'password' => 'Changed456!']]
         )['resetPassword'];
         self::assertNull($payload['error']);
-        $updated = $this->reload($id);
-        self::assertTrue(password_verify('Changed456!', (string) $updated->getPassword()));
+        $updated = $this->reload(id: $id);
+        self::assertTrue(password_verify(password: 'Changed456!', hash: (string) $updated->getPassword()));
         self::assertSame($roles, $updated->getRoles());
-        $this->browser->request('GET', '/');
-        self::assertResponseStatusCodeSame($authorized ? 200 : 403);
+        $this->browser->request(method: 'GET', uri: '/');
+        self::assertResponseStatusCodeSame(expectedCode: $authorized ? 200 : 403);
     }
 
     /** @return iterable<string, array{bool, bool}> */
@@ -211,9 +211,9 @@ final class PlatformAccessTest extends IdentityWebTestCase
 
     public function testPasswordRecoveryKeepsNavigationWhenTheShieldIsDisabled(): void
     {
-        $this->setFeatureFlags(['shield_mode' => false]);
-        $this->browser->request('GET', '/resetting/request');
+        $this->setFeatureFlags(overrides: ['shield_mode' => false]);
+        $this->browser->request(method: 'GET', uri: '/resetting/request');
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('script[data-component-name="NavbarApp"]');
+        self::assertSelectorExists(selector: 'script[data-component-name="NavbarApp"]');
     }
 }

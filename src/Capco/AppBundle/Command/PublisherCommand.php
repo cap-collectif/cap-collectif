@@ -21,22 +21,22 @@ class PublisherCommand extends Command
 
     protected function configure()
     {
-        $this->setName('capco:publisher')
+        $this->setName(name: 'capco:publisher')
             ->addOption(
-                'time',
-                null,
-                InputOption::VALUE_OPTIONAL,
-                '/!\ Should be used for CI only /!\ .The relative time you want to publish.',
-                'now'
+                name: 'time',
+                shortcut: null,
+                mode: InputOption::VALUE_OPTIONAL,
+                description: '/!\ Should be used for CI only /!\ .The relative time you want to publish.',
+                default: 'now'
             )
-            ->setDescription('Publish all official responses planned with past date.')
+            ->setDescription(description: 'Publish all official responses planned with past date.')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        foreach ($this->getEntitiesToBePublished($input) as $item) {
-            $this->publish($item, $output);
+        foreach ($this->getEntitiesToBePublished(input: $input) as $item) {
+            $this->publish(item: $item, output: $output);
         }
         $this->entityManager->flush();
 
@@ -45,22 +45,22 @@ class PublisherCommand extends Command
 
     private function getEntitiesToBePublished(InputInterface $input): array
     {
-        $dateTime = new \DateTime($input->getOption('time'));
+        $dateTime = new \DateTime(datetime: $input->getOption(name: 'time'));
         $items = [];
 
-        return array_merge($items, $this->officialResponseRepository->findPlanned($dateTime));
+        return array_merge($items, $this->officialResponseRepository->findPlanned(publishedAt: $dateTime));
     }
 
     private function publish($item, OutputInterface $output): void
     {
         if ($item instanceof OfficialResponse) {
             $item->publishNow();
-            $this->log($output, $item->getId(), 'OfficialResponse');
+            $this->log(output: $output, title: $item->getId(), type: 'OfficialResponse');
         }
     }
 
     private function log(OutputInterface $output, string $title, string $type): void
     {
-        $output->writeln("<info>Publishing {$type} \"{$title}\"</info>");
+        $output->writeln(messages: "<info>Publishing {$type} \"{$title}\"</info>");
     }
 }

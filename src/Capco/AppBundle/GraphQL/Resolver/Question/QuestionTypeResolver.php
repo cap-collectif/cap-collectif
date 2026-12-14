@@ -27,41 +27,41 @@ class QuestionTypeResolver implements QueryInterface
                 'preview' === $currentSchemaName
                 && AbstractQuestion::QUESTION_TYPE_MAJORITY_DECISION === $question->getType()
             ) {
-                return $this->typeResolver->resolve('PreviewMajorityQuestion');
+                return $this->typeResolver->resolve(alias: 'PreviewMajorityQuestion');
             }
 
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewSimpleQuestion');
+                return $this->typeResolver->resolve(alias: 'PreviewSimpleQuestion');
             }
 
             if (AbstractQuestion::QUESTION_TYPE_MAJORITY_DECISION === $question->getType()) {
-                return $this->typeResolver->resolve('InternalMajorityQuestion');
+                return $this->typeResolver->resolve(alias: 'InternalMajorityQuestion');
             }
 
-            return $this->typeResolver->resolve('InternalSimpleQuestion');
+            return $this->typeResolver->resolve(alias: 'InternalSimpleQuestion');
         }
         if ($question instanceof MediaQuestion) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewMediaQuestion');
+                return $this->typeResolver->resolve(alias: 'PreviewMediaQuestion');
             }
 
-            return $this->typeResolver->resolve('InternalMediaQuestion');
+            return $this->typeResolver->resolve(alias: 'InternalMediaQuestion');
         }
         if ($question instanceof MultipleChoiceQuestion) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewMultipleChoiceQuestion');
+                return $this->typeResolver->resolve(alias: 'PreviewMultipleChoiceQuestion');
             }
 
-            return $this->typeResolver->resolve('InternalMultipleChoiceQuestion');
+            return $this->typeResolver->resolve(alias: 'InternalMultipleChoiceQuestion');
         }
         if ($question instanceof SectionQuestion) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewSectionQuestion');
+                return $this->typeResolver->resolve(alias: 'PreviewSectionQuestion');
             }
 
-            return $this->typeResolver->resolve('InternalSectionQuestion');
+            return $this->typeResolver->resolve(alias: 'InternalSectionQuestion');
         }
 
-        throw new UserError('Could not resolve type of Question.');
+        throw new UserError(message: 'Could not resolve type of Question.');
     }
 }

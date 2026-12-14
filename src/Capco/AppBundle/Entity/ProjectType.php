@@ -95,7 +95,7 @@ class ProjectType implements EntityInterface, \Stringable
     {
         if (!$this->projects->contains($project)) {
             $this->projects[] = $project;
-            $project->setProjectType($this);
+            $project->setProjectType(projectType: $this);
         }
 
         return $this;

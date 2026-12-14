@@ -17,7 +17,7 @@ class CustomCodeVersionQueryResolver implements QueryInterface
     public function __invoke(Argument $argument): ?array
     {
         return $this->customCodeVersioning->getVersion(
-            GlobalIdResolver::getDecodedId($argument->offsetGet('id'), true)
+            versionId: GlobalIdResolver::getDecodedId(uuidOrGlobalId: $argument->offsetGet(offset: 'id'), returnId: true)
         );
     }
 }

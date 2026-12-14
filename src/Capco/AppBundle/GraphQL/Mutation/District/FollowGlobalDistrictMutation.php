@@ -29,9 +29,9 @@ class FollowGlobalDistrictMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $globalDistrictId = $input->offsetGet('globalDistrictId');
-        $globalDistrict = $this->globalDistrictRepository->find($globalDistrictId);
+        $this->formatInput(input: $input);
+        $globalDistrictId = $input->offsetGet(offset: 'globalDistrictId');
+        $globalDistrict = $this->globalDistrictRepository->find(id: $globalDistrictId);
 
         if (!$globalDistrict instanceof GlobalDistrict) {
             return [
@@ -42,16 +42,16 @@ class FollowGlobalDistrictMutation implements MutationInterface
             ];
         }
         $follower = new Follower();
-        $follower->setUser($viewer);
-        $follower->setGlobalDistrict($globalDistrict);
-        $follower->setNotifiedOf(FollowerNotifiedOfInterface::ALL);
-        $globalDistrict->addFollower($follower);
+        $follower->setUser(user: $viewer);
+        $follower->setGlobalDistrict(globalDistrict: $globalDistrict);
+        $follower->setNotifiedOf(notifiedOf: FollowerNotifiedOfInterface::ALL);
+        $globalDistrict->addFollower(follower: $follower);
 
         $this->entityManager->persist($follower);
         $this->entityManager->flush();
 
-        $totalCount = $this->followerRepository->countFollowersOfGlobalDistrict($globalDistrict);
-        $edge = new Edge(ConnectionBuilder::offsetToCursor($totalCount), $viewer);
+        $totalCount = $this->followerRepository->countFollowersOfGlobalDistrict(globalDistrict: $globalDistrict);
+        $edge = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: $totalCount), node: $viewer);
 
         return [
             'globalDistrict' => $globalDistrict,

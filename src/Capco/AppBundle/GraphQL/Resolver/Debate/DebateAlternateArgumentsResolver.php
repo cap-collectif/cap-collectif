@@ -24,39 +24,39 @@ class DebateAlternateArgumentsResolver implements QueryInterface
 
     public function __invoke(Debate $debate, Argument $args, ?User $viewer): ConnectionInterface
     {
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $debate,
             $args,
             $viewer
         ) {
-            $cursors = self::decodeCursor($cursor);
-            $orderBy = DebateArgumentsResolver::getOrderBy($args);
+            $cursors = self::decodeCursor(cursor: $cursor);
+            $orderBy = DebateArgumentsResolver::getOrderBy(args: $args);
 
             $forArguments = $this->debateSearch->searchDebateArguments(
-                $debate,
-                $limit,
-                $orderBy,
-                DebateArgumentsResolver::getFilters($args, $viewer, 'FOR'),
-                $cursors['for']
+                debate: $debate,
+                limit: $limit,
+                orderBy: $orderBy,
+                filters: DebateArgumentsResolver::getFilters(args: $args, viewer: $viewer, value: 'FOR'),
+                cursor: $cursors['for']
             );
             $againstArguments = $this->debateSearch->searchDebateArguments(
-                $debate,
-                $limit,
-                $orderBy,
-                DebateArgumentsResolver::getFilters($args, $viewer, 'AGAINST'),
-                $cursors['against']
+                debate: $debate,
+                limit: $limit,
+                orderBy: $orderBy,
+                filters: DebateArgumentsResolver::getFilters(args: $args, viewer: $viewer, value: 'AGAINST'),
+                cursor: $cursors['against']
             );
 
             return self::generateResults(
-                $forArguments->getEntities(),
-                $againstArguments->getEntities()
+                forArguments: $forArguments->getEntities(),
+                againstArguments: $againstArguments->getEntities()
             );
         });
 
-        $totalCount = $this->getTotalCount($debate, $args, $viewer);
+        $totalCount = $this->getTotalCount(debate: $debate, args: $args, viewer: $viewer);
 
-        $connection = $paginator->auto($args);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }
@@ -65,7 +65,7 @@ class DebateAlternateArgumentsResolver implements QueryInterface
     {
         try {
             return $cursor
-                ? unserialize(base64_decode($cursor), ['allowed_classes' => false])
+                ? unserialize(data: base64_decode(string: $cursor), options: ['allowed_classes' => false])
                 : [
                     'for' => null,
                     'against' => null,
@@ -79,10 +79,10 @@ class DebateAlternateArgumentsResolver implements QueryInterface
     {
         return $this->debateSearch
             ->searchDebateArguments(
-                $debate,
-                0,
-                null,
-                DebateArgumentsResolver::getFilters($args, $viewer)
+                debate: $debate,
+                limit: 0,
+                orderBy: null,
+                filters: DebateArgumentsResolver::getFilters(args: $args, viewer: $viewer)
             )
             ->getTotalCount()
         ;
@@ -103,14 +103,14 @@ class DebateAlternateArgumentsResolver implements QueryInterface
                 $againstArguments[$i] = null;
             }
             $alternateArguments[$i] = self::generateAlternateArgument(
-                $forArguments[$i],
-                $againstArguments[$i]
+                forArgument: $forArguments[$i],
+                againstArgument: $againstArguments[$i]
             );
-            $cursors[$i] = self::generateHalfCursors($forArguments[$i], $againstArguments[$i]);
+            $cursors[$i] = self::generateHalfCursors(forArgument: $forArguments[$i], againstArgument: $againstArguments[$i]);
             ++$i;
         }
 
-        return new ElasticsearchPaginatedResult($alternateArguments, $cursors);
+        return new ElasticsearchPaginatedResult(entities: $alternateArguments, cursors: $cursors);
     }
 
     private static function generateAlternateArgument(
@@ -128,15 +128,15 @@ class DebateAlternateArgumentsResolver implements QueryInterface
         ?DebateArgumentInterface $againstArgument
     ): array {
         return [
-            'for' => $forArgument ? self::encodeHalfCursor($forArgument) : null,
-            'against' => $againstArgument ? self::encodeHalfCursor($againstArgument) : null,
+            'for' => $forArgument ? self::encodeHalfCursor(argument: $forArgument) : null,
+            'against' => $againstArgument ? self::encodeHalfCursor(argument: $againstArgument) : null,
         ];
     }
 
     private static function encodeHalfCursor(DebateArgumentInterface $argument): string
     {
         return base64_encode(
-            serialize([$argument->getCreatedAt()->getTimestamp() * 1000, $argument->getId()])
+            string: serialize(value: [$argument->getCreatedAt()->getTimestamp() * 1000, $argument->getId()])
         );
     }
 }

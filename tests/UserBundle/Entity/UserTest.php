@@ -21,35 +21,35 @@ class UserTest extends TestCase
     {
         $user = new User();
         self::assertSame('', $user->getUserIdentifier());
-        $user->setEmail('Person@example.com');
+        $user->setEmail(email: 'Person@example.com');
         self::assertSame('Person@example.com', $user->getUserIdentifier());
-        $user->setEmail(null);
+        $user->setEmail(email: null);
         self::assertSame('', $user->getUserIdentifier());
     }
 
     public function testSecurityIdentityComparisonRejectsDeletedAndDifferentAccounts(): void
     {
-        $user = (new User())->setId('account-one');
-        $sameIdentity = (new User())->setId('account-one');
-        self::assertTrue($user->isEqualTo($sameIdentity));
-        self::assertFalse($user->isEqualTo((new User())->setId('account-two')));
-        $sameIdentity->setDeletedAccountAt(new \DateTime('2026-01-01 00:00:00 UTC'));
-        self::assertFalse($user->isEqualTo($sameIdentity));
+        $user = (new User())->setId(id: 'account-one');
+        $sameIdentity = (new User())->setId(id: 'account-one');
+        self::assertTrue($user->isEqualTo(user: $sameIdentity));
+        self::assertFalse($user->isEqualTo(user: (new User())->setId(id: 'account-two')));
+        $sameIdentity->setDeletedAccountAt(date: new \DateTime(datetime: '2026-01-01 00:00:00 UTC'));
+        self::assertFalse($user->isEqualTo(user: $sameIdentity));
     }
 
     public function testEmailLessSsoAccountsHaveDistinctStableSecurityIdentifiers(): void
     {
-        $facebookUser = (new User())->setId('facebook-account')->setUsername('Same name');
-        $facebookUser->setFacebookId('facebook-subject');
-        $openidUser = (new User())->setId('openid-account')->setUsername('Same name')->setOpenId('openid-subject');
+        $facebookUser = (new User())->setId(id: 'facebook-account')->setUsername(username: 'Same name');
+        $facebookUser->setFacebookId(facebook_id: 'facebook-subject');
+        $openidUser = (new User())->setId(id: 'openid-account')->setUsername(username: 'Same name')->setOpenId(openId: 'openid-subject');
 
         self::assertSame('user:facebook-account', $facebookUser->getUserIdentifier());
         self::assertSame('user:openid-account', $openidUser->getUserIdentifier());
-        $facebookUser->setUsername('New display name');
+        $facebookUser->setUsername(username: 'New display name');
         self::assertSame('user:facebook-account', $facebookUser->getUserIdentifier());
-        $facebookUser->setEmail('Person@example.com');
+        $facebookUser->setEmail(email: 'Person@example.com');
         self::assertSame('Person@example.com', $facebookUser->getUserIdentifier());
-        $facebookUser->setEmail(null);
+        $facebookUser->setEmail(email: null);
         self::assertSame('user:facebook-account', $facebookUser->getUserIdentifier());
     }
 
@@ -59,11 +59,11 @@ class UserTest extends TestCase
         self::assertFalse($user->isEnabled());
         self::assertFalse($user->isLocked());
         self::assertTrue($user->isEmailConfirmed());
-        $user->setConfirmationToken('confirmation');
-        $user->setEnabled(true);
+        $user->setConfirmationToken(confirmationToken: 'confirmation');
+        $user->setEnabled(enabled: true);
         self::assertFalse($user->isEmailConfirmed());
-        $user->setConfirmationToken(null);
-        $user->setLocked(true);
+        $user->setConfirmationToken(confirmationToken: null);
+        $user->setLocked(value: true);
         self::assertTrue($user->isEmailConfirmed());
         self::assertTrue($user->isEnabled());
         self::assertTrue($user->isLocked());
@@ -72,7 +72,7 @@ class UserTest extends TestCase
     /** @dataProvider canonicalIdentities */
     public function testCanonicalizationLowercasesIdentityWithoutTrimming(string $identity, string $expected): void
     {
-        self::assertSame($expected, Canonicalizer::canonicalizeString($identity));
+        self::assertSame($expected, Canonicalizer::canonicalizeString(string: $identity));
     }
 
     /** @return iterable<string, array{string, string}> */
@@ -87,7 +87,7 @@ class UserTest extends TestCase
     {
         $user = new User();
         $opinion = new Opinion();
-        $user->setOpinions(new ArrayCollection([$opinion]));
+        $user->setOpinions(opinions: new ArrayCollection(elements: [$opinion]));
 
         self::assertSame([$opinion], $user->getContributions());
     }

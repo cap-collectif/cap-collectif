@@ -18,18 +18,18 @@ class CommentVotesResolver implements QueryInterface
     public function __invoke(Comment $comment, Argument $args): ConnectionInterface
     {
         $totalCount = 0;
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $comment,
             &$totalCount
         ) {
-            $response = $this->voteSearch->searchCommentVotes($comment, $limit, $cursor);
+            $response = $this->voteSearch->searchCommentVotes(comment: $comment, limit: $limit, cursor: $cursor);
             $totalCount = $response->getTotalCount();
 
             return $response;
         });
 
-        $connection = $paginator->auto($args);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

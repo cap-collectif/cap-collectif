@@ -62,6 +62,6 @@ abstract class AbstractUserToken
 
     public static function generateToken(): string
     {
-        return bin2hex(random_bytes(self::TOKEN_LENGTH));
+        return bin2hex(string: random_bytes(length: self::TOKEN_LENGTH));
     }
 }

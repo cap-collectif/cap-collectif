@@ -9,8 +9,8 @@ class SourceCategoryRepository extends EntityRepository
 {
     public function countAll(): int
     {
-        return (int) $this->createQueryBuilder('sc')
-            ->select('count(sc.id)')
+        return (int) $this->createQueryBuilder(alias: 'sc')
+            ->select(select: 'count(sc.id)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -21,14 +21,14 @@ class SourceCategoryRepository extends EntityRepository
      */
     public function findAllPaginated(?int $offset = null, ?int $limit = null): array
     {
-        $qb = $this->createQueryBuilder('sc')->addOrderBy('sc.createdAt', 'ASC');
+        $qb = $this->createQueryBuilder(alias: 'sc')->addOrderBy(sort: 'sc.createdAt', order: 'ASC');
 
         if ($offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
 
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         return $qb->getQuery()->getResult();

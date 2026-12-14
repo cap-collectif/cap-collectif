@@ -34,32 +34,32 @@ class MediaAccessResolver
         }
 
         $attached = false;
-        $private = '1' === $media->getMetadataValue(self::PRIVATE_ATTACHMENT);
-        foreach ($this->responseRepository->findByMedia($media) as $response) {
+        $private = '1' === $media->getMetadataValue(name: self::PRIVATE_ATTACHMENT);
+        foreach ($this->responseRepository->findByMedia(media: $media) as $response) {
             $attached = true;
-            if (!self::isPrivateResponse($response)) {
+            if (!self::isPrivateResponse(response: $response)) {
                 continue;
             }
             $private = true;
-            if ($this->replyAccess->canViewResponse($response, $viewer, $context, $info)) {
+            if ($this->replyAccess->canViewResponse(response: $response, viewer: $viewer, context: $context, info: $info)) {
                 return true;
             }
         }
 
-        foreach ($this->em->getRepository(ValueResponse::class)->findByIdsWithReply($media->getProviderMetadata()['private_html_responses'] ?? []) as $response) {
-            if (!\is_string($response->getValue())) {
+        foreach ($this->em->getRepository(ValueResponse::class)->findByIdsWithReply(ids: $media->getProviderMetadata()['private_html_responses'] ?? []) as $response) {
+            if (!\is_string(value: $response->getValue())) {
                 continue;
             }
             $attached = true;
-            foreach ($this->html->references($response->getValue()) as $reference) {
-                if ($reference->getId() === $media->getId() && $this->replyAccess->canViewResponse($response, $viewer, $context, $info)) {
+            foreach ($this->html->references(html: $response->getValue()) as $reference) {
+                if ($reference->getId() === $media->getId() && $this->replyAccess->canViewResponse(response: $response, viewer: $viewer, context: $context, info: $info)) {
                     return true;
                 }
             }
         }
 
         // Removing an answer must never publish its former attachments.
-        return !$private || (!$attached && $this->uploads->ownsPending($media));
+        return !$private || (!$attached && $this->uploads->ownsPending(media: $media));
     }
 
     public function isPrivate(Media $media): bool
@@ -68,11 +68,11 @@ class MediaAccessResolver
             return true;
         }
 
-        if ('1' === $media->getMetadataValue(self::PRIVATE_ATTACHMENT)) {
+        if ('1' === $media->getMetadataValue(name: self::PRIVATE_ATTACHMENT)) {
             return true;
         }
-        foreach ($this->responseRepository->findByMedia($media) as $response) {
-            if (self::isPrivateResponse($response)) {
+        foreach ($this->responseRepository->findByMedia(media: $media) as $response) {
+            if (self::isPrivateResponse(response: $response)) {
                 return true;
             }
         }

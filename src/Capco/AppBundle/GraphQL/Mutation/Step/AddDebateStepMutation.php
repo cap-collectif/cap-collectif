@@ -19,10 +19,10 @@ class AddDebateStepMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         /** @var AbstractStep $step */
-        ['step' => $step] = $this->addStepService->addStep($input, $viewer, 'DEBATE');
+        ['step' => $step] = $this->addStepService->addStep(input: $input, viewer: $viewer, stepType: 'DEBATE');
 
         return ['step' => $step];
     }

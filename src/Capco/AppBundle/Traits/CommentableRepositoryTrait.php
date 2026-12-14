@@ -13,15 +13,15 @@ trait CommentableRepositoryTrait
         array $commentableIds,
         ?User $viewer = null
     ): array {
-        $qb = $this->getByCommentableIdsQueryBuilder($type, $commentableIds, true, $viewer)
-            ->select('p.id as commentable_id, count(c.id) AS totalCount')
-            ->groupBy('p.id')
+        $qb = $this->getByCommentableIdsQueryBuilder(type: $type, commentableIds: $commentableIds, excludeAnswers: true, viewer: $viewer)
+            ->select(select: 'p.id as commentable_id, count(c.id) AS totalCount')
+            ->groupBy(groupBy: 'p.id')
         ;
         $qb->andWhere("c.moderationStatus = 'APPROVED'");
 
         return $qb
             ->getQuery()
-            ->useQueryCache(true)
+            ->useQueryCache(bool: true)
             ->getArrayResult()
         ;
     }
@@ -31,15 +31,15 @@ trait CommentableRepositoryTrait
         array $ids,
         ?User $viewer
     ): array {
-        $qb = $this->getByCommentableIdsQueryBuilder($type, $ids, false, $viewer)
-            ->select('p.id as commentable_id, count(c.id) AS totalCount')
+        $qb = $this->getByCommentableIdsQueryBuilder(type: $type, commentableIds: $ids, excludeAnswers: false, viewer: $viewer)
+            ->select(select: 'p.id as commentable_id, count(c.id) AS totalCount')
             ->andWhere("c.moderationStatus = 'APPROVED'")
-            ->groupBy('p.id')
+            ->groupBy(groupBy: 'p.id')
         ;
 
         return $qb
             ->getQuery()
-            ->useQueryCache(true)
+            ->useQueryCache(bool: true)
             ->getArrayResult()
         ;
     }
@@ -53,28 +53,28 @@ trait CommentableRepositoryTrait
         string $direction,
         ?User $viewer
     ): array {
-        $qb = $this->getByCommentableIdsQueryBuilder($type, $commentableIds, true, $viewer);
+        $qb = $this->getByCommentableIdsQueryBuilder(type: $type, commentableIds: $commentableIds, excludeAnswers: true, viewer: $viewer);
         // Pinned always come first
-        $qb->addOrderBy('c.pinned', 'DESC');
+        $qb->addOrderBy(sort: 'c.pinned', order: 'DESC');
 
         $qb->andWhere("c.moderationStatus = 'APPROVED'");
 
         if ('PUBLISHED_AT' === $field) {
-            $qb->addOrderBy('c.publishedAt', $direction);
+            $qb->addOrderBy(sort: 'c.publishedAt', order: $direction);
             if (ProposalComment::class === $type || Proposal::class === $type) {
-                $qb->addOrderBy('c.createdAt', $direction);
+                $qb->addOrderBy(sort: 'c.createdAt', order: $direction);
             }
         }
 
         if ('UPDATED_AT' === $field) {
-            $qb->addOrderBy('c.updatedAt', $direction);
+            $qb->addOrderBy(sort: 'c.updatedAt', order: $direction);
         }
 
         if ('POPULARITY' === $field) {
-            $qb->addOrderBy('c.votesCount', $direction);
+            $qb->addOrderBy(sort: 'c.votesCount', order: $direction);
         }
 
-        $qb->setFirstResult($offset)->setMaxResults($limit);
+        $qb->setFirstResult(firstResult: $offset)->setMaxResults(maxResults: $limit);
 
         $qb = $qb->getQuery();
 

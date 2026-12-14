@@ -66,35 +66,35 @@ class UpdateQuestionnaireConfigurationMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer, bool $toLogUserAction = false): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
         // we remove jumps from this array to handle it later when questions are already saved
-        $this->questionJumpsHandler->unsetJumps($arguments);
+        $this->questionJumpsHandler->unsetJumps(questionnaire: $arguments);
 
         $toLogUserAction = $toLogUserAction || ($arguments['isLogged'] ?? false);
 
-        $questionnaire = $this->getQuestionnaire($arguments['questionnaireId'], $viewer);
+        $questionnaire = $this->getQuestionnaire(questionnaireId: $arguments['questionnaireId'], viewer: $viewer);
         $oldChoices = null;
         unset($arguments['questionnaireId'], $arguments['isLogged']);
 
-        $questionnaire->setUpdatedAt(new \DateTime());
+        $questionnaire->setUpdatedAt(updatedAt: new \DateTime());
 
         $form = $this->formFactory->create(
-            QuestionnaireConfigurationUpdateType::class,
-            $questionnaire
+            type: QuestionnaireConfigurationUpdateType::class,
+            data: $questionnaire
         );
 
         if (isset($arguments['questions'])) {
-            $oldChoices = $this->getQuestionChoicesValues($questionnaire->getId());
-            $this->handleQuestions($form, $questionnaire, $arguments, 'questionnaire');
+            $oldChoices = $this->getQuestionChoicesValues(questionnableId: $questionnaire->getId());
+            $this->handleQuestions(form: $form, entity: $questionnaire, arguments: $arguments, type: 'questionnaire');
         } else {
-            $form->submit($arguments, false);
+            $form->submit(submittedData: $arguments, clearMissing: false);
         }
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . $form->getErrors(true, false)->__toString());
+            $this->logger->error(message: __METHOD__ . $form->getErrors(deep: true, flatten: false)->__toString());
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
         $this->em->flush();
 
@@ -108,23 +108,23 @@ class UpdateQuestionnaireConfigurationMutation implements MutationInterface
             }
 
             $this->actionLogger->logGraphQLMutation(
-                $viewer,
-                LogActionType::EDIT,
-                sprintf('le formulaire %s %s%s', $type, $questionnaire->getTitle(), null === $projectTitle ? '' : sprintf(' du projet %s', $projectTitle)),
-                Questionnaire::class,
-                $questionnaire->getId()
+                user: $viewer,
+                actionType: LogActionType::EDIT,
+                description: sprintf('le formulaire %s %s%s', $type, $questionnaire->getTitle(), null === $projectTitle ? '' : sprintf(' du projet %s', $projectTitle)),
+                entityType: Questionnaire::class,
+                entityId: $questionnaire->getId()
             );
         }
 
-        $this->questionJumpsHandler->saveJumps($input->getArrayCopy(), $questionnaire);
-        $this->reIndex($oldChoices, $questionnaire->getId());
+        $this->questionJumpsHandler->saveJumps(arguments: $input->getArrayCopy(), entity: $questionnaire);
+        $this->reIndex(oldChoices: $oldChoices, questionnaireId: $questionnaire->getId());
 
         return ['questionnaire' => $questionnaire];
     }
 
     public function isGranted(string $id, User $viewer): bool
     {
-        $questionnaire = $this->globalIdResolver->resolve($id, $viewer);
+        $questionnaire = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
 
         if ($questionnaire instanceof Questionnaire) {
             return $this->authorizationChecker->isGranted(QuestionnaireVoter::EDIT, $questionnaire);
@@ -135,9 +135,9 @@ class UpdateQuestionnaireConfigurationMutation implements MutationInterface
 
     private function getQuestionnaire($questionnaireId, $viewer): Questionnaire
     {
-        $questionnaire = $this->globalIdResolver->resolve($questionnaireId, $viewer);
+        $questionnaire = $this->globalIdResolver->resolve(uuidOrGlobalId: $questionnaireId, userOrAnon: $viewer);
         if (!$questionnaire instanceof Questionnaire) {
-            throw new UserError('Questionnaire not found.');
+            throw new UserError(message: 'Questionnaire not found.');
         }
 
         return $questionnaire;
@@ -148,10 +148,10 @@ class UpdateQuestionnaireConfigurationMutation implements MutationInterface
         if (isset($oldChoices)) {
             // We index all the question choices synchronously to avoid a
             // difference between datas saved in db and in elasticsearch.
-            $newChoices = $this->getQuestionChoicesValues($questionnaireId);
-            $mergedChoices = array_unique(array_merge($oldChoices, $newChoices));
-            if (\count($mergedChoices) < 1500) {
-                $this->indexQuestionChoicesValues($mergedChoices);
+            $newChoices = $this->getQuestionChoicesValues(questionnableId: $questionnaireId);
+            $mergedChoices = array_unique(array: array_merge($oldChoices, $newChoices));
+            if (\count(value: $mergedChoices) < 1500) {
+                $this->indexQuestionChoicesValues(questionChoices: $mergedChoices);
             }
         }
     }

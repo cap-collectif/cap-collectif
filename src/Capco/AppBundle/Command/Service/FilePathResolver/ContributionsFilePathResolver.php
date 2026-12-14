@@ -9,12 +9,12 @@ class ContributionsFilePathResolver extends AbstractFilePathResolver
 {
     public function getSimplifiedExportPath(AbstractStep $step): string
     {
-        return sprintf('%s%s/%s', $this->exportDirectory, $step->getType(), $this->getFileName($step, ExportVariantsEnum::SIMPLIFIED));
+        return sprintf('%s%s/%s', $this->exportDirectory, $step->getType(), $this->getFileName(step: $step, variant: ExportVariantsEnum::SIMPLIFIED));
     }
 
     public function getFullExportPath(AbstractStep $step): string
     {
-        return sprintf('%s%s/%s', $this->exportDirectory, $step->getType(), $this->getFileName($step, ExportVariantsEnum::FULL));
+        return sprintf('%s%s/%s', $this->exportDirectory, $step->getType(), $this->getFileName(step: $step, variant: ExportVariantsEnum::FULL));
     }
 
     public function getRestrictedFullExportPath(AbstractStep $step): string
@@ -24,7 +24,7 @@ class ContributionsFilePathResolver extends AbstractFilePathResolver
 
     public function getGroupedExportPath(AbstractStep $step): string
     {
-        return sprintf('%s%s/%s', $this->exportDirectory, $step->getType(), $this->getFileName($step, ExportVariantsEnum::GROUPED));
+        return sprintf('%s%s/%s', $this->exportDirectory, $step->getType(), $this->getFileName(step: $step, variant: ExportVariantsEnum::GROUPED));
     }
 
     public function getFileName(AbstractStep $step, ExportVariantsEnum $variant): string
@@ -37,11 +37,11 @@ class ContributionsFilePathResolver extends AbstractFilePathResolver
             $step->getSlug()
         );
 
-        if (\strlen($fileName) >= 230) {
-            $fileName = md5($fileName);
+        if (\strlen(string: $fileName) >= 230) {
+            $fileName = md5(string: $fileName);
         }
 
-        $fileNameSuffix = ExportVariantsEnum::getFileSuffix($variant);
+        $fileNameSuffix = ExportVariantsEnum::getFileSuffix(variant: $variant);
 
         $fileName .= $fileNameSuffix;
 

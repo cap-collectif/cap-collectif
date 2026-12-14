@@ -35,16 +35,16 @@ class ProposalViewerHasVoteDataLoader extends BatchDataLoader
         bool $enableCache
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -56,12 +56,18 @@ class ProposalViewerHasVoteDataLoader extends BatchDataLoader
     public function all(array $keys): Promise
     {
         if ($this->debug) {
+            $mappedKeys = [];
+
+            foreach ($keys as $index => $key2) {
+                $mappedKeys[$index] = $this->serializeKey(key: $key2);
+            }
+
             $this->logger->info(
-                __METHOD__
+                message: __METHOD__
                     . 'called for keys : '
                     . var_export(
-                        array_map(fn ($key) => $this->serializeKey($key), $keys),
-                        true
+                        value: $mappedKeys,
+                        return: true
                     )
             );
         }
@@ -70,13 +76,13 @@ class ProposalViewerHasVoteDataLoader extends BatchDataLoader
             $results = [];
             foreach ($keys as $key) {
                 $this->logger->info(
-                    __METHOD__ . ' called with ' . json_encode($this->serializeKey($key))
+                    message: __METHOD__ . ' called with ' . json_encode(value: $this->serializeKey(key: $key))
                 );
 
                 $results[] = $this->resolveWithourBatch(
-                    $key['proposal'],
-                    $key['stepId'],
-                    $key['user']
+                    proposal: $key['proposal'],
+                    stepId: $key['stepId'],
+                    user: $key['user']
                 );
             }
 
@@ -85,17 +91,15 @@ class ProposalViewerHasVoteDataLoader extends BatchDataLoader
 
         $stepId = $keys[0]['stepId'];
         $user = $keys[0]['user'];
-        $step = $this->globalIdResolver->resolve($stepId, $user);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $user);
 
         if (!$step) {
             // TODO fixme https://github.com/cap-collectif/platform/issues/7016
             if (!empty($stepId)) {
-                $this->logger->error('Please provide a valid stepId argument.');
+                $this->logger->error(message: 'Please provide a valid stepId argument.');
             }
 
-            return $this->getPromiseAdapter()->createAll(
-                array_map(fn ($key) => false, $keys)
-            );
+            return $this->getPromiseAdapter()->createAll(array_fill_keys(keys: array_keys(array: $keys), value: false));
         }
         $repo = null;
         if ($step instanceof CollectStep) {
@@ -103,23 +107,31 @@ class ProposalViewerHasVoteDataLoader extends BatchDataLoader
         } elseif ($step instanceof SelectionStep) {
             $repo = $this->proposalSelectionVoteRepository;
         } else {
-            $this->logger->error('Please provide a Collect or Selection step');
+            $this->logger->error(message: 'Please provide a Collect or Selection step');
 
-            return $this->getPromiseAdapter()->createAll(
-                array_map(fn ($key) => false, $keys)
-            );
+            return $this->getPromiseAdapter()->createAll(array_fill_keys(keys: array_keys(array: $keys), value: false));
         }
 
-        $batchProposalIds = array_map(fn ($key) => $key['proposal']->getId(), $keys);
+        $batchProposalIds = [];
 
-        $votes = $repo->getByProposalIdsAndStepAndUser($batchProposalIds, $step, $user);
-        $results = array_map(function ($key) use ($votes) {
+        foreach ($keys as $index => $key2) {
+            $batchProposalIds[$index] = $key2['proposal']->getId();
+        }
+
+        $votes = $repo->getByProposalIdsAndStepAndUser(ids: $batchProposalIds, step: $step, author: $user);
+        $transform = function ($key) use ($votes) {
             $found = array_values(
-                array_filter($votes, fn ($vote) => $vote->getProposal()->getId() === $key['proposal']->getId())
+                array: array_filter(array: $votes, callback: fn ($vote) => $vote->getProposal()->getId() === $key['proposal']->getId())
             );
 
             return isset($found[0]) ? true : false;
-        }, $keys);
+        };
+
+        $results = [];
+
+        foreach ($keys as $index => $key2) {
+            $results[$index] = $transform(key: $key2);
+        }
 
         return $this->getPromiseAdapter()->createAll($results);
     }
@@ -140,22 +152,22 @@ class ProposalViewerHasVoteDataLoader extends BatchDataLoader
 
     private function resolveWithourBatch(Proposal $proposal, string $stepId, $user): bool
     {
-        $step = $this->globalIdResolver->resolve($stepId, $user);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $user);
 
         if ($step instanceof CollectStep) {
             return null
                 !== $this->proposalCollectVoteRepository->getByProposalAndStepAndUser(
-                    $proposal,
-                    $step,
-                    $user
+                    proposal: $proposal,
+                    step: $step,
+                    author: $user
                 );
         }
         if ($step instanceof SelectionStep) {
             return null
                 !== $this->proposalSelectionVoteRepository->getByProposalAndStepAndUser(
-                    $proposal,
-                    $step,
-                    $user
+                    proposal: $proposal,
+                    step: $step,
+                    author: $user
                 );
         }
 

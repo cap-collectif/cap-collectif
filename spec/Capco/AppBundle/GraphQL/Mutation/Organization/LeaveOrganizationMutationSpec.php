@@ -37,9 +37,9 @@ class LeaveOrganizationMutationSpec extends ObjectBehavior
         EntityManagerInterface $entityManager,
         GlobalIdResolver $globalIdResolver
     ) {
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('organizationId')->willReturn('organizationNotFound');
-        $globalIdResolver->resolve('organizationNotFound', $viewer)->willReturn(null);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'organizationId')->willReturn('organizationNotFound');
+        $globalIdResolver->resolve(uuidOrGlobalId: 'organizationNotFound', userOrAnon: $viewer)->willReturn(null);
 
         $entityManager->flush()->shouldNotBeCalled();
 
@@ -60,24 +60,24 @@ class LeaveOrganizationMutationSpec extends ObjectBehavior
         OrganizationMemberRepository $repository
     ) {
         $organization->getId()->willReturn('organization1');
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('organizationId')->willReturn('organization1');
-        $globalIdResolver->resolve('organization1', $viewer)->willReturn($organization);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'organizationId')->willReturn('organization1');
+        $globalIdResolver->resolve(uuidOrGlobalId: 'organization1', userOrAnon: $viewer)->willReturn($organization);
 
         $organization2->getId()->willReturn('organization2');
         $organizationMember1->getOrganization()->willReturn($organization);
         $organizationMember2->getOrganization()->willReturn($organization2);
         $repository
-            ->findOneBy(['user' => $viewer, 'organization' => $organization])
+            ->findOneBy(criteria: ['user' => $viewer, 'organization' => $organization])
             ->willReturn($organizationMember1)
         ;
         $viewer
             ->getMemberOfOrganizations()
-            ->willReturn(new ArrayCollection([$organizationMember1, $organizationMember2]))
+            ->willReturn(new ArrayCollection(elements: [$organizationMember1, $organizationMember2]))
         ;
 
         $viewer
-            ->removeOrganization($organization)
+            ->removeOrganization(organization: $organization)
             ->shouldBeCalled()
             ->willReturn([$organization2])
         ;

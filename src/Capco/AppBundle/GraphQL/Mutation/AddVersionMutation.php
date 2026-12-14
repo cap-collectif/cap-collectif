@@ -33,20 +33,20 @@ class AddVersionMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $opinionId = $input->offsetGet('opinionId');
-        $opinion = $this->opinionRepo->find(GlobalId::fromGlobalId($opinionId)['id']);
+        $this->formatInput(input: $input);
+        $opinionId = $input->offsetGet(offset: 'opinionId');
+        $opinion = $this->opinionRepo->find(id: GlobalId::fromGlobalId(globalId: $opinionId)['id']);
 
         if (!$opinion || !$opinion instanceof Opinion) {
-            $this->logger->error("Unknown opinion with id: {$opinionId}");
+            $this->logger->error(message: "Unknown opinion with id: {$opinionId}");
             $error = ['message' => 'Unknown opinion.'];
 
             return ['version' => null, 'versionEdge' => null, 'userErrors' => [$error]];
         }
 
-        if (!$opinion->canContribute($viewer)) {
+        if (!$opinion->canContribute(user: $viewer)) {
             $this->logger->error(
-                'Can\'t add a version to an uncontributable opinion with id: ' . $opinionId
+                message: 'Can\'t add a version to an uncontributable opinion with id: ' . $opinionId
             );
             $error = ['message' => 'Can\'t add a version to an uncontributable opinion.'];
 
@@ -54,30 +54,30 @@ class AddVersionMutation implements MutationInterface
         }
 
         if (0 === $opinion->getOpinionType()->isVersionable()) {
-            $this->logger->error("Can't add a version to an unversionable opinion.");
+            $this->logger->error(message: "Can't add a version to an unversionable opinion.");
             $error = ['message' => "Can't add a version to an unversionable opinion."];
 
             return ['version' => null, 'versionEdge' => null, 'userErrors' => [$error]];
         }
 
-        $version = (new OpinionVersion())->setAuthor($viewer)->setParent($opinion);
+        $version = (new OpinionVersion())->setAuthor(author: $viewer)->setParent(parent: $opinion);
         $values = $input->getArrayCopy();
         unset($values['opinionId']);
 
-        $form = $this->formFactory->create(OpinionVersionType::class, $version);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: OpinionVersionType::class, data: $version);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->persist($version);
         $this->em->flush();
 
-        $this->redisStorage->recomputeUserCounters($viewer);
+        $this->redisStorage->recomputeUserCounters(user: $viewer);
 
         $totalCount = 0;
-        $edge = new Edge(ConnectionBuilder::offsetToCursor($totalCount), $version);
+        $edge = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: $totalCount), node: $version);
 
         return ['version' => $version, 'versionEdge' => $edge, 'userErrors' => []];
     }

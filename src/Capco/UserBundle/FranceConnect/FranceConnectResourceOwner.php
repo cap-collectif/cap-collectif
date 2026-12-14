@@ -77,10 +77,10 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
         $this->name = $name;
         $this->storage = $hwiStorage;
 
-        $options = $this->optionsModifier->modifyOptions($options, $this);
+        $options = $this->optionsModifier->modifyOptions(options: $options, resourceOwner: $this);
 
         if (!empty($options['paths'])) {
-            $this->addPaths($options['paths']);
+            $this->addPaths(paths: $options['paths']);
         }
         unset($options['paths']);
 
@@ -92,11 +92,11 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
 
         // Resolve merged options
         $resolver = new OptionsResolver();
-        $this->configureOptions($resolver);
+        $this->configureOptions(resolver: $resolver);
 
-        $this->options = $resolver->resolve($options);
+        $this->options = $resolver->resolve(options: $options);
 
-        $this->state = new State($this->options['state'] ?: null);
+        $this->state = new State(parameters: $this->options['state'] ?: null);
 
         $this->configure();
     }
@@ -108,8 +108,8 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
      */
     public function getAuthorizationUrl($redirectUri, array $extraParameters = []): string
     {
-        if (!$this->featureChecker->isServiceEnabled('franceconnect')) {
-            throw new AuthenticationException('FranceConnect is not enabled');
+        if (!$this->featureChecker->isServiceEnabled(service: 'franceconnect')) {
+            throw new AuthenticationException(message: 'FranceConnect is not enabled');
         }
 
         // https://partenaires.franceconnect.gouv.fr/fcp/fournisseur-service#glossary
@@ -117,7 +117,7 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
 
         /** * @var CacheItem $tokens  */
         $tokens = $this->redisCache
-            ->getItem(FranceConnectOptionsModifier::REDIS_FRANCE_CONNECT_TOKENS_CACHE_KEY . '-' . $this->requestStack->getSession()->getId())
+            ->getItem(key: FranceConnectOptionsModifier::REDIS_FRANCE_CONNECT_TOKENS_CACHE_KEY . '-' . $this->requestStack->getSession()->getId())
             ->get()
         ;
 
@@ -125,7 +125,7 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
             $nonce = $tokens['nonce'];
 
             if (isset($tokens['state'])) {
-                $this->state->setCsrfToken($tokens['state']);
+                $this->state->setCsrfToken(token: $tokens['state']);
             }
         }
 
@@ -134,7 +134,7 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
             'acr_values' => 'eidas1',
         ]);
 
-        return parent::getAuthorizationUrl($redirectUri, $extraParameters);
+        return parent::getAuthorizationUrl(redirectUri: $redirectUri, extraParameters: $extraParameters);
     }
 
     public function getAccessToken(
@@ -150,11 +150,11 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
         $this->handleErrors();
 
         try {
-            $accessToken = parent::getAccessToken($request, $redirectUri, $extraParameters);
+            $accessToken = parent::getAccessToken(request: $request, redirectUri: $redirectUri, extraParameters: $extraParameters);
         } catch (AuthenticationException $e) {
             $this->requestStack->getSession()->getFlashBag()->add(
                 'danger',
-                $this->translator->trans('france-connect-error-retrieving-access-token'),
+                $this->translator->trans(id: 'france-connect-error-retrieving-access-token'),
             );
 
             throw $e;
@@ -176,7 +176,7 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
         // https://github.com/firebase/php-jwt?tab=readme-ov-file#using-cached-key-sets
 
         // The URI for the JWKS you wish to cache the results from
-        $jwksUri = $this->resolveV2Endpoint($fcConfiguration) . '/api/v2/jwks';
+        $jwksUri = $this->resolveV2Endpoint(fcConfiguration: $fcConfiguration) . '/api/v2/jwks';
 
         // Create an HTTP client (can be any PSR-7 compatible HTTP client)
         $httpClient = new Client();
@@ -188,32 +188,32 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
         $cacheItemPool = $this->redisCache;
 
         $keySet = new CachedKeySet(
-            $jwksUri,
-            $httpClient,
-            $httpFactory,
-            $cacheItemPool,
-            null, // $expiresAfter int seconds to set the JWKS to expire
-            true  // $rateLimit    true to enable rate limit of 10 RPS on lookup of invalid keys
+            jwksUri: $jwksUri,
+            httpClient: $httpClient,
+            httpFactory: $httpFactory,
+            cache: $cacheItemPool,
+            expiresAfter: null, // $expiresAfter int seconds to set the JWKS to expire
+            rateLimit: true  // $rateLimit    true to enable rate limit of 10 RPS on lookup of invalid keys
         );
 
         try {
-            $this->jwt->decode($token, $keySet);
+            $this->jwt->decode(jwt: $token, keyOrKeyArray: $keySet);
         } catch (ExpiredException) {
-            $this->logger->warning('FranceConnect token expired');
-            $errorMessage = $this->translator->trans('france-connect-token-expired');
+            $this->logger->warning(message: 'FranceConnect token expired');
+            $errorMessage = $this->translator->trans(id: 'france-connect-token-expired');
             $this->requestStack->getSession()->getFlashBag()->add('danger', $errorMessage);
 
-            throw new AuthenticationException('FranceConnect token expired.');
+            throw new AuthenticationException(message: 'FranceConnect token expired.');
         } catch (SignatureInvalidException) {
-            $this->logger->error('FranceConnect signature verification failed');
+            $this->logger->error(message: 'FranceConnect signature verification failed');
 
-            throw new AuthenticationException('FranceConnect signature verification failed.');
+            throw new AuthenticationException(message: 'FranceConnect signature verification failed.');
         } catch (\Throwable $exception) {
-            $this->logger->error('FranceConnect token verification failed.', [
+            $this->logger->error(message: 'FranceConnect token verification failed.', context: [
                 'exception' => $exception,
             ]);
 
-            throw new AuthenticationException('FranceConnect token verification failed.', 0, $exception);
+            throw new AuthenticationException(message: 'FranceConnect token verification failed.', code: 0, previous: $exception);
         }
     }
 
@@ -226,7 +226,7 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
             $scope = array_merge(['openid'], $allowedData);
         }
 
-        return implode(' ', $scope);
+        return implode(separator: ' ', array: $scope);
     }
 
     /**
@@ -240,13 +240,13 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
         }
 
         if (null === $csrfToken) {
-            throw new AuthenticationException('Given CSRF token is not valid.');
+            throw new AuthenticationException(message: 'Given CSRF token is not valid.');
         }
 
         try {
-            return null !== $this->storage->fetch($this, urldecode((string) $csrfToken), 'csrf_state');
+            return null !== $this->storage->fetch(resourceOwner: $this, key: urldecode(string: (string) $csrfToken), type: 'csrf_state');
         } catch (\InvalidArgumentException) {
-            throw new AuthenticationException('Given CSRF token is not valid.');
+            throw new AuthenticationException(message: 'Given CSRF token is not valid.');
         }
     }
 
@@ -262,58 +262,58 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
      */
     public function getUserInformation(array $accessToken, array $extraParameters = [])
     {
-        $fcConfiguration = $this->repository->find('franceConnect');
+        $fcConfiguration = $this->repository->find(id: 'franceConnect');
 
         if (null === $fcConfiguration) {
-            throw new AuthenticationException('FranceConnect configuration not found.');
+            throw new AuthenticationException(message: 'FranceConnect configuration not found.');
         }
 
         if (!$fcConfiguration->isUseV2()) {
-            return parent::getUserInformation($accessToken, $extraParameters);
+            return parent::getUserInformation(accessToken: $accessToken, extraParameters: $extraParameters);
         }
 
-        $errorMessage = $this->translator->trans('france-connect-error-retrieving-user-info');
+        $errorMessage = $this->translator->trans(id: 'france-connect-error-retrieving-user-info');
 
         try {
             $content = $this->httpRequest(
-                $this->normalizeUrl($this->options['infos_url'], $extraParameters),
-                null,
-                ['Authorization' => 'Bearer ' . $accessToken['access_token']]
+                url: $this->normalizeUrl(url: $this->options['infos_url'], parameters: $extraParameters),
+                content: null,
+                headers: ['Authorization' => 'Bearer ' . $accessToken['access_token']]
             );
         } catch (HttpTransportException $e) {
             $this->requestStack->getSession()->getFlashBag()->add('danger', $errorMessage);
 
-            throw new AuthenticationException('Error while retrieving information from FranceConnect.', $e->getCode(), $e);
+            throw new AuthenticationException(message: 'Error while retrieving information from FranceConnect.', code: $e->getCode(), previous: $e);
         }
 
         if (200 !== $content->getStatusCode()) {
-            $this->logger->error('Error at retrieving information from FranceConnect.', [
+            $this->logger->error(message: 'Error at retrieving information from FranceConnect.', context: [
                 'response' => $content,
                 'response_code' => $content->getStatusCode(),
                 'response_body' => $content->getBody(),
             ]);
             $this->requestStack->getSession()->getFlashBag()->add('danger', $errorMessage);
 
-            throw new AuthenticationException('Error at retrieving information from FranceConnect.');
+            throw new AuthenticationException(message: 'Error at retrieving information from FranceConnect.');
         }
 
         $token = $content->getBody();
 
-        $this->checkSignature($token, $fcConfiguration);
+        $this->checkSignature(token: $token, fcConfiguration: $fcConfiguration);
 
-        $payloadFromJWT = SecurityJwt::getPayloadFromJWT($token);
+        $payloadFromJWT = SecurityJwt::getPayloadFromJWT(token: $token);
 
         $response = $this->getUserResponse();
-        $response->setData($payloadFromJWT);
-        $response->setResourceOwner($this);
-        $response->setOAuthToken(new OAuthToken($accessToken));
+        $response->setData(data: $payloadFromJWT);
+        $response->setResourceOwner(resourceOwner: $this);
+        $response->setOAuthToken(token: new OAuthToken(accessToken: $accessToken));
 
         return $response;
     }
 
     public function handles(HttpRequest $request)
     {
-        return $request->query->has('code') || $request->query->has('error');
+        return $request->query->has(key: 'code') || $request->query->has(key: 'error');
     }
 
     public function handleErrors(): void
@@ -321,37 +321,37 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
         // https://docs.partenaires.franceconnect.gouv.fr/fs/fs-technique/fs-technique-erreurs/
         $query = $this->requestStack->getCurrentRequest()->query;
 
-        if ($query->has('error')) {
-            $errorCode = $query->get('error');
+        if ($query->has(key: 'error')) {
+            $errorCode = $query->get(key: 'error');
 
             if ('access_denied' === $errorCode) {
-                $message = $this->translator->trans('france-connect-access-denied');
-            } elseif (\in_array($errorCode, ['server_error', 'temporarily_unavailable'], true)) {
-                $message = $this->translator->trans('france-connect-unavailable');
+                $message = $this->translator->trans(id: 'france-connect-access-denied');
+            } elseif (\in_array(needle: $errorCode, haystack: ['server_error', 'temporarily_unavailable'], strict: true)) {
+                $message = $this->translator->trans(id: 'france-connect-unavailable');
             } else {
-                $message = $this->translator->trans('france-connect-connection-error');
+                $message = $this->translator->trans(id: 'france-connect-connection-error');
             }
             $this->requestStack->getSession()->getFlashBag()->add('danger', $message);
 
-            throw new FranceConnectAuthenticationException($message);
+            throw new FranceConnectAuthenticationException(message: $message);
         }
     }
 
     protected function configureOptions(OptionsResolver $resolver): void
     {
-        parent::configureOptions($resolver);
+        parent::configureOptions(resolver: $resolver);
 
         $resolver
-            ->setDefaults([
+            ->setDefaults(defaults: [
                 'scope' => $this->getScope(),
             ])
-            ->setRequired('logout_url')
+            ->setRequired(optionNames: 'logout_url')
         ;
     }
 
     private function resolveV2Endpoint(FranceConnectSSOConfiguration $fcConfiguration): string
     {
-        $configuredUrls = array_filter([
+        $configuredUrls = array_filter(array: [
             $fcConfiguration->getAuthorizationUrl(),
             $fcConfiguration->getAccessTokenUrl(),
             $fcConfiguration->getUserInfoUrl(),
@@ -360,7 +360,7 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
 
         foreach (FranceConnectSSOConfiguration::ENDPOINTS_V2 as $endpoint) {
             foreach ($configuredUrls as $configuredUrl) {
-                if (str_starts_with($configuredUrl, $endpoint)) {
+                if (str_starts_with(haystack: $configuredUrl, needle: $endpoint)) {
                     return $endpoint;
                 }
             }
@@ -369,7 +369,7 @@ class FranceConnectResourceOwner extends GenericOAuth2ResourceOwner
         $environment = $fcConfiguration->getEnvironment();
 
         if (
-            \is_string($environment)
+            \is_string(value: $environment)
             && isset(FranceConnectSSOConfiguration::ENDPOINTS_V2[$environment])
         ) {
             return FranceConnectSSOConfiguration::ENDPOINTS_V2[$environment];

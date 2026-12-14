@@ -26,14 +26,14 @@ class DefaultPatternGenerationStrategyTest extends TestCase
     {
         $this->cacheDir = sys_get_temp_dir() . '/router_test_cache';
 
-        if (!is_dir($this->cacheDir)) {
-            mkdir($this->cacheDir, 0770, true);
+        if (!is_dir(filename: $this->cacheDir)) {
+            mkdir(directory: $this->cacheDir, permissions: 0770, recursive: true);
         }
     }
 
     protected function tearDown(): void
     {
-        $this->deleteRecursive($this->cacheDir);
+        $this->deleteRecursive(directory: $this->cacheDir);
     }
 
     public function testUnserializeMaliciousContent(): void
@@ -47,11 +47,11 @@ class DefaultPatternGenerationStrategyTest extends TestCase
 
         foreach ($locales as $locale) {
             $metaFile = $this->cacheDir . "/translations/catalogue.{$locale}.php.meta";
-            $dir = \dirname($metaFile);
-            if (!is_dir($dir)) {
-                mkdir($dir, 0770, true);
+            $dir = \dirname(path: $metaFile);
+            if (!is_dir(filename: $dir)) {
+                mkdir(directory: $dir, permissions: 0770, recursive: true);
             }
-            file_put_contents($metaFile, base64_decode($maliciousContent));
+            file_put_contents(filename: $metaFile, data: base64_decode(string: $maliciousContent));
         }
 
         $translator = $this->createMock(TranslatorInterface::class);
@@ -59,23 +59,23 @@ class DefaultPatternGenerationStrategyTest extends TestCase
         $routeCollection = $this->createMock(RouteCollection::class);
 
         $strategy = new DefaultPatternGenerationStrategy(
-            DefaultPatternGenerationStrategy::STRATEGY_PREFIX,
-            $translator,
-            $locales,
-            $this->cacheDir
+            strategy: DefaultPatternGenerationStrategy::STRATEGY_PREFIX,
+            translator: $translator,
+            locales: $locales,
+            cacheDir: $this->cacheDir
         );
-        $strategy->addResources($routeCollection);
+        $strategy->addResources(i18nCollection: $routeCollection);
     }
 
     private function deleteRecursive(string $directory): void
     {
-        foreach (glob($directory . '/*') as $item) {
-            if (is_dir($item)) {
-                $this->deleteRecursive($item);
+        foreach (glob(pattern: $directory . '/*') as $item) {
+            if (is_dir(filename: $item)) {
+                $this->deleteRecursive(directory: $item);
             } else {
-                unlink($item);
+                unlink(filename: $item);
             }
         }
-        rmdir($directory);
+        rmdir(directory: $directory);
     }
 }

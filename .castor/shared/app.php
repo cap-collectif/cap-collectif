@@ -11,12 +11,12 @@ use function Castor\run;
 
 function clearCache(string $environment = 'dev'): void
 {
-    if (!preg_match('/\A[a-z0-9_-]+\z/', $environment)) {
-        throw new \InvalidArgumentException('Environment contains unsupported characters.');
+    if (!preg_match(pattern: '/\A[a-z0-9_-]+\z/', subject: $environment)) {
+        throw new \InvalidArgumentException(message: 'Environment contains unsupported characters.');
     }
 
-    application(sprintf('rm -rf var/cache/%s', escapeshellarg($environment)), 'root');
-    application(sprintf('php -d memory_limit=-1 bin/console cache:pool:clear cache.app --no-debug --env=%s', escapeshellarg($environment)));
+    application(command: sprintf('rm -rf var/cache/%s', escapeshellarg(arg: $environment)), user: 'root');
+    application(command: sprintf('php -d memory_limit=-1 bin/console cache:pool:clear cache.app --no-debug --env=%s', escapeshellarg(arg: $environment)));
 }
 
 /** @param list<string> $arguments */
@@ -25,12 +25,12 @@ function console(
     string $environment = 'dev',
     array $arguments = [],
 ): void {
-    if (!preg_match('/\A[a-zA-Z0-9:_-]+\z/', $commandName)) {
-        throw new \InvalidArgumentException('Command name contains unsupported characters.');
+    if (!preg_match(pattern: '/\A[a-zA-Z0-9:_-]+\z/', subject: $commandName)) {
+        throw new \InvalidArgumentException(message: 'Command name contains unsupported characters.');
     }
 
-    if (!\in_array($environment, ['dev', 'test'], true)) {
-        throw new \InvalidArgumentException("Command execution only supports 'dev' and 'test'.");
+    if (!\in_array(needle: $environment, haystack: ['dev', 'test'], strict: true)) {
+        throw new \InvalidArgumentException(message: "Command execution only supports 'dev' and 'test'.");
     }
 
     $command = [
@@ -44,59 +44,65 @@ function console(
         '--env=' . $environment,
     ];
 
-    application(implode(' ', array_map('escapeshellarg', $command)), 'root');
+    $mappedCommand = [];
+
+    foreach ($command as $key => $value) {
+        $mappedCommand[$key] = \escapeshellarg(arg: $value);
+    }
+
+    application(command: implode(separator: ' ', array: $mappedCommand), user: 'root');
 }
 
 function toggleEnable(string $toggle, string $environment = 'test'): void
 {
-    if (!preg_match('/\A[a-zA-Z0-9_.:-]+\z/', $toggle) || !preg_match('/\A[a-z0-9_-]+\z/', $environment)) {
-        throw new \InvalidArgumentException('Toggle or environment contains unsupported characters.');
+    if (!preg_match(pattern: '/\A[a-zA-Z0-9_.:-]+\z/', subject: $toggle) || !preg_match(pattern: '/\A[a-z0-9_-]+\z/', subject: $environment)) {
+        throw new \InvalidArgumentException(message: 'Toggle or environment contains unsupported characters.');
     }
 
-    application(sprintf(
+    application(command: sprintf(
         'php bin/console capco:toggle:enable %s --no-interaction --env=%s',
         $toggle,
-        escapeshellarg($environment),
+        escapeshellarg(arg: $environment),
     ));
 }
 
 function toggleDisable(string $toggle, string $environment = 'test'): void
 {
-    if (!preg_match('/\A[a-zA-Z0-9_.:-]+\z/', $toggle) || !preg_match('/\A[a-z0-9_-]+\z/', $environment)) {
-        throw new \InvalidArgumentException('Toggle or environment contains unsupported characters.');
+    if (!preg_match(pattern: '/\A[a-zA-Z0-9_.:-]+\z/', subject: $toggle) || !preg_match(pattern: '/\A[a-z0-9_-]+\z/', subject: $environment)) {
+        throw new \InvalidArgumentException(message: 'Toggle or environment contains unsupported characters.');
     }
 
-    application(sprintf(
+    application(command: sprintf(
         'php bin/console capco:toggle:disable %s --no-interaction --env=%s',
         $toggle,
-        escapeshellarg($environment),
+        escapeshellarg(arg: $environment),
     ));
 }
 
 function rabbitmqQueues(): void
 {
-    application('php bin/rabbit vhost:mapping:create --vhost=${SYMFONY_RABBITMQ_VHOST:-capco} --user=${SYMFONY_RABBITMQ_LOGIN:-guest} --password=${SYMFONY_RABBITMQ_PASSWORD:-guest} --erase-vhost config/rabbitmq.yaml');
-    application('php bin/console messenger:setup-transports --env=dev --no-interaction');
+    application(command: 'php bin/rabbit vhost:mapping:create --vhost=${SYMFONY_RABBITMQ_VHOST:-capco} --user=${SYMFONY_RABBITMQ_LOGIN:-guest} --password=${SYMFONY_RABBITMQ_PASSWORD:-guest} --erase-vhost config/rabbitmq.yaml');
+    application(command: 'php bin/console messenger:setup-transports --env=dev --no-interaction');
 }
 
 function startConsumers(): void
 {
-    application('if pgrep supervisord; then pkill supervisord; sleep 3; fi', 'root');
-    application('supervisord --configuration=/etc/supervisord/supervisord.conf', 'root');
+    application(command: 'if pgrep supervisord; then pkill supervisord; sleep 3; fi', user: 'root');
+    application(command: 'supervisord --configuration=/etc/supervisord/supervisord.conf', user: 'root');
 }
 
 function stopConsumers(): void
 {
-    application('if pgrep supervisord; then pkill supervisord; sleep 3; fi', 'root');
+    application(command: 'if pgrep supervisord; then pkill supervisord; sleep 3; fi', user: 'root');
 }
 
 function swarrotConsume(string $name): void
 {
-    if (!preg_match('/\A[a-zA-Z0-9_.:-]+\z/', $name)) {
-        throw new \InvalidArgumentException('Queue name contains unsupported characters.');
+    if (!preg_match(pattern: '/\A[a-zA-Z0-9_.:-]+\z/', subject: $name)) {
+        throw new \InvalidArgumentException(message: 'Queue name contains unsupported characters.');
     }
 
-    application(sprintf('php -d memory_limit=-1 bin/console swarrot:consume:%s %s', $name, $name));
+    application(command: sprintf('php -d memory_limit=-1 bin/console swarrot:consume:%s %s', $name, $name));
 }
 
 function setupDefaultEnvVars(): void
@@ -218,8 +224,8 @@ function setupDefaultEnvVars(): void
 
     io()->writeln('Generating your default environment variables...');
 
-    if (false === file_put_contents('.env.local', $variables)) {
-        throw new \RuntimeException('Unable to write .env.local.');
+    if (false === file_put_contents(filename: '.env.local', data: $variables)) {
+        throw new \RuntimeException(message: 'Unable to write .env.local.');
     }
 
     io()->writeln('Created .env.local file');
@@ -227,19 +233,19 @@ function setupDefaultEnvVars(): void
 
 function compileGraphql(string $environment = 'dev'): void
 {
-    validateEnvironment($environment);
-    application(sprintf('php -d memory_limit=-1 bin/console graphql:compile --no-debug --env=%s', escapeshellarg($environment)));
-    application('COMPOSER_MEMORY_LIMIT=-1 composer dump-autoload');
+    validateEnvironment(environment: $environment);
+    application(command: sprintf('php -d memory_limit=-1 bin/console graphql:compile --no-debug --env=%s', escapeshellarg(arg: $environment)));
+    application(command: 'COMPOSER_MEMORY_LIMIT=-1 composer dump-autoload');
 }
 
 function dumpGraphqlSchemas(bool $checkSame = false, string $environment = 'dev'): void
 {
-    validateEnvironment($environment);
+    validateEnvironment(environment: $environment);
     foreach (['public', 'preview', 'internal', 'dev'] as $schema) {
-        application(sprintf(
+        application(command: sprintf(
             'bin/console graphql:dump-schema --env %s --schema %s --no-debug --file schema.%s.graphql --format graphql',
-            escapeshellarg($environment),
-            escapeshellarg($schema),
+            escapeshellarg(arg: $environment),
+            escapeshellarg(arg: $schema),
             $schema,
         ));
     }
@@ -255,8 +261,8 @@ function dumpGraphqlSchemas(bool $checkSame = false, string $environment = 'dev'
 
 function validateEnvironment(string $environment): void
 {
-    if (!\in_array($environment, ['dev', 'test'], true)) {
-        throw new \InvalidArgumentException("Application preparation only supports 'dev' and 'test'.");
+    if (!\in_array(needle: $environment, haystack: ['dev', 'test'], strict: true)) {
+        throw new \InvalidArgumentException(message: "Application preparation only supports 'dev' and 'test'.");
     }
 }
 
@@ -267,23 +273,29 @@ function composer(array $arguments = []): void
         $arguments = ['install', '--prefer-dist', '--no-interaction', '--ignore-platform-reqs', '--no-progress'];
     }
 
+    $mappedArguments = [];
+
+    foreach ($arguments as $key => $value) {
+        $mappedArguments[$key] = \escapeshellarg(arg: $value);
+    }
+
     application(
-        'COMPOSER_MEMORY_LIMIT=-1 composer ' . implode(' ', array_map('escapeshellarg', $arguments)),
-        interactive: context()->supportsInteraction() && stream_isatty(\STDERR),
+        command: 'COMPOSER_MEMORY_LIMIT=-1 composer ' . implode(separator: ' ', array: $mappedArguments),
+        interactive: context()->supportsInteraction() && stream_isatty(stream: \STDERR),
     );
 }
 
 function installAssets(string $environment = 'dev'): void
 {
-    validateEnvironment($environment);
-    application(sprintf('php -d memory_limit=-1 bin/console assets:install public --symlink --env=%s', escapeshellarg($environment)));
+    validateEnvironment(environment: $environment);
+    application(command: sprintf('php -d memory_limit=-1 bin/console assets:install public --symlink --env=%s', escapeshellarg(arg: $environment)));
 }
 
 function generateGraphql(string $environment = 'dev', bool $backendOnly = false): void
 {
-    validateEnvironment($environment);
-    clearCache($environment);
-    compileGraphql($environment);
+    validateEnvironment(environment: $environment);
+    clearCache(environment: $environment);
+    compileGraphql(environment: $environment);
     dumpGraphqlSchemas(environment: $environment);
 
     if ($backendOnly) {

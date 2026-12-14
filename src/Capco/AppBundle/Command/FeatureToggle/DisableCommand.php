@@ -22,32 +22,32 @@ class DisableCommand extends Command
 
     protected function configure()
     {
-        $this->setName('capco:toggle:disable')
-            ->setDescription('Disable a given feature toggle')
-            ->addArgument('toggle', InputArgument::REQUIRED, 'A feature toggle name to disable')
+        $this->setName(name: 'capco:toggle:disable')
+            ->setDescription(description: 'Disable a given feature toggle')
+            ->addArgument(name: 'toggle', mode: InputArgument::REQUIRED, description: 'A feature toggle name to disable')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        $style = new SymfonyStyle($input, $output);
-        $inputToggle = $input->getArgument('toggle');
+        $style = new SymfonyStyle(input: $input, output: $output);
+        $inputToggle = $input->getArgument(name: 'toggle');
         $toggleManager = $this->getContainer()->get(Manager::class);
 
         if (!$toggleManager->exists($inputToggle)) {
-            $style->error($inputToggle . ' feature toggle doesn\'t exist...');
+            $style->error(message: $inputToggle . ' feature toggle doesn\'t exist...');
 
             return 1;
         }
 
         if ($toggleManager->isActive($inputToggle)) {
             $toggleManager->deactivate($inputToggle);
-            $style->success($inputToggle . ' feature toggle is now disabled!');
+            $style->success(message: $inputToggle . ' feature toggle is now disabled!');
 
             return 0;
         }
 
-        $style->warning($inputToggle . ' feature toggle is already disabled!');
+        $style->warning(message: $inputToggle . ' feature toggle is already disabled!');
 
         return 0;
     }

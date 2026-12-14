@@ -28,10 +28,10 @@ class ProjectTypeTranslationTest extends KernelTestCase
     {
         // Dev fixture project2 uses projectType2, whose title is global.consultation.
         $data = $this->query(
-            $path,
-            $accept,
-            'query ($id: ID!) { node(id: $id) { ... on Project { type { title slug } } } }',
-            ['id' => base64_encode('Project:project2')],
+            path: $path,
+            accept: $accept,
+            query: 'query ($id: ID!) { node(id: $id) { ... on Project { type { title slug } } } }',
+            variables: ['id' => base64_encode(string: 'Project:project2')],
         );
 
         self::assertSame($expected, $data['node']['type']['title']);
@@ -53,10 +53,10 @@ class ProjectTypeTranslationTest extends KernelTestCase
     public function testProjectTypeListTitles(bool $onlyUsedByProjects): void
     {
         $data = $this->query(
-            '/graphql/internal',
-            'application/json',
-            'query ($onlyUsedByProjects: Boolean!) { projectTypes(onlyUsedByProjects: $onlyUsedByProjects) { title slug } }',
-            ['onlyUsedByProjects' => $onlyUsedByProjects],
+            path: '/graphql/internal',
+            accept: 'application/json',
+            query: 'query ($onlyUsedByProjects: Boolean!) { projectTypes(onlyUsedByProjects: $onlyUsedByProjects) { title slug } }',
+            variables: ['onlyUsedByProjects' => $onlyUsedByProjects],
         );
 
         self::assertContains(['title' => 'Consultation', 'slug' => 'consultation'], $data['projectTypes']);
@@ -78,27 +78,27 @@ class ProjectTypeTranslationTest extends KernelTestCase
     {
         self::bootKernel();
         // The test environment disables translations; use the real catalogue for this API contract.
-        $translator = new Translator('fr-FR');
-        $translator->addLoader('xlf', new XliffFileLoader());
-        $translator->addResource('xlf', self::$kernel->getProjectDir() . '/translations/CapcoAppBundle+intl-icu.fr-FR.xlf', 'fr-FR', 'CapcoAppBundle+intl-icu');
-        self::getContainer()->set(ProjectTypeTitleResolver::class, new ProjectTypeTitleResolver($translator));
+        $translator = new Translator(locale: 'fr-FR');
+        $translator->addLoader(format: 'xlf', loader: new XliffFileLoader());
+        $translator->addResource(format: 'xlf', resource: self::$kernel->getProjectDir() . '/translations/CapcoAppBundle+intl-icu.fr-FR.xlf', locale: 'fr-FR', domain: 'CapcoAppBundle+intl-icu');
+        self::getContainer()->set(id: ProjectTypeTitleResolver::class, service: new ProjectTypeTitleResolver(translator: $translator));
 
-        $request = Request::create($path, 'POST', [], [], [], [
+        $request = Request::create(uri: $path, method: 'POST', parameters: [], cookies: [], files: [], server: [
             'HTTP_HOST' => 'capco.test',
             'HTTP_ACCEPT' => $accept,
             'CONTENT_TYPE' => 'application/json',
-        ], json_encode([
+        ], content: json_encode(value: [
             'query' => $query,
             'variables' => $variables,
-        ], \JSON_THROW_ON_ERROR));
-        $request->setSession(new Session(new MockArraySessionStorage()));
+        ], flags: \JSON_THROW_ON_ERROR));
+        $request->setSession(session: new Session(storage: new MockArraySessionStorage()));
 
-        $response = self::$kernel->handle($request);
+        $response = self::$kernel->handle(request: $request);
         self::$kernel->terminate($request, $response);
         self::assertSame(200, $response->getStatusCode());
         $body = $response->getContent();
         self::assertIsString($body);
-        $content = json_decode($body, true, 512, \JSON_THROW_ON_ERROR);
+        $content = json_decode(json: $body, associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
         self::assertArrayNotHasKey('errors', $content);
 
         return $content['data'];

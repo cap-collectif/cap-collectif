@@ -14,6 +14,6 @@ class SourceUrlResolver implements QueryInterface
 
     public function __invoke(Source $comment): string
     {
-        return $this->urlResolver->getObjectUrl($comment, true);
+        return $this->urlResolver->getObjectUrl(object: $comment, absolute: true);
     }
 }

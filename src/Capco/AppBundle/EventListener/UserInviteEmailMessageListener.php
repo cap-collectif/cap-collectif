@@ -19,15 +19,15 @@ class UserInviteEmailMessageListener
     {
         try {
             $this->publisher->publish(
-                $entity->getMessageType(),
-                new Message(
-                    json_encode([
+                messageType: $entity->getMessageType(),
+                message: new Message(
+                    body: json_encode(value: [
                         'id' => $entity->getId(),
                     ])
                 )
             );
         } catch (\RuntimeException) {
-            $this->logger->error(self::class . ': could not publish to rabbitmq.');
+            $this->logger->error(message: self::class . ': could not publish to rabbitmq.');
         }
     }
 }

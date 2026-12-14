@@ -41,29 +41,29 @@ class ModerateReportingMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $reporting = $this->reportingRepository->find($input->offsetGet('id'));
+        $reporting = $this->reportingRepository->find(id: $input->offsetGet(offset: 'id'));
         if (!$reporting instanceof Reporting) {
             return ['reporting' => null, 'errorCode' => ModerateReportingErrorCode::REPORTING_NOT_FOUND];
         }
 
-        $trashedStatus = self::TRASHED_STATUS_BY_ACTION[$input->offsetGet('action')] ?? null;
+        $trashedStatus = self::TRASHED_STATUS_BY_ACTION[$input->offsetGet(offset: 'action')] ?? null;
         $related = $reporting->getRelatedObject();
         if (null !== $trashedStatus) {
             if (!$related instanceof Trashable || !$related instanceof Contribution) {
                 return ['reporting' => null, 'errorCode' => ModerateReportingErrorCode::REPORTED_CONTRIBUTION_NOT_FOUND];
             }
-            $related->setTrashedStatus($trashedStatus);
+            $related->setTrashedStatus(status: $trashedStatus);
         }
 
-        $reporting->setIsArchived(true);
+        $reporting->setIsArchived(isArchived: true);
         $this->entityManager->flush();
 
         if (null !== $trashedStatus && $related instanceof Contribution) {
-            $this->contributionNotifier->onModeration($related);
+            $this->contributionNotifier->onModeration(contribution: $related);
             // Synchronously index, so that the contribution leaves the public lists right away
-            $this->indexer->index(ClassUtils::getClass($related), $related->getId());
+            $this->indexer->index(entityFQN: ClassUtils::getClass(object: $related), identifier: $related->getId());
             $this->indexer->finishBulk();
         }
 

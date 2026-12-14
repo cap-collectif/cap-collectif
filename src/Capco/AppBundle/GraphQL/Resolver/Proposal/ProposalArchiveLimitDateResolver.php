@@ -21,7 +21,7 @@ class ProposalArchiveLimitDateResolver implements QueryInterface
         ['step' => $step, 'startDate' => $startDate] = $config;
 
         if (false === $step instanceof CollectStep && false === $step instanceof SelectionStep) {
-            throw new \Exception('Step should be either CollectStep or SelectionStep');
+            throw new \Exception(message: 'Step should be either CollectStep or SelectionStep');
         }
 
         $units = [

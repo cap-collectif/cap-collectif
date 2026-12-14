@@ -27,7 +27,7 @@ class CreateGlobalDistrictMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $globalDistrict = new GlobalDistrict();
         $values = $input->getArrayCopy();
         if (isset($values['border']) && !$values['border']['enabled']) {
@@ -36,21 +36,21 @@ class CreateGlobalDistrictMutation implements MutationInterface
         if (isset($values['background']) && !$values['background']['enabled']) {
             unset($values['background']);
         }
-        LocaleUtils::indexTranslations($values);
+        LocaleUtils::indexTranslations(values: $values);
 
-        $form = $this->formFactory->create(GlobalDistrictType::class, $globalDistrict);
+        $form = $this->formFactory->create(type: GlobalDistrictType::class, data: $globalDistrict);
 
-        $form->submit($values, false);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->persist($globalDistrict);
         $this->em->flush();
 
         $totalCount = 0;
-        $edge = new Edge(ConnectionBuilder::offsetToCursor($totalCount), $globalDistrict);
+        $edge = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: $totalCount), node: $globalDistrict);
 
         return ['district' => $globalDistrict, 'districtEdge' => $edge, 'userErrors' => []];
     }

@@ -23,18 +23,18 @@ class CollectStepContributorCountResolver implements QueryInterface
     public function __invoke(CollectStep $collectStep): Promise
     {
         $viewer = $this->tokenStorage->getToken()?->getUser();
-        if (!$collectStep->canDisplay($viewer instanceof User ? $viewer : null)) {
-            return $this->adapter->createFulfilled(0);
+        if (!$collectStep->canDisplay(user: $viewer instanceof User ? $viewer : null)) {
+            return $this->adapter->createFulfilled(promiseOrValue: 0);
         }
 
         try {
-            return $this->collectStepCountContributorDataLoader->load([
+            return $this->collectStepCountContributorDataLoader->load(key: [
                 'collectStep' => $collectStep,
             ]);
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException($exception->getMessage());
+            throw new \RuntimeException(message: $exception->getMessage());
         }
     }
 }

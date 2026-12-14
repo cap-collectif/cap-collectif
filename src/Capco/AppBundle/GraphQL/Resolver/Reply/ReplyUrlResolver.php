@@ -22,9 +22,9 @@ class ReplyUrlResolver implements QueryInterface
             return '/';
         }
 
-        $replyIdBase64 = GlobalId::toGlobalId('Reply', $reply->getId());
+        $replyIdBase64 = GlobalId::toGlobalId(type: 'Reply', id: $reply->getId());
 
-        $url = $this->urlResolver->getStepUrl($step, true);
+        $url = $this->urlResolver->getStepUrl(step: $step, absolute: true);
 
         return "{$url}/replies/{$replyIdBase64}";
     }

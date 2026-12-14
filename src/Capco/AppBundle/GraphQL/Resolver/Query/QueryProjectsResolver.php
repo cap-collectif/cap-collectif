@@ -50,10 +50,10 @@ class QueryProjectsResolver implements QueryInterface
             description: sprintf('la page %s', LogActionDescription::PROJECTS_LIST)
         );
 
-        $this->protectArguments($args);
-        $this->queryAnalyzer->analyseQuery($resolveInfo);
+        $this->protectArguments(args: $args);
+        $this->queryAnalyzer->analyseQuery(resolveInfo: $resolveInfo);
 
-        return $this->resolve($args, $request, $viewer);
+        return $this->resolve(args: $args, request: $request, viewer: $viewer);
     }
 
     public function resolve(
@@ -63,30 +63,30 @@ class QueryProjectsResolver implements QueryInterface
     ): ConnectionInterface {
         try {
             $totalCount = 0;
-            $paginator = new Paginator(function (int $offset, int $limit) use (
+            $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
                 $args,
                 $request,
                 $viewer,
                 &$totalCount
             ) {
-                $this->setLocaleId($args, $request);
-                $term = $args->offsetExists('term') ? $args->offsetGet('term') : null;
-                $orderBy = $args->offsetExists('orderBy')
-                    ? $args->offsetGet('orderBy')
+                $this->setLocaleId(argument: $args, request: $request);
+                $term = $args->offsetExists(offset: 'term') ? $args->offsetGet(offset: 'term') : null;
+                $orderBy = $args->offsetExists(offset: 'orderBy')
+                    ? $args->offsetGet(offset: 'orderBy')
                     : [
                         'field' => ProjectOrderField::PUBLISHED_AT,
                         'direction' => OrderDirection::DESC,
                     ];
-                $onlyPublic = $args->offsetExists('onlyPublic')
-                    ? $args->offsetGet('onlyPublic')
+                $onlyPublic = $args->offsetExists(offset: 'onlyPublic')
+                    ? $args->offsetGet(offset: 'onlyPublic')
                     : false;
 
                 $results = $this->projectSearch->searchProjects(
-                    0,
-                    1000,
-                    $orderBy,
-                    $term,
-                    $this->getFilters($args)
+                    offset: 0,
+                    limit: 1000,
+                    orderBy: $orderBy,
+                    term: $term,
+                    providedFilters: $this->getFilters(args: $args)
                 );
                 // @TODO: this logic should be done in Elasticsearch not PHP
                 // https://github.com/cap-collectif/platform/issues/8616
@@ -94,7 +94,7 @@ class QueryProjectsResolver implements QueryInterface
                 // @var Project $project
                 if (!$onlyPublic) {
                     foreach ($results['projects'] as $project) {
-                        if ($project instanceof Project && $project->canDisplay($viewer)) {
+                        if ($project instanceof Project && $project->canDisplay(user: $viewer)) {
                             $allResults[] = $project;
                         }
                     }
@@ -105,16 +105,16 @@ class QueryProjectsResolver implements QueryInterface
                         }
                     }
                 }
-                $totalCount = \count($allResults);
+                $totalCount = \count(value: $allResults);
 
-                return \array_slice($allResults, $offset, $limit);
+                return \array_slice(array: $allResults, offset: $offset, length: $limit);
             });
-            $connection = $paginator->auto($args, $totalCount);
-            $connection->setTotalCount($totalCount);
+            $connection = $paginator->auto(args: $args, total: $totalCount);
+            $connection->setTotalCount(totalCount: $totalCount);
 
             return $connection;
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' ' . $exception->getMessage(), [
+            $this->logger->error(message: __METHOD__ . ' ' . $exception->getMessage(), context: [
                 'exception' => $exception,
             ]);
         }
@@ -125,29 +125,29 @@ class QueryProjectsResolver implements QueryInterface
     private function getFilters(Argument $args): array
     {
         $filters = [];
-        if ($args->offsetExists('status') && '' !== $args['status']) {
-            $filters['projectStatus'] = $args->offsetGet('status');
+        if ($args->offsetExists(offset: 'status') && '' !== $args['status']) {
+            $filters['projectStatus'] = $args->offsetGet(offset: 'status');
         }
-        if ($args->offsetExists('theme') && '' !== $args['theme']) {
-            $filters['themes.id'] = $args->offsetGet('theme');
+        if ($args->offsetExists(offset: 'theme') && '' !== $args['theme']) {
+            $filters['themes.id'] = $args->offsetGet(offset: 'theme');
         }
-        if ($args->offsetExists('type') && '' !== $args['type']) {
-            $filters['projectType.id'] = $args->offsetGet('type');
+        if ($args->offsetExists(offset: 'type') && '' !== $args['type']) {
+            $filters['projectType.id'] = $args->offsetGet(offset: 'type');
         }
-        if ($args->offsetExists('author') && '' !== $args['author']) {
-            $filters['authors.id'] = GlobalId::fromGlobalId($args->offsetGet('author'))['id'];
+        if ($args->offsetExists(offset: 'author') && '' !== $args['author']) {
+            $filters['authors.id'] = GlobalId::fromGlobalId(globalId: $args->offsetGet(offset: 'author'))['id'];
         }
-        if ($args->offsetExists('district') && '' !== $args['district']) {
-            $filters['districts.district.id'] = GlobalId::fromGlobalId($args->offsetGet('district'))['id'];
+        if ($args->offsetExists(offset: 'district') && '' !== $args['district']) {
+            $filters['districts.district.id'] = GlobalId::fromGlobalId(globalId: $args->offsetGet(offset: 'district'))['id'];
         }
-        if ($args->offsetExists('withEventOnly') && false !== $args['withEventOnly']) {
+        if ($args->offsetExists(offset: 'withEventOnly') && false !== $args['withEventOnly']) {
             $filters['withEventOnly'] = $args['withEventOnly'];
         }
-        if ($args->offsetExists('locale') && '' != $args['locale']) {
+        if ($args->offsetExists(offset: 'locale') && '' != $args['locale']) {
             $filters['locale'] = $args['locale'];
         }
-        if ($args->offsetExists('archived') && !empty($args->offsetGet('archived'))) {
-            $filters['archived'] = ProjectArchiveFilter::ARCHIVED === $args->offsetGet('archived');
+        if ($args->offsetExists(offset: 'archived') && !empty($args->offsetGet(offset: 'archived'))) {
+            $filters['archived'] = ProjectArchiveFilter::ARCHIVED === $args->offsetGet(offset: 'archived');
         }
 
         return $filters;
@@ -156,15 +156,15 @@ class QueryProjectsResolver implements QueryInterface
     private function setLocaleId(Argument $argument, ?RequestStack $request): void
     {
         $localeCode
-            = $argument->offsetGet('locale') ?? $request && $request->getCurrentRequest()
+            = $argument->offsetGet(offset: 'locale') ?? $request && $request->getCurrentRequest()
                 ? $request->getCurrentRequest()->getLocale()
                 : null;
         if ($localeCode) {
-            $locale = $this->localeRepository->findOneBy(['code' => $localeCode]);
+            $locale = $this->localeRepository->findOneBy(criteria: ['code' => $localeCode]);
             if ($locale && $locale->isEnabled()) {
-                $argument->offsetSet('locale', $locale->getId());
+                $argument->offsetSet(offset: 'locale', value: $locale->getId());
             } else {
-                throw new UserError("the locale {$locale} is not enabled");
+                throw new UserError(message: "the locale {$locale} is not enabled");
             }
         }
     }

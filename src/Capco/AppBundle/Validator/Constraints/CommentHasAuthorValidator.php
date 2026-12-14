@@ -14,8 +14,8 @@ class CommentHasAuthorValidator extends ConstraintValidator
             && null === $protocol->getAuthor()
         ) {
             $this->context
-                ->buildViolation($constraint->message)
-                ->atPath('authorName')
+                ->buildViolation(message: $constraint->message)
+                ->atPath(path: 'authorName')
                 ->addViolation()
             ;
         }

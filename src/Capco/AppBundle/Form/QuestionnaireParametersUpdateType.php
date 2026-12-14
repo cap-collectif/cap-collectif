@@ -15,16 +15,16 @@ class QuestionnaireParametersUpdateType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('acknowledgeReplies', CheckboxType::class)
-            ->add('anonymousAllowed', CheckboxType::class)
-            ->add('multipleRepliesAllowed', CheckboxType::class)
-            ->add('type', TextType::class)
+            ->add(child: 'acknowledgeReplies', type: CheckboxType::class)
+            ->add(child: 'anonymousAllowed', type: CheckboxType::class)
+            ->add(child: 'multipleRepliesAllowed', type: CheckboxType::class)
+            ->add(child: 'type', type: TextType::class)
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => Questionnaire::class,
             'constraints' => new Valid(),

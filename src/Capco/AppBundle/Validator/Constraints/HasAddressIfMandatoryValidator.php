@@ -20,20 +20,20 @@ class HasAddressIfMandatoryValidator extends ConstraintValidator
 
         $address = $object->getAddress();
         if (!$address) {
-            $this->context->buildViolation($constraint->noAddressMessage)->addViolation();
+            $this->context->buildViolation(message: $constraint->noAddressMessage)->addViolation();
 
             return;
         }
 
         // TODO Security: here we should do something validate the structure, recheck with google map api...
-        $decodedAddress = json_decode((string) $address, true);
+        $decodedAddress = json_decode(json: (string) $address, associative: true);
         if (!$decodedAddress) {
-            $this->context->buildViolation($constraint->noValidJsonAddressMessage)->addViolation();
+            $this->context->buildViolation(message: $constraint->noValidJsonAddressMessage)->addViolation();
 
             return;
         }
 
-        $this->checkAddressInZone($decodedAddress, $form, $constraint);
+        $this->checkAddressInZone(decodedAddress: $decodedAddress, form: $form, constraint: $constraint);
     }
 
     private function checkAddressInZone(
@@ -44,9 +44,9 @@ class HasAddressIfMandatoryValidator extends ConstraintValidator
         if ($form->isUsingDistrict() && $form->isProposalInAZoneRequired()) {
             $latitude = $decodedAddress[0]['geometry']['location']['lat'];
             $longitude = $decodedAddress[0]['geometry']['location']['lng'];
-            if (!self::isInAnyDistrict($latitude, $longitude, $form)) {
+            if (!self::isInAnyDistrict(latitude: $latitude, longitude: $longitude, form: $form)) {
                 $this->context
-                    ->buildViolation($constraint->addressNotInZoneMessage)
+                    ->buildViolation(message: $constraint->addressNotInZoneMessage)
                     ->addViolation()
                 ;
             }
@@ -59,7 +59,7 @@ class HasAddressIfMandatoryValidator extends ConstraintValidator
         ProposalForm $form
     ): bool {
         foreach ($form->getDistricts() as $district) {
-            if (self::isInDistrict($latitude, $longitude, $district)) {
+            if (self::isInDistrict(latitude: $latitude, longitude: $longitude, district: $district)) {
                 return true;
             }
         }
@@ -73,6 +73,6 @@ class HasAddressIfMandatoryValidator extends ConstraintValidator
         ProposalDistrict $district
     ): bool {
         return $district->getGeojson()
-            && GeometryHelper::isIncluded($longitude, $latitude, $district->getGeojson());
+            && GeometryHelper::isIncluded(lon: $longitude, lat: $latitude, geojson: $district->getGeojson());
     }
 }

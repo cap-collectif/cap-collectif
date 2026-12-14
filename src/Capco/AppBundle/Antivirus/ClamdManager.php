@@ -14,30 +14,30 @@ class ClamdManager
 
     public function start(): bool
     {
-        exec('supervisorctl start clamd 2>&1', $output, $exitCode);
-        $this->logger->info('ClamdManager: Starting clamd', [
+        exec(command: 'supervisorctl start clamd 2>&1', output: $output, result_code: $exitCode);
+        $this->logger->info(message: 'ClamdManager: Starting clamd', context: [
             'exitCode' => $exitCode,
-            'output' => implode("\n", $output),
+            'output' => implode(separator: "\n", array: $output),
         ]);
 
-        return 0 === $exitCode || str_contains(implode('', $output), 'already started');
+        return 0 === $exitCode || str_contains(haystack: implode(separator: '', array: $output), needle: 'already started');
     }
 
     public function stop(): bool
     {
-        exec('supervisorctl stop clamd 2>&1', $output, $exitCode);
-        $this->logger->info('ClamdManager: Stopping clamd', [
+        exec(command: 'supervisorctl stop clamd 2>&1', output: $output, result_code: $exitCode);
+        $this->logger->info(message: 'ClamdManager: Stopping clamd', context: [
             'exitCode' => $exitCode,
-            'output' => implode("\n", $output),
+            'output' => implode(separator: "\n", array: $output),
         ]);
 
-        return 0 === $exitCode || str_contains(implode('', $output), 'not running');
+        return 0 === $exitCode || str_contains(haystack: implode(separator: '', array: $output), needle: 'not running');
     }
 
     public function isRunning(): bool
     {
-        exec('supervisorctl status clamd 2>&1', $output, $exitCode);
+        exec(command: 'supervisorctl status clamd 2>&1', output: $output, result_code: $exitCode);
 
-        return str_contains(implode('', $output), 'RUNNING');
+        return str_contains(haystack: implode(separator: '', array: $output), needle: 'RUNNING');
     }
 }

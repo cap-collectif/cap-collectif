@@ -17,12 +17,12 @@ final class Version20210906135256 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->addSql(
-            'ALTER TABLE debate_anonymous_argument ADD consent_internal_communication TINYINT(1) DEFAULT \'0\' NOT NULL'
+            sql: 'ALTER TABLE debate_anonymous_argument ADD consent_internal_communication TINYINT(1) DEFAULT \'0\' NOT NULL'
         );
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE debate_anonymous_argument DROP consent_internal_communication');
+        $this->addSql(sql: 'ALTER TABLE debate_anonymous_argument DROP consent_internal_communication');
     }
 }

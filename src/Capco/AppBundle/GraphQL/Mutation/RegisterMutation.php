@@ -58,14 +58,14 @@ class RegisterMutation implements MutationInterface
 
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
-        $this->rateLimiter->setLimit(3);
+        $this->formatInput(input: $args);
+        $this->rateLimiter->setLimit(limit: 3);
 
         if (
             false
             === $this->rateLimiter->canDoAction(
-                self::RATE_LIMITER_ACTION,
-                $this->requestGuesser->getClientIp()
+                action: self::RATE_LIMITER_ACTION,
+                identifier: $this->requestGuesser->getClientIp()
             )
         ) {
             return [
@@ -78,33 +78,33 @@ class RegisterMutation implements MutationInterface
         $invitationToken = $data['invitationToken'] ?? '';
         unset($data['invitationToken']);
 
-        $invitation = $this->getInvitation($invitationToken, $data['email']);
+        $invitation = $this->getInvitation(invitationToken: $invitationToken, email: $data['email']);
         $organizationInvitation = $this->getInvitationFromOrganization(
-            $invitationToken,
-            $data['email']
+            invitationToken: $invitationToken,
+            email: $data['email']
         );
 
-        if (!$this->isRegistrationAllowed($invitation, $organizationInvitation)) {
+        if (!$this->isRegistrationAllowed(invitation: $invitation, organizationInvitation: $organizationInvitation)) {
             // If the request is not made from an invitation and the feature toggle is not active
             // e.g traditional registration flow
             $message = sprintf(
                 '%s (%s)',
-                $this->translator->trans('error.feature_not_enabled', [], 'CapcoAppBundle'),
+                $this->translator->trans(id: 'error.feature_not_enabled', parameters: [], domain: 'CapcoAppBundle'),
                 'registration'
             );
-            $this->logger->warning($message);
+            $this->logger->warning(message: $message);
 
             return ['user' => null, 'errorsCode' => [self::REGISTER_FEATURE_NOT_ENABLED]];
         }
 
         $user = new User();
-        $data = $this->setUserLocal($data, $user);
+        $data = $this->setUserLocal(data: $data, user: $user);
 
-        $form = $this->formFactory->create(ApiRegistrationFormType::class, $user);
+        $form = $this->formFactory->create(type: ApiRegistrationFormType::class, data: $user);
         if (isset($data['responses'])) {
-            $data['responses'] = $this->responsesFormatter->format($data['responses']);
+            $data['responses'] = $this->responsesFormatter->format(responses: $data['responses']);
         }
-        $form->submit($data, false);
+        $form->submit(submittedData: $data, clearMissing: false);
 
         if (!$form->isValid()) {
             $errorsMap = [
@@ -119,7 +119,7 @@ class RegisterMutation implements MutationInterface
             ];
 
             $errors = [];
-            foreach ($form->getErrors(true) as $error) {
+            foreach ($form->getErrors(deep: true) as $error) {
                 $message = $error->getMessageTemplate();
                 if (isset($errorsMap[$message])) {
                     $errors[] = $errorsMap[$message];
@@ -130,25 +130,25 @@ class RegisterMutation implements MutationInterface
         }
 
         // This allow the user to login
-        $user->setEnabled(true);
+        $user->setEnabled(enabled: true);
 
         if (!$invitation && !$organizationInvitation) {
             // We generate a confirmation token to validate email
             $token = $this->tokenGenerator->generateToken();
-            $user->setConfirmationToken($token);
-            $this->notifier->sendConfirmationEmailMessage($user);
+            $user->setConfirmationToken(confirmationToken: $token);
+            $this->notifier->sendConfirmationEmailMessage(user: $user);
         }
 
         if ($organizationInvitation instanceof PendingOrganizationInvitation) {
             $organization = $organizationInvitation->getOrganization();
             $role = $organizationInvitation->getRole();
-            $memberOfOrganization = OrganizationMember::create($organization, $user, $role);
-            $user->addMemberOfOrganization($memberOfOrganization);
+            $memberOfOrganization = OrganizationMember::create(organization: $organization, user: $user, role: $role);
+            $user->addMemberOfOrganization(organizationMember: $memberOfOrganization);
             $this->em->remove($organizationInvitation);
         }
 
-        $this->userInvitationHandler->handleUserInvite($user);
-        $this->userInvitationHandler->handleUserOrganizationInvite($user);
+        $this->userInvitationHandler->handleUserInvite(user: $user);
+        $this->userInvitationHandler->handleUserOrganizationInvite(user: $user);
         $this->em->persist($user);
         $this->em->flush();
 
@@ -158,8 +158,8 @@ class RegisterMutation implements MutationInterface
     private function getInvitation($invitationToken, $email): ?UserInvite
     {
         return $this->userInviteRepository->findOneByTokenNotExpiredAndEmail(
-            $invitationToken,
-            $email
+            token: $invitationToken,
+            email: $email
         );
     }
 
@@ -167,7 +167,7 @@ class RegisterMutation implements MutationInterface
         $invitationToken,
         $email
     ): ?PendingOrganizationInvitation {
-        return $this->organizationInvitationRepository->findOneBy([
+        return $this->organizationInvitationRepository->findOneBy(criteria: [
             'token' => $invitationToken,
             'email' => $email,
         ]);
@@ -179,14 +179,14 @@ class RegisterMutation implements MutationInterface
     ): bool {
         $gotInvitation = $invitation || $organizationInvitation;
 
-        return $gotInvitation || $this->toggleManager->isActive(Manager::registration);
+        return $gotInvitation || $this->toggleManager->isActive(name: Manager::registration);
     }
 
     private function setUserLocal(array $data, User $user): array
     {
-        if ($this->toggleManager->isActive(Manager::multilangue)) {
+        if ($this->toggleManager->isActive(name: Manager::multilangue)) {
             if (isset($data['locale']) && $data['locale']) {
-                $user->setLocale($data['locale']);
+                $user->setLocale(locale: $data['locale']);
             }
         }
         unset($data['locale']);

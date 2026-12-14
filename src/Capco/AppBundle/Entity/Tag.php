@@ -75,7 +75,7 @@ class Tag implements EntityInterface, \Stringable
     public function setName(string $name): self
     {
         $this->name = $name;
-        $this->setSlug($name);
+        $this->setSlug(slug: $name);
 
         return $this;
     }
@@ -99,7 +99,7 @@ class Tag implements EntityInterface, \Stringable
 
     public function setSlug(string $slug): self
     {
-        $this->slug = Slugify::create()->slugify($slug);
+        $this->slug = Slugify::create()->slugify(string: $slug);
 
         return $this;
     }
@@ -126,8 +126,8 @@ class Tag implements EntityInterface, \Stringable
      */
     public function prePersist(): void
     {
-        $this->setCreatedAt(new \DateTimeImmutable());
-        $this->setUpdatedAt(new \DateTimeImmutable());
+        $this->setCreatedAt(createdAt: new \DateTimeImmutable());
+        $this->setUpdatedAt(updatedAt: new \DateTimeImmutable());
     }
 
     public function setUpdatedAt(?\DateTimeInterface $updatedAt = null): self
@@ -147,7 +147,7 @@ class Tag implements EntityInterface, \Stringable
      */
     public function preUpdate(): void
     {
-        $this->setUpdatedAt(new \DateTimeImmutable());
+        $this->setUpdatedAt(updatedAt: new \DateTimeImmutable());
     }
 
     public function setContext(?Context $context): self

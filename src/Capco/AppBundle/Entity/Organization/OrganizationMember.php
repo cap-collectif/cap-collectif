@@ -48,7 +48,7 @@ class OrganizationMember implements EntityInterface
     public function setOrganization(?Organization $organization = null): self
     {
         $this->organization = $organization;
-        $this->organization->addMember($this);
+        $this->organization->addMember(member: $this);
 
         return $this;
     }
@@ -56,7 +56,7 @@ class OrganizationMember implements EntityInterface
     public function setUser(User $user): self
     {
         $this->user = $user;
-        $user->addMemberOfOrganization($this);
+        $user->addMemberOfOrganization(organizationMember: $this);
 
         return $this;
     }
@@ -90,6 +90,6 @@ class OrganizationMember implements EntityInterface
 
     public static function create(Organization $organization, User $user, string $role): self
     {
-        return (new self())->setOrganization($organization)->setUser($user)->setRole($role);
+        return (new self())->setOrganization(organization: $organization)->setUser(user: $user)->setRole(role: $role);
     }
 }

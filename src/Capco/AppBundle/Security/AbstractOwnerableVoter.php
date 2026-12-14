@@ -12,36 +12,36 @@ abstract class AbstractOwnerableVoter extends Voter
 {
     protected static function canView(Ownerable $ownerable, User $viewer): bool
     {
-        return self::isAdminOrOwnerOrMember($ownerable, $viewer);
+        return self::isAdminOrOwnerOrMember(ownerable: $ownerable, viewer: $viewer);
     }
 
     protected static function canCreate(User $viewer): bool
     {
         return $viewer->isAdmin()
             || $viewer->isProjectAdmin()
-            || self::isMemberOfAnyOrganisation($viewer);
+            || self::isMemberOfAnyOrganisation(viewer: $viewer);
     }
 
     protected static function canEdit(Ownerable $ownerable, User $viewer): bool
     {
-        return self::isAdminOrOwnerOrMember($ownerable, $viewer);
+        return self::isAdminOrOwnerOrMember(ownerable: $ownerable, viewer: $viewer);
     }
 
     protected static function canDelete(Ownerable $ownerable, User $viewer): bool
     {
-        return self::isAdminOrOwner($ownerable, $viewer)
-            || self::isAdminOrCreatorInTheOwningOrganisation($ownerable, $viewer);
+        return self::isAdminOrOwner(ownerable: $ownerable, viewer: $viewer)
+            || self::isAdminOrCreatorInTheOwningOrganisation(ownerable: $ownerable, viewer: $viewer);
     }
 
     protected static function isAdminOrOwnerOrMember(Ownerable $ownerable, User $viewer): bool
     {
-        return self::isAdminOrOwner($ownerable, $viewer)
-            || self::isMemberOfTheOwningOrganisation($ownerable, $viewer);
+        return self::isAdminOrOwner(ownerable: $ownerable, viewer: $viewer)
+            || self::isMemberOfTheOwningOrganisation(ownerable: $ownerable, viewer: $viewer);
     }
 
     protected static function isAdminOrOwner(Ownerable $ownerable, User $viewer): bool
     {
-        return $viewer->isAdmin() || self::isOwner($ownerable, $viewer);
+        return $viewer->isAdmin() || self::isOwner(ownerable: $ownerable, viewer: $viewer);
     }
 
     protected static function isMemberOfAnyOrganisation(User $viewer): bool
@@ -54,10 +54,10 @@ abstract class AbstractOwnerableVoter extends Voter
         User $viewer
     ): bool {
         if ($ownerable->getOwner() instanceof Organization) {
-            $membership = $ownerable->getOwner()->getMembership($viewer);
+            $membership = $ownerable->getOwner()->getMembership(user: $viewer);
             if ($membership) {
                 return OrganizationMemberRoleType::ADMIN === $membership->getRole()
-                    || self::isCreator($ownerable, $viewer);
+                    || self::isCreator(ownerable: $ownerable, viewer: $viewer);
             }
         }
 
@@ -74,7 +74,7 @@ abstract class AbstractOwnerableVoter extends Voter
         User $viewer
     ): bool {
         if ($ownerable->getOwner() instanceof Organization) {
-            return null !== $ownerable->getOwner()->getMembership($viewer);
+            return null !== $ownerable->getOwner()->getMembership(user: $viewer);
         }
 
         return false;
@@ -85,6 +85,6 @@ abstract class AbstractOwnerableVoter extends Voter
      */
     private static function isCreator(Ownerable $ownerable, User $viewer): bool
     {
-        return method_exists($ownerable, 'getCreator') && $ownerable->getCreator() === $viewer;
+        return method_exists(object_or_class: $ownerable, method: 'getCreator') && $ownerable->getCreator() === $viewer;
     }
 }

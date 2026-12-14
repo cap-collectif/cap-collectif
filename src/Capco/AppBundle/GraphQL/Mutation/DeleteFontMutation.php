@@ -22,13 +22,13 @@ class DeleteFontMutation implements MutationInterface
 
     public function __invoke(Arg $input): array
     {
-        $this->formatInput($input);
-        $fontGlobalId = $input->offsetGet('id');
-        $fontId = GlobalId::fromGlobalId($fontGlobalId)['id'];
-        $font = $this->repository->find($fontId);
+        $this->formatInput(input: $input);
+        $fontGlobalId = $input->offsetGet(offset: 'id');
+        $fontId = GlobalId::fromGlobalId(globalId: $fontGlobalId)['id'];
+        $font = $this->repository->find(id: $fontId);
 
         if (!$font) {
-            $this->logger->error('Unknown font with id: ' . $fontId);
+            $this->logger->error(message: 'Unknown font with id: ' . $fontId);
 
             return [
                 'userErrors' => [
@@ -40,7 +40,7 @@ class DeleteFontMutation implements MutationInterface
         }
 
         try {
-            $this->manager->deleteFont($font);
+            $this->manager->deleteFont(toDelete: $font);
         } catch (\InvalidArgumentException) {
             return [
                 'userErrors' => [

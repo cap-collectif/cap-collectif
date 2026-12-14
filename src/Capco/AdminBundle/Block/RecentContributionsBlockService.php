@@ -18,12 +18,12 @@ class RecentContributionsBlockService extends AbstractBlockService
         Environment $templating,
         protected RecentContributionsResolver $resolver
     ) {
-        parent::__construct($templating);
+        parent::__construct(twig: $templating);
     }
 
     public function buildEditForm(FormMapper $formMapper, BlockInterface $block)
     {
-        $formMapper->add('settings', 'sonata_type_immutable_array', [
+        $formMapper->add(name: 'settings', type: 'sonata_type_immutable_array', options: [
             'keys' => [
                 ['number', 'integer', ['required' => true]],
                 ['title', 'text', ['required' => false]],
@@ -35,7 +35,7 @@ class RecentContributionsBlockService extends AbstractBlockService
         BlockContextInterface $blockContext,
         ?Response $response = null
     ): Response {
-        $contributions = $this->resolver->getRecentContributions(10);
+        $contributions = $this->resolver->getRecentContributions(limit: 10);
 
         $parameters = [
             'context' => $blockContext,
@@ -44,7 +44,7 @@ class RecentContributionsBlockService extends AbstractBlockService
             'contributions' => $contributions,
         ];
 
-        return $this->renderPrivateResponse($blockContext->getTemplate(), $parameters, $response);
+        return $this->renderPrivateResponse(view: $blockContext->getTemplate(), parameters: $parameters, response: $response);
     }
 
     public function getName()
@@ -54,7 +54,7 @@ class RecentContributionsBlockService extends AbstractBlockService
 
     public function configureSettings(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'number' => 10,
             'title' => 'Recents contributions',
             'template' => '@CapcoAdmin/Block/recent_contributions.html.twig',

@@ -30,7 +30,7 @@ final class FeatureFlagsLifecycleTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->redis = new Client(sprintf(
+        $this->redis = new Client(parameters: sprintf(
             'tcp://%s:%s',
             getenv('SYMFONY_REDIS_HOST') ?: '127.0.0.1',
             getenv('SYMFONY_REDIS_PORT') ?: '6379'
@@ -39,9 +39,9 @@ final class FeatureFlagsLifecycleTest extends TestCase
             $key = 'testfeature_toggle__TOGGLE__' . $flag;
             $this->initialValues[$key] = $this->redis->get($key);
         }
-        $this->unrelatedKey = 'devfeature_toggle__TOGGLE__phpunit_probe_' . bin2hex(random_bytes(8));
+        $this->unrelatedKey = 'devfeature_toggle__TOGGLE__phpunit_probe_' . bin2hex(string: random_bytes(length: 8));
         $this->redis->set($this->unrelatedKey, 'unchanged');
-        $this->fixture = sys_get_temp_dir() . '/FeatureFlagsProbe' . bin2hex(random_bytes(8)) . 'Test.php';
+        $this->fixture = sys_get_temp_dir() . '/FeatureFlagsProbe' . bin2hex(string: random_bytes(length: 8)) . 'Test.php';
     }
 
     protected function tearDown(): void
@@ -56,8 +56,8 @@ final class FeatureFlagsLifecycleTest extends TestCase
             }
             $this->redis->del([$this->unrelatedKey]);
         } finally {
-            if (is_file($this->fixture)) {
-                unlink($this->fixture);
+            if (is_file(filename: $this->fixture)) {
+                unlink(filename: $this->fixture);
             }
             parent::tearDown();
         }
@@ -66,19 +66,19 @@ final class FeatureFlagsLifecycleTest extends TestCase
     /** @dataProvider outcomes */
     public function testLifecycleRestoresThePreset(string $outcome, bool $isolated, bool $successful): void
     {
-        file_put_contents($this->fixture, $this->probeSource(true));
-        FeatureFlagsExtension::reset(['calendar' => true, 'shield_mode' => false, 'public_api' => false]);
-        $process = $this->runProbe($outcome, $isolated);
+        file_put_contents(filename: $this->fixture, data: $this->probeSource(managed: true));
+        FeatureFlagsExtension::reset(overrides: ['calendar' => true, 'shield_mode' => false, 'public_api' => false]);
+        $process = $this->runProbe(outcome: $outcome, isolated: $isolated);
 
         self::assertSame($successful, $process->isSuccessful(), $process->getOutput() . $process->getErrorOutput());
         if ('setup failure' === $outcome || 'teardown failure' === $outcome || 'assertion failure' === $outcome) {
             self::assertStringContainsString($outcome, $process->getOutput());
         }
-        $collection = new PredisCollection('testfeature_toggle', $this->redis);
+        $collection = new PredisCollection(namespace: 'testfeature_toggle', client: $this->redis);
         foreach (Manager::$toggles as $flag) {
             self::assertSame(
-                \in_array($flag, EnvironmentPresets::TEST, true) ? Toggle::ALWAYS_ACTIVE : Toggle::INACTIVE,
-                $collection->get($flag)?->getStatus(),
+                \in_array(needle: $flag, haystack: EnvironmentPresets::TEST, strict: true) ? Toggle::ALWAYS_ACTIVE : Toggle::INACTIVE,
+                $collection->get(name: $flag)?->getStatus(),
                 $flag
             );
         }
@@ -105,33 +105,33 @@ final class FeatureFlagsLifecycleTest extends TestCase
 
     public function testUnitTestsDoNotResetRedis(): void
     {
-        file_put_contents($this->fixture, $this->probeSource(false));
-        FeatureFlagsExtension::reset(['calendar' => false, 'public_api' => true]);
-        $before = $this->redis->mget(array_keys($this->initialValues));
-        $process = $this->runProbe('unmanaged', false);
+        file_put_contents(filename: $this->fixture, data: $this->probeSource(managed: false));
+        FeatureFlagsExtension::reset(overrides: ['calendar' => false, 'public_api' => true]);
+        $before = $this->redis->mget(array_keys(array: $this->initialValues));
+        $process = $this->runProbe(outcome: 'unmanaged', isolated: false);
 
         self::assertTrue($process->isSuccessful(), $process->getOutput() . $process->getErrorOutput());
-        self::assertSame($before, $this->redis->mget(array_keys($this->initialValues)));
+        self::assertSame($before, $this->redis->mget(array_keys(array: $this->initialValues)));
     }
 
     public function testKernelTestsReceiveThePresetWithoutOptIn(): void
     {
-        $source = str_replace('extends TestCase', 'extends \Symfony\Bundle\FrameworkBundle\Test\KernelTestCase', $this->probeSource(false));
-        file_put_contents($this->fixture, $source);
-        FeatureFlagsExtension::reset(['calendar' => false, 'shield_mode' => true]);
-        $process = $this->runProbe('kernel defaults', false);
+        $source = str_replace(search: 'extends TestCase', replace: 'extends \Symfony\Bundle\FrameworkBundle\Test\KernelTestCase', subject: $this->probeSource(managed: false));
+        file_put_contents(filename: $this->fixture, data: $source);
+        FeatureFlagsExtension::reset(overrides: ['calendar' => false, 'shield_mode' => true]);
+        $process = $this->runProbe(outcome: 'kernel defaults', isolated: false);
 
         self::assertTrue($process->isSuccessful(), $process->getOutput() . $process->getErrorOutput());
-        $collection = new PredisCollection('testfeature_toggle', $this->redis);
-        self::assertSame(Toggle::ALWAYS_ACTIVE, $collection->get('calendar')?->getStatus());
-        self::assertSame(Toggle::INACTIVE, $collection->get('shield_mode')?->getStatus());
+        $collection = new PredisCollection(namespace: 'testfeature_toggle', client: $this->redis);
+        self::assertSame(Toggle::ALWAYS_ACTIVE, $collection->get(name: 'calendar')?->getStatus());
+        self::assertSame(Toggle::INACTIVE, $collection->get(name: 'shield_mode')?->getStatus());
     }
 
     public function testProbeDetectsAMissingExtension(): void
     {
-        file_put_contents($this->fixture, $this->probeSource(true));
-        FeatureFlagsExtension::reset(['calendar' => true]);
-        $process = $this->runProbe('success', false, false);
+        file_put_contents(filename: $this->fixture, data: $this->probeSource(managed: true));
+        FeatureFlagsExtension::reset(overrides: ['calendar' => true]);
+        $process = $this->runProbe(outcome: 'success', isolated: false, extensionEnabled: false);
 
         self::assertSame(1, $process->getExitCode(), $process->getOutput() . $process->getErrorOutput());
         self::assertStringContainsString('Failed asserting that true is false.', $process->getOutput());
@@ -139,7 +139,7 @@ final class FeatureFlagsLifecycleTest extends TestCase
 
     private function runProbe(string $outcome, bool $isolated, bool $extensionEnabled = true): Process
     {
-        $root = \dirname(__DIR__, 2);
+        $root = __DIR__ . '/../..';
         $arguments = [\PHP_BINARY, $root . '/bin/phpunit', '--configuration', $root . '/phpunit.xml', '--do-not-cache-result'];
         if (!$extensionEnabled) {
             $arguments[] = '--no-extensions';
@@ -149,7 +149,7 @@ final class FeatureFlagsLifecycleTest extends TestCase
         }
         $arguments[] = '--repeat=2';
         $arguments[] = $this->fixture;
-        $process = new Process($arguments, $root, ['CAPCO_FEATURE_FLAGS_PROBE' => $outcome]);
+        $process = new Process(command: $arguments, cwd: $root, env: ['CAPCO_FEATURE_FLAGS_PROBE' => $outcome]);
         $process->run();
 
         return $process;
@@ -158,7 +158,7 @@ final class FeatureFlagsLifecycleTest extends TestCase
     private function probeSource(bool $managed): string
     {
         $declaration = $managed ? 'implements \Capco\Tests\FeatureFlags\FeatureFlagsAwareTest' : '';
-        $class = pathinfo($this->fixture, \PATHINFO_FILENAME);
+        $class = pathinfo(path: $this->fixture, flags: \PATHINFO_FILENAME);
         $source = <<<'PHP'
             <?php
 
@@ -247,6 +247,6 @@ final class FeatureFlagsLifecycleTest extends TestCase
             }
             PHP;
 
-        return str_replace(['PROBE_CLASS', 'PROBE_DECLARATION'], [$class, $declaration], $source);
+        return str_replace(search: ['PROBE_CLASS', 'PROBE_DECLARATION'], replace: [$class, $declaration], subject: $source);
     }
 }

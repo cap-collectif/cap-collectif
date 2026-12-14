@@ -57,63 +57,63 @@ class ProposalController extends Controller
     ) {
         $viewer = $this->getUser();
         $viewer = $viewer instanceof User ? $viewer : null;
-        $participantCanSeeProposal = $this->participantCanSeeProposal($request, $proposal, $viewer);
+        $participantCanSeeProposal = $this->participantCanSeeProposal(request: $request, proposal: $proposal, viewer: $viewer);
         $emailToken = $request->query->get(key: 'token');
         $emailTokenCanSeeProposal = null === $viewer
             && \is_string(value: $emailToken)
             && $proposal->canViewPendingModerationWithEmailToken(token: $emailToken);
 
         if ($proposal->isDraft() && $proposal->getAuthor() !== $viewer && !$participantCanSeeProposal) {
-            throw new NotFoundHttpException(sprintf('The proposal `%s` is in draft state and current user is not the creator.', $proposal->getId()));
+            throw new NotFoundHttpException(message: sprintf('The proposal `%s` is in draft state and current user is not the creator.', $proposal->getId()));
         }
 
         if (!$proposal->viewerCanSee(viewer: $viewer) && !$participantCanSeeProposal && !$emailTokenCanSeeProposal) {
             throw new ProjectAccessDeniedException();
         }
 
-        $urlResolver = $this->get(UrlResolver::class);
+        $urlResolver = $this->get(id: UrlResolver::class);
 
         $stepUrls = $project
             ->getSteps()
-            ->map(fn (ProjectAbstractStep $step) => $urlResolver->getStepUrl(
+            ->map(func: fn (ProjectAbstractStep $step) => $urlResolver->getStepUrl(
                 $step->getStep(),
                 UrlGeneratorInterface::ABSOLUTE_URL
             ))
             ->toArray()
         ;
 
-        $referer = $request->headers->get('referer');
+        $referer = $request->headers->get(key: 'referer');
         if (
-            $request->headers->has('referer')
+            $request->headers->has(key: 'referer')
             && str_contains(
-                (string) $referer,
-                (string) $this->get('router')->generate(
+                haystack: (string) $referer,
+                needle: (string) $this->get(id: 'router')->generate(
                     'app_homepage',
                     [],
                     RouterInterface::ABSOLUTE_URL
                 )
             )
-            && (str_contains((string) $referer, '/selection/') || str_contains((string) $referer, '/collect/'))
+            && (str_contains(haystack: (string) $referer, needle: '/selection/') || str_contains(haystack: (string) $referer, needle: '/collect/'))
         ) {
             $refererUri = $referer;
         } else {
             $refererUri = \in_array(
-                $urlResolver->getStepUrl($step, UrlGeneratorInterface::ABSOLUTE_URL),
-                $stepUrls,
-                true
+                needle: $urlResolver->getStepUrl($step, UrlGeneratorInterface::ABSOLUTE_URL),
+                haystack: $stepUrls,
+                strict: true
             )
                 ? $urlResolver->getStepUrl($step, UrlGeneratorInterface::ABSOLUTE_URL)
-                : $request->headers->get('referer');
+                : $request->headers->get(key: 'referer');
         }
 
-        $votableStep = $this->get(ProposalCurrentVotableStepDataLoader::class)->resolve($proposal);
+        $votableStep = $this->get(id: ProposalCurrentVotableStepDataLoader::class)->resolve($proposal);
         $currentVotableStep = $votableStep ?: null;
         $currentVotableStepId = $votableStep ? $votableStep->getId() : null;
 
-        if ($votableStep && \in_array($votableStep->getType(), ['collect', 'selection'])) {
+        if ($votableStep && \in_array(needle: $votableStep->getType(), haystack: ['collect', 'selection'])) {
             $currentVotableStepId = GlobalId::toGlobalId(
-                ucfirst((string) $votableStep->getType()) . 'Step',
-                $votableStep->getId()
+                type: ucfirst(string: (string) $votableStep->getType()) . 'Step',
+                id: $votableStep->getId()
             );
         }
 
@@ -143,7 +143,7 @@ class ProposalController extends Controller
     public function showProposalActionDeprecated(
         Request $request
     ) {
-        return $this->redirect(preg_replace('/\/projects\//', '/project/', $request->getUri()));
+        return $this->redirect(url: preg_replace(pattern: '/\/projects\//', replacement: '/project/', subject: $request->getUri()));
     }
 
     /**
@@ -152,27 +152,27 @@ class ProposalController extends Controller
     public function proposalConsentInternalCommunicationAction(string $token): Response
     {
         /** * @var Proposal $proposal  */
-        $proposal = $this->proposalRepository->findOneBy(['consentInternalCommunicationToken' => $token]);
+        $proposal = $this->proposalRepository->findOneBy(criteria: ['consentInternalCommunicationToken' => $token]);
 
         if (!$proposal) {
-            $this->redirectToRoute('app_homepage');
+            $this->redirectToRoute(route: 'app_homepage');
         }
 
         /**
          * @var User $author
          */
         $author = $proposal->getAuthor();
-        $author->setConsentInternalCommunication(true);
+        $author->setConsentInternalCommunication(consentInternalCommunication: true);
         $proposal->setConsentInternalCommunicationToken(null);
 
         $this->em->flush();
 
         $this->addFlash(
-            'success',
-            $this->translator->trans(
-                'thank-you-you-are-subscribed-to-newsletter',
-                [],
-                'CapcoAppBundle'
+            type: 'success',
+            message: $this->translator->trans(
+                id: 'thank-you-you-are-subscribed-to-newsletter',
+                parameters: [],
+                domain: 'CapcoAppBundle'
             )
         );
 
@@ -182,7 +182,7 @@ class ProposalController extends Controller
             'proposalSlug' => $proposal->getSlug(),
         ];
 
-        return $this->redirectToRoute('app_project_show_proposal', $routeParams);
+        return $this->redirectToRoute(route: 'app_project_show_proposal', parameters: $routeParams);
     }
 
     private function participantCanSeeProposal(Request $request, Proposal $proposal, ?User $viewer): bool
@@ -191,13 +191,13 @@ class ProposalController extends Controller
             return false;
         }
 
-        $participantToken = $request->cookies->get(ParticipationCookieManager::PARTICIPANT_COOKIE);
+        $participantToken = $request->cookies->get(key: ParticipationCookieManager::PARTICIPANT_COOKIE);
         if (!$participantToken) {
             return false;
         }
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($participantToken);
+            $participant = $this->participantHelper->getParticipantByToken(token: $participantToken);
         } catch (ParticipantNotFoundException) {
             return false;
         }

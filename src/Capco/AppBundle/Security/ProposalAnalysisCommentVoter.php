@@ -14,7 +14,7 @@ class ProposalAnalysisCommentVoter extends Voter
     protected function supports($attribute, $subject): bool
     {
         if (
-            !\in_array($attribute, [
+            !\in_array(needle: $attribute, haystack: [
                 self::CREATE,
             ])
         ) {
@@ -37,8 +37,8 @@ class ProposalAnalysisCommentVoter extends Voter
         }
 
         return match ($attribute) {
-            self::CREATE => $this->canCreate($subject, $viewer),
-            default => throw new \LogicException('This code should not be reached!'),
+            self::CREATE => $this->canCreate(proposalAnalysisComment: $subject, viewer: $viewer),
+            default => throw new \LogicException(message: 'This code should not be reached!'),
         };
     }
 
@@ -47,6 +47,6 @@ class ProposalAnalysisCommentVoter extends Voter
         $proposalAnalysis = $proposalAnalysisComment->getProposalAnalysis();
         $concernedUsers = $proposalAnalysis->getConcernedUsers()->toArray();
 
-        return \in_array($viewer, $concernedUsers);
+        return \in_array(needle: $viewer, haystack: $concernedUsers);
     }
 }

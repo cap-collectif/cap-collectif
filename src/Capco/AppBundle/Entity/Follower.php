@@ -103,7 +103,7 @@ class Follower implements EntityInterface, IndexableInterface
     public function setUser(User $user): self
     {
         $this->user = $user;
-        $user->addFollowingContribution($this);
+        $user->addFollowingContribution(followingContribution: $this);
 
         return $this;
     }
@@ -116,13 +116,13 @@ class Follower implements EntityInterface, IndexableInterface
     public function setProposal(?Proposal $proposal = null): self
     {
         if (!$proposal && $this->proposal) {
-            $this->proposal->removeFollower($this);
+            $this->proposal->removeFollower(follower: $this);
         }
 
         $this->proposal = $proposal;
 
         if ($proposal) {
-            $proposal->addFollower($this);
+            $proposal->addFollower(follower: $this);
         }
 
         return $this;
@@ -136,13 +136,13 @@ class Follower implements EntityInterface, IndexableInterface
     public function setOpinion(?Opinion $opinion = null): self
     {
         if (!$opinion && $this->opinion) {
-            $this->opinion->removeFollower($this);
+            $this->opinion->removeFollower(follower: $this);
         }
 
         $this->opinion = $opinion;
 
         if ($opinion) {
-            $opinion->addFollower($this);
+            $opinion->addFollower(follower: $this);
         }
 
         return $this;
@@ -156,13 +156,13 @@ class Follower implements EntityInterface, IndexableInterface
     public function setGlobalDistrict(?GlobalDistrict $globalDistrict): self
     {
         if (!$globalDistrict && $this->globalDistrict) {
-            $this->globalDistrict->removeFollower($this);
+            $this->globalDistrict->removeFollower(follower: $this);
         }
 
         $this->globalDistrict = $globalDistrict;
 
         if ($globalDistrict) {
-            $globalDistrict->addFollower($this);
+            $globalDistrict->addFollower(follower: $this);
         }
 
         return $this;
@@ -174,19 +174,19 @@ class Follower implements EntityInterface, IndexableInterface
     public function deleteFollower(): void
     {
         if ($this->proposal) {
-            $this->proposal->removeFollower($this);
+            $this->proposal->removeFollower(follower: $this);
         }
 
         if ($this->opinion) {
-            $this->opinion->removeFollower($this);
+            $this->opinion->removeFollower(follower: $this);
         }
 
         if ($this->opinionVersion) {
-            $this->opinionVersion->removeFollower($this);
+            $this->opinionVersion->removeFollower(follower: $this);
         }
 
         if ($this->globalDistrict) {
-            $this->globalDistrict->removeFollower($this);
+            $this->globalDistrict->removeFollower(follower: $this);
         }
     }
 
@@ -210,13 +210,13 @@ class Follower implements EntityInterface, IndexableInterface
     public function setOpinionVersion(OpinionVersion $opinionVersion): self
     {
         if (!$opinionVersion && $this->opinionVersion) {
-            $this->opinionVersion->removeFollower($this);
+            $this->opinionVersion->removeFollower(follower: $this);
         }
 
         $this->opinionVersion = $opinionVersion;
 
         if ($opinionVersion) {
-            $opinionVersion->addFollower($this);
+            $opinionVersion->addFollower(follower: $this);
         }
 
         return $this;

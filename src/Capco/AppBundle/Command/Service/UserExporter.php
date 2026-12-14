@@ -39,13 +39,13 @@ class UserExporter
     {
         $delimiter = $delimiter ?: self::CSV_DELIMITER;
         $path = $this->usersFilePathResolver->getExportPath();
-        if (!$this->shouldExport($path, $delimiter)) {
-            $this->style->note('No new users to export');
+        if (!$this->shouldExport(path: $path, delimiter: $delimiter)) {
+            $this->style->note(message: 'No new users to export');
 
             return;
         }
 
-        $this->exportUsersByBatch($path, $delimiter);
+        $this->exportUsersByBatch(path: $path, delimiter: $delimiter);
     }
 
     /**
@@ -53,37 +53,37 @@ class UserExporter
      */
     private function write(array $users, bool $withHeader, string $path, string $delimiter): void
     {
-        $titlesByUser = $this->userRepository->findGroupTitlesForExport(array_column($users, 'id'));
+        $titlesByUser = $this->userRepository->findGroupTitlesForExport(userIds: array_column(array: $users, column_key: 'id'));
         $rows = [];
         foreach ($users as $user) {
-            $rows[] = $this->userNormalizer->normalize($user, $titlesByUser[$user['id']] ?? []);
+            $rows[] = $this->userNormalizer->normalize(user: $user, groupTitles: $titlesByUser[$user['id']] ?? []);
         }
 
-        $content = $this->encoder->encode($rows, CsvEncoder::FORMAT, [
+        $content = $this->encoder->encode(data: $rows, format: CsvEncoder::FORMAT, context: [
             CsvEncoder::DELIMITER_KEY => $delimiter,
             CsvEncoder::OUTPUT_UTF8_BOM_KEY => $withHeader,
             CsvEncoder::NO_HEADERS_KEY => !$withHeader,
         ]);
 
         if ($withHeader) {
-            $this->fileSystem->dumpFile($path, $content);
+            $this->fileSystem->dumpFile(filename: $path, content: $content);
         } else {
-            $this->fileSystem->appendToFile($path, $content);
+            $this->fileSystem->appendToFile(filename: $path, content: $content);
         }
     }
 
     private function shouldExport(string $path, string $delimiter): bool
     {
-        if (!$this->userNormalizer->hasUsageNameHeaders($path, $delimiter)) {
+        if (!$this->userNormalizer->hasUsageNameHeaders(path: $path, delimiter: $delimiter)) {
             return true;
         }
 
-        $oldestUpdateDate = (new \DateTime())->setTimestamp(filemtime($path));
+        $oldestUpdateDate = (new \DateTime())->setTimestamp(timestamp: filemtime(filename: $path));
 
         try {
-            return $this->userRepository->hasNewUsers($oldestUpdateDate);
+            return $this->userRepository->hasNewUsers(since: $oldestUpdateDate);
         } catch (\Exception $e) {
-            $this->logger->error($e->getMessage());
+            $this->logger->error(message: $e->getMessage());
 
             return false;
         }
@@ -94,32 +94,32 @@ class UserExporter
         $locale = $this->localeProvider->provideCurrentLocale()
             ?: ($this->localeProvider->provideFallbackLocale() ?: TranslationLocale::FR_FR);
 
-        $stagingDirectory = \dirname($path) . '/.users-export-' . bin2hex(random_bytes(8));
-        $stagingPath = $stagingDirectory . '/' . basename($path);
-        $this->fileSystem->mkdir($stagingDirectory, 0700);
+        $stagingDirectory = \dirname(path: $path) . '/.users-export-' . bin2hex(string: random_bytes(length: 8));
+        $stagingPath = $stagingDirectory . '/' . basename(path: $path);
+        $this->fileSystem->mkdir(dirs: $stagingDirectory, mode: 0700);
 
         $cursor = null;
         $countUsers = 0;
 
         try {
-            while ([] !== ($users = $this->userRepository->findBatchForExport(self::BATCH_SIZE, $cursor, $locale))) {
-                $this->write($users, 0 === $countUsers, $stagingPath, $delimiter);
-                $lastUser = $users[array_key_last($users)];
+            while ([] !== ($users = $this->userRepository->findBatchForExport(limit: self::BATCH_SIZE, cursor: $cursor, locale: $locale))) {
+                $this->write(users: $users, withHeader: 0 === $countUsers, path: $stagingPath, delimiter: $delimiter);
+                $lastUser = $users[array_key_last(array: $users)];
                 $cursor = ['created_at' => $lastUser['created_at'], 'id' => $lastUser['id']];
-                $countUsers += \count($users);
+                $countUsers += \count(value: $users);
             }
 
             if ($countUsers > 0) {
-                if (is_file($path)) {
-                    $this->fileSystem->chmod($stagingPath, fileperms($path) & 0777);
+                if (is_file(filename: $path)) {
+                    $this->fileSystem->chmod(files: $stagingPath, mode: fileperms(filename: $path) & 0777);
                 }
 
-                $this->fileSystem->rename($stagingPath, $path, true);
+                $this->fileSystem->rename(origin: $stagingPath, target: $path, overwrite: true);
             }
         } finally {
-            $this->fileSystem->remove($stagingDirectory);
+            $this->fileSystem->remove(files: $stagingDirectory);
         }
 
-        $this->style->writeln(sprintf('%d users has been exported', $countUsers));
+        $this->style->writeln(messages: sprintf('%d users has been exported', $countUsers));
     }
 }

@@ -113,12 +113,12 @@ class Requirement implements EntityInterface
 
     public function canBeOptional(): bool
     {
-        return \in_array($this->type, [self::FIRSTNAME, self::LASTNAME, self::DATE_OF_BIRTH, self::POSTAL_ADDRESS, self::ZIP_CODE, self::CHECKBOX, self::USAGE_FIRSTNAME, self::USAGE_LASTNAME], true);
+        return \in_array(needle: $this->type, haystack: [self::FIRSTNAME, self::LASTNAME, self::DATE_OF_BIRTH, self::POSTAL_ADDRESS, self::ZIP_CODE, self::CHECKBOX, self::USAGE_FIRSTNAME, self::USAGE_LASTNAME], strict: true);
     }
 
     public function isUsageName(): bool
     {
-        return \in_array($this->type, [self::USAGE_FIRSTNAME, self::USAGE_LASTNAME], true);
+        return \in_array(needle: $this->type, haystack: [self::USAGE_FIRSTNAME, self::USAGE_LASTNAME], strict: true);
     }
 
     public function getType(): string

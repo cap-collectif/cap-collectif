@@ -314,9 +314,9 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
 
     public function addReply(Reply $reply): self
     {
-        if (!$this->replies->contains($reply)) {
+        if (!$this->replies->contains(element: $reply)) {
             $this->replies[] = $reply;
-            $reply->setParticipant($this);
+            $reply->setParticipant(participant: $this);
         }
 
         return $this;
@@ -324,8 +324,8 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
 
     public function removeReply(Reply $reply): self
     {
-        if ($this->replies->removeElement($reply) && $reply->getParticipant() === $this) {
-            $reply->setParticipant(null);
+        if ($this->replies->removeElement(element: $reply) && $reply->getParticipant() === $this) {
+            $reply->setParticipant(participant: null);
         }
 
         return $this;
@@ -341,9 +341,9 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
 
     public function addVote(AbstractVote $vote): self
     {
-        if (!$this->votes->contains($vote)) {
+        if (!$this->votes->contains(element: $vote)) {
             $this->votes[] = $vote;
-            $vote->setParticipant($this);
+            $vote->setParticipant(participant: $this);
         }
 
         return $this;
@@ -351,8 +351,8 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
 
     public function removeVote(AbstractVote $vote): self
     {
-        if ($this->votes->removeElement($vote) && $vote->getParticipant() === $this) {
-            $vote->setParticipant(null);
+        if ($this->votes->removeElement(element: $vote) && $vote->getParticipant() === $this) {
+            $vote->setParticipant(participant: null);
         }
 
         return $this;
@@ -414,9 +414,9 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
 
     public function addMediatorParticipantStep(MediatorParticipantStep $mediatorParticipantStep): self
     {
-        if (!$this->mediatorParticipantSteps->contains($mediatorParticipantStep)) {
+        if (!$this->mediatorParticipantSteps->contains(element: $mediatorParticipantStep)) {
             $this->mediatorParticipantSteps[] = $mediatorParticipantStep;
-            $mediatorParticipantStep->setParticipant($this);
+            $mediatorParticipantStep->setParticipant(participant: $this);
         }
 
         return $this;
@@ -424,10 +424,10 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
 
     public function removeMediatorParticipantStep(MediatorParticipantStep $mediatorParticipantStep): self
     {
-        if ($this->mediatorParticipantSteps->removeElement($mediatorParticipantStep)) {
+        if ($this->mediatorParticipantSteps->removeElement(element: $mediatorParticipantStep)) {
             // set the owning side to null (unless already changed)
             if ($mediatorParticipantStep->getParticipant() === $this) {
-                $mediatorParticipantStep->setParticipant(null);
+                $mediatorParticipantStep->setParticipant(participant: null);
             }
         }
 
@@ -444,9 +444,9 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
 
     public function addParticipantPhoneVerificationSms(ParticipantPhoneVerificationSms $participantPhoneVerificationSms): self
     {
-        if (!$this->participantPhoneVerificationSms->contains($participantPhoneVerificationSms)) {
+        if (!$this->participantPhoneVerificationSms->contains(element: $participantPhoneVerificationSms)) {
             $this->participantPhoneVerificationSms[] = $participantPhoneVerificationSms;
-            $participantPhoneVerificationSms->setParticipant($this);
+            $participantPhoneVerificationSms->setParticipant(participant: $this);
         }
 
         return $this;
@@ -454,10 +454,10 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
 
     public function removeParticipantPhoneVerificationSms(ParticipantPhoneVerificationSms $participantPhoneVerificationSms): self
     {
-        if ($this->participantPhoneVerificationSms->removeElement($participantPhoneVerificationSms)) {
+        if ($this->participantPhoneVerificationSms->removeElement(element: $participantPhoneVerificationSms)) {
             // set the owning side to null (unless already changed)
             if ($participantPhoneVerificationSms->getParticipant() === $this) {
-                $participantPhoneVerificationSms->setParticipant(null);
+                $participantPhoneVerificationSms->setParticipant(participant: null);
             }
         }
 
@@ -543,9 +543,9 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
 
     public function addProposal(Proposal $proposal): self
     {
-        if (!$this->proposals->contains($proposal)) {
+        if (!$this->proposals->contains(element: $proposal)) {
             $this->proposals[] = $proposal;
-            $proposal->setParticipant($this);
+            $proposal->setParticipant(participant: $this);
         }
 
         return $this;
@@ -553,8 +553,8 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
 
     public function removeProposal(Proposal $proposal): self
     {
-        if ($this->proposals->removeElement($proposal) && $proposal->getParticipant() === $this) {
-            $proposal->setParticipant(null);
+        if ($this->proposals->removeElement(element: $proposal) && $proposal->getParticipant() === $this) {
+            $proposal->setParticipant(participant: null);
         }
 
         return $this;
@@ -567,9 +567,9 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
 
     public function addEmailingCampaignUser(EmailingCampaignUser $emailingCampaignUser): self
     {
-        if (!$this->emailingCampaignUsers->contains($emailingCampaignUser)) {
+        if (!$this->emailingCampaignUsers->contains(element: $emailingCampaignUser)) {
             $this->emailingCampaignUsers[] = $emailingCampaignUser;
-            $emailingCampaignUser->setParticipant($this);
+            $emailingCampaignUser->setParticipant(participant: $this);
         }
 
         return $this;
@@ -577,10 +577,10 @@ class Participant implements EntityInterface, ContributorInterface, IndexableInt
 
     public function removeEmailingCampaignUser(EmailingCampaignUser $emailingCampaignUser): self
     {
-        if ($this->emailingCampaignUsers->removeElement($emailingCampaignUser)) {
+        if ($this->emailingCampaignUsers->removeElement(element: $emailingCampaignUser)) {
             // set the owning side to null (unless already changed)
             if ($emailingCampaignUser->getParticipant() === $this) {
-                $emailingCampaignUser->setParticipant(null);
+                $emailingCampaignUser->setParticipant(participant: null);
             }
         }
 

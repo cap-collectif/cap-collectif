@@ -147,7 +147,7 @@ class CollectStep extends AbstractStep implements SluggableInterface, Participat
             parent::__clone();
             if ($proposalForm = $this->getProposalForm()) {
                 $clonedProposalForm = clone $proposalForm;
-                $clonedProposalForm->setStep($this);
+                $clonedProposalForm->setStep(step: $this);
                 $this->proposalForm = $clonedProposalForm;
             }
         }
@@ -178,11 +178,11 @@ class CollectStep extends AbstractStep implements SluggableInterface, Participat
     public function setProposalForm(?ProposalForm $proposalForm = null): self
     {
         if ($this->proposalForm) {
-            $this->proposalForm->setStep(null);
+            $this->proposalForm->setStep(step: null);
         }
 
         if ($proposalForm) {
-            $proposalForm->setStep($this);
+            $proposalForm->setStep(step: $this);
         }
 
         $this->proposalForm = $proposalForm;
@@ -270,7 +270,7 @@ class CollectStep extends AbstractStep implements SluggableInterface, Participat
 
     public function addSelectionVote(ProposalCollectVote $selectionVote): self
     {
-        if (!$this->collectVotes->contains($selectionVote)) {
+        if (!$this->collectVotes->contains(element: $selectionVote)) {
             $this->collectVotes->add($selectionVote);
         }
 
@@ -286,12 +286,12 @@ class CollectStep extends AbstractStep implements SluggableInterface, Participat
     {
         // unset the owning side of the relation if necessary
         if (null === $collectStepImapServerConfig && null !== $this->collectStepImapServerConfig) {
-            $this->collectStepImapServerConfig->setCollectStep(null);
+            $this->collectStepImapServerConfig->setCollectStep(collectStep: null);
         }
 
         // set the owning side of the relation if necessary
         if (null !== $collectStepImapServerConfig && $collectStepImapServerConfig->getCollectStep() !== $this) {
-            $collectStepImapServerConfig->setCollectStep($this);
+            $collectStepImapServerConfig->setCollectStep(collectStep: $this);
         }
 
         $this->collectStepImapServerConfig = $collectStepImapServerConfig;

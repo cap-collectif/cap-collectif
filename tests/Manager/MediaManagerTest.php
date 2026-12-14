@@ -21,7 +21,7 @@ class MediaManagerTest extends TestCase
      */
     public function testFormatBytes(int $bytes, string $expected): void
     {
-        $actual = MediaManager::formatBytes($bytes);
+        $actual = MediaManager::formatBytes(bytes: $bytes);
 
         self::assertEquals($expected, $actual);
     }
@@ -46,7 +46,7 @@ class MediaManagerTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('INVALID_FILE_TYPE');
 
-        MediaManager::assertMimeTypeIsAllowed('image/svg+xml');
+        MediaManager::assertMimeTypeIsAllowed(mimeType: 'image/svg+xml');
     }
 
     public function testAssertMimeTypeIsAllowedRejectsUnknownMimeType(): void
@@ -54,12 +54,12 @@ class MediaManagerTest extends TestCase
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('INVALID_FILE_TYPE');
 
-        MediaManager::assertMimeTypeIsAllowed('application/x-unknown');
+        MediaManager::assertMimeTypeIsAllowed(mimeType: 'application/x-unknown');
     }
 
     public function testAssertMimeTypeIsAllowedAcceptsAllowedMimeType(): void
     {
-        MediaManager::assertMimeTypeIsAllowed('image/png');
+        MediaManager::assertMimeTypeIsAllowed(mimeType: 'image/png');
 
         self::addToAssertionCount(1);
     }

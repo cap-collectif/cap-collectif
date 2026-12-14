@@ -19,7 +19,7 @@ class BlogSettingsQueryResolver implements QueryInterface
      */
     public function __invoke(): array
     {
-        $parameters = $this->repository->findBy(['category' => 'pages.blog'], ['position' => 'ASC']);
+        $parameters = $this->repository->findBy(criteria: ['category' => 'pages.blog'], orderBy: ['position' => 'ASC']);
         $translationRepository = $this->entityManager->getRepository(SiteParameterTranslation::class);
 
         foreach ($parameters as $parameter) {
@@ -27,8 +27,8 @@ class BlogSettingsQueryResolver implements QueryInterface
                 continue;
             }
 
-            foreach ($translationRepository->findBy(['translatable' => $parameter]) as $translation) {
-                $parameter->addTranslation($translation);
+            foreach ($translationRepository->findBy(criteria: ['translatable' => $parameter]) as $translation) {
+                $parameter->addTranslation(translation: $translation);
             }
         }
 

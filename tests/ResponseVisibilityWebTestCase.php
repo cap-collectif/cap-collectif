@@ -17,23 +17,23 @@ abstract class ResponseVisibilityWebTestCase extends IdentityWebTestCase
     protected function contribution(string $type, User $author): Proposal|Reply
     {
         if ('Proposal' === $type) {
-            $form = $this->em->getRepository(ProposalForm::class)->findOneBy([]);
-            $contribution = (new Proposal())->setAuthor($author)->setProposalForm($form)->setTitle('Response visibility')->setBody('Public content')->setDraft(false)->setPublishedAt(new \DateTime('2020-01-01'));
+            $form = $this->em->getRepository(ProposalForm::class)->findOneBy(criteria: []);
+            $contribution = (new Proposal())->setAuthor(author: $author)->setProposalForm(proposalForm: $form)->setTitle(title: 'Response visibility')->setBody(body: 'Public content')->setDraft(draft: false)->setPublishedAt(publishedAt: new \DateTime(datetime: '2020-01-01'));
         } else {
-            $form = $this->em->getRepository(Questionnaire::class)->findOneBy([]);
-            $contribution = (new Reply())->setAuthor($author)->setQuestionnaire($form)->setDraft(false)->setPublishedAt(new \DateTime('2020-01-01'));
+            $form = $this->em->getRepository(Questionnaire::class)->findOneBy(criteria: []);
+            $contribution = (new Reply())->setAuthor(author: $author)->setQuestionnaire(questionnaire: $form)->setDraft(draft: false)->setPublishedAt(publishedAt: new \DateTime(datetime: '2020-01-01'));
         }
         $this->em->persist($contribution);
         foreach (['public' => [false, false], 'private' => [true, false], 'hidden' => [false, true]] as $label => [$private, $hidden]) {
-            $question = (new SimpleQuestion())->setTitle('Visibility ' . $label)->setType('text')->setPrivate($private)->setHidden($hidden)->setRequired(false);
-            $association = (new QuestionnaireAbstractQuestion())->setQuestion($question)->setPosition(100 + \count($form->getQuestions()));
+            $question = (new SimpleQuestion())->setTitle(title: 'Visibility ' . $label)->setType(type: 'text')->setPrivate(private: $private)->setHidden(hidden: $hidden)->setRequired(required: false);
+            $association = (new QuestionnaireAbstractQuestion())->setQuestion(question: $question)->setPosition(position: 100 + \count(value: $form->getQuestions()));
             if ($form instanceof ProposalForm) {
-                $association->setProposalForm($form);
+                $association->setProposalForm(proposalForm: $form);
             } else {
-                $association->setQuestionnaire($form);
+                $association->setQuestionnaire(questionnaire: $form);
             }
             $form->addQuestion($association);
-            $response = (new ValueResponse())->setUser($author)->setQuestion($question)->setValue('Answer ' . $label);
+            $response = (new ValueResponse())->setUser(user: $author)->setQuestion(question: $question)->setValue('Answer ' . $label);
             if ($contribution instanceof Proposal) {
                 $response->setProposal($contribution);
             } else {
@@ -50,11 +50,11 @@ abstract class ResponseVisibilityWebTestCase extends IdentityWebTestCase
     /** @param list<string> $expected */
     protected function assertVisibleResponses(string $type, string $id, array $expected): void
     {
-        $result = $this->graphql('query($id: ID!) { node(id: $id) { ... on ' . $type . ' { responses { question { title } ... on ValueResponse { value } } } } }', ['id' => GlobalId::toGlobalId($type, $id)]);
+        $result = $this->graphql(query: 'query($id: ID!) { node(id: $id) { ... on ' . $type . ' { responses { question { title } ... on ValueResponse { value } } } } }', variables: ['id' => GlobalId::toGlobalId(type: $type, id: $id)]);
         self::assertNotNull($result['node']);
         $visible = [];
         foreach ($result['node']['responses'] as $response) {
-            if (str_starts_with((string) $response['question']['title'], 'Visibility ')) {
+            if (str_starts_with(haystack: (string) $response['question']['title'], needle: 'Visibility ')) {
                 $visible[] = $response['value'];
             }
         }

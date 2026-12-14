@@ -17,11 +17,11 @@ class SourceCategoryListResolver implements QueryInterface
     public function __invoke(Argument $args): Connection
     {
         $paginator = new Paginator(
-            fn (?int $offset = null, ?int $limit = null) => $this->repository->findAllPaginated($offset, $limit)
+            fetcher: fn (?int $offset = null, ?int $limit = null) => $this->repository->findAllPaginated(offset: $offset, limit: $limit)
         );
 
         $totalCount = $this->repository->countAll();
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

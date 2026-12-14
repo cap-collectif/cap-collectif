@@ -31,16 +31,16 @@ class IndexBuilder
      */
     public function createIndex(): Index
     {
-        $mapping = Yaml::parse(file_get_contents(__DIR__ . '/mapping.yaml'));
+        $mapping = Yaml::parse(input: file_get_contents(filename: __DIR__ . '/mapping.yaml'));
 
-        $index = $this->client->getIndex($this->generateIndexName());
+        $index = $this->client->getIndex(name: $this->generateIndexName());
 
         if ($index->exists()) {
             throw new \RuntimeException(
-                sprintf('Index %s is already created, something is wrong.', $index->getName())
+                message: sprintf('Index %s is already created, something is wrong.', $index->getName())
             );
         }
-        $index->create($mapping);
+        $index->create(args: $mapping);
 
         return $index;
     }
@@ -52,20 +52,20 @@ class IndexBuilder
     ): Index {
         $newIndex = $this->createIndex();
 
-        $reindex = new Reindex($currentIndex, $newIndex, $params);
-        $reindex->setWaitForCompletion(Reindex::WAIT_FOR_COMPLETION_FALSE);
+        $reindex = new Reindex(oldIndex: $currentIndex, newIndex: $newIndex, params: $params);
+        $reindex->setWaitForCompletion(value: Reindex::WAIT_FOR_COMPLETION_FALSE);
 
         $response = $reindex->run();
 
         if ($response->isOk()) {
             $taskId = $response->getData()['task'];
 
-            $task = new Task($this->client, $taskId);
-            $progressBar = new ProgressBar($output, 50);
+            $task = new Task(client: $this->client, id: $taskId);
+            $progressBar = new ProgressBar(output: $output, max: 50);
 
             while (false === $task->isCompleted()) {
-                $progressBar->advance(3);
-                sleep(1); // Migrate of an index is not a production critical operation, sleep is ok.
+                $progressBar->advance(step: 3);
+                sleep(seconds: 1); // Migrate of an index is not a production critical operation, sleep is ok.
                 $task->refresh();
             }
 
@@ -74,35 +74,35 @@ class IndexBuilder
             return $newIndex;
         }
 
-        throw new \RuntimeException(sprintf('Reindex call failed. %s', $response->getError()));
+        throw new \RuntimeException(message: sprintf('Reindex call failed. %s', $response->getError()));
     }
 
     public function generateIndexName(): string
     {
-        return sprintf('%s_%s', $this->indexName, date('Y-m-d-H-i-s'));
+        return sprintf('%s_%s', $this->indexName, date(format: 'Y-m-d-H-i-s'));
     }
 
     public function cleanOldIndices(int $numberOfIndicesKept = 1): array
     {
         $indexNames = $this->cluster->getIndexNames();
         $indexNames = array_filter(
-            $indexNames,
-            fn ($indexName) => str_starts_with($indexName, self::PREFIX_INDEX)
+            array: $indexNames,
+            callback: fn ($indexName) => str_starts_with(haystack: $indexName, needle: self::PREFIX_INDEX)
         );
 
-        $indexNames = array_values($indexNames);
+        $indexNames = array_values(array: $indexNames);
 
-        rsort($indexNames);
-        $indicesNamesKept = \array_slice($indexNames, 0, $numberOfIndicesKept);
-        array_splice($indexNames, 0, $numberOfIndicesKept);
+        rsort(array: $indexNames);
+        $indicesNamesKept = \array_slice(array: $indexNames, offset: 0, length: $numberOfIndicesKept);
+        array_splice(array: $indexNames, offset: 0, length: $numberOfIndicesKept);
 
-        if (0 === \count($indexNames)) {
+        if (0 === \count(value: $indexNames)) {
             return [];
         }
 
         $indicesNamesDeleted = [];
         foreach ($indexNames as $indexName) {
-            $this->client->getIndex($indexName)->delete();
+            $this->client->getIndex(name: $indexName)->delete();
             $indicesNamesDeleted[] = $indexName;
         }
 
@@ -116,7 +116,7 @@ class IndexBuilder
 
     public function getLiveSearchIndex(): Index
     {
-        return $this->client->getIndex($this->getLiveSearchIndexName());
+        return $this->client->getIndex(name: $this->getLiveSearchIndexName());
     }
 
     public function getLiveIndexingIndexName(): string
@@ -129,14 +129,14 @@ class IndexBuilder
         $indexNames = $this->client->getCluster()->getIndexNames();
         $indexes = [];
         foreach ($indexNames as $indexName) {
-            if (!str_starts_with($indexName, self::PREFIX_INDEX)) {
+            if (!str_starts_with(haystack: $indexName, needle: self::PREFIX_INDEX)) {
                 unset($indexNames[$indexName]);
 
                 continue;
             }
             $date = \DateTime::createFromFormat(
-                'Y-m-d-H-i-s',
-                str_replace(self::PREFIX_INDEX, '', $indexName)
+                format: 'Y-m-d-H-i-s',
+                datetime: str_replace(search: self::PREFIX_INDEX, replace: '', subject: $indexName)
             );
 
             $indexes[] = [
@@ -145,7 +145,7 @@ class IndexBuilder
             ];
         }
         // Newest first
-        usort($indexes, static fn ($a, $b) => $b['date'] <=> $a['date']);
+        usort(array: $indexes, callback: static fn ($a, $b) => $b['date'] <=> $a['date']);
 
         return $indexes[0]['name'];
     }
@@ -167,7 +167,7 @@ class IndexBuilder
             'add' => ['index' => $index->getName(), 'alias' => $this->getLiveSearchIndexName()],
         ];
 
-        return $this->client->request('_aliases', Request::POST, $data);
+        return $this->client->request(path: '_aliases', method: Request::POST, data: $data);
     }
 
     public function getClient(): Client
@@ -180,7 +180,7 @@ class IndexBuilder
      */
     public function slowDownRefresh(Index $index)
     {
-        $index->getSettings()->setRefreshInterval('60s');
+        $index->getSettings()->setRefreshInterval(interval: '60s');
     }
 
     /**
@@ -188,6 +188,6 @@ class IndexBuilder
      */
     public function speedUpRefresh(Index $index)
     {
-        $index->getSettings()->setRefreshInterval('1s');
+        $index->getSettings()->setRefreshInterval(interval: '1s');
     }
 }

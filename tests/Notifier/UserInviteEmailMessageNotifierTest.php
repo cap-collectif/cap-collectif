@@ -40,10 +40,10 @@ class UserInviteEmailMessageNotifierTest extends TestCase
         string $mailerType,
         string $providerClass
     ): void {
-        $emailMessage = (new UserInviteEmailMessage(new UserInvite()))->setId('123');
+        $emailMessage = (new UserInviteEmailMessage(invitation: new UserInvite()))->setId(id: '123');
         $entityManager = $this->createStub(EntityManagerInterface::class);
         $deliveryDetails = new LastMailerDeliveryDetails();
-        $deliveryDetails->record($mailerType, 'provider-message-id');
+        $deliveryDetails->record(mailerType: $mailerType, messageId: 'provider-message-id');
         $publisher = $this->createMock(Publisher::class);
         $publisher
             ->expects(self::once())
@@ -53,20 +53,20 @@ class UserInviteEmailMessageNotifierTest extends TestCase
                 self::callback(static fn (Message $message): bool => [
                     'id' => '123',
                     'provider' => $providerClass,
-                ] === json_decode((string) $message->getBody(), true, 512, \JSON_THROW_ON_ERROR))
+                ] === json_decode(json: (string) $message->getBody(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR))
             )
         ;
 
         $notifier = $this->createNotifier(
-            $entityManager,
-            $this->createStub(LoggerInterface::class),
-            $this->createMock(MailjetClient::class),
-            $this->createMock(MandrillClient::class),
-            $deliveryDetails,
-            $publisher
+            entityManager: $entityManager,
+            logger: $this->createStub(LoggerInterface::class),
+            mailjetClient: $this->createMock(MailjetClient::class),
+            mandrillClient: $this->createMock(MandrillClient::class),
+            deliveryDetails: $deliveryDetails,
+            publisher: $publisher
         );
 
-        self::assertTrue($notifier->deliver($emailMessage, true));
+        self::assertTrue($notifier->deliver(emailMessage: $emailMessage, delivered: true));
         self::assertSame($mailerType, $emailMessage->getMailerType());
         self::assertSame('provider-message-id', $emailMessage->getMailerId());
         self::assertSame(UserInviteEmailMessage::WAITING_SENDING, $emailMessage->getInternalStatus());
@@ -82,23 +82,23 @@ class UserInviteEmailMessageNotifierTest extends TestCase
 
     public function testMarksSmtpDeliveryAsSentWithoutSchedulingAStatusCheck(): void
     {
-        $emailMessage = (new UserInviteEmailMessage(new UserInvite()))->setId('123');
+        $emailMessage = (new UserInviteEmailMessage(invitation: new UserInvite()))->setId(id: '123');
         $entityManager = $this->createStub(EntityManagerInterface::class);
         $publisher = $this->createMock(Publisher::class);
         $publisher->expects(self::never())->method('publish');
         $deliveryDetails = new LastMailerDeliveryDetails();
-        $deliveryDetails->record(MailerType::SMTP, 'smtp-message-id');
+        $deliveryDetails->record(mailerType: MailerType::SMTP, messageId: 'smtp-message-id');
 
         $notifier = $this->createNotifier(
-            $entityManager,
-            $this->createStub(LoggerInterface::class),
-            $this->createMock(MailjetClient::class),
-            $this->createMock(MandrillClient::class),
-            $deliveryDetails,
-            $publisher
+            entityManager: $entityManager,
+            logger: $this->createStub(LoggerInterface::class),
+            mailjetClient: $this->createMock(MailjetClient::class),
+            mandrillClient: $this->createMock(MandrillClient::class),
+            deliveryDetails: $deliveryDetails,
+            publisher: $publisher
         );
 
-        self::assertTrue($notifier->deliver($emailMessage, true));
+        self::assertTrue($notifier->deliver(emailMessage: $emailMessage, delivered: true));
         self::assertSame(MailerType::SMTP, $emailMessage->getMailerType());
         self::assertNull($emailMessage->getMailerId());
         self::assertSame(UserInviteEmailMessage::SENT, $emailMessage->getInternalStatus());
@@ -116,32 +116,32 @@ class UserInviteEmailMessageNotifierTest extends TestCase
         bool $expectedFailure,
         string $mailerId = '456'
     ): void {
-        $emailMessage = (new UserInviteEmailMessage(new UserInvite()))
-            ->setId('123')
-            ->setMailerId($mailerId)
+        $emailMessage = (new UserInviteEmailMessage(invitation: new UserInvite()))
+            ->setId(id: '123')
+            ->setMailerId(mailerId: $mailerId)
         ;
         $entityManager = $this->createStub(EntityManagerInterface::class);
         $logger = $this->createStub(LoggerInterface::class);
         $mailjetClient = $this->createMock(MailjetClient::class);
         $mandrillClient = $this->createMock(MandrillClient::class);
         $this->configureProviderResponse(
-            $providerClass,
-            $providerStatus,
-            $mailjetClient,
-            $mandrillClient,
-            $mailerId
+            providerClass: $providerClass,
+            providerStatus: $providerStatus,
+            mailjetClient: $mailjetClient,
+            mandrillClient: $mandrillClient,
+            mailerId: $mailerId
         );
 
         $notifier = $this->createNotifier(
-            $entityManager,
-            $logger,
-            $mailjetClient,
-            $mandrillClient
+            entityManager: $entityManager,
+            logger: $logger,
+            mailjetClient: $mailjetClient,
+            mandrillClient: $mandrillClient
         );
 
         self::assertSame(
             $expectedFailure,
-            $notifier->onStatusCheckInvitation($emailMessage, $providerClass)
+            $notifier->onStatusCheckInvitation(emailMessage: $emailMessage, providerClass: $providerClass)
         );
         self::assertSame($expectedInternalStatus, $emailMessage->getInternalStatus());
     }
@@ -207,30 +207,30 @@ class UserInviteEmailMessageNotifierTest extends TestCase
      */
     public function testQueuedProviderStatusThrows(string $providerClass): void
     {
-        $emailMessage = (new UserInviteEmailMessage(new UserInvite()))
-            ->setId('123')
-            ->setMailerId('456')
+        $emailMessage = (new UserInviteEmailMessage(invitation: new UserInvite()))
+            ->setId(id: '123')
+            ->setMailerId(mailerId: '456')
         ;
         $entityManager = $this->createStub(EntityManagerInterface::class);
         $logger = $this->createStub(LoggerInterface::class);
         $mailjetClient = $this->createMock(MailjetClient::class);
         $mandrillClient = $this->createMock(MandrillClient::class);
         $this->configureProviderResponse(
-            $providerClass,
-            MailjetClient::STATUS_QUEUED,
-            $mailjetClient,
-            $mandrillClient
+            providerClass: $providerClass,
+            providerStatus: MailjetClient::STATUS_QUEUED,
+            mailjetClient: $mailjetClient,
+            mandrillClient: $mandrillClient
         );
 
         $notifier = $this->createNotifier(
-            $entityManager,
-            $logger,
-            $mailjetClient,
-            $mandrillClient
+            entityManager: $entityManager,
+            logger: $logger,
+            mailjetClient: $mailjetClient,
+            mandrillClient: $mandrillClient
         );
 
         try {
-            $notifier->onStatusCheckInvitation($emailMessage, $providerClass);
+            $notifier->onStatusCheckInvitation(emailMessage: $emailMessage, providerClass: $providerClass);
             self::fail('A queued message must be retried.');
         } catch (UserInviteMessageQueuedException $exception) {
             self::assertSame(UserInviteMessageQueuedException::MESSAGE_DEFAULT_QUEUED, $exception->getMessage());
@@ -259,9 +259,9 @@ class UserInviteEmailMessageNotifierTest extends TestCase
                 ->expects(self::once())
                 ->method('get')
                 ->with('message/' . $mailerId)
-                ->willReturn(new Response(200, [], json_encode([
+                ->willReturn(new Response(status: 200, headers: [], body: json_encode(value: [
                     'Data' => [['Status' => $providerStatus]],
-                ], \JSON_THROW_ON_ERROR)))
+                ], flags: \JSON_THROW_ON_ERROR)))
             ;
             $mandrillClient->expects(self::never())->method('post');
 
@@ -273,9 +273,9 @@ class UserInviteEmailMessageNotifierTest extends TestCase
             ->expects(self::once())
             ->method('post')
             ->with('messages/info', ['id' => $mailerId])
-            ->willReturn(new Response(200, [], json_encode([
+            ->willReturn(new Response(status: 200, headers: [], body: json_encode(value: [
                 'state' => $providerStatus,
-            ], \JSON_THROW_ON_ERROR)))
+            ], flags: \JSON_THROW_ON_ERROR)))
         ;
     }
 
@@ -288,16 +288,16 @@ class UserInviteEmailMessageNotifierTest extends TestCase
         ?Publisher $publisher = null
     ): UserInviteEmailMessageNotifier {
         return new UserInviteEmailMessageNotifier(
-            $this->createStub(MailerService::class),
-            $this->createStub(SiteParameterResolver::class),
-            $this->createStub(RouterInterface::class),
-            $this->createStub(LocaleResolver::class),
-            $entityManager,
-            $logger,
-            $mailjetClient,
-            $mandrillClient,
-            $deliveryDetails ?? new LastMailerDeliveryDetails(),
-            $publisher ?? $this->createMock(Publisher::class)
+            mailer: $this->createStub(MailerService::class),
+            siteParams: $this->createStub(SiteParameterResolver::class),
+            router: $this->createStub(RouterInterface::class),
+            localeResolver: $this->createStub(LocaleResolver::class),
+            entityManager: $entityManager,
+            logger: $logger,
+            mailjetClient: $mailjetClient,
+            mandrillClient: $mandrillClient,
+            deliveryDetails: $deliveryDetails ?? new LastMailerDeliveryDetails(),
+            publisher: $publisher ?? $this->createMock(Publisher::class)
         );
     }
 }

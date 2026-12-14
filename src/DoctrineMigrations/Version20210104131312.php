@@ -18,17 +18,17 @@ final class Version20210104131312 extends AbstractMigration
     {
         $this->connection
             ->createQueryBuilder()
-            ->insert('project_type')
-            ->values(['title' => '?', 'slug' => '?', 'color' => '?'])
-            ->setParameter(0, 'global.debate')
-            ->setParameter(1, 'debate')
-            ->setParameter(2, '#7ED6DF')
+            ->insert(insert: 'project_type')
+            ->values(values: ['title' => '?', 'slug' => '?', 'color' => '?'])
+            ->setParameter(key: 0, value: 'global.debate')
+            ->setParameter(key: 1, value: 'debate')
+            ->setParameter(key: 2, value: '#7ED6DF')
             ->execute()
         ;
     }
 
     public function down(Schema $schema): void
     {
-        $this->connection->delete('project_type', ['slug' => 'debate']);
+        $this->connection->delete(table: 'project_type', criteria: ['slug' => 'debate']);
     }
 }

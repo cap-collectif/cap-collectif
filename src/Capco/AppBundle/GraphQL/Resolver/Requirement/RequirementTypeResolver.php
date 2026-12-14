@@ -17,51 +17,51 @@ class RequirementTypeResolver implements QueryInterface
     public function __invoke(Requirement $requirement): Type
     {
         if (Requirement::CHECKBOX === $requirement->getType()) {
-            return $this->typeResolver->resolve('CheckboxRequirement');
+            return $this->typeResolver->resolve(alias: 'CheckboxRequirement');
         }
         if (Requirement::USAGE_FIRSTNAME === $requirement->getType()) {
-            return $this->typeResolver->resolve('UsageFirstnameRequirement');
+            return $this->typeResolver->resolve(alias: 'UsageFirstnameRequirement');
         }
         if (Requirement::USAGE_LASTNAME === $requirement->getType()) {
-            return $this->typeResolver->resolve('UsageLastnameRequirement');
+            return $this->typeResolver->resolve(alias: 'UsageLastnameRequirement');
         }
         if (Requirement::FIRSTNAME === $requirement->getType()) {
-            return $this->typeResolver->resolve('FirstnameRequirement');
+            return $this->typeResolver->resolve(alias: 'FirstnameRequirement');
         }
         if (Requirement::LASTNAME === $requirement->getType()) {
-            return $this->typeResolver->resolve('LastnameRequirement');
+            return $this->typeResolver->resolve(alias: 'LastnameRequirement');
         }
         if (Requirement::PHONE === $requirement->getType()) {
-            return $this->typeResolver->resolve('PhoneRequirement');
+            return $this->typeResolver->resolve(alias: 'PhoneRequirement');
         }
         if (Requirement::DATE_OF_BIRTH === $requirement->getType()) {
-            return $this->typeResolver->resolve('DateOfBirthRequirement');
+            return $this->typeResolver->resolve(alias: 'DateOfBirthRequirement');
         }
         if (Requirement::POSTAL_ADDRESS === $requirement->getType()) {
-            return $this->typeResolver->resolve('PostalAddressRequirement');
+            return $this->typeResolver->resolve(alias: 'PostalAddressRequirement');
         }
         if (Requirement::IDENTIFICATION_CODE === $requirement->getType()) {
-            return $this->typeResolver->resolve('IdentificationCodeRequirement');
+            return $this->typeResolver->resolve(alias: 'IdentificationCodeRequirement');
         }
         if (Requirement::PHONE_VERIFIED === $requirement->getType()) {
-            return $this->typeResolver->resolve('PhoneVerifiedRequirement');
+            return $this->typeResolver->resolve(alias: 'PhoneVerifiedRequirement');
         }
         if (Requirement::FRANCE_CONNECT === $requirement->getType()) {
-            return $this->typeResolver->resolve('FranceConnectRequirement');
+            return $this->typeResolver->resolve(alias: 'FranceConnectRequirement');
         }
         if (Requirement::EMAIL_VERIFIED === $requirement->getType()) {
-            return $this->typeResolver->resolve('EmailVerifiedRequirement');
+            return $this->typeResolver->resolve(alias: 'EmailVerifiedRequirement');
         }
         if (Requirement::ZIP_CODE === $requirement->getType()) {
-            return $this->typeResolver->resolve('ZipCodeRequirement');
+            return $this->typeResolver->resolve(alias: 'ZipCodeRequirement');
         }
         if (Requirement::CONSENT_PRIVACY_POLICY === $requirement->getType()) {
-            return $this->typeResolver->resolve('ConsentPrivacyPolicyRequirement');
+            return $this->typeResolver->resolve(alias: 'ConsentPrivacyPolicyRequirement');
         }
         if (Requirement::SSO === $requirement->getType()) {
-            return $this->typeResolver->resolve('SSORequirement');
+            return $this->typeResolver->resolve(alias: 'SSORequirement');
         }
 
-        throw new UserError('Could not resolve type of Requirement.');
+        throw new UserError(message: 'Could not resolve type of Requirement.');
     }
 }

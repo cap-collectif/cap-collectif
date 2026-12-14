@@ -33,11 +33,15 @@ class MagicLinkAuthenticator
      */
     public function authenticateToken(string $token): UsernamePasswordToken
     {
-        $payload = $this->deserializePayload($token);
-        $user = $this->authenticateUser($payload);
-        $this->redirectUrl = $this->sanitizeUrl($payload->getRedirect());
+        $payload = $this->deserializePayload(token: $token);
+        $user = $this->authenticateUser(payload: $payload);
+        $this->redirectUrl = $this->sanitizeUrl(url: $payload->getRedirect());
 
-        $rolesAsString = array_map(fn ($role) => \is_string($role) ? $role : $role->getRole(), $user->getRoles());
+        $rolesAsString = [];
+
+        foreach ($user->getRoles() as $key => $role) {
+            $rolesAsString[$key] = \is_string(value: $role) ? $role : $role->getRole();
+        }
 
         return new UsernamePasswordToken($user, $user->getPassword(), $this->firewallName, $rolesAsString);
     }
@@ -49,23 +53,23 @@ class MagicLinkAuthenticator
 
     private function deserializePayload(string $token): MagicLinkPayload
     {
-        $publicKey = $this->filesystem->get(self::TOKEN_CONFIG_FOLDER . '/public.pem')->getContent();
+        $publicKey = $this->filesystem->get(key: self::TOKEN_CONFIG_FOLDER . '/public.pem')->getContent();
 
-        $payload = JWT::decode($token, new Key($publicKey, self::JWT_ENCRYPTION_ALGORITHM));
+        $payload = JWT::decode(jwt: $token, keyOrKeyArray: new Key(keyMaterial: $publicKey, algorithm: self::JWT_ENCRYPTION_ALGORITHM));
 
-        return MagicLinkPayload::createFromPayload($payload);
+        return MagicLinkPayload::createFromPayload(payload: $payload);
     }
 
     private function authenticateUser(MagicLinkPayload $payload): UserInterface
     {
-        $user = $this->userProvider->findUser($payload->getEmail());
+        $user = $this->userProvider->findUser(email: $payload->getEmail());
 
-        if ($this->isOutOfDate($payload)) {
-            throw new InvalidTokenException('Token is out of date');
+        if ($this->isOutOfDate(payload: $payload)) {
+            throw new InvalidTokenException(message: 'Token is out of date');
         }
 
         if (!$user) {
-            throw new InvalidTokenException('User not found');
+            throw new InvalidTokenException(message: 'User not found');
         }
 
         return $user;
@@ -81,8 +85,8 @@ class MagicLinkAuthenticator
 
     private function sanitizeUrl(string $url): ?string
     {
-        $url = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $url);
+        $url = preg_replace(pattern: '/<script\b[^>]*>(.*?)<\/script>/is', replacement: '', subject: $url);
 
-        return false !== filter_var($url, \FILTER_SANITIZE_URL) ? $url : null;
+        return false !== filter_var(value: $url, filter: \FILTER_SANITIZE_URL) ? $url : null;
     }
 }

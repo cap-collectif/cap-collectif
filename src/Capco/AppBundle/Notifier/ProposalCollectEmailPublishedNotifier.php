@@ -19,34 +19,34 @@ class ProposalCollectEmailPublishedNotifier extends BaseNotifier
         LocaleResolver $localeResolver,
         private readonly ProposalUrlResolver $proposalUrlResolver
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function onPublish(Proposal $proposal): void
     {
-        $confirmationUrl = $this->router->generate('app_proposal_consent_internal_communication', ['token' => $proposal->getConsentInternalCommunicationToken()], RouterInterface::ABSOLUTE_URL);
-        $proposalUrl = $this->proposalUrlResolver->__invoke($proposal);
+        $confirmationUrl = $this->router->generate(name: 'app_proposal_consent_internal_communication', parameters: ['token' => $proposal->getConsentInternalCommunicationToken()], referenceType: RouterInterface::ABSOLUTE_URL);
+        $proposalUrl = $this->proposalUrlResolver->__invoke(proposal: $proposal);
 
         $formatter = new \IntlDateFormatter(
             'fr_FR',
             \IntlDateFormatter::LONG,
             \IntlDateFormatter::SHORT
         );
-        $formatter->setPattern('d MMMM y à HH\'h\'mm');
+        $formatter->setPattern(pattern: 'd MMMM y à HH\'h\'mm');
 
-        $publishedAt = $formatter->format($proposal->getPublishedAt());
+        $publishedAt = $formatter->format(datetime: $proposal->getPublishedAt());
 
         $this->mailer->createAndSendMessage(
-            ProposalCollectEmailPublishedMessage::class,
-            $proposal,
-            [
+            type: ProposalCollectEmailPublishedMessage::class,
+            element: $proposal,
+            params: [
                 'baseUrl' => $this->getBaseUrl(),
                 'siteName' => $this->getSiteName(),
                 'confirmationUrl' => $confirmationUrl,
                 'proposalUrl' => $proposalUrl,
                 'publishedAt' => $publishedAt,
             ],
-            $proposal->getAuthor()
+            recipient: $proposal->getAuthor()
         );
     }
 }

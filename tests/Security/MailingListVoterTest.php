@@ -26,25 +26,25 @@ class MailingListVoterTest extends AuthorizationTestCase
         $viewer = $authenticated ? new User() : 'anon.';
         $voter = new MailingListVoter();
         $list = (new MailingList());
-        $list->setOwner(null);
-        $list->setIsDeletable(true);
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->token($viewer), $list, [MailingListVoter::VIEW]));
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->token($viewer), $list, [MailingListVoter::DELETE]));
+        $list->setOwner(owner: null);
+        $list->setIsDeletable(isDeletable: true);
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $this->token(user: $viewer), subject: $list, attributes: [MailingListVoter::VIEW]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $this->token(user: $viewer), subject: $list, attributes: [MailingListVoter::DELETE]));
     }
 
     public function testAdministratorCanViewAndDeleteOnlyDeletableLists(): void
     {
         $admin = (new User());
-        $admin->addRole('ROLE_ADMIN');
+        $admin->addRole(role: 'ROLE_ADMIN');
         $voter = new MailingListVoter();
-        $token = $this->token($admin);
+        $token = $this->token(user: $admin);
         $list = (new MailingList());
-        $list->setIsDeletable(true);
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $list, [MailingListVoter::VIEW]));
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $list, [MailingListVoter::DELETE]));
+        $list->setIsDeletable(isDeletable: true);
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $list, attributes: [MailingListVoter::VIEW]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $list, attributes: [MailingListVoter::DELETE]));
         $protectedList = (new MailingList());
-        $protectedList->setIsDeletable(false);
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $protectedList, [MailingListVoter::DELETE]));
+        $protectedList->setIsDeletable(isDeletable: false);
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $protectedList, attributes: [MailingListVoter::DELETE]));
     }
 
     public function testOwnerCanViewAndDeleteDeletableList(): void
@@ -52,11 +52,11 @@ class MailingListVoterTest extends AuthorizationTestCase
         $owner = (new User());
 
         $list = (new MailingList());
-        $list->setOwner($owner);
-        $list->setIsDeletable(true);
+        $list->setOwner(owner: $owner);
+        $list->setIsDeletable(isDeletable: true);
         $voter = new MailingListVoter();
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($this->token($owner), $list, [MailingListVoter::VIEW]));
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($this->token($owner), $list, [MailingListVoter::DELETE]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $this->token(user: $owner), subject: $list, attributes: [MailingListVoter::VIEW]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $this->token(user: $owner), subject: $list, attributes: [MailingListVoter::DELETE]));
     }
 
     /** @dataProvider organizationMemberships */
@@ -64,13 +64,13 @@ class MailingListVoterTest extends AuthorizationTestCase
     {
         $user = new User();
         $organization = new Organization();
-        $membership = (new OrganizationMember())->setRole($role)->setUser($user)->setOrganization($organization);
-        $organization->addMember($membership);
-        $list = (new MailingList())->setOwner($organization)->setCreator($creator ? $user : new User())->setIsDeletable($deletable);
+        $membership = (new OrganizationMember())->setRole(role: $role)->setUser(user: $user)->setOrganization(organization: $organization);
+        $organization->addMember(member: $membership);
+        $list = (new MailingList())->setOwner(owner: $organization)->setCreator(creator: $creator ? $user : new User())->setIsDeletable(isDeletable: $deletable);
         $voter = new MailingListVoter();
 
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($this->token($user), $list, [MailingListVoter::VIEW]));
-        self::assertSame($deletion, $voter->vote($this->token($user), $list, [MailingListVoter::DELETE]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $this->token(user: $user), subject: $list, attributes: [MailingListVoter::VIEW]));
+        self::assertSame($deletion, $voter->vote(token: $this->token(user: $user), subject: $list, attributes: [MailingListVoter::DELETE]));
     }
 
     /** @return iterable<string, array{string, bool, bool, int}> */
@@ -90,12 +90,12 @@ class MailingListVoterTest extends AuthorizationTestCase
     /** @dataProvider mailingListCreators */
     public function testAdminProjectAdminAndOrganizationMemberCanCreate(string $role, bool $member): void
     {
-        $user = (new User())->addRole($role);
+        $user = (new User())->addRole(role: $role);
         if ($member) {
-            $user->addMemberOfOrganization((new OrganizationMember())->setUser($user)->setOrganization(new Organization()));
+            $user->addMemberOfOrganization(organizationMember: (new OrganizationMember())->setUser(user: $user)->setOrganization(organization: new Organization()));
         }
 
-        self::assertSame(VoterInterface::ACCESS_GRANTED, (new MailingListVoter())->vote($this->token($user), new MailingList(), [MailingListVoter::CREATE]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, (new MailingListVoter())->vote(token: $this->token(user: $user), subject: new MailingList(), attributes: [MailingListVoter::CREATE]));
     }
 
     /** @return iterable<string, array{string, bool}> */
@@ -111,9 +111,9 @@ class MailingListVoterTest extends AuthorizationTestCase
     public function testItAbstainsForUnsupportedInputs(): void
     {
         $voter = new MailingListVoter();
-        $token = $this->token(new User());
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new MailingList(), ['unknown']));
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new User(), [MailingListVoter::VIEW]));
+        $token = $this->token(user: new User());
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new MailingList(), attributes: ['unknown']));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new User(), attributes: [MailingListVoter::VIEW]));
     }
 
     private function token(mixed $user): TokenInterface

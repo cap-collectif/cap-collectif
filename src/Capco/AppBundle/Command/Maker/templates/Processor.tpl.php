@@ -2,9 +2,9 @@
 
 <?php $repositoryName = $command_entity_name . 'Repository'; ?>
 <?php $notifierName = $command_entity_name . 'Notifier'; ?>
-<?php $varRepositoryName = lcfirst($repositoryName); ?>
-<?php $varNotifierName = lcfirst($notifierName); ?>
-<?php $varEntityName = lcfirst((string) $command_entity_name); ?>
+<?php $varRepositoryName = lcfirst(string: $repositoryName); ?>
+<?php $varNotifierName = lcfirst(string: $notifierName); ?>
+<?php $varEntityName = lcfirst(string: (string) $command_entity_name); ?>
 
 namespace Capco\AppBundle\Processor<?php if (
     isset($command_entity_name)

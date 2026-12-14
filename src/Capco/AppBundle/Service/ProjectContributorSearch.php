@@ -48,36 +48,36 @@ class ProjectContributorSearch
         ?string $cursor = null,
         bool $includeQuestionnaireReplies = false
     ): ElasticsearchPaginatedResult {
-        $offset = $this->getOffset($cursor);
+        $offset = $this->getOffset(cursor: $cursor);
         $queryLimit = 0 === $limit ? 1 : $limit;
-        $query = $this->buildQuery($providedFilters, $orderBy, $includeQuestionnaireReplies);
+        $query = $this->buildQuery(providedFilters: $providedFilters, orderBy: $orderBy, includeQuestionnaireReplies: $includeQuestionnaireReplies);
 
         /** @var array<int, array{contributor_type: string, contributor_id: string, total_count: int|string}> $rows */
         $rows = $this->connection->fetchAllAssociative(
-            $query,
-            $this->buildParameters($project, $providedFilters, $queryLimit, $offset),
-            $this->buildTypes()
+            query: $query,
+            params: $this->buildParameters(project: $project, providedFilters: $providedFilters, limit: $queryLimit, offset: $offset),
+            types: $this->buildTypes()
         );
 
         $totalCount = [] !== $rows ? (int) $rows[0]['total_count'] : 0;
         if ([] === $rows && $offset > 0) {
             $totalCount = $this->findContributors(
-                $project,
-                $providedFilters,
-                $orderBy,
-                0,
-                null,
-                $includeQuestionnaireReplies
+                project: $project,
+                providedFilters: $providedFilters,
+                orderBy: $orderBy,
+                limit: 0,
+                cursor: null,
+                includeQuestionnaireReplies: $includeQuestionnaireReplies
             )->getTotalCount();
         }
         if (0 === $limit) {
-            return new ElasticsearchPaginatedResult([], [], $totalCount);
+            return new ElasticsearchPaginatedResult(entities: [], cursors: [], totalCount: $totalCount);
         }
 
         return new ElasticsearchPaginatedResult(
-            $this->hydrateRows($rows),
-            $this->buildCursors($offset, \count($rows)),
-            $totalCount
+            entities: $this->hydrateRows(rows: $rows),
+            cursors: $this->buildCursors(offset: $offset, count: \count(value: $rows)),
+            totalCount: $totalCount
         );
     }
 
@@ -101,8 +101,8 @@ class ProjectContributorSearch
             $participantIds[] = $row['contributor_id'];
         }
 
-        $usersById = $this->indexById($this->userRepository->hydrateFromIdsOrdered($userIds));
-        $participantsById = $this->indexById($this->participantRepository->hydrateFromIdsOrdered($participantIds));
+        $usersById = $this->indexById(contributors: $this->userRepository->hydrateFromIdsOrdered(ids: $userIds));
+        $participantsById = $this->indexById(contributors: $this->participantRepository->hydrateFromIdsOrdered(ids: $participantIds));
 
         $contributors = [];
         foreach ($rows as $row) {
@@ -154,7 +154,7 @@ class ProjectContributorSearch
             return 0;
         }
 
-        $decodedCursor = ElasticsearchPaginator::decodeCursor($cursor);
+        $decodedCursor = ElasticsearchPaginator::decodeCursor(cursor: $cursor);
 
         return (int) ($decodedCursor[0] ?? -1) + 1;
     }
@@ -191,7 +191,7 @@ class ProjectContributorSearch
                 $termFilters[] = 'aggregated.user_email LIKE :term';
             }
 
-            $filters[] = '(' . implode(' OR ', $termFilters) . ')';
+            $filters[] = '(' . implode(separator: ' OR ', array: $termFilters) . ')';
         }
 
         if (isset($providedFilters['vip'])) {
@@ -226,7 +226,7 @@ class ProjectContributorSearch
         }
 
         $orderDirection = 'DESC';
-        if (isset($orderBy['direction']) && 'ASC' === strtoupper((string) $orderBy['direction'])) {
+        if (isset($orderBy['direction']) && 'ASC' === strtoupper(string: (string) $orderBy['direction'])) {
             $orderDirection = 'ASC';
         }
 
@@ -269,9 +269,9 @@ class ProjectContributorSearch
                 ORDER BY %s
                 LIMIT :limit OFFSET :offset
                 SQL,
-            $this->getUnionSQL($includeQuestionnaireReplies),
-            [] !== $contributionFilters ? 'WHERE ' . implode(' AND ', $contributionFilters) : '',
-            implode(' AND ', $filters),
+            $this->getUnionSQL(includeQuestionnaireReplies: $includeQuestionnaireReplies),
+            [] !== $contributionFilters ? 'WHERE ' . implode(separator: ' AND ', array: $contributionFilters) : '',
+            implode(separator: ' AND ', array: $filters),
             $orderSql
         );
     }
@@ -340,8 +340,8 @@ class ProjectContributorSearch
     private function getUnionSQL(bool $includeQuestionnaireReplies): string
     {
         return implode(
-            ' UNION ALL ',
-            [
+            separator: ' UNION ALL ',
+            array: [
                 ...($includeQuestionnaireReplies ? [$this->getUserReplySQL(), $this->getParticipantReplySQL()] : []),
                 $this->getOpinionSQL(),
                 $this->getOpinionVersionSQL(),

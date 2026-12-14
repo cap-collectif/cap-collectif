@@ -34,8 +34,8 @@ final class MediaResponseDownloadTest extends IdentityWebTestCase
     {
         try {
             foreach ($this->files as $file) {
-                if (is_file($file)) {
-                    unlink($file);
+                if (is_file(filename: $file)) {
+                    unlink(filename: $file);
                 }
             }
         } finally {
@@ -53,56 +53,56 @@ final class MediaResponseDownloadTest extends IdentityWebTestCase
     public function testQuestionnaireDownloadsFollowReplyPermissions(string $viewer, bool $privateQuestion, bool $allowed): void
     {
         $author = $this->account();
-        $manager = $this->account()->addRole('ROLE_PROJECT_ADMIN');
-        $participant = (new Participant())->setToken(bin2hex(random_bytes(16)));
-        $questionnaire = (new Questionnaire())->setTitle('Attachment questionnaire')->setOwner($manager);
-        $reply = (new Reply())->setQuestionnaire($questionnaire)->setAuthor($author)->setParticipant($participant)->setDraft(true);
-        $response = $this->attachment($privateQuestion);
-        $response->setReply($reply);
+        $manager = $this->account()->addRole(role: 'ROLE_PROJECT_ADMIN');
+        $participant = (new Participant())->setToken(token: bin2hex(string: random_bytes(length: 16)));
+        $questionnaire = (new Questionnaire())->setTitle(title: 'Attachment questionnaire')->setOwner(owner: $manager);
+        $reply = (new Reply())->setQuestionnaire(questionnaire: $questionnaire)->setAuthor(author: $author)->setParticipant(participant: $participant)->setDraft(draft: true);
+        $response = $this->attachment(private: $privateQuestion);
+        $response->setReply(reply: $reply);
         foreach ([$participant, $questionnaire, $reply] as $entity) {
             $this->em->persist($entity);
         }
         $this->em->flush();
 
-        if (\in_array($viewer, ['author', 'author with invalid cookie', 'manager', 'administrator', 'other user', 'other user with participant cookie'], true)) {
+        if (\in_array(needle: $viewer, haystack: ['author', 'author with invalid cookie', 'manager', 'administrator', 'other user', 'other user with participant cookie'], strict: true)) {
             $user = match ($viewer) {
                 'author', 'author with invalid cookie' => $author,
                 'manager' => $manager,
                 default => $this->account(),
             };
             if ('administrator' === $viewer) {
-                $user->addRole('ROLE_ADMIN');
+                $user->addRole(role: 'ROLE_ADMIN');
                 $this->em->flush();
             }
-            $this->login($user->getEmail());
+            $this->login(email: $user->getEmail());
         }
-        if (\in_array($viewer, ['participant', 'other user with participant cookie'], true)) {
-            $this->browser->getCookieJar()->set(new Cookie('CapcoParticipant', base64_encode($participant->getToken())));
+        if (\in_array(needle: $viewer, haystack: ['participant', 'other user with participant cookie'], strict: true)) {
+            $this->browser->getCookieJar()->set(cookie: new Cookie(name: 'CapcoParticipant', value: base64_encode(string: $participant->getToken())));
         }
-        if (\in_array($viewer, ['reply cookie', 'invalid participant with reply cookie', 'other participant with reply cookie', 'different reply cookie'], true)) {
+        if (\in_array(needle: $viewer, haystack: ['reply cookie', 'invalid participant with reply cookie', 'other participant with reply cookie', 'different reply cookie'], strict: true)) {
             $cookieReply = $reply;
             if ('different reply cookie' === $viewer) {
-                $cookieReply = (new Reply())->setQuestionnaire($questionnaire)->setParticipant($participant);
+                $cookieReply = (new Reply())->setQuestionnaire(questionnaire: $questionnaire)->setParticipant(participant: $participant);
                 $this->em->persist($cookieReply);
                 $this->em->flush();
             }
-            $this->browser->getCookieJar()->set(new Cookie('CapcoAnonReply', base64_encode(json_encode([
-                GlobalId::toGlobalId('Questionnaire', $questionnaire->getId()) => [[
-                    'replyId' => GlobalId::toGlobalId('Reply', $cookieReply->getId()), 'token' => $participant->getToken(),
+            $this->browser->getCookieJar()->set(cookie: new Cookie(name: 'CapcoAnonReply', value: base64_encode(string: json_encode(value: [
+                GlobalId::toGlobalId(type: 'Questionnaire', id: $questionnaire->getId()) => [[
+                    'replyId' => GlobalId::toGlobalId(type: 'Reply', id: $cookieReply->getId()), 'token' => $participant->getToken(),
                 ]],
-            ], \JSON_THROW_ON_ERROR))));
+            ], flags: \JSON_THROW_ON_ERROR))));
         }
-        if (\in_array($viewer, ['author with invalid cookie', 'invalid participant with reply cookie'], true)) {
-            $this->browser->getCookieJar()->set(new Cookie('CapcoParticipant', 'invalid'));
+        if (\in_array(needle: $viewer, haystack: ['author with invalid cookie', 'invalid participant with reply cookie'], strict: true)) {
+            $this->browser->getCookieJar()->set(cookie: new Cookie(name: 'CapcoParticipant', value: 'invalid'));
         }
         if ('other participant with reply cookie' === $viewer) {
-            $otherParticipant = (new Participant())->setToken(bin2hex(random_bytes(16)));
+            $otherParticipant = (new Participant())->setToken(token: bin2hex(string: random_bytes(length: 16)));
             $this->em->persist($otherParticipant);
             $this->em->flush();
-            $this->browser->getCookieJar()->set(new Cookie('CapcoParticipant', base64_encode($otherParticipant->getToken())));
+            $this->browser->getCookieJar()->set(cookie: new Cookie(name: 'CapcoParticipant', value: base64_encode(string: $otherParticipant->getToken())));
         }
 
-        $this->download($response, [...$response->getMedias()][0], $allowed);
+        $this->download(response: $response, media: [...$response->getMedias()][0], allowed: $allowed);
     }
 
     /** @return iterable<string, array{string, bool, bool}> */
@@ -137,39 +137,39 @@ final class MediaResponseDownloadTest extends IdentityWebTestCase
 
     public function testPublicResponseCannotDownloadAnotherResponsesAttachment(): void
     {
-        $publicResponse = $this->attachment(false);
-        $publicResponse->setUser($this->account());
-        $privateResponse = $this->attachment(true);
-        $questionnaire = (new Questionnaire())->setTitle('Private attachment questionnaire');
-        $reply = (new Reply())->setQuestionnaire($questionnaire);
-        $privateResponse->setReply($reply);
+        $publicResponse = $this->attachment(private: false);
+        $publicResponse->setUser(user: $this->account());
+        $privateResponse = $this->attachment(private: true);
+        $questionnaire = (new Questionnaire())->setTitle(title: 'Private attachment questionnaire');
+        $reply = (new Reply())->setQuestionnaire(questionnaire: $questionnaire);
+        $privateResponse->setReply(reply: $reply);
         $this->em->persist($questionnaire);
         $this->em->persist($reply);
         $this->em->flush();
 
-        $this->download($publicResponse, [...$publicResponse->getMedias()][0], true);
-        $this->browser->request('GET', $this->url($publicResponse, [...$privateResponse->getMedias()][0]));
+        $this->download(response: $publicResponse, media: [...$publicResponse->getMedias()][0], allowed: true);
+        $this->browser->request(method: 'GET', uri: $this->url(response: $publicResponse, media: [...$privateResponse->getMedias()][0]));
 
-        self::assertResponseStatusCodeSame(404);
-        self::assertFalse($this->browser->getResponse()->headers->has('Location'));
-        self::assertFalse($this->browser->getResponse()->headers->has('Content-Disposition'));
+        self::assertResponseStatusCodeSame(expectedCode: 404);
+        self::assertFalse($this->browser->getResponse()->headers->has(key: 'Location'));
+        self::assertFalse($this->browser->getResponse()->headers->has(key: 'Content-Disposition'));
     }
 
     /** @dataProvider proposalViewers */
     public function testProposalAttachmentPermissionsArePreserved(string $viewer, bool $privateQuestion, bool $allowed): void
     {
         $author = $this->account();
-        $form = $this->em->getRepository(ProposalForm::class)->findOneBy([]);
-        $proposal = (new Proposal())->setTitle('Attachment proposal')->setProposalForm($form)->setAuthor($author)->setDraft(false)->setPublishedAt(new \DateTime('2020-01-01'));
-        $response = $this->attachment($privateQuestion);
-        $response->setProposal($proposal);
+        $form = $this->em->getRepository(ProposalForm::class)->findOneBy(criteria: []);
+        $proposal = (new Proposal())->setTitle(title: 'Attachment proposal')->setProposalForm(proposalForm: $form)->setAuthor(author: $author)->setDraft(draft: false)->setPublishedAt(publishedAt: new \DateTime(datetime: '2020-01-01'));
+        $response = $this->attachment(private: $privateQuestion);
+        $response->setProposal(proposal: $proposal);
         $this->em->persist($proposal);
         $this->em->flush();
         if ('author' === $viewer) {
-            $this->login($author->getEmail());
+            $this->login(email: $author->getEmail());
         }
 
-        $this->download($response, [...$response->getMedias()][0], $allowed);
+        $this->download(response: $response, media: [...$response->getMedias()][0], allowed: $allowed);
     }
 
     /** @return iterable<string, array{string, bool, bool}> */
@@ -184,26 +184,26 @@ final class MediaResponseDownloadTest extends IdentityWebTestCase
 
     public function testBypassDoesNotAuthorizeResponseDownloads(): void
     {
-        $this->setFeatureFlags(['private_media_read_enforcement' => false]);
-        $response = $this->attachment(true);
-        $response->setUser($this->account());
+        $this->setFeatureFlags(overrides: ['private_media_read_enforcement' => false]);
+        $response = $this->attachment(private: true);
+        $response->setUser(user: $this->account());
         $this->em->flush();
         $media = [...$response->getMedias()][0];
-        $this->browser->request('GET', $this->url($response, $media));
-        self::assertResponseStatusCodeSame(403);
-        $this->browser->request('GET', '/media/default/0001/01/' . $media->getProviderReference());
-        self::assertResponseStatusCodeSame(200);
-        self::assertTrue($this->browser->getResponse()->headers->hasCacheControlDirective('no-store'));
+        $this->browser->request(method: 'GET', uri: $this->url(response: $response, media: $media));
+        self::assertResponseStatusCodeSame(expectedCode: 403);
+        $this->browser->request(method: 'GET', uri: '/media/default/0001/01/' . $media->getProviderReference());
+        self::assertResponseStatusCodeSame(expectedCode: 200);
+        self::assertTrue($this->browser->getResponse()->headers->hasCacheControlDirective(key: 'no-store'));
     }
 
     private function attachment(bool $private): MediaResponse
     {
-        $question = (new MediaQuestion())->setTitle('Attachment')->setPrivate($private);
-        $media = (new Media())->setName('attachment.pdf')->setProviderReference(bin2hex(random_bytes(16)) . '.pdf')->setContext('default')->setContentType('application/pdf');
-        $file = self::getContainer()->getParameter('kernel.project_dir') . '/public/media/default/0001/01/' . $media->getProviderReference();
-        file_put_contents($file, '%PDF-synthetic attachment');
+        $question = (new MediaQuestion())->setTitle(title: 'Attachment')->setPrivate(private: $private);
+        $media = (new Media())->setName(name: 'attachment.pdf')->setProviderReference(providerReference: bin2hex(string: random_bytes(length: 16)) . '.pdf')->setContext(context: 'default')->setContentType(contentType: 'application/pdf');
+        $file = self::getContainer()->getParameter(name: 'kernel.project_dir') . '/public/media/default/0001/01/' . $media->getProviderReference();
+        file_put_contents(filename: $file, data: '%PDF-synthetic attachment');
         $this->files[] = $file;
-        $response = (new MediaResponse())->setQuestion($question)->addMedia($media);
+        $response = (new MediaResponse())->setQuestion(question: $question)->addMedia($media);
         foreach ([$question, $media, $response] as $entity) {
             $this->em->persist($entity);
         }
@@ -218,19 +218,19 @@ final class MediaResponseDownloadTest extends IdentityWebTestCase
 
     private function download(MediaResponse $response, Media $media, bool $allowed): void
     {
-        $this->browser->request('GET', $this->url($response, $media));
+        $this->browser->request(method: 'GET', uri: $this->url(response: $response, media: $media));
 
-        self::assertResponseStatusCodeSame($allowed ? 302 : 403);
+        self::assertResponseStatusCodeSame(expectedCode: $allowed ? 302 : 403);
         if ($allowed) {
-            self::assertStringContainsString('/media/default/0001/01/' . $media->getProviderReference(), $this->browser->getResponse()->headers->get('Location'));
-            self::assertTrue($this->browser->getResponse()->headers->hasCacheControlDirective('no-store'));
+            self::assertStringContainsString('/media/default/0001/01/' . $media->getProviderReference(), $this->browser->getResponse()->headers->get(key: 'Location'));
+            self::assertTrue($this->browser->getResponse()->headers->hasCacheControlDirective(key: 'no-store'));
         } else {
-            self::assertFalse($this->browser->getResponse()->headers->has('Location'));
-            self::assertFalse($this->browser->getResponse()->headers->has('Content-Disposition'));
+            self::assertFalse($this->browser->getResponse()->headers->has(key: 'Location'));
+            self::assertFalse($this->browser->getResponse()->headers->has(key: 'Content-Disposition'));
         }
 
-        $this->browser->request('GET', '/media/default/0001/01/' . $media->getProviderReference());
-        self::assertResponseStatusCodeSame($allowed ? 200 : 403);
-        self::assertTrue($this->browser->getResponse()->headers->hasCacheControlDirective('no-store'));
+        $this->browser->request(method: 'GET', uri: '/media/default/0001/01/' . $media->getProviderReference());
+        self::assertResponseStatusCodeSame(expectedCode: $allowed ? 200 : 403);
+        self::assertTrue($this->browser->getResponse()->headers->hasCacheControlDirective(key: 'no-store'));
     }
 }

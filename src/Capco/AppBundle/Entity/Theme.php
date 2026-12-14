@@ -91,7 +91,7 @@ class Theme implements EntityInterface, IndexableInterface, TranslatableInterfac
     private $proposals;
 
     /**
-     * @var ArrayCollection
+     * @var Collection
      *
      * @ORM\ManyToMany(targetEntity="Capco\AppBundle\Entity\Event", mappedBy="themes", cascade={"persist"})
      */
@@ -127,36 +127,36 @@ class Theme implements EntityInterface, IndexableInterface, TranslatableInterfac
 
     public function getTitle(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getTitle();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getTitle();
     }
 
     public function setTitle(string $title): self
     {
-        $this->translate(null, false)->setTitle($title);
+        $this->translate(locale: null, fallbackToDefault: false)->setTitle($title);
 
         return $this;
     }
 
     public function getSlug(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getSlug();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getSlug();
     }
 
     public function setSlug(string $slug): self
     {
-        $this->translate(null, false)->setSlug($slug);
+        $this->translate(locale: null, fallbackToDefault: false)->setSlug($slug);
 
         return $this;
     }
 
     public function getTeaser(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getTeaser();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getTeaser();
     }
 
     public function setTeaser(?string $teaser): self
     {
-        $this->translate(null, false)->setTeaser($teaser);
+        $this->translate(locale: null, fallbackToDefault: false)->setTeaser($teaser);
 
         return $this;
     }
@@ -165,24 +165,24 @@ class Theme implements EntityInterface, IndexableInterface, TranslatableInterfac
         ?string $locale = null,
         ?bool $fallbackToDefault = false
     ): ?string {
-        return $this->translate($locale, $fallbackToDefault)->getMetaDescription();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getMetaDescription();
     }
 
     public function setMetaDescription(?string $metadescription = null): self
     {
-        $this->translate(null, false)->setMetaDescription($metadescription);
+        $this->translate(locale: null, fallbackToDefault: false)->setMetaDescription($metadescription);
 
         return $this;
     }
 
     public function getBody(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getBody();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getBody();
     }
 
     public function setBody(?string $body = null): self
     {
-        $this->translate(null, false)->setBody($body);
+        $this->translate(locale: null, fallbackToDefault: false)->setBody($body);
 
         return $this;
     }
@@ -317,21 +317,21 @@ class Theme implements EntityInterface, IndexableInterface, TranslatableInterfac
 
     public function setEvents(array $events): self
     {
-        $this->events = new ArrayCollection($events);
+        $this->events = new ArrayCollection(elements: $events);
 
         return $this;
     }
 
     public function setPosts(array $posts): self
     {
-        $this->posts = new ArrayCollection($posts);
+        $this->posts = new ArrayCollection(elements: $posts);
 
         return $this;
     }
 
     public function setProjects(array $projects): self
     {
-        $this->projects = new ArrayCollection($projects);
+        $this->projects = new ArrayCollection(elements: $projects);
 
         return $this;
     }
@@ -343,7 +343,7 @@ class Theme implements EntityInterface, IndexableInterface, TranslatableInterfac
 
     public function addEvent(Event $event): self
     {
-        if (!$this->events->contains($event)) {
+        if (!$this->events->contains(element: $event)) {
             $this->events->add($event);
         }
 
@@ -352,7 +352,7 @@ class Theme implements EntityInterface, IndexableInterface, TranslatableInterfac
 
     public function removeEvent(Event $event): self
     {
-        $this->events->removeElement($event);
+        $this->events->removeElement(element: $event);
 
         return $this;
     }
@@ -374,7 +374,7 @@ class Theme implements EntityInterface, IndexableInterface, TranslatableInterfac
      */
     public function addPost(Post $post)
     {
-        if (!$this->posts->contains($post)) {
+        if (!$this->posts->contains(element: $post)) {
             $this->posts[] = $post;
         }
 
@@ -388,7 +388,7 @@ class Theme implements EntityInterface, IndexableInterface, TranslatableInterfac
      */
     public function removePost(Post $post)
     {
-        $this->posts->removeElement($post);
+        $this->posts->removeElement(element: $post);
 
         return $this;
     }
@@ -448,7 +448,7 @@ class Theme implements EntityInterface, IndexableInterface, TranslatableInterfac
     public function countEnabledPosts(): int
     {
         return $this->posts
-            ->filter(fn (Post $post) => $post->canDisplay() && $post->getIsPublished())
+            ->filter(p: fn (Post $post) => $post->canDisplay() && $post->getIsPublished())
             ->count()
         ;
     }
@@ -456,7 +456,7 @@ class Theme implements EntityInterface, IndexableInterface, TranslatableInterfac
     public function countEnabledEvents(): int
     {
         return $this->events
-            ->filter(fn (Event $event) => $event->isEnabled())
+            ->filter(p: fn (Event $event) => $event->isEnabled())
             ->count()
         ;
     }

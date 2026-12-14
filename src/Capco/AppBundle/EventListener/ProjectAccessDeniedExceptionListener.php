@@ -26,9 +26,9 @@ class ProjectAccessDeniedExceptionListener
         $params = ['title' => 'unauthorized-access'];
 
         $response = new Response(
-            $this->templating->render('@CapcoApp/Default/403.html.twig', $params),
-            Response::HTTP_FORBIDDEN
+            content: $this->templating->render(name: '@CapcoApp/Default/403.html.twig', context: $params),
+            status: Response::HTTP_FORBIDDEN
         );
-        $event->setResponse($response);
+        $event->setResponse(response: $response);
     }
 }

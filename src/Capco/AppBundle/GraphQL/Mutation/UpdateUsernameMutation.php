@@ -24,18 +24,18 @@ class UpdateUsernameMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $user): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
 
-        $form = $this->formFactory->create(UsernameType::class, $user, [
+        $form = $this->formFactory->create(type: UsernameType::class, data: $user, options: [
             'csrf_protection' => false,
         ]);
-        $form->submit($arguments, false);
+        $form->submit(submittedData: $arguments, clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . (string) $form->getErrors(deep: true, flatten: false));
 
-            throw new UserError('Can\'t update !');
+            throw new UserError(message: 'Can\'t update !');
         }
 
         $this->em->flush();

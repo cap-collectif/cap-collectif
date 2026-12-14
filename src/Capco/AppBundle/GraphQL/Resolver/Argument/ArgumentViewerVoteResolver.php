@@ -18,8 +18,8 @@ class ArgumentViewerVoteResolver implements QueryInterface
 
     public function __invoke(Argument $argument, $viewer): ?ArgumentVote
     {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
 
-        return $this->argumentVoteRepository->getByArgumentAndUser($argument, $viewer);
+        return $this->argumentVoteRepository->getByArgumentAndUser(argument: $argument, author: $viewer);
     }
 }

@@ -25,7 +25,7 @@ class CollectStepProposalResolverSpec extends ObjectBehavior
         CollectStep $step,
         RequestStack $request
     ): void {
-        $args = new Argument(['first' => 10]);
+        $args = new Argument(rawArguments: ['first' => 10]);
         $step->getProposalForm()->willReturn(null);
         $this($step, $args, null, $request)->shouldReturnEmptyConnection([]);
     }

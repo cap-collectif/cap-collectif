@@ -27,45 +27,45 @@ class QuestionnaireAdminRepliesResolver implements QueryInterface
         ?User $viewer = null,
         ?\ArrayObject $context = null
     ): ConnectionInterface {
-        if (!$this->resultsAccess->canViewResults($questionnaire, $context)) {
+        if (!$this->resultsAccess->canViewResults(questionnaire: $questionnaire, context: $context)) {
             return ConnectionBuilder::empty();
         }
 
-        $filtersStatus = $args->offsetGet('filterStatus') ?? [];
-        $term = $args->offsetGet('term') ?? null;
-        $orderBy = $args->offsetGet('orderBy') ?? null;
+        $filtersStatus = $args->offsetGet(offset: 'filterStatus') ?? [];
+        $term = $args->offsetGet(offset: 'term') ?? null;
+        $orderBy = $args->offsetGet(offset: 'orderBy') ?? null;
 
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $questionnaire,
             $term,
             $orderBy,
             $filtersStatus
         ) {
             if (!$questionnaire->getStep() || empty($filtersStatus)) {
-                return new ElasticsearchPaginatedResult([], [], 0);
+                return new ElasticsearchPaginatedResult(entities: [], cursors: [], totalCount: 0);
             }
 
             try {
                 return $this->replySearch->getAdminRepliesByStep(
-                    $questionnaire->getStep()->getId(),
-                    $filtersStatus,
-                    $limit,
-                    $cursor,
-                    $term,
-                    $orderBy
+                    stepId: $questionnaire->getStep()->getId(),
+                    filtersStatus: $filtersStatus,
+                    limit: $limit,
+                    cursor: $cursor,
+                    term: $term,
+                    orderBy: $orderBy
                 );
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException('An error occured while retrieving replies.');
+                throw new \RuntimeException(message: 'An error occured while retrieving replies.');
             }
         });
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 
     public function isGranted(Questionnaire $questionnaire, ?\ArrayObject $context = null): bool
     {
-        return $this->resultsAccess->canViewResults($questionnaire, $context);
+        return $this->resultsAccess->canViewResults(questionnaire: $questionnaire, context: $context);
     }
 }

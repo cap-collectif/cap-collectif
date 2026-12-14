@@ -23,7 +23,7 @@ final class Version20200818134317 extends AbstractMigration implements Container
 
     public function setContainer(?ContainerInterface $container = null)
     {
-        $this->entityManager = $container->get('doctrine')->getManager();
+        $this->entityManager = $container->get(id: 'doctrine')->getManager();
         $this->uuidGenerator = new UuidGenerator();
     }
 
@@ -38,16 +38,16 @@ final class Version20200818134317 extends AbstractMigration implements Container
         $allLocales = $this->getLocales();
 
         foreach (self::PARAMETERS as $parameterKey) {
-            $parameterId = $this->getParameterId($parameterKey);
+            $parameterId = $this->getParameterId(parameterKey: $parameterKey);
             if ($parameterId) {
-                $existingTranslations = $this->getExistingTranslations($parameterId);
+                $existingTranslations = $this->getExistingTranslations(parameterId: $parameterId);
 
-                $defaultValue = $this->getDefaultValue($defaultLocale, $existingTranslations);
+                $defaultValue = $this->getDefaultValue(defaultLocale: $defaultLocale, translations: $existingTranslations);
 
                 foreach ($allLocales as $locale) {
                     if (!isset($existingTranslations[$locale])) {
                         $this->addSql(
-                            self::addTranslationSQL($parameterId, $defaultValue, $locale)
+                            sql: self::addTranslationSQL(translatableId: $parameterId, value: $defaultValue, locale: $locale)
                         );
                     }
                 }
@@ -59,13 +59,13 @@ final class Version20200818134317 extends AbstractMigration implements Container
 
     private function getDefaultLocale(): string
     {
-        return $this->connection->fetchOne('SELECT code FROM locale WHERE is_default = 1');
+        return $this->connection->fetchOne(query: 'SELECT code FROM locale WHERE is_default = 1');
     }
 
     private function getParameterId(string $parameterKey): ?string
     {
         $id = $this->connection->fetchOne(
-            "SELECT id FROM site_parameter WHERE keyname = '{$parameterKey}'"
+            query: "SELECT id FROM site_parameter WHERE keyname = '{$parameterKey}'"
         );
         if (!$id) {
             return null;
@@ -108,7 +108,7 @@ final class Version20200818134317 extends AbstractMigration implements Container
         string $value,
         string $locale
     ): string {
-        $uuid = $this->uuidGenerator->generate($this->entityManager, null);
+        $uuid = $this->uuidGenerator->generate(em: $this->entityManager, entity: null);
 
         return 'INSERT INTO `site_parameter_translation` (`id`, `translatable_id`, `value`, `locale`)'
             . " VALUES ('{$uuid}', '{$translatableId}', '{$value}', '{$locale}')";

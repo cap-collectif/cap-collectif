@@ -16,12 +16,12 @@ final class Version20260626120000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql("DELETE FROM site_parameter WHERE keyname = 'redirectionio.project.id'");
+        $this->addSql(sql: "DELETE FROM site_parameter WHERE keyname = 'redirectionio.project.id'");
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql("
+        $this->addSql(sql: "
             INSERT INTO site_parameter (id, keyname, value, created_at, updated_at, is_enabled, type, category, position)
             SELECT UUID(), 'redirectionio.project.id', '', NOW(), NOW(), 1, 0, 'pages.redirection', 2
             WHERE NOT EXISTS (

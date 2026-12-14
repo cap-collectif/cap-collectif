@@ -9,9 +9,9 @@ class PublicApiTokenRepository extends EntityRepository
 {
     public function findPublicApiTokensByUser(User $user): iterable
     {
-        return $this->createQueryBuilder('t')
-            ->where('t.user = :user')
-            ->setParameter('user', $user)
+        return $this->createQueryBuilder(alias: 't')
+            ->where(predicates: 't.user = :user')
+            ->setParameter(key: 'user', value: $user)
             ->getQuery()
             ->getResult()
         ;

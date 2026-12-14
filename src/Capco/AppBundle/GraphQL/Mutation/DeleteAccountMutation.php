@@ -63,43 +63,43 @@ class DeleteAccountMutation extends BaseAccountAnonymizationMutation
         SendInBluePublisher $sendInBluePublisher
     ) {
         parent::__construct(
-            $em,
-            $mediaProvider,
-            $translator,
-            $redisStorageHelper,
-            $groupRepository,
-            $proposalAuthorDataLoader,
-            $commentRepository,
-            $proposalEvaluationRepository,
-            $abstractResponseRepository,
-            $newsletterSubscriptionRepository,
-            $mediaRepository,
-            $mediaResponseRepository,
-            $valueResponseRepository,
-            $reportingRepository,
-            $eventRepository,
-            $highlightedContentRepository,
-            $mailingListRepository,
-            $logger,
-            $userAnonymizer,
-            $sendInBluePublisher
+            em: $em,
+            mediaProvider: $mediaProvider,
+            translator: $translator,
+            redisStorageHelper: $redisStorageHelper,
+            groupRepository: $groupRepository,
+            proposalAuthorDataLoader: $proposalAuthorDataLoader,
+            commentRepository: $commentRepository,
+            proposalEvaluationRepository: $proposalEvaluationRepository,
+            abstractResponseRepository: $abstractResponseRepository,
+            newsletterSubscriptionRepository: $newsletterSubscriptionRepository,
+            mediaRepository: $mediaRepository,
+            mediaResponseRepository: $mediaResponseRepository,
+            valueResponseRepository: $valueResponseRepository,
+            reportingRepository: $reportingRepository,
+            eventRepository: $eventRepository,
+            highlightedContentRepository: $highlightedContentRepository,
+            mailingListRepository: $mailingListRepository,
+            logger: $logger,
+            userAnonymizer: $userAnonymizer,
+            sendInBluePublisher: $sendInBluePublisher
         );
     }
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $user = $this->getUser($input, $viewer);
-        $userId = GlobalId::toGlobalId('User', $user->getId());
+        $this->formatInput(input: $input);
+        $user = $this->getUser(input: $input, viewer: $viewer);
+        $userId = GlobalId::toGlobalId(type: 'User', id: $user->getId());
         if (!$viewer->isSuperAdmin() && $user->isSuperAdmin()) {
             return ['errorCode' => self::CANNOT_DELETE_SUPER_ADMIN, 'userId' => $userId];
         }
 
-        $this->deleteAccount($input['type'], $user);
+        $this->deleteAccount(deleteType: $input['type'], user: $user);
 
         $this->session
             ->getFlashBag()
-            ->add('success', $this->translator->trans('deleted-user', [], 'CapcoAppBundle'))
+            ->add('success', $this->translator->trans(id: 'deleted-user', parameters: [], domain: 'CapcoAppBundle'))
         ;
 
         return ['userId' => $userId];
@@ -108,11 +108,11 @@ class DeleteAccountMutation extends BaseAccountAnonymizationMutation
     public function deleteAccount(string $deleteType, User $user): void
     {
         if (DeleteAccountType::HARD === $deleteType) {
-            $this->deleteRemovableContributions($user);
+            $this->deleteRemovableContributions(user: $user);
             $this->em->refresh($user);
-            $this->eraseRemainingAssociatedContent($user);
+            $this->eraseRemainingAssociatedContent(user: $user);
         }
-        $this->anonymizeAccount($user);
+        $this->anonymizeAccount(user: $user);
         $this->em->refresh($user);
 
         $this->em->flush();
@@ -123,10 +123,10 @@ class DeleteAccountMutation extends BaseAccountAnonymizationMutation
         $user = $viewer;
 
         if ($viewer->isAdmin() && isset($input['userId'])) {
-            $userId = GlobalId::fromGlobalId($input['userId'])['id'];
-            $user = $this->userRepository->find($userId);
+            $userId = GlobalId::fromGlobalId(globalId: $input['userId'])['id'];
+            $user = $this->userRepository->find(id: $userId);
             if (!$user) {
-                throw new UserError(self::CANNOT_FIND_USER);
+                throw new UserError(message: self::CANNOT_FIND_USER);
             }
         }
 

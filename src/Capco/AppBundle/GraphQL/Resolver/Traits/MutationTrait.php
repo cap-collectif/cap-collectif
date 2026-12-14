@@ -8,7 +8,7 @@ trait MutationTrait
 {
     private function formatInput(Argument $input): void
     {
-        $inputFormatted = $input->offsetGet('input');
-        $input->exchangeArray($inputFormatted);
+        $inputFormatted = $input->offsetGet(offset: 'input');
+        $input->exchangeArray(array: $inputFormatted);
     }
 }

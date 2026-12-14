@@ -12,17 +12,17 @@ class CheckGeoJsonValidator extends ConstraintValidator
         if (null === $geoJson) {
             return;
         }
-        $decoded = json_decode((string) $geoJson);
-        if ($decoded && self::isValidGeoJson($decoded)) {
+        $decoded = json_decode(json: (string) $geoJson);
+        if ($decoded && self::isValidGeoJson(geoJson: $decoded)) {
             return;
         }
 
-        $this->context->buildViolation($constraint->message)->addViolation();
+        $this->context->buildViolation(message: $constraint->message)->addViolation();
     }
 
     public static function isValidGeoJson($geoJson): bool
     {
-        return self::isValidFeatureCollection($geoJson) || self::isValidFeature($geoJson);
+        return self::isValidFeatureCollection(featureCollection: $geoJson) || self::isValidFeature(feature: $geoJson);
     }
 
     private static function isValidFeatureCollection($featureCollection): bool
@@ -31,13 +31,13 @@ class CheckGeoJsonValidator extends ConstraintValidator
             !isset($featureCollection->type)
             || !isset($featureCollection->features)
             || 'FeatureCollection' !== $featureCollection->type
-            || !\is_array($featureCollection->features)
+            || !\is_array(value: $featureCollection->features)
             || empty($featureCollection->features)
         ) {
             return false;
         }
         foreach ($featureCollection->features as $feature) {
-            if (!self::isValidFeature($feature)) {
+            if (!self::isValidFeature(feature: $feature)) {
                 return false;
             }
         }
@@ -50,7 +50,7 @@ class CheckGeoJsonValidator extends ConstraintValidator
         return isset($feature->type)
             && isset($feature->geometry)
             && 'Feature' === $feature->type
-            && self::isValidGeometryType($feature->geometry);
+            && self::isValidGeometryType(geometry: $feature->geometry);
     }
 
     private static function isValidGeometryType($geometry): bool
@@ -60,64 +60,64 @@ class CheckGeoJsonValidator extends ConstraintValidator
         }
 
         return match ($geometry->type) {
-            'Point' => self::isValidPoint($geometry),
-            'LineString' => self::isValidLineString($geometry),
-            'Polygon' => self::isValidPolygon($geometry),
-            'MultiPoint' => self::isValidMultiPoint($geometry),
-            'MultiLineString' => self::isValidMultiLineString($geometry),
-            'MultiPolygon' => self::isValidMultiPolygon($geometry),
+            'Point' => self::isValidPoint(point: $geometry),
+            'LineString' => self::isValidLineString(lineString: $geometry),
+            'Polygon' => self::isValidPolygon(polygon: $geometry),
+            'MultiPoint' => self::isValidMultiPoint(multiPoint: $geometry),
+            'MultiLineString' => self::isValidMultiLineString(multiLineString: $geometry),
+            'MultiPolygon' => self::isValidMultiPolygon(multiPolygon: $geometry),
             default => false,
         };
     }
 
     private static function isValidPoint($point): bool
     {
-        return self::isValidCoordinates($point->coordinates);
+        return self::isValidCoordinates(coordinates: $point->coordinates);
     }
 
     private static function isValidLineString($lineString): bool
     {
         return self::isValidArrayOfSomething(
-            $lineString->coordinates,
-            fn ($coordinates) => self::isValidCoordinates($coordinates)
+            arrayOfSomething: $lineString->coordinates,
+            validator: fn ($coordinates) => self::isValidCoordinates(coordinates: $coordinates)
         );
     }
 
     private static function isValidPolygon($polygon): bool
     {
         return self::isValidArrayOfSomething(
-            $polygon->coordinates,
-            fn ($arrayOfCoordinates) => self::isValidArrayOfSomething($arrayOfCoordinates, fn ($coordinates) => self::isValidCoordinates($coordinates))
+            arrayOfSomething: $polygon->coordinates,
+            validator: fn ($arrayOfCoordinates) => self::isValidArrayOfSomething(arrayOfSomething: $arrayOfCoordinates, validator: fn ($coordinates) => self::isValidCoordinates(coordinates: $coordinates))
         );
     }
 
     private static function isValidMultiPoint($multiPoint): bool
     {
         return self::isValidArrayOfSomething(
-            $multiPoint->coordinates,
-            fn ($coordinates) => self::isValidCoordinates($coordinates)
+            arrayOfSomething: $multiPoint->coordinates,
+            validator: fn ($coordinates) => self::isValidCoordinates(coordinates: $coordinates)
         );
     }
 
     private static function isValidMultiLineString($multiLineString): bool
     {
         return self::isValidArrayOfSomething(
-            $multiLineString->coordinates,
-            fn ($arrayOfCoordinates) => self::isValidArrayOfSomething($arrayOfCoordinates, fn ($coordinates) => self::isValidCoordinates($coordinates))
+            arrayOfSomething: $multiLineString->coordinates,
+            validator: fn ($arrayOfCoordinates) => self::isValidArrayOfSomething(arrayOfSomething: $arrayOfCoordinates, validator: fn ($coordinates) => self::isValidCoordinates(coordinates: $coordinates))
         );
     }
 
     private static function isValidMultiPolygon($multiPolygon): bool
     {
         return self::isValidArrayOfSomething(
-            $multiPolygon->coordinates,
-            fn ($arrayOfArrayOfCoordinates) => self::isValidArrayOfSomething($arrayOfArrayOfCoordinates, fn ($arrayOfCoordinates) => self::isValidArrayOfSomething($arrayOfCoordinates, fn ($coordinates) => self::isValidCoordinates($coordinates)))
+            arrayOfSomething: $multiPolygon->coordinates,
+            validator: fn ($arrayOfArrayOfCoordinates) => self::isValidArrayOfSomething(arrayOfSomething: $arrayOfArrayOfCoordinates, validator: fn ($arrayOfCoordinates) => self::isValidArrayOfSomething(arrayOfSomething: $arrayOfCoordinates, validator: fn ($coordinates) => self::isValidCoordinates(coordinates: $coordinates)))
         );
     }
 
     private static function isValidArrayOfSomething($arrayOfSomething, callable $validator): bool
     {
-        if (!self::isValidAndNotEmptyArray($arrayOfSomething)) {
+        if (!self::isValidAndNotEmptyArray(array: $arrayOfSomething)) {
             return false;
         }
         foreach ($arrayOfSomething as $something) {
@@ -131,14 +131,14 @@ class CheckGeoJsonValidator extends ConstraintValidator
 
     private static function isValidAndNotEmptyArray($array): bool
     {
-        return \is_array($array) && !empty($array);
+        return \is_array(value: $array) && !empty($array);
     }
 
     private static function isValidCoordinates($coordinates): bool
     {
-        return \is_array($coordinates)
-            && 2 <= \count($coordinates)
-            && is_numeric($coordinates[0])
-            && is_numeric($coordinates[1]);
+        return \is_array(value: $coordinates)
+            && 2 <= \count(value: $coordinates)
+            && is_numeric(value: $coordinates[0])
+            && is_numeric(value: $coordinates[1]);
     }
 }

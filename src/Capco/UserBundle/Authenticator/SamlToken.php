@@ -8,12 +8,12 @@ class SamlToken extends AbstractToken
 {
     public function __construct($user, array $roles = [])
     {
-        parent::__construct($roles);
+        parent::__construct(roles: $roles);
 
-        $this->setUser($user);
+        $this->setUser(user: $user);
 
         if ($roles) {
-            $this->setAuthenticated(true);
+            $this->setAuthenticated(authenticated: true);
         }
     }
 

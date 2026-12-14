@@ -36,9 +36,9 @@ class MediasController extends AbstractController
     public function getVoiceMessageCsrfToken(CsrfTokenManagerInterface $csrfTokenManager): JsonResponse
     {
         return $this->json(
-            ['csrfToken' => $csrfTokenManager->getToken('voice_message')->getValue()],
-            Response::HTTP_OK,
-            ['Cache-Control' => 'private, no-store']
+            data: ['csrfToken' => $csrfTokenManager->getToken(tokenId: 'voice_message')->getValue()],
+            status: Response::HTTP_OK,
+            headers: ['Cache-Control' => 'private, no-store']
         );
     }
 
@@ -47,35 +47,35 @@ class MediasController extends AbstractController
      */
     public function postVoiceMessageAction(Request $request): JsonResponse
     {
-        if (!$this->isCsrfTokenValid('voice_message', $request->headers->get('X-CSRF-Token'))) {
-            return $this->json(['errorCode' => 'INVALID_CSRF_TOKEN'], Response::HTTP_FORBIDDEN);
+        if (!$this->isCsrfTokenValid(id: 'voice_message', token: $request->headers->get(key: 'X-CSRF-Token'))) {
+            return $this->json(data: ['errorCode' => 'INVALID_CSRF_TOKEN'], status: Response::HTTP_FORBIDDEN);
         }
 
-        $file = $request->files->get('file');
+        $file = $request->files->get(key: 'file');
         if (!$file instanceof UploadedFile) {
-            return $this->json(['errorCode' => 'INVALID_VOICE_MESSAGE'], Response::HTTP_BAD_REQUEST);
+            return $this->json(data: ['errorCode' => 'INVALID_VOICE_MESSAGE'], status: Response::HTTP_BAD_REQUEST);
         }
 
         $user = $this->getUser();
 
         try {
             $contribution = $this->vocalContributionUploadService->upload(
-                $file,
-                $user,
-                $request->request->get('participantToken') ?? $request->cookies->get('CapcoParticipant')
+                file: $file,
+                user: $user,
+                participantToken: $request->request->get(key: 'participantToken') ?? $request->cookies->get(key: 'CapcoParticipant')
             );
         } catch (VocalContributionUploadException $exception) {
-            return $this->json(['errorCode' => $exception->errorCode], $exception->statusCode);
+            return $this->json(data: ['errorCode' => $exception->errorCode], status: $exception->statusCode);
         }
 
         $payload = [
-            'vocalId' => GlobalId::toGlobalId('VocalContribution', $contribution->getId()),
+            'vocalId' => GlobalId::toGlobalId(type: 'VocalContribution', id: $contribution->getId()),
         ];
         if (null === $user && null !== $contribution->getParticipant()) {
             $payload['participantToken'] = $contribution->getParticipant()->getToken();
         }
 
-        return $this->json($payload, Response::HTTP_CREATED);
+        return $this->json(data: $payload, status: Response::HTTP_CREATED);
     }
 
     /**
@@ -84,32 +84,32 @@ class MediasController extends AbstractController
     public function postMediaAction(Request $request): JsonResponse
     {
         try {
-            $uploadedFile = $this->getFile($request);
+            $uploadedFile = $this->getFile(request: $request);
         } catch (\RuntimeException $exception) {
-            return $this->json(['errorCode' => $exception->getMessage()], Response::HTTP_BAD_REQUEST);
+            return $this->json(data: ['errorCode' => $exception->getMessage()], status: Response::HTTP_BAD_REQUEST);
         }
 
-        $scanResult = $this->antivirusScanner->scanAndDeleteIfInfected($uploadedFile->getPathname());
+        $scanResult = $this->antivirusScanner->scanAndDeleteIfInfected(filePath: $uploadedFile->getPathname());
         if ($scanResult->isInfected()) {
-            return $this->json(['errorCode' => self::VIRUS_DETECTED], 400);
+            return $this->json(data: ['errorCode' => self::VIRUS_DETECTED], status: 400);
         }
 
-        $private = $this->privateUpload->isPrivate($request->request->get('questionId'));
-        $media = $this->mediaManager->createFileFromUploadedFile($uploadedFile, private: $private);
+        $private = $this->privateUpload->isPrivate(questionId: $request->request->get(key: 'questionId'));
+        $media = $this->mediaManager->createFileFromUploadedFile(file: $uploadedFile, private: $private);
         if ($private) {
-            $this->privateUpload->remember($media);
+            $this->privateUpload->remember(media: $media);
         }
 
         return $this->json(
-            [
+            data: [
                 'name' => $media->getName(),
                 'id' => $media->getId(),
-                'size' => $this->mediaManager::formatBytes($media->getSize()),
-                'url' => $request->getUriForPath('/media')
-                    . $this->mediaExtension->getMediaUrl($media, 'reference'),
+                'size' => $this->mediaManager::formatBytes(bytes: $media->getSize()),
+                'url' => $request->getUriForPath(path: '/media')
+                    . $this->mediaExtension->getMediaUrl(media: $media, format: 'reference'),
                 'type' => $media->getContentType(),
             ],
-            201
+            status: 201
         );
     }
 
@@ -119,39 +119,39 @@ class MediasController extends AbstractController
     public function ckEditorUpload(Request $request): Response
     {
         try {
-            $uploadedFile = $this->getFile($request);
+            $uploadedFile = $this->getFile(request: $request);
         } catch (\RuntimeException $exception) {
-            return $this->json(['errorCode' => $exception->getMessage()], Response::HTTP_BAD_REQUEST);
+            return $this->json(data: ['errorCode' => $exception->getMessage()], status: Response::HTTP_BAD_REQUEST);
         }
 
-        $scanResult = $this->antivirusScanner->scanAndDeleteIfInfected($uploadedFile->getPathname());
+        $scanResult = $this->antivirusScanner->scanAndDeleteIfInfected(filePath: $uploadedFile->getPathname());
         if ($scanResult->isInfected()) {
-            return $this->json(['errorCode' => self::VIRUS_DETECTED], 400);
+            return $this->json(data: ['errorCode' => self::VIRUS_DETECTED], status: 400);
         }
 
-        $private = $this->privateUpload->isPrivate($request->request->get('questionId'));
-        $media = $this->mediaManager->createFileFromUploadedFile($uploadedFile, private: $private);
+        $private = $this->privateUpload->isPrivate(questionId: $request->request->get(key: 'questionId'));
+        $media = $this->mediaManager->createFileFromUploadedFile(file: $uploadedFile, private: $private);
         if ($private) {
-            $this->privateUpload->remember($media);
+            $this->privateUpload->remember(media: $media);
         }
 
-        $response = $this->render('@CapcoApp/MediaAdmin/upload.html.twig', [
+        $response = $this->render(view: '@CapcoApp/MediaAdmin/upload.html.twig', parameters: [
             'object' => $media,
         ]);
-        $response->headers->set('content-type', 'text/html');
+        $response->headers->set(key: 'content-type', values: 'text/html');
 
         return $response;
     }
 
     private function getFile(Request $request)
     {
-        $uploadedFile = $request->files->get('file') ?? $request->files->get('upload');
+        $uploadedFile = $request->files->get(key: 'file') ?? $request->files->get(key: 'upload');
 
         if (!$uploadedFile) {
-            throw new \RuntimeException(self::NO_MEDIA_FOUND);
+            throw new \RuntimeException(message: self::NO_MEDIA_FOUND);
         }
 
-        $this->mediaManager->validateUploadedFile($uploadedFile);
+        $this->mediaManager->validateUploadedFile(file: $uploadedFile);
 
         return $uploadedFile;
     }

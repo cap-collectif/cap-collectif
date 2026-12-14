@@ -16,23 +16,23 @@ class ProposalPostType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('translations', TranslationCollectionType::class, [
+            ->add(child: 'translations', type: TranslationCollectionType::class, options: [
                 'fields' => ['id', 'title', 'body', 'abstract', 'locale'],
             ])
-            ->add('title', TextType::class, [
+            ->add(child: 'title', type: TextType::class, options: [
                 'label' => 'contact.form.title',
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
-                'constraints' => [new NotBlank(['message' => 'contact.title'])],
+                'constraints' => [new NotBlank(options: ['message' => 'contact.title'])],
             ])
-            ->add('abstract', TextType::class, [
+            ->add(child: 'abstract', type: TextType::class, options: [
                 'label' => 'contact.form.title',
                 'required' => false,
                 'purify_html' => false,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('body', TextType::class, [
+            ->add(child: 'body', type: TextType::class, options: [
                 'label' => 'contact.form.body',
                 'required' => true,
                 'purify_html' => true,
@@ -41,10 +41,10 @@ class ProposalPostType extends AbstractType
                     'rows' => '10',
                     'cols' => '30',
                 ],
-                'constraints' => [new NotBlank(['message' => 'contact.no_body'])],
+                'constraints' => [new NotBlank(options: ['message' => 'contact.no_body'])],
             ])
-            ->add('bodyUsingJoditWysiwyg')
-            ->add('media', EntityType::class, [
+            ->add(child: 'bodyUsingJoditWysiwyg')
+            ->add(child: 'media', type: EntityType::class, options: [
                 'class' => Media::class,
             ])
         ;
@@ -52,7 +52,7 @@ class ProposalPostType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Post::class,
             'csrf_protection' => false,
             'translation_domain' => 'CapcoAppBundle',

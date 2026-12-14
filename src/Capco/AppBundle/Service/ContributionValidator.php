@@ -38,7 +38,7 @@ class ContributionValidator
     public function validatePhoneReusability(ContributorInterface $contributor, ContributionInterface $contribution, AbstractStep $step): void
     {
         /** * @var Requirement $requirement */
-        $hasPhoneVerifiedRequirements = $step->getRequirements()->filter(fn ($requirement) => Requirement::PHONE_VERIFIED === $requirement->getType())->count() > 0;
+        $hasPhoneVerifiedRequirements = $step->getRequirements()->filter(p: fn ($requirement) => Requirement::PHONE_VERIFIED === $requirement->getType())->count() > 0;
 
         if (!$hasPhoneVerifiedRequirements) {
             return;
@@ -52,30 +52,30 @@ class ContributionValidator
 
         if ($contribution instanceof Reply) {
             $questionnaire = $contribution->getQuestionnaire();
-            $replies = $this->replyRepository->findExistingContributorByQuestionnaireAndPhoneNumber($questionnaire, $phone, $contributor);
-            if (\count($replies) > 0) {
+            $replies = $this->replyRepository->findExistingContributorByQuestionnaireAndPhoneNumber(questionnaire: $questionnaire, phone: $phone, contributor: $contributor);
+            if (\count(value: $replies) > 0) {
                 $this->em->remove($contribution);
-                $contributor->setPhoneConfirmed(false);
+                $contributor->setPhoneConfirmed(phoneConfirmed: false);
                 $this->em->flush();
 
                 throw new ContributorAlreadyUsedPhoneException();
             }
         } elseif ($contribution instanceof ProposalSelectionVote) {
             $step = $contribution->getStep();
-            $votes = $this->proposalSelectionVoteRepository->findExistingContributorByStepAndPhoneNumber($step, $phone, $contributor);
-            if (\count($votes) > 0) {
+            $votes = $this->proposalSelectionVoteRepository->findExistingContributorByStepAndPhoneNumber(step: $step, phone: $phone, contributor: $contributor);
+            if (\count(value: $votes) > 0) {
                 $this->em->remove($contribution);
-                $contributor->setPhoneConfirmed(false);
+                $contributor->setPhoneConfirmed(phoneConfirmed: false);
                 $this->em->flush();
 
                 throw new ContributorAlreadyUsedPhoneException();
             }
         } elseif ($contribution instanceof ProposalCollectVote) {
             $step = $contribution->getStep();
-            $votes = $this->proposalCollectVoteRepository->findExistingContributorByStepAndPhoneNumber($step, $phone, $contributor);
-            if (\count($votes) > 0) {
+            $votes = $this->proposalCollectVoteRepository->findExistingContributorByStepAndPhoneNumber(step: $step, phone: $phone, contributor: $contributor);
+            if (\count(value: $votes) > 0) {
                 $this->em->remove($contribution);
-                $contributor->setPhoneConfirmed(false);
+                $contributor->setPhoneConfirmed(phoneConfirmed: false);
                 $this->em->flush();
 
                 throw new ContributorAlreadyUsedPhoneException();
@@ -86,10 +86,10 @@ class ContributionValidator
     public function canContributeAgain(AbstractStep $step, ContributorInterface $contributor, ?ContributionInterface $contribution = null): bool
     {
         if ($step instanceof QuestionnaireStep) {
-            return $this->canContributeAgainReply($step->getQuestionnaire(), $contributor);
+            return $this->canContributeAgainReply(questionnaire: $step->getQuestionnaire(), contributor: $contributor);
         }
         if ($step instanceof ProposalStepInterface && $contribution instanceof AbstractVote) {
-            return $this->canContributeAgainProposalStepVote($step, $contributor);
+            return $this->canContributeAgainProposalStepVote(step: $step, contributor: $contributor);
         }
 
         return true;
@@ -102,7 +102,7 @@ class ContributionValidator
                 return true;
             }
 
-            $repliesCount = $this->replyRepository->count([
+            $repliesCount = $this->replyRepository->count(criteria: [
                 'questionnaire' => $questionnaire,
                 'completionStatus' => ContributionCompletionStatus::COMPLETED,
                 'author' => $contributor,
@@ -112,12 +112,12 @@ class ContributionValidator
                 return true;
             }
 
-            if ($this->em->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-                $this->em->getFilters()->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+            if ($this->em->getFilters()->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)) {
+                $this->em->getFilters()->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
             }
 
             // delete missing requirements replies for this questionnaire
-            $repliesToDelete = $this->replyRepository->findBy([
+            $repliesToDelete = $this->replyRepository->findBy(criteria: [
                 'questionnaire' => $questionnaire,
                 'author' => $contributor,
                 'completionStatus' => ContributionCompletionStatus::MISSING_REQUIREMENTS,
@@ -133,7 +133,7 @@ class ContributionValidator
         }
         if ($contributor instanceof Participant) {
             $email = $contributor->getEmail();
-            $user = $email ? $this->userRepository->findOneBy(['email' => $email, 'confirmationToken' => null]) : null;
+            $user = $email ? $this->userRepository->findOneBy(criteria: ['email' => $email, 'confirmationToken' => null]) : null;
             $participantAlreadyHasAnAccount = $user && $user->getEmail() === $email;
 
             if ($questionnaire->isMultipleRepliesAllowed()) {
@@ -145,18 +145,18 @@ class ContributionValidator
                 'completionStatus' => ContributionCompletionStatus::COMPLETED,
             ];
 
-            $repliesCount = $participantAlreadyHasAnAccount ? $this->replyRepository->count([...$params, 'author' => $user]) : $this->replyRepository->count([...$params, 'participant' => $contributor]);
+            $repliesCount = $participantAlreadyHasAnAccount ? $this->replyRepository->count(criteria: [...$params, 'author' => $user]) : $this->replyRepository->count(criteria: [...$params, 'participant' => $contributor]);
 
             if (0 === $repliesCount) {
                 return true;
             }
 
-            if ($this->em->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-                $this->em->getFilters()->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+            if ($this->em->getFilters()->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)) {
+                $this->em->getFilters()->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
             }
 
             // delete missing requirements replies for this questionnaire
-            $repliesToDelete = $this->replyRepository->findRepliesByParticipantTokenAndQuestionnaire($contributor->getToken(), $questionnaire);
+            $repliesToDelete = $this->replyRepository->findRepliesByParticipantTokenAndQuestionnaire(participantToken: $contributor->getToken(), questionnaire: $questionnaire);
             foreach ($repliesToDelete as $reply) {
                 $this->em->remove($reply);
             }
@@ -181,7 +181,7 @@ class ContributionValidator
         $stepKey = $step instanceof SelectionStep ? 'selectionStep' : 'collectStep';
 
         if ($contributor instanceof User) {
-            $votesCount = $repository->count([
+            $votesCount = $repository->count(criteria: [
                 $stepKey => $step,
                 'completionStatus' => ContributionCompletionStatus::COMPLETED,
                 'user' => $contributor,
@@ -190,10 +190,10 @@ class ContributionValidator
             if ($votesLimit > $votesCount) {
                 return true;
             }
-            if ($this->em->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-                $this->em->getFilters()->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+            if ($this->em->getFilters()->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)) {
+                $this->em->getFilters()->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
             }
-            $votesToDelete = $repository->findBy([
+            $votesToDelete = $repository->findBy(criteria: [
                 $stepKey => $step,
                 'completionStatus' => ContributionCompletionStatus::MISSING_REQUIREMENTS,
                 'user' => $contributor,
@@ -209,23 +209,23 @@ class ContributionValidator
         }
         if ($contributor instanceof Participant) {
             $email = $contributor->getEmail();
-            $user = $this->userRepository->findOneBy(['email' => $email, 'confirmationToken' => null]);
+            $user = $this->userRepository->findOneBy(criteria: ['email' => $email, 'confirmationToken' => null]);
             $participantAlreadyHasAnAccount = $user && $user->getEmail() === $email;
 
             $params = [$stepKey => $step, 'completionStatus' => ContributionCompletionStatus::COMPLETED, 'user' => $user];
 
-            $votesCount = $participantAlreadyHasAnAccount ? $repository->count($params) : $repository->countByConfirmedParticipantEmail($email, $step);
+            $votesCount = $participantAlreadyHasAnAccount ? $repository->count(criteria: $params) : $repository->countByConfirmedParticipantEmail(email: $email, step: $step);
 
             if ($votesLimit > $votesCount) {
                 return true;
             }
 
-            if ($this->em->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-                $this->em->getFilters()->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+            if ($this->em->getFilters()->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)) {
+                $this->em->getFilters()->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
             }
 
             // delete missing requirements votes for this step
-            $votesToDelete = $repository->findMissingRequirementsByParticipantTokenAndStep($contributor->getToken(), $step);
+            $votesToDelete = $repository->findMissingRequirementsByParticipantTokenAndStep(participantToken: $contributor->getToken(), step: $step);
 
             foreach ($votesToDelete as $vote) {
                 $this->em->remove($vote);

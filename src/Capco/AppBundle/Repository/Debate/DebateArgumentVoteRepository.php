@@ -23,9 +23,9 @@ class DebateArgumentVoteRepository extends EntityRepository
         DebateArgument $debateArgument,
         User $user
     ): ?DebateArgumentVote {
-        return $this->getByDebateArgumentQueryBuilder($debateArgument, false)
+        return $this->getByDebateArgumentQueryBuilder(debateArgument: $debateArgument, onlyPublished: false)
             ->andWhere('v.user = :user')
-            ->setParameter('user', $user)
+            ->setParameter(key: 'user', value: $user)
             ->getQuery()
             ->getOneOrNullResult()
         ;
@@ -37,19 +37,19 @@ class DebateArgumentVoteRepository extends EntityRepository
         int $offset,
         array $orderBy
     ): Paginator {
-        $qb = $this->getByDebateArgumentQueryBuilder($debateArgument)
-            ->addOrderBy('v.' . $orderBy['field'], $orderBy['direction'])
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+        $qb = $this->getByDebateArgumentQueryBuilder(debateArgument: $debateArgument)
+            ->addOrderBy(sort: 'v.' . $orderBy['field'], order: $orderBy['direction'])
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countByDebateArgument(DebateArgument $debateArgument): int
     {
-        return (int) $this->getByDebateArgumentQueryBuilder($debateArgument)
-            ->select('COUNT(v)')
+        return (int) $this->getByDebateArgumentQueryBuilder(debateArgument: $debateArgument)
+            ->select(select: 'COUNT(v)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -57,12 +57,12 @@ class DebateArgumentVoteRepository extends EntityRepository
 
     public function countByDebate(Debate $debate): int
     {
-        return (int) $this->createQueryBuilder('dav')
-            ->select('COUNT(dav.id)')
-            ->innerJoin('dav.debateArgument', 'da')
-            ->where('da.debate = :debate')
+        return (int) $this->createQueryBuilder(alias: 'dav')
+            ->select(select: 'COUNT(dav.id)')
+            ->innerJoin(join: 'dav.debateArgument', alias: 'da')
+            ->where(predicates: 'da.debate = :debate')
             ->andWhere('dav.published = true')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -72,9 +72,9 @@ class DebateArgumentVoteRepository extends EntityRepository
         DebateArgument $debateArgument,
         bool $onlyPublished = true
     ): QueryBuilder {
-        $qb = $this->createQueryBuilder('v')
+        $qb = $this->createQueryBuilder(alias: 'v')
             ->andWhere('v.debateArgument = :debateArgument')
-            ->setParameter('debateArgument', $debateArgument)
+            ->setParameter(key: 'debateArgument', value: $debateArgument)
         ;
 
         if ($onlyPublished) {

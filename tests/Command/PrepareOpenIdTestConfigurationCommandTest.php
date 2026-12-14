@@ -25,19 +25,19 @@ final class PrepareOpenIdTestConfigurationCommandTest extends TestCase
         $cache->expects(self::never())->method('deleteItem');
 
         $command = new PrepareOpenIdTestConfigurationCommand(
-            $this->createMock(EntityManagerInterface::class),
-            $this->createMock(Oauth2SSOConfigurationRepository::class),
-            $cache,
-            $this->createMock(OpenIDOptionsModifier::class),
-            $this->createMock(ContainerInterface::class),
-            $this->createMock(SessionWithJsonHandler::class),
-            'dev',
-            'dev',
+            entityManager: $this->createMock(EntityManagerInterface::class),
+            repository: $this->createMock(Oauth2SSOConfigurationRepository::class),
+            cache: $cache,
+            optionsModifier: $this->createMock(OpenIDOptionsModifier::class),
+            container: $this->createMock(ContainerInterface::class),
+            sessionHandler: $this->createMock(SessionWithJsonHandler::class),
+            redisPrefix: 'dev',
+            env: 'dev',
         );
 
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('This command can only be run in the test environment.');
 
-        (new CommandTester($command))->execute(['action' => 'clear']);
+        (new CommandTester(command: $command))->execute(input: ['action' => 'clear']);
     }
 }

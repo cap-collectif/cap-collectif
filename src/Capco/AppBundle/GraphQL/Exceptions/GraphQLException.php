@@ -13,17 +13,17 @@ class GraphQLException extends UserErrors
         $code = 0,
         ?\Exception $previous = null
     ) {
-        parent::__construct($errors, $message, $code, $previous);
+        parent::__construct(errors: $errors, message: $message, code: $code, previous: $previous);
     }
 
     public static function fromString($message)
     {
-        return new self([$message]);
+        return new self(errors: [$message]);
     }
 
     public static function fromFormErrors(FormInterface $form)
     {
-        return new self(self::getPlainErrors($form));
+        return new self(errors: self::getPlainErrors(form: $form));
     }
 
     public static function getPlainErrors($form)
@@ -36,7 +36,7 @@ class GraphQLException extends UserErrors
 
         foreach ($form->all() as $child) {
             if ($child->isSubmitted() && !$child->isValid()) {
-                $errors = array_merge($errors, static::getPlainErrors($child));
+                $errors = array_merge($errors, static::getPlainErrors(form: $child));
             }
         }
 

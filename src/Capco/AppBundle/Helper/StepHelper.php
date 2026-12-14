@@ -12,10 +12,10 @@ class StepHelper
             $now = new \DateTime();
         }
 
-        if ($step->isOpen($now)) {
+        if ($step->isOpen(now: $now)) {
             return 'open';
         }
-        if ($step->isFuture($now)) {
+        if ($step->isFuture(now: $now)) {
             return 'future';
         }
 

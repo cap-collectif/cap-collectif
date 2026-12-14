@@ -12,7 +12,7 @@ class ProposalFormCreateType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('title', TextType::class, [
+        $builder->add(child: 'title', type: TextType::class, options: [
             'required' => true,
             'purify_html' => true,
             'purify_html_profile' => 'admin',
@@ -21,7 +21,7 @@ class ProposalFormCreateType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => ProposalForm::class,
         ]);

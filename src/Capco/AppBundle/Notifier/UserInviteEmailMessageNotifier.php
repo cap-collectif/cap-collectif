@@ -38,7 +38,7 @@ final class UserInviteEmailMessageNotifier extends BaseNotifier
         private readonly LastMailerDeliveryDetails $deliveryDetails,
         private readonly Publisher $publisher,
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function onStatusCheckInvitation(
@@ -50,27 +50,27 @@ final class UserInviteEmailMessageNotifier extends BaseNotifier
             MailjetApiTransport::class === $providerClass
             && ($inviteMailjetId = $emailMessage->getMailerId())
         ) {
-            $response = $this->mailjetClient->get('message/' . $inviteMailjetId);
-            $responseBody = json_decode($response->getBody()->getContents(), true, 512, \JSON_THROW_ON_ERROR);
+            $response = $this->mailjetClient->get(endPoint: 'message/' . $inviteMailjetId);
+            $responseBody = json_decode(json: $response->getBody()->getContents(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
             $messageStatus = $responseBody['Data'][0]['Status'];
             if (MailjetClient::STATUS_QUEUED === $messageStatus) {
-                throw new UserInviteMessageQueuedException(UserInviteMessageQueuedException::MESSAGE_DEFAULT_QUEUED);
+                throw new UserInviteMessageQueuedException(message: UserInviteMessageQueuedException::MESSAGE_DEFAULT_QUEUED);
             }
 
             $inviteStatus = \in_array(
-                $messageStatus,
-                [
+                needle: $messageStatus,
+                haystack: [
                     MailjetClient::STATUS_SENT,
                     MailjetClient::STATUS_OPENED,
                     MailjetClient::STATUS_CLICKED,
                 ],
-                true
+                strict: true
             )
                 ? UserInviteEmailMessage::SENT
                 : UserInviteEmailMessage::SEND_FAILURE;
-            $emailMessage->setInternalStatus($inviteStatus);
+            $emailMessage->setInternalStatus(internalStatus: $inviteStatus);
             $this->logger->info(
-                '[USER-INVITE] invitation with id '
+                message: '[USER-INVITE] invitation with id '
                     . $emailMessage->getId()
                     . ' got status : '
                     . $inviteStatus
@@ -81,19 +81,19 @@ final class UserInviteEmailMessageNotifier extends BaseNotifier
             MandrillApiTransport::class === $providerClass
             && ($inviteMandrillId = $emailMessage->getMailerId())
         ) {
-            $response = $this->mandrillClient->post('messages/info', ['id' => $inviteMandrillId]);
-            $messageStatus = json_decode($response->getBody()->getContents(), true)['state'];
+            $response = $this->mandrillClient->post(endPoint: 'messages/info', data: ['id' => $inviteMandrillId]);
+            $messageStatus = json_decode(json: $response->getBody()->getContents(), associative: true)['state'];
             if (MandrillClient::STATUS_QUEUED === $messageStatus) {
-                throw new UserInviteMessageQueuedException(UserInviteMessageQueuedException::MESSAGE_DEFAULT_QUEUED);
+                throw new UserInviteMessageQueuedException(message: UserInviteMessageQueuedException::MESSAGE_DEFAULT_QUEUED);
             }
 
             $inviteStatus
                 = MandrillClient::STATUS_SENT === $messageStatus
                     ? UserInviteEmailMessage::SENT
                     : UserInviteEmailMessage::SEND_FAILURE;
-            $emailMessage->setInternalStatus($inviteStatus);
+            $emailMessage->setInternalStatus(internalStatus: $inviteStatus);
             $this->logger->info(
-                '[USER-INVITE] invitation with id '
+                message: '[USER-INVITE] invitation with id '
                     . $emailMessage->getId()
                     . ' got status : '
                     . $inviteStatus
@@ -109,63 +109,63 @@ final class UserInviteEmailMessageNotifier extends BaseNotifier
     {
         $invite = $emailMessage->getInvitation();
         $recipient = (new User())
-            ->setLocale($this->siteParams->getDefaultLocale())
-            ->setEmail($invite->getEmail())
+            ->setLocale(locale: $this->siteParams->getDefaultLocale())
+            ->setEmail(email: $invite->getEmail())
         ;
 
         $delivered = $this->mailer->createAndSendMessage(
-            UserInviteNewInvitation::class,
-            $invite,
-            [
-                'organizationName' => $this->siteParams->getValue('global.site.organization_name'),
+            type: UserInviteNewInvitation::class,
+            element: $invite,
+            params: [
+                'organizationName' => $this->siteParams->getValue(key: 'global.site.organization_name'),
                 'invitationMessage' => $invite->getMessage(),
                 'invitationUrl' => $this->router->generate(
-                    'capco_app_user_invitation',
-                    ['token' => $invite->getToken()],
-                    UrlGeneratorInterface::ABSOLUTE_URL
+                    name: 'capco_app_user_invitation',
+                    parameters: ['token' => $invite->getToken()],
+                    referenceType: UrlGeneratorInterface::ABSOLUTE_URL
                 ),
             ],
-            $recipient
+            recipient: $recipient
         );
 
-        return $this->deliver($emailMessage, $delivered);
+        return $this->deliver(emailMessage: $emailMessage, delivered: $delivered);
     }
 
     public function onNewInvitationByOrganization(UserInviteEmailMessage $emailMessage): bool
     {
         $invite = $emailMessage->getInvitation();
         $recipient = (new User())
-            ->setLocale($this->siteParams->getDefaultLocale())
-            ->setEmail($invite->getEmail())
+            ->setLocale(locale: $this->siteParams->getDefaultLocale())
+            ->setEmail(email: $invite->getEmail())
         ;
         $delivered = $this->mailer->createAndSendMessage(
-            UserInviteNewInvitationByOrganization::class,
-            $invite,
-            [
-                'platformName' => $this->siteParams->getValue('global.site.organization_name'),
+            type: UserInviteNewInvitationByOrganization::class,
+            element: $invite,
+            params: [
+                'platformName' => $this->siteParams->getValue(key: 'global.site.organization_name'),
                 'organizationName' => $invite->getOrganization()->getTitle(),
                 'invitationUrl' => $this->router->generate(
-                    'capco_app_user_invitation',
-                    ['token' => $invite->getToken()],
-                    UrlGeneratorInterface::ABSOLUTE_URL
+                    name: 'capco_app_user_invitation',
+                    parameters: ['token' => $invite->getToken()],
+                    referenceType: UrlGeneratorInterface::ABSOLUTE_URL
                 ),
             ],
-            $recipient
+            recipient: $recipient
         );
 
-        return $this->deliver($emailMessage, $delivered);
+        return $this->deliver(emailMessage: $emailMessage, delivered: $delivered);
     }
 
     public function deliver(UserInviteEmailMessage $emailMessage, bool $delivered): bool
     {
         $mailerType = $this->deliveryDetails->getMailerType();
         $messageId = $this->deliveryDetails->getMessageId();
-        $tracksProviderStatus = $messageId && \in_array($mailerType, [MailerType::MAILJET, MailerType::MANDRILL], true);
-        $emailMessage->setMailerType($mailerType);
+        $tracksProviderStatus = $messageId && \in_array(needle: $mailerType, haystack: [MailerType::MAILJET, MailerType::MANDRILL], strict: true);
+        $emailMessage->setMailerType(mailerType: $mailerType);
         if ($tracksProviderStatus) {
-            $emailMessage->setMailerId($messageId);
+            $emailMessage->setMailerId(mailerId: $messageId);
         } else {
-            $emailMessage->setInternalStatus(UserInviteEmailMessage::SENT);
+            $emailMessage->setInternalStatus(internalStatus: UserInviteEmailMessage::SENT);
         }
 
         $this->entityManager->flush();
@@ -175,11 +175,11 @@ final class UserInviteEmailMessageNotifier extends BaseNotifier
                 ? MailjetApiTransport::class
                 : MandrillApiTransport::class;
             $this->publisher->publish(
-                CapcoAppBundleMessagesTypes::USER_INVITE_CHECK,
-                new Message(json_encode([
+                messageType: CapcoAppBundleMessagesTypes::USER_INVITE_CHECK,
+                message: new Message(body: json_encode(value: [
                     'id' => $emailMessage->getId(),
                     'provider' => $providerClass,
-                ], \JSON_THROW_ON_ERROR))
+                ], flags: \JSON_THROW_ON_ERROR))
             );
         }
 

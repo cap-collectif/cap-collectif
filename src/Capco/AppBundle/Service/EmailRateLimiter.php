@@ -25,15 +25,15 @@ class EmailRateLimiter
         }
 
         /** * @var CacheItem $cacheItem */
-        $cacheItem = $this->redis->getItem($cacheKey);
+        $cacheItem = $this->redis->getItem(key: $cacheKey);
 
         if ($cacheItem->isHit()) {
-            $this->logger->warning('Email already sent less than a minute ago.');
+            $this->logger->warning(message: 'Email already sent less than a minute ago.');
 
             throw new RecentlySentException();
         }
 
-        $cacheItem->expiresAfter($expiresAfterInSeconds);
-        $this->redis->save($cacheItem);
+        $cacheItem->expiresAfter(time: $expiresAfterInSeconds);
+        $this->redis->save(item: $cacheItem);
     }
 }

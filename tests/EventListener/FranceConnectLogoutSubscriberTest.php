@@ -34,25 +34,25 @@ class FranceConnectLogoutSubscriberTest extends TestCase
         $this->toggleManager = $this->createMock(Manager::class);
 
         $this->subscriber = new FranceConnectLogoutSubscriber(
-            $this->logoutHandler,
-            $this->toggleManager
+            franceConnectLogoutHandler: $this->logoutHandler,
+            toggleManager: $this->toggleManager
         );
     }
 
     public function testItRedirectsToFranceConnectLogoutWhenImmediateLogoutIsRequired(): void
     {
-        $request = Request::create('https://capco.dev/profile/edit-profile#account');
-        $request->setSession(new Session(new MockArraySessionStorage()));
-        $request->getSession()->set(FranceConnectLogoutHandler::SESSION_LOGOUT_REQUIRED_KEY, true);
-        $request->getSession()->set(FranceConnectLogoutHandler::SESSION_IMMEDIATE_LOGOUT_REQUIRED_KEY, true);
-        $request->getSession()->set(FranceConnectLogoutHandler::SESSION_ID_TOKEN_KEY, 'id-token');
+        $request = Request::create(uri: 'https://capco.dev/profile/edit-profile#account');
+        $request->setSession(session: new Session(storage: new MockArraySessionStorage()));
+        $request->getSession()->set(name: FranceConnectLogoutHandler::SESSION_LOGOUT_REQUIRED_KEY, value: true);
+        $request->getSession()->set(name: FranceConnectLogoutHandler::SESSION_IMMEDIATE_LOGOUT_REQUIRED_KEY, value: true);
+        $request->getSession()->set(name: FranceConnectLogoutHandler::SESSION_ID_TOKEN_KEY, value: 'id-token');
         $request->getSession()->set(
-            FranceConnectLogoutHandler::SESSION_POST_LOGOUT_REDIRECT_URL_KEY,
-            'https://capco.dev/profile/edit-profile#account'
+            name: FranceConnectLogoutHandler::SESSION_POST_LOGOUT_REDIRECT_URL_KEY,
+            value: 'https://capco.dev/profile/edit-profile#account'
         );
 
         $kernel = $this->createMock(HttpKernelInterface::class);
-        $event = new RequestEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST);
+        $event = new RequestEvent(kernel: $kernel, request: $request, requestType: HttpKernelInterface::MAIN_REQUEST);
 
         $this->toggleManager
             ->expects($this->once())
@@ -67,13 +67,13 @@ class FranceConnectLogoutSubscriberTest extends TestCase
             ->willReturn('https://franceconnect.example/logout')
         ;
 
-        $this->subscriber->onKernelRequest($event);
+        $this->subscriber->onKernelRequest(event: $event);
 
         $this->assertNotNull($event->getResponse());
-        $this->assertSame('https://franceconnect.example/logout', $event->getResponse()->headers->get('Location'));
-        $this->assertFalse($request->getSession()->has(FranceConnectLogoutHandler::SESSION_LOGOUT_REQUIRED_KEY));
-        $this->assertFalse($request->getSession()->has(FranceConnectLogoutHandler::SESSION_IMMEDIATE_LOGOUT_REQUIRED_KEY));
-        $this->assertFalse($request->getSession()->has(FranceConnectLogoutHandler::SESSION_ID_TOKEN_KEY));
-        $this->assertFalse($request->getSession()->has(FranceConnectLogoutHandler::SESSION_POST_LOGOUT_REDIRECT_URL_KEY));
+        $this->assertSame('https://franceconnect.example/logout', $event->getResponse()->headers->get(key: 'Location'));
+        $this->assertFalse($request->getSession()->has(name: FranceConnectLogoutHandler::SESSION_LOGOUT_REQUIRED_KEY));
+        $this->assertFalse($request->getSession()->has(name: FranceConnectLogoutHandler::SESSION_IMMEDIATE_LOGOUT_REQUIRED_KEY));
+        $this->assertFalse($request->getSession()->has(name: FranceConnectLogoutHandler::SESSION_ID_TOKEN_KEY));
+        $this->assertFalse($request->getSession()->has(name: FranceConnectLogoutHandler::SESSION_POST_LOGOUT_REDIRECT_URL_KEY));
     }
 }

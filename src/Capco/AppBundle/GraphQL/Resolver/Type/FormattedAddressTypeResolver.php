@@ -10,7 +10,7 @@ class FormattedAddressTypeResolver implements QueryInterface
     public function __invoke(Proposal $proposal): ?string
     {
         return $proposal->getAddress()
-            ? \GuzzleHttp\json_decode($proposal->getAddress(), true)[0]['formatted_address']
+            ? \GuzzleHttp\json_decode(json: $proposal->getAddress(), assoc: true)[0]['formatted_address']
             : null;
     }
 }

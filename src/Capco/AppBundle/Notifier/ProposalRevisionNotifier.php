@@ -33,15 +33,15 @@ class ProposalRevisionNotifier extends BaseNotifier
         private readonly ProposalRevisionRepository $proposalRevisionRepository,
         private readonly SiteColorRepository $siteColorRepository
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
         $this->defaultLocale = $localeResolver->getDefaultLocaleCodeForRequest();
     }
 
     public function onCreate(ProposalRevision $revision, Proposal $proposal)
     {
         $otherRevisions = $this->proposalRevisionRepository->getRevisionsInPendingNotExpired(
-            $proposal,
-            $revision
+            proposal: $proposal,
+            revision: $revision
         );
         $btnColor = $this->siteColorRepository
             ->findOneByKeyname('color.btn.primary.bg')
@@ -49,23 +49,23 @@ class ProposalRevisionNotifier extends BaseNotifier
         ;
         $contributor = $proposal->getContributor();
         if (null === $contributor) {
-            throw new \RuntimeException('Proposal author must not be null to send proposal revision creation email.');
+            throw new \RuntimeException(message: 'Proposal author must not be null to send proposal revision creation email.');
         }
 
         $btnTextColor = $this->siteColorRepository->findOneByKeyname('color.btn.text')->getValue();
         $this->mailer->createAndSendMessage(
-            ProposalRevisionMessage::class,
-            $revision,
-            [
+            type: ProposalRevisionMessage::class,
+            element: $revision,
+            params: [
                 'revisions' => $otherRevisions,
                 'btnColor' => $btnColor,
                 'btnTextColor' => $btnTextColor,
                 'local' => $this->defaultLocale,
-                'proposalURL' => $this->getProposalUrl($proposal, $contributor),
+                'proposalURL' => $this->getProposalUrl(proposal: $proposal, contributor: $contributor),
             ],
-            $contributor,
-            $contributor->getEmail(),
-            $revision->getAuthor()?->getEmail()
+            recipient: $contributor,
+            recipientEmail: $contributor->getEmail(),
+            replyTo: $revision->getAuthor()?->getEmail()
         );
     }
 
@@ -77,39 +77,43 @@ class ProposalRevisionNotifier extends BaseNotifier
         ;
         $btnTextColor = $this->siteColorRepository->findOneByKeyname('color.btn.text')->getValue();
         $usersToSendNotification = $this->userRepository->getAssignedUsersOnProposal(
-            $proposal,
-            $revisedAt
+            proposal: $proposal,
+            revisedAt: $revisedAt
         );
-        $ids = array_map(fn ($user) => $user['assignedUser'], $usersToSendNotification);
+        $ids = [];
+
+        foreach ($usersToSendNotification as $key => $user2) {
+            $ids[$key] = $user2['assignedUser'];
+        }
         $usersToSendNotification = $this->userRepository->findById($ids);
 
         foreach ($usersToSendNotification as $user) {
             $this->mailer->createAndSendMessage(
-                ProposalRevisionRevisedMessage::class,
-                $proposal,
-                [
+                type: ProposalRevisionRevisedMessage::class,
+                element: $proposal,
+                params: [
                     'revisions' => $revisions,
                     'btnColor' => $btnColor,
                     'btnTextColor' => $btnTextColor,
                     'proposalURL' => $this->proposalUrlResolver->__invoke(
-                        $proposal,
-                        $this->requestStack
+                        proposal: $proposal,
+                        requestStack: $this->requestStack
                     ),
                 ],
-                $user
+                recipient: $user
             );
         }
     }
 
     private function getProposalUrl(Proposal $proposal, ContributorInterface $contributor): string
     {
-        $proposalUrl = $this->proposalUrlResolver->__invoke($proposal, $this->requestStack);
+        $proposalUrl = $this->proposalUrlResolver->__invoke(proposal: $proposal, requestStack: $this->requestStack);
 
         if ($contributor instanceof User) {
             return $proposalUrl;
         }
 
-        $separator = str_contains($proposalUrl, '?') ? '&' : '?';
+        $separator = str_contains(haystack: $proposalUrl, needle: '?') ? '&' : '?';
 
         return sprintf('%s%stoken=%s', $proposalUrl, $separator, $proposal->getEmailToken());
     }

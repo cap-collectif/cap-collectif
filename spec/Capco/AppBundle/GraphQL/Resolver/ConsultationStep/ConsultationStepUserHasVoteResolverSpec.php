@@ -43,8 +43,8 @@ class ConsultationStepUserHasVoteResolverSpec extends ObjectBehavior
         ConsultationStep $step,
         Arg $args
     ) {
-        $args->offsetGet('login')->willReturn('not-found@gmail.com');
-        $userRepo->findOneByEmail('not-found@gmail.com')->willReturn(null);
+        $args->offsetGet(offset: 'login')->willReturn('not-found@gmail.com');
+        $userRepo->findOneByEmail(email: 'not-found@gmail.com')->willReturn(null);
         $this->__invoke($step, $args)->shouldReturn(false);
     }
 }

@@ -31,37 +31,37 @@ class ApiRegistrationFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         // disable password repeated
-        $builder->remove('plainPassword')->add('plainPassword', PasswordType::class, [
+        $builder->remove(name: 'plainPassword')->add(child: 'plainPassword', type: PasswordType::class, options: [
             'constraints' => [new PasswordComplexity(), new NotBlank()],
         ]);
         $builder
-            ->add('username', PurifiedTextType::class, [
+            ->add(child: 'username', type: PurifiedTextType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'strip_tags' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('email', EmailType::class, ['required' => true])
-            ->add('roles', CollectionType::class, ['entry_type' => TextType::class])
+            ->add(child: 'email', type: EmailType::class, options: ['required' => true])
+            ->add(child: 'roles', type: CollectionType::class, options: ['entry_type' => TextType::class])
         ;
 
-        $builder->add('captcha', CaptchaType::class, ['validation_groups' => ['registration']]);
+        $builder->add(child: 'captcha', type: CaptchaType::class, options: ['validation_groups' => ['registration']]);
 
-        if ($this->toggleManager->isActive('user_type')) {
-            $builder->add('userType', RelayNodeType::class, [
+        if ($this->toggleManager->isActive(name: 'user_type')) {
+            $builder->add(child: 'userType', type: RelayNodeType::class, options: [
                 'required' => false,
                 'class' => UserType::class,
             ]);
         }
 
-        if ($this->toggleManager->isActive('zipcode_at_register')) {
-            $builder->add('zipcode', null, ['required' => false]);
+        if ($this->toggleManager->isActive(name: 'zipcode_at_register')) {
+            $builder->add(child: 'zipcode', type: null, options: ['required' => false]);
         }
 
         $builder
-            ->add('consentInternalCommunication', CheckboxType::class, ['required' => false])
-            ->add('consentExternalCommunication', CheckboxType::class, ['required' => false])
-            ->add('responses', PolyCollectionType::class, [
+            ->add(child: 'consentInternalCommunication', type: CheckboxType::class, options: ['required' => false])
+            ->add(child: 'consentExternalCommunication', type: CheckboxType::class, options: ['required' => false])
+            ->add(child: 'responses', type: PolyCollectionType::class, options: [
                 'allow_add' => true,
                 'allow_delete' => false,
                 'by_reference' => false,
@@ -74,7 +74,7 @@ class ApiRegistrationFormType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'constraints' => new Valid(),
             'validation_groups' => ['registration'],

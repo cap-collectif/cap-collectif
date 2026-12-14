@@ -13,15 +13,15 @@ class CapcoAnonReplyDecoder
      */
     public function decode(string $anonReplyBase64): array
     {
-        $questionnaireIds = json_decode(base64_decode($anonReplyBase64), true) ?? [];
+        $questionnaireIds = json_decode(json: base64_decode(string: $anonReplyBase64), associative: true) ?? [];
 
         $decodedCookie = [];
         foreach ($questionnaireIds as $questionnaireBase64Id => $replies) {
-            $questionnaireId = GlobalId::fromGlobalId($questionnaireBase64Id)['id'] ?? '';
+            $questionnaireId = GlobalId::fromGlobalId(globalId: $questionnaireBase64Id)['id'] ?? '';
             if (!$questionnaireId) {
                 continue;
             }
-            $decodedCookie[$questionnaireId] = $this->decodeReplies($replies);
+            $decodedCookie[$questionnaireId] = $this->decodeReplies(replies: $replies);
         }
 
         return $decodedCookie;
@@ -34,9 +34,15 @@ class CapcoAnonReplyDecoder
      */
     private function decodeReplies(array $replies): array
     {
-        return array_map(fn ($reply) => [
-            'token' => $reply['token'],
-            'replyId' => GlobalId::fromGlobalId($reply['replyId'])['id'],
-        ], $replies);
+        $mappedReplies = [];
+
+        foreach ($replies as $key => $reply) {
+            $mappedReplies[$key] = [
+                'token' => $reply['token'],
+                'replyId' => GlobalId::fromGlobalId(globalId: $reply['replyId'])['id'],
+            ];
+        }
+
+        return $mappedReplies;
     }
 }

@@ -9,7 +9,7 @@ class HasFeatureFlag extends ExpressionFunction
 {
     public function __construct()
     {
-        parent::__construct('hasFeatureFlag', fn (string $name) => sprintf(
+        parent::__construct(name: 'hasFeatureFlag', compiler: fn (string $name) => sprintf(
             '$services->get(\'container\')->get(\'%s\')->isActive(%s)',
             Manager::class,
             $name

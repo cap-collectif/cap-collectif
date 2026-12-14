@@ -15,9 +15,9 @@ class MemberSettingsImageQueryResolver implements QueryInterface
      */
     public function __invoke(): array
     {
-        return array_values(array_filter(
-            $this->repository->findBy(['category' => 'pages.members'], ['position' => 'ASC']),
-            static fn (object $image): bool => $image instanceof SiteImage
+        return array_values(array: array_filter(
+            array: $this->repository->findBy(criteria: ['category' => 'pages.members'], orderBy: ['position' => 'ASC']),
+            callback: static fn (object $image): bool => $image instanceof SiteImage
         ));
     }
 }

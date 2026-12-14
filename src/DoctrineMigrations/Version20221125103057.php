@@ -16,11 +16,11 @@ final class Version20221125103057 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE section ADD zoom_map INT DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE section ADD zoom_map INT DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE section DROP zoom_map');
+        $this->addSql(sql: 'ALTER TABLE section DROP zoom_map');
     }
 }

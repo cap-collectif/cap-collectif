@@ -63,7 +63,7 @@ class AnalysisConfigurationProcess implements EntityInterface
 
     public function addDecision(ProposalDecision $decision): self
     {
-        if (!$this->decisions->contains($decision)) {
+        if (!$this->decisions->contains(element: $decision)) {
             $this->decisions[] = $decision;
         }
 

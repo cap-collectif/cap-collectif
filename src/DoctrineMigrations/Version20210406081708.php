@@ -21,12 +21,12 @@ final class Version20210406081708 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE section ADD display_mode VARCHAR(255) DEFAULT \'MOST_RECENT\' NOT NULL'
+            sql: 'ALTER TABLE section ADD display_mode VARCHAR(255) DEFAULT \'MOST_RECENT\' NOT NULL'
         );
     }
 
@@ -34,10 +34,10 @@ final class Version20210406081708 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE section DROP display_mode');
+        $this->addSql(sql: 'ALTER TABLE section DROP display_mode');
     }
 }

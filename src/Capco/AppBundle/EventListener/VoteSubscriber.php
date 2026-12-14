@@ -51,11 +51,11 @@ class VoteSubscriber implements EventSubscriberInterface
         $action = $event->getAction();
         $entity = $vote->getRelated();
 
-        if ('remove' === $action && method_exists($entity, 'decrementVotesCount')) {
+        if ('remove' === $action && method_exists(object_or_class: $entity, method: 'decrementVotesCount')) {
             $entity->decrementVotesCount();
         }
 
-        if ('add' === $action && method_exists($entity, 'incrementVotesCount')) {
+        if ('add' === $action && method_exists(object_or_class: $entity, method: 'incrementVotesCount')) {
             $entity->incrementVotesCount();
         }
     }

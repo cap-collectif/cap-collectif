@@ -14,6 +14,6 @@ class IsEmailAlreadyTakenResolver implements QueryInterface
 
     public function __invoke(Argument $args): bool
     {
-        return null !== $this->repository->findOneByEmail($args->offsetGet('email'));
+        return null !== $this->repository->findOneByEmail(email: $args->offsetGet(offset: 'email'));
     }
 }

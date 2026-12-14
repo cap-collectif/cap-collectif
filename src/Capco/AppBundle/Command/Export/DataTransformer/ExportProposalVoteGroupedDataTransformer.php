@@ -23,19 +23,22 @@ class ExportProposalVoteGroupedDataTransformer
      */
     public function transformProposal(array $proposal): array
     {
-        $proposalHeadersToKeep = array_flip(array_map(
-            fn ($header) => $this->translator->trans($header),
-            [
-                ExportHeaders::EXPORT_PROPOSAL_REFERENCE,
-                ExportHeaders::EXPORT_PROPOSAL_TITLE,
-                ExportHeaders::EXPORT_PROPOSAL_LINK,
-            ]
-        ));
+        $mappedValues = [];
+
+        foreach ([
+            ExportHeaders::EXPORT_PROPOSAL_REFERENCE,
+            ExportHeaders::EXPORT_PROPOSAL_TITLE,
+            ExportHeaders::EXPORT_PROPOSAL_LINK,
+        ] as $key => $header) {
+            $mappedValues[$key] = $this->translator->trans(id: $header);
+        }
+
+        $proposalHeadersToKeep = array_flip(array: $mappedValues);
 
         $proposal = array_intersect_key($proposal, $proposalHeadersToKeep);
-        $proposalReferenceKey = $this->translator->trans(ExportHeaders::EXPORT_PROPOSAL_REFERENCE);
-        if (\array_key_exists($proposalReferenceKey, $proposal)) {
-            $proposal[$proposalReferenceKey] = $this->quoteReferenceValue($proposal[$proposalReferenceKey]);
+        $proposalReferenceKey = $this->translator->trans(id: ExportHeaders::EXPORT_PROPOSAL_REFERENCE);
+        if (\array_key_exists(key: $proposalReferenceKey, array: $proposal)) {
+            $proposal[$proposalReferenceKey] = $this->quoteReferenceValue(value: $proposal[$proposalReferenceKey]);
         }
 
         return $proposal;
@@ -56,7 +59,7 @@ class ExportProposalVoteGroupedDataTransformer
             $translatedKeys['author_id'] => $authorId,
             $translatedKeys['author_username'] => $vote['author_username'],
             $translatedKeys['author_email'] => $vote['author_email'],
-            $translatedKeys['author_consent'] => $this->csvDataFormatter->getReadableBoolean($vote['author_consent_internal_communication']),
+            $translatedKeys['author_consent'] => $this->csvDataFormatter->getReadableBoolean(value: $vote['author_consent_internal_communication']),
             $translatedKeys['author_phone'] => $vote['author_phone'],
             $translatedKeys['user_type_name'] => $vote['user_type_name'],
             $translatedKeys['author_firstname'] => $vote['author_firstname'],
@@ -67,10 +70,10 @@ class ExportProposalVoteGroupedDataTransformer
             $translatedKeys['author_postal_address'] => $vote['author_postal_address'],
             $translatedKeys['author_zip_code'] => $vote['author_zip_code'],
             $translatedKeys['author_city'] => $vote['author_city'],
-            $translatedKeys['author_profile_url'] => $this->userUrlResolver->getBySlug($vote['author_slug']),
+            $translatedKeys['author_profile_url'] => $this->userUrlResolver->getBySlug(slug: $vote['author_slug']),
             $translatedKeys['author_identification_code'] => $vote['author_identification_code'],
             $translatedKeys['author_total_proposals'] => $userStats['proposals'][$authorId] ?? 0,
-            $translatedKeys['voted_proposal_references'] => $this->quoteReferenceValue($userStats['votedProposalReferences'][$authorId] ?? ''),
+            $translatedKeys['voted_proposal_references'] => $this->quoteReferenceValue(value: $userStats['votedProposalReferences'][$authorId] ?? ''),
             $translatedKeys['contribution_type'] => $contributionTypeTranslated,
         ];
 
@@ -92,34 +95,34 @@ class ExportProposalVoteGroupedDataTransformer
     public function getTranslatedKeys(ProposalStepInterface $step): array
     {
         $keys = [
-            'author_id' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_USER_ID),
-            'author_username' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_USERNAME),
-            'author_email' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_USER_EMAIL),
-            'author_consent' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_CONSENT_INTERNAL_COMMUNICATION),
-            'author_phone' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_PHONE),
-            'user_type_name' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_TYPE),
-            'author_firstname' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_FIRSTNAME),
-            'author_lastname' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_LASTNAME),
-            'author_usage_firstname' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_USAGE_FIRSTNAME),
-            'author_usage_lastname' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_USAGE_LASTNAME),
-            'author_date_of_birth' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_DATE_OF_BIRTH),
-            'author_postal_address' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_POSTAL_ADDRESS),
-            'author_zip_code' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_ZIP_CODE),
-            'author_city' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_CITY),
-            'author_profile_url' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_PROFILE_URL),
-            'author_identification_code' => $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_IDENTIFICATION_CODE),
-            'author_total_proposals' => $this->translator->trans(ExportHeaders::EXPORT_USER_TOTAL_PROPOSALS),
-            'voted_proposal_references' => $this->translator->trans(ExportHeaders::EXPORT_USER_VOTES_PROPOSAL_IDS),
-            'contribution_type' => $this->translator->trans(ExportHeaders::EXPORT_CONTRIBUTION_TYPE),
+            'author_id' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_USER_ID),
+            'author_username' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_USERNAME),
+            'author_email' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_USER_EMAIL),
+            'author_consent' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_CONSENT_INTERNAL_COMMUNICATION),
+            'author_phone' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_PHONE),
+            'user_type_name' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_TYPE),
+            'author_firstname' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_FIRSTNAME),
+            'author_lastname' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_LASTNAME),
+            'author_usage_firstname' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_USAGE_FIRSTNAME),
+            'author_usage_lastname' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_USAGE_LASTNAME),
+            'author_date_of_birth' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_DATE_OF_BIRTH),
+            'author_postal_address' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_POSTAL_ADDRESS),
+            'author_zip_code' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_ZIP_CODE),
+            'author_city' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_CITY),
+            'author_profile_url' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_PROFILE_URL),
+            'author_identification_code' => $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_IDENTIFICATION_CODE),
+            'author_total_proposals' => $this->translator->trans(id: ExportHeaders::EXPORT_USER_TOTAL_PROPOSALS),
+            'voted_proposal_references' => $this->translator->trans(id: ExportHeaders::EXPORT_USER_VOTES_PROPOSAL_IDS),
+            'contribution_type' => $this->translator->trans(id: ExportHeaders::EXPORT_CONTRIBUTION_TYPE),
         ];
 
         if ($step->isVotable()) {
-            $keys['author_total_votes'] = $this->translator->trans(ExportHeaders::EXPORT_USER_TOTAL_VOTES);
-            $keys['vote_id'] = $this->translator->trans(ExportHeaders::EXPORT_PROPOSAL_VOTES_ID);
-            $keys['ranking'] = $this->translator->trans(ExportHeaders::EXPORT_PROPOSAL_VOTES_RANKING);
-            $keys['created_at'] = $this->translator->trans(ExportHeaders::EXPORT_PROPOSAL_VOTES_CREATED_AT);
-            $keys['publishedAt'] = $this->translator->trans(ExportHeaders::EXPORT_PROPOSAL_VOTES_PUBLISHED_AT);
-            $keys['published'] = $this->translator->trans(ExportHeaders::EXPORT_PROPOSAL_VOTES_PUBLISHED);
+            $keys['author_total_votes'] = $this->translator->trans(id: ExportHeaders::EXPORT_USER_TOTAL_VOTES);
+            $keys['vote_id'] = $this->translator->trans(id: ExportHeaders::EXPORT_PROPOSAL_VOTES_ID);
+            $keys['ranking'] = $this->translator->trans(id: ExportHeaders::EXPORT_PROPOSAL_VOTES_RANKING);
+            $keys['created_at'] = $this->translator->trans(id: ExportHeaders::EXPORT_PROPOSAL_VOTES_CREATED_AT);
+            $keys['publishedAt'] = $this->translator->trans(id: ExportHeaders::EXPORT_PROPOSAL_VOTES_PUBLISHED_AT);
+            $keys['published'] = $this->translator->trans(id: ExportHeaders::EXPORT_PROPOSAL_VOTES_PUBLISHED);
         }
 
         return $keys;

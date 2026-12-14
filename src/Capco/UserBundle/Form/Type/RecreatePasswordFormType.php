@@ -15,7 +15,7 @@ class RecreatePasswordFormType extends AbstractType
     {
         $constraints = [new NotBlank(), new PasswordComplexity()];
 
-        $builder->add('plainPassword', RepeatedType::class, [
+        $builder->add(child: 'plainPassword', type: RepeatedType::class, options: [
             'type' => PasswordType::class,
             'options' => [
                 'translation_domain' => 'CapcoAppBundle',

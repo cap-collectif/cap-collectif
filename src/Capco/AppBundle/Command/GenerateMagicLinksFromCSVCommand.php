@@ -49,34 +49,34 @@ class GenerateMagicLinksFromCSVCommand extends Command
 
     public function execute(InputInterface $input, OutputInterface $output)
     {
-        $this->style = new SymfonyStyle($input, $output);
+        $this->style = new SymfonyStyle(input: $input, output: $output);
         $this->style->newLine();
-        $this->style->title('Generate magic links from CSV file');
+        $this->style->title(message: 'Generate magic links from CSV file');
 
-        $filePath = $input->getArgument('filePath');
+        $filePath = $input->getArgument(name: 'filePath');
         $this->absoluteFilePath = $this->kernel->getProjectDir() . '/' . $filePath;
-        if (!file_exists($this->absoluteFilePath)) {
-            $this->style->error(sprintf('File not found: %s', $this->absoluteFilePath));
+        if (!file_exists(filename: $this->absoluteFilePath)) {
+            $this->style->error(message: sprintf('File not found: %s', $this->absoluteFilePath));
 
             exit;
         }
-        if (!str_ends_with((string) $filePath, '.csv')) {
-            $this->style->error('Only csv files are allowed');
+        if (!str_ends_with(haystack: (string) $filePath, needle: '.csv')) {
+            $this->style->error(message: 'Only csv files are allowed');
 
             exit;
         }
 
-        $file = $this->readFile($filePath);
+        $file = $this->readFile(filePath: $filePath);
         $this->style->definitionList(
-            ['File path' => $input->getArgument('filePath')],
-            ['Number of users to create' => $this->getNewUsersCount($file)]
+            ['File path' => $input->getArgument(name: 'filePath')],
+            ['Number of users to create' => $this->getNewUsersCount(file: $file)]
         );
 
         if ([] !== $this->newUsers) {
-            $confirm = $this->style->confirm('Do you wish to continue?');
-            $this->style->caution('This may take a while due to password encoding.');
+            $confirm = $this->style->confirm(question: 'Do you wish to continue?');
+            $this->style->caution(message: 'This may take a while due to password encoding.');
             if (!$confirm) {
-                $this->style->warning('Command aborted');
+                $this->style->warning(message: 'Command aborted');
 
                 return Command::FAILURE;
             }
@@ -84,32 +84,32 @@ class GenerateMagicLinksFromCSVCommand extends Command
             try {
                 $this->createNewUsers();
             } catch (\Throwable $th) {
-                $this->style->error($th->getMessage());
+                $this->style->error(message: $th->getMessage());
 
                 return Command::FAILURE;
             }
         } else {
-            $this->style->warning('No new users to create, skipping.');
+            $this->style->warning(message: 'No new users to create, skipping.');
         }
 
         $this->style->definitionList(
             ['Number of magic links to create' => $this->getNewMagicLinksCount()]
         );
 
-        $confirm = $this->style->confirm('Do you wish to continue?');
+        $confirm = $this->style->confirm(question: 'Do you wish to continue?');
         if (!$confirm) {
-            $this->style->warning('Command aborted');
+            $this->style->warning(message: 'Command aborted');
 
             return Command::FAILURE;
         }
 
         try {
             $newData = $this->createNewMagicLinks();
-            $baseFileName = basename($this->absoluteFilePath, '.csv');
-            $this->insertDataIntoFile($baseFileName, $newData);
+            $baseFileName = basename(path: $this->absoluteFilePath, suffix: '.csv');
+            $this->insertDataIntoFile(baseFileName: $baseFileName, newData: $newData);
         } catch (\Throwable $th) {
-            $this->style->error($th->getMessage());
-            $this->style->error($th->getTraceAsString());
+            $this->style->error(message: $th->getMessage());
+            $this->style->error(message: $th->getTraceAsString());
 
             return Command::FAILURE;
         }
@@ -120,20 +120,20 @@ class GenerateMagicLinksFromCSVCommand extends Command
     protected function configure()
     {
         $this
-            ->setName('capco:generate:magiclinks')
-            ->setDescription('Generate magic links from CSV file')
-            ->setHelp('This command allows you to generate magic links from CSV file')
-            ->addArgument('filePath', InputArgument::REQUIRED, 'Please provide the path of the file you want to use.')
+            ->setName(name: 'capco:generate:magiclinks')
+            ->setDescription(description: 'Generate magic links from CSV file')
+            ->setHelp(help: 'This command allows you to generate magic links from CSV file')
+            ->addArgument(name: 'filePath', mode: InputArgument::REQUIRED, description: 'Please provide the path of the file you want to use.')
         ;
     }
 
     private function readFile(string $filePath): \SplFileObject
     {
-        $file = new \SplFileObject($this->absoluteFilePath);
-        $file->setFlags(\SplFileObject::READ_CSV);
-        $file->setCsvControl(',');
+        $file = new \SplFileObject(filename: $this->absoluteFilePath);
+        $file->setFlags(flags: \SplFileObject::READ_CSV);
+        $file->setCsvControl(separator: ',');
 
-        $this->style->section('Reading file');
+        $this->style->section(message: 'Reading file');
 
         return $file;
     }
@@ -148,11 +148,11 @@ class GenerateMagicLinksFromCSVCommand extends Command
 
                 continue;
             }
-            if (empty(trim($row[0] ?? ''))) {
+            if (empty(trim(string: $row[0] ?? ''))) {
                 continue;
             }
 
-            if (null === $this->userProvider->findUser($row[0])) {
+            if (null === $this->userProvider->findUser(email: $row[0])) {
                 ++$count;
                 $this->newUsers[] = $row;
             }
@@ -164,31 +164,31 @@ class GenerateMagicLinksFromCSVCommand extends Command
     private function getNewMagicLinksCount(): int
     {
         $this->users = $this->userRepository->findAllNonAdmin();
-        $this->newMagicLinksCount = \count($this->users);
+        $this->newMagicLinksCount = \count(value: $this->users);
 
         return $this->newMagicLinksCount;
     }
 
     private function createNewUsers(): void
     {
-        $this->style->section('Creating new users');
-        $this->style->progressStart(\count($this->newUsers));
+        $this->style->section(message: 'Creating new users');
+        $this->style->progressStart(max: \count(value: $this->newUsers));
         $passwords = [];
         $count = 0;
         foreach ($this->newUsers as $row) {
-            $password = $this->generateUniquePassword($passwords);
+            $password = $this->generateUniquePassword(passwords: $passwords);
             $user = new User();
 
-            $username = trim(($row[1] ?? '') . ' ' . ($row[2] ?? ''));
+            $username = trim(string: ($row[1] ?? '') . ' ' . ($row[2] ?? ''));
 
             $user
-                ->setEmail($row[0])
-                ->setFirstname($row[1] ?? null)
-                ->setLastname($row[2] ?? null)
-                ->setUsername(empty($username) ? $this->generateUniqueUsername() : $username)
-                ->setPassword($this->passwordEncoder->encodePassword($user, $password))
-                ->setEnabled(true)
-                ->addRole(UserRole::ROLE_USER)
+                ->setEmail(email: $row[0])
+                ->setFirstname(firstname: $row[1] ?? null)
+                ->setLastname(lastname: $row[2] ?? null)
+                ->setUsername(username: empty($username) ? $this->generateUniqueUsername() : $username)
+                ->setPassword(password: $this->passwordEncoder->encodePassword(user: $user, plainPassword: $password))
+                ->setEnabled(enabled: true)
+                ->addRole(role: UserRole::ROLE_USER)
             ;
 
             $this->em->persist($user);
@@ -197,27 +197,27 @@ class GenerateMagicLinksFromCSVCommand extends Command
                 $this->em->flush();
                 $this->em->clear();
             }
-            $this->style->progressAdvance(1);
+            $this->style->progressAdvance(step: 1);
         }
 
         $this->em->flush();
         $this->em->clear();
         $this->style->progressFinish();
         $this->style->definitionList(
-            ['New usernames' => implode(',', $this->generatedUsernames)]
+            ['New usernames' => implode(separator: ',', array: $this->generatedUsernames)]
         );
     }
 
     private function generateUniquePassword(array &$passwords, int $maxRetries = 100): string
     {
-        if (\in_array($password = bin2hex(openssl_random_pseudo_bytes(4)), $passwords)) {
-            return $this->generateUniquePassword($passwords, --$maxRetries);
+        if (\in_array(needle: $password = bin2hex(string: openssl_random_pseudo_bytes(length: 4)), haystack: $passwords)) {
+            return $this->generateUniquePassword(passwords: $passwords, maxRetries: --$maxRetries);
         }
 
         $passwords[] = $password;
 
         if ($maxRetries < 0) {
-            throw new \Exception('Could not generate unique password');
+            throw new \Exception(message: 'Could not generate unique password');
         }
 
         return $password;
@@ -225,7 +225,7 @@ class GenerateMagicLinksFromCSVCommand extends Command
 
     private function generateUniqueUsername(int $maxRetries = 100): string
     {
-        $userName = str_split('YXXXYYXX');
+        $userName = str_split(string: 'YXXXYYXX');
         foreach ($userName as &$letter) {
             if ('Y' === $letter) {
                 $letter = $this->getRandomLetter();
@@ -238,11 +238,11 @@ class GenerateMagicLinksFromCSVCommand extends Command
             }
         }
 
-        $userName = implode('', $userName);
+        $userName = implode(separator: '', array: $userName);
 
         if (
-            !\in_array($userName, $this->generatedUsernames)
-            && !$this->userRepository->findBy(['username' => $userName])
+            !\in_array(needle: $userName, haystack: $this->generatedUsernames)
+            && !$this->userRepository->findBy(criteria: ['username' => $userName])
         ) {
             $this->generatedUsernames[] = $userName;
 
@@ -250,10 +250,10 @@ class GenerateMagicLinksFromCSVCommand extends Command
         }
 
         if ($maxRetries > 0) {
-            return $this->generateUniqueUsername($maxRetries--);
+            return $this->generateUniqueUsername(maxRetries: $maxRetries--);
         }
 
-        throw new \Exception('Could not generate a unique username');
+        throw new \Exception(message: 'Could not generate a unique username');
     }
 
     /**
@@ -261,37 +261,41 @@ class GenerateMagicLinksFromCSVCommand extends Command
      */
     private function getRandomLetter(): string
     {
-        return \chr(random_int(65, 90));
+        return \chr(codepoint: random_int(min: 65, max: 90));
     }
 
     private function getRandomNumber(): int
     {
-        return random_int(0, 9);
+        return random_int(min: 0, max: 9);
     }
 
     private function createNewMagicLinks(): array
     {
-        $this->style->section('Creating new magic links');
-        $this->style->progressStart($this->newMagicLinksCount);
+        $this->style->section(message: 'Creating new magic links');
+        $this->style->progressStart(max: $this->newMagicLinksCount);
 
-        $homePageRedirect = $this->router->generate('app_homepage', [], UrlGeneratorInterface::ABSOLUTE_URL);
+        $homePageRedirect = $this->router->generate(name: 'app_homepage', parameters: [], referenceType: UrlGeneratorInterface::ABSOLUTE_URL);
 
-        $privateKey = $this->filesystem->get('jwt/private.pem')->getContent();
+        $privateKey = $this->filesystem->get(key: 'jwt/private.pem')->getContent();
 
         $count = 0;
-        $newData = array_map(fn ($user) => [
-            'email' => $user->getEmail(),
-            'username' => $user->getUsername(),
-            'magic_link' => '',
-            'magic_link_creation' => (new \DateTime())->format('Y-m-d'),
-        ], $this->users);
+        $newData = [];
+
+        foreach ($this->users as $key2 => $user2) {
+            $newData[$key2] = [
+                'email' => $user2->getEmail(),
+                'username' => $user2->getUsername(),
+                'magic_link' => '',
+                'magic_link_creation' => (new \DateTime())->format(format: 'Y-m-d'),
+            ];
+        }
 
         foreach ($newData as $key => $user) {
             try {
-                $payload = (new MagicLinkPayload($user['email'], $user['username'], $homePageRedirect))->toArray();
-                $token = JWT::encode($payload, $privateKey, MagicLinkAuthenticator::JWT_ENCRYPTION_ALGORITHM);
+                $payload = (new MagicLinkPayload(email: $user['email'], username: $user['username'], redirect: $homePageRedirect))->toArray();
+                $token = JWT::encode(payload: $payload, key: $privateKey, alg: MagicLinkAuthenticator::JWT_ENCRYPTION_ALGORITHM);
                 $user['magic_link'] = $this->router
-                    ->generate('capco_magic_link', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL)
+                    ->generate(name: 'capco_magic_link', parameters: ['token' => $token], referenceType: UrlGeneratorInterface::ABSOLUTE_URL)
                 ;
                 $newData[$user['email']] = $user;
                 ++$count;
@@ -303,23 +307,23 @@ class GenerateMagicLinksFromCSVCommand extends Command
         }
 
         $this->style->progressFinish();
-        $this->style->success($count . ' magic links generated !');
+        $this->style->success(message: $count . ' magic links generated !');
 
         return $newData;
     }
 
     private function insertDataIntoFile(string $baseFileName, array $newData): void
     {
-        $this->style->section('Inserting data into file');
-        $this->style->progressStart(\count($newData));
+        $this->style->section(message: 'Inserting data into file');
+        $this->style->progressStart(max: \count(value: $newData));
 
         $count = 0;
-        $input = fopen($this->absoluteFilePath, 'r+');
-        $output = fopen($this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '.tmp', 'w+');
-        $errorLogs = fopen($this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '_errors.csv', 'w+');
+        $input = fopen(filename: $this->absoluteFilePath, mode: 'r+');
+        $output = fopen(filename: $this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '.tmp', mode: 'w+');
+        $errorLogs = fopen(filename: $this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '_errors.csv', mode: 'w+');
 
         $headers = false;
-        while (false !== ($row = fgetcsv($input))) {
+        while (false !== ($row = fgetcsv(stream: $input))) {
             try {
                 if (false === $headers) {
                     $headers = true;
@@ -329,15 +333,15 @@ class GenerateMagicLinksFromCSVCommand extends Command
                         'magic_link_creation',
                         'magic_link',
                     ];
-                    fputcsv($output, $headersList);
-                    fputcsv($errorLogs, $headersList);
+                    fputcsv(stream: $output, fields: $headersList);
+                    fputcsv(stream: $errorLogs, fields: $headersList);
 
                     continue;
                 }
 
                 $email = $row[0];
-                if (\array_key_exists($email, $newData)) {
-                    fputcsv($output, [
+                if (\array_key_exists(key: $email, array: $newData)) {
+                    fputcsv(stream: $output, fields: [
                         $newData[$email]['email'],
                         $newData[$email]['username'],
                         $newData[$email]['magic_link_creation'],
@@ -355,11 +359,11 @@ class GenerateMagicLinksFromCSVCommand extends Command
         }
 
         foreach ($this->unHandledUsers as $user) {
-            fputcsv($errorLogs, $user);
+            fputcsv(stream: $errorLogs, fields: $user);
         }
 
         foreach ($newData as $user) {
-            fputcsv($output, [
+            fputcsv(stream: $output, fields: [
                 $user['email'],
                 $user['username'],
                 $user['magic_link_creation'],
@@ -369,30 +373,30 @@ class GenerateMagicLinksFromCSVCommand extends Command
             $this->style->progressAdvance();
         }
 
-        fclose($input);
-        fclose($output);
+        fclose(stream: $input);
+        fclose(stream: $output);
 
-        if (1 === \count(file($this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '_errors.csv'))) {
-            unlink($this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '_errors.csv');
+        if (1 === \count(value: file(filename: $this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '_errors.csv'))) {
+            unlink(filename: $this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '_errors.csv');
         }
 
         rename(
-            $this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '.tmp',
-            $this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '_complete.csv'
+            from: $this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '.tmp',
+            to: $this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '_complete.csv'
         );
 
         $this->style->progressFinish();
-        $unHandledUsersCount = \count($this->unHandledUsers);
+        $unHandledUsersCount = \count(value: $this->unHandledUsers);
         if (0 < $unHandledUsersCount) {
-            $this->style->warning($unHandledUsersCount . ' users could not be handled. See '
+            $this->style->warning(message: $unHandledUsersCount . ' users could not be handled. See '
                 . $this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '_errors.csv for more details.');
         }
-        $this->style->success('New completed file available at : ' . $this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '_complete.csv');
-        $durationInDays = $this->kernel->getContainer()->getParameter('magiclinks_duration_in_minutes') / 1440;
-        $this->style->note([
+        $this->style->success(message: 'New completed file available at : ' . $this->kernel->getProjectDir() . self::FILE_FOLDER . $baseFileName . '_complete.csv');
+        $durationInDays = $this->kernel->getContainer()->getParameter(name: 'magiclinks_duration_in_minutes') / 1440;
+        $this->style->note(message: [
             'You can now send the file to the client after checking it.',
             'The links will be valid for ' . $durationInDays . ' days. (Determined by env var SYMFONY_MAGICLINKS_DURATION_IN_MINUTES during generation)',
-            'The links will redirect to ' . $this->kernel->getContainer()->get('router')->generate('app_homepage', [], UrlGeneratorInterface::ABSOLUTE_URL),
+            'The links will redirect to ' . $this->kernel->getContainer()->get(id: 'router')->generate('app_homepage', [], UrlGeneratorInterface::ABSOLUTE_URL),
         ]);
     }
 }

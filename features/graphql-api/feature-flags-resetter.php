@@ -10,15 +10,15 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 use Capco\Tests\FeatureFlags\FeatureFlagsResetter;
 
 try {
-    $overrides = json_decode($argv[1] ?? '{}', false, 512, \JSON_THROW_ON_ERROR);
+    $overrides = json_decode(json: $argv[1] ?? '{}', associative: false, depth: 512, flags: \JSON_THROW_ON_ERROR);
     if (!$overrides instanceof \stdClass) {
-        throw new \InvalidArgumentException('Feature flag overrides must be a JSON object.');
+        throw new \InvalidArgumentException(message: 'Feature flag overrides must be a JSON object.');
     }
 
-    $count = (new FeatureFlagsResetter())->reset((array) $overrides);
+    $count = (new FeatureFlagsResetter())->reset(overrides: (array) $overrides);
     echo sprintf("Success: %d test feature flags prepared.\n", $count);
 } catch (\InvalidArgumentException|\JsonException $exception) {
-    fwrite(\STDERR, $exception->getMessage() . "\n");
+    fwrite(stream: \STDERR, data: $exception->getMessage() . "\n");
 
     exit(1);
 }

@@ -16,8 +16,8 @@ class ConsultationUrlResolver implements QueryInterface
     public function __invoke(Consultation $consultation): string
     {
         return $this->router->generate(
-            'app_project_consultations_show_consultation',
-            [
+            name: 'app_project_consultations_show_consultation',
+            parameters: [
                 'projectSlug' => $consultation
                     ->getStep()
                     ->getProject()
@@ -25,7 +25,7 @@ class ConsultationUrlResolver implements QueryInterface
                 'stepSlug' => $consultation->getStep()->getSlug(),
                 'consultationSlug' => $consultation->getSlug(),
             ],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

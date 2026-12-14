@@ -20,12 +20,12 @@ class SendConfirmationEmailParticipantMutation implements MutationInterface
      */
     public function __invoke(Argument $argument): array
     {
-        $this->formatInput($argument);
+        $this->formatInput(input: $argument);
 
-        $token = $argument->offsetGet('token');
-        $email = $argument->offsetGet('email');
-        $redirectUrl = $argument->offsetGet('redirectUrl');
+        $token = $argument->offsetGet(offset: 'token');
+        $email = $argument->offsetGet(offset: 'email');
+        $redirectUrl = $argument->offsetGet(offset: 'redirectUrl');
 
-        return $this->confirmationParticipationParticipantEmailSender->send($token, $email, $redirectUrl);
+        return $this->confirmationParticipationParticipantEmailSender->send(token: $token, email: $email, redirectUrl: $redirectUrl);
     }
 }

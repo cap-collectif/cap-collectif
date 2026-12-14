@@ -35,34 +35,34 @@ class UserArchiveRequestProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         $id = $json['userArchiveId'];
 
         /** @var UserArchive $archive */
         $archive = $this->userArchiveRepository->find($id);
         if (!$archive) {
-            throw new \RuntimeException('Unable to find archive with id : ' . $id);
+            throw new \RuntimeException(message: 'Unable to find archive with id : ' . $id);
         }
 
         $user = $archive->getUser();
 
-        $app = new Application($this->kernel);
-        $command = $app->find('capco:export:user');
+        $app = new Application(kernel: $this->kernel);
+        $command = $app->find(name: 'capco:export:user');
 
         if ('test' === $this->kernel->getEnvironment()) {
-            $input = new ArrayInput([
+            $input = new ArrayInput(parameters: [
                 'userId' => $user->getId(),
                 '--delimiter' => ',',
             ]);
         } else {
-            $input = new ArrayInput([
+            $input = new ArrayInput(parameters: [
                 'userId' => $user->getId(),
             ]);
         }
 
         $output = new BufferedOutput();
 
-        if (0 === $command->run($input, $output)) {
+        if (0 === $command->run(input: $input, output: $output)) {
             $this->userArchiveNotifier->onUserArchiveGenerated($archive);
 
             return true;

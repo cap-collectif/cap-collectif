@@ -14,14 +14,14 @@ class DataLoaderUtils
         $offsetCurrent = $key['args']['after'] ?? null;
         if (null !== $offsetCurrent) {
             $i = 0;
-            $offsetCurrent = GlobalIdResolver::getDecodedId($offsetCurrent)['id'];
+            $offsetCurrent = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $offsetCurrent)['id'];
             foreach ($results as $result) {
                 ++$i;
                 if ($result->getId() === $offsetCurrent) {
                     break;
                 }
             }
-            $results = \array_slice($results, $i);
+            $results = \array_slice(array: $results, offset: $i);
         }
     }
 
@@ -34,7 +34,7 @@ class DataLoaderUtils
         $limit = $key['args']['first'] ?? null;
         if (null !== $offsetCurrent) {
             $i = 0;
-            $offsetCurrent = GlobalIdResolver::getDecodedId($offsetCurrent)['id'];
+            $offsetCurrent = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $offsetCurrent)['id'];
             foreach ($results as $result) {
                 if ($result->getId() === $offsetCurrent) {
                     break;
@@ -46,8 +46,8 @@ class DataLoaderUtils
             }
             $results
                 = $i - $limit > 0
-                    ? \array_slice($results, $i - $limit, $i)
-                    : \array_slice($results, 0, $i);
+                    ? \array_slice(array: $results, offset: $i - $limit, length: $i)
+                    : \array_slice(array: $results, offset: 0, length: $i);
         }
     }
 }

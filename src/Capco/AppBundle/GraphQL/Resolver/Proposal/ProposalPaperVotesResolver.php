@@ -21,8 +21,8 @@ class ProposalPaperVotesResolver implements QueryInterface
     public function __invoke(Proposal $proposal, Argument $args, ?User $viewer = null): Collection
     {
         /** @var AbstractStep $step */
-        $step = $this->getStep($args, $viewer);
-        if ($step && !$step->canResolverDisplayBallot($viewer)) {
+        $step = $this->getStep(args: $args, viewer: $viewer);
+        if ($step && !$step->canResolverDisplayBallot(viewer: $viewer)) {
             return new ArrayCollection();
         }
 
@@ -32,9 +32,9 @@ class ProposalPaperVotesResolver implements QueryInterface
     protected function getStep(Argument $args, ?User $viewer = null): ?VotableStepInterface
     {
         $step = null;
-        $stepId = $args->offsetGet('stepId');
+        $stepId = $args->offsetGet(offset: 'stepId');
         if ($stepId) {
-            $step = $this->globalIdResolver->resolve($args->offsetGet('stepId'), $viewer);
+            $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $args->offsetGet(offset: 'stepId'), userOrAnon: $viewer);
         }
 
         return $step;

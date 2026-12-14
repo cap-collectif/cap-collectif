@@ -15,6 +15,6 @@ class SectionContributionsCountResolver implements QueryInterface
 
     public function __invoke(OpinionType $type, ?User $viewer): int
     {
-        return $this->opinionRepository->countByOpinionType($type, null, false, $viewer);
+        return $this->opinionRepository->countByOpinionType(opinionType: $type, author: null, includeTrashed: false, viewer: $viewer);
     }
 }

@@ -20,7 +20,7 @@ class ModelTypeExtension extends AbstractTypeExtension
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'tree' => false,
         ]);
     }
@@ -38,7 +38,7 @@ class ModelTypeExtension extends AbstractTypeExtension
         } else {
             $view->vars['tree'] = false;
         }
-        parent::buildView($view, $form, $options);
+        parent::buildView(view: $view, form: $form, options: $options);
     }
 
     public static function getExtendedTypes(): array

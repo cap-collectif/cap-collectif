@@ -20,12 +20,12 @@ final class Version20220303114153 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE event_registration DROP is_privacy_policy_accepted');
+        $this->addSql(sql: 'ALTER TABLE event_registration DROP is_privacy_policy_accepted');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE event_registration ADD is_privacy_policy_accepted TINYINT(1) NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE event_registration ADD is_privacy_policy_accepted TINYINT(1) NOT NULL');
     }
 }

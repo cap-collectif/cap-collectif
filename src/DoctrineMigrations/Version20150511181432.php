@@ -13,9 +13,9 @@ class Version20150511181432 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->connection->update(
-            'menu_item',
-            ['associated_features' => 'members_list'],
-            ['is_deletable' => 0, 'link' => 'members']
+            table: 'menu_item',
+            data: ['associated_features' => 'members_list'],
+            criteria: ['is_deletable' => 0, 'link' => 'members']
         );
     }
 

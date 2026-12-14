@@ -38,21 +38,21 @@ class Version20150213174404 extends AbstractMigration implements ContainerAwareI
         $toggleManager->activate('themes');
 
         $themeMIId = $this->connection->fetchOne(
-            'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
-            ['link' => 'themes', 'deletable' => 0]
+            query: 'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
+            params: ['link' => 'themes', 'deletable' => 0]
         );
 
         if (!$themeMIId) {
-            $headerId = $this->connection->fetchOne('SELECT id FROM menu WHERE type = 1');
+            $headerId = $this->connection->fetchOne(query: 'SELECT id FROM menu WHERE type = 1');
 
             // If we havn't a header yet, we want to get one
             if (!$headerId) {
-                $this->connection->insert('menu', ['type' => 1]);
+                $this->connection->insert(table: 'menu', data: ['type' => 1]);
                 $headerId = $this->connection->lastInsertId();
             }
 
-            $date = (new \DateTime())->format('Y-m-d H:i:s');
-            $this->connection->insert('menu_item', [
+            $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
+            $this->connection->insert(table: 'menu_item', data: [
                 'title' => 'Thèmes',
                 'link' => 'themes',
                 'is_enabled' => 1,
@@ -67,9 +67,9 @@ class Version20150213174404 extends AbstractMigration implements ContainerAwareI
         }
 
         $this->connection->update(
-            'menu_item',
-            ['associated_features' => 'themes'],
-            ['link' => 'themes', 'is_deletable' => 0]
+            table: 'menu_item',
+            data: ['associated_features' => 'themes'],
+            criteria: ['link' => 'themes', 'is_deletable' => 0]
         );
     }
 
@@ -81,15 +81,15 @@ class Version20150213174404 extends AbstractMigration implements ContainerAwareI
     public function postDown(Schema $schema): void
     {
         $themeMIId = $this->connection->fetchOne(
-            'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
-            ['link' => 'themes', 'deletable' => 0]
+            query: 'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
+            params: ['link' => 'themes', 'deletable' => 0]
         );
 
         if (null !== $themeMIId) {
             $this->connection->update(
-                'menu_item',
-                ['associated_features' => 'themes'],
-                ['id' => $themeMIId]
+                table: 'menu_item',
+                data: ['associated_features' => 'themes'],
+                criteria: ['id' => $themeMIId]
             );
         }
     }

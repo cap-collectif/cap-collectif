@@ -30,11 +30,11 @@ final class RegistrationTest extends AccountWebTestCase
     public function testRegistrationConfirmationLoginAndConsentPersistence(): void
     {
         $email = $this->uniqueEmail();
-        $result = $this->graphql(self::REGISTER, ['input' => $this->input($email)])['register'];
+        $result = $this->graphql(query: self::REGISTER, variables: ['input' => $this->input(email: $email)])['register'];
         self::assertNull($result['errorsCode']);
         self::assertNotNull($result['user']);
         $this->em->clear();
-        $user = $this->em->getRepository(User::class)->findOneBy(['email' => $email]);
+        $user = $this->em->getRepository(User::class)->findOneBy(criteria: ['email' => $email]);
         self::assertInstanceOf(User::class, $user);
         $id = $user->getId();
         $token = $user->getConfirmationToken();
@@ -44,19 +44,19 @@ final class RegistrationTest extends AccountWebTestCase
         self::assertTrue($user->isConsentInternalCommunication());
         self::assertTrue($user->isConsentExternalCommunication());
         self::assertNotSame(self::PASSWORD, $user->getPassword());
-        self::assertTrue(password_verify(self::PASSWORD, (string) $user->getPassword()));
-        $this->request('GET', '/account/email_confirmation/' . $token);
+        self::assertTrue(password_verify(password: self::PASSWORD, hash: (string) $user->getPassword()));
+        $this->request(method: 'GET', uri: '/account/email_confirmation/' . $token);
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        $user = $this->reload($id);
+        $user = $this->reload(id: $id);
         self::assertNull($user->getConfirmationToken());
         self::assertNotNull($user->getConfirmedAccountAt());
         self::assertTrue($user->isEmailConfirmed());
         $confirmedAt = $user->getConfirmedAccountAt();
-        $this->request('GET', '/account/email_confirmation/' . $token);
+        $this->request(method: 'GET', uri: '/account/email_confirmation/' . $token);
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        self::assertEquals($confirmedAt, $this->reload($id)->getConfirmedAccountAt());
+        self::assertEquals($confirmedAt, $this->reload(id: $id)->getConfirmedAccountAt());
         $this->logout();
-        $this->login($email);
+        $this->login(email: $email);
         $this->logout();
     }
 
@@ -68,14 +68,14 @@ final class RegistrationTest extends AccountWebTestCase
     public function testRejectsInvalidRegistrationWithoutPersistingAccount(string $field, string $value, array $errors): void
     {
         $email = $this->uniqueEmail();
-        $input = $this->input($email);
+        $input = $this->input(email: $email);
         $input[$field] = $value;
         $this->mailer->expects(self::never())->method('createAndSendMessage');
-        $response = $this->graphql(self::REGISTER, ['input' => $input]);
+        $response = $this->graphql(query: self::REGISTER, variables: ['input' => $input]);
         self::assertNull($response['register']['user']);
         self::assertSame($errors, $response['register']['errorsCode']);
         $this->em->clear();
-        self::assertNull($this->em->getRepository(User::class)->findOneBy(['email' => $input['email']]));
+        self::assertNull($this->em->getRepository(User::class)->findOneBy(criteria: ['email' => $input['email']]));
         self::assertSame([], $this->messages);
     }
 
@@ -95,15 +95,15 @@ final class RegistrationTest extends AccountWebTestCase
     public function testCharacterizationGapRegistrationAcceptsIncompletePasswordComplexity(string $password): void
     {
         $email = $this->uniqueEmail();
-        $input = $this->input($email);
+        $input = $this->input(email: $email);
         $input['plainPassword'] = $password;
-        $payload = $this->graphql(self::REGISTER, ['input' => $input])['register'];
+        $payload = $this->graphql(query: self::REGISTER, variables: ['input' => $input])['register'];
         self::assertNull($payload['errorsCode']);
         self::assertNotNull($payload['user']);
         $this->em->clear();
-        $user = $this->em->getRepository(User::class)->findOneBy(['email' => $email]);
+        $user = $this->em->getRepository(User::class)->findOneBy(criteria: ['email' => $email]);
         self::assertInstanceOf(User::class, $user);
-        self::assertTrue(password_verify($password, (string) $user->getPassword()));
+        self::assertTrue(password_verify(password: $password, hash: (string) $user->getPassword()));
     }
 
     /** @return iterable<string, array{string}> */
@@ -118,13 +118,13 @@ final class RegistrationTest extends AccountWebTestCase
 
     public function testRegistrationDisabledDoesNotCreateAnAccount(): void
     {
-        $this->setFeature('registration', false);
+        $this->setFeature(feature: 'registration', enabled: false);
         $email = $this->uniqueEmail();
-        $response = $this->graphResponse(self::REGISTER, ['input' => $this->input($email)]);
+        $response = $this->graphResponse(query: self::REGISTER, variables: ['input' => $this->input(email: $email)]);
         self::assertSame(['REGISTER_FEATURE_NOT_ENABLED'], $response['data']['register']['errorsCode']);
         self::assertNull($response['data']['register']['user']);
         $this->em->clear();
-        self::assertNull($this->em->getRepository(User::class)->findOneBy(['email' => $email]));
+        self::assertNull($this->em->getRepository(User::class)->findOneBy(criteria: ['email' => $email]));
     }
 
     public function testCanonicalEmailCollisionDoesNotCreateASecondAccount(): void
@@ -133,46 +133,54 @@ final class RegistrationTest extends AccountWebTestCase
         $id = $user->getId();
         $email = $user->getEmail();
         $this->mailer->expects(self::never())->method('createAndSendMessage');
-        $payload = $this->graphql(self::REGISTER, ['input' => $this->input(strtoupper((string) $user->getEmail()))])['register'];
+        $payload = $this->graphql(query: self::REGISTER, variables: ['input' => $this->input(email: strtoupper(string: (string) $user->getEmail()))])['register'];
         self::assertNull($payload['user']);
         self::assertContains('EMAIL_ALREADY_USED', $payload['errorsCode']);
-        self::assertSame($email, $this->reload($id)->getEmail());
-        $accounts = $this->em->getRepository(User::class)->findBy(['emailCanonical' => $email]);
-        self::assertSame([$id], array_map(static fn (User $account): string => $account->getId(), $accounts));
+        self::assertSame($email, $this->reload(id: $id)->getEmail());
+        $accounts = $this->em->getRepository(User::class)->findBy(criteria: ['emailCanonical' => $email]);
+        $transform = static fn (User $account): string => $account->getId();
+
+        $mappedAccounts = [];
+
+        foreach ($accounts as $key => $account) {
+            $mappedAccounts[$key] = $transform(account: $account);
+        }
+
+        self::assertSame([$id], $mappedAccounts);
         self::assertSame([], $this->messages);
     }
 
     public function testInvalidConfirmationDoesNotChangeUnconfirmedAccount(): void
     {
         $user = $this->account();
-        $user->setConfirmationToken(str_repeat('a', 43));
+        $user->setConfirmationToken(confirmationToken: str_repeat(string: 'a', times: 43));
         $this->em->flush();
         $id = $user->getId();
         $token = $user->getConfirmationToken();
-        $this->request('GET', '/account/email_confirmation/' . str_repeat('b', 43));
+        $this->request(method: 'GET', uri: '/account/email_confirmation/' . str_repeat(string: 'b', times: 43));
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        $user = $this->reload($id);
+        $user = $this->reload(id: $id);
         self::assertFalse($user->isEmailConfirmed());
         self::assertSame($token, $user->getConfirmationToken());
         self::assertNull($user->getConfirmedAccountAt());
-        $this->assertViewer(false);
+        $this->assertViewer(authenticated: false);
     }
 
     public function testConfirmationWithoutPasswordRedirectsToPasswordReset(): void
     {
         $user = $this->account();
         $id = $user->getId();
-        $user->setPassword(null);
-        $user->setEnabled(false);
-        $user->setConfirmationToken(str_repeat('a', 43));
-        $user->setResetPasswordToken('reset-confirmed-account');
+        $user->setPassword(password: null);
+        $user->setEnabled(enabled: false);
+        $user->setConfirmationToken(confirmationToken: str_repeat(string: 'a', times: 43));
+        $user->setResetPasswordToken(token: 'reset-confirmed-account');
         $this->em->flush();
 
-        $this->request('GET', '/account/email_confirmation/' . $user->getConfirmationToken());
+        $this->request(method: 'GET', uri: '/account/email_confirmation/' . $user->getConfirmationToken());
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertStringEndsWith('/resetting/reset/reset-confirmed-account', $this->browser->getResponse()->headers->get('Location'));
-        $user = $this->reload($id);
+        self::assertStringEndsWith('/resetting/reset/reset-confirmed-account', $this->browser->getResponse()->headers->get(key: 'Location'));
+        $user = $this->reload(id: $id);
         self::assertTrue($user->isEnabled());
         self::assertTrue($user->isEmailConfirmed());
         self::assertNotNull($user->getPasswordRequestedAt());
@@ -183,12 +191,12 @@ final class RegistrationTest extends AccountWebTestCase
     {
         $user = $this->account();
         $id = $user->getId();
-        $user->setConfirmationToken(str_repeat('a', 43));
-        $user->setEmailConfirmationSentAt(new \DateTime('2000-01-01 00:00:00 UTC'));
+        $user->setConfirmationToken(confirmationToken: str_repeat(string: 'a', times: 43));
+        $user->setEmailConfirmationSentAt(date: new \DateTime(datetime: '2000-01-01 00:00:00 UTC'));
         $this->em->flush();
-        $this->request('GET', '/account/email_confirmation/' . $user->getConfirmationToken());
+        $this->request(method: 'GET', uri: '/account/email_confirmation/' . $user->getConfirmationToken());
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        $user = $this->reload($id);
+        $user = $this->reload(id: $id);
         self::assertTrue($user->isEmailConfirmed());
         self::assertNull($user->getConfirmationToken());
     }

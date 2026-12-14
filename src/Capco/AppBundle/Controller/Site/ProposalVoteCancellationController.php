@@ -38,50 +38,50 @@ class ProposalVoteCancellationController extends AbstractController
      */
     public function cancel(Request $request): Response
     {
-        $isPost = $request->isMethod('POST');
-        $token = (string) ($isPost ? $request->request : $request->query)->get('token', '');
-        $payload = $this->tokens->read($token);
+        $isPost = $request->isMethod(method: 'POST');
+        $token = (string) ($isPost ? $request->request : $request->query)->get(key: 'token', default: '');
+        $payload = $this->tokens->read(token: $token);
         if (!$payload) {
             throw $this->createNotFoundException();
         }
 
         if (!$isPost) {
-            $response = $this->render('@CapcoApp/Step/cancelProposalVote.html.twig', ['token' => $token, 'withAccount' => $payload->account]);
+            $response = $this->render(view: '@CapcoApp/Step/cancelProposalVote.html.twig', parameters: ['token' => $token, 'withAccount' => $payload->account]);
         } else {
-            if (!$this->isCsrfTokenValid('cancel-proposal-vote', (string) $request->request->get('_token', ''))) {
+            if (!$this->isCsrfTokenValid(id: 'cancel-proposal-vote', token: (string) $request->request->get(key: '_token', default: ''))) {
                 throw $this->createAccessDeniedException();
             }
 
-            $step = $this->steps->find($payload->stepId);
+            $step = $this->steps->find(id: $payload->stepId);
             if (!($step instanceof CollectStep || $step instanceof SelectionStep) || !$step->getProject()) {
                 throw $this->createNotFoundException();
             }
 
-            $proposal = $this->proposals->find($payload->proposalId);
-            [$status, $voter] = $this->cancellation->cancel($payload, $step, $proposal);
-            $redirectUrl = $this->urls->getStepUrl($step);
+            $proposal = $this->proposals->find(id: $payload->proposalId);
+            [$status, $voter] = $this->cancellation->cancel(payload: $payload, step: $step, proposal: $proposal);
+            $redirectUrl = $this->urls->getStepUrl(step: $step);
             if (ProposalVoteCancellation::AUTHENTICATED !== $status) {
-                $redirectUrl .= '?' . http_build_query([
-                    'toast' => json_encode($this->toast($status, $step->getActionButtonLabel(), $proposal?->getType()), \JSON_THROW_ON_ERROR),
+                $redirectUrl .= '?' . http_build_query(data: [
+                    'toast' => json_encode(value: $this->toast(status: $status, action: $step->getActionButtonLabel(), objectType: $proposal?->getType()), flags: \JSON_THROW_ON_ERROR),
                 ]);
             }
-            $response = $this->redirect($redirectUrl, Response::HTTP_SEE_OTHER);
+            $response = $this->redirect(url: $redirectUrl, status: Response::HTTP_SEE_OTHER);
 
             $viewer = $this->getUser();
             if (null === $viewer && $voter instanceof User) {
-                $this->loginManager->loginUser($this->firewallName, $voter);
+                $this->loginManager->loginUser(firewallName: $this->firewallName, user: $voter);
             } elseif (null === $viewer && $voter instanceof Participant) {
-                $response->headers->setCookie(Cookie::create(
-                    ParticipationCookieManager::PARTICIPANT_COOKIE,
-                    base64_encode($voter->getToken()),
-                    new \DateTimeImmutable('+1 year'),
-                )->withSecure($request->isSecure())->withHttpOnly(false)->withSameSite(Cookie::SAMESITE_LAX));
+                $response->headers->setCookie(cookie: Cookie::create(
+                    name: ParticipationCookieManager::PARTICIPANT_COOKIE,
+                    value: base64_encode(string: $voter->getToken()),
+                    expire: new \DateTimeImmutable(datetime: '+1 year'),
+                )->withSecure(secure: $request->isSecure())->withHttpOnly(httpOnly: false)->withSameSite(sameSite: Cookie::SAMESITE_LAX));
             }
         }
 
-        $response->headers->set('Cache-Control', 'no-store, private');
-        $response->headers->set('Referrer-Policy', 'no-referrer');
-        $response->headers->set('X-Frame-Options', 'DENY');
+        $response->headers->set(key: 'Cache-Control', values: 'no-store, private');
+        $response->headers->set(key: 'Referrer-Policy', values: 'no-referrer');
+        $response->headers->set(key: 'X-Frame-Options', values: 'DENY');
 
         return $response;
     }
@@ -98,7 +98,7 @@ class ProposalVoteCancellationController extends AbstractController
             },
             'message' => 'front.proposal-vote.cancellation-' . $status,
             'values' => [
-                'voteType' => strtolower($action),
+                'voteType' => strtolower(string: $action),
                 'objectType' => $objectType ?? 'proposal',
             ],
         ];

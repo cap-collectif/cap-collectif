@@ -68,9 +68,9 @@ class Mediator implements EntityInterface
 
     public function addVote(AbstractVote $vote): self
     {
-        if (!$this->votes->contains($vote)) {
+        if (!$this->votes->contains(element: $vote)) {
             $this->votes[] = $vote;
-            $vote->setMediator($this);
+            $vote->setMediator(mediator: $this);
         }
 
         return $this;
@@ -78,10 +78,10 @@ class Mediator implements EntityInterface
 
     public function removeVote(AbstractVote $vote): self
     {
-        if ($this->votes->removeElement($vote)) {
+        if ($this->votes->removeElement(element: $vote)) {
             // set the owning side to null (unless already changed)
             if ($vote->getMediator() === $this) {
-                $vote->setMediator(null);
+                $vote->setMediator(mediator: null);
             }
         }
 
@@ -110,9 +110,9 @@ class Mediator implements EntityInterface
 
     public function addMediatorParticipantStep(MediatorParticipantStep $mediatorParticipantStep): self
     {
-        if (!$this->mediatorParticipantSteps->contains($mediatorParticipantStep)) {
+        if (!$this->mediatorParticipantSteps->contains(element: $mediatorParticipantStep)) {
             $this->mediatorParticipantSteps[] = $mediatorParticipantStep;
-            $mediatorParticipantStep->setMediator($this);
+            $mediatorParticipantStep->setMediator(mediator: $this);
         }
 
         return $this;
@@ -120,10 +120,10 @@ class Mediator implements EntityInterface
 
     public function removeMediatorParticipantStep(MediatorParticipantStep $mediatorParticipantStep): self
     {
-        if ($this->mediatorParticipantSteps->removeElement($mediatorParticipantStep)) {
+        if ($this->mediatorParticipantSteps->removeElement(element: $mediatorParticipantStep)) {
             // set the owning side to null (unless already changed)
             if ($mediatorParticipantStep->getMediator() === $this) {
-                $mediatorParticipantStep->setMediator(null);
+                $mediatorParticipantStep->setMediator(mediator: null);
             }
         }
 

@@ -56,21 +56,21 @@ class UpdateNewProjectMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
 
-        $projectId = $input->offsetGet('projectId');
-        $project = $this->getProject($projectId, $viewer);
+        $projectId = $input->offsetGet(offset: 'projectId');
+        $project = $this->getProject(projectId: $projectId, viewer: $viewer);
 
-        $this->setAuthors($arguments, $viewer, $project);
-        $this->setRestrictedViewerGroups($arguments);
-        if ($this->shouldHaveGroupsButDoesnt($arguments)) {
+        $this->setAuthors(arguments: $arguments, viewer: $viewer, project: $project);
+        $this->setRestrictedViewerGroups(arguments: $arguments);
+        if ($this->shouldHaveGroupsButDoesnt(arguments: $arguments)) {
             return ['project' => null, 'errorCode' => self::NO_GROUP_WHEN_MANDATORY];
         }
-        $this->setDistricts($arguments, $project);
-        $hasDescription = $this->handleDescription($arguments, $project);
-        $this->handleSteps($arguments, $project, $viewer, $hasDescription);
-        $this->handleProposalStepSplitView($arguments['isProposalStepSplitViewEnabled'], $project);
+        $this->setDistricts(arguments: $arguments, project: $project);
+        $hasDescription = $this->handleDescription(arguments: $arguments, project: $project);
+        $this->handleSteps(arguments: $arguments, project: $project, viewer: $viewer, hasDescription: $hasDescription);
+        $this->handleProposalStepSplitView(isProposalStepSplitViewEnabled: $arguments['isProposalStepSplitViewEnabled'], project: $project);
 
         if ($arguments['owner'] ?? null) {
             unset($arguments['owner']);
@@ -80,13 +80,13 @@ class UpdateNewProjectMutation implements MutationInterface
             unset($arguments['projectId']);
         }
 
-        $form = $this->formFactory->create(AlphaProjectFormType::class, $project);
-        $form->submit($arguments, false);
+        $form = $this->formFactory->create(type: AlphaProjectFormType::class, data: $project);
+        $form->submit(submittedData: $arguments, clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         try {
@@ -94,16 +94,16 @@ class UpdateNewProjectMutation implements MutationInterface
             $this->em->flush();
 
             $this->actionLogger->logGraphQLMutation(
-                $viewer,
-                LogActionType::EDIT,
-                sprintf('le projet %s', $project->getTitle())
+                user: $viewer,
+                actionType: LogActionType::EDIT,
+                description: sprintf('le projet %s', $project->getTitle())
             );
         } catch (DriverException $e) {
             $this->logger->error(
-                __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
+                message: __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
             );
 
-            throw new BadRequestHttpException('Sorry, please retry.');
+            throw new BadRequestHttpException(message: 'Sorry, please retry.');
         }
 
         return ['project' => $project, 'errorCode' => null];
@@ -111,9 +111,9 @@ class UpdateNewProjectMutation implements MutationInterface
 
     public function getProject(string $projectId, User $viewer): Project
     {
-        $project = $this->globalIdResolver->resolve($projectId, $viewer);
+        $project = $this->globalIdResolver->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer);
         if (!$project) {
-            throw new UserError(sprintf('Unknown project "%d"', $projectId));
+            throw new UserError(message: sprintf('Unknown project "%d"', $projectId));
         }
 
         return $project;
@@ -122,30 +122,30 @@ class UpdateNewProjectMutation implements MutationInterface
     public function setAuthors(array &$arguments, User $viewer, Project $project): void
     {
         if ($viewer->isOnlyProjectAdmin()) {
-            $arguments['authors'] = [GlobalId::toGlobalId('User', $viewer->getId())];
+            $arguments['authors'] = [GlobalId::toGlobalId(type: 'User', id: $viewer->getId())];
         }
 
-        $this->transformer->setProject($project);
+        $this->transformer->setProject(project: $project);
 
-        $form = $this->formFactory->create(ProjectAuthorsFormType::class, $project);
+        $form = $this->formFactory->create(type: ProjectAuthorsFormType::class, data: $project);
 
         $form->submit(
-            ['authors' => $this->transformer->transformUsers($arguments['authors'])],
-            false
+            submittedData: ['authors' => $this->transformer->transformUsers(usersGlobalId: $arguments['authors'])],
+            clearMissing: false
         );
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         try {
             $this->em->flush();
         } catch (DriverException $e) {
-            $this->logger->error(__METHOD__ . ' => ' . $e->getCode() . ' : ' . $e->getMessage());
+            $this->logger->error(message: __METHOD__ . ' => ' . $e->getCode() . ' : ' . $e->getMessage());
 
-            throw new BadRequestHttpException('Sorry, please retry.');
+            throw new BadRequestHttpException(message: 'Sorry, please retry.');
         }
 
         unset($arguments['authors']);
@@ -159,64 +159,72 @@ class UpdateNewProjectMutation implements MutationInterface
 
         $previousDistricts = $project->getProjectDistrictPositionersIds();
 
-        $arguments['districts'] = array_map(
-            fn ($districtGlobalId) => GlobalId::fromGlobalId($districtGlobalId)['id'],
-            $arguments['districts']
-        );
+        $mappedValues = [];
+
+        foreach ($arguments['districts'] as $key => $districtGlobalId) {
+            $mappedValues[$key] = GlobalId::fromGlobalId(globalId: $districtGlobalId)['id'];
+        }
+
+        $arguments['districts'] = $mappedValues;
 
         $newDistricts = array_diff($arguments['districts'], $previousDistricts);
         if ($newDistricts) {
-            $this->notifyOnNewProjectInDistrict($newDistricts, $project);
+            $this->notifyOnNewProjectInDistrict(globalDistrictsId: $newDistricts, project: $project);
         }
     }
 
     public function handleSteps(&$arguments, Project $project, User $viewer, bool $hasDescription): void
     {
-        $stepIds = array_map(
-            fn ($stepId) => GlobalId::fromGlobalId($stepId)['id'] ?? $stepId,
-            $arguments['steps']
-        );
+        $stepIds = [];
+
+        foreach ($arguments['steps'] as $key => $stepId2) {
+            $stepIds[$key] = GlobalId::fromGlobalId(globalId: $stepId2)['id'] ?? $stepId2;
+        }
 
         $steps = $project->getRealSteps();
         // the deletion of the presentation step is handled in handleDescription method, so we can filter it here
-        $oldStepsWithoutPresentationStep = array_filter($steps, fn (AbstractStep $step) => false === $step instanceof PresentationStep);
+        $oldStepsWithoutPresentationStep = array_filter(array: $steps, callback: fn (AbstractStep $step) => false === $step instanceof PresentationStep);
 
-        $oldStepsId = array_map(fn (AbstractStep $step) => $step->getId(), $oldStepsWithoutPresentationStep);
+        $oldStepsId = [];
+
+        foreach ($oldStepsWithoutPresentationStep as $key => $step2) {
+            $oldStepsId[$key] = $step2->getId();
+        }
 
         $stepIdsToDelete = array_diff($oldStepsId, $stepIds);
 
         foreach ($stepIdsToDelete as $stepId) {
-            $projectAbstractStep = $this->projectAbstractStepRepository->findOneBy([
+            $projectAbstractStep = $this->projectAbstractStepRepository->findOneBy(criteria: [
                 'step' => $stepId,
             ]);
-            $project->removeStep($projectAbstractStep);
+            $project->removeStep(step: $projectAbstractStep);
 
             $this->actionLogger->logGraphQLMutation(
-                $viewer,
-                LogActionType::DELETE,
-                sprintf('l\'étape %s du projet %s', $projectAbstractStep->getStep()->getTitle(), $projectAbstractStep->getProject()->getTitle()),
-                AbstractStep::class,
-                $projectAbstractStep->getStep()->getId()
+                user: $viewer,
+                actionType: LogActionType::DELETE,
+                description: sprintf('l\'étape %s du projet %s', $projectAbstractStep->getStep()->getTitle(), $projectAbstractStep->getProject()->getTitle()),
+                entityType: AbstractStep::class,
+                entityId: $projectAbstractStep->getStep()->getId()
             );
         }
 
         foreach ($stepIds as $index => $stepId) {
             // if we have a description it means we have a presentation step in position 1, so we recompute the position starting at position 2 instead of 1
             $offset = $hasDescription ? 2 : 1;
-            $step = $this->globalIdResolver->resolve($stepId, $viewer);
-            $projectAbstractStep = $this->projectAbstractStepRepository->findOneBy([
+            $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $viewer);
+            $projectAbstractStep = $this->projectAbstractStepRepository->findOneBy(criteria: [
                 'project' => $project,
                 'step' => $step,
             ]);
             if (!$projectAbstractStep) {
                 $projectAbstractStep = (new ProjectAbstractStep())
-                    ->setProject($project)
-                    ->setStep($step)
+                    ->setProject(project: $project)
+                    ->setStep(step: $step)
                 ;
                 $this->em->persist($projectAbstractStep);
             }
-            $projectAbstractStep->setPosition($index + $offset);
-            $project->addStep($projectAbstractStep);
+            $projectAbstractStep->setPosition(position: $index + $offset);
+            $project->addStep(step: $projectAbstractStep);
         }
 
         unset($arguments['steps']);
@@ -224,7 +232,7 @@ class UpdateNewProjectMutation implements MutationInterface
 
     public function isGranted(string $projectId, ?User $viewer): bool
     {
-        $project = $this->getProject($projectId, $viewer);
+        $project = $this->getProject(projectId: $projectId, viewer: $viewer);
 
         return $this->authorizationChecker->isGranted(ProjectVoter::EDIT, $project);
     }
@@ -241,17 +249,23 @@ class UpdateNewProjectMutation implements MutationInterface
             return;
         }
 
-        $arguments['restrictedViewerGroups'] = array_map(fn ($groupGlobalId) => GlobalId::fromGlobalId($groupGlobalId)['id'], $arguments['restrictedViewerGroups']);
+        $mappedValues = [];
+
+        foreach ($arguments['restrictedViewerGroups'] as $key => $groupGlobalId) {
+            $mappedValues[$key] = GlobalId::fromGlobalId(globalId: $groupGlobalId)['id'];
+        }
+
+        $arguments['restrictedViewerGroups'] = $mappedValues;
     }
 
     private function notifyOnNewProjectInDistrict(array $globalDistrictsId, Project $project): void
     {
-        $globalDistrictsId = array_values($globalDistrictsId);
+        $globalDistrictsId = array_values(array: $globalDistrictsId);
         foreach ($globalDistrictsId as $globalDistrict) {
             $this->publisher->publish(
-                CapcoAppBundleMessagesTypes::PROJECT_DISTRICT_NOTIFICATION,
-                new Message(
-                    json_encode([
+                messageType: CapcoAppBundleMessagesTypes::PROJECT_DISTRICT_NOTIFICATION,
+                message: new Message(
+                    body: json_encode(value: [
                         'globalDistrict' => $globalDistrict,
                         'projectId' => $project->getId(),
                     ])
@@ -265,7 +279,7 @@ class UpdateNewProjectMutation implements MutationInterface
      */
     private function handleDescription(array &$arguments, Project $project): bool
     {
-        if (false === \array_key_exists('description', $arguments)) {
+        if (false === \array_key_exists(key: 'description', array: $arguments)) {
             return false;
         }
 
@@ -275,27 +289,27 @@ class UpdateNewProjectMutation implements MutationInterface
         $presentationStep = $project->getFirstStep() instanceof PresentationStep ? $project->getFirstStep() : null;
 
         if (!$description && $presentationStep) {
-            $project->removeStep($presentationStep->getProjectAbstractStep());
+            $project->removeStep(step: $presentationStep->getProjectAbstractStep());
 
             return false;
         }
 
-        if (!$description || $this->hasOnlyEmptyHtmlTags($description)) {
+        if (!$description || $this->hasOnlyEmptyHtmlTags(string: $description)) {
             return false;
         }
 
         $presentationStep ??= new PresentationStep();
 
-        $title = $label = $this->translator->trans('presentation_step', [], 'CapcoAppBundle');
-        $presentationStep->setBody($description);
-        $presentationStep->setTitle($title);
-        $presentationStep->setLabel($label);
+        $title = $label = $this->translator->trans(id: 'presentation_step', parameters: [], domain: 'CapcoAppBundle');
+        $presentationStep->setBody(body: $description);
+        $presentationStep->setTitle(title: $title);
+        $presentationStep->setLabel(label: $label);
 
         $projectAbstractStep = $presentationStep->getProjectAbstractStep() ?? new ProjectAbstractStep();
-        $projectAbstractStep->setStep($presentationStep);
-        $projectAbstractStep->setPosition(1);
-        $presentationStep->setProjectAbstractStep($projectAbstractStep);
-        $project->addStep($projectAbstractStep);
+        $projectAbstractStep->setStep(step: $presentationStep);
+        $projectAbstractStep->setPosition(position: 1);
+        $presentationStep->setProjectAbstractStep(projectAbstractStep: $projectAbstractStep);
+        $project->addStep(step: $projectAbstractStep);
 
         return true;
     }
@@ -306,7 +320,7 @@ class UpdateNewProjectMutation implements MutationInterface
             return;
         }
 
-        $project->setIsProposalStepSplitViewEnabled($isProposalStepSplitViewEnabled);
+        $project->setIsProposalStepSplitViewEnabled(isProposalStepSplitViewEnabled: $isProposalStepSplitViewEnabled);
     }
 
     /**
@@ -315,14 +329,14 @@ class UpdateNewProjectMutation implements MutationInterface
     private function shouldHaveGroupsButDoesnt(array $arguments): bool
     {
         if (
-            !\array_key_exists('visibility', $arguments)
+            !\array_key_exists(key: 'visibility', array: $arguments)
             || ProjectVisibilityMode::VISIBILITY_CUSTOM !== $arguments['visibility']
         ) {
             return false;
         }
 
-        return !\array_key_exists('restrictedViewerGroups', $arguments)
-            || !\is_array($arguments['restrictedViewerGroups'])
-            || 0 === \count($arguments['restrictedViewerGroups']);
+        return !\array_key_exists(key: 'restrictedViewerGroups', array: $arguments)
+            || !\is_array(value: $arguments['restrictedViewerGroups'])
+            || 0 === \count(value: $arguments['restrictedViewerGroups']);
     }
 }

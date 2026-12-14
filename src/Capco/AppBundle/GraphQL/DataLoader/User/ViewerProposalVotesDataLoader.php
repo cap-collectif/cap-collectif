@@ -52,16 +52,16 @@ class ViewerProposalVotesDataLoader extends BatchDataLoader
         private readonly ParticipantHelper $participantHelper
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -73,19 +73,25 @@ class ViewerProposalVotesDataLoader extends BatchDataLoader
     public function all(array $keys)
     {
         if ($this->debug) {
+            $mappedKeys = [];
+
+            foreach ($keys as $index => $key2) {
+                $mappedKeys[$index] = $this->serializeKey(key: $key2);
+            }
+
             $this->logger->info(
-                __METHOD__
+                message: __METHOD__
                     . 'called for keys : '
                     . var_export(
-                        array_map(fn ($key) => $this->serializeKey($key), $keys),
-                        true
+                        value: $mappedKeys,
+                        return: true
                     )
             );
         }
 
         $connections = [];
         foreach ($keys as $key) {
-            $connections[] = $this->resolve($key['user'], $key['args']);
+            $connections[] = $this->resolve(user: $key['user'], args: $key['args']);
         }
 
         return $this->getPromiseAdapter()->createAll($connections);
@@ -96,32 +102,32 @@ class ViewerProposalVotesDataLoader extends BatchDataLoader
         User $user,
         Argument $args
     ): Connection {
-        $field = $args->offsetGet('orderBy')['field'];
-        $direction = $args->offsetGet('orderBy')['direction'];
+        $field = $args->offsetGet(offset: 'orderBy')['field'];
+        $direction = $args->offsetGet(offset: 'orderBy')['direction'];
 
-        $this->em->getFilters()->enable(ContributionCompletionStatusFilter::FILTER_NAME);
+        $this->em->getFilters()->enable(name: ContributionCompletionStatusFilter::FILTER_NAME);
 
         if ($step instanceof CollectStep) {
-            $paginator = new Paginator(fn (int $offset, int $limit) => $this->proposalCollectVoteRepository
-                ->getByAuthorAndStep($user, $step, $limit, $offset, $field, $direction)
+            $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $this->proposalCollectVoteRepository
+                ->getByAuthorAndStep(author: $user, step: $step, limit: $limit, offset: $offset, field: $field, direction: $direction)
                 ->getIterator()
                 ->getArrayCopy());
-            $totalCount = $this->proposalCollectVoteRepository->countByAuthorAndStep($user, $step);
+            $totalCount = $this->proposalCollectVoteRepository->countByAuthorAndStep(author: $user, step: $step);
         } elseif ($step instanceof SelectionStep) {
-            $paginator = new Paginator(fn (int $offset, int $limit) => $this->proposalSelectionVoteRepository
-                ->getByAuthorAndStep($user, $step, $limit, $offset, $field, $direction)
+            $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $this->proposalSelectionVoteRepository
+                ->getByAuthorAndStep(author: $user, step: $step, limit: $limit, offset: $offset, field: $field, direction: $direction)
                 ->getIterator()
                 ->getArrayCopy());
             $totalCount = $this->proposalSelectionVoteRepository->countByAuthorAndStep(
-                $user,
-                $step
+                author: $user,
+                step: $step
             );
         } else {
-            throw new \RuntimeException('Expected a proposal step got :' . $step::class);
+            throw new \RuntimeException(message: 'Expected a proposal step got :' . $step::class);
         }
-        $connection = $paginator->auto($args, $totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
 
-        $creditsSpent = $this->helper->getSpentCreditsForContributor($user, $step);
+        $creditsSpent = $this->helper->getSpentCreditsForContributor(contributor: $user, step: $step);
         $connection->{'creditsSpent'} = $creditsSpent;
         $connection->{'creditsLeft'} = $step->getBudget() - $creditsSpent;
 
@@ -130,44 +136,44 @@ class ViewerProposalVotesDataLoader extends BatchDataLoader
 
     public function getConnectionForStepAndAnonUser(AbstractStep $step, Argument $args): ConnectionInterface
     {
-        $field = $args->offsetGet('orderBy')['field'];
-        $direction = $args->offsetGet('orderBy')['direction'];
-        $token = $args->offsetGet('token');
-        $decodedToken = base64_decode((string) $token);
+        $field = $args->offsetGet(offset: 'orderBy')['field'];
+        $direction = $args->offsetGet(offset: 'orderBy')['direction'];
+        $token = $args->offsetGet(offset: 'token');
+        $decodedToken = base64_decode(string: (string) $token);
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($token);
+            $participant = $this->participantHelper->getParticipantByToken(token: $token);
         } catch (ParticipantNotFoundException) {
-            return ConnectionBuilder::empty([
+            return ConnectionBuilder::empty(extraFields: [
                 'creditsSpent' => 0,
                 'creditsLeft' => $step->getBudget(),
             ]);
         }
 
-        $this->em->getFilters()->enable(ContributionCompletionStatusFilter::FILTER_NAME);
+        $this->em->getFilters()->enable(name: ContributionCompletionStatusFilter::FILTER_NAME);
 
         if ($step instanceof CollectStep) {
-            $paginator = new Paginator(fn (int $offset, int $limit) => $this->proposalCollectVoteRepository
-                ->getByTokenAndStep($step, $decodedToken, $limit, $offset, $field, $direction)
+            $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $this->proposalCollectVoteRepository
+                ->getByTokenAndStep(step: $step, token: $decodedToken, limit: $limit, offset: $offset, field: $field, direction: $direction)
                 ->getIterator()
                 ->getArrayCopy());
-            $totalCount = $this->proposalCollectVoteRepository->countByTokenAndStep($step, $decodedToken);
+            $totalCount = $this->proposalCollectVoteRepository->countByTokenAndStep(step: $step, token: $decodedToken);
         } elseif ($step instanceof SelectionStep) {
-            $paginator = new Paginator(fn (int $offset, int $limit) => $this->proposalSelectionVoteRepository
-                ->getByTokenAndStep($step, $decodedToken, $limit, $offset, $field, $direction)
+            $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $this->proposalSelectionVoteRepository
+                ->getByTokenAndStep(step: $step, token: $decodedToken, limit: $limit, offset: $offset, field: $field, direction: $direction)
                 ->getIterator()
                 ->getArrayCopy());
             $totalCount = $this->proposalSelectionVoteRepository->countByTokenAndStep(
-                $step,
-                $decodedToken
+                step: $step,
+                token: $decodedToken
             );
         } else {
-            throw new \RuntimeException('Expected a proposal step got :' . $step::class);
+            throw new \RuntimeException(message: 'Expected a proposal step got :' . $step::class);
         }
 
-        $connection = $paginator->auto($args, $totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
 
-        $creditsSpent = $this->helper->getSpentCreditsForContributor($participant, $step);
+        $creditsSpent = $this->helper->getSpentCreditsForContributor(contributor: $participant, step: $step);
         $connection->{'creditsSpent'} = $creditsSpent;
         $connection->{'creditsLeft'} = $step->getBudget() - $creditsSpent;
 
@@ -176,9 +182,9 @@ class ViewerProposalVotesDataLoader extends BatchDataLoader
 
     protected function normalizeValue($value)
     {
-        $copier = new DeepCopy(true);
+        $copier = new DeepCopy(useCloneMethod: true);
 
-        $connection = $copier->copy($value);
+        $connection = $copier->copy(object: $value);
 
         if ($connection) {
             foreach ($connection->getEdges() as $vote) {
@@ -193,7 +199,7 @@ class ViewerProposalVotesDataLoader extends BatchDataLoader
     {
         if ($value) {
             foreach ($value->getEdges() as $vote) {
-                $vote->setNode($this->abstractVoteRepository->find($vote->getNode()));
+                $vote->setNode($this->abstractVoteRepository->find(id: $vote->getNode()));
             }
         }
 
@@ -216,28 +222,28 @@ class ViewerProposalVotesDataLoader extends BatchDataLoader
     private function resolve(?User $user, Argument $args): ConnectionInterface
     {
         try {
-            $step = $this->globalIdResolver->resolve($args->offsetGet('stepId'), $user);
+            $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $args->offsetGet(offset: 'stepId'), userOrAnon: $user);
 
             if (!$step) {
                 return ConnectionBuilder::empty();
             }
 
-            if (!$user && !$args->offsetGet('token')) {
-                return ConnectionBuilder::empty([
+            if (!$user && !$args->offsetGet(offset: 'token')) {
+                return ConnectionBuilder::empty(extraFields: [
                     'creditsSpent' => 0,
                     'creditsLeft' => $step->getBudget(),
                 ]);
             }
 
-            if (!$user && $args->offsetGet('token')) {
-                return $this->getConnectionForStepAndAnonUser($step, $args);
+            if (!$user && $args->offsetGet(offset: 'token')) {
+                return $this->getConnectionForStepAndAnonUser(step: $step, args: $args);
             }
 
-            return $this->getConnectionForStepAndUser($step, $user, $args);
+            return $this->getConnectionForStepAndUser(step: $step, user: $user, args: $args);
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException($exception->getMessage());
+            throw new \RuntimeException(message: $exception->getMessage());
         }
     }
 }

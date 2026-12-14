@@ -40,65 +40,65 @@ class AssignAnalystsToProposalsMutation implements MutationInterface
 
     public function __invoke(Arg $input, $viewer): array
     {
-        $this->formatInput($input);
-        $this->preventNullableViewer($viewer);
+        $this->formatInput(input: $input);
+        $this->preventNullableViewer(viewer: $viewer);
 
-        $proposalIds = $input->offsetGet('proposalIds');
-        $analystIds = $input->offsetGet('analystIds');
-        $proposals = $this->globalIdResolver->resolveTypeByIds($proposalIds, $viewer, 'Proposal');
+        $proposalIds = $input->offsetGet(offset: 'proposalIds');
+        $analystIds = $input->offsetGet(offset: 'analystIds');
+        $proposals = $this->globalIdResolver->resolveTypeByIds(uuidOrGlobalIds: $proposalIds, userOrAnon: $viewer, type: 'Proposal');
         if (null === $proposals) {
             throw new UserError(message: 'Access denied to this field.');
         }
-        $connection = $this->builder->connectionFromArray($proposals, $input);
-        $connection->setTotalCount(\count($proposals));
+        $connection = $this->builder->connectionFromArray(array: $proposals, args: $input);
+        $connection->setTotalCount(totalCount: \count(value: $proposals));
 
         foreach ($proposals as $proposal) {
-            if ($this->isGranted($proposal)) {
+            if ($this->isGranted(proposal: $proposal)) {
                 continue;
             }
 
             return $this->buildPayload(
-                $connection,
-                ProposalAssignmentErrorCode::ACCESS_DENIED_TO_ASSIGN_ANALYST
+                proposalConnexion: $connection,
+                errorMessage: ProposalAssignmentErrorCode::ACCESS_DENIED_TO_ASSIGN_ANALYST
             );
         }
-        $nbAnalysts = \count($analystIds);
+        $nbAnalysts = \count(value: $analystIds);
         if ($nbAnalysts > self::NB_MAX_ANALYSTS_ASSIGNED) {
             return $this->buildPayload(
-                $connection,
-                ProposalAssignmentErrorCode::MAX_ANALYSTS_REACHED
+                proposalConnexion: $connection,
+                errorMessage: ProposalAssignmentErrorCode::MAX_ANALYSTS_REACHED
             );
         }
 
         $analysts = $analystIds
-            ? $this->globalIdResolver->resolveTypeByIds($analystIds, $viewer, 'User')
+            ? $this->globalIdResolver->resolveTypeByIds(uuidOrGlobalIds: $analystIds, userOrAnon: $viewer, type: 'User')
             : null;
         if (null === $analysts) {
             throw new UserError(message: 'Access denied to this field.');
         }
 
-        $newAssignations = self::getNewAssignations($proposals, $analysts);
+        $newAssignations = self::getNewAssignations(proposals: $proposals, analysts: $analysts);
 
         /** @var Proposal $proposal */
         foreach ($proposals as $proposal) {
             if ($nbAnalysts + $proposal->getAnalysts()->count() <= self::NB_MAX_ANALYSTS_ASSIGNED) {
-                $proposal->addAnalysts($analysts);
+                $proposal->addAnalysts(analysts: $analysts);
 
                 continue;
             }
 
             return $this->buildPayload(
-                $connection,
-                ProposalAssignmentErrorCode::MAX_ANALYSTS_REACHED
+                proposalConnexion: $connection,
+                errorMessage: ProposalAssignmentErrorCode::MAX_ANALYSTS_REACHED
             );
         }
         $this->em->flush();
 
-        $this->notifyNewAnalysts($newAssignations);
-        $connection = $this->builder->connectionFromArray($proposals, $input);
-        $connection->setTotalCount(\count($proposals));
+        $this->notifyNewAnalysts(newAssignations: $newAssignations);
+        $connection = $this->builder->connectionFromArray(array: $proposals, args: $input);
+        $connection->setTotalCount(totalCount: \count(value: $proposals));
 
-        return $this->buildPayload($connection);
+        return $this->buildPayload(proposalConnexion: $connection);
     }
 
     private function buildPayload(
@@ -115,13 +115,13 @@ class AssignAnalystsToProposalsMutation implements MutationInterface
     {
         $newAssignations = new ArrayCollection();
         foreach ($analysts as $analyst) {
-            $proposals = self::getNewAssignationsForAnalyst($proposals, $analyst);
+            $proposals = self::getNewAssignationsForAnalyst(proposals: $proposals, analyst: $analyst);
             if (!empty($proposals)) {
                 $assignation = (object) [
                     'analyst' => $analyst,
                     'proposals' => $proposals,
                 ];
-                $newAssignations->add($assignation);
+                $newAssignations->add(element: $assignation);
             }
         }
 
@@ -134,7 +134,7 @@ class AssignAnalystsToProposalsMutation implements MutationInterface
 
         /** @var Proposal $proposal */
         foreach ($proposals as $proposal) {
-            if (!$proposal->getAnalysts()->contains($analyst)) {
+            if (!$proposal->getAnalysts()->contains(element: $analyst)) {
                 $newAssignations[] = $proposal;
             }
         }
@@ -154,8 +154,8 @@ class AssignAnalystsToProposalsMutation implements MutationInterface
                 $message['proposals'][] = $proposal->getId();
             }
             $this->publisher->publish(
-                CapcoAppBundleMessagesTypes::PROPOSAL_ASSIGNATION,
-                new Message(json_encode($message))
+                messageType: CapcoAppBundleMessagesTypes::PROPOSAL_ASSIGNATION,
+                message: new Message(body: json_encode(value: $message))
             );
         }
     }

@@ -15,24 +15,24 @@ class ResetDefaultLocaleCommand extends Command
         string $name,
         private readonly EntityManagerInterface $em
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function configure()
     {
-        $this->setName('capco:reset:default-locale')
-            ->setDescription('Set default locale while reinit')
-            ->addOption('code', 'c', InputOption::VALUE_REQUIRED, 'Locale code use by default.')
-            ->addOption('locale', 'l', InputOption::VALUE_REQUIRED, 'Language translation key.')
+        $this->setName(name: 'capco:reset:default-locale')
+            ->setDescription(description: 'Set default locale while reinit')
+            ->addOption(name: 'code', shortcut: 'c', mode: InputOption::VALUE_REQUIRED, description: 'Locale code use by default.')
+            ->addOption(name: 'locale', shortcut: 'l', mode: InputOption::VALUE_REQUIRED, description: 'Language translation key.')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
         if ($this->isDefaultLocaleMissing()) {
-            $localeCode = $input->getOption('code');
-            $localeTranslationKey = $input->getOption('locale');
-            $this->setDefaultLocale($localeCode, $localeTranslationKey);
+            $localeCode = $input->getOption(name: 'code');
+            $localeTranslationKey = $input->getOption(name: 'locale');
+            $this->setDefaultLocale(localeCode: $localeCode, localeTransKey: $localeTranslationKey);
         }
 
         return 0;
@@ -40,7 +40,7 @@ class ResetDefaultLocaleCommand extends Command
 
     private function setDefaultLocale(string $localeCode, string $localeTransKey): Locale
     {
-        $defaultLocale = new Locale($localeCode, $localeTransKey);
+        $defaultLocale = new Locale(code: $localeCode, traductionKey: $localeTransKey);
         $defaultLocale->enable();
         $defaultLocale->publish();
         $defaultLocale->setDefault();
@@ -53,7 +53,7 @@ class ResetDefaultLocaleCommand extends Command
     private function isDefaultLocaleMissing(): bool
     {
         return empty(
-            $this->em->getRepository(Locale::class)->findBy([
+            $this->em->getRepository(Locale::class)->findBy(criteria: [
                 'default' => true,
             ])
         );

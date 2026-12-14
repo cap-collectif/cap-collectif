@@ -45,15 +45,15 @@ class SubscribeNewsletterMutation implements MutationInterface
 
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
-        if (!$this->toggleManager->isActive(Manager::newsletter)) {
+        $this->formatInput(input: $args);
+        if (!$this->toggleManager->isActive(name: Manager::newsletter)) {
             return ['errorCode' => self::FEATURE_NOT_ENABLED];
         }
 
         if (
             !$this->rateLimiter
-                ->setLimit(3)
-                ->canDoAction(self::RATE_LIMITER_ACTION, $this->requestGuesser->getClientIp())
+                ->setLimit(limit: 3)
+                ->canDoAction(action: self::RATE_LIMITER_ACTION, identifier: $this->requestGuesser->getClientIp())
         ) {
             return ['errorCode' => self::RATE_LIMIT_REACHED];
         }
@@ -64,10 +64,10 @@ class SubscribeNewsletterMutation implements MutationInterface
         $email = $data['email'];
 
         if (
-            $this->toggleManager->hasOneActive([Manager::captcha, Manager::turnstile_captcha])
-            && (!isset($data['captcha']) || !$this->captchaChecker->__invoke($data['captcha'], $ip))
+            $this->toggleManager->hasOneActive(names: [Manager::captcha, Manager::turnstile_captcha])
+            && (!isset($data['captcha']) || !$this->captchaChecker->__invoke(captcha: $data['captcha'], ip: $ip))
         ) {
-            $this->logger->warning('Someone is certainly trying to bruteforce an email', [
+            $this->logger->warning(message: 'Someone is certainly trying to bruteforce an email', context: [
                 'email' => $email,
             ]);
 
@@ -77,12 +77,12 @@ class SubscribeNewsletterMutation implements MutationInterface
         unset($data['captcha']);
 
         $subscription = new NewsletterSubscription();
-        $subscription->setEmail($email);
+        $subscription->setEmail(email: $email);
 
-        $form = $this->formFactory->create(NewsletterSubscriptionType::class, $subscription);
+        $form = $this->formFactory->create(type: NewsletterSubscriptionType::class, data: $subscription);
 
         /** @var NewsletterSubscription $existingNewsletterSubscription */
-        $existingNewsletterSubscription = $this->newsletterSubscriptionRepository->findOneBy([
+        $existingNewsletterSubscription = $this->newsletterSubscriptionRepository->findOneBy(criteria: [
             'email' => $subscription->getEmail(),
         ]);
 
@@ -90,14 +90,14 @@ class SubscribeNewsletterMutation implements MutationInterface
             return ['errorCode' => self::EMAIL_ALREADY_SUBSCRIBED];
         }
 
-        $form->submit($data, false);
+        $form->submit(submittedData: $data, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         /** @var User $userToNotify */
-        $userToNotify = $this->userRepository->findOneBy([
+        $userToNotify = $this->userRepository->findOneBy(criteria: [
             'email' => $subscription->getEmail(),
         ]);
         $em = $this->entityManager;
@@ -106,20 +106,20 @@ class SubscribeNewsletterMutation implements MutationInterface
             $userNotification = $userToNotify->getNotificationsConfiguration();
             if (!$userNotification->isConsentExternalCommunication()) {
                 $userToNotify->setNotificationsConfiguration(
-                    $userNotification->setConsentExternalCommunication(true)
+                    notificationsConfiguration: $userNotification->setConsentExternalCommunication(consentExternalCommunication: true)
                 );
-                $this->sendInBluePublisher->pushToSendinblue('addUserToSendInBlue', [
+                $this->sendInBluePublisher->pushToSendinblue(method: 'addUserToSendInBlue', args: [
                     'user' => $userToNotify,
                 ]);
             }
         } elseif (!$existingNewsletterSubscription) {
             $em->persist($subscription);
-            $this->sendInBluePublisher->pushToSendinblue('addEmailToSendInBlue', [
+            $this->sendInBluePublisher->pushToSendinblue(method: 'addEmailToSendInBlue', args: [
                 'email' => $subscription->getEmail(),
             ]);
         } elseif (!$existingNewsletterSubscription->getIsEnabled()) {
-            $existingNewsletterSubscription->setIsEnabled(true);
-            $this->sendInBluePublisher->pushToSendinblue('addEmailToSendInBlue', [
+            $existingNewsletterSubscription->setIsEnabled(isEnabled: true);
+            $this->sendInBluePublisher->pushToSendinblue(method: 'addEmailToSendInBlue', args: [
                 'email' => $existingNewsletterSubscription->getEmail(),
             ]);
         }

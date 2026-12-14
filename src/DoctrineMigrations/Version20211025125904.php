@@ -21,13 +21,13 @@ final class Version20211025125904 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE user_invite ADD message VARCHAR(500) DEFAULT NULL, ADD redirection_url VARCHAR(255) DEFAULT NULL'
+            sql: 'ALTER TABLE user_invite ADD message VARCHAR(500) DEFAULT NULL, ADD redirection_url VARCHAR(255) DEFAULT NULL'
         );
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE user_invite DROP message, DROP redirection_url');
+        $this->addSql(sql: 'ALTER TABLE user_invite DROP message, DROP redirection_url');
     }
 }

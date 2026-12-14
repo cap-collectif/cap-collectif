@@ -29,22 +29,28 @@ class UserTypeRepository extends EntityRepository
      */
     public function findAllToArray(?string $locale = null): array
     {
-        $locale = $this->getLocale($locale);
+        $locale = $this->getLocale(locale: $locale);
 
-        $qb = $this->createQueryBuilder('ut')
-            ->select('utt.name as name, ut.id as id')
-            ->leftJoin('ut.translations', 'utt')
-            ->where('utt.locale = :locale')
-            ->setParameter('locale', $locale)
+        $qb = $this->createQueryBuilder(alias: 'ut')
+            ->select(select: 'utt.name as name, ut.id as id')
+            ->leftJoin(join: 'ut.translations', alias: 'utt')
+            ->where(predicates: 'utt.locale = :locale')
+            ->setParameter(key: 'locale', value: $locale)
         ;
 
         $results = $qb->getQuery()->getArrayResult();
 
         // Encode IDs as Global IDs for GraphQL compatibility
-        return array_map(fn ($userType) => [
-            'id' => GlobalId::toGlobalId('UserType', $userType['id']),
-            'name' => $userType['name'],
-        ], $results);
+        $mappedResults = [];
+
+        foreach ($results as $key => $userType) {
+            $mappedResults[$key] = [
+                'id' => GlobalId::toGlobalId(type: 'UserType', id: $userType['id']),
+                'name' => $userType['name'],
+            ];
+        }
+
+        return $mappedResults;
     }
 
     /**
@@ -60,24 +66,24 @@ class UserTypeRepository extends EntityRepository
             'direction' => OrderDirection::DESC,
         ]
     ): array {
-        $qb = $this->createQueryBuilder('ut');
+        $qb = $this->createQueryBuilder(alias: 'ut');
 
         // todo refacto: remake all these order by checks and constants in a consistent and practical system
         if (
             [] !== $orderBy
-            && \array_key_exists('field', $orderBy)
-            && \array_key_exists('direction', $orderBy)
-            && \array_key_exists($orderBy['field'], UserTypeOrderField::SORT_FIELD)
-            && \array_key_exists($orderBy['direction'], OrderDirection::SORT_DIRECTION)
+            && \array_key_exists(key: 'field', array: $orderBy)
+            && \array_key_exists(key: 'direction', array: $orderBy)
+            && \array_key_exists(key: $orderBy['field'], array: UserTypeOrderField::SORT_FIELD)
+            && \array_key_exists(key: $orderBy['direction'], array: OrderDirection::SORT_DIRECTION)
         ) {
             $field = UserTypeOrderField::SORT_FIELD[$orderBy['field']];
             $direction = OrderDirection::SORT_DIRECTION[$orderBy['direction']];
-            $qb->orderBy("p.{$field}", $direction);
+            $qb->orderBy(sort: "p.{$field}", order: $direction);
         }
 
         return $qb
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
             ->getQuery()
             ->getResult()
         ;
@@ -85,10 +91,10 @@ class UserTypeRepository extends EntityRepository
 
     public function findOneBySlug(?string $slug): ?UserType
     {
-        $qb = $this->createQueryBuilder('ut')
-            ->leftJoin('ut.translations', 'utt')
-            ->where('utt.slug = :slug')
-            ->setParameter('slug', $slug)
+        $qb = $this->createQueryBuilder(alias: 'ut')
+            ->leftJoin(join: 'ut.translations', alias: 'utt')
+            ->where(predicates: 'utt.slug = :slug')
+            ->setParameter(key: 'slug', value: $slug)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -99,13 +105,13 @@ class UserTypeRepository extends EntityRepository
         $limit = null,
         ?string $locale = null
     ) {
-        $locale = $this->getLocale($locale);
+        $locale = $this->getLocale(locale: $locale);
 
-        $qb = $this->createQueryBuilder('ut')
-            ->select('utt.name as name')
-            ->leftJoin('ut.translations', 'utt')
+        $qb = $this->createQueryBuilder(alias: 'ut')
+            ->select(select: 'utt.name as name')
+            ->leftJoin(join: 'ut.translations', alias: 'utt')
             ->addSelect(
-                '(
+                select: '(
                 SELECT COUNT(p.id) as pCount
                 FROM CapcoAppBundle:Proposal p
                 LEFT JOIN p.proposalForm pf
@@ -117,13 +123,13 @@ class UserTypeRepository extends EntityRepository
                 AND p.trashedStatus IS NULL
             ) as value'
             )
-            ->where('utt.locale = :locale')
-            ->setParameter('locale', $locale)
-            ->setParameter('step', $step)
-            ->orderBy('value', 'DESC')
+            ->where(predicates: 'utt.locale = :locale')
+            ->setParameter(key: 'locale', value: $locale)
+            ->setParameter(key: 'step', value: $step)
+            ->orderBy(sort: 'value', order: 'DESC')
         ;
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         return $qb->getQuery()->getArrayResult();
@@ -135,7 +141,7 @@ class UserTypeRepository extends EntityRepository
      */
     public function countAll(): int
     {
-        $qb = $this->createQueryBuilder('ut')->select('COUNT(ut.id)');
+        $qb = $this->createQueryBuilder(alias: 'ut')->select(select: 'COUNT(ut.id)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
@@ -146,7 +152,7 @@ class UserTypeRepository extends EntityRepository
      */
     public function remove(UserType $entity, bool $flush = true): void
     {
-        $this->_em->remove($entity);
+        $this->_em->remove(entity: $entity);
         if ($flush) {
             $this->_em->flush();
         }

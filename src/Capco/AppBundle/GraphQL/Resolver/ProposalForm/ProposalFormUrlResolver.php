@@ -22,12 +22,12 @@ class ProposalFormUrlResolver implements QueryInterface
         }
 
         return $this->router->generate(
-            'app_project_show_collect',
-            [
+            name: 'app_project_show_collect',
+            parameters: [
                 'projectSlug' => $project->getSlug(),
                 'stepSlug' => $step->getSlug(),
             ],
-            true
+            referenceType: true
         );
     }
 }

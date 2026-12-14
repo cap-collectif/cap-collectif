@@ -15,8 +15,8 @@ final class ProposalStatusChangeMessage extends AbstractExternalMessage
     public static function getMySubjectVars(Proposal $proposal, array $params): array
     {
         return [
-            '{proposalTitle}' => self::escape($proposal->getTitle()),
-            '{proposalStatus}' => self::escape($proposal->lastStatus()->getName()),
+            '{proposalTitle}' => self::escape(string: $proposal->getTitle()),
+            '{proposalStatus}' => self::escape(string: $proposal->lastStatus()->getName()),
         ];
     }
 
@@ -26,7 +26,7 @@ final class ProposalStatusChangeMessage extends AbstractExternalMessage
             $params['locale'],
             \IntlDateFormatter::FULL,
             \IntlDateFormatter::NONE,
-            DateHelper::clearTimeZone($params['timezone']),
+            DateHelper::clearTimeZone(timezone: $params['timezone']),
             \IntlDateFormatter::GREGORIAN
         );
 
@@ -40,7 +40,7 @@ final class ProposalStatusChangeMessage extends AbstractExternalMessage
             'siteUrl' => $params['siteURL'],
             'titleLayout' => '@CapcoMail/Proposal/titleLayout.html.twig',
             'time' => $params['date']->format('H:i:s'),
-            'proposalDate' => $fmt->format($params['date']->getTimestamp()),
+            'proposalDate' => $fmt->format(datetime: $params['date']->getTimestamp()),
             'tableStyle' => 'background-color:rgba(0,0,0, 0.6); border-radius: 4px 4px 0 0;',
             'additionalFooter' => true,
         ];
@@ -49,8 +49,8 @@ final class ProposalStatusChangeMessage extends AbstractExternalMessage
     public function getFooterVars(): array
     {
         return [
-            '%to%' => $this->getRecipient(0)
-                ? self::escape($this->getRecipient(0)->getEmailAddress())
+            '%to%' => $this->getRecipient(key: 0)
+                ? self::escape(string: $this->getRecipient(key: 0)->getEmailAddress())
                 : '',
             '%sitename%' => $this->getSitename(),
             '%siteUrl%' => $this->getSiteUrl(),

@@ -21,19 +21,19 @@ final class Version20210628104349 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE blog_post ADD owner_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
+            sql: 'ALTER TABLE blog_post ADD owner_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
         );
         $this->addSql(
-            'ALTER TABLE blog_post ADD CONSTRAINT FK_BA5AE01D7E3C61F9 FOREIGN KEY (owner_id) REFERENCES fos_user (id)'
+            sql: 'ALTER TABLE blog_post ADD CONSTRAINT FK_BA5AE01D7E3C61F9 FOREIGN KEY (owner_id) REFERENCES fos_user (id)'
         );
-        $this->addSql('CREATE INDEX IDX_BA5AE01D7E3C61F9 ON blog_post (owner_id)');
+        $this->addSql(sql: 'CREATE INDEX IDX_BA5AE01D7E3C61F9 ON blog_post (owner_id)');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE blog_post DROP FOREIGN KEY FK_BA5AE01D7E3C61F9');
-        $this->addSql('DROP INDEX IDX_BA5AE01D7E3C61F9 ON blog_post');
-        $this->addSql('ALTER TABLE blog_post DROP owner_id');
+        $this->addSql(sql: 'ALTER TABLE blog_post DROP FOREIGN KEY FK_BA5AE01D7E3C61F9');
+        $this->addSql(sql: 'DROP INDEX IDX_BA5AE01D7E3C61F9 ON blog_post');
+        $this->addSql(sql: 'ALTER TABLE blog_post DROP owner_id');
     }
 }

@@ -15,10 +15,10 @@ class CheckExternalLinkValidator extends ConstraintValidator
     public function validate($value, Constraint $constraint)
     {
         $host = $this->router->getContext()->getHost();
-        if (!isset($value) || strpos((string) $value, $host)) {
+        if (!isset($value) || strpos(haystack: (string) $value, needle: $host)) {
             $this->context
-                ->buildViolation('available-external-link-required')
-                ->atPath('externalLink')
+                ->buildViolation(message: 'available-external-link-required')
+                ->atPath(path: 'externalLink')
                 ->addViolation()
             ;
         }

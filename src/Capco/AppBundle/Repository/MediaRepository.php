@@ -22,11 +22,11 @@ class MediaRepository extends EntityRepository
      */
     public function findByProviderReferencePrefix(string $providerName, string $providerReferencePrefix): array
     {
-        return $this->createQueryBuilder('m')
+        return $this->createQueryBuilder(alias: 'm')
             ->andWhere('m.providerName = :providerName')
             ->andWhere('m.providerReference LIKE :providerReferencePrefix')
-            ->setParameter('providerName', $providerName)
-            ->setParameter('providerReferencePrefix', $providerReferencePrefix . '%')
+            ->setParameter(key: 'providerName', value: $providerName)
+            ->setParameter(key: 'providerReferencePrefix', value: $providerReferencePrefix . '%')
             ->getQuery()
             ->getResult()
         ;
@@ -54,9 +54,9 @@ class MediaRepository extends EntityRepository
             'media-qualite-de-vie',
             'media-scolarite',
         ];
-        $qb = $this->createQueryBuilder('m')
+        $qb = $this->createQueryBuilder(alias: 'm')
             ->andWhere('m.name IN (:names)')
-            ->setParameter('names', $mediaName)
+            ->setParameter(key: 'names', value: $mediaName)
         ;
 
         // @var array<Media>
@@ -72,13 +72,13 @@ class MediaRepository extends EntityRepository
         ?string $term = null,
         ?bool $showProfilePictures = true,
     ): Paginator {
-        $qb = $this->getQueryBuilderWithoutCategory($term, $showProfilePictures)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
-            ->orderBy('m.createdAt', 'DESC')
+        $qb = $this->getQueryBuilderWithoutCategory(term: $term, showProfilePictures: $showProfilePictures)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
+            ->orderBy(sort: 'm.createdAt', order: 'DESC')
         ;
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     /**
@@ -92,25 +92,25 @@ class MediaRepository extends EntityRepository
 
     public function countAllWithoutCategory(?string $term = null, ?bool $showProfilePictures = true): int
     {
-        $qb = $this->getQueryBuilderWithoutCategory($term, $showProfilePictures)->select('COUNT(m.id)');
+        $qb = $this->getQueryBuilderWithoutCategory(term: $term, showProfilePictures: $showProfilePictures)->select(select: 'COUNT(m.id)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     private function getQueryBuilderWithoutCategory(?string $term = null, ?bool $showProfilePictures = true): QueryBuilder
     {
-        $qb = $this->createQueryBuilder('m')
-            ->leftJoin('CapcoAppBundle:CategoryImage', 'ci', 'WITH', 'm.id = ci.image')
+        $qb = $this->createQueryBuilder(alias: 'm')
+            ->leftJoin(join: 'CapcoAppBundle:CategoryImage', alias: 'ci', conditionType: 'WITH', condition: 'm.id = ci.image')
             ->andWhere('ci.image IS NULL')
-            ->orderBy('m.createdAt', 'DESC')
+            ->orderBy(sort: 'm.createdAt', order: 'DESC')
         ;
 
         if ($term) {
-            $qb->andWhere('m.name LIKE :term')->setParameter('term', '%' . $term . '%');
+            $qb->andWhere('m.name LIKE :term')->setParameter(key: 'term', value: '%' . $term . '%');
         }
 
         if (!$showProfilePictures) {
-            $qb->leftJoin('CapcoUserBundle:User', 'u', 'WITH', 'u.media = m.id');
+            $qb->leftJoin(join: 'CapcoUserBundle:User', alias: 'u', conditionType: 'WITH', condition: 'u.media = m.id');
             $qb->andWhere('u.id IS NULL');
         }
 

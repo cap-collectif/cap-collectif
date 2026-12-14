@@ -19,11 +19,11 @@ class EventDistrictsResolver implements QueryInterface
         Event $event,
         Argument $args
     ): ConnectionInterface {
-        $totalCount = $this->globalDistrictRepository->countByEvent($event);
+        $totalCount = $this->globalDistrictRepository->countByEvent(event: $event);
         $paginator = new Paginator(
-            fn (int $offset, int $limit) => $this->globalDistrictRepository->findByEvent($event, $offset, $limit)
+            fetcher: fn (int $offset, int $limit) => $this->globalDistrictRepository->findByEvent(event: $event, offset: $offset, limit: $limit)
         );
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

@@ -16,14 +16,14 @@ final class Version20260901110000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        if (!$schema->getTable('step')->hasColumn('map_shown_by_default')) {
-            $this->addSql('ALTER TABLE step ADD map_shown_by_default TINYINT(1) DEFAULT \'0\' NOT NULL');
+        if (!$schema->getTable(name: 'step')->hasColumn(name: 'map_shown_by_default')) {
+            $this->addSql(sql: 'ALTER TABLE step ADD map_shown_by_default TINYINT(1) DEFAULT \'0\' NOT NULL');
         }
-        $this->addSql("UPDATE step INNER JOIN proposal_form ON proposal_form.step_id = step.id SET step.map_shown_by_default = 1 WHERE proposal_form.map_view_enabled = 1 AND step.main_view IN ('GRID', 'LIST')");
+        $this->addSql(sql: "UPDATE step INNER JOIN proposal_form ON proposal_form.step_id = step.id SET step.map_shown_by_default = 1 WHERE proposal_form.map_view_enabled = 1 AND step.main_view IN ('GRID', 'LIST')");
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE step DROP map_shown_by_default');
+        $this->addSql(sql: 'ALTER TABLE step DROP map_shown_by_default');
     }
 }

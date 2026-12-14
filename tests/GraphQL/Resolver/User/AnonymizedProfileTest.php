@@ -22,19 +22,19 @@ final class AnonymizedProfileTest extends IdentityWebTestCase
     /** @dataProvider anonymizedAccounts */
     public function testAnonymizedAccountsHaveANeutralPublicIdentity(bool $deleted, bool $anonymized): void
     {
-        $user = $this->account()->setUsername('global.user.anonymized');
+        $user = $this->account()->setUsername(username: 'global.user.anonymized');
         if ($deleted) {
-            $user->setDeletedAccountAt(new \DateTime('2020-01-01'));
+            $user->setDeletedAccountAt(date: new \DateTime(datetime: '2020-01-01'));
         }
         if ($anonymized) {
-            $user->setAnonymizedAt(new \DateTime('2020-01-01'));
+            $user->setAnonymizedAt(anonymizedAt: new \DateTime(datetime: '2020-01-01'));
         }
         $this->em->flush();
         $this->em->clear();
 
         $result = $this->graphql(
-            'query($id:ID!){node(id:$id){...on Contributor{isAnonymized} ...on User{username displayName avatarUrl url}}}',
-            ['id' => GlobalId::toGlobalId('User', $user->getId())]
+            query: 'query($id:ID!){node(id:$id){...on Contributor{isAnonymized} ...on User{username displayName avatarUrl url}}}',
+            variables: ['id' => GlobalId::toGlobalId(type: 'User', id: $user->getId())]
         );
 
         self::assertSame([
@@ -58,13 +58,13 @@ final class AnonymizedProfileTest extends IdentityWebTestCase
 
     public function testAnAccountWithoutAUsernameKeepsANullUsernameAndAFallbackDisplayName(): void
     {
-        $user = $this->account()->setUsername(null);
+        $user = $this->account()->setUsername(username: null);
         $this->em->flush();
         $this->em->clear();
 
         $result = $this->graphql(
-            'query($id:ID!){node(id:$id){...on User{username displayName}}}',
-            ['id' => GlobalId::toGlobalId('User', $user->getId())]
+            query: 'query($id:ID!){node(id:$id){...on User{username displayName}}}',
+            variables: ['id' => GlobalId::toGlobalId(type: 'User', id: $user->getId())]
         );
 
         self::assertSame(['username' => null, 'displayName' => 'Utilisateur sans nom'], $result['node']);
@@ -73,12 +73,12 @@ final class AnonymizedProfileTest extends IdentityWebTestCase
     /** @dataProvider activeAccountNames */
     public function testActiveAccountsRetainTheirPublicIdentity(string $username): void
     {
-        $user = $this->account()->setUsername($username);
+        $user = $this->account()->setUsername(username: $username);
         $this->em->flush();
 
         $result = $this->graphql(
-            'query($id:ID!){node(id:$id){...on User{username displayName avatarUrl url isAnonymized}}}',
-            ['id' => GlobalId::toGlobalId('User', $user->getId())]
+            query: 'query($id:ID!){node(id:$id){...on User{username displayName avatarUrl url isAnonymized}}}',
+            variables: ['id' => GlobalId::toGlobalId(type: 'User', id: $user->getId())]
         );
 
         self::assertSame($username, $result['node']['username']);
@@ -99,17 +99,17 @@ final class AnonymizedProfileTest extends IdentityWebTestCase
     /** @dataProvider participantStates */
     public function testParticipantStatusUsesItsAnonymizationTimestamp(?string $username, bool $anonymized): void
     {
-        $participant = (new Participant())->setToken(bin2hex(random_bytes(24)))->setUsername($username);
+        $participant = (new Participant())->setToken(token: bin2hex(string: random_bytes(length: 24)))->setUsername(username: $username);
         if ($anonymized) {
-            $participant->setAnonymizedAt(new \DateTime('2020-01-01'));
+            $participant->setAnonymizedAt(anonymizedAt: new \DateTime(datetime: '2020-01-01'));
         }
         $this->em->persist($participant);
         $this->em->flush();
         $this->em->clear();
 
         $result = $this->graphql(
-            'query($id:ID!){node(id:$id){...on Contributor{isAnonymized avatarUrl}}}',
-            ['id' => GlobalId::toGlobalId('Contributor', $participant->getId())]
+            query: 'query($id:ID!){node(id:$id){...on Contributor{isAnonymized avatarUrl}}}',
+            variables: ['id' => GlobalId::toGlobalId(type: 'Contributor', id: $participant->getId())]
         );
 
         self::assertSame([

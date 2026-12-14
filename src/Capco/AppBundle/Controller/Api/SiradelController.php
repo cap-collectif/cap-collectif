@@ -33,23 +33,23 @@ class SiradelController extends AbstractController
         $user = $this->getUser();
 
         try {
-            $this->preventNullableViewer($user);
+            $this->preventNullableViewer(viewer: $user);
         } catch (\Exception) {
-            return $this->json(['error' => 'not connected user'], 403);
+            return $this->json(data: ['error' => 'not connected user'], status: 403);
         }
 
-        $profileUrl = $this->urlResolver->__invoke($user);
+        $profileUrl = $this->urlResolver->__invoke(user: $user);
         $analysisUrl = null;
         $adminUrl = $this->router->generate(
-            'app_homepage',
-            [],
-            RouterInterface::ABSOLUTE_URL
+            name: 'app_homepage',
+            parameters: [],
+            referenceType: RouterInterface::ABSOLUTE_URL
         ) . 'admin-next/projects';
-        if ($this->userRepository->isAssignedUsersOnProposal($user)) {
+        if ($this->userRepository->isAssignedUsersOnProposal(user: $user)) {
             $analysisUrl = $this->router->generate(
-                'user_evaluations',
-                [],
-                RouterInterface::ABSOLUTE_URL
+                name: 'user_evaluations',
+                parameters: [],
+                referenceType: RouterInterface::ABSOLUTE_URL
             );
         }
 
@@ -76,10 +76,10 @@ class SiradelController extends AbstractController
         }
 
         return $this->json(
-            [
+            data: [
                 'urls' => $urls,
             ],
-            201
+            status: 201
         );
     }
 }

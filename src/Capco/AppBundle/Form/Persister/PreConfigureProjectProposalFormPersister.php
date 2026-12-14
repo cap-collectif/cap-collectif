@@ -28,17 +28,17 @@ class PreConfigureProjectProposalFormPersister
             unset($proposalFormInput['notifications']);
 
             ['proposalForm' => $proposalForm] = $this->createProposalFormMutation->__invoke(
-                new Argument(['input' => ['title' => $proposalFormInput['title'], 'owner' => $ownerId]]),
-                $viewer,
-                $toLogUserAction
+                input: new Argument(rawArguments: ['input' => ['title' => $proposalFormInput['title'], 'owner' => $ownerId]]),
+                viewer: $viewer,
+                toLogUserAction: $toLogUserAction
             );
 
             unset($proposalFormInput['title']);
             $proposalFormInput['proposalFormId'] = $proposalForm->getId();
 
             $this->updateProposalFormMutation->__invoke(
-                new Argument(['input' => $proposalFormInput]),
-                $viewer
+                input: new Argument(rawArguments: ['input' => $proposalFormInput]),
+                viewer: $viewer
             );
 
             if ($notifications) {
@@ -46,13 +46,13 @@ class PreConfigureProjectProposalFormPersister
                     $notifications['email'] = $viewer->getEmail();
                 }
                 $this->updateProposalFormNotificationsConfigurationMutation->__invoke(
-                    new Argument([
+                    input: new Argument(rawArguments: [
                         'input' => [
                             ...$notifications,
                             'proposalFormId' => $proposalForm->getId(),
                         ],
                     ]),
-                    $viewer
+                    viewer: $viewer
                 );
             }
 

@@ -29,17 +29,17 @@ class GroupController extends AbstractController
         $exportPath = $this->userGroupsFilePathResolver->getExportPath();
         $filename = 'user_groups.csv';
 
-        $application = new Application($this->kernel);
-        $application->setAutoExit(false);
+        $application = new Application(kernel: $this->kernel);
+        $application->setAutoExit(boolean: false);
 
-        $input = new ArrayInput(['command' => 'capco:export:user-groups']);
-        $application->run($input);
+        $input = new ArrayInput(parameters: ['command' => 'capco:export:user-groups']);
+        $application->run(input: $input);
 
         $absolutePath = $exportPath;
         $contentType = 'text/csv';
 
-        $response = $this->file($absolutePath, $filename);
-        $response->headers->set('Content-Type', $contentType . '; charset=utf-8');
+        $response = $this->file(file: $absolutePath, fileName: $filename);
+        $response->headers->set(key: 'Content-Type', values: $contentType . '; charset=utf-8');
 
         return $response;
     }

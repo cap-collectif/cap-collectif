@@ -17,12 +17,12 @@ class ReportingRepository extends EntityRepository
 {
     public function countByDebateArgumentAndUser(DebateArgument $argument, User $user): int
     {
-        $qb = $this->createQueryBuilder('r');
-        $qb->select('count(DISTINCT r)')
+        $qb = $this->createQueryBuilder(alias: 'r');
+        $qb->select(select: 'count(DISTINCT r)')
             ->andWhere('r.Reporter = :user')
-            ->setParameter('user', $user)
+            ->setParameter(key: 'user', value: $user)
         ;
-        $qb->andWhere('r.debateArgument = :argument')->setParameter('argument', $argument);
+        $qb->andWhere('r.debateArgument = :argument')->setParameter(key: 'argument', value: $argument);
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
@@ -34,27 +34,27 @@ class ReportingRepository extends EntityRepository
         string $field,
         string $direction
     ): Paginator {
-        $qb = $this->createQueryBuilder('r');
+        $qb = $this->createQueryBuilder(alias: 'r');
 
         $qb->andWhere('r.proposal = :proposal')
-            ->setParameter('proposal', $proposal)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setParameter(key: 'proposal', value: $proposal)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         if ('PUBLISHED_AT' === $field) {
-            $qb->addOrderBy('r.createdAt', $direction);
+            $qb->addOrderBy(sort: 'r.createdAt', order: $direction);
         }
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countAllByUser(User $user): int
     {
-        $qb = $this->createQueryBuilder('r');
-        $qb->select('count(DISTINCT r)')
+        $qb = $this->createQueryBuilder(alias: 'r');
+        $qb->select(select: 'count(DISTINCT r)')
             ->andWhere('r.Reporter = :user')
-            ->setParameter('user', $user)
+            ->setParameter(key: 'user', value: $user)
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -62,18 +62,18 @@ class ReportingRepository extends EntityRepository
 
     public function findAllByUser(User $user): array
     {
-        $qb = $this->createQueryBuilder('r');
-        $qb->andWhere('r.Reporter = :user')->setParameter('user', $user);
+        $qb = $this->createQueryBuilder(alias: 'r');
+        $qb->andWhere('r.Reporter = :user')->setParameter(key: 'user', value: $user);
 
         return $qb->getQuery()->getResult();
     }
 
     public function countForProposal(Proposal $proposal): int
     {
-        return (int) $this->createQueryBuilder('r')
-            ->select('COUNT(r.id)')
-            ->where('r.proposal = :proposal')
-            ->setParameter('proposal', $proposal)
+        return (int) $this->createQueryBuilder(alias: 'r')
+            ->select(select: 'COUNT(r.id)')
+            ->where(predicates: 'r.proposal = :proposal')
+            ->setParameter(key: 'proposal', value: $proposal)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -81,10 +81,10 @@ class ReportingRepository extends EntityRepository
 
     public function countForComment(Comment $comment): int
     {
-        return (int) $this->createQueryBuilder('r')
-            ->select('COUNT(r.id)')
-            ->where('r.Comment = :comment')
-            ->setParameter('comment', $comment)
+        return (int) $this->createQueryBuilder(alias: 'r')
+            ->select(select: 'COUNT(r.id)')
+            ->where(predicates: 'r.Comment = :comment')
+            ->setParameter(key: 'comment', value: $comment)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -97,19 +97,19 @@ class ReportingRepository extends EntityRepository
         string $field,
         string $direction
     ): Paginator {
-        $qb = $this->createQueryBuilder('r');
+        $qb = $this->createQueryBuilder(alias: 'r');
 
         $qb->andWhere('r.Comment = :comment')
-            ->setParameter('comment', $comment)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setParameter(key: 'comment', value: $comment)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         if ('PUBLISHED_AT' === $field) {
-            $qb->addOrderBy('r.createdAt', $direction);
+            $qb->addOrderBy(sort: 'r.createdAt', order: $direction);
         }
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function getByOpinion(
@@ -119,27 +119,27 @@ class ReportingRepository extends EntityRepository
         string $field,
         string $direction
     ): Paginator {
-        $qb = $this->createQueryBuilder('r');
+        $qb = $this->createQueryBuilder(alias: 'r');
 
         $qb->andWhere('r.Opinion = :opinion')
-            ->setParameter('opinion', $opinion)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setParameter(key: 'opinion', value: $opinion)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         if ('PUBLISHED_AT' === $field) {
-            $qb->addOrderBy('r.createdAt', $direction);
+            $qb->addOrderBy(sort: 'r.createdAt', order: $direction);
         }
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countForOpinion(Opinion $opinion): int
     {
-        return (int) $this->createQueryBuilder('r')
-            ->select('COUNT(r.id)')
-            ->where('r.Opinion = :opinion')
-            ->setParameter('opinion', $opinion)
+        return (int) $this->createQueryBuilder(alias: 'r')
+            ->select(select: 'COUNT(r.id)')
+            ->where(predicates: 'r.Opinion = :opinion')
+            ->setParameter(key: 'opinion', value: $opinion)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -152,27 +152,27 @@ class ReportingRepository extends EntityRepository
         string $field,
         string $direction
     ): Paginator {
-        $qb = $this->createQueryBuilder('r');
+        $qb = $this->createQueryBuilder(alias: 'r');
 
         $qb->andWhere('r.opinionVersion = :opinionVersion')
-            ->setParameter('opinionVersion', $opinionVersion)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setParameter(key: 'opinionVersion', value: $opinionVersion)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         if ('PUBLISHED_AT' === $field) {
-            $qb->addOrderBy('r.createdAt', $direction);
+            $qb->addOrderBy(sort: 'r.createdAt', order: $direction);
         }
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countForOpinionVersion(OpinionVersion $opinionVersion): int
     {
-        return (int) $this->createQueryBuilder('r')
-            ->select('COUNT(r.id)')
-            ->where('r.opinionVersion = :opinionVersion')
-            ->setParameter('opinionVersion', $opinionVersion)
+        return (int) $this->createQueryBuilder(alias: 'r')
+            ->select(select: 'COUNT(r.id)')
+            ->where(predicates: 'r.opinionVersion = :opinionVersion')
+            ->setParameter(key: 'opinionVersion', value: $opinionVersion)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -185,27 +185,27 @@ class ReportingRepository extends EntityRepository
         string $field,
         string $direction
     ): Paginator {
-        $qb = $this->createQueryBuilder('r');
+        $qb = $this->createQueryBuilder(alias: 'r');
 
         $qb->andWhere('r.debateArgument = :debateArgument')
-            ->setParameter('debateArgument', $debateArgument)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setParameter(key: 'debateArgument', value: $debateArgument)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         if ('PUBLISHED_AT' === $field) {
-            $qb->addOrderBy('r.createdAt', $direction);
+            $qb->addOrderBy(sort: 'r.createdAt', order: $direction);
         }
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countForDebateArgument(DebateArgument $debateArgument): int
     {
-        return (int) $this->createQueryBuilder('r')
-            ->select('COUNT(r.id)')
-            ->where('r.debateArgument = :debateArgument')
-            ->setParameter('debateArgument', $debateArgument)
+        return (int) $this->createQueryBuilder(alias: 'r')
+            ->select(select: 'COUNT(r.id)')
+            ->where(predicates: 'r.debateArgument = :debateArgument')
+            ->setParameter(key: 'debateArgument', value: $debateArgument)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -213,16 +213,16 @@ class ReportingRepository extends EntityRepository
 
     public function getRecentOrdered(): array
     {
-        $qb = $this->createQueryBuilder('r')
-            ->select('r, u, o, ov, s, a, c, p')
-            ->leftJoin('r.Reporter', 'u')
-            ->leftJoin('r.Opinion', 'o')
-            ->leftJoin('r.opinionVersion', 'ov')
-            ->leftJoin('r.Source', 's')
-            ->leftJoin('r.Argument', 'a')
-            ->leftJoin('r.Comment', 'c')
-            ->leftJoin('r.proposal', 'p')
-            ->addOrderBy('r.createdAt', 'DESC')
+        $qb = $this->createQueryBuilder(alias: 'r')
+            ->select(select: 'r, u, o, ov, s, a, c, p')
+            ->leftJoin(join: 'r.Reporter', alias: 'u')
+            ->leftJoin(join: 'r.Opinion', alias: 'o')
+            ->leftJoin(join: 'r.opinionVersion', alias: 'ov')
+            ->leftJoin(join: 'r.Source', alias: 's')
+            ->leftJoin(join: 'r.Argument', alias: 'a')
+            ->leftJoin(join: 'r.Comment', alias: 'c')
+            ->leftJoin(join: 'r.proposal', alias: 'p')
+            ->addOrderBy(sort: 'r.createdAt', order: 'DESC')
         ;
 
         return $qb->getQuery()->execute();
@@ -234,21 +234,21 @@ class ReportingRepository extends EntityRepository
     public function getRecentPaginated(int $offset, int $limit): array
     {
         // Only many-to-one joins: the SQL limit counts reportings, not joined rows.
-        return $this->createQueryBuilder('r')
-            ->select('r, u, o, ov, s, a, c, p, da')
-            ->leftJoin('r.Reporter', 'u')
-            ->leftJoin('r.Opinion', 'o')
-            ->leftJoin('r.opinionVersion', 'ov')
-            ->leftJoin('r.Source', 's')
-            ->leftJoin('r.Argument', 'a')
-            ->leftJoin('r.Comment', 'c')
-            ->leftJoin('r.proposal', 'p')
-            ->leftJoin('r.debateArgument', 'da')
-            ->addOrderBy('r.createdAt', 'DESC')
+        return $this->createQueryBuilder(alias: 'r')
+            ->select(select: 'r, u, o, ov, s, a, c, p, da')
+            ->leftJoin(join: 'r.Reporter', alias: 'u')
+            ->leftJoin(join: 'r.Opinion', alias: 'o')
+            ->leftJoin(join: 'r.opinionVersion', alias: 'ov')
+            ->leftJoin(join: 'r.Source', alias: 's')
+            ->leftJoin(join: 'r.Argument', alias: 'a')
+            ->leftJoin(join: 'r.Comment', alias: 'c')
+            ->leftJoin(join: 'r.proposal', alias: 'p')
+            ->leftJoin(join: 'r.debateArgument', alias: 'da')
+            ->addOrderBy(sort: 'r.createdAt', order: 'DESC')
             // Tie-breaker: several reportings can share the same creation date.
-            ->addOrderBy('r.id', 'DESC')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->addOrderBy(sort: 'r.id', order: 'DESC')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
             ->getQuery()
             ->getResult()
         ;
@@ -262,29 +262,29 @@ class ReportingRepository extends EntityRepository
         string $field,
         string $direction
     ): Paginator {
-        $qb = $this->createQueryBuilder('r');
+        $qb = $this->createQueryBuilder(alias: 'r');
 
         $qb->andWhere("r.{$contributionType} = :contribution")
-            ->setParameter('contribution', $contribution)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setParameter(key: 'contribution', value: $contribution)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         if ('PUBLISHED_AT' === $field) {
-            $qb->addOrderBy('r.createdAt', $direction);
+            $qb->addOrderBy(sort: 'r.createdAt', order: $direction);
         }
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countForContributionType(
         Contribution $contribution,
         string $contributionType
     ): int {
-        return (int) $this->createQueryBuilder('r')
-            ->select('COUNT(r.id)')
+        return (int) $this->createQueryBuilder(alias: 'r')
+            ->select(select: 'COUNT(r.id)')
             ->andWhere("r.{$contributionType} = :contribution")
-            ->setParameter('contribution', $contribution)
+            ->setParameter(key: 'contribution', value: $contribution)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -295,9 +295,9 @@ class ReportingRepository extends EntityRepository
      */
     public function findByProposal(Proposal $proposal): iterable
     {
-        $qb = $this->createQueryBuilder('r')
-            ->where('r.proposal = :proposal')
-            ->setParameter('proposal', $proposal)
+        $qb = $this->createQueryBuilder(alias: 'r')
+            ->where(predicates: 'r.proposal = :proposal')
+            ->setParameter(key: 'proposal', value: $proposal)
         ;
 
         return $qb->getQuery()->toIterable();
@@ -308,9 +308,9 @@ class ReportingRepository extends EntityRepository
      */
     public function findByComment(Comment $comment): iterable
     {
-        $qb = $this->createQueryBuilder('r')
-            ->where('r.Comment = :comment')
-            ->setParameter('comment', $comment)
+        $qb = $this->createQueryBuilder(alias: 'r')
+            ->where(predicates: 'r.Comment = :comment')
+            ->setParameter(key: 'comment', value: $comment)
         ;
 
         return $qb->getQuery()->toIterable();

@@ -16,7 +16,7 @@ class ReportingQueryResolver implements QueryInterface
     public function __invoke(Argument $args): ?Reporting
     {
         // Reporting uses an auto-incremented integer id, exposed as is (no global id).
-        $reporting = $this->reportingRepository->find($args->offsetGet('id'));
+        $reporting = $this->reportingRepository->find(id: $args->offsetGet(offset: 'id'));
 
         return $reporting instanceof Reporting ? $reporting : null;
     }

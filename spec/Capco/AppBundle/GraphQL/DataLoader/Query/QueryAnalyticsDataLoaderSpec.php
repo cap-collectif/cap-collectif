@@ -66,19 +66,19 @@ class QueryAnalyticsDataLoaderSpec extends ObjectBehavior
     ) {
         $keys = [
             [
-                'startAt' => (new \DateTime('2022-02-23 10:55:30'))->format(
-                    \DateTimeInterface::ATOM
+                'startAt' => (new \DateTime(datetime: '2022-02-23 10:55:30'))->format(
+                    format: \DateTimeInterface::ATOM
                 ),
-                'endAt' => (new \DateTime('2022-10-31 23:59:00'))->format(\DateTimeInterface::ATOM),
+                'endAt' => (new \DateTime(datetime: '2022-10-31 23:59:00'))->format(format: \DateTimeInterface::ATOM),
                 'projectId' => null,
                 'requestedFields' => ['registrations', 'votes'],
                 'topContributorsCount' => 5,
             ],
         ];
 
-        $resultSetA->getAggregation('registrations')->willReturn(['buckets' => []]);
+        $resultSetA->getAggregation(name: 'registrations')->willReturn(['buckets' => []]);
         $resultSetA->getTotalHits()->willReturn(10);
-        $resultSetB->getAggregation('votes')->willReturn(['buckets' => []]);
+        $resultSetB->getAggregation(name: 'votes')->willReturn(['buckets' => []]);
         $resultSetB->getTotalHits()->willReturn(20);
 
         $multiResultSet->getResultSets()->willReturn([
@@ -88,20 +88,20 @@ class QueryAnalyticsDataLoaderSpec extends ObjectBehavior
 
         $analyticsSearch
             ->getInternalAnalyticsResultSet(
-                Argument::any(),
-                Argument::any(),
-                $keys[0]['topContributorsCount'],
-                $keys[0]['requestedFields'],
-                $keys[0]['projectId']
+                start: Argument::any(),
+                end: Argument::any(),
+                topContributorsCount: $keys[0]['topContributorsCount'],
+                requestedFields: $keys[0]['requestedFields'],
+                projectId: $keys[0]['projectId']
             )
             ->shouldBeCalled()
             ->willReturn($multiResultSet)
         ;
 
-        $promise = new Promise(null, new SyncPromiseAdapter());
+        $promise = new Promise(adoptedPromise: null, adapter: new SyncPromiseAdapter());
         $promiseFactory
             ->createAll(
-                Argument::that(fn (array $results): bool => array_keys($results[0]) == ['registrations', 'votes'])
+                promisesOrValues: Argument::that(callback: fn (array $results): bool => array_keys(array: $results[0]) == ['registrations', 'votes'])
             )
             ->shouldBeCalled()
             ->willReturn($promise)
@@ -119,10 +119,10 @@ class QueryAnalyticsDataLoaderSpec extends ObjectBehavior
     ) {
         $keys = [
             [
-                'startAt' => (new \DateTime('2022-02-23 10:55:30'))->format(
-                    \DateTimeInterface::ATOM
+                'startAt' => (new \DateTime(datetime: '2022-02-23 10:55:30'))->format(
+                    format: \DateTimeInterface::ATOM
                 ),
-                'endAt' => (new \DateTime('2022-10-31 23:59:00'))->format(\DateTimeInterface::ATOM),
+                'endAt' => (new \DateTime(datetime: '2022-10-31 23:59:00'))->format(format: \DateTimeInterface::ATOM),
                 'projectId' => null,
                 'requestedFields' => ['visitors'],
                 'topContributorsCount' => 5,
@@ -131,8 +131,8 @@ class QueryAnalyticsDataLoaderSpec extends ObjectBehavior
 
         $resultSetA->getResponse()->willReturn($responseA);
         $responseA->hasError()->willReturn(false);
-        $resultSetA->getAggregation('visitors_per_interval')->willReturn(['buckets' => []]);
-        $resultSetA->getAggregation('unique_visitors')->willReturn(['value' => 10]);
+        $resultSetA->getAggregation(name: 'visitors_per_interval')->willReturn(['buckets' => []]);
+        $resultSetA->getAggregation(name: 'unique_visitors')->willReturn(['value' => 10]);
 
         $multiResultSet->getResultSets()->willReturn([
             'visitors' => $resultSetA,
@@ -140,19 +140,19 @@ class QueryAnalyticsDataLoaderSpec extends ObjectBehavior
 
         $cloudflareElasticClient
             ->getExternalAnalyticsResultSet(
-                Argument::any(),
-                Argument::any(),
-                null,
-                $keys[0]['requestedFields']
+                start: Argument::any(),
+                end: Argument::any(),
+                projectSlug: null,
+                requestedFields: $keys[0]['requestedFields']
             )
             ->shouldBeCalled()
             ->willReturn($multiResultSet)
         ;
 
-        $promise = new Promise(null, new SyncPromiseAdapter());
+        $promise = new Promise(adoptedPromise: null, adapter: new SyncPromiseAdapter());
         $promiseFactory
             ->createAll(
-                Argument::that(fn (array $results): bool => array_keys($results[0]) == ['visitors'])
+                promisesOrValues: Argument::that(callback: fn (array $results): bool => array_keys(array: $results[0]) == ['visitors'])
             )
             ->shouldBeCalled()
             ->willReturn($promise)
@@ -170,10 +170,10 @@ class QueryAnalyticsDataLoaderSpec extends ObjectBehavior
     ) {
         $keys = [
             [
-                'startAt' => (new \DateTime('2022-02-23 10:55:30'))->format(
-                    \DateTimeInterface::ATOM
+                'startAt' => (new \DateTime(datetime: '2022-02-23 10:55:30'))->format(
+                    format: \DateTimeInterface::ATOM
                 ),
-                'endAt' => (new \DateTime('2022-10-31 23:59:00'))->format(\DateTimeInterface::ATOM),
+                'endAt' => (new \DateTime(datetime: '2022-10-31 23:59:00'))->format(format: \DateTimeInterface::ATOM),
                 'projectId' => null,
                 'requestedFields' => ['visitors'],
                 'topContributorsCount' => 5,
@@ -186,7 +186,7 @@ class QueryAnalyticsDataLoaderSpec extends ObjectBehavior
             'error' => ['type' => 'index_not_found_exception'],
             'status' => 404,
         ]);
-        $resultSetA->getAggregation('visitors_per_interval')->shouldNotBeCalled();
+        $resultSetA->getAggregation(name: 'visitors_per_interval')->shouldNotBeCalled();
 
         $multiResultSet->getResultSets()->willReturn([
             'visitors' => $resultSetA,
@@ -194,19 +194,19 @@ class QueryAnalyticsDataLoaderSpec extends ObjectBehavior
 
         $cloudflareElasticClient
             ->getExternalAnalyticsResultSet(
-                Argument::any(),
-                Argument::any(),
-                null,
-                $keys[0]['requestedFields']
+                start: Argument::any(),
+                end: Argument::any(),
+                projectSlug: null,
+                requestedFields: $keys[0]['requestedFields']
             )
             ->shouldBeCalled()
             ->willReturn($multiResultSet)
         ;
 
-        $promise = new Promise(null, new SyncPromiseAdapter());
+        $promise = new Promise(adoptedPromise: null, adapter: new SyncPromiseAdapter());
         $promiseFactory
             ->createAll(
-                Argument::that(fn (array $results): bool => null === $results[0]['visitors'])
+                promisesOrValues: Argument::that(callback: fn (array $results): bool => null === $results[0]['visitors'])
             )
             ->shouldBeCalled()
             ->willReturn($promise)
@@ -224,10 +224,10 @@ class QueryAnalyticsDataLoaderSpec extends ObjectBehavior
     ) {
         $keys = [
             [
-                'startAt' => (new \DateTime('2022-02-23 10:55:30'))->format(
-                    \DateTimeInterface::ATOM
+                'startAt' => (new \DateTime(datetime: '2022-02-23 10:55:30'))->format(
+                    format: \DateTimeInterface::ATOM
                 ),
-                'endAt' => (new \DateTime('2022-10-31 23:59:00'))->format(\DateTimeInterface::ATOM),
+                'endAt' => (new \DateTime(datetime: '2022-10-31 23:59:00'))->format(format: \DateTimeInterface::ATOM),
                 'projectId' => null,
                 'requestedFields' => ['trafficSources'],
                 'topContributorsCount' => 5,
@@ -248,18 +248,18 @@ class QueryAnalyticsDataLoaderSpec extends ObjectBehavior
 
         $cloudflareElasticClient
             ->getTrafficSourcesAnalyticsResultSet(
-                Argument::any(),
-                Argument::any(),
-                null
+                start: Argument::any(),
+                end: Argument::any(),
+                projectSlug: null
             )
             ->shouldBeCalled()
             ->willReturn($multiResultSet)
         ;
 
-        $promise = new Promise(null, new SyncPromiseAdapter());
+        $promise = new Promise(adoptedPromise: null, adapter: new SyncPromiseAdapter());
         $promiseFactory
             ->createAll(
-                Argument::that(fn (array $results): bool => null === $results[0]['trafficSources'])
+                promisesOrValues: Argument::that(callback: fn (array $results): bool => null === $results[0]['trafficSources'])
             )
             ->shouldBeCalled()
             ->willReturn($promise)

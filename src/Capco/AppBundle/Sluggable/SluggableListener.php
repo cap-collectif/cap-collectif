@@ -101,8 +101,8 @@ class SluggableListener extends Base
      */
     public function setTransliterator($callable)
     {
-        if (!\is_callable($callable)) {
-            throw new InvalidArgumentException('Invalid transliterator callable parameter given');
+        if (!\is_callable(value: $callable)) {
+            throw new InvalidArgumentException(message: 'Invalid transliterator callable parameter given');
         }
         $this->transliterator = $callable;
     }
@@ -115,8 +115,8 @@ class SluggableListener extends Base
      */
     public function setUrlizer($callable)
     {
-        if (!\is_callable($callable)) {
-            throw new InvalidArgumentException('Invalid urlizer callable parameter given');
+        if (!\is_callable(value: $callable)) {
+            throw new InvalidArgumentException(message: 'Invalid urlizer callable parameter given');
         }
         $this->urlizer = $callable;
     }
@@ -167,8 +167,8 @@ class SluggableListener extends Base
      */
     public function loadClassMetadata(EventArgs $eventArgs)
     {
-        $ea = $this->getEventAdapter($eventArgs);
-        $this->loadMetadataForObjectClass($ea->getObjectManager(), $eventArgs->getClassMetadata());
+        $ea = $this->getEventAdapter(args: $eventArgs);
+        $this->loadMetadataForObjectClass(objectManager: $ea->getObjectManager(), metadata: $eventArgs->getClassMetadata());
     }
 
     /**
@@ -176,13 +176,13 @@ class SluggableListener extends Base
      */
     public function prePersist(EventArgs $args)
     {
-        $ea = $this->getEventAdapter($args);
+        $ea = $this->getEventAdapter(args: $args);
         $om = $ea->getObjectManager();
         $object = $ea->getObject();
-        $meta = $om->getClassMetadata($object::class);
-        if ($config = $this->getConfiguration($om, $meta->name)) {
+        $meta = $om->getClassMetadata(className: $object::class);
+        if ($config = $this->getConfiguration(objectManager: $om, class: $meta->name)) {
             foreach ($config['slugs'] as $slugField => $options) {
-                if ($meta->isIdentifier($slugField)) {
+                if ($meta->isIdentifier(fieldName: $slugField)) {
                     $meta->getReflectionProperty($slugField)->setValue($object, '__id__');
                 }
             }
@@ -196,31 +196,31 @@ class SluggableListener extends Base
     public function onFlush(EventArgs $args)
     {
         $this->persisted = [];
-        $ea = $this->getEventAdapter($args);
+        $ea = $this->getEventAdapter(args: $args);
         $om = $ea->getObjectManager();
         $uow = $om->getUnitOfWork();
-        $this->manageFiltersBeforeGeneration($om);
+        $this->manageFiltersBeforeGeneration(om: $om);
         // process all objects being inserted, using scheduled insertions instead
         // of prePersist in case if record will be changed before flushing this will
         // ensure correct result. No additional overhead is encountered
-        foreach ($ea->getScheduledObjectInsertions($uow) as $object) {
-            $meta = $om->getClassMetadata($object::class);
-            if ($this->getConfiguration($om, $meta->name)) {
+        foreach ($ea->getScheduledObjectInsertions(uow: $uow) as $object) {
+            $meta = $om->getClassMetadata(className: $object::class);
+            if ($this->getConfiguration(objectManager: $om, class: $meta->name)) {
                 // generate first to exclude this object from similar persisted slugs result
-                $this->generateSlug($ea, $object);
-                $this->persisted[$ea->getRootObjectClass($meta)][] = $object;
+                $this->generateSlug(ea: $ea, object: $object);
+                $this->persisted[$ea->getRootObjectClass(meta: $meta)][] = $object;
             }
         }
         // we use onFlush and not preUpdate event to let other
         // event listeners be nested together
-        foreach ($ea->getScheduledObjectUpdates($uow) as $object) {
-            $meta = $om->getClassMetadata($object::class);
-            if ($this->getConfiguration($om, $meta->name) && !$uow->isScheduledForInsert($object)) {
-                $this->generateSlug($ea, $object);
-                $this->persisted[$ea->getRootObjectClass($meta)][] = $object;
+        foreach ($ea->getScheduledObjectUpdates(uow: $uow) as $object) {
+            $meta = $om->getClassMetadata(className: $object::class);
+            if ($this->getConfiguration(objectManager: $om, class: $meta->name) && !$uow->isScheduledForInsert($object)) {
+                $this->generateSlug(ea: $ea, object: $object);
+                $this->persisted[$ea->getRootObjectClass(meta: $meta)][] = $object;
             }
         }
-        $this->manageFiltersAfterGeneration($om);
+        $this->manageFiltersAfterGeneration(om: $om);
         AbstractWrapper::clear();
     }
 
@@ -235,7 +235,7 @@ class SluggableListener extends Base
     protected function getEventAdapter(EventArgs $args)
     {
         $class = $args::class;
-        if (preg_match('@Doctrine\\\([^\\\]+)@', $class, $m) && \in_array($m[1], ['ODM', 'ORM'])) {
+        if (preg_match(pattern: '@Doctrine\\\([^\\\]+)@', subject: $class, matches: $m) && \in_array(needle: $m[1], haystack: ['ODM', 'ORM'])) {
             if (!isset($this->adapters[$m[1]])) {
                 $this->adapters[$m[1]] = new CapcoORMSluggableAdapter();
             }
@@ -244,7 +244,7 @@ class SluggableListener extends Base
             return $this->adapters[$m[1]];
         }
 
-        throw new InvalidArgumentException('Event mapper does not support event arg class: ' . $class);
+        throw new InvalidArgumentException(message: 'Event mapper does not support event arg class: ' . $class);
     }
 
     /**
@@ -271,14 +271,14 @@ class SluggableListener extends Base
     private function generateSlug(SluggableAdapter $ea, $object)
     {
         $om = $ea->getObjectManager();
-        $meta = $om->getClassMetadata($object::class);
+        $meta = $om->getClassMetadata(className: $object::class);
         $uow = $om->getUnitOfWork();
-        $changeSet = $ea->getObjectChangeSet($uow, $object);
+        $changeSet = $ea->getObjectChangeSet(uow: $uow, object: $object);
         $isInsert = $uow->isScheduledForInsert($object);
-        $config = $this->getConfiguration($om, $meta->name);
+        $config = $this->getConfiguration(objectManager: $om, class: $meta->name);
 
         foreach ($config['slugs'] as $slugField => $options) {
-            $hasHandlers = \count($options['handlers']);
+            $hasHandlers = \count(value: $options['handlers']);
             $options['useObjectClass'] = $config['useObjectClass'];
             // collect the slug from fields
             $slug = $meta->getReflectionProperty($slugField)->getValue($object);
@@ -304,12 +304,12 @@ class SluggableListener extends Base
                     // Remove `$value instanceof \DateTime` check when PHP version is bumped to >=5.5
                     $slug
                         .= $value instanceof \DateTime || $value instanceof \DateTimeInterface
-                            ? $value->format($options['dateFormat'])
+                            ? $value->format(format: $options['dateFormat'])
                             : $value;
                     $slug .= ' ';
                 }
                 // trim generated slug as it will have unnecessary trailing space
-                $slug = trim($slug);
+                $slug = trim(string: $slug);
             } else {
                 // slug was set manually
                 $needToChangeSlug = true;
@@ -317,12 +317,12 @@ class SluggableListener extends Base
             // notify slug handlers --> onChangeDecision
             if ($hasHandlers) {
                 foreach ($options['handlers'] as $class => $handlerOptions) {
-                    $this->getHandler($class)->onChangeDecision(
-                        $ea,
-                        $options,
-                        $object,
-                        $slug,
-                        $needToChangeSlug
+                    $this->getHandler(class: $class)->onChangeDecision(
+                        ea: $ea,
+                        config: $options,
+                        object: $object,
+                        slug: $slug,
+                        needToChangeSlug: $needToChangeSlug
                     );
                 }
             }
@@ -333,22 +333,22 @@ class SluggableListener extends Base
                 $urlized = false;
                 if ($hasHandlers) {
                     foreach ($options['handlers'] as $class => $handlerOptions) {
-                        $this->getHandler($class)->postSlugBuild($ea, $options, $object, $slug);
-                        if ($this->getHandler($class)->handlesUrlization()) {
+                        $this->getHandler(class: $class)->postSlugBuild(ea: $ea, config: $options, object: $object, slug: $slug);
+                        if ($this->getHandler(class: $class)->handlesUrlization()) {
                             $urlized = true;
                         }
                     }
                 }
                 // build the slug
                 // Step 1: transliteration, changing 北京 to 'Bei Jing'
-                $slug = \call_user_func_array($this->transliterator, [
+                $slug = \call_user_func_array(callback: $this->transliterator, args: [
                     $slug,
                     $options['separator'],
                     $object,
                 ]);
                 // Step 2: urlization (replace spaces by '-' etc...)
                 if (!$urlized) {
-                    $slug = \call_user_func_array($this->urlizer, [
+                    $slug = \call_user_func_array(callback: $this->urlizer, args: [
                         $slug,
                         $options['separator'],
                         $object,
@@ -360,29 +360,29 @@ class SluggableListener extends Base
                 // Step 3: stylize the slug
                 switch ($options['style']) {
                     case 'camel':
-                        $quotedSeparator = preg_quote((string) $options['separator']);
+                        $quotedSeparator = preg_quote(str: (string) $options['separator']);
                         $slug = preg_replace_callback(
-                            '/^[a-z]|' . $quotedSeparator . '[a-z]/smi',
-                            fn ($m) => strtoupper((string) $m[0]),
-                            $slug
+                            pattern: '/^[a-z]|' . $quotedSeparator . '[a-z]/smi',
+                            callback: fn ($m) => strtoupper(string: (string) $m[0]),
+                            subject: $slug
                         );
 
                         break;
 
                     case 'lower':
-                        if (\function_exists('mb_strtolower')) {
-                            $slug = mb_strtolower($slug);
+                        if (\function_exists(function: 'mb_strtolower')) {
+                            $slug = mb_strtolower(string: $slug);
                         } else {
-                            $slug = strtolower($slug);
+                            $slug = strtolower(string: $slug);
                         }
 
                         break;
 
                     case 'upper':
-                        if (\function_exists('mb_strtoupper')) {
-                            $slug = mb_strtoupper($slug);
+                        if (\function_exists(function: 'mb_strtoupper')) {
+                            $slug = mb_strtoupper(string: $slug);
                         } else {
-                            $slug = strtoupper($slug);
+                            $slug = strtoupper(string: $slug);
                         }
 
                         break;
@@ -392,8 +392,8 @@ class SluggableListener extends Base
                         break;
                 }
                 // cut slug if exceeded in length
-                if (isset($mapping['length']) && \strlen((string) $slug) > $mapping['length']) {
-                    $slug = substr((string) $slug, 0, $mapping['length']);
+                if (isset($mapping['length']) && \strlen(string: (string) $slug) > $mapping['length']) {
+                    $slug = substr(string: (string) $slug, offset: 0, length: $mapping['length']);
                 }
                 if (isset($mapping['nullable']) && $mapping['nullable'] && '' === $slug) {
                     $slug = null;
@@ -401,27 +401,27 @@ class SluggableListener extends Base
                 // notify slug handlers --> beforeMakingUnique
                 if ($hasHandlers) {
                     foreach ($options['handlers'] as $class => $handlerOptions) {
-                        $handler = $this->getHandler($class);
+                        $handler = $this->getHandler(class: $class);
                         if ($handler instanceof SlugHandlerWithUniqueCallbackInterface) {
-                            $handler->beforeMakingUnique($ea, $options, $object, $slug);
+                            $handler->beforeMakingUnique(ea: $ea, config: $options, object: $object, slug: $slug);
                         }
                     }
                 }
                 // make unique slug if requested
                 if ($options['unique'] && null !== $slug) {
                     $this->exponent = 0;
-                    $slug = $this->makeUniqueSlug($ea, $object, $slug, false, $options);
+                    $slug = $this->makeUniqueSlug(ea: $ea, object: $object, preferredSlug: $slug, recursing: false, config: $options);
                 }
                 // notify slug handlers --> onSlugCompletion
                 if ($hasHandlers) {
                     foreach ($options['handlers'] as $class => $handlerOptions) {
-                        $this->getHandler($class)->onSlugCompletion($ea, $options, $object, $slug);
+                        $this->getHandler(class: $class)->onSlugCompletion(ea: $ea, config: $options, object: $object, slug: $slug);
                     }
                 }
                 // set the final slug
                 $meta->getReflectionProperty($slugField)->setValue($object, $slug);
                 // recompute changeset
-                $ea->recomputeSingleObjectChangeSet($uow, $meta, $object);
+                $ea->recomputeSingleObjectChangeSet(uow: $uow, meta: $meta, object: $object);
                 // overwrite changeset (to set old value)
                 $uow->propertyChanged($object, $slugField, $oldSlug, $slug);
             }
@@ -446,7 +446,7 @@ class SluggableListener extends Base
         mixed $config = []
     ) {
         $om = $ea->getObjectManager();
-        $meta = $om->getClassMetadata($object::class);
+        $meta = $om->getClassMetadata(className: $object::class);
         $similarPersisted = [];
         // extract unique base
         $base = false;
@@ -455,7 +455,7 @@ class SluggableListener extends Base
         }
 
         // collect similar persisted slugs during this flush
-        if (isset($this->persisted[$class = $ea->getRootObjectClass($meta)])) {
+        if (isset($this->persisted[$class = $ea->getRootObjectClass(meta: $meta)])) {
             foreach ($this->persisted[$class] as $obj) {
                 if (
                     false !== $base
@@ -464,27 +464,27 @@ class SluggableListener extends Base
                     continue; // if unique_base field is not the same, do not take slug as similar
                 }
                 $slug = $meta->getReflectionProperty($config['slug'])->getValue($obj);
-                $quotedPreferredSlug = preg_quote($preferredSlug);
-                if (preg_match("@^{$quotedPreferredSlug}.*@smi", (string) $slug)) {
+                $quotedPreferredSlug = preg_quote(str: $preferredSlug);
+                if (preg_match(pattern: "@^{$quotedPreferredSlug}.*@smi", subject: (string) $slug)) {
                     $similarPersisted[] = [$config['slug'] => $slug];
                 }
             }
         }
         // load similar slugs
         $result = array_merge(
-            (array) $ea->getSimilarSlugs($object, $meta, $config, $preferredSlug),
+            (array) $ea->getSimilarSlugs(object: $object, meta: $meta, config: $config, slug: $preferredSlug),
             $similarPersisted
         );
         // leave only right slugs
         if (!$recursing) {
             // filter similar slugs
-            $quotedSeparator = preg_quote((string) $config['separator']);
-            $quotedPreferredSlug = preg_quote($preferredSlug);
+            $quotedSeparator = preg_quote(str: (string) $config['separator']);
+            $quotedPreferredSlug = preg_quote(str: $preferredSlug);
             foreach ($result as $key => $similar) {
                 if (
                     !preg_match(
-                        "@{$quotedPreferredSlug}($|{$quotedSeparator}[\\d]+$)@smi",
-                        (string) $similar[$config['slug']]
+                        pattern: "@{$quotedPreferredSlug}($|{$quotedSeparator}[\\d]+$)@smi",
+                        subject: (string) $similar[$config['slug']]
                     )
                 ) {
                     unset($result[$key]);
@@ -495,7 +495,7 @@ class SluggableListener extends Base
             // We don't want to match similar slugs.
             // This can cause perf issues, so we use a random slug instead.
             if ($object instanceof Proposal) {
-                return $preferredSlug . uniqid((string) $config['separator']);
+                return $preferredSlug . uniqid(prefix: (string) $config['separator']);
             }
 
             $generatedSlug = $preferredSlug;
@@ -504,29 +504,29 @@ class SluggableListener extends Base
                 $sameSlugs[] = $list[$config['slug']];
             }
             $i = 10 ** $this->exponent;
-            if ($recursing || \in_array($generatedSlug, $sameSlugs)) {
+            if ($recursing || \in_array(needle: $generatedSlug, haystack: $sameSlugs)) {
                 do {
                     $generatedSlug = $preferredSlug . $config['separator'] . $i++;
-                } while (\in_array($generatedSlug, $sameSlugs));
+                } while (\in_array(needle: $generatedSlug, haystack: $sameSlugs));
             }
             $mapping = $meta->getFieldMapping($config['slug']);
-            if (isset($mapping['length']) && \strlen($generatedSlug) > $mapping['length']) {
+            if (isset($mapping['length']) && \strlen(string: $generatedSlug) > $mapping['length']) {
                 $generatedSlug = substr(
-                    $generatedSlug,
-                    0,
-                    $mapping['length'] - (\strlen($i) + \strlen((string) $config['separator']))
+                    string: $generatedSlug,
+                    offset: 0,
+                    length: $mapping['length'] - (\strlen(string: $i) + \strlen(string: (string) $config['separator']))
                 );
-                $this->exponent = \strlen($i) - 1;
+                $this->exponent = \strlen(string: $i) - 1;
                 if (
-                    substr($generatedSlug, -\strlen((string) $config['separator'])) == $config['separator']
+                    substr(string: $generatedSlug, offset: -\strlen(string: (string) $config['separator'])) == $config['separator']
                 ) {
                     $generatedSlug = substr(
-                        $generatedSlug,
-                        0,
-                        \strlen($generatedSlug) - \strlen((string) $config['separator'])
+                        string: $generatedSlug,
+                        offset: 0,
+                        length: \strlen(string: $generatedSlug) - \strlen(string: (string) $config['separator'])
                     );
                 }
-                $generatedSlug = $this->makeUniqueSlug($ea, $object, $generatedSlug, true, $config);
+                $generatedSlug = $this->makeUniqueSlug(ea: $ea, object: $object, preferredSlug: $generatedSlug, recursing: true, config: $config);
             }
             $preferredSlug = $generatedSlug;
         }
@@ -536,11 +536,11 @@ class SluggableListener extends Base
 
     private function manageFiltersBeforeGeneration(ObjectManager $om)
     {
-        $collection = $this->getFilterCollectionFromObjectManager($om);
-        $enabledFilters = array_keys($collection->getEnabledFilters());
+        $collection = $this->getFilterCollectionFromObjectManager(om: $om);
+        $enabledFilters = array_keys(array: $collection->getEnabledFilters());
         // set each managed filter to desired status
         foreach ($this->managedFilters as $name => &$config) {
-            $enabled = \in_array($name, $enabledFilters);
+            $enabled = \in_array(needle: $name, haystack: $enabledFilters);
             $config['previouslyEnabled'] = $enabled;
             if ($config['disabled']) {
                 if ($enabled) {
@@ -554,7 +554,7 @@ class SluggableListener extends Base
 
     private function manageFiltersAfterGeneration(ObjectManager $om)
     {
-        $collection = $this->getFilterCollectionFromObjectManager($om);
+        $collection = $this->getFilterCollectionFromObjectManager(om: $om);
         // Restore managed filters to their original status
         foreach ($this->managedFilters as $name => &$config) {
             if (true === $config['previouslyEnabled']) {
@@ -573,13 +573,13 @@ class SluggableListener extends Base
      */
     private function getFilterCollectionFromObjectManager(ObjectManager $om)
     {
-        if (\is_callable([$om, 'getFilters'])) {
+        if (\is_callable(value: [$om, 'getFilters'])) {
             return $om->getFilters();
         }
-        if (\is_callable([$om, 'getFilterCollection'])) {
+        if (\is_callable(value: [$om, 'getFilterCollection'])) {
             return $om->getFilterCollection();
         }
 
-        throw new InvalidArgumentException('ObjectManager does not support filters');
+        throw new InvalidArgumentException(message: 'ObjectManager does not support filters');
     }
 }

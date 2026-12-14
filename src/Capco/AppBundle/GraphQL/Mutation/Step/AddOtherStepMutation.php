@@ -18,9 +18,9 @@ class AddOtherStepMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        ['step' => $step] = $this->addStepService->addStep($input, $viewer, 'OTHER');
+        ['step' => $step] = $this->addStepService->addStep(input: $input, viewer: $viewer, stepType: 'OTHER');
 
         return ['step' => $step];
     }

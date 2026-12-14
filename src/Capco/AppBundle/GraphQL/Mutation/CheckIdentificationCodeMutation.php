@@ -30,7 +30,7 @@ class CheckIdentificationCodeMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $user): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
 
         if ($user->getUserIdentificationCodeValue()) {
@@ -39,21 +39,21 @@ class CheckIdentificationCodeMutation implements MutationInterface
                 'errorCode' => self::VIEWER_ALREADY_HAS_A_CODE,
             ];
         }
-        if (\strlen((string) $arguments['identificationCode']) < self::CODE_MINIMAL_LENGTH) {
+        if (\strlen(string: (string) $arguments['identificationCode']) < self::CODE_MINIMAL_LENGTH) {
             return [
                 'user' => $user,
                 'errorCode' => CheckIdentificationCode::BAD_CODE,
             ];
         }
 
-        if (false === $this->rateLimiter->canDoAction(self::RATE_LIMITER_ACTION, $user->getId())) {
+        if (false === $this->rateLimiter->canDoAction(action: self::RATE_LIMITER_ACTION, identifier: $user->getId())) {
             return [
                 'user' => $user,
                 'errorCode' => self::RATE_LIMIT_REACHED,
             ];
         }
 
-        $userIdentificationCode = $this->userIdentificationCodeRepository->find($arguments['identificationCode']);
+        $userIdentificationCode = $this->userIdentificationCodeRepository->find(id: $arguments['identificationCode']);
 
         if (!$userIdentificationCode) {
             return [
@@ -64,13 +64,13 @@ class CheckIdentificationCodeMutation implements MutationInterface
 
         // My form validation mus be wrong because, $form->getErrors() returns an empty array when I should have an error. So I do it this way
         $violationList = $this->validator->validate(
-            $userIdentificationCode,
-            new CheckIdentificationCode()
+            value: $userIdentificationCode,
+            constraints: new CheckIdentificationCode()
         );
         if ($violationList->count()) {
             return [
                 'user' => $user,
-                'errorCode' => $violationList->offsetGet(0)->getMessage(),
+                'errorCode' => $violationList->offsetGet(offset: 0)->getMessage(),
             ];
         }
 

@@ -19,7 +19,7 @@ final class Version20210802073511 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql("UPDATE step SET step_type = 'other' WHERE step_type = 'synthesis'");
+        $this->addSql(sql: "UPDATE step SET step_type = 'other' WHERE step_type = 'synthesis'");
     }
 
     public function down(Schema $schema): void

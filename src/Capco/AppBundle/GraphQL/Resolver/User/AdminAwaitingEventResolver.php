@@ -19,7 +19,7 @@ class AdminAwaitingEventResolver implements QueryInterface
             return 0;
         }
 
-        return $this->eventRepository->countByUserAndReviewStatus(null, null, [
+        return $this->eventRepository->countByUserAndReviewStatus(viewer: null, user: null, status: [
             EventReviewStatusType::AWAITING,
         ]);
     }

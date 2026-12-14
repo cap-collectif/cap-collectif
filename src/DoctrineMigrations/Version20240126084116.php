@@ -19,11 +19,11 @@ final class Version20240126084116 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('UPDATE questionnaire q JOIN analysis_configuration a ON a.evaluationForm_id = q.id SET q.type = \'QUESTIONNAIRE_ANALYSIS\'');
+        $this->addSql(sql: 'UPDATE questionnaire q JOIN analysis_configuration a ON a.evaluationForm_id = q.id SET q.type = \'QUESTIONNAIRE_ANALYSIS\'');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('UPDATE questionnaire q JOIN analysis_configuration a ON a.evaluationForm_id = q.id SET q.type = \'QUESTIONNAIRE\'');
+        $this->addSql(sql: 'UPDATE questionnaire q JOIN analysis_configuration a ON a.evaluationForm_id = q.id SET q.type = \'QUESTIONNAIRE\'');
     }
 }

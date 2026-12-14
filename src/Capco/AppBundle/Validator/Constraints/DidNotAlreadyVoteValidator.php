@@ -19,7 +19,7 @@ class DidNotAlreadyVoteValidator extends ConstraintValidator
         $accessor = PropertyAccess::createPropertyAccessor();
 
         $data = [
-            $constraint->objectPath => $accessor->getValue($object, $constraint->objectPath),
+            $constraint->objectPath => $accessor->getValue(objectOrArray: $object, propertyPath: $constraint->objectPath),
         ];
         if ($object->hasUser()) {
             $data['user'] = $object->getUser();
@@ -34,13 +34,13 @@ class DidNotAlreadyVoteValidator extends ConstraintValidator
             $data['selectionStep'] = $object->getSelectionStep();
         }
 
-        $votes = $this->entityManager->getRepository($constraint->repositoryPath)->findBy($data);
+        $votes = $this->entityManager->getRepository($constraint->repositoryPath)->findBy(criteria: $data);
 
         foreach ($votes as $vote) {
             if ($vote->getId() !== $object->getId()) {
                 $this->context
-                    ->buildViolation($constraint->message)
-                    ->atPath('email')
+                    ->buildViolation(message: $constraint->message)
+                    ->atPath(path: 'email')
                     ->addViolation()
                 ;
 

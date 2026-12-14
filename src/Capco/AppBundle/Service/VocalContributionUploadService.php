@@ -49,76 +49,76 @@ class VocalContributionUploadService
         ?User $user,
         ?string $participantToken
     ): VocalContribution {
-        if (!$this->toggleManager->isActive(ToggleManager::vocal_contribution)) {
-            throw new VocalContributionUploadException('VOCAL_CONTRIBUTION_DISABLED', Response::HTTP_FORBIDDEN);
+        if (!$this->toggleManager->isActive(name: ToggleManager::vocal_contribution)) {
+            throw new VocalContributionUploadException(errorCode: 'VOCAL_CONTRIBUTION_DISABLED', statusCode: Response::HTTP_FORBIDDEN);
         }
 
         $fileSize = $file->getSize();
-        if (\in_array($file->getError(), [\UPLOAD_ERR_INI_SIZE, \UPLOAD_ERR_FORM_SIZE], true)
+        if (\in_array(needle: $file->getError(), haystack: [\UPLOAD_ERR_INI_SIZE, \UPLOAD_ERR_FORM_SIZE], strict: true)
             || (null !== $fileSize && $fileSize > min($this->getMediaSizeLimitInBytes(), self::MAX_FILE_SIZE))) {
-            throw new VocalContributionUploadException('INVALID_VOICE_MESSAGE', Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
+            throw new VocalContributionUploadException(errorCode: 'INVALID_VOICE_MESSAGE', statusCode: Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
         }
 
         if (!$file->isValid() || null === $fileSize || 0 === $fileSize) {
-            throw new VocalContributionUploadException('INVALID_VOICE_MESSAGE', Response::HTTP_BAD_REQUEST);
+            throw new VocalContributionUploadException(errorCode: 'INVALID_VOICE_MESSAGE', statusCode: Response::HTTP_BAD_REQUEST);
         }
 
-        $mimeType = strtolower((string) $file->getMimeType());
-        if (!\in_array($mimeType, self::ALLOWED_SNIFFED_MIME_TYPES, true)) {
-            throw new VocalContributionUploadException('INVALID_VOICE_MESSAGE', Response::HTTP_UNSUPPORTED_MEDIA_TYPE);
+        $mimeType = strtolower(string: (string) $file->getMimeType());
+        if (!\in_array(needle: $mimeType, haystack: self::ALLOWED_SNIFFED_MIME_TYPES, strict: true)) {
+            throw new VocalContributionUploadException(errorCode: 'INVALID_VOICE_MESSAGE', statusCode: Response::HTTP_UNSUPPORTED_MEDIA_TYPE);
         }
 
         try {
             $this->mediaManager->validateUploadedFile(
-                $file,
-                self::ALLOWED_SNIFFED_MIME_TYPES,
-                new MaxVocalFolderSize()
+                file: $file,
+                allowedMimeTypes: self::ALLOWED_SNIFFED_MIME_TYPES,
+                folderSizeConstraint: new MaxVocalFolderSize()
             );
         } catch (\RuntimeException) {
-            throw new VocalContributionUploadException('INVALID_VOICE_MESSAGE', Response::HTTP_BAD_REQUEST);
+            throw new VocalContributionUploadException(errorCode: 'INVALID_VOICE_MESSAGE', statusCode: Response::HTTP_BAD_REQUEST);
         }
 
-        $duration = $this->durationResolver->getDuration($file);
-        if (null === $duration && !\in_array($mimeType, self::ALLOWED_AUDIO_MIME_TYPES, true)) {
+        $duration = $this->durationResolver->getDuration(file: $file);
+        if (null === $duration && !\in_array(needle: $mimeType, haystack: self::ALLOWED_AUDIO_MIME_TYPES, strict: true)) {
             // The probe timed out: a video/* container cannot be trusted to be audio-only
-            throw new VocalContributionUploadException('INVALID_VOICE_MESSAGE', Response::HTTP_UNPROCESSABLE_ENTITY);
+            throw new VocalContributionUploadException(errorCode: 'INVALID_VOICE_MESSAGE', statusCode: Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         if (null !== $duration && ($duration < self::MIN_DURATION - self::DURATION_TOLERANCE || $duration > self::MAX_DURATION + self::DURATION_TOLERANCE)) {
-            throw new VocalContributionUploadException('INVALID_VOICE_DURATION', Response::HTTP_UNPROCESSABLE_ENTITY);
+            throw new VocalContributionUploadException(errorCode: 'INVALID_VOICE_DURATION', statusCode: Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         if (null === $this->collectStepRepository->findVocalContributionStep()) {
-            throw new VocalContributionUploadException('VOCAL_CONTRIBUTION_NOT_CONFIGURED', Response::HTTP_NOT_FOUND);
+            throw new VocalContributionUploadException(errorCode: 'VOCAL_CONTRIBUTION_NOT_CONFIGURED', statusCode: Response::HTTP_NOT_FOUND);
         }
 
-        $participant = $this->resolveParticipant($participantToken, $user);
+        $participant = $this->resolveParticipant(token: $participantToken, user: $user);
         $extension = $file->guessExtension();
         if (null === $extension) {
-            throw new VocalContributionUploadException('INVALID_VOICE_MESSAGE', Response::HTTP_BAD_REQUEST);
+            throw new VocalContributionUploadException(errorCode: 'INVALID_VOICE_MESSAGE', statusCode: Response::HTTP_BAD_REQUEST);
         }
 
-        $upload = new UploadedFile($file->getPathname(), 'vocal-' . bin2hex(random_bytes(16)) . '.' . $extension);
+        $upload = new UploadedFile(path: $file->getPathname(), originalName: 'vocal-' . bin2hex(string: random_bytes(length: 16)) . '.' . $extension);
         $media = null;
         $this->entityManager->getConnection()->beginTransaction();
 
         try {
             $media = $this->mediaManager->createFileFromUploadedFile(
-                $upload,
-                Media::VOCAL_CONTRIBUTION_CONTEXT,
-                null,
-                $user?->getUsername() ?? 'Anonyme',
-                false
+                file: $upload,
+                context: Media::VOCAL_CONTRIBUTION_CONTEXT,
+                providerReference: null,
+                authorName: $user?->getUsername() ?? 'Anonyme',
+                flush: false
             );
-            $media->setMetadataValue(MediaAccessResolver::PRIVATE_ATTACHMENT, '1');
+            $media->setMetadataValue(name: MediaAccessResolver::PRIVATE_ATTACHMENT, value: '1');
             if (null !== $duration) {
-                $media->setLength((int) round($duration));
+                $media->setLength(length: (int) round(num: $duration));
             }
-            $contribution = (new VocalContribution())->setMedia($media);
+            $contribution = (new VocalContribution())->setMedia(media: $media);
             if ($user) {
-                $contribution->setUser($user);
+                $contribution->setUser(user: $user);
             } elseif ($participant instanceof Participant) {
-                $contribution->setParticipant($participant);
+                $contribution->setParticipant(participant: $participant);
             }
             $this->entityManager->persist($contribution);
             $this->entityManager->flush();
@@ -128,7 +128,7 @@ class VocalContributionUploadService
         } catch (\Throwable $exception) {
             $this->entityManager->getConnection()->rollBack();
             if ($media) {
-                $this->mediaProvider->removePrivateVoiceMessageFile($media);
+                $this->mediaProvider->removePrivateVoiceMessageFile(media: $media);
             }
 
             throw $exception;
@@ -146,19 +146,19 @@ class VocalContributionUploadService
         }
 
         try {
-            return $this->participantHelper->getParticipantByToken($token);
+            return $this->participantHelper->getParticipantByToken(token: $token);
         } catch (ParticipantNotFoundException) {
-            throw new VocalContributionUploadException('INVALID_PARTICIPANT_TOKEN', Response::HTTP_BAD_REQUEST);
+            throw new VocalContributionUploadException(errorCode: 'INVALID_PARTICIPANT_TOKEN', statusCode: Response::HTTP_BAD_REQUEST);
         }
     }
 
     private function getMediaSizeLimitInBytes(): int
     {
-        if (1 !== preg_match('/^(\d+(?:\.\d+)?)\s*([kmgt]?)b?$/i', trim($this->mediaSizeLimit), $matches)) {
+        if (1 !== preg_match(pattern: '/^(\d+(?:\.\d+)?)\s*([kmgt]?)b?$/i', subject: trim(string: $this->mediaSizeLimit), matches: $matches)) {
             return \PHP_INT_MAX;
         }
 
-        $multiplier = match (strtolower($matches[2])) {
+        $multiplier = match (strtolower(string: $matches[2])) {
             'k' => 1024,
             'm' => 1024 ** 2,
             'g' => 1024 ** 3,

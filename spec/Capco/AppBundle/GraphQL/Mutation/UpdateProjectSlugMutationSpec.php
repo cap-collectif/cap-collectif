@@ -63,15 +63,15 @@ class UpdateProjectSlugMutationSpec extends ObjectBehavior
         HubDocumentsStepGuard $hubDocumentsStepGuard
     ) {
         $projectId = 'projectId';
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input
-            ->offsetGet('projectId')
+            ->offsetGet(offset: 'projectId')
             ->shouldBeCalledOnce()
             ->willReturn($projectId)
         ;
 
         $globalIdResolver
-            ->resolve($projectId, $viewer)
+            ->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer)
             ->shouldBeCalledOnce()
             ->willReturn($project)
         ;
@@ -82,16 +82,16 @@ class UpdateProjectSlugMutationSpec extends ObjectBehavior
         ;
 
         $hubDocumentsStepGuard
-            ->isProtectedDocumentsProject($project)
+            ->isProtectedDocumentsProject(project: $project)
             ->willReturn(false)
         ;
 
         $rawSlug = 'my new slug';
-        $input->offsetGet('slug')->willReturn($rawSlug);
+        $input->offsetGet(offset: 'slug')->willReturn($rawSlug);
         $slug = 'my-new-slug';
 
         $slugger
-            ->slug($rawSlug)
+            ->slug(string: $rawSlug)
             ->shouldBeCalledOnce()
             ->willReturn($abstractUnicodeString)
         ;
@@ -101,7 +101,7 @@ class UpdateProjectSlugMutationSpec extends ObjectBehavior
             ->willReturn($slug)
         ;
 
-        $project->setSlug($slug)->shouldBeCalledOnce();
+        $project->setSlug(slug: $slug)->shouldBeCalledOnce();
 
         $em->flush()->shouldBeCalledOnce();
 
@@ -117,15 +117,15 @@ class UpdateProjectSlugMutationSpec extends ObjectBehavior
         User $viewer
     ) {
         $projectId = 'not_found';
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input
-            ->offsetGet('projectId')
+            ->offsetGet(offset: 'projectId')
             ->shouldBeCalledOnce()
             ->willReturn($projectId)
         ;
 
         $globalIdResolver
-            ->resolve($projectId, $viewer)
+            ->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer)
             ->shouldBeCalledOnce()
             ->willReturn(null)
         ;

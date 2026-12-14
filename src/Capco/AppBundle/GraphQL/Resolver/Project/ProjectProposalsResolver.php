@@ -20,14 +20,14 @@ class ProjectProposalsResolver implements QueryInterface
     public function __invoke(Project $project, ?Arg $args = null, $viewer = null): Promise
     {
         if (!$args) {
-            $args = new Arg([
+            $args = new Arg(rawArguments: [
                 'first' => 0,
                 'orderBy' => ['field' => 'PUBLISHED_AT', 'direction' => 'ASC'],
             ]);
         }
 
         // The visibility of proposals awaiting moderation depends on the viewer.
-        return $this->dataLoader->load(compact('args', 'project', 'viewer'));
+        return $this->dataLoader->load(key: compact('args', 'project', 'viewer'));
     }
 
     public function resolveSync(Project $project, ?Arg $args = null): Connection
@@ -35,7 +35,7 @@ class ProjectProposalsResolver implements QueryInterface
         $conn = null;
 
         $this->promiseAdapter->await(
-            $this->__invoke($project, $args)->then(function (Connection $value) use (&$conn) {
+            promise: $this->__invoke(project: $project, args: $args)->then(onFulfilled: function (Connection $value) use (&$conn) {
                 $conn = $value;
             })
         );

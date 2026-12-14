@@ -32,26 +32,26 @@ class QuestionJumpsHandlerTest extends TestCase
     public function testEntityHasJumpsDetectsAlwaysJumpDestinationQuestion(): void
     {
         $handler = new QuestionJumpsHandler(
-            $this->createMock(QuestionChoiceRepository::class),
-            $this->createMock(AbstractQuestionRepository::class),
-            $this->createMock(FormFactoryInterface::class),
-            $this->createMock(EntityManagerInterface::class),
-            $this->createMock(AbstractQuestionRepository::class),
-            $this->createMock(QuestionnaireAbstractQuestionRepository::class),
-            $this->createMock(LoggerInterface::class),
-            $this->createMock(ValidatorInterface::class),
-            $this->createMock(MultipleChoiceQuestionRepository::class),
-            $this->createMock(Indexer::class)
+            questionChoiceRepository: $this->createMock(QuestionChoiceRepository::class),
+            questionRepository: $this->createMock(AbstractQuestionRepository::class),
+            formFactory: $this->createMock(FormFactoryInterface::class),
+            em: $this->createMock(EntityManagerInterface::class),
+            abstractQuestionRepo: $this->createMock(AbstractQuestionRepository::class),
+            questionRepo: $this->createMock(QuestionnaireAbstractQuestionRepository::class),
+            logger: $this->createMock(LoggerInterface::class),
+            colorValidator: $this->createMock(ValidatorInterface::class),
+            choiceQuestionRepository: $this->createMock(MultipleChoiceQuestionRepository::class),
+            indexer: $this->createMock(Indexer::class)
         );
 
         $origin = new SimpleQuestion();
-        $origin->setAlwaysJumpDestinationQuestion(new SimpleQuestion());
+        $origin->setAlwaysJumpDestinationQuestion(alwaysJumpDestinationQuestion: new SimpleQuestion());
 
         $questionnaire = new Questionnaire();
-        $questionnaire->addQuestion((new QuestionnaireAbstractQuestion())->setQuestion($origin));
+        $questionnaire->addQuestion(question: (new QuestionnaireAbstractQuestion())->setQuestion(question: $origin));
 
         $method = new \ReflectionMethod(QuestionJumpsHandler::class, 'entityHasJumps');
-        $method->setAccessible(true);
+        $method->setAccessible(accessible: true);
 
         self::assertTrue($method->invoke($handler, $questionnaire));
     }

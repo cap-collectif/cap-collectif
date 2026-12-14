@@ -54,7 +54,7 @@ class DebateStep extends AbstractStep implements ParticipativeStepInterface
     {
         parent::__construct();
         $this->debate = $debate;
-        $debate->setStep($this);
+        $debate->setStep(step: $this);
     }
 
     public function __clone()
@@ -62,7 +62,7 @@ class DebateStep extends AbstractStep implements ParticipativeStepInterface
         if ($this->id) {
             parent::__clone();
             $clonedDebate = clone $this->debate;
-            $clonedDebate->setStep($this);
+            $clonedDebate->setStep(step: $this);
             $this->debate = $clonedDebate;
         }
     }
@@ -99,14 +99,14 @@ class DebateStep extends AbstractStep implements ParticipativeStepInterface
 
     public function addArticle(DebateArticle $article): self
     {
-        $this->getDebate()->addArticle($article);
+        $this->getDebate()->addArticle(article: $article);
 
         return $this;
     }
 
     public function removeArticle(DebateArticle $article): self
     {
-        $this->getDebate()->removeArticle($article);
+        $this->getDebate()->removeArticle(article: $article);
 
         return $this;
     }

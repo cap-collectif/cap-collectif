@@ -28,27 +28,27 @@ class ReportableReportingResolver implements QueryInterface
         $countFor = '';
         $getBy = '';
         // contains $getBy $countFor and can contains $contributionType
-        extract($this->getTypeOfContribution($contribution), \EXTR_OVERWRITE);
+        extract(array: $this->getTypeOfContribution(contribution: $contribution), flags: \EXTR_OVERWRITE);
 
         try {
-            $paginator = new Paginator(function (int $offset, int $limit) use (
+            $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
                 $contribution,
                 $arguments,
                 $getBy,
                 $contributionType
             ) {
-                $field = $arguments->offsetGet('orderBy')['field'];
-                $direction = $arguments->offsetGet('orderBy')['direction'];
+                $field = $arguments->offsetGet(offset: 'orderBy')['field'];
+                $direction = $arguments->offsetGet(offset: 'orderBy')['direction'];
 
                 if ($contributionType) {
                     return $this->repository
                         ->getByContributionType(
-                            $contribution,
-                            $contributionType,
-                            $offset,
-                            $limit,
-                            $field,
-                            $direction
+                            contribution: $contribution,
+                            contributionType: $contributionType,
+                            offset: $offset,
+                            limit: $limit,
+                            field: $field,
+                            direction: $direction
                         )
                         ->getIterator()
                         ->getArrayCopy()
@@ -64,19 +64,19 @@ class ReportableReportingResolver implements QueryInterface
 
             if ($contributionType) {
                 $totalCount = $this->repository->countForContributionType(
-                    $contribution,
-                    $contributionType
+                    contribution: $contribution,
+                    contributionType: $contributionType
                 );
             } else {
                 $totalCount = $this->repository->{$countFor}($contribution);
             }
-            $this->logger->debug($totalCount);
+            $this->logger->debug(message: $totalCount);
 
-            return $paginator->auto($arguments, $totalCount);
+            return $paginator->auto(args: $arguments, total: $totalCount);
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException('Could not find entity for selection step');
+            throw new \RuntimeException(message: 'Could not find entity for selection step');
         }
     }
 
@@ -98,8 +98,8 @@ class ReportableReportingResolver implements QueryInterface
             return ['getBy' => 'getByDebateArgument', 'countFor' => 'countForDebateArgument'];
         }
 
-        $contributionClass = explode('\\', $contribution::class);
-        $contributionType = end($contributionClass);
+        $contributionClass = explode(separator: '\\', string: $contribution::class);
+        $contributionType = end(array: $contributionClass);
 
         return [
             'getBy' => 'getByContribution',

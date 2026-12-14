@@ -23,23 +23,23 @@ final class ParticipantDataRetentionTest extends AccountWebTestCase
     /** @dataProvider retentionStates */
     public function testRetentionLinkOnlyRestartsAnExistingCycle(bool $hasActivity, bool $anonymized): void
     {
-        $activity = $hasActivity ? new \DateTime('2024-01-01') : null;
-        $reminder = new \DateTime('2025-01-01');
-        $participant = (new Participant())->setToken('retention-participant');
-        $participant->setLastContributedAt($activity);
-        $participant->setAnonymizationReminderEmailSentAt($reminder);
+        $activity = $hasActivity ? new \DateTime(datetime: '2024-01-01') : null;
+        $reminder = new \DateTime(datetime: '2025-01-01');
+        $participant = (new Participant())->setToken(token: 'retention-participant');
+        $participant->setLastContributedAt(lastContributedAt: $activity);
+        $participant->setAnonymizationReminderEmailSentAt(anonymizationReminderEmailSentAt: $reminder);
         if ($anonymized) {
-            $participant->setAnonymizedAt(new \DateTime('2025-01-10'));
+            $participant->setAnonymizedAt(anonymizedAt: new \DateTime(datetime: '2025-01-10'));
         }
         $this->em->persist($participant);
         $this->em->flush();
         $id = $participant->getId();
 
-        $this->request('GET', '/preserve_account_data/' . $participant->getAnonymizationReminderEmailToken());
+        $this->request(method: 'GET', uri: '/preserve_account_data/' . $participant->getAnonymizationReminderEmailToken());
 
         self::assertResponseRedirects();
         $this->em->clear();
-        $participant = $this->em->find(Participant::class, $id);
+        $participant = $this->em->find(className: Participant::class, id: $id);
         self::assertInstanceOf(Participant::class, $participant);
         if ($hasActivity && !$anonymized) {
             self::assertNotNull($participant->getLastContributedAt());

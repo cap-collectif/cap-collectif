@@ -17,12 +17,12 @@ final class Version20210422121446 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'CREATE TABLE external_service_configuration (type VARCHAR(255) NOT NULL, value VARCHAR(255) NOT NULL, PRIMARY KEY(type)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB'
+            sql: 'CREATE TABLE external_service_configuration (type VARCHAR(255) NOT NULL, value VARCHAR(255) NOT NULL, PRIMARY KEY(type)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB'
         );
         $this->defaultConfiguration();
     }
@@ -30,15 +30,15 @@ final class Version20210422121446 extends AbstractMigration
     public function down(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP TABLE external_service_configuration');
+        $this->addSql(sql: 'DROP TABLE external_service_configuration');
     }
 
     private function defaultConfiguration(): void
     {
-        $this->addSql('INSERT INTO external_service_configuration VALUES ("mailer", "mandrill")');
+        $this->addSql(sql: 'INSERT INTO external_service_configuration VALUES ("mailer", "mandrill")');
     }
 }

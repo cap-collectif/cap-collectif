@@ -30,7 +30,7 @@ class CollectStepRepository extends AbstractStepRepository
         $qb->setMaxResults($limit);
         $qb->setFirstResult($offset);
 
-        return new Paginator($qb, $fetchJoin = true);
+        return new Paginator(query: $qb, fetchJoinCollection: $fetchJoin = true);
     }
 
     public function getCollectStepsForProject(Project $project): array
@@ -51,21 +51,21 @@ class CollectStepRepository extends AbstractStepRepository
      */
     public function getBySlug(string $slug, string $projectSlug): ?CollectStep
     {
-        $collectStep = parent::getBySlug($slug, $projectSlug);
+        $collectStep = parent::getBySlug(slug: $slug, projectSlug: $projectSlug);
 
         if (null === $collectStep) {
             return null;
         }
 
-        \assert($collectStep instanceof CollectStep);
+        \assert(assertion: $collectStep instanceof CollectStep);
 
         return $collectStep;
     }
 
     public function findProposalArchivableSteps(): array
     {
-        $qb = $this->createQueryBuilder('s')
-            ->where('s.proposalArchivedTime > 0')
+        $qb = $this->createQueryBuilder(alias: 's')
+            ->where(predicates: 's.proposalArchivedTime > 0')
             ->andWhere('s.voteThreshold > 0')
         ;
 
@@ -77,10 +77,10 @@ class CollectStepRepository extends AbstractStepRepository
      */
     public function findByParticipantWithVotes(Participant $participant): array
     {
-        $qb = $this->createQueryBuilder('s')
-            ->join('s.collectVotes', 'v')
-            ->where('v.participant = :participant')
-            ->setParameter('participant', $participant)
+        $qb = $this->createQueryBuilder(alias: 's')
+            ->join(join: 's.collectVotes', alias: 'v')
+            ->where(predicates: 'v.participant = :participant')
+            ->setParameter(key: 'participant', value: $participant)
         ;
 
         return $qb->getQuery()->getResult();
@@ -91,8 +91,8 @@ class CollectStepRepository extends AbstractStepRepository
      */
     public function findByEnabledImapConfig(): array
     {
-        return $this->createQueryBuilder('s')
-            ->join('s.collectStepImapServerConfig', 'csi')
+        return $this->createQueryBuilder(alias: 's')
+            ->join(join: 's.collectStepImapServerConfig', alias: 'csi')
             ->andWhere('s.isCollectByEmailEnabled = true')
             ->getQuery()
             ->getResult()
@@ -101,12 +101,12 @@ class CollectStepRepository extends AbstractStepRepository
 
     public function findVocalContributionStep(): ?CollectStep
     {
-        $step = $this->findOneBy(['isVocalContributionEnabled' => true]);
+        $step = $this->findOneBy(criteria: ['isVocalContributionEnabled' => true]);
         if (null === $step) {
             return null;
         }
 
-        \assert($step instanceof CollectStep);
+        \assert(assertion: $step instanceof CollectStep);
 
         return $step;
     }
@@ -116,13 +116,13 @@ class CollectStepRepository extends AbstractStepRepository
      */
     public function disableVocalContributionExcept(CollectStep $collectStep): void
     {
-        $this->createQueryBuilder('s')
+        $this->createQueryBuilder(alias: 's')
             ->update()
-            ->set('s.isVocalContributionEnabled', ':disabled')
+            ->set(key: 's.isVocalContributionEnabled', value: ':disabled')
             ->andWhere('s.isVocalContributionEnabled = true')
             ->andWhere('s.id != :id')
-            ->setParameter('disabled', false)
-            ->setParameter('id', $collectStep->getId())
+            ->setParameter(key: 'disabled', value: false)
+            ->setParameter(key: 'id', value: $collectStep->getId())
             ->getQuery()
             ->execute()
         ;
@@ -133,8 +133,8 @@ class CollectStepRepository extends AbstractStepRepository
      */
     public function findWithVotes(): array
     {
-        $qb = $this->createQueryBuilder('s')
-            ->join('s.collectVotes', 'v')
+        $qb = $this->createQueryBuilder(alias: 's')
+            ->join(join: 's.collectVotes', alias: 'v')
         ;
 
         return $qb->getQuery()->getResult();
@@ -145,8 +145,8 @@ class CollectStepRepository extends AbstractStepRepository
      */
     public function findWithProposalForm(): array
     {
-        $qb = $this->createQueryBuilder('s')
-            ->join('s.proposalForm', 'f')
+        $qb = $this->createQueryBuilder(alias: 's')
+            ->join(join: 's.proposalForm', alias: 'f')
         ;
 
         return $qb->getQuery()->getResult();
@@ -154,9 +154,9 @@ class CollectStepRepository extends AbstractStepRepository
 
     protected function getIsEnabledQueryBuilder()
     {
-        return $this->createQueryBuilder('cs')
+        return $this->createQueryBuilder(alias: 'cs')
             ->andWhere('cs.isEnabled = :isEnabled')
-            ->setParameter('isEnabled', true)
+            ->setParameter(key: 'isEnabled', value: true)
         ;
     }
 }

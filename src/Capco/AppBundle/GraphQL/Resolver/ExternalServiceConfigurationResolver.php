@@ -18,6 +18,6 @@ class ExternalServiceConfigurationResolver implements QueryInterface
 
     public function __invoke(Argument $input): ExternalServiceConfiguration
     {
-        return $this->repository->findOneByType($input->offsetGet('type'));
+        return $this->repository->findOneByType($input->offsetGet(offset: 'type'));
     }
 }

@@ -9,6 +9,6 @@ class SSOExtension extends AbstractExtension
 {
     public function getFunctions(): array
     {
-        return [new TwigFunction('sso_list', [SSORuntime::class, 'getSSOList'])];
+        return [new TwigFunction(name: 'sso_list', callable: [SSORuntime::class, 'getSSOList'])];
     }
 }

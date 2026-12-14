@@ -17,20 +17,20 @@ class ConsultationStepConsultationsResolver implements QueryInterface
 
     public function __invoke(ConsultationStep $step, Argument $args): Connection
     {
-        $paginator = new Paginator(function (int $offset, int $limit) use ($step) {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($step) {
             if (0 === $offset && 0 === $limit) {
                 return [];
             }
 
             return $this->repository
-                ->getByConsultationStepPaginated($step, $offset, $limit)
+                ->getByConsultationStepPaginated(cs: $step, offset: $offset, limit: $limit)
                 ->getIterator()
                 ->getArrayCopy()
             ;
         });
 
-        $totalCount = $this->repository->countByStep($step);
+        $totalCount = $this->repository->countByStep(cs: $step);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

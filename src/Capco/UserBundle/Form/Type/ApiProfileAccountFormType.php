@@ -12,18 +12,18 @@ class ApiProfileAccountFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('newEmailToConfirm', null, [
+        $builder->add(child: 'newEmailToConfirm', type: null, options: [
             'required' => true,
             'constraints' => [
                 new Assert\NotNull(),
-                new Assert\Email(['message' => 'email.invalid']),
-                new NotThrowableEmail(['message' => 'email.throwable']),
+                new Assert\Email(options: ['message' => 'email.invalid']),
+                new NotThrowableEmail(options: ['message' => 'email.throwable']),
             ],
         ]);
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults(['csrf_protection' => false]);
+        $resolver->setDefaults(defaults: ['csrf_protection' => false]);
     }
 }

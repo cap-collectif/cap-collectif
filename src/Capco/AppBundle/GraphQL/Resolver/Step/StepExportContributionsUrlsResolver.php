@@ -37,8 +37,8 @@ class StepExportContributionsUrlsResolver implements QueryInterface
             'stepSlug' => $step->getSlug(),
         ];
 
-        $fullExportUrl = $this->router->generate($routeName, $parameters, UrlGeneratorInterface::ABSOLUTE_URL);
-        $simplifiedUrl = $this->router->generate($routeName, [...$parameters, 'simplified' => 'true'], UrlGeneratorInterface::ABSOLUTE_URL);
+        $fullExportUrl = $this->router->generate(name: $routeName, parameters: $parameters, referenceType: UrlGeneratorInterface::ABSOLUTE_URL);
+        $simplifiedUrl = $this->router->generate(name: $routeName, parameters: [...$parameters, 'simplified' => 'true'], referenceType: UrlGeneratorInterface::ABSOLUTE_URL);
 
         return [
             ['variant' => ExportVariantsEnum::FULL->value, 'url' => $fullExportUrl],

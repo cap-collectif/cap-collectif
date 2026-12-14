@@ -14,40 +14,40 @@ abstract class PositionableController extends CRUDController
         BreadcrumbsBuilderInterface $breadcrumbsBuilder,
         Pool $pool
     ) {
-        parent::__construct($breadcrumbsBuilder, $pool);
+        parent::__construct(breadcrumbsBuilder: $breadcrumbsBuilder, pool: $pool);
     }
 
     public function upAction(Request $request)
     {
-        $id = $request->get($this->admin->getIdParameter());
-        $object = $this->admin->getObject($id);
+        $id = $request->get(key: $this->admin->getIdParameter());
+        $object = $this->admin->getObject(id: $id);
 
-        $this->move($object, -1);
+        $this->move(object: $object, relativePosition: -1);
 
         return new RedirectResponse(
-            $this->admin->generateUrl('list', ['filter' => $this->admin->getFilterParameters()])
+            url: $this->admin->generateUrl(name: 'list', parameters: ['filter' => $this->admin->getFilterParameters()])
         );
     }
 
     public function downAction(Request $request)
     {
-        $id = $request->get($this->admin->getIdParameter());
-        $object = $this->admin->getObject($id);
+        $id = $request->get(key: $this->admin->getIdParameter());
+        $object = $this->admin->getObject(id: $id);
 
-        $this->move($object, 1);
+        $this->move(object: $object, relativePosition: 1);
 
         return new RedirectResponse(
-            $this->admin->generateUrl('list', ['filter' => $this->admin->getFilterParameters()])
+            url: $this->admin->generateUrl(name: 'list', parameters: ['filter' => $this->admin->getFilterParameters()])
         );
     }
 
     protected function move($object, $relativePosition, $resolver = null)
     {
         if (!$object) {
-            throw $this->createNotFoundException('Unable to find the object');
+            throw $this->createNotFoundException(message: 'Unable to find the object');
         }
 
-        if (false === $this->admin->isGranted('EDIT', $object)) {
+        if (false === $this->admin->isGranted(name: 'EDIT', object: $object)) {
             throw $this->createAccessDeniedException();
         }
 
@@ -65,15 +65,15 @@ abstract class PositionableController extends CRUDController
             $objectToSwitch->setPosition($oldPosition);
 
             // Save the two objects
-            $this->admin->update($object);
-            $this->admin->update($objectToSwitch);
+            $this->admin->update(object: $object);
+            $this->admin->update(object: $objectToSwitch);
 
             // Fix positions for all objects and save 'em
             $objects = $resolver->getDisplayableOrdered();
             foreach ($objects as $index => $sec) {
                 if ($sec->getPosition() !== $index) {
                     $sec->setPosition($index);
-                    $this->admin->update($sec);
+                    $this->admin->update(object: $sec);
                 }
             }
         }

@@ -18,10 +18,10 @@ class FeaturesCategoryExtension extends AbstractExtension
     public function getFunctions()
     {
         return [
-            new TwigFunction('is_category_enabled', $this->isCategoryEnabled(...)),
-            new TwigFunction('is_admin_enabled', $this->isAdminEnabled(...)),
-            new TwigFunction('get_enabled_pages_categories', $this->getEnabledPagesCategories(...)),
-            new TwigFunction('get_enabled_settings_categories', $this->getEnabledSettingsCategories(...)),
+            new TwigFunction(name: 'is_category_enabled', callable: $this->isCategoryEnabled(...)),
+            new TwigFunction(name: 'is_admin_enabled', callable: $this->isAdminEnabled(...)),
+            new TwigFunction(name: 'get_enabled_pages_categories', callable: $this->getEnabledPagesCategories(...)),
+            new TwigFunction(name: 'get_enabled_settings_categories', callable: $this->getEnabledSettingsCategories(...)),
         ];
     }
 

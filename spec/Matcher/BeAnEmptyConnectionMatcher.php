@@ -18,15 +18,15 @@ class BeAnEmptyConnectionMatcher implements Matcher
     public function positiveMatch(string $name, $subject, array $arguments = []): ?DelayedCall
     {
         if (!$subject instanceof Connection) {
-            throw new FailureException(sprintf('the return value "%s" should be a Connection.', $subject));
+            throw new FailureException(message: sprintf('the return value "%s" should be a Connection.', $subject));
         }
 
         // need only one = not !== because, we want to know if it is the same structure and not exactly the same object
         if (
-            $subject != (isset($arguments[0]) && ConnectionBuilder::empty($arguments[0]))
+            $subject != (isset($arguments[0]) && ConnectionBuilder::empty(extraFields: $arguments[0]))
             || $subject->getTotalCount() > 0
         ) {
-            throw new FailureException(sprintf('the return value "%s" must be an empty Connection.', $subject));
+            throw new FailureException(message: sprintf('the return value "%s" must be an empty Connection.', $subject));
         }
 
         return null;
@@ -35,7 +35,7 @@ class BeAnEmptyConnectionMatcher implements Matcher
     public function negativeMatch(string $name, $subject, array $arguments): ?DelayedCall
     {
         if ($subject instanceof Connection) {
-            throw new FailureException(sprintf('the return value "%s" should not be a Connection.', $subject));
+            throw new FailureException(message: sprintf('the return value "%s" should not be a Connection.', $subject));
         }
 
         return null;

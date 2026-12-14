@@ -22,30 +22,30 @@ class OpinionFollowersResolver implements QueryInterface
 
     public function __invoke(Opinion $opinion, Arg $args): Connection
     {
-        $paginator = new Paginator(function (int $offset, int $limit) use ($opinion) {
-            if (!$this->canBeFollowed($opinion)) {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($opinion) {
+            if (!$this->canBeFollowed(opinion: $opinion)) {
                 return [];
             }
 
             try {
                 $users = $this->userRepository
-                    ->findUsersFollowingAnOpinion($opinion, $offset, $limit)
+                    ->findUsersFollowingAnOpinion(opinion: $opinion, first: $offset, offset: $limit)
                     ->getIterator()
                     ->getArrayCopy()
                 ;
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException('Find following proposal by user failed');
+                throw new \RuntimeException(message: 'Find following proposal by user failed');
             }
 
             return $users;
         });
 
-        $totalCount = $this->canBeFollowed($opinion)
-            ? $this->userRepository->countFollowerForOpinion($opinion)
+        $totalCount = $this->canBeFollowed(opinion: $opinion)
+            ? $this->userRepository->countFollowerForOpinion(opinion: $opinion)
             : 0;
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

@@ -22,29 +22,29 @@ class DebateArgumentVotesResolver implements QueryInterface
         ?Argument $args = null
     ): ConnectionInterface {
         if (!$args) {
-            $args = new Argument(['first' => 0]);
+            $args = new Argument(rawArguments: ['first' => 0]);
         }
-        $orderBy = self::getOrderBy($args);
+        $orderBy = self::getOrderBy(args: $args);
 
         $totalCount = 0;
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $debateArgument,
             &$totalCount,
             $orderBy
         ) {
             $response = $this->voteSearch->searchDebateArgumentVotes(
-                $debateArgument,
-                $limit,
-                $orderBy,
-                $cursor
+                debateArgument: $debateArgument,
+                limit: $limit,
+                orderBy: $orderBy,
+                cursor: $cursor
             );
             $totalCount = $response->getTotalCount();
 
             return $response;
         });
 
-        $connection = $paginator->auto($args);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }
@@ -54,7 +54,7 @@ class DebateArgumentVotesResolver implements QueryInterface
         $orderByFields = [
             'PUBLISHED_AT' => 'publishedAt',
         ];
-        $orderBy = $args->offsetGet('orderBy');
+        $orderBy = $args->offsetGet(offset: 'orderBy');
         if ($orderBy) {
             $orderBy['field'] = $orderByFields[$orderBy['field']];
         }

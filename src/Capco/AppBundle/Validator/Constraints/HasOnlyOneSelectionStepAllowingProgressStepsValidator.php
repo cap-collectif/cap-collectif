@@ -20,19 +20,19 @@ class HasOnlyOneSelectionStepAllowingProgressStepsValidator extends ConstraintVa
             $steps
                 = 0 === $value->count()
                     ? $value
-                    : $value->filter(fn ($pas) => null !== $pas);
+                    : $value->filter(p: fn ($pas) => null !== $pas);
             $steps
                 = 0 === $steps->count()
                     ? $steps
-                    : $steps->map(fn (ProjectAbstractStep $pas) => $pas->getStep());
+                    : $steps->map(func: fn (ProjectAbstractStep $pas) => $pas->getStep());
         } else {
-            $steps = (new ArrayCollection($value))->filter(fn ($pas) => null !== $pas);
+            $steps = (new ArrayCollection(elements: $value))->filter(p: fn ($pas) => null !== $pas);
         }
 
-        if ($this->hasMoreThanOneSelectionStepAllowingProgressSteps($steps)) {
+        if ($this->hasMoreThanOneSelectionStepAllowingProgressSteps(steps: $steps)) {
             $this->context
-                ->buildViolation($constraint->message)
-                ->atPath('project')
+                ->buildViolation(message: $constraint->message)
+                ->atPath(path: 'project')
                 ->addViolation()
             ;
 
@@ -46,7 +46,7 @@ class HasOnlyOneSelectionStepAllowingProgressStepsValidator extends ConstraintVa
     {
         return $steps->count() > 0
             && $steps
-                ->filter(fn (?AbstractStep $step) => $step && $step->isSelectionStep() && $step->isAllowingProgressSteps())
+                ->filter(p: fn (?AbstractStep $step) => $step && $step->isSelectionStep() && $step->isAllowingProgressSteps())
                 ->count() > 1
         ;
     }

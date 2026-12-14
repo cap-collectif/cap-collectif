@@ -31,7 +31,7 @@ class ModerationController extends Controller
      */
     public function moderateAction(string $token, string $reason)
     {
-        $contribution = $this->get(GlobalIdResolver::class)->resolveByModerationToken($token);
+        $contribution = $this->get(id: GlobalIdResolver::class)->resolveByModerationToken($token);
 
         $hiddenReasons = [
             'reporting.status.sexual',
@@ -43,50 +43,50 @@ class ModerationController extends Controller
         $visibleReasons = ['reporting.status.off_topic', 'moderation-guideline-violation'];
 
         if (
-            !\in_array($reason, $visibleReasons, true)
-            && !\in_array($reason, $hiddenReasons, true)
+            !\in_array(needle: $reason, haystack: $visibleReasons, strict: true)
+            && !\in_array(needle: $reason, haystack: $hiddenReasons, strict: true)
         ) {
-            $this->logger->warning('Unknown trash reason: ' . $reason);
+            $this->logger->warning(message: 'Unknown trash reason: ' . $reason);
 
-            throw new NotFoundHttpException('This trash reason is not available.');
+            throw new NotFoundHttpException(message: 'This trash reason is not available.');
         }
 
-        $trashedReason = $this->translator->trans($reason);
+        $trashedReason = $this->translator->trans(id: $reason);
 
         $contribution
             ->setTrashedStatus(Trashable::STATUS_VISIBLE)
             ->setTrashedReason($trashedReason)
         ;
-        $redirectUrl = $this->get(UrlResolver::class)->getObjectUrl($contribution, true);
+        $redirectUrl = $this->get(id: UrlResolver::class)->getObjectUrl($contribution, true);
 
-        if (\in_array($reason, $hiddenReasons, true)) {
+        if (\in_array(needle: $reason, haystack: $hiddenReasons, strict: true)) {
             $contribution->setTrashedStatus(Trashable::STATUS_INVISIBLE);
-            $redirectUrl = $this->get('router')->generate('app_project_show_trashed', [
+            $redirectUrl = $this->get(id: 'router')->generate('app_project_show_trashed', [
                 'projectSlug' => $contribution->getProject()->getSlug(),
             ]);
         }
 
-        $this->get('doctrine.orm.default_entity_manager')->flush();
+        $this->get(id: 'doctrine.orm.default_entity_manager')->flush();
 
         if ($contribution instanceof Opinion) {
             $this->publisher->publish(
-                CapcoAppBundleMessagesTypes::OPINION_TRASH,
-                new Message(json_encode(['opinionId' => $contribution->getId()]))
+                messageType: CapcoAppBundleMessagesTypes::OPINION_TRASH,
+                message: new Message(body: json_encode(value: ['opinionId' => $contribution->getId()]))
             );
         }
 
         if ($contribution instanceof Argument) {
             $this->publisher->publish(
-                CapcoAppBundleMessagesTypes::ARGUMENT_TRASH,
-                new Message(json_encode(['argumentId' => $contribution->getId()]))
+                messageType: CapcoAppBundleMessagesTypes::ARGUMENT_TRASH,
+                message: new Message(body: json_encode(value: ['argumentId' => $contribution->getId()]))
             );
         }
 
         // We create a session for flashBag
-        $flashBag = $this->get('session')->getFlashBag();
-        $flashBag->add('success', $this->getTrashMessage($contribution));
+        $flashBag = $this->get(id: 'session')->getFlashBag();
+        $flashBag->add('success', $this->getTrashMessage(contribution: $contribution));
 
-        return $this->redirect($redirectUrl);
+        return $this->redirect(url: $redirectUrl);
     }
 
     private function getTrashMessage($contribution): string
@@ -98,6 +98,6 @@ class ModerationController extends Controller
             $trashMessageKey = 'the-argument-has-been-successfully-moved-to-the-trash';
         }
 
-        return $this->translator->trans($trashMessageKey);
+        return $this->translator->trans(id: $trashMessageKey);
     }
 }

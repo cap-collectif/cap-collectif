@@ -20,30 +20,30 @@ class ProposalNewsResolver implements QueryInterface
     public function __invoke(Proposal $proposal, Argument $args): Connection
     {
         try {
-            $paginator = new Paginator(function (int $offset, int $limit) use ($proposal, $args) {
-                $field = $args->offsetGet('orderBy')['field'];
-                $direction = $args->offsetGet('orderBy')['direction'];
+            $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($proposal, $args) {
+                $field = $args->offsetGet(offset: 'orderBy')['field'];
+                $direction = $args->offsetGet(offset: 'orderBy')['direction'];
 
                 return $this->repository
                     ->getOrderedPublishedPostsByProposal(
-                        $proposal,
-                        $offset,
-                        $field,
-                        $limit,
-                        $direction
+                        proposal: $proposal,
+                        limit: $offset,
+                        field: $field,
+                        offset: $limit,
+                        direction: $direction
                     )
                     ->getIterator()
                     ->getArrayCopy()
                 ;
             });
 
-            $totalCount = $this->repository->countPublishedPostsByProposal($proposal);
+            $totalCount = $this->repository->countPublishedPostsByProposal(proposal: $proposal);
 
-            return $paginator->auto($args, $totalCount);
+            return $paginator->auto(args: $args, total: $totalCount);
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException('Could not find proposals for selection step');
+            throw new \RuntimeException(message: 'Could not find proposals for selection step');
         }
     }
 }

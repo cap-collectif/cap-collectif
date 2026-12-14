@@ -11,7 +11,7 @@ class ProposalReconcillier extends ContributionsReconcilier
 {
     public function __construct(EntityManagerInterface $em)
     {
-        parent::__construct($em);
+        parent::__construct(em: $em);
     }
 
     /** @return list<string> */
@@ -29,11 +29,11 @@ class ProposalReconcillier extends ContributionsReconcilier
                 continue;
             }
 
-            if (!$step || !$this->canReconcileForStep($step, $participant, $contributorTarget)) {
+            if (!$step || !$this->canReconcileForStep(step: $step, participant: $participant, contributorTarget: $contributorTarget)) {
                 continue;
             }
 
-            $this->reconcileContributor($proposal, $contributorTarget);
+            $this->reconcileContributor(contribution: $proposal, contributorTarget: $contributorTarget);
             $transferredProposalIds[] = $proposal->getId();
 
             foreach ($proposal->getResponses() as $response) {
@@ -41,7 +41,7 @@ class ProposalReconcillier extends ContributionsReconcilier
             }
         }
 
-        SkippedOptionalRequirementsHelper::flush($this->em, $contributorTarget, $participant);
+        SkippedOptionalRequirementsHelper::flush(em: $this->em, contributor: $contributorTarget, source: $participant);
 
         return $transferredProposalIds;
     }

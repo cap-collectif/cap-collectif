@@ -34,14 +34,14 @@ class UserProcessorTest extends MailerSnapshotCommandTestCase
         string $snapshot
     ): void {
         $emails = $this->captureEmails();
-        $this->processor($processorClass)->process($this->message($userId), []);
-        $message = $emails->getMessageWithSubject($subject);
+        $this->processor(class: $processorClass)->process($this->message(userId: $userId), []);
+        $message = $emails->getMessageWithSubject(subject: $subject);
 
         if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
-            $this->updateEmailSnapshot($message, $snapshot);
+            $this->updateEmailSnapshot(message: $message, snapshotFilename: $snapshot);
         }
 
-        $this->assertEmailMatchesSnapshot($message, $snapshot);
+        $this->assertEmailMatchesSnapshot(message: $message, snapshotFilename: $snapshot);
     }
 
     /** @return iterable<string, array{class-string, string, string, string}> */
@@ -88,7 +88,7 @@ class UserProcessorTest extends MailerSnapshotCommandTestCase
      */
     private function processor(string $class): object
     {
-        $processor = self::getContainer()->get($class);
+        $processor = self::getContainer()->get(id: $class);
         self::assertIsObject($processor);
 
         return $processor;
@@ -96,6 +96,6 @@ class UserProcessorTest extends MailerSnapshotCommandTestCase
 
     private function message(string $userId): Message
     {
-        return new Message(json_encode(['userId' => $userId], \JSON_THROW_ON_ERROR));
+        return new Message(body: json_encode(value: ['userId' => $userId], flags: \JSON_THROW_ON_ERROR));
     }
 }

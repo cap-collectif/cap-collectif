@@ -17,30 +17,30 @@ class DebateStepType extends AbstractStepFormType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        parent::buildForm($builder, $options);
+        parent::buildForm(builder: $builder, options: $options);
 
         $builder
-            ->add('body', TextType::class)
-            ->add('metaDescription', TextType::class, [
+            ->add(child: 'body', type: TextType::class)
+            ->add(child: 'metaDescription', type: TextType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('customCode', TextareaType::class, [
+            ->add(child: 'customCode', type: TextareaType::class, options: [
                 'required' => true,
             ])
-            ->add('isEnabled', CheckboxType::class)
-            ->add('timeless', CheckboxType::class)
-            ->add('debateType', TextType::class)
-            ->add('debateContent', TextType::class)
-            ->add('isAnonymousParticipationAllowed', CheckboxType::class)
-            ->add('articles', OrderedCollectionType::class, [
+            ->add(child: 'isEnabled', type: CheckboxType::class)
+            ->add(child: 'timeless', type: CheckboxType::class)
+            ->add(child: 'debateType', type: TextType::class)
+            ->add(child: 'debateContent', type: TextType::class)
+            ->add(child: 'isAnonymousParticipationAllowed', type: CheckboxType::class)
+            ->add(child: 'articles', type: OrderedCollectionType::class, options: [
                 'entry_type' => DebateArticleType::class,
                 'on_update' => static function (
                     DebateArticle $itemFromDb,
                     DebateArticle $itemFromUser
                 ) {
-                    $itemFromDb->setUrl($itemFromUser->getUrl());
+                    $itemFromDb->setUrl(url: $itemFromUser->getUrl());
                 },
             ])
         ;
@@ -48,7 +48,7 @@ class DebateStepType extends AbstractStepFormType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => DebateStep::class,
             'csrf_protection' => false,
             'translation_domain' => 'CapcoAppBundle',

@@ -15,12 +15,12 @@ class UserEmailProvider implements UserProviderInterface
 
     public function loadUserByIdentifier(string $identifier): UserInterface
     {
-        $user = str_starts_with($identifier, 'user:')
-            ? $this->userRepository->find(substr($identifier, 5))
-            : $this->userRepository->findOneByCanonicalEmail($identifier);
+        $user = str_starts_with(haystack: $identifier, needle: 'user:')
+            ? $this->userRepository->find(id: substr(string: $identifier, offset: 5))
+            : $this->userRepository->findOneByCanonicalEmail(email: $identifier);
 
         if (null === $user) {
-            throw new UserNotFoundException(sprintf('User with identifier "%s" not found.', $identifier));
+            throw new UserNotFoundException(message: sprintf('User with identifier "%s" not found.', $identifier));
         }
 
         return $user;
@@ -31,19 +31,19 @@ class UserEmailProvider implements UserProviderInterface
      */
     public function loadUserByUsername(string $username): UserInterface
     {
-        return $this->loadUserByIdentifier($username);
+        return $this->loadUserByIdentifier(identifier: $username);
     }
 
     public function refreshUser(UserInterface $user): UserInterface
     {
         if (!$user instanceof User) {
-            throw new UnsupportedUserException(sprintf('Instances of "%s" are not supported.', $user::class));
+            throw new UnsupportedUserException(message: sprintf('Instances of "%s" are not supported.', $user::class));
         }
 
-        $refreshedUser = $this->userRepository->find($user->getId());
+        $refreshedUser = $this->userRepository->find(id: $user->getId());
 
         if (null === $refreshedUser) {
-            throw new UserNotFoundException(sprintf('User with ID "%s" could not be refreshed.', $user->getId()));
+            throw new UserNotFoundException(message: sprintf('User with ID "%s" could not be refreshed.', $user->getId()));
         }
 
         return $refreshedUser;
@@ -51,7 +51,7 @@ class UserEmailProvider implements UserProviderInterface
 
     public function supportsClass(string $class): bool
     {
-        return User::class === $class || is_subclass_of($class, User::class);
+        return User::class === $class || is_subclass_of(object_or_class: $class, class: User::class);
     }
 
     /**
@@ -59,6 +59,6 @@ class UserEmailProvider implements UserProviderInterface
      */
     public function findUser(string $email): ?User
     {
-        return $this->userRepository->findOneByCanonicalEmail($email);
+        return $this->userRepository->findOneByCanonicalEmail(email: $email);
     }
 }

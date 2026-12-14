@@ -14,15 +14,15 @@ class SmsCreditAlertConsumedCreditProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         $remainingCreditsAmount = $json['remainingCreditsAmount'];
         $percent = $json['percent'];
 
         if (!$remainingCreditsAmount || !$percent) {
-            throw new \RuntimeException("no remainingCreditsAmount {$remainingCreditsAmount} or percent {$percent} given");
+            throw new \RuntimeException(message: "no remainingCreditsAmount {$remainingCreditsAmount} or percent {$percent} given");
         }
 
-        $this->notifier->onAlertSmsConsumedCredit($remainingCreditsAmount, $percent);
+        $this->notifier->onAlertSmsConsumedCredit(remainingCredits: $remainingCreditsAmount, remainingCreditsPercent: $percent);
 
         return true;
     }

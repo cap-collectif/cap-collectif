@@ -20,26 +20,26 @@ class CommitCustomCodeVersionMutation implements MutationInterface
      */
     public function __invoke(Argument $input, ?User $viewer = null): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
             $version = $this->customCodeVersioning->commit(
-                $input->offsetGet('keyname'),
-                $input->offsetGet('content'),
-                $input->offsetGet('title'),
-                $input->offsetGet('authorName'),
-                $input->offsetGet('description'),
-                $input->offsetGet('referenceUrl'),
-                $input->offsetGet('baseContentHash'),
-                $viewer
+                keyname: $input->offsetGet(offset: 'keyname'),
+                content: $input->offsetGet(offset: 'content'),
+                title: $input->offsetGet(offset: 'title'),
+                authorName: $input->offsetGet(offset: 'authorName'),
+                description: $input->offsetGet(offset: 'description'),
+                referenceUrl: $input->offsetGet(offset: 'referenceUrl'),
+                baseContentHash: $input->offsetGet(offset: 'baseContentHash'),
+                createdByUser: $viewer
             );
         } catch (UserError $error) {
             return ['errorCode' => $error->getMessage()];
         }
 
         return [
-            'customCode' => $this->findCustomCode($version->getKeyname()),
-            'version' => CustomCodeVersioningService::normalizeVersion($version, true),
+            'customCode' => $this->findCustomCode(keyname: $version->getKeyname()),
+            'version' => CustomCodeVersioningService::normalizeVersion(version: $version, includeContent: true),
         ];
     }
 

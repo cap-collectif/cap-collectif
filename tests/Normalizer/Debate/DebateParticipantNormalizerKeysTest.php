@@ -32,13 +32,13 @@ class DebateParticipantNormalizerKeysTest extends KernelTestCase
         self::bootKernel();
         $this->user = new User();
         $debate = new Debate();
-        $this->anonymousArgument = new DebateAnonymousArgument($debate);
-        $this->anonymousArgument->setEmail('amelie@lecoz.com');
+        $this->anonymousArgument = new DebateAnonymousArgument(debate: $debate);
+        $this->anonymousArgument->setEmail(email: 'amelie@lecoz.com');
 
         $container = self::$container;
 
-        $this->participantNormalizer = $container->get(ParticipantNormalizer::class);
-        $this->anonymousArgumentNormalizer = $container->get(DebateAnonymousArgumentNormalizer::class);
+        $this->participantNormalizer = $container->get(id: ParticipantNormalizer::class);
+        $this->anonymousArgumentNormalizer = $container->get(id: DebateAnonymousArgumentNormalizer::class);
     }
 
     public function testExportDebateParticipantNormalizersHaveSameKeys(): void
@@ -47,8 +47,8 @@ class DebateParticipantNormalizerKeysTest extends KernelTestCase
         $anonymousArgumentNormalizedData = $this->anonymousArgumentNormalizer->normalize($this->anonymousArgument, null, [BaseNormalizer::EXPORT_VARIANT => ExportVariantsEnum::FULL]);
 
         $this->assertSame(
-            array_keys($userNormalizedData),
-            array_keys($anonymousArgumentNormalizedData),
+            array_keys(array: $userNormalizedData),
+            array_keys(array: $anonymousArgumentNormalizedData),
             'The keys of the two normalized arrays are not the same.
             Check the normalizers used for the debate participant simplified export.'
         );
@@ -60,8 +60,8 @@ class DebateParticipantNormalizerKeysTest extends KernelTestCase
         $anonymousArgumentNormalizedData = $this->anonymousArgumentNormalizer->normalize($this->anonymousArgument, null, [BaseNormalizer::EXPORT_VARIANT => ExportVariantsEnum::FULL]);
 
         $this->assertSame(
-            array_keys($userNormalizedData),
-            array_keys($anonymousArgumentNormalizedData),
+            array_keys(array: $userNormalizedData),
+            array_keys(array: $anonymousArgumentNormalizedData),
             'The keys of the two normalized arrays are not the same.
             Check the normalizers used for the debate participant full export.'
         );

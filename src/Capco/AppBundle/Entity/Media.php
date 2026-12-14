@@ -213,12 +213,12 @@ class Media implements EntityInterface, \Stringable
 
     public function removeGalleryHasMedia(GalleryHasMedia $galleryHasMedia): void
     {
-        $this->galleryHasMedias->removeElement($galleryHasMedia);
+        $this->galleryHasMedias->removeElement(element: $galleryHasMedia);
     }
 
     public function isImage(): bool
     {
-        return \in_array($this->contentType, AllowedExtensions::ALLOWED_MIMETYPES_IMAGE);
+        return \in_array(needle: $this->contentType, haystack: AllowedExtensions::ALLOWED_MIMETYPES_IMAGE);
     }
 
     /**
@@ -246,7 +246,7 @@ class Media implements EntityInterface, \Stringable
     {
         $metadata = $this->getProviderMetadata();
         $metadata[$name] = $value;
-        $this->setProviderMetadata($metadata);
+        $this->setProviderMetadata(providerMetadata: $metadata);
 
         return $this;
     }
@@ -255,7 +255,7 @@ class Media implements EntityInterface, \Stringable
     {
         $metadata = $this->getProviderMetadata();
         unset($metadata[$name]);
-        $this->setProviderMetadata($metadata);
+        $this->setProviderMetadata(providerMetadata: $metadata);
     }
 
     public function getName(): string

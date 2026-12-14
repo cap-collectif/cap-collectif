@@ -18,8 +18,8 @@ final class FooterSocialNetworkInputValidator
             'link' => self::MAX_LINK_LENGTH,
             'style' => self::MAX_STYLE_LENGTH,
         ] as $field => $maxLength) {
-            $value = $input->offsetGet($field);
-            if (null !== $value && mb_strlen((string) $value) > $maxLength) {
+            $value = $input->offsetGet(offset: $field);
+            if (null !== $value && mb_strlen(string: (string) $value) > $maxLength) {
                 return FooterSocialNetworkErrorCode::VALUE_TOO_LONG;
             }
         }

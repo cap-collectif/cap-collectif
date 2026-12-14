@@ -61,9 +61,9 @@ class ProjectTabEvents extends ProjectTab
 
     public function addEventItem(ProjectTabEventItem $eventItem): self
     {
-        $eventItem->setProjectTab($this);
+        $eventItem->setProjectTab(projectTab: $this);
 
-        if (!$this->eventItems->contains($eventItem)) {
+        if (!$this->eventItems->contains(element: $eventItem)) {
             $this->eventItems->add($eventItem);
         }
 
@@ -72,7 +72,7 @@ class ProjectTabEvents extends ProjectTab
 
     public function removeEventItem(ProjectTabEventItem $eventItem): self
     {
-        $this->eventItems->removeElement($eventItem);
+        $this->eventItems->removeElement(element: $eventItem);
 
         return $this;
     }

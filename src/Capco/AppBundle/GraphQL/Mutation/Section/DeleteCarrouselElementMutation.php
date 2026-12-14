@@ -24,10 +24,10 @@ class DeleteCarrouselElementMutation implements MutationInterface
      */
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
 
-        $sectionCarrouselElementGlobalId = $args->offsetGet('id');
-        $sectionCarrouselElement = $this->globalIdResolver->resolve($sectionCarrouselElementGlobalId);
+        $sectionCarrouselElementGlobalId = $args->offsetGet(offset: 'id');
+        $sectionCarrouselElement = $this->globalIdResolver->resolve(uuidOrGlobalId: $sectionCarrouselElementGlobalId);
 
         if (!$sectionCarrouselElement) {
             return ['error' => self::GLOBAL_ID_NOT_EXIST];

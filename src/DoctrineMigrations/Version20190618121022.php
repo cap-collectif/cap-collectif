@@ -20,13 +20,13 @@ final class Version20190618121022 extends AbstractMigration
     {
         $table = 'proposal';
         $proposalDraft = $this->connection->fetchAllAssociative(
-            "SELECT id FROM {$table} where is_draft = 1"
+            query: "SELECT id FROM {$table} where is_draft = 1"
         );
         foreach ($proposalDraft as $proposal) {
             $this->connection->update(
-                $table,
-                ['publishedAt' => null, 'published' => 0],
-                ['id' => $proposal['id']]
+                table: $table,
+                data: ['publishedAt' => null, 'published' => 0],
+                criteria: ['id' => $proposal['id']]
             );
         }
     }

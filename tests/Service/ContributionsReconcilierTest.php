@@ -36,37 +36,37 @@ final class ContributionsReconcilierTest extends TestCase
      */
     public function testRequirementsGateIdentityConflicts(string $targetType, array $types, ?string $email, bool $confirmed, ?string $phone, bool $phoneConfirmed, bool $allowed, bool $closed): void
     {
-        $source = (new Participant())->setEmail($email)->setConfirmationToken($confirmed ? null : 'pending')->setPhone($phone)->setPhoneConfirmed($phoneConfirmed);
+        $source = (new Participant())->setEmail(email: $email)->setConfirmationToken(confirmationToken: $confirmed ? null : 'pending')->setPhone(phone: $phone)->setPhoneConfirmed(phoneConfirmed: $phoneConfirmed);
         $target = 'participant' === $targetType ? new Participant() : new User();
         if ('franceconnect' === $targetType) {
-            $target->setFranceConnectId('franceconnect-subject');
+            $target->setFranceConnectId(franceConnectId: 'franceconnect-subject');
         }
-        $target->setEmail('same@example.com')->setConfirmationToken(null)->setPhone('+33601010101')->setPhoneConfirmed(true);
-        $step = (new CollectStep())->setTimeless(false)->setStartAt(new \DateTime('2020-01-01'))->setEndAt($closed ? new \DateTime('2020-01-02') : null);
+        $target->setEmail(email: 'same@example.com')->setConfirmationToken(confirmationToken: null)->setPhone(phone: '+33601010101')->setPhoneConfirmed(phoneConfirmed: true);
+        $step = (new CollectStep())->setTimeless(timeless: false)->setStartAt(startAt: new \DateTime(datetime: '2020-01-01'))->setEndAt(endAt: $closed ? new \DateTime(datetime: '2020-01-02') : null);
         foreach ($types as $type) {
-            $step->addRequirement((new Requirement())->setType($type));
+            $step->addRequirement(requirement: (new Requirement())->setType(type: $type));
         }
-        $proposal = (new Proposal())->setProposalForm((new ProposalForm())->setStep($step))->setTitle('Retained title');
-        $source->addProposal($proposal);
+        $proposal = (new Proposal())->setProposalForm(proposalForm: (new ProposalForm())->setStep(step: $step))->setTitle(title: 'Retained title');
+        $source->addProposal(proposal: $proposal);
 
-        $this->proposalReconciler()->reconcile($source, $target);
+        $this->proposalReconciler()->reconcile(participant: $source, contributorTarget: $target);
 
         self::assertSame($allowed ? $target : $source, $proposal->getContributor());
         self::assertSame('Retained title', $proposal->getTitle());
 
-        $questionnaireStep = (new QuestionnaireStep())->setTimeless(false)->setStartAt(new \DateTime('2020-01-01'))->setEndAt($closed ? new \DateTime('2020-01-02') : null);
+        $questionnaireStep = (new QuestionnaireStep())->setTimeless(timeless: false)->setStartAt(startAt: new \DateTime(datetime: '2020-01-01'))->setEndAt(endAt: $closed ? new \DateTime(datetime: '2020-01-02') : null);
         foreach ($types as $type) {
-            $questionnaireStep->addRequirement((new Requirement())->setType($type));
+            $questionnaireStep->addRequirement(requirement: (new Requirement())->setType(type: $type));
         }
-        $questionnaire = (new Questionnaire())->setStep($questionnaireStep)->setMultipleRepliesAllowed(true);
-        $reply = (new Reply())->setQuestionnaire($questionnaire);
-        $source->addReply($reply);
+        $questionnaire = (new Questionnaire())->setStep(step: $questionnaireStep)->setMultipleRepliesAllowed(multipleRepliesAllowed: true);
+        $reply = (new Reply())->setQuestionnaire(questionnaire: $questionnaire);
+        $source->addReply(reply: $reply);
         $questionnaires = $this->createStub(QuestionnaireRepository::class);
         $questionnaires->method('getWithRepliesByParticipant')->willReturn([$questionnaire]);
         $replies = $this->createStub(ReplyRepository::class);
         $replies->method('findBy')->willReturnCallback(static fn (array $criteria): array => ($criteria['participant'] ?? null) === $source ? [$reply] : []);
 
-        (new ReplyReconcilier($this->entityManager(), $replies, $questionnaires))->reconcile($source, $target);
+        (new ReplyReconcilier(em: $this->entityManager(), replyRepository: $replies, questionnaireRepository: $questionnaires))->reconcile(participant: $source, contributorTarget: $target);
 
         $recipient = $allowed ? $target : $source;
         self::assertSame($recipient instanceof User ? $recipient : null, $reply->getAuthor());
@@ -113,14 +113,14 @@ final class ContributionsReconcilierTest extends TestCase
 
     public function testUnconfirmedTargetCannotReceiveConfirmedIdentityContributions(): void
     {
-        $source = (new Participant())->setEmail('same@example.com')->setPhone('+33601010101')->setPhoneConfirmed(true);
-        $target = (new Participant())->setEmail('same@example.com')->setConfirmationToken('pending')->setPhone('+33601010101');
+        $source = (new Participant())->setEmail(email: 'same@example.com')->setPhone(phone: '+33601010101')->setPhoneConfirmed(phoneConfirmed: true);
+        $target = (new Participant())->setEmail(email: 'same@example.com')->setConfirmationToken(confirmationToken: 'pending')->setPhone(phone: '+33601010101');
         foreach ([Requirement::EMAIL_VERIFIED, Requirement::PHONE_VERIFIED] as $type) {
-            $step = (new CollectStep())->setTimeless(true);
-            $step->addRequirement((new Requirement())->setType($type));
-            $proposal = (new Proposal())->setProposalForm((new ProposalForm())->setStep($step));
-            $source->addProposal($proposal);
-            $this->proposalReconciler()->reconcile($source, $target);
+            $step = (new CollectStep())->setTimeless(timeless: true);
+            $step->addRequirement(requirement: (new Requirement())->setType(type: $type));
+            $proposal = (new Proposal())->setProposalForm(proposalForm: (new ProposalForm())->setStep(step: $step));
+            $source->addProposal(proposal: $proposal);
+            $this->proposalReconciler()->reconcile(participant: $source, contributorTarget: $target);
             self::assertSame($source, $proposal->getContributor());
         }
     }
@@ -129,32 +129,32 @@ final class ContributionsReconcilierTest extends TestCase
     {
         $source = new Participant();
         $target = new User();
-        $collect = (new CollectStep())->setTimeless(true);
-        $collect->addRequirement((new Requirement())->setType(Requirement::SSO));
-        $proposal = (new Proposal())->setTitle('Original title')->setBody('Original body')->setProposalForm((new ProposalForm())->setStep($collect));
-        $questionnaireStep = (new QuestionnaireStep())->setTimeless(true);
-        $questionnaireStep->addRequirement((new Requirement())->setType(Requirement::SSO));
-        $questionnaire = (new Questionnaire())->setStep($questionnaireStep)->setMultipleRepliesAllowed(true);
-        $reply = (new Reply())->setQuestionnaire($questionnaire);
-        $source->addProposal($proposal)->addReply($reply);
+        $collect = (new CollectStep())->setTimeless(timeless: true);
+        $collect->addRequirement(requirement: (new Requirement())->setType(type: Requirement::SSO));
+        $proposal = (new Proposal())->setTitle(title: 'Original title')->setBody(body: 'Original body')->setProposalForm(proposalForm: (new ProposalForm())->setStep(step: $collect));
+        $questionnaireStep = (new QuestionnaireStep())->setTimeless(timeless: true);
+        $questionnaireStep->addRequirement(requirement: (new Requirement())->setType(type: Requirement::SSO));
+        $questionnaire = (new Questionnaire())->setStep(step: $questionnaireStep)->setMultipleRepliesAllowed(multipleRepliesAllowed: true);
+        $reply = (new Reply())->setQuestionnaire(questionnaire: $questionnaire);
+        $source->addProposal(proposal: $proposal)->addReply(reply: $reply);
         $questionnaires = $this->createStub(QuestionnaireRepository::class);
         $questionnaires->method('getWithRepliesByParticipant')->willReturn([$questionnaire]);
         $replies = $this->createStub(ReplyRepository::class);
         $replies->method('findBy')->willReturnCallback(static fn (array $criteria): array => isset($criteria['participant']) && $reply->getParticipant() === $criteria['participant'] ? [$reply] : []);
         $proposalReconciler = $this->proposalReconciler();
-        $replyReconciler = new ReplyReconcilier($this->entityManager(), $replies, $questionnaires);
+        $replyReconciler = new ReplyReconcilier(em: $this->entityManager(), replyRepository: $replies, questionnaireRepository: $questionnaires);
         for ($attempt = 0; $attempt < 2; ++$attempt) {
-            $proposalReconciler->reconcile($source, $target);
-            $replyReconciler->reconcile($source, $target);
+            $proposalReconciler->reconcile(participant: $source, contributorTarget: $target);
+            $replyReconciler->reconcile(participant: $source, contributorTarget: $target);
             foreach ([$proposal, $reply] as $contribution) {
                 self::assertNull($contribution->getParticipant());
                 self::assertSame($target, $contribution->getAuthor());
             }
         }
         $returnSource = new Participant();
-        $returnSource->addProposal($proposal)->addReply($reply);
-        $proposalReconciler->reconcile($returnSource, $source);
-        $replyReconciler->reconcile($returnSource, $source);
+        $returnSource->addProposal(proposal: $proposal)->addReply(reply: $reply);
+        $proposalReconciler->reconcile(participant: $returnSource, contributorTarget: $source);
+        $replyReconciler->reconcile(participant: $returnSource, contributorTarget: $source);
         self::assertSame($source, $proposal->getContributor());
         self::assertSame($source, $reply->getParticipant());
         self::assertNull($reply->getAuthor());
@@ -164,13 +164,13 @@ final class ContributionsReconcilierTest extends TestCase
 
     public function testParticipantMergeRotatesOnlyToken(): void
     {
-        $existing = (new Participant())->setToken('old')->setEmail('existing@example.com')->setConsentPrivacyPolicy(true);
-        $source = (new Participant())->setToken('new')->setEmail('source@example.com');
+        $existing = (new Participant())->setToken(token: 'old')->setEmail(email: 'existing@example.com')->setConsentPrivacyPolicy(consentPrivacyPolicy: true);
+        $source = (new Participant())->setToken(token: 'new')->setEmail(email: 'source@example.com');
         $proposal = new Proposal();
-        $existing->addProposal($proposal);
-        $reconciler = new ContributionsReconcilier($this->createStub(EntityManagerInterface::class));
-        $reconciler->updateParticipantInfos($existing, $source);
-        $reconciler->updateParticipantInfos($existing, $source);
+        $existing->addProposal(proposal: $proposal);
+        $reconciler = new ContributionsReconcilier(em: $this->createStub(EntityManagerInterface::class));
+        $reconciler->updateParticipantInfos(existingParticipant: $existing, newParticipant: $source);
+        $reconciler->updateParticipantInfos(existingParticipant: $existing, newParticipant: $source);
         self::assertSame('new', $existing->getToken());
         self::assertSame('existing@example.com', $existing->getEmail());
         self::assertTrue($existing->isConsentPrivacyPolicy());
@@ -179,7 +179,7 @@ final class ContributionsReconcilierTest extends TestCase
 
     private function proposalReconciler(): ProposalReconcillier
     {
-        return new ProposalReconcillier($this->entityManager());
+        return new ProposalReconcillier(em: $this->entityManager());
     }
 
     private function entityManager(): EntityManagerInterface

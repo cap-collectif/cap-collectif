@@ -109,33 +109,33 @@ class RegistrationForm implements EntityInterface, QuestionnableForm, Translatab
 
     public function setTopText(?string $topText = null): self
     {
-        $this->translate(null, false)->setTopText($topText);
+        $this->translate(locale: null, fallbackToDefault: false)->setTopText($topText);
 
         return $this;
     }
 
     public function getTopText(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getTopText();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getTopText();
     }
 
     public function setBottomText(?string $bottomText = null): self
     {
-        $this->translate(null, false)->setBottomText($bottomText);
+        $this->translate(locale: null, fallbackToDefault: false)->setBottomText($bottomText);
 
         return $this;
     }
 
     public function getBottomText(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getBottomText();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getBottomText();
     }
 
     public function getRealQuestions(): Collection
     {
         $questions = new ArrayCollection();
         foreach ($this->questions as $qaq) {
-            $questions->add($qaq->getQuestion());
+            $questions->add(element: $qaq->getQuestion());
         }
 
         return $questions;
@@ -166,7 +166,7 @@ class RegistrationForm implements EntityInterface, QuestionnableForm, Translatab
         if (!$this->questions->contains($question)) {
             $this->questions->add($question);
         }
-        $question->setRegistrationForm($this);
+        $question->setRegistrationForm(registrationForm: $this);
 
         return $this;
     }
@@ -174,7 +174,7 @@ class RegistrationForm implements EntityInterface, QuestionnableForm, Translatab
     public function removeQuestion(QuestionnaireAbstractQuestion $question): self
     {
         $this->questions->removeElement($question);
-        $question->setRegistrationForm(null);
+        $question->setRegistrationForm(registrationForm: null);
 
         return $this;
     }
@@ -199,7 +199,7 @@ class RegistrationForm implements EntityInterface, QuestionnableForm, Translatab
         if (!$this->domains->contains($domain)) {
             $this->domains->add($domain);
         }
-        $domain->setRegistrationForm($this);
+        $domain->setRegistrationForm(registrationForm: $this);
 
         return $this;
     }
@@ -207,7 +207,7 @@ class RegistrationForm implements EntityInterface, QuestionnableForm, Translatab
     public function removeDomain(EmailDomain $domain): self
     {
         $this->domains->removeElement($domain);
-        $domain->setRegistrationForm(null);
+        $domain->setRegistrationForm(registrationForm: null);
 
         return $this;
     }

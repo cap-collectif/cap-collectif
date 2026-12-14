@@ -31,13 +31,13 @@ class DefaultControllerSpec extends ObjectBehavior
         ;
 
         $siteParameterRepository
-            ->getValue(Argument::any(), Argument::any())
+            ->getValue(keyname: Argument::any(), locale: Argument::any())
             ->willThrow(NoResultException::class)
         ;
 
-        $translator->trans('page.error.not_found')->willReturn('Page introuvable');
+        $translator->trans(id: 'page.error.not_found')->willReturn('Page introuvable');
 
-        $this->shouldThrow(new NotFoundHttpException('Page introuvable'))->during('cookiesAction', [$request, $siteParameterRepository, $translator]);
+        $this->shouldThrow(new NotFoundHttpException(message: 'Page introuvable'))->during(method: 'cookiesAction', arguments: [$request, $siteParameterRepository, $translator]);
     }
 
     public function it_should_return_cookie_list(
@@ -52,7 +52,7 @@ class DefaultControllerSpec extends ObjectBehavior
         ;
 
         $siteParameterRepository
-            ->getValue(Argument::any(), Argument::any())
+            ->getValue(keyname: Argument::any(), locale: Argument::any())
             ->willReturn('fake')
         ;
 
@@ -74,13 +74,13 @@ class DefaultControllerSpec extends ObjectBehavior
         ;
 
         $siteParameterRepository
-            ->getValue(Argument::any(), Argument::any())
+            ->getValue(keyname: Argument::any(), locale: Argument::any())
             ->willThrow(NoResultException::class)
         ;
 
-        $translator->trans('page.error.not_found')->willReturn('Page introuvable');
+        $translator->trans(id: 'page.error.not_found')->willReturn('Page introuvable');
 
-        $this->shouldThrow(new NotFoundHttpException('Page introuvable'))->during('privacyPolicyAction', [$request, $siteParameterRepository, $translator]);
+        $this->shouldThrow(new NotFoundHttpException(message: 'Page introuvable'))->during(method: 'privacyPolicyAction', arguments: [$request, $siteParameterRepository, $translator]);
     }
 
     public function it_should_return_privacy_policy(
@@ -95,7 +95,7 @@ class DefaultControllerSpec extends ObjectBehavior
         ;
 
         $siteParameterRepository
-            ->getValue(Argument::any(), Argument::any())
+            ->getValue(keyname: Argument::any(), locale: Argument::any())
             ->willReturn('fake policy')
         ;
 
@@ -117,13 +117,13 @@ class DefaultControllerSpec extends ObjectBehavior
         ;
 
         $siteParameterRepository
-            ->getValue(Argument::any(), Argument::any())
+            ->getValue(keyname: Argument::any(), locale: Argument::any())
             ->willThrow(NoResultException::class)
         ;
 
-        $translator->trans('page.error.not_found')->willReturn('Page introuvable');
+        $translator->trans(id: 'page.error.not_found')->willReturn('Page introuvable');
 
-        $this->shouldThrow(new NotFoundHttpException('Page introuvable'))->during('legalMentionsAction', [$request, $siteParameterRepository, $translator]);
+        $this->shouldThrow(new NotFoundHttpException(message: 'Page introuvable'))->during(method: 'legalMentionsAction', arguments: [$request, $siteParameterRepository, $translator]);
     }
 
     public function it_should_return_legal_mentions(
@@ -138,7 +138,7 @@ class DefaultControllerSpec extends ObjectBehavior
         ;
 
         $siteParameterRepository
-            ->getValue(Argument::any(), Argument::any())
+            ->getValue(keyname: Argument::any(), locale: Argument::any())
             ->willReturn('fake legal mentions')
         ;
 

@@ -16,7 +16,7 @@ class CancelEmailChangeMutation implements MutationInterface
 
     public function __invoke($user): array
     {
-        $user = $this->preventNullableViewer($user);
+        $user = $this->preventNullableViewer(viewer: $user);
 
         $user->setNewEmailToConfirm(null);
         $user->setNewEmailConfirmationToken(null);

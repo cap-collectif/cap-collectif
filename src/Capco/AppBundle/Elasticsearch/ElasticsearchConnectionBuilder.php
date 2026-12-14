@@ -41,9 +41,9 @@ class ElasticsearchConnectionBuilder
      */
     public function connectionFromArray(array $data, $args = []): ConnectionInterface
     {
-        return $this->connectionFromArraySlice($data, $args, [
+        return $this->connectionFromArraySlice(arraySlice: $data, args: $args, meta: [
             'sliceStart' => 0,
-            'arrayLength' => \count($data),
+            'arrayLength' => \count(value: $data),
         ]);
     }
 
@@ -64,20 +64,20 @@ class ElasticsearchConnectionBuilder
         array $meta
     ): ConnectionInterface {
         $connectionArguments = $this->getOptionsWithDefaults(
-            $args instanceof ArgumentInterface ? $args->getArrayCopy() : $args,
-            [
+            options: $args instanceof ArgumentInterface ? $args->getArrayCopy() : $args,
+            defaults: [
                 'after' => '',
                 'before' => '',
                 'first' => null,
                 'last' => null,
             ]
         );
-        $arraySliceMetaInfo = $this->getOptionsWithDefaults($meta, [
+        $arraySliceMetaInfo = $this->getOptionsWithDefaults(options: $meta, defaults: [
             'sliceStart' => 0,
             'arrayLength' => 0,
         ]);
 
-        $arraySliceLength = \count($arraySlice);
+        $arraySliceLength = \count(value: $arraySlice);
         $first = $connectionArguments['first'];
         $last = $connectionArguments['last'];
         $sliceStart = $arraySliceMetaInfo['sliceStart'];
@@ -86,16 +86,16 @@ class ElasticsearchConnectionBuilder
         $startOffset = max($sliceStart - 1, -1) + 1;
         $endOffset = min($sliceEnd, $arrayLength);
 
-        if (is_numeric($first)) {
+        if (is_numeric(value: $first)) {
             if ($first < 0) {
-                throw new \InvalidArgumentException('Argument "first" must be a non-negative integer');
+                throw new \InvalidArgumentException(message: 'Argument "first" must be a non-negative integer');
             }
             $endOffset = min($endOffset, $startOffset + $first);
         }
 
-        if (is_numeric($last)) {
+        if (is_numeric(value: $last)) {
             if ($last < 0) {
-                throw new \InvalidArgumentException('Argument "last" must be a non-negative integer');
+                throw new \InvalidArgumentException(message: 'Argument "last" must be a non-negative integer');
             }
 
             $startOffset = max($startOffset, $endOffset - $last);
@@ -103,22 +103,22 @@ class ElasticsearchConnectionBuilder
 
         // If supplied slice is too large, trim it down before mapping over it.
         $length = $arraySliceLength - ($sliceEnd - $endOffset);
-        $slice = \array_slice($arraySlice, 0, $length);
-        $edges = $this->createEdges($slice, $meta['cursors']);
+        $slice = \array_slice(array: $arraySlice, offset: 0, length: $length);
+        $edges = $this->createEdges(slice: $slice, cursors: $meta['cursors']);
 
         $firstEdge = $edges[0] ?? null;
-        $lastEdge = end($edges);
+        $lastEdge = end(array: $edges);
         $lowerBound = 0;
         $upperBound = $arrayLength;
 
         $pageInfo = new PageInfo(
-            $firstEdge instanceof EdgeInterface ? $firstEdge->getCursor() : null,
-            $lastEdge instanceof EdgeInterface ? $lastEdge->getCursor() : null,
-            null !== $last ? $startOffset > $lowerBound : false,
-            null !== $first ? $endOffset < $upperBound : false
+            startCursor: $firstEdge instanceof EdgeInterface ? $firstEdge->getCursor() : null,
+            endCursor: $lastEdge instanceof EdgeInterface ? $lastEdge->getCursor() : null,
+            hasPreviousPage: null !== $last ? $startOffset > $lowerBound : false,
+            hasNextPage: null !== $first ? $endOffset < $upperBound : false
         );
 
-        return $this->createConnection($edges, $pageInfo);
+        return $this->createConnection(edges: $edges, pageInfo: $pageInfo);
     }
 
     private function createEdges(iterable $slice, array $cursors): array
@@ -126,14 +126,14 @@ class ElasticsearchConnectionBuilder
         $edges = [];
 
         foreach ($slice as $index => $value) {
-            $cursor = ElasticsearchPaginator::encodeCursor($cursors[$index]);
+            $cursor = ElasticsearchPaginator::encodeCursor(cursor: $cursors[$index]);
             if ($this->edgeCallback) {
                 $edge = ($this->edgeCallback)($cursor, $value, $index);
                 if (!$edge instanceof EdgeInterface) {
-                    throw new \InvalidArgumentException('The $edgeCallback of the ConnectionBuilder must return an instance of EdgeInterface');
+                    throw new \InvalidArgumentException(message: 'The $edgeCallback of the ConnectionBuilder must return an instance of EdgeInterface');
                 }
             } else {
-                $edge = new Edge($cursor, $value);
+                $edge = new Edge(cursor: $cursor, node: $value);
             }
             $edges[] = $edge;
         }
@@ -146,13 +146,13 @@ class ElasticsearchConnectionBuilder
         if ($this->connectionCallback) {
             $connection = ($this->connectionCallback)($edges, $pageInfo);
             if (!$connection instanceof ConnectionInterface) {
-                throw new \InvalidArgumentException('The $connectionCallback of the ConnectionBuilder must return an instance of ConnectionInterface');
+                throw new \InvalidArgumentException(message: 'The $connectionCallback of the ConnectionBuilder must return an instance of ConnectionInterface');
             }
 
             return $connection;
         }
 
-        return new Connection($edges, $pageInfo);
+        return new Connection(edges: $edges, pageInfo: $pageInfo);
     }
 
     private function getOptionsWithDefaults(array $options, array $defaults): array

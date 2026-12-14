@@ -11,7 +11,7 @@ class PageRepository extends EntityRepository implements SluggableRepositoryInte
 {
     public function getAll()
     {
-        $qb = $this->createQueryBuilder('p')->orderBy('p.createdAt', 'ASC');
+        $qb = $this->createQueryBuilder(alias: 'p')->orderBy(sort: 'p.createdAt', order: 'ASC');
 
         return $qb->getQuery()->getResult();
     }
@@ -21,11 +21,11 @@ class PageRepository extends EntityRepository implements SluggableRepositoryInte
      */
     public function getBySlug(string $slug): ?Page
     {
-        $qb = $this->createQueryBuilder('p')
-            ->leftJoin('p.translations', 'pt')
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->leftJoin(join: 'p.translations', alias: 'pt')
             ->andWhere('pt.slug = :slug')
             ->andWhere('p.isEnabled = true')
-            ->setParameter('slug', $slug)
+            ->setParameter(key: 'slug', value: $slug)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -40,40 +40,40 @@ class PageRepository extends EntityRepository implements SluggableRepositoryInte
         ?int $offset = null,
         ?int $limit = null
     ): Paginator {
-        $qb = $this->getPaginatedQueryBuilder($search)
-            ->leftJoin('p.translations', 'dt', 'WITH', 'dt.locale = :defaultLocale')
-            ->setParameter('defaultLocale', $defaultLocale)
-            ->orderBy('dt.title', 'ASC')
-            ->addOrderBy('p.id', 'ASC')
+        $qb = $this->getPaginatedQueryBuilder(search: $search)
+            ->leftJoin(join: 'p.translations', alias: 'dt', conditionType: 'WITH', condition: 'dt.locale = :defaultLocale')
+            ->setParameter(key: 'defaultLocale', value: $defaultLocale)
+            ->orderBy(sort: 'dt.title', order: 'ASC')
+            ->addOrderBy(sort: 'p.id', order: 'ASC')
         ;
 
         if (null !== $offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
 
         if (null !== $limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countAll(?string $search = null): int
     {
-        $qb = $this->getPaginatedQueryBuilder($search)->select('COUNT(DISTINCT p.id)');
+        $qb = $this->getPaginatedQueryBuilder(search: $search)->select(select: 'COUNT(DISTINCT p.id)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     private function getPaginatedQueryBuilder(?string $search = null): QueryBuilder
     {
-        $qb = $this->createQueryBuilder('p');
+        $qb = $this->createQueryBuilder(alias: 'p');
 
-        if (null !== $search && '' !== trim($search)) {
+        if (null !== $search && '' !== trim(string: $search)) {
             $qb
-                ->leftJoin('p.translations', 'st')
+                ->leftJoin(join: 'p.translations', alias: 'st')
                 ->andWhere('st.title LIKE :search')
-                ->setParameter('search', '%' . trim($search) . '%')
+                ->setParameter(key: 'search', value: '%' . trim(string: $search) . '%')
             ;
         }
 

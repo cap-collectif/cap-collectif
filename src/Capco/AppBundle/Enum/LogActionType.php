@@ -18,7 +18,7 @@ class LogActionType implements EnumType
 
     public static function isValid(mixed $value): bool
     {
-        return \in_array($value, self::getAvailableTypes(), true);
+        return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
     /**
@@ -37,7 +37,7 @@ class LogActionType implements EnumType
 
     public static function getAvailableTypesToString(): string
     {
-        return implode(' | ', self::getAvailableTypes());
+        return implode(separator: ' | ', array: self::getAvailableTypes());
     }
 
     public static function getTranslationKey(string $type): string

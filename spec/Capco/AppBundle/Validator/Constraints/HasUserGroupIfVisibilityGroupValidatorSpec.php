@@ -31,19 +31,19 @@ class HasUserGroupIfVisibilityGroupValidatorSpec extends ObjectBehavior
         ;
         $group1 = new Group();
         $group1
-            ->setTitle('group1')
-            ->setDescription('group1')
-            ->setSlug('group-1')
+            ->setTitle(title: 'group1')
+            ->setDescription(description: 'group1')
+            ->setSlug(slug: 'group-1')
         ;
         $group2 = new Group();
         $group2
-            ->setTitle('group2')
-            ->setDescription('group2')
-            ->setSlug('group-2')
+            ->setTitle(title: 'group2')
+            ->setDescription(description: 'group2')
+            ->setSlug(slug: 'group-2')
         ;
         $project
             ->getRestrictedViewerGroups()
-            ->willReturn(new ArrayCollection([$group1, $group2]))
+            ->willReturn(new ArrayCollection(elements: [$group1, $group2]))
             ->shouldBeCalled()
         ;
 
@@ -65,7 +65,7 @@ class HasUserGroupIfVisibilityGroupValidatorSpec extends ObjectBehavior
         ;
         $project
             ->getRestrictedViewerGroups()
-            ->willReturn(new ArrayCollection([]))
+            ->willReturn(new ArrayCollection(elements: []))
             ->shouldBeCalled()
         ;
 
@@ -73,7 +73,7 @@ class HasUserGroupIfVisibilityGroupValidatorSpec extends ObjectBehavior
 
         $builder->addViolation()->shouldBeCalled();
         $context
-            ->buildViolation($constraint->noGroupMessage)
+            ->buildViolation(message: $constraint->noGroupMessage)
             ->willReturn($builder)
             ->shouldBeCalled()
         ;
@@ -94,26 +94,26 @@ class HasUserGroupIfVisibilityGroupValidatorSpec extends ObjectBehavior
         ;
         $group1 = new Group();
         $group1
-            ->setTitle('group1')
-            ->setDescription('group1')
-            ->setSlug('group-1')
+            ->setTitle(title: 'group1')
+            ->setDescription(description: 'group1')
+            ->setSlug(slug: 'group-1')
         ;
         $group2 = new Group();
         $group2
-            ->setTitle('group2')
-            ->setDescription('group2')
-            ->setSlug('group-2')
+            ->setTitle(title: 'group2')
+            ->setDescription(description: 'group2')
+            ->setSlug(slug: 'group-2')
         ;
         $project
             ->getRestrictedViewerGroups()
-            ->willReturn(new ArrayCollection([$group1, $group2]))
+            ->willReturn(new ArrayCollection(elements: [$group1, $group2]))
             ->shouldBeCalled()
         ;
 
         $this->initialize($context);
         $builder->addViolation()->shouldBeCalled();
         $context
-            ->buildViolation($constraint->groupButNotCustom)
+            ->buildViolation(message: $constraint->groupButNotCustom)
             ->willReturn($builder)
             ->shouldBeCalled()
         ;

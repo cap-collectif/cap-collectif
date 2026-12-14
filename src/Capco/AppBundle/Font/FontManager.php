@@ -18,26 +18,26 @@ class FontManager
     public function deleteFont(Font $toDelete): void
     {
         if (!$toDelete->isCustom()) {
-            $this->logger->error('Tried to remove a non-custom font.', compact('toDelete'));
+            $this->logger->error(message: 'Tried to remove a non-custom font.', context: compact(var_name: 'toDelete'));
 
-            throw new \InvalidArgumentException('Tried to remove a non-custom font.');
+            throw new \InvalidArgumentException(message: 'Tried to remove a non-custom font.');
         }
 
         $default = $this->repository->getDefaultFont();
 
         if (!$default) {
-            throw new \LogicException('Could not get default font.');
+            throw new \LogicException(message: 'Could not get default font.');
         }
 
         if ($toDelete->getUseAsHeading()) {
-            $this->changeHeadingFont($default);
+            $this->changeHeadingFont(newFont: $default);
         }
 
         if ($toDelete->getUseAsBody()) {
-            $this->changeBodyFont($default);
+            $this->changeBodyFont(newFont: $default);
         }
 
-        foreach ($this->repository->getSameFamilyFonts($toDelete) as $font) {
+        foreach ($this->repository->getSameFamilyFonts(font: $toDelete) as $font) {
             $this->em->remove($font);
         }
 
@@ -47,8 +47,8 @@ class FontManager
     public function changeHeadingFont(Font $newFont): void
     {
         $this->deactivateHeadingFonts();
-        foreach ($this->repository->findBy(['name' => $newFont->getName()]) as $font) {
-            $font->setUseAsHeading(true);
+        foreach ($this->repository->findBy(criteria: ['name' => $newFont->getName()]) as $font) {
+            $font->setUseAsHeading(value: true);
         }
 
         $this->em->flush();
@@ -57,8 +57,8 @@ class FontManager
     public function changeBodyFont(Font $newFont): void
     {
         $this->deactivateBodyFonts();
-        foreach ($this->repository->findBy(['name' => $newFont->getName()]) as $font) {
-            $font->setUseAsBody(true);
+        foreach ($this->repository->findBy(criteria: ['name' => $newFont->getName()]) as $font) {
+            $font->setUseAsBody(value: true);
         }
 
         $this->em->flush();
@@ -67,14 +67,14 @@ class FontManager
     private function deactivateHeadingFonts(): void
     {
         foreach ($this->repository->getActiveHeadingFonts() as $headingFont) {
-            $headingFont->setUseAsHeading(false);
+            $headingFont->setUseAsHeading(value: false);
         }
     }
 
     private function deactivateBodyFonts(): void
     {
         foreach ($this->repository->getActiveBodyFonts() as $bodyFont) {
-            $bodyFont->setUseAsBody(false);
+            $bodyFont->setUseAsBody(value: false);
         }
     }
 

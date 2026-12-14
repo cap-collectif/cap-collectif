@@ -21,14 +21,14 @@ class SourceableViewerSourcesUnpublishedResolver implements QueryInterface
 
     public function __invoke(Sourceable $sourceable, Argument $args, $viewer): ConnectionInterface
     {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
 
         $unpublished = $this->sourceRepository->getUnpublishedByContributionAndAuthor(
-            $sourceable,
-            $viewer
+            sourceable: $sourceable,
+            author: $viewer
         );
-        $connection = $this->builder->connectionFromArray($unpublished, $args);
-        $connection->setTotalCount(\count($unpublished));
+        $connection = $this->builder->connectionFromArray(array: $unpublished, args: $args);
+        $connection->setTotalCount(totalCount: \count(value: $unpublished));
 
         return $connection;
     }

@@ -6,6 +6,6 @@ abstract class AbstractFeatureFlagBetaMigration extends AbstractFeatureFlagMigra
 {
     protected function getNewFlag(): ?string
     {
-        return str_replace('unstable__', 'beta__', $this->getOldFlag());
+        return str_replace(search: 'unstable__', replace: 'beta__', subject: $this->getOldFlag());
     }
 }

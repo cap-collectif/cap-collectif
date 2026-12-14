@@ -47,82 +47,82 @@ class AddMediatorVotesMutation extends MediatorVotesMutation implements Mutation
         ProposalCollectVoteRepository $proposalCollectVoteRepository,
         private readonly TranslatorInterface $translator,
     ) {
-        parent::__construct($globalIdResolver, $manager, $proposalSelectionVoteRepository, $proposalCollectVoteRepository, $updateParticipantRequirementMutation, $entityManager);
+        parent::__construct(globalIdResolver: $globalIdResolver, manager: $manager, proposalSelectionVoteRepository: $proposalSelectionVoteRepository, proposalCollectVoteRepository: $proposalCollectVoteRepository, updateParticipantRequirementMutation: $updateParticipantRequirementMutation, entityManager: $entityManager);
         $this->globalIdResolver = $globalIdResolver;
     }
 
     public function __invoke(Argument $argument, User $viewer): array
     {
-        $this->formatInput($argument);
-        $mediatorId = $argument->offsetGet('mediatorId');
-        $stepId = $argument->offsetGet('stepId');
-        $proposals = $argument->offsetGet('proposals');
-        $participantInfos = $argument->offsetGet('participantInfos');
+        $this->formatInput(input: $argument);
+        $mediatorId = $argument->offsetGet(offset: 'mediatorId');
+        $stepId = $argument->offsetGet(offset: 'stepId');
+        $proposals = $argument->offsetGet(offset: 'proposals');
+        $participantInfos = $argument->offsetGet(offset: 'participantInfos');
 
         /** @var Mediator $mediator */
-        $mediator = $this->getEntityByGlobalId($mediatorId, $viewer, Mediator::class);
+        $mediator = $this->getEntityByGlobalId(id: $mediatorId, viewer: $viewer, entityClass: Mediator::class);
 
         /** @var SelectionStep $step */
-        $step = $this->getEntityByGlobalId($stepId, $viewer, SelectionStep::class);
+        $step = $this->getEntityByGlobalId(id: $stepId, viewer: $viewer, entityClass: SelectionStep::class);
 
         $checkboxes = $participantInfos['checkboxes'] ?? null;
         unset($participantInfos['checkboxes']);
 
-        $participant = $this->getParticipant($participantInfos);
+        $participant = $this->getParticipant(participantInfos: $participantInfos);
 
         if ($participantInfos['phone'] ?? null) {
             try {
-                $this->canReusePhone($step, $participant, $participantInfos['phone']);
-                $participant->setPhoneConfirmed(true);
+                $this->canReusePhone(step: $step, contributor: $participant, phone: $participantInfos['phone']);
+                $participant->setPhoneConfirmed(phoneConfirmed: true);
             } catch (ContributorAlreadyUsedPhoneException) {
                 $this->entityManager->remove($participant);
                 $this->entityManager->flush();
 
                 return [
                     'errors' => [
-                        ['field' => 'phone', 'message' => $this->translator->trans('PHONE_ALREADY_USED_BY_ANOTHER_USER')],
+                        ['field' => 'phone', 'message' => $this->translator->trans(id: 'PHONE_ALREADY_USED_BY_ANOTHER_USER')],
                     ],
                 ];
             }
         }
 
         if ($checkboxes) {
-            $this->handleCheckboxes($participant, $checkboxes);
+            $this->handleCheckboxes(participant: $participant, checkboxes: $checkboxes);
         }
 
-        $mediatorParticipantStep = (new MediatorParticipantStep())->setStep($step)->setParticipant($participant)->setMediator($mediator);
+        $mediatorParticipantStep = (new MediatorParticipantStep())->setStep(step: $step)->setParticipant(participant: $participant)->setMediator(mediator: $mediator);
         $this->entityManager->persist($mediatorParticipantStep);
 
         foreach ($proposals as $proposalId) {
-            $proposal = $this->getEntityByGlobalId($proposalId, $viewer, Proposal::class);
+            $proposal = $this->getEntityByGlobalId(id: $proposalId, viewer: $viewer, entityClass: Proposal::class);
 
             $proposalSelectionVote = (new ProposalSelectionVote())
-                ->setProposal($proposal)
-                ->setSelectionStep($step)
-                ->setMediator($mediator)
+                ->setProposal(proposal: $proposal)
+                ->setSelectionStep(selectionStep: $step)
+                ->setMediator(mediator: $mediator)
             ;
 
-            $proposalSelectionVote->setParticipant($participant);
+            $proposalSelectionVote->setParticipant(participant: $participant);
 
             $this->entityManager->persist($proposalSelectionVote);
             $this->entityManager->flush();
         }
 
         $this->proposalVoteAccountHandler->checkIfMediatorParticipantVotesAreStillAccounted(
-            $step,
-            $mediator,
-            $participant,
-            $viewer,
-            [] !== $proposals
+            step: $step,
+            mediator: $mediator,
+            participant: $participant,
+            viewer: $viewer,
+            hasNewVotes: [] !== $proposals
         );
 
         $this->entityManager->flush();
 
-        $cleanParticipantInfos = array_filter($participantInfos);
-        $canBeProcessed = (1 === \count($cleanParticipantInfos) && isset($cleanParticipantInfos['email']) && [] === $proposals);
+        $cleanParticipantInfos = array_filter(array: $participantInfos);
+        $canBeProcessed = (1 === \count(value: $cleanParticipantInfos) && isset($cleanParticipantInfos['email']) && [] === $proposals);
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::MEDIATOR_NOTIFICATION_PUB_PARTICIPANT,
-            new Message(json_encode([
+            messageType: CapcoAppBundleMessagesTypes::MEDIATOR_NOTIFICATION_PUB_PARTICIPANT,
+            message: new Message(body: json_encode(value: [
                 'participantId' => $participant->getId(),
                 'mediatorId' => $mediator->getId(),
                 'canBeProcessed' => $canBeProcessed,
@@ -134,10 +134,10 @@ class AddMediatorVotesMutation extends MediatorVotesMutation implements Mutation
 
     private function getEntityByGlobalId(string $id, ?User $viewer, string $entityClass): object
     {
-        $entity = $this->globalIdResolver->resolve($id, $viewer);
+        $entity = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
 
         if (!$entity instanceof $entityClass) {
-            throw new \RuntimeException("{$entityClass} not found for id: {$id}");
+            throw new \RuntimeException(message: "{$entityClass} not found for id: {$id}");
         }
 
         return $entity;
@@ -146,13 +146,13 @@ class AddMediatorVotesMutation extends MediatorVotesMutation implements Mutation
     private function getParticipant(array $participantInfos): Participant
     {
         $participant = new Participant();
-        $participant->setConsentPrivacyPolicy(true);
+        $participant->setConsentPrivacyPolicy(consentPrivacyPolicy: true);
         $participantInfos['token'] = $this->tokenGenerator->generateToken();
-        $form = $this->formFactory->create(ParticipantType::class, $participant);
-        $form->submit($participantInfos, false);
+        $form = $this->formFactory->create(type: ParticipantType::class, data: $participant);
+        $form->submit(submittedData: $participantInfos, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw new UserError('Participant infos invalid');
+            throw new UserError(message: 'Participant infos invalid');
         }
 
         $this->entityManager->persist($participant);

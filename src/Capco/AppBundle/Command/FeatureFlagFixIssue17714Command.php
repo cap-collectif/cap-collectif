@@ -24,59 +24,59 @@ class FeatureFlagFixIssue17714Command extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $io = new SymfonyStyle($input, $output);
-        $io->title('Activation des feature flags');
+        $io = new SymfonyStyle(input: $input, output: $output);
+        $io->title(message: 'Activation des feature flags');
 
         try {
             // GÉNÉRAL
             // Utilisateurs
-            $this->featureFlagManager->activate(Manager::noindex_on_profiles); // Balise "noindex" sur les profils
+            $this->featureFlagManager->activate(name: Manager::noindex_on_profiles); // Balise "noindex" sur les profils
 
             // PERSONNALISATION
             // Affichage
-            $this->featureFlagManager->activate(Manager::display_pictures_in_event_list); // Illustrations vignettes évènements
+            $this->featureFlagManager->activate(name: Manager::display_pictures_in_event_list); // Illustrations vignettes évènements
 
             // Contenus
-            $this->featureFlagManager->activate(Manager::blog); // Actualités
-            $this->featureFlagManager->activate(Manager::calendar); // Évènements
-            $this->featureFlagManager->activate(Manager::themes); // Thèmes
+            $this->featureFlagManager->activate(name: Manager::blog); // Actualités
+            $this->featureFlagManager->activate(name: Manager::calendar); // Évènements
+            $this->featureFlagManager->activate(name: Manager::themes); // Thèmes
 
             // APPLICATIONS ET OUTILS
             // Dépôt
-            $this->featureFlagManager->activate(Manager::districts); // Zone géographique
-            $this->featureFlagManager->activate(Manager::votes_min); // Modalités de votes avancés
+            $this->featureFlagManager->activate(name: Manager::districts); // Zone géographique
+            $this->featureFlagManager->activate(name: Manager::votes_min); // Modalités de votes avancés
 
             // Questionnaire
-            $this->featureFlagManager->activate(Manager::questionnaire_result); // Résultats des questionnaires
+            $this->featureFlagManager->activate(name: Manager::questionnaire_result); // Résultats des questionnaires
 
             // Consultation
-            $this->featureFlagManager->activate(Manager::consultation_plan); // Plan de la consultation
-            $this->featureFlagManager->activate(Manager::versions); // Amendements
-            $this->featureFlagManager->activate(Manager::multi_consultations); // Multi consultations
+            $this->featureFlagManager->activate(name: Manager::consultation_plan); // Plan de la consultation
+            $this->featureFlagManager->activate(name: Manager::versions); // Amendements
+            $this->featureFlagManager->activate(name: Manager::multi_consultations); // Multi consultations
 
             // Services externes
-            $this->featureFlagManager->activate(Manager::twilio); // Twilio
+            $this->featureFlagManager->activate(name: Manager::twilio); // Twilio
 
             // Outil d’emailing
-            $this->featureFlagManager->activate(Manager::emailing_group); // Groupes
+            $this->featureFlagManager->activate(name: Manager::emailing_group); // Groupes
 
             // INFRASTRUCTURE
             // Développeur
-            $this->featureFlagManager->activate(Manager::sentry_log); // Sentry
-            $this->featureFlagManager->activate(Manager::report_browers_errors_to_sentry); // Envoyer les erreurs JS des visiteurs à Sentry
-            $this->featureFlagManager->activate(Manager::analytics_page); // Dashboard
-            $this->featureFlagManager->activate(Manager::emailing); // Outil d’emailing
-            $this->featureFlagManager->activate(Manager::emailing_parameters); // Paramétrage de l'envoi des emails
-            $this->featureFlagManager->activate(Manager::import_proposals); // Import de propositions
-            $this->featureFlagManager->activate(Manager::proposal_revisions); // Révision des propositions
-            $this->featureFlagManager->activate(Manager::paper_vote); // Vote papier
+            $this->featureFlagManager->activate(name: Manager::sentry_log); // Sentry
+            $this->featureFlagManager->activate(name: Manager::report_browers_errors_to_sentry); // Envoyer les erreurs JS des visiteurs à Sentry
+            $this->featureFlagManager->activate(name: Manager::analytics_page); // Dashboard
+            $this->featureFlagManager->activate(name: Manager::emailing); // Outil d’emailing
+            $this->featureFlagManager->activate(name: Manager::emailing_parameters); // Paramétrage de l'envoi des emails
+            $this->featureFlagManager->activate(name: Manager::import_proposals); // Import de propositions
+            $this->featureFlagManager->activate(name: Manager::proposal_revisions); // Révision des propositions
+            $this->featureFlagManager->activate(name: Manager::paper_vote); // Vote papier
         } catch (\Throwable $exception) {
-            $io->error($exception->getMessage());
+            $io->error(message: $exception->getMessage());
 
             return Command::FAILURE;
         }
 
-        $io->success('Terminé');
+        $io->success(message: 'Terminé');
 
         return Command::SUCCESS;
     }

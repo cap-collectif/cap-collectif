@@ -86,7 +86,7 @@ class LogicJump implements EntityInterface
     {
         if (!$this->conditions->contains($condition)) {
             $this->conditions[] = $condition;
-            $condition->setJump($this);
+            $condition->setJump(jump: $this);
         }
 
         return $this;
@@ -98,7 +98,7 @@ class LogicJump implements EntityInterface
             $this->conditions->removeElement($condition);
             // set the owning side to null (unless already changed)
             if ($condition->getJump() === $this) {
-                $condition->setJump(null);
+                $condition->setJump(jump: null);
             }
         }
 

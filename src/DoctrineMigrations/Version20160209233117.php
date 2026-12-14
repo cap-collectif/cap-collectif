@@ -14,13 +14,13 @@ class Version20160209233117 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE selectionstep_proposal DROP PRIMARY KEY');
+        $this->addSql(sql: 'ALTER TABLE selectionstep_proposal DROP PRIMARY KEY');
         $this->addSql(
-            'ALTER TABLE selectionstep_proposal ADD PRIMARY KEY (proposal_id, selectionstep_id)'
+            sql: 'ALTER TABLE selectionstep_proposal ADD PRIMARY KEY (proposal_id, selectionstep_id)'
         );
     }
 
@@ -28,13 +28,13 @@ class Version20160209233117 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE selectionstep_proposal DROP PRIMARY KEY');
+        $this->addSql(sql: 'ALTER TABLE selectionstep_proposal DROP PRIMARY KEY');
         $this->addSql(
-            'ALTER TABLE selectionstep_proposal ADD PRIMARY KEY (selectionstep_id, proposal_id)'
+            sql: 'ALTER TABLE selectionstep_proposal ADD PRIMARY KEY (selectionstep_id, proposal_id)'
         );
     }
 }

@@ -31,17 +31,17 @@ class CommentAdmin extends AbstractAdmin
         private readonly TokenStorageInterface $tokenStorage,
         private readonly Manager $manager
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     public function getNewInstance(): object
     {
-        $subClass = $this->getRequest()->query->get('subclass');
+        $subClass = $this->getRequest()->query->get(key: 'subclass');
         // Workaround for author autocompletion
         $subClass = $subClass ?: 'post_comment';
-        $object = $this->createNewInstance($subClass);
+        $object = $this->createNewInstance(class: $subClass);
         foreach ($this->getExtensions() as $extension) {
-            $extension->alterNewInstance($this, $object);
+            $extension->alterNewInstance(admin: $this, object: $object);
         }
 
         return $object;
@@ -54,24 +54,24 @@ class CommentAdmin extends AbstractAdmin
 
     public function isViewerSuperAdmin()
     {
-        return \is_object($this->getViewer()) && $this->getViewer()->hasRole('ROLE_SUPER_ADMIN');
+        return \is_object(value: $this->getViewer()) && $this->getViewer()->hasRole('ROLE_SUPER_ADMIN');
     }
 
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('author', ModelAutocompleteFilter::class, [
+            ->add(name: 'author', type: ModelAutocompleteFilter::class, filterOptions: [
                 'field_options' => [
                     'label' => 'global.author',
                     'property' => 'email,username',
                     'to_string_callback' => fn ($entity) => $entity->getEmail() . ' - ' . $entity->getUsername(),
                 ],
             ])
-            ->add('authorName', null, ['label' => 'admin.fields.comment.author_name'])
-            ->add('authorEmail', null, ['label' => 'admin.fields.comment.author_email'])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
-            ->add('published', null, ['label' => 'global.published'])
-            ->add('type', null, [
+            ->add(name: 'authorName', type: null, filterOptions: ['label' => 'admin.fields.comment.author_name'])
+            ->add(name: 'authorEmail', type: null, filterOptions: ['label' => 'admin.fields.comment.author_email'])
+            ->add(name: 'updatedAt', type: null, filterOptions: ['label' => 'global.maj'])
+            ->add(name: 'published', type: null, filterOptions: ['label' => 'global.published'])
+            ->add(name: 'type', type: null, filterOptions: [
                 'label' => 'comment.type',
                 'sub_classes' => $this->getSubClasses(),
             ])
@@ -84,45 +84,45 @@ class CommentAdmin extends AbstractAdmin
             'template' => '@CapcoAdmin/Comment/list__action_delete.html.twig',
         ];
 
-        $isModerationEnabled = $this->manager->isActive(Manager::moderation_comment);
+        $isModerationEnabled = $this->manager->isActive(name: Manager::moderation_comment);
 
         $list
-            ->addIdentifier('body', null, [
+            ->addIdentifier(name: 'body', type: null, fieldDescriptionOptions: [
                 'label' => 'global.contenu',
                 'template' => '@CapcoAdmin/Comment/body_list_field.html.twig',
                 'route' => [
                     'name' => 'edit',
                 ],
             ])
-            ->add('relatedObject', null, [
+            ->add(name: 'relatedObject', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.comment.object',
                 'template' => '@CapcoAdmin/Comment/object_list_field.html.twig',
                 'mapped' => false,
             ])
-            ->add('author', ModelType::class, [
+            ->add(name: 'author', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'global.author',
                 'template' => '@CapcoAdmin/Comment/author_list_field.html.twig',
                 'mapped' => false,
             ])
-            ->add('votesCount', null, ['label' => 'global.vote.count.label'])
-            ->add('published', null, [
+            ->add(name: 'votesCount', type: null, fieldDescriptionOptions: ['label' => 'global.vote.count.label'])
+            ->add(name: 'published', type: null, fieldDescriptionOptions: [
                 'editable' => false,
                 'label' => 'global.published',
             ])
         ;
 
         if ($isModerationEnabled) {
-            $list->add('moderationStatus', null, [
+            $list->add(name: 'moderationStatus', type: null, fieldDescriptionOptions: [
                 'label' => 'moderation',
                 'accessor' => function ($subject) {
-                    $status = strtolower((string) $subject->getModerationStatus());
+                    $status = strtolower(string: (string) $subject->getModerationStatus());
 
-                    return $this->getTranslator()->trans($status);
+                    return $this->getTranslator()->trans(id: $status);
                 },
             ]);
         }
 
-        $list->add('updatedAt', 'datetime', ['label' => 'global.maj'])->add('_action', 'actions', [
+        $list->add(name: 'updatedAt', type: 'datetime', fieldDescriptionOptions: ['label' => 'global.maj'])->add(name: '_action', type: 'actions', fieldDescriptionOptions: [
             'label' => 'link_actions',
             'actions' => $availableActions,
         ]);
@@ -133,29 +133,29 @@ class CommentAdmin extends AbstractAdmin
         $subject = $this->getSubject();
 
         if ($subject instanceof EventComment) {
-            $form->add('event', ModelType::class, [
+            $form->add(name: 'event', type: ModelType::class, options: [
                 'label' => 'admin.fields.comment.idea',
                 'class' => Event::class,
             ]);
         } elseif ($subject instanceof PostComment) {
-            $form->add('post', ModelType::class, [
+            $form->add(name: 'post', type: ModelType::class, options: [
                 'label' => 'admin.fields.comment.idea',
                 'class' => Post::class,
             ]);
         }
 
-        $isModerationEnabled = $this->manager->isActive(Manager::moderation_comment);
+        $isModerationEnabled = $this->manager->isActive(name: Manager::moderation_comment);
 
         $form
-            ->add('body', null, ['label' => 'global.contenu', 'attr' => ['rows' => 8]])
-            ->add('author', ModelAutocompleteType::class, [
+            ->add(name: 'body', type: null, options: ['label' => 'global.contenu', 'attr' => ['rows' => 8]])
+            ->add(name: 'author', type: ModelAutocompleteType::class, options: [
                 'label' => 'global.author',
                 'property' => 'username,email',
                 'to_string_callback' => fn (User $entity) => $entity->getEmail() . ' - ' . $entity->getUsername(),
             ])
-            ->add('authorName', null, ['label' => 'admin.fields.comment.author_name'])
-            ->add('authorEmail', null, ['label' => 'admin.fields.comment.author_email'])
-            ->add('published', null, [
+            ->add(name: 'authorName', type: null, options: ['label' => 'admin.fields.comment.author_name'])
+            ->add(name: 'authorEmail', type: null, options: ['label' => 'admin.fields.comment.author_email'])
+            ->add(name: 'published', type: null, options: [
                 'label' => 'global.published',
                 'disabled' => true,
                 'attr' => ['readonly' => true],
@@ -168,27 +168,27 @@ class CommentAdmin extends AbstractAdmin
             : false;
 
         if ($isModerationEnabled && !$isAuthorAdmin && !$doesRelatedObjectBelongsToProjectAdmin) {
-            $form->add('moderationStatus', ChoiceType::class, [
-                'label' => $this->getTranslator()->trans('moderation'),
+            $form->add(name: 'moderationStatus', type: ChoiceType::class, options: [
+                'label' => $this->getTranslator()->trans(id: 'moderation'),
                 'choices' => [
-                    $this->getTranslator()->trans('pending') => 'PENDING',
-                    $this->getTranslator()->trans('approved') => 'APPROVED',
-                    $this->getTranslator()->trans('rejected') => 'REJECTED',
+                    $this->getTranslator()->trans(id: 'pending') => 'PENDING',
+                    $this->getTranslator()->trans(id: 'approved') => 'APPROVED',
+                    $this->getTranslator()->trans(id: 'rejected') => 'REJECTED',
                 ],
             ]);
         }
 
         $form
-            ->add('trashedStatus', TrashedStatusType::class, [
+            ->add(name: 'trashedStatus', type: TrashedStatusType::class, options: [
                 'label' => 'global.is_trashed',
             ])
-            ->add('trashedReason', null, ['label' => 'admin.fields.comment.trashed_reason'])
-            ->add('pinned', null, ['label' => 'admin.fields.comment.pinned', 'required' => false])
+            ->add(name: 'trashedReason', type: null, options: ['label' => 'admin.fields.comment.trashed_reason'])
+            ->add(name: 'pinned', type: null, options: ['label' => 'admin.fields.comment.pinned', 'required' => false])
         ;
     }
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['batch', 'list', 'create', 'edit', 'delete', 'show']);
+        $collection->clearExcept(routeList: ['batch', 'list', 'create', 'edit', 'delete', 'show']);
     }
 }

@@ -14,12 +14,12 @@ class Version20150209142437 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE consultation CHANGE teaser teaser LONGTEXT DEFAULT NULL, CHANGE body body LONGTEXT DEFAULT NULL'
+            sql: 'ALTER TABLE consultation CHANGE teaser teaser LONGTEXT DEFAULT NULL, CHANGE body body LONGTEXT DEFAULT NULL'
         );
     }
 
@@ -27,12 +27,12 @@ class Version20150209142437 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE consultation CHANGE teaser teaser LONGTEXT NOT NULL COLLATE utf8_unicode_ci, CHANGE body body LONGTEXT NOT NULL COLLATE utf8_unicode_ci'
+            sql: 'ALTER TABLE consultation CHANGE teaser teaser LONGTEXT NOT NULL COLLATE utf8_unicode_ci, CHANGE body body LONGTEXT NOT NULL COLLATE utf8_unicode_ci'
         );
     }
 }

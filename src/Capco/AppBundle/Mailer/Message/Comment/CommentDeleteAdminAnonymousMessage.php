@@ -14,9 +14,9 @@ final class CommentDeleteAdminAnonymousMessage extends AbstractAdminMessage
     public static function getMyTemplateVars(?Comment $comment, array $params): array
     {
         return [
-            'username' => self::escape($params['comment']['username']),
-            'proposal' => self::escape($params['comment']['proposal']),
-            'comment' => self::escape($params['comment']['body']),
+            'username' => self::escape(string: $params['comment']['username']),
+            'proposal' => self::escape(string: $params['comment']['proposal']),
+            'comment' => self::escape(string: $params['comment']['body']),
             'proposalUrl' => $params['proposalURL'],
             'objectType' => $params['comment']['objectType'] ?? ProposalFormObjectType::PROPOSAL,
         ];
@@ -25,7 +25,7 @@ final class CommentDeleteAdminAnonymousMessage extends AbstractAdminMessage
     public static function getMySubjectVars(?Comment $comment, array $params): array
     {
         return [
-            'username' => self::escape($params['comment']['username']),
+            'username' => self::escape(string: $params['comment']['username']),
             'objectType' => $params['comment']['objectType'] ?? ProposalFormObjectType::PROPOSAL,
         ];
     }

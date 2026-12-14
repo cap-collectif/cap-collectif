@@ -29,22 +29,22 @@ class FontProcessor
         $zip = new \ZipArchive();
         $tmp = sys_get_temp_dir();
         $fonts = [];
-        if (true === $zip->open($archive->getRealPath())) {
+        if (true === $zip->open(filename: $archive->getRealPath())) {
             for ($i = 0; $i < $zip->numFiles; ++$i) {
-                $filename = $zip->getNameIndex($i);
-                $fileinfo = pathinfo($filename);
+                $filename = $zip->getNameIndex(index: $i);
+                $fileinfo = pathinfo(path: $filename);
                 if (
                     isset($fileinfo['extension'])
-                    && \in_array($fileinfo['extension'], self::ALLOWED_EXTENSIONS, true)
+                    && \in_array(needle: $fileinfo['extension'], haystack: self::ALLOWED_EXTENSIONS, strict: true)
                     // Needs to filter out some temp files created by ZipArchive in macOS. See https://stackoverflow.com/questions/49985338/how-to-remove-macosx-while-using-ziparchive
                     && !preg_match(
-                        '/(' . implode('|', self::EXCLUDED_FILE_PATTERNS) . ')/i',
-                        $filename
+                        pattern: '/(' . implode(separator: '|', array: self::EXCLUDED_FILE_PATTERNS) . ')/i',
+                        subject: $filename
                     )
                 ) {
                     $file = $tmp . \DIRECTORY_SEPARATOR . $fileinfo['basename'];
-                    copy("zip://{$archive->getRealPath()}#{$filename}", $file);
-                    $fonts[] = $this->processFont(new UploadedFile($file, $fileinfo['basename']));
+                    copy(from: "zip://{$archive->getRealPath()}#{$filename}", to: $file);
+                    $fonts[] = $this->processFont(file: new UploadedFile(path: $file, originalName: $fileinfo['basename']));
                 }
             }
             $zip->close();
@@ -56,15 +56,15 @@ class FontProcessor
     public function processFont(UploadedFile $file): array
     {
         $extension = $file->getClientOriginalExtension();
-        if (!\in_array($extension, self::ALLOWED_EXTENSIONS, true)) {
-            throw new \InvalidArgumentException(sprintf('The file extension ("%s") must be one of the followings: %s', $file->getClientOriginalExtension(), implode(', ', self::ALLOWED_EXTENSIONS)));
+        if (!\in_array(needle: $extension, haystack: self::ALLOWED_EXTENSIONS, strict: true)) {
+            throw new \InvalidArgumentException(message: sprintf('The file extension ("%s") must be one of the followings: %s', $file->getClientOriginalExtension(), implode(separator: ', ', array: self::ALLOWED_EXTENSIONS)));
         }
-        $font = Font::load($file->getRealPath());
+        $font = Font::load(file: $file->getRealPath());
         if (!$font) {
             return [
                 'file' => $file,
                 'extension' => $extension,
-                'name' => explode('.', $file->getClientOriginalName())[0],
+                'name' => explode(separator: '.', string: $file->getClientOriginalName())[0],
                 'format' => $extension,
                 'style' => null,
                 'fullname' => null,
@@ -74,19 +74,19 @@ class FontProcessor
         $font->parse();
         $name = $font->getFontName();
         $fullname = $font->getFontSubfamilyID();
-        $style = false !== stripos((string) $font->getFontSubfamily(), 'italic') ? 'italic' : 'normal';
+        $style = false !== stripos(haystack: (string) $font->getFontSubfamily(), needle: 'italic') ? 'italic' : 'normal';
 
         try {
-            $process = new Process(['fc-scan', '--format', '%{family} | %{fullname}', $file]);
+            $process = new Process(command: ['fc-scan', '--format', '%{family} | %{fullname}', $file]);
             $process->mustRun();
             if (!empty($process->getOutput())) {
-                [$family, $fullname] = explode(' | ', $process->getOutput());
-                $familyParts = explode(',', $family);
-                $name = \count($familyParts) > 0 ? $familyParts[0] : $font->getFontName();
+                [$family, $fullname] = explode(separator: ' | ', string: $process->getOutput());
+                $familyParts = explode(separator: ',', string: $family);
+                $name = \count(value: $familyParts) > 0 ? $familyParts[0] : $font->getFontName();
             }
         } catch (ProcessFailedException) {
             $this->logger->warning(
-                sprintf(
+                message: sprintf(
                     "Unable to read font name from file '%s' using fc-scan",
                     $file->getFilename()
                 )

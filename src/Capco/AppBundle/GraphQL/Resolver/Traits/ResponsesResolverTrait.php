@@ -45,8 +45,8 @@ trait ResponsesResolverTrait
         bool $canViewPrivateResponses = false
     ): iterable {
         $skipVerification
-            = $context->offsetExists('disable_acl')
-            && true === $context->offsetGet('disable_acl');
+            = $context->offsetExists(key: 'disable_acl')
+            && true === $context->offsetGet(key: 'disable_acl');
         $isAuthor = null !== $author && $author === $viewer;
         $isAnalystOrAdmin = $skipVerification;
         if (!$skipVerification) {
@@ -70,12 +70,12 @@ trait ResponsesResolverTrait
     private function getResponsesForProposal(Proposal $proposal): Collection
     {
         $responses = new ArrayCollection(
-            $this->abstractResponseRepository->getByProposal($proposal, true) ?? []
+            elements: $this->abstractResponseRepository->getByProposal(proposal: $proposal, showPrivate: true) ?? []
         );
-        $questions = $this->abstractQuestionRepository->findByProposalForm($proposal->getForm());
+        $questions = $this->abstractQuestionRepository->findByProposalForm(form: $proposal->getForm());
 
         foreach ($questions as $question) {
-            $this->handleQuestionResponses($question, $responses, $proposal);
+            $this->handleQuestionResponses(question: $question, responses: $responses, parent: $proposal);
         }
 
         return $responses;
@@ -84,14 +84,14 @@ trait ResponsesResolverTrait
     private function getResponsesForReply(Reply $reply): Collection
     {
         $responses = new ArrayCollection(
-            $this->abstractResponseRepository->getByReply($reply, true) ?? []
+            elements: $this->abstractResponseRepository->getByReply(reply: $reply, showPrivate: true) ?? []
         );
         $questions = $reply->getQuestionnaire()
-            ? $this->abstractQuestionRepository->findByQuestionnaire($reply->getQuestionnaire())
+            ? $this->abstractQuestionRepository->findByQuestionnaire(questionnaire: $reply->getQuestionnaire())
             : new ArrayCollection();
 
         foreach ($questions as $question) {
-            $this->handleQuestionResponses($question, $responses, $reply);
+            $this->handleQuestionResponses(question: $question, responses: $responses, parent: $reply);
         }
 
         return $responses;
@@ -100,17 +100,17 @@ trait ResponsesResolverTrait
     private function getResponsesForEvaluation(ProposalEvaluation $evaluation): Collection
     {
         $responses = new ArrayCollection(
-            $this->abstractResponseRepository->getByEvaluation($evaluation, true) ?? []
+            elements: $this->abstractResponseRepository->getByEvaluation(evaluation: $evaluation, showPrivate: true) ?? []
         );
         $proposalForm = $evaluation->getProposal()->getProposalForm();
         $questions = $proposalForm->getEvaluationForm()
             ? $this->abstractQuestionRepository->findByQuestionnaire(
-                $proposalForm->getEvaluationForm()
+                questionnaire: $proposalForm->getEvaluationForm()
             )
             : new ArrayCollection();
 
         foreach ($questions as $question) {
-            $this->handleQuestionResponses($question, $responses, $evaluation);
+            $this->handleQuestionResponses(question: $question, responses: $responses, parent: $evaluation);
         }
 
         return $responses;
@@ -136,15 +136,15 @@ trait ResponsesResolverTrait
                     = 'select' === $question->getInputType()
                         ? null
                         : ['labels' => [], 'other' => null];
-                $response->setValue($value);
+                $response->setValue(value: $value);
             } else {
                 $response = new ValueResponse();
             }
             // Transient responses are not persisted, so we assign a random token
             // to avoid Relay global ID collisions between multiple empty responses.
-            $response->setId($this->tokenGenerator->generateToken());
-            $response->setQuestion($question);
-            $parent->setResponseOn($response);
+            $response->setId(id: $this->tokenGenerator->generateToken());
+            $response->setQuestion(question: $question);
+            $parent->setResponseOn(response: $response);
             $responses->add($response);
         }
     }

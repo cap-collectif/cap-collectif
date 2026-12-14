@@ -21,8 +21,8 @@ class EventParticipantConnectionEdgeRegisteredAtResolver implements QueryInterfa
         }
         if ($edge->getNode() instanceof User) {
             $registration = $this->eventRegistrationRepository->getOneByUserAndEvent(
-                $edge->getNode(),
-                $edge->getNode()->registeredEvent
+                user: $edge->getNode(),
+                event: $edge->getNode()->registeredEvent
             );
 
             return $registration->getCreatedAt();

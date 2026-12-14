@@ -17,22 +17,22 @@ class MediaResponseRepository extends EntityRepository
     public function findByMedia(Media $media): array
     {
         $filters = $this->getEntityManager()->getFilters();
-        $wasEnabled = $filters->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME);
+        $wasEnabled = $filters->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME);
         if ($wasEnabled) {
-            $filters->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+            $filters->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
 
         try {
             // Load incomplete replies before restoring the filter so attachment ownership can be checked.
-            return $this->createQueryBuilder('r')
-                ->addSelect('reply')->leftJoin('r.reply', 'reply')
-                ->innerJoin('r.medias', 'm')
-                ->where('m = :media')->setParameter('media', $media)
+            return $this->createQueryBuilder(alias: 'r')
+                ->addSelect(select: 'reply')->leftJoin(join: 'r.reply', alias: 'reply')
+                ->innerJoin(join: 'r.medias', alias: 'm')
+                ->where(predicates: 'm = :media')->setParameter(key: 'media', value: $media)
                 ->getQuery()->getResult()
             ;
         } finally {
             if ($wasEnabled) {
-                $filters->enable(ContributionCompletionStatusFilter::FILTER_NAME);
+                $filters->enable(name: ContributionCompletionStatusFilter::FILTER_NAME);
             }
         }
     }
@@ -42,9 +42,9 @@ class MediaResponseRepository extends EntityRepository
         bool $withNotConfirmedUser = false
     ): int {
         $qb = $this->getNoEmptyResultQueryBuilder()
-            ->select('COUNT(DISTINCT reply.author)')
-            ->leftJoin('r.question', 'question')
-            ->leftJoin('reply.author', 'author')
+            ->select(select: 'COUNT(DISTINCT reply.author)')
+            ->leftJoin(join: 'r.question', alias: 'question')
+            ->leftJoin(join: 'reply.author', alias: 'author')
             ->andWhere('question.id = :question')
         ;
         if (!$withNotConfirmedUser) {
@@ -52,7 +52,7 @@ class MediaResponseRepository extends EntityRepository
                 'author.newEmailConfirmationToken IS NULL AND author.confirmationToken IS NULL'
             );
         }
-        $qb->setParameter('question', $question);
+        $qb->setParameter(key: 'question', value: $question);
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
@@ -62,9 +62,9 @@ class MediaResponseRepository extends EntityRepository
         bool $withNotConfirmedUser = false
     ): int {
         $qb = $this->getNoEmptyResultQueryBuilder()
-            ->select('COUNT(r.id)')
-            ->leftJoin('r.question', 'question')
-            ->leftJoin('reply.author', 'author')
+            ->select(select: 'COUNT(r.id)')
+            ->leftJoin(join: 'r.question', alias: 'question')
+            ->leftJoin(join: 'reply.author', alias: 'author')
             ->andWhere('question.id = :question')
         ;
         if (!$withNotConfirmedUser) {
@@ -72,7 +72,7 @@ class MediaResponseRepository extends EntityRepository
                 'author.newEmailConfirmationToken IS NULL AND author.confirmationToken IS NULL'
             );
         }
-        $qb->setParameter('question', $question);
+        $qb->setParameter(key: 'question', value: $question);
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
@@ -85,8 +85,8 @@ class MediaResponseRepository extends EntityRepository
     ): Paginator {
         /** @var QueryBuilder $qb */
         $qb = $this->getNoEmptyResultQueryBuilder()
-            ->leftJoin('r.question', 'question')
-            ->leftJoin('reply.author', 'author')
+            ->leftJoin(join: 'r.question', alias: 'question')
+            ->leftJoin(join: 'reply.author', alias: 'author')
             ->andWhere('question.id = :question')
         ;
         if (!$withNotConfirmedUser) {
@@ -94,16 +94,16 @@ class MediaResponseRepository extends EntityRepository
                 'author.newEmailConfirmationToken IS NULL AND author.confirmationToken IS NULL'
             );
         }
-        $qb->setParameter('question', $question);
+        $qb->setParameter(key: 'question', value: $question);
 
         $query = $qb
             ->getQuery()
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
-            ->useQueryCache(true)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
+            ->useQueryCache(bool: true)
         ;
 
-        return new Paginator($query);
+        return new Paginator(query: $query);
     }
 
     private function getNoEmptyResultQueryBuilder(): QueryBuilder
@@ -111,10 +111,10 @@ class MediaResponseRepository extends EntityRepository
         return // Some fixes until we use a proper JSON query
             // TODO: This only works for question on a reply
             // We must support responses on a proposal/other object
-            $this->createQueryBuilder('r')
-                ->leftJoin('r.reply', 'reply')
+            $this->createQueryBuilder(alias: 'r')
+                ->leftJoin(join: 'r.reply', alias: 'reply')
                 ->andWhere('(reply.draft = false')
-                ->leftJoin('r.medias', 'media')
+                ->leftJoin(join: 'r.medias', alias: 'media')
                 ->andWhere('media.id IS NOT NULL)')
         ;
     }

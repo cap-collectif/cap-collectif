@@ -69,15 +69,15 @@ class MandrillClientSpec extends ObjectBehavior
         $beta->verify_txt_key = 'mandrillTxtValue';
         $beta->valid_signing = false;
 
-        $stream->__toString()->willReturn(json_encode([$alpha, $beta]));
+        $stream->__toString()->willReturn(json_encode(value: [$alpha, $beta]));
         $response->getBody()->willReturn($stream);
         $this->client = $client;
         $client
-            ->post('https://mandrillapp.com/api/1.0/senders/domains', [
+            ->post(uri: 'https://mandrillapp.com/api/1.0/senders/domains', options: [
                 'headers' => [
                     'content-type' => 'application/json',
                 ],
-                'body' => json_encode(['key' => 'key']),
+                'body' => json_encode(value: ['key' => 'key']),
             ])
             ->willReturn($response)
         ;
@@ -112,17 +112,17 @@ class MandrillClientSpec extends ObjectBehavior
     {
         $this->client = $client;
         $client
-            ->post('https://mandrillapp.com/api/1.0/senders/add-domain', [
+            ->post(uri: 'https://mandrillapp.com/api/1.0/senders/add-domain', options: [
                 'headers' => [
                     'content-type' => 'application/json',
                 ],
-                'body' => json_encode(['domain' => 'cap-collectif.com', 'key' => 'key']),
+                'body' => json_encode(value: ['domain' => 'cap-collectif.com', 'key' => 'key']),
             ])
             ->willReturn(
                 new Response(
-                    '201',
-                    [],
-                    json_encode([
+                    status: '201',
+                    headers: [],
+                    body: json_encode(value: [
                         'domain' => 'cap-collectif.com',
                         'spf' => ['valid' => false],
                         'dkim' => ['valid' => false],
@@ -135,8 +135,8 @@ class MandrillClientSpec extends ObjectBehavior
         ;
 
         $domain = new SenderEmailDomain();
-        $domain->setValue('cap-collectif.com');
-        $domain->setService('mandrill');
+        $domain->setValue(value: 'cap-collectif.com');
+        $domain->setService(service: 'mandrill');
 
         $result = $this->createSenderDomain($domain);
 

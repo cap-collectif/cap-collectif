@@ -21,10 +21,10 @@ class AddQuestionnaireStepMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         /** * @var QuestionnaireStep $step  */
-        ['step' => $step] = $this->addStepService->addStep($input, $viewer, 'QUESTIONNAIRE');
+        ['step' => $step] = $this->addStepService->addStep(input: $input, viewer: $viewer, stepType: 'QUESTIONNAIRE');
         $questionnaire = $step->getQuestionnaire();
 
         $owner = $step->getProject()->getOwner() ?? $viewer;

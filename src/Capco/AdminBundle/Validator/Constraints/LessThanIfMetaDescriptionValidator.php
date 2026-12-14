@@ -11,9 +11,9 @@ class LessThanIfMetaDescriptionValidator extends ConstraintValidator
     {
         if (
             $object->isSocialNetworkDescription()
-            && \strlen((string) $object->getValue()) > $constraint->max
+            && \strlen(string: (string) $object->getValue()) > $constraint->max
         ) {
-            $this->context->buildViolation($constraint->message)->addViolation();
+            $this->context->buildViolation(message: $constraint->message)->addViolation();
         }
     }
 }

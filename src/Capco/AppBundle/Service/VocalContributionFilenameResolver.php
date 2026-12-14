@@ -15,7 +15,7 @@ final class VocalContributionFilenameResolver
             'audio/ogg' => 'ogg',
             'audio/mp4' => 'mp4',
             'audio/x-m4a' => 'm4a',
-            default => MimeTypes::getDefault()->getExtensions($contentType)[0] ?? 'bin',
+            default => MimeTypes::getDefault()->getExtensions(mimeType: $contentType)[0] ?? 'bin',
         };
 
         return $vocalContribution->getId() . '.' . $extension;

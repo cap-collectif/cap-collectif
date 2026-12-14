@@ -35,7 +35,7 @@ class ProposalNormalizerTest extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
-        $this->proposalRepository = self::$container->get(ProposalRepository::class);
+        $this->proposalRepository = self::$container->get(id: ProposalRepository::class);
     }
 
     /**
@@ -50,15 +50,15 @@ class ProposalNormalizerTest extends KernelTestCase
         $mapMock = $this->createMock(Map::class);
         $formattedValueResponseTypeResolverMock = $this->createMock(FormattedValueResponseTypeResolver::class);
         $proposalResponsesResolverMock = $this->createMock(ProposalResponsesResolver::class);
-        $translator = new Translator('fr_FR');
+        $translator = new Translator(locale: 'fr_FR');
 
         $normalizer = new ProposalNormalizer(
-            $proposalUrlResolverMock,
-            $mediaUrlResolverMock,
-            $formattedValueResponseTypeResolverMock,
-            $proposalResponsesResolverMock,
-            $mapMock,
-            $translator
+            proposalUrlResolver: $proposalUrlResolverMock,
+            mediaUrlResolver: $mediaUrlResolverMock,
+            formattedValueResponseTypeResolver: $formattedValueResponseTypeResolverMock,
+            proposalResponsesResolver: $proposalResponsesResolverMock,
+            map: $mapMock,
+            translator: $translator
         );
 
         $proposal = $this->proposalRepository->findOneBy(['id' => $proposalId]);
@@ -70,9 +70,9 @@ class ProposalNormalizerTest extends KernelTestCase
         $stepMock->method('isVotable')->willReturn(true);
 
         $result = $normalizer->normalize(
-            $proposal,
-            null,
-            [
+            object: $proposal,
+            format: null,
+            context: [
                 'step' => $stepMock,
                 'questionsResponses' => [],
                 BaseNormalizer::EXPORT_VARIANT => ExportVariantsEnum::SIMPLIFIED,
@@ -162,15 +162,15 @@ class ProposalNormalizerTest extends KernelTestCase
         $mapMock = $this->createMock(Map::class);
         $formattedValueResponseTypeResolverMock = $this->createMock(FormattedValueResponseTypeResolver::class);
         $proposalResponsesResolverMock = $this->createMock(ProposalResponsesResolver::class);
-        $translator = new Translator('fr_FR');
+        $translator = new Translator(locale: 'fr_FR');
 
         $normalizer = new ProposalNormalizer(
-            $proposalUrlResolverMock,
-            $mediaUrlResolverMock,
-            $formattedValueResponseTypeResolverMock,
-            $proposalResponsesResolverMock,
-            $mapMock,
-            $translator
+            proposalUrlResolver: $proposalUrlResolverMock,
+            mediaUrlResolver: $mediaUrlResolverMock,
+            formattedValueResponseTypeResolver: $formattedValueResponseTypeResolverMock,
+            proposalResponsesResolver: $proposalResponsesResolverMock,
+            map: $mapMock,
+            translator: $translator
         );
 
         $participant = $this->createConfiguredMock(Participant::class, [
@@ -192,9 +192,9 @@ class ProposalNormalizerTest extends KernelTestCase
         $stepMock->method('isVotable')->willReturn(false);
 
         $result = $normalizer->normalize(
-            $proposal,
-            null,
-            [
+            object: $proposal,
+            format: null,
+            context: [
                 'step' => $stepMock,
                 'questionsResponses' => [],
                 BaseNormalizer::EXPORT_VARIANT => ExportVariantsEnum::FULL,

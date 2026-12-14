@@ -10,6 +10,6 @@ class ExampleFakePaginatedResolver extends AbstractFakePaginatedResolver
 {
     public function __invoke(Argument $args): ConnectionInterface
     {
-        return $this->getPaginated(User::class, $args);
+        return $this->getPaginated(class: User::class, args: $args);
     }
 }

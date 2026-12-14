@@ -17,24 +17,24 @@ final class Version20210119161323 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE argument DROP votes_count');
-        $this->addSql('ALTER TABLE comment DROP votes_count');
-        $this->addSql('ALTER TABLE source DROP votes_count');
+        $this->addSql(sql: 'ALTER TABLE argument DROP votes_count');
+        $this->addSql(sql: 'ALTER TABLE comment DROP votes_count');
+        $this->addSql(sql: 'ALTER TABLE source DROP votes_count');
     }
 
     public function down(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE argument ADD votes_count INT NOT NULL');
-        $this->addSql('ALTER TABLE comment ADD votes_count INT NOT NULL');
-        $this->addSql('ALTER TABLE source ADD votes_count INT NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE argument ADD votes_count INT NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE comment ADD votes_count INT NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE source ADD votes_count INT NOT NULL');
     }
 }

@@ -11,29 +11,29 @@ class Version20180104154719 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE step ADD `label` VARCHAR(255) NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE step ADD `label` VARCHAR(255) NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE step DROP `label`');
+        $this->addSql(sql: 'ALTER TABLE step DROP `label`');
     }
 
     public function postUp(Schema $schema): void
     {
-        $steps = $this->connection->fetchAllAssociative('SELECT id, title from step');
+        $steps = $this->connection->fetchAllAssociative(query: 'SELECT id, title from step');
         foreach ($steps as $step) {
-            $this->connection->update('step', ['label' => $step['title']], ['id' => $step['id']]);
+            $this->connection->update(table: 'step', data: ['label' => $step['title']], criteria: ['id' => $step['id']]);
         }
     }
 }

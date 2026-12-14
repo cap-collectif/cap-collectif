@@ -13,13 +13,13 @@ trait ExportOutputIsolationTrait
     private function isolateExportDirectory(string $directory): void
     {
         $filesystem = new Filesystem();
-        $filesystem->mkdir($directory);
-        $backup = sys_get_temp_dir() . '/capco-export-backup-' . bin2hex(random_bytes(8));
+        $filesystem->mkdir(dirs: $directory);
+        $backup = sys_get_temp_dir() . '/capco-export-backup-' . bin2hex(string: random_bytes(length: 8));
 
         try {
-            $filesystem->mirror($directory, $backup);
+            $filesystem->mirror(originDir: $directory, targetDir: $backup);
         } catch (\Throwable $exception) {
-            $filesystem->remove($backup);
+            $filesystem->remove(files: $backup);
 
             throw $exception;
         }
@@ -27,7 +27,7 @@ trait ExportOutputIsolationTrait
         // Mark the backup as ready before clearing files, so teardown can recover from a partial cleanup.
         $this->isolatedExportDirectory = $directory;
         $this->exportBackupDirectory = $backup;
-        $this->clearExportDirectory($directory);
+        $this->clearExportDirectory(directory: $directory);
     }
 
     private function restoreExportDirectory(): void
@@ -37,10 +37,10 @@ trait ExportOutputIsolationTrait
         }
 
         $filesystem = new Filesystem();
-        $filesystem->mkdir($this->isolatedExportDirectory);
-        $this->clearExportDirectory($this->isolatedExportDirectory);
-        $filesystem->mirror($this->exportBackupDirectory, $this->isolatedExportDirectory);
-        $filesystem->remove($this->exportBackupDirectory);
+        $filesystem->mkdir(dirs: $this->isolatedExportDirectory);
+        $this->clearExportDirectory(directory: $this->isolatedExportDirectory);
+        $filesystem->mirror(originDir: $this->exportBackupDirectory, targetDir: $this->isolatedExportDirectory);
+        $filesystem->remove(files: $this->exportBackupDirectory);
         $this->isolatedExportDirectory = null;
         $this->exportBackupDirectory = null;
     }
@@ -48,8 +48,8 @@ trait ExportOutputIsolationTrait
     private function clearExportDirectory(string $directory): void
     {
         $filesystem = new Filesystem();
-        foreach (new \FilesystemIterator($directory, \FilesystemIterator::SKIP_DOTS) as $entry) {
-            $filesystem->remove($entry->getPathname());
+        foreach (new \FilesystemIterator(directory: $directory, flags: \FilesystemIterator::SKIP_DOTS) as $entry) {
+            $filesystem->remove(files: $entry->getPathname());
         }
     }
 }

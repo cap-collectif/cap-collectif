@@ -23,12 +23,12 @@ class Version20160601192422 extends AbstractMigration implements ContainerAwareI
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE synthesis ADD display_rules LONGTEXT DEFAULT NULL COMMENT \'(DC2Type:json)\''
+            sql: 'ALTER TABLE synthesis ADD display_rules LONGTEXT DEFAULT NULL COMMENT \'(DC2Type:json)\''
         );
     }
 
@@ -36,10 +36,10 @@ class Version20160601192422 extends AbstractMigration implements ContainerAwareI
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE synthesis DROP display_rules');
+        $this->addSql(sql: 'ALTER TABLE synthesis DROP display_rules');
     }
 }

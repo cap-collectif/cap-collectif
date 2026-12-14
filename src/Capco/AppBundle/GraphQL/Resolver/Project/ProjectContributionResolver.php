@@ -22,12 +22,12 @@ class ProjectContributionResolver implements QueryInterface
     public function __invoke(Project $project, ?Argument $args = null, mixed $viewer = null, ?\ArrayObject $context = null): ConnectionInterface
     {
         if (!$args) {
-            $args = new Arg(['first' => 0]);
+            $args = new Arg(rawArguments: ['first' => 0]);
         }
         $totalCount = 0;
         $isInternalProject = !$project->isExternal();
         if ($isInternalProject) {
-            $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+            $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
                 &$totalCount,
                 $project,
                 $args,
@@ -35,22 +35,22 @@ class ProjectContributionResolver implements QueryInterface
                 $context
             ) {
                 $filters = [];
-                if ($args->offsetExists('orderBy')) {
-                    $field = $args->offsetGet('orderBy')['field'];
-                    $direction = $args->offsetGet('orderBy')['direction'];
-                    $order = ContributionSearch::findOrderFromFieldAndDirection($field, $direction);
+                if ($args->offsetExists(offset: 'orderBy')) {
+                    $field = $args->offsetGet(offset: 'orderBy')['field'];
+                    $direction = $args->offsetGet(offset: 'orderBy')['direction'];
+                    $order = ContributionSearch::findOrderFromFieldAndDirection(field: $field, direction: $direction);
                 } else {
                     $order = 'last';
                 }
 
-                if ('REPLY_ANONYMOUS' === $args->offsetGet('type')) {
+                if ('REPLY_ANONYMOUS' === $args->offsetGet(offset: 'type')) {
                     $filters['_type'] = ['replyAnonymous'];
                 } else {
-                    $filters['_type'] = $args->offsetGet('type')
+                    $filters['_type'] = $args->offsetGet(offset: 'type')
                         ? [
-                            \call_user_func([
+                            \call_user_func(callback: [
                                 ContributionSearch::CONTRIBUTION_TYPE_CLASS_MAPPING[
-                                    $args->offsetGet('type')
+                                    $args->offsetGet(offset: 'type')
                                 ],
                                 'getElasticsearchTypeName',
                             ]),
@@ -59,38 +59,38 @@ class ProjectContributionResolver implements QueryInterface
                 }
 
                 $response = $this->contributionSearch->getContributionsByProject(
-                    $project->getId(),
-                    $order,
-                    $filters,
-                    $limit,
-                    $cursor,
-                    $viewer,
-                    $context
+                    projectId: $project->getId(),
+                    order: $order,
+                    filters: $filters,
+                    limit: $limit,
+                    cursor: $cursor,
+                    viewer: $viewer,
+                    context: $context
                 );
 
                 $totalCount = $this->contributionSearch->getContributionsByProject(
-                    $project->getId(),
-                    $order,
-                    $filters,
-                    0,
-                    null,
-                    $viewer,
-                    $context,
-                    true
+                    projectId: $project->getId(),
+                    order: $order,
+                    filters: $filters,
+                    limit: 0,
+                    cursor: null,
+                    viewer: $viewer,
+                    context: $context,
+                    countAll: true
                 )->getTotalCount();
 
                 return $response;
             });
+            $connection = $paginator->auto(args: $args);
         } else {
-            $paginator = new Paginator(static function () use (&$totalCount, $project) {
+            $paginator = new Paginator(fetcher: static function () use (&$totalCount, $project) {
                 $totalCount = $project->getExternalContributionsCount() ?? 0;
 
                 return [];
             });
+            $connection = $paginator->auto(args: $args, total: $totalCount);
         }
-
-        $connection = $paginator->auto($args, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }
@@ -98,7 +98,7 @@ class ProjectContributionResolver implements QueryInterface
     public function getTotalContributionsCountsByTypes(string $projectId, array $objectTypes): array
     {
         $cacheKey = 'totalContributionsCounts-' . $projectId;
-        $cachedTotalContributionCount = $this->cache->getItem($cacheKey);
+        $cachedTotalContributionCount = $this->cache->getItem(key: $cacheKey);
 
         if ($cachedTotalContributionCount->isHit()) {
             return $cachedTotalContributionCount->get();
@@ -106,8 +106,8 @@ class ProjectContributionResolver implements QueryInterface
 
         $counters = [];
         $response = $this->contributionSearch
-            ->getContributionsCountsByProject($projectId, $objectTypes)
-            ->getAggregation('contributionsCountsByType')
+            ->getContributionsCountsByProject(projectId: $projectId, objectTypes: $objectTypes)
+            ->getAggregation(name: 'contributionsCountsByType')
         ;
         foreach ($objectTypes as $objectType) {
             $counters[$objectType] = 0;
@@ -118,8 +118,8 @@ class ProjectContributionResolver implements QueryInterface
             }
         }
 
-        $cachedTotalContributionCount->set($counters)->expiresAfter(RedisCache::ONE_MINUTE);
-        $this->cache->save($cachedTotalContributionCount);
+        $cachedTotalContributionCount->set(value: $counters)->expiresAfter(time: RedisCache::ONE_MINUTE);
+        $this->cache->save(item: $cachedTotalContributionCount);
 
         return $counters;
     }

@@ -33,14 +33,14 @@ class UpdateCustomDomainMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $user): array
     {
-        $this->formatInput($input);
-        $customDomain = $input->offsetGet('customDomain');
+        $this->formatInput(input: $input);
+        $customDomain = $input->offsetGet(offset: 'customDomain');
 
         $siteSettings = $this->siteSettingsRepository->findSiteSetting() ?? new SiteSettings();
-        $siteSettings->setCustomDomain($customDomain);
+        $siteSettings->setCustomDomain(customDomain: $customDomain);
 
         if (empty($customDomain)) {
-            $siteSettings->setStatus(SiteSettingsStatus::IDLE);
+            $siteSettings->setStatus(status: SiteSettingsStatus::IDLE);
             $this->em->persist($siteSettings);
             $this->em->flush();
 
@@ -49,7 +49,7 @@ class UpdateCustomDomainMutation implements MutationInterface
 
         $isCustomDomainSyntaxValid = true;
         $isCustomDomainCnameValid = true;
-        $violations = $this->validator->validate($customDomain, new CheckCustomDomainConstraint());
+        $violations = $this->validator->validate(value: $customDomain, constraints: new CheckCustomDomainConstraint());
 
         foreach ($violations as $violation) {
             $message = $violation->getMessage();
@@ -70,9 +70,9 @@ class UpdateCustomDomainMutation implements MutationInterface
         }
 
         try {
-            $statusCode = $this->deployerClient->updateCurrentDomain($customDomain);
+            $statusCode = $this->deployerClient->updateCurrentDomain(customDomain: $customDomain);
             if (201 === $statusCode) {
-                $siteSettings->setStatus(SiteSettingsStatus::ACTIVE);
+                $siteSettings->setStatus(status: SiteSettingsStatus::ACTIVE);
                 $this->em->persist($siteSettings);
                 $this->em->flush();
 
@@ -81,7 +81,7 @@ class UpdateCustomDomainMutation implements MutationInterface
 
             return ['siteSettings' => $siteSettings, 'errorCode' => self::ERROR_DEPLOYER_API];
         } catch (\Exception $e) {
-            $this->logger->error(__METHOD__ . ' => ' . $e->getCode() . ' : ' . $e->getMessage());
+            $this->logger->error(message: __METHOD__ . ' => ' . $e->getCode() . ' : ' . $e->getMessage());
 
             return ['siteSettings' => $siteSettings, 'errorCode' => self::ERROR_DEPLOYER_API];
         }

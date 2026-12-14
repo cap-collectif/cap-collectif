@@ -17,7 +17,7 @@ class ProposalCommentVoteNormalizer extends BaseNormalizer implements Normalizer
     public function __construct(
         TranslatorInterface $translator
     ) {
-        parent::__construct($translator);
+        parent::__construct(translator: $translator);
     }
 
     /**
@@ -36,8 +36,8 @@ class ProposalCommentVoteNormalizer extends BaseNormalizer implements Normalizer
     public function normalize($object, $format = null, array $context = [])
     {
         $fullExportData = [];
-        $variant = BaseNormalizer::getVariantFromContext($context);
-        $isFullExport = ExportVariantsEnum::isFull($variant);
+        $variant = BaseNormalizer::getVariantFromContext(context: $context);
+        $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
 
         $commentAuthor = $object->getAuthor();
         $commentAuthorUserType = $commentAuthor?->getUserType();
@@ -45,18 +45,18 @@ class ProposalCommentVoteNormalizer extends BaseNormalizer implements Normalizer
         if ($isFullExport) {
             $fullExportData = [
                 self::EXPORT_PROPOSAL_COMMENTS_VOTE_ID => $object->getId(),
-                self::EXPORT_PROPOSAL_COMMENTS_VOTE_CREATED_AT => $this->getNullableDatetime($object->getCreatedAt()),
-                self::EXPORT_PROPOSAL_COMMENTS_VOTE_PUBLISHED_AT => $this->getNullableDatetime($object->getPublishedAt()),
+                self::EXPORT_PROPOSAL_COMMENTS_VOTE_CREATED_AT => $this->getNullableDatetime(dateTime: $object->getCreatedAt()),
+                self::EXPORT_PROPOSAL_COMMENTS_VOTE_PUBLISHED_AT => $this->getNullableDatetime(dateTime: $object->getPublishedAt()),
                 self::EXPORT_PROPOSAL_COMMENTS_VOTE_AUTHOR_ID => $commentAuthor?->getId(),
-                self::EXPORT_PROPOSAL_COMMENTS_VOTE_AUTHOR_USERNAME => $this->contributorNameResolver->resolveUsername($commentAuthor),
-                self::EXPORT_PROPOSAL_COMMENTS_VOTE_AUTHOR_IS_EMAIL_CONFIRMED => null !== $commentAuthor ? $this->getReadableBoolean($commentAuthor->isEmailConfirmed()) : null,
+                self::EXPORT_PROPOSAL_COMMENTS_VOTE_AUTHOR_USERNAME => $this->contributorNameResolver->resolveUsername(contributor: $commentAuthor),
+                self::EXPORT_PROPOSAL_COMMENTS_VOTE_AUTHOR_IS_EMAIL_CONFIRMED => null !== $commentAuthor ? $this->getReadableBoolean(value: $commentAuthor->isEmailConfirmed()) : null,
                 self::EXPORT_PROPOSAL_COMMENTS_VOTE_AUTHOR_USER_TYPE_ID => $commentAuthorUserType ? $commentAuthorUserType->getId() : null,
                 self::EXPORT_PROPOSAL_COMMENTS_VOTE_AUTHOR_USER_TYPE_NAME => $commentAuthorUserType ? $commentAuthorUserType->getName() : null,
             ];
         }
 
-        $fullExportData[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(self::EXPORT_CONTRIBUTION_TYPE_NAME);
+        $fullExportData[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(id: self::EXPORT_CONTRIBUTION_TYPE_NAME);
 
-        return $this->translateHeaders($fullExportData, array_keys($context['questionsResponses']));
+        return $this->translateHeaders(array: $fullExportData, excludedKeys: array_keys(array: $context['questionsResponses']));
     }
 }

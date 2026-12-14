@@ -21,19 +21,19 @@ final class Version20210824082430 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE event ADD owner_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
+            sql: 'ALTER TABLE event ADD owner_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
         );
         $this->addSql(
-            'ALTER TABLE event ADD CONSTRAINT FK_3BAE0AA77E3C61F9 FOREIGN KEY (owner_id) REFERENCES fos_user (id)'
+            sql: 'ALTER TABLE event ADD CONSTRAINT FK_3BAE0AA77E3C61F9 FOREIGN KEY (owner_id) REFERENCES fos_user (id)'
         );
-        $this->addSql('CREATE INDEX IDX_3BAE0AA77E3C61F9 ON event (owner_id)');
+        $this->addSql(sql: 'CREATE INDEX IDX_3BAE0AA77E3C61F9 ON event (owner_id)');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE event DROP FOREIGN KEY FK_3BAE0AA77E3C61F9');
-        $this->addSql('DROP INDEX IDX_3BAE0AA77E3C61F9 ON event');
-        $this->addSql('ALTER TABLE event DROP owner_id');
+        $this->addSql(sql: 'ALTER TABLE event DROP FOREIGN KEY FK_3BAE0AA77E3C61F9');
+        $this->addSql(sql: 'DROP INDEX IDX_3BAE0AA77E3C61F9 ON event');
+        $this->addSql(sql: 'ALTER TABLE event DROP owner_id');
     }
 }

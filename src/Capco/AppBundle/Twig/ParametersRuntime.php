@@ -29,12 +29,12 @@ class ParametersRuntime implements RuntimeExtensionInterface
 
     public function getIsFeatureEnabled($flag): bool
     {
-        return $this->manager->isActive($flag);
+        return $this->manager->isActive(name: $flag);
     }
 
     public function getHasFeatureEnabled($flags): bool
     {
-        return $this->manager->hasOneActive($flags);
+        return $this->manager->hasOneActive(names: $flags);
     }
 
     public function getFeatures(): array
@@ -46,10 +46,13 @@ class ParametersRuntime implements RuntimeExtensionInterface
     {
         $flags = $this->manager->all();
 
-        return array_map(
-            fn ($key) => ['type' => $key, 'enabled' => $flags[$key]],
-            array_keys($flags)
-        );
+        $mappedValues = [];
+
+        foreach (array_keys(array: $flags) as $index => $key) {
+            $mappedValues[$index] = ['type' => $key, 'enabled' => $flags[$key]];
+        }
+
+        return $mappedValues;
     }
 
     public static function getCacheKey(string $locale): string
@@ -62,10 +65,10 @@ class ParametersRuntime implements RuntimeExtensionInterface
         $request = $this->requestStack->getCurrentRequest();
         $defaultLocale = $this->siteParameterResolver->getDefaultLocale();
         $locale = $request ? $request->getLocale() : $defaultLocale;
-        $cachedItem = $this->cache->getItem(self::getCacheKey($locale));
+        $cachedItem = $this->cache->getItem(key: self::getCacheKey(locale: $locale));
 
         if (!$cachedItem->isHit()) {
-            $slug = strtolower($this->translator->trans('charter', [], 'CapcoAppBundle'));
+            $slug = strtolower(string: $this->translator->trans(id: 'charter', parameters: [], domain: 'CapcoAppBundle'));
             $keys = [
                 'login.text.top',
                 'login.text.bottom',
@@ -85,15 +88,15 @@ class ParametersRuntime implements RuntimeExtensionInterface
 
             $exposedParameters = [];
             foreach ($keys as $key) {
-                $value = $this->siteParameterResolver->getValue($key, $locale, null);
+                $value = $this->siteParameterResolver->getValue(key: $key, locale: $locale, defaultValue: null);
                 $exposedParameters[$key] = $value && '' !== $value ? $value : null;
             }
             $exposedParameters['signin.cgu.name'] = $this->translator->trans(
-                'the-charter',
-                [],
-                'CapcoAppBundle'
+                id: 'the-charter',
+                parameters: [],
+                domain: 'CapcoAppBundle'
             );
-            $exposedParameters['signin.cgu.link'] = $this->router->generate('app_page_show', [
+            $exposedParameters['signin.cgu.link'] = $this->router->generate(name: 'app_page_show', parameters: [
                 'slug' => $slug,
             ]);
 
@@ -120,12 +123,12 @@ class ParametersRuntime implements RuntimeExtensionInterface
             ];
 
             foreach ($colors as $color) {
-                $value = $this->siteColorResolver->getValue($color);
+                $value = $this->siteColorResolver->getValue(key: $color);
                 $exposedParameters[$color] = $value && '' !== $value ? $value : null;
             }
 
-            $cachedItem->set($exposedParameters)->expiresAfter(RedisCache::ONE_MINUTE);
-            $this->cache->save($cachedItem);
+            $cachedItem->set(value: $exposedParameters)->expiresAfter(time: RedisCache::ONE_MINUTE);
+            $this->cache->save(item: $cachedItem);
         }
 
         return $cachedItem->get();
@@ -135,6 +138,6 @@ class ParametersRuntime implements RuntimeExtensionInterface
     {
         $isSuperAdmin = $viewer ? $viewer->isSuperAdmin() : false;
 
-        return $this->localeRepository->findPublishedLocales($isSuperAdmin);
+        return $this->localeRepository->findPublishedLocales(isSuperAdmin: $isSuperAdmin);
     }
 }

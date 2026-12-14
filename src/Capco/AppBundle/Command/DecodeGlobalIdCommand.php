@@ -14,18 +14,18 @@ class DecodeGlobalIdCommand extends Command
 
     protected function configure()
     {
-        $this->setDescription('Get a Global ID.')->addArgument(
-            'id',
-            InputArgument::REQUIRED,
-            'The Global ID'
+        $this->setDescription(description: 'Get a Global ID.')->addArgument(
+            name: 'id',
+            mode: InputArgument::REQUIRED,
+            description: 'The Global ID'
         );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        $id = $input->getArgument('id');
+        $id = $input->getArgument(name: 'id');
 
-        $output->writeln('<info>' . var_export(GlobalId::fromGlobalId($id)) . '</info>');
+        $output->writeln(messages: '<info>' . var_export(value: GlobalId::fromGlobalId(globalId: $id)) . '</info>');
 
         return 0;
     }

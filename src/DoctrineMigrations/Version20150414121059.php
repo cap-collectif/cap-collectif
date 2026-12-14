@@ -19,15 +19,15 @@ class Version20150414121059 extends AbstractMigration
     {
         // create footer2 colors and set footer2 colors to footer colors
         $footerBgColor = $this->connection->fetchOne(
-            'SELECT value from site_color where keyname= ?',
-            ['color.footer.bg']
+            query: 'SELECT value from site_color where keyname= ?',
+            params: ['color.footer.bg']
         );
         $footerTextColor = $this->connection->fetchOne(
-            'SELECT value from site_color where keyname= ?',
-            ['color.footer.text']
+            query: 'SELECT value from site_color where keyname= ?',
+            params: ['color.footer.text']
         );
 
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
         $newColors = [
             [
                 'keyname' => 'color.footer2.bg',
@@ -50,28 +50,28 @@ class Version20150414121059 extends AbstractMigration
         ];
 
         foreach ($newColors as $color) {
-            $this->connection->insert('site_color', $color);
+            $this->connection->insert(table: 'site_color', data: $color);
         }
 
         // Set footer colors to header2 colors
         $header2BgColor = $this->connection->fetchOne(
-            'SELECT value from site_color where keyname= ?',
-            ['color.header2.bg']
+            query: 'SELECT value from site_color where keyname= ?',
+            params: ['color.header2.bg']
         );
         $header2TextColor = $this->connection->fetchOne(
-            'SELECT value from site_color where keyname= ?',
-            ['color.header2.text']
+            query: 'SELECT value from site_color where keyname= ?',
+            params: ['color.header2.text']
         );
 
         $this->connection->update(
-            'site_color',
-            ['value' => $header2BgColor],
-            ['keyname' => 'color.footer.bg']
+            table: 'site_color',
+            data: ['value' => $header2BgColor],
+            criteria: ['keyname' => 'color.footer.bg']
         );
         $this->connection->update(
-            'site_color',
-            ['value' => $header2TextColor],
-            ['keyname' => 'color.footer.text']
+            table: 'site_color',
+            data: ['value' => $header2TextColor],
+            criteria: ['keyname' => 'color.footer.text']
         );
     }
 
@@ -84,27 +84,27 @@ class Version20150414121059 extends AbstractMigration
     {
         // set footer colors to footer2 colors
         $footer2BgColor = $this->connection->fetchOne(
-            'SELECT value from site_color where keyname= ?',
-            ['color.footer2.bg']
+            query: 'SELECT value from site_color where keyname= ?',
+            params: ['color.footer2.bg']
         );
         $footer2TextColor = $this->connection->fetchOne(
-            'SELECT value from site_color where keyname= ?',
-            ['color.footer2.text']
+            query: 'SELECT value from site_color where keyname= ?',
+            params: ['color.footer2.text']
         );
 
         $this->connection->update(
-            'site_color',
-            ['value' => $footer2BgColor],
-            ['keyname' => 'color.footer.bg']
+            table: 'site_color',
+            data: ['value' => $footer2BgColor],
+            criteria: ['keyname' => 'color.footer.bg']
         );
         $this->connection->update(
-            'site_color',
-            ['value' => $footer2TextColor],
-            ['keyname' => 'color.footer.text']
+            table: 'site_color',
+            data: ['value' => $footer2TextColor],
+            criteria: ['keyname' => 'color.footer.text']
         );
 
         // delete footer2
-        $this->connection->delete('site_color', ['keyname' => 'color.footer2.bg']);
-        $this->connection->delete('site_color', ['keyname' => 'color.footer2.text']);
+        $this->connection->delete(table: 'site_color', criteria: ['keyname' => 'color.footer2.bg']);
+        $this->connection->delete(table: 'site_color', criteria: ['keyname' => 'color.footer2.text']);
     }
 }

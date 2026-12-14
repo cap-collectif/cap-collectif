@@ -33,15 +33,15 @@ class ExportEventParticipantsCommandTest extends DatabaseCommandTestCase
     public function testExportsOnlyTheRequestedEvent(): void
     {
         $command = $this->eventCommand();
-        $status = $command->execute(['--eventId' => 'event3', '--delimiter' => ',']);
+        $status = $command->execute(input: ['--eventId' => 'event3', '--delimiter' => ',']);
 
         self::assertSame(0, $status, $command->getDisplay());
-        $directory = $this->temporaryFilePath('public/export');
-        $files = scandir($directory);
-        \assert(false !== $files);
-        self::assertSame(['participants-grenobleweb2015.csv'], array_values(array_diff($files, ['.', '..'])));
-        $csv = file_get_contents($directory . '/participants-grenobleweb2015.csv');
-        \assert(false !== $csv);
+        $directory = $this->temporaryFilePath(filename: 'public/export');
+        $files = scandir(directory: $directory);
+        \assert(assertion: false !== $files);
+        self::assertSame(['participants-grenobleweb2015.csv'], array_values(array: array_diff($files, ['.', '..'])));
+        $csv = file_get_contents(filename: $directory . '/participants-grenobleweb2015.csv');
+        \assert(assertion: false !== $csv);
         self::assertStringContainsString('user_email,user_firstname,user_lastname,"Prénom d’usage","Nom d’usage",user_privateRegistration', $csv);
         self::assertStringContainsString('xlacot@cap-collectif.com,Xavier,Lacot,,,no', $csv);
     }
@@ -50,11 +50,11 @@ class ExportEventParticipantsCommandTest extends DatabaseCommandTestCase
     {
         $command = $this->eventCommand();
 
-        self::assertSame(1, $command->execute(['--eventId' => 'missing-event']));
+        self::assertSame(1, $command->execute(input: ['--eventId' => 'missing-event']));
         self::assertStringContainsString('No eligible event found', $command->getDisplay());
-        $files = scandir($this->temporaryFilePath('public/export'));
-        \assert(false !== $files);
-        self::assertSame([], array_values(array_diff($files, ['.', '..'])));
+        $files = scandir(directory: $this->temporaryFilePath(filename: 'public/export'));
+        \assert(assertion: false !== $files);
+        self::assertSame([], array_values(array: array_diff($files, ['.', '..'])));
     }
 
     /**
@@ -62,17 +62,17 @@ class ExportEventParticipantsCommandTest extends DatabaseCommandTestCase
      */
     public function testIneligibleEventDoesNotExportOtherEvents(string $eventId, bool $guestListEnabled): void
     {
-        $event = $this->entityManager->find(Event::class, $eventId);
+        $event = $this->entityManager->find(className: Event::class, id: $eventId);
         self::assertInstanceOf(Event::class, $event);
-        $event->setGuestListEnabled($guestListEnabled);
+        $event->setGuestListEnabled(guestListEnabled: $guestListEnabled);
         $this->entityManager->flush();
         $command = $this->eventCommand();
 
-        self::assertSame(1, $command->execute(['--eventId' => $eventId]));
+        self::assertSame(1, $command->execute(input: ['--eventId' => $eventId]));
         self::assertStringContainsString('No eligible event found', $command->getDisplay());
-        $files = scandir($this->temporaryFilePath('public/export'));
-        \assert(false !== $files);
-        self::assertSame([], array_values(array_diff($files, ['.', '..'])));
+        $files = scandir(directory: $this->temporaryFilePath(filename: 'public/export'));
+        \assert(assertion: false !== $files);
+        self::assertSame([], array_values(array: array_diff($files, ['.', '..'])));
     }
 
     /**
@@ -89,31 +89,31 @@ class ExportEventParticipantsCommandTest extends DatabaseCommandTestCase
 
     private function eventCommand(): CommandTester
     {
-        (new Filesystem())->mkdir($this->temporaryFilePath('public/export'));
+        (new Filesystem())->mkdir(dirs: $this->temporaryFilePath(filename: 'public/export'));
         $container = self::getContainer();
 
-        $listener = $container->get(GraphQlAclListener::class);
-        \assert($listener instanceof GraphQlAclListener);
-        $traversor = $container->get(ConnectionTraversor::class);
-        \assert($traversor instanceof ConnectionTraversor);
-        $executor = $container->get(Executor::class);
-        \assert($executor instanceof Executor);
-        $repository = $container->get(EventRepository::class);
-        \assert($repository instanceof EventRepository);
-        $exportUtils = $container->get(ExportUtils::class);
-        \assert($exportUtils instanceof ExportUtils);
-        $manager = $container->get(Manager::class);
-        \assert($manager instanceof Manager);
+        $listener = $container->get(id: GraphQlAclListener::class);
+        \assert(assertion: $listener instanceof GraphQlAclListener);
+        $traversor = $container->get(id: ConnectionTraversor::class);
+        \assert(assertion: $traversor instanceof ConnectionTraversor);
+        $executor = $container->get(id: Executor::class);
+        \assert(assertion: $executor instanceof Executor);
+        $repository = $container->get(id: EventRepository::class);
+        \assert(assertion: $repository instanceof EventRepository);
+        $exportUtils = $container->get(id: ExportUtils::class);
+        \assert(assertion: $exportUtils instanceof ExportUtils);
+        $manager = $container->get(id: Manager::class);
+        \assert(assertion: $manager instanceof Manager);
 
-        return new CommandTester(new CreateCsvFromEventParticipantsCommand(
-            $listener,
-            $traversor,
-            $executor,
-            $this->temporaryFilePath(''),
-            new NullLogger(),
-            $repository,
-            $exportUtils,
-            $manager
+        return new CommandTester(command: new CreateCsvFromEventParticipantsCommand(
+            listener: $listener,
+            connectionTraversor: $traversor,
+            executor: $executor,
+            projectRootDir: $this->temporaryFilePath(filename: ''),
+            logger: new NullLogger(),
+            eventRepository: $repository,
+            exportUtils: $exportUtils,
+            manager: $manager
         ));
     }
 }

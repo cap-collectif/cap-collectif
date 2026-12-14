@@ -15,7 +15,7 @@ class JsonProjectSerializer extends AbstractProjectSerializer
             ->serialize(
                 $withKey ? [$this->serializeKey => $projects] : $projects,
                 $this->outputFormat,
-                SerializationContext::create()->setGroups($this->serializeGroups)
+                SerializationContext::create()->setGroups(groups: $this->serializeGroups)
             )
         ;
     }

@@ -30,15 +30,15 @@ class ProposalVoteAccountHandlerTest extends TestCase
     public function testUpdatesExistingVotesWithoutMinimum(bool $isAddingVote, bool $collect, bool $anonymous): void
     {
         $step = $collect ? new CollectStep() : new SelectionStep();
-        $step->setVotesMin(null);
+        $step->setVotesMin(votesMin: null);
         $voteClass = $collect ? ProposalCollectVote::class : ProposalSelectionVote::class;
         $votes = [
-            (new $voteClass())->setProposal(new Proposal())->setIsAccounted(false),
-            (new $voteClass())->setProposal(new Proposal())->setIsAccounted(false),
+            (new $voteClass())->setProposal(proposal: new Proposal())->setIsAccounted(isAccounted: false),
+            (new $voteClass())->setProposal(proposal: new Proposal())->setIsAccounted(isAccounted: false),
         ];
-        $currentVote = (new $voteClass())->setIsAccounted(false);
+        $currentVote = (new $voteClass())->setIsAccounted(isAccounted: false);
         $paginator = $this->createStub(Paginator::class);
-        $paginator->method('getIterator')->willReturn(new \ArrayIterator($votes));
+        $paginator->method('getIterator')->willReturn(new \ArrayIterator(array: $votes));
         $paginator->method('count')->willReturn(2);
         $collectRepository = $this->createStub(ProposalCollectVoteRepository::class);
         $selectionRepository = $this->createStub(ProposalSelectionVoteRepository::class);
@@ -46,18 +46,18 @@ class ProposalVoteAccountHandlerTest extends TestCase
         $repository->method('getByAuthorAndStep')->willReturn($paginator);
         $repository->method('getVotesByStepAndContributor')->willReturn($votes);
         $handler = new ProposalVoteAccountHandler(
-            $collectRepository,
-            $selectionRepository,
-            $this->createStub(ParticipantIsMeetingRequirementsResolver::class),
-            $this->createStub(ProposalVotesDataLoader::class),
-            $this->createStub(EntityManagerInterface::class),
-            $this->createStub(Indexer::class),
+            proposalCollectVoteRepository: $collectRepository,
+            proposalSelectionVoteRepository: $selectionRepository,
+            participantIsMeetingRequirementsResolver: $this->createStub(ParticipantIsMeetingRequirementsResolver::class),
+            proposalVotesDataLoader: $this->createStub(ProposalVotesDataLoader::class),
+            em: $this->createStub(EntityManagerInterface::class),
+            indexer: $this->createStub(Indexer::class),
         );
 
         if ($anonymous) {
-            $handler->checkIfParticipantVotesAreStillAccounted($step, $currentVote, new Participant(), $isAddingVote);
+            $handler->checkIfParticipantVotesAreStillAccounted(step: $step, vote: $currentVote, participant: new Participant(), isAddingVote: $isAddingVote);
         } else {
-            self::assertTrue($handler->checkIfUserVotesAreStillAccounted($step, $currentVote, new User(), $isAddingVote));
+            self::assertTrue($handler->checkIfUserVotesAreStillAccounted(step: $step, vote: $currentVote, user: new User(), isAddingVote: $isAddingVote));
         }
         foreach ([...$votes, $currentVote] as $vote) {
             self::assertTrue($vote->getIsAccounted());
@@ -102,14 +102,14 @@ class ProposalVoteAccountHandlerTest extends TestCase
         $proposalVotes->expects(self::once())->method('invalidate')->with($proposal);
 
         $handler = new ProposalVoteAccountHandler(
-            $this->createMock(ProposalCollectVoteRepository::class),
-            $selectionVotes,
-            $this->createMock(ParticipantIsMeetingRequirementsResolver::class),
-            $proposalVotes,
-            $this->createMock(EntityManagerInterface::class),
-            $this->createMock(Indexer::class),
+            proposalCollectVoteRepository: $this->createMock(ProposalCollectVoteRepository::class),
+            proposalSelectionVoteRepository: $selectionVotes,
+            participantIsMeetingRequirementsResolver: $this->createMock(ParticipantIsMeetingRequirementsResolver::class),
+            proposalVotesDataLoader: $proposalVotes,
+            em: $this->createMock(EntityManagerInterface::class),
+            indexer: $this->createMock(Indexer::class),
         );
 
-        $handler->checkIfParticipantVotesAreStillAccounted($step, $removedVote, $participant, false);
+        $handler->checkIfParticipantVotesAreStillAccounted(step: $step, vote: $removedVote, participant: $participant, isAddingVote: false);
     }
 }

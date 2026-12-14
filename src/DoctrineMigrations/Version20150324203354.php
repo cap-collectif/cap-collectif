@@ -14,12 +14,12 @@ class Version20150324203354 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE idea ADD object LONGTEXT DEFAULT NULL, ADD url VARCHAR(255) DEFAULT NULL'
+            sql: 'ALTER TABLE idea ADD object LONGTEXT DEFAULT NULL, ADD url VARCHAR(255) DEFAULT NULL'
         );
     }
 
@@ -27,10 +27,10 @@ class Version20150324203354 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE idea DROP object, DROP url');
+        $this->addSql(sql: 'ALTER TABLE idea DROP object, DROP url');
     }
 }

@@ -25,19 +25,19 @@ class CommentRepository extends EntityRepository
         int $offset = 0,
         int $limit = 50
     ): array {
-        $qb = $this->createQueryBuilder('c')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+        $qb = $this->createQueryBuilder(alias: 'c')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
         if (CommentOrderField::CREATED_AT === $field) {
-            $qb->addOrderBy('c.createdAt', $direction);
+            $qb->addOrderBy(sort: 'c.createdAt', order: $direction);
         }
         if (CommentOrderField::UPDATED_AT === $field) {
-            $qb->addOrderBy('c.updatedAt', $direction);
+            $qb->addOrderBy(sort: 'c.updatedAt', order: $direction);
         }
         if ($search) {
             $alias = $qb->getRootAliases()[0];
-            $this->searchByBodyOrAuthorUsername($qb, $search, $alias);
+            $this->searchByBodyOrAuthorUsername(qb: $qb, search: $search, alias: $alias);
         }
 
         return $qb->getQuery()->getResult();
@@ -45,9 +45,9 @@ class CommentRepository extends EntityRepository
 
     public function countPublished(): int
     {
-        $qb = $this->createQueryBuilder('c')
-            ->select('count(DISTINCT c.id)')
-            ->where('c.published = true')
+        $qb = $this->createQueryBuilder(alias: 'c')
+            ->select(select: 'count(DISTINCT c.id)')
+            ->where(predicates: 'c.published = true')
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -55,9 +55,9 @@ class CommentRepository extends EntityRepository
 
     public function getAnonymousCount(): int
     {
-        $qb = $this->createQueryBuilder('c')
-            ->select('count(DISTINCT c.authorEmail)')
-            ->where('c.author IS NULL')
+        $qb = $this->createQueryBuilder(alias: 'c')
+            ->select(select: 'count(DISTINCT c.authorEmail)')
+            ->where(predicates: 'c.author IS NULL')
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -70,18 +70,18 @@ class CommentRepository extends EntityRepository
     public function getTotalCommentsBySearchQuery(
         ?string $search = null
     ): int {
-        $qb = $this->createQueryBuilder('c');
+        $qb = $this->createQueryBuilder(alias: 'c');
         if ($search) {
-            $this->searchByBodyOrAuthorUsername($qb, $search, 'c');
+            $this->searchByBodyOrAuthorUsername(qb: $qb, search: $search, alias: 'c');
         }
-        $qb->select('COUNT(c.id)');
+        $qb->select(select: 'COUNT(c.id)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     public function getRecentOrdered()
     {
-        $qb = $this->createQueryBuilder('c')
+        $qb = $this->createQueryBuilder(alias: 'c')
             ->select(
                 'c.id',
                 'c.createdAt',
@@ -90,7 +90,7 @@ class CommentRepository extends EntityRepository
                 'c.published',
                 'c.trashedAt as trashed'
             )
-            ->leftJoin('c.author', 'a')
+            ->leftJoin(join: 'c.author', alias: 'a')
         ;
 
         return $qb->getQuery()->getArrayResult();
@@ -98,7 +98,7 @@ class CommentRepository extends EntityRepository
 
     public function getArrayById($id)
     {
-        $qb = $this->createQueryBuilder('c')
+        $qb = $this->createQueryBuilder(alias: 'c')
             ->select(
                 'c.id',
                 'c.createdAt',
@@ -108,12 +108,12 @@ class CommentRepository extends EntityRepository
                 'c.trashedAt as trashed',
                 'c.body as body'
             )
-            ->leftJoin('c.author', 'a')
-            ->where('c.id = :id')
-            ->setParameter('id', $id)
+            ->leftJoin(join: 'c.author', alias: 'a')
+            ->where(predicates: 'c.id = :id')
+            ->setParameter(key: 'id', value: $id)
         ;
 
-        return $qb->getQuery()->getOneOrNullResult(Query::HYDRATE_ARRAY);
+        return $qb->getQuery()->getOneOrNullResult(hydrationMode: Query::HYDRATE_ARRAY);
     }
 
     public function getOneById($comment)
@@ -144,8 +144,8 @@ class CommentRepository extends EntityRepository
 
     public function findAllByAuthor(User $user): array
     {
-        $qb = $this->createQueryBuilder('c');
-        $qb->andWhere('c.author = :author')->setParameter('author', $user);
+        $qb = $this->createQueryBuilder(alias: 'c');
+        $qb->andWhere('c.author = :author')->setParameter(key: 'author', value: $user);
 
         return $qb->getQuery()->getResult();
     }
@@ -189,17 +189,17 @@ class CommentRepository extends EntityRepository
     public function getEventCommentsCount(User $user): int
     {
         $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('sclr', 'sclr');
+        $rsm->addScalarResult(columnName: 'sclr', alias: 'sclr');
 
         $query = $this->getEntityManager()
             ->createNativeQuery(
-                '
+                sql: '
             SELECT count(c.id) AS sclr FROM comment c USE INDEX (comment_idx_published_id_id)
             INNER JOIN event e ON c.event_id = e.id
             WHERE c.author_id = :userId AND c.published = 1 AND e.is_enabled = 1',
-                $rsm
+                rsm: $rsm
             )
-            ->setParameter('userId', $user->getId())
+            ->setParameter(key: 'userId', value: $user->getId())
         ;
 
         return (int) $query->getSingleScalarResult();
@@ -207,14 +207,14 @@ class CommentRepository extends EntityRepository
 
     public function hydrateFromIds(array $ids): array
     {
-        $qb = $this->createQueryBuilder('c');
-        $qb->where('c.id IN (:ids)')->setParameter('ids', $ids);
+        $qb = $this->createQueryBuilder(alias: 'c');
+        $qb->where(predicates: 'c.id IN (:ids)')->setParameter(key: 'ids', value: $ids);
 
         return $qb->getQuery()->getResult();
     }
 
     protected function getPublishedQueryBuilder()
     {
-        return $this->createQueryBuilder('c')->andWhere('c.published = true');
+        return $this->createQueryBuilder(alias: 'c')->andWhere('c.published = true');
     }
 }

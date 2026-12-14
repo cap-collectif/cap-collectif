@@ -19,10 +19,10 @@ class EventParticipantsResolver implements QueryInterface
 
     public function __invoke(Event $event, Arg $args): Connection
     {
-        $paginator = new Paginator(function (int $offset, int $limit) use ($event) {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($event) {
             try {
                 $registrationEvents = $this->eventRegistrationRepository
-                    ->getParticipantsInEvent($event, $limit, $offset)
+                    ->getParticipantsInEvent(event: $event, limit: $limit, offset: $offset)
                     ->getIterator()
                     ->getArrayCopy()
                 ;
@@ -37,15 +37,15 @@ class EventParticipantsResolver implements QueryInterface
 
                 return $registrationEvents;
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException($exception->getMessage());
+                throw new \RuntimeException(message: $exception->getMessage());
             }
         });
 
         return $paginator->auto(
-            $args,
-            $this->eventRegistrationRepository->countAllParticipantsInEvent($event)
+            args: $args,
+            total: $this->eventRegistrationRepository->countAllParticipantsInEvent(event: $event)
         );
     }
 }

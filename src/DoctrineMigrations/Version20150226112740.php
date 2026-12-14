@@ -18,9 +18,9 @@ class Version20150226112740 extends AbstractMigration
     public function postUp(Schema $schema): void
     {
         $this->connection->update(
-            'menu_item',
-            ['link' => 'events'],
-            ['link' => 'event', 'is_deletable' => 0]
+            table: 'menu_item',
+            data: ['link' => 'events'],
+            criteria: ['link' => 'event', 'is_deletable' => 0]
         );
     }
 
@@ -32,9 +32,9 @@ class Version20150226112740 extends AbstractMigration
     public function postDown(Schema $schema): void
     {
         $this->connection->update(
-            'menu_item',
-            ['link' => 'event'],
-            ['link' => 'events', 'is_deletable' => 0]
+            table: 'menu_item',
+            data: ['link' => 'event'],
+            criteria: ['link' => 'events', 'is_deletable' => 0]
         );
     }
 }

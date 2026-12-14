@@ -30,43 +30,43 @@ class ExportDebateParticipantsCommand extends BaseExportCommand
         private readonly ParticipantsFilePathResolver $participantsFilePathResolver,
         private readonly string $projectRootDir
     ) {
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
     {
-        $style = new SymfonyStyle($input, $output);
+        $style = new SymfonyStyle(input: $input, output: $output);
 
-        if (!$input->getOption('force') && !$this->toggleManager->isActive('export')) {
-            $style->error('Please enable "export" feature to run this command');
+        if (!$input->getOption(name: 'force') && !$this->toggleManager->isActive(name: 'export')) {
+            $style->error(message: 'Please enable "export" feature to run this command');
 
             return 1;
         }
 
         $debates = null;
-        if ($input->getOption('stepId')) {
-            $debateStep = $this->debateStepRepository->find($input->getOption('stepId'));
+        if ($input->getOption(name: 'stepId')) {
+            $debateStep = $this->debateStepRepository->find(id: $input->getOption(name: 'stepId'));
             $debate = $debateStep ? $debateStep->getDebate() : null;
             $debates = $debate ? [$debate] : [];
-        } elseif ($input->getOption('debateId')) {
-            $debate = $this->debateRepository->find($input->getOption('debateId'));
+        } elseif ($input->getOption(name: 'debateId')) {
+            $debate = $this->debateRepository->find(id: $input->getOption(name: 'debateId'));
             $debates = $debate ? [$debate] : [];
         }
 
-        $count = $debates ? \count($debates) : $this->debateRepository->count([]);
+        $count = $debates ? \count(value: $debates) : $this->debateRepository->count(criteria: []);
 
         if (0 === $count) {
-            $style->error('No debate found');
+            $style->error(message: 'No debate found');
 
             return 0;
         }
 
-        $style->writeln(sprintf('Found %d debates', $count));
+        $style->writeln(messages: sprintf('Found %d debates', $count));
 
-        $style->note('Starting the export.');
+        $style->note(message: 'Starting the export.');
 
         $debates ??= $this->debateRepository->findAll();
-        $style->progressStart($count);
+        $style->progressStart(max: $count);
 
         foreach ($debates as $debate) {
             /** @var ?DebateStep $debateStep */
@@ -75,14 +75,14 @@ class ExportDebateParticipantsCommand extends BaseExportCommand
                 continue;
             }
 
-            $this->ensureExportDirectories([
-                ExportVariantsEnum::FULL->value => $this->participantsFilePathResolver->getFullExportPath($debateStep),
-                ExportVariantsEnum::SIMPLIFIED->value => $this->participantsFilePathResolver->getSimplifiedExportPath($debateStep),
+            $this->ensureExportDirectories(filePaths: [
+                ExportVariantsEnum::FULL->value => $this->participantsFilePathResolver->getFullExportPath(step: $debateStep),
+                ExportVariantsEnum::SIMPLIFIED->value => $this->participantsFilePathResolver->getSimplifiedExportPath(step: $debateStep),
             ]);
-            $this->exporter->initializeStyle($style);
-            $this->exporter->exportDebateParticipants($debateStep, $input->getOption('delimiter'));
-            $this->executeSnapshot($input, $output, self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName($debateStep, ExportVariantsEnum::FULL));
-            $this->executeSnapshot($input, $output, self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName($debateStep, ExportVariantsEnum::SIMPLIFIED));
+            $this->exporter->initializeStyle(style: $style);
+            $this->exporter->exportDebateParticipants(debateStep: $debateStep, delimiter: $input->getOption(name: 'delimiter'));
+            $this->executeSnapshot(input: $input, output: $output, id: self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName(step: $debateStep, variant: ExportVariantsEnum::FULL));
+            $this->executeSnapshot(input: $input, output: $output, id: self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName(step: $debateStep, variant: ExportVariantsEnum::SIMPLIFIED));
             $style->progressAdvance();
         }
 
@@ -96,8 +96,8 @@ class ExportDebateParticipantsCommand extends BaseExportCommand
         parent::configure();
         $this->configureSnapshot();
         $this
-            ->setName('capco:export:debate:participants')
-            ->setDescription('Export debate participants')
+            ->setName(name: 'capco:export:debate:participants')
+            ->setDescription(description: 'Export debate participants')
         ;
         $this->addOption(name: 'stepId', mode: InputOption::VALUE_REQUIRED, description: 'Only export the given debate step.');
         $this->addOption(name: 'debateId', mode: InputOption::VALUE_REQUIRED, description: 'Only export the given debate.');

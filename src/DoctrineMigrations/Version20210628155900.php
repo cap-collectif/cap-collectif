@@ -20,7 +20,7 @@ final class Version20210628155900 extends AbstractMigration implements Container
     public function setContainer(?ContainerInterface $container = null)
     {
         $this->container = $container;
-        $this->em = $this->container->get('doctrine')->getManager();
+        $this->em = $this->container->get(id: 'doctrine')->getManager();
         $this->generator = new UuidGenerator();
     }
 
@@ -32,7 +32,7 @@ final class Version20210628155900 extends AbstractMigration implements Container
     public function up(Schema $schema): void
     {
         $this->addSql(
-            'CREATE TABLE sender_email (
+            sql: 'CREATE TABLE sender_email (
                 id CHAR(36) NOT NULL COMMENT \'(DC2Type:guid)\',
                 domain VARCHAR(255) NOT NULL,
                 locale VARCHAR(255) NOT NULL,
@@ -45,27 +45,27 @@ final class Version20210628155900 extends AbstractMigration implements Container
 
     public function down(Schema $schema): void
     {
-        $this->addSql('DROP TABLE sender_email');
+        $this->addSql(sql: 'DROP TABLE sender_email');
     }
 
     public function postUp(Schema $schema): void
     {
         $defaultSenderEmail = $this->getCurrentSenderEmail();
         $this->createEmail(
-            explode('@', $defaultSenderEmail)[0],
-            explode('@', $defaultSenderEmail)[1],
-            true
+            locale: explode(separator: '@', string: $defaultSenderEmail)[0],
+            domain: explode(separator: '@', string: $defaultSenderEmail)[1],
+            isDefault: true
         );
 
         if ('assistance@cap-collectif.com' !== $defaultSenderEmail) {
-            $this->createEmail('assistance', 'cap-collectif.com');
+            $this->createEmail(locale: 'assistance', domain: 'cap-collectif.com');
         }
     }
 
     private function createEmail(string $locale, string $domain, bool $isDefault = false): void
     {
-        $this->connection->insert('sender_email', [
-            'id' => $this->generator->generate($this->em, null),
+        $this->connection->insert(table: 'sender_email', data: [
+            'id' => $this->generator->generate(em: $this->em, entity: null),
             'locale' => $locale,
             'domain' => $domain,
             'is_default' => $isDefault ? 1 : 0,
@@ -75,8 +75,8 @@ final class Version20210628155900 extends AbstractMigration implements Container
     private function getCurrentSenderEmail(): string
     {
         return $this->connection->fetchOne(
-            'SELECT value FROM site_parameter WHERE keyname= :keyname',
-            ['keyname' => 'admin.mail.notifications.send_address']
+            query: 'SELECT value FROM site_parameter WHERE keyname= :keyname',
+            params: ['keyname' => 'admin.mail.notifications.send_address']
         );
     }
 }

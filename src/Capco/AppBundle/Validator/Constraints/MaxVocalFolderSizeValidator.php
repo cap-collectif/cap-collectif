@@ -10,9 +10,9 @@ class MaxVocalFolderSizeValidator extends MaxFolderSizeValidator
     public function validate(mixed $value, Constraint $constraint): void
     {
         if (!$constraint instanceof MaxVocalFolderSize) {
-            throw new UnexpectedTypeException($constraint, MaxVocalFolderSize::class);
+            throw new UnexpectedTypeException(value: $constraint, expectedType: MaxVocalFolderSize::class);
         }
 
-        $this->validateFolderSize($value, $constraint, MaxVocalFolderSize::FOLDER);
+        $this->validateFolderSize(value: $value, constraint: $constraint, folder: MaxVocalFolderSize::FOLDER);
     }
 }

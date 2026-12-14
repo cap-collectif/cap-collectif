@@ -16,8 +16,8 @@ class PasswordComplexityValidator extends ConstraintValidator
         $hasLowercase = false;
 
         $i = 0;
-        while ($i < \strlen((string) $password)) {
-            $character = \ord($password[$i]);
+        while ($i < \strlen(string: (string) $password)) {
+            $character = \ord(character: $password[$i]);
             // Check if character is a digit
             if ($character > 47 && $character < 58) {
                 $hasDigit = true;
@@ -38,14 +38,14 @@ class PasswordComplexityValidator extends ConstraintValidator
             !$hasDigit
             || !$hasLowercase
             || !$hasUppercase
-            || \strlen((string) $password) < self::MIN_PASSWORD_LENGTH
+            || \strlen(string: (string) $password) < self::MIN_PASSWORD_LENGTH
         ) {
             $this->context
                 ->buildViolation(
-                    $this->getErrorMessage(
-                        $hasDigit,
-                        $hasUppercase && $hasLowercase,
-                        \strlen((string) $password) >= self::MIN_PASSWORD_LENGTH
+                    message: $this->getErrorMessage(
+                        hasDigit: $hasDigit,
+                        hasUpperLower: $hasUppercase && $hasLowercase,
+                        length: \strlen(string: (string) $password) >= self::MIN_PASSWORD_LENGTH
                     )
                 )
                 ->addViolation()

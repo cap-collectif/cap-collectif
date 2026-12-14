@@ -23,12 +23,12 @@ class CreateUserIdentificationCodeListMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $list = $this->generateListAndCodes(
-            $input->offsetGet('name'),
-            $viewer,
-            $input->offsetGet('data'),
-            $input->offsetGet('codeLength')
+            name: $input->offsetGet(offset: 'name'),
+            owner: $viewer,
+            csvData: $input->offsetGet(offset: 'data'),
+            codeLength: $input->offsetGet(offset: 'codeLength')
         );
         $this->em->persist($list);
         $this->em->flush();
@@ -42,8 +42,8 @@ class CreateUserIdentificationCodeListMutation implements MutationInterface
         array $csvData,
         ?int $codeLength
     ): UserIdentificationCodeList {
-        $list = self::generateList($name, $owner);
-        $this->generateUserIdentificationCodesForList($list, $csvData, $codeLength);
+        $list = self::generateList(name: $name, owner: $owner);
+        $this->generateUserIdentificationCodesForList(list: $list, csvData: $csvData, codeLength: $codeLength);
 
         return $list;
     }
@@ -53,17 +53,17 @@ class CreateUserIdentificationCodeListMutation implements MutationInterface
         array $csvData,
         ?int $codeLength
     ): void {
-        $this->addCodesToCsvData($csvData, $codeLength);
+        $this->addCodesToCsvData(csvData: $csvData, codeLength: $codeLength);
         foreach ($csvData as $csvDatum) {
-            $userIdentificationCode = self::generateUserIdentificationCodeFromDatum($csvDatum);
-            $userIdentificationCode->setList($list);
+            $userIdentificationCode = self::generateUserIdentificationCodeFromDatum(csvDatum: $csvDatum);
+            $userIdentificationCode->setList(list: $list);
             $list->getCodes()->add($userIdentificationCode);
         }
     }
 
     private function addCodesToCsvData(array &$csvData, ?int $codeLength): void
     {
-        $newCodes = $this->generatePlainCodes(\count($csvData), $codeLength);
+        $newCodes = $this->generatePlainCodes(nb: \count(value: $csvData), codeLength: $codeLength);
         foreach ($csvData as $i => $csvDatum) {
             $csvData[$i]['code'] = $newCodes[$i];
         }
@@ -72,17 +72,17 @@ class CreateUserIdentificationCodeListMutation implements MutationInterface
     private function generatePlainCodes(int $nb, ?int $codeLength): array
     {
         return IdentificationCodeGenerator::generateArrayOfCodes(
-            $nb,
-            $codeLength,
-            $this->codeRepository->getPlainCodes()
+            count: $nb,
+            maxLength: $codeLength,
+            alreadyExistingCodes: $this->codeRepository->getPlainCodes()
         );
     }
 
     private static function generateList(string $name, User $owner): UserIdentificationCodeList
     {
         $list = new UserIdentificationCodeList();
-        $list->setName($name);
-        $list->setOwner($owner);
+        $list->setName(name: $name);
+        $list->setOwner(owner: $owner);
 
         return $list;
     }
@@ -91,8 +91,8 @@ class CreateUserIdentificationCodeListMutation implements MutationInterface
         array $csvDatum
     ): UserIdentificationCode {
         $userIdentificationCode = new UserIdentificationCode();
-        $userIdentificationCode->setIdentificationCode($csvDatum['code']);
-        $userIdentificationCode->hydrate($csvDatum);
+        $userIdentificationCode->setIdentificationCode(identificationCode: $csvDatum['code']);
+        $userIdentificationCode->hydrate(data: $csvDatum);
 
         return $userIdentificationCode;
     }

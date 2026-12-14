@@ -29,16 +29,16 @@ class DeleteConsultationMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $id = $input->offsetGet('id');
-        $consultation = $this->getConsultation($id, $viewer);
+        $id = $input->offsetGet(offset: 'id');
+        $consultation = $this->getConsultation(id: $id, viewer: $viewer);
 
         /** * @var ConsultationStep $step  */
         $step = $consultation->getStep();
 
         if ($step) {
-            $step->removeConsultation($consultation);
+            $step->removeConsultation(consultation: $consultation);
         }
 
         $this->em->remove($consultation);
@@ -51,11 +51,11 @@ class DeleteConsultationMutation implements MutationInterface
         }
 
         $this->actionLogger->logGraphQLMutation(
-            $viewer,
-            LogActionType::DELETE,
-            $actionDescription,
-            Consultation::class,
-            $consultation->getId()
+            user: $viewer,
+            actionType: LogActionType::DELETE,
+            description: $actionDescription,
+            entityType: Consultation::class,
+            entityId: $consultation->getId()
         );
 
         return ['deletedConsultationId' => $id];
@@ -63,7 +63,7 @@ class DeleteConsultationMutation implements MutationInterface
 
     public function isGranted(string $id, User $viewer): bool
     {
-        $consultation = $this->getConsultation($id, $viewer);
+        $consultation = $this->getConsultation(id: $id, viewer: $viewer);
 
         return $this->authorizationChecker->isGranted(
             ConsultationVoter::DELETE,
@@ -73,10 +73,10 @@ class DeleteConsultationMutation implements MutationInterface
 
     private function getConsultation(string $id, User $viewer): Consultation
     {
-        $consultation = $this->globalIdResolver->resolve($id, $viewer);
+        $consultation = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
 
         if (false === $consultation instanceof Consultation) {
-            throw new UserError("No consultation found for the id : {$id}");
+            throw new UserError(message: "No consultation found for the id : {$id}");
         }
 
         return $consultation;

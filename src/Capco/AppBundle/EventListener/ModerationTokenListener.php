@@ -19,11 +19,11 @@ class ModerationTokenListener
         $uow = $args->getEntityManager()->getUnitOfWork();
 
         foreach ($uow->getScheduledEntityInsertions() as $entityInsertion) {
-            $classMetaData = $om->getClassMetadata($entityInsertion::class);
+            $classMetaData = $om->getClassMetadata(className: $entityInsertion::class);
 
             // if entity has Moderabble Trait & has not already a moderation_token (specific case in fixtures)
             if (
-                $this->hasTrait($classMetaData->getReflectionClass())
+                $this->hasTrait(reflectionClass: $classMetaData->getReflectionClass())
                 && !$entityInsertion->getModerationToken()
             ) {
                 $token = $this->tokenGenerator->generateToken();
@@ -34,7 +34,7 @@ class ModerationTokenListener
 
     private function hasTrait(\ReflectionClass $reflectionClass): bool
     {
-        if (\in_array(self::REFERENCE_TRAIT, $reflectionClass->getTraitNames(), true)) {
+        if (\in_array(needle: self::REFERENCE_TRAIT, haystack: $reflectionClass->getTraitNames(), strict: true)) {
             return true;
         }
 

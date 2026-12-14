@@ -21,26 +21,26 @@ class ConsultationStepVotesResolver implements QueryInterface
     public function __invoke(ConsultationStep $consultationStep, Args $args): ConnectionInterface
     {
         if (empty($args->getArrayCopy())) {
-            $args = new Argument([
+            $args = new Argument(rawArguments: [
                 'first' => 0,
             ]);
         }
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $consultationStep
         ) {
             try {
                 return $this->voteSearch->searchConsultationStepVotes(
-                    $consultationStep,
-                    $limit,
-                    $cursor
+                    consultationStep: $consultationStep,
+                    limit: $limit,
+                    cursor: $cursor
                 );
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException($exception->getMessage());
+                throw new \RuntimeException(message: $exception->getMessage());
             }
         });
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 }

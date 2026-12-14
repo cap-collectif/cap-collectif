@@ -35,7 +35,7 @@ class OpinionAdmin extends CapcoAdmin
         private readonly TokenStorageInterface $tokenStorage,
         private readonly OpinionTypeRepository $opinionTypeRepository
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     public function getPersistentParameters(): array
@@ -45,7 +45,7 @@ class OpinionAdmin extends CapcoAdmin
                 ? $this->getSubject()
                     ->getOpinionType()
                     ->getId()
-                : $this->getRequest()->get('opinion_type_id');
+                : $this->getRequest()->get(key: 'opinion_type_id');
 
         return ['opinion_type' => $opinionTypeId];
     }
@@ -95,9 +95,9 @@ class OpinionAdmin extends CapcoAdmin
         /** @var Opinion $opinion */
         $opinion = parent::getNewInstance();
 
-        if ($opinionTypeId = $this->getRequest()->get('opinion_type')) {
-            $opinionType = $this->opinionTypeRepository->find($opinionTypeId);
-            $opinion->setConsultation($opinionType ? $opinionType->getConsultation() : null);
+        if ($opinionTypeId = $this->getRequest()->get(key: 'opinion_type')) {
+            $opinionType = $this->opinionTypeRepository->find(id: $opinionTypeId);
+            $opinion->setConsultation(consultation: $opinionType ? $opinionType->getConsultation() : null);
         }
 
         return $opinion;
@@ -106,64 +106,64 @@ class OpinionAdmin extends CapcoAdmin
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('id', null, ['label' => 'admin.fields.opinion.id'])
-            ->add('title', null, ['label' => 'global.title'])
-            ->add('author', ModelAutocompleteFilter::class, [
+            ->add(name: 'id', type: null, filterOptions: ['label' => 'admin.fields.opinion.id'])
+            ->add(name: 'title', type: null, filterOptions: ['label' => 'global.title'])
+            ->add(name: 'author', type: ModelAutocompleteFilter::class, filterOptions: [
                 'field_options' => [
                     'label' => 'global.author',
                     'property' => 'email,username',
                     'to_string_callback' => fn ($entity) => $entity->getEmail() . ' - ' . $entity->getUsername(),
                 ],
             ])
-            ->add('consultation.step.projectAbstractStep.project', null, [
+            ->add(name: 'consultation.step.projectAbstractStep.project', type: null, filterOptions: [
                 'label' => 'global.participative.project.label',
             ])
-            ->add('consultation', null, ['label' => 'global.consultation'])
-            ->add('OpinionType', null, ['label' => 'global.category'])
-            ->add('published', null, ['label' => 'global.published'])
-            ->add('pinned', null, ['label' => 'admin.fields.comment.pinned'])
-            ->add('trashedStatus', null, ['label' => 'global.is_trashed'])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
+            ->add(name: 'consultation', type: null, filterOptions: ['label' => 'global.consultation'])
+            ->add(name: 'OpinionType', type: null, filterOptions: ['label' => 'global.category'])
+            ->add(name: 'published', type: null, filterOptions: ['label' => 'global.published'])
+            ->add(name: 'pinned', type: null, filterOptions: ['label' => 'admin.fields.comment.pinned'])
+            ->add(name: 'trashedStatus', type: null, filterOptions: ['label' => 'global.is_trashed'])
+            ->add(name: 'updatedAt', type: null, filterOptions: ['label' => 'global.maj'])
         ;
     }
 
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->add('id', null, ['label' => 'admin.fields.opinion.id'])
-            ->addIdentifier('title', null, [
+            ->add(name: 'id', type: null, fieldDescriptionOptions: ['label' => 'admin.fields.opinion.id'])
+            ->addIdentifier(name: 'title', type: null, fieldDescriptionOptions: [
                 'label' => 'global.title',
                 'template' => '@CapcoAdmin/common/title_list_field.html.twig',
             ])
-            ->add('author', ModelType::class, [
+            ->add(name: 'author', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'global.author',
                 'template' => '@CapcoAdmin/common/author_list_field.html.twig',
             ])
-            ->add('project', ModelType::class, [
+            ->add(name: 'project', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'global.participative.project.label',
                 'template' => '@CapcoAdmin/Proposal/project_list_field.html.twig',
             ])
-            ->add('OpinionType', null, ['label' => 'global.category'])
-            ->add('consultation', ModelType::class, [
+            ->add(name: 'OpinionType', type: null, fieldDescriptionOptions: ['label' => 'global.category'])
+            ->add(name: 'consultation', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'global.consultation',
             ])
-            ->add('dummy', IntegerType::class, [
+            ->add(name: 'dummy', type: IntegerType::class, fieldDescriptionOptions: [
                 'label' => 'global.vote',
                 'mapped' => false,
                 'template' => '@CapcoAdmin/Opinion/vote_count_list_field.html.twig',
             ])
-            ->add('position', null, ['label' => 'global.position'])
-            ->add('published', null, [
+            ->add(name: 'position', type: null, fieldDescriptionOptions: ['label' => 'global.position'])
+            ->add(name: 'published', type: null, fieldDescriptionOptions: [
                 'editable' => false,
                 'label' => 'global.published',
             ])
-            ->add('pinned', null, ['editable' => true, 'label' => 'global.pinned.label'])
-            ->add('trashedStatus', null, [
+            ->add(name: 'pinned', type: null, fieldDescriptionOptions: ['editable' => true, 'label' => 'global.pinned.label'])
+            ->add(name: 'trashedStatus', type: null, fieldDescriptionOptions: [
                 'label' => 'global.is_trashed',
                 'template' => '@CapcoAdmin/Trashable/trashable_status.html.twig',
             ])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
-            ->add('_action', 'actions', [
+            ->add(name: 'updatedAt', type: null, fieldDescriptionOptions: ['label' => 'global.maj'])
+            ->add(name: '_action', type: 'actions', fieldDescriptionOptions: [
                 'label' => 'link_actions',
                 'actions' => ['edit' => [], 'delete' => []],
             ])
@@ -180,13 +180,13 @@ class OpinionAdmin extends CapcoAdmin
         $disabled = $this->hasSubject() && null !== $this->getSubject()->getId();
         $classname = $subjectHasAppendices ? '' : 'hidden';
         $form
-            ->with('admin.fields.opinion.group_content', ['class' => 'col-md-12'])
+            ->with(name: 'admin.fields.opinion.group_content', options: ['class' => 'col-md-12'])
             ->end()
-            ->with('admin.fields.opinion.group_appendices', ['class' => 'col-md-12 ' . $classname])
+            ->with(name: 'admin.fields.opinion.group_appendices', options: ['class' => 'col-md-12 ' . $classname])
             ->end()
-            ->with('admin.fields.opinion.group_publication', ['class' => 'col-md-12'])
+            ->with(name: 'admin.fields.opinion.group_publication', options: ['class' => 'col-md-12'])
             ->end()
-            ->with('admin.fields.opinion.group_answer', ['class' => 'col-md-12'])
+            ->with(name: 'admin.fields.opinion.group_answer', options: ['class' => 'col-md-12'])
             ->end()
             ->end()
         ;
@@ -195,29 +195,29 @@ class OpinionAdmin extends CapcoAdmin
         // Publication
         // Answer
         $form
-            ->with('admin.fields.opinion.group_content')
-            ->add('title', null, ['label' => 'global.title'])
-            ->add('author', ModelAutocompleteType::class, [
+            ->with(name: 'admin.fields.opinion.group_content')
+            ->add(name: 'title', type: null, options: ['label' => 'global.title'])
+            ->add(name: 'author', type: ModelAutocompleteType::class, options: [
                 'label' => 'global.author',
                 'property' => 'username,email',
                 'to_string_callback' => fn (User $entity) => $entity->getEmail() . ' - ' . $entity->getUsername(),
             ])
-            ->add('position', null, [
+            ->add(name: 'position', type: null, options: [
                 'label' => 'global.position',
                 'required' => false,
             ])
-            ->add('body', CKEditorType::class, [
+            ->add(name: 'body', type: CKEditorType::class, options: [
                 'label' => 'global.contenu',
                 'config_name' => 'admin_editor',
             ])
-            ->add('consultation', null, [
+            ->add(name: 'consultation', type: null, options: [
                 'disabled' => $disabled,
                 'label' => 'global.consultation',
                 'required' => true,
             ])
             ->end()
-            ->with('admin.fields.opinion.group_appendices')
-            ->add('appendices', CollectionType::class, [
+            ->with(name: 'admin.fields.opinion.group_appendices')
+            ->add(name: 'appendices', type: CollectionType::class, options: [
                 'label' => 'global.context.elements',
                 'by_reference' => false,
                 'required' => false,
@@ -226,23 +226,23 @@ class OpinionAdmin extends CapcoAdmin
                 'attr' => ['class' => $classname],
             ])
             ->end()
-            ->with('admin.fields.opinion.group_publication')
-            ->add('published', null, [
+            ->with(name: 'admin.fields.opinion.group_publication')
+            ->add(name: 'published', type: null, options: [
                 'label' => 'global.published',
                 'disabled' => true,
                 'attr' => ['readonly' => true],
             ])
-            ->add('pinned', null, [
+            ->add(name: 'pinned', type: null, options: [
                 'label' => 'admin.fields.comment.pinned',
                 'required' => false,
             ])
-            ->add('trashedStatus', TrashedStatusType::class, [
+            ->add(name: 'trashedStatus', type: TrashedStatusType::class, options: [
                 'label' => 'global.is_trashed',
             ])
-            ->add('trashedReason', null, ['label' => 'global.trashed_reason'])
+            ->add(name: 'trashedReason', type: null, options: ['label' => 'global.trashed_reason'])
             ->end()
-            ->with('admin.fields.opinion.group_answer')
-            ->add('answer', ModelListType::class, [
+            ->with(name: 'admin.fields.opinion.group_answer')
+            ->add(name: 'answer', type: ModelListType::class, options: [
                 'btn_list' => false,
                 'label' => 'official.answer',
                 'required' => false,
@@ -253,6 +253,6 @@ class OpinionAdmin extends CapcoAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['list', 'create', 'edit', 'delete', 'export']);
+        $collection->clearExcept(routeList: ['list', 'create', 'edit', 'delete', 'export']);
     }
 }

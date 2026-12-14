@@ -19,29 +19,29 @@ class ParticipantType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('firstname', null, ['trim' => false])
-            ->add('lastname', null, ['trim' => false])
-            ->add('usageFirstname', null, ['trim' => false])
-            ->add('usageLastname', null, ['trim' => false])
-            ->add('username')
-            ->add('email')
-            ->add('dateOfBirth', DateTimeType::class, [
+            ->add(child: 'firstname', type: null, options: ['trim' => false])
+            ->add(child: 'lastname', type: null, options: ['trim' => false])
+            ->add(child: 'usageFirstname', type: null, options: ['trim' => false])
+            ->add(child: 'usageLastname', type: null, options: ['trim' => false])
+            ->add(child: 'username')
+            ->add(child: 'email')
+            ->add(child: 'dateOfBirth', type: DateTimeType::class, options: [
                 'widget' => 'single_text',
             ])
-            ->add('postalAddress')
-            ->add('phone', TelType::class, [
+            ->add(child: 'postalAddress')
+            ->add(child: 'phone', type: TelType::class, options: [
                 'constraints' => [new CheckPhoneNumber()],
             ])
-            ->add('token')
-            ->add('zipCode')
-            ->add('consentInternalCommunication')
-            ->add('consentPrivacyPolicy')
-            ->add('userIdentificationCode', EntityType::class, [
+            ->add(child: 'token')
+            ->add(child: 'zipCode')
+            ->add(child: 'consentInternalCommunication')
+            ->add(child: 'consentPrivacyPolicy')
+            ->add(child: 'userIdentificationCode', type: EntityType::class, options: [
                 'class' => UserIdentificationCode::class,
                 'invalid_message' => CheckIdentificationCode::BAD_CODE,
                 'constraints' => [new CheckIdentificationCode()],
             ])
-            ->add('media', EntityType::class, [
+            ->add(child: 'media', type: EntityType::class, options: [
                 'class' => Media::class,
             ])
         ;
@@ -49,7 +49,7 @@ class ParticipantType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Participant::class,
             'csrf_protection' => false,
             'translation_domain' => 'CapcoAppBundle',

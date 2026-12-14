@@ -22,17 +22,17 @@ class AnalyticsTrafficSources
 
         foreach ($multiSet->getResultSets() as $type => $set) {
             if (PlatformAnalyticsTrafficSourceType::SEARCH_ENGINE === $type) {
-                $count = $set->getAggregation('search_engine_entries')['value'];
+                $count = $set->getAggregation(name: 'search_engine_entries')['value'];
                 $totalCount += $count;
-                $sources[] = AnalyticsTrafficSource::create($count, $type);
+                $sources[] = AnalyticsTrafficSource::create(totalCount: $count, type: $type);
             } else {
                 $count = $set->getTotalHits();
-                $sources[] = AnalyticsTrafficSource::create($count, $type);
+                $sources[] = AnalyticsTrafficSource::create(totalCount: $count, type: $type);
                 $totalCount += $count;
             }
         }
 
-        return new self($totalCount, $sources);
+        return new self(totalCount: $totalCount, sources: $sources);
     }
 
     public function getSources(): iterable

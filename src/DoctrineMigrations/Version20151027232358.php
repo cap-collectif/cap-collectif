@@ -12,11 +12,11 @@ class Version20151027232358 extends AbstractMigration
 {
     public function up(Schema $schema): void
     {
-        $this->connection->update('section', ['type' => 'projects'], ['type' => 'consultations']);
+        $this->connection->update(table: 'section', data: ['type' => 'projects'], criteria: ['type' => 'consultations']);
     }
 
     public function down(Schema $schema): void
     {
-        $this->connection->update('section', ['type' => 'consultations'], ['type' => 'projects']);
+        $this->connection->update(table: 'section', data: ['type' => 'consultations'], criteria: ['type' => 'projects']);
     }
 }

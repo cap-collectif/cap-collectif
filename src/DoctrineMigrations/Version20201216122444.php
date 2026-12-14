@@ -18,7 +18,7 @@ final class Version20201216122444 extends AbstractMigration implements Container
     public function setContainer(?ContainerInterface $container = null)
     {
         $this->container = $container;
-        $this->manager = $this->container->get(Manager::class);
+        $this->manager = $this->container->get(id: Manager::class);
     }
 
     public function up(Schema $schema): void {}
@@ -27,7 +27,7 @@ final class Version20201216122444 extends AbstractMigration implements Container
 
     public function postUp(Schema $schema): void
     {
-        $this->manager->getToggleManager()->remove('user_invitations');
+        $this->manager->getToggleManager()->remove(name: 'user_invitations');
     }
 
     public function postDown(Schema $schema): void {}

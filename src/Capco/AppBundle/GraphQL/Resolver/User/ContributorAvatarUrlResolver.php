@@ -24,6 +24,6 @@ class ContributorAvatarUrlResolver implements QueryInterface
             return null;
         }
 
-        return $this->urlResolver->__invoke($media);
+        return $this->urlResolver->__invoke(media: $media);
     }
 }

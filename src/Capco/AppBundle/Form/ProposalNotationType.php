@@ -13,10 +13,10 @@ class ProposalNotationType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('estimation', MoneyType::class, [
+            ->add(child: 'estimation', type: MoneyType::class, options: [
                 'currency' => 'EUR',
             ])
-            ->add('likers', null, [
+            ->add(child: 'likers', type: null, options: [
                 'by_reference' => false,
             ])
         ;
@@ -24,7 +24,7 @@ class ProposalNotationType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Proposal::class,
             'csrf_protection' => false,
             'validation_groups' => ['Notation'],

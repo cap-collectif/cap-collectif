@@ -13,7 +13,7 @@ class RelayNodeType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $formEvent) use (
+        $builder->addEventListener(eventName: FormEvents::PRE_SUBMIT, listener: function (FormEvent $formEvent) use (
             $options
         ) {
             $data = $formEvent->getData();
@@ -21,17 +21,23 @@ class RelayNodeType extends AbstractType
 
             if ($data) {
                 if (true === $options['multiple']) {
-                    $decodedData = array_map(function ($id) {
-                        $id = GlobalIdResolver::getDecodedId($id);
+                    $transform = function ($id) {
+                        $id = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $id);
 
-                        return \is_array($id) ? $id['id'] : $id;
-                    }, $data);
+                        return \is_array(value: $id) ? $id['id'] : $id;
+                    };
+
+                    $decodedData = [];
+
+                    foreach ($data as $key => $id2) {
+                        $decodedData[$key] = $transform(id: $id2);
+                    }
                 } else {
-                    $id = GlobalIdResolver::getDecodedId($data);
-                    $decodedData = \is_array($id) ? $id['id'] : $id;
+                    $id = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $data);
+                    $decodedData = \is_array(value: $id) ? $id['id'] : $id;
                 }
             }
-            $formEvent->setData($decodedData);
+            $formEvent->setData(data: $decodedData);
         });
     }
 

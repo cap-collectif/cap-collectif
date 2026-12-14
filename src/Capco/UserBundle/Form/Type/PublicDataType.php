@@ -23,29 +23,29 @@ class PublicDataType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('twitterUrl', UrlType::class)
-            ->add('instagramUrl', UrlType::class)
-            ->add('facebookUrl', UrlType::class)
-            ->add('linkedInUrl', UrlType::class)
-            ->add('username', PurifiedTextType::class, [
+            ->add(child: 'twitterUrl', type: UrlType::class)
+            ->add(child: 'instagramUrl', type: UrlType::class)
+            ->add(child: 'facebookUrl', type: UrlType::class)
+            ->add(child: 'linkedInUrl', type: UrlType::class)
+            ->add(child: 'username', type: PurifiedTextType::class, options: [
                 'strip_tags' => true,
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('neighborhood')
-            ->add('media')
-            ->add('profilePageIndexed', CheckboxType::class, [
+            ->add(child: 'neighborhood')
+            ->add(child: 'media')
+            ->add(child: 'profilePageIndexed', type: CheckboxType::class, options: [
                 'label_attr' => ['style' => 'font-weight: normal; color: #000000'],
             ])
-            ->add('websiteUrl', UrlType::class)
-            ->add('biography', TextareaType::class, [
+            ->add(child: 'websiteUrl', type: UrlType::class)
+            ->add(child: 'biography', type: TextareaType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
         ;
-        if ($this->toggleManager->isActive('user_type')) {
-            $builder->add('userType', RelayNodeType::class, [
+        if ($this->toggleManager->isActive(name: 'user_type')) {
+            $builder->add(child: 'userType', type: RelayNodeType::class, options: [
                 'required' => false,
                 'class' => UserType::class,
                 'empty_data' => null,
@@ -55,7 +55,7 @@ class PublicDataType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => User::class,
             'csrf_protection' => false,
         ]);

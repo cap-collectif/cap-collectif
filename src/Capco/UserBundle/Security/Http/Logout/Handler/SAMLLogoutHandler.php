@@ -16,14 +16,14 @@ class SAMLLogoutHandler implements LogoutHandlerInterface
     public function handle(
         RedirectResponseWithRequestInterface $responseWithRequest
     ): RedirectResponseWithRequestInterface {
-        if ($this->samlClient && $this->toggleManager->isActive('login_saml')) {
+        if ($this->samlClient && $this->toggleManager->isActive(name: 'login_saml')) {
             $responseWithRequest
                 ->getRequest()
                 ->getSession()
                 ->invalidate()
             ;
 
-            $this->samlClient->logout($responseWithRequest->getResponse()->getTargetUrl());
+            $this->samlClient->logout(params: $responseWithRequest->getResponse()->getTargetUrl());
 
             Session::getSessionFromRequest()->cleanup();
         }

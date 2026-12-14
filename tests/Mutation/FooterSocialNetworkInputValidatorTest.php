@@ -40,16 +40,16 @@ class FooterSocialNetworkInputValidatorTest extends TestCase
      */
     public function testAcceptsValuesAtDatabaseColumnLimits(array $input): void
     {
-        self::assertNull(FooterSocialNetworkInputValidator::getErrorCode(new Argument($input)));
+        self::assertNull(FooterSocialNetworkInputValidator::getErrorCode(input: new Argument(rawArguments: $input)));
     }
 
     /** @return iterable<string, array{0: array{title: string, link: string, style: string}}> */
     public static function provideValidInputs(): iterable
     {
         yield 'maximum lengths' => [[
-            'title' => str_repeat('a', 255),
-            'link' => str_repeat('b', 255),
-            'style' => str_repeat('c', 20),
+            'title' => str_repeat(string: 'a', times: 255),
+            'link' => str_repeat(string: 'b', times: 255),
+            'style' => str_repeat(string: 'c', times: 20),
         ]];
     }
 
@@ -65,14 +65,14 @@ class FooterSocialNetworkInputValidatorTest extends TestCase
      */
     public function testCreateDoesNotPersistValuesExceedingDatabaseColumnLimits(array $input): void
     {
-        $mutation = new CreateFooterSocialNetworkMutation($this->footerSocialNetworkRepository, $this->entityManager);
+        $mutation = new CreateFooterSocialNetworkMutation(footerSocialNetworkRepository: $this->footerSocialNetworkRepository, entityManager: $this->entityManager);
 
         $this->entityManager->expects(self::never())->method('persist');
         $this->entityManager->expects(self::never())->method('flush');
 
         self::assertSame(
             ['footerSocialNetwork' => null, 'errorCode' => FooterSocialNetworkErrorCode::VALUE_TOO_LONG],
-            $mutation(new Argument(['input' => $input]))
+            $mutation(input: new Argument(rawArguments: ['input' => $input]))
         );
     }
 
@@ -88,14 +88,14 @@ class FooterSocialNetworkInputValidatorTest extends TestCase
      */
     public function testUpdateDoesNotPersistValuesExceedingDatabaseColumnLimits(array $input): void
     {
-        $mutation = new UpdateFooterSocialNetworkMutation($this->footerSocialNetworkRepository, $this->entityManager);
+        $mutation = new UpdateFooterSocialNetworkMutation(footerSocialNetworkRepository: $this->footerSocialNetworkRepository, entityManager: $this->entityManager);
 
         $this->footerSocialNetworkRepository->expects(self::never())->method('find');
         $this->entityManager->expects(self::never())->method('flush');
 
         self::assertSame(
             ['footerSocialNetwork' => null, 'errorCode' => FooterSocialNetworkErrorCode::VALUE_TOO_LONG],
-            $mutation(new Argument(['input' => ['id' => 'footer-social-network-id'] + $input]))
+            $mutation(input: new Argument(rawArguments: ['input' => ['id' => 'footer-social-network-id'] + $input]))
         );
     }
 
@@ -103,21 +103,21 @@ class FooterSocialNetworkInputValidatorTest extends TestCase
     public static function provideInvalidInputs(): iterable
     {
         yield 'title' => [[
-            'title' => str_repeat('a', 256),
+            'title' => str_repeat(string: 'a', times: 256),
             'link' => 'https://example.test',
             'style' => 'facebook',
         ]];
 
         yield 'link' => [[
             'title' => 'Facebook',
-            'link' => str_repeat('a', 256),
+            'link' => str_repeat(string: 'a', times: 256),
             'style' => 'facebook',
         ]];
 
         yield 'style' => [[
             'title' => 'Facebook',
             'link' => 'https://example.test',
-            'style' => str_repeat('a', 21),
+            'style' => str_repeat(string: 'a', times: 21),
         ]];
     }
 }

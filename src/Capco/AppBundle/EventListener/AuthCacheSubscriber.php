@@ -31,9 +31,9 @@ class AuthCacheSubscriber implements EventSubscriberInterface
             && 'anon.' !== $token->getUser();
 
         if ($isAuthenticated) {
-            $event->getResponse()->headers->set('X-User-Logged-In', '1');
+            $event->getResponse()->headers->set(key: 'X-User-Logged-In', values: '1');
         } else {
-            $event->getResponse()->headers->set('X-User-Logged-In', '0');
+            $event->getResponse()->headers->set(key: 'X-User-Logged-In', values: '0');
         }
     }
 }

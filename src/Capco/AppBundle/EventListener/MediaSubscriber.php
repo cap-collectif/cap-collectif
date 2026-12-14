@@ -41,8 +41,8 @@ class MediaSubscriber implements EventSubscriberInterface
 
         [$oldValue, $newValue] = $mediaChanges;
 
-        if ($oldValue instanceof Media && '1' !== $oldValue->getMetadataValue('historical_public_original') && null === $newValue && !$this->mediaAccess->isPrivate($oldValue)) {
-            $this->mediaManager->removeWithFileIfFileExists($oldValue);
+        if ($oldValue instanceof Media && '1' !== $oldValue->getMetadataValue(name: 'historical_public_original') && null === $newValue && !$this->mediaAccess->isPrivate(media: $oldValue)) {
+            $this->mediaManager->removeWithFileIfFileExists(media: $oldValue);
         }
     }
 }

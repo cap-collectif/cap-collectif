@@ -161,8 +161,8 @@ class GlobalIdResolver
     {
         $skipVerification
             = $context
-            && $context->offsetExists('disable_acl')
-            && true === $context->offsetGet('disable_acl');
+            && $context->offsetExists(key: 'disable_acl')
+            && true === $context->offsetGet(key: 'disable_acl');
 
         if (empty($uuidOrGlobalId)) {
             return null;
@@ -179,25 +179,25 @@ class GlobalIdResolver
 
         if ($user && $user->isProjectAdmin()) {
             // If user is an admin, we allow to retrieve softdeleted nodes
-            if ($this->entityManager->getFilters()->isEnabled('softdeleted')) {
-                $this->entityManager->getFilters()->disable('softdeleted');
+            if ($this->entityManager->getFilters()->isEnabled(name: 'softdeleted')) {
+                $this->entityManager->getFilters()->disable(name: 'softdeleted');
             }
         }
 
         $filters = $this->entityManager->getFilters();
-        $wasEnabled = $filters->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME);
+        $wasEnabled = $filters->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME);
         if ($wasEnabled) {
-            $filters->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+            $filters->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
 
         try {
-            $decodeGlobalId = self::getDecodedId($uuidOrGlobalId);
-            $node = $this->getNode($decodeGlobalId, $uuidOrGlobalId);
+            $decodeGlobalId = self::getDecodedId(uuidOrGlobalId: $uuidOrGlobalId);
+            $node = $this->getNode(decodeGlobalId: $decodeGlobalId, uuidGlobalId: $uuidOrGlobalId);
 
-            return $this->viewerCanSee($node, $user, $skipVerification, $participant, $context) ? $node : null;
+            return $this->viewerCanSee(node: $node, user: $user, skipVerification: $skipVerification, participant: $participant, context: $context) ? $node : null;
         } finally {
             if ($wasEnabled) {
-                $filters->enable(ContributionCompletionStatusFilter::FILTER_NAME);
+                $filters->enable(name: ContributionCompletionStatusFilter::FILTER_NAME);
             }
         }
     }
@@ -210,8 +210,8 @@ class GlobalIdResolver
     ) {
         $skipVerification
             = $context
-            && $context->offsetExists('disable_acl')
-            && true === $context->offsetGet('disable_acl');
+            && $context->offsetExists(key: 'disable_acl')
+            && true === $context->offsetGet(key: 'disable_acl');
 
         $user = null;
         if (empty($uuidOrGlobalIds)) {
@@ -296,7 +296,7 @@ class GlobalIdResolver
 
             if (!$node) {
                 $error = 'Could not resolve node with uuids ' . var_export(value: $uuids, return: true);
-                $this->logger->warning($error);
+                $this->logger->warning(message: $error);
 
                 return null;
             }
@@ -324,7 +324,7 @@ class GlobalIdResolver
     public static function getDecodedId(string $uuidOrGlobalId, bool $returnId = false)
     {
         // We try to decode the global id
-        $decodeGlobalId = GlobalId::fromGlobalId($uuidOrGlobalId);
+        $decodeGlobalId = GlobalId::fromGlobalId(globalId: $uuidOrGlobalId);
         if (
             isset($decodeGlobalId['type'], $decodeGlobalId['id'])
             && null !== $decodeGlobalId['id']
@@ -346,7 +346,7 @@ class GlobalIdResolver
      */
     public function assertGlobalIdMatchesClass(array $decodedId, string $expectedClass): void
     {
-        $this->resolveGlobalIdForClass($decodedId, $expectedClass);
+        $this->resolveGlobalIdForClass(decodedId: $decodedId, expectedClass: $expectedClass);
     }
 
     /**
@@ -361,21 +361,21 @@ class GlobalIdResolver
     public function resolveGlobalIdForClass(array $decodedId, string $expectedClass): ?object
     {
         $compatible = false;
-        foreach ($this->getRepositoriesForType($decodedId['type']) as $repository) {
+        foreach ($this->getRepositoriesForType(type: $decodedId['type']) as $repository) {
             $nodeClass = $repository->getClassName();
-            if (is_a($nodeClass, $expectedClass, true) || is_a($expectedClass, $nodeClass, true)) {
+            if (is_a(object_or_class: $nodeClass, class: $expectedClass, allow_string: true) || is_a(object_or_class: $expectedClass, class: $nodeClass, allow_string: true)) {
                 $compatible = true;
 
                 break;
             }
         }
         if (!$compatible) {
-            throw new \InvalidArgumentException(sprintf('Global ID type "%s" does not match expected class "%s".', $decodedId['type'], $expectedClass));
+            throw new \InvalidArgumentException(message: sprintf('Global ID type "%s" does not match expected class "%s".', $decodedId['type'], $expectedClass));
         }
 
-        $entity = $this->entityManager->getRepository($expectedClass)->find($decodedId['id']);
-        if (null !== $entity && $this->getGraphQLId($decodedId) !== $entity) {
-            throw new \InvalidArgumentException(sprintf('Global ID type "%s" does not match the requested "%s" object with ID "%s".', $decodedId['type'], $expectedClass, $decodedId['id']));
+        $entity = $this->entityManager->getRepository($expectedClass)->find(id: $decodedId['id']);
+        if (null !== $entity && $this->getGraphQLId(decodeGlobalId: $decodedId) !== $entity) {
+            throw new \InvalidArgumentException(message: sprintf('Global ID type "%s" does not match the requested "%s" object with ID "%s".', $decodedId['type'], $expectedClass, $decodedId['id']));
         }
 
         return $entity;
@@ -394,13 +394,13 @@ class GlobalIdResolver
         ];
 
         foreach ($moderableRepositories as $repository) {
-            $node = $this->container->get($repository)->findOneByModerationToken($token);
+            $node = $this->container->get(id: $repository)->findOneByModerationToken($token);
             if ($node) {
                 return $node;
             }
         }
 
-        $this->logger->warning(__METHOD__ . ' : Unknown moderation_token: ' . $token);
+        $this->logger->warning(message: __METHOD__ . ' : Unknown moderation_token: ' . $token);
 
         throw new NotFoundHttpException();
     }
@@ -411,10 +411,10 @@ class GlobalIdResolver
             return true;
         }
         if ($node instanceof Reply) {
-            return $this->resultsAccess->canViewReply($node, $user, $context, $participant);
+            return $this->resultsAccess->canViewReply(reply: $node, viewer: $user, context: $context, participant: $participant);
         }
         if ($node instanceof AbstractResponse) {
-            return $this->resultsAccess->canViewResponse($node, $user, $context);
+            return $this->resultsAccess->canViewResponse(response: $node, viewer: $user, context: $context);
         }
 
         $projectContributionClass = [
@@ -431,19 +431,20 @@ class GlobalIdResolver
 
         foreach ($projectContributionClass as $object) {
             if ($node instanceof Proposal) {
-                return $node->viewerCanSee($user) || $this->participantCanSeeProposal($node, $user);
+                return $node->viewerCanSee(viewer: $user) || $this->participantCanSeeProposal(proposal: $node, user: $user);
             }
             if ($node instanceof $object) {
+                // @phpstan-ignore capcoStyle.namedArguments (Post and Event do not declare a user parameter.)
                 return $node->canDisplay($user);
             }
         }
 
         if ($node instanceof ViewerPermissionInterface) {
-            return $node->viewerCanSee($user);
+            return $node->viewerCanSee(user: $user);
         }
 
         if ($node instanceof EmailingCampaign) {
-            return EmailingCampaignVoter::viewerCanView($node, $user);
+            return EmailingCampaignVoter::viewerCanView(emailingCampaign: $node, viewer: $user);
         }
 
         return true;
@@ -458,7 +459,7 @@ class GlobalIdResolver
         $participantToken = $this->requestStack
             ->getCurrentRequest()
             ?->cookies
-            ->get(ParticipationCookieManager::PARTICIPANT_COOKIE)
+            ->get(key: ParticipationCookieManager::PARTICIPANT_COOKIE)
         ;
 
         if (!$participantToken) {
@@ -466,7 +467,7 @@ class GlobalIdResolver
         }
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($participantToken);
+            $participant = $this->participantHelper->getParticipantByToken(token: $participantToken);
         } catch (ParticipantNotFoundException) {
             return false;
         }
@@ -480,15 +481,15 @@ class GlobalIdResolver
     private function getNode(array|string $decodeGlobalId, string $uuidGlobalId)
     {
         if (
-            \is_array($decodeGlobalId)
+            \is_array(value: $decodeGlobalId)
             && isset($decodeGlobalId['type'], $decodeGlobalId['id'])
-            && \in_array($decodeGlobalId['type'], self::AVAILABLE_TYPES, true)
+            && \in_array(needle: $decodeGlobalId['type'], haystack: self::AVAILABLE_TYPES, strict: true)
         ) {
-            $node = $this->getGraphQLId($decodeGlobalId);
+            $node = $this->getGraphQLId(decodeGlobalId: $decodeGlobalId);
 
             if (!$node) {
                 $error = 'Could not resolve node with globalId ' . $decodeGlobalId['id'];
-                $this->logger->warning($error);
+                $this->logger->warning(message: $error);
 
                 return null;
             }
@@ -496,7 +497,7 @@ class GlobalIdResolver
             return $node;
         }
 
-        return $this->getLegacyId($uuidGlobalId);
+        return $this->getLegacyId(uuid: $uuidGlobalId);
     }
 
     /**
@@ -504,8 +505,8 @@ class GlobalIdResolver
      */
     private function getGraphQLId(array|string $decodeGlobalId)
     {
-        foreach ($this->getRepositoriesForType($decodeGlobalId['type']) as $repository) {
-            $node = $repository->find($decodeGlobalId['id']);
+        foreach ($this->getRepositoriesForType(type: $decodeGlobalId['type']) as $repository) {
+            $node = $repository->find(id: $decodeGlobalId['id']);
             if (null !== $node) {
                 return $node;
             }
@@ -519,11 +520,11 @@ class GlobalIdResolver
      */
     private function getRepositoriesForType(string $type): iterable
     {
-        $repository = $this->repositoryManager->get('VersionVote' === $type ? 'OpinionVersionVote' : $type);
+        $repository = $this->repositoryManager->get(className: 'VersionVote' === $type ? 'OpinionVersionVote' : $type);
 
-        if (is_subclass_of($repository, AbstractStepRepository::class)) {
-            $stepRepository = $this->container->get(AbstractStepRepository::class);
-            \assert($stepRepository instanceof EntityRepository);
+        if (is_subclass_of(object_or_class: $repository, class: AbstractStepRepository::class)) {
+            $stepRepository = $this->container->get(id: AbstractStepRepository::class);
+            \assert(assertion: $stepRepository instanceof EntityRepository);
 
             yield $stepRepository;
 
@@ -541,8 +542,8 @@ class GlobalIdResolver
         };
         if ([] !== $repositoryClasses) {
             foreach ($repositoryClasses as $repositoryClass) {
-                $customRepository = $this->container->get($repositoryClass);
-                \assert($customRepository instanceof EntityRepository);
+                $customRepository = $this->container->get(id: $repositoryClass);
+                \assert(assertion: $customRepository instanceof EntityRepository);
 
                 yield $customRepository;
             }
@@ -556,7 +557,7 @@ class GlobalIdResolver
         $node = null;
 
         foreach (self::LEGACY_REPOSITORY as $repository) {
-            $node = $this->container->get($repository)->find($uuid);
+            $node = $this->container->get(id: $repository)->find($uuid);
 
             if ($node) {
                 return $node;
@@ -565,7 +566,7 @@ class GlobalIdResolver
 
         foreach (self::LEGACY_NUMERICAL_ID_REPOSITORY as $repository) {
             if ($uuid == (int) $uuid) {
-                $node = $this->container->get($repository)->find($uuid);
+                $node = $this->container->get(id: $repository)->find($uuid);
             }
 
             if ($node) {
@@ -574,7 +575,7 @@ class GlobalIdResolver
         }
 
         $error = "Could not resolve node with uuid {$uuid}";
-        $this->logger->warning($error);
+        $this->logger->warning(message: $error);
 
         return null;
     }

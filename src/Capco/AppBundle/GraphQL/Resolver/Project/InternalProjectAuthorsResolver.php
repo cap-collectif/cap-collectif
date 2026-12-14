@@ -17,8 +17,8 @@ class InternalProjectAuthorsResolver implements QueryInterface
     public function __invoke(Project $project): array
     {
         return array_merge(
-            $this->userRepository->findAuthorsByProjectId($project->getId()),
-            $this->organizationRepository->findAuthorsByProjectId($project->getId())
+            $this->userRepository->findAuthorsByProjectId(projectId: $project->getId()),
+            $this->organizationRepository->findAuthorsByProjectId(projectId: $project->getId())
         );
     }
 }

@@ -13,13 +13,13 @@ class DeployerClient
     public function updateCurrentDomain(string $customDomain): int
     {
         if (!$this->deployerBaseUrl) {
-            throw new \RuntimeException('You need to set deployer URL to use this.', 1);
+            throw new \RuntimeException(message: 'You need to set deployer URL to use this.', code: 1);
         }
 
         $endpoint = "{$this->deployerBaseUrl}/instances/{$this->instanceName}/urls/token";
 
         $curl = curl_init();
-        curl_setopt_array($curl, [
+        curl_setopt_array(handle: $curl, options: [
             \CURLOPT_URL => $endpoint,
             \CURLOPT_RETURNTRANSFER => true,
             \CURLOPT_CUSTOMREQUEST => 'POST',
@@ -30,13 +30,13 @@ class DeployerClient
             ],
         ]);
 
-        curl_exec($curl);
-        $statusCode = curl_getinfo($curl, \CURLINFO_HTTP_CODE);
-        $err = curl_error($curl);
-        curl_close($curl);
+        curl_exec(handle: $curl);
+        $statusCode = curl_getinfo(handle: $curl, option: \CURLINFO_HTTP_CODE);
+        $err = curl_error(handle: $curl);
+        curl_close(handle: $curl);
 
         if ($err) {
-            throw new \RuntimeException("cURL Error #: {$err}");
+            throw new \RuntimeException(message: "cURL Error #: {$err}");
         }
 
         return $statusCode;

@@ -16,8 +16,8 @@ class ArgumentViewerHasVoteResolver implements QueryInterface
 
     public function __invoke(Argument $argument, $viewer): bool
     {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
 
-        return null !== $this->resolver->__invoke($argument, $viewer);
+        return null !== $this->resolver->__invoke(argument: $argument, viewer: $viewer);
     }
 }

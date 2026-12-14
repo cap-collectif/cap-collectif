@@ -29,14 +29,14 @@ class StarResponseMutation implements MutationInterface
 
     public function __invoke(Argument $argument, User $viewer): array
     {
-        $this->formatInput($argument);
+        $this->formatInput(input: $argument);
 
         try {
-            $response = $this->getResponse($argument, $viewer);
-            $this->checkNotAlreadyStarred($response, $viewer);
-            $viewer->addStarredResponse($response);
+            $response = $this->getResponse(argument: $argument, viewer: $viewer);
+            $this->checkNotAlreadyStarred(response: $response, viewer: $viewer);
+            $viewer->addStarredResponse(response: $response);
             $this->entityManager->flush();
-            $this->publish($response);
+            $this->publish(response: $response);
         } catch (UserError $error) {
             return ['error' => $error->getMessage()];
         }
@@ -46,14 +46,14 @@ class StarResponseMutation implements MutationInterface
 
     protected function isStarred(AbstractResponse $response, User $viewer): bool
     {
-        return $viewer->getStarredResponses()->contains($response);
+        return $viewer->getStarredResponses()->contains(element: $response);
     }
 
     protected function getResponse(Argument $argument, User $viewer): AbstractResponse
     {
-        $response = $this->globalIdResolver->resolve($argument->offsetGet('responseId'), $viewer);
+        $response = $this->globalIdResolver->resolve(uuidOrGlobalId: $argument->offsetGet(offset: 'responseId'), userOrAnon: $viewer);
         if (!$response instanceof AbstractResponse) {
-            throw new UserError(self::RESPONSE_NOT_FOUND);
+            throw new UserError(message: self::RESPONSE_NOT_FOUND);
         }
 
         return $response;
@@ -63,9 +63,9 @@ class StarResponseMutation implements MutationInterface
     {
         if ($response->getReply()) {
             $this->publisher->publish(
-                'questionnaire.reply',
-                new Message(
-                    json_encode([
+                messageType: 'questionnaire.reply',
+                message: new Message(
+                    body: json_encode(value: [
                         'replyId' => $response->getReply()->getId(),
                         'state' => QuestionnaireReplyNotifier::QUESTIONNAIRE_REPLY_UPDATE_STATE,
                     ])
@@ -76,8 +76,8 @@ class StarResponseMutation implements MutationInterface
 
     private function checkNotAlreadyStarred(AbstractResponse $response, User $viewer): void
     {
-        if ($this->isStarred($response, $viewer)) {
-            throw new UserError(self::ALREADY_STARRED);
+        if ($this->isStarred(response: $response, viewer: $viewer)) {
+            throw new UserError(message: self::ALREADY_STARRED);
         }
     }
 }

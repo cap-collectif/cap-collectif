@@ -39,8 +39,8 @@ class TimeRangeResolverSpec extends ObjectBehavior
             'isTimeless' => false,
         ]);
 
-        $start = new \DateTime('now');
-        $end = new \DateTime('now + 2 days');
+        $start = new \DateTime(datetime: 'now');
+        $end = new \DateTime(datetime: 'now + 2 days');
         $step->getStartAt()->willReturn($start);
         $step->getEndAt()->willReturn($end);
         $step->getRemainingTime()->willReturn(['days' => 2, 'hours' => 1]);

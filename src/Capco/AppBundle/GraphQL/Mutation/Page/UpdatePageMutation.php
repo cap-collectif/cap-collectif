@@ -30,25 +30,25 @@ class UpdatePageMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $page = $this->pageRepository->find(GlobalIdResolver::getDecodedId((string) $input->offsetGet('id'), true));
+        $page = $this->pageRepository->find(id: GlobalIdResolver::getDecodedId(uuidOrGlobalId: (string) $input->offsetGet(offset: 'id'), returnId: true));
         if (!$page instanceof Page) {
             return ['page' => null, 'errorCode' => PageErrorCode::NOT_FOUND];
         }
 
-        $translations = $input->offsetGet('translations') ?? [];
-        $errorCode = $this->getTranslationsErrorCode($translations, $this->localeRepository->getDefaultCode());
+        $translations = $input->offsetGet(offset: 'translations') ?? [];
+        $errorCode = $this->getTranslationsErrorCode(translations: $translations, defaultLocale: $this->localeRepository->getDefaultCode());
         if (null !== $errorCode) {
             return ['page' => null, 'errorCode' => $errorCode];
         }
 
-        $this->applyTranslations($page, $translations);
-        $this->removeTranslations($page, $input->offsetGet('deletedTranslationLocales') ?? [], $translations);
-        $page->setIsEnabled((bool) ($input->offsetGet('isEnabled') ?? $page->getIsEnabled()));
-        $this->applyCoverAndCustomCode($page, $input, $this->mediaRepository);
+        $this->applyTranslations(page: $page, translations: $translations);
+        $this->removeTranslations(page: $page, deletedLocales: $input->offsetGet(offset: 'deletedTranslationLocales') ?? [], translations: $translations);
+        $page->setIsEnabled(isEnabled: (bool) ($input->offsetGet(offset: 'isEnabled') ?? $page->getIsEnabled()));
+        $this->applyCoverAndCustomCode(page: $page, input: $input, mediaRepository: $this->mediaRepository);
         // The "updatedAt" column has no Gedmo listener: only translation changes refreshed it so far.
-        $page->setUpdatedAt(new \DateTime());
+        $page->setUpdatedAt(updatedAt: new \DateTime());
 
         $this->em->flush();
 
@@ -69,13 +69,13 @@ class UpdatePageMutation implements MutationInterface
         }
 
         foreach ($deletedLocales as $locale) {
-            if (\in_array($locale, $keptLocales, true)) {
+            if (\in_array(needle: $locale, haystack: $keptLocales, strict: true)) {
                 continue;
             }
             foreach ($page->getTranslations() as $translation) {
                 // The "translations" association has orphanRemoval: removing it from the collection deletes the row.
                 if ($translation->getLocale() === $locale) {
-                    $page->removeTranslation($translation);
+                    $page->removeTranslation(translation: $translation);
                 }
             }
         }

@@ -32,31 +32,31 @@ class NewsletterSubscriptionExportController extends AbstractController
      */
     public function exportAction(): Response
     {
-        $this->actionLogger->logExport($this->getUser(), 'des inscrits à la lettre d\'information');
+        $this->actionLogger->logExport(user: $this->getUser(), description: 'des inscrits à la lettre d\'information');
 
-        $response = new StreamedResponse(function (): void {
-            $output = fopen('php://output', 'w');
+        $response = new StreamedResponse(callback: function (): void {
+            $output = fopen(filename: 'php://output', mode: 'w');
             if (false === $output) {
-                throw new \RuntimeException('Could not open the CSV output stream.');
+                throw new \RuntimeException(message: 'Could not open the CSV output stream.');
             }
 
             // UTF-8 BOM so that spreadsheet software detects the encoding
-            fwrite($output, "\xEF\xBB\xBF");
-            fputcsv($output, [
-                $this->translator->trans('admin.fields.newsletter_subscription.email', [], 'CapcoAppBundle'),
-                $this->translator->trans('admin.fields.newsletter_subscription.is_enabled', [], 'CapcoAppBundle'),
-                $this->translator->trans('admin.fields.newsletter_subscription.created_at', [], 'CapcoAppBundle'),
-            ], self::CSV_DELIMITER);
+            fwrite(stream: $output, data: "\xEF\xBB\xBF");
+            fputcsv(stream: $output, fields: [
+                $this->translator->trans(id: 'admin.fields.newsletter_subscription.email', parameters: [], domain: 'CapcoAppBundle'),
+                $this->translator->trans(id: 'admin.fields.newsletter_subscription.is_enabled', parameters: [], domain: 'CapcoAppBundle'),
+                $this->translator->trans(id: 'admin.fields.newsletter_subscription.created_at', parameters: [], domain: 'CapcoAppBundle'),
+            ], separator: self::CSV_DELIMITER);
 
-            $yes = $this->translator->trans('global.yes', [], 'CapcoAppBundle');
-            $no = $this->translator->trans('global.no', [], 'CapcoAppBundle');
+            $yes = $this->translator->trans(id: 'global.yes', parameters: [], domain: 'CapcoAppBundle');
+            $no = $this->translator->trans(id: 'global.no', parameters: [], domain: 'CapcoAppBundle');
             $count = 0;
             foreach ($this->newsletterSubscriptionRepository->iterateAllOrderedByEmail() as $subscription) {
-                fputcsv($output, [
+                fputcsv(stream: $output, fields: [
                     $subscription->getEmail(),
                     $subscription->getIsEnabled() ? $yes : $no,
-                    $subscription->getCreatedAt()->format('Y-m-d H:i:s'),
-                ], self::CSV_DELIMITER);
+                    $subscription->getCreatedAt()->format(format: 'Y-m-d H:i:s'),
+                ], separator: self::CSV_DELIMITER);
 
                 // Keep memory usage flat on large lists
                 if (0 === ++$count % self::BATCH_SIZE) {
@@ -64,15 +64,15 @@ class NewsletterSubscriptionExportController extends AbstractController
                 }
             }
 
-            fclose($output);
+            fclose(stream: $output);
         });
 
-        $response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
+        $response->headers->set(key: 'Content-Type', values: 'text/csv; charset=UTF-8');
         $response->headers->set(
-            'Content-Disposition',
-            HeaderUtils::makeDisposition(
-                HeaderUtils::DISPOSITION_ATTACHMENT,
-                sprintf('newsletter_subscriptions_%s.csv', (new \DateTime())->format('Y-m-d'))
+            key: 'Content-Disposition',
+            values: HeaderUtils::makeDisposition(
+                disposition: HeaderUtils::DISPOSITION_ATTACHMENT,
+                filename: sprintf('newsletter_subscriptions_%s.csv', (new \DateTime())->format(format: 'Y-m-d'))
             )
         );
 

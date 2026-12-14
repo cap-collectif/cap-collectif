@@ -26,15 +26,15 @@ class DeleteSenderEmailDomainMutation implements MutationInterface
 
     public function __invoke(Argument $input)
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $domain = $this->getSenderEmailDomain($input->offsetGet('id'));
-            $this->checkIsNotUsed($domain);
+            $domain = $this->getSenderEmailDomain(id: $input->offsetGet(offset: 'id'));
+            $this->checkIsNotUsed(domain: $domain);
             $this->entityManager->remove($domain);
             $this->entityManager->flush();
 
-            return ['deletedId' => $input->offsetGet('id')];
+            return ['deletedId' => $input->offsetGet(offset: 'id')];
         } catch (UserError $error) {
             return ['errorCode' => $error->getMessage()];
         }
@@ -42,9 +42,9 @@ class DeleteSenderEmailDomainMutation implements MutationInterface
 
     private function getSenderEmailDomain(string $id): SenderEmailDomain
     {
-        $domain = $this->senderEmailDomainRepository->find($id);
+        $domain = $this->senderEmailDomainRepository->find(id: $id);
         if (!$domain) {
-            throw new UserError(self::NOT_FOUND);
+            throw new UserError(message: self::NOT_FOUND);
         }
 
         return $domain;
@@ -52,8 +52,8 @@ class DeleteSenderEmailDomainMutation implements MutationInterface
 
     private function checkIsNotUsed(SenderEmailDomain $domain): void
     {
-        if (0 < $this->senderEmailRepository->count(['domain' => $domain->getValue()])) {
-            throw new UserError(self::DOMAIN_USED);
+        if (0 < $this->senderEmailRepository->count(criteria: ['domain' => $domain->getValue()])) {
+            throw new UserError(message: self::DOMAIN_USED);
         }
     }
 }

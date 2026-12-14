@@ -36,7 +36,7 @@ final class ResponsePrivacyTest extends IdentityWebTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->setFeature('public_api', true);
+        $this->setFeature(feature: 'public_api', enabled: true);
     }
 
     /** @dataProvider responses */
@@ -44,23 +44,23 @@ final class ResponsePrivacyTest extends IdentityWebTestCase
     {
         $owner = $this->account();
         $analyst = $this->account();
-        $question = (new SimpleQuestion())->setTitle('Response access')->setType(0)->setPrivate($private)->setHidden($hidden);
-        $response = (new ValueResponse())->setQuestion($question)->setValue('SYNTHETIC_RESPONSE');
+        $question = (new SimpleQuestion())->setTitle(title: 'Response access')->setType(type: 0)->setPrivate(private: $private)->setHidden(hidden: $hidden);
+        $response = (new ValueResponse())->setQuestion(question: $question)->setValue('SYNTHETIC_RESPONSE');
         $proposal = null;
-        $hasProposal = \in_array($source, ['proposal', 'analysis', 'evaluation'], true);
+        $hasProposal = \in_array(needle: $source, haystack: ['proposal', 'analysis', 'evaluation'], strict: true);
         if ($hasProposal) {
-            $proposal = (new Proposal())->setTitle('Response access')->setProposalForm($this->em->getRepository(ProposalForm::class)->findOneBy([]))->setAuthor($owner)->setDraft(false)->setPublishedAt(new \DateTime('2020-01-01'));
-            $assignment = new ProposalAnalyst($proposal, $analyst);
-            $proposal->addProposalAnalyst($assignment);
+            $proposal = (new Proposal())->setTitle(title: 'Response access')->setProposalForm(proposalForm: $this->em->getRepository(ProposalForm::class)->findOneBy(criteria: []))->setAuthor(author: $owner)->setDraft(draft: false)->setPublishedAt(publishedAt: new \DateTime(datetime: '2020-01-01'));
+            $assignment = new ProposalAnalyst(proposal: $proposal, analyst: $analyst);
+            $proposal->addProposalAnalyst(proposalAnalyst: $assignment);
             $this->em->persist($proposal);
             $this->em->persist($assignment);
             if ('analysis' === $source) {
-                $analysis = (new ProposalAnalysis())->setProposal($proposal)->setUpdatedBy($owner);
+                $analysis = (new ProposalAnalysis())->setProposal(proposal: $proposal)->setUpdatedBy(updatedBy: $owner);
                 $response->setAnalysis($analysis);
                 $this->em->persist($analysis);
             } elseif ('evaluation' === $source) {
-                $evaluation = (new ProposalEvaluation())->setProposal($proposal);
-                $proposal->setProposalEvaluation($evaluation);
+                $evaluation = (new ProposalEvaluation())->setProposal(proposal: $proposal);
+                $proposal->setProposalEvaluation(proposalEvaluation: $evaluation);
                 $response->setProposalEvaluation($evaluation);
                 $this->em->persist($evaluation);
             } else {
@@ -71,24 +71,24 @@ final class ResponsePrivacyTest extends IdentityWebTestCase
         }
         $this->em->persist($question);
         $this->em->persist($response);
-        $admin = $this->account()->addRole('ROLE_ADMIN');
+        $admin = $this->account()->addRole(role: 'ROLE_ADMIN');
         $this->em->flush();
 
         foreach (['anonymous' => null, 'other' => $this->account(), 'owner' => $owner, 'analyst' => $analyst, 'admin' => $admin] as $role => $viewer) {
             if ($viewer) {
-                $this->login($viewer->getEmail());
-                $this->apiToken = bin2hex(random_bytes(16));
-                $this->em->persist(new PublicApiToken($this->em->find(User::class, $viewer->getId()), $this->apiToken));
+                $this->login(email: $viewer->getEmail());
+                $this->apiToken = bin2hex(string: random_bytes(length: 16));
+                $this->em->persist(new PublicApiToken(user: $this->em->find(className: User::class, id: $viewer->getId()), value: $this->apiToken));
                 $this->em->flush();
             }
             $allowed = 'admin' === $role || ('analyst' === $role && $hasProposal)
                 || ('orphan' !== $source && 'analysis' !== $source && !$hidden
                     && (!$private || ('owner' === $role && 'evaluation' !== $source)));
-            $this->assertDirectAccess($response, $allowed);
+            $this->assertDirectAccess(response: $response, allowed: $allowed);
             if ('evaluation' === $source) {
                 self::assertNotNull($proposal);
-                $result = $this->graphql('query($id:ID!){node(id:$id){...on Proposal{evaluation{responses{question{title} ...on ValueResponse{value}}}}}}', ['id' => GlobalId::toGlobalId('Proposal', $proposal->getId())]);
-                $responses = array_values(array_filter($result['node']['evaluation']['responses'], static fn (array $answer) => 'Response access' === $answer['question']['title']));
+                $result = $this->graphql(query: 'query($id:ID!){node(id:$id){...on Proposal{evaluation{responses{question{title} ...on ValueResponse{value}}}}}}', variables: ['id' => GlobalId::toGlobalId(type: 'Proposal', id: $proposal->getId())]);
+                $responses = array_values(array: array_filter(array: $result['node']['evaluation']['responses'], callback: static fn (array $answer) => 'Response access' === $answer['question']['title']));
                 self::assertSame($allowed ? [['question' => ['title' => 'Response access'], 'value' => 'SYNTHETIC_RESPONSE']] : [], $responses);
             }
             if ($viewer) {
@@ -116,50 +116,50 @@ final class ResponsePrivacyTest extends IdentityWebTestCase
 
     public function testParticipantIdentityAndSignedInPrecedence(): void
     {
-        $participant = (new Participant())->setToken(bin2hex(random_bytes(16)));
-        $proposal = (new Proposal())->setTitle('Participant response')->setProposalForm($this->em->getRepository(ProposalForm::class)->findOneBy([]))->setParticipant($participant);
-        $question = (new SimpleQuestion())->setTitle('Private response')->setType(0)->setPrivate(true);
-        $response = (new ValueResponse())->setQuestion($question)->setProposal($proposal)->setValue('SYNTHETIC_RESPONSE');
+        $participant = (new Participant())->setToken(token: bin2hex(string: random_bytes(length: 16)));
+        $proposal = (new Proposal())->setTitle(title: 'Participant response')->setProposalForm(proposalForm: $this->em->getRepository(ProposalForm::class)->findOneBy(criteria: []))->setParticipant(participant: $participant);
+        $question = (new SimpleQuestion())->setTitle(title: 'Private response')->setType(type: 0)->setPrivate(private: true);
+        $response = (new ValueResponse())->setQuestion(question: $question)->setProposal(proposal: $proposal)->setValue('SYNTHETIC_RESPONSE');
         foreach ([$participant, $proposal, $question, $response] as $entity) {
             $this->em->persist($entity);
         }
         $this->em->flush();
-        $this->assertDirectAccess($response, false);
-        $this->browser->getCookieJar()->set(new Cookie('CapcoParticipant', base64_encode($participant->getToken())));
-        $this->assertDirectAccess($response, true);
+        $this->assertDirectAccess(response: $response, allowed: false);
+        $this->browser->getCookieJar()->set(cookie: new Cookie(name: 'CapcoParticipant', value: base64_encode(string: $participant->getToken())));
+        $this->assertDirectAccess(response: $response, allowed: true);
         $viewer = $this->account();
-        $this->login($viewer->getEmail());
-        $this->apiToken = bin2hex(random_bytes(16));
-        $this->em->persist(new PublicApiToken($this->em->find(User::class, $viewer->getId()), $this->apiToken));
+        $this->login(email: $viewer->getEmail());
+        $this->apiToken = bin2hex(string: random_bytes(length: 16));
+        $this->em->persist(new PublicApiToken(user: $this->em->find(className: User::class, id: $viewer->getId()), value: $this->apiToken));
         $this->em->flush();
-        $this->assertDirectAccess($response, false);
+        $this->assertDirectAccess(response: $response, allowed: false);
     }
 
     public function testEmptyPrivateResponsesRetainTheirParentPermissions(): void
     {
         $owner = $this->account();
-        $form = $this->em->getRepository(ProposalForm::class)->findOneBy([]);
-        $proposal = (new Proposal())->setTitle('Unanswered questions')->setProposalForm($form)->setAuthor($owner)->setDraft(false)->setPublishedAt(new \DateTime('2020-01-01'));
-        $question = (new SimpleQuestion())->setTitle('Empty private response')->setType(0)->setPrivate(true);
-        $association = (new QuestionnaireAbstractQuestion())->setQuestion($question)->setProposalForm($form)->setPosition(1000);
+        $form = $this->em->getRepository(ProposalForm::class)->findOneBy(criteria: []);
+        $proposal = (new Proposal())->setTitle(title: 'Unanswered questions')->setProposalForm(proposalForm: $form)->setAuthor(author: $owner)->setDraft(draft: false)->setPublishedAt(publishedAt: new \DateTime(datetime: '2020-01-01'));
+        $question = (new SimpleQuestion())->setTitle(title: 'Empty private response')->setType(type: 0)->setPrivate(private: true);
+        $association = (new QuestionnaireAbstractQuestion())->setQuestion(question: $question)->setProposalForm(proposalForm: $form)->setPosition(position: 1000);
         $form->addQuestion($association);
         $this->em->persist($proposal);
         $this->em->persist($association);
-        $apiToken = bin2hex(random_bytes(16));
-        $this->em->persist(new PublicApiToken($owner, $apiToken));
+        $apiToken = bin2hex(string: random_bytes(length: 16));
+        $this->em->persist(new PublicApiToken(user: $owner, value: $apiToken));
         $this->em->flush();
-        $this->login($owner->getEmail());
+        $this->login(email: $owner->getEmail());
         foreach (['internal', 'preview'] as $schema) {
-            $this->browser->request('POST', 'preview' === $schema ? '/graphql' : '/graphql/internal', [], [], [
+            $this->browser->request(method: 'POST', uri: 'preview' === $schema ? '/graphql' : '/graphql/internal', parameters: [], files: [], server: [
                 'CONTENT_TYPE' => 'application/json',
                 'HTTP_ACCEPT' => 'preview' === $schema ? 'application/vnd.cap-collectif.preview+json' : 'application/json',
                 'HTTP_AUTHORIZATION' => 'Bearer ' . $apiToken,
-            ], json_encode(['query' => 'query($id:ID!){node(id:$id){...on Proposal{responses{question{title} ...on ValueResponse{value formattedValue}}}}}', 'variables' => ['id' => GlobalId::toGlobalId('Proposal', $proposal->getId())]], \JSON_THROW_ON_ERROR));
-            self::assertResponseStatusCodeSame(200);
-            $result = json_decode((string) $this->browser->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
-            self::assertArrayNotHasKey('errors', $result, json_encode($result, \JSON_THROW_ON_ERROR));
+            ], content: json_encode(value: ['query' => 'query($id:ID!){node(id:$id){...on Proposal{responses{question{title} ...on ValueResponse{value formattedValue}}}}}', 'variables' => ['id' => GlobalId::toGlobalId(type: 'Proposal', id: $proposal->getId())]], flags: \JSON_THROW_ON_ERROR));
+            self::assertResponseStatusCodeSame(expectedCode: 200);
+            $result = json_decode(json: (string) $this->browser->getResponse()->getContent(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
+            self::assertArrayNotHasKey('errors', $result, json_encode(value: $result, flags: \JSON_THROW_ON_ERROR));
             self::assertArrayNotHasKey('warnings', $result['extensions'] ?? []);
-            $responses = array_values(array_filter($result['data']['node']['responses'], static fn (array $response) => 'Empty private response' === $response['question']['title']));
+            $responses = array_values(array: array_filter(array: $result['data']['node']['responses'], callback: static fn (array $response) => 'Empty private response' === $response['question']['title']));
             self::assertSame([['question' => ['title' => 'Empty private response'], 'value' => null, 'formattedValue' => null]], $responses);
         }
     }
@@ -170,32 +170,32 @@ final class ResponsePrivacyTest extends IdentityWebTestCase
         // Debug validation reloads schema types and can hide stale state between API requests.
         $options['debug'] = false;
 
-        return parent::createKernel($options);
+        return parent::createKernel(options: $options);
     }
 
     private function assertDirectAccess(ValueResponse $response, bool $allowed): void
     {
-        $id = GlobalId::toGlobalId('ValueResponse', $response->getId());
+        $id = GlobalId::toGlobalId(type: 'ValueResponse', id: $response->getId());
         $query = 'query($id:ID!,$raw:ID!,$ids:[ID!]!){global:node(id:$id){...on ValueResponse{value formattedValue}}raw:node(id:$raw){...on ValueResponse{value formattedValue}}nodes(ids:$ids){...on ValueResponse{value formattedValue}}}';
         foreach (['internal', 'dev'] as $schema) {
-            $this->browser->jsonRequest('POST', '/graphql/' . $schema, ['query' => $query, 'variables' => ['id' => $id, 'raw' => $response->getId(), 'ids' => [$id, $response->getId()]]]);
-            self::assertResponseStatusCodeSame(200);
-            $result = json_decode((string) $this->browser->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
-            self::assertArrayNotHasKey('errors', $result, json_encode($result, \JSON_THROW_ON_ERROR));
+            $this->browser->jsonRequest(method: 'POST', uri: '/graphql/' . $schema, parameters: ['query' => $query, 'variables' => ['id' => $id, 'raw' => $response->getId(), 'ids' => [$id, $response->getId()]]]);
+            self::assertResponseStatusCodeSame(expectedCode: 200);
+            $result = json_decode(json: (string) $this->browser->getResponse()->getContent(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
+            self::assertArrayNotHasKey('errors', $result, json_encode(value: $result, flags: \JSON_THROW_ON_ERROR));
             foreach ([$result['data']['global'], $result['data']['raw'], ...$result['data']['nodes']] as $node) {
                 self::assertSame($allowed ? ['value' => 'SYNTHETIC_RESPONSE', 'formattedValue' => 'SYNTHETIC_RESPONSE'] : null, $node);
             }
         }
         if (!$allowed) {
             foreach (['public', 'preview'] as $schema) {
-                $this->browser->request('POST', 'preview' === $schema ? '/graphql' : '/graphql/public', [], [], [
+                $this->browser->request(method: 'POST', uri: 'preview' === $schema ? '/graphql' : '/graphql/public', parameters: [], files: [], server: [
                     'CONTENT_TYPE' => 'application/json',
                     'HTTP_ACCEPT' => 'preview' === $schema ? 'application/vnd.cap-collectif.preview+json' : 'application/json',
                     ...($this->apiToken ? ['HTTP_AUTHORIZATION' => 'Bearer ' . $this->apiToken] : []),
-                ], json_encode(['query' => 'query($ids:[ID!]!){nodes(ids:$ids){id}}', 'variables' => ['ids' => [$id, $response->getId()]]], \JSON_THROW_ON_ERROR));
-                self::assertResponseStatusCodeSame(200);
-                $result = json_decode((string) $this->browser->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
-                self::assertArrayNotHasKey('errors', $result, json_encode($result, \JSON_THROW_ON_ERROR));
+                ], content: json_encode(value: ['query' => 'query($ids:[ID!]!){nodes(ids:$ids){id}}', 'variables' => ['ids' => [$id, $response->getId()]]], flags: \JSON_THROW_ON_ERROR));
+                self::assertResponseStatusCodeSame(expectedCode: 200);
+                $result = json_decode(json: (string) $this->browser->getResponse()->getContent(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
+                self::assertArrayNotHasKey('errors', $result, json_encode(value: $result, flags: \JSON_THROW_ON_ERROR));
                 self::assertSame([null, null], $result['data']['nodes']);
             }
         }

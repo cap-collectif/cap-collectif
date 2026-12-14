@@ -154,12 +154,12 @@ class PendingOrganizationInvitation implements EntityInterface, Expirable, Invit
         $now = new \DateTime();
 
         return (new self())
-            ->setOrganization($organization)
-            ->setRole($role)
-            ->setToken($token)
-            ->setCreatedAt($now)
-            ->setExpiresAt($now->modify(Expirable::EXPIRES_AT_PERIOD))
-            ->setCreator($creator)
+            ->setOrganization(organization: $organization)
+            ->setRole(role: $role)
+            ->setToken(token: $token)
+            ->setCreatedAt(createdAt: $now)
+            ->setExpiresAt(expiresAt: $now->modify(modifier: Expirable::EXPIRES_AT_PERIOD))
+            ->setCreator(creator: $creator)
         ;
     }
 
@@ -171,9 +171,9 @@ class PendingOrganizationInvitation implements EntityInterface, Expirable, Invit
         ?User $user,
         ?string $email
     ): self {
-        return static::create($organization, $role, $token, $creator)
-            ->setUser($user)
-            ->setEmail($email)
+        return static::create(organization: $organization, role: $role, token: $token, creator: $creator)
+            ->setUser(user: $user)
+            ->setEmail(email: $email)
         ;
     }
 }

@@ -21,15 +21,15 @@ final class Version20210215184104 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE consultation DROP opinion_count, DROP trashed_opinion_count, DROP opinion_versions_count, DROP trashed_opinion_versions_count, DROP argument_count, DROP trashed_argument_count, DROP sources_count, DROP trashed_sources_count, DROP votes_count, DROP contributors_count'
+            sql: 'ALTER TABLE consultation DROP opinion_count, DROP trashed_opinion_count, DROP opinion_versions_count, DROP trashed_opinion_versions_count, DROP argument_count, DROP trashed_argument_count, DROP sources_count, DROP trashed_sources_count, DROP votes_count, DROP contributors_count'
         );
         $this->addSql(
-            'ALTER TABLE step DROP votes_count, DROP contributors_count, DROP replies_count'
+            sql: 'ALTER TABLE step DROP votes_count, DROP contributors_count, DROP replies_count'
         );
     }
 
@@ -37,15 +37,15 @@ final class Version20210215184104 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE consultation ADD opinion_count INT NOT NULL, ADD trashed_opinion_count INT NOT NULL, ADD opinion_versions_count INT NOT NULL, ADD trashed_opinion_versions_count INT NOT NULL, ADD argument_count INT NOT NULL, ADD trashed_argument_count INT NOT NULL, ADD sources_count INT NOT NULL, ADD trashed_sources_count INT NOT NULL, ADD votes_count INT NOT NULL, ADD contributors_count INT NOT NULL'
+            sql: 'ALTER TABLE consultation ADD opinion_count INT NOT NULL, ADD trashed_opinion_count INT NOT NULL, ADD opinion_versions_count INT NOT NULL, ADD trashed_opinion_versions_count INT NOT NULL, ADD argument_count INT NOT NULL, ADD trashed_argument_count INT NOT NULL, ADD sources_count INT NOT NULL, ADD trashed_sources_count INT NOT NULL, ADD votes_count INT NOT NULL, ADD contributors_count INT NOT NULL'
         );
         $this->addSql(
-            'ALTER TABLE step ADD votes_count INT DEFAULT NULL, ADD contributors_count INT DEFAULT NULL, ADD replies_count INT DEFAULT NULL'
+            sql: 'ALTER TABLE step ADD votes_count INT DEFAULT NULL, ADD contributors_count INT DEFAULT NULL, ADD replies_count INT DEFAULT NULL'
         );
     }
 }

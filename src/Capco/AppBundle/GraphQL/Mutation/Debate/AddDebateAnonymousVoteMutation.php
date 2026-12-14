@@ -38,54 +38,54 @@ class AddDebateAnonymousVoteMutation implements MutationInterface
 
     public function __invoke(Arg $input): array
     {
-        $this->formatInput($input);
-        $debateId = $input->offsetGet('debateId');
-        $debate = $this->globalIdResolver->resolve($debateId, null);
+        $this->formatInput(input: $input);
+        $debateId = $input->offsetGet(offset: 'debateId');
+        $debate = $this->globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: null);
 
         if (!$debate || !$debate instanceof Debate) {
-            $this->logger->error('Unknown argument `debateId`.', ['id' => $debateId]);
+            $this->logger->error(message: 'Unknown argument `debateId`.', context: ['id' => $debateId]);
 
-            return $this->generateErrorPayload(self::UNKNOWN_DEBATE);
+            return $this->generateErrorPayload(message: self::UNKNOWN_DEBATE);
         }
 
         if (!$debate->getStep()->isOpen()) {
-            $this->logger->error('The debate is not open.', ['id' => $debateId]);
+            $this->logger->error(message: 'The debate is not open.', context: ['id' => $debateId]);
 
-            return $this->generateErrorPayload(self::CLOSED_DEBATE);
+            return $this->generateErrorPayload(message: self::CLOSED_DEBATE);
         }
 
-        $captcha = $input->offsetGet('captcha');
-        $errors = $this->validator->validate($captcha, [new CaptchaConstraint()]);
-        if (\count($errors) > 0) {
-            return $this->generateErrorPayload(self::INVALID_CAPTCHA);
+        $captcha = $input->offsetGet(offset: 'captcha');
+        $errors = $this->validator->validate(value: $captcha, constraints: [new CaptchaConstraint()]);
+        if (\count(value: $errors) > 0) {
+            return $this->generateErrorPayload(message: self::INVALID_CAPTCHA);
         }
 
-        $type = $input->offsetGet('type');
+        $type = $input->offsetGet(offset: 'type');
 
         $debateAnonymousVote = (new DebateAnonymousVote())
-            ->setToken($this->tokenGenerator->generateToken())
-            ->setDebate($debate)
-            ->setType($type)
-            ->setNavigator($this->requestGuesser->getUserAgent())
-            ->setIpAddress($this->requestGuesser->getClientIp())
+            ->setToken(token: $this->tokenGenerator->generateToken())
+            ->setDebate(debate: $debate)
+            ->setType(type: $type)
+            ->setNavigator(navigator: $this->requestGuesser->getUserAgent())
+            ->setIpAddress(ipAddress: $this->requestGuesser->getClientIp())
         ;
-        self::setOrigin($debateAnonymousVote, $input);
+        self::setOrigin(vote: $debateAnonymousVote, input: $input);
 
         $this->em->persist($debateAnonymousVote);
 
         try {
             $this->em->flush();
-            $this->indexer->index(DebateAnonymousVote::class, $debateAnonymousVote->getId());
+            $this->indexer->index(entityFQN: DebateAnonymousVote::class, identifier: $debateAnonymousVote->getId());
             $this->indexer->finishBulk();
         } catch (DriverException $e) {
             $this->logger->error(
-                __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
+                message: __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
             );
 
-            throw new UserError('Internal error, please try again.');
+            throw new UserError(message: 'Internal error, please try again.');
         }
 
-        return $this->generateSuccessFulPayload($debateAnonymousVote);
+        return $this->generateSuccessFulPayload(vote: $debateAnonymousVote);
     }
 
     private function generateSuccessFulPayload(DebateAnonymousVote $vote): array
@@ -104,9 +104,9 @@ class AddDebateAnonymousVoteMutation implements MutationInterface
 
     private static function setOrigin(DebateAnonymousVote $vote, Arg $input): DebateAnonymousVote
     {
-        $widgetOriginURI = $input->offsetGet('widgetOriginURI');
+        $widgetOriginURI = $input->offsetGet(offset: 'widgetOriginURI');
         if ($widgetOriginURI) {
-            $vote->setWidgetOriginUrl($widgetOriginURI);
+            $vote->setWidgetOriginUrl(url: $widgetOriginURI);
         }
 
         return $vote;

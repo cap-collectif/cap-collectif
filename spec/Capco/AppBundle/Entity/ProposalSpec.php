@@ -172,8 +172,8 @@ class ProposalSpec extends ObjectBehavior
         $this->setProposalDecisionMaker(null);
         $this->setSupervisor(null);
 
-        $proposalAnalyst->setProposal($this);
-        $proposalAnalyst->setAnalyst($analyst);
+        $proposalAnalyst->setProposal(proposal: $this);
+        $proposalAnalyst->setAnalyst(analyst: $analyst);
         $proposalAnalyst->getProposal()->willReturn($this);
         $proposalAnalyst->getAnalyst()->willReturn($analyst);
         $this->addProposalAnalyst($proposalAnalyst);
@@ -362,8 +362,8 @@ class ProposalSpec extends ObjectBehavior
         $projectAbstractStep->getStep()->willReturn($collectStep);
         $this->setProposalForm($proposalForm);
 
-        $project->addStep($projectAbstractStep)->willReturn($project);
-        $pasList = new ArrayCollection([$projectAbstractStep->getWrappedObject()]);
+        $project->addStep(step: $projectAbstractStep)->willReturn($project);
+        $pasList = new ArrayCollection(elements: [$projectAbstractStep->getWrappedObject()]);
 
         $project->getSteps()->willReturn($pasList);
         $this->getProject()->shouldReturn($project);
@@ -386,8 +386,8 @@ class ProposalSpec extends ObjectBehavior
         Selection $selection2,
         SelectionStep $selectionStep2
     ) {
-        $project->addStep($projectAbstractStep);
-        $project->addStep($pasSelection1);
+        $project->addStep(step: $projectAbstractStep);
+        $project->addStep(step: $pasSelection1);
         $collectStep->isAllowAuthorsToAddNews()->willReturn(true);
         $collectStep->getProject()->willReturn($project);
         $collectStep->isOpen()->willReturn(false);
@@ -397,10 +397,10 @@ class ProposalSpec extends ObjectBehavior
         $projectAbstractStep->getStep()->willReturn($collectStep);
         $this->setProposalForm($proposalForm);
 
-        $project->addStep($projectAbstractStep)->willReturn($project);
-        $project->addStep($pasSelection1)->willReturn($project);
-        $project->addStep($pasSelection2)->willReturn($project);
-        $pasList = new ArrayCollection([
+        $project->addStep(step: $projectAbstractStep)->willReturn($project);
+        $project->addStep(step: $pasSelection1)->willReturn($project);
+        $project->addStep(step: $pasSelection2)->willReturn($project);
+        $pasList = new ArrayCollection(elements: [
             $projectAbstractStep->getWrappedObject(),
             $pasSelection1->getWrappedObject(),
             $pasSelection2->getWrappedObject(),
@@ -416,7 +416,7 @@ class ProposalSpec extends ObjectBehavior
         $selectionStep2->isAllowAuthorsToAddNews()->willReturn(false);
         $selectionStep2->isOpen()->willReturn(true);
 
-        $selection->setProposal($this)->willReturn($selection);
+        $selection->setProposal(proposal: $this)->willReturn($selection);
         $selection->getProposal()->willReturn($this);
         $selection->getSelectionStep()->willReturn($selectionStep);
 
@@ -428,7 +428,7 @@ class ProposalSpec extends ObjectBehavior
         $this->isProposalAuthorAllowedToAddNews()->shouldReturn(false);
 
         $selection2->getSelectionStep()->willReturn($selectionStep2);
-        $selection2->setProposal($this)->willReturn($selection2);
+        $selection2->setProposal(proposal: $this)->willReturn($selection2);
         $selection2->getProposal()->willReturn($this);
 
         $this->addSelection($selection2);

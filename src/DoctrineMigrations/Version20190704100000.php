@@ -21,11 +21,11 @@ final class Version20190704100000 extends AbstractMigration implements Container
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->container->get(Manager::class)->deactivate('sso_by_pass_auth');
+        $this->container->get(id: Manager::class)->deactivate('sso_by_pass_auth');
     }
 
     public function down(Schema $schema): void {}

@@ -30,24 +30,24 @@ final class OAuthCallbackTest extends OAuthWebTestCase
     {
         $account = $this->account();
         $id = $account->getId();
-        $setter = 'set' . ucfirst($provider) . ('openid' === $provider ? '' : 'Id');
+        $setter = 'set' . ucfirst(string: $provider) . ('openid' === $provider ? '' : 'Id');
         $account->{$setter}($this->providerSubject);
-        $account->setEnabled(false);
+        $account->setEnabled(enabled: false);
         $this->em->flush();
-        $this->configureProvider($provider, $account->getEmail(), $v2);
-        $parameters = $this->beginLogin($provider);
-        $this->setProviderNonce($parameters['nonce'] ?? 'unused');
+        $this->configureProvider(provider: $provider, email: $account->getEmail(), v2: $v2);
+        $parameters = $this->beginLogin(provider: $provider);
+        $this->setProviderNonce(nonce: $parameters['nonce'] ?? 'unused');
 
-        $this->browser->request('GET', '/login/check-' . $provider . '?' . http_build_query([
+        $this->browser->request(method: 'GET', uri: '/login/check-' . $provider . '?' . http_build_query(data: [
             'code' => 'authorization-code', 'state' => $parameters['state'] ?? '', '_destination' => '/projects',
         ]));
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertSame('https://capco.test/', $this->browser->getResponse()->headers->get('Location'));
-        $error = $this->browser->getRequest()->getSession()->get(Security::AUTHENTICATION_ERROR);
+        self::assertSame('https://capco.test/', $this->browser->getResponse()->headers->get(key: 'Location'));
+        $error = $this->browser->getRequest()->getSession()->get(name: Security::AUTHENTICATION_ERROR);
         self::assertInstanceOf(DisabledException::class, $error);
-        $this->assertViewer(false);
-        self::assertFalse($this->reload($id)->isEnabled());
+        $this->assertViewer(authenticated: false);
+        self::assertFalse($this->reload(id: $id)->isEnabled());
     }
 
     /** @dataProvider providers */
@@ -57,17 +57,17 @@ final class OAuthCallbackTest extends OAuthWebTestCase
         $neighbor = $this->account();
         $neighborId = $neighbor->getId();
         $neighborEmail = $neighbor->getEmail();
-        $this->configureProvider($provider, $email, $v2);
-        $parameters = $this->beginLogin($provider);
-        $this->setProviderNonce($parameters['nonce'] ?? 'unused');
+        $this->configureProvider(provider: $provider, email: $email, v2: $v2);
+        $parameters = $this->beginLogin(provider: $provider);
+        $this->setProviderNonce(nonce: $parameters['nonce'] ?? 'unused');
 
         $beforeLogin = time();
-        $this->browser->request('GET', '/login/check-' . $provider . '?' . http_build_query(['code' => 'authorization-code', 'state' => $parameters['state'] ?? '', '_destination' => '/projects']));
+        $this->browser->request(method: 'GET', uri: '/login/check-' . $provider . '?' . http_build_query(data: ['code' => 'authorization-code', 'state' => $parameters['state'] ?? '', '_destination' => '/projects']));
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode(), (string) $this->browser->getResponse()->getContent());
-        self::assertSame('https://capco.test/projects', $this->browser->getResponse()->headers->get('Location'));
+        self::assertSame('https://capco.test/projects', $this->browser->getResponse()->headers->get(key: 'Location'));
         $this->em->clear();
-        $account = $this->em->getRepository(User::class)->findOneBy(['email' => $email]);
+        $account = $this->em->getRepository(User::class)->findOneBy(criteria: ['email' => $email]);
         self::assertInstanceOf(User::class, $account);
         $lastLogin = $account->getLastLogin();
         self::assertNotNull($lastLogin);
@@ -75,23 +75,23 @@ final class OAuthCallbackTest extends OAuthWebTestCase
         $id = $account->getId();
         self::assertTrue($account->isEnabled());
         self::assertSame('Provider Person', $account->getUsername());
-        $getter = 'get' . ucfirst($provider) . ('openid' === $provider ? '' : 'Id');
+        $getter = 'get' . ucfirst(string: $provider) . ('openid' === $provider ? '' : 'Id');
         self::assertSame($this->providerSubject, $account->{$getter}());
-        $tokenGetter = 'get' . ucfirst($provider) . 'AccessToken';
+        $tokenGetter = 'get' . ucfirst(string: $provider) . 'AccessToken';
         self::assertSame('provider-access-token', $account->{$tokenGetter}());
         $groups = [];
         foreach ($account->getUserGroups() as $membership) {
             $groups[] = $membership->getGroup()->getTitle();
         }
-        sort($groups);
+        sort(array: $groups);
         self::assertSame(['SSO', 'SSO ' . $provider], $groups);
         if ('franceconnect' === $provider) {
             self::assertSame('Provider', $account->getFirstName());
             self::assertSame('Person', $account->getLastName());
             self::assertSame($this->providerResponses[$v2 ? '/api/v2/token' : '/franceconnect/token']['id_token'], $account->getFranceConnectIdToken());
         }
-        $this->assertViewer(true, $id);
-        $neighbor = $this->reload($neighborId);
+        $this->assertViewer(authenticated: true, userId: $id);
+        $neighbor = $this->reload(id: $neighborId);
         self::assertSame($neighborEmail, $neighbor->getEmail());
         self::assertNull($neighbor->{$getter}());
         self::assertCount(0, $neighbor->getUserGroups());
@@ -113,44 +113,44 @@ final class OAuthCallbackTest extends OAuthWebTestCase
     public function testCallbackReusesTheLocalAccountWithoutChangingItsPasswordOrDuplicatingMemberships(string $provider, bool $linked, bool $v2 = false, bool $differentCasing = false): void
     {
         $providerEmail = $this->uniqueEmail();
-        $account = $this->account($linked ? $this->uniqueEmail() : $providerEmail)->setUsername('Local profile');
+        $account = $this->account(email: $linked ? $this->uniqueEmail() : $providerEmail)->setUsername(username: 'Local profile');
         $id = $account->getId();
         $email = $account->getEmail();
         $password = $account->getPassword();
-        $setter = 'set' . ucfirst($provider) . ('openid' === $provider ? '' : 'Id');
-        $getter = 'get' . ucfirst($provider) . ('openid' === $provider ? '' : 'Id');
+        $setter = 'set' . ucfirst(string: $provider) . ('openid' === $provider ? '' : 'Id');
+        $getter = 'get' . ucfirst(string: $provider) . ('openid' === $provider ? '' : 'Id');
         if ($linked) {
             $account->{$setter}($this->providerSubject);
         }
-        $neighbor = $this->account($linked ? $providerEmail : null);
+        $neighbor = $this->account(email: $linked ? $providerEmail : null);
         $neighborId = $neighbor->getId();
         $neighborEmail = $neighbor->getEmail();
         $this->em->flush();
-        $this->configureProvider($provider, $differentCasing ? strtoupper($providerEmail) : $providerEmail, $v2);
+        $this->configureProvider(provider: $provider, email: $differentCasing ? strtoupper(string: $providerEmail) : $providerEmail, v2: $v2);
         // Existing SSO memberships must survive a new provider callback without duplicates.
-        $groups = self::getContainer()->get(GroupMutation::class);
+        $groups = self::getContainer()->get(id: GroupMutation::class);
         $groups->createAndAddUserInGroup($account, 'SSO');
         $groups->createAndAddUserInGroup($account, 'SSO ' . $provider);
-        $parameters = $this->beginLogin($provider);
-        $this->setProviderNonce($parameters['nonce'] ?? 'unused');
+        $parameters = $this->beginLogin(provider: $provider);
+        $this->setProviderNonce(nonce: $parameters['nonce'] ?? 'unused');
 
-        $this->browser->request('GET', '/login/check-' . $provider . '?' . http_build_query(['code' => 'authorization-code', 'state' => $parameters['state'] ?? '', '_destination' => '/projects']));
+        $this->browser->request(method: 'GET', uri: '/login/check-' . $provider . '?' . http_build_query(data: ['code' => 'authorization-code', 'state' => $parameters['state'] ?? '', '_destination' => '/projects']));
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertSame('https://capco.test/projects', $this->browser->getResponse()->headers->get('Location'));
-        $this->assertViewer(true, $id);
-        $account = $this->reload($id);
+        self::assertSame('https://capco.test/projects', $this->browser->getResponse()->headers->get(key: 'Location'));
+        $this->assertViewer(authenticated: true, userId: $id);
+        $account = $this->reload(id: $id);
         self::assertSame($email, $account->getEmail());
         self::assertSame('Local profile', $account->getUsername());
         self::assertSame($password, $account->getPassword());
         self::assertSame($this->providerSubject, $account->{$getter}());
-        $tokenGetter = 'get' . ucfirst($provider) . 'AccessToken';
+        $tokenGetter = 'get' . ucfirst(string: $provider) . 'AccessToken';
         self::assertSame('provider-access-token', $account->{$tokenGetter}());
-        self::assertSame(['SSO', 'SSO ' . $provider], $this->groupTitles($account));
-        self::assertCount(1, $this->em->getRepository(User::class)->findBy([match ($provider) {
-            'openid' => 'openId', 'facebook' => 'facebook_id', 'franceconnect' => 'franceConnectId', default => throw new \InvalidArgumentException('Unknown provider')
+        self::assertSame(['SSO', 'SSO ' . $provider], $this->groupTitles(account: $account));
+        self::assertCount(1, $this->em->getRepository(User::class)->findBy(criteria: [match ($provider) {
+            'openid' => 'openId', 'facebook' => 'facebook_id', 'franceconnect' => 'franceConnectId', default => throw new \InvalidArgumentException(message: 'Unknown provider')
         } => $this->providerSubject]));
-        $neighbor = $this->reload($neighborId);
+        $neighbor = $this->reload(id: $neighborId);
         self::assertSame($neighborEmail, $neighbor->getEmail());
         self::assertNull($neighbor->{$getter}());
         self::assertCount(0, $neighbor->getUserGroups());
@@ -177,14 +177,14 @@ final class OAuthCallbackTest extends OAuthWebTestCase
     /** @dataProvider callbackFailures */
     public function testFailedCallbackLeavesTheLocalAccountUnlinkedAndTheSessionAnonymous(string $provider, string $failure, string $message, bool $v2 = false): void
     {
-        $account = $this->account()->setUsername('Unlinked local profile');
+        $account = $this->account()->setUsername(username: 'Unlinked local profile');
         $id = $account->getId();
         $email = $account->getEmail();
         $password = $account->getPassword();
         $this->em->flush();
-        $this->configureProvider($provider, $email, $v2);
-        $parameters = $this->beginLogin($provider);
-        $this->setProviderNonce($parameters['nonce'] ?? 'unused');
+        $this->configureProvider(provider: $provider, email: $email, v2: $v2);
+        $parameters = $this->beginLogin(provider: $provider);
+        $this->setProviderNonce(nonce: $parameters['nonce'] ?? 'unused');
         $callback = ['code' => 'authorization-code', 'state' => $parameters['state'] ?? ''];
         $tokenPath = $v2 ? '/api/v2/token' : ('facebook' === $provider ? '/v8.0/oauth/access_token' : '/' . $provider . '/token');
         $infoPath = $v2 ? '/api/v2/userinfo' : ('facebook' === $provider ? '/v8.0/me' : '/' . $provider . '/userinfo');
@@ -200,46 +200,54 @@ final class OAuthCallbackTest extends OAuthWebTestCase
         } elseif ('bad-state' === $failure) {
             $callback['state'] = 'foreign-state';
         } elseif ('bad-nonce' === $failure) {
-            $this->setProviderNonce('foreign-nonce');
+            $this->setProviderNonce(nonce: 'foreign-nonce');
         } elseif ('expired-state' === $failure) {
-            $this->providerCache->deleteItem(FranceConnectOptionsModifier::REDIS_FRANCE_CONNECT_TOKENS_CACHE_KEY . '-' . $this->browser->getRequest()->getSession()->getId());
+            $this->providerCache->deleteItem(key: FranceConnectOptionsModifier::REDIS_FRANCE_CONNECT_TOKENS_CACHE_KEY . '-' . $this->browser->getRequest()->getSession()->getId());
         } elseif ('invalid-signature' === $failure) {
             self::assertIsString($this->providerResponses[$infoPath]);
-            $parts = explode('.', $this->providerResponses[$infoPath]);
-            $signature = base64_decode(strtr($parts[2], '-_', '+/'));
-            $signature[0] = \chr(\ord($signature[0]) ^ 1);
-            $parts[2] = rtrim(strtr(base64_encode($signature), '+/', '-_'), '=');
-            $this->providerResponses[$infoPath] = implode('.', $parts);
+            $parts = explode(separator: '.', string: $this->providerResponses[$infoPath]);
+            $signature = base64_decode(string: strtr($parts[2], '-_', '+/'));
+            $signature[0] = \chr(codepoint: \ord(character: $signature[0]) ^ 1);
+            $parts[2] = rtrim(string: strtr(base64_encode(string: $signature), '+/', '-_'), characters: '=');
+            $this->providerResponses[$infoPath] = implode(separator: '.', array: $parts);
         } elseif ('malformed-userinfo' === $failure) {
             $this->providerResponses[$infoPath] = 'invalid.jwt.fixture';
         } elseif ('expired-userinfo' === $failure) {
-            $this->providerResponses[$infoPath] = $this->signedClaims(['sub' => $this->providerSubject, 'email' => $email], self::JWT_NOW - 3600);
+            $this->providerResponses[$infoPath] = $this->signedClaims(claims: ['sub' => $this->providerSubject, 'email' => $email], expiration: self::JWT_NOW - 3600);
         } elseif ('missing-access-token' === $failure) {
             $this->providerResponses[$tokenPath] = ['id_token' => 'provider-id-token'];
         } elseif ('missing-code' === $failure) {
             unset($callback['code']);
         }
 
-        $this->browser->request('GET', '/login/check-' . $provider . '?' . http_build_query($callback));
+        $this->browser->request(method: 'GET', uri: '/login/check-' . $provider . '?' . http_build_query(data: $callback));
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertSame('https://capco.test/', $this->browser->getResponse()->headers->get('Location'));
-        $error = $this->browser->getRequest()->getSession()->get(Security::AUTHENTICATION_ERROR);
+        self::assertSame('https://capco.test/', $this->browser->getResponse()->headers->get(key: 'Location'));
+        $error = $this->browser->getRequest()->getSession()->get(name: Security::AUTHENTICATION_ERROR);
         self::assertInstanceOf(AuthenticationException::class, $error);
         // Symfony restores the translator locale after handling the response.
-        $expectedMessage = str_starts_with($message, 'france-connect-')
-            ? self::getContainer()->get('translator.default')->trans($message, [], null, $this->browser->getRequest()->getLocale())
+        $expectedMessage = str_starts_with(haystack: $message, needle: 'france-connect-')
+            ? self::getContainer()->get(id: 'translator.default')->trans($message, [], null, $this->browser->getRequest()->getLocale())
             : $message;
         self::assertSame($expectedMessage, $error->getMessage());
-        $this->assertViewer(false);
-        $account = $this->reload($id);
-        $getter = 'get' . ucfirst($provider) . ('openid' === $provider ? '' : 'Id');
+        $this->assertViewer(authenticated: false);
+        $account = $this->reload(id: $id);
+        $getter = 'get' . ucfirst(string: $provider) . ('openid' === $provider ? '' : 'Id');
         self::assertNull($account->{$getter}());
         self::assertSame($email, $account->getEmail());
         self::assertSame('Unlinked local profile', $account->getUsername());
         self::assertSame($password, $account->getPassword());
         self::assertCount(0, $account->getUserGroups());
-        self::assertSame([$id], array_map(static fn (User $user): string => $user->getId(), $this->em->getRepository(User::class)->findBy(['email' => $email])));
+        $transform = static fn (User $user): string => $user->getId();
+
+        $mappedValues = [];
+
+        foreach ($this->em->getRepository(User::class)->findBy(criteria: ['email' => $email]) as $key => $user) {
+            $mappedValues[$key] = $transform(user: $user);
+        }
+
+        self::assertSame([$id], $mappedValues);
     }
 
     /** @return iterable<string, array{string, string, string, bool}> */

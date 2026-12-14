@@ -29,16 +29,16 @@ class MediaAccessExtension extends AbstractTypeExtension
 
         // Check resolved media before the collection merge listeners mutate managed associations.
         $builder->addEventListener(
-            FormEvents::SUBMIT,
-            function (FormEvent $event): void {
+            eventName: FormEvents::SUBMIT,
+            listener: function (FormEvent $event): void {
                 $value = $event->getData();
-                foreach (is_iterable($value) ? $value : [$value] as $media) {
-                    if ($media instanceof Media && !$this->access->canView($media, $this->security->getUser())) {
-                        throw new TransformationFailedException('This media is not accessible.');
+                foreach (is_iterable(value: $value) ? $value : [$value] as $media) {
+                    if ($media instanceof Media && !$this->access->canView(media: $media, viewer: $this->security->getUser())) {
+                        throw new TransformationFailedException(message: 'This media is not accessible.');
                     }
                 }
             },
-            10
+            priority: 10
         );
     }
 }

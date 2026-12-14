@@ -27,10 +27,10 @@ final class VocalContributionReconcilierTest extends TestCase
         $target = new User();
         $missingRequirements = new VocalContribution();
         $completed = (new VocalContribution())->setCompletedStatus();
-        $repository = $this->repository($source, [$missingRequirements, $completed]);
+        $repository = $this->repository(source: $source, contributions: [$missingRequirements, $completed]);
         $entityManager = $this->entityManager();
 
-        (new VocalContributionReconcilier($entityManager, $repository))->reconcile($source, $target);
+        (new VocalContributionReconcilier(em: $entityManager, vocalContributionRepository: $repository))->reconcile(participant: $source, contributorTarget: $target);
 
         self::assertSame($target, $missingRequirements->getUser());
         self::assertSame($target, $completed->getUser());
@@ -46,10 +46,10 @@ final class VocalContributionReconcilierTest extends TestCase
         $target = new Participant();
         $missingRequirements = new VocalContribution();
         $completed = (new VocalContribution())->setCompletedStatus();
-        $repository = $this->repository($source, [$missingRequirements, $completed]);
+        $repository = $this->repository(source: $source, contributions: [$missingRequirements, $completed]);
         $entityManager = $this->entityManager();
 
-        (new VocalContributionReconcilier($entityManager, $repository))->reconcile($source, $target);
+        (new VocalContributionReconcilier(em: $entityManager, vocalContributionRepository: $repository))->reconcile(participant: $source, contributorTarget: $target);
 
         self::assertSame($target, $missingRequirements->getParticipant());
         self::assertSame($target, $completed->getParticipant());

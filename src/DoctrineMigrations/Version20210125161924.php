@@ -30,33 +30,33 @@ final class Version20210125161924 extends AbstractMigration implements Container
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE fos_user ADD subscribed_to_proposal_news TINYINT(1) NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE fos_user ADD subscribed_to_proposal_news TINYINT(1) NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE fos_user DROP subscribed_to_proposal_news');
+        $this->addSql(sql: 'ALTER TABLE fos_user DROP subscribed_to_proposal_news');
     }
 
     public function postUp(Schema $schema): void
     {
         $adminsId = $this->connection->fetchAllAssociative(
-            'select id from fos_user where roles like "%\"ROLE_ADMIN\"%";'
+            query: 'select id from fos_user where roles like "%\"ROLE_ADMIN\"%";'
         );
         $q = $this->connection->prepare(
-            'UPDATE fos_user SET subscribed_to_proposal_news = true where id IN(?)'
+            sql: 'UPDATE fos_user SET subscribed_to_proposal_news = true where id IN(?)'
         );
-        $q->bindValue(1, implode(',', $adminsId));
+        $q->bindValue(param: 1, value: implode(separator: ',', array: $adminsId));
         $q->execute();
     }
 }

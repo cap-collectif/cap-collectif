@@ -18,10 +18,10 @@ class MigrationFactoryDecorator implements MigrationFactory
 
     public function createVersion(string $migrationClassName): AbstractMigration
     {
-        $instance = $this->migrationFactory->createVersion($migrationClassName);
+        $instance = $this->migrationFactory->createVersion(migrationClassName: $migrationClassName);
 
         if ($instance instanceof ContainerAwareInterface) {
-            $instance->setContainer($this->container);
+            $instance->setContainer(container: $this->container);
         }
 
         return $instance;

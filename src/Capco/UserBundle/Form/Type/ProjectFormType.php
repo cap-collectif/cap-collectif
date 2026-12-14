@@ -16,17 +16,17 @@ class ProjectFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('title', PurifiedTextType::class, [
+            ->add(child: 'title', type: PurifiedTextType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'strip_tags' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('projectType', EntityType::class, [
+            ->add(child: 'projectType', type: EntityType::class, options: [
                 'required' => false,
                 'class' => ProjectType::class,
             ])
-            ->add('locale', EntityType::class, [
+            ->add(child: 'locale', type: EntityType::class, options: [
                 'required' => false,
                 'class' => Locale::class,
             ])
@@ -35,6 +35,6 @@ class ProjectFormType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults(['data_class' => Project::class, 'csrf_protection' => false]);
+        $resolver->setDefaults(defaults: ['data_class' => Project::class, 'csrf_protection' => false]);
     }
 }

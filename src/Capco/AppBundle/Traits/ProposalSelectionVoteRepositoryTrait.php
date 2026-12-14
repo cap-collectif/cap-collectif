@@ -9,7 +9,10 @@ trait ProposalSelectionVoteRepositoryTrait
 {
     public function getCountsByProposalGroupedBySteps(Proposal $proposal, $asTitle = false): array
     {
-        $items = array_map(fn ($value) => $asTitle ? $value->getTitle() : $value->getId(), $proposal->getSelectionSteps());
+        $items = [];
+        foreach ($proposal->getSelectionSteps() as $key => $step) {
+            $items[$key] = $asTitle ? $step->getTitle() : $step->getId();
+        }
 
         $qb = $this->createQueryBuilder('pv');
 

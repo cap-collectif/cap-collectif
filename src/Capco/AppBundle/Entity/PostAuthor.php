@@ -53,7 +53,7 @@ class PostAuthor implements EntityInterface, Authorable
     public function setPost(Post $post): self
     {
         $this->post = $post;
-        $post->addAuthor($this);
+        $post->addAuthor(postAuthor: $this);
 
         return $this;
     }
@@ -82,6 +82,6 @@ class PostAuthor implements EntityInterface, Authorable
 
     public static function create(Post $post, Author $author): self
     {
-        return (new self())->setPost($post)->setAuthor($author);
+        return (new self())->setPost(post: $post)->setAuthor(author: $author);
     }
 }

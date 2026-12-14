@@ -26,14 +26,14 @@ class CropMediaMutation implements MutationInterface
 
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
-        $filters = $args->offsetGet('filters');
-        $media = $this->mediaRepository->find($args->offsetGet('mediaId'));
+        $this->formatInput(input: $args);
+        $filters = $args->offsetGet(offset: 'filters');
+        $media = $this->mediaRepository->find(id: $args->offsetGet(offset: 'mediaId'));
         if (!$media) {
-            throw new \InvalidArgumentException('This media does not exist.');
+            throw new \InvalidArgumentException(message: 'This media does not exist.');
         }
 
-        $file = $this->mediaProvider->getOrGenerateReferenceFile($media);
+        $file = $this->mediaProvider->getOrGenerateReferenceFile(media: $media);
         $filter = 'cropped_media';
         $runtimeFilters = [
             'crop' => [
@@ -42,10 +42,10 @@ class CropMediaMutation implements MutationInterface
             ],
         ];
 
-        $filteredBinary = $this->createFilteredBinary($file->getName(), $filter, $runtimeFilters);
-        $this->cacheManager->store($filteredBinary, $file->getName(), $filter);
+        $filteredBinary = $this->createFilteredBinary(path: $file->getName(), filter: $filter, runtimeFilters: $runtimeFilters);
+        $this->cacheManager->store(binary: $filteredBinary, path: $file->getName(), filter: $filter);
 
-        return compact('media');
+        return compact(var_name: 'media');
     }
 
     private function createFilteredBinary(
@@ -53,9 +53,9 @@ class CropMediaMutation implements MutationInterface
         $filter,
         array $runtimeFilters = []
     ): BinaryInterface {
-        $binary = $this->dataManager->find($filter, $path);
+        $binary = $this->dataManager->find(filter: $filter, path: $path);
 
-        return $this->filterManager->applyFilter($binary, $filter, [
+        return $this->filterManager->applyFilter(binary: $binary, filter: $filter, runtimeConfig: [
             'filters' => $runtimeFilters,
         ]);
     }

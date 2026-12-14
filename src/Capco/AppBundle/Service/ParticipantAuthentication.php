@@ -23,14 +23,14 @@ class ParticipantAuthentication
     {
         $participant = null;
         if (!$this->tokenStorage->getToken()?->getUser() instanceof UserInterface
-            && $request->cookies->has('CapcoParticipant')) {
-            $participant = $this->participantHelper->getParticipantByToken($request->cookies->get('CapcoParticipant'));
+            && $request->cookies->has(key: 'CapcoParticipant')) {
+            $participant = $this->participantHelper->getParticipantByToken(token: $request->cookies->get(key: 'CapcoParticipant'));
         }
-        $request->attributes->set(self::PARTICIPANT, $participant);
+        $request->attributes->set(key: self::PARTICIPANT, value: $participant);
     }
 
     public function getParticipant(): ?Participant
     {
-        return $this->requestStack->getCurrentRequest()?->attributes->get(self::PARTICIPANT);
+        return $this->requestStack->getCurrentRequest()?->attributes->get(key: self::PARTICIPANT);
     }
 }

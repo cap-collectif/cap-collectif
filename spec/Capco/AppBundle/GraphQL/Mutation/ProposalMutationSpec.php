@@ -137,14 +137,14 @@ class ProposalMutationSpec extends ObjectBehavior
         $this->setContainer($container);
 
         $values = [];
-        $values['id'] = GlobalId::toGlobalId('Proposal', 'proposal21');
+        $values['id'] = GlobalId::toGlobalId(type: 'Proposal', id: 'proposal21');
         $values['draft'] = false;
         $values['title'] = 'new title';
         $values['author'] = 'VXNlcix1c2VyNTAx';
         $user = $author;
-        $toggleManager->isActive(Manager::proposal_revisions)->willReturn(false);
+        $toggleManager->isActive(name: Manager::proposal_revisions)->willReturn(false);
 
-        $proposalAccessResolver->__invoke($proposal, \Prophecy\Argument::type(Argument::class), $user)->willreturn([
+        $proposalAccessResolver->__invoke(proposal: $proposal, args: \Prophecy\Argument::type(type: Argument::class), viewer: $user)->willreturn([
             'canEdit' => true,
         ]);
 
@@ -155,9 +155,9 @@ class ProposalMutationSpec extends ObjectBehavior
         $author->isConsentInternalCommunication()->willReturn(false);
         $proposalForm->getStep()->willReturn($step);
 
-        $proposalRepository->getProposalCountByStepAndContributor($step, $author)->willReturn(1);
+        $proposalRepository->getProposalCountByStepAndContributor(step: $step, contributor: $author)->willReturn(1);
 
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input->getArrayCopy()->willReturn($values);
 
         $proposal->getId()->willReturn('proposal21');
@@ -174,13 +174,13 @@ class ProposalMutationSpec extends ObjectBehavior
         $proposal->isTrashed()->willReturn(false);
         $proposal->getTitle()->willReturn('Proposal in draft');
         $proposal->isInRevision()->willReturn(false);
-        $proposal->canContribute($user)->willReturn(true);
-        $proposal->setUpdateAuthor($author)->shouldBeCalled();
+        $proposal->canContribute(viewer: $user)->willReturn(true);
+        $proposal->setUpdateAuthor(updateAuthor: $author)->shouldBeCalled();
         $proposal->getUpdateAuthor()->willReturn($author);
         $proposal->getRevisions()->willReturn(new ArrayCollection());
         $proposal->getProposalForm()->willReturn($proposalForm);
         $proposal->getLastModifiedAt()->willReturn(new \DateTime());
-        $proposal->viewerIsAdminOrOwner($author)->willReturn(false);
+        $proposal->viewerIsAdminOrOwner(viewer: $author)->willReturn(false);
 
         $proposalForm->isUsingFacebook()->willReturn(false);
         $proposalForm->isUsingInstagram()->willReturn(false);
@@ -192,21 +192,21 @@ class ProposalMutationSpec extends ObjectBehavior
         $proposalSocialNetworks->getProposal()->willReturn($proposal);
         $proposal->getProposalSocialNetworks()->willReturn($proposalSocialNetworks);
 
-        $globalidResolver->resolve($values['id'], $user)->willReturn($proposal);
+        $globalidResolver->resolve(uuidOrGlobalId: $values['id'], userOrAnon: $user)->willReturn($proposal);
 
         $proposal->getStep()->willReturn($step);
         $step->getPreventProposalEdit()->willReturn(false);
 
         // we set the proposal as non draft
         $proposal
-            ->setProposalSocialNetworks(\Prophecy\Argument::type(ProposalSocialNetworks::class))
+            ->setProposalSocialNetworks(proposalSocialNetworks: \Prophecy\Argument::type(type: ProposalSocialNetworks::class))
             ->shouldBeCalled()
         ;
-        $proposal->setDraft(false)->shouldBeCalled();
-        $proposal->setPublishedAt(\Prophecy\Argument::type(\DateTime::class))->shouldBeCalled();
+        $proposal->setDraft(draft: false)->shouldBeCalled();
+        $proposal->setPublishedAt(publishedAt: \Prophecy\Argument::type(type: \DateTime::class))->shouldBeCalled();
 
         $formFactory
-            ->create(ProposalAdminType::class, $proposal, [
+            ->create(type: ProposalAdminType::class, data: $proposal, options: [
                 'proposalForm' => $proposalForm,
                 'validation_groups' => ['Default'],
                 'proposalHasParticipant' => false,
@@ -216,18 +216,18 @@ class ProposalMutationSpec extends ObjectBehavior
 
         $form
             ->submit(
-                [
+                submittedData: [
                     'title' => 'new title',
                 ],
-                false
+                clearMissing: false
             )
             ->willReturn(null)
         ;
         $form->isValid()->willReturn(true);
-        $proposal->setUpdatedAt(\Prophecy\Argument::type(\DateTime::class))->shouldBeCalled();
+        $proposal->setUpdatedAt(updatedAt: \Prophecy\Argument::type(type: \DateTime::class))->shouldBeCalled();
 
-        $form->remove('author')->shouldBeCalled();
-        $form->remove('participant')->shouldBeCalled();
+        $form->remove(name: 'author')->shouldBeCalled();
+        $form->remove(name: 'participant')->shouldBeCalled();
 
         $em->flush()->shouldBeCalled();
 
@@ -236,10 +236,10 @@ class ProposalMutationSpec extends ObjectBehavior
 
         $slug = 'abc';
         $proposal->getSlug()->willReturn($slug);
-        $cacheDriver->delete(ProposalRepository::getOneBySlugCacheKey($slug));
+        $cacheDriver->delete(id: ProposalRepository::getOneBySlugCacheKey(id: $slug));
 
         $indexer
-            ->index(ClassUtils::getClass($proposal->getWrappedObject()), 'proposal21')
+            ->index(entityFQN: ClassUtils::getClass(object: $proposal->getWrappedObject()), identifier: 'proposal21')
             ->shouldBeCalled()
         ;
         $indexer->finishBulk()->shouldBeCalled();
@@ -276,23 +276,23 @@ class ProposalMutationSpec extends ObjectBehavior
         $this->setContainer($container);
 
         $values = [];
-        $values['id'] = GlobalId::toGlobalId('Proposal', 'proposal10');
+        $values['id'] = GlobalId::toGlobalId(type: 'Proposal', id: 'proposal10');
         $values['draft'] = false;
         $values['title'] = 'new title';
         $values['author'] = 'VXNlcix1c2VyNTAx';
 
         $user = $author;
-        $proposalAccessResolver->__invoke($proposal, \Prophecy\Argument::type(Argument::class), $user)->willreturn([
+        $proposalAccessResolver->__invoke(proposal: $proposal, args: \Prophecy\Argument::type(type: Argument::class), viewer: $user)->willreturn([
             'canEdit' => true,
         ]);
 
-        $toggleManager->isActive(Manager::proposal_revisions)->willReturn(false);
+        $toggleManager->isActive(name: Manager::proposal_revisions)->willReturn(false);
         $author->getId()->willReturn('userSpyl');
         $author->getUsername()->willReturn('aUser');
         $author->isEmailConfirmed()->willReturn(true);
         $author->isAdmin()->willReturn(false);
         $author->isConsentInternalCommunication()->willReturn(true);
-        $proposalRepository->getProposalCountByStepAndContributor($step, $author)->willReturn(1);
+        $proposalRepository->getProposalCountByStepAndContributor(step: $step, contributor: $author)->willReturn(1);
         $proposalForm->getStep()->willReturn($step);
 
         $admin->getId()->willReturn('userMaxime');
@@ -300,36 +300,36 @@ class ProposalMutationSpec extends ObjectBehavior
         $admin->isEmailConfirmed()->willReturn(true);
         $admin->isAdmin()->willReturn(true);
 
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input->getArrayCopy()->willReturn($values);
 
         $now = new \DateTime();
         $proposalRevision1->getAuthor()->willReturn($admin);
-        $proposalRevision1->getCreatedAt()->willReturn($now->modify('- 6 days'));
-        $proposalRevision1->getExpiresAt()->willReturn($now->modify('+ 6 days'));
+        $proposalRevision1->getCreatedAt()->willReturn($now->modify(modifier: '- 6 days'));
+        $proposalRevision1->getExpiresAt()->willReturn($now->modify(modifier: '+ 6 days'));
         $proposalRevision1->getReason()->willReturn('Ugly description');
         $proposalRevision1->getState()->willReturn(ProposalRevisionStateType::PENDING);
         $proposalRevision1->getProposal()->willReturn($proposal);
         $proposalRevision2->getAuthor()->willReturn($admin);
-        $proposalRevision2->getCreatedAt()->willReturn($now->modify('- 10 days'));
-        $proposalRevision2->getExpiresAt()->willReturn($now->modify('- 3 days'));
+        $proposalRevision2->getCreatedAt()->willReturn($now->modify(modifier: '- 10 days'));
+        $proposalRevision2->getExpiresAt()->willReturn($now->modify(modifier: '- 3 days'));
         $proposalRevision2->getReason()->willReturn('Revision expired');
         $proposalRevision2->getState()->willReturn(ProposalRevisionStateType::PENDING);
         $proposalRevision2->getProposal()->willReturn($proposal);
         $proposalRevision3->getAuthor()->willReturn($admin);
-        $proposalRevision3->getCreatedAt()->willReturn($now->modify('- 10 days'));
-        $proposalRevision3->getExpiresAt()->willReturn($now->modify('+ 3 days'));
+        $proposalRevision3->getCreatedAt()->willReturn($now->modify(modifier: '- 10 days'));
+        $proposalRevision3->getExpiresAt()->willReturn($now->modify(modifier: '+ 3 days'));
         $proposalRevision3->getReason()->willReturn('Revision pending not expired');
         $proposalRevision3->getState()->willReturn(ProposalRevisionStateType::PENDING);
         $proposalRevision3->getProposal()->willReturn($proposal);
         $proposalRevision4->getAuthor()->willReturn($admin);
-        $proposalRevision4->getCreatedAt()->willReturn($now->modify('- 10 days'));
-        $proposalRevision4->getExpiresAt()->willReturn($now->modify('- 1 days'));
+        $proposalRevision4->getCreatedAt()->willReturn($now->modify(modifier: '- 10 days'));
+        $proposalRevision4->getExpiresAt()->willReturn($now->modify(modifier: '- 1 days'));
         $proposalRevision4->getReason()->willReturn('Revision revised');
         $proposalRevision4->getState()->willReturn(ProposalRevisionStateType::REVISED);
         $proposalRevision4->getProposal()->willReturn($proposal);
 
-        $proposalRevisions = new ArrayCollection([
+        $proposalRevisions = new ArrayCollection(elements: [
             $proposalRevision1,
             $proposalRevision2,
             $proposalRevision3,
@@ -351,13 +351,13 @@ class ProposalMutationSpec extends ObjectBehavior
         $proposal->isTrashed()->willReturn(false);
         $proposal->getTitle()->willReturn('Proposal in draft');
         $proposal->isInRevision()->willReturn(true);
-        $proposal->canContribute($user)->willReturn(true);
-        $proposal->setUpdateAuthor($author)->shouldBeCalled();
+        $proposal->canContribute(viewer: $user)->willReturn(true);
+        $proposal->setUpdateAuthor(updateAuthor: $author)->shouldBeCalled();
         $proposal->getUpdateAuthor()->willReturn($author);
         $proposal->getRevisions()->willReturn(new ArrayCollection());
         $proposal->getProposalForm()->willReturn($proposalForm);
         $proposal->getLastModifiedAt()->willReturn(new \DateTime());
-        $proposal->viewerIsAdminOrOwner($author)->willReturn(false);
+        $proposal->viewerIsAdminOrOwner(viewer: $author)->willReturn(false);
 
         $proposal->getStep()->willReturn($step);
         $step->getPreventProposalEdit()->willReturn(false);
@@ -372,21 +372,21 @@ class ProposalMutationSpec extends ObjectBehavior
         $proposal->getProposalSocialNetworks()->willReturn($proposalSocialNetworks);
         $proposalSocialNetworks->getProposal()->willReturn($proposal);
         $proposal
-            ->setProposalSocialNetworks(\Prophecy\Argument::type(ProposalSocialNetworks::class))
+            ->setProposalSocialNetworks(proposalSocialNetworks: \Prophecy\Argument::type(type: ProposalSocialNetworks::class))
             ->shouldBeCalled()
         ;
 
-        $globalidResolver->resolve($values['id'], $user)->willReturn($proposal);
+        $globalidResolver->resolve(uuidOrGlobalId: $values['id'], userOrAnon: $user)->willReturn($proposal);
 
         // we set the proposal as non draft
-        $proposal->setDraft(false)->shouldBeCalled();
-        $proposal->setPublishedAt(\Prophecy\Argument::type(\DateTime::class))->shouldBeCalled();
+        $proposal->setDraft(draft: false)->shouldBeCalled();
+        $proposal->setPublishedAt(publishedAt: \Prophecy\Argument::type(type: \DateTime::class))->shouldBeCalled();
 
-        $container->get(Indexer::class)->willReturn($indexer);
-        $container->get('swarrot.publisher')->willReturn($publisher);
+        $container->get(id: Indexer::class)->willReturn($indexer);
+        $container->get(id: 'swarrot.publisher')->willReturn($publisher);
 
         $formFactory
-            ->create(ProposalAdminType::class, $proposal, [
+            ->create(type: ProposalAdminType::class, data: $proposal, options: [
                 'proposalForm' => $proposalForm,
                 'validation_groups' => ['Default'],
                 'proposalHasParticipant' => false,
@@ -396,18 +396,18 @@ class ProposalMutationSpec extends ObjectBehavior
 
         $form
             ->submit(
-                [
+                submittedData: [
                     'title' => 'new title',
                 ],
-                false
+                clearMissing: false
             )
             ->willReturn(null)
         ;
         $form->isValid()->willReturn(true);
-        $proposal->setUpdatedAt(\Prophecy\Argument::type(\DateTime::class))->shouldBeCalled();
+        $proposal->setUpdatedAt(updatedAt: \Prophecy\Argument::type(type: \DateTime::class))->shouldBeCalled();
 
-        $form->remove('author')->shouldBeCalled();
-        $form->remove('participant')->shouldBeCalled();
+        $form->remove(name: 'author')->shouldBeCalled();
+        $form->remove(name: 'participant')->shouldBeCalled();
 
         $em->flush()->shouldBeCalled();
 
@@ -416,10 +416,10 @@ class ProposalMutationSpec extends ObjectBehavior
 
         $slug = 'abc';
         $proposal->getSlug()->willReturn($slug);
-        $cacheDriver->delete(ProposalRepository::getOneBySlugCacheKey($slug));
+        $cacheDriver->delete(id: ProposalRepository::getOneBySlugCacheKey(id: $slug));
 
         $indexer
-            ->index(ClassUtils::getClass($proposal->getWrappedObject()), 'proposal10')
+            ->index(entityFQN: ClassUtils::getClass(object: $proposal->getWrappedObject()), identifier: 'proposal10')
             ->shouldBeCalled()
         ;
         $indexer->finishBulk()->shouldBeCalled();
@@ -451,16 +451,16 @@ class ProposalMutationSpec extends ObjectBehavior
         $this->setContainer($container);
 
         $values = [];
-        $values['id'] = GlobalId::toGlobalId('Proposal', 'proposal10');
+        $values['id'] = GlobalId::toGlobalId(type: 'Proposal', id: 'proposal10');
         $values['draft'] = false;
         $values['title'] = 'new title';
-        $toggleManager->isActive(Manager::proposal_revisions)->willReturn(false);
+        $toggleManager->isActive(name: Manager::proposal_revisions)->willReturn(false);
         $proposalAuthor->getId()->willReturn('userSpyl');
         $proposalAuthor->getUsername()->willReturn('aUser');
         $proposalAuthor->isEmailConfirmed()->willReturn(true);
         $proposalAuthor->isAdmin()->willReturn(false);
 
-        $proposalAccessResolver->__invoke($proposal, \Prophecy\Argument::type(Argument::class), $owner)->willreturn([
+        $proposalAccessResolver->__invoke(proposal: $proposal, args: \Prophecy\Argument::type(type: Argument::class), viewer: $owner)->willreturn([
             'canEdit' => true,
         ]);
 
@@ -474,9 +474,9 @@ class ProposalMutationSpec extends ObjectBehavior
             ->willReturn(false)
         ;
 
-        $proposalRepository->getProposalCountByStepAndContributor($step, $owner)->willReturn(3);
+        $proposalRepository->getProposalCountByStepAndContributor(step: $step, contributor: $owner)->willReturn(3);
         $proposalForm->getStep()->willReturn($step);
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input->getArrayCopy()->willReturn($values);
 
         $proposal->getId()->willReturn('proposal10');
@@ -486,13 +486,13 @@ class ProposalMutationSpec extends ObjectBehavior
         $proposal->isTrashed()->willReturn(false);
         $proposal->getTitle()->willReturn('Proposal modified by admin');
         $proposal->isInRevision()->willReturn(false);
-        $proposal->canContribute($owner)->willReturn(true);
-        $proposal->setUpdateAuthor($owner)->shouldBeCalled();
+        $proposal->canContribute(viewer: $owner)->willReturn(true);
+        $proposal->setUpdateAuthor(updateAuthor: $owner)->shouldBeCalled();
         $proposal->getUpdateAuthor()->willReturn($owner);
         $proposal->getRevisions()->willReturn(new ArrayCollection());
         $proposal->getProposalForm()->willReturn($proposalForm);
         $proposal->getLastModifiedAt()->willReturn(new \DateTime());
-        $proposal->viewerIsAdminOrOwner($owner)->willReturn(true);
+        $proposal->viewerIsAdminOrOwner(viewer: $owner)->willReturn(true);
 
         $proposalForm->isUsingFacebook()->willReturn(false);
         $proposalForm->isUsingInstagram()->willReturn(false);
@@ -504,17 +504,17 @@ class ProposalMutationSpec extends ObjectBehavior
         $proposal->getProposalSocialNetworks()->willReturn($proposalSocialNetworks);
         $proposalSocialNetworks->getProposal()->willReturn($proposal);
         $proposal
-            ->setProposalSocialNetworks(\Prophecy\Argument::type(ProposalSocialNetworks::class))
+            ->setProposalSocialNetworks(proposalSocialNetworks: \Prophecy\Argument::type(type: ProposalSocialNetworks::class))
             ->shouldBeCalled()
         ;
 
         $proposal->getStep()->willReturn($step);
         $step->getPreventProposalEdit()->willReturn(false);
 
-        $globalidResolver->resolve($values['id'], $owner)->willReturn($proposal);
+        $globalidResolver->resolve(uuidOrGlobalId: $values['id'], userOrAnon: $owner)->willReturn($proposal);
 
         $formFactory
-            ->create(ProposalAdminType::class, $proposal, [
+            ->create(type: ProposalAdminType::class, data: $proposal, options: [
                 'proposalForm' => $proposalForm,
                 'validation_groups' => ['Default'],
                 'proposalHasParticipant' => false,
@@ -523,25 +523,25 @@ class ProposalMutationSpec extends ObjectBehavior
         ;
         $publisher
             ->publish(
-                CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE,
-                \Prophecy\Argument::type(Message::class)
+                messageType: CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE,
+                message: \Prophecy\Argument::type(type: Message::class)
             )
             ->shouldNotBeCalled()
         ;
         $form
             ->submit(
-                [
+                submittedData: [
                     'title' => 'new title',
                 ],
-                false
+                clearMissing: false
             )
             ->willReturn(null)
         ;
         $form->isValid()->willReturn(true);
-        $proposal->setUpdatedAt(\Prophecy\Argument::type(\DateTime::class))->shouldNotBeCalled();
+        $proposal->setUpdatedAt(updatedAt: \Prophecy\Argument::type(type: \DateTime::class))->shouldNotBeCalled();
 
-        $form->remove('author')->shouldBeCalled();
-        $form->remove('participant')->shouldBeCalled();
+        $form->remove(name: 'author')->shouldBeCalled();
+        $form->remove(name: 'participant')->shouldBeCalled();
 
         $em->flush()->shouldBeCalled();
 
@@ -550,10 +550,10 @@ class ProposalMutationSpec extends ObjectBehavior
 
         $slug = 'abc';
         $proposal->getSlug()->willReturn($slug);
-        $cacheDriver->delete(ProposalRepository::getOneBySlugCacheKey($slug));
+        $cacheDriver->delete(id: ProposalRepository::getOneBySlugCacheKey(id: $slug));
 
         $indexer
-            ->index(ClassUtils::getClass($proposal->getWrappedObject()), 'proposal10')
+            ->index(entityFQN: ClassUtils::getClass(object: $proposal->getWrappedObject()), identifier: 'proposal10')
             ->shouldBeCalled()
         ;
         $indexer->finishBulk()->shouldBeCalled();
@@ -585,17 +585,17 @@ class ProposalMutationSpec extends ObjectBehavior
         $this->setContainer($container);
 
         $values = [];
-        $values['id'] = GlobalId::toGlobalId('Proposal', 'proposal10');
+        $values['id'] = GlobalId::toGlobalId(type: 'Proposal', id: 'proposal10');
         $values['draft'] = false;
         $values['title'] = 'new title';
-        $container->get(Manager::class)->willReturn($toggleManager);
-        $toggleManager->isActive(Manager::proposal_revisions)->willReturn(false);
+        $container->get(id: Manager::class)->willReturn($toggleManager);
+        $toggleManager->isActive(name: Manager::proposal_revisions)->willReturn(false);
         $proposalAuthor->getId()->willReturn('userSpyl');
         $proposalAuthor->getUsername()->willReturn('aUser');
         $proposalAuthor->isEmailConfirmed()->willReturn(true);
         $proposalAuthor->isAdmin()->willReturn(false);
 
-        $proposalAccessResolver->__invoke($proposal, \Prophecy\Argument::type(Argument::class), $admin)->willreturn([
+        $proposalAccessResolver->__invoke(proposal: $proposal, args: \Prophecy\Argument::type(type: Argument::class), viewer: $admin)->willreturn([
             'canEdit' => true,
         ]);
 
@@ -605,10 +605,10 @@ class ProposalMutationSpec extends ObjectBehavior
         $admin->isAdmin()->willReturn(true);
         $admin->isConsentInternalCommunication()->willReturn(false);
 
-        $proposalRepository->getProposalCountByStepAndContributor($step, $admin)->willReturn(3);
+        $proposalRepository->getProposalCountByStepAndContributor(step: $step, contributor: $admin)->willReturn(3);
         $proposalForm->getStep()->willReturn($step);
 
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input->getArrayCopy()->willReturn($values);
 
         $proposal->getId()->willReturn('proposal10');
@@ -618,13 +618,13 @@ class ProposalMutationSpec extends ObjectBehavior
         $proposal->isTrashed()->willReturn(false);
         $proposal->getTitle()->willReturn('Proposal modified by admin');
         $proposal->isInRevision()->willReturn(false);
-        $proposal->canContribute($admin)->willReturn(true);
-        $proposal->setUpdateAuthor($admin)->shouldBeCalled();
+        $proposal->canContribute(viewer: $admin)->willReturn(true);
+        $proposal->setUpdateAuthor(updateAuthor: $admin)->shouldBeCalled();
         $proposal->getUpdateAuthor()->willReturn($admin);
         $proposal->getRevisions()->willReturn(new ArrayCollection());
         $proposal->getProposalForm()->willReturn($proposalForm);
         $proposal->getLastModifiedAt()->willReturn(new \DateTime());
-        $proposal->viewerIsAdminOrOwner($admin)->willReturn(true);
+        $proposal->viewerIsAdminOrOwner(viewer: $admin)->willReturn(true);
 
         $proposalForm->isUsingFacebook()->willReturn(false);
         $proposalForm->isUsingInstagram()->willReturn(false);
@@ -636,17 +636,17 @@ class ProposalMutationSpec extends ObjectBehavior
         $proposal->getProposalSocialNetworks()->willReturn($proposalSocialNetworks);
         $proposalSocialNetworks->getProposal()->willReturn($proposal);
         $proposal
-            ->setProposalSocialNetworks(\Prophecy\Argument::type(ProposalSocialNetworks::class))
+            ->setProposalSocialNetworks(proposalSocialNetworks: \Prophecy\Argument::type(type: ProposalSocialNetworks::class))
             ->shouldBeCalled()
         ;
 
         $proposal->getStep()->willReturn($step);
         $step->getPreventProposalEdit()->willReturn(false);
 
-        $globalidResolver->resolve($values['id'], $admin)->willReturn($proposal);
+        $globalidResolver->resolve(uuidOrGlobalId: $values['id'], userOrAnon: $admin)->willReturn($proposal);
 
         $formFactory
-            ->create(ProposalAdminType::class, $proposal, [
+            ->create(type: ProposalAdminType::class, data: $proposal, options: [
                 'proposalForm' => $proposalForm,
                 'validation_groups' => ['Default'],
                 'proposalHasParticipant' => false,
@@ -655,25 +655,25 @@ class ProposalMutationSpec extends ObjectBehavior
         ;
         $publisher
             ->publish(
-                CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE,
-                \Prophecy\Argument::type(Message::class)
+                messageType: CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE,
+                message: \Prophecy\Argument::type(type: Message::class)
             )
             ->shouldNotBeCalled()
         ;
         $form
             ->submit(
-                [
+                submittedData: [
                     'title' => 'new title',
                 ],
-                false
+                clearMissing: false
             )
             ->willReturn(null)
         ;
         $form->isValid()->willReturn(true);
-        $proposal->setUpdatedAt(\Prophecy\Argument::type(\DateTime::class))->shouldNotBeCalled();
+        $proposal->setUpdatedAt(updatedAt: \Prophecy\Argument::type(type: \DateTime::class))->shouldNotBeCalled();
 
-        $form->remove('author')->shouldBeCalled();
-        $form->remove('participant')->shouldBeCalled();
+        $form->remove(name: 'author')->shouldBeCalled();
+        $form->remove(name: 'participant')->shouldBeCalled();
 
         $em->flush()->shouldBeCalled();
 
@@ -682,10 +682,10 @@ class ProposalMutationSpec extends ObjectBehavior
 
         $slug = 'abc';
         $proposal->getSlug()->willReturn($slug);
-        $cacheDriver->delete(ProposalRepository::getOneBySlugCacheKey($slug));
+        $cacheDriver->delete(id: ProposalRepository::getOneBySlugCacheKey(id: $slug));
 
         $indexer
-            ->index(ClassUtils::getClass($proposal->getWrappedObject()), 'proposal10')
+            ->index(entityFQN: ClassUtils::getClass(object: $proposal->getWrappedObject()), identifier: 'proposal10')
             ->shouldBeCalled()
         ;
         $indexer->finishBulk()->shouldBeCalled();
@@ -718,17 +718,17 @@ class ProposalMutationSpec extends ObjectBehavior
         $values['youtubeUrl'] = 'https://youtube.com/user';
 
         $proposal->getProposalSocialNetworks()->willReturn(null);
-        $proposal->setProposalSocialNetworks(\Prophecy\Argument::any())->willReturn($proposal);
+        $proposal->setProposalSocialNetworks(proposalSocialNetworks: \Prophecy\Argument::any())->willReturn($proposal);
         $this::hydrateSocialNetworks($values, $proposal, $proposalForm, $create)->shouldReturn([
             'otherField' => 'value',
         ]);
 
-        $proposalSocialNetworks->setWebPageUrl(null)->shouldBeCalled();
-        $proposalSocialNetworks->setFacebookUrl('https://facebook.com/user')->shouldNotBeCalled();
-        $proposalSocialNetworks->setTwitterUrl($values['twitterUrl'])->shouldBeCalled();
-        $proposalSocialNetworks->setInstagramUrl($values['instagramUrl'])->shouldBeCalled();
-        $proposalSocialNetworks->setLinkedInUrl($values['linkedInUrl'])->shouldBeCalled();
-        $proposalSocialNetworks->setYoutubeUrl($values['youtubeUrl'])->shouldBeCalled();
+        $proposalSocialNetworks->setWebPageUrl(webPageUrl: null)->shouldBeCalled();
+        $proposalSocialNetworks->setFacebookUrl(facebookUrl: 'https://facebook.com/user')->shouldNotBeCalled();
+        $proposalSocialNetworks->setTwitterUrl(twitterUrl: $values['twitterUrl'])->shouldBeCalled();
+        $proposalSocialNetworks->setInstagramUrl(instagramUrl: $values['instagramUrl'])->shouldBeCalled();
+        $proposalSocialNetworks->setLinkedInUrl(linkedInUrl: $values['linkedInUrl'])->shouldBeCalled();
+        $proposalSocialNetworks->setYoutubeUrl(youtubeUrl: $values['youtubeUrl'])->shouldBeCalled();
 
         $proposal->getProposalSocialNetworks()->willReturn($proposalSocialNetworks);
         $this::hydrateSocialNetworks($values, $proposal, $proposalForm, $create)->shouldReturn([

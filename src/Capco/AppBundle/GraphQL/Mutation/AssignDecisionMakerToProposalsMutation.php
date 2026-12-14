@@ -37,29 +37,29 @@ class AssignDecisionMakerToProposalsMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $proposalIds = $input->offsetGet('proposalIds');
-        $decisionMakerId = $input->offsetGet('decisionMakerId');
+        $this->formatInput(input: $input);
+        $proposalIds = $input->offsetGet(offset: 'proposalIds');
+        $decisionMakerId = $input->offsetGet(offset: 'decisionMakerId');
 
         $decisionMaker = $decisionMakerId
-            ? $this->globalIdResolver->resolve($decisionMakerId, $viewer)
+            ? $this->globalIdResolver->resolve(uuidOrGlobalId: $decisionMakerId, userOrAnon: $viewer)
             : null;
         if (null !== $decisionMakerId && '' !== $decisionMakerId && null === $decisionMaker) {
             throw new UserError(message: 'Access denied to this field.');
         }
-        $proposals = $this->globalIdResolver->resolveTypeByIds($proposalIds, $viewer, 'Proposal');
+        $proposals = $this->globalIdResolver->resolveTypeByIds(uuidOrGlobalIds: $proposalIds, userOrAnon: $viewer, type: 'Proposal');
         if (null === $proposals) {
             throw new UserError(message: 'Access denied to this field.');
         }
 
         // revoke decisionMaker to proposals
         if (!$decisionMaker && !empty($proposalIds)) {
-            return $this->revokeDecisionMakerToProposals($proposals, $input);
+            return $this->revokeDecisionMakerToProposals(proposals: $proposals, input: $input);
         }
 
-        $assignationChanges = self::getAssignationChanges($proposals, $decisionMaker);
-        $payload = $this->assignDecisionMakerToProposals($proposals, $decisionMaker, $input);
-        $this->notify($assignationChanges, $decisionMaker);
+        $assignationChanges = self::getAssignationChanges(proposals: $proposals, newDecisionMaker: $decisionMaker);
+        $payload = $this->assignDecisionMakerToProposals(proposals: $proposals, decisionMaker: $decisionMaker, input: $input);
+        $this->notify(assignationsChanges: $assignationChanges, decisionMaker: $decisionMaker);
 
         return $payload;
     }
@@ -72,7 +72,7 @@ class AssignDecisionMakerToProposalsMutation implements MutationInterface
 
         foreach ($proposalIds as $proposalId) {
             /** * @var Proposal $proposal  */
-            $proposal = $this->globalIdResolver->resolve($proposalId, $viewer);
+            $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $viewer);
             if (!$proposal) {
                 return false;
             }
@@ -87,17 +87,17 @@ class AssignDecisionMakerToProposalsMutation implements MutationInterface
 
     private function revokeDecisionMakerToProposals(array $proposals, Arg $input): array
     {
-        $this->proposalDecisionMakerRepository->deleteByProposals($proposals);
+        $this->proposalDecisionMakerRepository->deleteByProposals(proposals: $proposals);
 
         /** @var Proposal $proposal */
         foreach ($proposals as $proposal) {
             $proposal->removeDecisionMaker();
         }
         $this->em->flush();
-        $connection = $this->builder->connectionFromArray($proposals, $input);
-        $connection->setTotalCount(\count($proposals));
+        $connection = $this->builder->connectionFromArray(array: $proposals, args: $input);
+        $connection->setTotalCount(totalCount: \count(value: $proposals));
 
-        return $this->buildPayload($connection);
+        return $this->buildPayload(proposalConnexion: $connection);
     }
 
     private function assignDecisionMakerToProposals(
@@ -109,20 +109,20 @@ class AssignDecisionMakerToProposalsMutation implements MutationInterface
             /** @var Proposal $proposal */
             // change decision maker
             if ($proposal->getDecisionMaker() && $proposal->getDecisionMaker() !== $decisionMaker) {
-                $proposal->changeDecisionMaker($decisionMaker);
+                $proposal->changeDecisionMaker(decisionMaker: $decisionMaker);
                 $proposal->removeDecision();
 
                 continue;
             }
             // assign decision maker
-            $proposalDecisionMaker = new ProposalDecisionMaker($proposal, $decisionMaker);
-            $proposal->setProposalDecisionMaker($proposalDecisionMaker);
+            $proposalDecisionMaker = new ProposalDecisionMaker(proposal: $proposal, decisionMaker: $decisionMaker);
+            $proposal->setProposalDecisionMaker(proposalDecisionMaker: $proposalDecisionMaker);
         }
         $this->em->flush();
-        $connection = $this->builder->connectionFromArray($proposals, $input);
-        $connection->setTotalCount(\count($proposals));
+        $connection = $this->builder->connectionFromArray(array: $proposals, args: $input);
+        $connection->setTotalCount(totalCount: \count(value: $proposals));
 
-        return $this->buildPayload($connection);
+        return $this->buildPayload(proposalConnexion: $connection);
     }
 
     private function buildPayload(
@@ -146,8 +146,8 @@ class AssignDecisionMakerToProposalsMutation implements MutationInterface
             $message['proposals'][] = $proposal->getId();
         }
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::PROPOSAL_ASSIGNATION,
-            new Message(json_encode($message))
+            messageType: CapcoAppBundleMessagesTypes::PROPOSAL_ASSIGNATION,
+            message: new Message(body: json_encode(value: $message))
         );
 
         foreach ($assignationsChanges['revokations'] as $revokation) {
@@ -159,8 +159,8 @@ class AssignDecisionMakerToProposalsMutation implements MutationInterface
                 $message['proposals'][] = $proposal->getId();
             }
             $this->publisher->publish(
-                CapcoAppBundleMessagesTypes::PROPOSAL_REVOKE,
-                new Message(json_encode($message))
+                messageType: CapcoAppBundleMessagesTypes::PROPOSAL_REVOKE,
+                message: new Message(body: json_encode(value: $message))
             );
         }
     }
@@ -170,7 +170,7 @@ class AssignDecisionMakerToProposalsMutation implements MutationInterface
         $newAssignations = [];
         $revokations = [];
         foreach ($proposals as $proposal) {
-            $proposal = \is_array($proposal) ? $proposal[0] : $proposal;
+            $proposal = \is_array(value: $proposal) ? $proposal[0] : $proposal;
             $decisionMaker = $proposal->getDecisionMaker();
             if ($decisionMaker instanceof User && $decisionMaker === $newDecisionMaker) {
                 continue;

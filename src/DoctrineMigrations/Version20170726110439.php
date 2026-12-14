@@ -14,12 +14,12 @@ class Version20170726110439 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE proposal CHANGE location address LONGTEXT DEFAULT NULL COMMENT \'(DC2Type:json)\''
+            sql: 'ALTER TABLE proposal CHANGE location address LONGTEXT DEFAULT NULL COMMENT \'(DC2Type:json)\''
         );
     }
 
@@ -27,12 +27,12 @@ class Version20170726110439 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE proposal CHANGE address location LONGTEXT DEFAULT NULL COLLATE utf8_unicode_ci COMMENT \'(DC2Type:json)\''
+            sql: 'ALTER TABLE proposal CHANGE address location LONGTEXT DEFAULT NULL COLLATE utf8_unicode_ci COMMENT \'(DC2Type:json)\''
         );
     }
 }

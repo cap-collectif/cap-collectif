@@ -23,10 +23,10 @@ class MaxFolderSizeValidator extends ConstraintValidator
     public function validate(mixed $value, Constraint $constraint): void
     {
         if (!$constraint instanceof MaxFolderSize) {
-            throw new UnexpectedTypeException($constraint, MaxFolderSize::class);
+            throw new UnexpectedTypeException(value: $constraint, expectedType: MaxFolderSize::class);
         }
 
-        $this->validateFolderSize($value, $constraint, 'public/media/default/0001/01');
+        $this->validateFolderSize(value: $value, constraint: $constraint, folder: 'public/media/default/0001/01');
     }
 
     protected function validateFolderSize(mixed $value, Constraint $constraint, string $folder): void
@@ -35,24 +35,24 @@ class MaxFolderSizeValidator extends ConstraintValidator
             !$value instanceof UploadedFile
             && !$value instanceof File
         ) {
-            throw new \InvalidArgumentException(sprintf('The value must be an instance of "%s" or "%s"', UploadedFile::class, File::class));
+            throw new \InvalidArgumentException(message: sprintf('The value must be an instance of "%s" or "%s"', UploadedFile::class, File::class));
         }
 
         $uploadedFileSize = $value instanceof UploadedFile ? $value->getSize() : $value->getFileSize();
-        $totalSize = $this->getFolderSize($folder) + $uploadedFileSize;
+        $totalSize = $this->getFolderSize(folder: $folder) + $uploadedFileSize;
 
         if ($totalSize > $this->maxSize) {
-            $this->context->buildViolation($constraint->message)
+            $this->context->buildViolation(message: $constraint->message)
                 ->addViolation()
             ;
 
-            $this->logFolderSize($totalSize);
+            $this->logFolderSize(totalSize: $totalSize);
         }
     }
 
     protected function getFolderSize(string $folder): int
     {
-        $this->finder->files()->depth('== 0')->in(sprintf('%s/%s/', $this->projectDir, trim($folder, '/')));
+        $this->finder->files()->depth(levels: '== 0')->in(dirs: sprintf('%s/%s/', $this->projectDir, trim(string: $folder, characters: '/')));
 
         $totalSize = 0;
 
@@ -71,6 +71,6 @@ class MaxFolderSizeValidator extends ConstraintValidator
 
     protected function logFolderSize(int $totalSize): void
     {
-        $this->logger->error(sprintf('The size of the folder %s exceeds the allowed limit of %s.', MediaManager::formatBytes($totalSize), MediaManager::formatBytes($this->maxSize)));
+        $this->logger->error(message: sprintf('The size of the folder %s exceeds the allowed limit of %s.', MediaManager::formatBytes(bytes: $totalSize), MediaManager::formatBytes(bytes: $this->maxSize)));
     }
 }

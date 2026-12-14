@@ -40,12 +40,12 @@ class CreateOrUpdateConsultationMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $consultationsInput = $input->offsetGet('consultations');
-        $stepId = $input->offsetGet('stepId');
-        $step = $this->globalIdResolver->resolve($stepId, $viewer);
+        $this->formatInput(input: $input);
+        $consultationsInput = $input->offsetGet(offset: 'consultations');
+        $stepId = $input->offsetGet(offset: 'stepId');
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $viewer);
         $owner = $viewer->getOrganization() ?? $viewer;
-        $operationType = $input->offsetGet('operationType');
+        $operationType = $input->offsetGet(offset: 'operationType');
 
         $consultations = new ArrayCollection();
         foreach ($consultationsInput as $consultationInput) {
@@ -54,33 +54,33 @@ class CreateOrUpdateConsultationMutation implements MutationInterface
                 unset($consultationInput['id']);
             }
 
-            $consultation = $this->getConsultation($viewer, $id, $step);
-            $consultation->setTitle($consultationInput['title']);
-            $consultation->setOwner($consultation->getOwner() ?? $owner);
+            $consultation = $this->getConsultation(viewer: $viewer, id: $id, step: $step);
+            $consultation->setTitle(title: $consultationInput['title']);
+            $consultation->setOwner(owner: $consultation->getOwner() ?? $owner);
             $this->em->flush();
 
-            $this->removeSections($consultationInput['sections'], $consultation);
-            $this->handleSections($consultationInput['sections'], $consultation);
+            $this->removeSections(sections: $consultationInput['sections'], consultation: $consultation);
+            $this->handleSections(sections: $consultationInput['sections'], consultation: $consultation);
             unset($consultationInput['sections']);
 
-            $form = $this->formFactory->create(ConsultationType::class, $consultation);
+            $form = $this->formFactory->create(type: ConsultationType::class, data: $consultation);
 
-            $form->submit($consultationInput);
+            $form->submit(submittedData: $consultationInput);
             if (!$form->isValid()) {
-                $this->logger->error(__METHOD__ . ' : ' . $form->getErrors(true, false));
+                $this->logger->error(message: __METHOD__ . ' : ' . $form->getErrors(deep: true, flatten: false));
 
-                throw GraphQLException::fromFormErrors($form);
+                throw GraphQLException::fromFormErrors(form: $form);
             }
 
-            $consultation->setCreator($consultation->getCreator() ?? $viewer);
-            $consultations->add($consultation);
+            $consultation->setCreator(creator: $consultation->getCreator() ?? $viewer);
+            $consultations->add(element: $consultation);
 
             $this->actionLogger->logGraphQLMutation(
-                $viewer,
-                LogActionType::CREATE === $operationType ? LogActionType::CREATE : LogActionType::EDIT,
-                sprintf('l\'étape de consultation %s du projet %s', $step->getTitle(), $step->getProject()->getTitle()),
-                ConsultationStep::class,
-                $consultation->getId()
+                user: $viewer,
+                actionType: LogActionType::CREATE === $operationType ? LogActionType::CREATE : LogActionType::EDIT,
+                description: sprintf('l\'étape de consultation %s du projet %s', $step->getTitle(), $step->getProject()->getTitle()),
+                entityType: ConsultationStep::class,
+                entityId: $consultation->getId()
             );
         }
 
@@ -95,7 +95,7 @@ class CreateOrUpdateConsultationMutation implements MutationInterface
             return false;
         }
 
-        $step = $this->getStep($stepId, $viewer);
+        $step = $this->getStep(stepId: $stepId, viewer: $viewer);
         $project = $step->getProject();
 
         return $this->authorizationChecker->isGranted(
@@ -106,15 +106,19 @@ class CreateOrUpdateConsultationMutation implements MutationInterface
 
     private function removeSections(array $sections, Consultation $consultation): void
     {
-        $sectionsInputIds = $this->getAllSectionsIds($sections, []);
+        $sectionsInputIds = $this->getAllSectionsIds(sections: $sections, ids: []);
 
-        $currentSections = $this->opinionTypeRepository->findBy(['consultation' => $consultation]);
-        $currentSectionsIds = array_map(fn ($section) => $section->getId(), $currentSections);
+        $currentSections = $this->opinionTypeRepository->findBy(criteria: ['consultation' => $consultation]);
+        $currentSectionsIds = [];
+
+        foreach ($currentSections as $key => $section2) {
+            $currentSectionsIds[$key] = $section2->getId();
+        }
 
         $idsToRemove = array_diff($currentSectionsIds, $sectionsInputIds);
 
         foreach ($idsToRemove as $id) {
-            $section = $this->opinionTypeRepository->find($id);
+            $section = $this->opinionTypeRepository->find(id: $id);
             $this->em->remove($section);
         }
 
@@ -132,7 +136,7 @@ class CreateOrUpdateConsultationMutation implements MutationInterface
             $subSections = $section['sections'] ?? null;
             $ids[] = $section['id'];
             if ($subSections) {
-                return $this->getAllSectionsIds($subSections, $ids);
+                return $this->getAllSectionsIds(sections: $subSections, ids: $ids);
             }
         }
 
@@ -144,11 +148,11 @@ class CreateOrUpdateConsultationMutation implements MutationInterface
         foreach ($sections as $section) {
             $id = $section['id'] ?? null;
 
-            $sectionObject = $id ? $this->opinionTypeRepository->find($id) : new OpinionType();
-            $sectionObject->setConsultation($consultation);
+            $sectionObject = $id ? $this->opinionTypeRepository->find(id: $id) : new OpinionType();
+            $sectionObject->setConsultation(consultation: $consultation);
 
             if ($parent) {
-                $sectionObject->setParent($parent);
+                $sectionObject->setParent(parent: $parent);
             }
 
             $subSections = $section['sections'] ?? null;
@@ -163,13 +167,13 @@ class CreateOrUpdateConsultationMutation implements MutationInterface
 
             $section['consultation'] = $consultation->getId();
 
-            $form = $this->formFactory->create(OpinionTypeType::class, $sectionObject);
-            $form->submit($section);
+            $form = $this->formFactory->create(type: OpinionTypeType::class, data: $sectionObject);
+            $form->submit(submittedData: $section);
             $this->em->persist($sectionObject);
             $this->em->flush();
 
             if ($subSections) {
-                $this->handleSections($subSections, $consultation, $sectionObject);
+                $this->handleSections(sections: $subSections, consultation: $consultation, parent: $sectionObject);
             }
         }
     }
@@ -184,7 +188,7 @@ class CreateOrUpdateConsultationMutation implements MutationInterface
         }
 
         /** * @var Consultation $consultation  */
-        $consultation = $this->globalIdResolver->resolve($id, $viewer);
+        $consultation = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
         $title = $consultation->getTitle();
 
         if ($step && $step !== $consultation->getStep()) {
@@ -196,7 +200,7 @@ class CreateOrUpdateConsultationMutation implements MutationInterface
         }
 
         if (false === $consultation instanceof Consultation) {
-            throw new \Exception("Object retreived with id : {$id} should be an instance of Consultation");
+            throw new \Exception(message: "Object retreived with id : {$id} should be an instance of Consultation");
         }
 
         return $consultation;
@@ -204,10 +208,10 @@ class CreateOrUpdateConsultationMutation implements MutationInterface
 
     private function getStep(string $stepId, User $viewer): ConsultationStep
     {
-        $step = $this->globalIdResolver->resolve($stepId, $viewer);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $viewer);
 
         if (!$step instanceof ConsultationStep) {
-            throw new Error("Given step with id: {$stepId} should be instance of ConsultationStep");
+            throw new Error(message: "Given step with id: {$stepId} should be instance of ConsultationStep");
         }
 
         return $step;

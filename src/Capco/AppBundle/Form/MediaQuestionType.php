@@ -11,8 +11,8 @@ class MediaQuestionType extends AbstractQuestionType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        parent::buildForm($builder, $options);
-        $builder->add('description', PurifiedTextType::class, [
+        parent::buildForm(builder: $builder, options: $options);
+        $builder->add(child: 'description', type: PurifiedTextType::class, options: [
             'purify_html' => true,
             'purify_html_profile' => 'admin',
         ]);
@@ -20,6 +20,6 @@ class MediaQuestionType extends AbstractQuestionType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults(['data_class' => MediaQuestion::class, 'csrf_protection' => false]);
+        $resolver->setDefaults(defaults: ['data_class' => MediaQuestion::class, 'csrf_protection' => false]);
     }
 }

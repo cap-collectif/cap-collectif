@@ -29,9 +29,9 @@ class ReplyAuthenticationTest extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->client = self::createClient(['environment' => 'test']);
+        $this->client = self::createClient(options: ['environment' => 'test']);
         $this->client->disableReboot();
-        $this->entityManager = self::getContainer()->get('doctrine')->getManager();
+        $this->entityManager = self::getContainer()->get(id: 'doctrine')->getManager();
         $this->entityManager->getConnection()->beginTransaction();
     }
 
@@ -45,9 +45,9 @@ class ReplyAuthenticationTest extends WebTestCase
     public function testParticipantCookieAuthorizesRepliesDespiteSiblingTokenValidation(): void
     {
         $client = $this->client;
-        $client->getCookieJar()->set(new Cookie('CapcoParticipant', base64_encode('fakeToken1')));
-        $id = GlobalId::toGlobalId('Reply', 'replyAnonymous1');
-        $client->jsonRequest('POST', '/graphql/internal', [
+        $client->getCookieJar()->set(cookie: new Cookie(name: 'CapcoParticipant', value: base64_encode(string: 'fakeToken1')));
+        $id = GlobalId::toGlobalId(type: 'Reply', id: 'replyAnonymous1');
+        $client->jsonRequest(method: 'POST', uri: '/graphql/internal', parameters: [
             'query' => 'query($id: ID!) {
                 before: node(id: $id) { id }
                 participant(token: "fakeToken2") { id }
@@ -56,75 +56,75 @@ class ReplyAuthenticationTest extends WebTestCase
             'variables' => ['id' => $id],
         ]);
         self::assertResponseIsSuccessful();
-        $body = json_decode((string) $client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        $body = json_decode(json: (string) $client->getResponse()->getContent(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
         self::assertArrayNotHasKey('errors', $body);
         self::assertSame(['id' => $id], $body['data']['before']);
         self::assertSame(['id' => $id], $body['data']['after']);
-        self::assertTrue($client->getResponse()->headers->hasCacheControlDirective('no-store'));
+        self::assertTrue($client->getResponse()->headers->hasCacheControlDirective(key: 'no-store'));
     }
 
     public function testCrossSiteCookieRequestIsRejectedBeforeExecution(): void
     {
         $client = $this->client;
-        $client->getCookieJar()->set(new Cookie('CapcoParticipant', base64_encode('fakeToken1')));
-        $client->request('POST', '/graphql/internal', ['query' => '{ __typename }'], [], ['HTTP_ORIGIN' => 'https://untrusted.example']);
-        self::assertResponseStatusCodeSame(403);
+        $client->getCookieJar()->set(cookie: new Cookie(name: 'CapcoParticipant', value: base64_encode(string: 'fakeToken1')));
+        $client->request(method: 'POST', uri: '/graphql/internal', parameters: ['query' => '{ __typename }'], files: [], server: ['HTTP_ORIGIN' => 'https://untrusted.example']);
+        self::assertResponseStatusCodeSame(expectedCode: 403);
     }
 
     public function testParticipantReplyPagesAreCappedWithoutTruncatingTheCount(): void
     {
-        $reply = $this->entityManager->find(Reply::class, 'replyAnonymous1');
+        $reply = $this->entityManager->find(className: Reply::class, id: 'replyAnonymous1');
         self::assertInstanceOf(Reply::class, $reply);
         for ($i = 0; $i < 101; ++$i) {
             $this->entityManager->persist((new Reply())
-                ->setParticipant($reply->getParticipant())->setQuestionnaire($reply->getQuestionnaire()));
+                ->setParticipant(participant: $reply->getParticipant())->setQuestionnaire(questionnaire: $reply->getQuestionnaire()));
         }
         $this->entityManager->flush();
-        $this->client->getCookieJar()->set(new Cookie('CapcoParticipant', base64_encode('fakeToken1')));
+        $this->client->getCookieJar()->set(cookie: new Cookie(name: 'CapcoParticipant', value: base64_encode(string: 'fakeToken1')));
         $query = 'query($first: Int!, $after: String) {
             participant(token: "fakeToken1") { replies(first: $first, after: $after) {
                 totalCount edges { cursor node { id } } pageInfo { endCursor hasNextPage }
             } }
         }';
-        $this->client->jsonRequest('POST', '/graphql/internal', ['query' => $query, 'variables' => ['first' => 1000]]);
+        $this->client->jsonRequest(method: 'POST', uri: '/graphql/internal', parameters: ['query' => $query, 'variables' => ['first' => 1000]]);
         self::assertResponseIsSuccessful();
-        $body = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        $body = json_decode(json: (string) $this->client->getResponse()->getContent(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
         self::assertArrayNotHasKey('errors', $body);
         $page = $body['data']['participant']['replies'];
         self::assertCount(100, $page['edges']);
         self::assertGreaterThanOrEqual(101, $page['totalCount']);
         self::assertTrue($page['pageInfo']['hasNextPage']);
 
-        $this->client->jsonRequest('POST', '/graphql/internal', ['query' => $query, 'variables' => ['first' => 1, 'after' => $page['pageInfo']['endCursor']]]);
+        $this->client->jsonRequest(method: 'POST', uri: '/graphql/internal', parameters: ['query' => $query, 'variables' => ['first' => 1, 'after' => $page['pageInfo']['endCursor']]]);
         self::assertResponseIsSuccessful();
-        $body = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        $body = json_decode(json: (string) $this->client->getResponse()->getContent(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
         self::assertArrayNotHasKey('errors', $body);
         $next = $body['data']['participant']['replies'];
         self::assertSame($page['totalCount'], $next['totalCount']);
         self::assertCount(1, $next['edges']);
-        self::assertSame([], array_intersect(array_column($page['edges'], 'cursor'), array_column($next['edges'], 'cursor')));
+        self::assertSame([], array_intersect(array_column(array: $page['edges'], column_key: 'cursor'), array_column(array: $next['edges'], column_key: 'cursor')));
     }
 
     /** @dataProvider credentials */
     public function testReplyCredentialPrecedence(?string $participantToken, bool $replyCookie, bool $signedIn, int $status, bool $allowed): void
     {
         $client = $this->client;
-        $id = GlobalId::toGlobalId('Reply', 'replyAnonymous1');
+        $id = GlobalId::toGlobalId(type: 'Reply', id: 'replyAnonymous1');
         if (null !== $participantToken) {
-            $client->getCookieJar()->set(new Cookie('CapcoParticipant', base64_encode($participantToken)));
+            $client->getCookieJar()->set(cookie: new Cookie(name: 'CapcoParticipant', value: base64_encode(string: $participantToken)));
         }
         if ($replyCookie) {
-            $cookie = base64_encode(json_encode([
-                GlobalId::toGlobalId('Questionnaire', 'questionnaireAnonymous') => [['replyId' => $id, 'token' => 'fakeToken1']],
-            ], \JSON_THROW_ON_ERROR));
-            $client->getCookieJar()->set(new Cookie('CapcoAnonReply', $cookie));
+            $cookie = base64_encode(string: json_encode(value: [
+                GlobalId::toGlobalId(type: 'Questionnaire', id: 'questionnaireAnonymous') => [['replyId' => $id, 'token' => 'fakeToken1']],
+            ], flags: \JSON_THROW_ON_ERROR));
+            $client->getCookieJar()->set(cookie: new Cookie(name: 'CapcoAnonReply', value: $cookie));
         }
-        $client->jsonRequest('POST', '/graphql/internal', [
+        $client->jsonRequest(method: 'POST', uri: '/graphql/internal', parameters: [
             'query' => 'query($id: ID!) { participant(token: "fakeToken1") { id } node(id: $id) { id } }',
             'variables' => ['id' => $id],
-        ], $signedIn ? ['HTTP_AUTHORIZATION' => 'Bearer iamthetokenofuser'] : []);
-        self::assertResponseStatusCodeSame($status);
-        $body = json_decode((string) $client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        ], server: $signedIn ? ['HTTP_AUTHORIZATION' => 'Bearer iamthetokenofuser'] : []);
+        self::assertResponseStatusCodeSame(expectedCode: $status);
+        $body = json_decode(json: (string) $client->getResponse()->getContent(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
         if (401 === $status) {
             self::assertSame('INVALID_PARTICIPANT_COOKIE', $body['errors'][0]['extensions']['code']);
             self::assertArrayNotHasKey('data', $body);

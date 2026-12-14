@@ -103,7 +103,7 @@ class FranceConnectSSOConfiguration extends AbstractSSOConfiguration
             'useV2' => false,
         ];
         $this->ssoType = SSOType::FRANCE_CONNECT;
-        $this->setAllowedData($allowedData);
+        $this->setAllowedData(allowedData: $allowedData);
     }
 
     public function getAllowedData(): array
@@ -242,9 +242,9 @@ class FranceConnectSSOConfiguration extends AbstractSSOConfiguration
     public function isUseV2(): bool
     {
         return $this->useV2
-            ?? str_starts_with($this->getAuthorizationUrl(), self::ENDPOINTS_V2[EnumSSOEnvironmentType::DEV])
-            || str_starts_with($this->getAuthorizationUrl(), self::ENDPOINTS_V2[EnumSSOEnvironmentType::TESTING])
-            || str_starts_with($this->getAuthorizationUrl(), self::ENDPOINTS_V2[EnumSSOEnvironmentType::PRODUCTION]);
+            ?? str_starts_with(haystack: $this->getAuthorizationUrl(), needle: self::ENDPOINTS_V2[EnumSSOEnvironmentType::DEV])
+            || str_starts_with(haystack: $this->getAuthorizationUrl(), needle: self::ENDPOINTS_V2[EnumSSOEnvironmentType::TESTING])
+            || str_starts_with(haystack: $this->getAuthorizationUrl(), needle: self::ENDPOINTS_V2[EnumSSOEnvironmentType::PRODUCTION]);
     }
 
     public function setUseV2(bool $useV2): self

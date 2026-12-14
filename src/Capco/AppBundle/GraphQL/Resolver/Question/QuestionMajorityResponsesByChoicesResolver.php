@@ -23,8 +23,8 @@ class QuestionMajorityResponsesByChoicesResolver implements QueryInterface
         ?User $viewer,
         ?\ArrayObject $context = null
     ): array {
-        return $this->resultsAccess->canViewResults($question->getQuestionnaire(), $context)
-            ? $this->valueResponseRepository->countByValue($question->getId())
+        return $this->resultsAccess->canViewResults(questionnaire: $question->getQuestionnaire(), context: $context)
+            ? $this->valueResponseRepository->countByValue(questionId: $question->getId())
             : [];
     }
 }

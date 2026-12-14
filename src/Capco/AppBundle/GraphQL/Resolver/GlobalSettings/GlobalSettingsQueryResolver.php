@@ -25,9 +25,9 @@ class GlobalSettingsQueryResolver implements QueryInterface
     public function __invoke(): array
     {
         $parameters = array_values(
-            array_filter(
-                $this->repository->findBy(['category' => self::CATEGORY], ['position' => 'ASC']),
-                static fn (SiteParameter $parameter) => !\in_array($parameter->getKeyname(), self::EXCLUDED_KEYNAMES, true)
+            array: array_filter(
+                array: $this->repository->findBy(criteria: ['category' => self::CATEGORY], orderBy: ['position' => 'ASC']),
+                callback: static fn (SiteParameter $parameter) => !\in_array(needle: $parameter->getKeyname(), haystack: self::EXCLUDED_KEYNAMES, strict: true)
             )
         );
         $translationRepository = $this->entityManager->getRepository(SiteParameterTranslation::class);
@@ -38,8 +38,8 @@ class GlobalSettingsQueryResolver implements QueryInterface
             }
 
             // Complete the (possibly partial) translations collection with every stored translation.
-            foreach ($translationRepository->findBy(['translatable' => $parameter]) as $translation) {
-                $parameter->addTranslation($translation);
+            foreach ($translationRepository->findBy(criteria: ['translatable' => $parameter]) as $translation) {
+                $parameter->addTranslation(translation: $translation);
             }
         }
 

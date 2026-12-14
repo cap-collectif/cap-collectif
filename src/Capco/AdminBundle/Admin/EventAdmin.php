@@ -11,7 +11,7 @@ class EventAdmin extends AbstractAdmin
 
     protected function configure(): void
     {
-        $this->setTemplates([
+        $this->setTemplates(templates: [
             'list' => '@CapcoAdmin/Event/list.html.twig',
             'create' => '@CapcoAdmin/Event/create.html.twig',
         ]);

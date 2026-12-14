@@ -19,8 +19,8 @@ class ReportableViewerCanReportResolverSpec extends ObjectBehavior
         User $user
     ) {
         $user->isAdmin()->willReturn(false);
-        $reportable->userDidReport($user)->willReturn(false);
-        $reportable->isUserAuthor($user)->willReturn(false);
+        $reportable->userDidReport(user: $user)->willReturn(false);
+        $reportable->isUserAuthor(user: $user)->willReturn(false);
 
         $this->__invoke($reportable, $user)->shouldReturn(true);
     }
@@ -30,20 +30,20 @@ class ReportableViewerCanReportResolverSpec extends ObjectBehavior
         User $user
     ) {
         $user->isAdmin()->willReturn(true);
-        $reportable->userDidReport($user)->willReturn(false);
-        $reportable->isUserAuthor($user)->willReturn(false);
+        $reportable->userDidReport(user: $user)->willReturn(false);
+        $reportable->isUserAuthor(user: $user)->willReturn(false);
 
         $this->__invoke($reportable, $user)->shouldReturn(false);
 
         $user->isAdmin()->willReturn(false);
-        $reportable->userDidReport($user)->willReturn(true);
-        $reportable->isUserAuthor($user)->willReturn(false);
+        $reportable->userDidReport(user: $user)->willReturn(true);
+        $reportable->isUserAuthor(user: $user)->willReturn(false);
 
         $this->__invoke($reportable, $user)->shouldReturn(false);
 
         $user->isAdmin()->willReturn(false);
-        $reportable->userDidReport($user)->willReturn(false);
-        $reportable->isUserAuthor($user)->willReturn(true);
+        $reportable->userDidReport(user: $user)->willReturn(false);
+        $reportable->isUserAuthor(user: $user)->willReturn(true);
 
         $this->__invoke($reportable, $user)->shouldReturn(false);
     }

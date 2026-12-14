@@ -15,6 +15,6 @@ class NotificationSettingsQueryResolver implements QueryInterface
      */
     public function __invoke(): array
     {
-        return $this->repository->findBy(['category' => 'settings.notifications'], ['position' => 'ASC']);
+        return $this->repository->findBy(criteria: ['category' => 'settings.notifications'], orderBy: ['position' => 'ASC']);
     }
 }

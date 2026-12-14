@@ -19,21 +19,21 @@ class ProjectResolver
     public function resolveAdminEditUrl(Project $project, bool $absolute = true): string
     {
         return $this->router->generate(
-            'admin_capco_app_project_edit',
-            [
+            name: 'admin_capco_app_project_edit',
+            parameters: [
                 'id' => $project->getId(),
                 '_locale' => $this->requestStack->getCurrentRequest()->getLocale(),
             ],
-            $absolute ? UrlGeneratorInterface::ABSOLUTE_URL : UrlGeneratorInterface::RELATIVE_PATH
+            referenceType: $absolute ? UrlGeneratorInterface::ABSOLUTE_URL : UrlGeneratorInterface::RELATIVE_PATH
         );
     }
 
     public function resolveIndexUrl(bool $absolute = true): string
     {
         return $this->router->generate(
-            'app_project',
-            ['_locale' => $this->requestStack->getCurrentRequest()->getLocale()],
-            $absolute ? UrlGeneratorInterface::ABSOLUTE_URL : UrlGeneratorInterface::RELATIVE_PATH
+            name: 'app_project',
+            parameters: ['_locale' => $this->requestStack->getCurrentRequest()->getLocale()],
+            referenceType: $absolute ? UrlGeneratorInterface::ABSOLUTE_URL : UrlGeneratorInterface::RELATIVE_PATH
         );
     }
 }

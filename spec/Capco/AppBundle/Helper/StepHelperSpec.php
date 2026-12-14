@@ -16,27 +16,27 @@ class StepHelperSpec extends ObjectBehavior
     public function it_returns_open_status(AbstractStep $step)
     {
         $now = new \DateTime();
-        $step->isOpen($now)->willReturn(true);
-        $step->isFuture($now)->willReturn(false);
-        $step->isClosed($now)->willReturn(false);
+        $step->isOpen(now: $now)->willReturn(true);
+        $step->isFuture(now: $now)->willReturn(false);
+        $step->isClosed(now: $now)->willReturn(false);
         $this->getStatus($step, $now)->shouldReturn('open');
     }
 
     public function it_returns_future_status(AbstractStep $step)
     {
         $now = new \DateTime();
-        $step->isOpen($now)->willReturn(false);
-        $step->isFuture($now)->willReturn(true);
-        $step->isClosed($now)->willReturn(false);
+        $step->isOpen(now: $now)->willReturn(false);
+        $step->isFuture(now: $now)->willReturn(true);
+        $step->isClosed(now: $now)->willReturn(false);
         $this->getStatus($step, $now)->shouldReturn('future');
     }
 
     public function it_returns_closed_status(AbstractStep $step)
     {
         $now = new \DateTime();
-        $step->isOpen($now)->willReturn(false);
-        $step->isFuture($now)->willReturn(false);
-        $step->isClosed($now)->willReturn(true);
+        $step->isOpen(now: $now)->willReturn(false);
+        $step->isFuture(now: $now)->willReturn(false);
+        $step->isClosed(now: $now)->willReturn(true);
         $this->getStatus($step, $now)->shouldReturn('closed');
     }
 }

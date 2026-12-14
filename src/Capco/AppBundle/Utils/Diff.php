@@ -12,17 +12,26 @@ class Diff
      */
     public static function fromCollectionsWithId(Collection $a, Collection $b): Collection
     {
-        $withId = static fn ($entity) => \is_array($entity) ? isset($entity['id']) : (bool) $entity->getId();
-        $getId = static fn ($entity) => \is_array($entity) ? $entity['id'] : $entity->getId();
-        $idsFromA = $a->filter($withId)->map($getId);
-        $idsFromB = $b->filter($withId)->map($getId);
+        $withId = static fn ($entity) => \is_array(value: $entity) ? isset($entity['id']) : (bool) $entity->getId();
+        $getId = static fn ($entity) => \is_array(value: $entity) ? $entity['id'] : $entity->getId();
+        $idsFromA = $a->filter(p: $withId)->map(func: $getId);
+        $idsFromB = $b->filter(p: $withId)->map(func: $getId);
         $deletedIds = array_diff($idsFromA->toArray(), $idsFromB->toArray());
 
+        $transform = static fn ($id) => $a
+            ->filter(p: static fn ($entity) => (\is_array(value: $entity) ? $entity['id'] : $entity->getId()) === $id)
+            ->first()
+        ;
+
+        $mappedDeletedIds = [];
+
+        foreach ($deletedIds as $key => $id) {
+            $mappedDeletedIds[$key] = $transform(id: $id);
+        }
+
         return new ArrayCollection(
-            array_values(
-                array_map(static fn ($id) => $a
-                    ->filter(static fn ($entity) => (\is_array($entity) ? $entity['id'] : $entity->getId()) === $id)
-                    ->first(), $deletedIds)
+            elements: array_values(
+                array: $mappedDeletedIds
             )
         );
     }

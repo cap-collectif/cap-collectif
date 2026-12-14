@@ -17,7 +17,7 @@ class SplFileInfoSpec extends ObjectBehavior
     public function it_should_add_file_and_return_splFileInfo(
         SplFileInfo $splFileInfo
     ) {
-        $splFileInfo->buildFile(self::CERTIFICATE_FILE_FAKE)->willReturn($splFileInfo);
+        $splFileInfo->buildFile(fileName: self::CERTIFICATE_FILE_FAKE)->willReturn($splFileInfo);
     }
 
     public function it_should_get_contents_and_return_contents(

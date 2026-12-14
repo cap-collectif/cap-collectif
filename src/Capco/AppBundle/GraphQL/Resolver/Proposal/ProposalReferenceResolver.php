@@ -14,8 +14,8 @@ class ProposalReferenceResolver implements QueryInterface
             return $proposal->getFullReference();
         }
 
-        if ($args->offsetExists('full')) {
-            return true === $args->offsetGet('full')
+        if ($args->offsetExists(offset: 'full')) {
+            return true === $args->offsetGet(offset: 'full')
                 ? $proposal->getFullReference()
                 : $proposal->getReference();
         }

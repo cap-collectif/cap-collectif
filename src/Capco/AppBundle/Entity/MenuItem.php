@@ -120,26 +120,26 @@ class MenuItem implements EntityInterface, TranslatableInterface, \Stringable
 
     public function setTitle(string $title): self
     {
-        $this->translate(null, false)->setTitle($title);
+        $this->translate(locale: null, fallbackToDefault: false)->setTitle($title);
 
         return $this;
     }
 
     public function getTitle(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getTitle();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getTitle();
     }
 
     public function setLink(?string $link = null): self
     {
-        $this->translate(null, false)->setLink($link);
+        $this->translate(locale: null, fallbackToDefault: false)->setLink($link);
 
         return $this;
     }
 
     public function getLink(?string $locale = null, ?bool $fallbackToDefault = true): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getLink();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getLink();
     }
 
     /**
@@ -332,7 +332,7 @@ class MenuItem implements EntityInterface, TranslatableInterface, \Stringable
     {
         $this->Page = $page;
         if (null !== $this->getPage()) {
-            $this->Page->addMenuItem($this);
+            $this->Page->addMenuItem(menuItem: $this);
         }
     }
 
@@ -342,7 +342,7 @@ class MenuItem implements EntityInterface, TranslatableInterface, \Stringable
     public function deleteMenuItem()
     {
         if (null !== $this->Page) {
-            $this->Page->removeMenuItem($this);
+            $this->Page->removeMenuItem(menuItem: $this);
         }
     }
 

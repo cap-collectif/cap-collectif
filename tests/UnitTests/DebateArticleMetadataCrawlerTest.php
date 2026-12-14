@@ -84,7 +84,7 @@ class DebateArticleMetadataCrawlerTest extends TestCase
         );
         $this->assertSame(
             $publishedAt,
-            $article->getPublishedAt()?->format('c')
+            $article->getPublishedAt()?->format(format: 'c')
         );
     }
 

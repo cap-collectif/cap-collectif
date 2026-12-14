@@ -35,14 +35,14 @@ class DeleteProposalNewsMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $proposalPost = $this->getPost($input, $viewer);
-            $id = $input->offsetGet('postId');
+            $proposalPost = $this->getPost(input: $input, viewer: $viewer);
+            $id = $input->offsetGet(offset: 'postId');
             $proposal = $proposalPost->getProposals()->first();
             if (!$proposal) {
-                throw new UserError(UpdateProposalNewsMutation::PROPOSAL_NOT_FOUND);
+                throw new UserError(message: UpdateProposalNewsMutation::PROPOSAL_NOT_FOUND);
             }
             $proposalName = $proposal->getTitle();
             $projectName = $proposal->getProject()->getTitle();
@@ -52,8 +52,8 @@ class DeleteProposalNewsMutation implements MutationInterface
                 ->getDisplayname()
             ;
             $proposalUrl = $this->proposalUrlResolver->__invoke(
-                $proposalPost->getProposals()->first(),
-                $this->requestStack
+                proposal: $proposalPost->getProposals()->first(),
+                requestStack: $this->requestStack
             );
 
             /** @var ProposalFormNotificationConfiguration $config */
@@ -68,9 +68,9 @@ class DeleteProposalNewsMutation implements MutationInterface
 
             if ($config->isOnProposalNewsDelete()) {
                 $this->publisher->publish(
-                    'proposal_news.delete',
-                    new Message(
-                        json_encode([
+                    messageType: 'proposal_news.delete',
+                    message: new Message(
+                        body: json_encode(value: [
                             'postId' => $id,
                             'proposalName' => $proposalName,
                             'projectName' => $projectName,
@@ -88,15 +88,15 @@ class DeleteProposalNewsMutation implements MutationInterface
 
     private function getPost(Arg $input, User $viewer): Post
     {
-        $proposalPostGlobalId = $input->offsetGet('postId');
-        $proposalPost = $this->globalIdResolver->resolve($proposalPostGlobalId, $viewer);
+        $proposalPostGlobalId = $input->offsetGet(offset: 'postId');
+        $proposalPost = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalPostGlobalId, userOrAnon: $viewer);
         if (!$proposalPost || !$proposalPost instanceof Post) {
-            $this->logger->error('Unknown post with id: ' . $proposalPostGlobalId);
+            $this->logger->error(message: 'Unknown post with id: ' . $proposalPostGlobalId);
 
-            throw new UserError(self::POST_NOT_FOUND);
+            throw new UserError(message: self::POST_NOT_FOUND);
         }
-        if (!$proposalPost->isAuthor($viewer) && !$viewer->isAdmin()) {
-            throw new UserError(self::ACCESS_DENIED);
+        if (!$proposalPost->isAuthor(author: $viewer) && !$viewer->isAdmin()) {
+            throw new UserError(message: self::ACCESS_DENIED);
         }
 
         return $proposalPost;

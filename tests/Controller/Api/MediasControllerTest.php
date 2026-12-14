@@ -30,29 +30,29 @@ class MediasControllerTest extends KernelTestCase
     {
         self::bootKernel();
 
-        $mediaManager = static::getContainer()->get(MediaManager::class);
-        \assert($mediaManager instanceof MediaManager);
+        $mediaManager = static::getContainer()->get(id: MediaManager::class);
+        \assert(assertion: $mediaManager instanceof MediaManager);
 
-        $vocalContributionUploadService = static::getContainer()->get(VocalContributionUploadService::class);
-        \assert($vocalContributionUploadService instanceof VocalContributionUploadService);
+        $vocalContributionUploadService = static::getContainer()->get(id: VocalContributionUploadService::class);
+        \assert(assertion: $vocalContributionUploadService instanceof VocalContributionUploadService);
 
         $controller = new MediasController(
-            $mediaManager,
-            $this->createStub(MediaExtension::class),
-            $this->createStub(AntivirusScanner::class),
-            $vocalContributionUploadService,
-            $this->createStub(PrivateMediaUpload::class)
+            mediaManager: $mediaManager,
+            mediaExtension: $this->createStub(MediaExtension::class),
+            antivirusScanner: $this->createStub(AntivirusScanner::class),
+            vocalContributionUploadService: $vocalContributionUploadService,
+            privateUpload: $this->createStub(PrivateMediaUpload::class)
         );
-        $controller->setContainer(static::getContainer());
+        $controller->setContainer(container: static::getContainer());
         $file = new UploadedFile(
-            __DIR__ . '/fixtures/' . $filename,
-            $filename,
-            'text/html',
-            null,
-            true
+            path: __DIR__ . '/fixtures/' . $filename,
+            originalName: $filename,
+            mimeType: 'text/html',
+            error: null,
+            test: true
         );
 
-        $response = $controller->postMediaAction(new Request([], [], [], [], ['file' => $file]));
+        $response = $controller->postMediaAction(request: new Request(query: [], request: [], attributes: [], cookies: [], files: ['file' => $file]));
 
         self::assertSame(400, $response->getStatusCode());
         self::assertJsonStringEqualsJsonString(

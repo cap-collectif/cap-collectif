@@ -15,20 +15,20 @@ class QuestionChoiceRepository extends EntityRepository
 {
     public function hydrateFromIds(array $ids): array
     {
-        $qb = $this->createQueryBuilder('qc');
-        $qb->where('qc.id IN (:ids)')->setParameter('ids', $ids);
+        $qb = $this->createQueryBuilder(alias: 'qc');
+        $qb->where(predicates: 'qc.id IN (:ids)')->setParameter(key: 'ids', value: $ids);
 
         return $qb->getQuery()->getResult();
     }
 
     public function findOneByQuestionAndTitle(MultipleChoiceQuestion $question, string $title)
     {
-        $qb = $this->createQueryBuilder('qc')
-            ->join('qc.question', 'q')
-            ->where('q = :question')
+        $qb = $this->createQueryBuilder(alias: 'qc')
+            ->join(join: 'qc.question', alias: 'q')
+            ->where(predicates: 'q = :question')
             ->andWhere('qc.title = :title')
-            ->setParameter('question', $question)
-            ->setParameter('title', $title)
+            ->setParameter(key: 'question', value: $question)
+            ->setParameter(key: 'title', value: $title)
         ;
 
         return $qb->getQuery()->getSingleResult();

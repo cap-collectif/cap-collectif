@@ -97,7 +97,7 @@ abstract class AbstractMaker extends Command
         $parsed = $this->parser->parseTemplate($this->getTemplate(), $this->getTemplateVars());
 
         if ($this->fs->exists($path)) {
-            throw new FileException('File already exist.');
+            throw new FileException(message: 'File already exist.');
         }
 
         $this->fs->dumpFile($path, $parsed);
@@ -119,15 +119,15 @@ abstract class AbstractMaker extends Command
         foreach (
             $this->finder
                 ->files()
-                ->name('/\.php$/')
-                ->depth($this->getDirectoryDepth())
-                ->in($directories)
-                ->exclude($this->getExcludedDirectories())
+                ->name(patterns: '/\.php$/')
+                ->depth(levels: $this->getDirectoryDepth())
+                ->in(dirs: $directories)
+                ->exclude(dirs: $this->getExcludedDirectories())
                 ->sortByName() as $file
         ) {
-            $this->fqcns[] = NamespaceResolver::getFullQualifiedClassName($file->getRealPath());
+            $this->fqcns[] = NamespaceResolver::getFullQualifiedClassName(filename: $file->getRealPath());
         }
-        $this->helper = $this->getHelper('question');
+        $this->helper = $this->getHelper(name: 'question');
         $this->fs = $this->getContainer()->get('filesystem');
     }
 
@@ -138,32 +138,32 @@ abstract class AbstractMaker extends Command
         bool $nullable = false
     ): ?\ReflectionClass {
         $questionLabel .= $nullable ? ' <info>[nullable]</info>' : '';
-        $entity = $this->askSimpleQuestion($input, $output, $questionLabel, null, null, $nullable);
+        $entity = $this->askSimpleQuestion(input: $input, output: $output, questionLabel: $questionLabel, default: null, autocompleteValues: null, nullable: $nullable);
         if ($entity) {
             $found = null;
             foreach ($this->fqcns as $fqcn) {
-                if (str_contains((string) $fqcn, $entity)) {
+                if (str_contains(haystack: (string) $fqcn, needle: $entity)) {
                     $found[] = $fqcn;
                 }
             }
             if (!$found) {
-                throw new \RuntimeException('The given entity was not found in the application');
+                throw new \RuntimeException(message: 'The given entity was not found in the application');
             }
-            if (\count($found) > 1) {
+            if (\count(value: $found) > 1) {
                 return new \ReflectionClass(
-                    $this->askChoiceQuestion(
-                        $input,
-                        $output,
-                        "'{$entity}' was found in many entities. Please choose one below",
-                        $found,
-                        null,
-                        $found
+                    objectOrClass: $this->askChoiceQuestion(
+                        input: $input,
+                        output: $output,
+                        questionLabel: "'{$entity}' was found in many entities. Please choose one below",
+                        choices: $found,
+                        default: null,
+                        autocompleteValues: $found
                     )
                 );
             }
-            $output->writeln("using <info>{$found[0]}</info>");
+            $output->writeln(messages: "using <info>{$found[0]}</info>");
 
-            return new \ReflectionClass($found[0]);
+            return new \ReflectionClass(objectOrClass: $found[0]);
         }
 
         return null;
@@ -177,11 +177,11 @@ abstract class AbstractMaker extends Command
         $autocompleteValues = null,
         $nullable = false
     ): ?string {
-        $question = new Question($questionLabel . \PHP_EOL, $default);
+        $question = new Question(question: $questionLabel . \PHP_EOL, default: $default);
         if ($autocompleteValues) {
-            $question->setAutocompleterValues($autocompleteValues);
+            $question->setAutocompleterValues(values: $autocompleteValues);
         }
-        $question->setNormalizer(fn ($value) => $value ? trim((string) $value) : null);
+        $question->setNormalizer(normalizer: fn ($value) => $value ? trim(string: (string) $value) : null);
 
         $response = $this->helper->ask($input, $output, $question);
         if (!$nullable && null === $response) {
@@ -199,11 +199,11 @@ abstract class AbstractMaker extends Command
         $default = null,
         $autocompleteValues = null
     ): string {
-        $question = new ChoiceQuestion($questionLabel . \PHP_EOL, $choices, $default);
+        $question = new ChoiceQuestion(question: $questionLabel . \PHP_EOL, choices: $choices, default: $default);
         if ($autocompleteValues) {
-            $question->setAutocompleterValues($autocompleteValues);
+            $question->setAutocompleterValues(values: $autocompleteValues);
         }
-        $question->setNormalizer(fn ($value) => $value ? trim((string) $value) : null);
+        $question->setNormalizer(normalizer: fn ($value) => $value ? trim(string: (string) $value) : null);
 
         return $this->helper->ask($input, $output, $question);
     }
@@ -215,18 +215,24 @@ abstract class AbstractMaker extends Command
         bool $nullable = true
     ): ?array {
         $questionLabel .= $nullable ? ' <info>[nullable]</info>' : '';
-        $question = new Question($questionLabel . \PHP_EOL);
-        $question->setNormalizer(fn ($value) => trim((string) $value));
+        $question = new Question(question: $questionLabel . \PHP_EOL);
+        $question->setNormalizer(normalizer: fn ($value) => trim(string: (string) $value));
         $response = $this->helper->ask($input, $output, $question);
         if (!$nullable && ('' === $response || null === $response)) {
             throw new NullableException();
         }
-        $responses = explode(',', (string) $response);
-        if (1 === \count($responses) && '' === $responses[0]) {
+        $responses = explode(separator: ',', string: (string) $response);
+        if (1 === \count(value: $responses) && '' === $responses[0]) {
             return null;
         }
 
-        return array_map(fn ($value) => trim(Text::camelCase($value)), $responses);
+        $mappedResponses = [];
+
+        foreach ($responses as $key => $value2) {
+            $mappedResponses[$key] = trim(string: Text::camelCase(str: $value2));
+        }
+
+        return $mappedResponses;
     }
 
     private function getContainer()

@@ -21,7 +21,7 @@ final class Version20211220180509 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE sso_configuration CHANGE ssoType ssoType ENUM(\'franceconnect\', \'oauth2\', \'facebook\', \'saml\', \'cas\', \'twitter\') COMMENT \'(DC2Type:enum_sso_type)\' NOT NULL COMMENT \'(DC2Type:enum_sso_type)\''
+            sql: 'ALTER TABLE sso_configuration CHANGE ssoType ssoType ENUM(\'franceconnect\', \'oauth2\', \'facebook\', \'saml\', \'cas\', \'twitter\') COMMENT \'(DC2Type:enum_sso_type)\' NOT NULL COMMENT \'(DC2Type:enum_sso_type)\''
         );
     }
 
@@ -29,7 +29,7 @@ final class Version20211220180509 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE sso_configuration CHANGE ssoType ssoType VARCHAR(255) CHARACTER SET utf8 NOT NULL COLLATE `utf8_unicode_ci`'
+            sql: 'ALTER TABLE sso_configuration CHANGE ssoType ssoType VARCHAR(255) CHARACTER SET utf8 NOT NULL COLLATE `utf8_unicode_ci`'
         );
     }
 }

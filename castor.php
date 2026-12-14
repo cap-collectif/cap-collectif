@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-defined('CASTOR_USE_CHDIR') || define('CASTOR_USE_CHDIR', true);
+defined(constant_name: 'CASTOR_USE_CHDIR') || define(constant_name: 'CASTOR_USE_CHDIR', value: true);
 
 use function Castor\import;
 

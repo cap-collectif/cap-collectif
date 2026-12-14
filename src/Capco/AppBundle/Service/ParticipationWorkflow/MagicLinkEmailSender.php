@@ -40,10 +40,10 @@ class MagicLinkEmailSender
      */
     public function send(string $email, string $redirectUrl, ?string $variant = self::DEFAULT): array
     {
-        $user = $this->userRepository->findOneBy(['email' => $email]);
+        $user = $this->userRepository->findOneBy(criteria: ['email' => $email]);
 
         try {
-            $this->rateLimit($email);
+            $this->rateLimit(email: $email);
         } catch (RecentlySentException) {
             return ['errorCode' => self::EMAIL_RECENTLY_SENT, 'confirmationUrl' => null];
         }
@@ -54,10 +54,10 @@ class MagicLinkEmailSender
         }
 
         $username = $user->getUsername();
-        $magicLinkUrl = $this->generateMagicLinkUrl($email, $username, $redirectUrl);
+        $magicLinkUrl = $this->generateMagicLinkUrl(email: $email, username: $username, customRedirectUrl: $redirectUrl);
 
-        $this->sendEmail($magicLinkUrl, $email, $variant);
-        $user->setMagicLinkSentAt(new \DateTime('now'));
+        $this->sendEmail(magicLinkUrl: $magicLinkUrl, email: $email, variant: $variant);
+        $user->setMagicLinkSentAt(magicLinkSentAt: new \DateTime(datetime: 'now'));
         $this->em->flush();
 
         $confirmationUrl = null;
@@ -70,34 +70,34 @@ class MagicLinkEmailSender
 
     private function rateLimit(string $email): void
     {
-        $encodedEmail = base64_encode($email);
+        $encodedEmail = base64_encode(string: $email);
         $cacheKey = "magic_link.email.{$encodedEmail}";
-        $this->emailRateLimiter->rateLimit($cacheKey);
+        $this->emailRateLimiter->rateLimit(cacheKey: $cacheKey);
     }
 
     private function generateMagicLinkUrl(string $email, string $username, ?string $customRedirectUrl): string
     {
         $participationCookies = $this->participationCookieManager->all();
 
-        $privateKey = $this->filesystem->get('jwt/private.pem')->getContent();
+        $privateKey = $this->filesystem->get(key: 'jwt/private.pem')->getContent();
 
         if ($customRedirectUrl) {
             $redirectUrl = $customRedirectUrl;
         } else {
-            $redirectUrl = $this->router->generate('app_homepage', [], UrlGeneratorInterface::ABSOLUTE_URL);
+            $redirectUrl = $this->router->generate(name: 'app_homepage', parameters: [], referenceType: UrlGeneratorInterface::ABSOLUTE_URL);
         }
 
-        $payload = (new MagicLinkPayload($email, $username, $redirectUrl))->toArray();
-        $token = JWT::encode($payload, $privateKey, MagicLinkAuthenticator::JWT_ENCRYPTION_ALGORITHM);
+        $payload = (new MagicLinkPayload(email: $email, username: $username, redirect: $redirectUrl))->toArray();
+        $token = JWT::encode(payload: $payload, key: $privateKey, alg: MagicLinkAuthenticator::JWT_ENCRYPTION_ALGORITHM);
 
         return $this->router
-            ->generate('capco_magic_link', ['token' => $token, 'redirectUrl' => $redirectUrl, 'participationCookies' => $participationCookies], UrlGeneratorInterface::ABSOLUTE_URL)
+            ->generate(name: 'capco_magic_link', parameters: ['token' => $token, 'redirectUrl' => $redirectUrl, 'participationCookies' => $participationCookies], referenceType: UrlGeneratorInterface::ABSOLUTE_URL)
         ;
     }
 
     private function sendEmail(string $magicLinkUrl, string $email, string $variant = self::DEFAULT): void
     {
-        $body = json_encode([
+        $body = json_encode(value: [
             'magicLinkUrl' => $magicLinkUrl,
             'email' => $email,
             'variant' => $variant,
@@ -108,9 +108,9 @@ class MagicLinkEmailSender
         }
 
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::MAGIC_LINK_EMAIL,
-            new Message(
-                $body
+            messageType: CapcoAppBundleMessagesTypes::MAGIC_LINK_EMAIL,
+            message: new Message(
+                body: $body
             )
         );
     }

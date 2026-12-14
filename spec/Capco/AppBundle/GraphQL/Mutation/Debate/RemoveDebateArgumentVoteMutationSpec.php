@@ -59,10 +59,10 @@ class RemoveDebateArgumentVoteMutationSpec extends ObjectBehavior
     ) {
         $debateArgumentId = 'debateArgumentId';
         $debateArgumentVoteId = 'debateArgumentVoteId';
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('debateArgumentId')->willReturn($debateArgumentId);
-        $globalIdResolver->resolve($debateArgumentId, $viewer)->willReturn($debateArgument);
-        $debateArgument->setVotes(new ArrayCollection([$debateArgument]));
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'debateArgumentId')->willReturn($debateArgumentId);
+        $globalIdResolver->resolve(uuidOrGlobalId: $debateArgumentId, userOrAnon: $viewer)->willReturn($debateArgument);
+        $debateArgument->setVotes(votes: new ArrayCollection(elements: [$debateArgument]));
         $debateArgument->isPublished()->willReturn(true);
         $debateArgumentVote->getId()->willReturn($debateArgumentVoteId);
 
@@ -72,13 +72,13 @@ class RemoveDebateArgumentVoteMutationSpec extends ObjectBehavior
         ;
 
         $repository
-            ->getOneByDebateArgumentAndUser($debateArgument, $viewer)
+            ->getOneByDebateArgumentAndUser(debateArgument: $debateArgument, user: $viewer)
             ->willReturn($debateArgumentVote)
         ;
 
-        $debateArgument->removeVote($debateArgumentVote)->shouldBeCalled();
+        $debateArgument->removeVote(vote: $debateArgumentVote)->shouldBeCalled();
 
-        $indexer->remove(DebateArgumentVote::class, Argument::any())->shouldBeCalled();
+        $indexer->remove(entityFQN: DebateArgumentVote::class, identifier: Argument::any())->shouldBeCalled();
         $em->remove($debateArgumentVote)->shouldBeCalled();
         $em->flush()->shouldBeCalled();
         $indexer->finishBulk()->shouldBeCalled();
@@ -98,9 +98,9 @@ class RemoveDebateArgumentVoteMutationSpec extends ObjectBehavior
         User $viewer
     ) {
         $id = 'wrongId';
-        $input->offsetGet('debateArgumentId')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $globalIdResolver->resolve($id, $viewer)->willReturn(null);
+        $input->offsetGet(offset: 'debateArgumentId')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn(null);
 
         $this->__invoke($input, $viewer)->shouldBe(['errorCode' => 'UNKNOWN_DEBATE_ARGUMENT']);
     }
@@ -113,9 +113,9 @@ class RemoveDebateArgumentVoteMutationSpec extends ObjectBehavior
         User $viewer
     ) {
         $id = 'debateArgumentId';
-        $input->offsetGet('debateArgumentId')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $globalIdResolver->resolve($id, $viewer)->willReturn($debateArgument);
+        $input->offsetGet(offset: 'debateArgumentId')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($debateArgument);
         $debateArgument->isPublished()->willReturn(true);
 
         $authorizationChecker
@@ -135,9 +135,9 @@ class RemoveDebateArgumentVoteMutationSpec extends ObjectBehavior
         User $viewer
     ) {
         $id = 'debateArgumentId';
-        $input->offsetGet('debateArgumentId')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $globalIdResolver->resolve($id, $viewer)->willReturn($debateArgument);
+        $input->offsetGet(offset: 'debateArgumentId')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($debateArgument);
         $debateArgument->isPublished()->willReturn(true);
 
         $authorizationChecker
@@ -145,7 +145,7 @@ class RemoveDebateArgumentVoteMutationSpec extends ObjectBehavior
             ->willReturn(true)
         ;
 
-        $repository->getOneByDebateArgumentAndUser($debateArgument, $viewer)->willReturn(null);
+        $repository->getOneByDebateArgumentAndUser(debateArgument: $debateArgument, user: $viewer)->willReturn(null);
 
         $this->__invoke($input, $viewer)->shouldBe(['errorCode' => 'NOT_VOTED']);
     }

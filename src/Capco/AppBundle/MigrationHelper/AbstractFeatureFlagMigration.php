@@ -20,17 +20,17 @@ abstract class AbstractFeatureFlagMigration extends AbstractMigration implements
 
     public function setContainer(?ContainerInterface $container = null)
     {
-        $this->manager = $container->get(Manager::class);
+        $this->manager = $container->get(id: Manager::class);
     }
 
     public function up(Schema $schema): void
     {
-        $this->changeFeatureFlag($this->getOldFlag(), $this->getNewFlag());
+        $this->changeFeatureFlag(oldFlag: $this->getOldFlag(), newFlag: $this->getNewFlag());
     }
 
     public function down(Schema $schema): void
     {
-        $this->changeFeatureFlag($this->getNewFlag(), $this->getOldFlag());
+        $this->changeFeatureFlag(oldFlag: $this->getNewFlag(), newFlag: $this->getOldFlag());
     }
 
     abstract protected function getOldFlag(): ?string;
@@ -40,29 +40,29 @@ abstract class AbstractFeatureFlagMigration extends AbstractMigration implements
     private function changeFeatureFlag(?string $oldFlag, ?string $newFlag): void
     {
         if ($newFlag && $oldFlag) {
-            $this->conditionalChangeFeatureFlag($oldFlag, $newFlag);
+            $this->conditionalChangeFeatureFlag(oldFlag: $oldFlag, newFlag: $newFlag);
         } elseif ($newFlag) {
-            $this->addFeatureFlag($newFlag);
+            $this->addFeatureFlag(flag: $newFlag);
         } elseif ($oldFlag) {
-            $this->removeFeatureFlag($oldFlag);
+            $this->removeFeatureFlag(flag: $oldFlag);
         }
     }
 
     private function conditionalChangeFeatureFlag(string $oldFlag, string $newFlag): void
     {
-        if ($this->manager->isActive($oldFlag)) {
-            $this->addFeatureFlag($newFlag);
-            $this->removeFeatureFlag($oldFlag);
+        if ($this->manager->isActive(name: $oldFlag)) {
+            $this->addFeatureFlag(flag: $newFlag);
+            $this->removeFeatureFlag(flag: $oldFlag);
         }
     }
 
     private function addFeatureFlag(string $flag): void
     {
-        $this->manager->activate($flag);
+        $this->manager->activate(name: $flag);
     }
 
     private function removeFeatureFlag(string $flag): void
     {
-        $this->manager->deactivate($flag);
+        $this->manager->deactivate(name: $flag);
     }
 }

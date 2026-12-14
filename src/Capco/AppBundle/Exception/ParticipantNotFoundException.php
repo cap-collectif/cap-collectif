@@ -6,6 +6,6 @@ class ParticipantNotFoundException extends \Exception
 {
     public function __construct()
     {
-        parent::__construct('Participant not found.');
+        parent::__construct(message: 'Participant not found.');
     }
 }

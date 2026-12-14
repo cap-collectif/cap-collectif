@@ -32,7 +32,7 @@ class OrganizationAdminAccessResolverSpec extends ObjectBehavior
         User $viewer
     ) {
         $viewer->isAdmin()->shouldBeCalledOnce()->willReturn(false);
-        $organization->getMembership($viewer)->shouldBeCalledOnce()->willReturn(null);
+        $organization->getMembership(user: $viewer)->shouldBeCalledOnce()->willReturn(null);
         $this->__invoke($organization, $viewer)->shouldReturn(false);
     }
 
@@ -42,7 +42,7 @@ class OrganizationAdminAccessResolverSpec extends ObjectBehavior
         OrganizationMember $organizationMember
     ) {
         $viewer->isAdmin()->shouldBeCalledOnce()->willReturn(false);
-        $organization->getMembership($viewer)->shouldBeCalledOnce()->willReturn($organizationMember);
+        $organization->getMembership(user: $viewer)->shouldBeCalledOnce()->willReturn($organizationMember);
         $organizationMember->getRole()->willReturn(OrganizationMemberRoleType::ADMIN);
         $this->__invoke($organization, $viewer)->shouldReturn(true);
     }

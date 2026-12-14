@@ -19,12 +19,12 @@ class AbstractDebateArgumentTypeResolver implements QueryInterface
     public function __invoke(DebateArgumentInterface $argument): Type
     {
         if ($argument instanceof DebateArgument) {
-            return $this->typeResolver->resolve('InternalDebateArgument');
+            return $this->typeResolver->resolve(alias: 'InternalDebateArgument');
         }
         if ($argument instanceof DebateAnonymousArgument) {
-            return $this->typeResolver->resolve('InternalDebateAnonymousArgument');
+            return $this->typeResolver->resolve(alias: 'InternalDebateAnonymousArgument');
         }
 
-        throw new UserError('Could not resolve type of AbstractDebateArgument.');
+        throw new UserError(message: 'Could not resolve type of AbstractDebateArgument.');
     }
 }

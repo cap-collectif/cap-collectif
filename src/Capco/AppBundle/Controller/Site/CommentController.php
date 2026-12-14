@@ -49,26 +49,26 @@ class CommentController extends Controller
      */
     public function updateCommentAction(Request $request, Comment $comment)
     {
-        if (false === $comment->canContribute($this->getUser())) {
-            throw new ProjectAccessDeniedException($this->translator->trans('comment.error.no_contribute', [], 'CapcoAppBundle'));
+        if (false === $comment->canContribute(user: $this->getUser())) {
+            throw new ProjectAccessDeniedException(message: $this->translator->trans(id: 'comment.error.no_contribute', parameters: [], domain: 'CapcoAppBundle'));
         }
 
         $isAuthorAdmin = $comment->getAuthor() ? $comment->getAuthor()->isAdmin() : false;
-        $isModerationEnabled = $this->manager->isActive(Manager::moderation_comment);
+        $isModerationEnabled = $this->manager->isActive(name: Manager::moderation_comment);
         if ($isModerationEnabled && $comment->isApproved() && !$isAuthorAdmin) {
-            throw new ProjectAccessDeniedException($this->translator->trans('cannot-edit-already-approved-comment', [], 'CapcoAppBundle'));
+            throw new ProjectAccessDeniedException(message: $this->translator->trans(id: 'cannot-edit-already-approved-comment', parameters: [], domain: 'CapcoAppBundle'));
         }
 
         $userCurrent = $this->getUser();
         $userPostComment = $comment->getAuthor();
 
         if ($userCurrent !== $userPostComment) {
-            throw new ProjectAccessDeniedException($this->translator->trans('comment.error.not_author', [], 'CapcoAppBundle'));
+            throw new ProjectAccessDeniedException(message: $this->translator->trans(id: 'comment.error.not_author', parameters: [], domain: 'CapcoAppBundle'));
         }
 
-        $form = $this->createForm(CommentForm::class, $comment, ['actionType' => 'edit']);
-        if ($request->isMethod('POST')) {
-            $form->handleRequest($request);
+        $form = $this->createForm(type: CommentForm::class, data: $comment, options: ['actionType' => 'edit']);
+        if ($request->isMethod(method: 'POST')) {
+            $form->handleRequest(request: $request);
 
             // We create a session for flashBag
             $flashBag = $this->session->getFlashBag();
@@ -78,15 +78,15 @@ class CommentController extends Controller
                 $this->em->persist($comment);
                 $this->em->flush();
                 $this->eventDispatcher->dispatch(
-                    new CommentChangedEvent($comment, 'update'),
-                    CapcoAppBundleEvents::COMMENT_CHANGED
+                    event: new CommentChangedEvent(comment: $comment, action: 'update'),
+                    eventName: CapcoAppBundleEvents::COMMENT_CHANGED
                 );
 
-                $flashBag->add('success', $this->translator->trans('comment.update.success'));
+                $flashBag->add('success', $this->translator->trans(id: 'comment.update.success'));
 
-                return $this->redirect($this->commentResolver->getUrlOfRelatedObject($comment));
+                return $this->redirect(url: $this->commentResolver->getUrlOfRelatedObject(comment: $comment));
             }
-            $flashBag->add('danger', $this->translator->trans('comment.update.error'));
+            $flashBag->add('danger', $this->translator->trans(id: 'comment.update.error'));
         }
 
         return ['form' => $form->createView(), 'comment' => $comment];
@@ -107,22 +107,22 @@ class CommentController extends Controller
      */
     public function deleteCommentAction(Request $request, Comment $comment)
     {
-        if (false === $comment->canContribute($this->getUser())) {
-            throw new ProjectAccessDeniedException($this->translator->trans('comment.error.no_contribute', [], 'CapcoAppBundle'));
+        if (false === $comment->canContribute(user: $this->getUser())) {
+            throw new ProjectAccessDeniedException(message: $this->translator->trans(id: 'comment.error.no_contribute', parameters: [], domain: 'CapcoAppBundle'));
         }
 
         $userCurrent = $this->getUser()->getId();
         $userPostComment = $comment->getAuthor()->getId();
 
         if ($userCurrent !== $userPostComment) {
-            throw new ProjectAccessDeniedException($this->translator->trans('comment.error.not_author', [], 'CapcoAppBundle'));
+            throw new ProjectAccessDeniedException(message: $this->translator->trans(id: 'comment.error.not_author', parameters: [], domain: 'CapcoAppBundle'));
         }
 
         // Champ CSRF
         $form = $this->createFormBuilder()->getForm();
 
         if ('POST' === $request->getMethod()) {
-            $form->handleRequest($request);
+            $form->handleRequest(request: $request);
 
             // We create a session for flashBag
             $flashBag = $this->session->getFlashBag();
@@ -130,20 +130,20 @@ class CommentController extends Controller
             if ($form->isValid()) {
                 $this->em->remove($comment);
                 $this->eventDispatcher->dispatch(
-                    new CommentChangedEvent($comment, 'remove'),
-                    CapcoAppBundleEvents::COMMENT_CHANGED
+                    event: new CommentChangedEvent(comment: $comment, action: 'remove'),
+                    eventName: CapcoAppBundleEvents::COMMENT_CHANGED
                 );
                 $this->em->flush();
 
-                $flashBag->add('info', $this->translator->trans('comment.delete.success'));
+                $flashBag->add('info', $this->translator->trans(id: 'comment.delete.success'));
 
                 $this->commentableCommentsDataLoader->invalidate(
-                    $comment->getRelatedObject()->getId()
+                    commentableId: $comment->getRelatedObject()->getId()
                 );
 
-                return $this->redirect($this->commentResolver->getUrlOfRelatedObject($comment));
+                return $this->redirect(url: $this->commentResolver->getUrlOfRelatedObject(comment: $comment));
             }
-            $flashBag->add('danger', $this->translator->trans('comment.delete.error'));
+            $flashBag->add('danger', $this->translator->trans(id: 'comment.delete.error'));
         }
 
         return ['form' => $form->createView(), 'comment' => $comment];

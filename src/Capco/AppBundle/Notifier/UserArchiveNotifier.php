@@ -19,21 +19,21 @@ final class UserArchiveNotifier extends BaseNotifier
         RouterInterface $router,
         LocaleResolver $localeResolver
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
         $this->router = $router;
     }
 
     public function onUserArchiveGenerated(UserArchive $archive): void
     {
         $this->mailer->createAndSendMessage(
-            UserArchiveGeneratedMessage::class,
-            $archive,
-            [
+            type: UserArchiveGeneratedMessage::class,
+            element: $archive,
+            params: [
                 'downloadURL' => $this->userLoginAndShowDataUrlResolver->__invoke(
-                    $archive->getUser()
+                    user: $archive->getUser()
                 ),
             ],
-            $archive->getUser()
+            recipient: $archive->getUser()
         );
     }
 }

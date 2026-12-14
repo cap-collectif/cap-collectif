@@ -33,32 +33,32 @@ class MigrateProjectPresentationStepToOtherStep extends Command
             }
         }
 
-        $stepsCount = \count($stepsIdToConvert);
-        $ids = sprintf("'%s'", implode("','", $stepsIdToConvert));
+        $stepsCount = \count(value: $stepsIdToConvert);
+        $ids = sprintf("'%s'", implode(separator: "','", array: $stepsIdToConvert));
         $sql = "UPDATE step SET step_type = 'other' WHERE id IN ({$ids})";
 
         $connection = $this->em->getConnection();
-        $statement = $connection->prepare($sql);
+        $statement = $connection->prepare(sql: $sql);
         $statement->executeStatement();
-        $output->writeln("Project : {$project->getTitle()} - Migrating {$stepsCount} presentation steps to other step");
+        $output->writeln(messages: "Project : {$project->getTitle()} - Migrating {$stepsCount} presentation steps to other step");
     }
 
     protected function configure()
     {
-        $this->setName('capco:migrate-project-presentation-step-to-other-step')
-            ->addOption('id', null, InputOption::VALUE_REQUIRED, 'migrate a single project given an id')
-            ->setDescription('Migrate project presentation step to other step.')
+        $this->setName(name: 'capco:migrate-project-presentation-step-to-other-step')
+            ->addOption(name: 'id', shortcut: null, mode: InputOption::VALUE_REQUIRED, description: 'migrate a single project given an id')
+            ->setDescription(description: 'Migrate project presentation step to other step.')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $id = $input->getOption('id');
+        $id = $input->getOption(name: 'id');
         if ($id) {
-            $project = $this->projectRepository->find($id);
+            $project = $this->projectRepository->find(id: $id);
             if ($project instanceof Project) {
-                $this->migratePresentationStepToCustomStep($project, $output);
-                $output->writeln('DONE');
+                $this->migratePresentationStepToCustomStep(project: $project, output: $output);
+                $output->writeln(messages: 'DONE');
 
                 return 0;
             }
@@ -66,9 +66,9 @@ class MigrateProjectPresentationStepToOtherStep extends Command
 
         $projects = $this->projectRepository->findAll();
         foreach ($projects as $project) {
-            $this->migratePresentationStepToCustomStep($project, $output);
+            $this->migratePresentationStepToCustomStep(project: $project, output: $output);
         }
-        $output->writeln('DONE');
+        $output->writeln(messages: 'DONE');
 
         return 0;
     }

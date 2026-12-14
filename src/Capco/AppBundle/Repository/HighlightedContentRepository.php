@@ -16,10 +16,10 @@ class HighlightedContentRepository extends EntityRepository implements Positiona
      */
     public function getAllOrderedByPosition(?int $limit = null)
     {
-        $qb = $this->createQueryBuilder('s')->orderBy('s.position', 'ASC');
+        $qb = $this->createQueryBuilder(alias: 's')->orderBy(sort: 's.position', order: 'ASC');
 
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         return $qb->getQuery()->execute();

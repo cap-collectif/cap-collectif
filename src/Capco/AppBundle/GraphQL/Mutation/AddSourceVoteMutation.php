@@ -35,50 +35,50 @@ class AddSourceVoteMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $contributionId = GlobalId::fromGlobalId($input->offsetGet('sourceId'))['id'];
-        $source = $this->sourceRepo->find($contributionId);
+        $this->formatInput(input: $input);
+        $contributionId = GlobalId::fromGlobalId(globalId: $input->offsetGet(offset: 'sourceId'))['id'];
+        $source = $this->sourceRepo->find(id: $contributionId);
 
         if (!$source) {
-            throw new UserError('Unknown source with id: ' . $contributionId);
+            throw new UserError(message: 'Unknown source with id: ' . $contributionId);
         }
 
         if (!$source->canContribute($viewer)) {
-            throw new UserError('Can not vote for : ' . $contributionId);
+            throw new UserError(message: 'Can not vote for : ' . $contributionId);
         }
 
-        $previousVote = $this->sourceVoteRepo->findOneBy([
+        $previousVote = $this->sourceVoteRepo->findOneBy(criteria: [
             'user' => $viewer,
             'source' => $source,
         ]);
 
         if ($previousVote) {
-            throw new UserError('Already voted.');
+            throw new UserError(message: 'Already voted.');
         }
 
         $step = $source->getStep();
 
         if (
             $step
-            && !$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver($viewer, $step)
+            && !$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver(user: $viewer, step: $step)
         ) {
-            throw new UserError('You dont meets all the requirements.');
+            throw new UserError(message: 'You dont meets all the requirements.');
         }
 
-        $vote = (new SourceVote())->setSource($source)->setUser($viewer);
+        $vote = (new SourceVote())->setSource(source: $source)->setUser(author: $viewer);
 
         try {
             $this->em->persist($vote);
             $this->em->flush();
         } catch (DriverException $e) {
             // Updating sources votes count failed
-            throw new UserError($e->getMessage());
+            throw new UserError(message: $e->getMessage());
         }
-        $this->redisStorageHelper->recomputeUserCounters($viewer);
-        $this->indexer->index(ClassUtils::getClass($vote), $vote->getId());
+        $this->redisStorageHelper->recomputeUserCounters(user: $viewer);
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $vote), identifier: $vote->getId());
         $this->indexer->finishBulk();
 
-        $edge = new Edge(ConnectionBuilder::offsetToCursor(0), $vote);
+        $edge = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: 0), node: $vote);
 
         return [
             'voteEdge' => $edge,

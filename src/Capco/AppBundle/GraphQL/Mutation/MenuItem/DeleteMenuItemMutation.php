@@ -25,10 +25,10 @@ class DeleteMenuItemMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $id = (string) $input->offsetGet('id');
-        $menuItem = $this->menuItemRepository->find(GlobalIdResolver::getDecodedId($id, true));
+        $id = (string) $input->offsetGet(offset: 'id');
+        $menuItem = $this->menuItemRepository->find(id: GlobalIdResolver::getDecodedId(uuidOrGlobalId: $id, returnId: true));
         if (!$menuItem instanceof MenuItem) {
             return ['deletedMenuItemId' => null, 'errorCode' => MenuItemErrorCode::NOT_FOUND];
         }

@@ -11,7 +11,7 @@ interface Trashable
 
     public function getTrashedStatus(): ?string;
 
-    public function setTrashedStatus(?string $trashedStatus);
+    public function setTrashedStatus(?string $status);
 
     public function getTrashedAt(): ?\DateTime;
 

@@ -30,27 +30,27 @@ class Version20150206171059 extends AbstractMigration implements ContainerAwareI
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE menu_item ADD associated_features LONGTEXT DEFAULT NULL COMMENT \'(DC2Type:simple_array)\''
+            sql: 'ALTER TABLE menu_item ADD associated_features LONGTEXT DEFAULT NULL COMMENT \'(DC2Type:simple_array)\''
         );
     }
 
     public function postUp(Schema $schema): void
     {
         $blogMenuItemId = $this->connection->fetchOne(
-            'SELECT id FROM menu_item WHERE link = :link',
-            ['link' => 'blog']
+            query: 'SELECT id FROM menu_item WHERE link = :link',
+            params: ['link' => 'blog']
         );
 
         if (null !== $blogMenuItemId) {
             $this->connection->update(
-                'menu_item',
-                ['associated_features' => 'blog'],
-                ['id' => $blogMenuItemId]
+                table: 'menu_item',
+                data: ['associated_features' => 'blog'],
+                criteria: ['id' => $blogMenuItemId]
             );
         }
     }
@@ -59,10 +59,10 @@ class Version20150206171059 extends AbstractMigration implements ContainerAwareI
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE menu_item DROP associated_features');
+        $this->addSql(sql: 'ALTER TABLE menu_item DROP associated_features');
     }
 }

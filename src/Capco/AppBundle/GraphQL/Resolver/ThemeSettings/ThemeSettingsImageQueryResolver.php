@@ -14,6 +14,6 @@ class ThemeSettingsImageQueryResolver implements QueryInterface
      */
     public function __invoke(): array
     {
-        return $this->repository->findBy(['category' => 'pages.themes'], ['position' => 'ASC']);
+        return $this->repository->findBy(criteria: ['category' => 'pages.themes'], orderBy: ['position' => 'ASC']);
     }
 }

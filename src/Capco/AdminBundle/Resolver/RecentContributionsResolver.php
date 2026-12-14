@@ -25,7 +25,7 @@ class RecentContributionsResolver
             'version' => $this->em->getRepository('CapcoAppBundle:OpinionVersion')->find($id),
             'source' => $this->em->getRepository('CapcoAppBundle:Source')->find($id),
             'comment' => $this->em->getRepository('CapcoAppBundle:Comment')->find($id),
-            default => throw new NotFoundHttpException('Contribution not found for type ' . $type . ' and id ' . $id),
+            default => throw new NotFoundHttpException(message: 'Contribution not found for type ' . $type . ' and id ' . $id),
         };
     }
 
@@ -104,10 +104,10 @@ class RecentContributionsResolver
 
         $contributions = array_merge($opinions, $arguments, $versions, $sources, $comments);
 
-        usort($contributions, fn ($a, $b) => $b['updatedAt'] <=> $a['updatedAt']);
+        usort(array: $contributions, callback: fn ($a, $b) => $b['updatedAt'] <=> $a['updatedAt']);
 
         if ($limit) {
-            return array_splice($contributions, 0, $limit);
+            return array_splice(array: $contributions, offset: 0, length: $limit);
         }
 
         return $contributions;

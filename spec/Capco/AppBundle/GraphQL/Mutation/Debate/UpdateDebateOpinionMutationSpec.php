@@ -49,8 +49,8 @@ class UpdateDebateOpinionMutationSpec extends ObjectBehavior
         DebateOpinion $debateOpinion
     ) {
         $id = '123';
-        $input->offsetGet('debateOpinionId')->willReturn($id);
-        $globalIdResolver->resolve($id, null)->willReturn($debateOpinion);
+        $input->offsetGet(offset: 'debateOpinionId')->willReturn($id);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: null)->willReturn($debateOpinion);
 
         $values = [
             'debateOpinionId' => $id,
@@ -61,22 +61,22 @@ class UpdateDebateOpinionMutationSpec extends ObjectBehavior
 
         $rawInput['input'] = $values;
 
-        $this->getMockedGraphQLArgumentFormatted($input, $rawInput, $values);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input, rawInput: $rawInput, values: $values);
 
         $form
             ->submit(
-                [
+                submittedData: [
                     'title' => 'Opinion Title',
                     'body' => 'Opinion Body',
                     'author' => '123456',
                 ],
-                false
+                clearMissing: false
             )
             ->willReturn(null)
         ;
         $form->isValid()->willReturn(true);
 
-        $formFactory->create(DebateOpinionType::class, $debateOpinion)->willReturn($form);
+        $formFactory->create(type: DebateOpinionType::class, data: $debateOpinion)->willReturn($form);
         $input->getArrayCopy()->willReturn($values);
 
         $em->flush()->shouldBeCalled();
@@ -90,9 +90,9 @@ class UpdateDebateOpinionMutationSpec extends ObjectBehavior
     public function it_errors_on_invalid_id(GlobalIdResolver $globalIdResolver, Arg $input)
     {
         $id = '123';
-        $input->offsetGet('debateOpinionId')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $globalIdResolver->resolve($id, null)->willReturn(null);
+        $input->offsetGet(offset: 'debateOpinionId')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: null)->willReturn(null);
 
         $payload = $this->__invoke($input);
         $payload->shouldHaveCount(2);
@@ -110,8 +110,8 @@ class UpdateDebateOpinionMutationSpec extends ObjectBehavior
         DebateOpinion $debateOpinion
     ) {
         $id = '123';
-        $input->offsetGet('debateOpinionId')->willReturn($id);
-        $globalIdResolver->resolve($id, null)->willReturn($debateOpinion);
+        $input->offsetGet(offset: 'debateOpinionId')->willReturn($id);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: null)->willReturn($debateOpinion);
 
         $values = [
             'title' => 'Opinion Title',
@@ -121,19 +121,19 @@ class UpdateDebateOpinionMutationSpec extends ObjectBehavior
 
         $rawInput['input'] = $values;
 
-        $this->getMockedGraphQLArgumentFormatted($input, $rawInput, $values);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input, rawInput: $rawInput, values: $values);
 
         $input->getArrayCopy()->willReturn($values);
 
-        $form->submit($values, false)->willReturn(null);
+        $form->submit(submittedData: $values, clearMissing: false)->willReturn(null);
         $form->isValid()->willReturn(false);
         $form->getErrors()->willReturn([]);
         $form->all()->willReturn([]);
         $logger
-            ->error('Invalid `DebateOpinionType` form data.', ['errors' => []])
+            ->error(message: 'Invalid `DebateOpinionType` form data.', context: ['errors' => []])
             ->shouldBeCalled()
         ;
-        $formFactory->create(DebateOpinionType::class, $debateOpinion)->willReturn($form);
+        $formFactory->create(type: DebateOpinionType::class, data: $debateOpinion)->willReturn($form);
 
         $payload = $this->__invoke($input);
         $payload->shouldHaveCount(2);

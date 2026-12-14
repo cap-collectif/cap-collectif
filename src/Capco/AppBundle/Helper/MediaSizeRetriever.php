@@ -17,8 +17,8 @@ class MediaSizeRetriever
     public function getSize(Media $media): ?array
     {
         $format = 'reference';
-        $path = $this->mediaProvider->generatePublicUrl($media, $format);
-        $size = getimagesize("media{$path}");
+        $path = $this->mediaProvider->generatePublicUrl(media: $media, format: $format);
+        $size = getimagesize(filename: "media{$path}");
 
         if (empty($size)) {
             return ['width' => null, 'height' => null];

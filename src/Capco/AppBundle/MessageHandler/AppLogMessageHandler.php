@@ -20,20 +20,20 @@ class AppLogMessageHandler
     {
         $userId = $message->getUserId();
 
-        $user = $this->userRepository->findOneBy(['id' => $userId]);
+        $user = $this->userRepository->findOneBy(criteria: ['id' => $userId]);
 
         if (null === $user) {
-            throw new \RuntimeException(sprintf('User %s not found', $userId));
+            throw new \RuntimeException(message: sprintf('User %s not found', $userId));
         }
 
         $logAction = new AppLog();
-        $logAction->setActionType($message->getActionType());
-        $logAction->setDescription($message->getDescription());
-        $logAction->setEntityType($message->getEntityType());
-        $logAction->setEntityId($message->getEntityId());
-        $logAction->setUser($user);
-        $logAction->setCreatedAt(new \DateTime());
-        $logAction->setIp($message->getIp());
+        $logAction->setActionType(actionType: $message->getActionType());
+        $logAction->setDescription(description: $message->getDescription());
+        $logAction->setEntityType(entityType: $message->getEntityType());
+        $logAction->setEntityId(entityId: $message->getEntityId());
+        $logAction->setUser(user: $user);
+        $logAction->setCreatedAt(createdAt: new \DateTime());
+        $logAction->setIp(ip: $message->getIp());
 
         $this->entityManager->persist($logAction);
         $this->entityManager->flush();

@@ -75,10 +75,10 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
         ];
         $mediaId = 'image';
 
-        $this->getMockedGraphQLArgumentFormatted($arguments);
-        $arguments->offsetGet('mediaId')->willReturn($mediaId);
-        $arguments->offsetGet('shieldMode')->willReturn($shieldMode);
-        $arguments->offsetGet('translations')->willReturn($translations);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments->offsetGet(offset: 'mediaId')->willReturn($mediaId);
+        $arguments->offsetGet(offset: 'shieldMode')->willReturn($shieldMode);
+        $arguments->offsetGet(offset: 'translations')->willReturn($translations);
         $siteImage->getIsEnabled()->willReturn(true);
         $siteImage
             ->getKeyname()
@@ -86,48 +86,48 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
         ;
 
         $siteImageRepository
-            ->findOneBy([
+            ->findOneBy(criteria: [
                 'keyname' => UpdateShieldAdminFormMutation::SHIELD_IMAGE_PARAMETER_KEY,
             ])
             ->willReturn($siteImage)
         ;
 
         $media->getId()->willReturn($mediaId);
-        $mediaRepository->find($mediaId)->willReturn($media);
-        $siteImage->setMedia($media)->shouldBeCalled();
-        $siteImage->setIsEnabled(null !== $media)->shouldBeCalled();
+        $mediaRepository->find(id: $mediaId)->willReturn($media);
+        $siteImage->setMedia(media: $media)->shouldBeCalled();
+        $siteImage->setIsEnabled(isEnabled: null !== $media)->shouldBeCalled();
         $siteImage->getMedia()->willReturn($media);
         $siteImage->getIsEnabled()->willReturn(true);
 
         $em->getConfiguration()->willReturn($configuration);
         $configuration->getResultCacheImpl()->willReturn($cacheDriver);
-        $cacheDriver->delete('SiteImageRepository_getValuesIfEnabled_resultcache_');
+        $cacheDriver->delete(id: 'SiteImageRepository_getValuesIfEnabled_resultcache_');
 
         $toggleManager
-            ->exists(UpdateShieldAdminFormMutation::SHIELD_MODE_TOGGLE_KEY)
+            ->exists(name: UpdateShieldAdminFormMutation::SHIELD_MODE_TOGGLE_KEY)
             ->willReturn(true)
         ;
         $toggleManager
-            ->set(UpdateShieldAdminFormMutation::SHIELD_MODE_TOGGLE_KEY, $shieldMode)
+            ->set(name: UpdateShieldAdminFormMutation::SHIELD_MODE_TOGGLE_KEY, value: $shieldMode)
             ->shouldBeCalled()
         ;
 
         $oldFrenchTranslation = new SiteParameterTranslation();
-        $oldFrenchTranslation->setLocale('fr-FR');
-        $oldFrenchTranslation->setValue($introduction);
+        $oldFrenchTranslation->setLocale(locale: 'fr-FR');
+        $oldFrenchTranslation->setValue(value: $introduction);
         $currentIntroductionParameter
             ->getTranslations()
-            ->willReturn(new ArrayCollection([$oldFrenchTranslation]))
+            ->willReturn(new ArrayCollection(elements: [$oldFrenchTranslation]))
         ;
         $currentIntroductionParameter->getValue()->willReturn($introduction);
         $siteParameterRepository
-            ->findOneBy([
+            ->findOneBy(criteria: [
                 'keyname' => UpdateShieldAdminFormMutation::SHIELD_INTRODUCTION_PARAMETER_KEY,
             ])
             ->willReturn($currentIntroductionParameter)
         ;
         $siteParameterTranslationRepository
-            ->findOneBy(['translatable' => $currentIntroductionParameter, 'locale' => 'fr-FR'])
+            ->findOneBy(criteria: ['translatable' => $currentIntroductionParameter, 'locale' => 'fr-FR'])
             ->willReturn(null)
         ;
         $em
@@ -165,11 +165,11 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
         ];
         $mediaId = null;
 
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
-        $arguments->offsetGet('mediaId')->willReturn($mediaId);
-        $arguments->offsetGet('shieldMode')->willReturn($shieldMode);
-        $arguments->offsetGet('translations')->willReturn($translations);
+        $arguments->offsetGet(offset: 'mediaId')->willReturn($mediaId);
+        $arguments->offsetGet(offset: 'shieldMode')->willReturn($shieldMode);
+        $arguments->offsetGet(offset: 'translations')->willReturn($translations);
         $siteImage->getIsEnabled()->willReturn(true);
         $siteImage
             ->getKeyname()
@@ -177,44 +177,44 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
         ;
 
         $siteImageRepository
-            ->findOneBy([
+            ->findOneBy(criteria: [
                 'keyname' => UpdateShieldAdminFormMutation::SHIELD_IMAGE_PARAMETER_KEY,
             ])
             ->willReturn($siteImage)
         ;
         $media = null;
-        $mediaRepository->find('image')->willReturn(null);
-        $siteImage->setMedia($media)->shouldBeCalled();
-        $siteImage->setIsEnabled(null !== $media)->shouldBeCalled();
+        $mediaRepository->find(id: 'image')->willReturn(null);
+        $siteImage->setMedia(media: $media)->shouldBeCalled();
+        $siteImage->setIsEnabled(isEnabled: null !== $media)->shouldBeCalled();
         $siteImage->getMedia()->willReturn($media);
         $siteImage->getIsEnabled()->willReturn(false);
 
         $em->getConfiguration()->willReturn($configuration);
         $configuration->getResultCacheImpl()->willReturn($cacheDriver);
-        $cacheDriver->delete('SiteImageRepository_getValuesIfEnabled_resultcache_');
+        $cacheDriver->delete(id: 'SiteImageRepository_getValuesIfEnabled_resultcache_');
 
         $toggleManager
-            ->exists(UpdateShieldAdminFormMutation::SHIELD_MODE_TOGGLE_KEY)
+            ->exists(name: UpdateShieldAdminFormMutation::SHIELD_MODE_TOGGLE_KEY)
             ->willReturn(true)
         ;
         $toggleManager
-            ->set(UpdateShieldAdminFormMutation::SHIELD_MODE_TOGGLE_KEY, $shieldMode)
+            ->set(name: UpdateShieldAdminFormMutation::SHIELD_MODE_TOGGLE_KEY, value: $shieldMode)
             ->shouldBeCalled()
         ;
 
         $oldFrenchTranslation = new SiteParameterTranslation();
-        $oldFrenchTranslation->setLocale('fr-FR');
-        $oldFrenchTranslation->setValue($introduction);
-        $currentIntroductionParameter->getTranslations()->willReturn(new ArrayCollection([$oldFrenchTranslation]));
+        $oldFrenchTranslation->setLocale(locale: 'fr-FR');
+        $oldFrenchTranslation->setValue(value: $introduction);
+        $currentIntroductionParameter->getTranslations()->willReturn(new ArrayCollection(elements: [$oldFrenchTranslation]));
         $currentIntroductionParameter->getValue()->willReturn($introduction);
         $siteParameterRepository
-            ->findOneBy([
+            ->findOneBy(criteria: [
                 'keyname' => UpdateShieldAdminFormMutation::SHIELD_INTRODUCTION_PARAMETER_KEY,
             ])
             ->willReturn($currentIntroductionParameter)
         ;
         $siteParameterTranslationRepository
-            ->findOneBy(['translatable' => $currentIntroductionParameter, 'locale' => 'fr-FR'])
+            ->findOneBy(criteria: ['translatable' => $currentIntroductionParameter, 'locale' => 'fr-FR'])
             ->willReturn(null)
         ;
         $em
@@ -257,11 +257,11 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
         ];
         $mediaId = null;
 
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
-        $arguments->offsetGet('mediaId')->willReturn($mediaId);
-        $arguments->offsetGet('shieldMode')->willReturn($shieldMode);
-        $arguments->offsetGet('translations')->willReturn($translations);
+        $arguments->offsetGet(offset: 'mediaId')->willReturn($mediaId);
+        $arguments->offsetGet(offset: 'shieldMode')->willReturn($shieldMode);
+        $arguments->offsetGet(offset: 'translations')->willReturn($translations);
         $siteImage->getIsEnabled()->willReturn(true);
         $siteImage
             ->getKeyname()
@@ -269,40 +269,40 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
         ;
 
         $siteImageRepository
-            ->findOneBy([
+            ->findOneBy(criteria: [
                 'keyname' => UpdateShieldAdminFormMutation::SHIELD_IMAGE_PARAMETER_KEY,
             ])
             ->willReturn($siteImage)
         ;
         $media = null;
-        $mediaRepository->find('image')->willReturn(null);
-        $siteImage->setMedia($media)->shouldBeCalled();
-        $siteImage->setIsEnabled(null !== $media)->shouldBeCalled();
+        $mediaRepository->find(id: 'image')->willReturn(null);
+        $siteImage->setMedia(media: $media)->shouldBeCalled();
+        $siteImage->setIsEnabled(isEnabled: null !== $media)->shouldBeCalled();
         $siteImage->getMedia()->willReturn($media);
         $siteImage->getIsEnabled()->willReturn(false);
 
         $em->getConfiguration()->willReturn($configuration);
         $configuration->getResultCacheImpl()->willReturn($cacheDriver);
-        $cacheDriver->delete('SiteImageRepository_getValuesIfEnabled_resultcache_');
+        $cacheDriver->delete(id: 'SiteImageRepository_getValuesIfEnabled_resultcache_');
 
         $toggleManager
-            ->exists(UpdateShieldAdminFormMutation::SHIELD_MODE_TOGGLE_KEY)
+            ->exists(name: UpdateShieldAdminFormMutation::SHIELD_MODE_TOGGLE_KEY)
             ->willReturn(true)
         ;
         $toggleManager
-            ->set(UpdateShieldAdminFormMutation::SHIELD_MODE_TOGGLE_KEY, $shieldMode)
+            ->set(name: UpdateShieldAdminFormMutation::SHIELD_MODE_TOGGLE_KEY, value: $shieldMode)
             ->shouldBeCalled()
         ;
 
         $frenchTranslation = new SiteParameterTranslation();
-        $frenchTranslation->setLocale('fr-FR');
-        $frenchTranslation->setValue('oui');
+        $frenchTranslation->setLocale(locale: 'fr-FR');
+        $frenchTranslation->setValue(value: 'oui');
         $englishTranslation = new SiteParameterTranslation();
-        $englishTranslation->setLocale('en-GB');
-        $englishTranslation->setValue('yes');
+        $englishTranslation->setLocale(locale: 'en-GB');
+        $englishTranslation->setValue(value: 'yes');
         $currentIntroductionParameter
             ->getTranslations()
-            ->willReturn(new ArrayCollection([$frenchTranslation, $englishTranslation]))
+            ->willReturn(new ArrayCollection(elements: [$frenchTranslation, $englishTranslation]))
         ;
         $currentIntroductionParameter->getValue()->willReturn($introduction);
         $currentIntroductionParameter
@@ -310,13 +310,13 @@ class UpdateShieldAdminFormMutationSpec extends ObjectBehavior
             ->willReturn(UpdateShieldAdminFormMutation::SHIELD_INTRODUCTION_PARAMETER_KEY)
         ;
         $siteParameterRepository
-            ->findOneBy([
+            ->findOneBy(criteria: [
                 'keyname' => UpdateShieldAdminFormMutation::SHIELD_INTRODUCTION_PARAMETER_KEY,
             ])
             ->willReturn($currentIntroductionParameter)
         ;
         $siteParameterTranslationRepository
-            ->findOneBy(['translatable' => $currentIntroductionParameter, 'locale' => 'fr-FR'])
+            ->findOneBy(criteria: ['translatable' => $currentIntroductionParameter, 'locale' => 'fr-FR'])
             ->willReturn(null)
         ;
         $em

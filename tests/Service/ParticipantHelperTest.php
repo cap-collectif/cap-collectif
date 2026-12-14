@@ -22,14 +22,14 @@ final class ParticipantHelperTest extends TestCase
     /** @dataProvider existingTokens */
     public function testExistingRawAndEncodedTokensResolveWithoutCreatingIdentity(string $token): void
     {
-        $participant = (new Participant())->setToken('existing-token');
+        $participant = (new Participant())->setToken(token: 'existing-token');
         $repository = $this->createStub(ParticipantRepository::class);
         $repository->method('findByTokens')->willReturnCallback(static fn (string $raw, string $decoded): ?Participant => 'existing-token' === $raw || 'existing-token' === $decoded ? $participant : null);
         $generator = $this->createStub(TokenGeneratorInterface::class);
         $generator->method('generateToken')->willReturn('unexpected-new-token');
         $em = $this->createStub(EntityManagerInterface::class);
-        $helper = new ParticipantHelper($repository, $generator, $em);
-        self::assertSame($participant, $helper->getOrCreateParticipant($token));
+        $helper = new ParticipantHelper(participantRepository: $repository, tokenGenerator: $generator, em: $em);
+        self::assertSame($participant, $helper->getOrCreateParticipant(token: $token));
         self::assertSame('existing-token', $participant->getToken());
     }
 
@@ -38,7 +38,7 @@ final class ParticipantHelperTest extends TestCase
     {
         yield 'raw' => ['existing-token'];
 
-        yield 'encoded' => [base64_encode('existing-token')];
+        yield 'encoded' => [base64_encode(string: 'existing-token')];
     }
 
     /** @dataProvider missingTokens */
@@ -47,9 +47,9 @@ final class ParticipantHelperTest extends TestCase
         $repository = $this->createStub(ParticipantRepository::class);
         $repository->method('findByTokens')->willReturn(null);
         $em = $this->createStub(EntityManagerInterface::class);
-        $helper = new ParticipantHelper($repository, $this->createStub(TokenGeneratorInterface::class), $em);
+        $helper = new ParticipantHelper(participantRepository: $repository, tokenGenerator: $this->createStub(TokenGeneratorInterface::class), em: $em);
         $this->expectException(ParticipantNotFoundException::class);
-        $helper->getParticipantByToken($token);
+        $helper->getParticipantByToken(token: $token);
     }
 
     /** @return iterable<string, array{?string}> */
@@ -69,8 +69,8 @@ final class ParticipantHelperTest extends TestCase
         $generator = $this->createStub(TokenGeneratorInterface::class);
         $generator->method('generateToken')->willReturnOnConsecutiveCalls('fresh-one', 'fresh-two');
         $em = $this->createStub(EntityManagerInterface::class);
-        $helper = new ParticipantHelper($repository, $generator, $em);
-        $first = $helper->getOrCreateParticipant('unknown');
+        $helper = new ParticipantHelper(participantRepository: $repository, tokenGenerator: $generator, em: $em);
+        $first = $helper->getOrCreateParticipant(token: 'unknown');
         $second = $helper->getOrCreateParticipant();
         self::assertNotSame($first, $second);
         self::assertSame('fresh-one', $first->getToken());

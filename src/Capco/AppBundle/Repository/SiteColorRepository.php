@@ -15,13 +15,13 @@ class SiteColorRepository extends EntityRepository
     {
         return $this->getEntityManager()
             ->createQueryBuilder()
-            ->from($this->getClassName(), 'p', 'p.keyname')
+            ->from(from: $this->getClassName(), alias: 'p', indexBy: 'p.keyname')
             ->select('p.value', 'p.keyname')
             ->andWhere('p.isEnabled = 1')
-            ->groupBy('p.keyname')
+            ->groupBy(groupBy: 'p.keyname')
             ->getQuery()
-            ->useQueryCache(true)
-            ->enableResultCache(60, self::getValuesIfEnabledCacheKey())
+            ->useQueryCache(bool: true)
+            ->enableResultCache(lifetime: 60, resultCacheId: self::getValuesIfEnabledCacheKey())
             ->getResult()
         ;
     }

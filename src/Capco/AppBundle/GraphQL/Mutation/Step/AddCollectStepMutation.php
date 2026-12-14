@@ -28,41 +28,41 @@ class AddCollectStepMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $projectId = $input->offsetGet('projectId');
-        $project = $this->addStepService->getProject($projectId, $viewer);
+        $this->formatInput(input: $input);
+        $projectId = $input->offsetGet(offset: 'projectId');
+        $project = $this->addStepService->getProject(projectId: $projectId, viewer: $viewer);
 
         $owner = $project->getOwner() ?? $viewer;
 
         $proposalForm = (new ProposalForm())
-            ->setTitle("{$project->getTitle()} - {$this->translator->trans('proposal-form')}")
-            ->setUsingCategories(true)
-            ->setUsingAddress(true)
-            ->setUsingDescription(true)
-            ->setIsGridViewEnabled(true)
-            ->setObjectType(ProposalFormObjectType::PROPOSAL)
-            ->setUsingFacebook(false)
-            ->setUsingWebPage(false)
-            ->setUsingTwitter(false)
-            ->setUsingInstagram(false)
-            ->setUsingYoutube(false)
-            ->setUsingLinkedIn(false)
-            ->setUsingIllustration(false)
-            ->setCreator($viewer)
-            ->setOwner($owner)
-            ->setAllowAknowledge(true)
+            ->setTitle(title: "{$project->getTitle()} - {$this->translator->trans(id: 'proposal-form')}")
+            ->setUsingCategories(usingCategories: true)
+            ->setUsingAddress(usingAddress: true)
+            ->setUsingDescription(usingDescription: true)
+            ->setIsGridViewEnabled(isGridViewEnabled: true)
+            ->setObjectType(objectType: ProposalFormObjectType::PROPOSAL)
+            ->setUsingFacebook(usingFacebook: false)
+            ->setUsingWebPage(usingWebPage: false)
+            ->setUsingTwitter(usingTwitter: false)
+            ->setUsingInstagram(usingInstagram: false)
+            ->setUsingYoutube(usingYoutube: false)
+            ->setUsingLinkedIn(usingLinkedIn: false)
+            ->setUsingIllustration(usingIllustration: false)
+            ->setCreator(creator: $viewer)
+            ->setOwner(owner: $owner)
+            ->setAllowAknowledge(allowAknowledge: true)
         ;
 
         /** * @var CollectStep $step */
-        ['step' => $step] = $this->addStepService->addStep($input, $viewer, 'COLLECT');
+        ['step' => $step] = $this->addStepService->addStep(input: $input, viewer: $viewer, stepType: 'COLLECT');
         $step->setProposalForm($proposalForm);
         $authenticationRequirement = (new Requirement())
             ->setType(
-                $this->toggleManager->isActive(Manager::sso_by_pass_auth)
+                type: $this->toggleManager->isActive(name: Manager::sso_by_pass_auth)
                     ? Requirement::SSO
                     : Requirement::EMAIL_VERIFIED
             )
-            ->setPosition(0)
+            ->setPosition(position: 0)
         ;
         $step->addRequirement($authenticationRequirement);
 

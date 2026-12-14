@@ -15,7 +15,7 @@ class DebateOpinionVoter extends Voter
 
     protected function supports($attribute, $subject): bool
     {
-        if (!\in_array($attribute, [self::CREATE, self::EDIT, self::DELETE])) {
+        if (!\in_array(needle: $attribute, haystack: [self::CREATE, self::EDIT, self::DELETE])) {
             return false;
         }
 
@@ -38,9 +38,9 @@ class DebateOpinionVoter extends Voter
         $debateOpinion = $subject;
 
         return match ($attribute) {
-            self::CREATE => $this->canCreate($viewer),
-            self::EDIT => $this->canEdit($debateOpinion, $viewer),
-            self::DELETE => $this->canDelete($debateOpinion, $viewer),
+            self::CREATE => $this->canCreate(viewer: $viewer),
+            self::EDIT => $this->canEdit(debateOpinion: $debateOpinion, viewer: $viewer),
+            self::DELETE => $this->canDelete(debateOpinion: $debateOpinion, viewer: $viewer),
             default => false,
         };
     }
@@ -52,7 +52,7 @@ class DebateOpinionVoter extends Voter
 
     private function canEdit(DebateOpinion $debateOpinion, User $viewer): bool
     {
-        return $this->canDelete($debateOpinion, $viewer);
+        return $this->canDelete(debateOpinion: $debateOpinion, viewer: $viewer);
     }
 
     private function canDelete(DebateOpinion $debateOpinion, User $viewer): bool

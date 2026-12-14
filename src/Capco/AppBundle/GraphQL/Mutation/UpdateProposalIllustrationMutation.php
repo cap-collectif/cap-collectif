@@ -60,35 +60,35 @@ class UpdateProposalIllustrationMutation extends CreateProposalMutation
         private readonly MediaAccessResolver $mediaAccess
     ) {
         parent::__construct(
-            $logger,
-            $globalidResolver,
-            $em,
-            $formFactory,
-            $proposalFormRepository,
-            $redisStorageHelper,
-            $proposalFormProposalsDataLoader,
-            $indexer,
-            $toggleManager,
-            $responsesFormatter,
-            $proposalRepository,
-            $publisher,
-            $participantIsMeetingRequirementsResolver,
-            $viewerIsMeetingRequirementsResolver,
-            $participantHelper,
-            $participantRepository,
-            $participantsTotalCountCacheHandler,
-            $tokenGenerator
+            logger: $logger,
+            globalIdResolver: $globalidResolver,
+            em: $em,
+            formFactory: $formFactory,
+            proposalFormRepository: $proposalFormRepository,
+            redisStorageHelper: $redisStorageHelper,
+            proposalFormProposalsDataLoader: $proposalFormProposalsDataLoader,
+            indexer: $indexer,
+            toggleManager: $toggleManager,
+            responsesFormatter: $responsesFormatter,
+            proposalRepository: $proposalRepository,
+            publisher: $publisher,
+            participantIsMeetingRequirementsResolver: $participantIsMeetingRequirementsResolver,
+            viewerIsMeetingRequirementsResolver: $viewerIsMeetingRequirementsResolver,
+            participantHelper: $participantHelper,
+            participantRepository: $participantRepository,
+            participantsTotalCountCacheHandler: $participantsTotalCountCacheHandler,
+            tokenGenerator: $tokenGenerator
         );
     }
 
     public function __invoke(Arg $input, ?User $user = null): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $viewer = $this->preventNullableViewer($user);
-            $proposal = $this->getProposal($input, $viewer);
-            $this->updateProposalIllustration($input, $proposal, $user);
+            $viewer = $this->preventNullableViewer(viewer: $user);
+            $proposal = $this->getProposal(input: $input, viewer: $viewer);
+            $this->updateProposalIllustration(input: $input, proposal: $proposal, viewer: $user);
 
             return ['proposal' => $proposal, 'errorCode' => null];
         } catch (UserError $error) {
@@ -98,16 +98,16 @@ class UpdateProposalIllustrationMutation extends CreateProposalMutation
 
     private function getProposal(Arg $input, User $viewer): Proposal
     {
-        $proposalId = $input->offsetGet('proposalId');
-        $proposal = $this->globalIdResolver->resolve($proposalId, $viewer);
+        $proposalId = $input->offsetGet(offset: 'proposalId');
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $viewer);
         if (!$proposal || !$proposal instanceof Proposal) {
-            $this->logger->error('Unknown proposal with id: ' . $proposalId);
+            $this->logger->error(message: 'Unknown proposal with id: ' . $proposalId);
 
-            throw new UserError(BaseProposalError::PROPOSAL_NOT_FOUND);
+            throw new UserError(message: BaseProposalError::PROPOSAL_NOT_FOUND);
         }
 
-        if (!$proposal->isUserAuthor($viewer) && !$viewer->isAdmin()) {
-            throw new UserError(BaseProposalError::ACCESS_DENIED);
+        if (!$proposal->isUserAuthor(user: $viewer) && !$viewer->isAdmin()) {
+            throw new UserError(message: BaseProposalError::ACCESS_DENIED);
         }
 
         return $proposal;
@@ -119,15 +119,15 @@ class UpdateProposalIllustrationMutation extends CreateProposalMutation
         $media = null;
         if (
             !empty($values['media'])
-            && !($media = $this->mediaRepository->find($values['media']))
+            && !($media = $this->mediaRepository->find(id: $values['media']))
         ) {
-            throw new UserError(self::MEDIA_NOT_FOUND);
+            throw new UserError(message: self::MEDIA_NOT_FOUND);
         }
 
-        if ($media && !$this->mediaAccess->canView($media, $viewer)) {
-            throw new UserError(BaseProposalError::ACCESS_DENIED);
+        if ($media && !$this->mediaAccess->canView(media: $media, viewer: $viewer)) {
+            throw new UserError(message: BaseProposalError::ACCESS_DENIED);
         }
-        $proposal->setMedia($media);
+        $proposal->setMedia(media: $media);
         $this->em->flush();
     }
 }

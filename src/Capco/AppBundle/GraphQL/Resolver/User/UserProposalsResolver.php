@@ -25,45 +25,45 @@ class UserProposalsResolver implements QueryInterface
         ?ResolveInfo $resolveInfo = null
     ): Connection {
         if (!$args) {
-            $args = new Argument(['first' => 0]);
+            $args = new Argument(rawArguments: ['first' => 0]);
         }
 
         $aclDisabled
             = $context
-            && $context->offsetExists('disable_acl')
-            && true === $context->offsetGet('disable_acl');
+            && $context->offsetExists(key: 'disable_acl')
+            && true === $context->offsetGet(key: 'disable_acl');
         $validViewer = $viewer instanceof UserInterface;
 
         // Sometimes we only use `totalCount` and we don't need to fetch edges.
         $needEdges = $resolveInfo ? isset($resolveInfo->getFieldSelection()['edges']) : false;
 
         if ($aclDisabled) {
-            $paginator = new Paginator(fn (int $offset, int $limit) => $needEdges
-                ? $this->proposalRepository->getByUser($user, $limit, $offset)
+            $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $needEdges
+                ? $this->proposalRepository->getByUser(user: $user, limit: $limit, offset: $offset)
                 : []);
-            $totalCount = $this->proposalRepository->countByUser($user);
+            $totalCount = $this->proposalRepository->countByUser(user: $user);
         } elseif ($validViewer && $user) {
             /** @var User $viewer */
-            $paginator = new Paginator(fn (int $offset, int $limit) => $this->proposalRepository->getProposalsByAuthorViewerCanSee(
-                $viewer,
-                $user,
-                $limit,
-                $offset
+            $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $this->proposalRepository->getProposalsByAuthorViewerCanSee(
+                viewer: $viewer,
+                user: $user,
+                limit: $limit,
+                offset: $offset
             ));
             $totalCount = $this->proposalRepository->countProposalsByAuthorViewerCanSee(
-                $viewer,
-                $user
+                viewer: $viewer,
+                user: $user
             );
         } else {
             /** @var User $viewer */
-            $paginator = new Paginator(fn (int $offset, int $limit) => $this->proposalRepository->getPublicProposalsByAuthor(
-                $user,
-                $limit,
-                $offset
+            $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $this->proposalRepository->getPublicProposalsByAuthor(
+                author: $user,
+                limit: $limit,
+                offset: $offset
             ));
-            $totalCount = $this->proposalRepository->countPublicProposalsByAuthor($user);
+            $totalCount = $this->proposalRepository->countPublicProposalsByAuthor(author: $user);
         }
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

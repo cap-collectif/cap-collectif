@@ -16,6 +16,6 @@ class QuestionJumpsResolver implements QueryInterface
 
     public function __invoke(AbstractQuestion $question, Arg $args): Promise
     {
-        return $this->dataLoader->load(compact('question', 'args'));
+        return $this->dataLoader->load(key: compact('question', 'args'));
     }
 }

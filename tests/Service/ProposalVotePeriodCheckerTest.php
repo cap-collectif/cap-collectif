@@ -23,7 +23,7 @@ class ProposalVotePeriodCheckerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->checker = new ProposalVotePeriodChecker(new ProposalArchiveLimitDateResolver());
+        $this->checker = new ProposalVotePeriodChecker(proposalArchiveLimitDateResolver: new ProposalArchiveLimitDateResolver());
     }
 
     /**
@@ -36,13 +36,13 @@ class ProposalVotePeriodCheckerTest extends TestCase
         string $checkedAt,
         bool $isVotePeriodOver
     ): void {
-        $step = $this->createCollectStep($proposalArchivedTime);
-        $proposal = $this->createProposal($step, $publishedAt);
-        $proposal->setIsArchived($isArchived);
+        $step = $this->createCollectStep(proposalArchivedTime: $proposalArchivedTime);
+        $proposal = $this->createProposal(step: $step, publishedAt: $publishedAt);
+        $proposal->setIsArchived(isArchived: $isArchived);
 
         self::assertSame(
             $isVotePeriodOver,
-            $this->checker->isVotePeriodOver($proposal, $step, new \DateTime($checkedAt))
+            $this->checker->isVotePeriodOver(proposal: $proposal, step: $step, now: new \DateTime(datetime: $checkedAt))
         );
     }
 
@@ -84,8 +84,8 @@ class ProposalVotePeriodCheckerTest extends TestCase
     private function createCollectStep(int $proposalArchivedTime): CollectStep
     {
         $step = new CollectStep();
-        $step->setProposalArchivedTime($proposalArchivedTime);
-        $step->setProposalArchivedUnitTime(ProposalArchivedUnitTime::DAYS);
+        $step->setProposalArchivedTime(proposalArchivedTime: $proposalArchivedTime);
+        $step->setProposalArchivedUnitTime(proposalArchivedUnitTime: ProposalArchivedUnitTime::DAYS);
 
         return $step;
     }
@@ -93,11 +93,11 @@ class ProposalVotePeriodCheckerTest extends TestCase
     private function createProposal(CollectStep $step, string $publishedAt): Proposal
     {
         $form = new ProposalForm();
-        $form->setStep($step);
+        $form->setStep(step: $step);
 
         $proposal = new Proposal();
-        $proposal->setProposalForm($form);
-        $proposal->setPublishedAt(new \DateTime($publishedAt));
+        $proposal->setProposalForm(proposalForm: $form);
+        $proposal->setPublishedAt(publishedAt: new \DateTime(datetime: $publishedAt));
 
         return $proposal;
     }

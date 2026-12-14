@@ -25,10 +25,10 @@ class PublicApiKeyAuthenticatorTest extends TestCase
      */
     public function testGetCredentials(string $authorization, string $expected): void
     {
-        $request = Request::create('/graphql/internal', 'POST');
-        $request->headers->set('Authorization', $authorization);
+        $request = Request::create(uri: '/graphql/internal', method: 'POST');
+        $request->headers->set(key: 'Authorization', values: $authorization);
 
-        self::assertSame($expected, (new PublicApiKeyAuthenticator())->getCredentials($request));
+        self::assertSame($expected, (new PublicApiKeyAuthenticator())->getCredentials(request: $request));
     }
 
     /**
@@ -56,12 +56,12 @@ class PublicApiKeyAuthenticatorTest extends TestCase
      */
     public function testSupports(string $path, bool $withAuthorization, bool $expected): void
     {
-        $request = Request::create($path, 'POST');
+        $request = Request::create(uri: $path, method: 'POST');
         if ($withAuthorization) {
-            $request->headers->set('Authorization', 'Bearer api-key');
+            $request->headers->set(key: 'Authorization', values: 'Bearer api-key');
         }
 
-        self::assertSame($expected, (new PublicApiKeyAuthenticator())->supports($request));
+        self::assertSame($expected, (new PublicApiKeyAuthenticator())->supports(request: $request));
     }
 
     /**

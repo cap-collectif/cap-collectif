@@ -20,11 +20,11 @@ class ReplyAdminUrlResolver implements QueryInterface
         }
 
         return $this->router->generate(
-            'admin_capco_app_reply_show',
-            [
+            name: 'admin_capco_app_reply_show',
+            parameters: [
                 'id' => $reply->getId(),
             ],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

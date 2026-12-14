@@ -26,7 +26,7 @@ abstract class AbstractImportCsvCommand extends Command
         string $name,
         protected ConvertCsvToArray $csvReader
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     abstract protected function getRowErrors(array &$row): array;
@@ -42,25 +42,25 @@ abstract class AbstractImportCsvCommand extends Command
 
     protected function configure()
     {
-        $this->setDescription('Import from a CSV file')
+        $this->setDescription(description: 'Import from a CSV file')
             ->addArgument(
-                self::INPUT_FILE_PATH,
-                InputArgument::REQUIRED,
-                'Please provide the path of the file you want to use.'
+                name: self::INPUT_FILE_PATH,
+                mode: InputArgument::REQUIRED,
+                description: 'Please provide the path of the file you want to use.'
             )
             ->addOption(
-                self::INPUT_DELIMITER,
-                'd',
-                InputOption::VALUE_OPTIONAL,
-                'Delimiter used in csv',
-                ';'
+                name: self::INPUT_DELIMITER,
+                shortcut: 'd',
+                mode: InputOption::VALUE_OPTIONAL,
+                description: 'Delimiter used in csv',
+                default: ';'
             )
             ->addOption(
-                self::INPUT_DRY_RUN,
-                'dr',
-                InputOption::VALUE_OPTIONAL,
-                'True to test the file with no real import',
-                false
+                name: self::INPUT_DRY_RUN,
+                shortcut: 'dr',
+                mode: InputOption::VALUE_OPTIONAL,
+                description: 'True to test the file with no real import',
+                default: false
             )
         ;
     }
@@ -68,26 +68,26 @@ abstract class AbstractImportCsvCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output)
     {
         try {
-            $this->setInputs($input);
+            $this->setInputs(input: $input);
             $rows = $this->getRows();
-            $count = \count($rows);
-            $progress = new ProgressBar($output, $count - 1);
+            $count = \count(value: $rows);
+            $progress = new ProgressBar(output: $output, max: $count - 1);
             $progress->start();
-            $errors = $this->loopRows($rows, $progress);
+            $errors = $this->loopRows(rows: $rows, progressBar: $progress);
             $progress->finish();
-            $this->displayErrors($errors, $output);
+            $this->displayErrors(errors: $errors, output: $output);
 
-            return $this->successMessage($count - \count($errors), $output);
+            return $this->successMessage(successCount: $count - \count(value: $errors), output: $output);
         } catch (\RuntimeException $exception) {
-            return $this->handleRuntimeException($exception, $output);
+            return $this->handleRuntimeException(exception: $exception, output: $output);
         }
     }
 
     protected function getRows(): array
     {
-        $rows = $this->csvReader->convert($this->filePath, $this->delimiter);
-        if (0 === \count($rows)) {
-            throw new \RuntimeException(self::ERROR_EMPTY_FILE);
+        $rows = $this->csvReader->convert(filename: $this->filePath, delimiter: $this->delimiter);
+        if (0 === \count(value: $rows)) {
+            throw new \RuntimeException(message: self::ERROR_EMPTY_FILE);
         }
 
         return $rows;
@@ -99,9 +99,9 @@ abstract class AbstractImportCsvCommand extends Command
         $errors = [];
 
         foreach ($rows as $row) {
-            $rowErrors = $this->getRowErrors($row);
+            $rowErrors = $this->getRowErrors(row: $row);
             if (empty($rowErrors)) {
-                $this->importRow($row);
+                $this->importRow(row: $row);
             } else {
                 $errors[$loop] = $rowErrors;
             }
@@ -117,9 +117,9 @@ abstract class AbstractImportCsvCommand extends Command
 
     protected function setInputs(InputInterface $input): void
     {
-        $this->setFilePath($input);
-        $this->delimiter = $input->getOption(self::INPUT_DELIMITER);
-        $this->dryRun = $input->getOption(self::INPUT_DRY_RUN);
+        $this->setFilePath(input: $input);
+        $this->delimiter = $input->getOption(name: self::INPUT_DELIMITER);
+        $this->dryRun = $input->getOption(name: self::INPUT_DRY_RUN);
     }
 
     protected function displayErrors(array $errors, OutputInterface $output): void
@@ -127,18 +127,18 @@ abstract class AbstractImportCsvCommand extends Command
         if (!empty($errors)) {
             foreach ($errors as $line => $rowErrors) {
                 $output->writeln(
-                    "<error>On line {$line} : " . implode(', ', $rowErrors) . '</error>'
+                    messages: "<error>On line {$line} : " . implode(separator: ', ', array: $rowErrors) . '</error>'
                 );
             }
-            $output->writeln('<error>' . \count($errors) . ' lines with errors</error>');
+            $output->writeln(messages: '<error>' . \count(value: $errors) . ' lines with errors</error>');
         }
     }
 
     private function setFilePath(InputInterface $input): void
     {
-        $filePath = $input->getArgument(self::INPUT_FILE_PATH);
-        if (!file_exists($filePath)) {
-            throw new \RuntimeException(self::ERROR_NO_FILE);
+        $filePath = $input->getArgument(name: self::INPUT_FILE_PATH);
+        if (!file_exists(filename: $filePath)) {
+            throw new \RuntimeException(message: self::ERROR_NO_FILE);
         }
         $this->filePath = $filePath;
     }

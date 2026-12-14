@@ -37,7 +37,7 @@ class SourceVote extends AbstractVote
     public function setSource(Source $source): self
     {
         $this->source = $source;
-        $this->source->addVote($this);
+        $this->source->addVote(vote: $this);
 
         return $this;
     }

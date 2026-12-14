@@ -12,7 +12,6 @@ use Elastica\Query;
 use Elastica\Query\BoolQuery;
 use Elastica\Query\Exists;
 use Elastica\Query\Term;
-use Elastica\Result;
 use Elastica\ResultSet;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -39,18 +38,18 @@ abstract class Search
     {
         if ($viewer instanceof User) {
             // sprintf with %u is here in order to avoid negative int.
-            return sprintf('%u', crc32((string) $viewer->getId()));
+            return sprintf('%u', crc32(string: (string) $viewer->getId()));
         }
 
         if ($requestStack && $requestStack->getCurrentRequest()) {
             // sprintf with %u is here in order to avoid negative int.
             return sprintf(
                 '%u',
-                ip2long(RequestGuesser::getClientIpFromRequest($requestStack->getCurrentRequest()))
+                ip2long(ip: RequestGuesser::getClientIpFromRequest(request: $requestStack->getCurrentRequest()))
             );
         }
 
-        return random_int(0, \PHP_INT_MAX);
+        return random_int(min: 0, max: \PHP_INT_MAX);
     }
 
     public function getHydratedResults(EntityRepository $repository, array $ids): array
@@ -61,8 +60,8 @@ abstract class Search
         // We have to restore the correct order of ids, because Doctrine has lost it, see:
         // https://stackoverflow.com/questions/28563738/symfony-2-doctrine-find-by-ordered-array-of-id/28578750
         usort(
-            $results,
-            static fn ($a, $b) => array_search($a->getId(), $ids, false) <=> array_search($b->getId(), $ids, false)
+            array: $results,
+            callback: static fn ($a, $b) => array_search(needle: $a->getId(), haystack: $ids, strict: false) <=> array_search(needle: $b->getId(), haystack: $ids, strict: false)
         );
 
         return $results;
@@ -70,31 +69,43 @@ abstract class Search
 
     public function getHydratedResultsFromRepositories(array $repositories, ResultSet $set): array
     {
-        $informations = array_map(
-            static fn (Result $result) => [
-                'id' => $result->getDocument()->get('id'),
-                'objectType' => $result->getDocument()->get('objectType'),
-                'geoip' => $result->getDocument()->has('geoip')
-                    ? $result->getDocument()->get('geoip')
+        $informations = [];
+
+        foreach ($set->getResults() as $key => $result) {
+            $informations[$key] = [
+                'id' => $result->getDocument()->get(key: 'id'),
+                'objectType' => $result->getDocument()->get(key: 'objectType'),
+                'geoip' => $result->getDocument()->has(key: 'geoip')
+                    ? $result->getDocument()->get(key: 'geoip')
                     : null,
-            ],
-            $set->getResults()
-        );
-        $ids = array_map(static fn (array $information) => $information['id'], $informations);
+            ];
+        }
+        $ids = [];
+
+        foreach ($informations as $key => $information2) {
+            $ids[$key] = $information2['id'];
+        }
+
+        $mappedInformations = [];
+
+        foreach ($informations as $key => $information2) {
+            $mappedInformations[$key] = $information2['objectType'];
+        }
 
         $types = array_unique(
-            array_map(static fn (array $information) => $information['objectType'], $informations)
+            array: $mappedInformations
         );
         $map = [];
         foreach ($types as $type) {
             $typeInformations = array_filter(
-                $informations,
-                static fn (array $information) => $information['objectType'] === $type
+                array: $informations,
+                callback: static fn (array $information) => $information['objectType'] === $type
             );
-            $typeIds = array_map(
-                static fn (array $information) => $information['id'],
-                $typeInformations
-            );
+            $typeIds = [];
+
+            foreach ($typeInformations as $key => $information2) {
+                $typeIds[$key] = $information2['id'];
+            }
             $map[$type] = $typeIds;
         }
         // We can't use findById because we would lost the correct order given by ES
@@ -105,9 +116,9 @@ abstract class Search
         }
         // We have to restore the correct order of ids, because Doctrine has lost it, see:
         // https://stackoverflow.com/questions/28563738/symfony-2-doctrine-find-by-ordered-array-of-id/28578750
-        usort($results, static fn ($a, $b) => array_search($a->getId(), $ids, false) <=> array_search($b->getId(), $ids, false));
+        usort(array: $results, callback: static fn ($a, $b) => array_search(needle: $a->getId(), haystack: $ids, strict: false) <=> array_search(needle: $b->getId(), haystack: $ids, strict: false));
 
-        $this->addGeoIpData($results, $informations);
+        $this->addGeoIpData(results: $results, informations: $informations);
 
         return $results;
     }
@@ -141,11 +152,11 @@ abstract class Search
 
         if (!$bool instanceof BoolQuery) {
             $bool = new BoolQuery();
-            $bool->addMust($query->getQuery());
+            $bool->addMust(args: $query->getQuery());
         }
 
-        $bool->addFilter($this->createObjectTypeFilter($type));
-        $query->setQuery($bool);
+        $bool->addFilter(filter: $this->createObjectTypeFilter(type: $type));
+        $query->setQuery(query: $bool);
     }
 
     protected function addObjectNotTypeFilter(Query $query, $type = null): void
@@ -154,12 +165,12 @@ abstract class Search
 
         if (!$bool instanceof BoolQuery) {
             $bool = new BoolQuery();
-            $bool->addMust($query->getQuery());
+            $bool->addMust(args: $query->getQuery());
         }
 
-        $bool->addMustNot($this->createObjectTypeFilter($type));
+        $bool->addMustNot(args: $this->createObjectTypeFilter(type: $type));
 
-        $query->setQuery($bool);
+        $query->setQuery(query: $bool);
     }
 
     protected function searchTermsInMultipleFields(
@@ -168,18 +179,18 @@ abstract class Search
         $terms = null,
         $type = null
     ): BoolQuery {
-        if (empty(trim((string) $terms))) {
+        if (empty(trim(string: (string) $terms))) {
             $multiMatchQuery = new Query\MatchAll();
         } else {
-            $fields = $this->formatFieldsBoosts($fields);
+            $fields = $this->formatFieldsBoosts(fields: $fields);
             $multiMatchQuery = new Query\MultiMatch();
-            $multiMatchQuery->setQuery($terms)->setFields($fields);
+            $multiMatchQuery->setQuery(query: $terms)->setFields(fields: $fields);
 
-            if ($type && \in_array($type, self::AVAILABLE_TYPES_FOR_MULTI_MATCH, true)) {
-                $multiMatchQuery->setType($type);
+            if ($type && \in_array(needle: $type, haystack: self::AVAILABLE_TYPES_FOR_MULTI_MATCH, strict: true)) {
+                $multiMatchQuery->setType(type: $type);
             }
         }
-        $query->addMust($multiMatchQuery);
+        $query->addMust(args: $multiMatchQuery);
 
         return $query;
     }
@@ -189,13 +200,13 @@ abstract class Search
         $fieldName,
         $terms
     ): BoolQuery {
-        if (\is_array($terms)) {
-            $matchQuery = new Query\Terms($fieldName, $terms);
+        if (\is_array(value: $terms)) {
+            $matchQuery = new Query\Terms(field: $fieldName, terms: $terms);
         } else {
-            $matchQuery = new Query\MatchQuery($fieldName, $terms);
+            $matchQuery = new Query\MatchQuery(field: $fieldName, values: $terms);
         }
 
-        $query->addMustNot($matchQuery);
+        $query->addMustNot(args: $matchQuery);
 
         return $query;
     }
@@ -204,19 +215,23 @@ abstract class Search
         EntityRepository $repository,
         ResultSet $resultSet
     ): array {
-        $ids = array_map(static fn (Result $result) => $result->getDocument()->get('id'), $resultSet->getResults());
+        $ids = [];
 
-        return $this->getHydratedResults($repository, $ids);
+        foreach ($resultSet->getResults() as $key => $result) {
+            $ids[$key] = $result->getDocument()->get(key: 'id');
+        }
+
+        return $this->getHydratedResults(repository: $repository, ids: $ids);
     }
 
     protected function getRandomSortedQuery(Query\AbstractQuery $query, ?int $seed = 123): Query
     {
         $functionScore = new Query\FunctionScore();
-        $functionScore->setBoostMode(Query\FunctionScore::BOOST_MODE_REPLACE);
-        $functionScore->setQuery($query);
-        $functionScore->setRandomScore($seed);
+        $functionScore->setBoostMode(mode: Query\FunctionScore::BOOST_MODE_REPLACE);
+        $functionScore->setQuery(query: $query);
+        $functionScore->setRandomScore(seed: $seed);
 
-        return new Query($functionScore);
+        return new Query(query: $functionScore);
     }
 
     protected function getFiltersForProjectViewerCanSee(string $projectPath, ?User $viewer): array
@@ -224,7 +239,7 @@ abstract class Search
         if (!$viewer) {
             return [
                 (new BoolQuery())->addShould(
-                    new Term([
+                    args: new Term(term: [
                         "{$projectPath}.visibility" => [
                             'value' => ProjectVisibilityMode::VISIBILITY_PUBLIC,
                         ],
@@ -232,13 +247,13 @@ abstract class Search
                 ),
             ];
         }
-        $visibility = ProjectVisibilityMode::getProjectVisibilityByRoles($viewer);
+        $visibility = ProjectVisibilityMode::getProjectVisibilityByRoles(user: $viewer);
 
         return [
             (new BoolQuery())
-                ->addShould(new Query\Terms("{$projectPath}.authors.id", [$viewer->getId()]))
+                ->addShould(args: new Query\Terms(field: "{$projectPath}.authors.id", terms: [$viewer->getId()]))
                 ->addShould(
-                    new Term([
+                    args: new Term(term: [
                         "{$projectPath}.visibility" => [
                             'value' => ProjectVisibilityMode::VISIBILITY_PUBLIC,
                         ],
@@ -246,20 +261,20 @@ abstract class Search
                 ),
             (new BoolQuery())
                 ->addFilter(
-                    new Term([
+                    filter: new Term(term: [
                         "{$projectPath}.visibility" => [
                             'value' => ProjectVisibilityMode::VISIBILITY_CUSTOM,
                         ],
                     ])
                 )
                 ->addFilter(
-                    new Query\Terms("{$projectPath}.restrictedGroupIds", $viewer->getUserGroupIds())
+                    filter: new Query\Terms(field: "{$projectPath}.restrictedGroupIds", terms: $viewer->getUserGroupIds())
                 ),
             (new BoolQuery())
                 // @phpstan-ignore-next-line
-                ->addFilter(new Query\Terms("{$projectPath}.visibility", $visibility))
+                ->addFilter(filter: new Query\Terms("{$projectPath}.visibility", $visibility))
                 ->addFilter(
-                    new Query\Range("{$projectPath}.visibility", [
+                    filter: new Query\Range(fieldName: "{$projectPath}.visibility", args: [
                         'lt' => ProjectVisibilityMode::VISIBILITY_CUSTOM,
                     ])
                 ),
@@ -270,7 +285,7 @@ abstract class Search
     {
         $formattedFields = [];
         foreach ($fields as $key => $value) {
-            if (!\is_string($key)) {
+            if (!\is_string(value: $key)) {
                 $formattedFields[] = $value;
             } else {
                 $formattedFields[] = $key . '^' . $value;
@@ -282,25 +297,31 @@ abstract class Search
 
     protected function getCursors(ResultSet $resultSet): array
     {
-        return array_map(static fn (Result $result) => $result->getParam('sort'), $resultSet->getResults());
+        $mappedValues = [];
+
+        foreach ($resultSet->getResults() as $key => $result) {
+            $mappedValues[$key] = $result->getParam(name: 'sort');
+        }
+
+        return $mappedValues;
     }
 
     protected function applyCursor(Query $query, ?string $cursor): void
     {
         if ($cursor) {
-            $query->setParam('search_after', ElasticsearchPaginator::decodeCursor($cursor));
+            $query->setParam(key: 'search_after', value: ElasticsearchPaginator::decodeCursor(cursor: $cursor));
         }
     }
 
     protected function setSortWithId(Query $query, array $sortArgs)
     {
-        return $query->setParam('sort', array_merge($sortArgs, ['id' => new \stdClass()]));
+        return $query->setParam(key: 'sort', value: array_merge($sortArgs, ['id' => new \stdClass()]));
     }
 
     protected function filterTrashed(array &$filters, BoolQuery $boolQuery): void
     {
         if (isset($filters['trashed']) && !$filters['trashed']) {
-            $boolQuery->addMustNot(new Exists('trashedAt'));
+            $boolQuery->addMustNot(args: new Exists(field: 'trashedAt'));
             unset($filters['trashed']);
         }
         unset($filters['trashed']);
@@ -378,7 +399,7 @@ abstract class Search
                 break;
 
             default:
-                throw new \RuntimeException('Unknown order: ' . $order);
+                throw new \RuntimeException(message: 'Unknown order: ' . $order);
 
                 break;
         }
@@ -391,10 +412,10 @@ abstract class Search
         if (null === $type) {
             $type = $this->type;
             if (null === $type) {
-                throw new \RuntimeException('Type is not specified!');
+                throw new \RuntimeException(message: 'Type is not specified!');
             }
         }
 
-        return new Term(['objectType' => $type]);
+        return new Term(term: ['objectType' => $type]);
     }
 }

@@ -36,11 +36,11 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
         private readonly FeatureChecker $featureChecker,
         private readonly LoggerInterface $logger
     ) {
-        parent::__construct($hwiHttpClient, $httpUtils, $options, $name, $hwiStorage);
+        parent::__construct(httpClient: $hwiHttpClient, httpUtils: $httpUtils, options: $options, name: $name, storage: $hwiStorage);
 
-        $options = $optionsModifier->modifyOptions($options, $this);
+        $options = $optionsModifier->modifyOptions(options: $options, resourceOwner: $this);
         if (!empty($options['paths'])) {
-            $this->addPaths($options['paths']);
+            $this->addPaths(paths: $options['paths']);
         }
         unset($options['paths']);
 
@@ -52,10 +52,10 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
 
         // Resolve merged options
         $resolver = new OptionsResolver();
-        $this->configureOptions($resolver);
-        $this->options = $resolver->resolve($options);
+        $this->configureOptions(resolver: $resolver);
+        $this->options = $resolver->resolve(options: $options);
 
-        $this->state = new State($this->options['state'] ?: null);
+        $this->state = new State(parameters: $this->options['state'] ?: null);
 
         $this->configure();
     }
@@ -94,50 +94,50 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
         array $extraParameters = []
     ): UserResponseInterface {
         $this->paths = (new OpenIDPathMapper(
-            EnvHelper::get('SYMFONY_INSTANCE_NAME')
+            instance: EnvHelper::get(key: 'SYMFONY_INSTANCE_NAME')
         ))->getOpenIDMapping();
 
-        $resolvedAccessToken = $this->resolveAccessToken($accessToken);
+        $resolvedAccessToken = $this->resolveAccessToken(accessToken: $accessToken);
         $content = isset($accessToken['id_token'])
-            ? $this->resolveTokenPayload($accessToken)
-            : JWT::getPayloadFromJWT($accessToken['access_token']);
+            ? $this->resolveTokenPayload(accessToken: $accessToken)
+            : JWT::getPayloadFromJWT(token: $accessToken['access_token']);
 
         if (null === $content && $this->options['use_bearer_authorization'] && null !== $resolvedAccessToken) {
             $content = $this->httpRequest(
-                $this->normalizeUrl($this->options['infos_url'], $extraParameters),
-                null,
-                ['Authorization' => 'Bearer ' . $resolvedAccessToken]
+                url: $this->normalizeUrl(url: $this->options['infos_url'], parameters: $extraParameters),
+                content: null,
+                headers: ['Authorization' => 'Bearer ' . $resolvedAccessToken]
             );
         }
 
         if (null === $content && null !== $resolvedAccessToken) {
             $content = $this->doGetUserInformationRequest(
-                $this->normalizeUrl(
-                    $this->options['infos_url'],
-                    array_merge([$this->options['attr_name'] => $resolvedAccessToken], $extraParameters)
+                url: $this->normalizeUrl(
+                    url: $this->options['infos_url'],
+                    parameters: array_merge([$this->options['attr_name'] => $resolvedAccessToken], $extraParameters)
                 )
             );
         }
 
         $response = $this->getUserResponse();
-        $response->setData($content instanceof ResponseInterface ? $content->getBody() : $content);
-        $response->setResourceOwner($this);
+        $response->setData(data: $content instanceof ResponseInterface ? $content->getBody() : $content);
+        $response->setResourceOwner(resourceOwner: $this);
         $responseToken = $accessToken;
         if (null !== $resolvedAccessToken) {
             $responseToken['access_token'] = $resolvedAccessToken;
         }
-        $response->setOAuthToken(new OAuthToken($responseToken));
+        $response->setOAuthToken(token: new OAuthToken(accessToken: $responseToken));
 
         return $response;
     }
 
     public function getAuthorizationUrl($redirectUri, array $extraParameters = []): string
     {
-        if (!$this->featureChecker->isServiceEnabled('openid')) {
+        if (!$this->featureChecker->isServiceEnabled(service: 'openid')) {
             $message = 'Openid is not enabled';
-            $this->logger->error($message);
+            $this->logger->error(message: $message);
 
-            throw new AuthenticationException($message);
+            throw new AuthenticationException(message: $message);
         }
 
         switch ($this->getInstanceName()) {
@@ -153,7 +153,7 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
                 break;
         }
 
-        return parent::getAuthorizationUrl($redirectUri, $extraParameters);
+        return parent::getAuthorizationUrl(redirectUri: $redirectUri, extraParameters: $extraParameters);
     }
 
     /**
@@ -161,14 +161,14 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
      */
     public function resolveAccessToken(array $accessToken): ?string
     {
-        $tokenField = $this->getTokenField($accessToken);
+        $tokenField = $this->getTokenField(accessToken: $accessToken);
 
         return null !== $tokenField ? $accessToken[$tokenField] : null;
     }
 
     protected function configureOptions(OptionsResolver $resolver): void
     {
-        parent::configureOptions($resolver);
+        parent::configureOptions(resolver: $resolver);
         $scope = $this->getScope();
 
         match ($this->getInstanceName()) {
@@ -176,25 +176,25 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
             'participer-debat-lithium', 'participer-debat-gravelines',
             'participer-debat-fessenheim', 'participer-debat-bugey',
             'participer-debat-fos', 'rte-cndp', 'pngmdr', 'newlceo-cndp', 'cern-cndp' => $resolver
-                ->setDefaults([
+                ->setDefaults(defaults: [
                     'state' => null,
                     'csrf' => true,
                     'scope' => $scope,
                 ])
-                ->setRequired('logout_url'),
+                ->setRequired(optionNames: 'logout_url'),
             'pe', 'parlons-energies' => $resolver
-                ->setDefaults([
+                ->setDefaults(defaults: [
                     'scope' => $scope,
                     'state' => null,
                     'csrf' => true,
                     'nonce' => $this->generateNonce(),
                 ])
-                ->setRequired('logout_url'),
+                ->setRequired(optionNames: 'logout_url'),
             default => $resolver
-                ->setDefaults([
+                ->setDefaults(defaults: [
                     'scope' => $scope,
                 ])
-                ->setRequired('logout_url'),
+                ->setRequired(optionNames: 'logout_url'),
         };
     }
 
@@ -208,21 +208,21 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
         if ($this->isUsingAuthorizationHeaderToGetAccessToken()) {
             $headers['Authorization']
                 = 'Basic '
-                . base64_encode($this->options['client_id'] . ':' . $this->options['client_secret']);
+                . base64_encode(string: $this->options['client_id'] . ':' . $this->options['client_secret']);
             unset($parameters['client_id'], $parameters['client_secret']);
         }
 
         return $this->httpRequest(
-            $url,
-            http_build_query($parameters, '', '&', \PHP_QUERY_RFC3986),
-            $headers
+            url: $url,
+            content: http_build_query(data: $parameters, numeric_prefix: '', arg_separator: '&', encoding_type: \PHP_QUERY_RFC3986),
+            headers: $headers
         );
     }
 
     private function getInstanceName(): string
     {
         if (!$this->instanceName) {
-            $this->instanceName = EnvHelper::get('SYMFONY_INSTANCE_NAME');
+            $this->instanceName = EnvHelper::get(key: 'SYMFONY_INSTANCE_NAME');
         }
 
         return $this->instanceName;
@@ -249,7 +249,7 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
 
     private function generateNonce(): string
     {
-        return md5(microtime(true) . uniqid('', true));
+        return md5(string: microtime(as_float: true) . uniqid(prefix: '', more_entropy: true));
     }
 
     /**
@@ -259,14 +259,14 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
      */
     private function resolveTokenPayload(array $accessToken): ?array
     {
-        $content = $this->decodeJwtPayload($accessToken['access_token'] ?? null);
-        $idTokenPayload = $this->decodeJwtPayload($accessToken['id_token'] ?? null);
+        $content = $this->decodeJwtPayload(token: $accessToken['access_token'] ?? null);
+        $idTokenPayload = $this->decodeJwtPayload(token: $accessToken['id_token'] ?? null);
 
         if (null === $idTokenPayload) {
             return $content;
         }
 
-        return $this->mergeMissingClaims($content, $idTokenPayload);
+        return $this->mergeMissingClaims(content: $content, fallbackClaims: $idTokenPayload);
     }
 
     /**
@@ -278,7 +278,7 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
             return null;
         }
 
-        return JWT::getPayloadFromJWT($token);
+        return JWT::getPayloadFromJWT(token: $token);
     }
 
     /**
@@ -292,7 +292,7 @@ class OpenIDResourceOwner extends GenericOAuth2ResourceOwner
         $mergedClaims = $content ?? [];
 
         foreach ($fallbackClaims as $claim => $value) {
-            if (!\array_key_exists($claim, $mergedClaims) || null === $mergedClaims[$claim] || '' === $mergedClaims[$claim]) {
+            if (!\array_key_exists(key: $claim, array: $mergedClaims) || null === $mergedClaims[$claim] || '' === $mergedClaims[$claim]) {
                 $mergedClaims[$claim] = $value;
             }
         }

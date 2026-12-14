@@ -59,9 +59,9 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
         $notifier->expects(self::once())->method('onCreate')->with($proposal);
 
         self::assertTrue(
-            (new ProposalCreateProcessor($repository, $notifier, $this->logger()))->process(
-                $this->message(['proposalId' => $proposalId]),
-                []
+            (new ProposalCreateProcessor(proposalRepository: $repository, notifier: $notifier, logger: $this->logger()))->process(
+                message: $this->message(payload: ['proposalId' => $proposalId]),
+                options: []
             )
         );
     }
@@ -86,7 +86,7 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
     public function testProposalUpdateProcessorDelegatesToNotifier(string $proposalId): void
     {
         $proposal = $this->createStub(Proposal::class);
-        $proposal->method('getUpdatedAt')->willReturn(new \DateTimeImmutable('2012-12-12 12:12:12'));
+        $proposal->method('getUpdatedAt')->willReturn(new \DateTimeImmutable(datetime: '2012-12-12 12:12:12'));
         $repository = $this->createMock(ProposalRepository::class);
         $repository->expects(self::once())->method('find')->with($proposalId)->willReturn($proposal);
         $notifier = $this->createMock(ProposalNotifier::class);
@@ -96,9 +96,9 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
         );
 
         self::assertTrue(
-            (new ProposalUpdateProcessor($repository, $notifier, $this->logger()))->process(
-                $this->message(['proposalId' => $proposalId]),
-                []
+            (new ProposalUpdateProcessor(proposalRepository: $repository, notifier: $notifier, logger: $this->logger()))->process(
+                message: $this->message(payload: ['proposalId' => $proposalId]),
+                options: []
             )
         );
     }
@@ -141,12 +141,12 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
 
         self::assertTrue(
             (new ProposalDeleteProcessor(
-                $entityManager,
-                $repository,
-                $users,
-                $notifier,
-                $this->logger()
-            ))->process($this->message($payload), [])
+                em: $entityManager,
+                proposalRepository: $repository,
+                userRepository: $users,
+                notifier: $notifier,
+                logger: $this->logger()
+            ))->process(message: $this->message(payload: $payload), options: [])
         );
     }
 
@@ -171,13 +171,13 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
         $notifier = $this->createMock(ProposalNotifier::class);
         $notifier->expects(self::once())->method('onUpdateStatus')->with(
             $proposal,
-            self::callback(static fn (\DateTime $date): bool => '12-12-2012 12:12:12' === $date->format('d-m-Y H:i:s'))
+            self::callback(static fn (\DateTime $date): bool => '12-12-2012 12:12:12' === $date->format(format: 'd-m-Y H:i:s'))
         );
 
         self::assertTrue(
-            (new ProposalUpdateStatusProcessor($repository, $notifier, $this->logger()))->process(
-                $this->message(['proposalId' => $proposalId, 'date' => '12-12-2012 12:12:12']),
-                []
+            (new ProposalUpdateStatusProcessor(proposalRepository: $repository, notifier: $notifier, logger: $this->logger()))->process(
+                message: $this->message(payload: ['proposalId' => $proposalId, 'date' => '12-12-2012 12:12:12']),
+                options: []
             )
         );
     }
@@ -201,7 +201,13 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
         string $role = ''
     ): void {
         $assigned = $this->createStub(User::class);
-        $proposals = array_map(fn (): Proposal => $this->createStub(Proposal::class), $proposalIds);
+        $transform = fn (): Proposal => $this->createStub(Proposal::class);
+
+        $proposals = [];
+
+        foreach ($proposalIds as $key => $value) {
+            $proposals[$key] = $transform();
+        }
         $proposalRepository = $this->createMock(ProposalRepository::class);
         $proposalRepository->expects(self::once())->method('findByProposalIds')->with($proposalIds)->willReturn($proposals);
         $userRepository = $this->createMock(UserRepository::class);
@@ -211,24 +217,24 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
         if (ProposalAssignationProcessor::class === $processorClass) {
             $notifier->expects(self::once())->method('onAssignation')->with($assigned, $proposals, $role);
             $processor = new ProposalAssignationProcessor(
-                $proposalRepository,
-                $userRepository,
-                $notifier,
-                $this->logger()
+                proposalRepository: $proposalRepository,
+                userRepository: $userRepository,
+                notifier: $notifier,
+                logger: $this->logger()
             );
             $payload = ['assigned' => 'userMickael', 'role' => $role, 'proposals' => $proposalIds];
         } else {
             $notifier->expects(self::once())->method('onRevoke')->with($assigned, $proposals);
             $processor = new ProposalRevokeProcessor(
-                $proposalRepository,
-                $userRepository,
-                $notifier,
-                $this->logger()
+                proposalRepository: $proposalRepository,
+                userRepository: $userRepository,
+                notifier: $notifier,
+                logger: $this->logger()
             );
             $payload = ['assigned' => 'userMickael', 'proposals' => $proposalIds];
         }
 
-        self::assertTrue($processor->process($this->message($payload), []));
+        self::assertTrue($processor->process(message: $this->message(payload: $payload), options: []));
     }
 
     /** @return iterable<string, array{string, list<string>, string}> */
@@ -255,17 +261,17 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
             self::isInstanceOf(\DateTime::class)
         );
         $processor = new ProposalAnalyseProcessor(
-            $proposalRepository,
-            $this->createStub(ProposalAnalysisRepository::class),
-            $notifier,
-            $this->logger()
+            proposalRepository: $proposalRepository,
+            analysisRepository: $this->createStub(ProposalAnalysisRepository::class),
+            notifier: $notifier,
+            logger: $this->logger()
         );
 
-        self::assertTrue($processor->process($this->message([
+        self::assertTrue($processor->process(message: $this->message(payload: [
             'type' => $type,
             'proposalId' => 'proposalIdf3',
             'date' => '12-12-2012 12:12:12',
-        ]), []));
+        ]), options: []));
     }
 
     /** @return iterable<string, array{string, string}> */
@@ -295,22 +301,22 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
         if (ProposalRevisionProcessor::class === $processorClass) {
             $revisionRepository->expects(self::once())->method('find')->with('proposalRevision2')->willReturn($revision);
             $notifier->expects(self::once())->method('onCreate')->with($revision, $proposal);
-            $processor = new ProposalRevisionProcessor($proposalRepository, $revisionRepository, $notifier, $this->logger());
+            $processor = new ProposalRevisionProcessor(proposalRepository: $proposalRepository, proposalRevisionRepository: $revisionRepository, notifier: $notifier, logger: $this->logger());
         } else {
             $revisionRepository->expects(self::once())->method('findBy')->with(
                 self::callback(static fn (array $criteria): bool => 'proposalIdf1' === $criteria['proposal'])
             )->willReturn([$revision]);
             $notifier->expects(self::once())->method('onUpdate')->with([$revision], $proposal, 'now');
             $processor = new ProposalRevisionReviseProcessor(
-                $proposalRepository,
-                $revisionRepository,
-                $notifier,
-                $this->kernel(),
-                $this->logger()
+                proposalRepository: $proposalRepository,
+                proposalRevisionRepository: $revisionRepository,
+                notifier: $notifier,
+                kernel: $this->kernel(),
+                logger: $this->logger()
             );
         }
 
-        self::assertTrue($processor->process($this->message($payload), []));
+        self::assertTrue($processor->process(message: $this->message(payload: $payload), options: []));
     }
 
     /** @return iterable<string, array{string, array<string, string>}> */
@@ -344,12 +350,12 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
             $post = $this->createStub(Post::class);
             $postRepository->method('find')->with('post18')->willReturn($post);
             $notifier->expects(self::once())->method('onCreate')->with($post);
-            $processor = new ProposalNewsCreateProcessor($logger, $postRepository, $notifier);
+            $processor = new ProposalNewsCreateProcessor(logger: $logger, posRepository: $postRepository, notifier: $notifier);
         } elseif (ProposalNewsUpdateProcessor::class === $processorClass) {
             $post = $this->createStub(Post::class);
             $postRepository->method('find')->with('post18')->willReturn($post);
             $notifier->expects(self::once())->method('onUpdate')->with($post);
-            $processor = new ProposalNewsUpdateProcessor($logger, $postRepository, $notifier);
+            $processor = new ProposalNewsUpdateProcessor(logger: $logger, posRepository: $postRepository, notifier: $notifier);
         } else {
             $notifier->expects(self::once())->method('onDelete')->with([
                 'postId' => 'post18',
@@ -357,10 +363,10 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
                 'projectName' => 'Le projet de la pluie et du beau temps',
                 'postAuthor' => 'Senku',
             ]);
-            $processor = new ProposalNewsDeleteProcessor($logger, $postRepository, $notifier);
+            $processor = new ProposalNewsDeleteProcessor(logger: $logger, posRepository: $postRepository, notifier: $notifier);
         }
 
-        self::assertTrue($processor->process($this->message($payload), []));
+        self::assertTrue($processor->process(message: $this->message(payload: $payload), options: []));
     }
 
     /** @return iterable<string, array{string, array<string, string>}> */
@@ -384,26 +390,26 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
     public function testCreateDraftWithoutAcknowledgementMatchesSnapshot(): void
     {
         $emails = $this->captureEmails();
-        $this->processor(ProposalCreateProcessor::class)->process($this->message([
+        $this->processor(class: ProposalCreateProcessor::class)->process($this->message(payload: [
             'proposalId' => 'proposal103',
         ]), []);
 
         $this->assertSnapshot(
-            $emails->getMessageWithSubject('notification.proposal.create.subject'),
-            'notifyProposal_publishedDraft.html'
+            message: $emails->getMessageWithSubject(subject: 'notification.proposal.create.subject'),
+            snapshot: 'notifyProposal_publishedDraft.html'
         );
     }
 
     public function testCreateDraftWithAcknowledgementMatchesSnapshot(): void
     {
         $emails = $this->captureEmails();
-        $this->processor(ProposalCreateProcessor::class)->process($this->message([
+        $this->processor(class: ProposalCreateProcessor::class)->process($this->message(payload: [
             'proposalId' => 'proposal104',
         ]), []);
 
         $this->assertSnapshot(
-            $emails->getMessageWithSubject('notification.proposal.create.subject'),
-            'notifyProposal_publishedAllowedAknowledgeDraft.html'
+            message: $emails->getMessageWithSubject(subject: 'notification.proposal.create.subject'),
+            snapshot: 'notifyProposal_publishedAllowedAknowledgeDraft.html'
         );
     }
 
@@ -413,12 +419,12 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
     public function testStatusChangeMatchesSnapshot(string $proposalId, string $recipient, string $snapshot): void
     {
         $emails = $this->captureEmails();
-        $this->processor(ProposalUpdateStatusProcessor::class)->process($this->message([
+        $this->processor(class: ProposalUpdateStatusProcessor::class)->process($this->message(payload: [
             'proposalId' => $proposalId,
             'date' => '12-12-2012 12:12:12',
         ]), []);
 
-        $this->assertSnapshot($emails->getMessageForRecipient($recipient), $snapshot);
+        $this->assertSnapshot(message: $emails->getMessageForRecipient(recipient: $recipient), snapshot: $snapshot);
     }
 
     /** @return iterable<string, array{string, string, string}> */
@@ -450,9 +456,9 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
             $payload['role'] = $role;
         }
 
-        $this->processor($processorClass)->process($this->message($payload), []);
+        $this->processor(class: $processorClass)->process($this->message(payload: $payload), []);
 
-        $this->assertSnapshot($emails->getMessageForRecipient('mickael@cap-collectif.com'), $snapshot);
+        $this->assertSnapshot(message: $emails->getMessageForRecipient(recipient: 'mickael@cap-collectif.com'), snapshot: $snapshot);
     }
 
     /** @return iterable<string, array{string, list<string>, string, string}> */
@@ -470,55 +476,55 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
     public function testUpdatedProposalMatchesSnapshot(): void
     {
         $emails = $this->captureEmails();
-        $this->processor(ProposalUpdateProcessor::class)->process($this->message([
+        $this->processor(class: ProposalUpdateProcessor::class)->process($this->message(payload: [
             'proposalId' => 'proposal110',
             'date' => '12-12-2012 12:12:12',
         ]), []);
 
         $this->assertSnapshot(
-            $emails->getMessageForRecipient('analyst2@cap-collectif.com'),
-            'notifyAnalyst_updateProposal'
+            message: $emails->getMessageForRecipient(recipient: 'analyst2@cap-collectif.com'),
+            snapshot: 'notifyAnalyst_updateProposal'
         );
     }
 
     public function testDeletedProposalMatchesSnapshot(): void
     {
         $emails = $this->captureEmails();
-        $this->processor(ProposalDeleteProcessor::class)->process($this->message([
+        $this->processor(class: ProposalDeleteProcessor::class)->process($this->message(payload: [
             'proposalId' => 'deletedProposal1',
             'decisionMakerId' => 'userDecisionMaker',
         ]), []);
 
         $this->assertSnapshot(
-            $emails->getMessageForRecipient('decisionmaker@cap-collectif.com'),
-            'notifyAnalyst_deleteProposal'
+            message: $emails->getMessageForRecipient(recipient: 'decisionmaker@cap-collectif.com'),
+            snapshot: 'notifyAnalyst_deleteProposal'
         );
     }
 
     public function testRevisionRequestMatchesSnapshot(): void
     {
         $emails = $this->captureEmails();
-        $this->processor(ProposalRevisionProcessor::class)->process($this->message([
+        $this->processor(class: ProposalRevisionProcessor::class)->process($this->message(payload: [
             'proposalRevisionId' => 'proposalRevision2',
             'proposalId' => 'proposalIdf1',
         ]), []);
 
         $this->assertSnapshot(
-            $emails->getMessageForRecipient('pierre@cap-collectif.com'),
-            'notifyProposalRevision.html'
+            message: $emails->getMessageForRecipient(recipient: 'pierre@cap-collectif.com'),
+            snapshot: 'notifyProposalRevision.html'
         );
     }
 
     public function testAcknowledgementMatchesSnapshot(): void
     {
         $emails = $this->captureEmails();
-        $this->processor(ProposalCreateProcessor::class)->process($this->message([
+        $this->processor(class: ProposalCreateProcessor::class)->process($this->message(payload: [
             'proposalId' => 'proposal1',
         ]), []);
 
         $this->assertSnapshot(
-            $emails->getMessageForRecipient('msantostefano@cap-collectif.com'),
-            'aknowledgeProposal.html'
+            message: $emails->getMessageForRecipient(recipient: 'msantostefano@cap-collectif.com'),
+            snapshot: 'aknowledgeProposal.html'
         );
     }
 
@@ -527,7 +533,7 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
      */
     private function processor(string $class): object
     {
-        $processor = self::getContainer()->get($class);
+        $processor = self::getContainer()->get(id: $class);
         self::assertIsObject($processor);
 
         return $processor;
@@ -536,16 +542,16 @@ class ProposalProcessorTest extends MailerSnapshotCommandTestCase
     private function assertSnapshot(Email $message, string $snapshot): void
     {
         if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
-            $this->updateEmailSnapshot($message, $snapshot);
+            $this->updateEmailSnapshot(message: $message, snapshotFilename: $snapshot);
         }
 
-        $this->assertEmailMatchesSnapshot($message, $snapshot);
+        $this->assertEmailMatchesSnapshot(message: $message, snapshotFilename: $snapshot);
     }
 
     /** @param array<string, mixed> $payload */
     private function message(array $payload): Message
     {
-        return new Message(json_encode($payload, \JSON_THROW_ON_ERROR));
+        return new Message(body: json_encode(value: $payload, flags: \JSON_THROW_ON_ERROR));
     }
 
     private function logger(): LoggerInterface

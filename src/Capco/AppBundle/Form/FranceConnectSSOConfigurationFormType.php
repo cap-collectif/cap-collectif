@@ -24,29 +24,29 @@ class FranceConnectSSOConfigurationFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('name', PurifiedTextType::class, [
+            ->add(child: 'name', type: PurifiedTextType::class, options: [
                 'strip_tags' => true,
             ])
-            ->add('enabled', CheckboxType::class)
-            ->add('useV2', CheckboxType::class)
-            ->add('environment', ChoiceType::class, [
+            ->add(child: 'enabled', type: CheckboxType::class)
+            ->add(child: 'useV2', type: CheckboxType::class)
+            ->add(child: 'environment', type: ChoiceType::class, options: [
                 'choices' => [EnumSSOEnvironmentType::TESTING, EnumSSOEnvironmentType::PRODUCTION],
             ])
-            ->add('clientId', PurifiedTextType::class, ['strip_tags' => true])
-            ->add('secret', PurifiedTextType::class, ['strip_tags' => true])
-            ->add('accessTokenUrl', UrlType::class)
-            ->add('userInfoUrl', UrlType::class)
-            ->add('authorizationUrl', UrlType::class)
-            ->add('clientId', PurifiedTextType::class, ['strip_tags' => true])
-            ->add('secret', PurifiedTextType::class, ['strip_tags' => true])
-            ->add('logoutUrl', UrlType::class)
-            ->add('allowedData')
+            ->add(child: 'clientId', type: PurifiedTextType::class, options: ['strip_tags' => true])
+            ->add(child: 'secret', type: PurifiedTextType::class, options: ['strip_tags' => true])
+            ->add(child: 'accessTokenUrl', type: UrlType::class)
+            ->add(child: 'userInfoUrl', type: UrlType::class)
+            ->add(child: 'authorizationUrl', type: UrlType::class)
+            ->add(child: 'clientId', type: PurifiedTextType::class, options: ['strip_tags' => true])
+            ->add(child: 'secret', type: PurifiedTextType::class, options: ['strip_tags' => true])
+            ->add(child: 'logoutUrl', type: UrlType::class)
+            ->add(child: 'allowedData')
         ;
 
         $domain = $this->requestStack->getCurrentRequest()?->getHost() ?? '';
 
         // This listener's goal is to set complete right URL based on environment sent from request.
-        $builder->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event) use ($domain) {
+        $builder->addEventListener(eventName: FormEvents::PRE_SUBMIT, listener: static function (FormEvent $event) use ($domain) {
             $data = $event->getData();
             $useV2 = !empty($data['useV2']);
 
@@ -62,7 +62,7 @@ class FranceConnectSSOConfigurationFormType extends AbstractType
             $resolvedEnvironment = $environment;
 
             if (
-                str_contains($domain, 'capco.dev')
+                str_contains(haystack: $domain, needle: 'capco.dev')
                 && isset($endpoints[EnumSSOEnvironmentType::DEV])
             ) {
                 $resolvedEnvironment = EnumSSOEnvironmentType::DEV;
@@ -81,13 +81,13 @@ class FranceConnectSSOConfigurationFormType extends AbstractType
             $data['userInfoUrl'] = $endpoint . $routes['userInfoUrl'];
             $data['logoutUrl'] = $endpoint . $routes['logoutUrl'];
 
-            $event->setData($data);
+            $event->setData(data: $data);
         });
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => FranceConnectSSOConfiguration::class,
             'csrf_protection' => false,
         ]);

@@ -1,28 +1,28 @@
 <?php
 
 // Synthetic handler for routing tests; application authorization is covered by the Symfony suites.
-header('X-Nginx-Test-Handler: php');
-$path = parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH);
+header(header: 'X-Nginx-Test-Handler: php');
+$path = parse_url(url: (string) $_SERVER['REQUEST_URI'], component: PHP_URL_PATH);
 
-if (!\is_string($path)) {
-    http_response_code(400);
+if (!\is_string(value: $path)) {
+    http_response_code(response_code: 400);
 
     return;
 }
 
-if (!str_starts_with($path, '/media/')) {
+if (!str_starts_with(haystack: $path, needle: '/media/')) {
     echo 'application';
 
     return;
 }
 
-header('Cache-Control: private, no-store');
-if (str_ends_with($path, '/denied.ttf')) {
-    http_response_code(403);
+header(header: 'Cache-Control: private, no-store');
+if (str_ends_with(haystack: $path, needle: '/denied.ttf')) {
+    http_response_code(response_code: 403);
     echo 'denied';
-} elseif (is_file(__DIR__ . $path)) {
-    readfile(__DIR__ . $path);
+} elseif (is_file(filename: __DIR__ . $path)) {
+    readfile(filename: __DIR__ . $path);
 } else {
-    http_response_code(404);
+    http_response_code(response_code: 404);
     echo 'missing';
 }

@@ -16,13 +16,13 @@ final class Version20190206152914 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP INDEX idx_proposalform_published ON proposal');
+        $this->addSql(sql: 'DROP INDEX idx_proposalform_published ON proposal');
         $this->addSql(
-            'CREATE INDEX idx_proposalform_published ON proposal (id, is_draft, trashed_at, published, proposal_form_id, deleted_at)'
+            sql: 'CREATE INDEX idx_proposalform_published ON proposal (id, is_draft, trashed_at, published, proposal_form_id, deleted_at)'
         );
     }
 
@@ -30,13 +30,13 @@ final class Version20190206152914 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP INDEX idx_proposalform_published ON proposal');
+        $this->addSql(sql: 'DROP INDEX idx_proposalform_published ON proposal');
         $this->addSql(
-            'CREATE INDEX idx_proposalform_published ON proposal (is_draft, trashed_at, published, proposal_form_id, deleted_at)'
+            sql: 'CREATE INDEX idx_proposalform_published ON proposal (is_draft, trashed_at, published, proposal_form_id, deleted_at)'
         );
     }
 }

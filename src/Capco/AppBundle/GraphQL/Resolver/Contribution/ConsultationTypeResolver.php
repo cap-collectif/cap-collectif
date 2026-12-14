@@ -40,88 +40,88 @@ class ConsultationTypeResolver implements QueryInterface
 
         if ($data instanceof Opinion) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewOpinion');
+                return $this->typeResolver->resolve(alias: 'PreviewOpinion');
             }
 
-            return $this->typeResolver->resolve('InternalOpinion');
+            return $this->typeResolver->resolve(alias: 'InternalOpinion');
         }
         if ($data instanceof OpinionVersion) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewVersion');
+                return $this->typeResolver->resolve(alias: 'PreviewVersion');
             }
 
-            return $this->typeResolver->resolve('InternalVersion');
+            return $this->typeResolver->resolve(alias: 'InternalVersion');
         }
         if ($data instanceof OpinionVersionVote) {
-            return $this->typeResolver->resolve('VersionVote');
+            return $this->typeResolver->resolve(alias: 'VersionVote');
         }
         if ($data instanceof Argument) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewArgument');
+                return $this->typeResolver->resolve(alias: 'PreviewArgument');
             }
 
-            return $this->typeResolver->resolve('InternalArgument');
+            return $this->typeResolver->resolve(alias: 'InternalArgument');
         }
         if ($data instanceof Source) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewSource');
+                return $this->typeResolver->resolve(alias: 'PreviewSource');
             }
 
-            return $this->typeResolver->resolve('InternalSource');
+            return $this->typeResolver->resolve(alias: 'InternalSource');
         }
         if ($data instanceof Reporting) {
-            return $this->typeResolver->resolve('Reporting');
+            return $this->typeResolver->resolve(alias: 'Reporting');
         }
         if ($data instanceof Comment) {
-            return $this->typeResolver->resolve('Comment');
+            return $this->typeResolver->resolve(alias: 'Comment');
         }
         if ($data instanceof Proposal) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewProposal');
+                return $this->typeResolver->resolve(alias: 'PreviewProposal');
             }
 
-            return $this->typeResolver->resolve('InternalProposal');
+            return $this->typeResolver->resolve(alias: 'InternalProposal');
         }
         if ($data instanceof ProposalSelectionVote || $data instanceof ProposalCollectVote) {
-            return $this->typeResolver->resolve('InternalProposalVote');
+            return $this->typeResolver->resolve(alias: 'InternalProposalVote');
         }
         if ($data instanceof Reply) {
-            return $this->replyTypeResolver->__invoke($data);
+            return $this->replyTypeResolver->__invoke(reply: $data);
         }
         if ($data instanceof Answer) {
-            return $this->typeResolver->resolve('Answer');
+            return $this->typeResolver->resolve(alias: 'Answer');
         }
         if ($data instanceof Post) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewPost');
+                return $this->typeResolver->resolve(alias: 'PreviewPost');
             }
 
-            return $this->typeResolver->resolve('InternalPost');
+            return $this->typeResolver->resolve(alias: 'InternalPost');
         }
         if ($data instanceof DebateArgument) {
-            return $this->typeResolver->resolve('InternalDebateArgument');
+            return $this->typeResolver->resolve(alias: 'InternalDebateArgument');
         }
         if ($data instanceof DebateAnonymousArgument) {
-            return $this->typeResolver->resolve('InternalDebateAnonymousArgument');
+            return $this->typeResolver->resolve(alias: 'InternalDebateAnonymousArgument');
         }
         if ($data instanceof AbstractVote) {
-            return $this->voteTypeResolver->__invoke($data);
+            return $this->voteTypeResolver->__invoke(node: $data);
         }
         if ($data instanceof Event) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewEvent');
+                return $this->typeResolver->resolve(alias: 'PreviewEvent');
             }
 
-            return $this->typeResolver->resolve('InternalEvent');
+            return $this->typeResolver->resolve(alias: 'InternalEvent');
         }
         if ($data instanceof ProposalAnalysis) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewProposalAnalysis');
+                return $this->typeResolver->resolve(alias: 'PreviewProposalAnalysis');
             }
 
-            return $this->typeResolver->resolve('InternalProposalAnalysis');
+            return $this->typeResolver->resolve(alias: 'InternalProposalAnalysis');
         }
 
-        throw new UserError('Could not resolve type of Contribution.');
+        throw new UserError(message: 'Could not resolve type of Contribution.');
     }
 }

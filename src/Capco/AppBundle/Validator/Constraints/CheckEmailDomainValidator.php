@@ -21,18 +21,18 @@ class CheckEmailDomainValidator extends ConstraintValidator
             return;
         }
 
-        if (!$this->toggleManager->isActive('restrict_registration_via_email_domain')) {
+        if (!$this->toggleManager->isActive(name: 'restrict_registration_via_email_domain')) {
             return;
         }
 
         $form = $this->registrationFormRepo->findCurrent();
-        $availableDomains = $form->getDomains()->map(fn (EmailDomain $element) => $element->getValue());
+        $availableDomains = $form->getDomains()->map(func: fn (EmailDomain $element) => $element->getValue());
 
-        [$local, $domain] = explode('@', (string) $email);
-        if ($availableDomains->contains($domain)) {
+        [$local, $domain] = explode(separator: '@', string: (string) $email);
+        if ($availableDomains->contains(element: $domain)) {
             return;
         }
 
-        $this->context->buildViolation($constraint->message)->addViolation();
+        $this->context->buildViolation(message: $constraint->message)->addViolation();
     }
 }

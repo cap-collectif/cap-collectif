@@ -14,9 +14,9 @@ class AvailableConsultationsQueryResolver implements QueryInterface
     public function __invoke(?string $term = null): array
     {
         if (null !== $term) {
-            return $this->consultationRepository->searchByTerm($term);
+            return $this->consultationRepository->searchByTerm(term: $term);
         }
 
-        return $this->consultationRepository->findBy(['step' => null]);
+        return $this->consultationRepository->findBy(criteria: ['step' => null]);
     }
 }

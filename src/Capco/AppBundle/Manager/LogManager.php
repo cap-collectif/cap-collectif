@@ -19,42 +19,42 @@ class LogManager
     {
         $sentences = [];
         $username = $log->getUsername()
-            ? $this->userRepository->findOneBy(['slug' => $log->getUsername()])
+            ? $this->userRepository->findOneBy(criteria: ['slug' => $log->getUsername()])
             : null;
         // Update actions
         $logData = $log->getData();
         if ('update' === $log->getAction()) {
             if (isset($logData['parent'])) {
-                $sentences[] = $this->makeSentence('move', $username);
+                $sentences[] = $this->makeSentence(action: 'move', username: $username);
             }
             if (isset($logData['published'])) {
                 if (true === $log->getData()['published']) {
-                    $sentences[] = $this->makeSentence('publish', $username);
+                    $sentences[] = $this->makeSentence(action: 'publish', username: $username);
                 } else {
-                    $sentences[] = $this->makeSentence('unpublish', $username);
+                    $sentences[] = $this->makeSentence(action: 'unpublish', username: $username);
                 }
             }
             if (isset($logData['archived']) && true === $logData['archived']) {
-                $sentences[] = $this->makeSentence('archive', $username);
+                $sentences[] = $this->makeSentence(action: 'archive', username: $username);
             }
             if (isset($logData['notation'])) {
-                $sentences[] = $this->makeSentence('note', $username);
+                $sentences[] = $this->makeSentence(action: 'note', username: $username);
             }
             if (isset($logData['comment'])) {
-                $sentences[] = $this->makeSentence('comment', $username);
+                $sentences[] = $this->makeSentence(action: 'comment', username: $username);
             }
             if (isset($logData['title']) || isset($logData['body'])) {
-                $sentences[] = $this->makeSentence('update', $username);
+                $sentences[] = $this->makeSentence(action: 'update', username: $username);
             }
             if (isset($logData['division'])) {
-                $sentences[] = $this->makeSentence('divide', $username);
+                $sentences[] = $this->makeSentence(action: 'divide', username: $username);
             }
 
             return $sentences;
         }
 
         // Delete or create actions
-        $sentences[] = $this->makeSentence($log->getAction(), $username);
+        $sentences[] = $this->makeSentence(action: $log->getAction(), username: $username);
 
         return $sentences;
     }
@@ -68,12 +68,12 @@ class LogManager
     {
         if ('update' === $action) {
             return $this->translator->trans(
-                'logs.synthesis.sentence.update',
-                ['author' => $username],
-                'CapcoAppBundle'
+                id: 'logs.synthesis.sentence.update',
+                parameters: ['author' => $username],
+                domain: 'CapcoAppBundle'
             );
         }
 
-        return $this->translator->trans("synthesis.logs.sentence.{$action}", [], 'CapcoAppBundle');
+        return $this->translator->trans(id: "synthesis.logs.sentence.{$action}", parameters: [], domain: 'CapcoAppBundle');
     }
 }

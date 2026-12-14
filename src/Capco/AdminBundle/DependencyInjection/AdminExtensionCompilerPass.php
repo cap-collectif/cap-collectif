@@ -18,17 +18,17 @@ class AdminExtensionCompilerPass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container)
     {
-        foreach ($container->findTaggedServiceIds('sonata.admin') as $id => $attributes) {
-            $admin = $container->getDefinition($id);
-            $modelClass = $container->getParameterBag()->resolveValue($admin->getArgument(1));
-            if (!$modelClass || !class_exists($modelClass)) {
+        foreach ($container->findTaggedServiceIds(name: 'sonata.admin') as $id => $attributes) {
+            $admin = $container->getDefinition(id: $id);
+            $modelClass = $container->getParameterBag()->resolveValue(value: $admin->getArgument(index: 1));
+            if (!$modelClass || !class_exists(class: $modelClass)) {
                 continue;
             }
-            $modelClassReflection = new \ReflectionClass($modelClass);
+            $modelClassReflection = new \ReflectionClass(objectOrClass: $modelClass);
 
-            if ($modelClassReflection->implementsInterface(TranslatableInterface::class)) {
-                $admin->addMethodCall('addExtension', [
-                    new Reference(TranslatableAdminExtension::class),
+            if ($modelClassReflection->implementsInterface(interface: TranslatableInterface::class)) {
+                $admin->addMethodCall(method: 'addExtension', arguments: [
+                    new Reference(id: TranslatableAdminExtension::class),
                 ]);
             }
         }

@@ -15,9 +15,9 @@ class QueryGeocodeResolver implements QueryInterface
     public function __invoke(float $latitude, float $longitude): ?GoogleMapsAddress
     {
         try {
-            $json = $this->map->reverserGeocodingAddress($latitude, $longitude);
+            $json = $this->map->reverserGeocodingAddress(lat: $latitude, lng: $longitude);
             if ($json) {
-                return GoogleMapsAddress::fromApi($json);
+                return GoogleMapsAddress::fromApi(response: $json);
             }
         } catch (\Exception) {
             return null;

@@ -23,15 +23,15 @@ class MenuItemListResolver implements QueryInterface
         $ids = $this->getIdsWithEnabledFeatures();
 
         $paginator = new Paginator(
-            fn (?int $offset = null, ?int $limit = null) => [] === $ids ? [] : $this->menuItemRepository
-                ->getAdminPaginated($ids, $search, $offset, $limit)
+            fetcher: fn (?int $offset = null, ?int $limit = null) => [] === $ids ? [] : $this->menuItemRepository
+                ->getAdminPaginated(ids: $ids, search: $search, offset: $offset, limit: $limit)
                 ->getIterator()
                 ->getArrayCopy()
         );
 
-        $connection = $paginator->auto($args, [] === $ids ? 0 : $this->menuItemRepository->countAdmin($ids, $search));
+        $connection = $paginator->auto(args: $args, total: [] === $ids ? 0 : $this->menuItemRepository->countAdmin(ids: $ids, search: $search));
         if (!$connection instanceof Connection) {
-            throw new \RuntimeException('Unexpected Promise result while resolving menu items.');
+            throw new \RuntimeException(message: 'Unexpected Promise result while resolving menu items.');
         }
 
         return $connection;
@@ -47,12 +47,18 @@ class MenuItemListResolver implements QueryInterface
         /** @var array<MenuItem> $allMenuItems */
         $allMenuItems = $this->menuItemRepository->findAll();
         $menuItems = array_filter(
-            $allMenuItems,
-            fn (MenuItem $menuItem): bool => $this->toggleManager->containsEnabledFeature(
-                (array) $menuItem->getAssociatedFeatures()
+            array: $allMenuItems,
+            callback: fn (MenuItem $menuItem): bool => $this->toggleManager->containsEnabledFeature(
+                features: (array) $menuItem->getAssociatedFeatures()
             )
         );
 
-        return array_values(array_map(fn (MenuItem $menuItem): int => (int) $menuItem->getId(), $menuItems));
+        $mappedMenuItems = [];
+
+        foreach ($menuItems as $key => $menuItem2) {
+            $mappedMenuItems[$key] = (int) $menuItem2->getId();
+        }
+
+        return array_values(array: $mappedMenuItems);
     }
 }

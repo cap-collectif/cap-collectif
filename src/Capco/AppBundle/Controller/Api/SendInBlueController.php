@@ -33,52 +33,52 @@ class SendInBlueController extends AbstractController
         string $token
     ): JsonResponse {
         if ($token !== $this->sendInBlueSecret) {
-            $this->logger->error(sprintf('%s : wrong secret', __METHOD__));
+            $this->logger->error(message: sprintf('%s : wrong secret', __METHOD__));
 
-            return $this->json(['ACCESS_DENIED'], 403);
+            return $this->json(data: ['ACCESS_DENIED'], status: 403);
         }
-        $parametersAsArray = json_decode($request->getContent(), true);
+        $parametersAsArray = json_decode(json: $request->getContent(), associative: true);
 
         if (!empty($parametersAsArray)) {
             $email = $parametersAsArray['email'] ?? null;
             $event = $parametersAsArray['event'] ?? null;
             if ('unsubscribe' !== $event || !$email) {
-                $this->logger->error(sprintf('%s : bad event  %s ; ', __METHOD__, $event));
+                $this->logger->error(message: sprintf('%s : bad event  %s ; ', __METHOD__, $event));
 
                 return $this->json(
-                    [
+                    data: [
                         'NOK' => 'BAD_EVENT',
                     ],
-                    500
+                    status: 500
                 );
             }
 
             /** @var NewsletterSubscription $email */
             $subscription = $this->newsletterSubscriptionRepository->findOneByEmail($email);
             if ($subscription) {
-                $subscription->setIsEnabled(false);
+                $subscription->setIsEnabled(isEnabled: false);
                 $this->entityManager->persist($subscription);
             }
-            $user = $this->userRepository->findOneByEmail($email);
+            $user = $this->userRepository->findOneByEmail(email: $email);
             if (!$user instanceof User) {
                 $this->logger->error(
-                    sprintf('%s  : user with email %s not found', __METHOD__, $email)
+                    message: sprintf('%s  : user with email %s not found', __METHOD__, $email)
                 );
             }
-            $user->setConsentInternalCommunication(false);
+            $user->setConsentInternalCommunication(consentInternalCommunication: false);
             $this->entityManager->persist($user);
 
             try {
                 $this->entityManager->flush();
             } catch (\RuntimeException) {
-                $this->logger->error('fail on save');
+                $this->logger->error(message: 'fail on save');
 
-                return $this->json(['KO' => true], 500);
+                return $this->json(data: ['KO' => true], status: 500);
             }
 
-            return $this->json(['OK' => true], 201);
+            return $this->json(data: ['OK' => true], status: 201);
         }
 
-        return $this->json([], 500);
+        return $this->json(data: [], status: 500);
     }
 }

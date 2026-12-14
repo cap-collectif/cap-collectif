@@ -19,9 +19,9 @@ class QueryGlobalDistrictsResolver implements QueryInterface
         try {
             return $this->globalDistrictRepository->findAll();
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException('Could not find project district');
+            throw new \RuntimeException(message: 'Could not find project district');
         }
     }
 }

@@ -18,7 +18,7 @@ class DeleteProjectTabMutation extends AbstractProjectTabMutation implements Mut
         GlobalIdResolver $globalIdResolver,
         AuthorizationCheckerInterface $authorizationChecker
     ) {
-        parent::__construct($em, $globalIdResolver, $authorizationChecker);
+        parent::__construct(em: $em, globalIdResolver: $globalIdResolver, authorizationChecker: $authorizationChecker);
     }
 
     /**
@@ -26,15 +26,15 @@ class DeleteProjectTabMutation extends AbstractProjectTabMutation implements Mut
      */
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->normalizeInput($input);
+        $this->normalizeInput(input: $input);
 
-        return $this->deleteProjectTabPersister->persist($input, $viewer);
+        return $this->deleteProjectTabPersister->persist(input: $input, viewer: $viewer);
     }
 
     public function isGranted(string $tabId, ?User $viewer = null): bool
     {
-        $tab = $this->getProjectTab($tabId, $viewer);
+        $tab = $this->getProjectTab(tabId: $tabId, viewer: $viewer);
 
-        return $this->canEditProject($tab?->getProject());
+        return $this->canEditProject(project: $tab?->getProject());
     }
 }

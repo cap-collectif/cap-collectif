@@ -14,6 +14,6 @@ class ProjectPaperVoteTotalPointsCountResolver implements QueryInterface
 
     public function __invoke(Project $project)
     {
-        return $this->repository->countPointsByProject($project);
+        return $this->repository->countPointsByProject(project: $project);
     }
 }

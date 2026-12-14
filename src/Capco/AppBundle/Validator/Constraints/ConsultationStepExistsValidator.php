@@ -14,8 +14,8 @@ class ConsultationStepExistsValidator extends ConstraintValidator
             && !$protocol->getConsultationStep()
         ) {
             $this->context
-                ->buildViolation($constraint->message)
-                ->atPath('consultationStep')
+                ->buildViolation(message: $constraint->message)
+                ->atPath(path: 'consultationStep')
                 ->addViolation()
             ;
         }

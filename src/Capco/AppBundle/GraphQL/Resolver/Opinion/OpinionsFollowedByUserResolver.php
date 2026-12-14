@@ -19,24 +19,24 @@ class OpinionsFollowedByUserResolver implements QueryInterface
 
     public function __invoke(User $user, Arg $args): Connection
     {
-        $paginator = new Paginator(function (int $offset, int $limit) use ($user) {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($user) {
             try {
                 $opinions = $this->opinionRepository
-                    ->findFollowingOpinionByUser($user, $offset, $limit)
+                    ->findFollowingOpinionByUser(user: $user, first: $offset, offset: $limit)
                     ->getIterator()
                     ->getArrayCopy()
                 ;
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException('Find following opinion by user failed');
+                throw new \RuntimeException(message: 'Find following opinion by user failed');
             }
 
             return $opinions;
         });
 
-        $totalCount = $this->opinionRepository->countFollowingOpinionByUser($user);
+        $totalCount = $this->opinionRepository->countFollowingOpinionByUser(user: $user);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

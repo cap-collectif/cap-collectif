@@ -54,8 +54,8 @@ class UpdateCookieSettingMutationTest extends TestCase
 
     public function testSavesEveryReceivedLocaleAtOnceWhenMultilangueIsActive(): void
     {
-        $siteParameter = $this->createSiteParameter('cookies-list');
-        $frenchTranslation = $this->createTranslation($siteParameter, 'fr-FR', 'Ancienne liste');
+        $siteParameter = $this->createSiteParameter(keyname: 'cookies-list');
+        $frenchTranslation = $this->createTranslation(siteParameter: $siteParameter, locale: 'fr-FR', value: 'Ancienne liste');
         $this->repository->method('find')->with('cookie-list')->willReturn($siteParameter);
         $this->toggleManager->method('isActive')->with(Manager::multilangue)->willReturn(true);
         $this->translationRepository
@@ -81,7 +81,7 @@ class UpdateCookieSettingMutationTest extends TestCase
             ->withConsecutive([$siteParameter, 'fr-FR'], [$siteParameter, 'en-GB'])
         ;
 
-        $payload = $this->invoke([
+        $payload = $this->invoke(input: [
             'id' => 'cookie-list',
             'translations' => [
                 ['locale' => 'fr-FR', 'value' => 'Nouvelle liste'],
@@ -97,8 +97,8 @@ class UpdateCookieSettingMutationTest extends TestCase
 
     public function testStoresTheValueUnderTheDefaultLocaleWhenMultilangueIsInactive(): void
     {
-        $siteParameter = $this->createSiteParameter('cookies-list');
-        $frenchTranslation = $this->createTranslation($siteParameter, 'fr-FR', 'Ancienne liste');
+        $siteParameter = $this->createSiteParameter(keyname: 'cookies-list');
+        $frenchTranslation = $this->createTranslation(siteParameter: $siteParameter, locale: 'fr-FR', value: 'Ancienne liste');
         $this->repository->method('find')->willReturn($siteParameter);
         $this->toggleManager->method('isActive')->with(Manager::multilangue)->willReturn(false);
         $this->translationRepository
@@ -117,7 +117,7 @@ class UpdateCookieSettingMutationTest extends TestCase
         ;
 
         // The admin browses in English, but without multilangue only the default locale exists.
-        $this->invoke([
+        $this->invoke(input: [
             'id' => 'cookie-list',
             'translations' => [['locale' => 'en-GB', 'value' => 'Single cookie list']],
             'isEnabled' => true,
@@ -128,8 +128,8 @@ class UpdateCookieSettingMutationTest extends TestCase
 
     public function testAnEmptiedValueRemovesTheTranslationOfThatLocale(): void
     {
-        $siteParameter = $this->createSiteParameter('cookies-list');
-        $englishTranslation = $this->createTranslation($siteParameter, 'en-GB', 'Old cookie list');
+        $siteParameter = $this->createSiteParameter(keyname: 'cookies-list');
+        $englishTranslation = $this->createTranslation(siteParameter: $siteParameter, locale: 'en-GB', value: 'Old cookie list');
         $this->repository->method('find')->willReturn($siteParameter);
         $this->toggleManager->method('isActive')->willReturn(true);
         $this->translationRepository->method('findOneBy')->willReturn($englishTranslation);
@@ -139,7 +139,7 @@ class UpdateCookieSettingMutationTest extends TestCase
         $this->entityManager->expects(self::once())->method('flush');
         $this->cacheInvalidator->expects(self::once())->method('invalidateCache')->with($siteParameter, 'en-GB');
 
-        $this->invoke([
+        $this->invoke(input: [
             'id' => 'cookie-list',
             'translations' => [['locale' => 'en-GB', 'value' => '   ']],
             'isEnabled' => true,
@@ -148,7 +148,7 @@ class UpdateCookieSettingMutationTest extends TestCase
 
     public function testRejectsASocialNetworkDescriptionLongerThan160CharactersInAnyLocale(): void
     {
-        $siteParameter = $this->createSiteParameter('cookies-list')->setIsSocialNetworkDescription(true);
+        $siteParameter = $this->createSiteParameter(keyname: 'cookies-list')->setIsSocialNetworkDescription(isSocialNetworkDescription: true);
         $this->repository->method('find')->willReturn($siteParameter);
         $this->toggleManager->method('isActive')->willReturn(true);
 
@@ -156,11 +156,11 @@ class UpdateCookieSettingMutationTest extends TestCase
         $this->entityManager->expects(self::never())->method('flush');
         $this->cacheInvalidator->expects(self::never())->method('invalidateCache');
 
-        $payload = $this->invoke([
+        $payload = $this->invoke(input: [
             'id' => 'cookie-list',
             'translations' => [
                 ['locale' => 'fr-FR', 'value' => 'Liste courte'],
-                ['locale' => 'en-GB', 'value' => str_repeat('a', 161)],
+                ['locale' => 'en-GB', 'value' => str_repeat(string: 'a', times: 161)],
             ],
             'isEnabled' => true,
         ]);
@@ -170,7 +170,7 @@ class UpdateCookieSettingMutationTest extends TestCase
 
     public function testSavesIsEnabledAloneWhenNoValueChanged(): void
     {
-        $siteParameter = $this->createSiteParameter('cookies-list');
+        $siteParameter = $this->createSiteParameter(keyname: 'cookies-list');
         $this->repository->method('find')->willReturn($siteParameter);
 
         $this->toggleManager->expects(self::never())->method('isActive');
@@ -181,7 +181,7 @@ class UpdateCookieSettingMutationTest extends TestCase
         // The Doctrine SiteParameterCacheSubscriber invalidates every published locale on postFlush.
         $this->cacheInvalidator->expects(self::never())->method('invalidateCache');
 
-        $payload = $this->invoke(['id' => 'cookie-list', 'translations' => [], 'isEnabled' => false]);
+        $payload = $this->invoke(input: ['id' => 'cookie-list', 'translations' => [], 'isEnabled' => false]);
 
         self::assertSame($siteParameter, $payload['siteParameter']);
         self::assertFalse($siteParameter->getIsEnabled());
@@ -189,12 +189,12 @@ class UpdateCookieSettingMutationTest extends TestCase
 
     public function testRejectsASettingOfAnotherCategory(): void
     {
-        $siteParameter = $this->createSiteParameter('login.text.top')->setCategory('pages.login');
+        $siteParameter = $this->createSiteParameter(keyname: 'login.text.top')->setCategory(category: 'pages.login');
         $this->repository->method('find')->willReturn($siteParameter);
 
         $this->entityManager->expects(self::never())->method('flush');
 
-        $payload = $this->invoke(['id' => 'login-title', 'translations' => [], 'isEnabled' => true]);
+        $payload = $this->invoke(input: ['id' => 'login-title', 'translations' => [], 'isEnabled' => true]);
 
         self::assertSame(['errorCode' => UpdateCookieSettingMutation::COOKIE_PARAMETER_NOT_FOUND], $payload);
     }
@@ -207,23 +207,23 @@ class UpdateCookieSettingMutationTest extends TestCase
     private function invoke(array $input): array
     {
         $mutation = new UpdateCookieSettingMutation(
-            $this->repository,
-            $this->localeRepository,
-            $this->entityManager,
-            $this->cacheInvalidator,
-            $this->toggleManager
+            repository: $this->repository,
+            localeRepository: $this->localeRepository,
+            entityManager: $this->entityManager,
+            updateSiteParameterMutation: $this->cacheInvalidator,
+            toggleManager: $this->toggleManager
         );
 
-        return $mutation(new Argument(['input' => $input]));
+        return $mutation(input: new Argument(rawArguments: ['input' => $input]));
     }
 
     private function createSiteParameter(string $keyname): SiteParameter
     {
         return (new SiteParameter())
-            ->setId('cookie-' . $keyname)
-            ->setKeyname($keyname)
-            ->setCategory('pages.cookies')
-            ->setType((string) SiteParameter::TYPE_RICH_TEXT)
+            ->setId(id: 'cookie-' . $keyname)
+            ->setKeyname(keyname: $keyname)
+            ->setCategory(category: 'pages.cookies')
+            ->setType(type: (string) SiteParameter::TYPE_RICH_TEXT)
         ;
     }
 
@@ -233,11 +233,11 @@ class UpdateCookieSettingMutationTest extends TestCase
         string $value
     ): SiteParameterTranslation {
         $translation = (new SiteParameterTranslation())
-            ->setTranslatable($siteParameter)
-            ->setLocale($locale)
-            ->setValue($value)
+            ->setTranslatable(translatable: $siteParameter)
+            ->setLocale(locale: $locale)
+            ->setValue(value: $value)
         ;
-        $siteParameter->addTranslation($translation);
+        $siteParameter->addTranslation(translation: $translation);
 
         return $translation;
     }

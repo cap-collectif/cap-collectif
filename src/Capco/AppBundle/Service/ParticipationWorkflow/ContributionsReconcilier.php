@@ -22,22 +22,22 @@ class ContributionsReconcilier
 
     public function updateParticipantInfos(Participant $existingParticipant, Participant $newParticipant): void
     {
-        $existingParticipant->setToken($newParticipant->getToken());
-        $existingParticipant->mergeAnonymizationActivity($newParticipant);
-        SkippedOptionalRequirementsHelper::flush($this->em, $existingParticipant, $newParticipant);
+        $existingParticipant->setToken(token: $newParticipant->getToken());
+        $existingParticipant->mergeAnonymizationActivity(source: $newParticipant);
+        SkippedOptionalRequirementsHelper::flush(em: $this->em, contributor: $existingParticipant, source: $newParticipant);
     }
 
     protected function reconcileContributor(ContributionInterface $contribution, ContributorInterface $contributorTarget): void
     {
         if ($contribution instanceof Reply || $contribution instanceof Proposal) {
-            $contribution->setContributor($contributorTarget);
+            $contribution->setContributor(contributor: $contributorTarget);
         }
     }
 
     protected function disableCompletionStatusFilter(): void
     {
-        if ($this->em->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-            $this->em->getFilters()->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+        if ($this->em->getFilters()->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)) {
+            $this->em->getFilters()->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
     }
 
@@ -46,24 +46,24 @@ class ContributionsReconcilier
         Participant $participant,
         ContributorInterface $contributorTarget
     ): bool {
-        if ($this->hasRequirement($step, Requirement::FRANCE_CONNECT)) {
+        if ($this->hasRequirement(step: $step, requirementType: Requirement::FRANCE_CONNECT)) {
             return $contributorTarget instanceof User && (bool) $contributorTarget->getFranceConnectId();
         }
 
-        if ($this->hasRequirement($step, Requirement::SSO)) {
+        if ($this->hasRequirement(step: $step, requirementType: Requirement::SSO)) {
             return true;
         }
 
-        if ($this->hasRequirement($step, Requirement::EMAIL_VERIFIED)) {
+        if ($this->hasRequirement(step: $step, requirementType: Requirement::EMAIL_VERIFIED)) {
             if (null === $participant->getEmail()) {
                 return true;
             }
 
-            return $this->isSameConfirmedEmail($participant, $contributorTarget);
+            return $this->isSameConfirmedEmail(participant: $participant, contributorTarget: $contributorTarget);
         }
 
-        if ($this->hasRequirement($step, Requirement::PHONE_VERIFIED)) {
-            return $this->isSameConfirmedPhone($participant, $contributorTarget);
+        if ($this->hasRequirement(step: $step, requirementType: Requirement::PHONE_VERIFIED)) {
+            return $this->isSameConfirmedPhone(participant: $participant, contributorTarget: $contributorTarget);
         }
 
         return false;
@@ -72,7 +72,7 @@ class ContributionsReconcilier
     private function hasRequirement(AbstractStep $step, string $requirementType): bool
     {
         return $step->getRequirements()->filter(
-            fn (Requirement $requirement) => $requirementType === $requirement->getType()
+            p: fn (Requirement $requirement) => $requirementType === $requirement->getType()
         )->count() > 0;
     }
 

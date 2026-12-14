@@ -32,20 +32,20 @@ class ThemeController extends Controller
      */
     public function indexAction(Request $request, mixed $page, $term = null)
     {
-        $currentUrl = $this->generateUrl('app_theme');
+        $currentUrl = $this->generateUrl(route: 'app_theme');
 
-        $form = $this->createForm(ThemeSearchType::class, null, [
+        $form = $this->createForm(type: ThemeSearchType::class, data: null, options: [
             'action' => $currentUrl,
             'method' => 'POST',
         ]);
 
         if ('POST' === $request->getMethod()) {
             try {
-                $form->handleRequest($request);
+                $form->handleRequest(request: $request);
 
                 if (!$form->isSubmitted()) {
                     // POST verb but form not submitted is not suitable case. Might be a hack attempt.
-                    throw new BadRequestHttpException('Bad Request');
+                    throw new BadRequestHttpException(message: 'Bad Request');
                 }
 
                 if ($form->isValid()) {
@@ -53,19 +53,19 @@ class ThemeController extends Controller
                     $data = $form->getData();
 
                     return $this->redirect(
-                        $this->generateUrl('app_theme_search', ['term' => $data['term']])
+                        url: $this->generateUrl(route: 'app_theme_search', parameters: ['term' => $data['term']])
                     );
                 }
             } catch (InvalidParameterException) {
-                throw new BadRequestHttpException('Bad Request');
+                throw new BadRequestHttpException(message: 'Bad Request');
             }
         } else {
-            $form->setData(['term' => $term]);
+            $form->setData(modelData: ['term' => $term]);
         }
 
-        $pagination = $this->get(SiteParameterResolver::class)->getValue('themes.pagination');
+        $pagination = $this->get(id: SiteParameterResolver::class)->getValue('themes.pagination');
 
-        $themes = $this->get(ThemeRepository::class)->getSearchResultsWithCounters(
+        $themes = $this->get(id: ThemeRepository::class)->getSearchResultsWithCounters(
             $pagination,
             $page,
             $term
@@ -73,8 +73,8 @@ class ThemeController extends Controller
 
         // Avoid division by 0 in nbPage calculation
         $nbPage = 1;
-        if (null !== $pagination && 0 > $pagination && 0 !== \count($themes)) {
-            $nbPage = ceil(\count($themes) / $pagination);
+        if (null !== $pagination && 0 > $pagination && 0 !== \count(value: $themes)) {
+            $nbPage = ceil(num: \count(value: $themes) / $pagination);
         }
 
         return [
@@ -95,7 +95,7 @@ class ThemeController extends Controller
     public function showAction(Theme $theme)
     {
         if (!$theme->canDisplay()) {
-            throw new ProjectAccessDeniedException($this->translator->trans('restricted-access', [], 'CapcoAppBundle'));
+            throw new ProjectAccessDeniedException(message: $this->translator->trans(id: 'restricted-access', parameters: [], domain: 'CapcoAppBundle'));
         }
 
         return [

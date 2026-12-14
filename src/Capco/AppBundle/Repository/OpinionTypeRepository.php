@@ -21,9 +21,9 @@ class OpinionTypeRepository extends EntityRepository
 {
     public function childrenHierarchy(OpinionType $parent)
     {
-        $children = $this->getChildren($parent);
+        $children = $this->getChildren(parent: $parent);
         foreach ($children as &$child) {
-            $child['__children'] = $this->childrenHierarchy($this->find($child['id']));
+            $child['__children'] = $this->childrenHierarchy(parent: $this->find(id: $child['id']));
         }
 
         return $children;
@@ -31,20 +31,20 @@ class OpinionTypeRepository extends EntityRepository
 
     public function getAsArrayById(string $id)
     {
-        $qb = $this->createQueryBuilder('ot')
-            ->where('ot.id = :id')
-            ->setParameter('id', $id)
+        $qb = $this->createQueryBuilder(alias: 'ot')
+            ->where(predicates: 'ot.id = :id')
+            ->setParameter(key: 'id', value: $id)
         ;
 
-        return $qb->getQuery()->getSingleResult(Query::HYDRATE_ARRAY);
+        return $qb->getQuery()->getSingleResult(hydrationMode: Query::HYDRATE_ARRAY);
     }
 
     public function getChildren(OpinionType $parent)
     {
-        $qb = $this->createQueryBuilder('ot')
+        $qb = $this->createQueryBuilder(alias: 'ot')
             ->andWhere('ot.parent = :parent')
-            ->orderBy('ot.position', 'ASC')
-            ->setParameter('parent', $parent)
+            ->orderBy(sort: 'ot.position', order: 'ASC')
+            ->setParameter(key: 'parent', value: $parent)
         ;
 
         return $qb->getQuery()->getArrayResult();
@@ -53,21 +53,21 @@ class OpinionTypeRepository extends EntityRepository
     public function getOrderedRootNodesQueryBuilder(
         ?Consultation $consultation = null
     ): QueryBuilder {
-        $qb = $this->createQueryBuilder('ot')
+        $qb = $this->createQueryBuilder(alias: 'ot')
             ->addSelect(
-                '(COALESCE(p.position, ot.position) * 100 + (
+                select: '(COALESCE(p.position, ot.position) * 100 + (
                     CASE
                     WHEN p.position IS NULL THEN 0
                     ELSE ot.position
                 END)) AS HIDDEN computed_position'
             )
-            ->leftJoin('ot.parent', 'p', 'ot.parent = p.id')
-            ->addOrderBy('computed_position')
-            ->addOrderBy('ot.parent')
+            ->leftJoin(join: 'ot.parent', alias: 'p', conditionType: 'ot.parent = p.id')
+            ->addOrderBy(sort: 'computed_position')
+            ->addOrderBy(sort: 'ot.parent')
         ;
 
         if ($consultation) {
-            $qb->andWhere('ot.consultation = :c')->setParameter('c', $consultation);
+            $qb->andWhere('ot.consultation = :c')->setParameter(key: 'c', value: $consultation);
         } else {
             $qb->andWhere('ot.consultation IS NULL');
         }
@@ -82,20 +82,20 @@ class OpinionTypeRepository extends EntityRepository
      */
     public function getByUser(mixed $user)
     {
-        $qb = $this->createQueryBuilder('ot')
+        $qb = $this->createQueryBuilder(alias: 'ot')
             ->addSelect('o', 's', 'pas', 'p', 'oc')
-            ->leftJoin('ot.Opinions', 'o')
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('oc.step', 's')
-            ->leftJoin('s.projectAbstractStep', 'pas')
-            ->leftJoin('pas.project', 'p')
+            ->leftJoin(join: 'ot.Opinions', alias: 'o')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 's')
+            ->leftJoin(join: 's.projectAbstractStep', alias: 'pas')
+            ->leftJoin(join: 'pas.project', alias: 'p')
             ->andWhere('s.isEnabled = :enabled')
             ->andWhere('o.published = :enabled')
             ->andWhere('o.author = :author')
-            ->setParameter('enabled', true)
-            ->setParameter('author', $user)
-            ->orderBy('ot.position', 'ASC')
-            ->addOrderBy('o.createdAt', 'DESC')
+            ->setParameter(key: 'enabled', value: true)
+            ->setParameter(key: 'author', value: $user)
+            ->orderBy(sort: 'ot.position', order: 'ASC')
+            ->addOrderBy(sort: 'o.createdAt', order: 'DESC')
         ;
 
         return $qb->getQuery()->getResult();
@@ -108,21 +108,21 @@ class OpinionTypeRepository extends EntityRepository
      */
     public function countByUser(mixed $user): int
     {
-        $qb = $this->createQueryBuilder('ot')
+        $qb = $this->createQueryBuilder(alias: 'ot')
             ->addSelect('o', 's', 'cas', 'p', 'oc')
-            ->join('ot.Opinions', 'o')
-            ->join('o.consultation', 'oc')
-            ->leftJoin('oc.step', 's')
-            ->leftJoin('s.projectAbstractStep', 'pas')
-            ->leftJoin('pas.project', 'p')
-            ->addGroupBy('ot.id')
+            ->join(join: 'ot.Opinions', alias: 'o')
+            ->join(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 's')
+            ->leftJoin(join: 's.projectAbstractStep', alias: 'pas')
+            ->leftJoin(join: 'pas.project', alias: 'p')
+            ->addGroupBy(groupBy: 'ot.id')
             ->andWhere('o.author = :author')
             ->andWhere('o.published = :enabled')
             ->andWhere('s.isEnabled = :enabled')
-            ->setParameter('enabled', true)
-            ->setParameter('author', $user)
-            ->orderBy('ot.position', 'ASC')
-            ->addOrderBy('o.createdAt', 'DESC')
+            ->setParameter(key: 'enabled', value: true)
+            ->setParameter(key: 'author', value: $user)
+            ->orderBy(sort: 'ot.position', order: 'ASC')
+            ->addOrderBy(sort: 'o.createdAt', order: 'DESC')
         ;
 
         return (int) $qb->getQuery()->getScalarResult();
@@ -135,7 +135,7 @@ class OpinionTypeRepository extends EntityRepository
      */
     public function getAllowedTypesWithOpinionCount(ConsultationStep $step, mixed $allowedTypes)
     {
-        $qb = $this->createQueryBuilder('ot')
+        $qb = $this->createQueryBuilder(alias: 'ot')
             ->select(
                 'ot.id',
                 'ot.title',
@@ -145,14 +145,14 @@ class OpinionTypeRepository extends EntityRepository
                 'ot.defaultFilter',
                 'count(o.id) as total_opinions_count'
             )
-            ->leftJoin('ot.Opinions', 'o', 'WITH', 'o.published = :enabled AND o.trashedAt IS NULL')
-            ->innerJoin('o.consultation', 'oc', 'WITH', 'oc.step = :step')
+            ->leftJoin(join: 'ot.Opinions', alias: 'o', conditionType: 'WITH', condition: 'o.published = :enabled AND o.trashedAt IS NULL')
+            ->innerJoin(join: 'o.consultation', alias: 'oc', conditionType: 'WITH', condition: 'oc.step = :step')
             ->andWhere('ot IN (:allowedTypes)')
-            ->setParameter('step', $step)
-            ->setParameter('enabled', true)
-            ->setParameter('allowedTypes', $allowedTypes)
-            ->addGroupBy('ot')
-            ->orderBy('ot.position', 'ASC')
+            ->setParameter(key: 'step', value: $step)
+            ->setParameter(key: 'enabled', value: true)
+            ->setParameter(key: 'allowedTypes', value: $allowedTypes)
+            ->addGroupBy(groupBy: 'ot')
+            ->orderBy(sort: 'ot.position', order: 'ASC')
         ;
 
         return $qb->getQuery()->getArrayResult();
@@ -165,16 +165,16 @@ class OpinionTypeRepository extends EntityRepository
      */
     public function getOrderedByPosition()
     {
-        $qb = $this->createQueryBuilder('ot')->orderBy('ot.position', 'ASC');
+        $qb = $this->createQueryBuilder(alias: 'ot')->orderBy(sort: 'ot.position', order: 'ASC');
 
         return $qb->getQuery()->getResult();
     }
 
     public function getRootOpinionTypes()
     {
-        $qb = $this->createQueryBuilder('ot')
-            ->where('ot.parent IS NULL')
-            ->orderBy('ot.position', 'ASC')
+        $qb = $this->createQueryBuilder(alias: 'ot')
+            ->where(predicates: 'ot.parent IS NULL')
+            ->orderBy(sort: 'ot.position', order: 'ASC')
         ;
 
         return $qb->getQuery()->getResult();
@@ -185,13 +185,13 @@ class OpinionTypeRepository extends EntityRepository
         ConsultationStep $step,
         string $slug
     ): ?OpinionType {
-        $qb = $this->createQueryBuilder('ot')
-            ->leftJoin('ot.consultation', 'otc')
-            ->leftJoin('otc.step', 's')
+        $qb = $this->createQueryBuilder(alias: 'ot')
+            ->leftJoin(join: 'ot.consultation', alias: 'otc')
+            ->leftJoin(join: 'otc.step', alias: 's')
             ->andWhere('ot.slug = :slug')
             ->andWhere('s.slug = :stepSlug')
             ->andWhere('otc.slug = :consultationSlug')
-            ->setParameters([
+            ->setParameters(parameters: [
                 'slug' => $slug,
                 'stepSlug' => $step->getSlug(),
                 'consultationSlug' => $consultation->getSlug(),
@@ -203,16 +203,16 @@ class OpinionTypeRepository extends EntityRepository
 
     public function getLinkableOpinionTypesForConsultation(Consultation $consultation)
     {
-        $qb = $this->createQueryBuilder('ot')
+        $qb = $this->createQueryBuilder(alias: 'ot')
             ->addSelect('otat', 'at')
-            ->leftJoin('ot.appendixTypes', 'otat')
-            ->leftJoin('otat.appendixType', 'at')
+            ->leftJoin(join: 'ot.appendixTypes', alias: 'otat')
+            ->leftJoin(join: 'otat.appendixType', alias: 'at')
             ->andWhere('ot.isEnabled = :enabled')
             ->andWhere('ot.linkable = :linkable')
             ->andWhere('ot.consultation = :consultation')
-            ->setParameter('enabled', true)
-            ->setParameter('linkable', true)
-            ->setParameter('consultation', $consultation)
+            ->setParameter(key: 'enabled', value: true)
+            ->setParameter(key: 'linkable', value: true)
+            ->setParameter(key: 'consultation', value: $consultation)
         ;
 
         return $qb->getQuery()->getResult();

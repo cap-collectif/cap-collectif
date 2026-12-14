@@ -21,32 +21,32 @@ trait EmailCaptureTrait
     {
         $capture = new EmailCaptureListener();
         $dispatcher = new EventDispatcher();
-        $dispatcher->addListener(MessageEvent::class, $capture->onMessage(...));
-        $mailer = new Mailer(new NullTransport($dispatcher));
+        $dispatcher->addListener(eventName: MessageEvent::class, listener: $capture->onMessage(...));
+        $mailer = new Mailer(transport: new NullTransport(dispatcher: $dispatcher));
 
         $container = self::getContainer();
-        $twig = $container->get(Environment::class);
-        \assert($twig instanceof Environment);
-        $translator = $container->get(TranslatorInterface::class);
-        \assert($translator instanceof TranslatorInterface);
-        $siteParameterResolver = $container->get(SiteParameterResolver::class);
-        \assert($siteParameterResolver instanceof SiteParameterResolver);
-        $router = $container->get(RouterInterface::class);
-        \assert($router instanceof RouterInterface);
-        $senderEmailResolver = $container->get(SenderEmailResolver::class);
-        \assert($senderEmailResolver instanceof SenderEmailResolver);
-        $tokenManager = $container->get(TokenManager::class);
-        \assert($tokenManager instanceof TokenManager);
+        $twig = $container->get(id: Environment::class);
+        \assert(assertion: $twig instanceof Environment);
+        $translator = $container->get(id: TranslatorInterface::class);
+        \assert(assertion: $translator instanceof TranslatorInterface);
+        $siteParameterResolver = $container->get(id: SiteParameterResolver::class);
+        \assert(assertion: $siteParameterResolver instanceof SiteParameterResolver);
+        $router = $container->get(id: RouterInterface::class);
+        \assert(assertion: $router instanceof RouterInterface);
+        $senderEmailResolver = $container->get(id: SenderEmailResolver::class);
+        \assert(assertion: $senderEmailResolver instanceof SenderEmailResolver);
+        $tokenManager = $container->get(id: TokenManager::class);
+        \assert(assertion: $tokenManager instanceof TokenManager);
         $container->set(
-            MailerService::class,
-            new MailerService(
-                $mailer,
-                $twig,
-                $translator,
-                $siteParameterResolver,
-                $router,
-                $senderEmailResolver,
-                $tokenManager
+            id: MailerService::class,
+            service: new MailerService(
+                mailer: $mailer,
+                templating: $twig,
+                translator: $translator,
+                siteParams: $siteParameterResolver,
+                router: $router,
+                senderEmailResolver: $senderEmailResolver,
+                tokenManager: $tokenManager
             )
         );
 

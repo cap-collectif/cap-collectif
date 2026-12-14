@@ -73,58 +73,58 @@ class CreateCsvFromProjectsContributorsCommand extends BaseExportCommand
     ) {
         $listener->disableAcl();
         $this->projectRootDir = $projectRootDir;
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
     }
 
     public static function getFilename(string $slug): string
     {
-        return self::getShortenedFilename('participants_' . $slug);
+        return self::getShortenedFilename(filename: 'participants_' . $slug);
     }
 
     protected function configure(): void
     {
         parent::configure();
         $this->configureSnapshot();
-        $this->setName('capco:export:projects-contributors')->setDescription(
-            'Create csv file from projects contributors data'
+        $this->setName(name: 'capco:export:projects-contributors')->setDescription(
+            description: 'Create csv file from projects contributors data'
         );
         $this->addOption(name: 'projectId', mode: InputOption::VALUE_REQUIRED, description: 'Only export the given project.');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        if (!$this->toggleManager->isActive('export')) {
+        if (!$this->toggleManager->isActive(name: 'export')) {
             return 1;
         }
 
-        $projects = $this->getProjects($input);
+        $projects = $this->getProjects(input: $input);
         foreach ($projects as $data) {
-            $id = GlobalId::toGlobalId('Project', $data['id']);
+            $id = GlobalId::toGlobalId(type: 'Project', id: $data['id']);
 
             $project = $this->executor
-                ->execute('internal', [
-                    'query' => $this->getContributorsProjectGraphQLQuery($id),
+                ->execute(schemaName: 'internal', request: [
+                    'query' => $this->getContributorsProjectGraphQLQuery(projectId: $id),
                     'variables' => [],
                 ])
                 ->toArray()
             ;
 
-            $fileName = self::getFilename($data['slug']);
-            $delimiter = $input->getOption('delimiter');
-            $this->writer = WriterFactory::create(Type::CSV, $delimiter);
+            $fileName = self::getFilename(slug: $data['slug']);
+            $delimiter = $input->getOption(name: 'delimiter');
+            $this->writer = WriterFactory::create(writerType: Type::CSV, delimiter: $delimiter);
             $this->writer->openToFile(
-                sprintf('%s/public/export/%s', $this->projectRootDir, $fileName)
+                outputFilePath: sprintf('%s/public/export/%s', $this->projectRootDir, $fileName)
             );
 
-            $this->writer->addRow(WriterEntityFactory::createRowFromArray($this->getTranslatedHeaders()));
+            $this->writer->addRow(row: WriterEntityFactory::createRowFromArray(cellValues: $this->getTranslatedHeaders()));
 
             if (!isset($project['data'])) {
-                $this->logger->error('GraphQL Query Error: ' . $project['error']);
-                $this->logger->info('GraphQL query: ' . json_encode($project));
+                $this->logger->error(message: 'GraphQL Query Error: ' . $project['error']);
+                $this->logger->info(message: 'GraphQL query: ' . json_encode(value: $project));
             }
 
-            $totalCount = Arr::path($project, 'data.contributors.totalCount');
-            $progress = new ProgressBar($output, (int) $totalCount);
+            $totalCount = Arr::path(array: $project, path: 'data.contributors.totalCount');
+            $progress = new ProgressBar(output: $output, max: (int) $totalCount);
 
             /** @var list<array{id: string, __typename?: ?string}> $userContributors */
             $userContributors = [];
@@ -133,11 +133,11 @@ class CreateCsvFromProjectsContributorsCommand extends BaseExportCommand
             $participantContributors = [];
 
             $this->connectionTraversor->traverse(
-                $project,
-                'contributors',
-                function ($edge) use (&$userContributors, &$participantContributors) {
-                    if (!isset($edge['node']) || !\is_array($edge['node'])) {
-                        $this->logger->warning('Skipping contributor export edge with null node.', [
+                data: $project,
+                path: 'contributors',
+                callback: function ($edge) use (&$userContributors, &$participantContributors) {
+                    if (!isset($edge['node']) || !\is_array(value: $edge['node'])) {
+                        $this->logger->warning(message: 'Skipping contributor export edge with null node.', context: [
                             'edge' => $edge,
                         ]);
 
@@ -147,7 +147,7 @@ class CreateCsvFromProjectsContributorsCommand extends BaseExportCommand
                     /** @var array{id: string, __typename?: ?string} $node */
                     $node = $edge['node'];
 
-                    if ($this->isParticipantContributor($node)) {
+                    if ($this->isParticipantContributor(contributor: $node)) {
                         $participantContributors[] = $node;
 
                         return;
@@ -155,25 +155,25 @@ class CreateCsvFromProjectsContributorsCommand extends BaseExportCommand
 
                     $userContributors[] = $node;
                 },
-                fn ($pageInfo) => $this->getContributorsProjectGraphQLQuery($id, $pageInfo['endCursor'])
+                renewalQuery: fn ($pageInfo) => $this->getContributorsProjectGraphQLQuery(projectId: $id, userCursor: $pageInfo['endCursor'])
             );
 
             foreach ($userContributors as $contributor) {
-                $this->writeContributorRow($contributor, $progress);
+                $this->writeContributorRow(contributor: $contributor, progress: $progress);
             }
 
             foreach ($participantContributors as $contributor) {
-                $this->writeContributorRow($contributor, $progress);
+                $this->writeContributorRow(contributor: $contributor, progress: $progress);
             }
-            $this->executeSnapshot($input, $output, $fileName);
+            $this->executeSnapshot(input: $input, output: $output, id: $fileName);
 
             $this->writer->close();
-            $output->writeln('The export file "' . $fileName . '" has been created.');
+            $output->writeln(messages: 'The export file "' . $fileName . '" has been created.');
             $progress->finish();
         }
 
         $output->writeln(
-            1 === \count($projects)
+            messages: 1 === \count(value: $projects)
             ? 'Project contributors have been successfully exported!'
             : 'All projects contributors have been successfully exported!'
         );
@@ -190,7 +190,7 @@ class CreateCsvFromProjectsContributorsCommand extends BaseExportCommand
             return true;
         }
 
-        return 'Participant' === GlobalId::fromGlobalId($contributor['id'])['type'];
+        return 'Participant' === GlobalId::fromGlobalId(globalId: $contributor['id'])['type'];
     }
 
     /**
@@ -198,36 +198,37 @@ class CreateCsvFromProjectsContributorsCommand extends BaseExportCommand
      */
     private function writeContributorRow(array $contributor, ProgressBar $progress): void
     {
-        $row = array_map(
-            fn ($value) => $this->exportUtils->parseCellValue($this->translateBooleanValue($value)),
-            [
-                $contributor['id'],
-                $contributor['email'],
-                $contributor['username'] ?? null,
-                ($contributor['userType'] ?? null) ? $contributor['userType']['name'] : null,
-                $contributor['createdAt'],
-                $contributor['updatedAt'] ?? null,
-                $contributor['lastLogin'] ?? null,
-                $contributor['rolesText'] ?? null,
-                $contributor['consentInternalCommunication'] ?? null,
-                $contributor['enabled'] ?? null,
-                $contributor['isEmailConfirmed'] ?? null,
-                $contributor['locked'] ?? null,
-                $contributor['phoneConfirmed'] ?? null,
-                $contributor['gender'] ?? null,
-                $contributor['dateOfBirth'],
-                $contributor['websiteUrl'] ?? null,
-                $contributor['biography'] ?? null,
-                $contributor['address'] ?? null,
-                $contributor['zipCode'] ?? null,
-                $contributor['city'] ?? null,
-                $contributor['phone'],
-                $contributor['url'] ?? null,
-                $contributor['userIdentificationCode'],
-            ]
-        );
+        $row = [];
 
-        $this->writer->addRow(WriterEntityFactory::createRowFromArray($row));
+        foreach ([
+            $contributor['id'],
+            $contributor['email'],
+            $contributor['username'] ?? null,
+            ($contributor['userType'] ?? null) ? $contributor['userType']['name'] : null,
+            $contributor['createdAt'],
+            $contributor['updatedAt'] ?? null,
+            $contributor['lastLogin'] ?? null,
+            $contributor['rolesText'] ?? null,
+            $contributor['consentInternalCommunication'] ?? null,
+            $contributor['enabled'] ?? null,
+            $contributor['isEmailConfirmed'] ?? null,
+            $contributor['locked'] ?? null,
+            $contributor['phoneConfirmed'] ?? null,
+            $contributor['gender'] ?? null,
+            $contributor['dateOfBirth'],
+            $contributor['websiteUrl'] ?? null,
+            $contributor['biography'] ?? null,
+            $contributor['address'] ?? null,
+            $contributor['zipCode'] ?? null,
+            $contributor['city'] ?? null,
+            $contributor['phone'],
+            $contributor['url'] ?? null,
+            $contributor['userIdentificationCode'],
+        ] as $key => $value) {
+            $row[$key] = $this->exportUtils->parseCellValue(value: $this->translateBooleanValue(value: $value));
+        }
+
+        $this->writer->addRow(row: WriterEntityFactory::createRowFromArray(cellValues: $row));
         $progress->advance();
     }
 
@@ -236,14 +237,14 @@ class CreateCsvFromProjectsContributorsCommand extends BaseExportCommand
      */
     private function getProjects(InputInterface $input): array
     {
-        $projectId = $input->getOption('projectId');
+        $projectId = $input->getOption(name: 'projectId');
         if (!$projectId) {
             return $this->projectRepository->findAllIdsWithSlugs();
         }
 
-        $project = $this->projectRepository->find($projectId);
+        $project = $this->projectRepository->find(id: $projectId);
         if (null === $project) {
-            throw new \InvalidArgumentException(sprintf('Project "%s" could not be found.', $projectId));
+            throw new \InvalidArgumentException(message: sprintf('Project "%s" could not be found.', $projectId));
         }
 
         return [[
@@ -297,15 +298,23 @@ class CreateCsvFromProjectsContributorsCommand extends BaseExportCommand
      */
     private function getTranslatedHeaders(): array
     {
-        return array_map(fn (string $header) => $this->translator->trans($header), self::USER_HEADERS);
+        $transform = fn (string $header) => $this->translator->trans(id: $header);
+
+        $mappedValues = [];
+
+        foreach (self::USER_HEADERS as $key => $header) {
+            $mappedValues[$key] = $transform(header: $header);
+        }
+
+        return $mappedValues;
     }
 
     private function translateBooleanValue(mixed $value): mixed
     {
-        if (!\is_bool($value)) {
+        if (!\is_bool(value: $value)) {
             return $value;
         }
 
-        return $this->translator->trans($value ? 'global.yes' : 'global.no');
+        return $this->translator->trans(id: $value ? 'global.yes' : 'global.no');
     }
 }

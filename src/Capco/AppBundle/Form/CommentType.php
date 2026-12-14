@@ -24,36 +24,36 @@ class CommentType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         if ('edit' === $options['actionType']) {
-            $builder->add('confirm', CheckboxType::class, [
+            $builder->add(child: 'confirm', type: CheckboxType::class, options: [
                 'mapped' => false,
                 'label' => 'opinion.edit_check',
                 'required' => true,
                 'attr' => ['class' => 'confirm-edit-comment'],
-                'constraints' => [new IsTrue(['message' => 'opinion.votes_not_confirmed'])],
+                'constraints' => [new IsTrue(options: ['message' => 'opinion.votes_not_confirmed'])],
             ]);
         }
 
-        $builder->add('body', TextType::class, [
+        $builder->add(child: 'body', type: TextType::class, options: [
             'required' => true,
             'purify_html' => true,
             'purify_html_profile' => 'admin',
         ]);
 
-        if (!$this->user || !\is_object($this->user)) {
+        if (!$this->user || !\is_object(value: $this->user)) {
             $builder
-                ->add('authorName', TextType::class, [
+                ->add(child: 'authorName', type: TextType::class, options: [
                     'required' => true,
                     'purify_html' => true,
                     'purify_html_profile' => 'admin',
                 ])
-                ->add('authorEmail', EmailType::class, ['required' => true])
+                ->add(child: 'authorEmail', type: EmailType::class, options: ['required' => true])
             ;
         }
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Comment::class,
             'csrf_protection' => false,
             'translation_domain' => 'CapcoAppBundle',

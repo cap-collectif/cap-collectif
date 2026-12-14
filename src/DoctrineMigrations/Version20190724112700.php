@@ -16,12 +16,12 @@ final class Version20190724112700 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE event ADD similarity_of_new_address DOUBLE PRECISION DEFAULT NULL, ADD new_address_is_similar TINYINT(1) DEFAULT NULL'
+            sql: 'ALTER TABLE event ADD similarity_of_new_address DOUBLE PRECISION DEFAULT NULL, ADD new_address_is_similar TINYINT(1) DEFAULT NULL'
         );
     }
 
@@ -29,12 +29,12 @@ final class Version20190724112700 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE event DROP similarity_of_new_address, DROP new_address_is_similar'
+            sql: 'ALTER TABLE event DROP similarity_of_new_address, DROP new_address_is_similar'
         );
     }
 }

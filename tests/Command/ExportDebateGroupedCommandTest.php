@@ -38,10 +38,10 @@ class ExportDebateGroupedCommandTest extends KernelTestCase
     {
         $this->emptyOutputDirectory();
 
-        $actualOutputs = $this->executeCommand(self::COMMAND);
+        $actualOutputs = $this->executeCommand(name: self::COMMAND);
 
-        $groupedFileNames = self::getCompletedFileNames(self::GROUPED_SUFFIX);
+        $groupedFileNames = self::getCompletedFileNames(suffix: self::GROUPED_SUFFIX);
 
-        $this->assertOutputs($actualOutputs, array_merge($groupedFileNames));
+        $this->assertOutputs(actualOutputs: $actualOutputs, expectedFiles: array_merge($groupedFileNames));
     }
 }

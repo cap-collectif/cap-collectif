@@ -24,36 +24,36 @@ class UpdateProfilePublicDataMutation extends BaseUpdateProfile
         UserRepository $userRepository,
         private readonly Manager $toggleManager
     ) {
-        parent::__construct($em, $formFactory, $logger, $userRepository);
+        parent::__construct(em: $em, formFactory: $formFactory, logger: $logger, userRepository: $userRepository);
     }
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $this->user = $viewer;
         $this->arguments = $input->getArrayCopy();
         if (isset($this->arguments[self::USER_ID])) {
-            parent::__invoke($input, $viewer);
+            parent::__invoke(input: $input, viewer: $viewer);
         }
 
         $this->limitBiographyLength();
-        if (!$this->toggleManager->isActive('user_type')) {
+        if (!$this->toggleManager->isActive(name: 'user_type')) {
             // blocking bug, need to throw an exception and catch it into JS
             unset($this->arguments['userType']);
         }
 
-        $form = $this->formFactory->create(PublicDataType::class, $this->user);
+        $form = $this->formFactory->create(type: PublicDataType::class, data: $this->user);
 
         try {
-            $form->submit($this->arguments, false);
+            $form->submit(submittedData: $this->arguments, clearMissing: false);
         } catch (\LogicException $e) {
-            $this->logger->error(__METHOD__ . ' : ' . $e->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $e->getMessage());
         }
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . $form->getErrors(deep: true, flatten: false));
 
-            throw new UserError('Can\'t update !');
+            throw new UserError(message: 'Can\'t update !');
         }
 
         $this->em->flush();
@@ -63,8 +63,8 @@ class UpdateProfilePublicDataMutation extends BaseUpdateProfile
 
     private function limitBiographyLength(): void
     {
-        if (isset($this->arguments['biography']) && \strlen((string) $this->arguments['biography']) > 256) {
-            $this->arguments['biography'] = substr((string) $this->arguments['biography'], 0, 253) . '...';
+        if (isset($this->arguments['biography']) && \strlen(string: (string) $this->arguments['biography']) > 256) {
+            $this->arguments['biography'] = substr(string: (string) $this->arguments['biography'], offset: 0, length: 253) . '...';
         }
     }
 }

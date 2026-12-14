@@ -53,7 +53,7 @@ class ProposalNotifier extends BaseNotifier
         LocaleResolver $localeResolver,
         private readonly UserRepository $userRepository
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
         $this->defaultLocale = $localeResolver->getDefaultLocaleCodeForRequest();
     }
 
@@ -92,21 +92,21 @@ class ProposalNotifier extends BaseNotifier
             && $proposal->getProposalForm()->isNotifyingOnCreate()
         ) {
             $this->mailer->createAndSendMessage(
-                ProposalCreateAdminMessage::class,
-                $proposal,
-                [
+                type: ProposalCreateAdminMessage::class,
+                element: $proposal,
+                params: [
                     'proposal' => $proposal,
                     'proposalSummary' => $proposal->getSummary()
-                        ?? $this->translator->trans('project.votes.widget.no_value'),
+                        ?? $this->translator->trans(id: 'project.votes.widget.no_value'),
                     'proposalURL' => $this->proposalUrlResolver->__invoke(
-                        $proposal,
-                        $this->requestStack
+                        proposal: $proposal,
+                        requestStack: $this->requestStack
                     ),
-                    'adminURL' => $this->proposalAdminUrlResolver->getEditUrl($proposal),
-                    'authorURL' => $author instanceof User ? $this->userUrlResolver->__invoke($author) : '',
+                    'adminURL' => $this->proposalAdminUrlResolver->getEditUrl(proposal: $proposal),
+                    'authorURL' => $author instanceof User ? $this->userUrlResolver->__invoke(user: $author) : '',
                 ],
-                null,
-                $this->getRecipientEmail($proposal)
+                recipient: null,
+                recipientEmail: $this->getRecipientEmail(proposal: $proposal)
             );
         }
 
@@ -116,43 +116,43 @@ class ProposalNotifier extends BaseNotifier
             && $proposal->getProposalForm()->isAllowAknowledge()
             && null !== $author->getEmail()
         ) {
-            $stepUrl = $this->urlResolver->getStepUrl($proposal->getStep(), true);
+            $stepUrl = $this->urlResolver->getStepUrl(step: $proposal->getStep(), absolute: true);
             $confirmationUrl = null;
 
             if (!$author->isEmailConfirmed()) {
                 $confirmationUrl = $this->router->generate(
-                    'account_confirm_email',
-                    [
+                    name: 'account_confirm_email',
+                    parameters: [
                         'token' => $author->getConfirmationToken(),
                     ],
-                    UrlGeneratorInterface::ABSOLUTE_URL
+                    referenceType: UrlGeneratorInterface::ABSOLUTE_URL
                 );
             }
 
             $this->mailer->createAndSendMessage(
-                ProposalAknowledgeCreateMessage::class,
-                $proposal,
-                [
+                type: ProposalAknowledgeCreateMessage::class,
+                element: $proposal,
+                params: [
                     'stepURL' => $stepUrl,
                     'proposalURL' => $this->proposalUrlResolver->__invoke(
-                        $proposal,
-                        $this->requestStack
+                        proposal: $proposal,
+                        requestStack: $this->requestStack
                     ),
                     'proposalShowUrl' => $this->proposalUrlResolver->__invoke(
-                        $proposal,
-                        $this->requestStack
+                        proposal: $proposal,
+                        requestStack: $this->requestStack
                     ),
                     'proposalEditURL' => $this->proposalUrlResolver->__invoke(
-                        $proposal,
-                        $this->requestStack,
+                        proposal: $proposal,
+                        requestStack: $this->requestStack,
                         emailToken: $author instanceof Participant ? $proposal->getEmailToken() : '',
                     ),
                     'confirmationURL' => $confirmationUrl,
-                    'proposalPublishedDate' => $proposal->getPublishedAt()?->format('j F Y'),
-                    'proposalPublishedDateTime' => $proposal->getPublishedAt()?->format('H\hi'),
-                    'platformName' => $this->siteParams->getValue('global.site.fullname'),
+                    'proposalPublishedDate' => $proposal->getPublishedAt()?->format(format: 'j F Y'),
+                    'proposalPublishedDateTime' => $proposal->getPublishedAt()?->format(format: 'H\hi'),
+                    'platformName' => $this->siteParams->getValue(key: 'global.site.fullname'),
                 ],
-                $author
+                recipient: $author
             );
         }
     }
@@ -176,23 +176,23 @@ class ProposalNotifier extends BaseNotifier
             && !$proposal->isDraft()
         ) {
             $this->mailer->createAndSendMessage(
-                ProposalDeleteAdminMessage::class,
-                $proposal,
-                [
+                type: ProposalDeleteAdminMessage::class,
+                element: $proposal,
+                params: [
                     'proposal' => $proposal,
                     'proposalURL' => $this->proposalUrlResolver->__invoke(
-                        $proposal,
-                        $this->requestStack
+                        proposal: $proposal,
+                        requestStack: $this->requestStack
                     ),
-                    'adminURL' => $this->proposalAdminUrlResolver->getEditUrl($proposal),
-                    'authorURL' => $this->userUrlResolver->__invoke($proposal->getAuthor()),
+                    'adminURL' => $this->proposalAdminUrlResolver->getEditUrl(proposal: $proposal),
+                    'authorURL' => $this->userUrlResolver->__invoke(user: $proposal->getAuthor()),
                 ],
-                null,
-                $this->getRecipientEmail($proposal)
+                recipient: null,
+                recipientEmail: $this->getRecipientEmail(proposal: $proposal)
             );
         }
 
-        $this->notifyAllAnalystsOnDelete($proposal, $supervisor, $decisionMaker);
+        $this->notifyAllAnalystsOnDelete(proposal: $proposal, supervisor: $supervisor, decisionMaker: $decisionMaker);
     }
 
     public function onModerationPublication(Proposal $proposal): void
@@ -231,19 +231,19 @@ class ProposalNotifier extends BaseNotifier
                 ->isOnUpdate()
         ) {
             $this->mailer->createAndSendMessage(
-                ProposalUpdateAdminMessage::class,
-                $proposal,
-                [
+                type: ProposalUpdateAdminMessage::class,
+                element: $proposal,
+                params: [
                     'proposal' => $proposal,
                     'proposalURL' => $this->proposalUrlResolver->__invoke(
-                        $proposal,
-                        $this->requestStack
+                        proposal: $proposal,
+                        requestStack: $this->requestStack
                     ),
-                    'adminURL' => $this->proposalAdminUrlResolver->getEditUrl($proposal),
-                    'authorURL' => $this->userUrlResolver->__invoke($proposal->getAuthor()),
+                    'adminURL' => $this->proposalAdminUrlResolver->getEditUrl(proposal: $proposal),
+                    'authorURL' => $this->userUrlResolver->__invoke(user: $proposal->getAuthor()),
                 ],
-                null,
-                $this->getRecipientEmail($proposal)
+                recipient: null,
+                recipientEmail: $this->getRecipientEmail(proposal: $proposal)
             );
         }
 
@@ -252,72 +252,72 @@ class ProposalNotifier extends BaseNotifier
             && !$proposal->isDraft()
             && $proposal->getProposalForm()->isAllowAknowledge()
         ) {
-            $stepUrl = $this->urlResolver->getStepUrl($proposal->getStep(), true);
+            $stepUrl = $this->urlResolver->getStepUrl(step: $proposal->getStep(), absolute: true);
             $confirmationUrl = '';
             if (!$proposal->getAuthor()->isEmailConfirmed()) {
                 $confirmationUrl = $this->router->generate(
-                    'account_confirm_email',
-                    [
+                    name: 'account_confirm_email',
+                    parameters: [
                         'token' => $proposal->getAuthor()->getConfirmationToken(),
                     ],
-                    true
+                    referenceType: true
                 );
             }
 
             $this->mailer->createAndSendMessage(
-                ProposalAknowledgeUpdateMessage::class,
-                $proposal,
-                [
+                type: ProposalAknowledgeUpdateMessage::class,
+                element: $proposal,
+                params: [
                     'stepURL' => $stepUrl,
                     'proposalURL' => $this->proposalUrlResolver->__invoke(
-                        $proposal,
-                        $this->requestStack
+                        proposal: $proposal,
+                        requestStack: $this->requestStack
                     ),
                     'proposalShowUrl' => $this->proposalUrlResolver->__invoke(
-                        $proposal,
-                        $this->requestStack
+                        proposal: $proposal,
+                        requestStack: $this->requestStack
                     ),
                     'proposalEditURL' => $this->proposalUrlResolver->__invoke(
-                        $proposal,
-                        $this->requestStack
+                        proposal: $proposal,
+                        requestStack: $this->requestStack
                     ),
                     'confirmationURL' => $confirmationUrl,
-                    'proposalPublishedDate' => $proposal->getPublishedAt()?->format('j F Y'),
-                    'proposalPublishedDateTime' => $proposal->getPublishedAt()?->format('H\hi'),
-                    'platformName' => $this->siteParams->getValue('global.site.fullname'),
+                    'proposalPublishedDate' => $proposal->getPublishedAt()?->format(format: 'j F Y'),
+                    'proposalPublishedDateTime' => $proposal->getPublishedAt()?->format(format: 'H\hi'),
+                    'platformName' => $this->siteParams->getValue(key: 'global.site.fullname'),
                 ],
-                $proposal->getAuthor()
+                recipient: $proposal->getAuthor()
             );
         }
 
-        $this->notifyAllAnalystsOnUpdate($proposal, $updateDateTime);
+        $this->notifyAllAnalystsOnUpdate(proposal: $proposal, updateDateTime: $updateDateTime);
     }
 
     public function onUpdateStatus(Proposal $proposal, \DateTime $date): void
     {
         $this->mailer->createAndSendMessage(
-            ProposalStatusChangeMessage::class,
-            $proposal,
-            [
+            type: ProposalStatusChangeMessage::class,
+            element: $proposal,
+            params: [
                 'proposalURL' => $this->proposalUrlResolver->__invoke(
-                    $proposal,
-                    $this->requestStack
+                    proposal: $proposal,
+                    requestStack: $this->requestStack
                 ),
                 'date' => $date,
-                'timezone' => $this->siteParams->getValue('global.timezone'),
+                'timezone' => $this->siteParams->getValue(key: 'global.timezone'),
                 'locale' => $this->siteParams->getDefaultLocale(), // todo replace by author locale
             ],
-            $proposal->getAuthor()
+            recipient: $proposal->getAuthor()
         );
     }
 
     public function onOfficialAnswer(Proposal $proposal, $post)
     {
         $this->mailer->createAndSendMessage(
-            ProposalOfficialAnswerMessage::class,
-            $proposal,
-            ['post' => $post],
-            $proposal->getAuthor()
+            type: ProposalOfficialAnswerMessage::class,
+            element: $proposal,
+            params: ['post' => $post],
+            recipient: $proposal->getAuthor()
         );
     }
 
@@ -328,27 +328,27 @@ class ProposalNotifier extends BaseNotifier
     ): void {
         $params = [
             'proposal' => $proposal,
-            'proposalUrl' => $this->proposalUrlResolver->__invoke($proposal, $this->requestStack),
+            'proposalUrl' => $this->proposalUrlResolver->__invoke(proposal: $proposal, requestStack: $this->requestStack),
             'analyst' => $analysis->getUpdatedBy(),
-            'analystUrl' => $this->userUrlResolver->__invoke($analysis->getUpdatedBy()),
-            'adminURL' => $this->proposalAdminUrlResolver->getEditUrl($proposal),
+            'analystUrl' => $this->userUrlResolver->__invoke(user: $analysis->getUpdatedBy()),
+            'adminURL' => $this->proposalAdminUrlResolver->getEditUrl(proposal: $proposal),
             'publicationDate' => $date,
         ];
 
         if ($proposal->getSupervisor()) {
             $this->mailer->createAndSendMessage(
-                AnalysisPublicationMessage::class,
-                $proposal,
-                $params,
-                $proposal->getSupervisor()
+                type: AnalysisPublicationMessage::class,
+                element: $proposal,
+                params: $params,
+                recipient: $proposal->getSupervisor()
             );
         }
         if ($proposal->getDecisionMaker()) {
             $this->mailer->createAndSendMessage(
-                AnalysisPublicationMessage::class,
-                $proposal,
-                $params,
-                $proposal->getDecisionMaker()
+                type: AnalysisPublicationMessage::class,
+                element: $proposal,
+                params: $params,
+                recipient: $proposal->getDecisionMaker()
             );
         }
     }
@@ -357,28 +357,28 @@ class ProposalNotifier extends BaseNotifier
     {
         $params = [
             'proposal' => $proposal,
-            'proposalUrl' => $this->proposalUrlResolver->__invoke($proposal, $this->requestStack),
-            'adminURL' => $this->proposalAdminUrlResolver->getEditUrl($proposal),
+            'proposalUrl' => $this->proposalUrlResolver->__invoke(proposal: $proposal, requestStack: $this->requestStack),
+            'adminURL' => $this->proposalAdminUrlResolver->getEditUrl(proposal: $proposal),
         ];
         foreach ($proposal->getAnalyses() as $analysis) {
             $analysis->getUpdatedBy()->url = $this->userUrlResolver->__invoke(
-                $analysis->getUpdatedBy()
+                user: $analysis->getUpdatedBy()
             );
         }
         if ($proposal->getSupervisor()) {
             $this->mailer->createAndSendMessage(
-                LastAnalysisPublicationMessage::class,
-                $proposal,
-                $params,
-                $proposal->getSupervisor()
+                type: LastAnalysisPublicationMessage::class,
+                element: $proposal,
+                params: $params,
+                recipient: $proposal->getSupervisor()
             );
         }
         if ($proposal->getDecisionMaker()) {
             $this->mailer->createAndSendMessage(
-                LastAnalysisPublicationMessage::class,
-                $proposal,
-                $params,
-                $proposal->getDecisionMaker()
+                type: LastAnalysisPublicationMessage::class,
+                element: $proposal,
+                params: $params,
+                recipient: $proposal->getDecisionMaker()
             );
         }
     }
@@ -389,18 +389,18 @@ class ProposalNotifier extends BaseNotifier
             $params = [
                 'proposal' => $proposal,
                 'proposalUrl' => $this->proposalUrlResolver->__invoke(
-                    $proposal,
-                    $this->requestStack
+                    proposal: $proposal,
+                    requestStack: $this->requestStack
                 ),
-                'supervisorUrl' => $this->userUrlResolver->__invoke($proposal->getSupervisor()),
-                'adminURL' => $this->proposalAdminUrlResolver->getEditUrl($proposal),
+                'supervisorUrl' => $this->userUrlResolver->__invoke(user: $proposal->getSupervisor()),
+                'adminURL' => $this->proposalAdminUrlResolver->getEditUrl(proposal: $proposal),
                 'publicationDate' => $date,
             ];
             $this->mailer->createAndSendMessage(
-                AssessmentPublicationMessage::class,
-                $proposal,
-                $params,
-                $proposal->getDecisionMaker()
+                type: AssessmentPublicationMessage::class,
+                element: $proposal,
+                params: $params,
+                recipient: $proposal->getDecisionMaker()
             );
         }
     }
@@ -409,40 +409,40 @@ class ProposalNotifier extends BaseNotifier
     {
         $params = [
             'proposal' => $proposal,
-            'proposalUrl' => $this->proposalUrlResolver->__invoke($proposal, $this->requestStack),
-            'decisionMakerUrl' => $this->userUrlResolver->__invoke($proposal->getDecisionMaker()),
-            'adminURL' => $this->proposalAdminUrlResolver->getEditUrl($proposal),
+            'proposalUrl' => $this->proposalUrlResolver->__invoke(proposal: $proposal, requestStack: $this->requestStack),
+            'decisionMakerUrl' => $this->userUrlResolver->__invoke(user: $proposal->getDecisionMaker()),
+            'adminURL' => $this->proposalAdminUrlResolver->getEditUrl(proposal: $proposal),
             'publicationDate' => $date,
         ];
         $this->mailer->createAndSendMessage(
-            DecisionPublicationAdminMessage::class,
-            $proposal,
-            $params
+            type: DecisionPublicationAdminMessage::class,
+            element: $proposal,
+            params: $params
         );
         foreach ($this->userRepository->getAllAdmin() as $admin) {
             if ($admin->isConsentInternalCommunication()) {
                 $this->mailer->createAndSendMessage(
-                    DecisionPublicationMessage::class,
-                    $proposal,
-                    $params,
-                    $admin
+                    type: DecisionPublicationMessage::class,
+                    element: $proposal,
+                    params: $params,
+                    recipient: $admin
                 );
             }
         }
         if ($proposal->getSupervisor()) {
             $this->mailer->createAndSendMessage(
-                DecisionPublicationMessage::class,
-                $proposal,
-                $params,
-                $proposal->getSupervisor()
+                type: DecisionPublicationMessage::class,
+                element: $proposal,
+                params: $params,
+                recipient: $proposal->getSupervisor()
             );
         }
         foreach ($proposal->getAnalysts() as $analyst) {
             $this->mailer->createAndSendMessage(
-                DecisionPublicationMessage::class,
-                $proposal,
-                $params,
-                $analyst
+                type: DecisionPublicationMessage::class,
+                element: $proposal,
+                params: $params,
+                recipient: $analyst
             );
         }
     }
@@ -467,23 +467,23 @@ class ProposalNotifier extends BaseNotifier
     ): void {
         $params = [
             'baseUrl' => $this->router->generate(
-                'app_homepage',
-                [],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                name: 'app_homepage',
+                parameters: [],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             ),
             'isDeleted' => true,
-            'updateDate' => $proposal->getDeletedAt()->format('d/m/Y'),
-            'updateTime' => $proposal->getDeletedAt()->format('H:i:s'),
+            'updateDate' => $proposal->getDeletedAt()->format(format: 'd/m/Y'),
+            'updateTime' => $proposal->getDeletedAt()->format(format: 'H:i:s'),
         ];
 
         if ($decisionMaker) {
-            $this->notifyOneAnalyst($proposal, $params, $decisionMaker);
+            $this->notifyOneAnalyst(proposal: $proposal, params: $params, analyst: $decisionMaker);
         }
         if ($supervisor) {
-            $this->notifyOneAnalyst($proposal, $params, $supervisor);
+            $this->notifyOneAnalyst(proposal: $proposal, params: $params, analyst: $supervisor);
         }
         foreach ($proposal->getAnalysts() as $analyst) {
-            $this->notifyOneAnalyst($proposal, $params, $analyst);
+            $this->notifyOneAnalyst(proposal: $proposal, params: $params, analyst: $analyst);
         }
     }
 
@@ -493,24 +493,24 @@ class ProposalNotifier extends BaseNotifier
     ): void {
         $params = [
             'baseUrl' => $this->router->generate(
-                'app_homepage',
-                [],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                name: 'app_homepage',
+                parameters: [],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             ),
-            'proposalUrl' => $this->proposalUrlResolver->__invoke($proposal, $this->requestStack),
-            'updateDate' => $updateDateTime->format('d/m/Y'),
-            'updateTime' => $updateDateTime->format('H:i:s'),
+            'proposalUrl' => $this->proposalUrlResolver->__invoke(proposal: $proposal, requestStack: $this->requestStack),
+            'updateDate' => $updateDateTime->format(format: 'd/m/Y'),
+            'updateTime' => $updateDateTime->format(format: 'H:i:s'),
             'isDeleted' => false,
         ];
 
         if ($proposal->getDecisionMaker()) {
-            $this->notifyOneAnalyst($proposal, $params, $proposal->getDecisionMaker());
+            $this->notifyOneAnalyst(proposal: $proposal, params: $params, analyst: $proposal->getDecisionMaker());
         }
         if ($proposal->getSupervisor()) {
-            $this->notifyOneAnalyst($proposal, $params, $proposal->getSupervisor());
+            $this->notifyOneAnalyst(proposal: $proposal, params: $params, analyst: $proposal->getSupervisor());
         }
         foreach ($proposal->getAnalysts() as $analyst) {
-            $this->notifyOneAnalyst($proposal, $params, $analyst);
+            $this->notifyOneAnalyst(proposal: $proposal, params: $params, analyst: $analyst);
         }
     }
 
@@ -519,7 +519,7 @@ class ProposalNotifier extends BaseNotifier
         $messageType = $params['isDeleted']
             ? ProposalDeleteMessage::class
             : ProposalUpdateMessage::class;
-        $this->mailer->createAndSendMessage($messageType, $proposal, $params, $analyst);
+        $this->mailer->createAndSendMessage(type: $messageType, element: $proposal, params: $params, recipient: $analyst);
     }
 
     private function getRecipientEmail(Proposal $proposal): ?string

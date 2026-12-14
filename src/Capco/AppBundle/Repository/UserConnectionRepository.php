@@ -13,7 +13,7 @@ class UserConnectionRepository extends EntityRepository
 
     public function findByUserId(string $userId): array
     {
-        return $this->findByUserRequest($userId)
+        return $this->findByUserRequest(userId: $userId)
             ->getQuery()
             ->getResult()
         ;
@@ -21,7 +21,7 @@ class UserConnectionRepository extends EntityRepository
 
     public function countByUserId(string $userId): int
     {
-        $qb = $this->findByUserRequest($userId)->select('count(c)');
+        $qb = $this->findByUserRequest(userId: $userId)->select(select: 'count(c)');
 
         return $qb->getQuery()->getSingleScalarResult();
     }
@@ -33,10 +33,10 @@ class UserConnectionRepository extends EntityRepository
         bool $successful = false,
         bool $lastHour = true
     ): array {
-        return $this->findByAttemptRequest($email, $successful, $lastHour)
+        return $this->findByAttemptRequest(email: $email, successful: $successful, lastHour: $lastHour)
             ->getQuery()
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
             ->getResult()
         ;
     }
@@ -46,32 +46,32 @@ class UserConnectionRepository extends EntityRepository
         bool $successful = false,
         bool $lastHour = true
     ): int {
-        $qb = $this->findByAttemptRequest($email, $successful, $lastHour)->select('count(c)');
+        $qb = $this->findByAttemptRequest(email: $email, successful: $successful, lastHour: $lastHour)->select(select: 'count(c)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     public function countFailedAttemptByEmailInLastHour(string $email): int
     {
-        return $this->countAttemptByEmail($email, false, true);
+        return $this->countAttemptByEmail(email: $email, successful: false, lastHour: true);
     }
 
     public function countFailedAttemptByEmailAndIPInLastHour(string $email, ?string $ip): int
     {
-        $qb = $this->createQueryBuilder('c')
-            ->select('count(c)')
+        $qb = $this->createQueryBuilder(alias: 'c')
+            ->select(select: 'count(c)')
             ->andWhere('c.email = :email')
             ->andWhere('c.success = :successful')
-            ->setParameter('email', $email)
-            ->setParameter('successful', false)
-            ->orderBy(self::ORDER_BY_COL, self::ORDER_BY_DIR)
+            ->setParameter(key: 'email', value: $email)
+            ->setParameter(key: 'successful', value: false)
+            ->orderBy(sort: self::ORDER_BY_COL, order: self::ORDER_BY_DIR)
             ->andWhere('c.datetime BETWEEN :from AND :to')
-            ->setParameter('from', new \DateTime('-1 hour'))
-            ->setParameter('to', new \DateTime())
+            ->setParameter(key: 'from', value: new \DateTime(datetime: '-1 hour'))
+            ->setParameter(key: 'to', value: new \DateTime())
         ;
 
         if ($ip) {
-            $qb->setParameter('ip', $ip)->andWhere('c.ipAddress = :ip');
+            $qb->setParameter(key: 'ip', value: $ip)->andWhere('c.ipAddress = :ip');
         }
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -79,10 +79,10 @@ class UserConnectionRepository extends EntityRepository
 
     private function findByUserRequest(string $userId): QueryBuilder
     {
-        return $this->createQueryBuilder('c')
-            ->where('c.user = :user')
-            ->setParameter('user', $userId)
-            ->orderBy(self::ORDER_BY_COL, self::ORDER_BY_DIR)
+        return $this->createQueryBuilder(alias: 'c')
+            ->where(predicates: 'c.user = :user')
+            ->setParameter(key: 'user', value: $userId)
+            ->orderBy(sort: self::ORDER_BY_COL, order: self::ORDER_BY_DIR)
         ;
     }
 
@@ -91,17 +91,17 @@ class UserConnectionRepository extends EntityRepository
         bool $successful,
         bool $lastHour
     ): QueryBuilder {
-        $qb = $this->createQueryBuilder('c')
+        $qb = $this->createQueryBuilder(alias: 'c')
             ->andWhere('c.email = :email')
             ->andWhere('c.success = :successful')
-            ->setParameter('email', $email)
-            ->setParameter('successful', $successful)
-            ->orderBy(self::ORDER_BY_COL, self::ORDER_BY_DIR)
+            ->setParameter(key: 'email', value: $email)
+            ->setParameter(key: 'successful', value: $successful)
+            ->orderBy(sort: self::ORDER_BY_COL, order: self::ORDER_BY_DIR)
         ;
         if ($lastHour) {
             $qb->andWhere('c.datetime BETWEEN :from AND :to')
-                ->setParameter('from', new \DateTime('-1 hour'))
-                ->setParameter('to', new \DateTime())
+                ->setParameter(key: 'from', value: new \DateTime(datetime: '-1 hour'))
+                ->setParameter(key: 'to', value: new \DateTime())
             ;
         }
 

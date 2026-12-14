@@ -22,10 +22,10 @@ class MagicLinkPayload
         object $payload
     ): self {
         return new self(
-            $payload->email,
-            $payload->username,
-            $payload->redirect,
-            new \DateTimeImmutable($payload->createdAt)
+            email: $payload->email,
+            username: $payload->username,
+            redirect: $payload->redirect,
+            createdAt: new \DateTimeImmutable(datetime: $payload->createdAt)
         );
     }
 
@@ -35,7 +35,7 @@ class MagicLinkPayload
             'email' => $this->email,
             'username' => $this->username,
             'redirect' => $this->redirect,
-            'createdAt' => $this->createdAt->format('Y-m-d H:i:s'),
+            'createdAt' => $this->createdAt->format(format: 'Y-m-d H:i:s'),
         ];
     }
 

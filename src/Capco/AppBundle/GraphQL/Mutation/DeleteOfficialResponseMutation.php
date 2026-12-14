@@ -23,24 +23,24 @@ class DeleteOfficialResponseMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $user): array
     {
-        $this->formatInput($input);
-        $id = $input->offsetGet('id');
+        $this->formatInput(input: $input);
+        $id = $input->offsetGet(offset: 'id');
 
         try {
-            $officialResponse = $this->getOfficialResponse($id, $user);
+            $officialResponse = $this->getOfficialResponse(id: $id, user: $user);
             $this->em->remove($officialResponse);
         } catch (UserError $exception) {
             return ['error' => $exception->getMessage()];
         }
 
-        return compact('id');
+        return compact(var_name: 'id');
     }
 
     private function getOfficialResponse(string $id, User $user): OfficialResponse
     {
-        $officialResponse = $this->resolver->resolve($id, $user);
+        $officialResponse = $this->resolver->resolve(uuidOrGlobalId: $id, userOrAnon: $user);
         if (null === $officialResponse) {
-            throw new UserError(DeleteOfficialResponseErrorCode::ID_NOT_FOUND);
+            throw new UserError(message: DeleteOfficialResponseErrorCode::ID_NOT_FOUND);
         }
 
         return $officialResponse;

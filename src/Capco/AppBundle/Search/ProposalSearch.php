@@ -56,7 +56,7 @@ class ProposalSearch extends Search
         private readonly ProposalRepository $proposalRepo,
         private readonly TokenStorageInterface $tokenStorage
     ) {
-        parent::__construct($index);
+        parent::__construct(index: $index);
         $this->type = 'proposal';
     }
 
@@ -69,74 +69,74 @@ class ProposalSearch extends Search
     ): ElasticsearchPaginatedResult {
         $boolQuery = new BoolQuery();
         if ($providedFilters['term']) {
-            $this->searchTermsInMultipleNestedFields($boolQuery, [$providedFilters['term']]);
+            $this->searchTermsInMultipleNestedFields(boolQuery: $boolQuery, terms: [$providedFilters['term']]);
         }
-        $boolQuery->addFilter(new Term(['project.id' => ['value' => $project->getId()]]));
-        $this->excludeMissingRequirementsProposals($boolQuery);
+        $boolQuery->addFilter(filter: new Term(term: ['project.id' => ['value' => $project->getId()]]));
+        $this->excludeMissingRequirementsProposals(boolQuery: $boolQuery);
         $this->restrictPendingModeration(query: $boolQuery);
 
-        $this->applyInaplicableFilters($boolQuery, $providedFilters);
+        $this->applyInaplicableFilters(boolQuery: $boolQuery, filters: $providedFilters);
         $stateTerms = [];
 
-        $filters = $this->getFilters($providedFilters);
+        $filters = $this->getFilters(providedFilters: $providedFilters);
         $this->excludePendingModeration(boolQuery: $boolQuery, filters: $filters);
 
         foreach ($filters as $key => $value) {
-            $term = new Term([$key => ['value' => $value]]);
+            $term = new Term(term: [$key => ['value' => $value]]);
             if (
                 isset($providedFilters['state'])
                 && ProposalsState::ALL === $providedFilters['state']
-                && \in_array($key, ['draft', 'published', 'trashed'], true)
+                && \in_array(needle: $key, haystack: ['draft', 'published', 'trashed'], strict: true)
             ) {
                 $stateTerms[] = $term;
             } else {
-                $boolQuery->addFilter($term);
+                $boolQuery->addFilter(filter: $term);
             }
         }
 
-        if (\count($stateTerms) > 0) {
+        if (\count(value: $stateTerms) > 0) {
             $stateTerms[] = $this->getPendingModerationQuery();
             $subBoolQuery = new BoolQuery();
             foreach ($stateTerms as $stateTerm) {
-                $subBoolQuery->addShould($stateTerm);
+                $subBoolQuery->addShould(args: $stateTerm);
             }
-            $boolQuery->addFilter($subBoolQuery);
+            $boolQuery->addFilter(filter: $subBoolQuery);
         }
 
-        $query = new Query($boolQuery);
-        $this->applyCursor($query, $cursor);
-        $query->setSource(['id'])->setSize($limit);
+        $query = new Query(query: $boolQuery);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSource(params: ['id'])->setSize(size: $limit);
 
         $stepid = $providedFilters['step'];
         if ($providedFilters['step']) {
-            $stepid = GlobalIdResolver::getDecodedId($providedFilters['step']);
+            $stepid = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $providedFilters['step']);
             if ($stepid && isset($stepid['id'])) {
                 $stepid = $stepid['id'];
             }
         }
-        $query->setSort([['_score' => 'DESC'], ['id' => new \stdClass()]]);
+        $query->setSort(sortArgs: [['_score' => 'DESC'], ['id' => new \stdClass()]]);
 
         if ($order) {
-            $query->setSort([
+            $query->setSort(sortArgs: [
                 !$providedFilters['term']
-                    ? $this->getProposalSort($order, $stepid ?? null)
+                    ? $this->getProposalSort(order: $order, stepId: $stepid ?? null)
                     : ['_score' => ['order' => 'desc']],
                 ['id' => new \stdClass()],
             ]);
         }
 
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
         $ids = [];
         $cursors = [];
         foreach ($resultSet as $result) {
             $ids[] = $result->getData()['id'];
-            $cursors[] = $result->getParam('sort');
+            $cursors[] = $result->getParam(name: 'sort');
         }
-        $proposals = $this->getHydratedResults($this->proposalRepo, $ids);
+        $proposals = $this->getHydratedResults(repository: $this->proposalRepo, ids: $ids);
 
-        return new ElasticsearchPaginatedResult($proposals, $cursors, $resultSet->getTotalHits());
+        return new ElasticsearchPaginatedResult(entities: $proposals, cursors: $cursors, totalCount: $resultSet->getTotalHits());
     }
 
     // This method is called in ProposalFormProposalsDataLoader and is based only on the first collectstep of the project.
@@ -149,15 +149,15 @@ class ProposalSearch extends Search
         ?array $orders = null
     ): ElasticsearchPaginatedResult {
         $boolQuery = new BoolQuery();
-        $this->excludeMissingRequirementsProposals($boolQuery);
+        $this->excludeMissingRequirementsProposals(boolQuery: $boolQuery);
         $this->restrictPendingModeration(query: $boolQuery);
 
         $reference = $providedFilters['reference'] ?? null;
         if ($term && $reference) {
             $this->searchTermsInMultipleNestedFields(
-                $boolQuery,
-                [$term, $reference],
-                [
+                boolQuery: $boolQuery,
+                terms: [$term, $reference],
+                searchFields: [
                     'proposalTitle' => 9,
                     'proposalTitle.std' => 9,
                     'reference' => 8,
@@ -166,43 +166,43 @@ class ProposalSearch extends Search
             );
         } elseif ($reference) {
             $this->searchTermsInMultipleNestedFields(
-                $boolQuery,
-                [$reference],
-                [
+                boolQuery: $boolQuery,
+                terms: [$reference],
+                searchFields: [
                     'reference' => 9,
                     'reference.std' => 9,
                 ]
             );
         } elseif ($term) {
-            $this->searchTermsInMultipleNestedFields($boolQuery, [$term]);
+            $this->searchTermsInMultipleNestedFields(boolQuery: $boolQuery, terms: [$term]);
         }
-        $this->applyInaplicableFilters($boolQuery, $providedFilters);
+        $this->applyInaplicableFilters(boolQuery: $boolQuery, filters: $providedFilters);
         $stateTerms = [];
-        $filters = $this->getFilters($providedFilters);
+        $filters = $this->getFilters(providedFilters: $providedFilters);
         $this->excludePendingModeration(boolQuery: $boolQuery, filters: $filters);
         foreach ($filters as $key => $value) {
             if ('proposalAnalysts.analyst.id' === $key) {
                 foreach ($value as $analyst) {
-                    if (!Uuid::isValid($analyst)) {
-                        $analyst = GlobalIdResolver::getDecodedId($analyst, true);
+                    if (!Uuid::isValid(uuid: $analyst)) {
+                        $analyst = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $analyst, returnId: true);
                     }
 
-                    $boolQuery->addFilter(new Term([$key => ['value' => $analyst]]));
+                    $boolQuery->addFilter(filter: new Term(term: [$key => ['value' => $analyst]]));
                 }
 
                 continue;
             }
 
-            $term = new Term([$key => ['value' => $value]]);
+            $term = new Term(term: [$key => ['value' => $value]]);
 
             if (
-                \in_array($key, ['draft', 'published', 'trashed'], true)
+                \in_array(needle: $key, haystack: ['draft', 'published', 'trashed'], strict: true)
                 && (isset($providedFilters['state'])
                     && ProposalsState::ALL === $providedFilters['state'])
             ) {
                 $stateTerms[] = $term;
             } else {
-                $boolQuery->addFilter($term);
+                $boolQuery->addFilter(filter: $term);
             }
         }
         if (
@@ -210,84 +210,84 @@ class ProposalSearch extends Search
             && $providedFilters['restrictedViewerId']
         ) {
             $terms = [
-                new Term([
+                new Term(term: [
                     'proposalAnalysts.analyst.id' => [
                         'value' => $providedFilters['restrictedViewerId'],
                     ],
                 ]),
-                new Term(['author.id' => ['value' => $providedFilters['restrictedViewerId']]]),
-                new Term(['supervisor.id' => ['value' => $providedFilters['restrictedViewerId']]]),
-                new Term([
+                new Term(term: ['author.id' => ['value' => $providedFilters['restrictedViewerId']]]),
+                new Term(term: ['supervisor.id' => ['value' => $providedFilters['restrictedViewerId']]]),
+                new Term(term: [
                     'decisionMaker.id' => ['value' => $providedFilters['restrictedViewerId']],
                 ]),
             ];
 
             $subBoolQuery = new BoolQuery();
             foreach ($terms as $term) {
-                $subBoolQuery->addShould($term);
+                $subBoolQuery->addShould(args: $term);
             }
-            $boolQuery->addMust($subBoolQuery);
+            $boolQuery->addMust(args: $subBoolQuery);
         }
-        if (\count($stateTerms) > 0) {
+        if (\count(value: $stateTerms) > 0) {
             $stateTerms[] = $this->getPendingModerationQuery();
             $subBoolQuery = new BoolQuery();
             foreach ($stateTerms as $stateTerm) {
-                $subBoolQuery->addShould($stateTerm);
+                $subBoolQuery->addShould(args: $stateTerm);
             }
-            $boolQuery->addFilter($subBoolQuery);
+            $boolQuery->addFilter(filter: $subBoolQuery);
         }
 
         $geoBoundingBox = $providedFilters['geoBoundingBox'] ?? null;
         if ($geoBoundingBox) {
-            $boundingBox = $this->getGeoBoundingBoxFilter($geoBoundingBox);
-            $boolQuery->addFilter($boundingBox);
+            $boundingBox = $this->getGeoBoundingBoxFilter(geoBoundingBox: $geoBoundingBox);
+            $boolQuery->addFilter(filter: $boundingBox);
         }
 
         $sortParams = [];
-        if (1 === \count($orders) && 'random' === $orders[0]) {
-            $query = $this->getRandomSortedQuery($boolQuery, $seed);
+        if (1 === \count(value: $orders) && 'random' === $orders[0]) {
+            $query = $this->getRandomSortedQuery(query: $boolQuery, seed: $seed);
             $sortParams[] = ['_score' => new \stdClass()];
             $sortParams[] = ['id' => new \stdClass()];
-            $query->setSort($sortParams);
+            $query->setSort(sortArgs: $sortParams);
         } else {
-            $query = new Query($boolQuery);
+            $query = new Query(query: $boolQuery);
             $stepid = $providedFilters['collectStep'] ?? $providedFilters['selectionStep'];
             if ($stepid) {
-                $stepid = GlobalIdResolver::getDecodedId($stepid);
+                $stepid = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $stepid);
                 if ($stepid && isset($stepid['id'])) {
                     $stepid = $stepid['id'];
                 }
             }
 
-            if (\count($orders) > 0) {
+            if (\count(value: $orders) > 0) {
                 foreach ($orders as $order) {
-                    $sortParams[] = $this->getProposalSort($order, $stepid);
+                    $sortParams[] = $this->getProposalSort(order: $order, stepId: $stepid);
                 }
                 $sortParams[] = ['id' => new \stdClass()];
-                $query->setSort($sortParams);
+                $query->setSort(sortArgs: $sortParams);
             }
         }
 
         $excludeViewerVotesFilter = $providedFilters['excludeViewerVotes'] ?? null;
         if ($excludeViewerVotesFilter) {
-            $this->applyExcludeViewerVotesFilter($boolQuery);
+            $this->applyExcludeViewerVotesFilter(boolQuery: $boolQuery);
         }
 
-        $this->applyCursor($query, $cursor);
-        $query->setSource(['id'])->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSource(params: ['id'])->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
         $query->setTrackTotalHits();
-        $resultSet = $this->index->search($query);
+        $resultSet = $this->index->search(query: $query);
 
         $ids = [];
         $cursors = [];
         foreach ($resultSet as $result) {
             $ids[] = $result->getData()['id'];
-            $cursors[] = $result->getParam('sort');
+            $cursors[] = $result->getParam(name: 'sort');
         }
-        $proposals = $this->getHydratedResults($this->proposalRepo, $ids);
+        $proposals = $this->getHydratedResults(repository: $this->proposalRepo, ids: $ids);
 
-        return new ElasticsearchPaginatedResult($proposals, $cursors, $resultSet->getTotalHits());
+        return new ElasticsearchPaginatedResult(entities: $proposals, cursors: $cursors, totalCount: $resultSet->getTotalHits());
     }
 
     public static function findOrderFromFieldAndDirection(string $field, string $direction): string
@@ -366,85 +366,85 @@ class ProposalSearch extends Search
         $boolQuery = new BoolQuery();
         if (isset($providedFilters['term'])) {
             $this->searchTermsInMultipleFields(
-                $boolQuery,
-                self::SEARCH_FIELDS,
-                $providedFilters['term'],
-                'phrase_prefix'
+                query: $boolQuery,
+                fields: self::SEARCH_FIELDS,
+                terms: $providedFilters['term'],
+                type: 'phrase_prefix'
             );
         }
         if (!empty($providedFilters)) {
-            $this->applyInaplicableFilters($boolQuery, $providedFilters);
-            $filters = $this->getFilters($providedFilters);
+            $this->applyInaplicableFilters(boolQuery: $boolQuery, filters: $providedFilters);
+            $filters = $this->getFilters(providedFilters: $providedFilters);
             foreach ($filters as $key => $value) {
                 if ('proposalAnalysts.analyst.id' === $key) {
-                    $term = new Terms($key, $value);
+                    $term = new Terms(field: $key, terms: $value);
                 } else {
-                    $term = new Term([$key => ['value' => $value]]);
+                    $term = new Term(term: [$key => ['value' => $value]]);
                 }
-                $boolQuery->addFilter($term);
+                $boolQuery->addFilter(filter: $term);
             }
         }
 
-        $boolQuery->addFilter(new Term(['project.id' => ['value' => $projectId]]));
+        $boolQuery->addFilter(filter: new Term(term: ['project.id' => ['value' => $projectId]]));
 
         $shouldQuery = new BoolQuery();
         if (ProposalStatementState::TODO === $state) {
-            $this->addAssignedViewerProposalsTodo($shouldQuery, $viewerId);
+            $this->addAssignedViewerProposalsTodo(boolQuery: $shouldQuery, viewerId: $viewerId);
         } elseif (ProposalStatementState::DONE === $state) {
-            $this->addAssignedViewerProposalsDone($shouldQuery, $viewerId);
+            $this->addAssignedViewerProposalsDone(boolQuery: $shouldQuery, viewerId: $viewerId);
         } else {
             $shouldQuery
-                ->addShould(new Term(['proposalAnalysts.analyst.id' => ['value' => $viewerId]]))
-                ->addShould(new Term(['supervisor.id' => ['value' => $viewerId]]))
-                ->addShould(new Term(['decisionMaker.id' => ['value' => $viewerId]]))
+                ->addShould(args: new Term(term: ['proposalAnalysts.analyst.id' => ['value' => $viewerId]]))
+                ->addShould(args: new Term(term: ['supervisor.id' => ['value' => $viewerId]]))
+                ->addShould(args: new Term(term: ['decisionMaker.id' => ['value' => $viewerId]]))
             ;
         }
 
-        $boolQuery->addFilter($shouldQuery);
-        $query = new Query($boolQuery);
+        $boolQuery->addFilter(filter: $shouldQuery);
+        $query = new Query(query: $boolQuery);
 
         if ($order) {
-            $query->setSort([$this->getProposalSort($order, null), ['id' => new \stdClass()]]);
+            $query->setSort(sortArgs: [$this->getProposalSort(order: $order, stepId: null), ['id' => new \stdClass()]]);
         }
 
-        $this->applyCursor($query, $cursor);
-        $query->setSource(['id'])->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
-        $cursors = $this->getCursors($resultSet);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSource(params: ['id'])->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $resultSet);
 
-        return $this->getData($cursors, $resultSet);
+        return $this->getData(cursors: $cursors, response: $resultSet);
     }
 
     private function addAssignedViewerProposalsTodo(BoolQuery $boolQuery, string $viewerId): void
     {
         $boolQuery
             ->addShould(
-                (new BoolQuery())
+                args: (new BoolQuery())
                     ->addShould(
-                        (new BoolQuery())
+                        args: (new BoolQuery())
                             ->addMustNot(
-                                (new Query\Nested())->setPath('analyses')->setQuery(
-                                    (new BoolQuery())->addFilter(
-                                        new Term([
+                                args: (new Query\Nested())->setPath(path: 'analyses')->setQuery(
+                                    query: (new BoolQuery())->addFilter(
+                                        filter: new Term(term: [
                                             'analyses.updatedBy.id' => ['value' => $viewerId],
                                         ])
                                     )
                                 )
                             )
                             ->addFilter(
-                                new Term(['proposalAnalysts.analyst.id' => ['value' => $viewerId]])
+                                filter: new Term(term: ['proposalAnalysts.analyst.id' => ['value' => $viewerId]])
                             )
                     )
                     ->addShould(
-                        (new Query\Nested())->setPath('analyses')->setQuery(
-                            (new BoolQuery())
+                        args: (new Query\Nested())->setPath(path: 'analyses')->setQuery(
+                            query: (new BoolQuery())
                                 ->addFilter(
-                                    new Term(['analyses.updatedBy.id' => ['value' => $viewerId]])
+                                    filter: new Term(term: ['analyses.updatedBy.id' => ['value' => $viewerId]])
                                 )
                                 ->addFilter(
-                                    new Term([
+                                    filter: new Term(term: [
                                         'analyses.state' => [
                                             'value' => ProposalStatementState::IN_PROGRESS,
                                         ],
@@ -454,19 +454,19 @@ class ProposalSearch extends Search
                     )
             )
             ->addShould(
-                (new BoolQuery())
-                    ->addFilter(new Term(['supervisor.id' => ['value' => $viewerId]]))
+                args: (new BoolQuery())
+                    ->addFilter(filter: new Term(term: ['supervisor.id' => ['value' => $viewerId]]))
                     ->addFilter(
-                        (new BoolQuery())
+                        filter: (new BoolQuery())
                             ->addShould(
-                                (new BoolQuery())
+                                args: (new BoolQuery())
                                     ->addFilter(
-                                        new Term([
+                                        filter: new Term(term: [
                                             'assessment.updatedBy.id' => ['value' => $viewerId],
                                         ])
                                     )
                                     ->addFilter(
-                                        new Term([
+                                        filter: new Term(term: [
                                             'assessment.state' => [
                                                 'value' => ProposalStatementState::IN_PROGRESS,
                                             ],
@@ -474,31 +474,31 @@ class ProposalSearch extends Search
                                     )
                             )
                             ->addShould(
-                                (new BoolQuery())->addMustNot(new Query\Exists('assessment'))
+                                args: (new BoolQuery())->addMustNot(args: new Query\Exists(field: 'assessment'))
                             )
                     )
             )
             ->addShould(
-                (new BoolQuery())
-                    ->addFilter(new Term(['decisionMaker.id' => ['value' => $viewerId]]))
+                args: (new BoolQuery())
+                    ->addFilter(filter: new Term(term: ['decisionMaker.id' => ['value' => $viewerId]]))
                     ->addFilter(
-                        (new BoolQuery())
+                        filter: (new BoolQuery())
                             ->addShould(
-                                (new BoolQuery())
+                                args: (new BoolQuery())
                                     ->addFilter(
-                                        new Term([
+                                        filter: new Term(term: [
                                             'decision.updatedBy.id' => ['value' => $viewerId],
                                         ])
                                     )
                                     ->addFilter(
-                                        new Term([
+                                        filter: new Term(term: [
                                             'decision.state' => [
                                                 'value' => ProposalStatementState::IN_PROGRESS,
                                             ],
                                         ])
                                     )
                             )
-                            ->addShould((new BoolQuery())->addMustNot(new Query\Exists('decision')))
+                            ->addShould(args: (new BoolQuery())->addMustNot(args: new Query\Exists(field: 'decision')))
                     )
             )
         ;
@@ -508,11 +508,11 @@ class ProposalSearch extends Search
     {
         $boolQuery
             ->addShould(
-                (new Query\Nested())->setPath('analyses')->setQuery(
-                    (new BoolQuery())
-                        ->addFilter(new Term(['analyses.updatedBy.id' => ['value' => $viewerId]]))
+                args: (new Query\Nested())->setPath(path: 'analyses')->setQuery(
+                    query: (new BoolQuery())
+                        ->addFilter(filter: new Term(term: ['analyses.updatedBy.id' => ['value' => $viewerId]]))
                         ->addMustNot(
-                            new Term([
+                            args: new Term(term: [
                                 'analyses.state' => [
                                     'value' => ProposalStatementState::IN_PROGRESS,
                                 ],
@@ -521,12 +521,12 @@ class ProposalSearch extends Search
                 )
             )
             ->addShould(
-                (new BoolQuery())
-                    ->addFilter(new Term(['supervisor.id' => ['value' => $viewerId]]))
-                    ->addFilter(new Query\Exists('assessment'))
+                args: (new BoolQuery())
+                    ->addFilter(filter: new Term(term: ['supervisor.id' => ['value' => $viewerId]]))
+                    ->addFilter(filter: new Query\Exists(field: 'assessment'))
                     ->addFilter(
-                        (new BoolQuery())->addMustNot(
-                            new Term([
+                        filter: (new BoolQuery())->addMustNot(
+                            args: new Term(term: [
                                 'assessment.state' => [
                                     'value' => ProposalStatementState::IN_PROGRESS,
                                 ],
@@ -536,11 +536,11 @@ class ProposalSearch extends Search
             )
 
             ->addShould(
-                (new BoolQuery())
-                    ->addFilter(new Term(['decisionMaker.id' => ['value' => $viewerId]]))
-                    ->addFilter(new Query\Exists('decision'))
+                args: (new BoolQuery())
+                    ->addFilter(filter: new Term(term: ['decisionMaker.id' => ['value' => $viewerId]]))
+                    ->addFilter(filter: new Query\Exists(field: 'decision'))
                     ->addFilter(
-                        new Term(['decision.state' => ['value' => ProposalStatementState::DONE]])
+                        filter: new Term(term: ['decision.state' => ['value' => ProposalStatementState::DONE]])
                     )
             )
         ;
@@ -549,9 +549,9 @@ class ProposalSearch extends Search
     private function getData(array $cursors, ResultSet $response): ElasticsearchPaginatedResult
     {
         return new ElasticsearchPaginatedResult(
-            $this->getHydratedResultsFromResultSet($this->proposalRepo, $response),
-            $cursors,
-            $response->getTotalHits()
+            entities: $this->getHydratedResultsFromResultSet(repository: $this->proposalRepo, resultSet: $response),
+            cursors: $cursors,
+            totalCount: $response->getTotalHits()
         );
     }
 
@@ -693,7 +693,7 @@ class ProposalSearch extends Search
                 ];
 
             default:
-                throw new \RuntimeException('Unknown order: ' . $order);
+                throw new \RuntimeException(message: 'Unknown order: ' . $order);
         }
 
         return [$sortField => ['order' => $sortOrder]];
@@ -714,7 +714,7 @@ class ProposalSearch extends Search
         }
 
         if (isset($providedFilters['step'])) {
-            $globalId = GlobalId::fromGlobalId($providedFilters['step']);
+            $globalId = GlobalId::fromGlobalId(globalId: $providedFilters['step']);
             // A step wan either be a CollectStep or a SelectionStep.
             if ('CollectStep' === $globalId['type']) {
                 $filters['step.id'] = $globalId['id'];
@@ -748,7 +748,7 @@ class ProposalSearch extends Search
             isset($providedFilters['district'])
             && Search::NONE_VALUE !== $providedFilters['district']
         ) {
-            $filters['district.id'] = GlobalIdResolver::getDecodedId($providedFilters['district'])[
+            $filters['district.id'] = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $providedFilters['district'])[
                 'id'
             ];
         }
@@ -758,7 +758,7 @@ class ProposalSearch extends Search
         }
 
         if (isset($providedFilters['types'])) {
-            $filters['author.userType.id'] = GlobalIdResolver::getDecodedId($providedFilters['types'])['id'];
+            $filters['author.userType.id'] = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $providedFilters['types'])['id'];
         }
         if (
             isset($providedFilters['category'])
@@ -863,13 +863,13 @@ class ProposalSearch extends Search
                 isset($filters[$inapplicableFilter])
                 && Search::NONE_VALUE === $filters[$inapplicableFilter]
             ) {
-                $existsFilters[] = new Query\Exists($inapplicableFilter);
+                $existsFilters[] = new Query\Exists(field: $inapplicableFilter);
                 unset($filters[$inapplicableFilter]);
             }
         }
         if (!empty($existsFilters)) {
             foreach ($existsFilters as $existsFilter) {
-                $boolQuery->addMustNot($existsFilter);
+                $boolQuery->addMustNot(args: $existsFilter);
             }
         }
     }
@@ -920,7 +920,7 @@ class ProposalSearch extends Search
     private function excludeMissingRequirementsProposals(BoolQuery $boolQuery): void
     {
         $boolQuery->addMustNot(
-            new Term([
+            args: new Term(term: [
                 'completionStatus' => [
                     'value' => ContributionCompletionStatus::MISSING_REQUIREMENTS,
                 ],
@@ -930,32 +930,32 @@ class ProposalSearch extends Search
 
     private function searchTermsInMultipleNestedFields(BoolQuery $boolQuery, array $terms, array $searchFields = self::SEARCH_FIELDS): void
     {
-        $nestedBoostedFields = $this->formatFieldsBoosts(self::NESTED_SEARCH_FIELDS);
-        $boostedFields = $this->formatFieldsBoosts($searchFields);
+        $nestedBoostedFields = $this->formatFieldsBoosts(fields: self::NESTED_SEARCH_FIELDS);
+        $boostedFields = $this->formatFieldsBoosts(fields: $searchFields);
 
         $boolSubQuery = new BoolQuery();
         foreach ($terms as $term) {
             $boolSubQuery->addShould(
-                (new Query\MultiMatch())
-                    ->setFields($boostedFields)
-                    ->setQuery($term)
-                    ->setType('phrase_prefix')
+                args: (new Query\MultiMatch())
+                    ->setFields(fields: $boostedFields)
+                    ->setQuery(query: $term)
+                    ->setType(type: 'phrase_prefix')
             );
 
             $boolSubQuery->addShould(
-                (new Query\Nested())->setPath('responses')->setQuery(
-                    (new BoolQuery())->addMust(
-                        (new Query\MultiMatch())
-                            ->setFields($nestedBoostedFields)
-                            ->setQuery($term)
-                            ->setType('phrase_prefix')
+                args: (new Query\Nested())->setPath(path: 'responses')->setQuery(
+                    query: (new BoolQuery())->addMust(
+                        args: (new Query\MultiMatch())
+                            ->setFields(fields: $nestedBoostedFields)
+                            ->setQuery(query: $term)
+                            ->setType(type: 'phrase_prefix')
                     )
                 )
             );
         }
 
         $boolQuery->addMust(
-            $boolSubQuery
+            args: $boolSubQuery
         );
     }
 
@@ -965,7 +965,7 @@ class ProposalSearch extends Search
         if (!$user instanceof User) {
             return;
         }
-        $boolQuery->addMustNot(new Term(['selection_votes.user.id' => $user->getId()]));
+        $boolQuery->addMustNot(args: new Term(term: ['selection_votes.user.id' => $user->getId()]));
     }
 
     private function getGeoBoundingBoxFilter(array $geoBoundingBox): GeoBoundingBox
@@ -973,7 +973,7 @@ class ProposalSearch extends Search
         $topLeft = $geoBoundingBox['topLeft'];
         $bottomRight = $geoBoundingBox['bottomRight'];
 
-        return new GeoBoundingBox('location', [
+        return new GeoBoundingBox(key: 'location', coordinates: [
             ['lat' => $topLeft['lat'], 'lon' => $topLeft['lng']],
             ['lat' => $bottomRight['lat'], 'lon' => $bottomRight['lng']],
         ]);

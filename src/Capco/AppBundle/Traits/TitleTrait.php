@@ -22,7 +22,7 @@ trait TitleTrait
 
     public function getTitle(): ?string
     {
-        return Text::htmlToString($this->title ?? '');
+        return Text::htmlToString(str: $this->title ?? '');
     }
 
     public function setTitle(?string $title = null): self

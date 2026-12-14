@@ -16,15 +16,15 @@ abstract class AbstractLocaleMigration extends AbstractMigration implements Cont
 
     public function setContainer(?ContainerInterface $container = null)
     {
-        $this->entityManager = $container->get('doctrine')->getManager();
+        $this->entityManager = $container->get(id: 'doctrine')->getManager();
         $this->uuidGenerator = new UuidGenerator();
     }
 
     public function up(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
         $this->addLocales();
     }
@@ -32,8 +32,8 @@ abstract class AbstractLocaleMigration extends AbstractMigration implements Cont
     public function down(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
         $this->removeLocales();
     }
@@ -46,14 +46,14 @@ abstract class AbstractLocaleMigration extends AbstractMigration implements Cont
     protected function addLocales(): void
     {
         foreach ($this->getLocales() as $locale) {
-            $this->addSql($this->generateLocaleInsertSql($locale));
+            $this->addSql(sql: $this->generateLocaleInsertSql(locale: $locale));
         }
     }
 
     protected function removeLocales(): void
     {
         foreach ($this->getLocales() as $locale) {
-            $this->addSql(self::generateLocaleDeleteSql($locale));
+            $this->addSql(sql: self::generateLocaleDeleteSql(locale: $locale));
         }
     }
 

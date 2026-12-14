@@ -24,40 +24,40 @@ class VoiceMessageController extends AbstractController
      */
     public function fileAction(string $vocalId, Request $request, Manager $toggleManager, MediaRepository $mediaRepository, MediaProvider $mediaProvider, VocalContributionRepository $vocalContributionRepository, VocalContributionFilenameResolver $filenameResolver): BinaryFileResponse
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-        if (!$toggleManager->isActive(Manager::vocal_contribution)) {
+        $this->denyAccessUnlessGranted(attribute: 'ROLE_ADMIN');
+        if (!$toggleManager->isActive(name: Manager::vocal_contribution)) {
             throw new AccessDeniedException();
         }
-        $decodedId = GlobalId::fromGlobalId($vocalId);
+        $decodedId = GlobalId::fromGlobalId(globalId: $vocalId);
         $vocalContribution = null;
         $media = null;
 
         if ('VocalContribution' === ($decodedId['type'] ?? null)) {
-            $vocalContribution = $vocalContributionRepository->find($decodedId['id']);
+            $vocalContribution = $vocalContributionRepository->find(id: $decodedId['id']);
             $media = $vocalContribution?->getMedia();
         } else {
             $mediaId = 'Media' === ($decodedId['type'] ?? null) ? $decodedId['id'] : $vocalId;
-            $media = $mediaRepository->findOneBy(['id' => $mediaId, 'context' => Media::VOCAL_CONTRIBUTION_CONTEXT]);
+            $media = $mediaRepository->findOneBy(criteria: ['id' => $mediaId, 'context' => Media::VOCAL_CONTRIBUTION_CONTEXT]);
         }
 
-        if (!$media || !is_file($path = $mediaProvider->getPrivateVoiceMessagePath($media))) {
+        if (!$media || !is_file(filename: $path = $mediaProvider->getPrivateVoiceMessagePath(media: $media))) {
             throw $this->createNotFoundException();
         }
 
-        $vocalContribution ??= $vocalContributionRepository->findOneBy(['media' => $media]);
+        $vocalContribution ??= $vocalContributionRepository->findOneBy(criteria: ['media' => $media]);
         if (!$vocalContribution) {
             throw $this->createNotFoundException();
         }
 
-        $filename = $filenameResolver->resolve($vocalContribution);
+        $filename = $filenameResolver->resolve(vocalContribution: $vocalContribution);
         $response = $this->file(
-            $path,
-            $filename,
-            $request->query->getBoolean('download') ? ResponseHeaderBag::DISPOSITION_ATTACHMENT : ResponseHeaderBag::DISPOSITION_INLINE
+            file: $path,
+            fileName: $filename,
+            disposition: $request->query->getBoolean(key: 'download') ? ResponseHeaderBag::DISPOSITION_ATTACHMENT : ResponseHeaderBag::DISPOSITION_INLINE
         );
-        $response->headers->set('Content-Type', $media->getContentType() ?? 'application/octet-stream');
-        $response->headers->set('Cache-Control', 'private, no-store');
-        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set(key: 'Content-Type', values: $media->getContentType() ?? 'application/octet-stream');
+        $response->headers->set(key: 'Cache-Control', values: 'private, no-store');
+        $response->headers->set(key: 'X-Content-Type-Options', values: 'nosniff');
 
         return $response;
     }
@@ -67,11 +67,11 @@ class VoiceMessageController extends AbstractController
      */
     public function indexAction(Manager $toggleManager): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-        if (!$toggleManager->isActive(Manager::vocal_contribution)) {
+        $this->denyAccessUnlessGranted(attribute: 'ROLE_ADMIN');
+        if (!$toggleManager->isActive(name: Manager::vocal_contribution)) {
             throw new AccessDeniedException();
         }
 
-        return $this->redirect('/admin-next/voice-messages');
+        return $this->redirect(url: '/admin-next/voice-messages');
     }
 }

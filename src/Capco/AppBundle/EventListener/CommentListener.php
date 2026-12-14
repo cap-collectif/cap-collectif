@@ -29,9 +29,9 @@ class CommentListener
             return;
         }
 
-        $this->handlePublishedComment($entity);
-        $this->handleConfirmedToken($entity);
-        $this->handleModerationStatusChanges($entity);
+        $this->handlePublishedComment(comment: $entity);
+        $this->handleConfirmedToken(comment: $entity);
+        $this->handleModerationStatusChanges(comment: $entity);
     }
 
     public function postPersist(LifecycleEventArgs $args): void
@@ -42,35 +42,35 @@ class CommentListener
             return;
         }
 
-        $this->handleUnpublishedComment($entity);
-        $this->handlePendingModerationNotification($entity);
+        $this->handleUnpublishedComment(comment: $entity);
+        $this->handlePendingModerationNotification(comment: $entity);
     }
 
     private function handleUnpublishedComment(Comment $comment): void
     {
-        $moderationEnabled = $this->manager->isActive(Manager::moderation_comment);
+        $moderationEnabled = $this->manager->isActive(name: Manager::moderation_comment);
         if ($comment->isPublished() || !$moderationEnabled) {
             return;
         }
         $viewer = $this->tokenStorage->getToken()->getUser();
         if ($viewer instanceof User) {
-            $this->sendAccountConfirmationParticipationEmail($viewer);
+            $this->sendAccountConfirmationParticipationEmail(viewer: $viewer);
         }
     }
 
     private function handlePendingModerationNotification(Comment $comment): void
     {
-        $moderationEnabled = $this->manager->isActive(Manager::moderation_comment);
+        $moderationEnabled = $this->manager->isActive(name: Manager::moderation_comment);
         if (!$comment->isPending() || !$moderationEnabled || !$comment->isPublished()) {
             return;
         }
-        $this->sendModerationPendingNotificationEmail($comment);
+        $this->sendModerationPendingNotificationEmail(comment: $comment);
     }
 
     private function handleModerationStatusChanges(Comment $comment): void
     {
         $uow = $this->em->getUnitOfWork();
-        $changeSet = $uow->getEntityChangeSet($comment);
+        $changeSet = $uow->getEntityChangeSet(entity: $comment);
         if (!isset($changeSet['moderationStatus'])) {
             return;
         }
@@ -84,22 +84,22 @@ class CommentListener
             = ModerationStatus::REJECTED !== $oldValue && ModerationStatus::REJECTED === $newValue;
 
         if ($isApproved) {
-            $this->sendApprovedByModerationEmail($comment);
-            $this->publishComment($comment);
+            $this->sendApprovedByModerationEmail(comment: $comment);
+            $this->publishComment(comment: $comment);
         }
 
         if ($isRejected) {
-            $this->sendRejectedByModeratorEmail($comment);
-            $this->setTrashedComment($comment);
+            $this->sendRejectedByModeratorEmail(comment: $comment);
+            $this->setTrashedComment(comment: $comment);
         }
     }
 
     private function sendApprovedByModerationEmail(Comment $comment): void
     {
         $this->publisher->publish(
-            'comment.moderation_approved',
-            new Message(
-                json_encode([
+            messageType: 'comment.moderation_approved',
+            message: new Message(
+                body: json_encode(value: [
                     'commentId' => $comment->getId(),
                 ])
             )
@@ -109,9 +109,9 @@ class CommentListener
     private function sendRejectedByModeratorEmail(Comment $comment): void
     {
         $this->publisher->publish(
-            'comment.moderation_rejected',
-            new Message(
-                json_encode([
+            messageType: 'comment.moderation_rejected',
+            message: new Message(
+                body: json_encode(value: [
                     'commentId' => $comment->getId(),
                 ])
             )
@@ -121,9 +121,9 @@ class CommentListener
     private function sendModerationPendingNotificationEmail(Comment $comment): void
     {
         $this->publisher->publish(
-            'comment.moderation_notif_admin',
-            new Message(
-                json_encode([
+            messageType: 'comment.moderation_notif_admin',
+            message: new Message(
+                body: json_encode(value: [
                     'commentId' => $comment->getId(),
                 ])
             )
@@ -133,9 +133,9 @@ class CommentListener
     private function sendAccountConfirmationParticipationEmail(User $viewer): void
     {
         $this->publisher->publish(
-            'user.confirmation_email_participation',
-            new Message(
-                json_encode([
+            messageType: 'user.confirmation_email_participation',
+            message: new Message(
+                body: json_encode(value: [
                     'userId' => $viewer->getId(),
                 ])
             )
@@ -157,7 +157,7 @@ class CommentListener
     private function handlePublishedComment(Comment $comment)
     {
         $uow = $this->em->getUnitOfWork();
-        $changeSet = $uow->getEntityChangeSet($comment);
+        $changeSet = $uow->getEntityChangeSet(entity: $comment);
 
         if (!isset($changeSet['published'])) {
             return;
@@ -168,16 +168,16 @@ class CommentListener
             return;
         }
 
-        $moderationEnabled = $this->manager->isActive(Manager::moderation_comment);
+        $moderationEnabled = $this->manager->isActive(name: Manager::moderation_comment);
         if ($moderationEnabled && $comment->isPending()) {
-            $this->sendModerationPendingNotificationEmail($comment);
+            $this->sendModerationPendingNotificationEmail(comment: $comment);
         }
     }
 
     private function handleConfirmedToken(Comment $comment)
     {
         $uow = $this->em->getUnitOfWork();
-        $changeSet = $uow->getEntityChangeSet($comment);
+        $changeSet = $uow->getEntityChangeSet(entity: $comment);
 
         if (!isset($changeSet['confirmationToken'])) {
             return;
@@ -188,9 +188,9 @@ class CommentListener
             return;
         }
 
-        $moderationEnabled = $this->manager->isActive(Manager::moderation_comment);
+        $moderationEnabled = $this->manager->isActive(name: Manager::moderation_comment);
         if ($moderationEnabled && ModerationStatus::PENDING === $comment->getModerationStatus()) {
-            $this->sendModerationPendingNotificationEmail($comment);
+            $this->sendModerationPendingNotificationEmail(comment: $comment);
         }
     }
 }

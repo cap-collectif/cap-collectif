@@ -23,9 +23,9 @@ class DeletePostMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $id = $input->offsetGet('id');
-        $post = $this->globalIdResolver->resolve($id, $viewer);
+        $this->formatInput(input: $input);
+        $id = $input->offsetGet(offset: 'id');
+        $post = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
 
         $this->em->remove($post);
         $this->em->flush();
@@ -35,7 +35,7 @@ class DeletePostMutation implements MutationInterface
 
     public function isGranted(string $postId, User $viewer): bool
     {
-        $post = $this->globalIdResolver->resolve($postId, $viewer);
+        $post = $this->globalIdResolver->resolve(uuidOrGlobalId: $postId, userOrAnon: $viewer);
 
         if ($post) {
             return $this->authorizationChecker->isGranted(PostVoter::DELETE, $post);

@@ -33,24 +33,24 @@ class CollectStepNormalizer implements NormalizerInterface, SerializerAwareInter
     public function normalize($object, $format = null, array $context = [])
     {
         $groups
-            = isset($context['groups']) && \is_array($context['groups']) ? $context['groups'] : [];
+            = isset($context['groups']) && \is_array(value: $context['groups']) ? $context['groups'] : [];
 
-        $data = $this->normalizer->normalize($object, $format, $context);
-        if (\in_array('Elasticsearch', $groups)) {
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
+        if (\in_array(needle: 'Elasticsearch', haystack: $groups)) {
             return $data;
         }
 
-        $proposalsCount = $this->collectStepProposalCountResolver->__invoke($object);
+        $proposalsCount = $this->collectStepProposalCountResolver->__invoke(step: $object);
 
         $contributorsCount = 0;
         $contributorPromise = $this->collectStepContributorCountResolver
-            ->__invoke($object)
-            ->then(function ($value) use (&$contributorsCount) {
+            ->__invoke(collectStep: $object)
+            ->then(onFulfilled: function ($value) use (&$contributorsCount) {
                 $contributorsCount += $value;
             })
         ;
 
-        $this->adapter->await($contributorPromise);
+        $this->adapter->await(promise: $contributorPromise);
 
         $counters = [
             'proposals' => $proposalsCount,

@@ -16,14 +16,14 @@ class OpinionCreateProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         $id = $json['opinionId'];
-        $opinion = $this->repository->find($id);
+        $opinion = $this->repository->find(id: $id);
         if (!$opinion) {
-            throw new \RuntimeException('Unable to find opinion with id : ' . $id);
+            throw new \RuntimeException(message: 'Unable to find opinion with id : ' . $id);
         }
 
-        $this->notifier->onCreation($opinion);
+        $this->notifier->onCreation(opinion: $opinion);
 
         return true;
     }

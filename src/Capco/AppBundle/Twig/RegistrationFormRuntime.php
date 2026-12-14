@@ -45,7 +45,7 @@ class RegistrationFormRuntime implements RuntimeExtensionInterface
                 'bottomText' => $form ? $form->getBottomText() : '',
                 'topTextDisplayed' => $form ? $form->isTopTextDisplayed() : '',
                 'topText' => $form ? $form->getTopText() : '',
-                'domains' => json_decode((string) $serializedDomains, true),
+                'domains' => json_decode(json: (string) $serializedDomains, associative: true),
             ];
 
             $cachedItem->set($data)->expiresAfter(RedisCache::ONE_MINUTE);

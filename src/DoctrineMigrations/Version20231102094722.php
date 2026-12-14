@@ -19,11 +19,11 @@ final class Version20231102094722 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE participant ADD created_at DATETIME NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE participant ADD created_at DATETIME NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE participant DROP created_at');
+        $this->addSql(sql: 'ALTER TABLE participant DROP created_at');
     }
 }

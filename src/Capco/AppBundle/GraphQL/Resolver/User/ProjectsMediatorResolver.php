@@ -18,10 +18,10 @@ class ProjectsMediatorResolver implements QueryInterface
 
     public function __invoke(User $user, Argument $args): ConnectionInterface
     {
-        $projects = $this->projectRepository->findMediatorProjectsByUser($user);
+        $projects = $this->projectRepository->findMediatorProjectsByUser(user: $user);
 
-        $connection = $this->connectionBuilder->connectionFromArray($projects, $args);
-        $connection->setTotalCount(\count($projects));
+        $connection = $this->connectionBuilder->connectionFromArray(array: $projects, args: $args);
+        $connection->setTotalCount(totalCount: \count(value: $projects));
 
         return $connection;
     }

@@ -13,6 +13,6 @@ class GlobalConfigurationTimeZoneDetector implements TimezoneDetectorInterface
 
     public function getTimezone(): string
     {
-        return explode(' ', (string) $this->resolver->getValue('global.timezone'))[0];
+        return explode(separator: ' ', string: (string) $this->resolver->getValue(key: 'global.timezone'))[0];
     }
 }

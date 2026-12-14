@@ -228,30 +228,30 @@ class Version20180122115338 extends AbstractMigration
     {
         $defaultValues = [
             'is_enabled' => 1,
-            'created_at' => (new \DateTime())->format('Y-m-d H:i:s'),
-            'updated_at' => (new \DateTime())->format('Y-m-d H:i:s'),
+            'created_at' => (new \DateTime())->format(format: 'Y-m-d H:i:s'),
+            'updated_at' => (new \DateTime())->format(format: 'Y-m-d H:i:s'),
         ];
         foreach ($this->siteImages as $siteImage) {
-            $this->connection->insert('site_image', array_merge($siteImage, $defaultValues));
+            $this->connection->insert(table: 'site_image', data: array_merge($siteImage, $defaultValues));
             $id = $this->connection->lastInsertId();
-            $this->write('-> Added ' . $siteImage['keyname'] . ' thumbnails to site_image');
+            $this->write(message: '-> Added ' . $siteImage['keyname'] . ' thumbnails to site_image');
         }
         foreach ($this->siteParameters as $siteParameter) {
             $this->connection->insert(
-                'site_parameter',
-                array_merge($siteParameter, $defaultValues)
+                table: 'site_parameter',
+                data: array_merge($siteParameter, $defaultValues)
             );
             $id = $this->connection->lastInsertId();
-            $this->write('-> Added ' . $siteParameter['keyname'] . ' settings to site_parameter');
+            $this->write(message: '-> Added ' . $siteParameter['keyname'] . ' settings to site_parameter');
         }
         foreach ($this->siteCustomCodes as $siteCustomCode) {
             $this->connection->insert(
-                'site_parameter',
-                array_merge($siteCustomCode, $defaultValues)
+                table: 'site_parameter',
+                data: array_merge($siteCustomCode, $defaultValues)
             );
             $id = $this->connection->lastInsertId();
             $this->write(
-                '-> Added ' . $siteCustomCode['keyname'] . ' custom code to site_parameter'
+                message: '-> Added ' . $siteCustomCode['keyname'] . ' custom code to site_parameter'
             );
         }
     }
@@ -261,32 +261,32 @@ class Version20180122115338 extends AbstractMigration
         foreach ($this->siteImages as $siteImage) {
             foreach ($siteImage as $property => $value) {
                 if ('keyname' === $property) {
-                    $this->connection->delete('site_image', ['keyname' => $value]);
+                    $this->connection->delete(table: 'site_image', criteria: ['keyname' => $value]);
 
                     break;
                 }
             }
-            $this->write('-> Removed ' . $siteImage['keyname'] . ' from site_image ');
+            $this->write(message: '-> Removed ' . $siteImage['keyname'] . ' from site_image ');
         }
         foreach ($this->siteParameters as $siteParameter) {
             foreach ($siteParameter as $property => $value) {
                 if ('keyname' === $property) {
-                    $this->connection->delete('site_parameter', ['keyname' => $value]);
+                    $this->connection->delete(table: 'site_parameter', criteria: ['keyname' => $value]);
 
                     break;
                 }
             }
-            $this->write('-> Removed ' . $siteParameter['keyname'] . ' from site_parameter ');
+            $this->write(message: '-> Removed ' . $siteParameter['keyname'] . ' from site_parameter ');
         }
         foreach ($this->siteCustomCodes as $siteCustomCode) {
             foreach ($siteCustomCode as $property => $value) {
                 if ('keyname' === $property) {
-                    $this->connection->delete('site_parameter', ['keyname' => $value]);
+                    $this->connection->delete(table: 'site_parameter', criteria: ['keyname' => $value]);
 
                     break;
                 }
             }
-            $this->write('-> Removed ' . $siteCustomCode['keyname'] . ' from site_parameter ');
+            $this->write(message: '-> Removed ' . $siteCustomCode['keyname'] . ' from site_parameter ');
         }
     }
 

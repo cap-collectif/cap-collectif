@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Capco\QA\PhpStyle;
 
 use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\PersistentCollection;
 use Doctrine\Persistence\ObjectManager;
+use GuzzleHttp\Psr7\Response;
 use PhpParser\Node;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\FuncCall;
@@ -20,10 +24,31 @@ use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
+use Psr\Container\ContainerInterface;
+use Psr\Http\Message\MessageInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\ContainerBag;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\RoutableMessageBus;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Core\Security;
+use Symfony\Component\Validator\Context\ExecutionContext;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /** @implements Rule<CallLike> */
 final class RequireNamedArgumentsRule implements Rule
 {
+    // These implementations can use different parameter names from their interfaces.
+    private const INTERFACE_IMPLEMENTATIONS = [
+        AuthorizationCheckerInterface::class => Security::class,
+        Collection::class => PersistentCollection::class,
+        ContainerInterface::class => ContainerBag::class,
+        EntityManagerInterface::class => EntityManager::class,
+        ExecutionContextInterface::class => ExecutionContext::class,
+        MessageBusInterface::class => RoutableMessageBus::class,
+        MessageInterface::class => Response::class,
+        ObjectManager::class => EntityManager::class,
+    ];
+
     public function __construct(private readonly ReflectionProvider $reflectionProvider) {}
 
     public function getNodeType(): string
@@ -138,7 +163,31 @@ final class RequireNamedArgumentsRule implements Rule
             return [];
         }
 
-        return null !== $method && $method->acceptsNamedArguments() ? ($method->getNamedArgumentsVariants() ?? $method->getVariants()) : [];
+        if (null === $method || !$method->acceptsNamedArguments() || !$method->getDeclaringClass()->hasNativeMethod(methodName: $method->getName())) {
+            return [];
+        }
+
+        $variants = $method->getNamedArgumentsVariants() ?? $method->getVariants();
+        $declaringClass = $method->getDeclaringClass()->getName();
+
+        // PHPStan 1.x can report the Intl dateType parameter as datetype, which PHP rejects at runtime.
+        if ($call instanceof New_
+            && \in_array(needle: \IntlDateFormatter::class, haystack: $scope->getType(node: $call)->getObjectClassNames(), strict: true)
+            && 'datetype' === $this->getParameterName(variants: $variants, position: 1)) {
+            return [];
+        }
+
+        $implementationClass = self::INTERFACE_IMPLEMENTATIONS[$declaringClass] ?? null;
+        if (null !== $implementationClass) {
+            $implementation = $this->reflectionProvider->getClass(className: $implementationClass);
+            if ($implementation->hasNativeMethod(methodName: $method->getName())) {
+                $implementationMethod = $implementation->getNativeMethod(methodName: $method->getName());
+
+                return [...$variants, ...($implementationMethod->getNamedArgumentsVariants() ?? $implementationMethod->getVariants())];
+            }
+        }
+
+        return $variants;
     }
 
     /** @param ParametersAcceptor[] $variants */
@@ -149,7 +198,7 @@ final class RequireNamedArgumentsRule implements Rule
         foreach ($variants as $variant) {
             $parameter = $variant->getParameters()[$position] ?? null;
 
-            if (null === $parameter || $parameter->isVariadic()) {
+            if (null === $parameter || $parameter->isVariadic() || '' === $parameter->getName()) {
                 return null;
             }
 

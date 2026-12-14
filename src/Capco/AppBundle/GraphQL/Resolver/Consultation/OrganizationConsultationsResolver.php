@@ -17,16 +17,16 @@ class OrganizationConsultationsResolver implements QueryInterface
 
     public function __invoke(Owner $owner, Argument $args): ConnectionInterface
     {
-        $query = $args->offsetGet('query');
+        $query = $args->offsetGet(offset: 'query');
 
         $options = [
             'query' => $query,
         ];
 
         $paginator = new Paginator(
-            fn (int $offset, int $limit) => $this->consultationRepository->getByOwner($owner, $offset, $limit, $options)
+            fetcher: fn (int $offset, int $limit) => $this->consultationRepository->getByOwner(owner: $owner, offset: $offset, limit: $limit, options: $options)
         );
 
-        return $paginator->auto($args, $this->consultationRepository->countByOwner($owner, $options));
+        return $paginator->auto(args: $args, total: $this->consultationRepository->countByOwner(owner: $owner, options: $options));
     }
 }

@@ -17,14 +17,14 @@ final class Version20250207155645 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->addSql(
-            'ALTER TABLE fos_user MODIFY france_connect_id_token VARCHAR(700) CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`'
+            sql: 'ALTER TABLE fos_user MODIFY france_connect_id_token VARCHAR(700) CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`'
         );
     }
 
     public function down(Schema $schema): void
     {
         $this->addSql(
-            'ALTER TABLE fos_user MODIFY france_connect_id_token VARCHAR(510) CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`'
+            sql: 'ALTER TABLE fos_user MODIFY france_connect_id_token VARCHAR(510) CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`'
         );
     }
 }

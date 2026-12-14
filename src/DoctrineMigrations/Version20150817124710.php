@@ -12,10 +12,10 @@ class Version20150817124710 extends AbstractMigration
 {
     public function up(Schema $schema): void
     {
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
 
         $updated = ['keyname' => 'admin.mail.notifications.receive_address', 'position' => 1];
-        $this->connection->update('site_parameter', $updated, [
+        $this->connection->update(table: 'site_parameter', data: $updated, criteria: [
             'keyname' => 'admin.mail.notifications',
             'created_at' => $date,
             'updated_at' => $date,
@@ -45,7 +45,7 @@ class Version20150817124710 extends AbstractMigration
             ],
         ];
         foreach ($parameters as $values) {
-            $this->connection->insert('site_parameter', $values);
+            $this->connection->insert(table: 'site_parameter', data: $values);
         }
     }
 
@@ -56,11 +56,11 @@ class Version20150817124710 extends AbstractMigration
             ['keyname' => 'admin.mail.notifications.send_name'],
         ];
         foreach ($parameters as $values) {
-            $this->connection->delete('site_parameter', $values);
+            $this->connection->delete(table: 'site_parameter', criteria: $values);
         }
 
         $updated = ['keyname' => 'admin.mail.notifications', 'position' => 1];
-        $this->connection->update('site_parameter', $updated, [
+        $this->connection->update(table: 'site_parameter', data: $updated, criteria: [
             'keyname' => 'admin.mail.notifications.receive_address',
         ]);
     }

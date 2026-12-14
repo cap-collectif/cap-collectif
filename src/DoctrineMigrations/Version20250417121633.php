@@ -19,7 +19,7 @@ final class Version20250417121633 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql("UPDATE proposal_form SET object_type = 'proposal' WHERE object_type = 'establishment'");
+        $this->addSql(sql: "UPDATE proposal_form SET object_type = 'proposal' WHERE object_type = 'establishment'");
     }
 
     public function down(Schema $schema): void

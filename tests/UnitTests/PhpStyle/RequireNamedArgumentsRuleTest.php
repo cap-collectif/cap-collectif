@@ -30,6 +30,7 @@ final class RequireNamedArgumentsRuleTest extends RuleTestCase
             [$message, 26, 'Name these arguments: $string.'],
             [$message, 28, 'Name these arguments: $value.'],
             [$message, 60, 'Name these arguments: $className, $id.'],
+            [$message, 80, 'Name these arguments: $className, $id.'],
         ]);
     }
 

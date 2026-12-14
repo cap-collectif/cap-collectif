@@ -20,17 +20,17 @@ class PostUrlResolver implements QueryInterface
     public function __invoke(Post $post): string
     {
         $locale = $this->localeResolver->resolve();
-        $slug = $post->getSlug($locale, true);
+        $slug = $post->getSlug(locale: $locale, fallbackToDefault: true);
         if (!$slug) {
-            $this->logger->warning('Empty slug for post ' . $post->getId());
+            $this->logger->warning(message: 'Empty slug for post ' . $post->getId());
 
             return '';
         }
 
         return $this->router->generate(
-            'app_blog_show',
-            ['slug' => $slug, '_locale' => $locale],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            name: 'app_blog_show',
+            parameters: ['slug' => $slug, '_locale' => $locale],
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

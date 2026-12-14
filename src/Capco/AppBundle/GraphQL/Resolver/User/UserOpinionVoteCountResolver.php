@@ -14,6 +14,6 @@ class UserOpinionVoteCountResolver implements QueryInterface
 
     public function __invoke($viewer, User $user): int
     {
-        return $this->opinionVoteRepository->countVotesByAuthor($user);
+        return $this->opinionVoteRepository->countVotesByAuthor(author: $user);
     }
 }

@@ -19,12 +19,12 @@ class SettableOwnerResolver
     public function __invoke(?string $ownerId, User $viewer): Owner
     {
         if ($ownerId) {
-            $owner = $this->resolver->resolve($ownerId, $viewer);
-            if ($owner instanceof Owner && CanSetOwner::check($owner, $viewer)) {
+            $owner = $this->resolver->resolve(uuidOrGlobalId: $ownerId, userOrAnon: $viewer);
+            if ($owner instanceof Owner && CanSetOwner::check(owner: $owner, viewer: $viewer)) {
                 return $owner;
             }
 
-            throw new UserError(self::OWNER_NOT_FOUND);
+            throw new UserError(message: self::OWNER_NOT_FOUND);
         }
 
         return $viewer;

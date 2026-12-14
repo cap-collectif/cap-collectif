@@ -22,32 +22,32 @@ class AppLogResolver implements QueryInterface
         try {
             $totalCount = 0;
 
-            $paginator = new Paginator(function ($first, int $limit) use (
+            $paginator = new Paginator(fetcher: function ($first, int $limit) use (
                 $args,
                 &$totalCount
             ) {
-                $term = $args->offsetGet('term');
-                $actionType = $args->offsetGet('actionType');
-                $userRole = $args->offsetGet('userRole');
-                $direction = $args->offsetGet('orderBy');
-                $dateRange = $args->offsetGet('dateRange');
+                $term = $args->offsetGet(offset: 'term');
+                $actionType = $args->offsetGet(offset: 'actionType');
+                $userRole = $args->offsetGet(offset: 'userRole');
+                $direction = $args->offsetGet(offset: 'orderBy');
+                $dateRange = $args->offsetGet(offset: 'dateRange');
 
                 $totalCount = $this->appLogRepository->getTotalCount();
 
-                return $this->appLogRepository->search($direction, $term, $actionType, $userRole, $dateRange, $first, $limit);
+                return $this->appLogRepository->search(direction: $direction, term: $term, actionType: $actionType, userRole: $userRole, dateRange: $dateRange, first: $first, limit: $limit);
             });
 
             $newestLoggedAt = $this->appLogRepository->getNewestLogDate();
             $oldestLoggedAt = $this->appLogRepository->getOldestLogDate();
 
-            $connection = $paginator->auto($args, $totalCount);
-            $connection->setTotalCount($totalCount);
+            $connection = $paginator->auto(args: $args, total: $totalCount);
+            $connection->setTotalCount(totalCount: $totalCount);
             $connection->oldestLoggedAt = $oldestLoggedAt;
             $connection->newestLoggedAt = $newestLoggedAt;
 
             return $connection;
         } catch (\Exception $e) {
-            throw new UserError($e->getMessage());
+            throw new UserError(message: $e->getMessage());
         }
     }
 }

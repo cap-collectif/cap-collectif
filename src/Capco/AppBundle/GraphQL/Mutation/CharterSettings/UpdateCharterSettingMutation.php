@@ -34,16 +34,16 @@ class UpdateCharterSettingMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $valuesByLocale = $this->resolveValuesByLocale((array) ($input->offsetGet('translations') ?? []));
+        $this->formatInput(input: $input);
+        $valuesByLocale = $this->resolveValuesByLocale(translations: (array) ($input->offsetGet(offset: 'translations') ?? []));
 
         try {
-            $siteParameter = $this->getSiteParameter($input);
-            $isEnabled = (bool) $input->offsetGet('isEnabled');
+            $siteParameter = $this->getSiteParameter(input: $input);
+            $isEnabled = (bool) $input->offsetGet(offset: 'isEnabled');
             $isEnabledChanged = $siteParameter->getIsEnabled() !== $isEnabled;
-            $siteParameter->setIsEnabled($isEnabled);
+            $siteParameter->setIsEnabled(isEnabled: $isEnabled);
             foreach ($valuesByLocale as $locale => $value) {
-                $this->updateValue($siteParameter, $value, $locale);
+                $this->updateValue(siteParameter: $siteParameter, value: $value, locale: $locale);
             }
             $this->entityManager->flush();
             $this->entityManager->refresh($siteParameter);
@@ -51,12 +51,12 @@ class UpdateCharterSettingMutation implements MutationInterface
             return ['errorCode' => $error->getMessage()];
         }
 
-        $localesToInvalidate = array_keys($valuesByLocale);
+        $localesToInvalidate = array_keys(array: $valuesByLocale);
         if ($isEnabledChanged) {
-            $localesToInvalidate = array_unique([...$localesToInvalidate, ...$this->localeRepository->findEnabledLocalesCodes()]);
+            $localesToInvalidate = array_unique(array: [...$localesToInvalidate, ...$this->localeRepository->findEnabledLocalesCodes()]);
         }
         foreach ($localesToInvalidate as $locale) {
-            $this->cacheInvalidator->invalidateCache($siteParameter, $locale);
+            $this->cacheInvalidator->invalidateCache(siteParameter: $siteParameter, locale: $locale);
         }
 
         return ['siteParameter' => $siteParameter];
@@ -64,10 +64,10 @@ class UpdateCharterSettingMutation implements MutationInterface
 
     private function getSiteParameter(Argument $input): SiteParameter
     {
-        $siteParameter = $this->repository->find($input->offsetGet('id'));
+        $siteParameter = $this->repository->find(id: $input->offsetGet(offset: 'id'));
 
         if (!$siteParameter instanceof SiteParameter || self::CATEGORY !== $siteParameter->getCategory()) {
-            throw new UserError(self::SITE_PARAMETER_NOT_FOUND);
+            throw new UserError(message: self::SITE_PARAMETER_NOT_FOUND);
         }
 
         return $siteParameter;
@@ -85,23 +85,23 @@ class UpdateCharterSettingMutation implements MutationInterface
             $valuesByLocale[(string) $translation['locale']] = (string) $translation['value'];
         }
 
-        if ([] === $valuesByLocale || $this->toggleManager->isActive(Manager::multilangue)) {
+        if ([] === $valuesByLocale || $this->toggleManager->isActive(name: Manager::multilangue)) {
             return $valuesByLocale;
         }
 
         $defaultLocale = $this->localeRepository->getDefaultCode();
 
-        return [$defaultLocale => $valuesByLocale[$defaultLocale] ?? array_values($valuesByLocale)[0]];
+        return [$defaultLocale => $valuesByLocale[$defaultLocale] ?? array_values(array: $valuesByLocale)[0]];
     }
 
     private function updateValue(SiteParameter $siteParameter, string $value, string $locale): void
     {
         $translation = $this->entityManager
             ->getRepository(SiteParameterTranslation::class)
-            ->findOneBy(['translatable' => $siteParameter, 'locale' => $locale])
+            ->findOneBy(criteria: ['translatable' => $siteParameter, 'locale' => $locale])
         ;
 
-        if ('' === trim($value)) {
+        if ('' === trim(string: $value)) {
             if ($translation) {
                 $this->entityManager->remove($translation);
             }
@@ -110,13 +110,13 @@ class UpdateCharterSettingMutation implements MutationInterface
         }
 
         if ($translation) {
-            $translation->setValue($value);
+            $translation->setValue(value: $value);
 
             return;
         }
 
         $this->entityManager->persist(
-            (new SiteParameterTranslation())->setTranslatable($siteParameter)->setLocale($locale)->setValue($value)
+            (new SiteParameterTranslation())->setTranslatable(translatable: $siteParameter)->setLocale(locale: $locale)->setValue(value: $value)
         );
     }
 }

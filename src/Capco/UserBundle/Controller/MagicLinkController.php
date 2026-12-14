@@ -55,40 +55,40 @@ class MagicLinkController extends AbstractController
     public function magicLinkAction(Request $request, string $token): Response
     {
         try {
-            $securityToken = $this->magicLinkAuthenticator->authenticateToken($token);
+            $securityToken = $this->magicLinkAuthenticator->authenticateToken(token: $token);
             $redirectUrl = $this->magicLinkAuthenticator->getRedirectUrl();
         } catch (\Throwable $th) {
-            $this->logger->error($th->getMessage());
-            $this->addFlash('danger', $this->translator->trans('invalid-token'));
+            $this->logger->error(message: $th->getMessage());
+            $this->addFlash(type: 'danger', message: $this->translator->trans(id: 'invalid-token'));
 
-            return $this->redirectToRoute('app_homepage');
+            return $this->redirectToRoute(route: 'app_homepage');
         }
 
-        $this->tokenStorage->setToken($securityToken);
+        $this->tokenStorage->setToken(token: $securityToken);
 
-        $errorResponse = $this->handleParticipationCookies($request, $securityToken);
+        $errorResponse = $this->handleParticipationCookies(request: $request, securityToken: $securityToken);
         if ($errorResponse) {
             return $errorResponse;
         }
 
-        $event = new InteractiveLoginEvent($request, $securityToken);
-        $this->eventDispatcher->dispatch($event, SecurityEvents::INTERACTIVE_LOGIN);
+        $event = new InteractiveLoginEvent(request: $request, authenticationToken: $securityToken);
+        $this->eventDispatcher->dispatch(event: $event, eventName: SecurityEvents::INTERACTIVE_LOGIN);
 
-        return $redirectUrl ? $this->redirect($redirectUrl) : $this->redirectToRoute('app_homepage');
+        return $redirectUrl ? $this->redirect(url: $redirectUrl) : $this->redirectToRoute(route: 'app_homepage');
     }
 
     private function handleParticipationCookies(Request $request, TokenInterface $securityToken): ?Response
     {
-        $participationCookies = $request->get('participationCookies');
+        $participationCookies = $request->get(key: 'participationCookies');
         if (!$participationCookies) {
             return null;
         }
 
-        $decryptedParticipationCookies = $this->encryptor->decryptData($participationCookies);
-        $cookies = json_decode($decryptedParticipationCookies, true, 512, \JSON_THROW_ON_ERROR);
+        $decryptedParticipationCookies = $this->encryptor->decryptData(encodedData: $participationCookies);
+        $cookies = json_decode(json: $decryptedParticipationCookies, associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
 
         $decryptedParticipantCookie = ($cookies['participantCookie'] ?? null)
-            ? $this->encryptor->decryptData($cookies['participantCookie'])
+            ? $this->encryptor->decryptData(encodedData: $cookies['participantCookie'])
             : null;
 
         if (!$decryptedParticipantCookie) {
@@ -96,40 +96,40 @@ class MagicLinkController extends AbstractController
         }
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($decryptedParticipantCookie);
+            $participant = $this->participantHelper->getParticipantByToken(token: $decryptedParticipantCookie);
         } catch (ParticipantNotFoundException) {
-            $this->addFlash('danger', $this->translator->trans('invalid-token'));
+            $this->addFlash(type: 'danger', message: $this->translator->trans(id: 'invalid-token'));
 
-            return $this->redirectToRoute('app_homepage');
+            return $this->redirectToRoute(route: 'app_homepage');
         }
 
-        $this->tokenStorage->setToken($securityToken);
+        $this->tokenStorage->setToken(token: $securityToken);
         $viewer = $this->tokenStorage->getToken()->getUser();
         if (!$viewer instanceof User) {
             return null;
         }
 
-        $this->votesReconcilier->reconcile($participant, $viewer);
-        $this->proposalReconcillier->reconcile($participant, $viewer);
-        $this->vocalContributionReconcilier->reconcile($participant, $viewer);
+        $this->votesReconcilier->reconcile(participant: $participant, contributorTarget: $viewer);
+        $this->proposalReconcillier->reconcile(participant: $participant, contributorTarget: $viewer);
+        $this->vocalContributionReconcilier->reconcile(participant: $participant, contributorTarget: $viewer);
 
         $decryptedReplyCookie = ($cookies['replyCookie'] ?? null)
-            ? $this->encryptor->decryptData($cookies['replyCookie'])
+            ? $this->encryptor->decryptData(encodedData: $cookies['replyCookie'])
             : null;
 
         if ($decryptedReplyCookie) {
-            $this->replyReconcilier->reconcile($participant, $viewer);
+            $this->replyReconcilier->reconcile(participant: $participant, contributorTarget: $viewer);
         }
 
-        $this->removePhoneVerificationSms($participant);
-        SkippedOptionalRequirementsHelper::flush($this->em, $viewer, $participant, removeSource: true);
+        $this->removePhoneVerificationSms(participant: $participant);
+        SkippedOptionalRequirementsHelper::flush(em: $this->em, contributor: $viewer, source: $participant, removeSource: true);
 
         return null;
     }
 
     private function removePhoneVerificationSms(Participant $participant): void
     {
-        $phoneVerificationSmsList = $this->participantPhoneVerificationSmsRepository->findBy([
+        $phoneVerificationSmsList = $this->participantPhoneVerificationSmsRepository->findBy(criteria: [
             'participant' => $participant,
         ]);
 

@@ -3,7 +3,6 @@
 namespace Capco\AppBundle\Entity;
 
 use Capco\AppBundle\Elasticsearch\IndexableInterface;
-use Capco\AppBundle\Entity\District\ProjectDistrictPositioner;
 use Capco\AppBundle\Entity\Interfaces\Author;
 use Capco\AppBundle\Entity\Interfaces\CreatableInterface;
 use Capco\AppBundle\Entity\Interfaces\Owner;
@@ -339,9 +338,9 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
                 foreach ($this->projectDistrictPositioners as $districtPositioner) {
                     $clonedProjectDistrictPositioner = clone $districtPositioner;
                     $clonedProjectDistrictPositioner->setProject($this);
-                    $projectDistrictPositioners->add($clonedProjectDistrictPositioner);
+                    $projectDistrictPositioners->add(element: $clonedProjectDistrictPositioner);
                 }
-                $this->setProjectDistrictPositioners($projectDistrictPositioners);
+                $this->setProjectDistrictPositioners(projectDistrictPositioners: $projectDistrictPositioners);
             }
         }
     }
@@ -453,10 +452,10 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
     public function setAuthors(array $authors): self
     {
         if (empty($authors)) {
-            throw new \InvalidArgumentException('Authors array can not be empty.');
+            throw new \InvalidArgumentException(message: 'Authors array can not be empty.');
         }
 
-        $this->authors = new ArrayCollection($authors);
+        $this->authors = new ArrayCollection(elements: $authors);
 
         return $this;
     }
@@ -474,7 +473,7 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
     public function isAuthor(Author $author): bool
     {
         $authors = $this->getUserAuthors();
-        if (\in_array($author, $authors, true)) {
+        if (\in_array(needle: $author, haystack: $authors, strict: true)) {
             return true;
         }
 
@@ -507,9 +506,9 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
     public function getThemes(): iterable
     {
         $themesArray = $this->themes->toArray();
-        usort($themesArray, fn ($a, $b) => $a->getPosition() <=> $b->getPosition());
+        usort(array: $themesArray, callback: fn ($a, $b) => $a->getPosition() <=> $b->getPosition());
 
-        return new ArrayCollection($themesArray);
+        return new ArrayCollection(elements: $themesArray);
     }
 
     /**
@@ -522,7 +521,7 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
         if (!$this->themes->contains($theme)) {
             $this->themes->add($theme);
         }
-        $theme->addProject($this);
+        $theme->addProject(project: $this);
 
         return $this;
     }
@@ -535,7 +534,7 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
     public function removeTheme(Theme $theme)
     {
         $this->themes->removeElement($theme);
-        $theme->removeProject($this);
+        $theme->removeProject(project: $this);
 
         return $this;
     }
@@ -576,7 +575,7 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
 
     public function addStep(ProjectAbstractStep $step)
     {
-        $step->setProject($this);
+        $step->setProject(project: $this);
 
         if ($this->steps->contains($step)) {
             return $this;
@@ -692,9 +691,9 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
 
     public function addTab(ProjectTab $tab): self
     {
-        $tab->setProject($this);
+        $tab->setProject(project: $this);
 
-        if (!$this->tabs->contains($tab)) {
+        if (!$this->tabs->contains(element: $tab)) {
             $this->tabs->add($tab);
         }
 
@@ -703,7 +702,7 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
 
     public function removeTab(ProjectTab $tab): self
     {
-        $this->tabs->removeElement($tab);
+        $this->tabs->removeElement(element: $tab);
 
         return $this;
     }
@@ -765,12 +764,12 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
      */
     public function canDisplay($user = null): bool
     {
-        return $this->viewerCanSee($user);
+        return $this->viewerCanSee(viewer: $user);
     }
 
     public function canContribute($user = null): bool
     {
-        return $this->viewerCanSee($user);
+        return $this->viewerCanSee(viewer: $user);
     }
 
     public function getFirstStep(): ?AbstractStep
@@ -885,7 +884,7 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
             }
         }
 
-        $reversedSteps = array_reverse($steps);
+        $reversedSteps = array_reverse(array: $steps);
         foreach ($reversedSteps as $step) {
             if ($step->isClosed()) {
                 return $step;
@@ -1066,7 +1065,7 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
 
         foreach ($this->steps as $pas) {
             $step = $pas->getStep();
-            if ($exceptStepId && $step->getId() === GlobalId::fromGlobalId($exceptStepId)['id']) {
+            if ($exceptStepId && $step->getId() === GlobalId::fromGlobalId(globalId: $exceptStepId)['id']) {
                 continue;
             }
             if ($step instanceof ParticipativeStepInterface && $step->isParticipative()) {
@@ -1099,8 +1098,8 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
 
     public function setHeaderType(string $headerType): self
     {
-        if (!\in_array($headerType, ProjectHeaderType::getAvailableTypes(), true)) {
-            throw new \InvalidArgumentException('Invalid header type.');
+        if (!\in_array(needle: $headerType, haystack: ProjectHeaderType::getAvailableTypes(), strict: true)) {
+            throw new \InvalidArgumentException(message: 'Invalid header type.');
         }
         $this->headerType = $headerType;
 
@@ -1114,8 +1113,8 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
 
     public function setStepDisplayType(string $stepDisplayType): self
     {
-        if (!\in_array($stepDisplayType, StepDisplayType::getAvailableTypes(), true)) {
-            throw new \InvalidArgumentException('Invalid step display type.');
+        if (!\in_array(needle: $stepDisplayType, haystack: StepDisplayType::getAvailableTypes(), strict: true)) {
+            throw new \InvalidArgumentException(message: 'Invalid step display type.');
         }
 
         $this->stepDisplayType = $stepDisplayType;
@@ -1155,7 +1154,7 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
     public function checkTitleIsNotNullNorEmpty()
     {
         if (empty($this->title) || null === $this->title) {
-            throw new \InvalidArgumentException('Title cannot be null nor empty');
+            throw new \InvalidArgumentException(message: 'Title cannot be null nor empty');
         }
     }
 
@@ -1224,9 +1223,9 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
     {
         if ($restrictedViewerGroups instanceof Collection) {
             $this->restrictedViewerGroups = $restrictedViewerGroups;
-        } elseif (\is_array($restrictedViewerGroups)) {
+        } elseif (\is_array(value: $restrictedViewerGroups)) {
             foreach ($restrictedViewerGroups as $group) {
-                $this->addAccessToUserGroup($group);
+                $this->addAccessToUserGroup(group: $group);
             }
         }
 
@@ -1379,7 +1378,13 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
 
     public function getProjectDistrictPositionersIds(): iterable
     {
-        return array_map(fn (ProjectDistrictPositioner $district) => $district->getDistrict()->getId(), $this->getProjectDistrictPositioners()->toArray());
+        $mappedValues = [];
+
+        foreach ($this->getProjectDistrictPositioners()->toArray() as $key => $district) {
+            $mappedValues[$key] = $district->getDistrict()->getId();
+        }
+
+        return $mappedValues;
     }
 
     public function setProjectDistrictPositioners(iterable $projectDistrictPositioners): self
@@ -1410,7 +1415,7 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
             $analysts += $proposal->getAnalysts()->toArray();
         }
 
-        return array_filter(array_unique($analysts));
+        return array_filter(array: array_unique(array: $analysts));
     }
 
     public function getSupervisors(): array
@@ -1434,7 +1439,7 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
             $supervisors[] = $proposal->getSupervisor();
         }
 
-        return array_filter(array_unique($supervisors));
+        return array_filter(array: array_unique(array: $supervisors));
     }
 
     public function getDecisionMakers(): array
@@ -1458,7 +1463,7 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
             $decisionMakers[] = $proposal->getDecisionMaker();
         }
 
-        return array_filter(array_unique($decisionMakers));
+        return array_filter(array: array_unique(array: $decisionMakers));
     }
 
     public function getCategories(): array
@@ -1484,7 +1489,7 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
             }
         }
 
-        return array_filter(array_unique($decisionMakers, \SORT_REGULAR));
+        return array_filter(array: array_unique(array: $decisionMakers, flags: \SORT_REGULAR));
     }
 
     /**
@@ -1501,7 +1506,7 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
         $isOwner = $this->owner && $this->owner === $viewer;
         if (
             $viewer
-            && ($viewer->isAdmin() || \in_array($viewer, $this->getUserAuthors()) || $isOwner)
+            && ($viewer->isAdmin() || \in_array(needle: $viewer, haystack: $this->getUserAuthors()) || $isOwner)
         ) {
             return true;
         }
@@ -1511,19 +1516,19 @@ class Project implements EntityInterface, IndexableInterface, TimeRangeable, Own
             $viewerGroups = $viewer->getUserGroups()->toArray();
             $allowedGroups = $this->getRestrictedViewerGroups()->toArray();
             foreach ($viewerGroups as $userGroup) {
-                if (\in_array($userGroup->getGroup(), $allowedGroups)) {
+                if (\in_array(needle: $userGroup->getGroup(), haystack: $allowedGroups)) {
                     return true;
                 }
             }
         }
 
         if ($viewer && $this->organizationOwner) {
-            return $viewer->isMemberOfOrganization($this->organizationOwner);
+            return $viewer->isMemberOfOrganization(organization: $this->organizationOwner);
         }
 
-        $viewerVisibility = $this->getVisibilityForViewer($viewer);
+        $viewerVisibility = $this->getVisibilityForViewer(viewer: $viewer);
 
-        return \in_array($this->getVisibility(), $viewerVisibility)
+        return \in_array(needle: $this->getVisibility(), haystack: $viewerVisibility)
             && $this->getVisibility() < ProjectVisibilityMode::VISIBILITY_CUSTOM;
     }
 

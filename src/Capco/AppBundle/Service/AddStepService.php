@@ -25,16 +25,16 @@ class AddStepService
 
     public function addStep(Argument $input, User $viewer, string $stepType): array
     {
-        $projectId = $input->offsetGet('projectId');
+        $projectId = $input->offsetGet(offset: 'projectId');
 
-        $project = $this->getProject($projectId, $viewer);
+        $project = $this->getProject(projectId: $projectId, viewer: $viewer);
         $stepsCount = $project->getSteps()->count();
 
-        $step = $this->createStepObject($stepType);
-        $projectAbstractStep = (new ProjectAbstractStep())->setProject($project)->setStep($step)->setPosition($stepsCount + 1);
-        $project->addStep($projectAbstractStep);
-        $step->setProjectAbstractStep($projectAbstractStep);
-        $step->setTitle('');
+        $step = $this->createStepObject(stepType: $stepType);
+        $projectAbstractStep = (new ProjectAbstractStep())->setProject(project: $project)->setStep(step: $step)->setPosition(position: $stepsCount + 1);
+        $project->addStep(step: $projectAbstractStep);
+        $step->setProjectAbstractStep(projectAbstractStep: $projectAbstractStep);
+        $step->setTitle(title: '');
 
         $this->em->persist($step);
         $this->em->persist($projectAbstractStep);
@@ -48,7 +48,7 @@ class AddStepService
         if (!$viewer) {
             return false;
         }
-        $project = $this->getProject($projectId, $viewer);
+        $project = $this->getProject(projectId: $projectId, viewer: $viewer);
 
         return $this->authorizationChecker->isGranted(
             ProjectVoter::EDIT,
@@ -58,10 +58,10 @@ class AddStepService
 
     public function getProject($projectId, User $viewer): Project
     {
-        $project = $this->globalIdResolver->resolve($projectId, $viewer);
+        $project = $this->globalIdResolver->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer);
 
         if (!$project instanceof Project) {
-            throw new UserError("Project with id {$projectId} was not found.");
+            throw new UserError(message: "Project with id {$projectId} was not found.");
         }
 
         return $project;
@@ -79,7 +79,7 @@ class AddStepService
             'RESULT' => $this->stepFactory->createResultStep(),
             'SELECTION' => $this->stepFactory->createSelectionStep(),
             'OTHER' => $this->stepFactory->createOtherStep(),
-            default => throw new UserError('Please select a valid step type'),
+            default => throw new UserError(message: 'Please select a valid step type'),
         };
     }
 }

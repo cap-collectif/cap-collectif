@@ -70,8 +70,8 @@ class ProjectStatsResolverSpec extends ObjectBehavior
         Promise $promise,
         PromiseAdapterInterface $adapter
     ) {
-        $collectStepProposalCountResolver->__invoke($cs)->willReturn($promise);
-        $themeRepo->getThemesWithProposalsCountForStep($cs, 'fr-FR', null)->willReturn([
+        $collectStepProposalCountResolver->__invoke(step: $cs)->willReturn($promise);
+        $themeRepo->getThemesWithProposalsCountForStep(step: $cs, locale: 'fr-FR', limit: null)->willReturn([
             [
                 'name' => 'Thème 1',
                 'value' => 40,
@@ -121,7 +121,7 @@ class ProjectStatsResolverSpec extends ObjectBehavior
         RequestStack $requestStack,
         PromiseAdapterInterface $adapter
     ) {
-        $themeRepo->countAll('fr-FR')->willReturn(12);
+        $themeRepo->countAll(locale: 'fr-FR')->willReturn(12);
         $this->beConstructedWith(
             $selectionStepRepo,
             $collectStepRepo,
@@ -153,8 +153,8 @@ class ProjectStatsResolverSpec extends ObjectBehavior
         Promise $promise,
         PromiseAdapterInterface $adapter
     ) {
-        $collectStepProposalCountResolver->__invoke($cs)->willReturn($promise);
-        $districtRepo->getDistrictsWithProposalsCountForStep($cs, null)->willReturn([
+        $collectStepProposalCountResolver->__invoke(step: $cs)->willReturn($promise);
+        $districtRepo->getDistrictsWithProposalsCountForStep(step: $cs, limit: null)->willReturn([
             [
                 'name' => 'Toute la région',
                 'value' => 40,
@@ -236,8 +236,8 @@ class ProjectStatsResolverSpec extends ObjectBehavior
         Promise $promise,
         PromiseAdapterInterface $adapter
     ) {
-        $collectStepProposalCountResolver->__invoke($cs)->willReturn($promise);
-        $userTypeRepo->getUserTypesWithProposalsCountForStep($cs, null)->willReturn([
+        $collectStepProposalCountResolver->__invoke(step: $cs)->willReturn($promise);
+        $userTypeRepo->getUserTypesWithProposalsCountForStep(step: $cs, limit: null)->willReturn([
             [
                 'name' => 'User type 1',
                 'value' => 40,
@@ -318,8 +318,8 @@ class ProjectStatsResolverSpec extends ObjectBehavior
         RequestStack $requestStack,
         PromiseAdapterInterface $adapter
     ) {
-        $proposalRepo->getTotalCostForStep($cs)->willReturn(100);
-        $proposalRepo->getProposalsWithCostsForStep($cs, null)->willReturn([
+        $proposalRepo->getTotalCostForStep(step: $cs)->willReturn(100);
+        $proposalRepo->getProposalsWithCostsForStep(step: $cs, limit: null)->willReturn([
             [
                 'name' => 'Proposal 1',
                 'value' => 40,
@@ -370,7 +370,7 @@ class ProjectStatsResolverSpec extends ObjectBehavior
         RequestStack $requestStack,
         PromiseAdapterInterface $adapter
     ) {
-        $proposalRepo->getTotalCostForStep($cs)->willReturn(100);
+        $proposalRepo->getTotalCostForStep(step: $cs)->willReturn(100);
         $this->beConstructedWith(
             $selectionStepRepo,
             $collectStepRepo,
@@ -401,9 +401,9 @@ class ProjectStatsResolverSpec extends ObjectBehavior
         RequestStack $requestStack,
         PromiseAdapterInterface $adapter
     ) {
-        $proposalVoteRepo->getVotesCountForSelectionStep($ss, null, null, null)->willReturn(100);
+        $proposalVoteRepo->getVotesCountForSelectionStep(step: $ss, themeId: null, districtId: null, categoryId: null)->willReturn(100);
         $proposalRepo
-            ->getProposalsWithVotesCountForSelectionStep($ss, null, null, null, null)
+            ->getProposalsWithVotesCountForSelectionStep(step: $ss, limit: null, themeId: null, districtId: null, categoryId: null)
             ->willReturn([
                 [
                     'name' => 'Proposal 1',
@@ -456,7 +456,7 @@ class ProjectStatsResolverSpec extends ObjectBehavior
         RequestStack $requestStack,
         PromiseAdapterInterface $adapter
     ) {
-        $proposalVoteRepo->getVotesCountForSelectionStep($ss, null, null, null)->willReturn(100);
+        $proposalVoteRepo->getVotesCountForSelectionStep(step: $ss, themeId: null, districtId: null, categoryId: null)->willReturn(100);
         $this->beConstructedWith(
             $selectionStepRepo,
             $collectStepRepo,
@@ -487,7 +487,7 @@ class ProjectStatsResolverSpec extends ObjectBehavior
         RequestStack $requestStack,
         PromiseAdapterInterface $adapter
     ) {
-        $proposalRepo->countForSelectionStep($ss, null, null, null)->willReturn(100);
+        $proposalRepo->countForSelectionStep(step: $ss, themeId: null, districtId: null, categoryId: null)->willReturn(100);
         $this->beConstructedWith(
             $selectionStepRepo,
             $collectStepRepo,
@@ -574,10 +574,10 @@ class ProjectStatsResolverSpec extends ObjectBehavior
         RequestStack $requestStack,
         PromiseAdapterInterface $adapter
     ) {
-        $selectionStepRepo->getVotableStepsForProject($projectWithSteps)->willReturn([$ss]);
-        $selectionStepRepo->getVotableStepsForProject($projectWithNoSteps)->willReturn([]);
-        $collectStepRepo->getCollectStepsForProject($projectWithSteps)->willReturn([$cs]);
-        $collectStepRepo->getCollectStepsForProject($projectWithNoSteps)->willReturn([]);
+        $selectionStepRepo->getVotableStepsForProject(project: $projectWithSteps)->willReturn([$ss]);
+        $selectionStepRepo->getVotableStepsForProject(project: $projectWithNoSteps)->willReturn([]);
+        $collectStepRepo->getCollectStepsForProject(project: $projectWithSteps)->willReturn([$cs]);
+        $collectStepRepo->getCollectStepsForProject(project: $projectWithNoSteps)->willReturn([]);
         $this->beConstructedWith(
             $selectionStepRepo,
             $collectStepRepo,

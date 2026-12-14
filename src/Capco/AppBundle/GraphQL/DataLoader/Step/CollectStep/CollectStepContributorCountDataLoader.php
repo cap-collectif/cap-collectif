@@ -26,16 +26,16 @@ class CollectStepContributorCountDataLoader extends BatchDataLoader
         bool $enableCache
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -49,7 +49,7 @@ class CollectStepContributorCountDataLoader extends BatchDataLoader
         $connections = [];
 
         foreach ($keys as $key) {
-            $connections[] = $this->resolve($key['collectStep']);
+            $connections[] = $this->resolve(step: $key['collectStep']);
         }
 
         return $this->getPromiseAdapter()->createAll($connections);
@@ -71,6 +71,6 @@ class CollectStepContributorCountDataLoader extends BatchDataLoader
 
     private function resolve(CollectStep $step): int
     {
-        return $this->userSearch->getContributorByStep($step, 0)->getTotalCount();
+        return $this->userSearch->getContributorByStep(step: $step, limit: 0)->getTotalCount();
     }
 }

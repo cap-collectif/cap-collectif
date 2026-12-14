@@ -19,17 +19,17 @@ class EventExportParticipantsUrlResolver implements QueryInterface
     public function __invoke(Event $event): string
     {
         return $this->router->generate(
-            'app_export_event_participants',
-            ['eventId' => $event->getId()],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            name: 'app_export_event_participants',
+            parameters: ['eventId' => $event->getId()],
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 
     public function isGranted(Event $event, ?\ArrayObject $context = null): bool
     {
         return ($context
-                && $context->offsetExists('disable_acl')
-                && true === $context->offsetGet('disable_acl'))
+                && $context->offsetExists(key: 'disable_acl')
+                && true === $context->offsetGet(key: 'disable_acl'))
             || $this->authorizationChecker->isGranted(EventVoter::EXPORT, $event);
     }
 }

@@ -31,60 +31,60 @@ class DebateNotifier extends BaseNotifier
         private readonly MediaUrlResolver $mediaUrlResolver,
         private readonly DebateVoteRepository $debateVoteRepository
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function sendDebateInvitation(DebateVoteToken $voteToken, bool $isReminder = false): void
     {
         $this->mailer->createAndSendMessage(
-            $isReminder ? DebateReminder::class : DebateLaunch::class,
-            $voteToken,
-            [
-                'organizationName' => $this->siteParams->getValue('global.site.organization_name'),
-                'debateUrl' => $this->debateUrlResolver->__invoke($voteToken->getDebate()),
-                'coverUrl' => $this->getCoverUrl($voteToken->getDebate()),
+            type: $isReminder ? DebateReminder::class : DebateLaunch::class,
+            element: $voteToken,
+            params: [
+                'organizationName' => $this->siteParams->getValue(key: 'global.site.organization_name'),
+                'debateUrl' => $this->debateUrlResolver->__invoke(debate: $voteToken->getDebate()),
+                'coverUrl' => $this->getCoverUrl(debate: $voteToken->getDebate()),
                 'forUrl' => $this->router->generate(
-                    'capco_app_debate_vote_by_token',
-                    ['token' => $voteToken->getToken(), 'value' => ForOrAgainstType::FOR],
-                    UrlGeneratorInterface::ABSOLUTE_URL
+                    name: 'capco_app_debate_vote_by_token',
+                    parameters: ['token' => $voteToken->getToken(), 'value' => ForOrAgainstType::FOR],
+                    referenceType: UrlGeneratorInterface::ABSOLUTE_URL
                 ),
                 'againstUrl' => $this->router->generate(
-                    'capco_app_debate_vote_by_token',
-                    ['token' => $voteToken->getToken(), 'value' => ForOrAgainstType::AGAINST],
-                    UrlGeneratorInterface::ABSOLUTE_URL
+                    name: 'capco_app_debate_vote_by_token',
+                    parameters: ['token' => $voteToken->getToken(), 'value' => ForOrAgainstType::AGAINST],
+                    referenceType: UrlGeneratorInterface::ABSOLUTE_URL
                 ),
                 'forAuthorImgUrl' => $this->getOpinionAuthorImgUrl(
-                    $voteToken->getDebate()->getForOpinion()
+                    opinion: $voteToken->getDebate()->getForOpinion()
                 ),
                 'againstAuthorImgUrl' => $this->getOpinionAuthorImgUrl(
-                    $voteToken->getDebate()->getAgainstOpinion()
+                    opinion: $voteToken->getDebate()->getAgainstOpinion()
                 ),
-                'participantsCount' => $this->getParticipantsCount($voteToken->getDebate()),
+                'participantsCount' => $this->getParticipantsCount(debate: $voteToken->getDebate()),
             ],
-            $voteToken->getUser()
+            recipient: $voteToken->getUser()
         );
     }
 
     public function sendArgumentConfirmation(DebateAnonymousArgument $argument): void
     {
         $this->mailer->createAndSendMessage(
-            DebateArgumentConfirmationMessage::class,
-            $argument,
-            [
-                'organizationName' => $this->siteParams->getValue('global.site.organization_name'),
+            type: DebateArgumentConfirmationMessage::class,
+            element: $argument,
+            params: [
+                'organizationName' => $this->siteParams->getValue(key: 'global.site.organization_name'),
                 'confirmationUrl' => $this->router->generate(
-                    'capco_app_debate_publish_argument',
-                    ['token' => $argument->getToken()],
-                    UrlGeneratorInterface::ABSOLUTE_URL
+                    name: 'capco_app_debate_publish_argument',
+                    parameters: ['token' => $argument->getToken()],
+                    referenceType: UrlGeneratorInterface::ABSOLUTE_URL
                 ),
             ],
-            (new User())->setEmail($argument->getEmail())
+            recipient: (new User())->setEmail(email: $argument->getEmail())
         );
     }
 
     private function getParticipantsCount(Debate $debate): int
     {
-        return $this->debateVoteRepository->countByDebate($debate);
+        return $this->debateVoteRepository->countByDebate(debate: $debate);
     }
 
     private function getCoverUrl(Debate $debate): ?string
@@ -98,7 +98,7 @@ class DebateNotifier extends BaseNotifier
                 ->getCover()
         ) {
             return $this->mediaUrlResolver->__invoke(
-                $debate
+                media: $debate
                     ->getStep()
                     ->getProject()
                     ->getCover()
@@ -111,7 +111,7 @@ class DebateNotifier extends BaseNotifier
     private function getOpinionAuthorImgUrl(?DebateOpinion $opinion): ?string
     {
         if ($opinion && $opinion->getAuthor() && $opinion->getAuthor()->getMedia()) {
-            return $this->mediaUrlResolver->__invoke($opinion->getAuthor()->getMedia());
+            return $this->mediaUrlResolver->__invoke(media: $opinion->getAuthor()->getMedia());
         }
 
         return null;

@@ -16,8 +16,8 @@ class SourceViewerHasVoteResolver implements QueryInterface
 
     public function __invoke(Source $source, $viewer): bool
     {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
 
-        return null !== $this->resolver->__invoke($source, $viewer);
+        return null !== $this->resolver->__invoke(source: $source, viewer: $viewer);
     }
 }

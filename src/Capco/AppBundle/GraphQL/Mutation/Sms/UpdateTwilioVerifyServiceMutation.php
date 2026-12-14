@@ -24,18 +24,18 @@ class UpdateTwilioVerifyServiceMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $serviceName = $input->offsetGet('serviceName');
+        $this->formatInput(input: $input);
+        $serviceName = $input->offsetGet(offset: 'serviceName');
 
-        $response = $this->twilioClient->updateVerifyService($serviceName);
+        $response = $this->twilioClient->updateVerifyService(serviceName: $serviceName);
 
         if (200 === $response['statusCode']) {
             $updatedName = $response['data']['friendly_name'];
 
-            $twilioServiceNameConfig = $this->externalServiceConfigurationRepository->findOneBy([
+            $twilioServiceNameConfig = $this->externalServiceConfigurationRepository->findOneBy(criteria: [
                 'type' => ExternalServiceConfiguration::TWILIO_VERIFY_SERVICE_NAME,
             ]);
-            $twilioServiceNameConfig->setValue($updatedName);
+            $twilioServiceNameConfig->setValue(value: $updatedName);
 
             $this->em->flush();
 

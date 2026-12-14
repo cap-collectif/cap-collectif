@@ -19,6 +19,6 @@ class SSOController extends AbstractController
      */
     public function backChannel(Request $request, string $token): JsonResponse
     {
-        return $this->openIDBackchannel->__invoke($request, $token);
+        return $this->openIDBackchannel->__invoke(request: $request, token: $token);
     }
 }

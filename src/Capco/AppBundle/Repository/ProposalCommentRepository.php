@@ -24,39 +24,39 @@ class ProposalCommentRepository extends EntityRepository
         string $direction,
         ?User $viewer
     ): Paginator {
-        $qb = $this->getByCommentableQueryBuilder($commentable, true, $viewer);
+        $qb = $this->getByCommentableQueryBuilder(commentable: $commentable, excludeAnswers: true, viewer: $viewer);
         // Pinned always come first
-        $qb->addOrderBy('c.pinned', 'DESC');
+        $qb->addOrderBy(sort: 'c.pinned', order: 'DESC');
 
         if ('PUBLISHED_AT' === $field) {
-            $qb->addOrderBy('c.publishedAt', $direction);
-            $qb->addOrderBy('c.createdAt', $direction);
+            $qb->addOrderBy(sort: 'c.publishedAt', order: $direction);
+            $qb->addOrderBy(sort: 'c.createdAt', order: $direction);
         }
 
         if ('UPDATED_AT' === $field) {
-            $qb->addOrderBy('c.updatedAt', $direction);
+            $qb->addOrderBy(sort: 'c.updatedAt', order: $direction);
         }
 
         if ('POPULARITY' === $field) {
-            $qb->addOrderBy('c.votesCount', $direction);
+            $qb->addOrderBy(sort: 'c.votesCount', order: $direction);
         }
 
-        $qb->setFirstResult($offset)->setMaxResults($limit);
+        $qb->setFirstResult(firstResult: $offset)->setMaxResults(maxResults: $limit);
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countCommentsByCommentable(
         CommentableInterface $commentable,
         ?User $viewer = null
     ): int {
-        $qb = $this->getByCommentableQueryBuilder($commentable, true, $viewer)->select(
-            'count(c.id)'
+        $qb = $this->getByCommentableQueryBuilder(commentable: $commentable, excludeAnswers: true, viewer: $viewer)->select(
+            select: 'count(c.id)'
         );
 
         return (int) $qb
             ->getQuery()
-            ->useQueryCache(true)
+            ->useQueryCache(bool: true)
             ->getSingleScalarResult()
         ;
     }
@@ -65,13 +65,13 @@ class ProposalCommentRepository extends EntityRepository
         CommentableInterface $commentable,
         ?User $viewer
     ): int {
-        $qb = $this->getByCommentableQueryBuilder($commentable, false, $viewer)->select(
-            'count(c.id)'
+        $qb = $this->getByCommentableQueryBuilder(commentable: $commentable, excludeAnswers: false, viewer: $viewer)->select(
+            select: 'count(c.id)'
         );
 
         return (int) $qb
             ->getQuery()
-            ->useQueryCache(true)
+            ->useQueryCache(bool: true)
             ->getSingleScalarResult()
         ;
     }
@@ -84,7 +84,7 @@ class ProposalCommentRepository extends EntityRepository
         string $field,
         string $direction
     ): Paginator {
-        $qb = $this->getQueryCommentWithProject($onlyTrashed)
+        $qb = $this->getQueryCommentWithProject(onlyTrashed: $onlyTrashed)
             ->andWhere('pas.project = :project')
             ->setParameter('project', $project)
             ->setFirstResult($first)
@@ -103,12 +103,12 @@ class ProposalCommentRepository extends EntityRepository
             $qb->addOrderBy('c.votesCount', $direction);
         }
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countByProject(Project $project, bool $onlyTrashed = false): int
     {
-        $query = $this->getQueryCommentWithProject($onlyTrashed)
+        $query = $this->getQueryCommentWithProject(onlyTrashed: $onlyTrashed)
             ->select('COUNT(c.id)')
             ->andWhere('pas.project = :project')
             ->setParameter('project', $project)
@@ -130,7 +130,7 @@ class ProposalCommentRepository extends EntityRepository
         );
         $qb->setParameters([
             ':project' => $project,
-            ':proposalComment' => $this->_em->getClassMetadata(ProposalComment::class),
+            ':proposalComment' => $this->_em->getClassMetadata(className: ProposalComment::class),
         ]);
 
         return $qb->getQuery()->getResult();
@@ -142,29 +142,29 @@ class ProposalCommentRepository extends EntityRepository
         ?int $offset = null,
         ?int $limit = null
     ): array {
-        $qb = $this->createQueryBuilder('c')
-            ->where("c.moderationStatus = 'PENDING'")
+        $qb = $this->createQueryBuilder(alias: 'c')
+            ->where(predicates: "c.moderationStatus = 'PENDING'")
             ->andWhere('c.proposal = :proposal')
             ->andWhere('c.author = :user')
-            ->setParameters([
+            ->setParameters(parameters: [
                 'proposal' => $proposal,
                 'user' => $user,
             ])
         ;
 
-        $qb->setFirstResult($offset)->setMaxResults($limit);
+        $qb->setFirstResult(firstResult: $offset)->setMaxResults(maxResults: $limit);
 
         return $qb->getQuery()->getResult();
     }
 
     public function countViewerPendingModerationComments(Proposal $proposal, User $user): int
     {
-        $qb = $this->createQueryBuilder('c')
-            ->select('COUNT(c.id)')
-            ->where("c.moderationStatus = 'PENDING'")
+        $qb = $this->createQueryBuilder(alias: 'c')
+            ->select(select: 'COUNT(c.id)')
+            ->where(predicates: "c.moderationStatus = 'PENDING'")
             ->andWhere('c.proposal = :proposal')
             ->andWhere('c.author = :user')
-            ->setParameters(['proposal' => $proposal, 'user' => $user])
+            ->setParameters(parameters: ['proposal' => $proposal, 'user' => $user])
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -182,16 +182,16 @@ class ProposalCommentRepository extends EntityRepository
 
     protected function getPublishedNotTrashedQueryBuilder(?User $viewer): QueryBuilder
     {
-        return $this->getPublishedQueryBuilder($viewer)->andWhere('c.trashedStatus IS NULL');
+        return $this->getPublishedQueryBuilder(viewer: $viewer)->andWhere('c.trashedStatus IS NULL');
     }
 
     protected function getPublishedQueryBuilder(?User $viewer): QueryBuilder
     {
-        $qb = $this->createQueryBuilder('c')->orWhere('c.published = true');
+        $qb = $this->createQueryBuilder(alias: 'c')->orWhere('c.published = true');
         if ($viewer) {
             $qb->orWhere('c.author = :viewer AND c.published = false')->setParameter(
-                'viewer',
-                $viewer
+                key: 'viewer',
+                value: $viewer
             );
         }
 
@@ -200,17 +200,17 @@ class ProposalCommentRepository extends EntityRepository
 
     protected function getQueryCommentWithProject(bool $onlyTrashed = false)
     {
-        $query = $this->createQueryBuilder('c')
-            ->leftJoin('c.proposal', 'p')
-            ->leftJoin('p.proposalForm', 'f')
-            ->leftJoin('f.step', 's')
-            ->leftJoin('s.projectAbstractStep', 'pas')
+        $query = $this->createQueryBuilder(alias: 'c')
+            ->leftJoin(join: 'c.proposal', alias: 'p')
+            ->leftJoin(join: 'p.proposalForm', alias: 'f')
+            ->leftJoin(join: 'f.step', alias: 's')
+            ->leftJoin(join: 's.projectAbstractStep', alias: 'pas')
         ;
 
         if ($onlyTrashed) {
-            $query = $query->andWhere('c.trashedAt IS NOT NULL')->orderBy('c.trashedAt', 'DESC');
+            $query = $query->andWhere('c.trashedAt IS NOT NULL')->orderBy(sort: 'c.trashedAt', order: 'DESC');
         } else {
-            $query = $query->andWhere('c.trashedAt IS NULL')->orderBy('c.publishedAt', 'DESC');
+            $query = $query->andWhere('c.trashedAt IS NULL')->orderBy(sort: 'c.publishedAt', order: 'DESC');
         }
 
         return $query;
@@ -222,18 +222,18 @@ class ProposalCommentRepository extends EntityRepository
         bool $excludeAnswers = true,
         ?User $viewer = null
     ): QueryBuilder {
-        $qb = $this->getPublishedNotTrashedQueryBuilder($viewer);
+        $qb = $this->getPublishedNotTrashedQueryBuilder(viewer: $viewer);
         if ($excludeAnswers && Proposal::class === $type) {
             $qb->andWhere('c.parent is NULL');
         }
         if (Proposal::class === $type) {
-            $qb->leftJoin('c.proposal', 'p');
+            $qb->leftJoin(join: 'c.proposal', alias: 'p');
         }
 
         if (ProposalComment::class === $type) {
-            $qb->leftJoin('c.parent', 'p');
+            $qb->leftJoin(join: 'c.parent', alias: 'p');
         }
-        $qb->andWhere('p.id IN(:ids)')->setParameter('ids', $commentableIds);
+        $qb->andWhere('p.id IN(:ids)')->setParameter(key: 'ids', value: $commentableIds);
 
         return $qb;
     }
@@ -243,16 +243,16 @@ class ProposalCommentRepository extends EntityRepository
         bool $excludeAnswers = true,
         ?User $viewer = null
     ): QueryBuilder {
-        $qb = $this->getPublishedNotTrashedQueryBuilder($viewer);
+        $qb = $this->getPublishedNotTrashedQueryBuilder(viewer: $viewer);
         if ($excludeAnswers && $commentable instanceof Proposal) {
             $qb->andWhere('c.parent is NULL');
         }
         if ($commentable instanceof Proposal) {
-            $qb->andWhere('c.proposal = :proposal')->setParameter('proposal', $commentable);
+            $qb->andWhere('c.proposal = :proposal')->setParameter(key: 'proposal', value: $commentable);
         }
 
         if ($commentable instanceof ProposalComment) {
-            $qb->andWhere('c.parent = :comment')->setParameter('comment', $commentable);
+            $qb->andWhere('c.parent = :comment')->setParameter(key: 'comment', value: $commentable);
         }
 
         return $qb;

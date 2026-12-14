@@ -35,7 +35,7 @@ class ProposalResponsesResolver implements QueryInterface
 
     public function __invoke(Proposal $proposal, $viewer, \ArrayObject $context, ?string $participantToken = null): array
     {
-        $isLegacyAnalyst = $this->proposalViewerIsAnEvaluerResolver->__invoke($proposal, $viewer);
+        $isLegacyAnalyst = $this->proposalViewerIsAnEvaluerResolver->__invoke(proposal: $proposal, viewer: $viewer);
         $isAnalyst = false;
         if ($viewer instanceof User) {
             $isAnalyst = $this->authorizationChecker->isGranted(
@@ -46,24 +46,24 @@ class ProposalResponsesResolver implements QueryInterface
 
         if (null === $viewer && $participantToken) {
             try {
-                $viewer = $this->participantHelper->getParticipantByToken($participantToken);
+                $viewer = $this->participantHelper->getParticipantByToken(token: $participantToken);
             } catch (ParticipantNotFoundException) {
             }
         }
 
         $responses = $this->filterVisibleResponses(
-            $this->getResponsesForProposal($proposal),
-            $proposal->getAuthor(),
-            $viewer,
-            $context,
-            $isLegacyAnalyst,
-            $isAnalyst
+            responses: $this->getResponsesForProposal(proposal: $proposal),
+            author: $proposal->getAuthor(),
+            viewer: $viewer,
+            context: $context,
+            isLegacyAnalyst: $isLegacyAnalyst,
+            isAnalyst: $isAnalyst
         );
 
         $iterator = $responses->getIterator();
-        $responsesArray = iterator_to_array($iterator);
+        $responsesArray = iterator_to_array(iterator: $iterator);
 
-        usort($responsesArray, fn ($a, $b) => $a->getQuestion()->getPosition() - $b->getQuestion()->getPosition());
+        usort(array: $responsesArray, callback: fn ($a, $b) => $a->getQuestion()->getPosition() - $b->getQuestion()->getPosition());
 
         return $responsesArray;
     }

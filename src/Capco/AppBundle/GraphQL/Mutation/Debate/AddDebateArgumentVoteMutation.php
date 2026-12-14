@@ -20,18 +20,18 @@ class AddDebateArgumentVoteMutation extends AbstractDebateArgumentVoteMutation i
     public function __invoke(Arg $input, User $viewer): array
     {
         try {
-            $debateArgument = $this->getDebateArgument($input, $viewer);
-            $this->checkCanParticipate($debateArgument);
-            $this->checkNoPreviousVote($debateArgument, $viewer);
-            $debateArgumentVote = self::createNewVote($debateArgument, $viewer);
-            self::setOrigin($debateArgumentVote, $input);
+            $debateArgument = $this->getDebateArgument(input: $input, viewer: $viewer);
+            $this->checkCanParticipate(debateArgument: $debateArgument);
+            $this->checkNoPreviousVote(debateArgument: $debateArgument, viewer: $viewer);
+            $debateArgumentVote = self::createNewVote(debateArgument: $debateArgument, viewer: $viewer);
+            self::setOrigin(vote: $debateArgumentVote, input: $input);
             $this->em->persist($debateArgumentVote);
 
             try {
                 $this->em->flush();
                 $this->indexer->index(
-                    $debateArgumentVote::class,
-                    $debateArgumentVote->getId()
+                    entityFQN: $debateArgumentVote::class,
+                    identifier: $debateArgumentVote->getId()
                 );
                 $this->indexer->finishBulk();
             } catch (UniqueConstraintViolationException) {
@@ -64,8 +64,8 @@ class AddDebateArgumentVoteMutation extends AbstractDebateArgumentVoteMutation i
             = $debateArgument instanceof DebateArgument
                 ? $this->repository
                 : $this->anonymousRepository;
-        if (null !== $repo->getOneByDebateArgumentAndUser($debateArgument, $viewer)) {
-            throw new UserError(self::ALREADY_VOTED);
+        if (null !== $repo->getOneByDebateArgumentAndUser(debateArgument: $debateArgument, user: $viewer)) {
+            throw new UserError(message: self::ALREADY_VOTED);
         }
     }
 
@@ -77,16 +77,16 @@ class AddDebateArgumentVoteMutation extends AbstractDebateArgumentVoteMutation i
             = $debateArgument instanceof DebateArgument
                 ? new DebateArgumentVote()
                 : new DebateAnonymousArgumentVote();
-        $vote->setDebateArgument($debateArgument);
-        $vote->setUser($viewer);
-        $debateArgument->addVote($vote);
+        $vote->setDebateArgument(debateArgument: $debateArgument);
+        $vote->setUser(author: $viewer);
+        $debateArgument->addVote(vote: $vote);
 
         return $vote;
     }
 
     private static function setOrigin(AbstractVote $vote, Arg $input): AbstractVote
     {
-        $widgetOriginURI = $input->offsetGet('widgetOriginURI');
+        $widgetOriginURI = $input->offsetGet(offset: 'widgetOriginURI');
         if ($widgetOriginURI) {
             $vote->setWidgetOriginUrl($widgetOriginURI);
         }

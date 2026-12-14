@@ -19,7 +19,7 @@ class ProposalVoteContributorResolver implements QueryInterface
             return $vote->getParticipant();
         }
 
-        return self::canSeeAnonymous($vote, $viewer, $context) ? $vote->getAuthor() : null;
+        return self::canSeeAnonymous(vote: $vote, viewer: $viewer, context: $context) ? $vote->getAuthor() : null;
     }
 
     private function canSeeAnonymous(AbstractVote $vote, $viewer, \ArrayObject $context): bool
@@ -28,6 +28,6 @@ class ProposalVoteContributorResolver implements QueryInterface
             && $vote->getAuthor()
             && $viewer->getId() === $vote->getAuthor()->getId())
             || !$vote->isPrivate()
-            || $this->isACLDisabled($context);
+            || $this->isACLDisabled(context: $context);
     }
 }

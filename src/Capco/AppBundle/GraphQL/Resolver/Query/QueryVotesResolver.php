@@ -33,19 +33,19 @@ class QueryVotesResolver implements QueryInterface
     public function __invoke(Argument $args): Connection
     {
         $totalCount = 0;
-        $projectArgs = new Argument(['first' => 100]);
-        $onlyAccounted = true === $args->offsetGet('onlyAccounted');
-        foreach ($this->projectsResolver->resolve($projectArgs)->getEdges() as $edge) {
-            $totalCount += $this->countProjectVotes($edge->getNode(), $onlyAccounted);
+        $projectArgs = new Argument(rawArguments: ['first' => 100]);
+        $onlyAccounted = true === $args->offsetGet(offset: 'onlyAccounted');
+        foreach ($this->projectsResolver->resolve(args: $projectArgs)->getEdges() as $edge) {
+            $totalCount += $this->countProjectVotes(project: $edge->getNode(), onlyAccounted: $onlyAccounted);
         }
 
         $paperVotesCount = $this->proposalStepPaperVoteCounterRepository->countAll();
         $totalCount += $paperVotesCount;
 
-        $paginator = new Paginator(fn (int $offset, int $limit) => []);
+        $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => []);
 
-        $connection = $paginator->auto($args, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }
@@ -56,7 +56,7 @@ class QueryVotesResolver implements QueryInterface
 
         foreach ($project->getSteps() as $pas) {
             if ($pas->getStep()) {
-                $totalCount += $this->countStepVotes($pas->getStep(), $onlyAccounted);
+                $totalCount += $this->countStepVotes(step: $pas->getStep(), onlyAccounted: $onlyAccounted);
             }
         }
 
@@ -67,16 +67,16 @@ class QueryVotesResolver implements QueryInterface
     {
         $count = 0;
         if ($step instanceof ConsultationStep) {
-            $count = $this->voteSearch->searchConsultationStepVotes($step, 0)->getTotalCount();
+            $count = $this->voteSearch->searchConsultationStepVotes(consultationStep: $step, limit: 0)->getTotalCount();
         } elseif ($step instanceof SelectionStep || $step instanceof CollectStep) {
             $promise = $this->stepVotesCountResolver
-                ->__invoke($step, $onlyAccounted)
-                ->then(function ($value) use (&$count) {
+                ->__invoke(step: $step, onlyAccounted: $onlyAccounted)
+                ->then(onFulfilled: function ($value) use (&$count) {
                     $count += $value;
                 })
             ;
 
-            $this->adapter->await($promise);
+            $this->adapter->await(promise: $promise);
         }
 
         return $count;

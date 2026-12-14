@@ -33,22 +33,22 @@ abstract class AuthorizationTestCase extends TestCase
 
     protected function attachProposalToProject(Proposal $proposal, Project $project): void
     {
-        $project->setVisibility(ProjectVisibilityMode::VISIBILITY_PUBLIC);
-        $step = (new CollectStep())->setTimeless(true);
-        $link = (new ProjectAbstractStep())->setProject($project)->setStep($step);
-        $step->setProjectAbstractStep($link);
-        $project->addStep($link);
-        $form = (new ProposalForm())->setStep($step);
-        $step->setProposalForm($form);
-        $proposal->setProposalForm($form);
+        $project->setVisibility(visibility: ProjectVisibilityMode::VISIBILITY_PUBLIC);
+        $step = (new CollectStep())->setTimeless(timeless: true);
+        $link = (new ProjectAbstractStep())->setProject(project: $project)->setStep(step: $step);
+        $step->setProjectAbstractStep(projectAbstractStep: $link);
+        $project->addStep(step: $link);
+        $form = (new ProposalForm())->setStep(step: $step);
+        $step->setProposalForm(proposalForm: $form);
+        $proposal->setProposalForm(proposalForm: $form);
     }
 
     protected function attachDebateToProject(Debate $debate, Project $project): void
     {
-        $project->setVisibility(ProjectVisibilityMode::VISIBILITY_PUBLIC);
-        $step = (new DebateStep($debate))->setTimeless(true);
-        $link = (new ProjectAbstractStep())->setProject($project)->setStep($step);
-        $step->setProjectAbstractStep($link);
-        $project->addStep($link);
+        $project->setVisibility(visibility: ProjectVisibilityMode::VISIBILITY_PUBLIC);
+        $step = (new DebateStep(debate: $debate))->setTimeless(timeless: true);
+        $link = (new ProjectAbstractStep())->setProject(project: $project)->setStep(step: $step);
+        $step->setProjectAbstractStep(projectAbstractStep: $link);
+        $project->addStep(step: $link);
     }
 }

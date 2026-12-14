@@ -38,27 +38,27 @@ class UpdateAnonymousProposalVotesMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $stepId = $input->offsetGet('step');
-        $step = $this->globalIdResolver->resolve($stepId);
+        $this->formatInput(input: $input);
+        $stepId = $input->offsetGet(offset: 'step');
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId);
         if (!$step) {
-            throw new UserError(sprintf('Unknown step with id "%s"', $stepId));
+            throw new UserError(message: sprintf('Unknown step with id "%s"', $stepId));
         }
-        $votesInput = $input->offsetGet('votes');
+        $votesInput = $input->offsetGet(offset: 'votes');
 
-        $token = $input->offsetGet('token');
-        $participant = $this->participantHelper->getParticipantByToken($token);
+        $token = $input->offsetGet(offset: 'token');
+        $participant = $this->participantHelper->getParticipantByToken(token: $token);
 
-        if ($this->em->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-            $this->em->getFilters()->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+        if ($this->em->getFilters()->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)) {
+            $this->em->getFilters()->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
 
         if ($step instanceof SelectionStep) {
-            $votes = $this->proposalSelectionVoteRepository->findBy(['selectionStep' => $step, 'participant' => $participant]);
+            $votes = $this->proposalSelectionVoteRepository->findBy(criteria: ['selectionStep' => $step, 'participant' => $participant]);
         } elseif ($step instanceof CollectStep) {
-            $votes = $this->proposalCollectVoteRepository->findBy(['collectStep' => $step, 'participant' => $participant]);
+            $votes = $this->proposalCollectVoteRepository->findBy(criteria: ['collectStep' => $step, 'participant' => $participant]);
         } else {
-            throw new UserError(sprintf('Not good step with id "%s"', $stepId));
+            throw new UserError(message: sprintf('Not good step with id "%s"', $stepId));
         }
 
         /** @var AbstractVote $vote */
@@ -72,47 +72,47 @@ class UpdateAnonymousProposalVotesMutation implements MutationInterface
             if ($voteInput) {
                 $vote->setPrivate($voteInput['anonymous']);
                 if ($step->canContribute() && $step->isVotesRanking()) {
-                    $vote->setPosition(array_search($voteInput, $votesInput, true));
+                    $vote->setPosition(array_search(needle: $voteInput, haystack: $votesInput, strict: true));
                 }
             } else {
-                if (!$step->canContribute(null)) {
-                    throw new UserError('This step is not contribuable.');
+                if (!$step->canContribute(user: null)) {
+                    throw new UserError(message: 'This step is not contribuable.');
                 }
                 $this->em->remove($vote);
                 $proposal = $vote->getProposal();
-                \assert($proposal instanceof Proposal);
-                $this->indexer->remove(ClassUtils::getClass($vote), $vote->getId());
+                \assert(assertion: $proposal instanceof Proposal);
+                $this->indexer->remove(entityFQN: ClassUtils::getClass(object: $vote), identifier: $vote->getId());
                 $this->indexer->index(
-                    ClassUtils::getClass($proposal),
-                    $proposal->getId()
+                    entityFQN: ClassUtils::getClass(object: $proposal),
+                    identifier: $proposal->getId()
                 );
 
                 $this->proposalVoteAccountHandler->checkIfParticipantVotesAreStillAccounted(
-                    $step,
-                    $vote,
-                    $participant,
-                    false
+                    step: $step,
+                    vote: $vote,
+                    participant: $participant,
+                    isAddingVote: false
                 );
                 unset($votes[$key]);
             }
         }
         $this->em->flush();
         if (!empty($votes)) {
-            $this->reindexObjects($votes);
+            $this->reindexObjects(objects: $votes);
         }
         $this->indexer->finishBulk();
 
         return [
             'step' => $step,
-            'votes' => $this->getConnection($votes, $input),
+            'votes' => $this->getConnection(votes: $votes, args: $input),
             'participant' => $participant,
         ];
     }
 
     protected function getConnection(array $votes, Argument $args): ConnectionInterface
     {
-        $connection = $this->connectionBuilder->connectionFromArray(array_values($votes), $args);
-        $connection->setTotalCount(\count($votes));
+        $connection = $this->connectionBuilder->connectionFromArray(array: array_values(array: $votes), args: $args);
+        $connection->setTotalCount(totalCount: \count(value: $votes));
 
         return $connection;
     }
@@ -124,13 +124,13 @@ class UpdateAnonymousProposalVotesMutation implements MutationInterface
     {
         /** @var AbstractVote $object */
         foreach ($objects as $object) {
-            $this->indexer->index(ClassUtils::getClass($object), $object->getId());
+            $this->indexer->index(entityFQN: ClassUtils::getClass(object: $object), identifier: $object->getId());
 
             $proposal = $object->getProposal();
             if (null !== $proposal) {
                 $this->indexer->index(
-                    ClassUtils::getClass($proposal),
-                    $proposal->getId()
+                    entityFQN: ClassUtils::getClass(object: $proposal),
+                    identifier: $proposal->getId()
                 );
             }
         }

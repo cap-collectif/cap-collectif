@@ -14,14 +14,14 @@ final class Version20190107145204 extends AbstractMigration
 {
     public function postUp(Schema $schema): void
     {
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
 
         if (
             !$this->connection->fetchAssoc(
-                "SELECT id FROM site_image WHERE site_image.keyname = 'favicon'"
+                sql: "SELECT id FROM site_image WHERE site_image.keyname = 'favicon'"
             )
         ) {
-            $this->connection->insert('site_image', [
+            $this->connection->insert(table: 'site_image', data: [
                 'keyname' => 'favicon',
                 'category' => 'global',
                 'is_enabled' => 1,
@@ -37,10 +37,10 @@ final class Version20190107145204 extends AbstractMigration
     {
         if (
             $this->connection->fetchAssoc(
-                "SELECT id FROM site_image WHERE site_image.keyname = 'favicon'"
+                sql: "SELECT id FROM site_image WHERE site_image.keyname = 'favicon'"
             )
         ) {
-            $this->connection->delete('site_image', [
+            $this->connection->delete(table: 'site_image', criteria: [
                 'keyname' => 'favicon',
             ]);
         }

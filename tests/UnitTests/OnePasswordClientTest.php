@@ -30,12 +30,12 @@ final class OnePasswordClientTest extends TestCase
         string $vaultId,
         string $exceptionMessage,
     ): void {
-        $client = new OnePasswordClient(new MockHttpClient(), $connectUrl, $connectToken, $vaultId);
+        $client = new OnePasswordClient(httpClient: new MockHttpClient(), connectUrl: $connectUrl, connectToken: $connectToken, vaultId: $vaultId);
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage($exceptionMessage);
 
-        $client->credentials('instance');
+        $client->credentials(itemName: 'instance');
     }
 
     /**
@@ -62,8 +62,8 @@ final class OnePasswordClientTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('1Password item name is required.');
 
-        (new OnePasswordClient(new MockHttpClient(), 'https://connect.example', 'connect-token', 'vault'))
-            ->credentials('  ')
+        (new OnePasswordClient(httpClient: new MockHttpClient(), connectUrl: 'https://connect.example', connectToken: 'connect-token', vaultId: 'vault'))
+            ->credentials(itemName: '  ')
         ;
     }
 
@@ -77,25 +77,31 @@ final class OnePasswordClientTest extends TestCase
     {
         $requests = [];
         $httpClient = $this->httpClient(
-            [
-                new MockResponse('[{"id":"item/id","title":"instance"}]'),
-                new MockResponse('{"fields":[{"purpose":"USERNAME","value":"instance"},{"purpose":"PASSWORD","value":"password"}]}'),
+            responses: [
+                new MockResponse(body: '[{"id":"item/id","title":"instance"}]'),
+                new MockResponse(body: '{"fields":[{"purpose":"USERNAME","value":"instance"},{"purpose":"PASSWORD","value":"password"}]}'),
             ],
-            $requests,
+            requests: $requests,
         );
 
-        $client = new OnePasswordClient($httpClient, 'https://connect.example/', 'connect-token', 'vault/id');
+        $client = new OnePasswordClient(httpClient: $httpClient, connectUrl: 'https://connect.example/', connectToken: 'connect-token', vaultId: 'vault/id');
 
         self::assertSame(
             ['username' => 'instance', 'password' => 'password'],
-            $client->credentials(' instance '),
+            $client->credentials(itemName: ' instance '),
         );
+        $mappedRequests = [];
+
+        foreach ($requests as $key => $request) {
+            $mappedRequests[$key] = [$request['method'], $request['url']];
+        }
+
         self::assertSame(
             [
                 ['GET', 'https://connect.example/v1/vaults/vault%2Fid/items'],
                 ['GET', 'https://connect.example/v1/vaults/vault%2Fid/items/item%2Fid'],
             ],
-            array_map(static fn (array $request): array => [$request['method'], $request['url']], $requests),
+            $mappedRequests,
         );
         self::assertContains('Accept: application/json', $requests[0]['options']['headers']);
         self::assertContains('Authorization: Bearer connect-token', $requests[0]['options']['headers']);
@@ -111,12 +117,12 @@ final class OnePasswordClientTest extends TestCase
     public function testItRejectsAnUnknownItem(): void
     {
         $requests = [];
-        $httpClient = $this->httpClient([new MockResponse('[{"id":"other","title":"other"}]')], $requests);
+        $httpClient = $this->httpClient(responses: [new MockResponse(body: '[{"id":"other","title":"other"}]')], requests: $requests);
 
         $this->expectExceptionMessage('1Password item "instance" not found.');
 
-        (new OnePasswordClient($httpClient, 'https://connect.example', 'connect-token', 'vault'))
-            ->credentials('instance')
+        (new OnePasswordClient(httpClient: $httpClient, connectUrl: 'https://connect.example', connectToken: 'connect-token', vaultId: 'vault'))
+            ->credentials(itemName: 'instance')
         ;
     }
 
@@ -130,17 +136,17 @@ final class OnePasswordClientTest extends TestCase
     {
         $requests = [];
         $httpClient = $this->httpClient(
-            [
-                new MockResponse('[{"id":"item","title":"instance"}]'),
-                new MockResponse('{"fields":[{"purpose":"USERNAME","value":"other"},{"purpose":"PASSWORD","value":"password"}]}'),
+            responses: [
+                new MockResponse(body: '[{"id":"item","title":"instance"}]'),
+                new MockResponse(body: '{"fields":[{"purpose":"USERNAME","value":"other"},{"purpose":"PASSWORD","value":"password"}]}'),
             ],
-            $requests,
+            requests: $requests,
         );
 
         $this->expectExceptionMessage('1Password item "instance" username does not match item name.');
 
-        (new OnePasswordClient($httpClient, 'https://connect.example', 'connect-token', 'vault'))
-            ->credentials('instance')
+        (new OnePasswordClient(httpClient: $httpClient, connectUrl: 'https://connect.example', connectToken: 'connect-token', vaultId: 'vault'))
+            ->credentials(itemName: 'instance')
         ;
     }
 
@@ -153,12 +159,12 @@ final class OnePasswordClientTest extends TestCase
     public function testItDoesNotExposeTheResponseBodyOnHttpErrors(): void
     {
         $requests = [];
-        $httpClient = $this->httpClient([new MockResponse('secret response body', ['http_code' => 403])], $requests);
+        $httpClient = $this->httpClient(responses: [new MockResponse(body: 'secret response body', info: ['http_code' => 403])], requests: $requests);
 
         $this->expectExceptionMessage('1Password Connect returned HTTP 403.');
 
-        (new OnePasswordClient($httpClient, 'https://connect.example', 'connect-token', 'vault'))
-            ->credentials('instance')
+        (new OnePasswordClient(httpClient: $httpClient, connectUrl: 'https://connect.example', connectToken: 'connect-token', vaultId: 'vault'))
+            ->credentials(itemName: 'instance')
         ;
     }
 
@@ -170,14 +176,14 @@ final class OnePasswordClientTest extends TestCase
      */
     public function testItWrapsRequestErrors(): void
     {
-        $httpClient = new MockHttpClient(static function (): MockResponse {
-            throw new \RuntimeException('connection refused');
+        $httpClient = new MockHttpClient(responseFactory: static function (): MockResponse {
+            throw new \RuntimeException(message: 'connection refused');
         });
 
         $this->expectExceptionMessage('1Password Connect request failed.');
 
-        (new OnePasswordClient($httpClient, 'https://connect.example', 'connect-token', 'vault'))
-            ->credentials('instance')
+        (new OnePasswordClient(httpClient: $httpClient, connectUrl: 'https://connect.example', connectToken: 'connect-token', vaultId: 'vault'))
+            ->credentials(itemName: 'instance')
         ;
     }
 
@@ -189,14 +195,14 @@ final class OnePasswordClientTest extends TestCase
      */
     public function testItRejectsInvalidJson(): void
     {
-        $httpClient = new MockHttpClient([
-            new MockResponse('not-json'),
+        $httpClient = new MockHttpClient(responseFactory: [
+            new MockResponse(body: 'not-json'),
         ]);
 
         $this->expectExceptionMessage('Invalid JSON returned by 1Password Connect.');
 
-        (new OnePasswordClient($httpClient, 'https://connect.example', 'connect-token', 'vault'))
-            ->credentials('instance')
+        (new OnePasswordClient(httpClient: $httpClient, connectUrl: 'https://connect.example', connectToken: 'connect-token', vaultId: 'vault'))
+            ->credentials(itemName: 'instance')
         ;
     }
 
@@ -208,15 +214,15 @@ final class OnePasswordClientTest extends TestCase
      */
     public function testItRejectsIncompleteLoginFields(): void
     {
-        $httpClient = new MockHttpClient([
-            new MockResponse('[{"id":"item","title":"instance"}]'),
-            new MockResponse('{"fields":[{"purpose":"USERNAME","value":"instance"}]}'),
+        $httpClient = new MockHttpClient(responseFactory: [
+            new MockResponse(body: '[{"id":"item","title":"instance"}]'),
+            new MockResponse(body: '{"fields":[{"purpose":"USERNAME","value":"instance"}]}'),
         ]);
 
         $this->expectExceptionMessage('1Password item "instance" has incomplete login fields.');
 
-        (new OnePasswordClient($httpClient, 'https://connect.example', 'connect-token', 'vault'))
-            ->credentials('instance')
+        (new OnePasswordClient(httpClient: $httpClient, connectUrl: 'https://connect.example', connectToken: 'connect-token', vaultId: 'vault'))
+            ->credentials(itemName: 'instance')
         ;
     }
 
@@ -229,12 +235,12 @@ final class OnePasswordClientTest extends TestCase
     public function testItRejectsResponsesLargerThanOneMiB(): void
     {
         $requests = [];
-        $httpClient = $this->httpClient([new MockResponse(str_repeat('a', 1048577))], $requests);
+        $httpClient = $this->httpClient(responses: [new MockResponse(body: str_repeat(string: 'a', times: 1048577))], requests: $requests);
 
         $this->expectExceptionMessage('1Password Connect response is too large.');
 
-        (new OnePasswordClient($httpClient, 'https://connect.example', 'connect-token', 'vault'))
-            ->credentials('instance')
+        (new OnePasswordClient(httpClient: $httpClient, connectUrl: 'https://connect.example', connectToken: 'connect-token', vaultId: 'vault'))
+            ->credentials(itemName: 'instance')
         ;
     }
 
@@ -246,7 +252,7 @@ final class OnePasswordClientTest extends TestCase
     {
         $responseIndex = 0;
 
-        return new MockHttpClient(static function (string $method, string $url, array $options) use (&$requests, &$responseIndex, $responses): MockResponse {
+        return new MockHttpClient(responseFactory: static function (string $method, string $url, array $options) use (&$requests, &$responseIndex, $responses): MockResponse {
             $requests[] = ['method' => $method, 'url' => $url, 'options' => $options];
 
             return $responses[$responseIndex++];

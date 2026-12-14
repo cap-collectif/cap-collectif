@@ -10,17 +10,17 @@ class EventDistrictPositionerRepository extends EntityRepository
 {
     public function findByDistrict(GlobalDistrict $district, ?int $offset = null, ?int $limit = null)
     {
-        $qb = $this->createQueryBuilder('e')
-            ->where('e.district = :district')
-            ->setParameter('district', $district)
+        $qb = $this->createQueryBuilder(alias: 'e')
+            ->where(predicates: 'e.district = :district')
+            ->setParameter(key: 'district', value: $district)
         ;
 
         if ($offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
 
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         return $qb->getQuery()->getResult();
@@ -28,12 +28,12 @@ class EventDistrictPositionerRepository extends EntityRepository
 
     public function getNextAvailablePosition(Event $event): int
     {
-        $lastPositioner = $this->createQueryBuilder('eventDistrictPositioner')
-            ->leftJoin('eventDistrictPositioner.event', 'event')
-            ->where('event.id = :event')
-            ->orderBy('eventDistrictPositioner.position', 'DESC')
-            ->setParameter('event', $event->getId())
-            ->setMaxResults(1)
+        $lastPositioner = $this->createQueryBuilder(alias: 'eventDistrictPositioner')
+            ->leftJoin(join: 'eventDistrictPositioner.event', alias: 'event')
+            ->where(predicates: 'event.id = :event')
+            ->orderBy(sort: 'eventDistrictPositioner.position', order: 'DESC')
+            ->setParameter(key: 'event', value: $event->getId())
+            ->setMaxResults(maxResults: 1)
             ->getQuery()
             ->getOneOrNullResult()
         ;

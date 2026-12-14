@@ -15,7 +15,7 @@ class UserPasswordHasher
     {
         if (null !== $user->getPlainPassword()) {
             $hashedPassword = $this->passwordHasher->hashPassword($user, $user->getPlainPassword());
-            $user->setPassword($hashedPassword);
+            $user->setPassword(password: $hashedPassword);
             $user->eraseCredentials();
         }
     }

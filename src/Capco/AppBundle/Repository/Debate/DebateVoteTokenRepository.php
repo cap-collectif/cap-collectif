@@ -17,7 +17,7 @@ class DebateVoteTokenRepository extends EntityRepository
 {
     public function getUserDebateToken(User $user, Debate $debate): ?DebateVoteToken
     {
-        return $this->findOneBy([
+        return $this->findOneBy(criteria: [
             'user' => $user,
             'debate' => $debate,
         ]);

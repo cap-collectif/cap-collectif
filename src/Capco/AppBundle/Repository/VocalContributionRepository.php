@@ -18,20 +18,20 @@ class VocalContributionRepository extends EntityRepository
      */
     public function findForAdmin(?string $status, int $offset, int $limit): array
     {
-        $queryBuilder = $this->createQueryBuilder('v')
-            ->leftJoin('v.user', 'u')->addSelect('u')
-            ->leftJoin('v.participant', 'p')->addSelect('p')
-            ->leftJoin('v.media', 'm')->addSelect('m')
-            ->orderBy('v.createdAt', 'DESC')
-            ->addOrderBy('v.id', 'DESC')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+        $queryBuilder = $this->createQueryBuilder(alias: 'v')
+            ->leftJoin(join: 'v.user', alias: 'u')->addSelect(select: 'u')
+            ->leftJoin(join: 'v.participant', alias: 'p')->addSelect(select: 'p')
+            ->leftJoin(join: 'v.media', alias: 'm')->addSelect(select: 'm')
+            ->orderBy(sort: 'v.createdAt', order: 'DESC')
+            ->addOrderBy(sort: 'v.id', order: 'DESC')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         if (null !== $status) {
             $queryBuilder
                 ->andWhere('v.completionStatus = :status')
-                ->setParameter('status', $status)
+                ->setParameter(key: 'status', value: $status)
             ;
         }
 
@@ -40,14 +40,14 @@ class VocalContributionRepository extends EntityRepository
 
     public function countForAdmin(?string $status): int
     {
-        $queryBuilder = $this->createQueryBuilder('v')
-            ->select('COUNT(v.id)')
+        $queryBuilder = $this->createQueryBuilder(alias: 'v')
+            ->select(select: 'COUNT(v.id)')
         ;
 
         if (null !== $status) {
             $queryBuilder
                 ->andWhere('v.completionStatus = :status')
-                ->setParameter('status', $status)
+                ->setParameter(key: 'status', value: $status)
             ;
         }
 

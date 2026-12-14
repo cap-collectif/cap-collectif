@@ -200,7 +200,7 @@ class UserInvite implements EntityInterface, Expirable, Invitation
 
     public function addEmailMessage(UserInviteEmailMessage $emailMessage): self
     {
-        if (!$this->emailMessages->contains($emailMessage)) {
+        if (!$this->emailMessages->contains(element: $emailMessage)) {
             $this->emailMessages->add($emailMessage);
         }
 
@@ -233,13 +233,13 @@ class UserInvite implements EntityInterface, Expirable, Invitation
         ?string $redirectionUrl = null
     ): self {
         return (new self())
-            ->setEmail($email)
-            ->setIsAdmin($isAdmin)
-            ->setIsProjectAdmin($isProjectAdmin)
-            ->setToken($token)
-            ->setMessage($message)
-            ->setRedirectionUrl($redirectionUrl)
-            ->setExpiresAt((new \DateTimeImmutable())->modify(Expirable::EXPIRES_AT_PERIOD))
+            ->setEmail(email: $email)
+            ->setIsAdmin(isAdmin: $isAdmin)
+            ->setIsProjectAdmin(isProjectAdmin: $isProjectAdmin)
+            ->setToken(token: $token)
+            ->setMessage(message: $message)
+            ->setRedirectionUrl(redirectionUrl: $redirectionUrl)
+            ->setExpiresAt(expiresAt: (new \DateTimeImmutable())->modify(modifier: Expirable::EXPIRES_AT_PERIOD))
         ;
     }
 }

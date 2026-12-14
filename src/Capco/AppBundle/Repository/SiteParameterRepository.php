@@ -31,12 +31,12 @@ class SiteParameterRepository extends EntityRepository
     {
         return $this->getEntityManager()
             ->createQueryBuilder()
-            ->from($this->getClassName(), 'p', 'p.keyname')
-            ->leftJoin('p.translations', 't', Join::WITH, 't.locale = :locale')
+            ->from(from: $this->getClassName(), alias: 'p', indexBy: 'p.keyname')
+            ->leftJoin(join: 'p.translations', alias: 't', conditionType: Join::WITH, condition: 't.locale = :locale')
             ->select('p', 't')
             ->andWhere('p.isEnabled = 1')
-            ->groupBy('p.keyname')
-            ->setParameter('locale', $locale)
+            ->groupBy(groupBy: 'p.keyname')
+            ->setParameter(key: 'locale', value: $locale)
             ->getQuery()
             ->getResult()
         ;
@@ -46,25 +46,25 @@ class SiteParameterRepository extends EntityRepository
     {
         $qb = $this->getEntityManager()
             ->createQueryBuilder()
-            ->from($this->getClassName(), 'p')
+            ->from(from: $this->getClassName(), alias: 'p')
             ->andWhere('p.isEnabled = 1')
             ->andWhere('p.keyname = :keyname')
-            ->setParameter('keyname', $keyname)
+            ->setParameter(key: 'keyname', value: $keyname)
         ;
 
-        if (\in_array($keyname, SiteParameter::NOT_TRANSLATABLE)) {
-            $qb->select('p.value');
+        if (\in_array(needle: $keyname, haystack: SiteParameter::NOT_TRANSLATABLE)) {
+            $qb->select(select: 'p.value');
         } else {
-            $qb->select('t.value')
-                ->leftJoin('p.translations', 't', Join::WITH, 't.locale = :locale')
-                ->setParameter('locale', $locale)
+            $qb->select(select: 't.value')
+                ->leftJoin(join: 'p.translations', alias: 't', conditionType: Join::WITH, condition: 't.locale = :locale')
+                ->setParameter(key: 'locale', value: $locale)
             ;
         }
 
         return $qb
             ->getQuery()
-            ->useQueryCache(true)
-            ->enableResultCache(60, self::getValueCacheKey($locale, $keyname))
+            ->useQueryCache(bool: true)
+            ->enableResultCache(lifetime: 60, resultCacheId: self::getValueCacheKey(locale: $locale, keyname: $keyname))
             ->getSingleResult()['value']
         ;
     }

@@ -20,13 +20,13 @@ final class Version20221025141732 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE comment ADD moderation_status VARCHAR(255) DEFAULT \'PENDING\' NOT NULL');
-        $this->addSql("UPDATE comment SET moderation_status = 'APPROVED'");
+        $this->addSql(sql: 'ALTER TABLE comment ADD moderation_status VARCHAR(255) DEFAULT \'PENDING\' NOT NULL');
+        $this->addSql(sql: "UPDATE comment SET moderation_status = 'APPROVED'");
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE comment DROP moderation_status');
+        $this->addSql(sql: 'ALTER TABLE comment DROP moderation_status');
     }
 }

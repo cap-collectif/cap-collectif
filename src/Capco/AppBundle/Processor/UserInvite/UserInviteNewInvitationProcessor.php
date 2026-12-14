@@ -18,11 +18,11 @@ class UserInviteNewInvitationProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         $id = $json['id'];
-        $userInviteEmailMessage = $this->emailMessageRepository->find($id);
+        $userInviteEmailMessage = $this->emailMessageRepository->find(id: $id);
         if (!$userInviteEmailMessage instanceof UserInviteEmailMessage) {
-            throw new \RuntimeException('Unable to find UserInviteEmailMessage with id : ' . $id);
+            throw new \RuntimeException(message: 'Unable to find UserInviteEmailMessage with id : ' . $id);
         }
 
         if (
@@ -30,9 +30,9 @@ class UserInviteNewInvitationProcessor implements ProcessorInterface
             === $userInviteEmailMessage->getMessageType()
         ) {
             // $delivered is always true in UserInviteEmailMessageNotifier.
-            return $this->notifier->onNewInvitation($userInviteEmailMessage);
+            return $this->notifier->onNewInvitation(emailMessage: $userInviteEmailMessage);
         }
 
-        return $this->notifier->onNewInvitationByOrganization($userInviteEmailMessage);
+        return $this->notifier->onNewInvitationByOrganization(emailMessage: $userInviteEmailMessage);
     }
 }

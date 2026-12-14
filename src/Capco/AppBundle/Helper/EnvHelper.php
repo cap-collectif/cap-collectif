@@ -22,7 +22,7 @@ class EnvHelper
             return $value instanceof \Closure ? $value() : $value;
         }
 
-        switch (strtolower($value)) {
+        switch (strtolower(string: $value)) {
             case 'true':
             case '(true)':
                 return true;
@@ -40,8 +40,8 @@ class EnvHelper
                 return;
         }
 
-        if (\strlen($value) > 1 && self::startsWith($value, '"') && self::endsWith($value, '"')) {
-            return substr($value, 1, -1);
+        if (\strlen(string: $value) > 1 && self::startsWith(haystack: $value, needles: '"') && self::endsWith(haystack: $value, needles: '"')) {
+            return substr(string: $value, offset: 1, length: -1);
         }
 
         return $value;
@@ -55,7 +55,7 @@ class EnvHelper
     private static function startsWith(string $haystack, $needles): bool
     {
         foreach ((array) $needles as $needle) {
-            if ('' !== $needle && str_starts_with($haystack, (string) $needle)) {
+            if ('' !== $needle && str_starts_with(haystack: $haystack, needle: (string) $needle)) {
                 return true;
             }
         }
@@ -71,7 +71,7 @@ class EnvHelper
     private static function endsWith(string $haystack, $needles): bool
     {
         foreach ((array) $needles as $needle) {
-            if (str_ends_with($haystack, (string) $needle)) {
+            if (str_ends_with(haystack: $haystack, needle: (string) $needle)) {
                 return true;
             }
         }

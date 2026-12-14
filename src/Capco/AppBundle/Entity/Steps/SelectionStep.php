@@ -145,9 +145,9 @@ class SelectionStep extends AbstractStep implements ParticipativeStepInterface, 
 
     public function addSelection(Selection $selection): self
     {
-        if (!$this->selections->contains($selection)) {
+        if (!$this->selections->contains(element: $selection)) {
             $this->selections[] = $selection;
-            $selection->setSelectionStep($this);
+            $selection->setSelectionStep(selectionStep: $this);
         }
 
         return $this;
@@ -155,7 +155,7 @@ class SelectionStep extends AbstractStep implements ParticipativeStepInterface, 
 
     public function removeSelection(Selection $selection)
     {
-        $this->selections->removeElement($selection);
+        $this->selections->removeElement(element: $selection);
     }
 
     public function getSelections()
@@ -216,8 +216,8 @@ class SelectionStep extends AbstractStep implements ParticipativeStepInterface, 
     {
         if ($this->getProject()) {
             /** @var ProjectAbstractStep $step */
-            $step = (new ArrayCollection($this->getProject()->getExportableSteps()))
-                ->filter(fn (ProjectAbstractStep $step) => $step->getStep()->isCollectStep())
+            $step = (new ArrayCollection(elements: $this->getProject()->getExportableSteps()))
+                ->filter(p: fn (ProjectAbstractStep $step) => $step->getStep()->isCollectStep())
                 ->first()
             ;
 
@@ -226,7 +226,7 @@ class SelectionStep extends AbstractStep implements ParticipativeStepInterface, 
             }
         }
 
-        throw new \RuntimeException($this->getId() . ' : no proposalForm found for this selection step');
+        throw new \RuntimeException(message: $this->getId() . ' : no proposalForm found for this selection step');
     }
 
     public function getProposalFormId(): string
@@ -284,9 +284,9 @@ class SelectionStep extends AbstractStep implements ParticipativeStepInterface, 
 
     public function addMediatorParticipantStep(MediatorParticipantStep $mediatorParticipantStep): self
     {
-        if (!$this->mediatorParticipantSteps->contains($mediatorParticipantStep)) {
+        if (!$this->mediatorParticipantSteps->contains(element: $mediatorParticipantStep)) {
             $this->mediatorParticipantSteps[] = $mediatorParticipantStep;
-            $mediatorParticipantStep->setStep($this);
+            $mediatorParticipantStep->setStep(step: $this);
         }
 
         return $this;
@@ -294,10 +294,10 @@ class SelectionStep extends AbstractStep implements ParticipativeStepInterface, 
 
     public function removeMediatorParticipantStep(MediatorParticipantStep $mediatorParticipantStep): self
     {
-        if ($this->mediatorParticipantSteps->removeElement($mediatorParticipantStep)) {
+        if ($this->mediatorParticipantSteps->removeElement(element: $mediatorParticipantStep)) {
             // set the owning side to null (unless already changed)
             if ($mediatorParticipantStep->getStep() === $this) {
-                $mediatorParticipantStep->setStep(null);
+                $mediatorParticipantStep->setStep(step: null);
             }
         }
 
@@ -338,7 +338,7 @@ class SelectionStep extends AbstractStep implements ParticipativeStepInterface, 
 
     public function addSelectionVote(ProposalSelectionVote $selectionVote): self
     {
-        if (!$this->selectionVotes->contains($selectionVote)) {
+        if (!$this->selectionVotes->contains(element: $selectionVote)) {
             $this->selectionVotes->add($selectionVote);
         }
 

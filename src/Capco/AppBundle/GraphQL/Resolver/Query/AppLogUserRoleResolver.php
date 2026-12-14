@@ -19,14 +19,14 @@ class AppLogUserRoleResolver implements QueryInterface
     {
         $roles = [AppLogUserRole::ROLE_ADMIN, AppLogUserRole::ROLE_SUPER_ADMIN];
 
-        if ($this->toggleManager->isActive('organizations')) {
+        if ($this->toggleManager->isActive(name: 'organizations')) {
             $roles = [
                 ...$roles,
                 ...[AppLogUserRole::ORGANIZATION_ADMIN, AppLogUserRole::ORGANIZATION_USER],
             ];
         }
 
-        if ($this->toggleManager->isActive('project_admin')) {
+        if ($this->toggleManager->isActive(name: 'project_admin')) {
             $roles = [
                 ...$roles,
                 ...[AppLogUserRole::ROLE_PROJECT_ADMIN],

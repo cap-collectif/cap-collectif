@@ -19,7 +19,7 @@ class OrganizationAdminAccessResolver implements QueryInterface
             return true;
         }
 
-        $member = $organization->getMembership($viewer);
+        $member = $organization->getMembership(user: $viewer);
 
         if (!$member) {
             return false;

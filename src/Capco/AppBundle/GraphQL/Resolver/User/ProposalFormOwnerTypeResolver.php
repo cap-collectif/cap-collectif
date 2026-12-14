@@ -19,9 +19,9 @@ class ProposalFormOwnerTypeResolver implements QueryInterface
         $currentSchemaName = $this->typeResolver->getCurrentSchemaName();
 
         if ('internal' === $currentSchemaName && $user instanceof User) {
-            return $this->typeResolver->resolve('InternalUser');
+            return $this->typeResolver->resolve(alias: 'InternalUser');
         }
 
-        throw new UserError('Could not resolve type of ProposalFormOwner.');
+        throw new UserError(message: 'Could not resolve type of ProposalFormOwner.');
     }
 }

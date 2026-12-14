@@ -15,6 +15,6 @@ class CASSSOConfigurationRepository extends EntityRepository
     // one and only one configuration is expected
     public function get(): ?CASSSOConfiguration
     {
-        return $this->findOneBy([]);
+        return $this->findOneBy(criteria: []);
     }
 }

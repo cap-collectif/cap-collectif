@@ -20,14 +20,14 @@ class UserGroupsResolver implements QueryInterface
 
     public function __invoke(User $user, ?Argument $args = null): Connection|int|Promise
     {
-        $paginator = new Paginator(fn () => $this->groupRepo->getGroupsByUser($user));
+        $paginator = new Paginator(fetcher: fn () => $this->groupRepo->getGroupsByUser(user: $user));
 
-        $totalCount = $this->userGroupRepo->countAllByUser($user);
+        $totalCount = $this->userGroupRepo->countAllByUser(user: $user);
 
         if (!$args) {
             return $totalCount;
         }
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

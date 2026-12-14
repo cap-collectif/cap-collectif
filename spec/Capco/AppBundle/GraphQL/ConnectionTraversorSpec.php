@@ -44,7 +44,7 @@ class ConnectionTraversorSpec extends ObjectBehavior
         ];
 
         $logger
-            ->notice('The GraphQL request resulted in `null` edges.', [
+            ->notice(message: 'The GraphQL request resulted in `null` edges.', context: [
                 'path' => 'contributionConnection',
                 'errors' => [['some errors']],
             ])
@@ -202,7 +202,7 @@ class ConnectionTraversorSpec extends ObjectBehavior
 
         $initialResult->toArray()->willReturn($initialData);
         $executor
-            ->execute('internal', [
+            ->execute(schemaName: 'internal', request: [
                 'query' => $this->getContributionsGraphqlQuery(),
                 'variables' => [],
             ])
@@ -211,8 +211,8 @@ class ConnectionTraversorSpec extends ObjectBehavior
 
         $middleResut->toArray()->willReturn($middleData);
         $executor
-            ->execute('internal', [
-                'query' => $this->getContributionsGraphqlQuery('cursor4'),
+            ->execute(schemaName: 'internal', request: [
+                'query' => $this->getContributionsGraphqlQuery(afterCursor: 'cursor4'),
                 'variables' => [],
             ])
             ->willReturn($middleResut)
@@ -220,8 +220,8 @@ class ConnectionTraversorSpec extends ObjectBehavior
 
         $finalResult->toArray()->willReturn($finalData);
         $executor
-            ->execute('internal', [
-                'query' => $this->getContributionsGraphqlQuery('cursor8'),
+            ->execute(schemaName: 'internal', request: [
+                'query' => $this->getContributionsGraphqlQuery(afterCursor: 'cursor8'),
                 'variables' => [],
             ])
             ->willReturn($finalResult)
@@ -278,7 +278,7 @@ class ConnectionTraversorSpec extends ObjectBehavior
             $initialData,
             'contributionConnection',
             $onEdgeTraversed,
-            fn ($pageInfos) => $this->getContributionsGraphqlQuery($pageInfos['endCursor'])
+            fn ($pageInfos) => $this->getContributionsGraphqlQuery(afterCursor: $pageInfos['endCursor'])
         );
     }
 

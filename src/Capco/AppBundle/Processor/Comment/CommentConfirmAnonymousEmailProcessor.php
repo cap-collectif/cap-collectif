@@ -16,14 +16,14 @@ class CommentConfirmAnonymousEmailProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         $id = $json['commentId'];
-        $comment = $this->commentRepository->find($id);
+        $comment = $this->commentRepository->find(id: $id);
         if (!$comment) {
-            throw new \RuntimeException('Unable to find comment with id : ' . $id);
+            throw new \RuntimeException(message: 'Unable to find comment with id : ' . $id);
         }
 
-        $this->notifier->onConfirmAnonymousEmail($comment);
+        $this->notifier->onConfirmAnonymousEmail(comment: $comment);
 
         return true;
     }

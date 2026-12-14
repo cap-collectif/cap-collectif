@@ -24,7 +24,7 @@ class AnonymousArgumentNormalizerTest extends TestCase
     {
         parent::setUp();
         $translator = $this->createMock(TranslatorInterface::class);
-        $this->normalizer = new DebateAnonymousArgumentNormalizer($translator);
+        $this->normalizer = new DebateAnonymousArgumentNormalizer(translator: $translator);
 
         $translator->method('trans')
             ->willReturnCallback(fn ($key) => $key)
@@ -44,12 +44,12 @@ class AnonymousArgumentNormalizerTest extends TestCase
     public function testNormalize(mixed $context, mixed $expectedResult): void
     {
         $debate = new Debate();
-        $anonymousArgument = new DebateAnonymousArgument($debate);
-        $anonymousArgument->setId(1);
-        $anonymousArgument->setEmail('amelie.lecoz00@gmail.com');
-        $anonymousArgument->setConsentInternalCommunication(true);
+        $anonymousArgument = new DebateAnonymousArgument(debate: $debate);
+        $anonymousArgument->setId(id: 1);
+        $anonymousArgument->setEmail(email: 'amelie.lecoz00@gmail.com');
+        $anonymousArgument->setConsentInternalCommunication(consentInternalCommunication: true);
 
-        $result = $this->normalizer->normalize($anonymousArgument, null, $context);
+        $result = $this->normalizer->normalize(object: $anonymousArgument, format: null, context: $context);
 
         $this->assertEquals($expectedResult, $result);
     }
@@ -110,8 +110,8 @@ class AnonymousArgumentNormalizerTest extends TestCase
     public function testSupportsNormalization(): void
     {
         $debate = new Debate();
-        $this->assertTrue($this->normalizer->supportsNormalization(new DebateAnonymousArgument($debate), 'csv', [BaseNormalizer::IS_EXPORT_NORMALIZER => true]));
-        $this->assertFalse($this->normalizer->supportsNormalization(new DebateAnonymousArgument($debate), 'csv'));
-        $this->assertFalse($this->normalizer->supportsNormalization(new \stdClass(), 'csv', [BaseNormalizer::IS_EXPORT_NORMALIZER => true]));
+        $this->assertTrue($this->normalizer->supportsNormalization(data: new DebateAnonymousArgument(debate: $debate), format: 'csv', context: [BaseNormalizer::IS_EXPORT_NORMALIZER => true]));
+        $this->assertFalse($this->normalizer->supportsNormalization(data: new DebateAnonymousArgument(debate: $debate), format: 'csv'));
+        $this->assertFalse($this->normalizer->supportsNormalization(data: new \stdClass(), format: 'csv', context: [BaseNormalizer::IS_EXPORT_NORMALIZER => true]));
     }
 }

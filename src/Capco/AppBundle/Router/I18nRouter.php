@@ -52,16 +52,16 @@ class I18nRouter extends \JMS\I18nRoutingBundle\Router\I18nRouter
         string $host,
         string $scheme
     ): ?string {
-        $defaultLocalePrefix = DefaultPatternGenerationStrategy::getLocalePrefix($defaultLocale);
+        $defaultLocalePrefix = DefaultPatternGenerationStrategy::getLocalePrefix(locale: $defaultLocale);
         $baseUrl = $scheme . '://' . $host;
-        if (preg_match("/^\\/{$defaultLocalePrefix}\\/?/", $url)) {
-            $url = substr($url, 3);
+        if (preg_match(pattern: "/^\\/{$defaultLocalePrefix}\\/?/", subject: $url)) {
+            $url = substr(string: $url, offset: 3);
         } else {
-            $escapedHost = preg_quote($host, '/');
+            $escapedHost = preg_quote(str: $host, delimiter: '/');
             $url = preg_replace(
-                "/^https?:\\/\\/(www)?{$escapedHost}.*\\/{$defaultLocalePrefix}\\//",
-                "{$baseUrl}/",
-                $url
+                pattern: "/^https?:\\/\\/(www)?{$escapedHost}.*\\/{$defaultLocalePrefix}\\//",
+                replacement: "{$baseUrl}/",
+                subject: $url
             );
         }
 
@@ -84,22 +84,22 @@ class I18nRouter extends \JMS\I18nRoutingBundle\Router\I18nRouter
         }
 
         $url = \JMS\I18nRoutingBundle\Router\I18nRouter::generate(
-            $name,
-            $parameters,
-            $referenceType
+            name: $name,
+            parameters: $parameters,
+            referenceType: $referenceType
         );
 
         return self::formatDefaultLocaleUrl(
-            $url,
-            $defaultLocale,
-            $this->context->getHost(),
-            $this->context->getScheme()
+            url: $url,
+            defaultLocale: $defaultLocale,
+            host: $this->context->getHost(),
+            scheme: $this->context->getScheme()
         );
     }
 
-    public function match($url)
+    public function match($pathinfo)
     {
-        return $this->matchI18n(parent::match($url), $url);
+        return $this->matchI18n(params: parent::match(url: $pathinfo), url: $pathinfo);
     }
 
     public function matchRequest(Request $request)
@@ -107,10 +107,10 @@ class I18nRouter extends \JMS\I18nRoutingBundle\Router\I18nRouter
         $matcher = $this->getMatcher();
         $pathInfo = $request->getPathInfo();
         if (!$matcher instanceof RequestMatcherInterface) {
-            return $this->matchI18n($matcher->match($pathInfo), $pathInfo);
+            return $this->matchI18n(params: $matcher->match(pathinfo: $pathInfo), url: $pathInfo);
         }
 
-        return $this->matchI18n($matcher->matchRequest($request), $pathInfo);
+        return $this->matchI18n(params: $matcher->matchRequest(request: $request), url: $pathInfo);
     }
 
     // Here we check if a route exists when appending the default locale prefix, if it does, we "redirect" (without
@@ -122,14 +122,14 @@ class I18nRouter extends \JMS\I18nRoutingBundle\Router\I18nRouter
         if (
             'capco_app_cms' === $params['_route']
             && isset($params['url'])
-            && !str_contains((string) $params['url'], "/{$defaultLocalePrefix}/")
+            && !str_contains(haystack: (string) $params['url'], needle: "/{$defaultLocalePrefix}/")
         ) {
             $isHomePage = false;
             // Test beforehand if it is a locale since with cms routes, it doesn't easily find the homecontroller
-            if (2 === \strlen((string) $params['url'])) {
+            if (2 === \strlen(string: (string) $params['url'])) {
                 try {
                     $paramsUrl = $params['url'];
-                    $routeMatch = $this->match("/{$paramsUrl}/");
+                    $routeMatch = $this->match(pathinfo: "/{$paramsUrl}/");
                     $params = $routeMatch;
                     $url = isset($params['url'])
                         ? "/{$defaultLocalePrefix}/" . $params['url']
@@ -140,7 +140,7 @@ class I18nRouter extends \JMS\I18nRoutingBundle\Router\I18nRouter
             }
             if (!$isHomePage) {
                 try {
-                    $routeMatch = $this->match("/{$defaultLocalePrefix}/" . $params['url']);
+                    $routeMatch = $this->match(pathinfo: "/{$defaultLocalePrefix}/" . $params['url']);
                     $params = $routeMatch;
                     $url = isset($params['url'])
                         ? "/{$defaultLocalePrefix}/" . $params['url']
@@ -160,39 +160,43 @@ class I18nRouter extends \JMS\I18nRoutingBundle\Router\I18nRouter
             return false;
         }
 
-        $match = $this->checkMatchWithLocaleRoutes($params, $url);
+        $match = $this->checkMatchWithLocaleRoutes(params: $params, url: $url);
         $params = $match['params'];
         $url = $match['url'];
 
         $request = $this->getRequest();
 
         if (isset($params['_locales'])) {
-            if (false !== ($pos = strpos((string) $params['_route'], I18nLoader::ROUTING_PREFIX))) {
+            if (false !== ($pos = strpos(haystack: (string) $params['_route'], needle: I18nLoader::ROUTING_PREFIX))) {
                 $params['_route'] = substr(
-                    (string) $params['_route'],
-                    $pos + \strlen(I18nLoader::ROUTING_PREFIX)
+                    string: (string) $params['_route'],
+                    offset: $pos + \strlen(string: I18nLoader::ROUTING_PREFIX)
                 );
             }
 
-            if (!($currentLocale = $this->context->getParameter('_locale')) && null !== $request) {
+            if (!($currentLocale = $this->context->getParameter(name: '_locale')) && null !== $request) {
                 $currentLocale = $this->jmsLocaleResolver->resolveLocale(
-                    $request,
-                    $params['_locales']
+                    request: $request,
+                    availableLocales: $params['_locales']
                 );
 
                 // If the locale resolver was not able to determine a locale, then all efforts to
                 // make an informed decision have failed. Just display something as a last resort.
                 if (!$currentLocale) {
-                    $currentLocale = reset($params['_locales']);
+                    $currentLocale = reset(array: $params['_locales']);
                 }
             }
 
-            if (!\in_array($currentLocale, $params['_locales'], true)) {
+            if (!\in_array(needle: $currentLocale, haystack: $params['_locales'], strict: true)) {
                 // if the available locales are on a different host, throw a ResourceNotFoundException
                 if ($this->hostMap) {
                     // generate host maps
                     $hostMap = $this->hostMap;
-                    $availableHosts = array_map(fn ($locale) => $hostMap[$locale], $params['_locales']);
+                    $availableHosts = [];
+
+                    foreach ($params['_locales'] as $key => $locale2) {
+                        $availableHosts[$key] = $hostMap[$locale2];
+                    }
 
                     $differentHost = true;
                     foreach ($availableHosts as $host) {
@@ -204,23 +208,23 @@ class I18nRouter extends \JMS\I18nRoutingBundle\Router\I18nRouter
                     }
 
                     if ($differentHost) {
-                        throw new ResourceNotFoundException(sprintf('The route "%s" is not available on the current host "%s", but only on these hosts "%s".', $params['_route'], $this->hostMap[$currentLocale], implode(', ', $availableHosts)));
+                        throw new ResourceNotFoundException(message: sprintf('The route "%s" is not available on the current host "%s", but only on these hosts "%s".', $params['_route'], $this->hostMap[$currentLocale], implode(separator: ', ', array: $availableHosts)));
                     }
                 }
 
                 // no host map, or same host means that the given locale is not supported for this route
-                throw new NotAcceptableLanguageException($currentLocale, $params['_locales']);
+                throw new NotAcceptableLanguageException(requestedLanguage: $currentLocale, availableLanguages: $params['_locales']);
             }
 
             unset($params['_locales']);
             $params['_locale'] = $currentLocale;
         } elseif (
             isset($params['_locale'])
-            && 0 < ($pos = strpos((string) $params['_route'], I18nLoader::ROUTING_PREFIX))
+            && 0 < ($pos = strpos(haystack: (string) $params['_route'], needle: I18nLoader::ROUTING_PREFIX))
         ) {
             $params['_route'] = substr(
-                (string) $params['_route'],
-                $pos + \strlen(I18nLoader::ROUTING_PREFIX)
+                string: (string) $params['_route'],
+                offset: $pos + \strlen(string: I18nLoader::ROUTING_PREFIX)
             );
         }
 
@@ -229,7 +233,7 @@ class I18nRouter extends \JMS\I18nRoutingBundle\Router\I18nRouter
             && $this->context->getHost() !== ($host = $this->hostMap[$params['_locale']])
         ) {
             if (!$this->redirectToHost) {
-                throw new ResourceNotFoundException(sprintf('Resource corresponding to pattern "%s" not found for locale "%s".', $url, $this->getContext()->getParameter('_locale')));
+                throw new ResourceNotFoundException(message: sprintf('Resource corresponding to pattern "%s" not found for locale "%s".', $url, $this->getContext()->getParameter(name: '_locale')));
             }
 
             return [
@@ -247,8 +251,8 @@ class I18nRouter extends \JMS\I18nRoutingBundle\Router\I18nRouter
             !isset($params['_locale'])
             && null !== $request
             && ($locale = $this->jmsLocaleResolver->resolveLocale(
-                $request,
-                $this->container->getParameter('jms_i18n_routing.locales')
+                request: $request,
+                availableLocales: $this->container->getParameter('jms_i18n_routing.locales')
             ))
         ) {
             $params['_locale'] = $locale;
@@ -263,7 +267,7 @@ class I18nRouter extends \JMS\I18nRoutingBundle\Router\I18nRouter
         if ($this->container->has('request_stack')) {
             $request = $this->container->get('request_stack')->getCurrentRequest();
         } elseif (
-            method_exists($this->container, 'isScopeActive')
+            method_exists(object_or_class: $this->container, method: 'isScopeActive')
             && $this->container->isScopeActive('request')
         ) {
             $request = $this->container->get('request');

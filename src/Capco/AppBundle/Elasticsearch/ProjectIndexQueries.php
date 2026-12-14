@@ -158,6 +158,14 @@ class ProjectIndexQueries
      */
     private function through(string $association, array $paths): array
     {
-        return array_map(callback: static fn (string $path): string => "{$association}.{$path}", array: $paths);
+        $transform = static fn (string $path): string => "{$association}.{$path}";
+
+        $mappedPaths = [];
+
+        foreach ($paths as $path) {
+            $mappedPaths[] = $transform(path: $path);
+        }
+
+        return $mappedPaths;
     }
 }

@@ -26,10 +26,10 @@ class ConnectionTraversor
         $copied = $data;
         do {
             $connection
-                = Arr::path($copied, $path)
-                ?? (Arr::path($copied, "data.node.{$path}") ?? Arr::path($copied, "data.{$path}"));
-            $edges = Arr::path($connection, 'edges');
-            $pageInfo = Arr::path($connection, 'pageInfo');
+                = Arr::path(array: $copied, path: $path)
+                ?? (Arr::path(array: $copied, path: "data.node.{$path}") ?? Arr::path(array: $copied, path: "data.{$path}"));
+            $edges = Arr::path(array: $connection, path: 'edges');
+            $pageInfo = Arr::path(array: $connection, path: 'pageInfo');
 
             if (!$pageInfo || !isset($pageInfo['endCursor'])) {
                 $this->logger->notice('The GraphQL request resulted in `null` pageInfo or missing endCursor.', [
@@ -44,7 +44,7 @@ class ConnectionTraversor
 
             // In the relay spec, "edges" field is nullable
             // See https://relay.dev/graphql/connections.htm#sec-Edges
-            if (!$edges || !\is_array($edges)) {
+            if (!$edges || !\is_array(value: $edges)) {
                 $this->logger->notice('The GraphQL request resulted in `null` edges.', [
                     'path' => $path,
                     'errors' => $data['errors'] ?? [],
@@ -53,7 +53,7 @@ class ConnectionTraversor
                 return;
             }
 
-            if (\count($edges) > 0) {
+            if (\count(value: $edges) > 0) {
                 foreach ($edges as $edge) {
                     $callback($edge, $pageInfo);
                     if (isset($edge['cursor']) && $edge['cursor'] === $endCursor && isset($pageInfo['hasNextPage']) && true === $pageInfo['hasNextPage']) {

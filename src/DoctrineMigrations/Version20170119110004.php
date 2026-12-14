@@ -14,23 +14,23 @@ class Version20170119110004 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP INDEX idx_enabled ON opinion');
-        $this->addSql('CREATE INDEX idx_enabled ON opinion (id, enabled)');
+        $this->addSql(sql: 'DROP INDEX idx_enabled ON opinion');
+        $this->addSql(sql: 'CREATE INDEX idx_enabled ON opinion (id, enabled)');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP INDEX idx_enabled ON opinion');
-        $this->addSql('CREATE INDEX idx_enabled ON opinion (enabled)');
+        $this->addSql(sql: 'DROP INDEX idx_enabled ON opinion');
+        $this->addSql(sql: 'CREATE INDEX idx_enabled ON opinion (enabled)');
     }
 }

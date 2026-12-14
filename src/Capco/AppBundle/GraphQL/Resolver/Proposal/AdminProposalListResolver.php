@@ -25,33 +25,33 @@ class AdminProposalListResolver implements QueryInterface
 
         // Like the former Sonata list, admins also see the deleted proposals
         $filters = $this->entityManager->getFilters();
-        $isSoftDeletedFilterEnabled = $filters->isEnabled(self::SOFT_DELETED_FILTER);
+        $isSoftDeletedFilterEnabled = $filters->isEnabled(name: self::SOFT_DELETED_FILTER);
         if ($isSoftDeletedFilterEnabled) {
-            $filters->disable(self::SOFT_DELETED_FILTER);
+            $filters->disable(name: self::SOFT_DELETED_FILTER);
         }
 
         try {
             $paginator = new Paginator(
-                fn (?int $offset = null, ?int $limit = null) => $this->proposalRepository->getAdminPaginated(
-                    $search,
-                    $offset,
-                    $limit
+                fetcher: fn (?int $offset = null, ?int $limit = null) => $this->proposalRepository->getAdminPaginated(
+                    search: $search,
+                    offset: $offset,
+                    limit: $limit
                 )
             );
-            $connection = $paginator->auto($args, $this->proposalRepository->countAdminPaginated($search));
+            $connection = $paginator->auto(args: $args, total: $this->proposalRepository->countAdminPaginated(search: $search));
         } finally {
             if ($isSoftDeletedFilterEnabled) {
-                $filters->enable(self::SOFT_DELETED_FILTER);
+                $filters->enable(name: self::SOFT_DELETED_FILTER);
             }
         }
 
         if (!$connection instanceof Connection) {
-            throw new \RuntimeException('Unexpected Promise result while resolving proposals.');
+            throw new \RuntimeException(message: 'Unexpected Promise result while resolving proposals.');
         }
 
         // ProposalConnection declares a non-nullable fusionCount, irrelevant for this list
-        $proposalConnection = new ExtraFieldsConnection($connection->getEdges(), $connection->getPageInfo());
-        $proposalConnection->setTotalCount($connection->getTotalCount());
+        $proposalConnection = new ExtraFieldsConnection(edges: $connection->getEdges(), pageInfo: $connection->getPageInfo());
+        $proposalConnection->setTotalCount(totalCount: $connection->getTotalCount());
 
         return $proposalConnection;
     }

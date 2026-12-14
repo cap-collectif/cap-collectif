@@ -25,24 +25,24 @@ class ProposalNewsNotifier extends BaseNotifier
         private readonly PostUrlResolver $urlResolver,
         private readonly UserRepository $userRepository
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
         $this->siteParams = $siteParams;
     }
 
     public function onCreate(Post $proposalNews): bool
     {
-        $adminsSubscribedToProposalNews = $this->userRepository->findBy([
+        $adminsSubscribedToProposalNews = $this->userRepository->findBy(criteria: [
             'subscribedToProposalNews' => true,
         ]);
 
         foreach ($adminsSubscribedToProposalNews as $admin) {
             $this->mailer->createAndSendMessage(
-                ProposalNewsCreateAdminMessage::class,
-                $proposalNews,
-                [
-                    'postURL' => $this->urlResolver->__invoke($proposalNews),
+                type: ProposalNewsCreateAdminMessage::class,
+                element: $proposalNews,
+                params: [
+                    'postURL' => $this->urlResolver->__invoke(post: $proposalNews),
                 ],
-                $admin
+                recipient: $admin
             );
         }
 
@@ -51,18 +51,18 @@ class ProposalNewsNotifier extends BaseNotifier
 
     public function onUpdate(Post $proposalNews): bool
     {
-        $adminsSubscribedToProposalNews = $this->userRepository->findBy([
+        $adminsSubscribedToProposalNews = $this->userRepository->findBy(criteria: [
             'subscribedToProposalNews' => true,
         ]);
 
         foreach ($adminsSubscribedToProposalNews as $admin) {
             $this->mailer->createAndSendMessage(
-                ProposalNewsUpdateAdminMessage::class,
-                $proposalNews,
-                [
-                    'postURL' => $this->urlResolver->__invoke($proposalNews),
+                type: ProposalNewsUpdateAdminMessage::class,
+                element: $proposalNews,
+                params: [
+                    'postURL' => $this->urlResolver->__invoke(post: $proposalNews),
                 ],
-                $admin
+                recipient: $admin
             );
         }
 
@@ -71,19 +71,19 @@ class ProposalNewsNotifier extends BaseNotifier
 
     public function onDelete(array $proposalNews): bool
     {
-        $adminsSubscribedToProposalNews = $this->userRepository->findBy([
+        $adminsSubscribedToProposalNews = $this->userRepository->findBy(criteria: [
             'subscribedToProposalNews' => true,
         ]);
         foreach ($adminsSubscribedToProposalNews as $admin) {
             $this->mailer->createAndSendMessage(
-                ProposalNewsDeleteAdminMessage::class,
-                $element = null,
-                [
+                type: ProposalNewsDeleteAdminMessage::class,
+                element: $element = null,
+                params: [
                     'proposalName' => $proposalNews['proposalName'],
                     'projectName' => $proposalNews['projectName'],
                     'postAuthor' => $proposalNews['postAuthor'],
                 ],
-                $admin
+                recipient: $admin
             );
         }
 

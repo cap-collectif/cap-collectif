@@ -38,7 +38,7 @@ class CASSSOConfiguration extends AbstractSSOConfiguration
     public function setCasVersion(int $casVersion): self
     {
         if (1 > $casVersion || 3 < $casVersion) {
-            throw new \Exception('cas only accept version 1, 2 or 3');
+            throw new \Exception(message: 'cas only accept version 1, 2 or 3');
         }
         $this->casVersion = $casVersion;
 

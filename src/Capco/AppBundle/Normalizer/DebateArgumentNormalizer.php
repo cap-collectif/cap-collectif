@@ -22,10 +22,10 @@ class DebateArgumentNormalizer implements NormalizerInterface, SerializerAwareIn
 
     public function normalize($object, $format = null, array $context = [])
     {
-        $data = $this->normalizer->normalize($object, $format, $context);
-        if (\in_array(self::GROUP, $context['groups'])) {
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
+        if (\in_array(needle: self::GROUP, haystack: $context['groups'])) {
             $data['votesCount'] = $this->voteSearch
-                ->searchDebateArgumentVotes($object, 100)
+                ->searchDebateArgumentVotes(debateArgument: $object, limit: 100)
                 ->getTotalCount()
             ;
         }

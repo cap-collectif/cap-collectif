@@ -90,7 +90,7 @@ class ProposalAnalysis implements EntityInterface, Timestampable, \Stringable
 
     public function setResponseOn(AbstractResponse $response): void
     {
-        $response->setAnalysis($this);
+        $response->setAnalysis(analysis: $this);
     }
 
     public function getProposal(): Proposal
@@ -157,14 +157,14 @@ class ProposalAnalysis implements EntityInterface, Timestampable, \Stringable
         $supervisor = $proposal->getSupervisor();
         $decisionMaker = $proposal->getDecisionMaker();
 
-        $users = new ArrayCollection([$supervisor, $decisionMaker, $this->updatedBy]);
+        $users = new ArrayCollection(elements: [$supervisor, $decisionMaker, $this->updatedBy]);
 
-        return $users->filter(fn ($user) => null !== $user);
+        return $users->filter(p: fn ($user) => null !== $user);
     }
 
     public function addComment(Comment $comment): self
     {
-        if (!$this->comments->contains($comment)) {
+        if (!$this->comments->contains(element: $comment)) {
             $this->comments->add($comment);
         }
 
@@ -173,7 +173,7 @@ class ProposalAnalysis implements EntityInterface, Timestampable, \Stringable
 
     public function removeComment(Comment $comment): self
     {
-        $this->comments->removeElement($comment);
+        $this->comments->removeElement(element: $comment);
 
         return $this;
     }

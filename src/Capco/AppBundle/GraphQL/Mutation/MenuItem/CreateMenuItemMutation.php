@@ -23,12 +23,12 @@ class CreateMenuItemMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         $menuItem = new MenuItem();
 
         try {
-            $this->inputApplier->apply($menuItem, $input);
+            $this->inputApplier->apply(menuItem: $menuItem, input: $input);
         } catch (UserError $error) {
             return ['menuItem' => null, 'errorCode' => $error->getMessage()];
         }

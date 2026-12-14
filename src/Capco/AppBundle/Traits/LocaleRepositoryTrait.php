@@ -10,7 +10,7 @@ trait LocaleRepositoryTrait
     {
         return $locale
             ?? $this->getEntityManager()
-                ->getRepository(Locale::class)
+                ->getRepository(entityName: Locale::class)
                 ->getDefaultCode()
         ;
     }

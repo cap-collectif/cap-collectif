@@ -21,30 +21,34 @@ class CancelUserInvitationsMutation implements MutationInterface
 
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
-        $invitationsEmails = $args->offsetGet('invitationsEmails');
-        $invitations = $this->repository->findByEmails($invitationsEmails);
-        $invitationsIds = array_map(
-            fn (UserInvite $invitation) => $invitation->getId(),
-            $invitations
-        );
+        $this->formatInput(input: $args);
+        $invitationsEmails = $args->offsetGet(offset: 'invitationsEmails');
+        $invitations = $this->repository->findByEmails(emails: $invitationsEmails);
+        $invitationsIds = [];
+
+        foreach ($invitations as $key => $invitation) {
+            $invitationsIds[$key] = $invitation->getId();
+        }
 
         $entity = UserInvite::class;
         $this->em
             ->createQuery(
-                <<<DQL
+                dql: <<<DQL
                     DELETE {$entity} ui WHERE ui.id IN (:ids)
                     DQL
             )
-            ->execute([
+            ->execute(parameters: [
                 'ids' => $invitationsIds,
             ])
         ;
 
-        $encodedInvitationsIds = array_map(
-            fn (string $invitationId) => GlobalId::toGlobalId('UserInvite', $invitationId),
-            $invitationsIds
-        );
+        $transform = fn (string $invitationId) => GlobalId::toGlobalId(type: 'UserInvite', id: $invitationId);
+
+        $encodedInvitationsIds = [];
+
+        foreach ($invitationsIds as $key => $invitationId) {
+            $encodedInvitationsIds[$key] = $transform(invitationId: $invitationId);
+        }
 
         return ['cancelledInvitationsIds' => $encodedInvitationsIds];
     }

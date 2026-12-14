@@ -27,17 +27,17 @@ class ProposalFormVoterTest extends AuthorizationTestCase
     {
         $voter = new ProposalFormVoter();
         foreach ([...self::ACTIONS, ProposalFormVoter::CREATE, ProposalFormVoter::DELETE] as $action) {
-            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->token('anon.'), new ProposalForm(), [$action]));
+            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $this->token(user: 'anon.'), subject: new ProposalForm(), attributes: [$action]));
         }
     }
 
     public function testAdminCanUseAllProposalFormActions(): void
     {
         $admin = (new User());
-        $admin->addRole('ROLE_ADMIN');
+        $admin->addRole(role: 'ROLE_ADMIN');
         $voter = new ProposalFormVoter();
         foreach ([...self::ACTIONS, ProposalFormVoter::CREATE, ProposalFormVoter::DELETE] as $action) {
-            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($this->token($admin), new ProposalForm(), [$action]));
+            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $this->token(user: $admin), subject: new ProposalForm(), attributes: [$action]));
         }
     }
 
@@ -45,15 +45,15 @@ class ProposalFormVoterTest extends AuthorizationTestCase
     {
         $admin = (new User());
 
-        $admin->addRole('ROLE_PROJECT_ADMIN');
+        $admin->addRole(role: 'ROLE_PROJECT_ADMIN');
         $owned = (new ProposalForm());
-        $owned->setOwner($admin);
+        $owned->setOwner(owner: $admin);
         $other = (new ProposalForm());
-        $other->setOwner(null);
+        $other->setOwner(owner: null);
         $voter = new ProposalFormVoter();
         foreach ([...self::ACTIONS, ProposalFormVoter::DELETE] as $action) {
-            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($this->token($admin), $owned, [$action]));
-            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->token($admin), $other, [$action]));
+            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $this->token(user: $admin), subject: $owned, attributes: [$action]));
+            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $this->token(user: $admin), subject: $other, attributes: [$action]));
         }
     }
 
@@ -62,19 +62,19 @@ class ProposalFormVoterTest extends AuthorizationTestCase
         $user = (new User());
 
         $membership = (new OrganizationMember());
-        $membership->setRole(OrganizationMemberRoleType::USER);
-        $user->addMemberOfOrganization($membership);
+        $membership->setRole(role: OrganizationMemberRoleType::USER);
+        $user->addMemberOfOrganization(organizationMember: $membership);
         $organization = (new Organization());
-        $membership->setUser($user)->setOrganization($organization);
-        $organization->addMember($membership);
+        $membership->setUser(user: $user)->setOrganization(organization: $organization);
+        $organization->addMember(member: $membership);
         $form = (new ProposalForm());
-        $form->setOwner($organization);
+        $form->setOwner(owner: $organization);
 
         $voter = new ProposalFormVoter();
         foreach ([ProposalFormVoter::CREATE, ProposalFormVoter::VIEW, ProposalFormVoter::EDIT, ProposalFormVoter::DUPLICATE] as $action) {
-            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($this->token($user), $form, [$action]));
+            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $this->token(user: $user), subject: $form, attributes: [$action]));
         }
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->token($user), $form, [ProposalFormVoter::DELETE]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $this->token(user: $user), subject: $form, attributes: [ProposalFormVoter::DELETE]));
     }
 
     /** @dataProvider organizationDeletionRoles */
@@ -83,22 +83,22 @@ class ProposalFormVoterTest extends AuthorizationTestCase
         $user = (new User());
 
         $membership = (new OrganizationMember());
-        $membership->setRole($role);
+        $membership->setRole(role: $role);
         $organization = (new Organization());
-        $membership->setUser($user)->setOrganization($organization);
-        $organization->addMember($membership);
+        $membership->setUser(user: $user)->setOrganization(organization: $organization);
+        $organization->addMember(member: $membership);
         $form = (new ProposalForm());
-        $form->setOwner($organization);
-        $form->setCreator(OrganizationMemberRoleType::USER === $role ? $user : new User());
-        self::assertSame(VoterInterface::ACCESS_GRANTED, (new ProposalFormVoter())->vote($this->token($user), $form, [ProposalFormVoter::DELETE]));
+        $form->setOwner(owner: $organization);
+        $form->setCreator(creator: OrganizationMemberRoleType::USER === $role ? $user : new User());
+        self::assertSame(VoterInterface::ACCESS_GRANTED, (new ProposalFormVoter())->vote(token: $this->token(user: $user), subject: $form, attributes: [ProposalFormVoter::DELETE]));
     }
 
     public function testItAbstainsForUnsupportedSubjectsAndAttributes(): void
     {
         $voter = new ProposalFormVoter();
-        $token = $this->token(new User());
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new ProposalForm(), ['unknown']));
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new Proposal(), [ProposalFormVoter::EDIT]));
+        $token = $this->token(user: new User());
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new ProposalForm(), attributes: ['unknown']));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new Proposal(), attributes: [ProposalFormVoter::EDIT]));
     }
 
     private function token(mixed $user): TokenInterface

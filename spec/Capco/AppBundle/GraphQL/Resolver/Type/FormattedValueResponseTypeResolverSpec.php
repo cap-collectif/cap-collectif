@@ -26,7 +26,7 @@ class FormattedValueResponseTypeResolverSpec extends ObjectBehavior
             {"labels":["Incohérente","Que de la publicité (mensongère en plus !)"],"other":null}
             EOF;
 
-        $response->getValue()->willReturn(\GuzzleHttp\json_decode($value, true));
+        $response->getValue()->willReturn(\GuzzleHttp\json_decode(json: $value, assoc: true));
         $this($response)->shouldReturn('Incohérente, Que de la publicité (mensongère en plus !)');
     }
 
@@ -37,7 +37,7 @@ class FormattedValueResponseTypeResolverSpec extends ObjectBehavior
             {"labels":["Incohérente","Que de la publicité (mensongère en plus !)"],"other":"L'autre réponse"}
             EOF;
 
-        $response->getValue()->willReturn(\GuzzleHttp\json_decode($value, true));
+        $response->getValue()->willReturn(\GuzzleHttp\json_decode(json: $value, assoc: true));
         $this($response)->shouldReturn(
             "Incohérente, Que de la publicité (mensongère en plus !), L'autre réponse"
         );
@@ -49,7 +49,7 @@ class FormattedValueResponseTypeResolverSpec extends ObjectBehavior
         $value = <<<'EOF'
             {"labels":["<p>Incohérente</p>","<h1>Que de la <span class='ad'>publicité</span> (<em>mensongère</em> en plus !</h1>)"],"other":null}
             EOF;
-        $response->getValue()->willReturn(\GuzzleHttp\json_decode($value, true));
+        $response->getValue()->willReturn(\GuzzleHttp\json_decode(json: $value, assoc: true));
         $this($response)->shouldReturn('Incohérente, Que de la publicité (mensongère en plus !)');
     }
 
@@ -60,7 +60,7 @@ class FormattedValueResponseTypeResolverSpec extends ObjectBehavior
             {"labels":["Incohérente"],"other": null}
             EOF;
 
-        $response->getValue()->willReturn(\GuzzleHttp\json_decode($value, true));
+        $response->getValue()->willReturn(\GuzzleHttp\json_decode(json: $value, assoc: true));
         $this($response)->shouldReturn('Incohérente');
     }
 
@@ -71,14 +71,14 @@ class FormattedValueResponseTypeResolverSpec extends ObjectBehavior
             {"labels":null,"other": "L'autre c'est moi"}
             EOF;
 
-        $response->getValue()->willReturn(\GuzzleHttp\json_decode($value, true));
+        $response->getValue()->willReturn(\GuzzleHttp\json_decode(json: $value, assoc: true));
         $this($response)->shouldReturn("L'autre c'est moi");
 
         $value = <<<'EOF'
             {"labels":[],"other": "L'autre c'est moi"}
             EOF;
 
-        $response->getValue()->willReturn(\GuzzleHttp\json_decode($value, true));
+        $response->getValue()->willReturn(\GuzzleHttp\json_decode(json: $value, assoc: true));
         $this($response)->shouldReturn("L'autre c'est moi");
     }
 }

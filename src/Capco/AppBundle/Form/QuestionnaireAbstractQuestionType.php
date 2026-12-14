@@ -20,13 +20,13 @@ class QuestionnaireAbstractQuestionType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder->addEventSubscriber(
-            new AddQuestionFieldSubscriber($builder->getFormFactory(), $this->arrayHydrator)
+            subscriber: new AddQuestionFieldSubscriber(factory: $builder->getFormFactory(), arrayHydrator: $this->arrayHydrator)
         );
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => QuestionnaireAbstractQuestion::class,
         ]);

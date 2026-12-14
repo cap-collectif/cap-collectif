@@ -30,15 +30,15 @@ class UpdateOpinionAdminMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         // Like the Sonata edit action, any administrator can edit any opinion (Opinion::canDisplay()).
-        $opinion = $this->opinionRepository->find(GlobalIdResolver::getDecodedId((string) $input->offsetGet('id'), true));
+        $opinion = $this->opinionRepository->find(id: GlobalIdResolver::getDecodedId(uuidOrGlobalId: (string) $input->offsetGet(offset: 'id'), returnId: true));
         if (!$opinion instanceof Opinion) {
             return ['opinion' => null, 'errorCode' => OpinionAdminErrorCode::NOT_FOUND];
         }
 
-        $errorCode = $this->applyInput($opinion, $input, $this->userRepository, $this->validator);
+        $errorCode = $this->applyInput(opinion: $opinion, input: $input, userRepository: $this->userRepository, validator: $this->validator);
         if (null !== $errorCode) {
             return ['opinion' => null, 'errorCode' => $errorCode];
         }

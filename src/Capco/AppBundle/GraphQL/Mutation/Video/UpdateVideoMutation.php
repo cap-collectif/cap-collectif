@@ -31,28 +31,28 @@ class UpdateVideoMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $video = $this->videoRepository->find($input->offsetGet('id'));
+        $video = $this->videoRepository->find(id: $input->offsetGet(offset: 'id'));
         if (!$video instanceof Video) {
             return ['video' => null, 'errorCode' => VideoErrorCode::NOT_FOUND];
         }
 
-        $link = trim((string) $input->offsetGet('link'));
+        $link = trim(string: (string) $input->offsetGet(offset: 'link'));
         if ('' === $link) {
             return ['video' => null, 'errorCode' => VideoErrorCode::LINK_REQUIRED];
         }
 
-        $translations = $input->offsetGet('translations') ?? [];
-        if (!$this->hasValidTranslations($translations, $this->localeRepository->getDefaultCode())) {
+        $translations = $input->offsetGet(offset: 'translations') ?? [];
+        if (!$this->hasValidTranslations(translations: $translations, defaultLocale: $this->localeRepository->getDefaultCode())) {
             return ['video' => null, 'errorCode' => VideoErrorCode::TITLE_REQUIRED];
         }
 
-        $this->applyTranslations($video, $translations);
-        $video->setLink($link);
-        $video->setIsEnabled((bool) ($input->offsetGet('isEnabled') ?? $video->getIsEnabled()));
-        $video->setPosition((int) ($input->offsetGet('position') ?? $video->getPosition()));
-        $this->applyAuthorAndMedia($video, $input, $this->userRepository, $this->mediaRepository);
+        $this->applyTranslations(video: $video, translations: $translations);
+        $video->setLink(link: $link);
+        $video->setIsEnabled(isEnabled: (bool) ($input->offsetGet(offset: 'isEnabled') ?? $video->getIsEnabled()));
+        $video->setPosition(position: (int) ($input->offsetGet(offset: 'position') ?? $video->getPosition()));
+        $this->applyAuthorAndMedia(video: $video, input: $input, userRepository: $this->userRepository, mediaRepository: $this->mediaRepository);
 
         $this->em->flush();
 

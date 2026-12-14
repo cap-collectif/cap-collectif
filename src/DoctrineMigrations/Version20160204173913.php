@@ -14,21 +14,21 @@ class Version20160204173913 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE opinion_modals CHANGE modal_diff diff LONGTEXT NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE opinion_modals CHANGE modal_diff diff LONGTEXT NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE opinion_modals CHANGE diff modal_diff LONGTEXT NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE opinion_modals CHANGE diff modal_diff LONGTEXT NOT NULL');
     }
 }

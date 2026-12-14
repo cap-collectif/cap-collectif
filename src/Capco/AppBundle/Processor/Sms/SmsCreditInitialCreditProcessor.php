@@ -16,14 +16,14 @@ class SmsCreditInitialCreditProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         $id = $json['smsCreditId'];
-        $smsCredit = $this->smsCreditRepository->find($id);
+        $smsCredit = $this->smsCreditRepository->find(id: $id);
         if (!$smsCredit) {
-            throw new \RuntimeException('Unable to find sms_credit with id : ' . $id);
+            throw new \RuntimeException(message: 'Unable to find sms_credit with id : ' . $id);
         }
 
-        $this->notifier->onInitialSmsCredit($smsCredit);
+        $this->notifier->onInitialSmsCredit(smsCredit: $smsCredit);
 
         return true;
     }

@@ -20,31 +20,31 @@ class OrganizationPostsResolver implements QueryInterface
     public function __invoke(Organization $organization, Argument $argument): ConnectionInterface
     {
         $totalCount = 0;
-        $paginator = new Paginator(function (int $offset, int $limit) use (
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
             &$totalCount,
             $organization,
             $argument
         ) {
-            $query = $argument->offsetGet('query');
-            $orderByField = $argument->offsetGet('orderBy')['field'] ?? PostOrderField::UPDATED_AT;
-            $orderByDirection = $argument->offsetGet('orderBy')['direction'] ?? OrderDirection::DESC;
-            $hideUnpublishedPosts = $argument->offsetGet('hideUnpublishedPosts');
+            $query = $argument->offsetGet(offset: 'query');
+            $orderByField = $argument->offsetGet(offset: 'orderBy')['field'] ?? PostOrderField::UPDATED_AT;
+            $orderByDirection = $argument->offsetGet(offset: 'orderBy')['direction'] ?? OrderDirection::DESC;
+            $hideUnpublishedPosts = $argument->offsetGet(offset: 'hideUnpublishedPosts');
 
             $options = compact('query', 'orderByField', 'orderByDirection', 'hideUnpublishedPosts');
 
             $results = $this->repository->getByOwner(
-                $organization,
-                $offset,
-                $limit,
-                $options
+                owner: $organization,
+                offset: $offset,
+                limit: $limit,
+                options: $options
             );
-            $totalCount = $this->repository->countByOwner($organization, $options);
+            $totalCount = $this->repository->countByOwner(owner: $organization, options: $options);
 
             return $results;
         });
 
-        $connection = $paginator->auto($argument, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $argument, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

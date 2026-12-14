@@ -20,18 +20,18 @@ class ChangeEventMutation extends AbstractEventMutation
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
 
         try {
-            self::checkCustomCode($values, $viewer);
-            $event = $this->getEvent($values['id'], $viewer);
+            self::checkCustomCode(values: $values, viewer: $viewer);
+            $event = $this->getEvent(globalId: $values['id'], viewer: $viewer);
             unset($values['id']);
-            $this->setAuthor($event, $values, $viewer);
-            LocaleUtils::indexTranslations($values);
-            $this->setProjects($event, $viewer, $values);
-            $this->setSteps($event, $viewer, $values);
-            $this->setDistricts($values);
+            $this->setAuthor(event: $event, values: $values, viewer: $viewer);
+            LocaleUtils::indexTranslations(values: $values);
+            $this->setProjects(event: $event, viewer: $viewer, values: $values);
+            $this->setSteps(event: $event, viewer: $viewer, values: $values);
+            $this->setDistricts(arguments: $values);
             unset($values['projects']);
         } catch (UserError $error) {
             return [
@@ -46,21 +46,21 @@ class ChangeEventMutation extends AbstractEventMutation
             && EventReviewStatusType::REFUSED === $event->getStatus()
             && $event->getReview()
         ) {
-            $event->getReview()->setStatus(EventReviewStatusType::AWAITING);
+            $event->getReview()->setStatus(status: EventReviewStatusType::AWAITING);
         }
 
-        $this->submitEventFormData($event, $values, $this->formFactory);
+        $this->submitEventFormData(event: $event, values: $values, formFactory: $this->formFactory);
 
         $this->em->flush();
 
-        $this->indexer->index(ClassUtils::getClass($event), $event->getId());
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $event), identifier: $event->getId());
         $this->indexer->finishBulk();
 
         if (!$viewer->isProjectAdmin() && !$viewer->isOrganizationMember()) {
             $this->publisher->publish(
-                'event.update',
-                new Message(
-                    json_encode([
+                messageType: 'event.update',
+                message: new Message(
+                    body: json_encode(value: [
                         'eventId' => $event->getId(),
                     ])
                 )
@@ -72,7 +72,7 @@ class ChangeEventMutation extends AbstractEventMutation
 
     public function isGranted(string $eventId, User $viewer): bool
     {
-        $event = $this->globalIdResolver->resolve($eventId, $viewer);
+        $event = $this->globalIdResolver->resolve(uuidOrGlobalId: $eventId, userOrAnon: $viewer);
 
         if (!$event) {
             return false;
@@ -86,9 +86,9 @@ class ChangeEventMutation extends AbstractEventMutation
         $author = $event->getAuthor();
 
         if ($viewer->isAdmin() && isset($values['author']) && !empty($values['author'])) {
-            $author = $this->getAuthor($values, $viewer);
+            $author = $this->getAuthor(values: $values, viewer: $viewer);
         }
 
-        $event->setAuthor($author);
+        $event->setAuthor(author: $author);
     }
 }

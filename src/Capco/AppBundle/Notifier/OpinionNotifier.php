@@ -23,7 +23,7 @@ class OpinionNotifier extends BaseNotifier
         protected UserUrlResolver $userUrlResolver,
         LocaleResolver $localeResolver
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function onCreation(Opinion $opinion)
@@ -31,9 +31,9 @@ class OpinionNotifier extends BaseNotifier
         $consultation = $opinion->getConsultation();
 
         if ($consultation && $consultation->isModeratingOnCreate()) {
-            $this->mailer->createAndSendMessage(NewOpinionModeratorMessage::class, $opinion, [
-                'authorURL' => $this->userUrlResolver->__invoke($opinion->getAuthor()),
-                'moderableURL' => $this->consultationResolver->__invoke($opinion),
+            $this->mailer->createAndSendMessage(type: NewOpinionModeratorMessage::class, element: $opinion, params: [
+                'authorURL' => $this->userUrlResolver->__invoke(user: $opinion->getAuthor()),
+                'moderableURL' => $this->consultationResolver->__invoke(contribution: $opinion),
             ]);
         }
     }
@@ -43,9 +43,9 @@ class OpinionNotifier extends BaseNotifier
         $consultation = $opinion->getConsultation();
 
         if ($consultation && $consultation->isModeratingOnUpdate()) {
-            $this->mailer->createAndSendMessage(UpdateOpinionModeratorMessage::class, $opinion, [
-                'authorURL' => $this->userUrlResolver->__invoke($opinion->getAuthor()),
-                'moderableURL' => $this->consultationResolver->__invoke($opinion),
+            $this->mailer->createAndSendMessage(type: UpdateOpinionModeratorMessage::class, element: $opinion, params: [
+                'authorURL' => $this->userUrlResolver->__invoke(user: $opinion->getAuthor()),
+                'moderableURL' => $this->consultationResolver->__invoke(contribution: $opinion),
             ]);
         }
     }
@@ -53,10 +53,10 @@ class OpinionNotifier extends BaseNotifier
     public function onTrash(Opinion $opinion)
     {
         $this->mailer->createAndSendMessage(
-            TrashedOpinionAuthorMessage::class,
-            $opinion,
-            ['elementURL' => $this->consultationResolver->__invoke($opinion)],
-            $opinion->getAuthor()
+            type: TrashedOpinionAuthorMessage::class,
+            element: $opinion,
+            params: ['elementURL' => $this->consultationResolver->__invoke(contribution: $opinion)],
+            recipient: $opinion->getAuthor()
         );
     }
 }

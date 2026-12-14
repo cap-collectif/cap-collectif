@@ -21,15 +21,15 @@ class DraftableTypeResolver implements QueryInterface
 
         if ($node instanceof Proposal) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewProposal');
+                return $this->typeResolver->resolve(alias: 'PreviewProposal');
             }
 
-            return $this->typeResolver->resolve('InternalProposal');
+            return $this->typeResolver->resolve(alias: 'InternalProposal');
         }
         if ($node instanceof Reply) {
-            return $this->typeResolver->resolve('InternalReply');
+            return $this->typeResolver->resolve(alias: 'InternalReply');
         }
 
-        throw new UserError('Could not resolve type of Draftable.');
+        throw new UserError(message: 'Could not resolve type of Draftable.');
     }
 }

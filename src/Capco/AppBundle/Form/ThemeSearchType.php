@@ -11,7 +11,7 @@ class ThemeSearchType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('term', SearchType::class, [
+        $builder->add(child: 'term', type: SearchType::class, options: [
             'label' => 'theme.search.term',
             'translation_domain' => 'CapcoAppBundle',
             'required' => false,
@@ -20,7 +20,7 @@ class ThemeSearchType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
         ]);
     }

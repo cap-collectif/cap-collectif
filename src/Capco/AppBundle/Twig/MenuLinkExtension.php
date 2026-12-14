@@ -9,6 +9,6 @@ class MenuLinkExtension extends AbstractExtension
 {
     public function getFunctions(): array
     {
-        return [new TwigFunction('menu_url', [MenuLinkRuntime::class, 'getMenuUrl'])];
+        return [new TwigFunction(name: 'menu_url', callable: [MenuLinkRuntime::class, 'getMenuUrl'])];
     }
 }

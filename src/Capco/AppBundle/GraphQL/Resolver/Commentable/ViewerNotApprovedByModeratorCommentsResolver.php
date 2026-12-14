@@ -36,8 +36,8 @@ class ViewerNotApprovedByModeratorCommentsResolver implements QueryInterface
             return null;
         }
 
-        $repository = $this->getCommentableRepository($commentable);
-        $paginator = new Paginator(function (?int $offset, ?int $limit) use (
+        $repository = $this->getCommentableRepository(commentable: $commentable);
+        $paginator = new Paginator(fetcher: function (?int $offset, ?int $limit) use (
             $repository,
             $commentable,
             $viewer
@@ -56,7 +56,7 @@ class ViewerNotApprovedByModeratorCommentsResolver implements QueryInterface
 
         $totalCount = $repository->countViewerPendingModerationComments($commentable, $viewer);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 
     private function getCommentableRepository(CommentableInterface $commentable): ?EntityRepository

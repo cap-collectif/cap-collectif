@@ -18,15 +18,15 @@ class EventAdminUrlResolver implements QueryInterface
 
     public function __invoke(Event $event): string
     {
-        return $this->getEditUrl($event);
+        return $this->getEditUrl(event: $event);
     }
 
     public function getEditUrl(Event $event): string
     {
         return $this->router->generate(
-            'admin_capco_app_event_edit',
-            ['id' => $event->getId()],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            name: 'admin_capco_app_event_edit',
+            parameters: ['id' => $event->getId()],
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

@@ -28,8 +28,8 @@ class RemindUserAccountConfirmationCommandTest extends MailerSnapshotCommandTest
     {
         parent::setUp();
 
-        $featureManager = self::getContainer()->get(Manager::class);
-        \assert($featureManager instanceof Manager);
+        $featureManager = self::getContainer()->get(id: Manager::class);
+        \assert(assertion: $featureManager instanceof Manager);
         $this->featureManager = $featureManager;
     }
 
@@ -40,27 +40,27 @@ class RemindUserAccountConfirmationCommandTest extends MailerSnapshotCommandTest
 
     public function testRemindsEligibleUsersOnlyOnce(): void
     {
-        $this->setRegistrationDate('user_not_confirmed', '-2880 minutes');
-        $this->setRegistrationDate('userNotConfirmedWithContributions', '-2880 minutes');
-        $this->setRegistrationDate('user1', '-2880 minutes');
+        $this->setRegistrationDate(userId: 'user_not_confirmed', relativeDate: '-2880 minutes');
+        $this->setRegistrationDate(userId: 'userNotConfirmedWithContributions', relativeDate: '-2880 minutes');
+        $this->setRegistrationDate(userId: 'user1', relativeDate: '-2880 minutes');
 
         $publishedMessages = $this->capturePublishedMessages();
-        $commandTester = $this->createRemindCommandTester($publishedMessages);
+        $commandTester = $this->createRemindCommandTester(publishedMessages: $publishedMessages);
 
-        $commandTester->execute([]);
+        $commandTester->execute(input: []);
 
         self::assertSame(0, $commandTester->getStatusCode(), $commandTester->getDisplay());
         self::assertStringContainsString('2 user(s) reminded.', $commandTester->getDisplay());
         self::assertSame(
             ['userNotConfirmedWithContributions', 'user_not_confirmed'],
-            $this->sortedReminderUserIds($publishedMessages->payloadsForType(
-                CapcoAppBundleMessagesTypes::USER_EMAIL_REMINDER
+            $this->sortedReminderUserIds(payloads: $publishedMessages->payloadsForType(
+                type: CapcoAppBundleMessagesTypes::USER_EMAIL_REMINDER
             ))
         );
-        self::assertTrue($this->isUserReminded('user_not_confirmed'));
-        self::assertTrue($this->isUserReminded('userNotConfirmedWithContributions'));
+        self::assertTrue($this->isUserReminded(userId: 'user_not_confirmed'));
+        self::assertTrue($this->isUserReminded(userId: 'userNotConfirmedWithContributions'));
 
-        $commandTester->execute([]);
+        $commandTester->execute(input: []);
 
         self::assertSame(0, $commandTester->getStatusCode(), $commandTester->getDisplay());
         self::assertStringContainsString('0 user(s) reminded.', $commandTester->getDisplay());
@@ -69,40 +69,40 @@ class RemindUserAccountConfirmationCommandTest extends MailerSnapshotCommandTest
 
     public function testRemindsOnlyUsersRegisteredBetweenOneDayAndOneWeekAgo(): void
     {
-        $this->setRegistrationDate('user_not_confirmed', '-25 minutes');
-        $this->setRegistrationDate('userNotConfirmedWithContributions', '-2880 minutes');
-        $this->setRegistrationDate('user1', '-78 minutes');
-        $this->setRegistrationDate('user2', '-25 minutes');
+        $this->setRegistrationDate(userId: 'user_not_confirmed', relativeDate: '-25 minutes');
+        $this->setRegistrationDate(userId: 'userNotConfirmedWithContributions', relativeDate: '-2880 minutes');
+        $this->setRegistrationDate(userId: 'user1', relativeDate: '-78 minutes');
+        $this->setRegistrationDate(userId: 'user2', relativeDate: '-25 minutes');
 
         $publishedMessages = $this->capturePublishedMessages();
-        $commandTester = $this->createRemindCommandTester($publishedMessages);
+        $commandTester = $this->createRemindCommandTester(publishedMessages: $publishedMessages);
 
-        $commandTester->execute([]);
+        $commandTester->execute(input: []);
 
         self::assertSame(0, $commandTester->getStatusCode(), $commandTester->getDisplay());
         self::assertStringContainsString('1 user(s) reminded.', $commandTester->getDisplay());
         self::assertSame(
             ['userNotConfirmedWithContributions'],
-            $this->sortedReminderUserIds($publishedMessages->payloadsForType(
-                CapcoAppBundleMessagesTypes::USER_EMAIL_REMINDER
+            $this->sortedReminderUserIds(payloads: $publishedMessages->payloadsForType(
+                type: CapcoAppBundleMessagesTypes::USER_EMAIL_REMINDER
             ))
         );
-        self::assertFalse($this->isUserReminded('user_not_confirmed'));
-        self::assertTrue($this->isUserReminded('userNotConfirmedWithContributions'));
+        self::assertFalse($this->isUserReminded(userId: 'user_not_confirmed'));
+        self::assertTrue($this->isUserReminded(userId: 'userNotConfirmedWithContributions'));
     }
 
     private function setRegistrationDate(string $userId, string $relativeDate): void
     {
-        $user = $this->entityManager->getRepository(User::class)->find($userId);
+        $user = $this->entityManager->getRepository(User::class)->find(id: $userId);
         self::assertInstanceOf(User::class, $user);
-        $user->setCreatedAt(new \DateTime($relativeDate));
+        $user->setCreatedAt(createdAt: new \DateTime(datetime: $relativeDate));
         $this->entityManager->flush();
     }
 
     private function isUserReminded(string $userId): bool
     {
         $this->entityManager->clear();
-        $user = $this->entityManager->getRepository(User::class)->find($userId);
+        $user = $this->entityManager->getRepository(User::class)->find(id: $userId);
         self::assertInstanceOf(User::class, $user);
 
         return $user->getRemindedAccountConfirmationAfter24Hours();
@@ -115,26 +115,26 @@ class RemindUserAccountConfirmationCommandTest extends MailerSnapshotCommandTest
      */
     private function sortedReminderUserIds(array $payloads): array
     {
-        $userIds = array_column($payloads, 'userId');
-        sort($userIds);
+        $userIds = array_column(array: $payloads, column_key: 'userId');
+        sort(array: $userIds);
 
         return $userIds;
     }
 
     private function createRemindCommandTester(PublishedMessageCapture $publishedMessages): CommandTester
     {
-        $userRepository = self::getContainer()->get(UserRepository::class);
-        \assert($userRepository instanceof UserRepository);
-        $logger = self::getContainer()->get('logger');
-        \assert($logger instanceof LoggerInterface);
+        $userRepository = self::getContainer()->get(id: UserRepository::class);
+        \assert(assertion: $userRepository instanceof UserRepository);
+        $logger = self::getContainer()->get(id: 'logger');
+        \assert(assertion: $logger instanceof LoggerInterface);
 
         return new CommandTester(
-            new RemindUserAccountConfirmationCommand(
-                $logger,
-                $this->entityManager,
-                $userRepository,
-                $this->featureManager,
-                $publishedMessages->publisher
+            command: new RemindUserAccountConfirmationCommand(
+                logger: $logger,
+                entityManager: $this->entityManager,
+                userRepository: $userRepository,
+                toggleManager: $this->featureManager,
+                publisher: $publishedMessages->publisher
             )
         );
     }

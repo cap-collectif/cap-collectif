@@ -25,54 +25,54 @@ class DebateArgumentVoterTest extends AuthorizationTestCase
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn('anon.');
         $voter = new DebateArgumentVoter();
-        $argument = (new DebateArgument(new Debate()));
+        $argument = (new DebateArgument(debate: new Debate()));
 
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $argument, [DebateArgumentVoter::UPDATE]));
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $argument, [DebateArgumentVoter::DELETE]));
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, new DebateAnonymousArgument(new Debate()), [DebateArgumentVoter::PARTICIPATE]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $argument, attributes: [DebateArgumentVoter::UPDATE]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $argument, attributes: [DebateArgumentVoter::DELETE]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: new DebateAnonymousArgument(debate: new Debate()), attributes: [DebateArgumentVoter::PARTICIPATE]));
     }
 
     public function testAuthorCanUpdateAndDeleteTheirArgument(): void
     {
         $user = (new User());
 
-        $argument = (new DebateArgument(new Debate()));
-        $argument->setAuthor($user);
+        $argument = (new DebateArgument(debate: new Debate()));
+        $argument->setAuthor(author: $user);
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($user);
         $voter = new DebateArgumentVoter();
 
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $argument, [DebateArgumentVoter::UPDATE]));
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $argument, [DebateArgumentVoter::DELETE]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $argument, attributes: [DebateArgumentVoter::UPDATE]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $argument, attributes: [DebateArgumentVoter::DELETE]));
     }
 
     public function testAdministratorCanDeleteAnotherUsersArgument(): void
     {
         $user = (new User());
-        $user->addRole('ROLE_ADMIN');
-        $argument = (new DebateArgument(new Debate()));
+        $user->addRole(role: 'ROLE_ADMIN');
+        $argument = (new DebateArgument(debate: new Debate()));
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($user);
 
-        self::assertSame(VoterInterface::ACCESS_GRANTED, (new DebateArgumentVoter())->vote($token, $argument, [DebateArgumentVoter::DELETE]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, (new DebateArgumentVoter())->vote(token: $token, subject: $argument, attributes: [DebateArgumentVoter::DELETE]));
     }
 
     /** @dataProvider participationRoles */
     public function testParticipationFollowsDebateAvailabilityEvenForAnAdministrator(string $role): void
     {
         $user = new User();
-        $user->addRole($role);
+        $user->addRole(role: $role);
         $debate = (new Debate());
-        $argument = (new DebateArgument(new Debate()));
-        $argument->setDebate($debate);
+        $argument = (new DebateArgument(debate: new Debate()));
+        $argument->setDebate(debate: $debate);
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($user);
         $voter = new DebateArgumentVoter();
-        $this->attachDebateToProject($debate, new Project());
+        $this->attachDebateToProject(debate: $debate, project: new Project());
 
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $argument, [DebateArgumentVoter::PARTICIPATE]));
-        $debate->getStep()->setTimeless(false)->setEndAt(new \DateTime('2000-01-01'));
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $argument, [DebateArgumentVoter::PARTICIPATE]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $argument, attributes: [DebateArgumentVoter::PARTICIPATE]));
+        $debate->getStep()->setTimeless(timeless: false)->setEndAt(endAt: new \DateTime(datetime: '2000-01-01'));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $argument, attributes: [DebateArgumentVoter::PARTICIPATE]));
     }
 
     /** @return iterable<string, array{string}> */
@@ -86,15 +86,15 @@ class DebateArgumentVoterTest extends AuthorizationTestCase
     /** @dataProvider otherAuthors */
     public function testAnotherAuthorsArgumentCannotBeUpdatedAndOnlyAdminsCanDeleteIt(string $role, int $deleteVote): void
     {
-        $viewer = (new User())->setId('viewer-id')->addRole($role);
-        $author = (new User())->setId('author-id');
-        $argument = (new DebateArgument(new Debate()))->setAuthor($author);
+        $viewer = (new User())->setId(id: 'viewer-id')->addRole(role: $role);
+        $author = (new User())->setId(id: 'author-id');
+        $argument = (new DebateArgument(debate: new Debate()))->setAuthor(author: $author);
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($viewer);
         $voter = new DebateArgumentVoter();
 
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $argument, [DebateArgumentVoter::UPDATE]));
-        self::assertSame($deleteVote, $voter->vote($token, $argument, [DebateArgumentVoter::DELETE]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $argument, attributes: [DebateArgumentVoter::UPDATE]));
+        self::assertSame($deleteVote, $voter->vote(token: $token, subject: $argument, attributes: [DebateArgumentVoter::DELETE]));
     }
 
     /** @return iterable<string, array{string, int}> */
@@ -112,9 +112,9 @@ class DebateArgumentVoterTest extends AuthorizationTestCase
         $token = $this->createStub(TokenInterface::class);
         $voter = new DebateArgumentVoter();
 
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new User(), [DebateArgumentVoter::UPDATE]));
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new DebateArgument(new Debate()), ['unknown']));
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new DebateAnonymousArgument(new Debate()), [DebateArgumentVoter::UPDATE]));
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new DebateAnonymousArgument(new Debate()), [DebateArgumentVoter::DELETE]));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new User(), attributes: [DebateArgumentVoter::UPDATE]));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new DebateArgument(debate: new Debate()), attributes: ['unknown']));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new DebateAnonymousArgument(debate: new Debate()), attributes: [DebateArgumentVoter::UPDATE]));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new DebateAnonymousArgument(debate: new Debate()), attributes: [DebateArgumentVoter::DELETE]));
     }
 }

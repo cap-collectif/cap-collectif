@@ -23,7 +23,7 @@ class QueryAnalyzer
      */
     public function analyseQuery(ResolveInfo $resolveInfo)
     {
-        if (!$this->toggleManager->isActive('graphql_query_analytics')) {
+        if (!$this->toggleManager->isActive(name: 'graphql_query_analytics')) {
             return;
         }
 
@@ -32,14 +32,14 @@ class QueryAnalyzer
         $now = new \DateTime();
 
         foreach ($queryPlan->getReferencedTypes() as $type) {
-            foreach ($queryPlan->subFields($type) as $field) {
-                $this->indexer->addApiAnalyticsDocumentToBulk([
+            foreach ($queryPlan->subFields(typename: $type) as $field) {
+                $this->indexer->addApiAnalyticsDocumentToBulk(data: [
                     'graphql_type' => $type,
                     'graphql_field' => $field,
                     'graphql_schema' => $currentSchemaName,
                     'host' => '',
                     'clientId' => '',
-                    'createdAt' => Util::convertDateTimeObject($now),
+                    'createdAt' => Util::convertDateTimeObject(dateTime: $now),
                 ]);
             }
         }

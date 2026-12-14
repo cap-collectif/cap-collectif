@@ -19,7 +19,7 @@ class OpinionUrlResolver implements QueryInterface
 
     public function __invoke(Opinion $contribution): string
     {
-        $step = $this->consultationStepRepository->getByOpinionId($contribution->getId());
+        $step = $this->consultationStepRepository->getByOpinionId(opinionId: $contribution->getId());
         $project = $step ? $step->getProject() : null;
         if (
             $project
@@ -29,18 +29,18 @@ class OpinionUrlResolver implements QueryInterface
             && $contribution->getOpinionType()->getSlug()
         ) {
             return $this->router->generate(
-                'app_consultation_show_opinion',
-                [
+                name: 'app_consultation_show_opinion',
+                parameters: [
                     'projectSlug' => $project->getSlug(),
                     'stepSlug' => $step->getSlug(),
                     'opinionTypeSlug' => $contribution->getOpinionType()->getSlug(),
                     'opinionSlug' => $contribution->getSlug(),
                 ],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             );
         }
         $this->logger->warning(
-            'Opinion ' . $contribution->getId() . ' cannot have his url generated.'
+            message: 'Opinion ' . $contribution->getId() . ' cannot have his url generated.'
         );
 
         return '';

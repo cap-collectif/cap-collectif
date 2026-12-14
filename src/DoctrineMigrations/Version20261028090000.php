@@ -16,11 +16,11 @@ final class Version20261028090000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE requirement ADD optional TINYINT(1) DEFAULT 0 NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE requirement ADD optional TINYINT(1) DEFAULT 0 NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE requirement DROP optional');
+        $this->addSql(sql: 'ALTER TABLE requirement DROP optional');
     }
 }

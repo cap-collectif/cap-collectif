@@ -16,21 +16,21 @@ final class Version20191023141545 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE sso_configuration CHANGE environment environment ENUM(\'TESTING\', \'PRODUCTION\', \'NONE\') COMMENT \'(DC2Type:enum_sso_environment)\' DEFAULT \'NONE\' NOT NULL COMMENT \'(DC2Type:enum_sso_environment)\''
+            sql: 'ALTER TABLE sso_configuration CHANGE environment environment ENUM(\'TESTING\', \'PRODUCTION\', \'NONE\') COMMENT \'(DC2Type:enum_sso_environment)\' DEFAULT \'NONE\' NOT NULL COMMENT \'(DC2Type:enum_sso_environment)\''
         );
     }
 
     public function postUp(Schema $schema): void
     {
         $this->connection->update(
-            'sso_configuration',
-            ['environment' => 'NONE'],
-            ['environment' => '']
+            table: 'sso_configuration',
+            data: ['environment' => 'NONE'],
+            criteria: ['environment' => '']
         );
     }
 
@@ -38,12 +38,12 @@ final class Version20191023141545 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE sso_configuration CHANGE environment environment ENUM(\'TESTING\', \'PRODUCTION\', \'NONE\') COMMENT \'(DC2Type:enum_sso_environment)\' DEFAULT \'\' NOT NULL COLLATE utf8_unicode_ci COMMENT \'(DC2Type:enum_sso_environment)\''
+            sql: 'ALTER TABLE sso_configuration CHANGE environment environment ENUM(\'TESTING\', \'PRODUCTION\', \'NONE\') COMMENT \'(DC2Type:enum_sso_environment)\' DEFAULT \'\' NOT NULL COLLATE utf8_unicode_ci COMMENT \'(DC2Type:enum_sso_environment)\''
         );
     }
 }

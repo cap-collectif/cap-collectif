@@ -9,7 +9,7 @@ class PresentationStepFormType extends AbstractStepFormType
 {
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => PresentationStep::class,
         ]);

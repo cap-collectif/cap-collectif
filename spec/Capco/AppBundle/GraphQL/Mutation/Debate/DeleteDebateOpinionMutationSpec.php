@@ -39,9 +39,9 @@ class DeleteDebateOpinionMutationSpec extends ObjectBehavior
         Debate $debate
     ) {
         $id = '123';
-        $input->offsetGet('debateOpinionId')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $globalIdResolver->resolve($id, null)->willReturn($debateOpinion);
+        $input->offsetGet(offset: 'debateOpinionId')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: null)->willReturn($debateOpinion);
 
         $debateOpinion->getDebate()->willReturn($debate);
 
@@ -62,9 +62,9 @@ class DeleteDebateOpinionMutationSpec extends ObjectBehavior
         Debate $debate
     ) {
         $id = '123';
-        $input->offsetGet('debateOpinionId')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $globalIdResolver->resolve($id, null)->willReturn(null);
+        $input->offsetGet(offset: 'debateOpinionId')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: null)->willReturn(null);
 
         $payload = $this->__invoke($input);
         $payload->shouldHaveCount(3);

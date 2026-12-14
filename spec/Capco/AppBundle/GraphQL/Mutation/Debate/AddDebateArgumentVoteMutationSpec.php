@@ -56,17 +56,17 @@ class AddDebateArgumentVoteMutationSpec extends ObjectBehavior
         User $viewer
     ) {
         $id = 'debateArgumentId';
-        $input->offsetGet('debateArgumentId')->willReturn($id);
+        $input->offsetGet(offset: 'debateArgumentId')->willReturn($id);
 
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
 
         $input
-            ->offsetGet('widgetOriginURI')
+            ->offsetGet(offset: 'widgetOriginURI')
             ->shouldBeCalled()
             ->willReturn(null)
         ;
-        $globalIdResolver->resolve($id, $viewer)->willReturn($debateArgument);
-        $debateArgument->setVotes(new ArrayCollection());
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($debateArgument);
+        $debateArgument->setVotes(votes: new ArrayCollection());
         $debateArgument->isPublished()->willReturn(true);
 
         $authorizationChecker
@@ -74,10 +74,10 @@ class AddDebateArgumentVoteMutationSpec extends ObjectBehavior
             ->willReturn(true)
         ;
 
-        $debateArgument->addVote(Argument::type(DebateArgumentVote::class))->shouldBeCalled();
-        $em->persist(Argument::type(DebateArgumentVote::class))->shouldBeCalled();
+        $debateArgument->addVote(vote: Argument::type(type: DebateArgumentVote::class))->shouldBeCalled();
+        $em->persist(Argument::type(type: DebateArgumentVote::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
-        $indexer->index(DebateArgumentVote::class, Argument::any())->shouldBeCalled();
+        $indexer->index(entityFQN: DebateArgumentVote::class, identifier: Argument::any())->shouldBeCalled();
         $indexer->finishBulk()->shouldBeCalled();
 
         $payload = $this->__invoke($input, $viewer);
@@ -95,11 +95,11 @@ class AddDebateArgumentVoteMutationSpec extends ObjectBehavior
     ) {
         $id = 'wrongId';
 
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
 
-        $input->offsetGet('debateArgumentId')->willReturn($id);
-        $input->offsetGet('widgetOriginURI')->willReturn(null);
-        $globalIdResolver->resolve($id, $viewer)->willReturn(null);
+        $input->offsetGet(offset: 'debateArgumentId')->willReturn($id);
+        $input->offsetGet(offset: 'widgetOriginURI')->willReturn(null);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn(null);
 
         $this->__invoke($input, $viewer)->shouldBe([
             'errorCode' => 'UNKNOWN_DEBATE_ARGUMENT',
@@ -117,11 +117,11 @@ class AddDebateArgumentVoteMutationSpec extends ObjectBehavior
     ) {
         $id = 'debateArgumentId';
 
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
 
-        $input->offsetGet('debateArgumentId')->willReturn($id);
-        $input->offsetGet('widgetOriginURI')->willReturn(null);
-        $globalIdResolver->resolve($id, $viewer)->willReturn($debateArgument);
+        $input->offsetGet(offset: 'debateArgumentId')->willReturn($id);
+        $input->offsetGet(offset: 'widgetOriginURI')->willReturn(null);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($debateArgument);
         $debateArgument->isPublished()->willReturn(true);
 
         $authorizationChecker

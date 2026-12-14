@@ -19,22 +19,22 @@ class ConsultationContributorsResolver implements QueryInterface
 
     public function __invoke(Consultation $consultation, Arg $args): ConnectionInterface
     {
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, $limit) use (
             $consultation
         ) {
             try {
                 return $this->userSearch->getContributorsByConsultation(
-                    $consultation,
-                    $limit,
-                    $cursor
+                    consultation: $consultation,
+                    limit: $limit,
+                    cursor: $cursor
                 );
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException('Find contributors failed.');
+                throw new \RuntimeException(message: 'Find contributors failed.');
             }
         });
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 }

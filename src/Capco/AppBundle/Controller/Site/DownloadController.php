@@ -44,49 +44,49 @@ class DownloadController extends Controller
      */
     public function downloadAction(MediaResponse $mediaResponse, Media $media, Request $request): Response
     {
-        if (!\in_array($media, [...$mediaResponse->getMedias()], true)) {
+        if (!\in_array(needle: $media, haystack: [...$mediaResponse->getMedias()], strict: true)) {
             throw $this->createNotFoundException();
         }
 
         $viewer = $this->getUser();
 
         try {
-            if (MediaAccessResolver::isPrivateResponse($mediaResponse)) {
-                $this->participantAuthentication->authenticate($request);
+            if (MediaAccessResolver::isPrivateResponse(response: $mediaResponse)) {
+                $this->participantAuthentication->authenticate(request: $request);
             }
-            $hasAccess = $this->questionnaireResultsAccessResolver->canViewResponse($mediaResponse, $viewer);
+            $hasAccess = $this->questionnaireResultsAccessResolver->canViewResponse(response: $mediaResponse, viewer: $viewer);
         } catch (ParticipantNotFoundException) {
             $hasAccess = false;
         }
 
-        if (!$hasAccess || !$this->mediaAccess->canView($media, $viewer)) {
-            return new Response('Sorry, you are not allowed to see this file.', Response::HTTP_FORBIDDEN, ['Cache-Control' => 'private, no-store']);
+        if (!$hasAccess || !$this->mediaAccess->canView(media: $media, viewer: $viewer)) {
+            return new Response(content: 'Sorry, you are not allowed to see this file.', status: Response::HTTP_FORBIDDEN, headers: ['Cache-Control' => 'private, no-store']);
         }
 
         // Depending on the file type we redirect to the file or download it.
         $type = $media->getContentType();
-        if (\in_array($type, ['application/pdf', 'image/jpeg', 'image/png'], true)) {
-            $url = $request->getUriForPath('/media') . $this->get(MediaExtension::class)->getMediaUrl($media, 'reference');
-            $response = new RedirectResponse($url);
+        if (\in_array(needle: $type, haystack: ['application/pdf', 'image/jpeg', 'image/png'], strict: true)) {
+            $url = $request->getUriForPath(path: '/media') . $this->get(id: MediaExtension::class)->getMediaUrl($media, 'reference');
+            $response = new RedirectResponse(url: $url);
         } else {
-            $file = $this->mediaProvider->getOrGenerateReferenceFile($media);
+            $file = $this->mediaProvider->getOrGenerateReferenceFile(media: $media);
             $response = new StreamedResponse(
-                static function () use ($file) {
+                callback: static function () use ($file) {
                     echo $file->getContent();
                 },
-                200,
-                [
+                status: 200,
+                headers: [
                     'Content-Type' => $media->getContentType(),
                     'Content-Disposition' => sprintf(
                         'attachment; filename="%s"',
-                        $media->getMetadataValue('filename')
+                        $media->getMetadataValue(name: 'filename')
                     ),
                 ]
             );
         }
 
         $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
+        $response->headers->addCacheControlDirective(key: 'no-store');
 
         return $response;
     }
@@ -98,21 +98,21 @@ class DownloadController extends Controller
      */
     public function downloadIdentificationCodesListAction(string $listId): Response
     {
-        $list = $this->getUserIdentificationCodeList($listId);
+        $list = $this->getUserIdentificationCodeList(globalId: $listId);
 
-        return IdentificationCodeListCSVGenerator::generateFromList($list);
+        return IdentificationCodeListCSVGenerator::generateFromList(list: $list);
     }
 
     private function getUserIdentificationCodeList(string $globalId): UserIdentificationCodeList
     {
-        $decoded = GlobalId::fromGlobalId($globalId);
+        $decoded = GlobalId::fromGlobalId(globalId: $globalId);
         if (isset($decoded['id'])) {
-            $list = $this->userIdentificationCodeListRepository->find($decoded['id']);
+            $list = $this->userIdentificationCodeListRepository->find(id: $decoded['id']);
             if ($list) {
                 return $list;
             }
         }
 
-        throw new NotFoundHttpException('no list matching id');
+        throw new NotFoundHttpException(message: 'no list matching id');
     }
 }

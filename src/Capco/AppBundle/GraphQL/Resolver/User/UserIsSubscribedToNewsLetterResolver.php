@@ -16,7 +16,7 @@ class UserIsSubscribedToNewsLetterResolver implements QueryInterface
     public function __invoke(User $user): bool
     {
         /** @var NewsletterSubscription $newsLetter */
-        $subscription = $this->newLetterRepository->findOneBy(['email' => $user->getEmail()]);
+        $subscription = $this->newLetterRepository->findOneBy(criteria: ['email' => $user->getEmail()]);
         if (!$subscription) {
             return false;
         }

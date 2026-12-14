@@ -14,15 +14,15 @@ class PublicApiKeyAuthenticator extends AbstractGuardAuthenticator
 {
     public function supports(Request $request): bool
     {
-        return \in_array($request->getPathInfo(), ['/graphql', '/graphql/internal'], true)
-            && $request->headers->has('Authorization');
+        return \in_array(needle: $request->getPathInfo(), haystack: ['/graphql', '/graphql/internal'], strict: true)
+            && $request->headers->has(key: 'Authorization');
     }
 
     public function getCredentials(Request $request)
     {
-        $authorizationHeader = $request->headers->get('Authorization');
+        $authorizationHeader = $request->headers->get(key: 'Authorization');
 
-        return 0 === stripos((string) $authorizationHeader, 'Bearer ') ? substr((string) $authorizationHeader, 7) : $authorizationHeader;
+        return 0 === stripos(haystack: (string) $authorizationHeader, needle: 'Bearer ') ? substr(string: (string) $authorizationHeader, offset: 7) : $authorizationHeader;
     }
 
     public function getUser($credentials, UserProviderInterface $userProvider): ?UserInterface
@@ -31,6 +31,7 @@ class PublicApiKeyAuthenticator extends AbstractGuardAuthenticator
             return null;
         }
 
+        // @phpstan-ignore capcoStyle.namedArguments (User providers use different parameter names.)
         return $userProvider->loadUserByUsername($credentials);
     }
 
@@ -41,7 +42,7 @@ class PublicApiKeyAuthenticator extends AbstractGuardAuthenticator
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response
     {
-        return new Response('Invalid API Key', Response::HTTP_UNAUTHORIZED);
+        return new Response(content: 'Invalid API Key', status: Response::HTTP_UNAUTHORIZED);
     }
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, $providerKey): ?Response
@@ -51,7 +52,7 @@ class PublicApiKeyAuthenticator extends AbstractGuardAuthenticator
 
     public function start(Request $request, ?AuthenticationException $authException = null): Response
     {
-        return new Response('Authentication Required', Response::HTTP_UNAUTHORIZED);
+        return new Response(content: 'Authentication Required', status: Response::HTTP_UNAUTHORIZED);
     }
 
     public function supportsRememberMe(): bool

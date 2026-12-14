@@ -10,11 +10,11 @@ class CapcoApplication extends Application
 {
     public function __construct(KernelInterface $kernel)
     {
-        parent::__construct($kernel);
+        parent::__construct(kernel: $kernel);
 
         $inputDefinition = $this->getDefinition();
         $inputDefinition->addOption(
-            new InputOption('--instance', '-i', InputOption::VALUE_REQUIRED, 'The instance name.')
+            option: new InputOption(name: '--instance', shortcut: '-i', mode: InputOption::VALUE_REQUIRED, description: 'The instance name.')
         );
     }
 }

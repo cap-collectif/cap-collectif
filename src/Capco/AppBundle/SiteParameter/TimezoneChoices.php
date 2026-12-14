@@ -17,15 +17,15 @@ final class TimezoneChoices
     {
         $choices = [];
 
-        foreach (\DateTimeZone::listIdentifiers(\DateTimeZone::ALL) as $zone) {
+        foreach (\DateTimeZone::listIdentifiers(timezoneGroup: \DateTimeZone::ALL) as $zone) {
             if ('UTC' === $zone) {
                 continue;
             }
 
             $choices[$zone] = sprintf(
                 '%s (GMT%s)',
-                self::formatTimezoneName($zone),
-                (new \DateTime('now', new \DateTimeZone($zone)))->format('P')
+                self::formatTimezoneName(name: $zone),
+                (new \DateTime(datetime: 'now', timezone: new \DateTimeZone(timezone: $zone)))->format(format: 'P')
             );
         }
 
@@ -34,11 +34,11 @@ final class TimezoneChoices
 
     public static function isValidValue(string $value): bool
     {
-        return \in_array($value, self::getChoices(), true);
+        return \in_array(needle: $value, haystack: self::getChoices(), strict: true);
     }
 
     private static function formatTimezoneName(string $name): string
     {
-        return str_replace(['_', 'St '], [' ', 'St. '], $name);
+        return str_replace(search: ['_', 'St '], replace: [' ', 'St. '], subject: $name);
     }
 }

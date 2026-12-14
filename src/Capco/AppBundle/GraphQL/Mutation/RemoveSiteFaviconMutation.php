@@ -20,16 +20,16 @@ class RemoveSiteFaviconMutation implements MutationInterface
         $siteFavicon = $this->siteImageRepository->getSiteFavicon();
 
         if (!$siteFavicon) {
-            throw new \RuntimeException('No site favicon entry!');
+            throw new \RuntimeException(message: 'No site favicon entry!');
         }
 
         if ($siteFavicon->getMedia()) {
-            $siteFavicon->setMedia(null);
+            $siteFavicon->setMedia(media: null);
             $this->em->flush();
         }
 
-        $this->siteFaviconProcessor->process($siteFavicon);
+        $this->siteFaviconProcessor->process(siteFavicon: $siteFavicon);
 
-        return compact('siteFavicon');
+        return compact(var_name: 'siteFavicon');
     }
 }

@@ -16,11 +16,11 @@ final class Version20261203120000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE participant ADD anonymization_eligibility_at DATETIME DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE participant ADD anonymization_eligibility_at DATETIME DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE participant DROP anonymization_eligibility_at');
+        $this->addSql(sql: 'ALTER TABLE participant DROP anonymization_eligibility_at');
     }
 }

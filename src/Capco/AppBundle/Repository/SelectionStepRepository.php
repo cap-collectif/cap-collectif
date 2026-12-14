@@ -27,8 +27,8 @@ class SelectionStepRepository extends AbstractStepRepository
 
     public function findProposalArchivableSteps(): array
     {
-        $qb = $this->createQueryBuilder('s')
-            ->where('s.proposalArchivedTime > 0')
+        $qb = $this->createQueryBuilder(alias: 's')
+            ->where(predicates: 's.proposalArchivedTime > 0')
             ->andWhere('s.voteThreshold > 0')
         ;
 
@@ -50,7 +50,7 @@ class SelectionStepRepository extends AbstractStepRepository
 
         return $this->getEntityManager()
             ->getConnection()
-            ->executeQuery($sql, ['projectId' => $projectId])
+            ->executeQuery(sql: $sql, params: ['projectId' => $projectId])
             ->fetchAllAssociative()
         ;
     }
@@ -60,10 +60,10 @@ class SelectionStepRepository extends AbstractStepRepository
      */
     public function findByParticipantWithVotes(Participant $participant): array
     {
-        $qb = $this->createQueryBuilder('s')
-            ->join('s.selectionVotes', 'v')
-            ->where('v.participant = :participant')
-            ->setParameter('participant', $participant)
+        $qb = $this->createQueryBuilder(alias: 's')
+            ->join(join: 's.selectionVotes', alias: 'v')
+            ->where(predicates: 'v.participant = :participant')
+            ->setParameter(key: 'participant', value: $participant)
         ;
 
         return $qb->getQuery()->getResult();
@@ -74,8 +74,8 @@ class SelectionStepRepository extends AbstractStepRepository
      */
     public function findWithVotes(): array
     {
-        $qb = $this->createQueryBuilder('s')
-            ->join('s.selectionVotes', 'v')
+        $qb = $this->createQueryBuilder(alias: 's')
+            ->join(join: 's.selectionVotes', alias: 'v')
         ;
 
         return $qb->getQuery()->getResult();
@@ -83,6 +83,6 @@ class SelectionStepRepository extends AbstractStepRepository
 
     private function getEnabledQueryBuilder()
     {
-        return $this->createQueryBuilder('ss')->where('ss.isEnabled = 1');
+        return $this->createQueryBuilder(alias: 'ss')->where(predicates: 'ss.isEnabled = 1');
     }
 }

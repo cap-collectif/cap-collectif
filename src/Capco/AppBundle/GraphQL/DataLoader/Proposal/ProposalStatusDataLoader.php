@@ -31,16 +31,16 @@ class ProposalStatusDataLoader extends BatchDataLoader
         bool $enableCache
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -53,12 +53,18 @@ class ProposalStatusDataLoader extends BatchDataLoader
     public function all(array $keys)
     {
         if ($this->debug) {
+            $mappedKeys = [];
+
+            foreach ($keys as $index => $key) {
+                $mappedKeys[$index] = $this->serializeKey(key: $key);
+            }
+
             $this->logger->info(
-                __METHOD__
+                message: __METHOD__
                     . 'called for keys : '
                     . var_export(
-                        array_map(fn ($key) => $this->serializeKey($key), $keys),
-                        true
+                        value: $mappedKeys,
+                        return: true
                     )
             );
         }
@@ -66,9 +72,9 @@ class ProposalStatusDataLoader extends BatchDataLoader
         $batch = false;
 
         if ($batch) {
-            $statuses = $this->resolveBatch($keys);
+            $statuses = $this->resolveBatch(keys: $keys);
         } else {
-            $statuses = $this->resolveWithoutBatch($keys);
+            $statuses = $this->resolveWithoutBatch(keys: $keys);
         }
 
         return $this->getPromiseAdapter()->createAll($statuses);
@@ -105,10 +111,10 @@ class ProposalStatusDataLoader extends BatchDataLoader
         $statuses = [];
         foreach ($keys as $key) {
             $statuses[] = $this->resolve(
-                $key['proposal'],
-                $key['args'],
-                $key['viewer'],
-                $key['context']
+                proposal: $key['proposal'],
+                args: $key['args'],
+                viewer: $key['viewer'],
+                context: $key['context']
             );
         }
 
@@ -121,13 +127,13 @@ class ProposalStatusDataLoader extends BatchDataLoader
         $viewer,
         \ArrayObject $context
     ): ?Status {
-        if ($args->offsetGet('step')) {
-            $step = $this->globalIdResolver->resolve($args->offsetGet('step'), $viewer, $context);
+        if ($args->offsetGet(offset: 'step')) {
+            $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $args->offsetGet(offset: 'step'), userOrAnon: $viewer, context: $context);
 
             if (!$step) {
                 $this->logger->error(
-                    sprintf("step with id '%s' not found", $args->offsetGet('step')),
-                    [
+                    message: sprintf("step with id '%s' not found", $args->offsetGet(offset: 'step')),
+                    context: [
                         'method' => __METHOD__,
                     ]
                 );
@@ -135,11 +141,11 @@ class ProposalStatusDataLoader extends BatchDataLoader
                 return null;
             }
             if ($step instanceof SelectionStep) {
-                return self::resolveSelectionStep($step, $proposal);
+                return self::resolveSelectionStep(step: $step, proposal: $proposal);
             }
             if (!$step instanceof CollectStep) {
                 $this->logger->error(
-                    __METHOD__
+                    message: __METHOD__
                         . 'step '
                         . $step->getId()
                         . ' is neither a SelectionStep nor a CollectStep'

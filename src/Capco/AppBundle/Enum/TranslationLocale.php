@@ -16,12 +16,18 @@ final class TranslationLocale implements EnumType
 
     public static function isValid($value): bool
     {
-        return \in_array($value, self::getAvailableTypes(), true);
+        return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
     public static function getAvailablePrefixes(): array
     {
-        return array_map(fn ($locale) => explode('-', (string) $locale)[0], self::getAvailableTypes());
+        $mappedValues = [];
+
+        foreach (self::getAvailableTypes() as $key => $locale) {
+            $mappedValues[$key] = explode(separator: '-', string: (string) $locale)[0];
+        }
+
+        return $mappedValues;
     }
 
     public static function getAvailableTypes(): array
@@ -41,6 +47,6 @@ final class TranslationLocale implements EnumType
 
     public static function getAvailableTypesToString(): string
     {
-        return implode(' | ', self::getAvailableTypes());
+        return implode(separator: ' | ', array: self::getAvailableTypes());
     }
 }

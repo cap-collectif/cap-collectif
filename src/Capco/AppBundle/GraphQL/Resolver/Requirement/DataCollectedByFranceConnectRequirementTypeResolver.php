@@ -17,15 +17,15 @@ class DataCollectedByFranceConnectRequirementTypeResolver implements QueryInterf
     public function __invoke(Requirement $requirement): Type
     {
         if (Requirement::FIRSTNAME === $requirement->getType()) {
-            return $this->typeResolver->resolve('FirstnameRequirement');
+            return $this->typeResolver->resolve(alias: 'FirstnameRequirement');
         }
         if (Requirement::LASTNAME === $requirement->getType()) {
-            return $this->typeResolver->resolve('LastnameRequirement');
+            return $this->typeResolver->resolve(alias: 'LastnameRequirement');
         }
         if (Requirement::DATE_OF_BIRTH === $requirement->getType()) {
-            return $this->typeResolver->resolve('DateOfBirthRequirement');
+            return $this->typeResolver->resolve(alias: 'DateOfBirthRequirement');
         }
 
-        throw new UserError('Could not resolve type of DataCollectedByFranceConnectRequirement.');
+        throw new UserError(message: 'Could not resolve type of DataCollectedByFranceConnectRequirement.');
     }
 }

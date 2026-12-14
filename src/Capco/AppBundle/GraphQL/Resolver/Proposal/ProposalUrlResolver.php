@@ -46,9 +46,9 @@ class ProposalUrlResolver implements QueryInterface
         }
 
         return $this->router->generate(
-            'app_project_show_proposal',
-            $params,
-            UrlGeneratorInterface::ABSOLUTE_URL
+            name: 'app_project_show_proposal',
+            parameters: $params,
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

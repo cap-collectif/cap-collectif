@@ -26,16 +26,16 @@ class RelaunchUserInvitationsMutation implements MutationInterface
 
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
-        $invitationEmails = $args->offsetGet('emails');
-        $invitations = $this->userInviteRepository->getExpiredInvitationByEmails($invitationEmails);
+        $this->formatInput(input: $args);
+        $invitationEmails = $args->offsetGet(offset: 'emails');
+        $invitations = $this->userInviteRepository->getExpiredInvitationByEmails(emails: $invitationEmails);
 
         $insertions = 0;
         foreach ($invitations as $invitation) {
             $invitation
-                ->setExpiresAt((new \DateTimeImmutable())->modify(UserInvite::EXPIRES_AT_PERIOD))
+                ->setExpiresAt((new \DateTimeImmutable())->modify(modifier: UserInvite::EXPIRES_AT_PERIOD))
                 ->setToken($this->tokenGenerator->generateToken())
-                ->addEmailMessage(new UserInviteEmailMessage($invitation))
+                ->addEmailMessage(new UserInviteEmailMessage(invitation: $invitation))
             ;
 
             ++$insertions;
@@ -49,9 +49,15 @@ class RelaunchUserInvitationsMutation implements MutationInterface
         $this->entityManager->clear(UserInviteEmailMessage::class);
 
         $offset = 0;
-        $relaunchedInvitations = array_map(static function (UserInvite $invite) use (&$offset) {
-            return new Edge(ConnectionBuilder::offsetToCursor($offset++), $invite);
-        }, $invitations);
+        $transform = static function (UserInvite $invite) use (&$offset) {
+            return new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: $offset++), node: $invite);
+        };
+
+        $relaunchedInvitations = [];
+
+        foreach ($invitations as $key => $invite) {
+            $relaunchedInvitations[$key] = $transform(invite: $invite);
+        }
 
         return ['relaunchedInvitations' => $relaunchedInvitations];
     }

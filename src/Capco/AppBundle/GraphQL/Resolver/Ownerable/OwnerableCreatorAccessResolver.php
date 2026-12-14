@@ -28,7 +28,7 @@ class OwnerableCreatorAccessResolver implements QueryInterface
         }
         $owner = $entity->getOwner();
         if ($owner instanceof Organization) {
-            return $this->organizationAdminAccessResolver->__invoke($owner, $viewer);
+            return $this->organizationAdminAccessResolver->__invoke(organization: $owner, viewer: $viewer);
         }
 
         return false;

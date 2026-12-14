@@ -55,13 +55,13 @@ class SynchronizeHubApiGreenMediaMutationTest extends TestCase
             ->expects($this->once())
             ->method('remove')
             ->willReturnCallback(static function (Media $media) use (&$persistedMedias): void {
-                $persistedMedias = array_values(array_filter(
-                    $persistedMedias,
-                    static fn (Media $persistedMedia): bool => $persistedMedia !== $media
+                $persistedMedias = array_values(array: array_filter(
+                    array: $persistedMedias,
+                    callback: static fn (Media $persistedMedia): bool => $persistedMedia !== $media
                 ));
             })
         ;
-        $this->configureTransaction($entityManager);
+        $this->configureTransaction(entityManager: $entityManager);
         $entityManager
             ->expects($this->exactly(3))
             ->method('lock')
@@ -76,25 +76,25 @@ class SynchronizeHubApiGreenMediaMutationTest extends TestCase
             ->with(
                 'step-id-platform',
                 null,
-                self::callback(static fn (\ArrayObject $context): bool => true === $context->offsetGet('disable_acl'))
+                self::callback(static fn (\ArrayObject $context): bool => true === $context->offsetGet(key: 'disable_acl'))
             )
             ->willReturn($step)
         ;
 
         $mutation = new SynchronizeHubApiGreenMediaMutation(
-            $globalIdResolver,
-            $mediaRepository,
-            $entityManager,
-            $this->protectedStepGuard(),
-            'hub-api-green',
-            self::S3_PUBLIC_URL
+            globalIdResolver: $globalIdResolver,
+            mediaRepository: $mediaRepository,
+            entityManager: $entityManager,
+            hubDocumentsStepGuard: $this->protectedStepGuard(),
+            hubApiGreenS3Bucket: 'hub-api-green',
+            hubApiGreenS3PublicUrl: self::S3_PUBLIC_URL
         );
         $payload = $this->payload();
-        $payload['documents'][0]['creationDate'] = new \DateTime('2026-06-03 15:21:38');
-        $payload['documents'][0]['lastUpdate'] = new \DateTime('2026-06-03 15:21:38');
-        $input = new Argument(['input' => $payload]);
+        $payload['documents'][0]['creationDate'] = new \DateTime(datetime: '2026-06-03 15:21:38');
+        $payload['documents'][0]['lastUpdate'] = new \DateTime(datetime: '2026-06-03 15:21:38');
+        $input = new Argument(rawArguments: ['input' => $payload]);
 
-        $firstResult = $mutation($input);
+        $firstResult = $mutation(input: $input);
         $persistedMedia = $persistedMedias[0];
 
         self::assertSame('step-id-platform', $firstResult['stepId']);
@@ -130,7 +130,7 @@ class SynchronizeHubApiGreenMediaMutationTest extends TestCase
         $updatedPayload['documents'][0]['filename'] = 'MaitriseFoncere-v2.pdf';
         $updatedPayload['documents'][0]['s3Path'] = 's3://hub-api-green/step-id-platform/T0603151600/16233/2/MaitriseFoncere-v2.pdf';
 
-        $secondResult = $mutation(new Argument(['input' => $updatedPayload]));
+        $secondResult = $mutation(input: new Argument(rawArguments: ['input' => $updatedPayload]));
 
         self::assertSame('step-id-platform', $secondResult['stepId']);
         self::assertNull($secondResult['errorCode']);
@@ -149,10 +149,10 @@ class SynchronizeHubApiGreenMediaMutationTest extends TestCase
         );
 
         $duplicateMedia = new Media();
-        $duplicateMedia->setProviderReference($persistedMedia->getProviderReference());
+        $duplicateMedia->setProviderReference(providerReference: $persistedMedia->getProviderReference());
         $persistedMedias[] = $duplicateMedia;
 
-        $thirdResult = $mutation(new Argument(['input' => $updatedPayload]));
+        $thirdResult = $mutation(input: new Argument(rawArguments: ['input' => $updatedPayload]));
 
         self::assertNull($thirdResult['errorCode']);
         self::assertCount(1, $persistedMedias);
@@ -219,8 +219,8 @@ class SynchronizeHubApiGreenMediaMutationTest extends TestCase
         }
         $staleMedia = new Media();
         $staleMedia
-            ->setEnabled(true)
-            ->setProviderReference($this->providerReferencePrefix() . 99999)
+            ->setEnabled(enabled: true)
+            ->setProviderReference(providerReference: $this->providerReferencePrefix() . 99999)
         ;
         $mediaRepository = $this->createMock(MediaRepository::class);
         $mediaRepository
@@ -233,7 +233,7 @@ class SynchronizeHubApiGreenMediaMutationTest extends TestCase
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects($this->exactly(5))->method('persist');
         $entityManager->expects($this->once())->method('remove')->with($staleMedia);
-        $this->configureTransaction($entityManager);
+        $this->configureTransaction(entityManager: $entityManager);
         $entityManager
             ->expects($this->once())
             ->method('lock')
@@ -241,27 +241,27 @@ class SynchronizeHubApiGreenMediaMutationTest extends TestCase
         ;
 
         $step = new OtherStep();
-        $step->setBody('<p>Ancienne entrée à supprimer</p>');
+        $step->setBody(body: '<p>Ancienne entrée à supprimer</p>');
         $globalIdResolver = $this->createStub(GlobalIdResolver::class);
         $globalIdResolver->method('resolve')->willReturn($step);
 
         $mutation = new SynchronizeHubApiGreenMediaMutation(
-            $globalIdResolver,
-            $mediaRepository,
-            $entityManager,
-            $this->protectedStepGuard(),
-            'hub-api-green',
-            self::S3_PUBLIC_URL
+            globalIdResolver: $globalIdResolver,
+            mediaRepository: $mediaRepository,
+            entityManager: $entityManager,
+            hubDocumentsStepGuard: $this->protectedStepGuard(),
+            hubApiGreenS3Bucket: 'hub-api-green',
+            hubApiGreenS3PublicUrl: self::S3_PUBLIC_URL
         );
 
-        $mutation(new Argument(['input' => $payload]));
+        $mutation(input: new Argument(rawArguments: ['input' => $payload]));
 
         self::assertStringNotContainsString('Ancienne entrée', $step->getBody());
         self::assertStringContainsString('<p><strong>Justificatif de maîtrise foncière:</strong></p>', $step->getBody());
         self::assertStringContainsString('<p><strong>Description et présentation du projet:</strong></p>', $step->getBody());
         self::assertStringContainsString('<p><strong>Localisation du projet:</strong></p>', $step->getBody());
-        self::assertSame(1, substr_count((string) $step->getBody(), '<p><strong>Description et présentation du projet:</strong></p>'));
-        self::assertSame(1, substr_count((string) $step->getBody(), '<p><strong>Localisation du projet:</strong></p>'));
+        self::assertSame(1, substr_count(haystack: (string) $step->getBody(), needle: '<p><strong>Description et présentation du projet:</strong></p>'));
+        self::assertSame(1, substr_count(haystack: (string) $step->getBody(), needle: '<p><strong>Localisation du projet:</strong></p>'));
         self::assertStringContainsString('>Avis.pdf</a>', $step->getBody());
         self::assertStringContainsString('>Synthese.pdf</a>', $step->getBody());
         self::assertStringContainsString('>Geolocalisation.pdf</a>', $step->getBody());
@@ -270,22 +270,22 @@ class SynchronizeHubApiGreenMediaMutationTest extends TestCase
             'href="https://hub-api-green.s3.fr-par.scw.cloud/step-id-platform/T0603151600/16236/1/Parcelles.pdf"',
             $step->getBody()
         );
-        $position = static fn (string $filename): int => (int) strpos((string) $step->getBody(), '>' . $filename . '</a>');
+        $position = static fn (string $filename): int => (int) strpos(haystack: (string) $step->getBody(), needle: '>' . $filename . '</a>');
         self::assertLessThan(
-            $position('Synthese.pdf'),
-            $position('Avis.pdf')
+            $position(filename: 'Synthese.pdf'),
+            $position(filename: 'Avis.pdf')
         );
         self::assertLessThan(
-            $position('Geolocalisation.pdf'),
-            $position('Synthese.pdf')
+            $position(filename: 'Geolocalisation.pdf'),
+            $position(filename: 'Synthese.pdf')
         );
         self::assertLessThan(
-            $position('Parcelles.pdf'),
-            $position('Geolocalisation.pdf')
+            $position(filename: 'Parcelles.pdf'),
+            $position(filename: 'Geolocalisation.pdf')
         );
         self::assertLessThan(
-            $position('MaitriseFoncere.pdf'),
-            $position('Parcelles.pdf')
+            $position(filename: 'MaitriseFoncere.pdf'),
+            $position(filename: 'Parcelles.pdf')
         );
     }
 
@@ -312,18 +312,18 @@ class SynchronizeHubApiGreenMediaMutationTest extends TestCase
         );
 
         $entityManager = $this->createStub(EntityManagerInterface::class);
-        $this->configureTransaction($entityManager);
+        $this->configureTransaction(entityManager: $entityManager);
 
         $mutation = new SynchronizeHubApiGreenMediaMutation(
-            $globalIdResolver,
-            $this->createStub(MediaRepository::class),
-            $entityManager,
-            $this->protectedStepGuard(),
-            'hub-api-green',
-            self::S3_PUBLIC_URL
+            globalIdResolver: $globalIdResolver,
+            mediaRepository: $this->createStub(MediaRepository::class),
+            entityManager: $entityManager,
+            hubDocumentsStepGuard: $this->protectedStepGuard(),
+            hubApiGreenS3Bucket: 'hub-api-green',
+            hubApiGreenS3PublicUrl: self::S3_PUBLIC_URL
         );
 
-        $result = $mutation(new Argument(['input' => $payload]));
+        $result = $mutation(input: new Argument(rawArguments: ['input' => $payload]));
 
         self::assertSame($errorCode, $result['errorCode']);
         self::assertNull($result['synchronizedAt']);
@@ -422,7 +422,7 @@ class SynchronizeHubApiGreenMediaMutationTest extends TestCase
 
     private function providerReferencePrefix(): string
     {
-        return 'hub-api-green-' . hash('sha256', 'step-id-platform') . '-';
+        return 'hub-api-green-' . hash(algo: 'sha256', data: 'step-id-platform') . '-';
     }
 
     private function protectedStepGuard(): HubDocumentsStepGuard

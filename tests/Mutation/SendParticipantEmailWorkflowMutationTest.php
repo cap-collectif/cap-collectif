@@ -40,9 +40,9 @@ class SendParticipantEmailWorkflowMutationTest extends TestCase
         $this->confirmationParticipationParticipantEmailSender = $this->createMock(ConfirmationParticipationParticipantEmailSender::class);
 
         $this->sendParticipantEmailWorkflowMutation = new SendParticipantEmailWorkflowMutation(
-            $this->userRepository,
-            $this->magicLinkEmailSender,
-            $this->confirmationParticipationParticipantEmailSender,
+            userRepository: $this->userRepository,
+            magicLinkEmailSender: $this->magicLinkEmailSender,
+            confirmationParticipationParticipantEmailSender: $this->confirmationParticipationParticipantEmailSender,
         );
     }
 
@@ -52,7 +52,7 @@ class SendParticipantEmailWorkflowMutationTest extends TestCase
         $redirectUrl = 'http://example.com';
         $participantToken = 'test-token';
 
-        $argument = new Argument([
+        $argument = new Argument(rawArguments: [
             'input' => [
                 'participantToken' => $participantToken,
                 'email' => $email,
@@ -74,7 +74,7 @@ class SendParticipantEmailWorkflowMutationTest extends TestCase
             ->willReturn(['errorCode' => null, 'confirmationUrl' => ''])
         ;
 
-        $this->sendParticipantEmailWorkflowMutation->__invoke($argument);
+        $this->sendParticipantEmailWorkflowMutation->__invoke(argument: $argument);
     }
 
     public function testSendParticipationConfirmationEmailPath(): void
@@ -83,7 +83,7 @@ class SendParticipantEmailWorkflowMutationTest extends TestCase
         $redirectUrl = 'http://example.com';
         $participantToken = 'test-token';
 
-        $argument = new Argument([
+        $argument = new Argument(rawArguments: [
             'input' => [
                 'participantToken' => $participantToken,
                 'email' => $email,
@@ -103,7 +103,7 @@ class SendParticipantEmailWorkflowMutationTest extends TestCase
             ->willReturn(['errorCode' => null, 'confirmationUrl' => ''])
         ;
 
-        $this->sendParticipantEmailWorkflowMutation->__invoke($argument);
+        $this->sendParticipantEmailWorkflowMutation->__invoke(argument: $argument);
     }
 
     /**

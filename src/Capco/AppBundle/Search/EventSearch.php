@@ -13,7 +13,6 @@ use Elastica\Index;
 use Elastica\Query;
 use Elastica\Query\Exists;
 use Elastica\Query\Term;
-use Elastica\Result;
 use Elastica\ResultSet;
 use Overblog\GraphQLBundle\Relay\Node\GlobalId;
 
@@ -39,7 +38,7 @@ class EventSearch extends Search
         private readonly EventRepository $eventRepository,
         private readonly EntityManagerInterface $em
     ) {
-        parent::__construct($index);
+        parent::__construct(index: $index);
         $this->type = 'event';
     }
 
@@ -56,23 +55,23 @@ class EventSearch extends Search
     ): ElasticsearchPaginatedResult {
         $boolQuery = new Query\BoolQuery();
         $boolQuery = $this->searchTermsInMultipleFields(
-            $boolQuery,
-            self::SEARCH_FIELDS,
-            $terms,
-            'phrase_prefix'
+            query: $boolQuery,
+            fields: self::SEARCH_FIELDS,
+            terms: $terms,
+            type: 'phrase_prefix'
         );
 
         $hasOwnerAffiliation
             = $user
             && !$onlyWhenAuthor
             && $affiliations
-            && \in_array(EventAffiliation::OWNER, $affiliations, true);
+            && \in_array(needle: EventAffiliation::OWNER, haystack: $affiliations, strict: true);
         if ($hasOwnerAffiliation) {
-            $boolQuery->addFilter(new Term(['owner.id' => $user->getId()]));
+            $boolQuery->addFilter(filter: new Term(term: ['owner.id' => $user->getId()]));
         }
 
         if ($user && $onlyWhenAuthor) {
-            $boolQuery->addFilter(new Term(['author.id' => $user->getId()]));
+            $boolQuery->addFilter(filter: new Term(term: ['author.id' => $user->getId()]));
         }
 
         if (isset($providedFilters['isFuture'])) {
@@ -81,20 +80,20 @@ class EventSearch extends Search
                 case false:
                     $dateBoolQuery = new Query\BoolQuery();
                     $endDateIsNullQuery = new Query\BoolQuery();
-                    $dateBoolQuery->addShould(new Query\Range('endAt', ['lt' => 'now/d']));
-                    $endDateIsNullQuery->addMustNot(new Exists('endAt'));
-                    $dateBoolQuery->addShould($endDateIsNullQuery);
-                    $boolQuery->addFilter($dateBoolQuery);
-                    $boolQuery->addMust(new Query\Range('startAt', ['lt' => 'now/d']));
+                    $dateBoolQuery->addShould(args: new Query\Range(fieldName: 'endAt', args: ['lt' => 'now/d']));
+                    $endDateIsNullQuery->addMustNot(args: new Exists(field: 'endAt'));
+                    $dateBoolQuery->addShould(args: $endDateIsNullQuery);
+                    $boolQuery->addFilter(filter: $dateBoolQuery);
+                    $boolQuery->addMust(args: new Query\Range(fieldName: 'startAt', args: ['lt' => 'now/d']));
 
                     break;
 
                     // FUTURE and current
                 case true:
                     $dateBoolQuery = new Query\BoolQuery();
-                    $dateBoolQuery->addShould(new Query\Range('startAt', ['gte' => 'now/d']));
-                    $dateBoolQuery->addShould(new Query\Range('endAt', ['gte' => 'now/d']));
-                    $boolQuery->addFilter($dateBoolQuery);
+                    $dateBoolQuery->addShould(args: new Query\Range(fieldName: 'startAt', args: ['gte' => 'now/d']));
+                    $dateBoolQuery->addShould(args: new Query\Range(fieldName: 'endAt', args: ['gte' => 'now/d']));
+                    $boolQuery->addFilter(filter: $dateBoolQuery);
 
                     break;
 
@@ -105,45 +104,45 @@ class EventSearch extends Search
         }
 
         if (!$showProjectAdmin) {
-            $boolQuery->addFilter(new Term(['author.isOnlyProjectAdmin' => ['value' => false]]));
+            $boolQuery->addFilter(filter: new Term(term: ['author.isOnlyProjectAdmin' => ['value' => false]]));
         }
 
-        $filters = $this->getFilters($providedFilters);
+        $filters = $this->getFilters(providedFilters: $providedFilters);
         foreach ($filters as $key => $value) {
-            $boolQuery->addFilter(new Term([$key => ['value' => $value]]));
+            $boolQuery->addFilter(filter: new Term(term: [$key => ['value' => $value]]));
         }
-        $boolQuery->addFilter(new Exists('id'));
+        $boolQuery->addFilter(filter: new Exists(field: 'id'));
 
         if ('random' === $orderBy['field']) {
-            $query = $this->getRandomSortedQuery($boolQuery);
+            $query = $this->getRandomSortedQuery(query: $boolQuery);
         } else {
-            $query = new Query($boolQuery);
-            $query->setSort($this->getEventSort($orderBy));
+            $query = new Query(query: $boolQuery);
+            $query->setSort(sortArgs: $this->getEventSort(orderBy: $orderBy));
         }
 
-        $query->setSource(['id'])->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
-        $this->applyCursor($query, $cursor);
-        $query->setTrackTotalHits(true);
+        $query->setSource(params: ['id'])->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setTrackTotalHits(trackTotalHits: true);
 
-        $resultSet = $this->index->search($query);
-        $cursors = $this->getCursors($resultSet);
+        $resultSet = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $resultSet);
 
-        return $this->getData($cursors, $resultSet);
+        return $this->getData(cursors: $cursors, response: $resultSet);
     }
 
     public function getData(array $cursors, ResultSet $response): ElasticsearchPaginatedResult
     {
         $emFilters = $this->em->getFilters();
-        if ($emFilters->isEnabled('softdeleted')) {
-            $this->em->getFilters()->disable('softdeleted');
+        if ($emFilters->isEnabled(name: 'softdeleted')) {
+            $this->em->getFilters()->disable(name: 'softdeleted');
         }
         $results = new ElasticsearchPaginatedResult(
-            $this->getHydratedResultsFromResultSet($this->eventRepository, $response),
-            $cursors,
-            $response->getTotalHits()
+            entities: $this->getHydratedResultsFromResultSet(repository: $this->eventRepository, resultSet: $response),
+            cursors: $cursors,
+            totalCount: $response->getTotalHits()
         );
-        $emFilters->enable('softdeleted');
+        $emFilters->enable(name: 'softdeleted');
 
         return $results;
     }
@@ -152,23 +151,24 @@ class EventSearch extends Search
     {
         $boolQuery = new Query\BoolQuery();
         $boolQuery = $this->searchTermsInMultipleFields(
-            $boolQuery,
-            ['author.username', 'author.username.std'],
-            $terms,
-            'phrase_prefix'
+            query: $boolQuery,
+            fields: ['author.username', 'author.username.std'],
+            terms: $terms,
+            type: 'phrase_prefix'
         );
 
-        $query = new Query($boolQuery);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
+        $query = new Query(query: $boolQuery);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
 
-        $authorIds = array_map(
-            static fn (Result $result) => $result->getData()['author']['id'],
-            $resultSet->getResults()
-        );
+        $authorIds = [];
 
-        return array_unique($authorIds);
+        foreach ($resultSet->getResults() as $key => $result) {
+            $authorIds[$key] = $result->getData()['author']['id'];
+        }
+
+        return array_unique(array: $authorIds);
     }
 
     private function getEventSort(array $orderBy): array
@@ -184,7 +184,7 @@ class EventSearch extends Search
                 'endAt' => ['order' => $orderBy['direction']],
                 'createdAt' => ['order' => $orderBy['direction']],
             ],
-            default => throw new \RuntimeException("Unknown order: {$orderBy['field']}"),
+            default => throw new \RuntimeException(message: "Unknown order: {$orderBy['field']}"),
         };
     }
 
@@ -196,7 +196,7 @@ class EventSearch extends Search
             $filters['themes.id'] = $providedFilters['themes'];
         }
         if (isset($providedFilters['districts'])) {
-            $filters['districts.id'] = GlobalId::fromGlobalId($providedFilters['districts'])['id'];
+            $filters['districts.id'] = GlobalId::fromGlobalId(globalId: $providedFilters['districts'])['id'];
         }
         if (isset($providedFilters['locale'])) {
             $filters['translations.locale'] = $providedFilters['locale'];
@@ -214,7 +214,7 @@ class EventSearch extends Search
             $filters['author.userType.id'] = $providedFilters['userType'];
         }
         if (isset($providedFilters['author'])) {
-            $filters['author.id'] = GlobalIdResolver::getDecodedId($providedFilters['author'])[
+            $filters['author.id'] = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $providedFilters['author'])[
                 'id'
             ];
         }

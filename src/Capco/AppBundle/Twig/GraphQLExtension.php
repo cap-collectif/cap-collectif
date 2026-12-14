@@ -10,23 +10,23 @@ class GraphQLExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('graphql_offset_to_cursor', [
+            new TwigFunction(name: 'graphql_offset_to_cursor', callable: [
                 GraphQLRuntime::class,
                 'getOffsetToCursor',
             ]),
-            new TwigFunction('graphql_list_collect_steps', [
+            new TwigFunction(name: 'graphql_list_collect_steps', callable: [
                 GraphQLRuntime::class,
                 'getCollectSteps',
             ]),
-            new TwigFunction('graphql_list_questionnaires', [
+            new TwigFunction(name: 'graphql_list_questionnaires', callable: [
                 GraphQLRuntime::class,
                 'getQuestionnaires',
             ]),
-            new TwigFunction('graphql_list_consultations', [
+            new TwigFunction(name: 'graphql_list_consultations', callable: [
                 GraphQLRuntime::class,
                 'getConsultations',
             ]),
-            new TwigFunction('graphql_list_projects', [GraphQLRuntime::class, 'getProjects']),
+            new TwigFunction(name: 'graphql_list_projects', callable: [GraphQLRuntime::class, 'getProjects']),
         ];
     }
 }

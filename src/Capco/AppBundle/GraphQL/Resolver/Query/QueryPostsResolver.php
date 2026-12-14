@@ -24,27 +24,27 @@ class QueryPostsResolver implements QueryInterface
 
     public function __invoke(Argument $args): ConnectionInterface|Promise
     {
-        $themeId = $args->offsetGet('theme') ?: null;
+        $themeId = $args->offsetGet(offset: 'theme') ?: null;
 
-        $projectId = $args->offsetGet('project')
-            ? GlobalId::fromGlobalId($args->offsetGet('project'))['id']
+        $projectId = $args->offsetGet(offset: 'project')
+            ? GlobalId::fromGlobalId(globalId: $args->offsetGet(offset: 'project'))['id']
             : null;
 
-        $orderBy = $args->offsetExists('orderBy')
-            ? $args->offsetGet('orderBy')
+        $orderBy = $args->offsetExists(offset: 'orderBy')
+            ? $args->offsetGet(offset: 'orderBy')
             : [
                 'field' => PostOrderField::PUBLISHED_AT,
                 'direction' => OrderDirection::DESC,
             ];
 
         try {
-            $total = $this->postRepository->countPublicPosts($themeId, $projectId);
+            $total = $this->postRepository->countPublicPosts(themeId: $themeId, projectId: $projectId);
         } catch (NonUniqueResultException|NoResultException $e) {
-            $this->logger->error($e->getMessage());
+            $this->logger->error(message: $e->getMessage());
             $total = 0;
         }
 
-        $paginator = new Paginator(function (int $offset, int $limit) use ($themeId, $projectId, $orderBy, $total) {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($themeId, $projectId, $orderBy, $total) {
             if (0 === $total) {
                 return [];
             }
@@ -58,6 +58,6 @@ class QueryPostsResolver implements QueryInterface
             );
         });
 
-        return $paginator->auto($args, $total);
+        return $paginator->auto(args: $args, total: $total);
     }
 }

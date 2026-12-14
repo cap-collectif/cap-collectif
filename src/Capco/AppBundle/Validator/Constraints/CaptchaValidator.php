@@ -19,13 +19,13 @@ class CaptchaValidator extends ConstraintValidator
 
     public function validate($value, Constraint $constraint)
     {
-        if (!$this->enabled || !$this->toggle->isActive('captcha')) {
+        if (!$this->enabled || !$this->toggle->isActive(name: 'captcha')) {
             return;
         }
 
         $ip = $this->requestGuesser->getClientIp();
-        if (!$this->captchaChecker->__invoke($value, $ip)) {
-            $this->context->buildViolation($constraint->message)->addViolation();
+        if (!$this->captchaChecker->__invoke(captcha: $value, ip: $ip)) {
+            $this->context->buildViolation(message: $constraint->message)->addViolation();
         }
     }
 }

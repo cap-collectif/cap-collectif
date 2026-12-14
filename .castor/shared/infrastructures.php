@@ -28,8 +28,8 @@ function build(bool $noCache = false, string $environment = 'local'): void
         $buildArguments[] = '--no-cache';
     }
 
-    compose($buildArguments, $environment);
-    compose(['pull'], $environment);
+    compose(arguments: $buildArguments, environment: $environment);
+    compose(arguments: ['pull'], environment: $environment);
 }
 
 function up(bool $forceRecreate = false, bool $noCache = false, bool $buildAtUp = false, string $environment = 'local'): void
@@ -43,7 +43,7 @@ function up(bool $forceRecreate = false, bool $noCache = false, bool $buildAtUp 
             $buildArguments[] = '--no-cache';
         }
 
-        compose($buildArguments, $environment);
+        compose(arguments: $buildArguments, environment: $environment);
     }
 
     $upArguments = ['up', '--remove-orphans', '-d'];
@@ -52,12 +52,12 @@ function up(bool $forceRecreate = false, bool $noCache = false, bool $buildAtUp 
         $upArguments[] = '--force-recreate';
     }
 
-    compose($upArguments, $environment);
+    compose(arguments: $upArguments, environment: $environment);
 }
 
 function stop(string $environment = 'local'): void
 {
-    compose(['stop'], $environment);
+    compose(arguments: ['stop'], environment: $environment);
 }
 
 function recreate(bool $noCache = false): void
@@ -68,14 +68,14 @@ function recreate(bool $noCache = false): void
 
 function restart(string $environment = 'local'): void
 {
-    compose(['restart'], $environment);
+    compose(arguments: ['restart'], environment: $environment);
 }
 
 function down(string $environment = 'local'): void
 {
     ensureDockerIsRunning();
 
-    compose(['down', '--remove-orphans'], $environment);
+    compose(arguments: ['down', '--remove-orphans'], environment: $environment);
 }
 
 function destroy(string $environment = 'local', bool $removeImages = false): void
@@ -89,22 +89,22 @@ function destroy(string $environment = 'local', bool $removeImages = false): voi
         $arguments[] = 'all';
     }
 
-    compose($arguments, $environment);
+    compose(arguments: $arguments, environment: $environment);
 }
 
 function ps(): void
 {
-    compose(['ps']);
+    compose(arguments: ['ps']);
 }
 
 function logs(string $containers = ''): void
 {
     $arguments = ['logs'];
-    $containerNames = preg_split('/\s+/', trim($containers), -1, \PREG_SPLIT_NO_EMPTY);
+    $containerNames = preg_split(pattern: '/\s+/', subject: trim(string: $containers), limit: -1, flags: \PREG_SPLIT_NO_EMPTY);
 
     if (false !== $containerNames) {
         $arguments = [...$arguments, ...$containerNames];
     }
 
-    compose($arguments);
+    compose(arguments: $arguments);
 }

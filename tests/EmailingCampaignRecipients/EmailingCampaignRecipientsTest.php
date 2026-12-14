@@ -35,13 +35,13 @@ class EmailingCampaignRecipientsTest extends KernelTestCase
         $container = static::getContainer();
 
         $campaign = $container
-            ->get(EmailingCampaignRepository::class)
+            ->get(id: EmailingCampaignRepository::class)
             ->find($campaignId)
         ;
         $this->assertInstanceOf(EmailingCampaign::class, $campaign);
 
         $recipientsData = [];
-        $recipientsPage = $container->get(RecipientsProvider::class)->getRecipients($campaign);
+        $recipientsPage = $container->get(id: RecipientsProvider::class)->getRecipients($campaign);
         foreach ($recipientsPage as $recipient) {
             $recipientsData[] = [
                 'username' => $recipient->getUsername(),
@@ -50,8 +50,8 @@ class EmailingCampaignRecipientsTest extends KernelTestCase
         }
 
         $this->assertEquals(
-            $this->sortRecipients($expectedRecipients),
-            $this->sortRecipients($recipientsData)
+            $this->sortRecipients(recipients: $expectedRecipients),
+            $this->sortRecipients(recipients: $recipientsData)
         );
     }
 
@@ -108,12 +108,13 @@ class EmailingCampaignRecipientsTest extends KernelTestCase
      */
     private function sortRecipients(array $recipients): array
     {
-        $sortedRecipients = array_map(function (array $recipient) {
-            ksort($recipient);
+        $sortedRecipients = [];
+        foreach ($recipients as $recipient) {
+            ksort(array: $recipient);
 
-            return $recipient;
-        }, $recipients);
-        usort($sortedRecipients, [$this, 'compareRecipients']);
+            $sortedRecipients[] = $recipient;
+        }
+        usort(array: $sortedRecipients, callback: [$this, 'compareRecipients']);
 
         return $sortedRecipients;
     }

@@ -27,28 +27,28 @@ class AddOrganizationMutation implements MutationInterface
 
     public function __invoke(Arg $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $data = $input->getArrayCopy();
-        LocaleUtils::indexTranslations($data);
+        LocaleUtils::indexTranslations(values: $data);
 
         $organization = new Organization();
         $organization->mergeNewTranslations();
 
         if (isset($data['translations'])) {
-            $this->updateSlug($organization, $data['translations']);
+            $this->updateSlug(organization: $organization, translations: $data['translations']);
         }
 
-        $form = $this->formFactory->create(OrganizationType::class, $organization);
-        $form->submit($data, false);
+        $form = $this->formFactory->create(type: OrganizationType::class, data: $organization);
+        $form->submit(submittedData: $data, clearMissing: false);
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         try {
             $this->em->persist($organization);
             $this->em->flush();
         } catch (DriverException $e) {
-            throw new UserError($e->getMessage());
+            throw new UserError(message: $e->getMessage());
         }
 
         return ['organization' => $organization];
@@ -58,8 +58,8 @@ class AddOrganizationMutation implements MutationInterface
     {
         foreach ($translations as $translation) {
             if ($translation['title']) {
-                $slug = strtolower($this->slugger->slug($translation['title'])->toString());
-                $organization->setSlug($slug);
+                $slug = strtolower(string: $this->slugger->slug(string: $translation['title'])->toString());
+                $organization->setSlug(slug: $slug);
 
                 return;
             }

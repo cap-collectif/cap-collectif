@@ -23,13 +23,13 @@ class OpinionViewerVersionsUnpublishedResolver implements QueryInterface
 
     public function __invoke(Opinion $opinion, Argument $args, $viewer): Connection
     {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
         $unpublished = $this->versionRepository->getUnpublishedByContributionAndAuthor(
-            $opinion,
-            $viewer
+            opinion: $opinion,
+            author: $viewer
         );
-        $connection = $this->builder->connectionFromArray($unpublished, $args);
-        $connection->setTotalCount(\count($unpublished));
+        $connection = $this->builder->connectionFromArray(array: $unpublished, args: $args);
+        $connection->setTotalCount(totalCount: \count(value: $unpublished));
 
         return $connection;
     }

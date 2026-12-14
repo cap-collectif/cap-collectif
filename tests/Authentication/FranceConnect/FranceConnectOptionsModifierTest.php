@@ -50,10 +50,10 @@ final class FranceConnectOptionsModifierTest extends TestCase
         $this->ssoConfigurationMock = $this->createMock(ItemInterface::class);
 
         $this->franceConnectOptionsModifier = new FranceConnectOptionsModifier(
-            $this->repositoryMock,
-            $this->redisCacheMock,
-            $this->toggleManagerMock,
-            $this->sessionMock
+            repository: $this->repositoryMock,
+            redisCache: $this->redisCacheMock,
+            toggleManager: $this->toggleManagerMock,
+            session: $this->sessionMock
         );
     }
 
@@ -132,11 +132,11 @@ final class FranceConnectOptionsModifierTest extends TestCase
 
         $this->assertSame(
             $ssoConfigArray,
-            $this->franceConnectOptionsModifier->modifyOptions([], $this->resourceOwnerMock)
+            $this->franceConnectOptionsModifier->modifyOptions(options: [], resourceOwner: $this->resourceOwnerMock)
         );
         $this->assertSame(
             array_merge(['previous-key' => 'A value'], $ssoConfigArray),
-            $this->franceConnectOptionsModifier->modifyOptions(['previous-key' => 'A value'], $this->resourceOwnerMock)
+            $this->franceConnectOptionsModifier->modifyOptions(options: ['previous-key' => 'A value'], resourceOwner: $this->resourceOwnerMock)
         );
     }
 
@@ -161,10 +161,10 @@ final class FranceConnectOptionsModifierTest extends TestCase
             ->willReturn($this->ssoConfigurationMock)
         ;
 
-        $this->assertSame($ssoConfigArray, $this->franceConnectOptionsModifier->modifyOptions([], $this->resourceOwnerMock));
+        $this->assertSame($ssoConfigArray, $this->franceConnectOptionsModifier->modifyOptions(options: [], resourceOwner: $this->resourceOwnerMock));
         $this->assertSame(
             array_merge(['previous-key' => 'An other value'], $ssoConfigArray),
-            $this->franceConnectOptionsModifier->modifyOptions(['previous-key' => 'An other value'], $this->resourceOwnerMock)
+            $this->franceConnectOptionsModifier->modifyOptions(options: ['previous-key' => 'An other value'], resourceOwner: $this->resourceOwnerMock)
         );
     }
 }

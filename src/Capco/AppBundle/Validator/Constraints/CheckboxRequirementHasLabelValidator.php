@@ -11,8 +11,8 @@ class CheckboxRequirementHasLabelValidator extends ConstraintValidator
     public function validate($value, Constraint $constraint)
     {
         foreach ($value as $requirement) {
-            if (self::checkboxRequirementWithoutLabel($requirement)) {
-                $this->context->buildViolation($constraint->message)->addViolation();
+            if (self::checkboxRequirementWithoutLabel(requirement: $requirement)) {
+                $this->context->buildViolation(message: $constraint->message)->addViolation();
 
                 return;
             }
@@ -21,7 +21,7 @@ class CheckboxRequirementHasLabelValidator extends ConstraintValidator
 
     private static function checkboxRequirementWithoutLabel(Requirement $requirement): bool
     {
-        return Requirement::CHECKBOX === $requirement->getType() && !self::hasLabel($requirement);
+        return Requirement::CHECKBOX === $requirement->getType() && !self::hasLabel(requirement: $requirement);
     }
 
     private static function hasLabel(Requirement $requirement): bool

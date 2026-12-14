@@ -21,17 +21,17 @@ class QuestionParticipantsResolver implements QueryInterface
 
     public function __invoke(AbstractQuestion $question, Arg $args, ?User $viewer = null, ?\ArrayObject $context = null): ConnectionInterface
     {
-        if (!$this->resultsAccess->canViewQuestionResults($question, $context)) {
+        if (!$this->resultsAccess->canViewQuestionResults(question: $question, context: $context)) {
             return ConnectionBuilder::empty();
         }
 
         $totalCount = $this->responseSearch->countParticipantsByQuestion(
-            $question,
-            $args->offsetGet('withNotConfirmedUser')
+            question: $question,
+            withNotConfirmedUser: $args->offsetGet(offset: 'withNotConfirmedUser')
         );
 
-        $paginator = new Paginator(fn () => []);
+        $paginator = new Paginator(fetcher: fn () => []);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

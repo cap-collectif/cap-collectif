@@ -21,8 +21,8 @@ abstract class AbstractFakePaginatedResolver extends AbstractFakeResolver
      */
     protected function getPaginated(string $class, Argument $args): ConnectionInterface
     {
-        $paginator = new Paginator(fn (int $offset, int $limit) => $this->getFromClass($class, $limit));
+        $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $this->getFromClass(class: $class, limit: $limit));
 
-        return $paginator->auto($args, 42);
+        return $paginator->auto(args: $args, total: 42);
     }
 }

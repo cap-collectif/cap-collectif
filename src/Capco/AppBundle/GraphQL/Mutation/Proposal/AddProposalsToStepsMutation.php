@@ -17,22 +17,22 @@ class AddProposalsToStepsMutation extends AbstractProposalStepMutation implement
 
     public function __invoke(Argument $args, User $user): array
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
         $error = null;
         $proposals = [];
         $steps = [];
         $this->project = null;
 
         try {
-            $proposals = $this->getProposals($args->offsetGet('proposalIds'), $user);
-            $steps = $this->getSteps($args->offsetGet('stepIds'), $user);
-            $this->addStepsToProposals($steps, $proposals);
+            $proposals = $this->getProposals(ids: $args->offsetGet(offset: 'proposalIds'), user: $user);
+            $steps = $this->getSteps(ids: $args->offsetGet(offset: 'stepIds'), user: $user);
+            $this->addStepsToProposals(steps: $steps, proposals: $proposals);
         } catch (UserError $userError) {
             $error = $userError->getMessage();
         }
 
         return [
-            'proposals' => $this->getConnection($proposals, $args),
+            'proposals' => $this->getConnection(proposals: $proposals, args: $args),
             'error' => $error,
             'steps' => $steps,
         ];
@@ -45,7 +45,7 @@ class AddProposalsToStepsMutation extends AbstractProposalStepMutation implement
         foreach ($proposals as $proposal) {
             $oldStatus = $proposal->getStatus();
             foreach ($steps as $step) {
-                if ($this->addOneStepToOneProposal($step, $proposal)) {
+                if ($this->addOneStepToOneProposal(step: $step, proposal: $proposal)) {
                     $changedProposals[] = $proposal;
                     if ($proposal->getStatus() !== $oldStatus) {
                         $updateStatusProposals[] = $proposal;
@@ -55,20 +55,20 @@ class AddProposalsToStepsMutation extends AbstractProposalStepMutation implement
         }
 
         $this->entityManager->flush();
-        $this->updateStatusPublish($updateStatusProposals);
-        $this->reindexProposals($changedProposals);
+        $this->updateStatusPublish(proposals: $updateStatusProposals);
+        $this->reindexProposals(proposals: $changedProposals);
     }
 
     private function addOneStepToOneProposal(SelectionStep $step, Proposal $proposal): bool
     {
-        if ($this->getSelection($proposal, $step)) {
+        if ($this->getSelection(proposal: $proposal, step: $step)) {
             return false;
         }
 
         $selection = new Selection();
-        $selection->setSelectionStep($step);
-        $selection->setStatus($step->getDefaultStatus());
-        $proposal->addSelection($selection);
+        $selection->setSelectionStep(selectionStep: $step);
+        $selection->setStatus(status: $step->getDefaultStatus());
+        $proposal->addSelection(selection: $selection);
 
         $this->entityManager->persist($selection);
 

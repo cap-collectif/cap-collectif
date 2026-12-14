@@ -52,53 +52,53 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
     {
         parent::setUp();
         $this->transport = new InMemoryTransport();
-        self::getContainer()->set('test.messenger.transport.async', $this->transport);
+        self::getContainer()->set(id: 'test.messenger.transport.async', service: $this->transport);
     }
 
     /** @dataProvider voterTypes */
     public function testEmailLinkRecognizesItsAuthorAndOnlyCancelsAnonymousVotes(bool $withAccount, bool $selection): void
     {
-        [$proposal, $step] = $this->openStep($selection);
+        [$proposal, $step] = $this->openStep(selection: $selection);
         $voter = $withAccount ? $this->account() : $this->participant();
         if ($voter instanceof User) {
-            $this->browser->loginUser($voter, 'main');
+            $this->browser->loginUser(user: $voter, firewallContext: 'main');
         }
-        $voteId = $this->vote($proposal, $step, $voter);
-        $url = $this->deliverConfirmation($voter);
+        $voteId = $this->vote(proposal: $proposal, step: $step, voter: $voter);
+        $url = $this->deliverConfirmation(voter: $voter);
 
         $this->browser->restart();
-        $this->request('GET', '/proposal-vote/cancel?token=a.b.c');
-        self::assertResponseStatusCodeSame(404);
-        self::assertTrue($this->voteExists($voteId));
+        $this->request(method: 'GET', uri: '/proposal-vote/cancel?token=a.b.c');
+        self::assertResponseStatusCodeSame(expectedCode: 404);
+        self::assertTrue($this->voteExists(voteId: $voteId));
 
-        $this->request('GET', $url);
+        $this->request(method: 'GET', uri: $url);
         self::assertResponseIsSuccessful();
-        self::assertTrue($this->voteExists($voteId));
-        self::assertNull($this->browser->getCookieJar()->get('CapcoParticipant'));
+        self::assertTrue($this->voteExists(voteId: $voteId));
+        self::assertNull($this->browser->getCookieJar()->get(name: 'CapcoParticipant'));
 
-        $form = $this->browser->getCrawler()->filter('form')->form();
-        $this->request('POST', $form->getUri(), ['token' => $form->getValues()['token']]);
-        self::assertResponseRedirects('https://capco.test/');
-        self::assertTrue($this->voteExists($voteId));
+        $form = $this->browser->getCrawler()->filter(selector: 'form')->form();
+        $this->request(method: 'POST', uri: $form->getUri(), parameters: ['token' => $form->getValues()['token']]);
+        self::assertResponseRedirects(expectedLocation: 'https://capco.test/');
+        self::assertTrue($this->voteExists(voteId: $voteId));
 
-        $this->submitLink($url);
-        $this->assertLinkOutcome($withAccount, $step);
-        self::assertSame($withAccount, $this->voteExists($voteId));
+        $this->submitLink(url: $url);
+        $this->assertLinkOutcome(withAccount: $withAccount, step: $step);
+        self::assertSame($withAccount, $this->voteExists(voteId: $voteId));
 
         if ($voter instanceof User) {
-            $this->assertViewer(true, $voter->getId());
+            $this->assertViewer(authenticated: true, accountId: $voter->getId());
         } else {
-            self::assertSame(base64_encode($voter->getToken()), $this->browser->getCookieJar()->get('CapcoParticipant')?->getValue());
+            self::assertSame(base64_encode(string: $voter->getToken()), $this->browser->getCookieJar()->get(name: 'CapcoParticipant')?->getValue());
         }
 
         if ($withAccount) {
             return;
         }
 
-        $newVoteId = $this->vote($proposal, $step, $voter);
-        $this->submitLink($url);
-        $this->assertToast('info', 'already-cancelled');
-        self::assertTrue($this->voteExists($newVoteId));
+        $newVoteId = $this->vote(proposal: $proposal, step: $step, voter: $voter);
+        $this->submitLink(url: $url);
+        $this->assertToast(variant: 'info', status: 'already-cancelled');
+        self::assertTrue($this->voteExists(voteId: $newVoteId));
     }
 
     /** @return iterable<string, array{bool, bool}> */
@@ -116,83 +116,83 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
     /** @dataProvider voterTypes */
     public function testCancellationSurvivesAnUnavailableSearchIndex(bool $withAccount, bool $selection): void
     {
-        [$proposal, $step] = $this->openStep($selection);
+        [$proposal, $step] = $this->openStep(selection: $selection);
         $voter = $withAccount ? $this->account() : $this->participant();
         if ($voter instanceof User) {
-            $this->browser->loginUser($voter, 'main');
+            $this->browser->loginUser(user: $voter, firewallContext: 'main');
         }
-        $voteId = $this->vote($proposal, $step, $voter);
-        $url = $this->deliverConfirmation($voter);
+        $voteId = $this->vote(proposal: $proposal, step: $step, voter: $voter);
+        $url = $this->deliverConfirmation(voter: $voter);
 
         $this->browser->restart();
         $this->failIndexRefresh = true;
-        $this->submitLink($url);
+        $this->submitLink(url: $url);
 
         self::assertSame(!$withAccount, $this->indexRefreshFailed);
-        $this->assertLinkOutcome($withAccount, $step);
-        self::assertSame($withAccount, $this->voteExists($voteId));
+        $this->assertLinkOutcome(withAccount: $withAccount, step: $step);
+        self::assertSame($withAccount, $this->voteExists(voteId: $voteId));
         if ($voter instanceof User) {
-            $this->assertViewer(true, $voter->getId());
+            $this->assertViewer(authenticated: true, accountId: $voter->getId());
         } else {
-            self::assertSame(base64_encode($voter->getToken()), $this->browser->getCookieJar()->get('CapcoParticipant')?->getValue());
+            self::assertSame(base64_encode(string: $voter->getToken()), $this->browser->getCookieJar()->get(name: 'CapcoParticipant')?->getValue());
         }
 
         if (!$withAccount) {
-            $this->submitLink($url);
-            $this->assertToast('info', 'already-cancelled');
+            $this->submitLink(url: $url);
+            $this->assertToast(variant: 'info', status: 'already-cancelled');
         }
     }
 
     public function testAnAccountLinkCanBeOpenedWhileTheShieldIsEnabled(): void
     {
-        [$proposal, $step] = $this->openStep(true);
+        [$proposal, $step] = $this->openStep(selection: true);
         $voter = $this->account();
-        $this->browser->loginUser($voter, 'main');
-        $voteId = $this->vote($proposal, $step, $voter);
-        $url = $this->deliverConfirmation($voter);
+        $this->browser->loginUser(user: $voter, firewallContext: 'main');
+        $voteId = $this->vote(proposal: $proposal, step: $step, voter: $voter);
+        $url = $this->deliverConfirmation(voter: $voter);
 
         $this->browser->restart();
-        $this->setFeatureFlags(['shield_mode' => true]);
-        $this->submitLink($url);
+        $this->setFeatureFlags(overrides: ['shield_mode' => true]);
+        $this->submitLink(url: $url);
 
-        $this->assertLinkOutcome(true, $step);
-        self::assertTrue($this->voteExists($voteId));
-        $this->assertViewer(true, $voter->getId());
+        $this->assertLinkOutcome(withAccount: true, step: $step);
+        self::assertTrue($this->voteExists(voteId: $voteId));
+        $this->assertViewer(authenticated: true, accountId: $voter->getId());
     }
 
     /** @dataProvider voterTypes */
     public function testAnEmailLinkPreservesAnActiveAccountAndOnlyCancelsAnonymousVotes(bool $withAccount, bool $selection): void
     {
-        [$proposal, $step] = $this->openStep($selection);
+        [$proposal, $step] = $this->openStep(selection: $selection);
         $voter = $withAccount ? $this->account() : $this->participant();
         if ($voter instanceof User) {
-            $this->browser->loginUser($voter, 'main');
+            $this->browser->loginUser(user: $voter, firewallContext: 'main');
         }
-        $voteId = $this->vote($proposal, $step, $voter);
-        $url = $this->deliverConfirmation($voter);
+        $voteId = $this->vote(proposal: $proposal, step: $step, voter: $voter);
+        $url = $this->deliverConfirmation(voter: $voter);
 
         $otherUser = $this->account();
         $this->browser->restart();
-        $this->browser->loginUser($otherUser, 'main');
-        $this->submitLink($url);
+        $this->browser->loginUser(user: $otherUser, firewallContext: 'main');
+        $this->submitLink(url: $url);
 
-        $this->assertLinkOutcome($withAccount, $step);
-        self::assertSame($withAccount, $this->voteExists($voteId));
-        self::assertNull($this->browser->getCookieJar()->get('CapcoParticipant'));
-        $this->assertViewer(true, $otherUser->getId());
+        $this->assertLinkOutcome(withAccount: $withAccount, step: $step);
+        self::assertSame($withAccount, $this->voteExists(voteId: $voteId));
+        self::assertNull($this->browser->getCookieJar()->get(name: 'CapcoParticipant'));
+        $this->assertViewer(authenticated: true, accountId: $otherUser->getId());
     }
 
     /** @dataProvider settingsSteps */
     public function testAnAdministratorCanSaveTheEmailSetting(bool $selection, string $stepType): void
     {
-        [, $step] = $this->openStep($selection);
+        [, $step] = $this->openStep(selection: $selection);
         $admin = $this->account();
-        $admin->addRole('ROLE_ADMIN');
+        $admin->addRole(role: 'ROLE_ADMIN');
         $this->em->flush();
-        $this->browser->loginUser($admin, 'main');
+        $this->browser->loginUser(user: $admin, firewallContext: 'main');
 
         $input = [
-            'stepId' => GlobalId::toGlobalId($stepType, $step->getId()),
+            'stepId' => GlobalId::toGlobalId(type: $stepType, id: $step->getId()),
             'label' => $step->getLabel(),
             'isEnabled' => true,
             'bodyUsingJoditWysiwyg' => false,
@@ -210,14 +210,14 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
         ] : ['allowingProgressSteps' => false]);
 
         $mutation = 'update' . $stepType;
-        $stepField = lcfirst($stepType);
+        $stepField = lcfirst(string: $stepType);
         $query = 'mutation($input: Update' . $stepType . 'Input!) { ' . $mutation . '(input: $input) { ' . $stepField . ' { sendVoteConfirmationEmail } } }';
         $stepId = $step->getId();
         foreach ([false, true] as $enabled) {
-            $data = $this->graphql($query, ['input' => $input + ['sendVoteConfirmationEmail' => $enabled]]);
+            $data = $this->graphql(query: $query, variables: ['input' => $input + ['sendVoteConfirmationEmail' => $enabled]]);
             self::assertSame($enabled, $data[$mutation][$stepField]['sendVoteConfirmationEmail']);
             $this->em->clear();
-            self::assertSame($enabled, $this->em->find($step::class, $stepId)->getSendVoteConfirmationEmail());
+            self::assertSame($enabled, $this->em->find(className: $step::class, id: $stepId)->getSendVoteConfirmationEmail());
         }
     }
 
@@ -232,18 +232,18 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
     /** @dataProvider settingsSteps */
     public function testConfirmationIsSentOnlyAfterTheEmailLinkAndAllRequirementsAreValidated(bool $selection): void
     {
-        [$proposal, $step] = $this->openStep($selection);
-        $step->addRequirement((new Requirement())->setType(Requirement::EMAIL_VERIFIED)->setPosition(0));
-        $step->addRequirement((new Requirement())->setType(Requirement::FIRSTNAME)->setPosition(1));
+        [$proposal, $step] = $this->openStep(selection: $selection);
+        $step->addRequirement(requirement: (new Requirement())->setType(type: Requirement::EMAIL_VERIFIED)->setPosition(position: 0));
+        $step->addRequirement(requirement: (new Requirement())->setType(type: Requirement::FIRSTNAME)->setPosition(position: 1));
         $participant = $this->participant();
-        $participant->setEmail(null);
+        $participant->setEmail(email: null);
         $this->em->flush();
-        $voteId = $this->vote($proposal, $step, $participant);
+        $voteId = $this->vote(proposal: $proposal, step: $step, voter: $participant);
         self::assertCount(0, $this->transport->getSent());
 
-        $this->browser->getCookieJar()->set(new Cookie('CapcoParticipant', base64_encode($participant->getToken()), null, '/', 'capco.test', true));
-        $data = $this->graphql('mutation($input: SendParticipantEmailWorkflowInput!) { sendParticipantEmailWorkflow(input: $input) { errorCode redirectUrl } }', ['input' => [
-            'participantToken' => base64_encode($participant->getToken()),
+        $this->browser->getCookieJar()->set(cookie: new Cookie(name: 'CapcoParticipant', value: base64_encode(string: $participant->getToken()), expires: null, path: '/', domain: 'capco.test', secure: true));
+        $data = $this->graphql(query: 'mutation($input: SendParticipantEmailWorkflowInput!) { sendParticipantEmailWorkflow(input: $input) { errorCode redirectUrl } }', variables: ['input' => [
+            'participantToken' => base64_encode(string: $participant->getToken()),
             'email' => $this->uniqueEmail(),
             'redirectUrl' => 'https://capco.test/',
             'emailType' => 'PARTICIPANT_CONFIRMATION_EMAIL',
@@ -252,65 +252,65 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
         self::assertNotEmpty($data['redirectUrl']);
         self::assertCount(0, $this->transport->getSent());
         $this->browser->restart();
-        $this->request('GET', $data['redirectUrl']);
-        self::assertResponseRedirects('https://capco.test/');
-        self::assertSame(base64_encode($participant->getToken()), $this->browser->getCookieJar()->get('CapcoParticipant')?->getValue());
+        $this->request(method: 'GET', uri: $data['redirectUrl']);
+        self::assertResponseRedirects(expectedLocation: 'https://capco.test/');
+        self::assertSame(base64_encode(string: $participant->getToken()), $this->browser->getCookieJar()->get(name: 'CapcoParticipant')?->getValue());
         self::assertCount(0, $this->transport->getSent());
 
         $mutation = 'mutation($input: ValidateContributionInput!) { validateContribution(input: $input) { redirectUrl } }';
-        $variables = ['input' => ['contributionId' => GlobalId::toGlobalId('AbstractVote', $voteId), 'token' => base64_encode($participant->getToken())]];
-        $response = $this->graphResponse($mutation, $variables);
+        $variables = ['input' => ['contributionId' => GlobalId::toGlobalId(type: 'AbstractVote', id: $voteId), 'token' => base64_encode(string: $participant->getToken())]];
+        $response = $this->graphResponse(query: $mutation, variables: $variables);
         self::assertCount(1, $response['errors']);
         self::assertSame('Participant does not meet requirements', $response['errors'][0]['message']);
         self::assertSame(['validateContribution'], $response['errors'][0]['path']);
         self::assertNull($response['data']['validateContribution']);
         self::assertSame(
             ContributionCompletionStatus::MISSING_REQUIREMENTS,
-            $this->em->getConnection()->fetchOne('SELECT completion_status FROM votes WHERE id = ?', [$voteId])
+            $this->em->getConnection()->fetchOne(query: 'SELECT completion_status FROM votes WHERE id = ?', params: [$voteId])
         );
-        self::assertSame(0, (int) $this->em->getConnection()->fetchOne('SELECT is_accounted FROM votes WHERE id = ?', [$voteId]));
+        self::assertSame(0, (int) $this->em->getConnection()->fetchOne(query: 'SELECT is_accounted FROM votes WHERE id = ?', params: [$voteId]));
         self::assertCount(0, $this->transport->getSent());
-        $updated = $this->graphql('mutation($input: UpdateParticipantInput!) { updateParticipant(input: $input) { validationErrors participant { firstname } } }', ['input' => ['token' => base64_encode($participant->getToken()), 'firstname' => 'Camille']])['updateParticipant'];
+        $updated = $this->graphql(query: 'mutation($input: UpdateParticipantInput!) { updateParticipant(input: $input) { validationErrors participant { firstname } } }', variables: ['input' => ['token' => base64_encode(string: $participant->getToken()), 'firstname' => 'Camille']])['updateParticipant'];
         self::assertNull($updated['validationErrors']);
         self::assertSame('Camille', $updated['participant']['firstname']);
-        self::assertNotEmpty($this->graphql($mutation, $variables)['validateContribution']['redirectUrl']);
-        $this->deliverConfirmation($this->em->find(Participant::class, $participant->getId()));
+        self::assertNotEmpty($this->graphql(query: $mutation, variables: $variables)['validateContribution']['redirectUrl']);
+        $this->deliverConfirmation(voter: $this->em->find(className: Participant::class, id: $participant->getId()));
         self::assertCount(1, $this->transport->getSent());
     }
 
     public function testAnAnonymousVoteWithoutAnEmailDoesNotQueueAConfirmation(): void
     {
-        [$proposal, $step] = $this->openStep(false);
+        [$proposal, $step] = $this->openStep(selection: false);
         $participant = $this->participant();
-        $participant->setEmail(null);
+        $participant->setEmail(email: null);
         $this->em->flush();
-        $voteId = $this->vote($proposal, $step, $participant);
-        self::assertTrue($this->voteExists($voteId));
+        $voteId = $this->vote(proposal: $proposal, step: $step, voter: $participant);
+        self::assertTrue($this->voteExists(voteId: $voteId));
         self::assertCount(0, $this->transport->getSent());
     }
 
     /** @dataProvider indexingAvailability */
     public function testOnlyTheValidatedVoteQueuesAConfirmation(bool $indexingFails): void
     {
-        [$proposal, $step] = $this->openStep(false);
-        $step->addRequirement((new Requirement())->setType(Requirement::EMAIL_VERIFIED)->setPosition(0));
+        [$proposal, $step] = $this->openStep(selection: false);
+        $step->addRequirement(requirement: (new Requirement())->setType(type: Requirement::EMAIL_VERIFIED)->setPosition(position: 0));
         $participant = $this->participant();
-        $participant->setConfirmationToken('not-yet-verified');
+        $participant->setConfirmationToken(confirmationToken: 'not-yet-verified');
         $this->em->flush();
 
-        $voteId = $this->vote($proposal, $step, $participant);
+        $voteId = $this->vote(proposal: $proposal, step: $step, voter: $participant);
         self::assertCount(0, $this->transport->getSent());
 
-        $participant->setConfirmationToken(null);
+        $participant->setConfirmationToken(confirmationToken: null);
         $this->em->flush();
 
         $variables = ['input' => [
-            'contributionId' => GlobalId::toGlobalId('AbstractVote', $voteId),
-            'token' => base64_encode($participant->getToken()),
+            'contributionId' => GlobalId::toGlobalId(type: 'AbstractVote', id: $voteId),
+            'token' => base64_encode(string: $participant->getToken()),
         ]];
         $mutation = 'mutation($input: ValidateContributionInput!) { validateContribution(input: $input) { redirectUrl } }';
         $this->failIndexing = $indexingFails;
-        $response = $this->graphResponse($mutation, $variables);
+        $response = $this->graphResponse(query: $mutation, variables: $variables);
         if ($indexingFails) {
             self::assertTrue($this->indexingFailed);
             self::assertCount(1, $response['errors']);
@@ -321,12 +321,12 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
         }
         self::assertSame(
             ContributionCompletionStatus::COMPLETED,
-            $this->em->getConnection()->fetchOne('SELECT completion_status FROM votes WHERE id = ?', [$voteId])
+            $this->em->getConnection()->fetchOne(query: 'SELECT completion_status FROM votes WHERE id = ?', params: [$voteId])
         );
         self::assertCount(1, $this->transport->getSent());
 
         $this->failIndexing = false;
-        self::assertNotEmpty($this->graphql($mutation, $variables)['validateContribution']['redirectUrl']);
+        self::assertNotEmpty($this->graphql(query: $mutation, variables: $variables)['validateContribution']['redirectUrl']);
         self::assertCount(1, $this->transport->getSent());
     }
 
@@ -340,36 +340,36 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
 
     public function testAnOptedOutStepDoesNotQueueAnEmail(): void
     {
-        [$proposal, $step] = $this->openStep(false);
-        $step->setSendVoteConfirmationEmail(false);
+        [$proposal, $step] = $this->openStep(selection: false);
+        $step->setSendVoteConfirmationEmail(sendVoteConfirmationEmail: false);
         $this->em->flush();
-        $voteId = $this->vote($proposal, $step, $this->participant());
+        $voteId = $this->vote(proposal: $proposal, step: $step, voter: $this->participant());
 
-        self::assertTrue($this->voteExists($voteId));
+        self::assertTrue($this->voteExists(voteId: $voteId));
         self::assertCount(0, $this->transport->getSent());
     }
 
     /** @dataProvider unavailableAnonymousVotes */
     public function testAnUnavailableAnonymousVoteCannotBeCancelled(string $status): void
     {
-        [$proposal, $step] = $this->openStep(false);
+        [$proposal, $step] = $this->openStep(selection: false);
         $voter = $this->participant();
-        $voteId = $this->vote($proposal, $step, $voter);
-        $url = $this->deliverConfirmation($voter);
+        $voteId = $this->vote(proposal: $proposal, step: $step, voter: $voter);
+        $url = $this->deliverConfirmation(voter: $voter);
 
         if ('closed' === $status) {
-            $step->setEndAt(new \DateTime('-1 hour'));
+            $step->setEndAt(endAt: new \DateTime(datetime: '-1 hour'));
         } else {
-            $proposal->setTrashedStatus(Trashable::STATUS_VISIBLE);
+            $proposal->setTrashedStatus(status: Trashable::STATUS_VISIBLE);
         }
         $this->em->flush();
 
         $this->browser->restart();
-        $this->submitLink($this->agedLink($url, 25 * 3600));
-        $this->assertToast('warning', $status);
-        self::assertTrue($this->voteExists($voteId));
-        $this->assertViewer(false);
-        self::assertNull($this->browser->getCookieJar()->get('CapcoParticipant'));
+        $this->submitLink(url: $this->agedLink(url: $url, age: 25 * 3600));
+        $this->assertToast(variant: 'warning', status: $status);
+        self::assertTrue($this->voteExists(voteId: $voteId));
+        $this->assertViewer(authenticated: false);
+        self::assertNull($this->browser->getCookieJar()->get(name: 'CapcoParticipant'));
     }
 
     /** @return iterable<string, array{string}> */
@@ -383,22 +383,22 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
     /** @dataProvider accountLinkAges */
     public function testAccountLinkOnlyAuthenticatesForTwentyFourHours(int $age, bool $expired, bool $legacy = false): void
     {
-        [$proposal, $step] = $this->openStep(true);
+        [$proposal, $step] = $this->openStep(selection: true);
         $voter = $this->account();
-        $this->browser->loginUser($voter, 'main');
-        $voteId = $this->vote($proposal, $step, $voter);
-        $url = $this->deliverConfirmation($voter);
+        $this->browser->loginUser(user: $voter, firewallContext: 'main');
+        $voteId = $this->vote(proposal: $proposal, step: $step, voter: $voter);
+        $url = $this->deliverConfirmation(voter: $voter);
 
         $this->browser->restart();
-        $this->submitLink($this->agedLink($url, $age, $legacy));
+        $this->submitLink(url: $this->agedLink(url: $url, age: $age, legacy: $legacy));
 
-        self::assertTrue($this->voteExists($voteId));
+        self::assertTrue($this->voteExists(voteId: $voteId));
         if ($expired) {
-            $this->assertToast('warning', 'expired');
-            $this->assertViewer(false);
+            $this->assertToast(variant: 'warning', status: 'expired');
+            $this->assertViewer(authenticated: false);
         } else {
-            $this->assertLinkOutcome(true, $step);
-            $this->assertViewer(true, $voter->getId());
+            $this->assertLinkOutcome(withAccount: true, step: $step);
+            $this->assertViewer(authenticated: true, accountId: $voter->getId());
         }
     }
 
@@ -416,68 +416,68 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
 
     public function testAccountLinkStillAuthenticatesAfterTheStepCloses(): void
     {
-        [$proposal, $step] = $this->openStep(true);
+        [$proposal, $step] = $this->openStep(selection: true);
         $voter = $this->account();
-        $this->browser->loginUser($voter, 'main');
-        $voteId = $this->vote($proposal, $step, $voter);
-        $url = $this->deliverConfirmation($voter);
-        $step->setEndAt(new \DateTime('-1 hour'));
+        $this->browser->loginUser(user: $voter, firewallContext: 'main');
+        $voteId = $this->vote(proposal: $proposal, step: $step, voter: $voter);
+        $url = $this->deliverConfirmation(voter: $voter);
+        $step->setEndAt(endAt: new \DateTime(datetime: '-1 hour'));
         $this->em->flush();
 
         $this->browser->restart();
-        $this->submitLink($url);
+        $this->submitLink(url: $url);
 
-        $this->assertLinkOutcome(true, $step);
-        $this->assertViewer(true, $voter->getId());
-        self::assertTrue($this->voteExists($voteId));
+        $this->assertLinkOutcome(withAccount: true, step: $step);
+        $this->assertViewer(authenticated: true, accountId: $voter->getId());
+        self::assertTrue($this->voteExists(voteId: $voteId));
     }
 
     public function testAccountCanRemoveTheirVoteManuallyAndStillUseTheLoginLink(): void
     {
-        [$proposal, $step] = $this->openStep(true);
+        [$proposal, $step] = $this->openStep(selection: true);
         $voter = $this->account();
-        $this->browser->loginUser($voter, 'main');
-        $voteId = $this->vote($proposal, $step, $voter);
-        $url = $this->deliverConfirmation($voter);
+        $this->browser->loginUser(user: $voter, firewallContext: 'main');
+        $voteId = $this->vote(proposal: $proposal, step: $step, voter: $voter);
+        $url = $this->deliverConfirmation(voter: $voter);
 
         $this->browser->restart();
-        $this->submitLink($url);
-        self::assertTrue($this->voteExists($voteId));
-        $this->assertViewer(true, $voter->getId());
-        $this->graphql('mutation($input: RemoveProposalVoteInput!) { removeProposalVote(input: $input) { previousVoteId } }', ['input' => [
-            'proposalId' => GlobalId::toGlobalId('Proposal', $proposal->getId()),
-            'stepId' => GlobalId::toGlobalId('AbstractStep', $step->getId()),
+        $this->submitLink(url: $url);
+        self::assertTrue($this->voteExists(voteId: $voteId));
+        $this->assertViewer(authenticated: true, accountId: $voter->getId());
+        $this->graphql(query: 'mutation($input: RemoveProposalVoteInput!) { removeProposalVote(input: $input) { previousVoteId } }', variables: ['input' => [
+            'proposalId' => GlobalId::toGlobalId(type: 'Proposal', id: $proposal->getId()),
+            'stepId' => GlobalId::toGlobalId(type: 'AbstractStep', id: $step->getId()),
         ]]);
-        self::assertFalse($this->voteExists($voteId));
+        self::assertFalse($this->voteExists(voteId: $voteId));
 
         $this->browser->restart();
-        $this->submitLink($url);
-        $this->assertLinkOutcome(true, $step);
-        $this->assertViewer(true, $voter->getId());
-        self::assertFalse($this->voteExists($voteId));
+        $this->submitLink(url: $url);
+        $this->assertLinkOutcome(withAccount: true, step: $step);
+        $this->assertViewer(authenticated: true, accountId: $voter->getId());
+        self::assertFalse($this->voteExists(voteId: $voteId));
     }
 
     /** @dataProvider invalidAccounts */
     public function testAccountLinkRejectsAnInvalidatedRecipient(string $reason): void
     {
-        [$proposal, $step] = $this->openStep(true);
+        [$proposal, $step] = $this->openStep(selection: true);
         $voter = $this->account();
-        $this->browser->loginUser($voter, 'main');
-        $voteId = $this->vote($proposal, $step, $voter);
-        $url = $this->deliverConfirmation($voter);
+        $this->browser->loginUser(user: $voter, firewallContext: 'main');
+        $voteId = $this->vote(proposal: $proposal, step: $step, voter: $voter);
+        $url = $this->deliverConfirmation(voter: $voter);
         if ('disabled' === $reason) {
-            $voter->setEnabled(false);
+            $voter->setEnabled(enabled: false);
         } else {
-            $voter->setPassword('changed-password');
+            $voter->setPassword(password: 'changed-password');
         }
         $this->em->flush();
 
         $this->browser->restart();
-        $this->submitLink($url);
+        $this->submitLink(url: $url);
 
-        $this->assertToast('danger', 'invalid');
-        $this->assertViewer(false);
-        self::assertTrue($this->voteExists($voteId));
+        $this->assertToast(variant: 'danger', status: 'invalid');
+        $this->assertViewer(authenticated: false);
+        self::assertTrue($this->voteExists(voteId: $voteId));
     }
 
     /** @return iterable<string, array{string}> */
@@ -491,21 +491,21 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
     /** @dataProvider anonymousLinkSteps */
     public function testAnonymousLinkRemainsUsableAfterTwentyFourHoursWhileTheStepIsOpen(bool $selection, bool $withoutEndDate): void
     {
-        [$proposal, $step] = $this->openStep($selection);
+        [$proposal, $step] = $this->openStep(selection: $selection);
         $voter = $this->participant();
-        $voteId = $this->vote($proposal, $step, $voter);
-        $url = $this->deliverConfirmation($voter);
+        $voteId = $this->vote(proposal: $proposal, step: $step, voter: $voter);
+        $url = $this->deliverConfirmation(voter: $voter);
         if ($withoutEndDate) {
-            $step->setEndAt(null);
+            $step->setEndAt(endAt: null);
             $this->em->flush();
         }
 
         $this->browser->restart();
-        $this->submitLink($this->agedLink($url, 30 * 86400));
+        $this->submitLink(url: $this->agedLink(url: $url, age: 30 * 86400));
 
-        $this->assertToast('success', 'cancelled');
-        self::assertFalse($this->voteExists($voteId));
-        self::assertSame(base64_encode($voter->getToken()), $this->browser->getCookieJar()->get('CapcoParticipant')?->getValue());
+        $this->assertToast(variant: 'success', status: 'cancelled');
+        self::assertFalse($this->voteExists(voteId: $voteId));
+        self::assertSame(base64_encode(string: $voter->getToken()), $this->browser->getCookieJar()->get(name: 'CapcoParticipant')?->getValue());
     }
 
     /** @return iterable<string, array{bool, bool}> */
@@ -527,14 +527,14 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
             if ($this->failIndexing) {
                 $this->indexingFailed = true;
 
-                throw new \RuntimeException('Search index unavailable');
+                throw new \RuntimeException(message: 'Search index unavailable');
             }
         });
         $indexer->method('finishBulk')->willReturnCallback(function (): void {
             if ($this->failIndexRefresh) {
                 $this->indexRefreshFailed = true;
 
-                throw new \RuntimeException('Search index unavailable');
+                throw new \RuntimeException(message: 'Search index unavailable');
             }
         });
 
@@ -544,22 +544,22 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
     /** @return array{Proposal, CollectStep|SelectionStep} */
     private function openStep(bool $selection): array
     {
-        $proposal = $this->em->find(Proposal::class, 'proposal2');
-        $step = $selection ? $this->em->find(SelectionStep::class, 'selectionstep1') : $proposal->getStep();
-        $step->setIsEnabled(true);
-        $step->setStartAt(new \DateTime('-1 day'));
-        $step->setEndAt(new \DateTime('first day of next month'));
-        $step->setVoteType(VoteType::SIMPLE);
-        $step->setVotesMin(null);
-        $step->setVotesLimit(null);
-        $step->setVotesRanking(false);
-        $step->setBudget(null);
-        $step->setVoteThreshold(null);
-        $step->setSecretBallot(false);
-        $step->setActionButtonLabel(ActionButtonLabel::SIGN);
-        $step->setSendVoteConfirmationEmail(true);
+        $proposal = $this->em->find(className: Proposal::class, id: 'proposal2');
+        $step = $selection ? $this->em->find(className: SelectionStep::class, id: 'selectionstep1') : $proposal->getStep();
+        $step->setIsEnabled(isEnabled: true);
+        $step->setStartAt(startAt: new \DateTime(datetime: '-1 day'));
+        $step->setEndAt(endAt: new \DateTime(datetime: 'first day of next month'));
+        $step->setVoteType(voteType: VoteType::SIMPLE);
+        $step->setVotesMin(votesMin: null);
+        $step->setVotesLimit(limit: null);
+        $step->setVotesRanking(value: false);
+        $step->setBudget(budget: null);
+        $step->setVoteThreshold(voteThreshold: null);
+        $step->setSecretBallot(secretBallot: false);
+        $step->setActionButtonLabel(actionButtonLabel: ActionButtonLabel::SIGN);
+        $step->setSendVoteConfirmationEmail(sendVoteConfirmationEmail: true);
         $step->getRequirements()->clear();
-        $step->getProject()->setVisibility(ProjectVisibilityMode::VISIBILITY_PUBLIC);
+        $step->getProject()->setVisibility(visibility: ProjectVisibilityMode::VISIBILITY_PUBLIC);
         $this->em->flush();
 
         return [$proposal, $step];
@@ -568,9 +568,9 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
     private function participant(): Participant
     {
         $participant = (new Participant())
-            ->setEmail($this->uniqueEmail())
-            ->setUsername('Voter')
-            ->setToken(bin2hex(random_bytes(32)))
+            ->setEmail(email: $this->uniqueEmail())
+            ->setUsername(username: 'Voter')
+            ->setToken(token: bin2hex(string: random_bytes(length: 32)))
         ;
         $this->em->persist($participant);
         $this->em->flush();
@@ -581,82 +581,82 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
     private function vote(Proposal $proposal, CollectStep|SelectionStep $step, Participant|User $voter): string
     {
         $input = [
-            'proposalId' => GlobalId::toGlobalId('Proposal', $proposal->getId()),
-            'stepId' => GlobalId::toGlobalId('AbstractStep', $step->getId()),
+            'proposalId' => GlobalId::toGlobalId(type: 'Proposal', id: $proposal->getId()),
+            'stepId' => GlobalId::toGlobalId(type: 'AbstractStep', id: $step->getId()),
         ];
         if ($voter instanceof Participant) {
-            $input['token'] = base64_encode($voter->getToken());
+            $input['token'] = base64_encode(string: $voter->getToken());
             $mutation = 'addProposalSmsVote';
         } else {
             $mutation = 'addProposalVote';
         }
-        $type = ucfirst($mutation) . 'Input!';
-        $data = $this->graphql('mutation($input: ' . $type . ') { ' . $mutation . '(input: $input) { vote { id } } }', ['input' => $input]);
+        $type = ucfirst(string: $mutation) . 'Input!';
+        $data = $this->graphql(query: 'mutation($input: ' . $type . ') { ' . $mutation . '(input: $input) { vote { id } } }', variables: ['input' => $input]);
 
         $voteId = $data[$mutation]['vote']['id'] ?? null;
-        self::assertNotNull($voteId, json_encode($data, \JSON_THROW_ON_ERROR));
+        self::assertNotNull($voteId, json_encode(value: $data, flags: \JSON_THROW_ON_ERROR));
 
         return (string) $voteId;
     }
 
     private function deliverConfirmation(Participant|User $voter): string
     {
-        $voter->setLocale('fr-FR');
+        $voter->setLocale(locale: 'fr-FR');
         $this->em->flush();
         $messages = $this->transport->getSent();
         self::assertCount(1, $messages);
-        self::getContainer()->get(MessageBusInterface::class)->dispatch($messages[0]->with(new ReceivedStamp('async')));
+        self::getContainer()->get(id: MessageBusInterface::class)->dispatch($messages[0]->with(new ReceivedStamp(transportName: 'async')));
         self::assertCount(1, $this->emails->messages);
         $email = $this->emails->messages[0];
         self::assertSame($voter->getEmail(), $email->getTo()[0]->getAddress());
         self::assertStringStartsWith('front.proposal-vote.confirmation-subject ', $email->getSubject());
-        $html = new Crawler((string) $email->getHtmlBody());
-        self::assertSame('front.proposal-vote.confirmation-title', $html->filter('h1')->text());
+        $html = new Crawler(node: (string) $email->getHtmlBody());
+        self::assertSame('front.proposal-vote.confirmation-title', $html->filter(selector: 'h1')->text());
         self::assertStringContainsString('front.proposal-vote.confirmation-cancel-until-date', $html->text());
         self::assertStringContainsString('"endDate":"1er ', $html->text());
-        $links = $html->filter('a[href*="/proposal-vote/cancel?"]');
+        $links = $html->filter(selector: 'a[href*="/proposal-vote/cancel?"]');
         self::assertCount(1, $links);
         self::assertSame($voter instanceof User ? 'global.login_me' : 'front.proposal-vote.confirmation-cancel {"voteType":"sign"}', $links->text());
 
-        return $links->attr('href');
+        return $links->attr(attribute: 'href');
     }
 
     private function submitLink(string $url): void
     {
-        $this->request('GET', $url);
+        $this->request(method: 'GET', uri: $url);
         self::assertResponseIsSuccessful();
-        $form = $this->browser->getCrawler()->filter('form')->form();
-        $this->request('POST', $form->getUri(), $form->getValues());
-        self::assertResponseStatusCodeSame(303);
+        $form = $this->browser->getCrawler()->filter(selector: 'form')->form();
+        $this->request(method: 'POST', uri: $form->getUri(), parameters: $form->getValues());
+        self::assertResponseStatusCodeSame(expectedCode: 303);
     }
 
     private function assertLinkOutcome(bool $withAccount, CollectStep|SelectionStep $step): void
     {
         if ($withAccount) {
-            self::assertResponseStatusCodeSame(303);
-            $location = $this->browser->getResponse()->headers->get('Location');
-            $stepUrl = self::getContainer()->get(UrlResolver::class)->getStepUrl($step);
-            $stepPath = parse_url((string) $stepUrl, \PHP_URL_PATH);
-            $redirectPath = parse_url((string) $location, \PHP_URL_PATH);
+            self::assertResponseStatusCodeSame(expectedCode: 303);
+            $location = $this->browser->getResponse()->headers->get(key: 'Location');
+            $stepUrl = self::getContainer()->get(id: UrlResolver::class)->getStepUrl($step);
+            $stepPath = parse_url(url: (string) $stepUrl, component: \PHP_URL_PATH);
+            $redirectPath = parse_url(url: (string) $location, component: \PHP_URL_PATH);
             self::assertIsString($stepPath);
             self::assertIsString($redirectPath);
             self::assertStringEndsWith($stepPath, $redirectPath);
-            self::assertNull(parse_url((string) $location, \PHP_URL_QUERY));
+            self::assertNull(parse_url(url: (string) $location, component: \PHP_URL_QUERY));
         } else {
-            $this->assertToast('success', 'cancelled');
+            $this->assertToast(variant: 'success', status: 'cancelled');
         }
     }
 
     private function assertToast(string $variant, string $status): void
     {
-        $location = $this->browser->getResponse()->headers->get('Location');
+        $location = $this->browser->getResponse()->headers->get(key: 'Location');
         self::assertStringContainsString('/project/', $location);
-        $queryString = parse_url((string) $location, \PHP_URL_QUERY);
+        $queryString = parse_url(url: (string) $location, component: \PHP_URL_QUERY);
         self::assertIsString($queryString);
-        parse_str($queryString, $query);
+        parse_str(string: $queryString, result: $query);
         $toastParam = $query['toast'] ?? null;
         self::assertIsString($toastParam);
-        $toast = json_decode($toastParam, true, 512, \JSON_THROW_ON_ERROR);
+        $toast = json_decode(json: $toastParam, associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
         self::assertSame($variant, $toast['variant']);
         self::assertSame('front.proposal-vote.cancellation-' . $status, $toast['message']);
         self::assertSame('sign', $toast['values']['voteType']);
@@ -664,23 +664,23 @@ final class ProposalVoteCancellationTest extends EmailWebTestCase
 
     private function voteExists(string $voteId): bool
     {
-        return false !== $this->em->getConnection()->fetchOne('SELECT id FROM votes WHERE id = ?', [$voteId]);
+        return false !== $this->em->getConnection()->fetchOne(query: 'SELECT id FROM votes WHERE id = ?', params: [$voteId]);
     }
 
     private function agedLink(string $url, int $age, bool $legacy = false): string
     {
-        $queryString = parse_url($url, \PHP_URL_QUERY);
+        $queryString = parse_url(url: $url, component: \PHP_URL_QUERY);
         self::assertIsString($queryString);
-        parse_str($queryString, $query);
+        parse_str(string: $queryString, result: $query);
         $token = $query['token'] ?? null;
         self::assertIsString($token);
-        $claims = json_decode(JWT::urlsafeB64Decode(explode('.', $token)[1]), true, 512, \JSON_THROW_ON_ERROR);
+        $claims = json_decode(json: JWT::urlsafeB64Decode(input: explode(separator: '.', string: $token)[1]), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
         $claims['issuedAt'] -= $age;
         if ($legacy) {
             unset($claims['userId']);
         }
-        $privateKey = self::getContainer()->get(ConfigFileSystem::class)->get('jwt/private.pem')->getContent();
+        $privateKey = self::getContainer()->get(id: ConfigFileSystem::class)->get('jwt/private.pem')->getContent();
 
-        return strtok($url, '?') . '?token=' . JWT::encode($claims, $privateKey, 'RS256');
+        return strtok($url, '?') . '?token=' . JWT::encode(payload: $claims, key: $privateKey, alg: 'RS256');
     }
 }

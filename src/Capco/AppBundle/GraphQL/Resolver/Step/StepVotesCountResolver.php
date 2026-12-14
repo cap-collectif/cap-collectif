@@ -18,7 +18,7 @@ class StepVotesCountResolver implements QueryInterface
         bool $onlyAccounted = true,
         ?bool $anonymous = null
     ): Promise {
-        return $this->votesCountDataLoader->load([
+        return $this->votesCountDataLoader->load(key: [
             'step' => $step,
             'onlyAccounted' => $onlyAccounted,
             'anonymous' => $anonymous,

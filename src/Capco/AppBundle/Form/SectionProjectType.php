@@ -15,16 +15,16 @@ class SectionProjectType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('id')
-            ->add('position')
-            ->add('project', RelayNodeType::class, ['class' => Project::class])
-            ->add('section', RelayNodeType::class, ['class' => Section::class])
+            ->add(child: 'id')
+            ->add(child: 'position')
+            ->add(child: 'project', type: RelayNodeType::class, options: ['class' => Project::class])
+            ->add(child: 'section', type: RelayNodeType::class, options: ['class' => Section::class])
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => SectionProject::class,
         ]);
     }

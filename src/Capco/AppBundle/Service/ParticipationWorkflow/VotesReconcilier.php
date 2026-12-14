@@ -31,17 +31,17 @@ class VotesReconcilier extends ContributionsReconcilier
         private readonly Indexer $indexer,
         private readonly ProposalVotesDataLoader $proposalVotesDataLoader,
     ) {
-        parent::__construct($em);
+        parent::__construct(em: $em);
     }
 
     public function reconcile(Participant $participant, ContributorInterface $contributorTarget): void
     {
-        if ($this->em->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-            $this->em->getFilters()->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+        if ($this->em->getFilters()->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)) {
+            $this->em->getFilters()->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
 
-        $selectionSteps = $this->selectionStepRepository->findByParticipantWithVotes($participant);
-        $collectSteps = $this->collectStepRepository->findByParticipantWithVotes($participant);
+        $selectionSteps = $this->selectionStepRepository->findByParticipantWithVotes(participant: $participant);
+        $collectSteps = $this->collectStepRepository->findByParticipantWithVotes(participant: $participant);
 
         $steps = array_merge($selectionSteps, $collectSteps);
 
@@ -51,14 +51,14 @@ class VotesReconcilier extends ContributionsReconcilier
                 continue;
             }
 
-            if (!$this->canReconcileForStep($step, $participant, $contributorTarget)) {
+            if (!$this->canReconcileForStep(step: $step, participant: $participant, contributorTarget: $contributorTarget)) {
                 continue;
             }
 
-            $this->reconcileByStep($step, $participant, $contributorTarget);
+            $this->reconcileByStep(step: $step, participant: $participant, contributorTarget: $contributorTarget);
         }
 
-        SkippedOptionalRequirementsHelper::flush($this->em, $contributorTarget, $participant);
+        SkippedOptionalRequirementsHelper::flush(em: $this->em, contributor: $contributorTarget, source: $participant);
     }
 
     public function reconcileByStep(ProposalStepInterface $step, Participant $participant, ContributorInterface $contributorTarget): void
@@ -75,22 +75,22 @@ class VotesReconcilier extends ContributionsReconcilier
         $votesLimitEnabled = null !== $votesLimit;
 
         /** * @var array<ProposalSelectionVote> $participantVotes  */
-        $targetContributorVotes = $repository->getVotesByStepAndContributor($step, $contributorTarget, false);
+        $targetContributorVotes = $repository->getVotesByStepAndContributor(step: $step, contributor: $contributorTarget, published: false);
 
         /** * @var array<ProposalSelectionVote> $participantVotes  */
-        $participantVotes = $repository->getVotesByStepAndContributor($step, $participant, false);
+        $participantVotes = $repository->getVotesByStepAndContributor(step: $step, contributor: $participant, published: false);
 
-        $targetContributorHasReachedVotesMin = $votesMinEnabled && \count($targetContributorVotes) >= $votesMin;
-        $targetContributorHasReachedVotesLimit = $votesLimitEnabled && \count($targetContributorVotes) === $votesLimit;
+        $targetContributorHasReachedVotesMin = $votesMinEnabled && \count(value: $targetContributorVotes) >= $votesMin;
+        $targetContributorHasReachedVotesLimit = $votesLimitEnabled && \count(value: $targetContributorVotes) === $votesLimit;
 
-        $participantHasReachedVoteMin = $votesMinEnabled && \count($participantVotes) >= $votesMin;
-        $participantHasReachedVotesLimit = $votesLimitEnabled && \count($participantVotes) === $votesLimit;
+        $participantHasReachedVoteMin = $votesMinEnabled && \count(value: $participantVotes) >= $votesMin;
+        $participantHasReachedVotesLimit = $votesLimitEnabled && \count(value: $participantVotes) === $votesLimit;
 
         $targetContributorVotesProposalsMap = [];
         foreach ($targetContributorVotes as $targetContributorVote) {
             $targetContributorVotesProposalsMap[$targetContributorVote->getProposal()->getId()] = $targetContributorVote;
         }
-        $targetContributorVotesProposals = array_keys($targetContributorVotesProposalsMap);
+        $targetContributorVotesProposals = array_keys(array: $targetContributorVotesProposalsMap);
 
         switch (true) {
             /*
@@ -105,7 +105,7 @@ class VotesReconcilier extends ContributionsReconcilier
                 }
                 $this->em->flush();
                 foreach ($participantVotes as $vote) {
-                    $vote->setContributor($contributorTarget);
+                    $vote->setContributor(contributor: $contributorTarget);
                 }
                 $this->em->flush();
 
@@ -120,7 +120,7 @@ class VotesReconcilier extends ContributionsReconcilier
                  * Sum of both unique votes are within the max, so we can add the votes to the user
                  */
             case $votesMinEnabled && $votesLimitEnabled && $targetContributorHasReachedVotesMin && !$targetContributorHasReachedVotesLimit && $participantHasReachedVoteMin && !$participantHasReachedVotesLimit:
-                ['uniqueVotes' => $uniqueVotes, 'duplicateVotes' => $duplicateVotes] = $this->getUniqueAndDuplicateVotes($targetContributorVotes, $participantVotes);
+                ['uniqueVotes' => $uniqueVotes, 'duplicateVotes' => $duplicateVotes] = $this->getUniqueAndDuplicateVotes(targetContributorVotes: $targetContributorVotes, participantVotes: $participantVotes);
 
                 if ($budget) {
                     /*
@@ -131,7 +131,7 @@ class VotesReconcilier extends ContributionsReconcilier
                      * participant => C(300) D(100)
                      * result => A(400) B(400) = 800
                      */
-                    $sumEstimation = array_reduce($uniqueVotes, fn ($acc, $vote) => $acc + $vote->getProposal()->getEstimation(), 0);
+                    $sumEstimation = array_reduce(array: $uniqueVotes, callback: fn ($acc, $vote) => $acc + $vote->getProposal()->getEstimation(), initial: 0);
 
                     if ($sumEstimation > $budget) {
                         foreach ($participantVotes as $participantVote) {
@@ -167,7 +167,7 @@ class VotesReconcilier extends ContributionsReconcilier
                  * participant => D E
                  * result => A B C D
                  */
-                if (\count($uniqueVotes) > $votesLimit) {
+                if (\count(value: $uniqueVotes) > $votesLimit) {
                     foreach ($participantVotes as $participantVote) {
                         $this->em->remove($participantVote);
                     }
@@ -181,7 +181,7 @@ class VotesReconcilier extends ContributionsReconcilier
                     $this->em->flush();
                 }
                 foreach ($uniqueVotes as $vote) {
-                    $vote->setContributor($contributorTarget);
+                    $vote->setContributor(contributor: $contributorTarget);
                 }
                 $this->em->flush();
 
@@ -210,7 +210,7 @@ class VotesReconcilier extends ContributionsReconcilier
                  */
             case !$targetContributorHasReachedVotesMin && $participantHasReachedVoteMin && $votesRanking:
                 foreach ($participantVotes as $participantVote) {
-                    $participantVote->setContributor($contributorTarget);
+                    $participantVote->setContributor(contributor: $contributorTarget);
                 }
                 foreach ($targetContributorVotes as $targetContributorVote) {
                     $this->em->remove($targetContributorVote);
@@ -221,8 +221,8 @@ class VotesReconcilier extends ContributionsReconcilier
 
             default:
                 if ($budget) {
-                    ['uniqueVotes' => $uniqueVotes] = $this->getUniqueAndDuplicateVotes($targetContributorVotes, $participantVotes);
-                    $sumEstimation = array_reduce($uniqueVotes, fn ($acc, $vote) => $acc + $vote->getProposal()->getEstimation(), 0);
+                    ['uniqueVotes' => $uniqueVotes] = $this->getUniqueAndDuplicateVotes(targetContributorVotes: $targetContributorVotes, participantVotes: $participantVotes);
+                    $sumEstimation = array_reduce(array: $uniqueVotes, callback: fn ($acc, $vote) => $acc + $vote->getProposal()->getEstimation(), initial: 0);
 
                     if ($sumEstimation > $budget) {
                         foreach ($participantVotes as $participantVote) {
@@ -234,41 +234,41 @@ class VotesReconcilier extends ContributionsReconcilier
                     }
                 }
 
-                $targetContributorVotesCount = \count($targetContributorVotes);
+                $targetContributorVotesCount = \count(value: $targetContributorVotes);
                 foreach ($participantVotes as $vote) {
                     $proposalId = $vote->getProposal()->getId();
-                    $isDuplicateVote = \in_array($proposalId, $targetContributorVotesProposals, true);
+                    $isDuplicateVote = \in_array(needle: $proposalId, haystack: $targetContributorVotesProposals, strict: true);
                     if ($isDuplicateVote) {
                         $targetContributorVote = $targetContributorVotesProposalsMap[$vote->getProposal()->getId()];
 
                         if ($votesRanking && null !== $targetContributorVote->getPosition()) {
-                            $vote->setPosition($targetContributorVote->getPosition());
+                            $vote->setPosition(position: $targetContributorVote->getPosition());
                         }
 
                         $this->em->remove($targetContributorVote);
-                        $this->indexer->remove(AbstractVote::class, $targetContributorVote->getId());
+                        $this->indexer->remove(entityFQN: AbstractVote::class, identifier: $targetContributorVote->getId());
                         $this->em->flush();
                     }
 
                     if ($votesRanking && !$isDuplicateVote) {
-                        $vote->setPosition($targetContributorVotesCount);
+                        $vote->setPosition(position: $targetContributorVotesCount);
                     }
 
-                    $vote->setContributor($contributorTarget);
+                    $vote->setContributor(contributor: $contributorTarget);
                 }
                 $this->indexer->finishBulk();
                 $this->em->flush();
         }
         $this->em->flush();
-        $votes = $repository->getVotesByStepAndContributor($step, $contributorTarget, false);
-        $isAccounted = null === $votesMin || \count($votes) >= $votesMin;
+        $votes = $repository->getVotesByStepAndContributor(step: $step, contributor: $contributorTarget, published: false);
+        $isAccounted = null === $votesMin || \count(value: $votes) >= $votesMin;
         foreach ($votes as $vote) {
-            $vote->setIsAccounted($isAccounted);
-            $this->proposalVotesDataLoader->invalidate($vote->getProposal());
+            $vote->setIsAccounted(isAccounted: $isAccounted);
+            $this->proposalVotesDataLoader->invalidate(proposal: $vote->getProposal());
         }
         $this->em->flush();
         foreach ($votes as $vote) {
-            $this->indexer->index(AbstractVote::class, $vote->getId());
+            $this->indexer->index(entityFQN: AbstractVote::class, identifier: $vote->getId());
         }
         $this->indexer->finishBulk();
     }
@@ -288,7 +288,7 @@ class VotesReconcilier extends ContributionsReconcilier
 
         foreach ($allVotes as $vote) {
             $proposalId = $vote->getProposal()->getId();
-            if (!\in_array($proposalId, $proposalIds, true)) {
+            if (!\in_array(needle: $proposalId, haystack: $proposalIds, strict: true)) {
                 $uniqueVotes[] = $vote;
                 $proposalIds[] = $proposalId;
             } else {

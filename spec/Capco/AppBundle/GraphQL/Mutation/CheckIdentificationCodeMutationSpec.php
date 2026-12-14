@@ -46,18 +46,18 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         UserIdentificationCodeRepository $userIdentificationCodeRepository,
         UserIdentificationCode $userIdentificationCode
     ) {
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
         $this->initMutation(
-            $arguments,
-            $viewer,
-            $validator,
-            $violationList,
-            $userIdentificationCodeRepository,
-            $userIdentificationCode,
-            'UNSUPERCODE_QUI_FAIT_AU_MOINS_32_CHARS_QUI_FAIT_AU_MOINS_32_CHARS'
+            arguments: $arguments,
+            viewer: $viewer,
+            validator: $validator,
+            violationList: $violationList,
+            userIdentificationCodeRepository: $userIdentificationCodeRepository,
+            userIdentificationCode: $userIdentificationCode,
+            code: 'UNSUPERCODE_QUI_FAIT_AU_MOINS_32_CHARS_QUI_FAIT_AU_MOINS_32_CHARS'
         );
-        $this->firstCallOfCache($rateLimiter, $viewer);
+        $this->firstCallOfCache(rateLimiter: $rateLimiter, viewer: $viewer);
         $error->count()->willReturn(0);
 
         $this->__invoke($arguments, $viewer)->shouldBe([
@@ -76,9 +76,9 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         UserIdentificationCodeRepository $userIdentificationCodeRepository,
         UserIdentificationCode $userIdentificationCode
     ) {
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
-        $this->initMutation($arguments, $viewer, $validator, $violationList, $userIdentificationCodeRepository, $userIdentificationCode);
+        $this->initMutation(arguments: $arguments, viewer: $viewer, validator: $validator, violationList: $violationList, userIdentificationCodeRepository: $userIdentificationCodeRepository, userIdentificationCode: $userIdentificationCode);
         $viewer
             ->getUserIdentificationCodeValue()
             ->willReturn('UNSUPERCODE_QUI_FAIT_AU_MOINS_32_CHARS')
@@ -100,13 +100,13 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         UserIdentificationCodeRepository $userIdentificationCodeRepository,
         UserIdentificationCode $userIdentificationCode
     ) {
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
-        $this->initMutation($arguments, $viewer, $validator, $violationList, $userIdentificationCodeRepository, $userIdentificationCode);
-        $this->firstCallOfCache($rateLimiter, $viewer);
+        $this->initMutation(arguments: $arguments, viewer: $viewer, validator: $validator, violationList: $violationList, userIdentificationCodeRepository: $userIdentificationCodeRepository, userIdentificationCode: $userIdentificationCode);
+        $this->firstCallOfCache(rateLimiter: $rateLimiter, viewer: $viewer);
 
         $violationList->count()->willReturn(1);
-        $violationList->offsetGet(0)->willReturn($violation);
+        $violationList->offsetGet(offset: 0)->willReturn($violation);
 
         $violation->getMessage()->willReturn(CheckIdentificationCode::BAD_CODE);
         $this->__invoke($arguments, $viewer)->shouldBe([
@@ -125,20 +125,20 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         UserIdentificationCodeRepository $userIdentificationCodeRepository,
         UserIdentificationCode $userIdentificationCode
     ) {
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
-        $this->initMutation($arguments, $viewer, $validator, $violationList, $userIdentificationCodeRepository, $userIdentificationCode);
+        $this->initMutation(arguments: $arguments, viewer: $viewer, validator: $validator, violationList: $violationList, userIdentificationCodeRepository: $userIdentificationCodeRepository, userIdentificationCode: $userIdentificationCode);
         $validator
             ->validate(
-                'UNSUPERCODE_QUI_FAIT_AU_MOINS_32_CHARS',
-                Argument::type(CheckIdentificationCode::class)
+                value: 'UNSUPERCODE_QUI_FAIT_AU_MOINS_32_CHARS',
+                constraints: Argument::type(type: CheckIdentificationCode::class)
             )
             ->willReturn($violationList)
         ;
-        $this->firstCallOfCache($rateLimiter, $viewer);
+        $this->firstCallOfCache(rateLimiter: $rateLimiter, viewer: $viewer);
 
         $violationList->count()->willReturn(1);
-        $violationList->offsetGet(0)->willReturn($violation);
+        $violationList->offsetGet(offset: 0)->willReturn($violation);
 
         $violation->getMessage()->willReturn(CheckIdentificationCode::CODE_ALREADY_USED);
         $this->__invoke($arguments, $viewer)->shouldBe([
@@ -156,12 +156,12 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         UserIdentificationCodeRepository $userIdentificationCodeRepository,
         UserIdentificationCode $userIdentificationCode
     ) {
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
-        $this->initMutation($arguments, $viewer, $validator, $violationList, $userIdentificationCodeRepository, $userIdentificationCode);
+        $this->initMutation(arguments: $arguments, viewer: $viewer, validator: $validator, violationList: $violationList, userIdentificationCodeRepository: $userIdentificationCodeRepository, userIdentificationCode: $userIdentificationCode);
 
         $rateLimiter
-            ->canDoAction(Argument::type('string'), Argument::type('string'))
+            ->canDoAction(action: Argument::type(type: 'string'), identifier: Argument::type(type: 'string'))
             ->shouldBeCalled()
             ->willReturn(false)
         ;
@@ -182,12 +182,12 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         UserIdentificationCodeRepository $userIdentificationCodeRepository,
         UserIdentificationCode $userIdentificationCode
     ) {
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
-        $this->initMutation($arguments, $viewer, $validator, $violationList, $userIdentificationCodeRepository, $userIdentificationCode);
+        $this->initMutation(arguments: $arguments, viewer: $viewer, validator: $validator, violationList: $violationList, userIdentificationCodeRepository: $userIdentificationCodeRepository, userIdentificationCode: $userIdentificationCode);
 
         $rateLimiter
-            ->canDoAction(Argument::type('string'), Argument::type('string'))
+            ->canDoAction(action: Argument::type(type: 'string'), identifier: Argument::type(type: 'string'))
             ->shouldBeCalled()
             ->willReturn(false)
         ;
@@ -212,14 +212,14 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
         $viewer->getId()->willReturn('viewerId');
         $viewer->getUserIdentificationCodeValue()->willReturn(null);
         $userIdentificationCodeRepository
-            ->find($code)
+            ->find(id: $code)
             ->willReturn($userIdentificationCode)
         ;
 
         $validator
             ->validate(
-                $userIdentificationCode,
-                Argument::type(CheckIdentificationCode::class)
+                value: $userIdentificationCode,
+                constraints: Argument::type(type: CheckIdentificationCode::class)
             )
             ->willReturn($violationList)
         ;
@@ -228,7 +228,7 @@ class CheckIdentificationCodeMutationSpec extends ObjectBehavior
     private function firstCallOfCache(RateLimiter $rateLimiter, User $viewer)
     {
         $rateLimiter
-            ->canDoAction(Argument::type('string'), Argument::type('string'))
+            ->canDoAction(action: Argument::type(type: 'string'), identifier: Argument::type(type: 'string'))
             ->shouldBeCalled()
             ->willReturn(true)
         ;

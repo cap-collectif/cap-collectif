@@ -28,28 +28,28 @@ class ConsultationAdmin extends AbstractAdmin
         $baseControllerName,
         private readonly OpinionTypeRepository $opinionTypeRepository
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     protected function configure(): void
     {
-        $this->setTemplate('edit', '@CapcoAdmin/Consultation/edit.html.twig');
+        $this->setTemplate(name: 'edit', template: '@CapcoAdmin/Consultation/edit.html.twig');
         parent::configure();
     }
 
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('title', null, [
+            ->add(name: 'title', type: null, filterOptions: [
                 'label' => 'global.title',
             ])
-            ->add('opinionTypes', null, [
+            ->add(name: 'opinionTypes', type: null, filterOptions: [
                 'label' => 'admin.fields.consultation.opinion_types',
             ])
-            ->add('updatedAt', null, [
+            ->add(name: 'updatedAt', type: null, filterOptions: [
                 'label' => 'global.maj',
             ])
-            ->add('createdAt', null, [
+            ->add(name: 'createdAt', type: null, filterOptions: [
                 'label' => 'global.creation',
             ])
         ;
@@ -58,19 +58,19 @@ class ConsultationAdmin extends AbstractAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->addIdentifier('title', null, [
+            ->addIdentifier(name: 'title', type: null, fieldDescriptionOptions: [
                 'label' => 'global.title',
             ])
-            ->add('step', null, [
+            ->add(name: 'step', type: null, fieldDescriptionOptions: [
                 'label' => 'global.participative.project.label',
             ])
-            ->add('opinionTypes', null, [
+            ->add(name: 'opinionTypes', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.consultation.opinion_types',
             ])
-            ->add('updatedAt', null, [
+            ->add(name: 'updatedAt', type: null, fieldDescriptionOptions: [
                 'label' => 'global.maj',
             ])
-            ->add('_action', 'actions', [
+            ->add(name: '_action', type: 'actions', fieldDescriptionOptions: [
                 'label' => 'link_actions',
                 'actions' => [
                     'edit' => [],
@@ -82,22 +82,22 @@ class ConsultationAdmin extends AbstractAdmin
 
     protected function configureFormFields(FormMapper $form): void
     {
-        $form->with('admin.fields.step.group_general')->add('title', null, [
+        $form->with(name: 'admin.fields.step.group_general')->add(name: 'title', type: null, options: [
             'label' => 'global.title',
         ]);
         if ($this->getSubject()->getId()) {
             $form
-                ->add('description', CKEditorType::class, [
+                ->add(name: 'description', type: CKEditorType::class, options: [
                     'label' => 'global.description',
                     'config_name' => 'admin_editor',
                     'required' => false,
                 ])
-                ->add('illustration', ModelListType::class, [
+                ->add(name: 'illustration', type: ModelListType::class, options: [
                     'required' => false,
                     'label' => 'global.illustration',
                     'help' => 'help-text-description-step',
                 ])
-                ->add('step', null, [
+                ->add(name: 'step', type: null, options: [
                     'label' => 'admin.label.step',
                     'required' => false,
                 ])
@@ -106,12 +106,12 @@ class ConsultationAdmin extends AbstractAdmin
         $form->end();
         if ($this->getSubject()->getId()) {
             $form
-                ->with('plan-consultation')
-                ->add('opinionCountShownBySection', null, [
+                ->with(name: 'plan-consultation')
+                ->add(name: 'opinionCountShownBySection', type: null, options: [
                     'label' => 'admin.fields.step.opinionCountShownBySection',
                     'required' => true,
                 ])
-                ->add('opinionTypes', ModelType::class, [
+                ->add(name: 'opinionTypes', type: ModelType::class, options: [
                     'label' => 'admin.fields.consultation.opinion_types',
                     'query' => $this->createQueryForOpinionTypes(),
                     'by_reference' => false,
@@ -121,40 +121,40 @@ class ConsultationAdmin extends AbstractAdmin
                     'disabled' => true,
                 ])
                 ->end()
-                ->with('submission-of-proposals')
-                ->add('titleHelpText', null, [
+                ->with(name: 'submission-of-proposals')
+                ->add(name: 'titleHelpText', type: null, options: [
                     'label' => 'admin.fields.proposal_form.title_help_text',
                     'required' => false,
                     'help' => 'admin.fields.proposal_form.help_text_title_help_text',
                 ])
-                ->add('descriptionHelpText', null, [
+                ->add(name: 'descriptionHelpText', type: null, options: [
                     'label' => 'admin.fields.proposal_form.description_help_text',
                     'required' => false,
                     'help' => 'admin.fields.proposal_form.help_text_description_help_text',
                 ])
                 ->end()
-                ->with('admin.label.settings.notifications', [
+                ->with(name: 'admin.label.settings.notifications', options: [
                     'description' => 'receive-email-notification-when-a-contribution-is',
                 ])
-                ->add('moderatingOnReport', CheckboxType::class, [
+                ->add(name: 'moderatingOnReport', type: CheckboxType::class, options: [
                     'label' => 'reported',
                     'mapped' => false,
                     'value' => true,
                     'disabled' => true,
                     'attr' => ['readonly' => true, 'checked' => true],
                 ])
-                ->add('moderatingOnCreate', null, ['label' => 'admin.fields.synthesis.enabled'])
-                ->add('moderatingOnUpdate', null, [
+                ->add(name: 'moderatingOnCreate', type: null, options: ['label' => 'admin.fields.synthesis.enabled'])
+                ->add(name: 'moderatingOnUpdate', type: null, options: [
                     'label' => 'global.modified',
                 ])
                 ->end()
-                ->with('admin.fields.step.advanced')
-                ->add('metaDescription', null, [
+                ->with(name: 'admin.fields.step.advanced')
+                ->add(name: 'metaDescription', type: null, options: [
                     'label' => 'global.meta.description',
                     'required' => false,
                     'help' => 'admin.help.metadescription',
                 ])
-                ->add('customCode', null, [
+                ->add(name: 'customCode', type: null, options: [
                     'label' => 'admin.customcode',
                     'required' => false,
                     'help' => 'admin.help.customcode',
@@ -171,16 +171,16 @@ class ConsultationAdmin extends AbstractAdmin
     protected function configureShowFields(ShowMapper $show): void
     {
         $show
-            ->add('title', null, [
+            ->add(name: 'title', type: null, fieldDescriptionOptions: [
                 'label' => 'global.title',
             ])
-            ->add('opinionTypes', null, [
+            ->add(name: 'opinionTypes', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.consultation.opinion_types',
             ])
-            ->add('updatedAt', null, [
+            ->add(name: 'updatedAt', type: null, fieldDescriptionOptions: [
                 'label' => 'global.maj',
             ])
-            ->add('createdAt', null, [
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: [
                 'label' => 'global.creation',
             ])
         ;
@@ -188,14 +188,14 @@ class ConsultationAdmin extends AbstractAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['create', 'delete', 'list', 'edit']);
+        $collection->clearExcept(routeList: ['create', 'delete', 'list', 'edit']);
     }
 
     private function createQueryForOpinionTypes(): ProxyQuery
     {
         $subject = $this->getSubject()->getId() ? $this->getSubject() : null;
-        $qb = $this->opinionTypeRepository->getOrderedRootNodesQueryBuilder($subject);
+        $qb = $this->opinionTypeRepository->getOrderedRootNodesQueryBuilder(consultation: $subject);
 
-        return new ProxyQuery($qb);
+        return new ProxyQuery(queryBuilder: $qb);
     }
 }

@@ -52,9 +52,9 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
         EntityManagerInterface $em
     ) {
         $customDomain = '';
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input
-            ->offsetGet('customDomain')
+            ->offsetGet(offset: 'customDomain')
             ->shouldBeCalledOnce()
             ->willReturn($customDomain)
         ;
@@ -63,10 +63,10 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
             ->shouldBeCalledOnce()
             ->willReturn($siteSettings)
         ;
-        $siteSettings->setCustomDomain($customDomain)->shouldBeCalledOnce();
+        $siteSettings->setCustomDomain(customDomain: $customDomain)->shouldBeCalledOnce();
 
-        $siteSettings->setStatus(SiteSettingsStatus::IDLE)->shouldBeCalledOnce();
-        $em->persist(Argument::type(SiteSettings::class))->shouldBeCalledOnce();
+        $siteSettings->setStatus(status: SiteSettingsStatus::IDLE)->shouldBeCalledOnce();
+        $em->persist(Argument::type(type: SiteSettings::class))->shouldBeCalledOnce();
         $em->flush()->shouldBeCalledOnce();
 
         $payload = $this->__invoke($input, $user);
@@ -85,9 +85,9 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
         ConstraintViolationInterface $violation
     ) {
         $customDomain = 'abc';
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input
-            ->offsetGet('customDomain')
+            ->offsetGet(offset: 'customDomain')
             ->shouldBeCalledOnce()
             ->willReturn($customDomain)
         ;
@@ -96,15 +96,15 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
             ->shouldBeCalledOnce()
             ->willReturn($siteSettings)
         ;
-        $siteSettings->setCustomDomain($customDomain)->shouldBeCalledOnce();
+        $siteSettings->setCustomDomain(customDomain: $customDomain)->shouldBeCalledOnce();
 
-        $siteSettings->setStatus(SiteSettingsStatus::IDLE)->shouldNotBeCalled();
-        $em->persist(Argument::type(SiteSettings::class))->shouldNotBeCalled();
+        $siteSettings->setStatus(status: SiteSettingsStatus::IDLE)->shouldNotBeCalled();
+        $em->persist(Argument::type(type: SiteSettings::class))->shouldNotBeCalled();
         $em->flush()->shouldNotBeCalled();
 
-        $violations = new ConstraintViolationList([$violation->getWrappedObject()]);
+        $violations = new ConstraintViolationList(violations: [$violation->getWrappedObject()]);
         $validator
-            ->validate($customDomain, Argument::type(CheckCustomDomainConstraint::class))
+            ->validate(value: $customDomain, constraints: Argument::type(type: CheckCustomDomainConstraint::class))
             ->shouldBeCalledOnce()
             ->willReturn($violations)
         ;
@@ -129,9 +129,9 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
         ConstraintViolationInterface $violation
     ) {
         $customDomain = 'domain.com';
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input
-            ->offsetGet('customDomain')
+            ->offsetGet(offset: 'customDomain')
             ->shouldBeCalledOnce()
             ->willReturn($customDomain)
         ;
@@ -140,11 +140,11 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
             ->shouldBeCalledOnce()
             ->willReturn($siteSettings)
         ;
-        $siteSettings->setCustomDomain($customDomain)->shouldBeCalledOnce();
+        $siteSettings->setCustomDomain(customDomain: $customDomain)->shouldBeCalledOnce();
 
-        $violations = new ConstraintViolationList([$violation->getWrappedObject()]);
+        $violations = new ConstraintViolationList(violations: [$violation->getWrappedObject()]);
         $validator
-            ->validate($customDomain, Argument::type(CheckCustomDomainConstraint::class))
+            ->validate(value: $customDomain, constraints: Argument::type(type: CheckCustomDomainConstraint::class))
             ->shouldBeCalledOnce()
             ->willReturn($violations)
         ;
@@ -170,9 +170,9 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
         DeployerClient $deployerClient
     ) {
         $customDomain = 'domain.com';
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input
-            ->offsetGet('customDomain')
+            ->offsetGet(offset: 'customDomain')
             ->shouldBeCalledOnce()
             ->willReturn($customDomain)
         ;
@@ -181,17 +181,17 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
             ->shouldBeCalledOnce()
             ->willReturn($siteSettings)
         ;
-        $siteSettings->setCustomDomain($customDomain)->shouldBeCalledOnce();
+        $siteSettings->setCustomDomain(customDomain: $customDomain)->shouldBeCalledOnce();
 
-        $violations = new ConstraintViolationList([]);
+        $violations = new ConstraintViolationList(violations: []);
         $validator
-            ->validate($customDomain, Argument::type(CheckCustomDomainConstraint::class))
+            ->validate(value: $customDomain, constraints: Argument::type(type: CheckCustomDomainConstraint::class))
             ->shouldBeCalledOnce()
             ->willReturn($violations)
         ;
 
-        $deployerClient->updateCurrentDomain($customDomain)->willReturn(400);
-        $em->persist(Argument::type(SiteSettings::class))->shouldNotBeCalled();
+        $deployerClient->updateCurrentDomain(customDomain: $customDomain)->willReturn(400);
+        $em->persist(Argument::type(type: SiteSettings::class))->shouldNotBeCalled();
         $em->flush()->shouldNotBeCalled();
 
         $payload = $this->__invoke($input, $user);
@@ -210,9 +210,9 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
         DeployerClient $deployerClient
     ) {
         $customDomain = 'domain.com';
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input
-            ->offsetGet('customDomain')
+            ->offsetGet(offset: 'customDomain')
             ->shouldBeCalledOnce()
             ->willReturn($customDomain)
         ;
@@ -221,22 +221,22 @@ class UpdateCustomDomainMutationSpec extends ObjectBehavior
             ->shouldBeCalledOnce()
             ->willReturn($siteSettings)
         ;
-        $siteSettings->setCustomDomain($customDomain)->shouldBeCalledOnce();
+        $siteSettings->setCustomDomain(customDomain: $customDomain)->shouldBeCalledOnce();
 
-        $violations = new ConstraintViolationList([]);
+        $violations = new ConstraintViolationList(violations: []);
         $validator
-            ->validate($customDomain, Argument::type(CheckCustomDomainConstraint::class))
+            ->validate(value: $customDomain, constraints: Argument::type(type: CheckCustomDomainConstraint::class))
             ->shouldBeCalledOnce()
             ->willReturn($violations)
         ;
 
         $deployerClient
-            ->updateCurrentDomain($customDomain)
+            ->updateCurrentDomain(customDomain: $customDomain)
             ->shouldBeCalledOnce()
             ->willReturn(201)
         ;
-        $siteSettings->setStatus(SiteSettingsStatus::ACTIVE)->shouldBeCalledOnce();
-        $em->persist(Argument::type(SiteSettings::class))->shouldBeCalledOnce();
+        $siteSettings->setStatus(status: SiteSettingsStatus::ACTIVE)->shouldBeCalledOnce();
+        $em->persist(Argument::type(type: SiteSettings::class))->shouldBeCalledOnce();
         $em->flush()->shouldBeCalledOnce();
 
         $payload = $this->__invoke($input, $user);

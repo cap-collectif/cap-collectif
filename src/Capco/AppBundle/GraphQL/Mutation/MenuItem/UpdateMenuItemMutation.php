@@ -27,22 +27,22 @@ class UpdateMenuItemMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         $menuItem = $this->menuItemRepository->find(
-            GlobalIdResolver::getDecodedId((string) $input->offsetGet('id'), true)
+            id: GlobalIdResolver::getDecodedId(uuidOrGlobalId: (string) $input->offsetGet(offset: 'id'), returnId: true)
         );
         if (!$menuItem instanceof MenuItem) {
             return ['menuItem' => null, 'errorCode' => MenuItemErrorCode::NOT_FOUND];
         }
 
         try {
-            $this->inputApplier->apply($menuItem, $input);
+            $this->inputApplier->apply(menuItem: $menuItem, input: $input);
         } catch (UserError $error) {
             return ['menuItem' => null, 'errorCode' => $error->getMessage()];
         }
         // Timestampable only tracks some of the fields, so changes to translations or isEnabled are not dated
-        $menuItem->setUpdatedAt(new \DateTime());
+        $menuItem->setUpdatedAt(updatedAt: new \DateTime());
 
         $this->em->flush();
 

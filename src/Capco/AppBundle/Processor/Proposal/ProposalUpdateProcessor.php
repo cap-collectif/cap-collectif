@@ -19,16 +19,16 @@ class ProposalUpdateProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
 
-        $proposal = $this->getProposalFromMessage($json);
+        $proposal = $this->getProposalFromMessage(json: $json);
         if (!$proposal) {
             return false;
         }
 
         $this->notifier->onUpdate(
-            $proposal,
-            $this->getUpdateDateFromMessageOrProposal($json, $proposal)
+            proposal: $proposal,
+            updateDateTime: $this->getUpdateDateFromMessageOrProposal(json: $json, proposal: $proposal)
         );
 
         return true;
@@ -36,11 +36,11 @@ class ProposalUpdateProcessor implements ProcessorInterface
 
     private function getProposalFromMessage(array $json): ?Proposal
     {
-        $proposal = $this->proposalRepository->find($json['proposalId']);
+        $proposal = $this->proposalRepository->find(id: $json['proposalId']);
 
         if (null === $proposal) {
             $this->logger->error(
-                self::class . ' - Unable to find proposal with id: ' . $json['proposalId']
+                message: self::class . ' - Unable to find proposal with id: ' . $json['proposalId']
             );
         }
 
@@ -51,6 +51,6 @@ class ProposalUpdateProcessor implements ProcessorInterface
         array $json,
         Proposal $proposal
     ): \DateTimeInterface {
-        return isset($json['date']) ? new \DateTime($json['date']) : $proposal->getUpdatedAt();
+        return isset($json['date']) ? new \DateTime(datetime: $json['date']) : $proposal->getUpdatedAt();
     }
 }

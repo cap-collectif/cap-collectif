@@ -29,14 +29,14 @@ class ProposalAdmin extends AbstractAdmin
         private readonly ElasticsearchDoctrineListener $elasticsearchDoctrineListener,
         private readonly EntityManagerInterface $entityManager
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     public function preRemove($object): void
     {
-        $this->indexer->remove($object::class, $object->getId());
+        $this->indexer->remove(entityFQN: $object::class, identifier: $object->getId());
         $this->indexer->finishBulk();
-        parent::preRemove($object);
+        parent::preRemove(object: $object);
     }
 
     public function postUpdate($object): void
@@ -44,14 +44,14 @@ class ProposalAdmin extends AbstractAdmin
         // @var Proposal $object
 
         // Index Proposal
-        $this->elasticsearchDoctrineListener->addToMessageStack($object);
+        $this->elasticsearchDoctrineListener->addToMessageStack(entity: $object);
 
         // Index Comments
         $comments = $object->getComments();
         if (null !== $comments) {
-            array_map(function ($comment) {
-                $this->elasticsearchDoctrineListener->addToMessageStack($comment);
-            }, $comments->toArray());
+            foreach ($comments->toArray() as $comment) {
+                $this->elasticsearchDoctrineListener->addToMessageStack(entity: $comment);
+            }
         }
 
         // Index votes
@@ -59,12 +59,12 @@ class ProposalAdmin extends AbstractAdmin
         $selectionVotes = $object->getSelectionVotes()->toArray();
         $votes = array_merge($collectVotes, $selectionVotes);
         if (!empty($votes)) {
-            array_map(function ($vote) {
-                $this->elasticsearchDoctrineListener->addToMessageStack($vote);
-            }, $votes);
+            foreach ($votes as $vote) {
+                $this->elasticsearchDoctrineListener->addToMessageStack(entity: $vote);
+            }
         }
 
-        parent::postUpdate($object);
+        parent::postUpdate(object: $object);
     }
 
     public function getList(): FieldDescriptionCollection
@@ -84,12 +84,12 @@ class ProposalAdmin extends AbstractAdmin
         $user = $this->tokenStorage->getToken()->getUser();
         if ($user->hasRole('ROLE_SUPER_ADMIN')) {
             $filters = $this->entityManager->getFilters();
-            if ($filters->isEnabled('softdeleted')) {
-                $filters->disable('softdeleted');
+            if ($filters->isEnabled(name: 'softdeleted')) {
+                $filters->disable(name: 'softdeleted');
             }
         }
 
-        return parent::getObject($id);
+        return parent::getObject(id: $id);
     }
 
     /**
@@ -100,8 +100,8 @@ class ProposalAdmin extends AbstractAdmin
         $user = $this->tokenStorage->getToken()->getUser();
         if ($user->hasRole('ROLE_SUPER_ADMIN') || $user->hasRole('ROLE_ADMIN')) {
             $filters = $this->entityManager->getFilters();
-            if ($filters->isEnabled('softdeleted')) {
-                $filters->disable('softdeleted');
+            if ($filters->isEnabled(name: 'softdeleted')) {
+                $filters->disable(name: 'softdeleted');
             }
 
             return parent::createQuery();
@@ -141,33 +141,33 @@ class ProposalAdmin extends AbstractAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->add('fullReference', null, ['label' => 'global.reference'])
-            ->add('titleInfo', null, [
+            ->add(name: 'fullReference', type: null, fieldDescriptionOptions: ['label' => 'global.reference'])
+            ->add(name: 'titleInfo', type: null, fieldDescriptionOptions: [
                 'label' => 'global.title',
                 'template' => '@CapcoAdmin/Proposal/title_list_field.html.twig',
             ])
-            ->add('author', ModelType::class, [
+            ->add(name: 'author', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'global.author',
                 'template' => '@CapcoAdmin/common/author_list_field.html.twig',
             ])
-            ->add('project', ModelType::class, [
+            ->add(name: 'project', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'global.participative.project.label',
                 'template' => '@CapcoAdmin/Proposal/project_list_field.html.twig',
             ])
-            ->add('category', ModelType::class, ['label' => 'global.category'])
-            ->add('district', ModelType::class, ['label' => 'proposal.district'])
-            ->add('lastStatus', null, [
+            ->add(name: 'category', type: ModelType::class, fieldDescriptionOptions: ['label' => 'global.category'])
+            ->add(name: 'district', type: ModelType::class, fieldDescriptionOptions: ['label' => 'proposal.district'])
+            ->add(name: 'lastStatus', type: null, fieldDescriptionOptions: [
                 'label' => 'global.status',
                 'template' => '@CapcoAdmin/Proposal/last_status_list_field.html.twig',
             ])
-            ->add('publicationStatus', null, [
+            ->add(name: 'publicationStatus', type: null, fieldDescriptionOptions: [
                 'mapped' => false,
                 'label' => 'global.state',
                 'template' => '@CapcoAdmin/Proposal/state_list_field.html.twig',
             ])
-            ->add('evaluers', null, ['label' => 'admin.fields.proposal.evaluers'])
-            ->addIdentifier('createdAt', null, ['label' => 'global.creation'])
-            ->add('updatedInfo', 'datetime', [
+            ->add(name: 'evaluers', type: null, fieldDescriptionOptions: ['label' => 'admin.fields.proposal.evaluers'])
+            ->addIdentifier(name: 'createdAt', type: null, fieldDescriptionOptions: ['label' => 'global.creation'])
+            ->add(name: 'updatedInfo', type: 'datetime', fieldDescriptionOptions: [
                 'label' => 'global.maj',
                 'template' => '@CapcoAdmin/common/updated_info_list_field.html.twig',
             ])
@@ -180,57 +180,57 @@ class ProposalAdmin extends AbstractAdmin
         $currentUser = $this->tokenStorage->getToken()->getUser();
 
         $filter
-            ->add('title', null, ['label' => 'global.title'])
-            ->add('reference', null, ['label' => 'global.ref'])
-            ->add('published', null, ['label' => 'global.published'])
-            ->add('createdAt', null, ['label' => 'global.creation'])
-            ->add('trashedStatus', null, ['label' => 'project.trash'])
-            ->add('draft', null, ['label' => 'proposal.state.draft'])
-            ->add('updateAuthor', ModelAutocompleteFilter::class, [
+            ->add(name: 'title', type: null, filterOptions: ['label' => 'global.title'])
+            ->add(name: 'reference', type: null, filterOptions: ['label' => 'global.ref'])
+            ->add(name: 'published', type: null, filterOptions: ['label' => 'global.published'])
+            ->add(name: 'createdAt', type: null, filterOptions: ['label' => 'global.creation'])
+            ->add(name: 'trashedStatus', type: null, filterOptions: ['label' => 'project.trash'])
+            ->add(name: 'draft', type: null, filterOptions: ['label' => 'proposal.state.draft'])
+            ->add(name: 'updateAuthor', type: ModelAutocompleteFilter::class, filterOptions: [
                 'field_options' => [
                     'property' => 'email,username',
                     'label' => 'admin.fields.proposal.updateAuthor',
                     'to_string_callback' => fn ($entity) => $entity->getEmail() . ' - ' . $entity->getUsername(),
                 ],
             ])
-            ->add('district', null, ['label' => 'proposal.district'])
-            ->add('author', ModelAutocompleteFilter::class, [
+            ->add(name: 'district', type: null, filterOptions: ['label' => 'proposal.district'])
+            ->add(name: 'author', type: ModelAutocompleteFilter::class, filterOptions: [
                 'field_options' => [
                     'label' => 'global.author',
                     'property' => 'email,username',
                     'to_string_callback' => fn ($entity) => $entity->getEmail() . ' - ' . $entity->getUsername(),
                 ],
             ])
-            ->add('likers', ModelAutocompleteFilter::class, [
+            ->add(name: 'likers', type: ModelAutocompleteFilter::class, filterOptions: [
                 'field_options' => [
                     'label' => 'admin.fields.proposal.likers',
                     'property' => 'email,username',
                     'to_string_callback' => fn ($entity) => $entity->getEmail() . ' - ' . $entity->getUsername(),
                 ],
             ])
-            ->add('updatedAt', null, ['label' => 'admin.fields.proposal.updated_at'])
+            ->add(name: 'updatedAt', type: null, filterOptions: ['label' => 'admin.fields.proposal.updated_at'])
         ;
         if ($currentUser->hasRole('ROLE_SUPER_ADMIN')) {
-            $filter->add('deletedAt', null, ['label' => 'global.deleted']);
+            $filter->add(name: 'deletedAt', type: null, filterOptions: ['label' => 'global.deleted']);
         }
         $filter
-            ->add('status', null, ['label' => 'global.status'])
-            ->add('estimation', null, ['label' => 'admin.fields.proposal.estimation'])
-            ->add('proposalForm.step.projectAbstractStep.project', null, [
+            ->add(name: 'status', type: null, filterOptions: ['label' => 'global.status'])
+            ->add(name: 'estimation', type: null, filterOptions: ['label' => 'admin.fields.proposal.estimation'])
+            ->add(name: 'proposalForm.step.projectAbstractStep.project', type: null, filterOptions: [
                 'label' => 'global.participative.project.label',
             ])
-            ->add('evaluers', null, ['label' => 'admin.global.evaluers'])
+            ->add(name: 'evaluers', type: null, filterOptions: ['label' => 'admin.global.evaluers'])
         ;
     }
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['batch', 'list', 'edit']);
+        $collection->clearExcept(routeList: ['batch', 'list', 'edit']);
     }
 
     protected function configure(): void
     {
-        $this->setTemplates([
+        $this->setTemplates(templates: [
             'edit' => '@CapcoAdmin/Proposal/edit.html.twig',
             'list' => '@CapcoAdmin/Proposal/list.html.twig',
         ]);

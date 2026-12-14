@@ -16,11 +16,11 @@ final class Version20261112120000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE step ADD send_vote_confirmation_email TINYINT(1) DEFAULT 0');
+        $this->addSql(sql: 'ALTER TABLE step ADD send_vote_confirmation_email TINYINT(1) DEFAULT 0');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE step DROP send_vote_confirmation_email');
+        $this->addSql(sql: 'ALTER TABLE step DROP send_vote_confirmation_email');
     }
 }

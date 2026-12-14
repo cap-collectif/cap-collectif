@@ -17,8 +17,8 @@ class CancelEmailingCampaignMutation extends AbstractEmailingCampaignMutation
         $error = null;
 
         try {
-            $emailingCampaign = $this->getPlannedCampaign($input, $viewer);
-            self::cancelCampaign($emailingCampaign);
+            $emailingCampaign = $this->getPlannedCampaign(input: $input, viewer: $viewer);
+            self::cancelCampaign(emailingCampaign: $emailingCampaign);
             $this->entityManager->flush();
         } catch (UserError $exception) {
             $emailingCampaign = null;
@@ -34,7 +34,7 @@ class CancelEmailingCampaignMutation extends AbstractEmailingCampaignMutation
             return false;
         }
 
-        $emailCampaign = $this->findCampaignFromGlobalId($id, $viewer);
+        $emailCampaign = $this->findCampaignFromGlobalId(globalId: $id, viewer: $viewer);
         if (!$emailCampaign) {
             return false;
         }
@@ -44,7 +44,7 @@ class CancelEmailingCampaignMutation extends AbstractEmailingCampaignMutation
 
     private static function cancelCampaign(EmailingCampaign $emailingCampaign): EmailingCampaign
     {
-        $emailingCampaign->setStatus(EmailingCampaignStatus::DRAFT);
+        $emailingCampaign->setStatus(status: EmailingCampaignStatus::DRAFT);
 
         return $emailingCampaign;
     }

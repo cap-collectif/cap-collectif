@@ -23,21 +23,21 @@ class RemindUserAccountConfirmationCommand extends Command
         private readonly Publisher $publisher,
         ?string $name = null
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function configure()
     {
-        $this->setName('capco:remind-user-account-confirmation')->setDescription(
-            'Remind users by email to confim their account'
+        $this->setName(name: 'capco:remind-user-account-confirmation')->setDescription(
+            description: 'Remind users by email to confim their account'
         );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        if (!$this->toggleManager->isActive('remind_user_account_confirmation')) {
+        if (!$this->toggleManager->isActive(name: 'remind_user_account_confirmation')) {
             $this->logger->warning(
-                self::class . ': remind_user_account_confirmation feature toggle is not active.'
+                message: self::class . ': remind_user_account_confirmation feature toggle is not active.'
             );
 
             return 0;
@@ -45,26 +45,26 @@ class RemindUserAccountConfirmationCommand extends Command
 
         $userIds = $this->userRepository->foundUnconfirmedUsersInTheLast24Hours();
         foreach ($userIds as $id) {
-            $user = $this->userRepository->find($id);
+            $user = $this->userRepository->find(id: $id);
             $email = $user->getEmail();
-            if ($email && filter_var($email, \FILTER_VALIDATE_EMAIL)) {
-                $message = new Message(json_encode(['userId' => $user->getId()]));
+            if ($email && filter_var(value: $email, filter: \FILTER_VALIDATE_EMAIL)) {
+                $message = new Message(body: json_encode(value: ['userId' => $user->getId()]));
                 $this->publisher->publish(
-                    CapcoAppBundleMessagesTypes::USER_EMAIL_REMINDER,
-                    $message
+                    messageType: CapcoAppBundleMessagesTypes::USER_EMAIL_REMINDER,
+                    message: $message
                 );
             } else {
                 $this->logger->warning(
-                    self::class . ": User with id: {$user->getId}() doesn't have a valid email"
+                    message: self::class . ": User with id: {$user->getId}() doesn't have a valid email"
                 );
             }
 
             // We make sure that we don't spam the user with another reminder
-            $user->setRemindedAccountConfirmationAfter24Hours(true);
+            $user->setRemindedAccountConfirmationAfter24Hours(remindedAccountConfirmationAfter24Hours: true);
             $this->entityManager->flush();
         }
 
-        $output->writeln(sprintf('%d user(s) reminded.', \count($userIds)));
+        $output->writeln(messages: sprintf('%d user(s) reminded.', \count(value: $userIds)));
 
         return 0;
     }

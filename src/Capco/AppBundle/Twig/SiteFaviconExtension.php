@@ -9,6 +9,6 @@ class SiteFaviconExtension extends AbstractExtension
 {
     public function getFunctions(): array
     {
-        return [new TwigFunction('site_favicons', [SiteFaviconRuntime::class, 'getSiteFavicons'])];
+        return [new TwigFunction(name: 'site_favicons', callable: [SiteFaviconRuntime::class, 'getSiteFavicons'])];
     }
 }

@@ -18,36 +18,36 @@ class UserMailingListsResolver implements QueryInterface
 
     public function __invoke(User $user, ?Argument $args = null): ConnectionInterface
     {
-        self::checkAffiliation($user, $args);
+        self::checkAffiliation(viewer: $user, args: $args);
 
         $totalCount = 0;
-        $paginator = new Paginator(function (int $offset, int $limit) use (
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
             &$totalCount,
             $user,
             $args
         ) {
             $results = $this->repository->findPaginated(
-                $limit,
-                $offset,
-                $args->offsetGet('term'),
-                $args->offsetGet('affiliations') ?? [],
-                $user
+                limit: $limit,
+                offset: $offset,
+                search: $args->offsetGet(offset: 'term'),
+                affiliations: $args->offsetGet(offset: 'affiliations') ?? [],
+                user: $user
             );
-            $totalCount = \count($results);
+            $totalCount = \count(value: $results);
 
             return $results;
         });
 
-        $connection = $paginator->auto($args, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }
 
     private function checkAffiliation(User $viewer, Argument $args): void
     {
-        if (!$viewer->isAdmin() && !$args->offsetGet('affiliations')) {
-            throw new UserError('cannot request without affiliation');
+        if (!$viewer->isAdmin() && !$args->offsetGet(offset: 'affiliations')) {
+            throw new UserError(message: 'cannot request without affiliation');
         }
     }
 }

@@ -17,31 +17,31 @@ class AbstractSSOConfigurationRepository extends EntityRepository
 {
     public function getPaginated(int $limit, int $offset): Paginator
     {
-        $qb = $this->createQueryBuilder('sso')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+        $qb = $this->createQueryBuilder(alias: 'sso')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function findSsoByType(int $limit, int $offset, string $type): Paginator
     {
-        $qb = $this->createQueryBuilder('sso')
+        $qb = $this->createQueryBuilder(alias: 'sso')
             ->andWhere('sso INSTANCE OF :type')
-            ->setParameter('type', $type)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setParameter(key: 'type', value: $type)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function findASsoByType(string $type): ?AbstractSSOConfiguration
     {
-        $qb = $this->createQueryBuilder('sso')
+        $qb = $this->createQueryBuilder(alias: 'sso')
             ->andWhere('sso INSTANCE OF :type')
-            ->setParameter('type', $type)
+            ->setParameter(key: 'type', value: $type)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -50,30 +50,30 @@ class AbstractSSOConfigurationRepository extends EntityRepository
     public function getPublicList(): array
     {
         $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('name', 'name');
-        $rsm->addScalarResult('ssoType', 'ssoType');
+        $rsm->addScalarResult(columnName: 'name', alias: 'name');
+        $rsm->addScalarResult(columnName: 'ssoType', alias: 'ssoType');
         $query = $this->getEntityManager()->createNativeQuery(
-            '
+            sql: '
             SELECT name, ssoType
             FROM sso_configuration
             WHERE enabled = 1
         ',
-            $rsm
+            rsm: $rsm
         );
 
-        return $query->getResult(AbstractQuery::HYDRATE_ARRAY);
+        return $query->getResult(hydrationMode: AbstractQuery::HYDRATE_ARRAY);
     }
 
     public function findOneByType(string $type, ?bool $isEnabled = null): ?AbstractSSOConfiguration
     {
-        $qb = $this->createQueryBuilder('sso')
+        $qb = $this->createQueryBuilder(alias: 'sso')
             ->andWhere('sso INSTANCE OF :type')
-            ->setParameters(['type' => $type])
+            ->setParameters(parameters: ['type' => $type])
         ;
 
         if (true === $isEnabled || false === $isEnabled) {
             $qb->andWhere('sso.enabled = :enabled')
-                ->setParameter('enabled', $isEnabled)
+                ->setParameter(key: 'enabled', value: $isEnabled)
             ;
         }
 

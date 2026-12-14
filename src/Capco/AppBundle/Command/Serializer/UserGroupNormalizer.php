@@ -14,7 +14,7 @@ class UserGroupNormalizer extends BaseNormalizer implements NormalizerInterface
         private readonly GroupMembersResolver $groupMembersResolver,
         TranslatorInterface $translator
     ) {
-        parent::__construct($translator);
+        parent::__construct(translator: $translator);
     }
 
     /**
@@ -41,11 +41,11 @@ class UserGroupNormalizer extends BaseNormalizer implements NormalizerInterface
         $userGroupArray = [
             self::EXPORT_USER_GROUPS_TITLE => $group->getTitle(),
             self::EXPORT_USER_GROUPS_DESCRIPTION => $group->getDescription(),
-            self::EXPORT_USER_GROUPS_COUNT_USER_GROUPS => $this->groupMembersResolver->__invoke($group, new Argument())->getTotalCount(),
-            self::EXPORT_USER_GROUPS_CREATED_AT => $this->getNullableDateTime($group->getCreatedAt()),
-            self::EXPORT_USER_GROUPS_UPDATED_AT => $this->getNullableDateTime($group->getUpdatedAt()),
+            self::EXPORT_USER_GROUPS_COUNT_USER_GROUPS => $this->groupMembersResolver->__invoke(group: $group, args: new Argument())->getTotalCount(),
+            self::EXPORT_USER_GROUPS_CREATED_AT => $this->getNullableDateTime(dateTime: $group->getCreatedAt()),
+            self::EXPORT_USER_GROUPS_UPDATED_AT => $this->getNullableDateTime(dateTime: $group->getUpdatedAt()),
         ];
 
-        return $this->translateHeaders($userGroupArray);
+        return $this->translateHeaders(array: $userGroupArray);
     }
 }

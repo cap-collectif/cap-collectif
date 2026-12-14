@@ -15,11 +15,11 @@ class EmailDoesNotBelongToUserValidator extends ConstraintValidator
     public function validate($value, Constraint $constraint)
     {
         if (null !== $value->getEmail()) {
-            $user = $this->userRepository->findOneByCanonicalEmail($value->getEmail());
+            $user = $this->userRepository->findOneByCanonicalEmail(email: $value->getEmail());
             if (null !== $user) {
                 $this->context
-                    ->buildViolation($constraint->message)
-                    ->atPath('email')
+                    ->buildViolation(message: $constraint->message)
+                    ->atPath(path: 'email')
                     ->addViolation()
                 ;
             }

@@ -29,41 +29,51 @@ class QuestionJumpsDataLoader extends BatchDataLoader
         private readonly LogicJumpRepository $repository
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
     public function all(array $keys)
     {
-        $ids = array_map(static fn (array $key) => $key['question']->getId(), $keys);
+        $ids = [];
 
-        $jumps = $this->repository->findBy(['origin' => $ids]);
+        foreach ($keys as $index => $key) {
+            $ids[$index] = $key['question']->getId();
+        }
+
+        $jumps = $this->repository->findBy(criteria: ['origin' => $ids]);
         $orderBy = $keys[0]['args']->offsetGet('orderBy');
         [$field, $direction] = [$orderBy['field'], $orderBy['direction']];
 
-        $results = array_map(static function (int $id) use ($field, $direction, $jumps) {
-            $filtered = array_filter($jumps, static fn (LogicJump $jump) => $jump->getOrigin()->getId() === $id);
-            usort($filtered, static function (LogicJump $a, LogicJump $b) use ($direction, $field) {
+        $transform = static function (int $id) use ($field, $direction, $jumps) {
+            $filtered = array_filter(array: $jumps, callback: static fn (LogicJump $jump) => $jump->getOrigin()->getId() === $id);
+            usort(array: $filtered, callback: static function (LogicJump $a, LogicJump $b) use ($direction, $field) {
                 if (JumpsOrderField::POSITION === $field) {
                     return OrderDirection::ASC === $direction
                         ? $a->getPosition() <=> $b->getPosition()
                         : $b->getPosition() <=> $a->getPosition();
                 }
 
-                throw new \InvalidArgumentException(sprintf('Unknown sort field "%s" for Logic Jump.', $field));
+                throw new \InvalidArgumentException(message: sprintf('Unknown sort field "%s" for Logic Jump.', $field));
             });
 
-            return new ArrayCollection($filtered);
-        }, $ids);
+            return new ArrayCollection(elements: $filtered);
+        };
+
+        $results = [];
+
+        foreach ($ids as $key2 => $id) {
+            $results[$key2] = $transform(id: $id);
+        }
 
         return $this->getPromiseAdapter()->createAll($results);
     }

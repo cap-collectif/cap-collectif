@@ -18,6 +18,6 @@ final class Version20201221160012 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE project DROP COLUMN opinion_term');
+        $this->addSql(sql: 'ALTER TABLE project DROP COLUMN opinion_term');
     }
 }

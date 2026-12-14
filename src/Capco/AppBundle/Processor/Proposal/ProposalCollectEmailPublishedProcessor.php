@@ -16,7 +16,7 @@ class ProposalCollectEmailPublishedProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
 
         $proposalId = $json['proposalId'] ?? null;
 
@@ -24,13 +24,13 @@ class ProposalCollectEmailPublishedProcessor implements ProcessorInterface
             return false;
         }
 
-        $proposal = $this->proposalRepository->find($proposalId);
+        $proposal = $this->proposalRepository->find(id: $proposalId);
 
         if (!$proposal) {
-            throw new \RuntimeException('Unable to find proposal with id : ' . $proposalId);
+            throw new \RuntimeException(message: 'Unable to find proposal with id : ' . $proposalId);
         }
 
-        $this->notifier->onPublish($proposal);
+        $this->notifier->onPublish(proposal: $proposal);
 
         return true;
     }

@@ -87,18 +87,18 @@ class RemoveProposalSmsVoteMutationSpec extends ObjectBehavior
         $stepId = 'stepId';
         $proposalId = 'proposalId';
 
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('stepId')->shouldBeCalledOnce()->willReturn($stepId);
-        $input->offsetGet('proposalId')->shouldBeCalledOnce()->willReturn($proposalId);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'stepId')->shouldBeCalledOnce()->willReturn($stepId);
+        $input->offsetGet(offset: 'proposalId')->shouldBeCalledOnce()->willReturn($proposalId);
 
-        $input->offsetGet('token')->shouldBeCalledOnce()->willReturn($token);
-        $globalIdResolver->resolve($proposalId, null)->shouldBeCalledOnce()->willReturn($proposal);
-        $globalIdResolver->resolve($stepId, null)->shouldBeCalledOnce()->willReturn($step);
+        $input->offsetGet(offset: 'token')->shouldBeCalledOnce()->willReturn($token);
+        $globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: null)->shouldBeCalledOnce()->willReturn($proposal);
+        $globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: null)->shouldBeCalledOnce()->willReturn($step);
 
-        $participantHelper->getParticipantByToken($token)->shouldBeCalledOnce()->willReturn($participant);
+        $participantHelper->getParticipantByToken(token: $token)->shouldBeCalledOnce()->willReturn($participant);
 
         $proposalCollectVoteRepository
-            ->findOneBy(['participant' => $participant, 'proposal' => $proposal, 'collectStep' => $step])
+            ->findOneBy(criteria: ['participant' => $participant, 'proposal' => $proposal, 'collectStep' => $step])
             ->shouldBeCalledOnce()
             ->willReturn($currentVote)
         ;
@@ -108,25 +108,25 @@ class RemoveProposalSmsVoteMutationSpec extends ObjectBehavior
         $currentVoteId = 'currentVoteId';
         $currentVote->getId()->shouldBeCalledOnce()->willReturn($currentVoteId);
 
-        $indexer->remove(Argument::type('string'), $currentVoteId)->shouldBeCalledOnce();
-        $em->remove(Argument::type(ProposalCollectVote::class))->shouldBeCalledOnce();
+        $indexer->remove(entityFQN: Argument::type(type: 'string'), identifier: $currentVoteId)->shouldBeCalledOnce();
+        $em->remove(Argument::type(type: ProposalCollectVote::class))->shouldBeCalledOnce();
         $em->flush()->shouldBeCalledOnce();
 
         $step->getVotesMin()->willReturn(null);
 
         $step->getProject()->willReturn($project);
-        $participantRepository->findWithContributionsByProjectAndParticipant($project, $participant)->shouldBeCalledOnce()->willReturn(true);
+        $participantRepository->findWithContributionsByProjectAndParticipant(project: $project, participant: $participant)->shouldBeCalledOnce()->willReturn(true);
 
         $proposalId = 'proposalId';
         $proposal->getId()->shouldBeCalledOnce()->willReturn($proposalId);
         $currentVote->getProposal()->willReturn($proposal);
         $currentVote->getIsAccounted()->willReturn(false);
-        $indexer->index(Argument::type('string'), $proposalId)->shouldBeCalledOnce();
+        $indexer->index(entityFQN: Argument::type(type: 'string'), identifier: $proposalId)->shouldBeCalledOnce();
         $indexer->finishBulk()->shouldBeCalledOnce();
 
-        $proposalVotesDataLoader->invalidate($proposal)->shouldBeCalledOnce();
-        $proposalViewerVoteDataLoader->invalidate($proposal)->shouldBeCalledOnce();
-        $proposalViewerHasVoteDataLoader->invalidate($proposal)->shouldBeCalledOnce();
+        $proposalVotesDataLoader->invalidate(proposal: $proposal)->shouldBeCalledOnce();
+        $proposalViewerVoteDataLoader->invalidate(proposal: $proposal)->shouldBeCalledOnce();
+        $proposalViewerHasVoteDataLoader->invalidate(proposal: $proposal)->shouldBeCalledOnce();
 
         $payload = $this->__invoke($input);
         $payload['proposal']->shouldHaveType(Proposal::class);
@@ -145,17 +145,17 @@ class RemoveProposalSmsVoteMutationSpec extends ObjectBehavior
         $stepId = 'stepId';
         $proposalId = 'proposalId';
 
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('stepId')->shouldBeCalledOnce()->willReturn($stepId);
-        $input->offsetGet('proposalId')->shouldBeCalledOnce()->willReturn($proposalId);
-        $input->offsetGet('token')->shouldBeCalledOnce()->willReturn($token);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'stepId')->shouldBeCalledOnce()->willReturn($stepId);
+        $input->offsetGet(offset: 'proposalId')->shouldBeCalledOnce()->willReturn($proposalId);
+        $input->offsetGet(offset: 'token')->shouldBeCalledOnce()->willReturn($token);
 
-        $globalIdResolver->resolve($proposalId, null)->shouldBeCalledOnce()->willReturn(null);
-        $globalIdResolver->resolve($stepId, null)->shouldBeCalledOnce()->willReturn($step);
+        $globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: null)->shouldBeCalledOnce()->willReturn(null);
+        $globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: null)->shouldBeCalledOnce()->willReturn($step);
 
-        $participantHelper->getParticipantByToken($token)->shouldBeCalledOnce()->willReturn($participant);
+        $participantHelper->getParticipantByToken(token: $token)->shouldBeCalledOnce()->willReturn($participant);
 
-        $this->shouldThrow(new UserError('Unknown proposal with id: proposalId'))->during('__invoke', [$input]);
+        $this->shouldThrow(new UserError(message: 'Unknown proposal with id: proposalId'))->during(method: '__invoke', arguments: [$input]);
     }
 
     public function it_should_return_unknown_step_user_error(
@@ -169,17 +169,17 @@ class RemoveProposalSmsVoteMutationSpec extends ObjectBehavior
         $stepId = 'stepId';
         $proposalId = 'proposalId';
 
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('stepId')->shouldBeCalledOnce()->willReturn($stepId);
-        $input->offsetGet('proposalId')->shouldBeCalledOnce()->willReturn($proposalId);
-        $input->offsetGet('token')->shouldBeCalledOnce()->willReturn($token);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'stepId')->shouldBeCalledOnce()->willReturn($stepId);
+        $input->offsetGet(offset: 'proposalId')->shouldBeCalledOnce()->willReturn($proposalId);
+        $input->offsetGet(offset: 'token')->shouldBeCalledOnce()->willReturn($token);
 
-        $globalIdResolver->resolve($proposalId, null)->shouldBeCalledOnce()->willReturn($proposal);
-        $globalIdResolver->resolve($stepId, null)->shouldBeCalledOnce()->willReturn(null);
+        $globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: null)->shouldBeCalledOnce()->willReturn($proposal);
+        $globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: null)->shouldBeCalledOnce()->willReturn(null);
 
-        $participantHelper->getParticipantByToken($token)->shouldBeCalledOnce()->willReturn($participant);
+        $participantHelper->getParticipantByToken(token: $token)->shouldBeCalledOnce()->willReturn($participant);
 
-        $this->shouldThrow(new UserError('Unknown step with id: stepId'))->during('__invoke', [$input]);
+        $this->shouldThrow(new UserError(message: 'Unknown step with id: stepId'))->during(method: '__invoke', arguments: [$input]);
     }
 
     public function it_should_return_wrong_step_with_id_user_error(
@@ -194,17 +194,17 @@ class RemoveProposalSmsVoteMutationSpec extends ObjectBehavior
         $stepId = 'stepId';
         $proposalId = 'proposalId';
 
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('stepId')->shouldBeCalledOnce()->willReturn($stepId);
-        $input->offsetGet('proposalId')->shouldBeCalledOnce()->willReturn($proposalId);
-        $input->offsetGet('token')->shouldBeCalledOnce()->willReturn($token);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'stepId')->shouldBeCalledOnce()->willReturn($stepId);
+        $input->offsetGet(offset: 'proposalId')->shouldBeCalledOnce()->willReturn($proposalId);
+        $input->offsetGet(offset: 'token')->shouldBeCalledOnce()->willReturn($token);
 
-        $globalIdResolver->resolve($proposalId, null)->shouldBeCalledOnce()->willReturn($proposal);
-        $globalIdResolver->resolve($stepId, null)->shouldBeCalledOnce()->willReturn($step);
+        $globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: null)->shouldBeCalledOnce()->willReturn($proposal);
+        $globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: null)->shouldBeCalledOnce()->willReturn($step);
 
-        $participantHelper->getParticipantByToken($token)->shouldBeCalledOnce()->willReturn($participant);
+        $participantHelper->getParticipantByToken(token: $token)->shouldBeCalledOnce()->willReturn($participant);
 
-        $this->shouldThrow(new UserError('Wrong step with id: stepId'))->during('__invoke', [$input]);
+        $this->shouldThrow(new UserError(message: 'Wrong step with id: stepId'))->during(method: '__invoke', arguments: [$input]);
     }
 
     public function it_should_return_you_have_not_voted_for_this_proposal_in_this_step_user_error(
@@ -220,24 +220,24 @@ class RemoveProposalSmsVoteMutationSpec extends ObjectBehavior
         $stepId = 'stepId';
         $proposalId = 'proposalId';
 
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('stepId')->shouldBeCalledOnce()->willReturn($stepId);
-        $input->offsetGet('proposalId')->shouldBeCalledOnce()->willReturn($proposalId);
-        $input->offsetGet('token')->shouldBeCalledOnce()->willReturn($token);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'stepId')->shouldBeCalledOnce()->willReturn($stepId);
+        $input->offsetGet(offset: 'proposalId')->shouldBeCalledOnce()->willReturn($proposalId);
+        $input->offsetGet(offset: 'token')->shouldBeCalledOnce()->willReturn($token);
 
-        $globalIdResolver->resolve($proposalId, null)->shouldBeCalledOnce()->willReturn($proposal);
-        $globalIdResolver->resolve($stepId, null)->shouldBeCalledOnce()->willReturn($step);
+        $globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: null)->shouldBeCalledOnce()->willReturn($proposal);
+        $globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: null)->shouldBeCalledOnce()->willReturn($step);
 
-        $participantHelper->getParticipantByToken($token)->shouldBeCalledOnce()->willReturn($participant);
+        $participantHelper->getParticipantByToken(token: $token)->shouldBeCalledOnce()->willReturn($participant);
 
         $proposalCollectVoteRepository
-            ->findOneBy(['participant' => $participant, 'proposal' => $proposal, 'collectStep' => $step])
+            ->findOneBy(criteria: ['participant' => $participant, 'proposal' => $proposal, 'collectStep' => $step])
             ->shouldBeCalledOnce()
             ->willReturn(null)
         ;
 
-        $this->shouldThrow(new UserError('You have not voted for this proposal in this step.'))
-            ->during('__invoke', [$input])
+        $this->shouldThrow(new UserError(message: 'You have not voted for this proposal in this step.'))
+            ->during(method: '__invoke', arguments: [$input])
         ;
     }
 }

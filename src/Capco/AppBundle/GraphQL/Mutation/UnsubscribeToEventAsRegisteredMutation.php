@@ -24,20 +24,20 @@ class UnsubscribeToEventAsRegisteredMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $eventId = $input->offsetGet('eventId');
+        $this->formatInput(input: $input);
+        $eventId = $input->offsetGet(offset: 'eventId');
 
         /** @var Event $event */
-        $event = $this->globalIdResolver->resolve($eventId, $viewer);
+        $event = $this->globalIdResolver->resolve(uuidOrGlobalId: $eventId, userOrAnon: $viewer);
         $registration = null;
         if ($event) {
             $registration = $this->eventRegistrationRepository->getOneByUserAndEvent(
-                $viewer,
-                $event
+                user: $viewer,
+                event: $event
             );
         }
         if (!$registration) {
-            throw new UserError('Event or user registration not found.');
+            throw new UserError(message: 'Event or user registration not found.');
         }
 
         $this->entityManager->remove($registration);
@@ -53,12 +53,12 @@ class UnsubscribeToEventAsRegisteredMutation implements MutationInterface
         $registration = null;
         if ($event) {
             $registration = $this->eventRegistrationRepository->getOneByUserEmailAndEvent(
-                $email,
-                $event
+                email: $email,
+                event: $event
             );
         }
         if (!$registration) {
-            throw new UserError('Event or user registration not found.');
+            throw new UserError(message: 'Event or user registration not found.');
         }
 
         $this->entityManager->remove($registration);

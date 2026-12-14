@@ -16,9 +16,9 @@ class UserAdminUrlResolver implements QueryInterface
     public function __invoke(User $user): string
     {
         return $this->router->generate(
-            'admin_capco_user_user_edit',
-            ['id' => $user->getId()],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            name: 'admin_capco_user_user_edit',
+            parameters: ['id' => $user->getId()],
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

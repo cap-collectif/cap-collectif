@@ -16,7 +16,7 @@ class ProposalCanContactAuthorResolver implements QueryInterface
         $email = $author instanceof ContributorInterface ? $author->getEmail() : null;
 
         return $proposal->getProposalForm()->canContact()
-            && \is_string($email)
-            && '' !== trim($email);
+            && \is_string(value: $email)
+            && '' !== trim(string: $email);
     }
 }

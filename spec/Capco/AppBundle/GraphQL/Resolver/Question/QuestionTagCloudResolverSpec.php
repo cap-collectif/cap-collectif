@@ -33,7 +33,7 @@ class QuestionTagCloudResolverSpec extends ObjectBehavior
         ResultSet $resultSet,
         QuestionnaireResultsAccessResolver $resultsAccess
     ): void {
-        $resultsAccess->canViewQuestionResults($question, null)->willReturn(true);
+        $resultsAccess->canViewQuestionResults(question: $question, context: null)->willReturn(true);
         $results = [
             [
                 'value' => 'bonsoir',
@@ -46,14 +46,14 @@ class QuestionTagCloudResolverSpec extends ObjectBehavior
         ];
         $question->getQuestionnaire()->willReturn(null);
         $question->getId()->willReturn('question1');
-        $args->offsetGet('size')->willReturn(2);
+        $args->offsetGet(offset: 'size')->willReturn(2);
         $cache
-            ->getItem(QuestionTagCloudResolver::CACHE_KEY . '-question1-2')
+            ->getItem(key: QuestionTagCloudResolver::CACHE_KEY . '-question1-2')
             ->willReturn($cacheItem)
             ->shouldBeCalled()
         ;
         $cacheItem->isHit()->willReturn(false);
-        $resultSet->getAggregation('tagCloud')->willReturn([
+        $resultSet->getAggregation(name: 'tagCloud')->willReturn([
             'doc_count_error_upper_bound' => 0,
             'sum_other_doc_count' => 137,
             'buckets' => [
@@ -67,19 +67,19 @@ class QuestionTagCloudResolverSpec extends ObjectBehavior
                 ],
             ],
         ]);
-        $responseSearch->getTagCloud($question, 2)->willReturn($resultSet);
+        $responseSearch->getTagCloud(question: $question, size: 2)->willReturn($resultSet);
         $cacheItem
-            ->expiresAfter(RedisCache::ONE_HOUR)
+            ->expiresAfter(time: RedisCache::ONE_HOUR)
             ->shouldBeCalled()
             ->willReturn($cacheItem)
         ;
         $cacheItem
-            ->set($results)
+            ->set(value: $results)
             ->shouldBeCalled()
             ->willReturn($cacheItem)
         ;
         $cache
-            ->save($cacheItem)
+            ->save(item: $cacheItem)
             ->willReturn(true)
             ->shouldBeCalled()
         ;
@@ -95,7 +95,7 @@ class QuestionTagCloudResolverSpec extends ObjectBehavior
         ResultSet $resultSet,
         QuestionnaireResultsAccessResolver $resultsAccess
     ): void {
-        $resultsAccess->canViewQuestionResults($question, null)->willReturn(true);
+        $resultsAccess->canViewQuestionResults(question: $question, context: null)->willReturn(true);
         $results = [
             [
                 'value' => 'bonsoir',
@@ -106,12 +106,12 @@ class QuestionTagCloudResolverSpec extends ObjectBehavior
                 'occurrencesCount' => 4,
             ],
         ];
-        $cacheItem->set($results);
+        $cacheItem->set(value: $results);
         $question->getQuestionnaire()->willReturn(null);
         $question->getId()->willReturn('question2');
-        $args->offsetGet('size')->willReturn(2);
+        $args->offsetGet(offset: 'size')->willReturn(2);
         $cache
-            ->getItem(QuestionTagCloudResolver::CACHE_KEY . '-question2-2')
+            ->getItem(key: QuestionTagCloudResolver::CACHE_KEY . '-question2-2')
             ->willReturn($cacheItem)
             ->shouldBeCalled()
         ;
@@ -127,9 +127,9 @@ class QuestionTagCloudResolverSpec extends ObjectBehavior
         Argument $args,
         QuestionnaireResultsAccessResolver $resultsAccess
     ): void {
-        $resultsAccess->canViewQuestionResults($question, null)->willReturn(false);
-        $cache->getItem(\Prophecy\Argument::any())->shouldNotBeCalled();
-        $responseSearch->getTagCloud(\Prophecy\Argument::cetera())->shouldNotBeCalled();
+        $resultsAccess->canViewQuestionResults(question: $question, context: null)->willReturn(false);
+        $cache->getItem(key: \Prophecy\Argument::any())->shouldNotBeCalled();
+        $responseSearch->getTagCloud(question: \Prophecy\Argument::cetera())->shouldNotBeCalled();
 
         $this->__invoke($question, $args)->shouldReturn([]);
     }

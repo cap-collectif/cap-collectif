@@ -23,25 +23,25 @@ class CommentableTypeResolver implements QueryInterface
 
         if ($data instanceof Event) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewEvent');
+                return $this->typeResolver->resolve(alias: 'PreviewEvent');
             }
 
-            return $this->typeResolver->resolve('InternalEvent');
+            return $this->typeResolver->resolve(alias: 'InternalEvent');
         }
         if ($data instanceof Proposal) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewProposal');
+                return $this->typeResolver->resolve(alias: 'PreviewProposal');
             }
 
-            return $this->typeResolver->resolve('InternalProposal');
+            return $this->typeResolver->resolve(alias: 'InternalProposal');
         }
         if ($data instanceof Comment) {
-            return $this->typeResolver->resolve('Comment');
+            return $this->typeResolver->resolve(alias: 'Comment');
         }
         if ($data instanceof Post) {
-            return $this->typeResolver->resolve('InternalPost');
+            return $this->typeResolver->resolve(alias: 'InternalPost');
         }
 
-        throw new UserError('Could not resolve type of Commentable.');
+        throw new UserError(message: 'Could not resolve type of Commentable.');
     }
 }

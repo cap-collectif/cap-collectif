@@ -53,20 +53,20 @@ class AddCommentMutation implements MutationInterface
 
     public function __invoke(Arg $input, /* User|string */ $viewer): array
     {
-        $this->formatInput($input);
-        $commentableGlobalId = $input->offsetGet('commentableId');
-        $commentableId = GlobalId::fromGlobalId($commentableGlobalId)['id'];
-        $commentable = $this->globalIdResolver->resolve($commentableGlobalId, $viewer);
+        $this->formatInput(input: $input);
+        $commentableGlobalId = $input->offsetGet(offset: 'commentableId');
+        $commentableId = GlobalId::fromGlobalId(globalId: $commentableGlobalId)['id'];
+        $commentable = $this->globalIdResolver->resolve(uuidOrGlobalId: $commentableGlobalId, userOrAnon: $viewer);
 
         if (!$commentable || !$commentable instanceof CommentableInterface) {
-            $this->logger->error('Unknown commentable with id: ' . $commentableId);
+            $this->logger->error(message: 'Unknown commentable with id: ' . $commentableId);
 
             return ['userErrors' => [['message' => self::ERROR_NOT_FOUND_COMMENTABLE]]];
         }
 
         if (!$commentable->isCommentable()) {
             $this->logger->error(
-                'Can\'t add an comment to a not commentable with id: ' . $commentableId
+                message: 'Can\'t add an comment to a not commentable with id: ' . $commentableId
             );
 
             return ['userErrors' => [['message' => self::ERROR_NOT_COMMENTABLE]]];
@@ -74,7 +74,7 @@ class AddCommentMutation implements MutationInterface
 
         if (!$commentable->acceptNewComments()) {
             $this->logger->error(
-                'Commentable with id: ' . $commentableId . ' doesnt accept new comments.'
+                message: 'Commentable with id: ' . $commentableId . ' doesnt accept new comments.'
             );
 
             return ['userErrors' => [['message' => self::ERROR_NEW_COMMENTS_NOT_ACCEPTED]]];
@@ -96,45 +96,45 @@ class AddCommentMutation implements MutationInterface
             $comment = new PostComment();
         }
 
-        $isModerationEnabled = $this->manager->isActive(Manager::moderation_comment);
+        $isModerationEnabled = $this->manager->isActive(name: Manager::moderation_comment);
 
         $comment
-            ->setAuthor($viewer)
-            ->setAuthorIp($this->requestGuesser->getClientIp())
-            ->setRelatedObject($relatedCommentInstance)
+            ->setAuthor(author: $viewer)
+            ->setAuthorIp(authorIp: $this->requestGuesser->getClientIp())
+            ->setRelatedObject(object: $relatedCommentInstance)
             ->setParent($commentable instanceof Comment ? $commentable : null)
         ;
 
-        $this->setModerationStatus($comment, $isModerationEnabled, $viewer);
+        $this->setModerationStatus(comment: $comment, isModerationEnabled: $isModerationEnabled, viewer: $viewer);
 
         if (!$viewer && $isModerationEnabled) {
             $token = $this->tokenGenerator->generateToken();
-            $comment->setConfirmationToken($token);
+            $comment->setConfirmationToken(confirmationToken: $token);
         }
 
         $values = $input->getArrayCopy();
         unset($values['commentableId']);
-        $form = $this->formFactory->create(CommentType::class, $comment);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: CommentType::class, data: $comment);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->persist($comment);
         $this->em->flush();
-        $this->commentableCommentsDataLoader->invalidate($commentableGlobalId);
-        $edge = new Edge(ConnectionBuilder::offsetToCursor(0), $comment);
+        $this->commentableCommentsDataLoader->invalidate(commentableId: $commentableGlobalId);
+        $edge = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: 0), node: $comment);
 
         $this->eventDispatcher->dispatch(
-            new CommentChangedEvent($comment, 'add'),
-            CapcoAppBundleEvents::COMMENT_CHANGED
+            event: new CommentChangedEvent(comment: $comment, action: 'add'),
+            eventName: CapcoAppBundleEvents::COMMENT_CHANGED
         );
 
         if (!$viewer && $isModerationEnabled) {
             $this->eventDispatcher->dispatch(
-                new CommentChangedEvent($comment, 'confirm_anonymous_email'),
-                CapcoAppBundleEvents::COMMENT_CHANGED
+                event: new CommentChangedEvent(comment: $comment, action: 'confirm_anonymous_email'),
+                eventName: CapcoAppBundleEvents::COMMENT_CHANGED
             );
         }
 
@@ -163,7 +163,7 @@ class AddCommentMutation implements MutationInterface
         }
 
         $doesRelatedObjectBelongsToProjectAdmin = $comment->doesRelatedObjectBelongsToProjectAdmin(
-            $viewer
+            viewer: $viewer
         );
         if ($doesRelatedObjectBelongsToProjectAdmin) {
             $comment->approve();

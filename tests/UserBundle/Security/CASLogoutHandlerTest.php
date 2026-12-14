@@ -22,18 +22,18 @@ final class CASLogoutHandlerTest extends IdentityWebTestCase
     /** @dataProvider featureStates */
     public function testLogoutRemovesLocalAuthenticationAndCallsCasOnlyWhenEnabled(bool $enabled): void
     {
-        $configuration = $this->em->getRepository(CASSSOConfiguration::class)->findOneBy([]) ?? new CASSSOConfiguration();
-        $configuration->setEnabled(true);
+        $configuration = $this->em->getRepository(CASSSOConfiguration::class)->findOneBy(criteria: []) ?? new CASSSOConfiguration();
+        $configuration->setEnabled(enabled: true);
         $this->em->persist($configuration);
         $this->em->flush();
-        $this->setFeature('login_cas', $enabled);
+        $this->setFeature(feature: 'login_cas', enabled: $enabled);
         $cas = $this->createMock(CasHandler::class);
         $cas->expects($enabled ? self::once() : self::never())->method('logout')->with('/');
-        self::getContainer()->set(CasHandler::class, $cas);
-        $this->login($this->account()->getEmail());
-        $this->browser->request('GET', '/logout', [], [], ['HTTP_REFERER' => '/']);
-        self::assertSame('/', $this->browser->getResponse()->headers->get('Location'));
-        $this->assertViewer(false);
+        self::getContainer()->set(id: CasHandler::class, service: $cas);
+        $this->login(email: $this->account()->getEmail());
+        $this->browser->request(method: 'GET', uri: '/logout', parameters: [], files: [], server: ['HTTP_REFERER' => '/']);
+        self::assertSame('/', $this->browser->getResponse()->headers->get(key: 'Location'));
+        $this->assertViewer(authenticated: false);
     }
 
     /** @return iterable<string, array{bool}> */

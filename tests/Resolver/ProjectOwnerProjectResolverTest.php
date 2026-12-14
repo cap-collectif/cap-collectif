@@ -36,7 +36,7 @@ class ProjectOwnerProjectResolverTest extends TestCase
 
         $filters = [];
 
-        $args = new Argument([
+        $args = new Argument(rawArguments: [
             'first' => 100,
             'orderBy' => $orderBy,
             'affiliations' => $affiliations,
@@ -60,9 +60,9 @@ class ProjectOwnerProjectResolverTest extends TestCase
             ->willReturn($response)
         ;
 
-        $projectOwnerProjectsResolver = new ProjectOwnerProjectsResolver($projectSearch);
+        $projectOwnerProjectsResolver = new ProjectOwnerProjectsResolver(projectSearch: $projectSearch);
 
-        $actual = $projectOwnerProjectsResolver->__invoke($user, $args);
+        $actual = $projectOwnerProjectsResolver->__invoke(user: $user, args: $args);
 
         self::assertInstanceOf(Connection::class, $actual);
         self::assertEquals(1, $actual->getTotalCount());

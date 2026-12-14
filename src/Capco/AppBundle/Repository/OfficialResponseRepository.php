@@ -23,15 +23,15 @@ class OfficialResponseRepository extends EntityRepository
             $filters['isPublished'] = true;
         }
 
-        return $this->findOneBy($filters);
+        return $this->findOneBy(criteria: $filters);
     }
 
     public function findPlanned(\DateTimeInterface $publishedAt): array
     {
-        return $this->createQueryBuilder('response')
-            ->where('response.isPublished = 0')
+        return $this->createQueryBuilder(alias: 'response')
+            ->where(predicates: 'response.isPublished = 0')
             ->AndWhere('response.publishedAt < :publishedAt')
-            ->setParameter('publishedAt', $publishedAt)
+            ->setParameter(key: 'publishedAt', value: $publishedAt)
             ->getQuery()
             ->getResult()
         ;
@@ -39,18 +39,18 @@ class OfficialResponseRepository extends EntityRepository
 
     public function countPublishedBetween(\DateTime $from, \DateTime $to, string $proposalId): int
     {
-        $query = $this->createQueryBuilder('response')
-            ->select('COUNT(DISTINCT response)')
+        $query = $this->createQueryBuilder(alias: 'response')
+            ->select(select: 'COUNT(DISTINCT response)')
             ->andWhere('response.isPublished = true')
-            ->leftJoin('response.proposal', 'proposal')
+            ->leftJoin(join: 'response.proposal', alias: 'proposal')
             ->andWhere('proposal.id = :id')
-            ->setParameter('id', $proposalId)
+            ->setParameter(key: 'id', value: $proposalId)
         ;
 
         $query
-            ->andWhere($query->expr()->between('response.publishedAt', ':from', ':to'))
-            ->setParameter('from', $from)
-            ->setParameter('to', $to)
+            ->andWhere($query->expr()->between(val: 'response.publishedAt', x: ':from', y: ':to'))
+            ->setParameter(key: 'from', value: $from)
+            ->setParameter(key: 'to', value: $to)
         ;
 
         return (int) $query->getQuery()->getSingleScalarResult();

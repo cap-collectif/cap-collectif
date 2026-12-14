@@ -19,10 +19,10 @@ class UpdateCivicIAMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $results = $this->updater->__invoke($input->offsetGet('data'), $viewer);
+            $results = $this->updater->__invoke(json: $input->offsetGet(offset: 'data'), viewer: $viewer);
 
             return ['analyzables' => $results];
         } catch (UserError $error) {

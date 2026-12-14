@@ -14,12 +14,12 @@ class TranslationType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->addEventSubscriber($this->subscriber);
+        $builder->addEventSubscriber(subscriber: $this->subscriber);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'fields' => [],
             'excluded_fields' => [],
             'fields_options' => [],

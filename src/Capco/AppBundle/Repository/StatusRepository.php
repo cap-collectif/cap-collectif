@@ -18,10 +18,10 @@ class StatusRepository extends EntityRepository
 {
     public function getByCollectStep(CollectStep $step)
     {
-        $qb = $this->createQueryBuilder('s')
-            ->where('s.step = :step')
-            ->setParameter('step', $step)
-            ->orderBy('s.position', 'ASC')
+        $qb = $this->createQueryBuilder(alias: 's')
+            ->where(predicates: 's.step = :step')
+            ->setParameter(key: 'step', value: $step)
+            ->orderBy(sort: 's.position', order: 'ASC')
         ;
 
         return $qb->getQuery()->getResult();
@@ -29,12 +29,12 @@ class StatusRepository extends EntityRepository
 
     public function getByProject(Project $project)
     {
-        $qb = $this->createQueryBuilder('s')
-            ->leftJoin('s.step', 'step')
-            ->leftJoin('step.projectAbstractStep', 'pas')
-            ->where('pas.project = :project')
-            ->setParameter('project', $project)
-            ->orderBy('s.position', 'ASC')
+        $qb = $this->createQueryBuilder(alias: 's')
+            ->leftJoin(join: 's.step', alias: 'step')
+            ->leftJoin(join: 'step.projectAbstractStep', alias: 'pas')
+            ->where(predicates: 'pas.project = :project')
+            ->setParameter(key: 'project', value: $project)
+            ->orderBy(sort: 's.position', order: 'ASC')
         ;
 
         return $qb->getQuery()->getResult();
@@ -45,9 +45,9 @@ class StatusRepository extends EntityRepository
         AbstractStep $step,
         array $statusesTitle
     ): array {
-        $qb = $this->getByProjectAndStepQueryBuilder($project, $step);
+        $qb = $this->getByProjectAndStepQueryBuilder(project: $project, step: $step);
         $qb->andWhere('s.name IN (:statusesTitle)');
-        $qb->setParameter('statusesTitle', $statusesTitle);
+        $qb->setParameter(key: 'statusesTitle', value: $statusesTitle);
 
         return $qb->getQuery()->getResult();
     }
@@ -56,14 +56,14 @@ class StatusRepository extends EntityRepository
         Project $project,
         AbstractStep $step
     ): QueryBuilder {
-        return $this->createQueryBuilder('s')
-            ->leftJoin('s.step', 'step')
-            ->leftJoin('step.projectAbstractStep', 'pas')
-            ->where('pas.project = :project')
+        return $this->createQueryBuilder(alias: 's')
+            ->leftJoin(join: 's.step', alias: 'step')
+            ->leftJoin(join: 'step.projectAbstractStep', alias: 'pas')
+            ->where(predicates: 'pas.project = :project')
             ->andWhere('step = :step')
-            ->setParameter('project', $project)
-            ->setParameter('step', $step)
-            ->orderBy('s.position', 'ASC')
+            ->setParameter(key: 'project', value: $project)
+            ->setParameter(key: 'step', value: $step)
+            ->orderBy(sort: 's.position', order: 'ASC')
         ;
     }
 }

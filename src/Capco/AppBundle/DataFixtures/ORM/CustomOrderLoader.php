@@ -31,8 +31,8 @@ use Nelmio\Alice\IsAServiceTrait;
         ?PurgeMode $purgeMode = null
     ): array {
         // We get the objects from the decorated loader
-        $objects = $this->decoratedLoader->load($fixturesFiles, $parameters, $objects, $purgeMode);
+        $objects = $this->decoratedLoader->load(fixturesFiles: $fixturesFiles, parameters: $parameters, objects: $objects, purgeMode: $purgeMode);
 
-        return array_reverse($objects, true);
+        return array_reverse(array: $objects, preserve_keys: true);
     }
 }

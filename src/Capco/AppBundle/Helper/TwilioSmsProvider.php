@@ -15,7 +15,7 @@ class TwilioSmsProvider implements SmsProviderInterface
 
     public function sendVerificationSms(string $phone): ?string
     {
-        $response = $this->twilioClient->sendVerificationCode($phone);
+        $response = $this->twilioClient->sendVerificationCode(phone: $phone);
         $statusCode = $response['statusCode'];
         $apiErrorCode = 400 === $statusCode ? $response['data']['code'] : null;
 
@@ -36,7 +36,7 @@ class TwilioSmsProvider implements SmsProviderInterface
 
     public function verifySms(string $phone, string $code): ?string
     {
-        $response = $this->twilioClient->checkVerificationCode($phone, $code);
+        $response = $this->twilioClient->checkVerificationCode(phone: $phone, code: $code);
         $statusCode = $response['statusCode'];
 
         // see https://www.twilio.com/docs/verify/api/verification-check#check-a-verification

@@ -26,8 +26,8 @@ class ArgumentNormalizer implements NormalizerInterface, SerializerAwareInterfac
 
     public function normalize($object, $format = null, array $context = [])
     {
-        $data = $this->normalizer->normalize($object, $format, $context);
-        $data['votesCount'] = $this->voteSearch->searchArgumentVotes($object, 1)->getTotalCount();
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
+        $data['votesCount'] = $this->voteSearch->searchArgumentVotes(argument: $object, limit: 1)->getTotalCount();
 
         return $data;
     }

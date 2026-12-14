@@ -37,16 +37,16 @@ class ProjectParticipantsTotalCountCacheHandler
 
     public function updateTotalCount(callable $updateCallable, Project $project, ?callable $conditionCallBack = null): int
     {
-        $cacheKey = $this->getCacheKey($project->getId());
+        $cacheKey = $this->getCacheKey(projectId: $project->getId());
 
         /** @var CacheItemInterface $cachedTotalCount */
-        $cachedTotalCount = $this->cache->getItem($cacheKey);
+        $cachedTotalCount = $this->cache->getItem(key: $cacheKey);
 
         $condition = true;
         if (null !== $conditionCallBack) {
             $result = $conditionCallBack($cachedTotalCount);
-            if (!\is_bool($result)) {
-                throw new \InvalidArgumentException('Callback must return a boolean.');
+            if (!\is_bool(value: $result)) {
+                throw new \InvalidArgumentException(message: 'Callback must return a boolean.');
             }
             $condition = $result;
         }
@@ -54,8 +54,8 @@ class ProjectParticipantsTotalCountCacheHandler
         if ($condition) {
             $value = $cachedTotalCount->get();
             $expiresAfter = 'test' === $this->kernel->getEnvironment() ? 0 : RedisCache::FIVE_MINUTES;
-            $cachedTotalCount->set($updateCallable($value))->expiresAfter($expiresAfter);
-            $this->cache->save($cachedTotalCount);
+            $cachedTotalCount->set(value: $updateCallable($value))->expiresAfter(time: $expiresAfter);
+            $this->cache->save(item: $cachedTotalCount);
         }
 
         return $cachedTotalCount->get() ?? 0;

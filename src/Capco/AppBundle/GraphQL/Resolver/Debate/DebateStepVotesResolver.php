@@ -25,10 +25,10 @@ class DebateStepVotesResolver implements QueryInterface
     {
         $debate = $step->getDebate();
 
-        $totalCount = $this->debateVoteRepository->countByDebate($debate, ['isPublished' => true])
-            + $this->debateAnonymousVoteRepository->countByDebate($debate)
-            + $this->debateArgumentVoteRepository->countByDebate($debate)
-            + $this->debateAnonymousArgumentVoteRepository->countByDebate($debate);
+        $totalCount = $this->debateVoteRepository->countByDebate(debate: $debate, filters: ['isPublished' => true])
+            + $this->debateAnonymousVoteRepository->countByDebate(debate: $debate)
+            + $this->debateArgumentVoteRepository->countByDebate(debate: $debate)
+            + $this->debateAnonymousArgumentVoteRepository->countByDebate(debate: $debate);
 
         return [
             'key' => 'votes',

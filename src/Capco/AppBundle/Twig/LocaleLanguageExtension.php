@@ -10,7 +10,7 @@ class LocaleLanguageExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('formatted_locales', [LocaleLanguageRuntime::class, 'getLocaleMap']),
+            new TwigFunction(name: 'formatted_locales', callable: [LocaleLanguageRuntime::class, 'getLocaleMap']),
         ];
     }
 }

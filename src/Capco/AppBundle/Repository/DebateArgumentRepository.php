@@ -35,30 +35,30 @@ class DebateArgumentRepository extends EntityRepository
         array $filters = [],
         ?array $orderBy = null
     ): Paginator {
-        $qb = $this->getByDebateQueryBuilder($debate, $filters)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+        $qb = $this->getByDebateQueryBuilder(debate: $debate, filters: $filters)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
         if ($orderBy) {
-            $qb->orderBy('argument.' . $orderBy['field'], $orderBy['direction']);
+            $qb->orderBy(sort: 'argument.' . $orderBy['field'], order: $orderBy['direction']);
         }
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function getOneByDebateAndUser(Debate $debate, User $user): ?DebateArgument
     {
-        $qb = $this->getByDebateQueryBuilder($debate, [])
+        $qb = $this->getByDebateQueryBuilder(debate: $debate, filters: [])
             ->andWhere('argument.author = :user')
-            ->setParameter('user', $user)
+            ->setParameter(key: 'user', value: $user)
         ;
 
         try {
             return $qb->getQuery()->getOneOrNullResult();
         } catch (NonUniqueResultException) {
             $this->logger->critical(
-                'A user has multiple arguments on a debate. This should not happen.',
-                ['debate' => $debate, 'user' => $user]
+                message: 'A user has multiple arguments on a debate. This should not happen.',
+                context: ['debate' => $debate, 'user' => $user]
             );
 
             return null;
@@ -67,20 +67,20 @@ class DebateArgumentRepository extends EntityRepository
 
     public function getUnpublishedByDebateAndUser(Debate $debate, User $user): ?DebateArgument
     {
-        $qb = $this->getByDebateQueryBuilder($debate, [
+        $qb = $this->getByDebateQueryBuilder(debate: $debate, filters: [
             'isPublished' => false,
             'isTrashed' => false,
         ])
             ->andWhere('argument.author = :user')
-            ->setParameter('user', $user)
+            ->setParameter(key: 'user', value: $user)
         ;
 
         try {
             return $qb->getQuery()->getOneOrNullResult();
         } catch (NonUniqueResultException) {
             $this->logger->critical(
-                'A user has multiple arguments on a debate. This should not happen.',
-                ['debate' => $debate, 'user' => $user]
+                message: 'A user has multiple arguments on a debate. This should not happen.',
+                context: ['debate' => $debate, 'user' => $user]
             );
 
             return null;
@@ -89,8 +89,8 @@ class DebateArgumentRepository extends EntityRepository
 
     public function countByDebate(Debate $debate, array $filters = []): int
     {
-        $query = $this->getByDebateQueryBuilder($debate, $filters)
-            ->select('COUNT(argument)')
+        $query = $this->getByDebateQueryBuilder(debate: $debate, filters: $filters)
+            ->select(select: 'COUNT(argument)')
             ->getQuery()
         ;
 
@@ -99,12 +99,12 @@ class DebateArgumentRepository extends EntityRepository
 
     public function countByDebateAndUser(Debate $debate, User $user): int
     {
-        return (int) $this->createQueryBuilder('a')
-            ->select('COUNT(a)')
+        return (int) $this->createQueryBuilder(alias: 'a')
+            ->select(select: 'COUNT(a)')
             ->andWhere('a.debate = :debate')
             ->andWhere('a.author = :user')
-            ->setParameter('debate', $debate)
-            ->setParameter('user', $user)
+            ->setParameter(key: 'debate', value: $debate)
+            ->setParameter(key: 'user', value: $user)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -112,8 +112,8 @@ class DebateArgumentRepository extends EntityRepository
 
     public function hydrateFromIds(array $ids): array
     {
-        $qb = $this->createQueryBuilder('da');
-        $qb->where('da.id IN (:ids)')->setParameter('ids', $ids);
+        $qb = $this->createQueryBuilder(alias: 'da');
+        $qb->where(predicates: 'da.id IN (:ids)')->setParameter(key: 'ids', value: $ids);
 
         return $qb->getQuery()->getResult();
     }
@@ -123,17 +123,17 @@ class DebateArgumentRepository extends EntityRepository
      */
     public function getTrashedByProject(Project $project)
     {
-        return $this->createQueryBuilder('da')
+        return $this->createQueryBuilder(alias: 'da')
             ->addSelect('debate', 'author', 'media')
-            ->leftJoin('da.author', 'author')
-            ->leftJoin('author.media', 'media')
-            ->leftJoin('da.debate', 'debate')
-            ->leftJoin('debate.step', 'debate_step')
-            ->leftJoin('debate_step.projectAbstractStep', 'debate_step_pas')
+            ->leftJoin(join: 'da.author', alias: 'author')
+            ->leftJoin(join: 'author.media', alias: 'media')
+            ->leftJoin(join: 'da.debate', alias: 'debate')
+            ->leftJoin(join: 'debate.step', alias: 'debate_step')
+            ->leftJoin(join: 'debate_step.projectAbstractStep', alias: 'debate_step_pas')
             ->andWhere('debate_step_pas.project = :project')
             ->andWhere('da.trashedAt IS NOT NULL')
-            ->setParameter('project', $project)
-            ->orderBy('da.trashedAt', 'DESC')
+            ->setParameter(key: 'project', value: $project)
+            ->orderBy(sort: 'da.trashedAt', order: 'DESC')
             ->getQuery()
             ->getResult()
         ;
@@ -145,12 +145,12 @@ class DebateArgumentRepository extends EntityRepository
      */
     public function hasNewArguments(Debate $debate, mixed $oldestUpdateDate): int
     {
-        return $this->createQueryBuilder('argument')
-            ->select('COUNT(argument.id)')
-            ->where('argument.debate = :debate')
+        return $this->createQueryBuilder(alias: 'argument')
+            ->select(select: 'COUNT(argument.id)')
+            ->where(predicates: 'argument.debate = :debate')
             ->andWhere('argument.updatedAt > :oldestUpdateDate')
-            ->setParameter('debate', $debate)
-            ->setParameter('oldestUpdateDate', $oldestUpdateDate)
+            ->setParameter(key: 'debate', value: $debate)
+            ->setParameter(key: 'oldestUpdateDate', value: $oldestUpdateDate)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -158,12 +158,12 @@ class DebateArgumentRepository extends EntityRepository
 
     private function getByDebateQueryBuilder(Debate $debate, array $filters = []): QueryBuilder
     {
-        $qb = $this->createQueryBuilder('argument')
-            ->where('argument.debate = :debate')
-            ->setParameter('debate', $debate)
+        $qb = $this->createQueryBuilder(alias: 'argument')
+            ->where(predicates: 'argument.debate = :debate')
+            ->setParameter(key: 'debate', value: $debate)
         ;
         if (isset($filters['value'])) {
-            $qb->andWhere('argument.type = :value')->setParameter('value', $filters['value']);
+            $qb->andWhere('argument.type = :value')->setParameter(key: 'value', value: $filters['value']);
         }
 
         if (isset($filters['isPublished'])) {

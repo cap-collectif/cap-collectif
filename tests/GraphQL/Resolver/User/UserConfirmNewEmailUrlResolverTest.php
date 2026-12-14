@@ -23,15 +23,15 @@ final class UserConfirmNewEmailUrlResolverTest extends IdentityWebTestCase
         $user = $this->account();
         $id = $user->getId();
         $newEmail = $this->uniqueEmail();
-        $user->setNewEmailToConfirm($newEmail)->setNewEmailConfirmationToken('new-email-token');
+        $user->setNewEmailToConfirm(email: $newEmail)->setNewEmailConfirmationToken(token: 'new-email-token');
         $this->em->flush();
-        $url = self::getContainer()->get(UserConfirmNewEmailUrlResolver::class)($user);
+        $url = self::getContainer()->get(id: UserConfirmNewEmailUrlResolver::class)($user);
         self::assertNotNull($url);
-        $this->browser->request('GET', $url);
+        $this->browser->request(method: 'GET', uri: $url);
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        $persisted = $this->reload($id);
+        $persisted = $this->reload(id: $id);
         self::assertSame($newEmail, $persisted->getEmail());
         self::assertNull($persisted->getNewEmailConfirmationToken());
-        self::assertNull(self::getContainer()->get(UserConfirmNewEmailUrlResolver::class)($persisted));
+        self::assertNull(self::getContainer()->get(id: UserConfirmNewEmailUrlResolver::class)($persisted));
     }
 }

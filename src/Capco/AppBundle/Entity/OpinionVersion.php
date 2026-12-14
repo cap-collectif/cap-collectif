@@ -312,7 +312,7 @@ class OpinionVersion implements EntityInterface, OpinionContributionInterface, H
      */
     public function canDisplay($user = null): bool
     {
-        return ($this->isPublished() && $this->getParent()->canDisplay($user))
+        return ($this->isPublished() && $this->getParent()->canDisplay(user: $user))
             || $this->getAuthor() === $user;
     }
 
@@ -320,15 +320,15 @@ class OpinionVersion implements EntityInterface, OpinionContributionInterface, H
     {
         return ($this->isPublished()
             && !$this->isTrashed()
-            && $this->getParent()->canContribute($user))
-            || ($this->getParent()->canContribute($user) && $this->getAuthor() === $user);
+            && $this->getParent()->canContribute(user: $user))
+            || ($this->getParent()->canContribute(user: $user) && $this->getAuthor() === $user);
     }
 
     public function canBeDeleted($user = null): bool
     {
         return ($this->isPublished()
             && !$this->isTrashed()
-            && $this->getParent()->canBeDeleted($user))
+            && $this->getParent()->canBeDeleted(viewer: $user))
             || $this->getAuthor() === $user;
     }
 

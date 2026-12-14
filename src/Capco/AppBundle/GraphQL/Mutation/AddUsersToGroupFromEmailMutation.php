@@ -28,19 +28,19 @@ class AddUsersToGroupFromEmailMutation implements MutationInterface
 
     public function __invoke(array $emails, bool $dryRun, string $groupId, User $viewer): array
     {
-        $group = $this->globalIdResolver->resolve($groupId, $viewer);
+        $group = $this->globalIdResolver->resolve(uuidOrGlobalId: $groupId, userOrAnon: $viewer);
         if (!$group instanceof Group) {
             $error = sprintf(
                 '%s addUsersToGroupFromEmail: Cannot find the group "%g"',
                 static::class,
                 $groupId
             );
-            $this->logger->error($error);
+            $this->logger->error(message: $error);
 
-            throw new UserError('Group not found');
+            throw new UserError(message: 'Group not found');
         }
 
-        [$importedUsers, $notFoundEmails, $alreadyImportedUsers] = $this->groupService->addUsersToGroupFromEmail($emails, $group, $dryRun);
+        [$importedUsers, $notFoundEmails, $alreadyImportedUsers] = $this->groupService->addUsersToGroupFromEmail(emails: $emails, group: $group, dryRun: $dryRun);
 
         $this->em->flush();
 

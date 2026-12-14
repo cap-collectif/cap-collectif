@@ -105,7 +105,7 @@ class Category implements EntityInterface, \Stringable
     public function setName(string $name): self
     {
         $this->name = $name;
-        $this->setSlug($name);
+        $this->setSlug(slug: $name);
 
         return $this;
     }
@@ -129,7 +129,7 @@ class Category implements EntityInterface, \Stringable
 
     public function setSlug(string $slug): self
     {
-        $this->slug = Slugify::create()->slugify($slug);
+        $this->slug = Slugify::create()->slugify(string: $slug);
 
         return $this;
     }
@@ -156,8 +156,8 @@ class Category implements EntityInterface, \Stringable
      */
     public function prePersist(): void
     {
-        $this->setCreatedAt(new \DateTime());
-        $this->setUpdatedAt(new \DateTime());
+        $this->setCreatedAt(createdAt: new \DateTime());
+        $this->setUpdatedAt(updatedAt: new \DateTime());
     }
 
     /**
@@ -165,7 +165,7 @@ class Category implements EntityInterface, \Stringable
      */
     public function preUpdate(): void
     {
-        $this->setUpdatedAt(new \DateTime());
+        $this->setUpdatedAt(updatedAt: new \DateTime());
     }
 
     public function setCreatedAt(\DateTime $createdAt): self
@@ -209,11 +209,11 @@ class Category implements EntityInterface, \Stringable
         $this->children[] = $child;
 
         if ($this->getContext()) {
-            $child->setContext($this->getContext());
+            $child->setContext(context: $this->getContext());
         }
 
         if (!$nested) {
-            $child->setParent($this, true);
+            $child->setParent(parent: $this, nested: true);
         }
 
         return $this;
@@ -248,7 +248,7 @@ class Category implements EntityInterface, \Stringable
         $this->children = new ArrayCollection();
 
         foreach ($children as $category) {
-            $this->addChild($category);
+            $this->addChild(child: $category);
         }
 
         return $this;
@@ -256,7 +256,7 @@ class Category implements EntityInterface, \Stringable
 
     public function hasChildren(): bool
     {
-        return \count($this->children) > 0;
+        return \count(value: $this->children) > 0;
     }
 
     public function setParent(?self $parent = null, $nested = false): self
@@ -264,7 +264,7 @@ class Category implements EntityInterface, \Stringable
         $this->parent = $parent;
 
         if (!$nested && $parent) {
-            $parent->addChild($this, true);
+            $parent->addChild(child: $this, nested: true);
         }
 
         return $this;

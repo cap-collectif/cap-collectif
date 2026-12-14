@@ -28,7 +28,7 @@ class CollectParticipantExporter extends ParticipantExporter
     ) {
         $this->serializer = $this->initializeSerializer();
 
-        parent::__construct($entityManager, $this->serializer, $fileSystem);
+        parent::__construct(entityManager: $entityManager, serializer: $this->serializer, fileSystem: $fileSystem);
     }
 
     /**
@@ -36,13 +36,13 @@ class CollectParticipantExporter extends ParticipantExporter
      */
     public function exportCollectParticipants(CollectStep $collectStep, array $participants, ?string $delimiter, bool $withHeaders, bool $append, OutputInterface $output): void
     {
-        $this->setDelimiter($delimiter);
+        $this->setDelimiter(delimiter: $delimiter);
 
-        $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->participantsFilePathResolver->getSimplifiedExportPath($collectStep);
-        $paths[ExportVariantsEnum::FULL->value] = $this->participantsFilePathResolver->getFullExportPath($collectStep);
+        $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->participantsFilePathResolver->getSimplifiedExportPath(step: $collectStep);
+        $paths[ExportVariantsEnum::FULL->value] = $this->participantsFilePathResolver->getFullExportPath(step: $collectStep);
 
-        $this->setStep($collectStep);
-        $this->exportParticipants($participants, $paths, $withHeaders, $append);
+        $this->setStep(step: $collectStep);
+        $this->exportParticipants(participants: $participants, paths: $paths, withHeaders: $withHeaders, append: $append);
     }
 
     /**
@@ -58,10 +58,10 @@ class CollectParticipantExporter extends ParticipantExporter
             BaseNormalizer::IS_EXPORT_NORMALIZER => true,
         ];
 
-        $isFullExport = ExportVariantsEnum::isFull($variant);
+        $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
 
         if (!$isFullExport) {
-            $data = array_filter($data, function (Participant|User $participant) {
+            $data = array_filter(array: $data, callback: function (Participant|User $participant) {
                 foreach ($participant->getVotes() as $vote) {
                     $step = $vote->getStep();
 
@@ -73,11 +73,11 @@ class CollectParticipantExporter extends ParticipantExporter
                 }
 
                 return $participant->getProposals()->exists(
-                    fn ($key, Proposal $proposal) => $this->shouldExportProposalInSimplifiedVariant($proposal)
+                    p: fn ($key, Proposal $proposal) => $this->shouldExportProposalInSimplifiedVariant(proposal: $proposal)
                 );
             });
 
-            $data = array_values($data);
+            $data = array_values(array: $data);
 
             if (!$data) {
                 return;
@@ -89,17 +89,17 @@ class CollectParticipantExporter extends ParticipantExporter
         }
 
         $content = $this->serializer->serialize(
-            $data,
-            CsvEncoder::FORMAT,
-            $context
+            data: $data,
+            format: CsvEncoder::FORMAT,
+            context: $context
         );
 
         if ($withHeader && !$append) {
-            $this->fileSystem->dumpFile($path, $content);
+            $this->fileSystem->dumpFile(filename: $path, content: $content);
 
-            $this->style->writeln("\n<info>Exported the CSV files : {$path}</info>");
+            $this->style->writeln(messages: "\n<info>Exported the CSV files : {$path}</info>");
         } else {
-            $this->fileSystem->appendToFile($path, $content);
+            $this->fileSystem->appendToFile(filename: $path, content: $content);
         }
 
         unset($content);
@@ -108,8 +108,8 @@ class CollectParticipantExporter extends ParticipantExporter
     private function initializeSerializer(): Serializer
     {
         return new Serializer(
-            [$this->participantNormalizer],
-            [new CsvEncoder()]
+            normalizers: [$this->participantNormalizer],
+            encoders: [new CsvEncoder()]
         );
     }
 

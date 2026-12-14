@@ -24,25 +24,25 @@ final class UserHasReplyResolverTest extends IdentityWebTestCase
     public function testTheEmailLookupFindsOnlyRepliesInTheRequestedQuestionnaire(string $replyLocation, bool $exists, bool $expected, string $viewer): void
     {
         $user = $this->account();
-        $questionnaire = $this->em->getRepository(Questionnaire::class)->findOneBy([]);
+        $questionnaire = $this->em->getRepository(Questionnaire::class)->findOneBy(criteria: []);
         self::assertNotNull($questionnaire);
         if ('none' !== $replyLocation) {
-            $replyQuestionnaire = 'requested' === $replyLocation ? $questionnaire : (new Questionnaire())->setTitle('Unrelated questionnaire');
+            $replyQuestionnaire = 'requested' === $replyLocation ? $questionnaire : (new Questionnaire())->setTitle(title: 'Unrelated questionnaire');
             $this->em->persist($replyQuestionnaire);
-            $reply = (new Reply())->setAuthor($user)->setQuestionnaire($replyQuestionnaire)->setDraft(false);
+            $reply = (new Reply())->setAuthor(author: $user)->setQuestionnaire(questionnaire: $replyQuestionnaire)->setDraft(draft: false);
             $this->em->persist($reply);
             $this->em->flush();
         }
         if ('admin' === $viewer) {
-            $admin = $this->account()->addRole('ROLE_ADMIN');
+            $admin = $this->account()->addRole(role: 'ROLE_ADMIN');
             $this->em->flush();
-            $this->login($admin->getEmail());
+            $this->login(email: $admin->getEmail());
         } elseif ('author' === $viewer) {
-            $this->login($user->getEmail());
+            $this->login(email: $user->getEmail());
         } elseif ('other' === $viewer) {
-            $this->login($this->account()->getEmail());
+            $this->login(email: $this->account()->getEmail());
         }
-        $result = $this->graphql('query($id: ID!, $login: String!) { node(id: $id) { ... on Questionnaire { userHasReply(login: $login) } } }', ['id' => GlobalId::toGlobalId('Questionnaire', $questionnaire->getId()), 'login' => $exists ? $user->getEmail() : $this->uniqueEmail()]);
+        $result = $this->graphql(query: 'query($id: ID!, $login: String!) { node(id: $id) { ... on Questionnaire { userHasReply(login: $login) } } }', variables: ['id' => GlobalId::toGlobalId(type: 'Questionnaire', id: $questionnaire->getId()), 'login' => $exists ? $user->getEmail() : $this->uniqueEmail()]);
         self::assertSame($expected, $result['node']['userHasReply']);
     }
 

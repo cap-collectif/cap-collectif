@@ -24,48 +24,48 @@ class AnalysisNotifier extends BaseNotifier
         LocaleResolver $localeResolver,
         private readonly TranslatorInterface $translator
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function onAssignation(User $analyst, array $proposals, string $roleKey): void
     {
-        $this->addUrlToProposals($proposals);
+        $this->addUrlToProposals(proposals: $proposals);
 
         $this->mailer->createAndSendMessage(
-            \count($proposals) > 1 ? AssignationMultiMessage::class : AssignationMessage::class,
-            $proposals,
-            [
+            type: \count(value: $proposals) > 1 ? AssignationMultiMessage::class : AssignationMessage::class,
+            element: $proposals,
+            params: [
                 'baseUrl' => $this->getBaseUrl(),
                 'projectName' => $proposals[0]->getProject()->getTitle(),
-                'evaluationsUrl' => $this->getEvaluationsUrl($proposals[0]),
-                'role' => $this->translator->trans($roleKey, [], 'CapcoAppBundle'),
+                'evaluationsUrl' => $this->getEvaluationsUrl(proposal: $proposals[0]),
+                'role' => $this->translator->trans(id: $roleKey, parameters: [], domain: 'CapcoAppBundle'),
             ],
-            $analyst
+            recipient: $analyst
         );
     }
 
     public function onRevoke(User $analyst, array $proposals): void
     {
         $this->mailer->createAndSendMessage(
-            \count($proposals) > 1 ? UnassignationMultiMessage::class : UnassignationMessage::class,
-            $proposals,
-            [
+            type: \count(value: $proposals) > 1 ? UnassignationMultiMessage::class : UnassignationMessage::class,
+            element: $proposals,
+            params: [
                 'baseUrl' => $this->getBaseUrl(),
                 'projectName' => $proposals[0]->getProject()->getTitle(),
             ],
-            $analyst
+            recipient: $analyst
         );
     }
 
     protected function getBaseUrl(): string
     {
-        return $this->router->generate('app_homepage', [], UrlGeneratorInterface::ABSOLUTE_URL);
+        return $this->router->generate(name: 'app_homepage', parameters: [], referenceType: UrlGeneratorInterface::ABSOLUTE_URL);
     }
 
     private function addUrlToProposals(array &$proposals): void
     {
         foreach ($proposals as $proposal) {
-            $proposal->url = $this->getProposalUrl($proposal);
+            $proposal->url = $this->getProposalUrl(proposal: $proposal);
         }
     }
 
@@ -73,8 +73,8 @@ class AnalysisNotifier extends BaseNotifier
     {
         if ($proposal->getStep() && $proposal->getProject()) {
             return $this->router->generate(
-                'app_project_show_proposal',
-                [
+                name: 'app_project_show_proposal',
+                parameters: [
                     'proposalSlug' => $proposal->getSlug(),
                     'stepSlug' => $proposal->getStep()->getSlug(),
                     'projectSlug' => $proposal
@@ -82,7 +82,7 @@ class AnalysisNotifier extends BaseNotifier
                         ->getProject()
                         ->getSlug(),
                 ],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             );
         }
 
@@ -93,20 +93,20 @@ class AnalysisNotifier extends BaseNotifier
     {
         if ($proposal->getStep() && $proposal->getProject()) {
             $url = $this->router->generate(
-                'user_analysis_project',
-                [
+                name: 'user_analysis_project',
+                parameters: [
                     'projectSlug' => $proposal
                         ->getStep()
                         ->getProject()
                         ->getSlug(),
                 ],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             );
         } else {
             $url = $this->router->generate(
-                'user_evaluations',
-                [],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                name: 'user_evaluations',
+                parameters: [],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             );
         }
 

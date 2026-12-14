@@ -17,7 +17,7 @@ class PurifiedTextType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         if (true === $options['strip_tags']) {
-            $builder->addViewTransformer($this->stripTagsTransformer);
+            $builder->addViewTransformer(viewTransformer: $this->stripTagsTransformer);
         }
     }
 
@@ -28,7 +28,7 @@ class PurifiedTextType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'compound' => false,
             'strip_tags' => false,
         ]);

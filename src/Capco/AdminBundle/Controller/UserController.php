@@ -39,7 +39,7 @@ class UserController extends CRUDController
         private readonly KernelInterface $kernel,
         private readonly UserRepository $userRepository
     ) {
-        parent::__construct($breadcrumbsBuilder, $pool);
+        parent::__construct(breadcrumbsBuilder: $breadcrumbsBuilder, pool: $pool);
     }
 
     public function listAction(Request $request): Response
@@ -50,103 +50,103 @@ class UserController extends CRUDController
             description: sprintf('la page %s', LogActionDescription::USERS_LIST)
         );
 
-        return parent::listAction($request);
+        return parent::listAction(request: $request);
     }
 
     public function editAction($id = null): Response
     {
-        $object = $this->get(UserRepository::class)->find($id);
+        $object = $this->get(id: UserRepository::class)->find($id);
 
         if (!$object) {
-            throw $this->createNotFoundException('The user corresponding to this id doesn\'t exist.');
+            throw $this->createNotFoundException(message: 'The user corresponding to this id doesn\'t exist.');
         }
 
         // Every edit link (Sonata list, `adminUrl`...) leads to the Admin Next page when the migration feature flag is enabled.
         // Remove this action, with its template, when the page leaves the rollout.
-        if ($this->get(Manager::class)->isActive(Manager::unstable__sonata_migration_to_admin_next)) {
-            return $this->redirect('/admin-next/user?id=' . GlobalId::toGlobalId('User', $object->getId()));
+        if ($this->get(id: Manager::class)->isActive(Manager::unstable__sonata_migration_to_admin_next)) {
+            return $this->redirect(url: '/admin-next/user?id=' . GlobalId::toGlobalId(type: 'User', id: $object->getId()));
         }
 
         return $this->renderWithExtraParams(
-            '@CapcoAdmin/User/edit.html.twig',
-            [
+            view: '@CapcoAdmin/User/edit.html.twig',
+            parameters: [
                 'action' => 'edit',
                 'form' => null,
                 'object' => $object,
                 'objectId' => $object->getId(),
             ],
-            null
+            response: null
         );
     }
 
     public function exportAction(Request $request): Response
     {
-        $this->actionLogger->logExport($this->getUser(), 'des utilisateurs');
+        $this->actionLogger->logExport(user: $this->getUser(), description: 'des utilisateurs');
 
-        $this->admin->checkAccess('export');
+        $this->admin->checkAccess(action: 'export');
 
         $path = $this->container->getParameter('kernel.project_dir') . '/public/export/users/';
         $filename = 'users.csv';
         $absolutePath = $path . $filename;
 
-        $usersCount = $this->userRepository->count([]);
+        $usersCount = $this->userRepository->count(criteria: []);
 
-        if (($usersCount > self::USER_THRESHOLD) && !file_exists($absolutePath)) {
-            $cronExecutionTime = ((int) (new \DateTime())->format('i') > self::CRON_TRIGGER_MINUTE_EARLY)
+        if (($usersCount > self::USER_THRESHOLD) && !file_exists(filename: $absolutePath)) {
+            $cronExecutionTime = ((int) (new \DateTime())->format(format: 'i') > self::CRON_TRIGGER_MINUTE_EARLY)
                 ? self::CRON_TRIGGER_MINUTE_LATE
                 : self::CRON_TRIGGER_MINUTE_EARLY;
 
             $this->session
                 ->getFlashBag()
-                ->add('danger', $this->cronTimeInterval->getRemainingCronExecutionTime($cronExecutionTime))
+                ->add('danger', $this->cronTimeInterval->getRemainingCronExecutionTime(cronTriggerMinute: $cronExecutionTime))
             ;
 
-            return $this->redirect($request->headers->get('referer'));
+            return $this->redirect(url: $request->headers->get(key: 'referer'));
         }
 
         if ($usersCount < self::USER_THRESHOLD) {
-            $application = new Application($this->kernel);
-            $application->setAutoExit(false);
+            $application = new Application(kernel: $this->kernel);
+            $application->setAutoExit(boolean: false);
 
-            $input = new ArrayInput(['command' => 'capco:export:users']);
-            $application->run($input);
+            $input = new ArrayInput(parameters: ['command' => 'capco:export:users']);
+            $application->run(input: $input);
         }
 
         $contentType = 'text/csv';
-        $date = date('Y-m-d');
+        $date = date(format: 'Y-m-d');
 
-        $response = $this->file($absolutePath, $date . '_' . $filename);
-        $response->headers->set('Content-Type', $contentType . '; charset=utf-8');
+        $response = $this->file(file: $absolutePath, fileName: $date . '_' . $filename);
+        $response->headers->set(key: 'Content-Type', values: $contentType . '; charset=utf-8');
 
         return $response;
     }
 
     public function exportLegacyUsersAction(Request $request): Response
     {
-        if (!$this->get(Manager::class)->isActive(Manager::export_legacy_users)) {
+        if (!$this->get(id: Manager::class)->isActive(Manager::export_legacy_users)) {
             throw new AccessDeniedException();
         }
-        $this->admin->checkAccess('export');
-        $trans = $this->get('translator');
+        $this->admin->checkAccess(action: 'export');
+        $trans = $this->get(id: 'translator');
         $path = $this->container->getParameter('kernel.project_dir') . '/public/export/';
         $filename = CreateCsvFromLegacyUsersCommand::FILENAME;
 
-        if (!file_exists($path . $filename)) {
+        if (!file_exists(filename: $path . $filename)) {
             // We create a session for flashBag
-            $flashBag = $this->get('session')->getFlashBag();
+            $flashBag = $this->get(id: 'session')->getFlashBag();
             $flashBag->add(
                 'danger',
                 $trans->trans('project.download.not_yet_generated', [], 'CapcoAppBundle')
             );
 
-            return $this->redirect($request->headers->get('referer'));
+            return $this->redirect(url: $request->headers->get(key: 'referer'));
         }
         $absolutePath = $path . $filename;
         $contentType = 'text/csv';
-        $date = date('Y-m-d');
+        $date = date(format: 'Y-m-d');
 
-        $response = $this->file($absolutePath, $date . '_' . $filename);
-        $response->headers->set('Content-Type', $contentType . '; charset=utf-8');
+        $response = $this->file(file: $absolutePath, fileName: $date . '_' . $filename);
+        $response->headers->set(key: 'Content-Type', values: $contentType . '; charset=utf-8');
 
         return $response;
     }

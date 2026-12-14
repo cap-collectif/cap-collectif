@@ -61,7 +61,7 @@ class OpinionController extends Controller
         ConsultationStep $step,
         ?Consultation $consultation = null
     ) {
-        if (!$step->canDisplay($this->getUser())) {
+        if (!$step->canDisplay(user: $this->getUser())) {
             throw new ProjectAccessDeniedException();
         }
 
@@ -71,12 +71,12 @@ class OpinionController extends Controller
                 // consultation we are, so we redirect in the first consultation but we log because it should normally
                 // not happen
                 $this->logger->warning(
-                    'Trying to access a legacy url for showing an OpinionType in the multi consultation step.',
-                    ['step' => $step->getTitle(), 'url' => $request->getUri()]
+                    message: 'Trying to access a legacy url for showing an OpinionType in the multi consultation step.',
+                    context: ['step' => $step->getTitle(), 'url' => $request->getUri()]
                 );
             }
 
-            return $this->redirectToRoute('app_project_show_opinions', [
+            return $this->redirectToRoute(route: 'app_project_show_opinions', parameters: [
                 'opinionTypeSlug' => $opinionTypeSlug,
                 'stepSlug' => $step->getSlug(),
                 'projectSlug' => $project->getSlug(),
@@ -85,12 +85,12 @@ class OpinionController extends Controller
         }
 
         $opinionType = $this->repository->findOneByConsultationAndStepAndSlug(
-            $consultation,
-            $step,
-            $opinionTypeSlug
+            consultation: $consultation,
+            step: $step,
+            slug: $opinionTypeSlug
         );
         if (null === $opinionType) {
-            return $this->redirectToRoute('app_project_show', [
+            return $this->redirectToRoute(route: 'app_project_show', parameters: [
                 'projectSlug' => $project->getSlug(),
                 'stepSlug' => $step->getSlug(),
             ]);
@@ -99,7 +99,7 @@ class OpinionController extends Controller
         return [
             'project' => $project,
             'navigationStepProps' => [
-                'id' => GlobalId::toGlobalId('ConsultationStep', $step->getId()),
+                'id' => GlobalId::toGlobalId(type: 'ConsultationStep', id: $step->getId()),
                 'consultationSlug' => $consultation->getSlug(),
             ],
             'opinionType' => $opinionType,
@@ -146,11 +146,11 @@ class OpinionController extends Controller
         Opinion $opinion,
         OpinionVersion $version
     ) {
-        if (!$version->canDisplay($this->getUser())) {
+        if (!$version->canDisplay(user: $this->getUser())) {
             throw new ProjectAccessDeniedException();
         }
 
-        $cstepGlobalId = GlobalId::toGlobalId('ConsultationStep', $step->getId());
+        $cstepGlobalId = GlobalId::toGlobalId(type: 'ConsultationStep', id: $step->getId());
 
         return [
             'version' => $version,
@@ -191,14 +191,14 @@ class OpinionController extends Controller
         string $opinionTypeSlug,
         Opinion $opinion
     ) {
-        if (!$opinion->canDisplay($this->getUser())) {
+        if (!$opinion->canDisplay(user: $this->getUser())) {
             throw new ProjectAccessDeniedException();
         }
 
         return [
             'currentStep' => $step,
             'navigationStepProps' => [
-                'id' => GlobalId::toGlobalId('ConsultationStep', $step->getId()),
+                'id' => GlobalId::toGlobalId(type: 'ConsultationStep', id: $step->getId()),
                 'consultationSlug' => $opinion->getConsultation()->getSlug(),
             ],
             'project' => $project,

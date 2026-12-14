@@ -33,25 +33,25 @@ class CreateQuestionnaireMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer, bool $toLogUserAction = true): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $questionnaire = new Questionnaire();
-        $questionnaire->setCreator($viewer);
+        $questionnaire->setCreator(creator: $viewer);
         $questionnaire->setOwner(
-            $this->settableOwnerResolver->__invoke($input->offsetGet('owner'), $viewer)
+            owner: $this->settableOwnerResolver->__invoke(ownerId: $input->offsetGet(offset: 'owner'), viewer: $viewer)
         );
-        $questionnaire->setDescriptionUsingJoditWysiwyg(true);
+        $questionnaire->setDescriptionUsingJoditWysiwyg(descriptionUsingJoditWysiwyg: true);
 
-        $form = $this->formFactory->create(QuestionnaireCreateType::class, $questionnaire);
+        $form = $this->formFactory->create(type: QuestionnaireCreateType::class, data: $questionnaire);
 
         $data = $input->getArrayCopy();
         if (isset($data['owner'])) {
             unset($data['owner']);
         }
-        $form->submit($data, false);
+        $form->submit(submittedData: $data, clearMissing: false);
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . (string) $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->persist($questionnaire);
@@ -61,11 +61,11 @@ class CreateQuestionnaireMutation implements MutationInterface
 
         if ($toLogUserAction) {
             $this->actionLogger->logGraphQLMutation(
-                $viewer,
-                LogActionType::CREATE,
-                sprintf('le formulaire de questionnaire %s%s', $questionnaire->getTitle(), null === $projectTitle ? '' : sprintf(' du projet %s', $projectTitle)),
-                Questionnaire::class,
-                $questionnaire->getId()
+                user: $viewer,
+                actionType: LogActionType::CREATE,
+                description: sprintf('le formulaire de questionnaire %s%s', $questionnaire->getTitle(), null === $projectTitle ? '' : sprintf(' du projet %s', $projectTitle)),
+                entityType: Questionnaire::class,
+                entityId: $questionnaire->getId()
             );
         }
 

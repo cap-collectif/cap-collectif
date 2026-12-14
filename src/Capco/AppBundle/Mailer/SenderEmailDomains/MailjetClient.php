@@ -33,10 +33,10 @@ class MailjetClient
 
     public function getSenderEmailDomains(): array
     {
-        $data = json_decode($this->get('dns')->getBody())->Data;
+        $data = json_decode(json: $this->get(endPoint: 'dns')->getBody())->Data;
         $senderEmailDomains = [];
         foreach ($data as $datum) {
-            $senderEmailDomain = self::senderEmailDomainFromData($datum);
+            $senderEmailDomain = self::senderEmailDomainFromData(data: $datum);
             $senderEmailDomains[$senderEmailDomain->getValue()] = $senderEmailDomain;
         }
 
@@ -45,27 +45,27 @@ class MailjetClient
 
     public function createSenderDomain(SenderEmailDomain $domain): SenderEmailDomain
     {
-        $mailjetDomain = $this->getSenderEmailDomain($domain->getValue());
+        $mailjetDomain = $this->getSenderEmailDomain(domain: $domain->getValue());
 
         // if domain already exists on mailjet
         if ($mailjetDomain) {
-            $domain->setSpfValidation($mailjetDomain->getSpfValidation());
-            $domain->setDkimValidation($mailjetDomain->getDkimValidation());
-            $domain->setTxtKey($mailjetDomain->getTxtKey());
-            $domain->setTxtValue($mailjetDomain->getTxtValue());
+            $domain->setSpfValidation(spfValidation: $mailjetDomain->getSpfValidation());
+            $domain->setDkimValidation(dkimValidation: $mailjetDomain->getDkimValidation());
+            $domain->setTxtKey(txtKey: $mailjetDomain->getTxtKey());
+            $domain->setTxtValue(txtValue: $mailjetDomain->getTxtValue());
             $domain->setTxtValidation(
-                self::isTxtValid(
-                    $mailjetDomain->getValue(),
-                    $mailjetDomain->getTxtKey(),
-                    $mailjetDomain->getTxtValue()
+                txtValidation: self::isTxtValid(
+                    domain: $mailjetDomain->getValue(),
+                    key: $mailjetDomain->getTxtKey(),
+                    value: $mailjetDomain->getTxtValue()
                 )
             );
 
             return $domain;
         }
 
-        $this->post('sender', [
-            'Email' => self::getEmailRegexFromDomain($domain->getValue()),
+        $this->post(endPoint: 'sender', data: [
+            'Email' => self::getEmailRegexFromDomain(domain: $domain->getValue()),
         ]);
 
         return $domain;
@@ -75,7 +75,7 @@ class MailjetClient
     {
         try {
             return self::senderEmailDomainFromData(
-                json_decode($this->get("dns/{$domain}")->getBody())->Data[0]
+                data: json_decode(json: $this->get(endPoint: "dns/{$domain}")->getBody())->Data[0]
             );
         } catch (\Exception $exception) {
             if (404 === $exception->getCode()) {
@@ -88,7 +88,7 @@ class MailjetClient
 
     public function get(string $endPoint): ResponseInterface
     {
-        return $this->client->get(self::BASE_URL . $endPoint, [
+        return $this->client->get(uri: self::BASE_URL . $endPoint, options: [
             'auth' => $this->getAuth(),
             'headers' => [
                 'content-type' => 'application/json',
@@ -98,29 +98,29 @@ class MailjetClient
 
     public function post(string $endPoint, array $data = []): ResponseInterface
     {
-        return $this->client->post(self::BASE_URL . $endPoint, [
+        return $this->client->post(uri: self::BASE_URL . $endPoint, options: [
             'auth' => $this->getAuth(),
             'headers' => [
                 'content-type' => 'application/json',
             ],
-            'body' => json_encode($data),
+            'body' => json_encode(value: $data),
         ]);
     }
 
     public static function senderEmailDomainFromData(object $data): SenderEmailDomain
     {
         return (new SenderEmailDomain())
-            ->setValue($data->Domain)
-            ->setService(ExternalServiceConfiguration::MAILER_MAILJET)
-            ->setSpfValidation('OK' === $data->SPFStatus)
-            ->setDkimValidation('OK' === $data->DKIMStatus)
-            ->setTxtKey($data->OwnerShipTokenRecordName)
-            ->setTxtValue($data->OwnerShipToken)
+            ->setValue(value: $data->Domain)
+            ->setService(service: ExternalServiceConfiguration::MAILER_MAILJET)
+            ->setSpfValidation(spfValidation: 'OK' === $data->SPFStatus)
+            ->setDkimValidation(dkimValidation: 'OK' === $data->DKIMStatus)
+            ->setTxtKey(txtKey: $data->OwnerShipTokenRecordName)
+            ->setTxtValue(txtValue: $data->OwnerShipToken)
             ->setTxtValidation(
-                self::isTxtValid(
-                    $data->Domain,
-                    $data->OwnerShipTokenRecordName,
-                    $data->OwnerShipToken
+                txtValidation: self::isTxtValid(
+                    domain: $data->Domain,
+                    key: $data->OwnerShipTokenRecordName,
+                    value: $data->OwnerShipToken
                 )
             )
         ;
@@ -133,10 +133,10 @@ class MailjetClient
 
     private static function isTxtValid(string $domain, string $key, string $value): bool
     {
-        $process = new Process(['dig', '-t', 'txt', $key, '+short']);
+        $process = new Process(command: ['dig', '-t', 'txt', $key, '+short']);
         $process->run();
 
-        return $process->isSuccessful() && str_contains($process->getOutput(), $value);
+        return $process->isSuccessful() && str_contains(haystack: $process->getOutput(), needle: $value);
     }
 
     private static function getEmailRegexFromDomain(string $domain): string

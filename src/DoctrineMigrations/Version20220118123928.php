@@ -21,13 +21,13 @@ final class Version20220118123928 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE debate_opinion ADD body_using_jodit_wysiwyg TINYINT(1) DEFAULT \'0\' NOT NULL'
+            sql: 'ALTER TABLE debate_opinion ADD body_using_jodit_wysiwyg TINYINT(1) DEFAULT \'0\' NOT NULL'
         );
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE debate_opinion DROP body_using_jodit_wysiwyg');
+        $this->addSql(sql: 'ALTER TABLE debate_opinion DROP body_using_jodit_wysiwyg');
     }
 }

@@ -17,17 +17,17 @@ class EmailingCampaignProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $data = json_decode((string) $message->getBody());
+        $data = json_decode(json: (string) $message->getBody());
 
-        $campaign = $this->getCampaign($data);
+        $campaign = $this->getCampaign(data: $data);
 
-        $this->sender->send($campaign);
+        $this->sender->send(emailingCampaign: $campaign);
 
         return true;
     }
 
     public function getCampaign(\stdClass $data): EmailingCampaign
     {
-        return $this->repository->find($data->emailingCampaignId);
+        return $this->repository->find(id: $data->emailingCampaignId);
     }
 }

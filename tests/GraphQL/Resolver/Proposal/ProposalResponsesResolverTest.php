@@ -30,25 +30,25 @@ final class ProposalResponsesResolverTest extends ResponseVisibilityWebTestCase
     public function testPrivateAndHiddenResponsesRespectTheViewer(string $kind, array $expected): void
     {
         $author = $this->account();
-        $contribution = $this->contribution('Proposal', $author);
+        $contribution = $this->contribution(type: 'Proposal', author: $author);
         self::assertInstanceOf(Proposal::class, $contribution);
         if ('author' === $kind) {
-            $this->login($author->getEmail());
+            $this->login(email: $author->getEmail());
         } elseif ('admin' === $kind) {
-            $admin = $this->account()->addRole('ROLE_ADMIN');
+            $admin = $this->account()->addRole(role: 'ROLE_ADMIN');
             $this->em->flush();
-            $this->login($admin->getEmail());
+            $this->login(email: $admin->getEmail());
         } elseif ('analyst' === $kind) {
             $analyst = $this->account();
-            $assignment = new ProposalAnalyst($contribution, $analyst);
-            $contribution->addProposalAnalyst($assignment);
+            $assignment = new ProposalAnalyst(proposal: $contribution, analyst: $analyst);
+            $contribution->addProposalAnalyst(proposalAnalyst: $assignment);
             $this->em->persist($assignment);
             $this->em->flush();
-            $this->login($analyst->getEmail());
+            $this->login(email: $analyst->getEmail());
         } elseif ('other' === $kind) {
-            $this->login($this->account()->getEmail());
+            $this->login(email: $this->account()->getEmail());
         }
-        $this->assertVisibleResponses('Proposal', $contribution->getId(), $expected);
+        $this->assertVisibleResponses(type: 'Proposal', id: $contribution->getId(), expected: $expected);
     }
 
     /** @return iterable<string, array{string, list<string>}> */
@@ -72,30 +72,30 @@ final class ProposalResponsesResolverTest extends ResponseVisibilityWebTestCase
      */
     public function testParticipantCookieExposesOnlyItsAuthorsPrivateResponses(string $kind, array $expected): void
     {
-        $proposal = $this->contribution('Proposal', $this->account());
-        $author = (new Participant())->setToken('participant-' . bin2hex(random_bytes(8)));
-        $other = (new Participant())->setToken('participant-' . bin2hex(random_bytes(8)));
-        $proposal->setAuthor(null)->setParticipant($author);
+        $proposal = $this->contribution(type: 'Proposal', author: $this->account());
+        $author = (new Participant())->setToken(token: 'participant-' . bin2hex(string: random_bytes(length: 8)));
+        $other = (new Participant())->setToken(token: 'participant-' . bin2hex(string: random_bytes(length: 8)));
+        $proposal->setAuthor(author: null)->setParticipant(participant: $author);
         $this->em->persist($author);
         $this->em->persist($other);
         $this->em->flush();
         if ('missing' !== $kind) {
             $token = 'author' === $kind ? $author->getToken() : ('other' === $kind ? $other->getToken() : 'invalid');
-            $this->browser->getCookieJar()->set(new Cookie('CapcoParticipant', $token));
+            $this->browser->getCookieJar()->set(cookie: new Cookie(name: 'CapcoParticipant', value: $token));
         }
         if ('invalid' === $kind) {
-            $this->browser->jsonRequest('POST', '/graphql/internal', [
+            $this->browser->jsonRequest(method: 'POST', uri: '/graphql/internal', parameters: [
                 'query' => 'query($id: ID!) { node(id: $id) { ... on Proposal { responses { ... on ValueResponse { value } } } } }',
-                'variables' => ['id' => GlobalId::toGlobalId('Proposal', $proposal->getId())],
+                'variables' => ['id' => GlobalId::toGlobalId(type: 'Proposal', id: $proposal->getId())],
             ]);
-            self::assertResponseStatusCodeSame(401);
-            $body = json_decode((string) $this->browser->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+            self::assertResponseStatusCodeSame(expectedCode: 401);
+            $body = json_decode(json: (string) $this->browser->getResponse()->getContent(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
             self::assertSame('INVALID_PARTICIPANT_COOKIE', $body['errors'][0]['extensions']['code']);
             self::assertArrayNotHasKey('data', $body);
 
             return;
         }
-        $this->assertVisibleResponses('Proposal', $proposal->getId(), $expected);
+        $this->assertVisibleResponses(type: 'Proposal', id: $proposal->getId(), expected: $expected);
     }
 
     /** @return iterable<string, array{string, list<string>}> */

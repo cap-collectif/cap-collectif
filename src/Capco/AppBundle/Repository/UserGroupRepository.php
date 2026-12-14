@@ -10,10 +10,10 @@ class UserGroupRepository extends EntityRepository
 {
     public function countAllByUser(User $user): int
     {
-        $qb = $this->createQueryBuilder('ug');
-        $qb->select('count(DISTINCT ug)')
+        $qb = $this->createQueryBuilder(alias: 'ug');
+        $qb->select(select: 'count(DISTINCT ug)')
             ->andWhere('ug.user = :user')
-            ->setParameter('user', $user)
+            ->setParameter(key: 'user', value: $user)
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -24,12 +24,12 @@ class UserGroupRepository extends EntityRepository
      */
     public function findAllUserGroupsPaginated(int $offset = 0, int $limit = 100): array
     {
-        $qb = $this->createQueryBuilder('ug')
-            ->leftJoin('ug.group', 'g')
-            ->leftJoin('ug.user', 'u')
-            ->groupBy('g.id')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+        $qb = $this->createQueryBuilder(alias: 'ug')
+            ->leftJoin(join: 'ug.group', alias: 'g')
+            ->leftJoin(join: 'ug.user', alias: 'u')
+            ->groupBy(groupBy: 'g.id')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         return $qb->getQuery()->getResult();
@@ -42,10 +42,10 @@ class UserGroupRepository extends EntityRepository
      */
     public function findUsersByGroup(array $userIds, string $groupId): array
     {
-        $qb = $this->createQueryBuilder('ug')
-            ->where('ug.user IN (:users)')
+        $qb = $this->createQueryBuilder(alias: 'ug')
+            ->where(predicates: 'ug.user IN (:users)')
             ->andWhere('ug.group = :groupId')
-            ->setParameters([
+            ->setParameters(parameters: [
                 'users' => $userIds,
                 'groupId' => $groupId,
             ])

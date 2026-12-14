@@ -27,16 +27,16 @@ class UserArgumentsDataLoader extends BatchDataLoader
         bool $enableCache
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -48,24 +48,30 @@ class UserArgumentsDataLoader extends BatchDataLoader
     public function all(array $keys)
     {
         if ($this->debug) {
+            $mappedKeys = [];
+
+            foreach ($keys as $index => $key2) {
+                $mappedKeys[$index] = $this->serializeKey(key: $key2);
+            }
+
             $this->logger->info(
-                __METHOD__
+                message: __METHOD__
                     . 'called for keys : '
                     . var_export(
-                        array_map(fn ($key) => $this->serializeKey($key), $keys),
-                        true
+                        value: $mappedKeys,
+                        return: true
                     )
             );
         }
         $viewer = $keys[0]['viewer'];
-        $argumentPaginatedResults = $this->argumentSearch->getArgumentsByUserIds($viewer, $keys);
+        $argumentPaginatedResults = $this->argumentSearch->getArgumentsByUserIds(viewer: $viewer, keys: $keys);
         $connections = [];
         if (!empty($argumentPaginatedResults)) {
             foreach ($keys as $i => $key) {
                 $paginator = new ElasticsearchPaginator(
-                    static fn (?string $cursor, int $limit) => $argumentPaginatedResults[$i]
+                    fetcher: static fn (?string $cursor, int $limit) => $argumentPaginatedResults[$i]
                 );
-                $connections[] = $paginator->auto($key['args']);
+                $connections[] = $paginator->auto(args: $key['args']);
             }
         }
 

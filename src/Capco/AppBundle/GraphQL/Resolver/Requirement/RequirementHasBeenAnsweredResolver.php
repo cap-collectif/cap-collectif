@@ -25,7 +25,7 @@ class RequirementHasBeenAnsweredResolver implements QueryInterface
     {
         if ($args) {
             try {
-                $contributor = $this->participantHelper->getParticipantByToken($args->offsetGet('token'));
+                $contributor = $this->participantHelper->getParticipantByToken(token: $args->offsetGet(offset: 'token'));
             } catch (ParticipantNotFoundException) {
                 return false;
             }
@@ -35,17 +35,17 @@ class RequirementHasBeenAnsweredResolver implements QueryInterface
             return false;
         }
 
-        if ($requirement->isOptional() && \in_array($requirement->getOptionalSkipKey(), $contributor->getSkippedOptionalRequirements(), true)) {
+        if ($requirement->isOptional() && \in_array(needle: $requirement->getOptionalSkipKey(), haystack: $contributor->getSkippedOptionalRequirements(), strict: true)) {
             return true;
         }
 
-        if (Requirement::CHECKBOX !== $requirement->getType() && $this->valueResolver->__invoke($requirement, $contributor)) {
+        if (Requirement::CHECKBOX !== $requirement->getType() && $this->valueResolver->__invoke(requirement: $requirement, contributor: $contributor)) {
             return true;
         }
 
         $key = [$contributor instanceof User ? 'user' : 'participant', $contributor->getId(), $requirement->getId()];
 
         // An earlier field in the same mutation can have changed the answer.
-        return $this->answerLoader->clear($key)->load($key);
+        return $this->answerLoader->clear(key: $key)->load(key: $key);
     }
 }

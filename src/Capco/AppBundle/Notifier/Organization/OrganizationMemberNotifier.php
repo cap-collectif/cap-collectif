@@ -27,23 +27,23 @@ final class OrganizationMemberNotifier extends BaseNotifier
         LocaleResolver $localeResolver,
         private readonly UrlResolver $urlResolver
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function onNewInvitation(PendingOrganizationInvitation $invitation): bool
     {
         return $this->mailer->createAndSendMessage(
-            InvitationMessage::class,
-            $invitation,
-            [
+            type: InvitationMessage::class,
+            element: $invitation,
+            params: [
                 'organizationName' => $this->getOrganizationName(),
-                'invitationUrl' => $this->urlResolver->getObjectUrl($invitation, true),
+                'invitationUrl' => $this->urlResolver->getObjectUrl(object: $invitation, absolute: true),
                 'plateformName' => $this->getSiteName(),
                 'siteName' => $this->getSiteName(),
                 'baseUrl' => $this->getBaseUrl(),
                 'siteUrl' => $this->getSiteUrl(),
             ],
-            $invitation->getUser()
+            recipient: $invitation->getUser()
         );
     }
 }

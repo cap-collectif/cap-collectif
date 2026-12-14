@@ -24,7 +24,7 @@ class CapcoORMSluggableAdapter extends BaseAdapterORM implements SluggableAdapte
     public function getSimilarSlugs($object, $meta, array $config, $slug)
     {
         $em = $this->getObjectManager();
-        $wrapped = AbstractWrapper::wrap($object, $em);
+        $wrapped = AbstractWrapper::wrap(object: $object, om: $em);
         $qb = $em->createQueryBuilder();
 
         if ($object instanceof Proposal) {
@@ -42,11 +42,11 @@ class CapcoORMSluggableAdapter extends BaseAdapterORM implements SluggableAdapte
 
         // use the unique_base to restrict the uniqueness check
         if ($config['unique'] && isset($config['unique_base'])) {
-            $ubase = $wrapped->getPropertyValue($config['unique_base']);
+            $ubase = $wrapped->getPropertyValue(property: $config['unique_base']);
             if (
                 \array_key_exists(
-                    $config['unique_base'],
-                    $wrapped->getMetadata()->getAssociationMappings()
+                    key: $config['unique_base'],
+                    array: $wrapped->getMetadata()->getAssociationMappings()
                 )
             ) {
                 $mapping = $wrapped->getMetadata()->getAssociationMapping($config['unique_base']);
@@ -59,18 +59,18 @@ class CapcoORMSluggableAdapter extends BaseAdapterORM implements SluggableAdapte
             } elseif (
                 $ubase
                 && $mapping
-                && \in_array($mapping['type'], [
+                && \in_array(needle: $mapping['type'], haystack: [
                     ClassMetadataInfo::ONE_TO_ONE,
                     ClassMetadataInfo::MANY_TO_ONE,
                 ])
             ) {
                 $mappedAlias = 'mapped_' . $config['unique_base'];
-                $wrappedUbase = AbstractWrapper::wrap($ubase, $em);
+                $wrappedUbase = AbstractWrapper::wrap(object: $ubase, om: $em);
                 $qb->innerJoin('rec.' . $config['unique_base'], $mappedAlias);
-                foreach (array_keys($mapping['targetToSourceKeyColumns']) as $i => $mappedKey) {
+                foreach (array_keys(array: $mapping['targetToSourceKeyColumns']) as $i => $mappedKey) {
                     $mappedProp = $wrappedUbase->getMetadata()->fieldNames[$mappedKey];
                     $qb->andWhere($qb->expr()->eq($mappedAlias . '.' . $mappedProp, ':assoc' . $i));
-                    $qb->setParameter(':assoc' . $i, $wrappedUbase->getPropertyValue($mappedProp));
+                    $qb->setParameter(':assoc' . $i, $wrappedUbase->getPropertyValue(property: $mappedProp));
                 }
             } else {
                 $qb->andWhere($qb->expr()->isNull('rec.' . $config['unique_base']));
@@ -78,9 +78,9 @@ class CapcoORMSluggableAdapter extends BaseAdapterORM implements SluggableAdapte
         }
 
         // include identifiers
-        foreach ((array) $wrapped->getIdentifier(false) as $id => $value) {
+        foreach ((array) $wrapped->getIdentifier(single: false) as $id => $value) {
             if (!$meta->isIdentifier($config['slug'])) {
-                $namedId = str_replace('.', '_', $id);
+                $namedId = str_replace(search: '.', replace: '_', subject: $id);
                 $qb->andWhere($qb->expr()->neq('rec.' . $id, ':' . $namedId));
                 $qb->setParameter($namedId, $value, $meta->getTypeOfField($namedId));
             }
@@ -107,7 +107,7 @@ class CapcoORMSluggableAdapter extends BaseAdapterORM implements SluggableAdapte
                     ->expr()
                     ->concat(
                         $qb->expr()->literal($replacement),
-                        $qb->expr()->substring('rec.' . $config['slug'], mb_strlen((string) $target))
+                        $qb->expr()->substring('rec.' . $config['slug'], mb_strlen(string: (string) $target))
                     )
             )
             ->where(
@@ -138,7 +138,7 @@ class CapcoORMSluggableAdapter extends BaseAdapterORM implements SluggableAdapte
                         $qb->expr()->literal($target),
                         $qb
                             ->expr()
-                            ->substring('rec.' . $config['slug'], mb_strlen((string) $replacement) + 1)
+                            ->substring('rec.' . $config['slug'], mb_strlen(string: (string) $replacement) + 1)
                     )
             )
             ->where(

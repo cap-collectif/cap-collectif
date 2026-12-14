@@ -11,7 +11,7 @@ class OpinionVoteChangedEvent extends AbstractVoteChangedEvent
         $action,
         private $previous = null
     ) {
-        parent::__construct($vote, $action);
+        parent::__construct(vote: $vote, action: $action);
     }
 
     public function getPrevious()

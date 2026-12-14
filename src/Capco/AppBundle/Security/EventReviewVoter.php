@@ -14,7 +14,7 @@ class EventReviewVoter extends Voter
 
     protected function supports($attribute, $subject): bool
     {
-        if (!\in_array($attribute, [self::EDIT])) {
+        if (!\in_array(needle: $attribute, haystack: [self::EDIT])) {
             return false;
         }
 
@@ -37,8 +37,8 @@ class EventReviewVoter extends Voter
         $review = $subject;
 
         return match ($attribute) {
-            self::EDIT => $this->canEdit($review, $viewer),
-            default => throw new \LogicException('This code should not be reached!'),
+            self::EDIT => $this->canEdit(review: $review, viewer: $viewer),
+            default => throw new \LogicException(message: 'This code should not be reached!'),
         };
     }
 

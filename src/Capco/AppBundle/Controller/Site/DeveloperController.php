@@ -40,13 +40,13 @@ class DeveloperController extends Controller
     {
         if ('anonymize-account-by-email' === $guide) {
             return $this->redirectToRoute(
-                'app_developer_guide',
-                ['guide' => 'delete-account-by-email'],
-                Response::HTTP_MOVED_PERMANENTLY
+                route: 'app_developer_guide',
+                parameters: ['guide' => 'delete-account-by-email'],
+                status: Response::HTTP_MOVED_PERMANENTLY
             );
         }
 
-        return $this->render('@CapcoApp/Developer/guides/' . $guide . '.html.twig');
+        return $this->render(view: '@CapcoApp/Developer/guides/' . $guide . '.html.twig');
     }
 
     /**
@@ -75,7 +75,7 @@ class DeveloperController extends Controller
         $category = null,
         $type = null
     ) {
-        $this->typeResolver->setCurrentSchemaName('public');
+        $this->typeResolver->setCurrentSchemaName(currentSchemaName: 'public');
 
         $selection = null;
 
@@ -119,12 +119,12 @@ class DeveloperController extends Controller
             'URI',
         ];
 
-        $projectDir = $parameters->get('kernel.project_dir');
-        $publicSchemaTypeNames = $this->getSchemaTypeNames($projectDir . '/schema.public.graphql');
-        $previewSchemaTypeNames = $this->getSchemaTypeNames($projectDir . '/schema.preview.graphql');
+        $projectDir = $parameters->get(name: 'kernel.project_dir');
+        $publicSchemaTypeNames = $this->getSchemaTypeNames(schemaPath: $projectDir . '/schema.public.graphql');
+        $previewSchemaTypeNames = $this->getSchemaTypeNames(schemaPath: $projectDir . '/schema.preview.graphql');
 
         foreach ($this->typeResolver->getSolutions() as $solutionID => $solution) {
-            $aliases = $this->typeResolver->getSolutionAliases($solutionID);
+            $aliases = $this->typeResolver->getSolutionAliases(id: $solutionID);
             $alias = (string) $aliases[0];
             $solutionName = (string) $solution->name;
 
@@ -138,24 +138,24 @@ class DeveloperController extends Controller
 
             // We set info about preview
             $solution->{'preview'} = false;
-            if (str_starts_with($alias, 'Preview') || $existsOnlyInPreviewSchema) {
+            if (str_starts_with(haystack: $alias, needle: 'Preview') || $existsOnlyInPreviewSchema) {
                 $solution->{'preview'} = true;
                 $solution->{'previewHasAPublicType'} = \in_array(
-                    str_replace('Preview', 'Public', $alias),
-                    $blackList
+                    needle: str_replace(search: 'Preview', replace: 'Public', subject: $alias),
+                    haystack: $blackList
                 );
             }
 
             // We remove everything in black list
-            if (\in_array($alias, $blackList)) {
+            if (\in_array(needle: $alias, haystack: $blackList)) {
                 continue;
             }
 
             // We remove everything not in public or preview schema
             if (
-                !\in_array($alias, $publicWhiteList)
+                !\in_array(needle: $alias, haystack: $publicWhiteList)
                 && false === $solution->{'preview'}
-                && !str_starts_with($alias, 'Public')
+                && !str_starts_with(haystack: $alias, needle: 'Public')
                 && !$existsInPublicSchema
             ) {
                 continue;
@@ -165,7 +165,7 @@ class DeveloperController extends Controller
             if (($type && $solution->name === $type) || 'query' === $category) {
                 if ($solution->{'preview'}) {
                     $publicSelection = $this->typeResolver->getSolutions()[
-                        str_replace('Preview', 'Public', $solutionID)
+                        str_replace(search: 'Preview', replace: 'Public', subject: $solutionID)
                     ] ?? null;
                     $solution->{'publicSelection'} = $publicSelection;
                 }
@@ -198,22 +198,22 @@ class DeveloperController extends Controller
                     // We hydrate current selection for mutations.
                     if ('mutation' === $category && $type) {
                         $selection = array_values(
-                            array_filter($mutation->getFields(), fn (FieldDefinition $field) => $field->name == $type)
+                            array: array_filter(array: $mutation->getFields(), callback: fn (FieldDefinition $field) => $field->name == $type)
                         )[0];
                     }
 
                     continue;
                 }
                 // We exclude Payload
-                if (str_contains($solution->name, 'Payload')) {
+                if (str_contains(haystack: $solution->name, needle: 'Payload')) {
                     continue;
                 }
                 // We exclude Edge
-                if (str_contains($solution->name, 'Edge')) {
+                if (str_contains(haystack: $solution->name, needle: 'Edge')) {
                     continue;
                 }
                 // We exclude Connection
-                if (str_contains($solution->name, 'Connection')) {
+                if (str_contains(haystack: $solution->name, needle: 'Connection')) {
                     continue;
                 }
                 $objects[] = $solution;
@@ -222,7 +222,7 @@ class DeveloperController extends Controller
 
         // If we could not find the the requested type, let's throw a 404.
         if ($type && !$selection) {
-            throw $this->createNotFoundException('The requested type could not be found: ' . $type);
+            throw $this->createNotFoundException(message: 'The requested type could not be found: ' . $type);
         }
 
         return [
@@ -244,21 +244,21 @@ class DeveloperController extends Controller
      */
     private function getSchemaTypeNames(string $schemaPath): array
     {
-        if (!is_readable($schemaPath)) {
+        if (!is_readable(filename: $schemaPath)) {
             return [];
         }
 
-        $schema = file_get_contents($schemaPath);
+        $schema = file_get_contents(filename: $schemaPath);
         if (false === $schema) {
             return [];
         }
 
         preg_match_all(
-            '/^(?:type|interface|enum|union|input|scalar)\s+([_A-Za-z][_0-9A-Za-z]*)\b/m',
-            $schema,
-            $matches
+            pattern: '/^(?:type|interface|enum|union|input|scalar)\s+([_A-Za-z][_0-9A-Za-z]*)\b/m',
+            subject: $schema,
+            matches: $matches
         );
 
-        return array_fill_keys($matches[1], true);
+        return array_fill_keys(keys: $matches[1], value: true);
     }
 }

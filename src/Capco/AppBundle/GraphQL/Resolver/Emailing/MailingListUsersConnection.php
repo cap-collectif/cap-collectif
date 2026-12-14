@@ -24,9 +24,9 @@ class MailingListUsersConnection implements QueryInterface
 
     public function __invoke($mailingList, ResolveInfo $info, Argument $argument): Connection
     {
-        $isOnlyFetchingTotalCount = $this->graphQLRequestedFields->isOnlyFetchingTotalCount($info);
-        $mailingList = $this->getMailingListEntity($mailingList);
-        $consentInternalCommunicationOnly = $argument->offsetGet('consentInternalCommunicationOnly') ?? true;
+        $isOnlyFetchingTotalCount = $this->graphQLRequestedFields->isOnlyFetchingTotalCount(info: $info);
+        $mailingList = $this->getMailingListEntity(mailingList: $mailingList);
+        $consentInternalCommunicationOnly = $argument->offsetGet(offset: 'consentInternalCommunicationOnly') ?? true;
         $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($mailingList, $consentInternalCommunicationOnly, $isOnlyFetchingTotalCount) {
             if ($isOnlyFetchingTotalCount) {
                 return [];
@@ -56,22 +56,22 @@ class MailingListUsersConnection implements QueryInterface
         });
 
         $countUsersInMailingList = $this->userRepository->countUsersInMailingList(
-            $mailingList,
-            true,
-            $consentInternalCommunicationOnly
+            mailingList: $mailingList,
+            validEmailOnly: true,
+            consentInternalOnly: $consentInternalCommunicationOnly
         );
 
         $countParticipantsInMailingList = $this->participantRepository->countParticipantsInMailingList(
-            $mailingList,
-            true,
-            $consentInternalCommunicationOnly
+            mailingList: $mailingList,
+            validEmailOnly: true,
+            consentInternalOnly: $consentInternalCommunicationOnly
         );
 
         $totalCount = $countParticipantsInMailingList + $countUsersInMailingList;
 
         return $paginator->auto(
-            $argument,
-            $totalCount
+            args: $argument,
+            total: $totalCount
         );
     }
 
@@ -81,6 +81,6 @@ class MailingListUsersConnection implements QueryInterface
             return $mailingList;
         }
 
-        return $this->repository->find($mailingList['id']);
+        return $this->repository->find(id: $mailingList['id']);
     }
 }

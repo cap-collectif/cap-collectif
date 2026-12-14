@@ -16,11 +16,11 @@ final class Version20191003143713 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
         $this->addSql(
-            'CREATE INDEX idx_email_success_datetime ON user_connection (email, success, datetime)'
+            sql: 'CREATE INDEX idx_email_success_datetime ON user_connection (email, success, datetime)'
         );
     }
 
@@ -28,9 +28,9 @@ final class Version20191003143713 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
-        $this->addSql('DROP INDEX idx_email_success_datetime ON user_connection');
+        $this->addSql(sql: 'DROP INDEX idx_email_success_datetime ON user_connection');
     }
 }

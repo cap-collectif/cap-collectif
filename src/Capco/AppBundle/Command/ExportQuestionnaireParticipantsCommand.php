@@ -29,7 +29,7 @@ class ExportQuestionnaireParticipantsCommand extends BaseExportCommand
         private readonly ParticipantsFilePathResolver $participantsFilePathResolver,
         private readonly string $projectRootDir
     ) {
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
     }
 
     /**
@@ -37,33 +37,33 @@ class ExportQuestionnaireParticipantsCommand extends BaseExportCommand
      */
     public function execute(InputInterface $input, OutputInterface $output): int
     {
-        $style = new SymfonyStyle($input, $output);
+        $style = new SymfonyStyle(input: $input, output: $output);
 
-        if (!$input->getOption('force') && !$this->toggleManager->isActive('export')) {
-            $style->error('Please enable "export" feature to run this command');
+        if (!$input->getOption(name: 'force') && !$this->toggleManager->isActive(name: 'export')) {
+            $style->error(message: 'Please enable "export" feature to run this command');
 
             return 1;
         }
 
-        $count = $this->questionnaireRepository->count([]);
+        $count = $this->questionnaireRepository->count(criteria: []);
 
         if (0 === $count) {
-            $style->error('No questionnaires found');
+            $style->error(message: 'No questionnaires found');
 
             return 0;
         }
 
-        $style->writeln(sprintf('Found %d questionnaires', $count));
+        $style->writeln(messages: sprintf('Found %d questionnaires', $count));
 
-        $style->note('Starting the export.');
+        $style->note(message: 'Starting the export.');
 
-        if ($input->getOption('stepId')) {
-            $questionnaire = $this->questionnaireRepository->findOneBy(['step' => $input->getOption('stepId')]);
+        if ($input->getOption(name: 'stepId')) {
+            $questionnaire = $this->questionnaireRepository->findOneBy(criteria: ['step' => $input->getOption(name: 'stepId')]);
             $questionnaires = $questionnaire ? [$questionnaire] : [];
         } else {
             $questionnaires = $this->questionnaireRepository->findAll();
         }
-        $style->progressStart($count);
+        $style->progressStart(max: $count);
 
         /** @var Questionnaire $questionnaire */
         foreach ($questionnaires as $questionnaire) {
@@ -73,15 +73,15 @@ class ExportQuestionnaireParticipantsCommand extends BaseExportCommand
                 continue;
             }
 
-            $this->ensureExportDirectories([
-                ExportVariantsEnum::FULL->value => $this->participantsFilePathResolver->getFullExportPath($questionnaireStep),
-                ExportVariantsEnum::SIMPLIFIED->value => $this->participantsFilePathResolver->getSimplifiedExportPath($questionnaireStep),
+            $this->ensureExportDirectories(filePaths: [
+                ExportVariantsEnum::FULL->value => $this->participantsFilePathResolver->getFullExportPath(step: $questionnaireStep),
+                ExportVariantsEnum::SIMPLIFIED->value => $this->participantsFilePathResolver->getSimplifiedExportPath(step: $questionnaireStep),
             ]);
 
-            $this->exporter->initializeStyle($style);
-            $this->exporter->exportQuestionnaireParticipants($questionnaire, $input->getOption('delimiter'));
-            $this->executeSnapshot($input, $output, self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName($questionnaireStep, ExportVariantsEnum::FULL));
-            $this->executeSnapshot($input, $output, self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName($questionnaireStep, ExportVariantsEnum::SIMPLIFIED));
+            $this->exporter->initializeStyle(style: $style);
+            $this->exporter->exportQuestionnaireParticipants(questionnaire: $questionnaire, delimiter: $input->getOption(name: 'delimiter'));
+            $this->executeSnapshot(input: $input, output: $output, id: self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName(step: $questionnaireStep, variant: ExportVariantsEnum::FULL));
+            $this->executeSnapshot(input: $input, output: $output, id: self::STEP_FOLDER . $this->participantsFilePathResolver->getFileName(step: $questionnaireStep, variant: ExportVariantsEnum::SIMPLIFIED));
             $style->progressAdvance();
         }
 
@@ -95,8 +95,8 @@ class ExportQuestionnaireParticipantsCommand extends BaseExportCommand
         parent::configure();
         $this->configureSnapshot();
         $this
-            ->setName('capco:export:questionnaire:participants')
-            ->setDescription('Export questionnaire participants')
+            ->setName(name: 'capco:export:questionnaire:participants')
+            ->setDescription(description: 'Export questionnaire participants')
         ;
         $this->addOption(name: 'stepId', mode: InputOption::VALUE_REQUIRED, description: 'Only generate this step.');
     }

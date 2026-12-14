@@ -23,7 +23,7 @@ class ProposalAuthorEmailResolver implements QueryInterface
     {
         if (
             !$this->authorizationChecker->isGranted(ProposalVoter::EDIT, $proposal)
-            && (!$this->manager->isActive(Manager::proposal_revisions)
+            && (!$this->manager->isActive(name: Manager::proposal_revisions)
                 || !$this->authorizationChecker->isGranted(ProposalAnalysisRelatedVoter::REVISE, $proposal))
         ) {
             return null;

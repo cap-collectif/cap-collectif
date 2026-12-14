@@ -32,7 +32,7 @@ class ExportAppLogCommand extends BaseExportCommand
         string $projectRootDir
     ) {
         $this->projectRootDir = $projectRootDir;
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
     }
 
     /**
@@ -40,32 +40,32 @@ class ExportAppLogCommand extends BaseExportCommand
      */
     public function execute(InputInterface $input, OutputInterface $output): int
     {
-        $style = new SymfonyStyle($input, $output);
+        $style = new SymfonyStyle(input: $input, output: $output);
 
-        if (!$input->getOption('force') && !$this->toggleManager->isActive('export')) {
-            $style->error('Please enable "export" feature to run this command');
+        if (!$input->getOption(name: 'force') && !$this->toggleManager->isActive(name: 'export')) {
+            $style->error(message: 'Please enable "export" feature to run this command');
 
             return 1;
         }
 
-        $style->note('Starting the export.');
-        $this->stopwatch->start('export_app_logs');
-        $this->logAdminExporter->exportLogs($input->getOption('delimiter') ?? AppLogExporter::CSV_DELIMITER, $style);
+        $style->note(message: 'Starting the export.');
+        $this->stopwatch->start(name: 'export_app_logs');
+        $this->logAdminExporter->exportLogs(delimiter: $input->getOption(name: 'delimiter') ?? AppLogExporter::CSV_DELIMITER, style: $style);
 
         $this->executeSnapshot(
-            $input,
-            $output,
-            self::EXPORT_FOLDER . $this->appLogFilePathResolver->getFileName()
+            input: $input,
+            output: $output,
+            id: self::EXPORT_FOLDER . $this->appLogFilePathResolver->getFileName()
         );
 
-        $this->stopwatch->stop('export_app_logs');
+        $this->stopwatch->stop(name: 'export_app_logs');
 
         $monitorMemoryAndTime = $this->stopwatch
-            ->getEvent('export_app_logs')
+            ->getEvent(name: 'export_app_logs')
             ->__toString()
         ;
 
-        $style->success(sprintf(
+        $style->success(message: sprintf(
             "Command '%s' ended successfully. %s",
             self::CAPCO_EXPORT_APP_LOG,
             $monitorMemoryAndTime
@@ -79,8 +79,8 @@ class ExportAppLogCommand extends BaseExportCommand
         parent::configure();
         $this->configureSnapshot();
         $this
-            ->setName(self::CAPCO_EXPORT_APP_LOG)
-            ->setDescription('Export log admin')
+            ->setName(name: self::CAPCO_EXPORT_APP_LOG)
+            ->setDescription(description: 'Export log admin')
         ;
     }
 }

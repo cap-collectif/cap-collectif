@@ -336,65 +336,65 @@ class RepairIDFProposalsFromCsvCommand extends Command
         private readonly ElasticsearchDoctrineListener $elasticsearchDoctrineListener,
         ?string $name = null
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function configure(): void
     {
         $this
-            ->addArgument('filePath', InputArgument::REQUIRED, 'Path to the IDF CSV export.')
-            ->addOption('delimiter', 'd', InputOption::VALUE_REQUIRED, 'CSV delimiter.', ';')
-            ->addOption('apply', null, InputOption::VALUE_NONE, 'Persist the Proposal updates.')
+            ->addArgument(name: 'filePath', mode: InputArgument::REQUIRED, description: 'Path to the IDF CSV export.')
+            ->addOption(name: 'delimiter', shortcut: 'd', mode: InputOption::VALUE_REQUIRED, description: 'CSV delimiter.', default: ';')
+            ->addOption(name: 'apply', shortcut: null, mode: InputOption::VALUE_NONE, description: 'Persist the Proposal updates.')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $io = new SymfonyStyle($input, $output);
-        $filePath = (string) $input->getArgument('filePath');
-        $delimiter = (string) $input->getOption('delimiter');
-        $apply = (bool) $input->getOption('apply');
+        $io = new SymfonyStyle(input: $input, output: $output);
+        $filePath = (string) $input->getArgument(name: 'filePath');
+        $delimiter = (string) $input->getOption(name: 'delimiter');
+        $apply = (bool) $input->getOption(name: 'apply');
 
-        if (1 !== \strlen($delimiter)) {
-            $io->error('The delimiter must be exactly one character.');
-
-            return Command::FAILURE;
-        }
-
-        if (!is_file($filePath) || !is_readable($filePath)) {
-            $io->error("CSV file not found or not readable: {$filePath}");
+        if (1 !== \strlen(string: $delimiter)) {
+            $io->error(message: 'The delimiter must be exactly one character.');
 
             return Command::FAILURE;
         }
 
-        $fileSize = filesize($filePath);
+        if (!is_file(filename: $filePath) || !is_readable(filename: $filePath)) {
+            $io->error(message: "CSV file not found or not readable: {$filePath}");
+
+            return Command::FAILURE;
+        }
+
+        $fileSize = filesize(filename: $filePath);
         if (false === $fileSize) {
-            $io->error("Unable to read the CSV file size: {$filePath}");
+            $io->error(message: "Unable to read the CSV file size: {$filePath}");
 
             return Command::FAILURE;
         }
 
         try {
-            $log = $this->createLogFile($filePath);
+            $log = $this->createLogFile(filePath: $filePath);
         } catch (\Throwable $exception) {
-            $io->error($exception->getMessage());
+            $io->error(message: $exception->getMessage());
 
             return Command::FAILURE;
         }
 
-        $io->section('CSV validation');
-        $io->text('Checking the CSV structure and every data row.');
-        $validationProgress = $io->createProgressBar(max(1, $fileSize));
+        $io->section(message: 'CSV validation');
+        $io->text(message: 'Checking the CSV structure and every data row.');
+        $validationProgress = $io->createProgressBar(max: max(1, $fileSize));
         $validationProgress->start();
 
-        $file = new \SplFileObject($filePath, 'r');
-        $isCsvValid = $this->validateCsv($file, $delimiter, $log, $validationProgress);
+        $file = new \SplFileObject(filename: $filePath, mode: 'r');
+        $isCsvValid = $this->validateCsv(file: $file, delimiter: $delimiter, log: $log, progressBar: $validationProgress);
         $validationProgress->finish();
-        $io->newLine(2);
+        $io->newLine(count: 2);
 
         if (!$isCsvValid) {
             $io->error(
-                sprintf(
+                message: sprintf(
                     'CSV format errors found. Log: %s',
                     $log->getPathname()
                 )
@@ -403,21 +403,21 @@ class RepairIDFProposalsFromCsvCommand extends Command
             return Command::FAILURE;
         }
 
-        $io->success('CSV validation completed successfully.');
+        $io->success(message: 'CSV validation completed successfully.');
 
         if ($apply) {
             $this->disableAutomaticElasticsearchIndexation();
         }
 
-        $io->section('Proposal processing');
+        $io->section(message: 'Proposal processing');
         $io->note(
-            $apply
+            message: $apply
                 ? 'Apply mode: Proposal updates will be persisted. Elasticsearch must be reindexed separately.'
                 : 'Dry-run mode: no database update or Elasticsearch indexation will be persisted.'
         );
 
-        $file = new \SplFileObject($filePath, 'r');
-        $processingProgress = $io->createProgressBar(max(1, $fileSize));
+        $file = new \SplFileObject(filename: $filePath, mode: 'r');
+        $processingProgress = $io->createProgressBar(max: max(1, $fileSize));
         $processingProgress->start();
         $headerIndexes = [];
         $isHeader = true;
@@ -428,28 +428,28 @@ class RepairIDFProposalsFromCsvCommand extends Command
         $rowNumber = 0;
 
         while (true) {
-            $row = $file->fgetcsv($delimiter, '"', '');
+            $row = $file->fgetcsv(separator: $delimiter, enclosure: '"', escape: '');
             if (false === $row && $file->eof()) {
                 break;
             }
             if ([null] === $row) {
-                $this->updateProgress($processingProgress, $file);
+                $this->updateProgress(progressBar: $processingProgress, file: $file);
 
                 continue;
             }
             if (false === $row) {
-                $this->updateProgress($processingProgress, $file);
+                $this->updateProgress(progressBar: $processingProgress, file: $file);
                 $processingProgress->finish();
-                $io->newLine(2);
-                $io->error('The CSV file changed after validation.');
+                $io->newLine(count: 2);
+                $io->error(message: 'The CSV file changed after validation.');
 
                 return Command::FAILURE;
             }
 
             if ($isHeader) {
-                $headerIndexes = array_flip($this->normalizeCsvHeaders($row));
+                $headerIndexes = array_flip(array: $this->normalizeCsvHeaders(headers: $row));
                 $isHeader = false;
-                $this->updateProgress($processingProgress, $file);
+                $this->updateProgress(progressBar: $processingProgress, file: $file);
 
                 continue;
             }
@@ -458,32 +458,32 @@ class RepairIDFProposalsFromCsvCommand extends Command
             ++$rowsRead;
             $rows[] = [
                 'rowNumber' => $rowNumber,
-                'reference' => $this->extractReference($row, $headerIndexes),
+                'reference' => $this->extractReference(row: $row, headerIndexes: $headerIndexes),
                 'values' => $row,
             ];
-            if (self::BATCH_SIZE === \count($rows)) {
+            if (self::BATCH_SIZE === \count(value: $rows)) {
                 $batchResult = null;
 
                 try {
-                    $batchResult = $this->processBatch($rows, $headerIndexes, $apply);
+                    $batchResult = $this->processBatch(rows: $rows, headerIndexes: $headerIndexes, apply: $apply);
                 } catch (\Throwable $exception) {
-                    $this->writeBatchErrorLog($log, $rows, $exception);
+                    $this->writeBatchErrorLog(log: $log, rows: $rows, exception: $exception);
                 } finally {
                     $this->entityManager->clear();
                 }
 
                 if (null !== $batchResult) {
-                    $proposalsRead += \count($batchResult['proposals']);
+                    $proposalsRead += \count(value: $batchResult['proposals']);
                     $proposalsToUpdate += $batchResult['updatedProposalCount'];
                     $this->writeBatchLog(
-                        $log,
-                        $rows,
-                        $batchResult['proposals'],
-                        $batchResult['partialReasonsByProposalReference']
+                        log: $log,
+                        rows: $rows,
+                        proposals: $batchResult['proposals'],
+                        partialReasonsByProposalReference: $batchResult['partialReasonsByProposalReference']
                     );
                 }
                 $rows = [];
-                $this->updateProgress($processingProgress, $file);
+                $this->updateProgress(progressBar: $processingProgress, file: $file);
             }
         }
 
@@ -492,29 +492,29 @@ class RepairIDFProposalsFromCsvCommand extends Command
             $batchResult = null;
 
             try {
-                $batchResult = $this->processBatch($rows, $headerIndexes, $apply);
+                $batchResult = $this->processBatch(rows: $rows, headerIndexes: $headerIndexes, apply: $apply);
             } catch (\Throwable $exception) {
-                $this->writeBatchErrorLog($log, $rows, $exception);
+                $this->writeBatchErrorLog(log: $log, rows: $rows, exception: $exception);
             } finally {
                 $this->entityManager->clear();
             }
 
             if (null !== $batchResult) {
-                $proposalsRead += \count($batchResult['proposals']);
+                $proposalsRead += \count(value: $batchResult['proposals']);
                 $proposalsToUpdate += $batchResult['updatedProposalCount'];
                 $this->writeBatchLog(
-                    $log,
-                    $rows,
-                    $batchResult['proposals'],
-                    $batchResult['partialReasonsByProposalReference']
+                    log: $log,
+                    rows: $rows,
+                    proposals: $batchResult['proposals'],
+                    partialReasonsByProposalReference: $batchResult['partialReasonsByProposalReference']
                 );
             }
         }
         $processingProgress->finish();
-        $io->newLine(2);
+        $io->newLine(count: 2);
 
         $io->success(
-            sprintf(
+            message: sprintf(
                 '%d CSV row(s) read, %d Proposal(s) found and %d Proposal(s) %s. Log: %s',
                 $rowsRead,
                 $proposalsRead,
@@ -524,7 +524,7 @@ class RepairIDFProposalsFromCsvCommand extends Command
             )
         );
         if ($apply && 0 < $proposalsToUpdate) {
-            $io->warning([
+            $io->warning(message: [
                 'Elasticsearch was not updated by this command.',
                 'Run "bin/console capco:es:populate proposal" to reindex all Proposals.',
             ]);
@@ -545,9 +545,9 @@ class RepairIDFProposalsFromCsvCommand extends Command
         $headerIndexes = [];
         $seenReferences = [];
         while (true) {
-            $position = $this->getFilePosition($file);
-            $row = $file->fgetcsv($delimiter, '"', '');
-            $this->updateProgress($progressBar, $file);
+            $position = $this->getFilePosition(file: $file);
+            $row = $file->fgetcsv(separator: $delimiter, enclosure: '"', escape: '');
+            $this->updateProgress(progressBar: $progressBar, file: $file);
 
             // Empty lines are ignored, they don't change anything.
             if ([null] === $row) {
@@ -563,8 +563,8 @@ class RepairIDFProposalsFromCsvCommand extends Command
             if (false === $row) {
                 ++$rowNumber;
                 $isValid = false;
-                $this->writeLogEntry($log, $rowNumber, 'unknown', 'error', 'Unable to read a CSV row.');
-                if ($position === $this->getFilePosition($file)) {
+                $this->writeLogEntry(log: $log, rowNumber: $rowNumber, reference: 'unknown', status: 'error', reason: 'Unable to read a CSV row.');
+                if ($position === $this->getFilePosition(file: $file)) {
                     $file->fgets();
                 }
 
@@ -573,14 +573,14 @@ class RepairIDFProposalsFromCsvCommand extends Command
 
             // The first non-empty line has to be valid headers.
             if ($isHeader) {
-                $headers = $this->normalizeCsvHeaders($row);
+                $headers = $this->normalizeCsvHeaders(headers: $row);
 
                 try {
-                    $this->validateCsvHeaders($headers);
-                    $headerIndexes = array_flip($headers);
+                    $this->validateCsvHeaders(headers: $headers);
+                    $headerIndexes = array_flip(array: $headers);
                 } catch (\Throwable $exception) {
                     $isValid = false;
-                    $this->writeLogEntry($log, 0, 'unknown', 'error', $exception->getMessage());
+                    $this->writeLogEntry(log: $log, rowNumber: 0, reference: 'unknown', status: 'error', reason: $exception->getMessage());
                 }
                 $isHeader = false;
 
@@ -588,21 +588,21 @@ class RepairIDFProposalsFromCsvCommand extends Command
             }
 
             ++$rowNumber;
-            $reference = $this->extractReference($row, $headerIndexes);
+            $reference = $this->extractReference(row: $row, headerIndexes: $headerIndexes);
 
             try {
-                $this->validateCsvRow($row);
+                $this->validateCsvRow(row: $row);
                 if (isset($headerIndexes['id'])) {
-                    $this->validateProposalReference($reference, $seenReferences);
+                    $this->validateProposalReference(reference: $reference, seenReferences: $seenReferences);
                 }
             } catch (\Throwable $exception) {
                 $isValid = false;
-                $this->writeLogEntry($log, $rowNumber, $reference, 'error', $exception->getMessage());
+                $this->writeLogEntry(log: $log, rowNumber: $rowNumber, reference: $reference, status: 'error', reason: $exception->getMessage());
             }
         }
         if ($isHeader) {
             $isValid = false;
-            $this->writeLogEntry($log, 0, 'unknown', 'error', 'Unable to read the CSV header.');
+            $this->writeLogEntry(log: $log, rowNumber: 0, reference: 'unknown', status: 'error', reason: 'Unable to read the CSV header.');
         }
 
         return $isValid;
@@ -610,26 +610,26 @@ class RepairIDFProposalsFromCsvCommand extends Command
 
     private function updateProgress(ProgressBar $progressBar, \SplFileObject $file): void
     {
-        $progressBar->setProgress($this->getFilePosition($file));
+        $progressBar->setProgress(step: $this->getFilePosition(file: $file));
     }
 
     /** @param list<string> $headers */
     private function validateCsvHeaders(array $headers): void
     {
         $expectedHeaders = self::CSV_HEADERS;
-        sort($expectedHeaders);
-        sort($headers);
+        sort(array: $expectedHeaders);
+        sort(array: $headers);
         if ($expectedHeaders !== $headers) {
-            throw new \RuntimeException('The CSV header does not contain exactly the expected columns.');
+            throw new \RuntimeException(message: 'The CSV header does not contain exactly the expected columns.');
         }
     }
 
     /** @param list<null|string> $row */
     private function validateCsvRow(array $row): void
     {
-        if (\count(self::CSV_HEADERS) !== \count($row)) {
+        if (\count(value: self::CSV_HEADERS) !== \count(value: $row)) {
             throw new \RuntimeException(
-                sprintf('Expected %d columns, got %d.', \count(self::CSV_HEADERS), \count($row))
+                message: sprintf('Expected %d columns, got %d.', \count(value: self::CSV_HEADERS), \count(value: $row))
             );
         }
     }
@@ -637,9 +637,9 @@ class RepairIDFProposalsFromCsvCommand extends Command
     /** @param array<string, true> $seenReferences */
     private function validateProposalReference(string $reference, array &$seenReferences): void
     {
-        $this->parseReference($reference);
+        $this->parseReference(reference: $reference);
         if (isset($seenReferences[$reference])) {
-            throw new \RuntimeException("Duplicate proposal reference: {$reference}.");
+            throw new \RuntimeException(message: "Duplicate proposal reference: {$reference}.");
         }
 
         $seenReferences[$reference] = true;
@@ -654,10 +654,10 @@ class RepairIDFProposalsFromCsvCommand extends Command
     {
         $normalizedHeaders = [];
         foreach ($headers as $header) {
-            $normalizedHeaders[] = mb_strtolower((string) $header);
+            $normalizedHeaders[] = mb_strtolower(string: (string) $header);
         }
         // Strip a possible UTF-8 BOM from the first CSV header.
-        $normalizedHeaders[0] = preg_replace('/^\xEF\xBB\xBF/', '', $normalizedHeaders[0]);
+        $normalizedHeaders[0] = preg_replace(pattern: '/^\xEF\xBB\xBF/', replacement: '', subject: $normalizedHeaders[0]);
 
         return $normalizedHeaders;
     }
@@ -672,7 +672,7 @@ class RepairIDFProposalsFromCsvCommand extends Command
             return 'unknown';
         }
 
-        $reference = trim((string) $row[$headerIndexes['id']], " \t\n\r\0\x0B\"'");
+        $reference = trim(string: (string) $row[$headerIndexes['id']], characters: " \t\n\r\0\x0B\"'");
 
         return '' === $reference ? 'unknown' : $reference;
     }
@@ -683,14 +683,14 @@ class RepairIDFProposalsFromCsvCommand extends Command
      */
     private function getCsvValue(array $row, array $headerIndexes, string $header): string
     {
-        return trim((string) $row[$headerIndexes[$header]]);
+        return trim(string: (string) $row[$headerIndexes[$header]]);
     }
 
     private function getFilePosition(\SplFileObject $file): int
     {
         $position = $file->ftell();
         if (false === $position) {
-            throw new \RuntimeException('Unable to get the CSV file position.');
+            throw new \RuntimeException(message: 'Unable to get the CSV file position.');
         }
 
         return $position;
@@ -706,7 +706,7 @@ class RepairIDFProposalsFromCsvCommand extends Command
         }
 
         $address = ['formatted_address' => $formattedAddress];
-        $coordinates = $this->extractCoordinates($latitude, $longitude, $geo);
+        $coordinates = $this->extractCoordinates(latitude: $latitude, longitude: $longitude, geo: $geo);
         if (null !== $coordinates) {
             $address['geometry'] = [
                 'location' => $coordinates,
@@ -714,22 +714,22 @@ class RepairIDFProposalsFromCsvCommand extends Command
             ];
         }
 
-        return json_encode([$address], \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR);
+        return json_encode(value: [$address], flags: \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR);
     }
 
     /** @return null|array{lat: float, lng: float} */
     private function extractCoordinates(string $latitude, string $longitude, string $geo): ?array
     {
-        if (is_numeric($latitude) && is_numeric($longitude)) {
+        if (is_numeric(value: $latitude) && is_numeric(value: $longitude)) {
             return ['lat' => (float) $latitude, 'lng' => (float) $longitude];
         }
 
-        $coordinates = preg_split('/\s*,\s*/', $geo);
+        $coordinates = preg_split(pattern: '/\s*,\s*/', subject: $geo);
         if (
             false === $coordinates
-            || 2 !== \count($coordinates)
-            || !is_numeric($coordinates[0])
-            || !is_numeric($coordinates[1])
+            || 2 !== \count(value: $coordinates)
+            || !is_numeric(value: $coordinates[0])
+            || !is_numeric(value: $coordinates[1])
         ) {
             return null;
         }
@@ -755,47 +755,62 @@ class RepairIDFProposalsFromCsvCommand extends Command
      */
     private function processBatch(array $rows, array $headerIndexes, bool $apply): array
     {
-        $proposals = $this->findProposals($rows);
-        $proposalsByReference = $this->indexProposalsByReference($proposals);
+        $proposals = $this->findProposals(rows: $rows);
+        $proposalsByReference = $this->indexProposalsByReference(proposals: $proposals);
+        $transform = static fn (array $config): string => $config['questionTitle'];
+
+        $mappedValues = [];
+
+        foreach (self::PROJECT_TYPE_CONFIG_BY_FORM_REFERENCE as $key => $config2) {
+            $mappedValues[$key] = $transform(config: $config2);
+        }
+
         $projectTypeResponsesByProposalId = $this->abstractResponseRepository
             ->findValueResponsesByProposalId(
-                $proposals,
-                array_map(
-                    static fn (array $config): string => $config['questionTitle'],
-                    self::PROJECT_TYPE_CONFIG_BY_FORM_REFERENCE
-                )
+                proposals: $proposals,
+                questionTitlesByFormReference: $mappedValues
             )
         ;
+        $transform = static fn (array $config): string => $config['questionTitle'];
+
+        $mappedValues2 = [];
+
+        foreach (self::IMPACT_ZONE_CONFIG_BY_FORM_REFERENCE as $key => $config2) {
+            $mappedValues2[$key] = $transform(config: $config2);
+        }
+
         $impactZoneResponsesByProposalId = $this->abstractResponseRepository
             ->findValueResponsesByProposalId(
-                $proposals,
-                array_map(
-                    static fn (array $config): string => $config['questionTitle'],
-                    self::IMPACT_ZONE_CONFIG_BY_FORM_REFERENCE
-                )
+                proposals: $proposals,
+                questionTitlesByFormReference: $mappedValues2
             )
         ;
+        $transform = static fn (array $config): array => array_values(array: array_unique(
+            array: $config['questionTitles']
+        ));
+
+        $mappedValues3 = [];
+
+        foreach (self::STRUCTURE_CONFIG_BY_FORM_REFERENCE as $key => $config2) {
+            $mappedValues3[$key] = $transform(config: $config2);
+        }
+
         $structureResponsesByProposalIdAndQuestionTitle = $this->abstractResponseRepository
             ->findValueResponsesByProposalIdAndQuestionTitle(
-                $proposals,
-                array_map(
-                    static fn (array $config): array => array_values(array_unique(
-                        $config['questionTitles']
-                    )),
-                    self::STRUCTURE_CONFIG_BY_FORM_REFERENCE
-                )
+                proposals: $proposals,
+                questionTitlesByFormReference: $mappedValues3
             )
         ;
         $projectOwnerResponsesByProposalIdAndQuestionTitle = $this->abstractResponseRepository
             ->findValueResponsesByProposalIdAndQuestionTitle(
-                $proposals,
-                $this->getProjectOwnerQuestionTitlesByFormReference()
+                proposals: $proposals,
+                questionTitlesByFormReference: $this->getProjectOwnerQuestionTitlesByFormReference()
             )
         ;
         $seatAddressResponsesByProposalIdAndQuestionTitle = $this->abstractResponseRepository
             ->findValueResponsesByProposalIdAndQuestionTitle(
-                $proposals,
-                $this->getSeatAddressQuestionTitlesByFormReference()
+                proposals: $proposals,
+                questionTitlesByFormReference: $this->getSeatAddressQuestionTitlesByFormReference()
             )
         ;
         $updatedProposalCount = 0;
@@ -808,14 +823,14 @@ class RepairIDFProposalsFromCsvCommand extends Command
             }
 
             $partialReasonsByProposalReference[$row['reference']] = $this->updateProposalFromCsv(
-                $proposal,
-                $projectTypeResponsesByProposalId[$proposal->getId()] ?? null,
-                $impactZoneResponsesByProposalId[$proposal->getId()] ?? null,
-                $structureResponsesByProposalIdAndQuestionTitle[$proposal->getId()] ?? [],
-                $projectOwnerResponsesByProposalIdAndQuestionTitle[$proposal->getId()] ?? [],
-                $seatAddressResponsesByProposalIdAndQuestionTitle[$proposal->getId()] ?? [],
-                $row['values'],
-                $headerIndexes
+                proposal: $proposal,
+                projectTypeResponse: $projectTypeResponsesByProposalId[$proposal->getId()] ?? null,
+                impactZoneResponse: $impactZoneResponsesByProposalId[$proposal->getId()] ?? null,
+                structureResponsesByQuestionTitle: $structureResponsesByProposalIdAndQuestionTitle[$proposal->getId()] ?? [],
+                projectOwnerResponsesByQuestionTitle: $projectOwnerResponsesByProposalIdAndQuestionTitle[$proposal->getId()] ?? [],
+                seatAddressResponsesByQuestionTitle: $seatAddressResponsesByProposalIdAndQuestionTitle[$proposal->getId()] ?? [],
+                row: $row['values'],
+                headerIndexes: $headerIndexes
             );
             ++$updatedProposalCount;
         }
@@ -840,23 +855,23 @@ class RepairIDFProposalsFromCsvCommand extends Command
     {
         $referencesByForm = [];
         foreach ($rows as $row) {
-            [$formReference, $proposalReference] = $this->parseReference($row['reference']);
+            [$formReference, $proposalReference] = $this->parseReference(reference: $row['reference']);
             $referencesByForm[$formReference][] = $proposalReference;
         }
 
-        return $this->proposalRepository->findByFormAndReferences($referencesByForm);
+        return $this->proposalRepository->findByFormAndReferences(referencesByForm: $referencesByForm);
     }
 
     /** @return array{int, int} */
     private function parseReference(string $reference): array
     {
-        if (1 !== preg_match('/^(\d+)-(\d+)$/', $reference, $matches)) {
-            throw new \RuntimeException("Invalid proposal reference: {$reference}.");
+        if (1 !== preg_match(pattern: '/^(\d+)-(\d+)$/', subject: $reference, matches: $matches)) {
+            throw new \RuntimeException(message: "Invalid proposal reference: {$reference}.");
         }
 
         $formReference = (int) $matches[1];
-        if (!\in_array($formReference, self::ALLOWED_PROPOSAL_FORM_REFERENCES, true)) {
-            throw new \RuntimeException("Proposal form reference is not allowed: {$formReference}.");
+        if (!\in_array(needle: $formReference, haystack: self::ALLOWED_PROPOSAL_FORM_REFERENCES, strict: true)) {
+            throw new \RuntimeException(message: "Proposal form reference is not allowed: {$formReference}.");
         }
 
         return [$formReference, (int) $matches[2]];
@@ -871,7 +886,7 @@ class RepairIDFProposalsFromCsvCommand extends Command
     {
         $proposalsByReference = [];
         foreach ($proposals as $proposal) {
-            $proposalsByReference[$this->getProposalReference($proposal)] = $proposal;
+            $proposalsByReference[$this->getProposalReference(proposal: $proposal)] = $proposal;
         }
 
         return $proposalsByReference;
@@ -895,11 +910,11 @@ class RepairIDFProposalsFromCsvCommand extends Command
                 ? [$config['questionTitle']]
                 : [
                     $config['grandProjectQuestionTitle'],
-                    ...array_values($config['localProjectQuestionTitlesByStructure']),
+                    ...array_values(array: $config['localProjectQuestionTitlesByStructure']),
                     ...$config['localAssociationQuestionTitles'],
                 ];
-            $questionTitlesByFormReference[$formReference] = array_values(array_unique(
-                $questionTitles
+            $questionTitlesByFormReference[$formReference] = array_values(array: array_unique(
+                array: $questionTitles
             ));
         }
 
@@ -912,13 +927,13 @@ class RepairIDFProposalsFromCsvCommand extends Command
         $questionTitlesByFormReference = [];
         foreach (self::SEAT_ADDRESS_CONFIG_BY_FORM_REFERENCE as $formReference => $config) {
             $questionTitles = isset($config['questionTitles'])
-                ? array_values($config['questionTitles'])
+                ? array_values(array: $config['questionTitles'])
                 : [
-                    ...array_values($config['questionTitlesByStructure']),
+                    ...array_values(array: $config['questionTitlesByStructure']),
                     ...$config['associationQuestionTitles'],
                 ];
-            $questionTitlesByFormReference[$formReference] = array_values(array_unique(
-                $questionTitles
+            $questionTitlesByFormReference[$formReference] = array_values(array: array_unique(
+                array: $questionTitles
             ));
         }
 
@@ -946,12 +961,12 @@ class RepairIDFProposalsFromCsvCommand extends Command
         array $row,
         array $headerIndexes
     ): array {
-        $summary = $this->getCsvValue($row, $headerIndexes, 'résumé');
+        $summary = $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'résumé');
         $partialReasons = [];
         if (
             !$this->restoreEstimation(
-                $proposal,
-                $this->getCsvValue($row, $headerIndexes, 'subvention')
+                proposal: $proposal,
+                csvValue: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'subvention')
             )
         ) {
             $partialReasons[] = 'Estimation skipped (already set, conflict or invalid CSV value).';
@@ -959,80 +974,80 @@ class RepairIDFProposalsFromCsvCommand extends Command
         if (
             $proposal->getProposalForm()->isUsingDistrict()
             && !$this->restoreDistrict(
-                $proposal,
-                $this->getCsvValue($row, $headerIndexes, 'département')
+                proposal: $proposal,
+                csvValue: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'département')
             )
         ) {
             $partialReasons[] = 'District skipped (already set, conflict or invalid CSV value).';
         }
         if (
             !$this->restoreTheme(
-                $proposal,
-                $this->getCsvValue($row, $headerIndexes, 'thématique')
+                proposal: $proposal,
+                csvValue: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'thématique')
             )
         ) {
             $partialReasons[] = 'Theme skipped (already set or invalid CSV value).';
         }
         if (
             !$this->restoreProjectType(
-                $proposal,
-                $projectTypeResponse,
-                $this->getCsvValue($row, $headerIndexes, 'type de projet')
+                proposal: $proposal,
+                response: $projectTypeResponse,
+                csvValue: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'type de projet')
             )
         ) {
             $partialReasons[] = 'Project type skipped (already set, conflict or invalid CSV value).';
         }
         if (
             !$this->restoreImpactZone(
-                $proposal,
-                $impactZoneResponse,
-                $this->getCsvValue($row, $headerIndexes, "zone d'impact")
+                proposal: $proposal,
+                response: $impactZoneResponse,
+                csvValue: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: "zone d'impact")
             )
         ) {
             $partialReasons[] = 'Impact zone skipped (already set, conflict or invalid CSV value).';
         }
         if (
             !$this->restoreStructure(
-                $proposal,
-                $structureResponsesByQuestionTitle,
-                $this->getCsvValue($row, $headerIndexes, 'type de projet'),
-                $this->getCsvValue($row, $headerIndexes, 'structure')
+                proposal: $proposal,
+                responsesByQuestionTitle: $structureResponsesByQuestionTitle,
+                csvProjectType: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'type de projet'),
+                csvStructure: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'structure')
             )
         ) {
             $partialReasons[] = 'Structure skipped (already set, conflict or invalid CSV value).';
         }
         if (
             !$this->restoreProjectOwner(
-                $proposal,
-                $projectOwnerResponsesByQuestionTitle,
-                $this->getCsvValue($row, $headerIndexes, 'type de projet'),
-                $this->getCsvValue($row, $headerIndexes, 'structure'),
-                $this->getCsvValue($row, $headerIndexes, 'porteur')
+                proposal: $proposal,
+                responsesByQuestionTitle: $projectOwnerResponsesByQuestionTitle,
+                csvProjectType: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'type de projet'),
+                csvStructure: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'structure'),
+                csvProjectOwner: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'porteur')
             )
         ) {
             $partialReasons[] = 'Project owner skipped (already set, conflict or invalid CSV value).';
         }
         if (
             !$this->restoreSeatAddress(
-                $proposal,
-                $seatAddressResponsesByQuestionTitle,
-                $this->getCsvValue($row, $headerIndexes, 'type de projet'),
-                $this->getCsvValue($row, $headerIndexes, 'structure'),
-                $this->getCsvValue($row, $headerIndexes, 'adresse siège social')
+                proposal: $proposal,
+                responsesByQuestionTitle: $seatAddressResponsesByQuestionTitle,
+                csvProjectType: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'type de projet'),
+                csvStructure: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'structure'),
+                csvSeatAddress: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'adresse siège social')
             )
         ) {
             $partialReasons[] = 'Seat address skipped (already set, conflict or invalid CSV value).';
         }
         $proposal
-            ->setTitle($this->getCsvValue($row, $headerIndexes, 'nom du projet'))
-            ->setSummary('' === $summary ? null : mb_substr($summary, 0, self::SUMMARY_MAX_LENGTH))
-            ->setBody($this->formatBody($this->getCsvValue($row, $headerIndexes, 'description')))
+            ->setTitle(title: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'nom du projet'))
+            ->setSummary(summary: '' === $summary ? null : mb_substr(string: $summary, start: 0, length: self::SUMMARY_MAX_LENGTH))
+            ->setBody(body: $this->formatBody(body: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'description')))
             ->setAddress(
-                $this->formatAddress(
-                    $this->getCsvValue($row, $headerIndexes, 'adresse du projet'),
-                    $this->getCsvValue($row, $headerIndexes, 'lat'),
-                    $this->getCsvValue($row, $headerIndexes, 'long'),
-                    $this->getCsvValue($row, $headerIndexes, 'geo')
+                address: $this->formatAddress(
+                    formattedAddress: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'adresse du projet'),
+                    latitude: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'lat'),
+                    longitude: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'long'),
+                    geo: $this->getCsvValue(row: $row, headerIndexes: $headerIndexes, header: 'geo')
                 )
             )
         ;
@@ -1046,12 +1061,12 @@ class RepairIDFProposalsFromCsvCommand extends Command
             return false;
         }
 
-        $normalizedValue = str_replace(',', '.', $csvValue);
-        if (1 !== preg_match('/^\d+(?:\.\d+)?$/D', $normalizedValue)) {
+        $normalizedValue = str_replace(search: ',', replace: '.', subject: $csvValue);
+        if (1 !== preg_match(pattern: '/^\d+(?:\.\d+)?$/D', subject: $normalizedValue)) {
             return false;
         }
 
-        $proposal->setEstimation((float) $normalizedValue);
+        $proposal->setEstimation(estimation: (float) $normalizedValue);
 
         return true;
     }
@@ -1063,19 +1078,19 @@ class RepairIDFProposalsFromCsvCommand extends Command
             return false;
         }
 
-        if (1 !== preg_match('/^(75|77|78|91|92|93|94|95)\b/', $csvValue, $matches)) {
+        if (1 !== preg_match(pattern: '/^(75|77|78|91|92|93|94|95)\b/', subject: $csvValue, matches: $matches)) {
             return false;
         }
 
         $district = $this->proposalDistrictRepository->findDistrictByName(
-            self::DISTRICT_NAMES_BY_DEPARTMENT[$matches[1]],
-            $proposalForm
+            name: self::DISTRICT_NAMES_BY_DEPARTMENT[$matches[1]],
+            form: $proposalForm
         );
         if (null === $district) {
             return false;
         }
 
-        $proposal->setDistrict($district, false);
+        $proposal->setDistrict(district: $district, add: false);
 
         return true;
     }
@@ -1086,18 +1101,18 @@ class RepairIDFProposalsFromCsvCommand extends Command
             return false;
         }
 
-        $normalizedCsvValue = str_replace('’', "'", $csvValue);
+        $normalizedCsvValue = str_replace(search: '’', replace: "'", subject: $csvValue);
         $themeTitle = self::THEME_TITLES_BY_CSV_VALUE[$normalizedCsvValue] ?? null;
         if (null === $themeTitle) {
             return false;
         }
 
-        $theme = $this->themeRepository->findOneWithTitle($themeTitle);
+        $theme = $this->themeRepository->findOneWithTitle(term: $themeTitle);
         if (null === $theme) {
             return false;
         }
 
-        $proposal->setTheme($theme);
+        $proposal->setTheme(theme: $theme);
 
         return true;
     }
@@ -1119,11 +1134,11 @@ class RepairIDFProposalsFromCsvCommand extends Command
         }
 
         $label = $config['labels'][$csvValue] ?? null;
-        if (!$this->isValueResponseRestorable($response) || null === $label) {
+        if (!$this->isValueResponseRestorable(response: $response) || null === $label) {
             return false;
         }
 
-        $response->setValue([
+        $response->setValue(value: [
             'labels' => [$label],
             'other' => null,
         ]);
@@ -1144,17 +1159,17 @@ class RepairIDFProposalsFromCsvCommand extends Command
             || null === $response
             || '' === $csvValue
             || $config['questionTitle'] !== $response->getQuestion()->getTitle()
-            || (!$this->isAnonymizedValueResponse($response) && null !== $response->getValue())
+            || (!$this->isAnonymizedValueResponse(response: $response) && null !== $response->getValue())
         ) {
             return false;
         }
 
         if (isset($config['choiceLabels'])) {
-            if (!\in_array($csvValue, $config['choiceLabels'], true)) {
+            if (!\in_array(needle: $csvValue, haystack: $config['choiceLabels'], strict: true)) {
                 return false;
             }
 
-            $response->setValue([
+            $response->setValue(value: [
                 'labels' => [$csvValue],
                 'other' => null,
             ]);
@@ -1162,7 +1177,7 @@ class RepairIDFProposalsFromCsvCommand extends Command
             return true;
         }
 
-        $response->setValue($csvValue);
+        $response->setValue(value: $csvValue);
 
         return true;
     }
@@ -1185,12 +1200,12 @@ class RepairIDFProposalsFromCsvCommand extends Command
         if (
             null === $response
             || null === $label
-            || !$this->isValueResponseRestorable($response)
+            || !$this->isValueResponseRestorable(response: $response)
         ) {
             return false;
         }
 
-        $response->setValue([
+        $response->setValue(value: [
             'labels' => [$label],
             'other' => null,
         ]);
@@ -1234,17 +1249,17 @@ class RepairIDFProposalsFromCsvCommand extends Command
             && 'Association' === $csvStructure
             && null === $response->getValue()
             && !$this->hasSetProjectOwnerResponse(
-                $responsesByQuestionTitle,
-                $config['localAssociationQuestionTitles']
+                responsesByQuestionTitle: $responsesByQuestionTitle,
+                questionTitles: $config['localAssociationQuestionTitles']
             );
         if (
-            !$this->isAnonymizedValueResponse($response)
+            !$this->isAnonymizedValueResponse(response: $response)
             && !$isEmptyAssociationResponseRestorable
         ) {
             return false;
         }
 
-        $response->setValue($csvProjectOwner);
+        $response->setValue(value: $csvProjectOwner);
 
         return true;
     }
@@ -1266,19 +1281,19 @@ class RepairIDFProposalsFromCsvCommand extends Command
 
         if (isset($config['questionTitlesByStructure'])) {
             return $this->restoreConditionalSeatAddress(
-                $responsesByQuestionTitle,
-                $config,
-                $csvProjectType,
-                $csvStructure,
-                $csvSeatAddress
+                responsesByQuestionTitle: $responsesByQuestionTitle,
+                config: $config,
+                csvProjectType: $csvProjectType,
+                csvStructure: $csvStructure,
+                csvSeatAddress: $csvSeatAddress
             );
         }
 
         return $this->restoreSeatAddressLines(
-            $responsesByQuestionTitle,
-            $config['questionTitles'],
-            $proposal->getProposalForm()->getReference(),
-            $csvSeatAddress
+            responsesByQuestionTitle: $responsesByQuestionTitle,
+            questionTitles: $config['questionTitles'],
+            formReference: $proposal->getProposalForm()->getReference(),
+            csvSeatAddress: $csvSeatAddress
         );
     }
 
@@ -1309,21 +1324,21 @@ class RepairIDFProposalsFromCsvCommand extends Command
         if (
             $isAssociation
             && $this->hasSetSeatAddressResponse(
-                $responsesByQuestionTitle,
-                $config['associationQuestionTitles']
+                responsesByQuestionTitle: $responsesByQuestionTitle,
+                questionTitles: $config['associationQuestionTitles']
             )
         ) {
             return false;
         }
 
         if (
-            !$this->isAnonymizedValueResponse($response)
+            !$this->isAnonymizedValueResponse(response: $response)
             && (!$isAssociation || null !== $response->getValue())
         ) {
             return false;
         }
 
-        $response->setValue($csvSeatAddress);
+        $response->setValue(value: $csvSeatAddress);
 
         return true;
     }
@@ -1340,8 +1355,8 @@ class RepairIDFProposalsFromCsvCommand extends Command
     ): bool {
         if (
             !$this->areSeatAddressResponsesRestorable(
-                $responsesByQuestionTitle,
-                array_values($questionTitles)
+                responsesByQuestionTitle: $responsesByQuestionTitle,
+                questionTitles: array_values(array: $questionTitles)
             )
         ) {
             return false;
@@ -1350,7 +1365,7 @@ class RepairIDFProposalsFromCsvCommand extends Command
         if (16 === $formReference) {
             $valuesByQuestionKey = ['city' => $csvSeatAddress];
         } else {
-            $addressParts = $this->parseSeatAddress($csvSeatAddress);
+            $addressParts = $this->parseSeatAddress(csvSeatAddress: $csvSeatAddress);
             if (11 === $formReference && null === $addressParts) {
                 return false;
             }
@@ -1364,10 +1379,10 @@ class RepairIDFProposalsFromCsvCommand extends Command
         }
 
         foreach ($questionTitles as $questionTitle) {
-            $responsesByQuestionTitle[$questionTitle]->setValue('');
+            $responsesByQuestionTitle[$questionTitle]->setValue(value: '');
         }
         foreach ($valuesByQuestionKey as $questionKey => $value) {
-            $responsesByQuestionTitle[$questionTitles[$questionKey]]->setValue($value);
+            $responsesByQuestionTitle[$questionTitles[$questionKey]]->setValue(value: $value);
         }
 
         return true;
@@ -1389,7 +1404,7 @@ class RepairIDFProposalsFromCsvCommand extends Command
             }
 
             $value = $response->getValue();
-            if ($this->isAnonymizedValueResponse($response) || null === $value) {
+            if ($this->isAnonymizedValueResponse(response: $response) || null === $value) {
                 $hasValueToRestore = true;
 
                 continue;
@@ -1416,7 +1431,7 @@ class RepairIDFProposalsFromCsvCommand extends Command
                 null !== $response
                 && null !== $response->getValue()
                 && '' !== $response->getValue()
-                && !$this->isAnonymizedValueResponse($response)
+                && !$this->isAnonymizedValueResponse(response: $response)
             ) {
                 return true;
             }
@@ -1430,18 +1445,18 @@ class RepairIDFProposalsFromCsvCommand extends Command
     {
         if (
             1 !== preg_match(
-                '/^(?:(?<street>.*?)\s+)?(?<postalCode>\d{5})\s+(?<city>.+)$/u',
-                $csvSeatAddress,
-                $matches
+                pattern: '/^(?:(?<street>.*?)\s+)?(?<postalCode>\d{5})\s+(?<city>.+)$/u',
+                subject: $csvSeatAddress,
+                matches: $matches
             )
         ) {
             return null;
         }
 
         return [
-            'street' => trim($matches['street']),
+            'street' => trim(string: $matches['street']),
             'postalCode' => $matches['postalCode'],
-            'city' => trim($matches['city']),
+            'city' => trim(string: $matches['city']),
         ];
     }
 
@@ -1458,7 +1473,7 @@ class RepairIDFProposalsFromCsvCommand extends Command
             if (
                 null !== $response
                 && null !== $response->getValue()
-                && !$this->isAnonymizedValueResponse($response)
+                && !$this->isAnonymizedValueResponse(response: $response)
             ) {
                 return true;
             }
@@ -1469,16 +1484,16 @@ class RepairIDFProposalsFromCsvCommand extends Command
 
     private function isValueResponseRestorable(ValueResponse $response): bool
     {
-        if ($this->isAnonymizedValueResponse($response)) {
+        if ($this->isAnonymizedValueResponse(response: $response)) {
             return true;
         }
 
         $value = $response->getValue();
 
-        return \is_array($value)
+        return \is_array(value: $value)
             && isset($value['labels'])
             && [] === $value['labels']
-            && \array_key_exists('other', $value)
+            && \array_key_exists(key: 'other', array: $value)
             && null === $value['other'];
     }
 
@@ -1486,11 +1501,11 @@ class RepairIDFProposalsFromCsvCommand extends Command
     {
         $value = $response->getValue();
 
-        return \is_string($value)
+        return \is_string(value: $value)
             && \in_array(
-                $value,
-                ['Contenu supprimé à la demande de son auteur', 'deleted-content-by-author'],
-                true
+                needle: $value,
+                haystack: ['Contenu supprimé à la demande de son auteur', 'deleted-content-by-author'],
+                strict: true
             );
     }
 
@@ -1501,10 +1516,10 @@ class RepairIDFProposalsFromCsvCommand extends Command
         }
 
         $formattedBody = '';
-        $paragraphs = explode("\n\n", $body);
-        $lastParagraphKey = array_key_last($paragraphs);
+        $paragraphs = explode(separator: "\n\n", string: $body);
+        $lastParagraphKey = array_key_last(array: $paragraphs);
         foreach ($paragraphs as $key => $paragraph) {
-            $formattedBody .= '<p>' . nl2br(trim($paragraph)) . '</p>';
+            $formattedBody .= '<p>' . nl2br(string: trim(string: $paragraph)) . '</p>';
             if ($key !== $lastParagraphKey) {
                 $formattedBody .= '<br> ';
             }
@@ -1524,11 +1539,11 @@ class RepairIDFProposalsFromCsvCommand extends Command
     {
         foreach ($rows as $row) {
             $this->writeLogEntry(
-                $log,
-                $row['rowNumber'],
-                $row['reference'],
-                'error',
-                $exception->getMessage()
+                log: $log,
+                rowNumber: $row['rowNumber'],
+                reference: $row['reference'],
+                status: 'error',
+                reason: $exception->getMessage()
             );
         }
     }
@@ -1548,26 +1563,26 @@ class RepairIDFProposalsFromCsvCommand extends Command
         array $proposals,
         array $partialReasonsByProposalReference
     ): void {
-        $proposalsByReference = $this->indexProposalsByReference($proposals);
+        $proposalsByReference = $this->indexProposalsByReference(proposals: $proposals);
 
         foreach ($rows as $row) {
             $proposal = $proposalsByReference[$row['reference']] ?? null;
             if (null === $proposal) {
                 $this->writeLogEntry(
-                    $log,
-                    $row['rowNumber'],
-                    $row['reference'],
-                    'error',
-                    'Proposal not found.'
+                    log: $log,
+                    rowNumber: $row['rowNumber'],
+                    reference: $row['reference'],
+                    status: 'error',
+                    reason: 'Proposal not found.'
                 );
             } else {
                 $partialReasons = $partialReasonsByProposalReference[$row['reference']];
                 $this->writeLogEntry(
-                    $log,
-                    $row['rowNumber'],
-                    $row['reference'],
-                    [] !== $partialReasons ? 'partial' : 'success',
-                    [] !== $partialReasons ? implode(' ', $partialReasons) : null
+                    log: $log,
+                    rowNumber: $row['rowNumber'],
+                    reference: $row['reference'],
+                    status: [] !== $partialReasons ? 'partial' : 'success',
+                    reason: [] !== $partialReasons ? implode(separator: ' ', array: $partialReasons) : null
                 );
             }
         }
@@ -1576,8 +1591,8 @@ class RepairIDFProposalsFromCsvCommand extends Command
     private function disableAutomaticElasticsearchIndexation(): void
     {
         $this->entityManager->getEventManager()->removeEventListener(
-            $this->elasticsearchDoctrineListener->getSubscribedEvents(),
-            $this->elasticsearchDoctrineListener
+            events: $this->elasticsearchDoctrineListener->getSubscribedEvents(),
+            listener: $this->elasticsearchDoctrineListener
         );
     }
 
@@ -1598,20 +1613,20 @@ class RepairIDFProposalsFromCsvCommand extends Command
             $entry .= sprintf(' reason: %s', $reason);
         }
 
-        if (false === $log->fwrite($entry . "\n")) {
-            throw new \RuntimeException('Unable to write the log.');
+        if (false === $log->fwrite(data: $entry . "\n")) {
+            throw new \RuntimeException(message: 'Unable to write the log.');
         }
     }
 
     private function createLogFile(string $filePath): \SplFileObject
     {
-        $logPath = \dirname($filePath)
+        $logPath = \dirname(path: $filePath)
             . \DIRECTORY_SEPARATOR
-            . pathinfo($filePath, \PATHINFO_FILENAME)
+            . pathinfo(path: $filePath, flags: \PATHINFO_FILENAME)
             . '.'
-            . (new \DateTimeImmutable())->format('Y-m-d_H-i-s')
+            . (new \DateTimeImmutable())->format(format: 'Y-m-d_H-i-s')
             . '.log';
 
-        return new \SplFileObject($logPath, 'w');
+        return new \SplFileObject(filename: $logPath, mode: 'w');
     }
 }

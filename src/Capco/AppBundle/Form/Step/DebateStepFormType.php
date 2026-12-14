@@ -16,36 +16,36 @@ class DebateStepFormType extends AbstractStepFormType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        parent::buildForm($builder, $options);
-        $builder->add('articles', OrderedCollectionType::class, [
+        parent::buildForm(builder: $builder, options: $options);
+        $builder->add(child: 'articles', type: OrderedCollectionType::class, options: [
             'entry_type' => DebateArticleType::class,
             'on_update' => static function (
                 DebateArticle $itemFromDb,
                 DebateArticle $itemFromUser
             ) {
-                $itemFromDb->setUrl($itemFromUser->getUrl());
+                $itemFromDb->setUrl(url: $itemFromUser->getUrl());
             },
         ]);
-        $builder->add('debateType', ChoiceType::class, [
+        $builder->add(child: 'debateType', type: ChoiceType::class, options: [
             'choices' => [
                 DebateType::WYSIWYG => DebateType::WYSIWYG,
                 DebateType::FACE_TO_FACE => DebateType::FACE_TO_FACE,
             ],
         ]);
-        $builder->add('debateContent', TextType::class, [
+        $builder->add(child: 'debateContent', type: TextType::class, options: [
             'purify_html' => true,
             'purify_html_profile' => 'admin',
         ]);
-        $builder->add('debateContentUsingJoditWysiwyg');
+        $builder->add(child: 'debateContentUsingJoditWysiwyg');
         $builder
-            ->add('isAnonymousParticipationAllowed')
-            ->add('articles', OrderedCollectionType::class, [
+            ->add(child: 'isAnonymousParticipationAllowed')
+            ->add(child: 'articles', type: OrderedCollectionType::class, options: [
                 'entry_type' => DebateArticleType::class,
                 'on_update' => static function (
                     DebateArticle $itemFromDb,
                     DebateArticle $itemFromUser
                 ) {
-                    $itemFromDb->setUrl($itemFromUser->getUrl());
+                    $itemFromDb->setUrl(url: $itemFromUser->getUrl());
                 },
             ])
         ;
@@ -53,7 +53,7 @@ class DebateStepFormType extends AbstractStepFormType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => DebateStep::class,
         ]);

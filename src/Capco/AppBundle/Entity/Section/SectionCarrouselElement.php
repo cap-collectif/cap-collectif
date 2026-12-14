@@ -188,8 +188,8 @@ class SectionCarrouselElement implements EntityInterface
 
     public function setType(string $type): self
     {
-        if (!\in_array($type, self::getAllowedTypes(), true)) {
-            throw new \InvalidArgumentException("Invalid type for carousel item: {$type}");
+        if (!\in_array(needle: $type, haystack: self::getAllowedTypes(), strict: true)) {
+            throw new \InvalidArgumentException(message: "Invalid type for carousel item: {$type}");
         }
         $this->type = $type;
 
@@ -222,14 +222,14 @@ class SectionCarrouselElement implements EntityInterface
 
     public function setStartAt(?string $startAt): self
     {
-        $this->startAt = new \DateTime($startAt);
+        $this->startAt = new \DateTime(datetime: $startAt);
 
         return $this;
     }
 
     public function setEndAt(?string $endAt): self
     {
-        $this->endAt = new \DateTime($endAt);
+        $this->endAt = new \DateTime(datetime: $endAt);
 
         return $this;
     }

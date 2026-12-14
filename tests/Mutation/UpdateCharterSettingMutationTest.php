@@ -22,8 +22,8 @@ class UpdateCharterSettingMutationTest extends TestCase
     public function testInvalidatesEveryEnabledLocaleWhenOnlyThePublishingStateChanges(): void
     {
         $siteParameter = (new SiteParameter())
-            ->setCategory(UpdateCharterSettingMutation::CATEGORY)
-            ->setIsEnabled(true)
+            ->setCategory(category: UpdateCharterSettingMutation::CATEGORY)
+            ->setIsEnabled(isEnabled: true)
         ;
 
         $repository = $this->createMock(SiteParameterRepository::class);
@@ -44,14 +44,14 @@ class UpdateCharterSettingMutationTest extends TestCase
         ;
 
         $mutation = new UpdateCharterSettingMutation(
-            $repository,
-            $localeRepository,
-            $entityManager,
-            $cacheInvalidator,
-            $this->createMock(Manager::class)
+            repository: $repository,
+            localeRepository: $localeRepository,
+            entityManager: $entityManager,
+            cacheInvalidator: $cacheInvalidator,
+            toggleManager: $this->createMock(Manager::class)
         );
 
-        $payload = $mutation(new Argument(['input' => [
+        $payload = $mutation(input: new Argument(rawArguments: ['input' => [
             'id' => 'charter-setting-id',
             'isEnabled' => false,
             'translations' => [],

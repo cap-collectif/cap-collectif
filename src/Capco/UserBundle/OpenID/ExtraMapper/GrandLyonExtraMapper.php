@@ -31,19 +31,19 @@ class GrandLyonExtraMapper
 
         if (isset($this->userInfoData['birthdate'])) {
             $birthday
-                = \DateTime::createFromFormat('Y-m-d', $this->userInfoData['birthdate']) ?: null;
+                = \DateTime::createFromFormat(format: 'Y-m-d', datetime: $this->userInfoData['birthdate']) ?: null;
 
             if ($birthday) {
-                $birthday->setTime(0, 0);
+                $birthday->setTime(hour: 0, minute: 0);
             }
         }
 
-        $this->user->setDateOfBirth($birthday);
+        $this->user->setDateOfBirth(dateOfBirth: $birthday);
     }
 
     private function setCity(): void
     {
         $city = $this->userInfoData['birthplace'] ?? null;
-        $this->user->setCity($city);
+        $this->user->setCity(city: $city);
     }
 }

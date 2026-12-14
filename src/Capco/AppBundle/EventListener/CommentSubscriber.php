@@ -63,31 +63,31 @@ class CommentSubscriber implements EventSubscriberInterface
                         ->getEmail(),
                     'objectType' => $comment->getProposal()->getProposalForm()->getObjectType(),
                 ];
-                $this->publisher->publish('comment.delete', new Message(json_encode($comment)));
+                $this->publisher->publish(messageType: 'comment.delete', message: new Message(body: json_encode(value: $comment)));
             }
         } elseif ('add' === $action) {
             $this->publisher->publish(
-                'comment.create',
-                new Message(
-                    json_encode([
+                messageType: 'comment.create',
+                message: new Message(
+                    body: json_encode(value: [
                         'commentId' => $comment->getId(),
                     ])
                 )
             );
         } elseif ('update' === $action) {
             $this->publisher->publish(
-                'comment.update',
-                new Message(
-                    json_encode([
+                messageType: 'comment.update',
+                message: new Message(
+                    body: json_encode(value: [
                         'commentId' => $comment->getId(),
                     ])
                 )
             );
         } elseif ('confirm_anonymous_email' === $action) {
             $this->publisher->publish(
-                'comment.confirm_anonymous_email',
-                new Message(
-                    json_encode([
+                messageType: 'comment.confirm_anonymous_email',
+                message: new Message(
+                    body: json_encode(value: [
                         'commentId' => $comment->getId(),
                     ])
                 )

@@ -39,22 +39,22 @@ class UpdateProjectSlugMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $projectId = $input->offsetGet('projectId');
+        $this->formatInput(input: $input);
+        $projectId = $input->offsetGet(offset: 'projectId');
 
         /** * @var Project $project */
-        $project = $this->globalIdResolver->resolve($projectId, $viewer);
+        $project = $this->globalIdResolver->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer);
 
         if (!$project) {
             return ['errorCode' => self::PROJECT_NOT_FOUND, 'project' => null];
         }
 
         $previousSlug = $project->getSlug();
-        $slug = $this->slugger->slug($input->offsetGet('slug'))->toString();
+        $slug = $this->slugger->slug(string: $input->offsetGet(offset: 'slug'))->toString();
 
         $project->setSlug($slug);
         if ($previousSlug !== $slug) {
-            $this->synchronizeHubConsultationUrl($project);
+            $this->synchronizeHubConsultationUrl(project: $project);
         }
         $this->em->flush();
 
@@ -66,7 +66,7 @@ class UpdateProjectSlugMutation implements MutationInterface
         if (!$viewer) {
             return false;
         }
-        $project = $this->globalIdResolver->resolve($projectId, $viewer);
+        $project = $this->globalIdResolver->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer);
 
         if ($project) {
             return $this->authorizationChecker->isGranted(ProjectVoter::EDIT, $project);
@@ -77,25 +77,25 @@ class UpdateProjectSlugMutation implements MutationInterface
 
     private function synchronizeHubConsultationUrl(Project $project): void
     {
-        if (!$this->hubDocumentsStepGuard->isProtectedDocumentsProject($project)) {
+        if (!$this->hubDocumentsStepGuard->isProtectedDocumentsProject(project: $project)) {
             return;
         }
 
-        $hubMetadata = $this->hubMetadataRepository->findOneByProject($project);
+        $hubMetadata = $this->hubMetadataRepository->findOneByProject(project: $project);
         if (!$hubMetadata?->isEnabled() || !$hubMetadata->isComplete()) {
             return;
         }
 
         try {
-            $this->hubApiGreenClient->updateConsultationUrl($this->projectUrlResolver->__invoke($project), $hubMetadata);
+            $this->hubApiGreenClient->updateConsultationUrl(consultationUrl: $this->projectUrlResolver->__invoke(project: $project), metadata: $hubMetadata);
         } catch (\RuntimeException $exception) {
-            $this->logger->error('Hub API Green consultation URL update failed while updating a project slug.', [
+            $this->logger->error(message: 'Hub API Green consultation URL update failed while updating a project slug.', context: [
                 'projectId' => $project->getId(),
                 'exception' => $exception,
             ]);
 
             throw GraphQLException::fromString(
-                'La mise à jour du permalien dans le Hub API Green a échoué. Réessayez.'
+                message: 'La mise à jour du permalien dans le Hub API Green a échoué. Réessayez.'
             );
         }
     }

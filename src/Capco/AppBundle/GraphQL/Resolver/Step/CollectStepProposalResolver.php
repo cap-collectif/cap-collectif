@@ -24,13 +24,13 @@ class CollectStepProposalResolver implements QueryInterface
         $viewer,
         RequestStack $request
     ) {
-        /* : Promise or Connection */ $this->protectArguments($args);
+        /* : Promise or Connection */ $this->protectArguments(args: $args);
         $form = $collectStep->getProposalForm();
 
         if (!$form) {
             return ConnectionBuilder::empty();
         }
 
-        return $this->dataLoader->load(compact('form', 'args', 'viewer', 'request'));
+        return $this->dataLoader->load(key: compact('form', 'args', 'viewer', 'request'));
     }
 }

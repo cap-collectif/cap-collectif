@@ -20,37 +20,37 @@ class QuestionnaireOwnerQuestionnairesResolver implements QueryInterface
 
     public function __invoke(Argument $args, User $viewer): ConnectionInterface
     {
-        $query = $args->offsetGet('query');
-        $orderByField = QuestionnaireOrderField::SORT_FIELD[$args->offsetGet('orderBy')['field']];
-        $orderByDirection = $args->offsetGet('orderBy')['direction'];
-        $affiliations = $args->offsetGet('affiliations') ?? [];
-        $availableOnly = $args->offsetGet('availableOnly') ?? null;
-        $types = $args->offsetGet('types') ?? null;
+        $query = $args->offsetGet(offset: 'query');
+        $orderByField = QuestionnaireOrderField::SORT_FIELD[$args->offsetGet(offset: 'orderBy')['field']];
+        $orderByDirection = $args->offsetGet(offset: 'orderBy')['direction'];
+        $affiliations = $args->offsetGet(offset: 'affiliations') ?? [];
+        $availableOnly = $args->offsetGet(offset: 'availableOnly') ?? null;
+        $types = $args->offsetGet(offset: 'types') ?? null;
 
-        $paginator = new Paginator(fn (?int $offset, ?int $limit) => $this->questionnaireRepository->getAll(
-            $offset,
-            $limit,
-            $affiliations,
-            $viewer,
-            $query,
-            $orderByField,
-            $orderByDirection,
-            $availableOnly,
-            $types
+        $paginator = new Paginator(fetcher: fn (?int $offset, ?int $limit) => $this->questionnaireRepository->getAll(
+            offset: $offset,
+            limit: $limit,
+            affiliations: $affiliations,
+            user: $viewer,
+            query: $query,
+            orderByField: $orderByField,
+            orderByDirection: $orderByDirection,
+            availableOnly: $availableOnly,
+            types: $types
         ));
 
         $totalCount = $this->questionnaireRepository->getAllCount(
-            null,
-            null,
-            $affiliations,
-            $viewer,
-            $query,
-            $orderByField,
-            $orderByDirection,
-            $availableOnly,
-            $types
+            offset: null,
+            limit: null,
+            affiliations: $affiliations,
+            user: $viewer,
+            query: $query,
+            orderByField: $orderByField,
+            orderByDirection: $orderByDirection,
+            availableOnly: $availableOnly,
+            types: $types
         );
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

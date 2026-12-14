@@ -27,7 +27,7 @@ trait FeatureFlagsTrait
     protected function setFeatureFlags(array $overrides): void
     {
         $changes = array_replace($this->featureFlagChanges, $overrides);
-        FeatureFlagsExtension::reset(array_replace(static::featureFlagOverrides(), $changes));
+        FeatureFlagsExtension::reset(overrides: array_replace(static::featureFlagOverrides(), $changes));
         $this->featureFlagChanges = $changes;
         $this->resetFeatureFlagCache();
     }
@@ -35,8 +35,8 @@ trait FeatureFlagsTrait
     private function resetFeatureFlagCache(): void
     {
         if ($this instanceof KernelTestCase && null !== static::$kernel) {
-            $manager = static::getContainer()->get(Manager::class);
-            \assert($manager instanceof Manager);
+            $manager = static::getContainer()->get(id: Manager::class);
+            \assert(assertion: $manager instanceof Manager);
             $manager->resetCache();
         }
     }

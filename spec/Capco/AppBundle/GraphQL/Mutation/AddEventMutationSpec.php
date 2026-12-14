@@ -74,22 +74,22 @@ class AddEventMutationSpec extends ObjectBehavior
         Publisher $publisher
     ) {
         $this->prepareTestData(
-            $event,
-            $viewer,
-            $form,
-            $formFactory,
-            $arguments,
-            $em,
-            $indexer,
-            $publisher,
-            $settableOwnerResolver
+            event: $event,
+            viewer: $viewer,
+            form: $form,
+            formFactory: $formFactory,
+            arguments: $arguments,
+            em: $em,
+            indexer: $indexer,
+            publisher: $publisher,
+            settableOwnerResolver: $settableOwnerResolver
         );
 
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
         $viewer->isOrganizationMember()->willReturn(false);
 
-        $publisher->publish('event.create', Argument::type(Message::class))->shouldBeCalled();
+        $publisher->publish(messageType: 'event.create', message: Argument::type(type: Message::class))->shouldBeCalled();
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -111,22 +111,22 @@ class AddEventMutationSpec extends ObjectBehavior
         Publisher $publisher
     ) {
         $this->prepareTestData(
-            $event,
-            $viewer,
-            $form,
-            $formFactory,
-            $arguments,
-            $em,
-            $indexer,
-            $publisher,
-            $settableOwnerResolver
+            event: $event,
+            viewer: $viewer,
+            form: $form,
+            formFactory: $formFactory,
+            arguments: $arguments,
+            em: $em,
+            indexer: $indexer,
+            publisher: $publisher,
+            settableOwnerResolver: $settableOwnerResolver
         );
 
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
         $viewer->isOrganizationMember()->willReturn(true);
 
-        $publisher->publish('event.create', Argument::type(Message::class))->shouldNotBeCalled();
+        $publisher->publish(messageType: 'event.create', message: Argument::type(type: Message::class))->shouldNotBeCalled();
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -161,7 +161,7 @@ class AddEventMutationSpec extends ObjectBehavior
 
         $rawInput['input'] = $values;
 
-        $this->getMockedGraphQLArgumentFormatted($arguments, $rawInput, $values);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments, rawInput: $rawInput, values: $values);
 
         $event->getBody()->willReturn('My body');
         $viewer->getId()->willReturn('iMTheAuthor');
@@ -171,36 +171,36 @@ class AddEventMutationSpec extends ObjectBehavior
         $viewer->isOrganizationMember()->willReturn(false);
         $viewer->isOnlyUser()->willReturn(false);
 
-        $globalIdResolver->resolve($values['author'], $viewer)->willReturn($author);
+        $globalIdResolver->resolve(uuidOrGlobalId: $values['author'], userOrAnon: $viewer)->willReturn($author);
 
         $event->getAuthor()->willReturn($author);
 
         $form
             ->submit(
-                ['translations' => ['fr-FR' => ['locale' => 'fr-FR', 'body' => 'My body']]],
-                false
+                submittedData: ['translations' => ['fr-FR' => ['locale' => 'fr-FR', 'body' => 'My body']]],
+                clearMissing: false
             )
             ->willReturn(null)
         ;
         $form->isValid()->willReturn(true);
 
-        $formFactory->create(EventType::class, Argument::type(Event::class))->willReturn($form);
+        $formFactory->create(type: EventType::class, data: Argument::type(type: Event::class))->willReturn($form);
         $arguments->getArrayCopy()->willReturn($values);
         $arguments
-            ->offsetGet('owner')
+            ->offsetGet(offset: 'owner')
             ->shouldBeCalled()
             ->willReturn(null)
         ;
 
-        $em->persist(Argument::type(Event::class))->shouldBeCalled();
+        $em->persist(Argument::type(type: Event::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
         // we cant moke ID with phpSpec, but in reality there is an ID
-        $indexer->index(Event::class, null)->shouldBeCalled();
+        $indexer->index(entityFQN: Event::class, identifier: null)->shouldBeCalled();
         $indexer->finishBulk()->shouldBeCalled();
 
         $settableOwnerResolver
-            ->__invoke(null, $viewer)
+            ->__invoke(ownerId: null, viewer: $viewer)
             ->shouldBeCalled()
             ->willReturn($viewer)
         ;
@@ -230,7 +230,7 @@ class AddEventMutationSpec extends ObjectBehavior
 
         $rawInput['input'] = $values;
 
-        $this->getMockedGraphQLArgumentFormatted($arguments, $rawInput, $values);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments, rawInput: $rawInput, values: $values);
 
         $viewer->getId()->willReturn('iMTheAuthor');
         $viewer->getUsername()->willReturn('My username is toto');
@@ -271,7 +271,7 @@ class AddEventMutationSpec extends ObjectBehavior
 
         $rawInput['input'] = $values;
 
-        $this->getMockedGraphQLArgumentFormatted($arguments, $rawInput, $values);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments, rawInput: $rawInput, values: $values);
 
         $event->getBody()->willReturn('My body');
         $viewer->getId()->willReturn('iMTheAuthor');
@@ -284,33 +284,33 @@ class AddEventMutationSpec extends ObjectBehavior
 
         $form
             ->submit(
-                [
+                submittedData: [
                     'customCode' => 'abc',
                     'translations' => ['fr-FR' => ['locale' => 'fr-FR', 'body' => 'My body']],
                 ],
-                false
+                clearMissing: false
             )
             ->willReturn(null)
         ;
         $form->isValid()->willReturn(true);
 
-        $formFactory->create(EventType::class, Argument::type(Event::class))->willReturn($form);
+        $formFactory->create(type: EventType::class, data: Argument::type(type: Event::class))->willReturn($form);
         $arguments->getArrayCopy()->willReturn($values);
         $arguments
-            ->offsetGet('owner')
+            ->offsetGet(offset: 'owner')
             ->shouldBeCalled()
             ->willReturn(null)
         ;
 
-        $em->persist(Argument::type(Event::class))->shouldBeCalled();
+        $em->persist(Argument::type(type: Event::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
         // we cant moke ID with phpSpec, but in reality there is an ID
-        $indexer->index(Event::class, null)->shouldBeCalled();
+        $indexer->index(entityFQN: Event::class, identifier: null)->shouldBeCalled();
         $indexer->finishBulk()->shouldBeCalled();
 
         $settableOwnerResolver
-            ->__invoke(null, $viewer)
+            ->__invoke(ownerId: null, viewer: $viewer)
             ->shouldBeCalled()
             ->willReturn($viewer)
         ;
@@ -344,11 +344,11 @@ class AddEventMutationSpec extends ObjectBehavior
 
         $rawInput['input'] = $values;
 
-        $this->getMockedGraphQLArgumentFormatted($arguments, $rawInput, $values);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments, rawInput: $rawInput, values: $values);
 
         $arguments->getArrayCopy()->willReturn($values);
         $arguments
-            ->offsetGet('owner')
+            ->offsetGet(offset: 'owner')
             ->shouldBeCalled()
             ->willReturn(null)
         ;
@@ -359,11 +359,11 @@ class AddEventMutationSpec extends ObjectBehavior
         $viewer->isProjectAdmin()->willReturn(false);
         $viewer->isOnlyUser()->willReturn(false);
 
-        $event->setAuthor($viewer)->willReturn($event);
+        $event->setAuthor(author: $viewer)->willReturn($event);
         $event->getAuthor()->willReturn($viewer);
 
         $settableOwnerResolver
-            ->__invoke(null, $viewer)
+            ->__invoke(ownerId: null, viewer: $viewer)
             ->shouldBeCalled()
             ->willReturn($viewer)
         ;
@@ -373,13 +373,13 @@ class AddEventMutationSpec extends ObjectBehavior
         $form->all()->willReturn([]);
         $form->isValid()->willReturn(false);
         $form
-            ->submit(['translations' => ['fr-FR' => ['locale' => 'fr-FR', 'body' => '']]], false)
+            ->submit(submittedData: ['translations' => ['fr-FR' => ['locale' => 'fr-FR', 'body' => '']]], clearMissing: false)
             ->willReturn(null)
         ;
         $form->getExtraData()->willReturn([]);
 
-        $formFactory->create(EventType::class, Argument::type(Event::class))->willReturn($form);
-        $this->shouldThrow(GraphQLException::fromString('Invalid data.'))->during('__invoke', [
+        $formFactory->create(type: EventType::class, data: Argument::type(type: Event::class))->willReturn($form);
+        $this->shouldThrow(GraphQLException::fromString(message: 'Invalid data.'))->during(method: '__invoke', arguments: [
             $arguments,
             $viewer,
         ]);
@@ -388,7 +388,7 @@ class AddEventMutationSpec extends ObjectBehavior
     public function it_should_call_voter(AuthorizationCheckerInterface $authorizationChecker)
     {
         $authorizationChecker
-            ->isGranted(EventVoter::CREATE, Argument::type(Event::class))
+            ->isGranted(EventVoter::CREATE, Argument::type(type: Event::class))
             ->shouldBeCalled()
             ->willReturn(true)
         ;
@@ -431,7 +431,7 @@ class AddEventMutationSpec extends ObjectBehavior
 
         $form
             ->submit(
-                [
+                submittedData: [
                     'translations' => [
                         'fr-FR' => [
                             'locale' => 'fr-FR',
@@ -442,29 +442,29 @@ class AddEventMutationSpec extends ObjectBehavior
                         ],
                     ],
                 ],
-                false
+                clearMissing: false
             )
             ->willReturn(null)
         ;
         $form->isValid()->willReturn(true);
 
-        $formFactory->create(EventType::class, Argument::type(Event::class))->willReturn($form);
+        $formFactory->create(type: EventType::class, data: Argument::type(type: Event::class))->willReturn($form);
         $arguments->getArrayCopy()->willReturn($values);
         $arguments
-            ->offsetGet('owner')
+            ->offsetGet(offset: 'owner')
             ->shouldBeCalled()
             ->willReturn(null)
         ;
 
-        $em->persist(Argument::type(Event::class))->shouldBeCalled();
+        $em->persist(Argument::type(type: Event::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
         // we cant moke ID with phpSpec, but in reality there is an ID
-        $indexer->index(Event::class, null)->shouldBeCalled();
+        $indexer->index(entityFQN: Event::class, identifier: null)->shouldBeCalled();
         $indexer->finishBulk()->shouldBeCalled();
 
         $settableOwnerResolver
-            ->__invoke(null, $viewer)
+            ->__invoke(ownerId: null, viewer: $viewer)
             ->shouldBeCalled()
             ->willReturn($viewer)
         ;

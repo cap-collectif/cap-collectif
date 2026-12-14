@@ -16,7 +16,7 @@ class PostVoter extends AbstractOwnerableVoter
 
     protected function supports($attribute, $subject)
     {
-        if (!\in_array($attribute, [self::VIEW, self::CREATE, self::EDIT, self::DELETE])) {
+        if (!\in_array(needle: $attribute, haystack: [self::VIEW, self::CREATE, self::EDIT, self::DELETE])) {
             return false;
         }
 
@@ -39,22 +39,22 @@ class PostVoter extends AbstractOwnerableVoter
         $post = $subject;
 
         return match ($attribute) {
-            self::VIEW => self::canView($post, $viewer),
-            self::CREATE => self::canCreate($viewer),
-            self::EDIT => self::canEdit($post, $viewer),
-            self::DELETE => self::canDelete($post, $viewer),
+            self::VIEW => self::canView(ownerable: $post, viewer: $viewer),
+            self::CREATE => self::canCreate(viewer: $viewer),
+            self::EDIT => self::canEdit(ownerable: $post, viewer: $viewer),
+            self::DELETE => self::canDelete(ownerable: $post, viewer: $viewer),
             default => false,
         };
     }
 
     protected static function canEdit(Ownerable $ownerable, User $viewer): bool
     {
-        if (parent::canEdit($ownerable, $viewer)) {
+        if (parent::canEdit(ownerable: $ownerable, viewer: $viewer)) {
             return true;
         }
 
         foreach ($ownerable->getProjects() as $project) {
-            if (parent::canEdit($project, $viewer)) {
+            if (parent::canEdit(ownerable: $project, viewer: $viewer)) {
                 return true;
             }
         }
@@ -64,12 +64,12 @@ class PostVoter extends AbstractOwnerableVoter
 
     protected static function canView(Ownerable $ownerable, User $viewer): bool
     {
-        if (parent::canEdit($ownerable, $viewer)) {
+        if (parent::canEdit(ownerable: $ownerable, viewer: $viewer)) {
             return true;
         }
 
         foreach ($ownerable->getProjects() as $project) {
-            if (parent::canEdit($project, $viewer)) {
+            if (parent::canEdit(ownerable: $project, viewer: $viewer)) {
                 return true;
             }
         }
@@ -79,12 +79,12 @@ class PostVoter extends AbstractOwnerableVoter
 
     protected static function canDelete(Ownerable $ownerable, User $viewer): bool
     {
-        if (parent::canDelete($ownerable, $viewer)) {
+        if (parent::canDelete(ownerable: $ownerable, viewer: $viewer)) {
             return true;
         }
 
         foreach ($ownerable->getProjects() as $project) {
-            if (parent::canDelete($project, $viewer)) {
+            if (parent::canDelete(ownerable: $project, viewer: $viewer)) {
                 return true;
             }
         }

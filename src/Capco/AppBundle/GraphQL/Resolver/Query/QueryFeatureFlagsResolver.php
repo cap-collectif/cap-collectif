@@ -13,9 +13,17 @@ class QueryFeatureFlagsResolver implements QueryInterface
 
     public function __invoke(): array
     {
-        return array_map(fn (string $key) => [
+        $transform = fn (string $key) => [
             'type' => $key,
-            'enabled' => $this->toggleManager->isActive($key),
-        ], Manager::$toggles);
+            'enabled' => $this->toggleManager->isActive(name: $key),
+        ];
+
+        $mappedValues = [];
+
+        foreach (Manager::$toggles as $index => $key) {
+            $mappedValues[$index] = $transform(key: $key);
+        }
+
+        return $mappedValues;
     }
 }

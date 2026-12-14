@@ -31,25 +31,25 @@ class ParticipationCookieManager
      */
     public function all(): string
     {
-        $encryptedReplyCookie = $this->getEncryptedCookie(self::REPLY_COOKIE);
-        $encryptedParticipantCookie = $this->getEncryptedCookie(self::PARTICIPANT_COOKIE);
+        $encryptedReplyCookie = $this->getEncryptedCookie(key: self::REPLY_COOKIE);
+        $encryptedParticipantCookie = $this->getEncryptedCookie(key: self::PARTICIPANT_COOKIE);
 
-        $json = json_encode([
+        $json = json_encode(value: [
             'replyCookie' => $encryptedReplyCookie,
             'participantCookie' => $encryptedParticipantCookie,
-        ], \JSON_THROW_ON_ERROR);
+        ], flags: \JSON_THROW_ON_ERROR);
 
-        return $this->encryptor->encryptData($json);
+        return $this->encryptor->encryptData(data: $json);
     }
 
     public function getEncryptedCookie(string $key): ?string
     {
-        if (!\in_array($key, $this->keys)) {
+        if (!\in_array(needle: $key, haystack: $this->keys)) {
             return null;
         }
 
-        $cookie = $this->request->cookies->get($key);
+        $cookie = $this->request->cookies->get(key: $key);
 
-        return $cookie ? $this->encryptor->encryptData($cookie) : null;
+        return $cookie ? $this->encryptor->encryptData(data: $cookie) : null;
     }
 }

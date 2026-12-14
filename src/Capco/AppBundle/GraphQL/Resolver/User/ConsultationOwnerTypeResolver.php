@@ -28,13 +28,13 @@ class ConsultationOwnerTypeResolver implements QueryInterface
             ];
             $type = $types[$currentSchemaName];
 
-            return $this->typeResolver->resolve($type);
+            return $this->typeResolver->resolve(alias: $type);
         }
 
         if ($data instanceof Organization) {
-            return $this->typeResolver->resolve('InternalOrganization');
+            return $this->typeResolver->resolve(alias: 'InternalOrganization');
         }
 
-        throw new UserError('Could not resolve type of ConsultationOwner.');
+        throw new UserError(message: 'Could not resolve type of ConsultationOwner.');
     }
 }

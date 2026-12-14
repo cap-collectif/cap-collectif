@@ -16,7 +16,7 @@ class CommentBodyResolver implements QueryInterface
     public function __invoke(Comment $comment): string
     {
         if ($comment->isTrashed() && Trashable::STATUS_INVISIBLE === $comment->getTrashedStatus()) {
-            return $this->translator->trans('hidden-content', [], 'CapcoAppBundle');
+            return $this->translator->trans(id: 'hidden-content', parameters: [], domain: 'CapcoAppBundle');
         }
 
         return $comment->getBody();

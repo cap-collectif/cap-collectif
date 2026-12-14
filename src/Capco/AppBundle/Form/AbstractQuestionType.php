@@ -22,30 +22,30 @@ abstract class AbstractQuestionType extends AbstractType
      */
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('id', IntegerType::class);
-        $builder->add('temporaryId', TextType::class);
-        $builder->add('title', PurifiedTextType::class, [
+        $builder->add(child: 'id', type: IntegerType::class);
+        $builder->add(child: 'temporaryId', type: TextType::class);
+        $builder->add(child: 'title', type: PurifiedTextType::class, options: [
             'strip_tags' => true,
             'purify_html' => true,
             'purify_html_profile' => 'admin',
             'trim' => true,
         ]);
-        $builder->add('helpText', PurifiedTextType::class, [
+        $builder->add(child: 'helpText', type: PurifiedTextType::class, options: [
             'strip_tags' => true,
             'purify_html' => true,
             'purify_html_profile' => 'admin',
         ]);
-        $builder->add('description', TextType::class, [
+        $builder->add(child: 'description', type: TextType::class, options: [
             'purify_html' => true,
             'purify_html_profile' => 'admin',
         ]);
-        $builder->add('descriptionUsingJoditWysiwyg');
-        $builder->add('alwaysJumpDestinationQuestion', RelayNodeType::class, [
+        $builder->add(child: 'descriptionUsingJoditWysiwyg');
+        $builder->add(child: 'alwaysJumpDestinationQuestion', type: RelayNodeType::class, options: [
             'required' => false,
             'class' => AbstractQuestion::class,
         ]);
 
-        $builder->add('jumps', CollectionType::class, [
+        $builder->add(child: 'jumps', type: CollectionType::class, options: [
             'allow_add' => true,
             'allow_delete' => true,
             'by_reference' => false,
@@ -53,9 +53,9 @@ abstract class AbstractQuestionType extends AbstractType
             'delete_empty' => static fn (?LogicJump $jump = null) => null === $jump
                 || (null === $jump->getOrigin() && null === $jump->getDestination()),
         ]);
-        $builder->add('private', CheckboxType::class);
-        $builder->add('required', CheckboxType::class);
-        $builder->add('hidden', CheckboxType::class);
-        $builder->add('type', IntegerType::class);
+        $builder->add(child: 'private', type: CheckboxType::class);
+        $builder->add(child: 'required', type: CheckboxType::class);
+        $builder->add(child: 'hidden', type: CheckboxType::class);
+        $builder->add(child: 'type', type: IntegerType::class);
     }
 }

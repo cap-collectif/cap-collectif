@@ -17,19 +17,19 @@ class RemoveDebateArgumentVoteMutation extends AbstractDebateArgumentVoteMutatio
     public function __invoke(Arg $input, User $viewer): array
     {
         try {
-            $debateArgument = $this->getDebateArgument($input, $viewer);
-            $this->checkCanParticipate($debateArgument);
-            $debateArgumentVote = $this->getPreviousVote($debateArgument, $viewer);
+            $debateArgument = $this->getDebateArgument(input: $input, viewer: $viewer);
+            $this->checkCanParticipate(debateArgument: $debateArgument);
+            $debateArgumentVote = $this->getPreviousVote(debateArgument: $debateArgument, viewer: $viewer);
             $debateArgumentVoteId = GlobalId::toGlobalId(
-                'DebateArgumentVote',
-                $debateArgumentVote->getId()
+                type: 'DebateArgumentVote',
+                id: $debateArgumentVote->getId()
             );
-            self::removePreviousVote($debateArgument, $debateArgumentVote);
+            self::removePreviousVote(debateArgument: $debateArgument, debateArgumentVote: $debateArgumentVote);
             $this->em->remove($debateArgumentVote);
             $this->em->flush();
             $this->indexer->remove(
-                DebateArgumentVote::class,
-                GlobalId::fromGlobalId($debateArgumentVoteId)['id']
+                entityFQN: DebateArgumentVote::class,
+                identifier: GlobalId::fromGlobalId(globalId: $debateArgumentVoteId)['id']
             );
             $this->indexer->finishBulk();
         } catch (UserError $error) {
@@ -48,11 +48,11 @@ class RemoveDebateArgumentVoteMutation extends AbstractDebateArgumentVoteMutatio
         User $viewer
     ): DebateArgumentVote {
         $debateArgumentVote = $this->repository->getOneByDebateArgumentAndUser(
-            $debateArgument,
-            $viewer
+            debateArgument: $debateArgument,
+            user: $viewer
         );
         if (null === $debateArgumentVote) {
-            throw new UserError(self::NOT_VOTED);
+            throw new UserError(message: self::NOT_VOTED);
         }
 
         return $debateArgumentVote;
@@ -62,6 +62,6 @@ class RemoveDebateArgumentVoteMutation extends AbstractDebateArgumentVoteMutatio
         DebateArgument $debateArgument,
         DebateArgumentVote $debateArgumentVote
     ): void {
-        $debateArgument->removeVote($debateArgumentVote);
+        $debateArgument->removeVote(vote: $debateArgumentVote);
     }
 }

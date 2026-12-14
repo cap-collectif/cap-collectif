@@ -25,7 +25,7 @@ class ArgumentNotifier extends BaseNotifier
         protected UserUrlResolver $userUrlResolver,
         LocaleResolver $localeResolver
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function onCreation(Argument $argument)
@@ -34,13 +34,13 @@ class ArgumentNotifier extends BaseNotifier
 
         if ($consultation && $consultation->isModeratingOnCreate()) {
             $params = [
-                'moderableURL' => $this->argumentUrlResolver->__invoke($argument),
-                'authorURL' => $this->userUrlResolver->__invoke($argument->getAuthor()),
+                'moderableURL' => $this->argumentUrlResolver->__invoke(argument: $argument),
+                'authorURL' => $this->userUrlResolver->__invoke(user: $argument->getAuthor()),
             ];
             $this->mailer->createAndSendMessage(
-                NewArgumentModeratorMessage::class,
-                $argument,
-                $params
+                type: NewArgumentModeratorMessage::class,
+                element: $argument,
+                params: $params
             );
         }
     }
@@ -50,9 +50,9 @@ class ArgumentNotifier extends BaseNotifier
         $consultation = $argument->getStep()->getFirstConsultation();
 
         if ($consultation && $consultation->isModeratingOnUpdate()) {
-            $this->mailer->createAndSendMessage(UpdateArgumentModeratorMessage::class, $argument, [
-                'moderableURL' => $this->argumentUrlResolver->__invoke($argument),
-                'authorURL' => $this->userUrlResolver->__invoke($argument->getAuthor()),
+            $this->mailer->createAndSendMessage(type: UpdateArgumentModeratorMessage::class, element: $argument, params: [
+                'moderableURL' => $this->argumentUrlResolver->__invoke(argument: $argument),
+                'authorURL' => $this->userUrlResolver->__invoke(user: $argument->getAuthor()),
             ]);
         }
     }
@@ -60,10 +60,10 @@ class ArgumentNotifier extends BaseNotifier
     public function onTrash(Argument $argument)
     {
         $this->mailer->createAndSendMessage(
-            TrashedArgumentAuthorMessage::class,
-            $argument,
-            ['elementURL' => $this->argumentUrlResolver->__invoke($argument)],
-            $argument->getAuthor()
+            type: TrashedArgumentAuthorMessage::class,
+            element: $argument,
+            params: ['elementURL' => $this->argumentUrlResolver->__invoke(argument: $argument)],
+            recipient: $argument->getAuthor()
         );
     }
 }

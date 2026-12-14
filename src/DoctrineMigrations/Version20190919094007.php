@@ -17,68 +17,68 @@ final class Version20190919094007 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE source ADD moderation_token VARCHAR(255)');
-        $this->addSql('CREATE UNIQUE INDEX UNIQ_5F8A7F73AC6D46AF ON source (moderation_token)');
-        $this->addSql('ALTER TABLE comment ADD moderation_token VARCHAR(255)');
-        $this->addSql('CREATE UNIQUE INDEX UNIQ_9474526CAC6D46AF ON comment (moderation_token)');
-        $this->addSql('ALTER TABLE proposal ADD moderation_token VARCHAR(255)');
-        $this->addSql('CREATE UNIQUE INDEX UNIQ_BFE59472AC6D46AF ON proposal (moderation_token)');
+        $this->addSql(sql: 'ALTER TABLE source ADD moderation_token VARCHAR(255)');
+        $this->addSql(sql: 'CREATE UNIQUE INDEX UNIQ_5F8A7F73AC6D46AF ON source (moderation_token)');
+        $this->addSql(sql: 'ALTER TABLE comment ADD moderation_token VARCHAR(255)');
+        $this->addSql(sql: 'CREATE UNIQUE INDEX UNIQ_9474526CAC6D46AF ON comment (moderation_token)');
+        $this->addSql(sql: 'ALTER TABLE proposal ADD moderation_token VARCHAR(255)');
+        $this->addSql(sql: 'CREATE UNIQUE INDEX UNIQ_BFE59472AC6D46AF ON proposal (moderation_token)');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP INDEX UNIQ_9474526CAC6D46AF ON comment');
-        $this->addSql('ALTER TABLE comment DROP moderation_token');
-        $this->addSql('DROP INDEX UNIQ_BFE59472AC6D46AF ON proposal');
-        $this->addSql('ALTER TABLE proposal DROP moderation_token');
-        $this->addSql('DROP INDEX UNIQ_5F8A7F73AC6D46AF ON source');
-        $this->addSql('ALTER TABLE source DROP moderation_token');
+        $this->addSql(sql: 'DROP INDEX UNIQ_9474526CAC6D46AF ON comment');
+        $this->addSql(sql: 'ALTER TABLE comment DROP moderation_token');
+        $this->addSql(sql: 'DROP INDEX UNIQ_BFE59472AC6D46AF ON proposal');
+        $this->addSql(sql: 'ALTER TABLE proposal DROP moderation_token');
+        $this->addSql(sql: 'DROP INDEX UNIQ_5F8A7F73AC6D46AF ON source');
+        $this->addSql(sql: 'ALTER TABLE source DROP moderation_token');
     }
 
     public function postUp(Schema $schema): void
     {
         $tokenGenerator = new TokenGenerator();
 
-        $this->write('-> Adding moderation token for existing source...');
-        $sources = $this->connection->fetchAllAssociative('SELECT id from source');
+        $this->write(message: '-> Adding moderation token for existing source...');
+        $sources = $this->connection->fetchAllAssociative(query: 'SELECT id from source');
         foreach ($sources as $source) {
             $token = $tokenGenerator->generateToken();
             $this->connection->update(
-                'source',
-                ['moderation_token' => $token],
-                ['id' => $source['id']]
+                table: 'source',
+                data: ['moderation_token' => $token],
+                criteria: ['id' => $source['id']]
             );
         }
 
-        $this->write('-> Adding moderation token for existing comment...');
-        $comments = $this->connection->fetchAllAssociative('SELECT id from comment');
+        $this->write(message: '-> Adding moderation token for existing comment...');
+        $comments = $this->connection->fetchAllAssociative(query: 'SELECT id from comment');
         foreach ($comments as $comment) {
             $token = $tokenGenerator->generateToken();
             $this->connection->update(
-                'comment',
-                ['moderation_token' => $token],
-                ['id' => $comment['id']]
+                table: 'comment',
+                data: ['moderation_token' => $token],
+                criteria: ['id' => $comment['id']]
             );
         }
 
-        $this->write('-> Adding moderation token for existing proposal...');
-        $proposals = $this->connection->fetchAllAssociative('SELECT id from proposal');
+        $this->write(message: '-> Adding moderation token for existing proposal...');
+        $proposals = $this->connection->fetchAllAssociative(query: 'SELECT id from proposal');
         foreach ($proposals as $proposal) {
             $token = $tokenGenerator->generateToken();
             $this->connection->update(
-                'proposal',
-                ['moderation_token' => $token],
-                ['id' => $proposal['id']]
+                table: 'proposal',
+                data: ['moderation_token' => $token],
+                criteria: ['id' => $proposal['id']]
             );
         }
     }

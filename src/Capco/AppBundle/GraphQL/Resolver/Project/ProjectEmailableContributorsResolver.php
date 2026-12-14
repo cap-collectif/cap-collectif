@@ -26,13 +26,13 @@ class ProjectEmailableContributorsResolver implements QueryInterface
      */
     public function __invoke(Project $project, Argument $argument): ConnectionInterface
     {
-        $paginator = new Paginator(fn (?int $offset, ?int $limit) => $this->projectRecipientsFetcher->getRecipientDataByProject(
+        $paginator = new Paginator(fetcher: fn (?int $offset, ?int $limit) => $this->projectRecipientsFetcher->getRecipientDataByProject(
             project: $project,
             offset: $offset,
             limit: $limit,
         ));
-        $connection = $paginator->auto($argument, $this->projectRecipientsFetcher->getTotalCountByProject($project));
-        $connection->{'refusingCount'} = $this->projectRecipientsFetcher->getRefusingCountByProject($project);
+        $connection = $paginator->auto(args: $argument, total: $this->projectRecipientsFetcher->getTotalCountByProject(project: $project));
+        $connection->{'refusingCount'} = $this->projectRecipientsFetcher->getRefusingCountByProject(project: $project);
 
         return $connection;
     }

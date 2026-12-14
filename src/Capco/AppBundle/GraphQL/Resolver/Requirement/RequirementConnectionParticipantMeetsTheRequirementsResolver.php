@@ -20,16 +20,20 @@ class RequirementConnectionParticipantMeetsTheRequirementsResolver implements Qu
 
     public function __invoke(ConnectionInterface $connection, Argument $args): bool
     {
-        $token = $args->offsetGet('token');
+        $token = $args->offsetGet(offset: 'token');
 
-        $requirements = array_map(fn ($edge) => $edge->getNode(), $connection->getEdges());
+        $requirements = [];
+
+        foreach ($connection->getEdges() as $key => $edge) {
+            $requirements[$key] = $edge->getNode();
+        }
 
         if (empty($requirements)) {
             return true;
         }
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($token);
+            $participant = $this->participantHelper->getParticipantByToken(token: $token);
         } catch (\Exception) {
             return false;
         }
@@ -37,7 +41,7 @@ class RequirementConnectionParticipantMeetsTheRequirementsResolver implements Qu
         // @var EdgeInterface $edge
 
         foreach ($requirements as $requirement) {
-            if (!$this->viewerMeetsTheRequirementResolver->__invoke($requirement, $participant)) {
+            if (!$this->viewerMeetsTheRequirementResolver->__invoke(requirement: $requirement, contributor: $participant)) {
                 return false;
             }
         }

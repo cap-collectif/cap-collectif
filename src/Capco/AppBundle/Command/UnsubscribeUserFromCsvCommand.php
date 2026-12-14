@@ -23,40 +23,40 @@ class UnsubscribeUserFromCsvCommand extends Command
         private readonly ConvertCsvToArray $convertCsvToArray,
         private readonly SendInBluePublisher $sendInBluePublisher
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function configure()
     {
-        $this->setDescription('Unsubscribe user list from CSV')->addArgument(
-            'filePath',
-            InputArgument::REQUIRED,
-            'Please provide the path of the file you want to use.'
+        $this->setDescription(description: 'Unsubscribe user list from CSV')->addArgument(
+            name: 'filePath',
+            mode: InputArgument::REQUIRED,
+            description: 'Please provide the path of the file you want to use.'
         );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        $this->import($input, $output);
+        $this->import(input: $input, output: $output);
 
         return 0;
     }
 
     protected function import(InputInterface $input, OutputInterface $output)
     {
-        $filePath = $input->getArgument('filePath');
-        $data = $this->convertCsvToArray->convert($filePath);
+        $filePath = $input->getArgument(name: 'filePath');
+        $data = $this->convertCsvToArray->convert(filename: $filePath);
 
         foreach ($data as $key => $row) {
-            $user = $this->userRepository->findOneBy(['email' => $row['EMAIL']]);
+            $user = $this->userRepository->findOneBy(criteria: ['email' => $row['EMAIL']]);
             if ($user instanceof User) {
-                $user->setConsentExternalCommunication(false);
+                $user->setConsentExternalCommunication(consentExternalCommunication: false);
                 if ($user->isConsentInternalCommunication()) {
-                    $this->sendInBluePublisher->pushToSendinblue('blackListUser', ['email' => $user->getEmail()]);
-                    $user->setConsentInternalCommunication(false);
+                    $this->sendInBluePublisher->pushToSendinblue(method: 'blackListUser', args: ['email' => $user->getEmail()]);
+                    $user->setConsentInternalCommunication(consentInternalCommunication: false);
                 }
             } else {
-                $output->writeln('<info>User not found with email: ' . $row['EMAIL'] . '</info>');
+                $output->writeln(messages: '<info>User not found with email: ' . $row['EMAIL'] . '</info>');
             }
         }
 

@@ -23,19 +23,19 @@ class CreateSocialNetworkMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $mediaId = $input->offsetGet('media');
+        $mediaId = $input->offsetGet(offset: 'media');
 
         $socialNetwork = (new SocialNetwork())
-            ->setTitle((string) $input->offsetGet('title'))
-            ->setLink((string) $input->offsetGet('link'))
-            ->setPosition((int) $input->offsetGet('position'))
-            ->setIsEnabled((bool) ($input->offsetGet('isEnabled') ?? false))
+            ->setTitle(title: (string) $input->offsetGet(offset: 'title'))
+            ->setLink(link: (string) $input->offsetGet(offset: 'link'))
+            ->setPosition(position: (int) $input->offsetGet(offset: 'position'))
+            ->setIsEnabled(isEnabled: (bool) ($input->offsetGet(offset: 'isEnabled') ?? false))
         ;
 
         if ($mediaId) {
-            $socialNetwork->setMedia($this->mediaRepository->find($mediaId));
+            $socialNetwork->setMedia(media: $this->mediaRepository->find(id: $mediaId));
         }
 
         $this->entityManager->persist($socialNetwork);

@@ -15,8 +15,8 @@ class GoogleMapsAddress
     public static function fromApi(string $response): ?self
     {
         try {
-            $decoded = \GuzzleHttp\json_decode($response, true);
-            if (\count($decoded) > 0 && ($address = $decoded[0])) {
+            $decoded = \GuzzleHttp\json_decode(json: $response, assoc: true);
+            if (\count(value: $decoded) > 0 && ($address = $decoded[0])) {
                 if (
                     !isset(
                         $address['geometry'],
@@ -29,11 +29,11 @@ class GoogleMapsAddress
                 }
 
                 return new self(
-                    $response,
-                    explode('|', (string) $address['geometry']['location_type']),
-                    (float) $address['geometry']['location']['lat'],
-                    (float) $address['geometry']['location']['lng'],
-                    $address['formatted_address'] ?? null
+                    json: $response,
+                    types: explode(separator: '|', string: (string) $address['geometry']['location_type']),
+                    lat: (float) $address['geometry']['location']['lat'],
+                    lng: (float) $address['geometry']['location']['lng'],
+                    formatted: $address['formatted_address'] ?? null
                 );
             }
 
@@ -106,8 +106,8 @@ class GoogleMapsAddress
     public function decompose(): array
     {
         $decomposed = [];
-        $decoded = \GuzzleHttp\json_decode($this->json, true);
-        if (\count($decoded) > 0 && ($address = $decoded[0])) {
+        $decoded = \GuzzleHttp\json_decode(json: $this->json, assoc: true);
+        if (\count(value: $decoded) > 0 && ($address = $decoded[0])) {
             foreach ($address['address_components'] as $component) {
                 foreach ($component['types'] as $type) {
                     if ('point_of_interest' === $type) {

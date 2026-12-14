@@ -14,15 +14,15 @@ class Version20180421085832 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'CREATE INDEX selectionstep_voter_idx ON votes (voter_id, selection_step_id)'
+            sql: 'CREATE INDEX selectionstep_voter_idx ON votes (voter_id, selection_step_id)'
         );
         $this->addSql(
-            'CREATE INDEX proposal_selectionstep_idx ON votes (proposal_id, selection_step_id)'
+            sql: 'CREATE INDEX proposal_selectionstep_idx ON votes (proposal_id, selection_step_id)'
         );
     }
 
@@ -30,11 +30,11 @@ class Version20180421085832 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP INDEX selectionstep_voter_idx ON votes');
-        $this->addSql('DROP INDEX proposal_selectionstep_idx ON votes');
+        $this->addSql(sql: 'DROP INDEX selectionstep_voter_idx ON votes');
+        $this->addSql(sql: 'DROP INDEX proposal_selectionstep_idx ON votes');
     }
 }

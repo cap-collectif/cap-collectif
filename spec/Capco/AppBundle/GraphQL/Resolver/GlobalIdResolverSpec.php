@@ -82,19 +82,19 @@ class GlobalIdResolverSpec extends ObjectBehavior
         FilterCollection $filterCollection
     ) {
         $entityManager->getFilters()->willReturn($filterCollection);
-        $filterCollection->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(true);
-        $filterCollection->disable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldBeCalled();
-        $filterCollection->enable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldBeCalled();
+        $filterCollection->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(true);
+        $filterCollection->disable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldBeCalled();
+        $filterCollection->enable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldBeCalled();
 
         $event->canDisplay(null)->willReturn(true);
-        $eventRepo->find('event1')->willReturn($event);
+        $eventRepo->find(id: 'event1')->willReturn($event);
 
-        $container->get(EventRepository::class)->willReturn($eventRepo);
+        $container->get(id: EventRepository::class)->willReturn($eventRepo);
 
-        $repositoryManager->get('Event')->willReturn($eventRepo);
-        $container->get(RepositoryManager::class)->willReturn($repositoryManager);
+        $repositoryManager->get(className: 'Event')->willReturn($eventRepo);
+        $container->get(id: RepositoryManager::class)->willReturn($repositoryManager);
 
-        $globalId = GlobalId::toGlobalId('Event', 'event1');
+        $globalId = GlobalId::toGlobalId(type: 'Event', id: 'event1');
 
         $this->resolve($globalId, null)->shouldReturn($event);
     }
@@ -109,22 +109,22 @@ class GlobalIdResolverSpec extends ObjectBehavior
         RepositoryManager $repositoryManager,
     ) {
         $entityManager->getFilters()->willReturn($filterCollection);
-        $filterCollection->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
-        $filterCollection->enable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
+        $filterCollection->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
+        $filterCollection->enable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
 
-        $projectRepository->find('ProjectAccessibleForMeOnly')->willReturn($project);
-        $container->get(ProjectRepository::class)->willReturn($projectRepository);
+        $projectRepository->find(id: 'ProjectAccessibleForMeOnly')->willReturn($project);
+        $container->get(id: ProjectRepository::class)->willReturn($projectRepository);
 
-        $repositoryManager->get('Project')->willReturn($projectRepository);
-        $container->get(RepositoryManager::class)->willReturn($repositoryManager);
+        $repositoryManager->get(className: 'Project')->willReturn($projectRepository);
+        $container->get(id: RepositoryManager::class)->willReturn($repositoryManager);
 
-        $globalId = GlobalId::toGlobalId('Project', 'ProjectAccessibleForMeOnly');
+        $globalId = GlobalId::toGlobalId(type: 'Project', id: 'ProjectAccessibleForMeOnly');
 
         $context = new \ArrayObject(
-            [
+            array: [
                 'disable_acl' => true,
             ],
-            \ArrayObject::STD_PROP_LIST
+            flags: \ArrayObject::STD_PROP_LIST
         );
 
         $this->resolve($globalId, null, $context)->shouldReturn($project);
@@ -140,16 +140,16 @@ class GlobalIdResolverSpec extends ObjectBehavior
         FilterCollection $filterCollection
     ) {
         $entityManager->getFilters()->willReturn($filterCollection);
-        $filterCollection->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
-        $filterCollection->enable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
+        $filterCollection->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
+        $filterCollection->enable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
 
-        $repository->find('requirement1')->willReturn($requirement);
-        $container->get(RequirementRepository::class)->willReturn($repository);
+        $repository->find(id: 'requirement1')->willReturn($requirement);
+        $container->get(id: RequirementRepository::class)->willReturn($repository);
 
-        $repositoryManager->get('Requirement')->willReturn($repository);
-        $container->get(RepositoryManager::class)->willReturn($repositoryManager);
+        $repositoryManager->get(className: 'Requirement')->willReturn($repository);
+        $container->get(id: RepositoryManager::class)->willReturn($repositoryManager);
 
-        $globalId = GlobalId::toGlobalId('Requirement', 'requirement1');
+        $globalId = GlobalId::toGlobalId(type: 'Requirement', id: 'requirement1');
 
         $this->resolve($globalId, null)->shouldReturn($requirement);
     }
@@ -164,18 +164,18 @@ class GlobalIdResolverSpec extends ObjectBehavior
         FilterCollection $filterCollection
     ) {
         $entityManager->getFilters()->willReturn($filterCollection);
-        $filterCollection->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
-        $filterCollection->enable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
+        $filterCollection->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
+        $filterCollection->enable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
 
-        $debateStep->canDisplay(null)->willReturn(true);
-        $repository->find('debateStepCannabis')->willReturn($debateStep);
+        $debateStep->canDisplay(user: null)->willReturn(true);
+        $repository->find(id: 'debateStepCannabis')->willReturn($debateStep);
 
-        $container->get(AbstractStepRepository::class)->willReturn($repository);
+        $container->get(id: AbstractStepRepository::class)->willReturn($repository);
 
-        $repositoryManager->get('DebateStep')->willReturn($repository);
-        $container->get(RepositoryManager::class)->willReturn($repositoryManager);
+        $repositoryManager->get(className: 'DebateStep')->willReturn($repository);
+        $container->get(id: RepositoryManager::class)->willReturn($repositoryManager);
 
-        $globalId = GlobalId::toGlobalId('DebateStep', 'debateStepCannabis');
+        $globalId = GlobalId::toGlobalId(type: 'DebateStep', id: 'debateStepCannabis');
 
         $this->resolve($globalId, null)->shouldReturn($debateStep);
     }
@@ -190,16 +190,16 @@ class GlobalIdResolverSpec extends ObjectBehavior
         FilterCollection $filterCollection
     ) {
         $entityManager->getFilters()->willReturn($filterCollection);
-        $filterCollection->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
-        $filterCollection->enable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
+        $filterCollection->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
+        $filterCollection->enable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
 
-        $repository->find('debateCannabisOpinion1')->willReturn($debateOpinion);
-        $container->get(DebateOpinionRepository::class)->willReturn($repository);
+        $repository->find(id: 'debateCannabisOpinion1')->willReturn($debateOpinion);
+        $container->get(id: DebateOpinionRepository::class)->willReturn($repository);
 
-        $repositoryManager->get('DebateOpinion')->willReturn($repository);
-        $container->get(RepositoryManager::class)->willReturn($repositoryManager);
+        $repositoryManager->get(className: 'DebateOpinion')->willReturn($repository);
+        $container->get(id: RepositoryManager::class)->willReturn($repositoryManager);
 
-        $globalId = GlobalId::toGlobalId('DebateOpinion', 'debateCannabisOpinion1');
+        $globalId = GlobalId::toGlobalId(type: 'DebateOpinion', id: 'debateCannabisOpinion1');
 
         $this->resolve($globalId, null)->shouldReturn($debateOpinion);
     }
@@ -214,16 +214,16 @@ class GlobalIdResolverSpec extends ObjectBehavior
         FilterCollection $filterCollection
     ) {
         $entityManager->getFilters()->willReturn($filterCollection);
-        $filterCollection->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
-        $filterCollection->enable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
+        $filterCollection->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
+        $filterCollection->enable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
 
-        $repository->find('canabisArticleBfm')->willReturn($article);
-        $container->get(DebateArticleRepository::class)->willReturn($repository);
+        $repository->find(id: 'canabisArticleBfm')->willReturn($article);
+        $container->get(id: DebateArticleRepository::class)->willReturn($repository);
 
-        $repositoryManager->get('DebateArticle')->willReturn($repository);
-        $container->get(RepositoryManager::class)->willReturn($repositoryManager);
+        $repositoryManager->get(className: 'DebateArticle')->willReturn($repository);
+        $container->get(id: RepositoryManager::class)->willReturn($repositoryManager);
 
-        $globalId = GlobalId::toGlobalId('DebateArticle', 'canabisArticleBfm');
+        $globalId = GlobalId::toGlobalId(type: 'DebateArticle', id: 'canabisArticleBfm');
 
         $this->resolve($globalId, null)->shouldReturn($article);
     }
@@ -238,16 +238,16 @@ class GlobalIdResolverSpec extends ObjectBehavior
         FilterCollection $filterCollection
     ) {
         $entityManager->getFilters()->willReturn($filterCollection);
-        $filterCollection->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
-        $filterCollection->enable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
+        $filterCollection->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
+        $filterCollection->enable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
 
-        $repository->find('debateArgument1')->willReturn($argument);
-        $container->get(DebateArgumentRepository::class)->willReturn($repository);
+        $repository->find(id: 'debateArgument1')->willReturn($argument);
+        $container->get(id: DebateArgumentRepository::class)->willReturn($repository);
 
-        $repositoryManager->get('DebateArgument')->willReturn($repository);
-        $container->get(RepositoryManager::class)->willReturn($repositoryManager);
+        $repositoryManager->get(className: 'DebateArgument')->willReturn($repository);
+        $container->get(id: RepositoryManager::class)->willReturn($repositoryManager);
 
-        $globalId = GlobalId::toGlobalId('DebateArgument', 'debateArgument1');
+        $globalId = GlobalId::toGlobalId(type: 'DebateArgument', id: 'debateArgument1');
 
         $this->resolve($globalId, null)->shouldReturn($argument);
     }
@@ -263,19 +263,19 @@ class GlobalIdResolverSpec extends ObjectBehavior
         FilterCollection $filterCollection
     ) {
         $entityManager->getFilters()->willReturn($filterCollection);
-        $filterCollection->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
-        $filterCollection->enable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
+        $filterCollection->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
+        $filterCollection->enable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
 
-        $repository->find('debateArgument1')->willReturn(null);
-        $anonymousRepository->find('debateArgument1')->willReturn($argument);
+        $repository->find(id: 'debateArgument1')->willReturn(null);
+        $anonymousRepository->find(id: 'debateArgument1')->willReturn($argument);
 
-        $container->get(DebateArgumentRepository::class)->willReturn($repository);
-        $container->get(DebateAnonymousArgumentRepository::class)->willReturn($anonymousRepository);
+        $container->get(id: DebateArgumentRepository::class)->willReturn($repository);
+        $container->get(id: DebateAnonymousArgumentRepository::class)->willReturn($anonymousRepository);
 
-        $repositoryManager->get('DebateArgument')->willReturn($repository);
-        $container->get(RepositoryManager::class)->willReturn($repositoryManager);
+        $repositoryManager->get(className: 'DebateArgument')->willReturn($repository);
+        $container->get(id: RepositoryManager::class)->willReturn($repositoryManager);
 
-        $globalId = GlobalId::toGlobalId('DebateArgument', 'debateArgument1');
+        $globalId = GlobalId::toGlobalId(type: 'DebateArgument', id: 'debateArgument1');
 
         $this->resolve($globalId, null)->shouldReturn($argument);
     }
@@ -290,16 +290,16 @@ class GlobalIdResolverSpec extends ObjectBehavior
         FilterCollection $filterCollection
     ) {
         $entityManager->getFilters()->willReturn($filterCollection);
-        $filterCollection->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
-        $filterCollection->enable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
+        $filterCollection->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
+        $filterCollection->enable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
 
-        $repository->find('debateCannabis')->willReturn($debate);
-        $container->get(DebateRepository::class)->willReturn($repository);
+        $repository->find(id: 'debateCannabis')->willReturn($debate);
+        $container->get(id: DebateRepository::class)->willReturn($repository);
 
-        $repositoryManager->get('Debate')->willReturn($repository);
-        $container->get(RepositoryManager::class)->willReturn($repositoryManager);
+        $repositoryManager->get(className: 'Debate')->willReturn($repository);
+        $container->get(id: RepositoryManager::class)->willReturn($repositoryManager);
 
-        $globalId = GlobalId::toGlobalId('Debate', 'debateCannabis');
+        $globalId = GlobalId::toGlobalId(type: 'Debate', id: 'debateCannabis');
 
         $this->resolve($globalId, null)->shouldReturn($debate);
     }
@@ -314,16 +314,16 @@ class GlobalIdResolverSpec extends ObjectBehavior
         FilterCollection $filterCollection
     ) {
         $entityManager->getFilters()->willReturn($filterCollection);
-        $filterCollection->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
-        $filterCollection->enable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
+        $filterCollection->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
+        $filterCollection->enable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
 
-        $repository->find('officialResponse11')->willReturn($officialResponse);
-        $container->get(OfficialResponseRepository::class)->willReturn($repository);
+        $repository->find(id: 'officialResponse11')->willReturn($officialResponse);
+        $container->get(id: OfficialResponseRepository::class)->willReturn($repository);
 
-        $repositoryManager->get('OfficialResponse')->willReturn($repository);
-        $container->get(RepositoryManager::class)->willReturn($repositoryManager);
+        $repositoryManager->get(className: 'OfficialResponse')->willReturn($repository);
+        $container->get(id: RepositoryManager::class)->willReturn($repositoryManager);
 
-        $globalId = GlobalId::toGlobalId('OfficialResponse', 'officialResponse11');
+        $globalId = GlobalId::toGlobalId(type: 'OfficialResponse', id: 'officialResponse11');
 
         $this->resolve($globalId, null)->shouldReturn($officialResponse);
     }
@@ -337,17 +337,17 @@ class GlobalIdResolverSpec extends ObjectBehavior
         FilterCollection $filterCollection
     ) {
         $entityManager->getFilters()->willReturn($filterCollection);
-        $filterCollection->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
-        $filterCollection->enable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
+        $filterCollection->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
+        $filterCollection->enable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
 
         $id = 'Unknoownnnn1';
-        $globalId = GlobalId::toGlobalId('Unknoownnnn', $id);
+        $globalId = GlobalId::toGlobalId(type: 'Unknoownnnn', id: $id);
 
-        $repository->find($id)->willReturn(null);
-        $repository->find($globalId)->willReturn(null);
-        $container->get(Argument::any())->willReturn($repository);
+        $repository->find(id: $id)->willReturn(null);
+        $repository->find(id: $globalId)->willReturn(null);
+        $container->get(id: Argument::any())->willReturn($repository);
 
-        $logger->warning('Could not resolve node with uuid ' . $globalId)->shouldBeCalled();
+        $logger->warning(message: 'Could not resolve node with uuid ' . $globalId)->shouldBeCalled();
 
         $this->resolve($globalId, null)->shouldReturn(null);
     }
@@ -362,12 +362,12 @@ class GlobalIdResolverSpec extends ObjectBehavior
         FilterCollection $filterCollection
     ) {
         $entityManager->getFilters()->willReturn($filterCollection);
-        $filterCollection->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
-        $filterCollection->enable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
+        $filterCollection->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
+        $filterCollection->enable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
 
         $uuid = 'opinion1';
-        $opinionRepo->find($uuid)->willReturn($opinion);
-        $container->get(OpinionRepository::class)->willReturn($opinionRepo);
+        $opinionRepo->find(id: $uuid)->willReturn($opinion);
+        $container->get(id: OpinionRepository::class)->willReturn($opinionRepo);
 
         $this->resolve($uuid, null)->shouldReturn($opinion);
     }
@@ -382,18 +382,18 @@ class GlobalIdResolverSpec extends ObjectBehavior
         FilterCollection $filterCollection
     ) {
         $entityManager->getFilters()->willReturn($filterCollection);
-        $filterCollection->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
-        $filterCollection->enable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
+        $filterCollection->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
+        $filterCollection->enable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
 
         $id = 'casSSOConfigurationID';
-        $container->get(CASSSOConfigurationRepository::class)->willReturn($repository);
+        $container->get(id: CASSSOConfigurationRepository::class)->willReturn($repository);
 
-        $repository->find($id)->willReturn($casSSOConfiguration);
+        $repository->find(id: $id)->willReturn($casSSOConfiguration);
 
-        $repositoryManager->get('CASSSOConfiguration')->willReturn($repository);
-        $container->get(RepositoryManager::class)->willReturn($repositoryManager);
+        $repositoryManager->get(className: 'CASSSOConfiguration')->willReturn($repository);
+        $container->get(id: RepositoryManager::class)->willReturn($repositoryManager);
 
-        $globalId = GlobalId::toGlobalId('CASSSOConfiguration', $id);
+        $globalId = GlobalId::toGlobalId(type: 'CASSSOConfiguration', id: $id);
 
         $this->resolve($globalId, null)->shouldReturn($casSSOConfiguration);
     }
@@ -407,15 +407,15 @@ class GlobalIdResolverSpec extends ObjectBehavior
         FilterCollection $filterCollection
     ) {
         $entityManager->getFilters()->willReturn($filterCollection);
-        $filterCollection->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
-        $filterCollection->enable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
+        $filterCollection->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)->willReturn(false);
+        $filterCollection->enable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldNotBeCalled();
 
         $id = 'Unknoownnnn1';
-        $repository->find($id)->willReturn(null);
+        $repository->find(id: $id)->willReturn(null);
 
-        $logger->warning("Could not resolve node with uuid {$id}")->shouldBeCalled();
+        $logger->warning(message: "Could not resolve node with uuid {$id}")->shouldBeCalled();
 
-        $container->get(Argument::any())->willReturn($repository);
+        $container->get(id: Argument::any())->willReturn($repository);
 
         $this->resolve($id, null)->shouldReturn(null);
     }

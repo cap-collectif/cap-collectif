@@ -56,9 +56,9 @@ class LocaleResolver
             return $chosenLocale;
         }
         $availableLocales = $this->container->getParameter('locales');
-        if (null !== ($acceptLanguages = $request->headers->get('Accept-Language'))) {
+        if (null !== ($acceptLanguages = $request->headers->get(key: 'Accept-Language'))) {
             $negotiator = new LanguageNegotiator();
-            $bestLanguage = $negotiator->getBest($acceptLanguages, $availableLocales);
+            $bestLanguage = $negotiator->getBest(header: $acceptLanguages, priorities: $availableLocales);
 
             if (null !== $bestLanguage) {
                 $chosenLocale = $bestLanguage->getValue();
@@ -70,6 +70,6 @@ class LocaleResolver
 
     public function getDefaultLocaleRoutePrefix(): string
     {
-        return DefaultPatternGenerationStrategy::getLocalePrefix($this->getDefaultLocaleCode());
+        return DefaultPatternGenerationStrategy::getLocalePrefix(locale: $this->getDefaultLocaleCode());
     }
 }

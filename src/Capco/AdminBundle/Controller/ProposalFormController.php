@@ -14,25 +14,25 @@ class ProposalFormController extends CRUDController
 {
     public function duplicateAction(Request $request)
     {
-        $id = $request->get($this->admin->getIdParameter());
+        $id = $request->get(key: $this->admin->getIdParameter());
         $filters = ['_sort_order' => 'DESC', '_sort_by' => 'createdAt'];
 
         /** @var ProposalForm $object */
-        $object = $this->admin->getObject($id);
+        $object = $this->admin->getObject(id: $id);
 
         if (!$object) {
-            throw new NotFoundHttpException(sprintf('unable to find the object with id: %s', $id));
+            throw new NotFoundHttpException(message: sprintf('unable to find the object with id: %s', $id));
         }
 
-        $translator = $this->get('translator');
-        $em = $this->get('doctrine.orm.entity_manager');
+        $translator = $this->get(id: 'translator');
+        $em = $this->get(id: 'doctrine.orm.entity_manager');
         $clonedProposalForm = clone $object;
-        $clonedProposalForm->setTitle($translator->trans('copy-of') . ' ' . $object->getTitle());
+        $clonedProposalForm->setTitle(title: $translator->trans('copy-of') . ' ' . $object->getTitle());
         $evaluationForm = $clonedProposalForm->getEvaluationForm();
 
         if (null !== $evaluationForm) {
             $evaluationForm->setTitle(
-                $translator->trans('copy-of') . ' ' . $evaluationForm->getTitle()
+                title: $translator->trans('copy-of') . ' ' . $evaluationForm->getTitle()
             );
             foreach ($evaluationForm->getQuestions() as $qaq) {
                 $em->persist($qaq);
@@ -43,19 +43,19 @@ class ProposalFormController extends CRUDController
 
             $newNotificationsConfiguration = (new QuestionnaireNotificationConfiguration())
                 ->setOnQuestionnaireReplyUpdate(
-                    $notificationsConfiguration->isOnQuestionnaireReplyUpdate()
+                    onQuestionnaireReplyUpdate: $notificationsConfiguration->isOnQuestionnaireReplyUpdate()
                 )
                 ->setOnQuestionnaireReplyCreate(
-                    $notificationsConfiguration->isOnQuestionnaireReplyCreate()
+                    onQuestionnaireReplyCreate: $notificationsConfiguration->isOnQuestionnaireReplyCreate()
                 )
                 ->setOnQuestionnaireReplyDelete(
-                    $notificationsConfiguration->isOnQuestionnaireReplyDelete()
+                    onQuestionnaireReplyDelete: $notificationsConfiguration->isOnQuestionnaireReplyDelete()
                 )
-                ->setEmail($notificationsConfiguration->getEmail())
+                ->setEmail(email: $notificationsConfiguration->getEmail())
                 ->setQuestionnaire($evaluationForm)
             ;
 
-            $evaluationForm->setNotificationsConfiguration($newNotificationsConfiguration);
+            $evaluationForm->setNotificationsConfiguration(notificationsConfiguration: $newNotificationsConfiguration);
         }
 
         foreach ($clonedProposalForm->getQuestions() as $qaq) {
@@ -66,21 +66,21 @@ class ProposalFormController extends CRUDController
         $em->persist($clonedProposalForm);
         $em->flush();
 
-        $this->addFlash('sonata_flash_success', 'your-form-has-been-duplicated');
+        $this->addFlash(type: 'sonata_flash_success', message: 'your-form-has-been-duplicated');
 
-        return new RedirectResponse($this->admin->generateUrl('list', ['filter' => $filters]));
+        return new RedirectResponse(url: $this->admin->generateUrl(name: 'list', parameters: ['filter' => $filters]));
     }
 
     public function editAction(Request $request): Response
     {
         $this->throwIfNoAccess();
 
-        return parent::editAction($request);
+        return parent::editAction(request: $request);
     }
 
     private function throwIfNoAccess()
     {
-        if (!$this->isGranted(ProposalFormVoter::EDIT, $this->admin->getSubject())) {
+        if (!$this->isGranted(attribute: ProposalFormVoter::EDIT, subject: $this->admin->getSubject())) {
             throw $this->createAccessDeniedException();
         }
     }

@@ -10,6 +10,6 @@ class ConfigFileSystem extends Filesystem
 {
     public function __construct(ConfigLocalAdapter $adapter)
     {
-        parent::__construct($adapter);
+        parent::__construct(adapter: $adapter);
     }
 }

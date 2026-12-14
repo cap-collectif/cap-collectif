@@ -20,7 +20,7 @@ class WidgetController extends Controller
     public function widgetDebateAction(Request $request, string $debateId)
     {
         $viewer = $this->getUser();
-        $debate = $this->globalIdResolver->resolve($debateId, $viewer);
+        $debate = $this->globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: $viewer);
 
         if (
             !$debate
@@ -34,15 +34,15 @@ class WidgetController extends Controller
         $step = $debate->getStep();
         $project = $debate->getProject();
 
-        if (!$project->viewerCanSee($viewer)) {
-            return $this->render('@CapcoApp/Widget/widget_403.html.twig');
+        if (!$project->viewerCanSee(viewer: $viewer)) {
+            return $this->render(view: '@CapcoApp/Widget/widget_403.html.twig');
         }
 
-        $widgetBackground = $request->query->get('background');
-        $widgetAuthenticationEnabled = $request->query->getBoolean('authEnabled') || false;
-        $destination = $request->query->get('destination') ?? 'unknown';
+        $widgetBackground = $request->query->get(key: 'background');
+        $widgetAuthenticationEnabled = $request->query->getBoolean(key: 'authEnabled') || false;
+        $destination = $request->query->get(key: 'destination') ?? 'unknown';
 
-        return $this->render('@CapcoApp/Widget/widget_debate.html.twig', [
+        return $this->render(view: '@CapcoApp/Widget/widget_debate.html.twig', parameters: [
             'debateId' => $debateId,
             'step' => $step,
             'project' => $project,

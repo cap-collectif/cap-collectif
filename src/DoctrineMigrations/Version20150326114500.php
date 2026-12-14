@@ -19,52 +19,52 @@ class Version20150326114500 extends AbstractMigration
     {
         // Couleurs de section deviennent couleurs du deuxième en-tête
         $this->connection->update(
-            'site_color',
-            [
+            table: 'site_color',
+            data: [
                 'keyname' => 'color.header2.bg',
                 'title' => "Couleur de l'en-tête secondaire",
                 'position' => 5,
             ],
-            ['keyname' => 'color.section.bg']
+            criteria: ['keyname' => 'color.section.bg']
         );
         $this->connection->update(
-            'site_color',
-            [
+            table: 'site_color',
+            data: [
                 'keyname' => 'color.header2.text',
                 'title' => "Texte de l'en-tête secondaire",
                 'position' => 5,
             ],
-            ['keyname' => 'color.section.text']
+            criteria: ['keyname' => 'color.section.text']
         );
         $this->connection->update(
-            'site_color',
-            [
+            table: 'site_color',
+            data: [
                 'keyname' => 'color.header2.title',
                 'title' => "Titre de l'en-tête secondaire",
                 'position' => 5,
             ],
-            ['keyname' => 'color.section.title']
+            criteria: ['keyname' => 'color.section.title']
         );
 
         // Couleurs du body deviennent couleurs de section
         $this->connection->update(
-            'site_color',
-            ['keyname' => 'color.section.bg', 'title' => 'Fond des sections', 'position' => 2],
-            ['keyname' => 'color.body.bg']
+            table: 'site_color',
+            data: ['keyname' => 'color.section.bg', 'title' => 'Fond des sections', 'position' => 2],
+            criteria: ['keyname' => 'color.body.bg']
         );
 
         $this->connection->update(
-            'site_color',
-            [
+            table: 'site_color',
+            data: [
                 'keyname' => 'color.section.text',
                 'title' => 'Texte des sections',
                 'position' => 2,
             ],
-            ['keyname' => 'color.body.text']
+            criteria: ['keyname' => 'color.body.text']
         );
 
         // Ajout des couleurs du body
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
         $newColors = [
             [
                 'keyname' => 'color.body.bg',
@@ -87,7 +87,7 @@ class Version20150326114500 extends AbstractMigration
         ];
 
         foreach ($newColors as $color) {
-            $this->connection->insert('site_color', $color);
+            $this->connection->insert(table: 'site_color', data: $color);
         }
     }
 
@@ -102,48 +102,48 @@ class Version20150326114500 extends AbstractMigration
         $newColors = [['keyname' => 'color.body.bg'], ['keyname' => 'color.body.text']];
 
         foreach ($newColors as $color) {
-            $this->connection->delete('site_color', $color);
+            $this->connection->delete(table: 'site_color', criteria: $color);
         }
 
         // Couleurs des sections deviennent couleurs du body
         $this->connection->update(
-            'site_color',
-            ['keyname' => 'color.body.bg', 'position' => 1, 'title' => 'Fond du site'],
-            ['keyname' => 'color.section.bg']
+            table: 'site_color',
+            data: ['keyname' => 'color.body.bg', 'position' => 1, 'title' => 'Fond du site'],
+            criteria: ['keyname' => 'color.section.bg']
         );
         $this->connection->update(
-            'site_color',
-            ['keyname' => 'color.body.text', 'position' => 1, 'title' => 'Texte du site'],
-            ['keyname' => 'color.section.text']
+            table: 'site_color',
+            data: ['keyname' => 'color.body.text', 'position' => 1, 'title' => 'Texte du site'],
+            criteria: ['keyname' => 'color.section.text']
         );
 
         // Couleurs de la deuxième en-tête deviennent couleurs de section
         $this->connection->update(
-            'site_color',
-            [
+            table: 'site_color',
+            data: [
                 'keyname' => 'color.section.bg',
                 'title' => "Couleur de l'en-tête secondaire",
                 'position' => 5,
             ],
-            ['keyname' => 'color.header2.bg']
+            criteria: ['keyname' => 'color.header2.bg']
         );
         $this->connection->update(
-            'site_color',
-            [
+            table: 'site_color',
+            data: [
                 'keyname' => 'color.section.text',
                 'title' => "Texte de l'en-tête secondaire",
                 'position' => 5,
             ],
-            ['keyname' => 'color.header2.text']
+            criteria: ['keyname' => 'color.header2.text']
         );
         $this->connection->update(
-            'site_color',
-            [
+            table: 'site_color',
+            data: [
                 'keyname' => 'color.section.title',
                 'title' => "Titre de l'en-tête secondaire",
                 'position' => 5,
             ],
-            ['keyname' => 'color.header2.title']
+            criteria: ['keyname' => 'color.header2.title']
         );
     }
 }

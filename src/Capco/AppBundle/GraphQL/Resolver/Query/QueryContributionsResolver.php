@@ -24,17 +24,25 @@ class QueryContributionsResolver implements QueryInterface
 
     public function __invoke(Argument $args): int
     {
-        return array_sum(
-            array_map(function (Project $project) {
-                if (
-                    ProjectVisibilityMode::VISIBILITY_PUBLIC === $project->getVisibility()
-                    && !$project->getIsExternal()
-                ) {
-                    return $this->projectContributionResolver->__invoke($project)->getTotalCount();
-                }
+        $transform = function (Project $project) {
+            if (
+                ProjectVisibilityMode::VISIBILITY_PUBLIC === $project->getVisibility()
+                && !$project->getIsExternal()
+            ) {
+                return $this->projectContributionResolver->__invoke($project)->getTotalCount();
+            }
 
-                return 0;
-            }, $this->projectRepository->findAll())
+            return 0;
+        };
+
+        $mappedValues = [];
+
+        foreach ($this->projectRepository->findAll() as $key => $project) {
+            $mappedValues[$key] = $transform(project: $project);
+        }
+
+        return array_sum(
+            array: $mappedValues
         );
     }
 }

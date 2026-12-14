@@ -18,7 +18,7 @@ class ViewerFollowingConfigurationOpinionResolver implements QueryInterface
     public function __invoke(Opinion $opinion, User $viewer): ?string
     {
         try {
-            $follower = $this->followerRepository->findOneBy([
+            $follower = $this->followerRepository->findOneBy(criteria: [
                 'opinion' => $opinion,
                 'user' => $viewer,
             ]);
@@ -29,9 +29,9 @@ class ViewerFollowingConfigurationOpinionResolver implements QueryInterface
 
             return null;
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException('Find following opinion by user failed');
+            throw new \RuntimeException(message: 'Find following opinion by user failed');
         }
     }
 }

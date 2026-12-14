@@ -17,8 +17,8 @@ class ViewerFollowOpinionVersionResolver implements QueryInterface
 
     public function __invoke(OpinionVersion $version, $viewer): bool
     {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
 
-        return $this->userRepository->isViewerFollowingOpinionVersion($version, $viewer);
+        return $this->userRepository->isViewerFollowingOpinionVersion(version: $version, viewer: $viewer);
     }
 }

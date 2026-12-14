@@ -44,29 +44,29 @@ class RemoveDebateAnonymousVoteMutation implements MutationInterface
 
     public function __invoke(Arg $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $debate = $this->checkDebate($input->offsetGet('debateId'));
-            $voteId = $this->removeVote($input, $debate);
-            $this->indexer->remove(DebateAnonymousVote::class, $voteId);
-            $argumentId = $this->removeArgumentIfAny($input, $debate);
+            $debate = $this->checkDebate(debateId: $input->offsetGet(offset: 'debateId'));
+            $voteId = $this->removeVote(input: $input, debate: $debate);
+            $this->indexer->remove(entityFQN: DebateAnonymousVote::class, identifier: $voteId);
+            $argumentId = $this->removeArgumentIfAny(input: $input, debate: $debate);
             if ($argumentId) {
-                $this->indexer->remove(DebateAnonymousArgument::class, $argumentId);
+                $this->indexer->remove(entityFQN: DebateAnonymousArgument::class, identifier: $argumentId);
             }
             $this->em->flush();
             $this->indexer->finishBulk();
         } catch (UserError $error) {
-            return $this->generateErrorPayload($error->getMessage());
+            return $this->generateErrorPayload(message: $error->getMessage());
         } catch (DriverException $e) {
             $this->logger->error(
-                __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
+                message: __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
             );
 
-            throw new \Exception('Internal error, please try again.');
+            throw new \Exception(message: 'Internal error, please try again.');
         }
 
-        return $this->generateSuccessFulPayload($debate, $voteId, $argumentId);
+        return $this->generateSuccessFulPayload(debate: $debate, voteId: $voteId, argumentId: $argumentId);
     }
 
     private function generateSuccessFulPayload(
@@ -76,9 +76,9 @@ class RemoveDebateAnonymousVoteMutation implements MutationInterface
     ): array {
         return [
             'debate' => $debate,
-            'deletedDebateAnonymousVoteId' => GlobalId::toGlobalId('DebateAnonymousVote', $voteId),
+            'deletedDebateAnonymousVoteId' => GlobalId::toGlobalId(type: 'DebateAnonymousVote', id: $voteId),
             'deletedDebateAnonymousArgumentId' => $argumentId
-                ? GlobalId::toGlobalId('DebateArgument', $argumentId)
+                ? GlobalId::toGlobalId(type: 'DebateArgument', id: $argumentId)
                 : null,
             'errorCode' => null,
         ];
@@ -95,18 +95,18 @@ class RemoveDebateAnonymousVoteMutation implements MutationInterface
 
     private function checkDebate(string $debateId): Debate
     {
-        $debate = $this->globalIdResolver->resolve($debateId, null);
+        $debate = $this->globalIdResolver->resolve(uuidOrGlobalId: $debateId, userOrAnon: null);
 
         if (!$debate || !$debate instanceof Debate) {
-            $this->logger->error('Unknown argument `debateId`.', ['id' => $debateId]);
+            $this->logger->error(message: 'Unknown argument `debateId`.', context: ['id' => $debateId]);
 
-            throw new UserError(self::UNKNOWN_DEBATE);
+            throw new UserError(message: self::UNKNOWN_DEBATE);
         }
 
         if (!$debate->getStep() || !$debate->getStep()->isOpen()) {
-            $this->logger->error('The debate is not open.', ['id' => $debateId]);
+            $this->logger->error(message: 'The debate is not open.', context: ['id' => $debateId]);
 
-            throw new UserError(self::CLOSED_DEBATE);
+            throw new UserError(message: self::CLOSED_DEBATE);
         }
 
         return $debate;
@@ -114,9 +114,9 @@ class RemoveDebateAnonymousVoteMutation implements MutationInterface
 
     private function removeVote(Arg $input, Debate $debate): string
     {
-        $vote = $this->getVoteFromHashData($this->checkAndDecodeHash($input->offsetGet('hash')));
+        $vote = $this->getVoteFromHashData(hashData: $this->checkAndDecodeHash(hash: $input->offsetGet(offset: 'hash')));
         if ($vote->getDebate() !== $debate) {
-            throw new UserError(self::INVALID_HASH);
+            throw new UserError(message: self::INVALID_HASH);
         }
         $this->em->remove($vote);
 
@@ -125,13 +125,13 @@ class RemoveDebateAnonymousVoteMutation implements MutationInterface
 
     private function removeArgumentIfAny(Arg $input, Debate $debate): ?string
     {
-        $hash = $input->offsetGet('argumentHash');
+        $hash = $input->offsetGet(offset: 'argumentHash');
         if ($hash) {
             $argument = $this->argumentRepository->findOneByHashData(
-                $this->checkAndDecodeHash($hash)
+                hashData: $this->checkAndDecodeHash(hash: $hash)
             );
             if ($argument->getDebate() !== $debate) {
-                throw new UserError(self::INVALID_HASH);
+                throw new UserError(message: self::INVALID_HASH);
             }
             $this->em->remove($argument);
 
@@ -143,25 +143,25 @@ class RemoveDebateAnonymousVoteMutation implements MutationInterface
 
     private function checkAndDecodeHash(string $hash): DebateAnonymousParticipationHashData
     {
-        $errors = $this->validator->validate($hash, [
+        $errors = $this->validator->validate(value: $hash, constraints: [
             new CheckDebateAnonymousParticipationHashConstraint(),
         ]);
-        if (\count($errors) > 0) {
-            throw new UserError(self::INVALID_HASH);
+        if (\count(value: $errors) > 0) {
+            throw new UserError(message: self::INVALID_HASH);
         }
 
-        return $this->encoder->decode($hash);
+        return $this->encoder->decode(hash: $hash);
     }
 
     private function getVoteFromHashData(
         DebateAnonymousParticipationHashData $hashData
     ): DebateAnonymousVote {
-        $vote = $this->repository->findOneBy([
+        $vote = $this->repository->findOneBy(criteria: [
             'token' => $hashData->getToken(),
             'type' => $hashData->getType(),
         ]);
         if (!$vote) {
-            throw new UserError(self::NOT_VOTED);
+            throw new UserError(message: self::NOT_VOTED);
         }
 
         return $vote;

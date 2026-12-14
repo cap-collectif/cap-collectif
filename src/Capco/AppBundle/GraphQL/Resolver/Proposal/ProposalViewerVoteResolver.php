@@ -21,16 +21,16 @@ class ProposalViewerVoteResolver implements QueryInterface
 
     public function __invoke(Proposal $proposal, Arg $args, $viewer): Promise
     {
-        $user = $this->preventNullableViewer($viewer);
+        $user = $this->preventNullableViewer(viewer: $viewer);
 
         try {
-            $stepId = $args->offsetGet('step');
+            $stepId = $args->offsetGet(offset: 'step');
 
-            return $this->proposalViewerVoteDataLoader->load(compact('proposal', 'stepId', 'user'));
+            return $this->proposalViewerVoteDataLoader->load(key: compact('proposal', 'stepId', 'user'));
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException($exception->getMessage());
+            throw new \RuntimeException(message: $exception->getMessage());
         }
     }
 }

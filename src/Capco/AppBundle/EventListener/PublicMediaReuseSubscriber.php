@@ -33,21 +33,21 @@ class PublicMediaReuseSubscriber
                 continue;
             }
             $owner = $collection->getOwner();
-            $key = spl_object_id($owner);
+            $key = spl_object_id(object: $owner);
             $field = $mapping['fieldName'];
             // Doctrine keeps the old collection in the change set when a form replaces it.
-            $previous = $uow->getEntityChangeSet($owner)[$field] ?? null;
+            $previous = $uow->getEntityChangeSet(entity: $owner)[$field] ?? null;
             $original = $previous instanceof PersistentCollection ? $previous : $collection;
             $original->initialize();
             $collectionSnapshots[$key][$field] = $original->getSnapshot();
             $entities[$key] = $owner;
         }
         foreach ($entities as $key => $entity) {
-            $changes = array_filter($uow->getEntityChangeSet($entity), \is_array(...));
-            foreach ($this->policy->publicationChecks($entity, $changes, isset($insertions[$key])) as [$published, $fields]) {
-                $publishedKey = spl_object_id($published);
+            $changes = array_filter(array: $uow->getEntityChangeSet(entity: $entity), callback: \is_array(...));
+            foreach ($this->policy->publicationChecks(entity: $entity, changes: $changes, isNew: isset($insertions[$key])) as [$published, $fields]) {
+                $publishedKey = spl_object_id(object: $published);
                 if (!isset($validated[$publishedKey])) {
-                    $this->validate($published, $event, $fields);
+                    $this->validate(entity: $published, event: $event, changedFields: $fields);
                     if (null === $fields) {
                         $validated[$publishedKey] = true;
                     }
@@ -56,8 +56,14 @@ class PublicMediaReuseSubscriber
             if (isset($validated[$key])) {
                 continue;
             }
-            $previousValues = ($collectionSnapshots[$key] ?? []) + array_map(static fn (array $change) => $change[0], $changes);
-            $this->validate($entity, $event, array_keys($previousValues), $previousValues);
+            $mappedChanges = [];
+
+            foreach ($changes as $key2 => $change) {
+                $mappedChanges[$key2] = $change[0];
+            }
+
+            $previousValues = ($collectionSnapshots[$key] ?? []) + $mappedChanges;
+            $this->validate(entity: $entity, event: $event, changedFields: array_keys(array: $previousValues), previousValues: $previousValues);
         }
     }
 
@@ -69,22 +75,22 @@ class PublicMediaReuseSubscriber
     {
         $owner = $entity instanceof TranslationInterface ? $entity->getTranslatable() : $entity;
         $scheduled = $owner instanceof Post && $owner->getIsPublished();
-        if (false === $this->policy->isPublic($entity) && !$scheduled) {
+        if (false === $this->policy->isPublic(entity: $entity) && !$scheduled) {
             return;
         }
-        foreach ($this->documents->references($entity, $changedFields, $previousValues) as $field => $medias) {
-            if (false === $this->policy->fieldVisibility($entity, $field) && !$scheduled) {
+        foreach ($this->documents->references(entity: $entity, changedFields: $changedFields, previousValues: $previousValues) as $field => $medias) {
+            if (false === $this->policy->fieldVisibility(entity: $entity, field: $field) && !$scheduled) {
                 continue;
             }
             foreach ($medias as $media) {
-                if ($this->access->isPrivate($media)) {
+                if ($this->access->isPrivate(media: $media)) {
                     // Discard rejected managed changes so another mutation cannot flush them.
                     $event->getEntityManager()->clear();
 
-                    throw new Error('PRIVATE_MEDIA_REUSE_DENIED: ' . $field . ' (' . $media->getId() . '). Upload a separate public file.', null, null, [], null, new UserError('Private media cannot be published.'), [
+                    throw new Error(message: 'PRIVATE_MEDIA_REUSE_DENIED: ' . $field . ' (' . $media->getId() . '). Upload a separate public file.', nodes: null, source: null, positions: [], path: null, previous: new UserError(message: 'Private media cannot be published.'), extensions: [
                         'code' => 'MEDIA_REUSE_DENIED',
                         'field' => $field,
-                        'questionId' => $entity instanceof AbstractResponse ? GlobalId::toGlobalId('Question', $entity->getQuestion()->getId()) : null,
+                        'questionId' => $entity instanceof AbstractResponse ? GlobalId::toGlobalId(type: 'Question', id: $entity->getQuestion()->getId()) : null,
                         'mediaReference' => $media->getProviderReference(),
                     ]);
                 }

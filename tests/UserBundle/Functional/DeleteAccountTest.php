@@ -30,18 +30,18 @@ final class DeleteAccountTest extends IdentityWebTestCase
         $user = $this->account();
         $id = $user->getId();
         $email = $user->getEmail();
-        $this->browser->loginUser($user, 'main');
+        $this->browser->loginUser(user: $user, firewallContext: 'main');
         $token = $this->csrfToken();
-        $url = '/profile/deleteAccount/SOFT' . ($queryToken ? '?csrfToken=' . urlencode($token) : '');
+        $url = '/profile/deleteAccount/SOFT' . ($queryToken ? '?csrfToken=' . urlencode(string: $token) : '');
         $body = '' === $bodyToken ? [] : ['csrfToken' => 'valid' === $bodyToken ? $token : 'invalid-token'];
 
-        $this->browser->request($method, $url, $body);
+        $this->browser->request(method: $method, uri: $url, parameters: $body);
 
         self::assertSame($status, $this->browser->getResponse()->getStatusCode());
-        self::assertSame($email, $this->reload($id)->getEmail());
-        self::assertNull($this->reload($id)->getDeletedAccountAt());
+        self::assertSame($email, $this->reload(id: $id)->getEmail());
+        self::assertNull($this->reload(id: $id)->getDeletedAccountAt());
         self::assertSame([], $this->messages);
-        $this->assertViewer(true, $id);
+        $this->assertViewer(authenticated: true, userId: $id);
     }
 
     /** @return iterable<string, array{string, string, bool, int}> */
@@ -66,13 +66,13 @@ final class DeleteAccountTest extends IdentityWebTestCase
         $id = $user->getId();
         $email = $user->getEmail();
 
-        $this->browser->request('POST', '/profile/deleteAccount/SOFT', ['csrfToken' => 'invalid-token']);
+        $this->browser->request(method: 'POST', uri: '/profile/deleteAccount/SOFT', parameters: ['csrfToken' => 'invalid-token']);
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertSame('https://capco.test/', $this->browser->getResponse()->headers->get('Location'));
-        $this->assertViewer(false);
-        self::assertSame($email, $this->reload($id)->getEmail());
-        self::assertNull($this->reload($id)->getDeletedAccountAt());
+        self::assertSame('https://capco.test/', $this->browser->getResponse()->headers->get(key: 'Location'));
+        $this->assertViewer(authenticated: false);
+        self::assertSame($email, $this->reload(id: $id)->getEmail());
+        self::assertNull($this->reload(id: $id)->getDeletedAccountAt());
         self::assertSame([], $this->messages);
     }
 
@@ -86,38 +86,38 @@ final class DeleteAccountTest extends IdentityWebTestCase
         $neighborId = $neighbor->getId();
         $neighborEmail = $neighbor->getEmail();
         // This existing event supplies the shared discussion; both comments belong to this scenario.
-        $event = $this->em->find(Event::class, 'event1');
+        $event = $this->em->find(className: Event::class, id: 'event1');
         self::assertInstanceOf(Event::class, $event);
-        $comment = (new EventComment())->setEvent($event)->setAuthor($user)->setBody('My contribution');
-        $neighborComment = (new EventComment())->setEvent($event)->setAuthor($neighbor)->setBody('Another contribution');
+        $comment = (new EventComment())->setEvent(Event: $event)->setAuthor(author: $user)->setBody(body: 'My contribution');
+        $neighborComment = (new EventComment())->setEvent(Event: $event)->setAuthor(author: $neighbor)->setBody(body: 'Another contribution');
         $this->em->persist($comment);
         $this->em->persist($neighborComment);
         $this->em->flush();
         $commentId = $comment->getId();
         $neighborCommentId = $neighborComment->getId();
-        $this->browser->loginUser($this->reload($id), 'main');
+        $this->browser->loginUser(user: $this->reload(id: $id), firewallContext: 'main');
         $token = $this->csrfToken();
 
-        $this->browser->request('POST', '/profile/deleteAccount/' . $mode, ['csrfToken' => $token]);
+        $this->browser->request(method: 'POST', uri: '/profile/deleteAccount/' . $mode, parameters: ['csrfToken' => $token]);
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertSame('https://capco.test/?deleteType=' . $mode, $this->browser->getResponse()->headers->get('Location'));
-        self::assertNull($this->reload($id)->getEmail());
-        self::assertNotNull($this->reload($id)->getDeletedAccountAt());
-        self::assertSame($neighborEmail, $this->reload($neighborId)->getEmail());
-        self::assertNull($this->reload($neighborId)->getDeletedAccountAt());
-        $persistedComment = $this->em->find(EventComment::class, $commentId);
+        self::assertSame('https://capco.test/?deleteType=' . $mode, $this->browser->getResponse()->headers->get(key: 'Location'));
+        self::assertNull($this->reload(id: $id)->getEmail());
+        self::assertNotNull($this->reload(id: $id)->getDeletedAccountAt());
+        self::assertSame($neighborEmail, $this->reload(id: $neighborId)->getEmail());
+        self::assertNull($this->reload(id: $neighborId)->getDeletedAccountAt());
+        $persistedComment = $this->em->find(className: EventComment::class, id: $commentId);
         if ('SOFT' === $mode) {
             self::assertInstanceOf(EventComment::class, $persistedComment);
             self::assertSame('My contribution', $persistedComment->getBody());
         } else {
             self::assertNull($persistedComment);
         }
-        $persistedNeighborComment = $this->em->find(EventComment::class, $neighborCommentId);
+        $persistedNeighborComment = $this->em->find(className: EventComment::class, id: $neighborCommentId);
         self::assertInstanceOf(EventComment::class, $persistedNeighborComment);
         self::assertSame('Another contribution', $persistedNeighborComment->getBody());
         self::assertContains(['type' => 'sendinblue', 'body' => ['method' => 'deleteUserFromSendInBlue', 'args' => ['email' => $email]]], $this->messages);
-        $this->assertViewer(false);
+        $this->assertViewer(authenticated: false);
     }
 
     /** @return iterable<string, array{string}> */
@@ -134,34 +134,34 @@ final class DeleteAccountTest extends IdentityWebTestCase
         $user = $this->account();
         $id = $user->getId();
         if (!$sessionOnly) {
-            $user->setFranceConnectIdToken('deletion-id-token');
+            $user->setFranceConnectIdToken(franceConnectIdToken: 'deletion-id-token');
             $this->em->flush();
         }
-        $this->browser->loginUser($user, 'main');
+        $this->browser->loginUser(user: $user, firewallContext: 'main');
         $token = $this->csrfToken();
         if ($sessionOnly) {
             $session = $this->browser->getRequest()->getSession();
-            $session->set(FranceConnectLogoutHandler::SESSION_LOGOUT_REQUIRED_KEY, true);
-            $session->set(FranceConnectLogoutHandler::SESSION_ID_TOKEN_KEY, 'deletion-id-token');
+            $session->set(name: FranceConnectLogoutHandler::SESSION_LOGOUT_REQUIRED_KEY, value: true);
+            $session->set(name: FranceConnectLogoutHandler::SESSION_ID_TOKEN_KEY, value: 'deletion-id-token');
             $session->save();
         }
 
-        $this->browser->request('POST', '/profile/deleteAccount/' . $mode, ['csrfToken' => $token]);
+        $this->browser->request(method: 'POST', uri: '/profile/deleteAccount/' . $mode, parameters: ['csrfToken' => $token]);
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        $location = $this->browser->getResponse()->headers->get('Location');
+        $location = $this->browser->getResponse()->headers->get(key: 'Location');
         self::assertNotNull($location);
-        $logoutUrl = self::getContainer()->get('hwi_oauth.resource_owner.franceconnect')->getOption('logout_url');
+        $logoutUrl = self::getContainer()->get(id: 'hwi_oauth.resource_owner.franceconnect')->getOption('logout_url');
         self::assertStringStartsWith($logoutUrl . '?', $location);
-        parse_str((string) parse_url($location, \PHP_URL_QUERY), $parameters);
+        parse_str(string: (string) parse_url(url: $location, component: \PHP_URL_QUERY), result: $parameters);
         self::assertSame('deletion-id-token', $parameters['id_token_hint']);
         self::assertSame('https://capco.test/', $parameters['post_logout_redirect_uri']);
         $session = $this->browser->getRequest()->getSession();
-        self::assertSame('https://capco.test/?deleteType=' . $mode, $session->get(FranceConnectLogoutHandler::SESSION_AFTER_LOGOUT_REDIRECT_URL_KEY));
-        self::assertFalse($session->has(FranceConnectLogoutHandler::SESSION_LOGOUT_REQUIRED_KEY));
-        self::assertFalse($session->has(FranceConnectLogoutHandler::SESSION_ID_TOKEN_KEY));
-        self::assertNotNull($this->reload($id)->getDeletedAccountAt());
-        $this->assertViewer(false);
+        self::assertSame('https://capco.test/?deleteType=' . $mode, $session->get(name: FranceConnectLogoutHandler::SESSION_AFTER_LOGOUT_REDIRECT_URL_KEY));
+        self::assertFalse($session->has(name: FranceConnectLogoutHandler::SESSION_LOGOUT_REQUIRED_KEY));
+        self::assertFalse($session->has(name: FranceConnectLogoutHandler::SESSION_ID_TOKEN_KEY));
+        self::assertNotNull($this->reload(id: $id)->getDeletedAccountAt());
+        $this->assertViewer(authenticated: false);
     }
 
     /** @return iterable<string, array{string, bool}> */
@@ -176,9 +176,9 @@ final class DeleteAccountTest extends IdentityWebTestCase
 
     private function csrfToken(): string
     {
-        $this->browser->request('GET', '/profile/delete-account/csrf-token');
+        $this->browser->request(method: 'GET', uri: '/profile/delete-account/csrf-token');
         self::assertSame(200, $this->browser->getResponse()->getStatusCode());
-        $response = json_decode((string) $this->browser->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        $response = json_decode(json: (string) $this->browser->getResponse()->getContent(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
         self::assertIsString($response['csrfToken']);
 
         return $response['csrfToken'];

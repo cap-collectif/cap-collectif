@@ -17,15 +17,15 @@ class ViewerCanSeeProposalDecisionResolver
 
     public function __invoke($viewer, Proposal $proposal, ?\ArrayObject $context = null): bool
     {
-        return $this->isGranted($viewer, $proposal, $context);
+        return $this->isGranted(viewer: $viewer, proposal: $proposal, context: $context);
     }
 
     public function isGranted($viewer, Proposal $proposal, ?\ArrayObject $context = null): bool
     {
-        if ($this->isACLDisabled($context)) {
+        if ($this->isACLDisabled(context: $context)) {
             return true;
         }
-        $this->preventNullableViewer($viewer);
+        $this->preventNullableViewer(viewer: $viewer);
 
         return $this->authorizationChecker->isGranted(
             ProposalAnalysisRelatedVoter::VIEW,

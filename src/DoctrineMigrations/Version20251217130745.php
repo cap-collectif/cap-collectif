@@ -20,12 +20,12 @@ final class Version20251217130745 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE event DROP INDEX UNIQ_3BAE0AA7EA9FDD75, ADD INDEX IDX_3BAE0AA7EA9FDD75 (media_id)');
+        $this->addSql(sql: 'ALTER TABLE event DROP INDEX UNIQ_3BAE0AA7EA9FDD75, ADD INDEX IDX_3BAE0AA7EA9FDD75 (media_id)');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE event DROP INDEX IDX_3BAE0AA7EA9FDD75, ADD UNIQUE INDEX UNIQ_3BAE0AA7EA9FDD75 (media_id)');
+        $this->addSql(sql: 'ALTER TABLE event DROP INDEX IDX_3BAE0AA7EA9FDD75, ADD UNIQUE INDEX UNIQ_3BAE0AA7EA9FDD75 (media_id)');
     }
 }

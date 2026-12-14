@@ -22,26 +22,28 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Dotenv\Dotenv;
 
-require dirname(__DIR__, 2) . '/vendor/autoload.php';
-if (file_exists(dirname(__DIR__, 2) . '/.env.local')) {
-    (new Dotenv())->load(dirname(__DIR__, 2) . '/.env.local');
+$root = __DIR__ . '/../..';
+
+require $root . '/vendor/autoload.php';
+if (file_exists(filename: $root . '/.env.local')) {
+    (new Dotenv())->load(path: $root . '/.env.local');
 }
 $_SERVER['SYMFONY_ENV'] = $_ENV['SYMFONY_ENV'] = 'test';
 
-require dirname(__DIR__, 2) . '/config/bootstrap.php';
-$kernel = new Kernel('test', (bool) $_SERVER['APP_DEBUG']);
+require $root . '/config/bootstrap.php';
+$kernel = new Kernel(environment: 'test', debug: (bool) $_SERVER['APP_DEBUG']);
 $kernel->boot();
-$container = $kernel->getContainer()->get('test.service_container');
-assert($container instanceof ContainerInterface);
-$router = $container->get('router');
+$container = $kernel->getContainer()->get(id: 'test.service_container');
+assert(assertion: $container instanceof ContainerInterface);
+$router = $container->get(id: 'router');
 $router->getContext()->setHost('capco.test')->setScheme('https');
-$em = $container->get('doctrine')->getManager();
+$em = $container->get(id: 'doctrine')->getManager();
 $selection = ($argv[1] ?? 'collect') === 'selection';
 $proposal = $em->find(Proposal::class, $selection ? 'proposal2' : 'proposalSmsVote3');
 $step = $selection ? $em->find(SelectionStep::class, 'selectionstep1') : $proposal->getStep();
 $step->setIsEnabled(true);
-$step->setStartAt(new DateTime('-1 day'));
-$step->setEndAt(new DateTime('+1 month'));
+$step->setStartAt(new DateTime(datetime: '-1 day'));
+$step->setEndAt(new DateTime(datetime: '+1 month'));
 $step->setVoteType(VoteType::SIMPLE);
 $step->setVotesMin(null);
 $step->setVotesLimit(null);
@@ -54,23 +56,23 @@ $step->setSendVoteConfirmationEmail(true);
 $step->getRequirements()->clear();
 $step->getProject()->setVisibility(ProjectVisibilityMode::VISIBILITY_PUBLIC);
 $participant = (new Participant())
-    ->setEmail('vote-link-' . bin2hex(random_bytes(8)) . '@example.com')
-    ->setUsername('Email voter')
-    ->setToken(bin2hex(random_bytes(32)))
-    ->setConsentInternalCommunication(true)
+    ->setEmail(email: 'vote-link-' . bin2hex(string: random_bytes(length: 8)) . '@example.com')
+    ->setUsername(username: 'Email voter')
+    ->setToken(token: bin2hex(string: random_bytes(length: 32)))
+    ->setConsentInternalCommunication(consentInternalCommunication: true)
 ;
-$vote = $selection ? (new ProposalSelectionVote())->setSelectionStep($step) : (new ProposalCollectVote())->setCollectStep($step);
-$vote->setProposal($proposal)->setParticipant($participant)->setPrivate(true)->setIsAccounted(true);
+$vote = $selection ? (new ProposalSelectionVote())->setSelectionStep(selectionStep: $step) : (new ProposalCollectVote())->setCollectStep(collectStep: $step);
+$vote->setProposal(proposal: $proposal)->setParticipant(participant: $participant)->setPrivate(true)->setIsAccounted(true);
 $vote->setCompletedStatus();
 $em->persist($participant);
 $em->persist($vote);
 $em->flush();
-$indexer = $container->get(Indexer::class);
+$indexer = $container->get(id: Indexer::class);
 $indexer->index($vote::class, $vote->getId());
 $indexer->index(Proposal::class, $proposal->getId());
 $indexer->finishBulk();
 
-$captureFactory = new class($container) {
+$captureFactory = new class(container: $container) {
     use EmailCaptureTrait;
 
     private static ContainerInterface $container;
@@ -91,18 +93,18 @@ $captureFactory = new class($container) {
     }
 };
 $capture = $captureFactory->capture();
-$container->get(ProposalVoteConfirmationMessageHandler::class)(new ProposalVoteConfirmationMessage((int) $vote->getId()));
-if (1 !== count($capture->messages)) {
-    throw new RuntimeException('Expected exactly one vote confirmation email.');
+$container->get(id: ProposalVoteConfirmationMessageHandler::class)(new ProposalVoteConfirmationMessage(voteId: (int) $vote->getId()));
+if (1 !== count(value: $capture->messages)) {
+    throw new RuntimeException(message: 'Expected exactly one vote confirmation email.');
 }
 $body = $capture->messages[0]->getHtmlBody();
-assert(is_string($body));
-$html = new Crawler($body);
-echo json_encode([
-    'url' => $html->filter('a[href*="/proposal-vote/cancel?"]')->attr('href'),
-    'stepUrl' => $container->get(UrlResolver::class)->getStepUrl($step),
-    'proposalId' => base64_encode('Proposal:' . $proposal->getId()),
+assert(assertion: is_string(value: $body));
+$html = new Crawler(node: $body);
+echo json_encode(value: [
+    'url' => $html->filter(selector: 'a[href*="/proposal-vote/cancel?"]')->attr(attribute: 'href'),
+    'stepUrl' => $container->get(id: UrlResolver::class)->getStepUrl($step),
+    'proposalId' => base64_encode(string: 'Proposal:' . $proposal->getId()),
     'title' => $proposal->getTitle(),
-    'stepId' => base64_encode('AbstractStep:' . $step->getId()),
-], JSON_THROW_ON_ERROR) . PHP_EOL;
+    'stepId' => base64_encode(string: 'AbstractStep:' . $step->getId()),
+], flags: JSON_THROW_ON_ERROR) . PHP_EOL;
 $kernel->shutdown();

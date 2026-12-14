@@ -38,8 +38,8 @@ class ProposalVoteConfirmationEmail extends AbstractExternalMessage
             'baseUrl' => $params['baseURL'],
             'projectTitle' => $step->getProject()->getTitle(),
             'stepTitle' => $step->getTitle(),
-            'endDate' => self::formatEndDate($step->getEndAt(), $params['locale']),
-            'voteType' => strtolower($step->getActionButtonLabel()),
+            'endDate' => self::formatEndDate(endAt: $step->getEndAt(), locale: $params['locale']),
+            'voteType' => strtolower(string: $step->getActionButtonLabel()),
             'objectType' => $proposal->getType() ?? 'proposal',
             'proposalTitle' => $proposal->getTitle(),
             'proposalMedia' => $proposal->getMedia(),
@@ -61,11 +61,11 @@ class ProposalVoteConfirmationEmail extends AbstractExternalMessage
             \IntlDateFormatter::NONE,
             $endAt->getTimezone(),
             \IntlDateFormatter::GREGORIAN,
-            str_starts_with($locale, 'fr') && '1' === $endAt->format('j') ? "d'er' MMMM y" : null,
+            str_starts_with(haystack: $locale, needle: 'fr') && '1' === $endAt->format(format: 'j') ? "d'er' MMMM y" : null,
         );
 
-        $date = $formatter->format($endAt);
+        $date = $formatter->format(datetime: $endAt);
 
-        return \is_string($date) ? $date : null;
+        return \is_string(value: $date) ? $date : null;
     }
 }

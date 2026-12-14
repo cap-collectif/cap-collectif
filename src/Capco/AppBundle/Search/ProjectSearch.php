@@ -36,7 +36,7 @@ class ProjectSearch extends Search
         Index $index,
         private readonly ProjectRepository $projectRepo
     ) {
-        parent::__construct($index);
+        parent::__construct(index: $index);
         $this->type = 'project';
     }
 
@@ -69,10 +69,10 @@ class ProjectSearch extends Search
 
         $boolQuery = new Query\BoolQuery();
         $boolQuery = $this->searchTermsInMultipleFields(
-            $boolQuery,
-            array_merge(self::SEARCH_FIELDS, $additionalSearchFields),
-            $term,
-            'phrase_prefix'
+            query: $boolQuery,
+            fields: array_merge(self::SEARCH_FIELDS, $additionalSearchFields),
+            terms: $term,
+            type: 'phrase_prefix'
         );
 
         if (
@@ -80,36 +80,36 @@ class ProjectSearch extends Search
             && true === $providedFilters['withEventOnly']
         ) {
             $withEventOnlyBoolQuery = new Query\BoolQuery();
-            $withEventOnlyBoolQuery->addShould(new Query\Range('eventCount', ['gt' => 0]));
-            $boolQuery->addFilter($withEventOnlyBoolQuery);
+            $withEventOnlyBoolQuery->addShould(args: new Query\Range(fieldName: 'eventCount', args: ['gt' => 0]));
+            $boolQuery->addFilter(filter: $withEventOnlyBoolQuery);
             unset($providedFilters['withEventOnly']);
         }
 
         if (isset($providedFilters['locale'])) {
             $localeBoolQuery = new Query\BoolQuery();
             $localeBoolQuery
-                ->addShould(new Term(['locale.id' => ['value' => $providedFilters['locale']]]))
-                ->addShould((new Query\BoolQuery())->addMustNot(new Exists('locale')))
+                ->addShould(args: new Term(term: ['locale.id' => ['value' => $providedFilters['locale']]]))
+                ->addShould(args: (new Query\BoolQuery())->addMustNot(args: new Exists(field: 'locale')))
             ;
-            $boolQuery->addFilter($localeBoolQuery);
+            $boolQuery->addFilter(filter: $localeBoolQuery);
             unset($providedFilters['locale']);
         }
 
         $hasOwnerAffiliation
-            = $user && $affiliations && \in_array(ProjectAffiliation::OWNER, $affiliations, true);
+            = $user && $affiliations && \in_array(needle: ProjectAffiliation::OWNER, haystack: $affiliations, strict: true);
         if ($hasOwnerAffiliation) {
-            $boolQuery->addFilter(new Term(['owner.id' => $user->getId()]));
+            $boolQuery->addFilter(filter: new Term(term: ['owner.id' => $user->getId()]));
         }
 
         $hasAuthorAffiliation
-            = $user && $affiliations && \in_array(ProjectAffiliation::AUTHOR, $affiliations, true);
+            = $user && $affiliations && \in_array(needle: ProjectAffiliation::AUTHOR, haystack: $affiliations, strict: true);
         if ($hasAuthorAffiliation) {
-            $boolQuery->addFilter(new Term(['authors.id' => $user->getId()]));
+            $boolQuery->addFilter(filter: new Term(term: ['authors.id' => $user->getId()]));
         }
 
         foreach ($providedFilters as $key => $value) {
             if ('authors.id' === $key && $value) {
-                $boolQuery->addFilter(new Query\Terms($key, [$value]));
+                $boolQuery->addFilter(filter: new Query\Terms(field: $key, terms: [$value]));
 
                 continue;
             }
@@ -119,32 +119,32 @@ class ProjectSearch extends Search
             }
 
             if (null !== $value) {
-                $boolQuery->addFilter(new Term([$key => ['value' => $value]]));
+                $boolQuery->addFilter(filter: new Term(term: [$key => ['value' => $value]]));
             }
         }
 
-        $boolQuery->addFilter(new Exists('id'));
+        $boolQuery->addFilter(filter: new Exists(field: 'id'));
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
 
-        $query->setSort($this->getProjectSort($orderBy));
+        $query->setSort(sortArgs: $this->getProjectSort(orderBy: $orderBy));
 
         $query
-            ->setSource(['id'])
-            ->setFrom($offset)
-            ->setSize($limit)
+            ->setSource(params: ['id'])
+            ->setFrom(from: $offset)
+            ->setSize(size: $limit)
         ;
 
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
-        $projects = $this->getHydratedResultsFromResultSet($this->projectRepo, $resultSet);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
+        $projects = $this->getHydratedResultsFromResultSet(repository: $this->projectRepo, resultSet: $resultSet);
 
         if (isset($providedFilters['projectStatus'])) {
             $projectStatus = (int) $providedFilters['projectStatus'];
             $projectStatuses = ProjectStatus::OPENED === (int) $providedFilters['projectStatus'] ? [ProjectStatus::OPENED, ProjectStatus::OPENED_PARTICIPATION] : [$projectStatus];
 
-            $projects = array_filter($projects, fn (Project $project) => \in_array($project->getCurrentStepState(), $projectStatuses, true));
+            $projects = array_filter(array: $projects, callback: fn (Project $project) => \in_array(needle: $project->getCurrentStepState(), haystack: $projectStatuses, strict: true));
         }
 
         return [
@@ -156,19 +156,27 @@ class ProjectSearch extends Search
     public function getAllContributions(): int
     {
         $query = new Query();
-        $query->setSource(['contributionsCount', 'visibility']);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query, $this->projectRepo->count([]));
+        $query->setSource(params: ['contributionsCount', 'visibility']);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query, options: $this->projectRepo->count(criteria: []));
+
+        $transform = static function (Result $result) {
+            if (ProjectVisibilityMode::VISIBILITY_PUBLIC === $result->getData()['visibility']) {
+                return $result->getData()['contributionsCount'];
+            }
+
+            return 0;
+        };
+
+        $mappedValues = [];
+
+        foreach ($resultSet->getResults() as $key => $result) {
+            $mappedValues[$key] = $transform(result: $result);
+        }
 
         return array_sum(
-            array_map(static function (Result $result) {
-                if (ProjectVisibilityMode::VISIBILITY_PUBLIC === $result->getData()['visibility']) {
-                    return $result->getData()['contributionsCount'];
-                }
-
-                return 0;
-            }, $resultSet->getResults())
+            array: $mappedValues
         );
     }
 
@@ -188,7 +196,7 @@ class ProjectSearch extends Search
                 break;
 
             default:
-                throw new \RuntimeException("Unknown order: {$orderBy}");
+                throw new \RuntimeException(message: "Unknown order: {$orderBy}");
         }
 
         return [$sortField => ['order' => $sortOrder]];

@@ -18,8 +18,8 @@ trait SnapshotCommandTrait
         bool $import = false,
         bool $customPath = false
     ): void {
-        $io = new SymfonyStyle($input, $output);
-        if (true !== $input->getOption('updateSnapshot')) {
+        $io = new SymfonyStyle(input: $input, output: $output);
+        if (true !== $input->getOption(name: 'updateSnapshot')) {
             return;
         }
 
@@ -27,24 +27,24 @@ trait SnapshotCommandTrait
         // @phpstan-ignore-next-line
         if (!$this->toggleManager->isActive(ToggleManager::multilangue)) {
             $io->warning(
-                'You probably will have to enable multilangue feature to run this command, '
+                message: 'You probably will have to enable multilangue feature to run this command, '
                 . 'otherwise you will have links that are followed by _locale=fr_FR (for instance) '
                 . 'and it will wrongly update snapshots. '
                 . 'Also, you probably want to enable it in test env : capco:toggle:enable multilangue --env=test'
             );
         }
 
-        $this->updateSnapshot($id, $import, $customPath);
-        $io->info('Snapshot has been written !');
+        $this->updateSnapshot(id: $id, import: $import, customPath: $customPath);
+        $io->info(message: 'Snapshot has been written !');
     }
 
     private function configureSnapshot(): void
     {
         $this->addOption(
-            'updateSnapshot',
-            'u',
-            InputOption::VALUE_NONE,
-            '/!\ Dev only. This will re-generate snapshot artifacts for current RGPD archive.'
+            name: 'updateSnapshot',
+            shortcut: 'u',
+            mode: InputOption::VALUE_NONE,
+            description: '/!\ Dev only. This will re-generate snapshot artifacts for current RGPD archive.'
         );
     }
 
@@ -62,15 +62,15 @@ trait SnapshotCommandTrait
             $generatedDirectory = "/tmp/{$id}";
         }
 
-        if (!file_exists($generatedDirectory)) {
+        if (!file_exists(filename: $generatedDirectory)) {
             return;
         }
 
-        Process::fromShellCommandline('rm -rf ' . $gitDirectory)->mustRun();
+        Process::fromShellCommandline(command: 'rm -rf ' . $gitDirectory)->mustRun();
         if (!$customPath) {
-            chmod($generatedDirectory, 0755);
+            chmod(filename: $generatedDirectory, permissions: 0755);
         }
 
-        Process::fromShellCommandline("mv {$generatedDirectory} {$gitDirectory}")->mustRun();
+        Process::fromShellCommandline(command: "mv {$generatedDirectory} {$gitDirectory}")->mustRun();
     }
 }

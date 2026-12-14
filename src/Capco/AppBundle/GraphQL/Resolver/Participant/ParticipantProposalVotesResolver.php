@@ -16,9 +16,9 @@ class ParticipantProposalVotesResolver implements QueryInterface
 
     public function __invoke(Participant $participant, Argument $args): Promise
     {
-        $participantToken = base64_encode($participant->getToken());
-        $args->offsetSet('token', $participantToken);
+        $participantToken = base64_encode(string: $participant->getToken());
+        $args->offsetSet(offset: 'token', value: $participantToken);
 
-        return $this->viewerProposalVotesDataLoader->load(['user' => null, 'args' => $args]);
+        return $this->viewerProposalVotesDataLoader->load(key: ['user' => null, 'args' => $args]);
     }
 }

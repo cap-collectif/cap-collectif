@@ -26,7 +26,7 @@ class DevUsersRuntime implements RuntimeExtensionInterface
 
         $host = $request->getHost();
 
-        return str_ends_with($host, '.qa.cap-collectif.com');
+        return str_ends_with(haystack: $host, needle: '.qa.cap-collectif.com');
     }
 
     /**
@@ -40,16 +40,16 @@ class DevUsersRuntime implements RuntimeExtensionInterface
 
         $fixturesPath = $this->projectDir . self::FIXTURE_PATH;
 
-        if (!file_exists($fixturesPath)) {
+        if (!file_exists(filename: $fixturesPath)) {
             return [];
         }
 
-        $content = file_get_contents($fixturesPath);
+        $content = file_get_contents(filename: $fixturesPath);
         if (false === $content) {
             return [];
         }
 
-        $data = Yaml::parse($content);
+        $data = Yaml::parse(input: $content);
 
         $users = [];
         $entityKey = User::class;
@@ -59,7 +59,7 @@ class DevUsersRuntime implements RuntimeExtensionInterface
         }
 
         foreach ($data[$entityKey] as $key => $userData) {
-            if (str_contains((string) $key, '{') && str_contains((string) $key, '}')) {
+            if (str_contains(haystack: (string) $key, needle: '{') && str_contains(haystack: (string) $key, needle: '}')) {
                 continue;
             }
 
@@ -78,13 +78,13 @@ class DevUsersRuntime implements RuntimeExtensionInterface
             }
 
             $roleLabel = 'user';
-            if (\in_array('ROLE_SUPER_ADMIN', $roles, true)) {
+            if (\in_array(needle: 'ROLE_SUPER_ADMIN', haystack: $roles, strict: true)) {
                 $roleLabel = 'super_admin';
-            } elseif (\in_array('ROLE_ADMIN', $roles, true)) {
+            } elseif (\in_array(needle: 'ROLE_ADMIN', haystack: $roles, strict: true)) {
                 $roleLabel = 'admin';
-            } elseif (\in_array('ROLE_PROJECT_ADMIN', $roles, true)) {
+            } elseif (\in_array(needle: 'ROLE_PROJECT_ADMIN', haystack: $roles, strict: true)) {
                 $roleLabel = 'project_admin';
-            } elseif (\in_array('ROLE_MEDIATOR', $roles, true)) {
+            } elseif (\in_array(needle: 'ROLE_MEDIATOR', haystack: $roles, strict: true)) {
                 $roleLabel = 'mediator';
             }
 
@@ -96,7 +96,7 @@ class DevUsersRuntime implements RuntimeExtensionInterface
             ];
         }
 
-        uasort($users, static function (array $a, array $b): int {
+        uasort(array: $users, callback: static function (array $a, array $b): int {
             $rolePriority = [
                 'super_admin' => 0,
                 'admin' => 1,

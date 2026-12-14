@@ -14,9 +14,9 @@ class ProposalSupervisorRepository extends EntityRepository
 {
     public function findByProposalIds(array $proposalIds = []): array
     {
-        return $this->createQueryBuilder('ps')
+        return $this->createQueryBuilder(alias: 'ps')
             ->andWhere('ps.proposal IN (:proposals)')
-            ->setParameter('proposals', $proposalIds)
+            ->setParameter(key: 'proposals', value: $proposalIds)
             ->getQuery()
             ->getResult()
         ;
@@ -24,10 +24,10 @@ class ProposalSupervisorRepository extends EntityRepository
 
     public function deleteByProposalIds(array $proposalIds)
     {
-        return $this->createQueryBuilder('ps')
-            ->delete(ProposalSupervisor::class, 'proposalSupervisor')
+        return $this->createQueryBuilder(alias: 'ps')
+            ->delete(delete: ProposalSupervisor::class, alias: 'proposalSupervisor')
             ->andWhere('proposalSupervisor.proposal IN (:proposals)')
-            ->setParameter('proposals', $proposalIds)
+            ->setParameter(key: 'proposals', value: $proposalIds)
             ->getQuery()
             ->getResult()
         ;

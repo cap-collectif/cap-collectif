@@ -14,16 +14,16 @@ class RequirementType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('id', RelayGlobalIdType::class)
-            ->add('type')
-            ->add('optional', CheckboxType::class, ['required' => false])
-            ->add('label', null, ['required' => false])
+            ->add(child: 'id', type: RelayGlobalIdType::class)
+            ->add(child: 'type')
+            ->add(child: 'optional', type: CheckboxType::class, options: ['required' => false])
+            ->add(child: 'label', type: null, options: ['required' => false])
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => Requirement::class,
         ]);

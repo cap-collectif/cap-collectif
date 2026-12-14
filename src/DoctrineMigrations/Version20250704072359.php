@@ -19,12 +19,12 @@ final class Version20250704072359 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE fos_user ADD anonymization_reminder_email_sent_at DATETIME DEFAULT NULL, ADD anonymization_reminder_email_token VARCHAR(255) DEFAULT NULL');
-        $this->addSql('UPDATE fos_user SET anonymization_reminder_email_token = UUID()');
+        $this->addSql(sql: 'ALTER TABLE fos_user ADD anonymization_reminder_email_sent_at DATETIME DEFAULT NULL, ADD anonymization_reminder_email_token VARCHAR(255) DEFAULT NULL');
+        $this->addSql(sql: 'UPDATE fos_user SET anonymization_reminder_email_token = UUID()');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE fos_user DROP anonymization_reminder_email_sent_at, DROP anonymization_reminder_email_token');
+        $this->addSql(sql: 'ALTER TABLE fos_user DROP anonymization_reminder_email_sent_at, DROP anonymization_reminder_email_token');
     }
 }

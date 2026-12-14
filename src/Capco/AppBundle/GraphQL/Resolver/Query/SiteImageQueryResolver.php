@@ -15,7 +15,7 @@ class SiteImageQueryResolver implements QueryInterface
 
     public function __invoke(Argument $args): ?SiteImage
     {
-        $keyname = $args->offsetGet('keyname');
+        $keyname = $args->offsetGet(offset: 'keyname');
         if ($keyname) {
             return $this->repository->findOneByKeyname($keyname);
         }

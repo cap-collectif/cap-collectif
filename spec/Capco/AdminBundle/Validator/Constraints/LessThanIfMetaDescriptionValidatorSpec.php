@@ -29,7 +29,7 @@ class LessThanIfMetaDescriptionValidatorSpec extends ObjectBehavior
         }
         $parameter->getValue()->willReturn($str)->shouldBeCalled();
         $builder->addViolation()->shouldBeCalled();
-        $context->buildViolation($constraint->message)->willReturn($builder)->shouldBeCalled();
+        $context->buildViolation(message: $constraint->message)->willReturn($builder)->shouldBeCalled();
         $this->initialize($context);
         $this->validate($parameter, $constraint);
     }
@@ -43,7 +43,7 @@ class LessThanIfMetaDescriptionValidatorSpec extends ObjectBehavior
         $parameter->isSocialNetworkDescription()->willReturn(true)->shouldBeCalled();
         $parameter->getValue()->willReturn('Je suis une description.')->shouldBeCalled();
         $builder->addViolation()->shouldNotBeCalled();
-        $context->buildViolation($constraint->message)->willReturn($builder)->shouldNotBeCalled();
+        $context->buildViolation(message: $constraint->message)->willReturn($builder)->shouldNotBeCalled();
         $this->initialize($context);
         $this->validate($parameter, $constraint);
     }

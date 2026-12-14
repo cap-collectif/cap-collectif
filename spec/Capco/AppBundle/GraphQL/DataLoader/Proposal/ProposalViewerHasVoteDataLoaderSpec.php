@@ -81,15 +81,15 @@ class ProposalViewerHasVoteDataLoaderSpec extends ObjectBehavior
         $vote1->getProposal()->willReturn($proposal2);
         $vote2->getProposal()->willReturn($proposal1);
 
-        $globalIdResolver->resolve('step1', $user1)->willReturn($step);
+        $globalIdResolver->resolve(uuidOrGlobalId: 'step1', userOrAnon: $user1)->willReturn($step);
         $proposalCollectVoteRepository
-            ->getByProposalIdsAndStepAndUser(['proposal1', 'proposal2'], $step, $user1)
+            ->getByProposalIdsAndStepAndUser(ids: ['proposal1', 'proposal2'], step: $step, author: $user1)
             ->willReturn([$vote1, $vote2])
         ;
 
-        $promise = new Promise(null, new SyncPromiseAdapter());
+        $promise = new Promise(adoptedPromise: null, adapter: new SyncPromiseAdapter());
         $promiseFactory
-            ->createAll([true, true])
+            ->createAll(promisesOrValues: [true, true])
             ->shouldBeCalled()
             ->willReturn($promise)
         ;

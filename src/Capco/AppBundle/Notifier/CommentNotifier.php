@@ -47,7 +47,7 @@ class CommentNotifier extends BaseNotifier
         LocaleResolver $localeResolver,
         private readonly Manager $manager
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function onCreate(Comment $comment)
@@ -64,21 +64,21 @@ class CommentNotifier extends BaseNotifier
             ) {
                 if ($isAnonymous) {
                     if (empty($comment->getAuthorName())) {
-                        $author = $this->translator->trans('anonymous-user', [], 'CapcoAppBundle');
-                        $comment->setAuthorName($author);
+                        $author = $this->translator->trans(id: 'anonymous-user', parameters: [], domain: 'CapcoAppBundle');
+                        $comment->setAuthorName(authorName: $author);
                     }
 
                     $this->mailer->createAndSendMessage(
-                        CommentCreateAdminAnonymousMessage::class,
-                        $comment,
-                        [
+                        type: CommentCreateAdminAnonymousMessage::class,
+                        element: $comment,
+                        params: [
                             'comment' => $comment,
-                            'commentURL' => $this->commentShowUrlResolver->__invoke($comment),
-                            'adminURL' => $this->commentResolver->getAdminUrl($comment, true),
+                            'commentURL' => $this->commentShowUrlResolver->__invoke(comment: $comment),
+                            'adminURL' => $this->commentResolver->getAdminUrl(comment: $comment, absolute: true),
                             'objectType' => $objectType,
                         ],
-                        null,
-                        $comment
+                        recipient: null,
+                        recipientEmail: $comment
                             ->getProposal()
                             ->getProposalForm()
                             ->getNotificationsConfiguration()
@@ -86,17 +86,17 @@ class CommentNotifier extends BaseNotifier
                     );
                 } else {
                     $this->mailer->createAndSendMessage(
-                        CommentCreateAdminMessage::class,
-                        $comment,
-                        [
+                        type: CommentCreateAdminMessage::class,
+                        element: $comment,
+                        params: [
                             'comment' => $comment,
-                            'commentURL' => $this->commentShowUrlResolver->__invoke($comment),
-                            'adminURL' => $this->commentResolver->getAdminUrl($comment, true),
-                            'authorURL' => $this->userUrlResolver->__invoke($comment->getAuthor()),
+                            'commentURL' => $this->commentShowUrlResolver->__invoke(comment: $comment),
+                            'adminURL' => $this->commentResolver->getAdminUrl(comment: $comment, absolute: true),
+                            'authorURL' => $this->userUrlResolver->__invoke(user: $comment->getAuthor()),
                             'objectType' => $objectType,
                         ],
-                        null,
-                        $comment
+                        recipient: null,
+                        recipientEmail: $comment
                             ->getProposal()
                             ->getProposalForm()
                             ->getNotificationsConfiguration()
@@ -105,7 +105,7 @@ class CommentNotifier extends BaseNotifier
                 }
             }
 
-            $isModerationEnabled = $this->manager->isActive(Manager::moderation_comment);
+            $isModerationEnabled = $this->manager->isActive(name: Manager::moderation_comment);
             if ($isModerationEnabled && $comment->isPending()) {
                 return;
             }
@@ -117,38 +117,38 @@ class CommentNotifier extends BaseNotifier
             ) {
                 if ($isAnonymous) {
                     if (empty($comment->getAuthorName())) {
-                        $author = $this->translator->trans('anonymous-user', [], 'CapcoAppBundle');
-                        $comment->setAuthorName($author);
+                        $author = $this->translator->trans(id: 'anonymous-user', parameters: [], domain: 'CapcoAppBundle');
+                        $comment->setAuthorName(authorName: $author);
                     }
                     $this->mailer->createAndSendMessage(
-                        CommentCreateAuthorAnonymousMessage::class,
-                        $comment,
-                        [
-                            'elementURL' => $this->commentShowUrlResolver->__invoke($comment),
+                        type: CommentCreateAuthorAnonymousMessage::class,
+                        element: $comment,
+                        params: [
+                            'elementURL' => $this->commentShowUrlResolver->__invoke(comment: $comment),
                             'disableNotificationURL' => $this->userDisableNotificationsUrlResolver->__invoke(
-                                $user
+                                user: $user
                             ),
                             'notificationURL' => $this->userShowNotificationsPreferencesUrlResolver->__invoke(),
                             'objectType' => $objectType,
                         ],
-                        $user
+                        recipient: $user
                     );
                 } else {
                     $this->mailer->createAndSendMessage(
-                        CommentCreateAuthorMessage::class,
-                        $comment,
-                        [
+                        type: CommentCreateAuthorMessage::class,
+                        element: $comment,
+                        params: [
                             'userURL' => $this->userDisableNotificationsUrlResolver->__invoke(
-                                $user
+                                user: $user
                             ),
-                            'elementURL' => $this->commentShowUrlResolver->__invoke($comment),
+                            'elementURL' => $this->commentShowUrlResolver->__invoke(comment: $comment),
                             'disableNotificationURL' => $this->userDisableNotificationsUrlResolver->__invoke(
-                                $user
+                                user: $user
                             ),
                             'notificationURL' => $this->userShowNotificationsPreferencesUrlResolver->__invoke(),
                             'objectType' => $objectType,
                         ],
-                        $user
+                        recipient: $user
                     );
                 }
             }
@@ -182,44 +182,44 @@ class CommentNotifier extends BaseNotifier
                     if ($comment['anonymous']) {
                         if (empty($comment['username'])) {
                             $author = $this->translator->trans(
-                                'anonymous-user',
-                                [],
-                                'CapcoAppBundle'
+                                id: 'anonymous-user',
+                                parameters: [],
+                                domain: 'CapcoAppBundle'
                             );
                             $comment['username'] = $author;
                         }
 
                         $this->mailer->createAndSendMessage(
-                            CommentDeleteAdminAnonymousMessage::class,
-                            null,
-                            [
+                            type: CommentDeleteAdminAnonymousMessage::class,
+                            element: null,
+                            params: [
                                 'comment' => $comment,
                                 'proposalURL' => $this->resolveProposalUrlBySlugs(
-                                    $comment['projectSlug'],
-                                    $comment['stepSlug'],
-                                    $comment['proposalSlug']
+                                    projectSlug: $comment['projectSlug'],
+                                    stepSlug: $comment['stepSlug'],
+                                    proposalSlug: $comment['proposalSlug']
                                 ),
                             ],
-                            null,
-                            $comment['proposalFormNotificationEmail']
+                            recipient: null,
+                            recipientEmail: $comment['proposalFormNotificationEmail']
                         );
                     } else {
                         $this->mailer->createAndSendMessage(
-                            CommentDeleteAdminMessage::class,
-                            null,
-                            [
+                            type: CommentDeleteAdminMessage::class,
+                            element: null,
+                            params: [
                                 'comment' => $comment,
                                 'authorURL' => $this->userShowUrlBySlugResolver->__invoke(
-                                    $comment['userSlug']
+                                    slug: $comment['userSlug']
                                 ),
                                 'proposalURL' => $this->resolveProposalUrlBySlugs(
-                                    $comment['projectSlug'],
-                                    $comment['stepSlug'],
-                                    $comment['proposalSlug']
+                                    projectSlug: $comment['projectSlug'],
+                                    stepSlug: $comment['stepSlug'],
+                                    proposalSlug: $comment['proposalSlug']
                                 ),
                             ],
-                            null,
-                            $comment['proposalFormNotificationEmail']
+                            recipient: null,
+                            recipientEmail: $comment['proposalFormNotificationEmail']
                         );
                     }
 
@@ -242,21 +242,21 @@ class CommentNotifier extends BaseNotifier
             ) {
                 if ($isAnonymous) {
                     if (empty($comment->getAuthorName())) {
-                        $author = $this->translator->trans('anonymous-user', [], 'CapcoAppBundle');
-                        $comment->setAuthorName($author);
+                        $author = $this->translator->trans(id: 'anonymous-user', parameters: [], domain: 'CapcoAppBundle');
+                        $comment->setAuthorName(authorName: $author);
                     }
 
                     $this->mailer->createAndSendMessage(
-                        CommentUpdateAdminAnonymousMessage::class,
-                        $comment,
-                        [
+                        type: CommentUpdateAdminAnonymousMessage::class,
+                        element: $comment,
+                        params: [
                             'comment' => $comment,
-                            'commentURL' => $this->commentShowUrlResolver->__invoke($comment),
-                            'adminURL' => $this->commentResolver->getAdminUrl($comment, true),
+                            'commentURL' => $this->commentShowUrlResolver->__invoke(comment: $comment),
+                            'adminURL' => $this->commentResolver->getAdminUrl(comment: $comment, absolute: true),
                             'objectType' => $objectType,
                         ],
-                        null,
-                        $comment
+                        recipient: null,
+                        recipientEmail: $comment
                             ->getProposal()
                             ->getProposalForm()
                             ->getNotificationsConfiguration()
@@ -264,17 +264,17 @@ class CommentNotifier extends BaseNotifier
                     );
                 } else {
                     $this->mailer->createAndSendMessage(
-                        CommentUpdateAdminMessage::class,
-                        $comment,
-                        [
+                        type: CommentUpdateAdminMessage::class,
+                        element: $comment,
+                        params: [
                             'comment' => $comment,
-                            'commentURL' => $this->commentShowUrlResolver->__invoke($comment),
-                            'adminURL' => $this->commentResolver->getAdminUrl($comment, true),
-                            'authorURL' => $this->userUrlResolver->__invoke($comment->getAuthor()),
+                            'commentURL' => $this->commentShowUrlResolver->__invoke(comment: $comment),
+                            'adminURL' => $this->commentResolver->getAdminUrl(comment: $comment, absolute: true),
+                            'authorURL' => $this->userUrlResolver->__invoke(user: $comment->getAuthor()),
                             'objectType' => $objectType,
                         ],
-                        null,
-                        $comment
+                        recipient: null,
+                        recipientEmail: $comment
                             ->getProposal()
                             ->getProposalForm()
                             ->getNotificationsConfiguration()
@@ -288,20 +288,20 @@ class CommentNotifier extends BaseNotifier
     public function onConfirmAnonymousEmail(Comment $comment)
     {
         $params = [
-            'organizationName' => $this->siteParams->getValue('global.site.organization_name'),
+            'organizationName' => $this->siteParams->getValue(key: 'global.site.organization_name'),
             'confirmAddressLink' => $this->router->generate(
-                'comment_confirm_email',
-                ['token' => $comment->getConfirmationToken()],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                name: 'comment_confirm_email',
+                parameters: ['token' => $comment->getConfirmationToken()],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             ),
         ];
 
         $this->mailer->createAndSendMessage(
-            CommentConfirmAnonymousEmailMessage::class,
-            $comment,
-            $params,
-            null,
-            $comment->getAuthorEmail()
+            type: CommentConfirmAnonymousEmailMessage::class,
+            element: $comment,
+            params: $params,
+            recipient: null,
+            recipientEmail: $comment->getAuthorEmail()
         );
     }
 
@@ -316,16 +316,16 @@ class CommentNotifier extends BaseNotifier
         }
 
         $params = [
-            'organizationName' => $this->siteParams->getValue('global.site.organization_name'),
-            'commentUrl' => $this->commentShowUrlResolver->__invoke($comment),
+            'organizationName' => $this->siteParams->getValue(key: 'global.site.organization_name'),
+            'commentUrl' => $this->commentShowUrlResolver->__invoke(comment: $comment),
         ];
 
         $this->mailer->createAndSendMessage(
-            CommentModerationApprovedMessage::class,
-            $comment,
-            $params,
-            null,
-            $authorEmail
+            type: CommentModerationApprovedMessage::class,
+            element: $comment,
+            params: $params,
+            recipient: null,
+            recipientEmail: $authorEmail
         );
     }
 
@@ -340,34 +340,34 @@ class CommentNotifier extends BaseNotifier
         }
 
         $params = [
-            'organizationName' => $this->siteParams->getValue('global.site.organization_name'),
+            'organizationName' => $this->siteParams->getValue(key: 'global.site.organization_name'),
         ];
 
         $this->mailer->createAndSendMessage(
-            CommentModerationRejectedMessage::class,
-            $comment,
-            $params,
-            null,
-            $authorEmail
+            type: CommentModerationRejectedMessage::class,
+            element: $comment,
+            params: $params,
+            recipient: null,
+            recipientEmail: $authorEmail
         );
     }
 
     public function onModerationNotifAdmin(Comment $comment): void
     {
         $commentAdminUrl = $this->router->generate(
-            'admin_capco_app_comment_edit',
-            ['id' => $comment->getId()],
-            RouterInterface::ABSOLUTE_URL
+            name: 'admin_capco_app_comment_edit',
+            parameters: ['id' => $comment->getId()],
+            referenceType: RouterInterface::ABSOLUTE_URL
         );
         $params = [
-            'organizationName' => $this->siteParams->getValue('global.site.organization_name'),
+            'organizationName' => $this->siteParams->getValue(key: 'global.site.organization_name'),
             'commentAdminUrl' => $commentAdminUrl,
         ];
 
         $this->mailer->createAndSendMessage(
-            CommentModerationNotifAdminMessage::class,
-            $comment,
-            $params
+            type: CommentModerationNotifAdminMessage::class,
+            element: $comment,
+            params: $params
         );
     }
 
@@ -377,9 +377,9 @@ class CommentNotifier extends BaseNotifier
         string $proposalSlug
     ): ?string {
         return $this->router->generate(
-            'app_project_show_proposal',
-            compact('projectSlug', 'stepSlug', 'proposalSlug'),
-            UrlGeneratorInterface::ABSOLUTE_URL
+            name: 'app_project_show_proposal',
+            parameters: compact('projectSlug', 'stepSlug', 'proposalSlug'),
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

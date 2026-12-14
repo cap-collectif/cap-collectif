@@ -27,18 +27,18 @@ class CreatePublicApiTokenCommandTest extends KernelTestCase
     {
         self::bootKernel();
 
-        $application = new Application(self::$kernel);
-        $command = $application->find(self::COMMAND);
-        $this->commandTester = new CommandTester($command);
+        $application = new Application(kernel: self::$kernel);
+        $command = $application->find(name: self::COMMAND);
+        $this->commandTester = new CommandTester(command: $command);
 
         $container = self::getContainer();
 
-        $tokenRepository = $container->get(PublicApiTokenRepository::class);
-        \assert($tokenRepository instanceof PublicApiTokenRepository);
+        $tokenRepository = $container->get(id: PublicApiTokenRepository::class);
+        \assert(assertion: $tokenRepository instanceof PublicApiTokenRepository);
         $this->tokenRepository = $tokenRepository;
 
-        $userRepository = $container->get(UserRepository::class);
-        \assert($userRepository instanceof UserRepository);
+        $userRepository = $container->get(id: UserRepository::class);
+        \assert(assertion: $userRepository instanceof UserRepository);
         $this->userRepository = $userRepository;
     }
 
@@ -50,13 +50,13 @@ class CreatePublicApiTokenCommandTest extends KernelTestCase
      */
     public function testCreateTokenForExistingUser(): void
     {
-        $user = $this->userRepository->findOneByEmail(self::EXISTING_USER_EMAIL);
+        $user = $this->userRepository->findOneByEmail(email: self::EXISTING_USER_EMAIL);
         $this->assertNotNull($user, 'Test user should exist in fixtures');
 
-        $tokensBefore = [...$this->tokenRepository->findPublicApiTokensByUser($user)];
-        $countBefore = \count($tokensBefore);
+        $tokensBefore = [...$this->tokenRepository->findPublicApiTokensByUser(user: $user)];
+        $countBefore = \count(value: $tokensBefore);
 
-        $this->commandTester->execute([
+        $this->commandTester->execute(input: [
             'userEmail' => self::EXISTING_USER_EMAIL,
         ]);
 
@@ -65,8 +65,8 @@ class CreatePublicApiTokenCommandTest extends KernelTestCase
         $output = $this->commandTester->getDisplay();
         $this->assertStringContainsString('Successfully generated token:', $output);
 
-        $tokensAfter = [...$this->tokenRepository->findPublicApiTokensByUser($user)];
-        $countAfter = \count($tokensAfter);
+        $tokensAfter = [...$this->tokenRepository->findPublicApiTokensByUser(user: $user)];
+        $countAfter = \count(value: $tokensAfter);
 
         $this->assertSame($countBefore + 1, $countAfter, 'A new token should have been created');
     }
@@ -79,15 +79,15 @@ class CreatePublicApiTokenCommandTest extends KernelTestCase
      */
     public function testCreateTokenGeneratesValidHexToken(): void
     {
-        $this->commandTester->execute([
+        $this->commandTester->execute(input: [
             'userEmail' => self::EXISTING_USER_EMAIL,
         ]);
 
         $output = $this->commandTester->getDisplay();
 
-        preg_match('/Successfully generated token: ([a-f0-9]+)/', $output, $matches);
+        preg_match(pattern: '/Successfully generated token: ([a-f0-9]+)/', subject: $output, matches: $matches);
         $this->assertNotEmpty($matches[1], 'Token should be captured from output');
-        $this->assertSame(32, \strlen($matches[1]), 'Token should be 32 hex characters (16 bytes)');
+        $this->assertSame(32, \strlen(string: $matches[1]), 'Token should be 32 hex characters (16 bytes)');
     }
 
     /**
@@ -97,7 +97,7 @@ class CreatePublicApiTokenCommandTest extends KernelTestCase
      */
     public function testCreateTokenForNonExistingUserFails(): void
     {
-        $this->commandTester->execute([
+        $this->commandTester->execute(input: [
             'userEmail' => self::NON_EXISTING_USER_EMAIL,
         ]);
 

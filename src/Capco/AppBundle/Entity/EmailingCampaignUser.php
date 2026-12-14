@@ -100,7 +100,7 @@ class EmailingCampaignUser implements EntityInterface
 
     public function getStatus(): ?EmailingCampaignUserStatus
     {
-        return EmailingCampaignUserStatus::tryFrom($this->status);
+        return EmailingCampaignUserStatus::tryFrom(value: $this->status);
     }
 
     public function setStatus(?EmailingCampaignUserStatus $status): self

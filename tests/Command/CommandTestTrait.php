@@ -16,11 +16,11 @@ trait CommandTestTrait
      */
     public function executeFirstCommand(string $name, string $outputDir = self::OUTPUT_DIRECTORY): array
     {
-        $this->emptyOutputDirectory($outputDir);
+        $this->emptyOutputDirectory(outputDir: $outputDir);
 
-        [$commandTester, $options] = $this->setUpCommandTester($name);
+        [$commandTester, $options] = $this->setUpCommandTester(name: $name);
 
-        $commandTester->execute($options);
+        $commandTester->execute(input: $options);
 
         return [$commandTester, $options];
     }
@@ -30,11 +30,11 @@ trait CommandTestTrait
      */
     public function setUpCommandTester(string $name): array
     {
-        $application = new Application(self::$kernel);
+        $application = new Application(kernel: self::$kernel);
 
-        $command = $application->find($name);
+        $command = $application->find(name: $name);
 
-        $commandTester = new CommandTester($command);
+        $commandTester = new CommandTester(command: $command);
 
         $options = [
             'command' => $command->getName(),
@@ -63,16 +63,16 @@ trait CommandTestTrait
 
     public function updateUser(string $id): void
     {
-        $em = self::$kernel->getContainer()->get('doctrine')->getManager();
+        $em = self::$kernel->getContainer()->get(id: 'doctrine')->getManager();
         $user = $em->getRepository('CapcoUserBundle:User')->findOneBy(['id' => $id]);
-        $user->setUpdatedAt(new \DateTime('2027-01-01 00:06:00'));
+        $user->setUpdatedAt(new \DateTime(datetime: '2027-01-01 00:06:00'));
         $em->persist($user);
         $em->flush();
     }
 
     public function resetUserUpdatedAt(string $id): void
     {
-        $em = self::$kernel->getContainer()->get('doctrine')->getManager();
+        $em = self::$kernel->getContainer()->get(id: 'doctrine')->getManager();
 
         /** @var User $user */
         $user = $em->getRepository('CapcoUserBundle:User')->findOneBy(['id' => $id]);
@@ -89,11 +89,11 @@ trait CommandTestTrait
      */
     private function executeCommand(string $name, array $outputDirs = [self::OUTPUT_DIRECTORY], array $customOptions = []): array
     {
-        $application = new Application(self::$kernel);
+        $application = new Application(kernel: self::$kernel);
 
-        $command = $application->find($name);
+        $command = $application->find(name: $name);
 
-        $commandTester = new CommandTester($command);
+        $commandTester = new CommandTester(command: $command);
 
         $options = [
             'command' => $command->getName(),
@@ -102,7 +102,7 @@ trait CommandTestTrait
             ...$customOptions,
         ];
 
-        $commandTester->execute($options);
+        $commandTester->execute(input: $options);
 
         $this->assertSame(0, $commandTester->getStatusCode());
 
@@ -110,7 +110,7 @@ trait CommandTestTrait
 
         foreach ($outputDirs as $outputDir) {
             $finder = new Finder();
-            $finder->files()->in($outputDir);
+            $finder->files()->in(dirs: $outputDir);
 
             foreach ($finder as $file) {
                 $fileName = $file->getRelativePathname();
@@ -118,7 +118,7 @@ trait CommandTestTrait
                 $isDirectory = $file->isDir();
 
                 if (!$isDirectory) {
-                    $actualOutputs[$fileName] = file_get_contents($outputDir . '/' . $fileName);
+                    $actualOutputs[$fileName] = file_get_contents(filename: $outputDir . '/' . $fileName);
                 }
             }
         }
@@ -128,9 +128,9 @@ trait CommandTestTrait
 
     private function emptyOutputDirectory(string $outputDir = self::OUTPUT_DIRECTORY): void
     {
-        (new Filesystem())->mkdir($outputDir);
+        (new Filesystem())->mkdir(dirs: $outputDir);
         $finder = new Finder();
-        $finder->files()->in($outputDir);
+        $finder->files()->in(dirs: $outputDir);
 
         foreach ($finder as $file) {
             $fileName = $file->getRelativePathname();
@@ -138,7 +138,7 @@ trait CommandTestTrait
             $isDirectory = $file->isDir();
 
             if (!$isDirectory) {
-                unlink($outputDir . '/' . $fileName);
+                unlink(filename: $outputDir . '/' . $fileName);
             }
         }
     }
@@ -150,7 +150,7 @@ trait CommandTestTrait
     private function assertOutputs(array $actualOutputs, array $expectedFiles): void
     {
         $finder = new Finder();
-        $finder->files()->in(self::EXPECTED_DIRECTORY)->name($expectedFiles);
+        $finder->files()->in(dirs: self::EXPECTED_DIRECTORY)->name(patterns: $expectedFiles);
 
         foreach ($finder as $file) {
             $expectedFileName = $file->getRelativePathname();
@@ -160,7 +160,7 @@ trait CommandTestTrait
             if (!$isDirectory) {
                 $this->assertArrayHasKey($expectedFileName, $actualOutputs);
 
-                $expectedOutput = file_get_contents(self::EXPECTED_DIRECTORY . '/' . $expectedFileName);
+                $expectedOutput = file_get_contents(filename: self::EXPECTED_DIRECTORY . '/' . $expectedFileName);
                 $actualOutput = $actualOutputs[$expectedFileName];
 
                 $this->assertSame($expectedOutput, $actualOutput);

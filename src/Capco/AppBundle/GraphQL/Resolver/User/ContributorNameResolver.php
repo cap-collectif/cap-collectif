@@ -34,10 +34,10 @@ class ContributorNameResolver
 
     public function anonymizedName(): string
     {
-        $name = $this->translator->trans(self::ANONYMIZED_NAME, [], 'CapcoAppBundle');
+        $name = $this->translator->trans(id: self::ANONYMIZED_NAME, parameters: [], domain: 'CapcoAppBundle');
 
         return '' === $name || self::ANONYMIZED_NAME === $name
-            ? $this->translator->trans(self::ANONYMIZED_NAME, [], 'CapcoAppBundle', TranslationLocale::FR_FR)
+            ? $this->translator->trans(id: self::ANONYMIZED_NAME, parameters: [], domain: 'CapcoAppBundle', locale: TranslationLocale::FR_FR)
             : $name;
     }
 }

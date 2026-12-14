@@ -24,18 +24,18 @@ class MailingListRepository extends EntityRepository
         array $affiliations = [],
         ?User $user = null
     ): array {
-        $qb = $this->createQueryBuilder('ml')
-            ->setFirstResult($offset ?? 0)
-            ->setMaxResults($limit ?? 50)
-            ->addOrderBy('ml.createdAt', 'DESC')
+        $qb = $this->createQueryBuilder(alias: 'ml')
+            ->setFirstResult(firstResult: $offset ?? 0)
+            ->setMaxResults(maxResults: $limit ?? 50)
+            ->addOrderBy(sort: 'ml.createdAt', order: 'DESC')
         ;
         if ($search) {
-            $qb->andWhere('ml.name LIKE :name')->setParameter('name', "%{$search}%");
+            $qb->andWhere('ml.name LIKE :name')->setParameter(key: 'name', value: "%{$search}%");
         }
-        if ($affiliations && \in_array(MailingListAffiliation::OWNER, $affiliations) && $user) {
-            $qb->join('ml.owner', 'o');
+        if ($affiliations && \in_array(needle: MailingListAffiliation::OWNER, haystack: $affiliations) && $user) {
+            $qb->join(join: 'ml.owner', alias: 'o');
             $qb->andWhere('ml.owner = :user');
-            $qb->setParameter('user', $user);
+            $qb->setParameter(key: 'user', value: $user);
         }
 
         return $qb->getQuery()->getResult();
@@ -47,14 +47,14 @@ class MailingListRepository extends EntityRepository
         ?int $offset,
         ?string $search
     ): array {
-        $qb = $this->getByOwnerQueryBuilder($owner)
-            ->setFirstResult($offset ?? 0)
-            ->setMaxResults($limit ?? 50)
-            ->addOrderBy('ml.createdAt', 'DESC')
+        $qb = $this->getByOwnerQueryBuilder(owner: $owner)
+            ->setFirstResult(firstResult: $offset ?? 0)
+            ->setMaxResults(maxResults: $limit ?? 50)
+            ->addOrderBy(sort: 'ml.createdAt', order: 'DESC')
         ;
 
         if ($search) {
-            $qb->andWhere('ml.name LIKE :name')->setParameter('name', "%{$search}%");
+            $qb->andWhere('ml.name LIKE :name')->setParameter(key: 'name', value: "%{$search}%");
         }
 
         return $qb->getQuery()->getResult();
@@ -62,8 +62,8 @@ class MailingListRepository extends EntityRepository
 
     public function countByOwner(Owner $owner): int
     {
-        return $this->getByOwnerQueryBuilder($owner)
-            ->select('count(ml.id)')
+        return $this->getByOwnerQueryBuilder(owner: $owner)
+            ->select(select: 'count(ml.id)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -73,9 +73,9 @@ class MailingListRepository extends EntityRepository
     {
         $ownerField = $owner instanceof User ? 'ml.owner' : 'ml.organizationOwner';
 
-        return $this->createQueryBuilder('ml')
-            ->where("{$ownerField} = :owner")
-            ->setParameter('owner', $owner)
+        return $this->createQueryBuilder(alias: 'ml')
+            ->where(predicates: "{$ownerField} = :owner")
+            ->setParameter(key: 'owner', value: $owner)
         ;
     }
 }

@@ -20,7 +20,7 @@ final class StandardDecisionFlowStrategy implements DecisionFlowStrategyInterfac
             $this->entityManager->flush();
         } catch (\Exception $exception) {
             $this->logger->alert(
-                'An error occurred when editing Post and ProposalDecision with proposal id :'
+                message: 'An error occurred when editing Post and ProposalDecision with proposal id :'
                     . $context->proposal->getId()
                     . '.'
                     . $exception->getMessage()
@@ -30,9 +30,9 @@ final class StandardDecisionFlowStrategy implements DecisionFlowStrategyInterfac
         }
 
         $this->decisionFlowSideEffectsService->handlePostFlush(
-            $context->proposal,
-            $context->oldState,
-            $context->proposalDecision
+            proposal: $context->proposal,
+            oldState: $context->oldState,
+            proposalDecision: $context->proposalDecision
         );
 
         return null;

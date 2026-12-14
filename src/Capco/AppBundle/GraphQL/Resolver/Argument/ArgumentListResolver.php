@@ -21,27 +21,27 @@ class ArgumentListResolver implements QueryInterface
     public function __invoke(Argument $argument)
     {
         $totalCount = 0;
-        $paginator = new Paginator(function ($first, int $limit) use (
+        $paginator = new Paginator(fetcher: function ($first, int $limit) use (
             $argument,
             &$totalCount
         ) {
-            $search = $argument->offsetGet('term');
-            $field = $argument->offsetGet('orderBy')['field'];
-            $direction = $argument->offsetGet('orderBy')['direction'];
+            $search = $argument->offsetGet(offset: 'term');
+            $field = $argument->offsetGet(offset: 'orderBy')['field'];
+            $direction = $argument->offsetGet(offset: 'orderBy')['direction'];
             $results = $this->repository->findPaginated(
-                $search,
-                $field,
-                $direction,
-                $first,
-                $limit
+                search: $search,
+                field: $field,
+                direction: $direction,
+                offset: $first,
+                limit: $limit
             );
-            $totalCount = $this->repository->getTotalArgumentsBySearchQuery($search);
+            $totalCount = $this->repository->getTotalArgumentsBySearchQuery(search: $search);
 
             return $results;
         });
 
-        $connection = $paginator->auto($argument, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $argument, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

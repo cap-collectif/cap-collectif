@@ -42,28 +42,28 @@ class UpdateGlobalSettingsMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
             $updates = [];
-            foreach ((array) ($input->offsetGet('settings') ?? []) as $setting) {
-                $siteParameter = $this->getSiteParameter((string) $setting['id']);
+            foreach ((array) ($input->offsetGet(offset: 'settings') ?? []) as $setting) {
+                $siteParameter = $this->getSiteParameter(id: (string) $setting['id']);
                 $id = (string) $siteParameter->getId();
                 if (isset($updates[$id])) {
-                    throw new UserError(self::GLOBAL_PARAMETER_INVALID_VALUE);
+                    throw new UserError(message: self::GLOBAL_PARAMETER_INVALID_VALUE);
                 }
 
-                $valuesByLocale = $this->resolveValuesByLocale($siteParameter, (array) ($setting['translations'] ?? []));
+                $valuesByLocale = $this->resolveValuesByLocale(siteParameter: $siteParameter, translations: (array) ($setting['translations'] ?? []));
                 foreach ($valuesByLocale as $value) {
-                    self::checkValue($siteParameter, $value);
+                    self::checkValue(siteParameter: $siteParameter, value: $value);
                 }
                 $updates[$id] = [$siteParameter, (bool) $setting['isEnabled'], $valuesByLocale];
             }
 
             foreach ($updates as [$siteParameter, $isEnabled, $valuesByLocale]) {
-                $siteParameter->setIsEnabled($isEnabled);
+                $siteParameter->setIsEnabled(isEnabled: $isEnabled);
                 foreach ($valuesByLocale as $locale => $value) {
-                    $this->updateValue($siteParameter, $value, $locale);
+                    $this->updateValue(siteParameter: $siteParameter, value: $value, locale: $locale);
                 }
             }
             $this->entityManager->flush();
@@ -80,24 +80,30 @@ class UpdateGlobalSettingsMutation implements MutationInterface
 
         // Invalidate the cache of every locale that was actually edited, not the viewer's own locale.
         foreach ($updates as [$siteParameter, , $valuesByLocale]) {
-            foreach (array_keys($valuesByLocale) as $locale) {
-                $this->updateSiteParameterMutation->invalidateCache($siteParameter, $locale);
+            foreach (array_keys(array: $valuesByLocale) as $locale) {
+                $this->updateSiteParameterMutation->invalidateCache(siteParameter: $siteParameter, locale: $locale);
             }
         }
 
-        return ['siteParameters' => array_map(static fn (array $update) => $update[0], array_values($updates))];
+        $siteParameters = [];
+
+        foreach (array_values(array: $updates) as $key => $update) {
+            $siteParameters[$key] = $update[0];
+        }
+
+        return ['siteParameters' => $siteParameters];
     }
 
     private function getSiteParameter(string $id): SiteParameter
     {
-        $siteParameter = $this->repository->find($id);
+        $siteParameter = $this->repository->find(id: $id);
 
         if (
             !$siteParameter instanceof SiteParameter
             || GlobalSettingsQueryResolver::CATEGORY !== $siteParameter->getCategory()
-            || \in_array($siteParameter->getKeyname(), GlobalSettingsQueryResolver::EXCLUDED_KEYNAMES, true)
+            || \in_array(needle: $siteParameter->getKeyname(), haystack: GlobalSettingsQueryResolver::EXCLUDED_KEYNAMES, strict: true)
         ) {
-            throw new UserError(self::GLOBAL_PARAMETER_NOT_FOUND);
+            throw new UserError(message: self::GLOBAL_PARAMETER_NOT_FOUND);
         }
 
         return $siteParameter;
@@ -119,7 +125,7 @@ class UpdateGlobalSettingsMutation implements MutationInterface
             return $valuesByLocale;
         }
 
-        if ($siteParameter->isTranslatable() && $this->toggleManager->isActive(Manager::multilangue)) {
+        if ($siteParameter->isTranslatable() && $this->toggleManager->isActive(name: Manager::multilangue)) {
             return $valuesByLocale;
         }
 
@@ -127,22 +133,22 @@ class UpdateGlobalSettingsMutation implements MutationInterface
         // only exposes its default locale: the value is stored under that locale whatever locale was sent.
         $defaultLocale = $this->localeRepository->getDefaultCode();
 
-        return [$defaultLocale => $valuesByLocale[$defaultLocale] ?? array_values($valuesByLocale)[0]];
+        return [$defaultLocale => $valuesByLocale[$defaultLocale] ?? array_values(array: $valuesByLocale)[0]];
     }
 
     private static function checkValue(SiteParameter $siteParameter, string $value): void
     {
         // Same choices as the Sonata ChoiceType
-        if (self::TIMEZONE_KEYNAME === $siteParameter->getKeyname() && !TimezoneChoices::isValidValue($value)) {
-            throw new UserError(self::GLOBAL_PARAMETER_INVALID_VALUE);
+        if (self::TIMEZONE_KEYNAME === $siteParameter->getKeyname() && !TimezoneChoices::isValidValue(value: $value)) {
+            throw new UserError(message: self::GLOBAL_PARAMETER_INVALID_VALUE);
         }
 
-        if (SiteParameter::TYPE_INTEGER === (int) $siteParameter->getType() && (!ctype_digit($value) || (int) $value <= 0)) {
-            throw new UserError(self::GLOBAL_PARAMETER_INVALID_VALUE);
+        if (SiteParameter::TYPE_INTEGER === (int) $siteParameter->getType() && (!ctype_digit(text: $value) || (int) $value <= 0)) {
+            throw new UserError(message: self::GLOBAL_PARAMETER_INVALID_VALUE);
         }
 
-        if ($siteParameter->isSocialNetworkDescription() && mb_strlen($value) > self::META_DESCRIPTION_MAX_LENGTH) {
-            throw new UserError(self::GLOBAL_PARAMETER_INVALID_VALUE);
+        if ($siteParameter->isSocialNetworkDescription() && mb_strlen(string: $value) > self::META_DESCRIPTION_MAX_LENGTH) {
+            throw new UserError(message: self::GLOBAL_PARAMETER_INVALID_VALUE);
         }
     }
 
@@ -152,17 +158,17 @@ class UpdateGlobalSettingsMutation implements MutationInterface
     private function updateValue(SiteParameter $siteParameter, string $value, string $locale): void
     {
         if (!$siteParameter->isTranslatable()) {
-            $siteParameter->setValue($value);
+            $siteParameter->setValue(value: $value);
 
             return;
         }
 
         $translation = $this->entityManager
             ->getRepository(SiteParameterTranslation::class)
-            ->findOneBy(['translatable' => $siteParameter, 'locale' => $locale])
+            ->findOneBy(criteria: ['translatable' => $siteParameter, 'locale' => $locale])
         ;
 
-        if ('' === trim($value)) {
+        if ('' === trim(string: $value)) {
             // An emptied value removes the translation, as `mergeNewTranslations()` does
             if ($translation) {
                 $this->entityManager->remove($translation);
@@ -172,15 +178,15 @@ class UpdateGlobalSettingsMutation implements MutationInterface
         }
 
         if ($translation) {
-            $translation->setValue($value);
+            $translation->setValue(value: $value);
 
             return;
         }
 
         $newTranslation = (new SiteParameterTranslation())
-            ->setTranslatable($siteParameter)
-            ->setLocale($locale)
-            ->setValue($value)
+            ->setTranslatable(translatable: $siteParameter)
+            ->setLocale(locale: $locale)
+            ->setValue(value: $value)
         ;
         $this->entityManager->persist($newTranslation);
     }

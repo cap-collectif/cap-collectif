@@ -18,12 +18,12 @@ final class ErrorHandler
     public function onPostExecutor(ExecutorResultEvent $executorResultEvent)
     {
         $result = $executorResultEvent->getResult();
-        $this->errorHandler->handleErrors($result, $this->throwException);
+        $this->errorHandler->handleErrors(executionResult: $result, throwRawException: $this->throwException);
 
         $result = $result->toArray();
 
         if (isset($result['errors'])) {
-            $this->logger->warning(__METHOD__ . ' : ' . json_encode($result['errors']));
+            $this->logger->warning(message: __METHOD__ . ' : ' . json_encode(value: $result['errors']));
         }
     }
 }

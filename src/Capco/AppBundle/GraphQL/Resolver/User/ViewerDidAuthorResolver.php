@@ -14,14 +14,14 @@ class ViewerDidAuthorResolver implements QueryInterface
 
     public function __invoke(?Authorable $entity, $viewer): bool
     {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
         $author = $entity->getAuthor();
         if ($author instanceof User) {
             return $author === $viewer;
         }
 
         if ($author instanceof Organization) {
-            return (bool) $author->getMembership($viewer);
+            return (bool) $author->getMembership(user: $viewer);
         }
 
         return false;

@@ -17,12 +17,12 @@ class UnstarResponseMutation extends StarResponseMutation
     public function __invoke(Argument $argument, User $viewer): array
     {
         try {
-            $this->formatInput($argument);
-            $response = $this->getResponse($argument, $viewer);
-            $this->checkIsStarred($response, $viewer);
-            $viewer->removeStarredResponse($response);
+            $this->formatInput(input: $argument);
+            $response = $this->getResponse(argument: $argument, viewer: $viewer);
+            $this->checkIsStarred(response: $response, viewer: $viewer);
+            $viewer->removeStarredResponse(response: $response);
             $this->entityManager->flush();
-            $this->publish($response);
+            $this->publish(response: $response);
         } catch (UserError $error) {
             return ['error' => $error->getMessage()];
         }
@@ -32,8 +32,8 @@ class UnstarResponseMutation extends StarResponseMutation
 
     private function checkIsStarred(AbstractResponse $response, User $viewer): void
     {
-        if (!$this->isStarred($response, $viewer)) {
-            throw new UserError(self::NOT_STARRED);
+        if (!$this->isStarred(response: $response, viewer: $viewer)) {
+            throw new UserError(message: self::NOT_STARRED);
         }
     }
 }

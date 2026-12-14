@@ -312,7 +312,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
         private readonly ParticipantNormalizer $participantNormalizer,
         private readonly AbstractStepRepository $abstractStepRepository,
     ) {
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
         $this->projectRootDir = $projectRootDir;
     }
 
@@ -322,7 +322,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
         $this->configureSnapshot();
         $this
             ->setDescription(
-                'Export Votes from Collect Step & Selection Step, contains only proposals from users validated accounts and published responses.'
+                description: 'Export Votes from Collect Step & Selection Step, contains only proposals from users validated accounts and published responses.'
             )
         ;
         $this->addOption(name: 'stepId', mode: InputOption::VALUE_REQUIRED, description: 'Only export the given step, it must implements ProposalStepInterface');
@@ -332,39 +332,39 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $style = new SymfonyStyle($input, $output);
-        $delimiterOption = $input->getOption('delimiter');
-        $this->delimiter = \is_string($delimiterOption) && '' !== $delimiterOption
+        $style = new SymfonyStyle(input: $input, output: $output);
+        $delimiterOption = $input->getOption(name: 'delimiter');
+        $this->delimiter = \is_string(value: $delimiterOption) && '' !== $delimiterOption
             ? $delimiterOption
             : self::DEFAULT_CSV_DELIMITER;
 
-        if (!$input->getOption('force') && !$this->toggleManager->isActive('export')) {
-            $style->error('Please enable "export" feature to run this command');
+        if (!$input->getOption(name: 'force') && !$this->toggleManager->isActive(name: 'export')) {
+            $style->error(message: 'Please enable "export" feature to run this command');
 
             return 1;
         }
 
-        $this->stopwatch->start('export_votes', 'Memory usage - Execution time');
+        $this->stopwatch->start(name: 'export_votes', category: 'Memory usage - Execution time');
 
-        $steps = $this->getSteps($input);
-        $stepCount = \count($steps);
+        $steps = $this->getSteps(input: $input);
+        $stepCount = \count(value: $steps);
 
-        $style->writeln(sprintf('Found %d step(s)', $stepCount));
-        $style->note('Starting the export.');
+        $style->writeln(messages: sprintf('Found %d step(s)', $stepCount));
+        $style->note(message: 'Starting the export.');
 
-        $tableSummary = (new Table($output))
-            ->setHeaderTitle('Export collect/selection steps votes')
-            ->setStyle('box-double')
-            ->setHeaders(['Step', 'Proposal(s) votes exported'])
+        $tableSummary = (new Table(output: $output))
+            ->setHeaderTitle(title: 'Export collect/selection steps votes')
+            ->setStyle(name: 'box-double')
+            ->setHeaders(headers: ['Step', 'Proposal(s) votes exported'])
         ;
 
         $totalProposals = 0;
 
         /** @var ProposalStepInterface $step */
         foreach ($steps as $step) {
-            $variants = $this->getVariantsConfig($step);
+            $variants = $this->getVariantsConfig(step: $step);
 
-            $this->insertHeaders($variants);
+            $this->insertHeaders(variants: $variants);
             $restrictedPath = $this->contributionsFilePathResolver->getRestrictedFullExportPath(step: $step);
             $restrictedHandle = fopen(filename: $restrictedPath, mode: 'w');
             if (false === $restrictedHandle) {
@@ -377,33 +377,33 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
             ]];
             $this->insertHeaders(variants: $restrictedVariants);
 
-            $proposals = $this->proposalRepository->getProposalsByProposalStep($step);
+            $proposals = $this->proposalRepository->getProposalsByProposalStep(step: $step);
 
-            $proposalTotalCount = $this->proposalRepository->countProposalsByProposalStep($step);
+            $proposalTotalCount = $this->proposalRepository->countProposalsByProposalStep(step: $step);
 
             $proposalCount = 0;
 
-            $progressBar = $style->createProgressBar($proposalTotalCount);
+            $progressBar = $style->createProgressBar(max: $proposalTotalCount);
             $progressBar->setFormat(
-                "\n%current%/%max% processed proposal(s)  [%bar%] %percent%%"
+                format: "\n%current%/%max% processed proposal(s)  [%bar%] %percent%%"
                 . "\n\nTotal Proposals Processed: %total_processed%"
                 . "\nMemory Used: %memory_used%\n"
             );
-            $progressBar->setMessage('processed proposal(s) ');
-            $progressBar->setOverwrite(false);
-            $style->newLine(2);
+            $progressBar->setMessage(message: 'processed proposal(s) ');
+            $progressBar->setOverwrite(overwrite: false);
+            $style->newLine(count: 2);
 
             // Pre-compute user statistics once per step for grouped export
             $userStats = match (true) {
-                $step instanceof SelectionStep => $this->proposalSelectionVoteRepository->getUserStatsForStep($step),
-                $step instanceof CollectStep => $this->proposalCollectVoteRepository->getUserStatsForStep($step),
+                $step instanceof SelectionStep => $this->proposalSelectionVoteRepository->getUserStatsForStep(step: $step),
+                $step instanceof CollectStep => $this->proposalCollectVoteRepository->getUserStatsForStep(step: $step),
                 default => self::EMPTY_USER_STATS,
             };
             $questionsResponses = $step->getProposalForm()?->getRealQuestions()?->toArray() ?? [];
 
             /** @var Proposal $proposal */
             foreach ($proposals as $proposal) {
-                $isSimplifiedOrGroupedProposalExportable = $this->shouldExportProposalInSimplifiedOrGroupedVariant($proposal);
+                $isSimplifiedOrGroupedProposalExportable = $this->shouldExportProposalInSimplifiedOrGroupedVariant(proposal: $proposal);
 
                 // compute FULL proposal once
                 $proposalFullData = $this->proposalNormalizer->normalize(
@@ -415,7 +415,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
                     ]
                 );
 
-                if (!\is_array($proposalFullData)) {
+                if (!\is_array(value: $proposalFullData)) {
                     continue;
                 }
 
@@ -432,37 +432,37 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
                 }
 
                 $memoryUsage = $this->getFormattedMemoryUsage();
-                $style->writeln(sprintf('Total Proposals Processed: %d (memory used: %s)', $proposalCount, $memoryUsage));
+                $style->writeln(messages: sprintf('Total Proposals Processed: %d (memory used: %s)', $proposalCount, $memoryUsage));
 
-                $progressBar->setMessage($memoryUsage, 'memory_used');
-                $progressBar->setMessage((string) $proposalCount, 'total_processed');
+                $progressBar->setMessage(message: $memoryUsage, name: 'memory_used');
+                $progressBar->setMessage(message: (string) $proposalCount, name: 'total_processed');
                 $progressBar->advance();
-                $style->newLine(2);
+                $style->newLine(count: 2);
             }
 
             foreach ($variants as $variant => $config) {
                 $this->executeSnapshot(
-                    $input,
-                    $output,
-                    $step->getType() . '/' . $this->contributionsFilePathResolver->getFileName($step, ExportVariantsEnum::from($variant))
+                    input: $input,
+                    output: $output,
+                    id: $step->getType() . '/' . $this->contributionsFilePathResolver->getFileName(step: $step, variant: ExportVariantsEnum::from(value: $variant))
                 );
             }
 
             foreach ($variants as $variant) {
-                fclose($variant['handle']);
+                fclose(stream: $variant['handle']);
             }
 
             fclose(stream: $restrictedHandle);
 
             $totalProposals += $proposalCount;
-            $tableSummary->addRows([[$step->getTitle(), $proposalCount], new TableSeparator()]);
+            $tableSummary->addRows(rows: [[$step->getTitle(), $proposalCount], new TableSeparator()]);
         }
 
-        $tableSummary->setFooterTitle('Total Proposals: ' . $totalProposals);
+        $tableSummary->setFooterTitle(title: 'Total Proposals: ' . $totalProposals);
         $tableSummary->render();
 
-        $eventInfo = $this->stopwatch->stop('export_votes')->__toString();
-        $style->success(sprintf(
+        $eventInfo = $this->stopwatch->stop(name: 'export_votes')->__toString();
+        $style->success(message: sprintf(
             "Command '%s' ended successfully. %s",
             self::$defaultName,
             $eventInfo
@@ -481,7 +481,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
     {
         $translatedArray = [];
         foreach ($array as $key => $value) {
-            if (\in_array($key, $excludedKeys, true)) {
+            if (\in_array(needle: $key, haystack: $excludedKeys, strict: true)) {
                 $translatedArray[$key] = $value;
 
                 continue;
@@ -564,7 +564,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
         array $proposalData,
     ): void {
         foreach ($variants as $variant => $config) {
-            $variant = ExportVariantsEnum::from($variant);
+            $variant = ExportVariantsEnum::from(value: $variant);
             $handle = $config['handle'];
             $headers = $config['headers'];
 
@@ -572,7 +572,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
                 continue;
             }
 
-            $posts = $this->postRepository->findByProposal($proposal);
+            $posts = $this->postRepository->findByProposal(proposal: $proposal);
 
             foreach ($posts as $post) {
                 $postData = $this->proposalNewsNormalizer->normalize(
@@ -597,36 +597,36 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
 
                 $this->fputcsv_assoc(handle: $handle, data: [...$proposalData, ...$postData], header: $headers);
 
-                $postComments = $this->postCommentRepository->findByPost($post);
+                $postComments = $this->postCommentRepository->findByPost(post: $post);
 
                 foreach ($postComments as $postComment) {
-                    $postCommentData = $this->proposalNewsCommentNormalizer->normalize($postComment, null, [
+                    $postCommentData = $this->proposalNewsCommentNormalizer->normalize(object: $postComment, format: null, context: [
                         BaseNormalizer::EXPORT_VARIANT => ExportVariantsEnum::FULL,
                         'step' => $step,
                         'questionsResponses' => [],
                         'proposalId' => $proposal->getId(),
                     ]);
-                    $this->fputcsv_assoc($handle, [...$proposalData, ...$postCommentData], $headers);
+                    $this->fputcsv_assoc(handle: $handle, data: [...$proposalData, ...$postCommentData], header: $headers);
 
-                    $postReportings = $this->reportingRepository->findByComment($postComment);
+                    $postReportings = $this->reportingRepository->findByComment(comment: $postComment);
                     foreach ($postReportings as $postReporting) {
-                        $postReportingData = $this->reportingNormalizer->normalize($postReporting, null, [
+                        $postReportingData = $this->reportingNormalizer->normalize(object: $postReporting, format: null, context: [
                             BaseNormalizer::EXPORT_VARIANT => ExportVariantsEnum::FULL,
                             'step' => $step,
                             'questionsResponses' => [],
                         ]);
-                        $this->fputcsv_assoc($handle, [...$proposalData, ...$postReportingData], $headers);
+                        $this->fputcsv_assoc(handle: $handle, data: [...$proposalData, ...$postReportingData], header: $headers);
                     }
 
-                    $postCommentVotes = $this->commentVoteRepository->findBy(['comment' => $postComment]);
+                    $postCommentVotes = $this->commentVoteRepository->findBy(criteria: ['comment' => $postComment]);
 
                     foreach ($postCommentVotes as $postCommentVote) {
-                        $postCommentVoteData = $this->proposalNewsCommentVoteNormalizer->normalize($postCommentVote, null, [
+                        $postCommentVoteData = $this->proposalNewsCommentVoteNormalizer->normalize(object: $postCommentVote, format: null, context: [
                             BaseNormalizer::EXPORT_VARIANT => ExportVariantsEnum::FULL,
                             'step' => $step,
                             'questionsResponses' => [],
                         ]);
-                        $this->fputcsv_assoc($handle, [...$proposalData, ...$postCommentVoteData], $headers);
+                        $this->fputcsv_assoc(handle: $handle, data: [...$proposalData, ...$postCommentVoteData], header: $headers);
                     }
                 }
             }
@@ -682,7 +682,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
         array $proposalData,
     ): void {
         foreach ($variants as $variant => $config) {
-            $variant = ExportVariantsEnum::from($variant);
+            $variant = ExportVariantsEnum::from(value: $variant);
             $handle = $config['handle'];
             $headers = $config['headers'];
 
@@ -690,7 +690,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
                 continue;
             }
 
-            $reportings = $this->reportingRepository->findByProposal($proposal);
+            $reportings = $this->reportingRepository->findByProposal(proposal: $proposal);
             foreach ($reportings as $reporting) {
                 $reportingData = $this->reportingNormalizer->normalize(
                     object: $reporting,
@@ -727,7 +727,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
         array $proposalData,
     ): void {
         foreach ($variants as $variant => $config) {
-            $variant = ExportVariantsEnum::from($variant);
+            $variant = ExportVariantsEnum::from(value: $variant);
             $handle = $config['handle'];
             $headers = $config['headers'];
 
@@ -735,7 +735,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
                 continue;
             }
 
-            $commentsVotes = $this->commentVoteRepository->findByProposal($proposal);
+            $commentsVotes = $this->commentVoteRepository->findByProposal(proposal: $proposal);
             foreach ($commentsVotes as $commentVote) {
                 $commentVoteData = $this->proposalCommentVoteNormalizer->normalize(
                     object: $commentVote,
@@ -772,14 +772,14 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
         array $proposalData,
     ): void {
         foreach ($variants as $variant => $config) {
-            $variant = ExportVariantsEnum::from($variant);
+            $variant = ExportVariantsEnum::from(value: $variant);
             $handle = $config['handle'];
             $headers = $config['headers'];
 
             if (ExportVariantsEnum::FULL !== $variant) {
                 continue;
             }
-            $comments = $this->proposalCommentRepository->findByProposal($proposal);
+            $comments = $this->proposalCommentRepository->findByProposal(proposal: $proposal);
             foreach ($comments as $comment) {
                 $commentData = $this->proposalCommentNormalizer->normalize(
                     object: $comment,
@@ -814,17 +814,17 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
     {
         $row = [];
         $headersToQuote = [
-            $this->translator->trans(ExportHeaders::EXPORT_PROPOSAL_REFERENCE),
-            $this->translator->trans(ExportHeaders::EXPORT_USER_VOTES_PROPOSAL_IDS),
-            $this->translator->trans(ExportHeaders::EXPORT_PARTICIPANT_VOTED_PROPOSAL_IDS),
+            $this->translator->trans(id: ExportHeaders::EXPORT_PROPOSAL_REFERENCE),
+            $this->translator->trans(id: ExportHeaders::EXPORT_USER_VOTES_PROPOSAL_IDS),
+            $this->translator->trans(id: ExportHeaders::EXPORT_PARTICIPANT_VOTED_PROPOSAL_IDS),
         ];
 
         foreach ($header as $col) {
             $value = $data[$col] ?? null;
-            $row[] = \in_array($col, $headersToQuote, true) ? $this->quoteReferenceValue($value) : $value;
+            $row[] = \in_array(needle: $col, haystack: $headersToQuote, strict: true) ? $this->quoteReferenceValue(value: $value) : $value;
         }
 
-        return fputcsv($handle, $row, $this->delimiter);
+        return fputcsv(stream: $handle, fields: $row, separator: $this->delimiter);
     }
 
     private function quoteReferenceValue(mixed $value): mixed
@@ -837,11 +837,11 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
      */
     private function getSteps(InputInterface $input): array
     {
-        if ($input->getOption('stepId')) {
+        if ($input->getOption(name: 'stepId')) {
             /** * @var null|ProposalStepInterface $step  */
-            $step = $this->abstractStepRepository->find($input->getOption('stepId'));
+            $step = $this->abstractStepRepository->find(id: $input->getOption(name: 'stepId'));
             if (!$step instanceof ProposalStepInterface) {
-                throw new \InvalidArgumentException(sprintf('Step "%s" should implements ProposalStepInterface.', $input->getOption('stepId')));
+                throw new \InvalidArgumentException(message: sprintf('Step "%s" should implements ProposalStepInterface.', $input->getOption(name: 'stepId')));
             }
 
             return [$step];
@@ -849,7 +849,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
 
         $selectionSteps = [];
         $collectSteps = [];
-        if ($input->getOption('selectionSteps')) {
+        if ($input->getOption(name: 'selectionSteps')) {
             foreach ($this->selectionStepRepository->findAll() as $step) {
                 try {
                     if ($step->getProposalForm()) {
@@ -861,7 +861,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
             }
         }
 
-        if ($input->getOption('collectSteps')) {
+        if ($input->getOption(name: 'collectSteps')) {
             $collectSteps = $this->collectStepRepository->findWithProposalForm();
         }
 
@@ -876,14 +876,14 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
      */
     private function array_merge_after_key(array $original, array $toInsert, string $key): array
     {
-        $pos = array_search($key, $original);
+        $pos = array_search(needle: $key, haystack: $original);
 
         if (false === $pos) {
             return array_merge($original, $toInsert);
         }
 
-        $before = \array_slice($original, 0, $pos + 1, true);
-        $after = \array_slice($original, $pos + 1, null, true);
+        $before = \array_slice(array: $original, offset: 0, length: $pos + 1, preserve_keys: true);
+        $after = \array_slice(array: $original, offset: $pos + 1, length: null, preserve_keys: true);
 
         return [...$before, ...$toInsert, ...$after];
     }
@@ -893,10 +893,11 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
      */
     private function getHeaders(ProposalStepInterface $step, ExportVariantsEnum $variant): array
     {
-        $questionsKeys = array_map(
-            fn ($question) => $question->getTitle(),
-            $step->getProposalForm()?->getRealQuestions()?->toArray() ?? []
-        );
+        $questionsKeys = [];
+
+        foreach ($step->getProposalForm()?->getRealQuestions()?->toArray() ?? [] as $key => $question) {
+            $questionsKeys[$key] = $question->getTitle();
+        }
 
         $baseKeys = match ($variant) {
             ExportVariantsEnum::FULL => self::FULL_HEADER_KEYS,
@@ -905,20 +906,26 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
         };
 
         if (!$step->isVotable()) {
-            $baseKeys = array_values(array_diff($baseKeys, self::VOTE_DEPENDENT_HEADERS));
+            $baseKeys = array_values(array: array_diff($baseKeys, self::VOTE_DEPENDENT_HEADERS));
         }
 
-        $insertAfterKey = \in_array($variant, [ExportVariantsEnum::SIMPLIFIED, ExportVariantsEnum::GROUPED], true)
+        $insertAfterKey = \in_array(needle: $variant, haystack: [ExportVariantsEnum::SIMPLIFIED, ExportVariantsEnum::GROUPED], strict: true)
             ? ExportHeaders::EXPORT_PROPOSAL_STATUS_NAME
             : ExportHeaders::EXPORT_PROPOSAL_DISTRICT_NAME;
 
         $headers = $this->array_merge_after_key(
-            $baseKeys,
-            $questionsKeys,
-            $insertAfterKey
+            original: $baseKeys,
+            toInsert: $questionsKeys,
+            key: $insertAfterKey
         );
 
-        return array_map(callback: fn ($header) => $this->translateHeader(header: $header), array: $headers);
+        $translatedHeaders = [];
+
+        foreach ($headers as $key => $header) {
+            $translatedHeaders[$key] = $this->translateHeader(header: $header);
+        }
+
+        return $translatedHeaders;
     }
 
     private function translateHeader(string $header): string
@@ -965,11 +972,11 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
                     $authorId = $contributor->getId();
 
                     if ($step->isVotable()) {
-                        $userData[$this->translator->trans(ExportHeaders::EXPORT_USER_TOTAL_VOTES)] = $userStats['votes'][$authorId] ?? 0;
-                        $userData[$this->translator->trans(ExportHeaders::EXPORT_USER_VOTES_PROPOSAL_IDS)] = $userStats['votedProposalReferences'][$authorId] ?? '';
+                        $userData[$this->translator->trans(id: ExportHeaders::EXPORT_USER_TOTAL_VOTES)] = $userStats['votes'][$authorId] ?? 0;
+                        $userData[$this->translator->trans(id: ExportHeaders::EXPORT_USER_VOTES_PROPOSAL_IDS)] = $userStats['votedProposalReferences'][$authorId] ?? '';
                     }
 
-                    $userData[$this->translator->trans(ExportHeaders::EXPORT_USER_TOTAL_PROPOSALS)] = $userStats['proposals'][$authorId] ?? 0;
+                    $userData[$this->translator->trans(id: ExportHeaders::EXPORT_USER_TOTAL_PROPOSALS)] = $userStats['proposals'][$authorId] ?? 0;
 
                     return [...$userData, ...$proposalData];
                 }
@@ -979,7 +986,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
 
     private function getFormattedMemoryUsage(): string
     {
-        return round(memory_get_usage() / 1048576, 2) . ' MB';
+        return round(num: memory_get_usage() / 1048576, precision: 2) . ' MB';
     }
 
     private function shouldExportProposalInSimplifiedOrGroupedVariant(Proposal $proposal): bool
@@ -1002,8 +1009,8 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
         foreach ($variants as $config) {
             $handle = $config['handle'];
             $headers = $config['headers'];
-            $this->writeUtf8Bom($handle);
-            fputcsv($handle, $headers, $this->delimiter);
+            $this->writeUtf8Bom(handle: $handle);
+            fputcsv(stream: $handle, fields: $headers, separator: $this->delimiter);
         }
     }
 
@@ -1014,7 +1021,7 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
      */
     private function writeUtf8Bom($handle): void
     {
-        fwrite($handle, "\xEF\xBB\xBF");
+        fwrite(stream: $handle, data: "\xEF\xBB\xBF");
     }
 
     /**
@@ -1022,41 +1029,41 @@ class ExportCollectAndSelectionContributionsCommand extends BaseExportCommand
      */
     private function getVariantsConfig(ProposalStepInterface $step): array
     {
-        $fullExportFilename = $this->contributionsFilePathResolver->getFullExportPath($step);
-        $simplifiedExportFilename = $this->contributionsFilePathResolver->getSimplifiedExportPath($step);
-        $groupedExportPathFilename = $this->contributionsFilePathResolver->getGroupedExportPath($step);
+        $fullExportFilename = $this->contributionsFilePathResolver->getFullExportPath(step: $step);
+        $simplifiedExportFilename = $this->contributionsFilePathResolver->getSimplifiedExportPath(step: $step);
+        $groupedExportPathFilename = $this->contributionsFilePathResolver->getGroupedExportPath(step: $step);
 
-        $this->ensureExportDirectory($fullExportFilename);
-        $this->ensureExportDirectory($simplifiedExportFilename);
-        $this->ensureExportDirectory($groupedExportPathFilename);
+        $this->ensureExportDirectory(filePath: $fullExportFilename);
+        $this->ensureExportDirectory(filePath: $simplifiedExportFilename);
+        $this->ensureExportDirectory(filePath: $groupedExportPathFilename);
 
-        $fullExportHandle = fopen($fullExportFilename, 'w');
+        $fullExportHandle = fopen(filename: $fullExportFilename, mode: 'w');
         if (false === $fullExportHandle) {
-            throw new \RuntimeException("Cannot open file: {$fullExportFilename}");
+            throw new \RuntimeException(message: "Cannot open file: {$fullExportFilename}");
         }
-        $simplifiedExportHandle = fopen($simplifiedExportFilename, 'w');
+        $simplifiedExportHandle = fopen(filename: $simplifiedExportFilename, mode: 'w');
         if (false === $simplifiedExportHandle) {
-            throw new \RuntimeException("Cannot open file: {$simplifiedExportFilename}");
+            throw new \RuntimeException(message: "Cannot open file: {$simplifiedExportFilename}");
         }
-        $groupedExportHandle = fopen($groupedExportPathFilename, 'w');
+        $groupedExportHandle = fopen(filename: $groupedExportPathFilename, mode: 'w');
         if (false === $groupedExportHandle) {
-            throw new \RuntimeException("Cannot open file: {$groupedExportPathFilename}");
+            throw new \RuntimeException(message: "Cannot open file: {$groupedExportPathFilename}");
         }
 
         return [
             ExportVariantsEnum::FULL->value => [
                 'handle' => $fullExportHandle,
-                'headers' => $this->getHeaders($step, ExportVariantsEnum::FULL),
+                'headers' => $this->getHeaders(step: $step, variant: ExportVariantsEnum::FULL),
                 'filename' => $fullExportFilename,
             ],
             ExportVariantsEnum::SIMPLIFIED->value => [
                 'handle' => $simplifiedExportHandle,
-                'headers' => $this->getHeaders($step, ExportVariantsEnum::SIMPLIFIED),
+                'headers' => $this->getHeaders(step: $step, variant: ExportVariantsEnum::SIMPLIFIED),
                 'filename' => $simplifiedExportFilename,
             ],
             ExportVariantsEnum::GROUPED->value => [
                 'handle' => $groupedExportHandle,
-                'headers' => $this->getHeaders($step, ExportVariantsEnum::GROUPED),
+                'headers' => $this->getHeaders(step: $step, variant: ExportVariantsEnum::GROUPED),
                 'filename' => $groupedExportPathFilename,
             ],
         ];

@@ -28,21 +28,21 @@ class CreateProposalAnalysisCommentMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $proposalAnalysisId = $input->offsetGet('proposalAnalysisId');
-        $body = $input->offsetGet('body');
+        $this->formatInput(input: $input);
+        $proposalAnalysisId = $input->offsetGet(offset: 'proposalAnalysisId');
+        $body = $input->offsetGet(offset: 'body');
 
-        $proposalAnalysis = $this->getProposalAnalysis($proposalAnalysisId, $viewer);
+        $proposalAnalysis = $this->getProposalAnalysis(proposalAnalysisId: $proposalAnalysisId, viewer: $viewer);
 
         $proposalAnalysisComment = new ProposalAnalysisComment();
-        $proposalAnalysisComment->setBody($body);
-        $proposalAnalysisComment->setProposalAnalysis($proposalAnalysis);
-        $proposalAnalysisComment->setAuthor($viewer);
+        $proposalAnalysisComment->setBody(body: $body);
+        $proposalAnalysisComment->setProposalAnalysis(proposalAnalysis: $proposalAnalysis);
+        $proposalAnalysisComment->setAuthor(author: $viewer);
 
         $this->em->persist($proposalAnalysisComment);
         $this->em->flush();
 
-        $this->sendNotificationEmail($proposalAnalysisComment, $viewer);
+        $this->sendNotificationEmail(proposalAnalysisComment: $proposalAnalysisComment, viewer: $viewer);
 
         return ['comment' => $proposalAnalysisComment];
     }
@@ -54,8 +54,8 @@ class CreateProposalAnalysisCommentMutation implements MutationInterface
         }
 
         $proposalAnalysisComment = new ProposalAnalysisComment();
-        $proposalAnalysis = $this->getProposalAnalysis($proposalAnalysisId, $viewer);
-        $proposalAnalysisComment->setProposalAnalysis($proposalAnalysis);
+        $proposalAnalysis = $this->getProposalAnalysis(proposalAnalysisId: $proposalAnalysisId, viewer: $viewer);
+        $proposalAnalysisComment->setProposalAnalysis(proposalAnalysis: $proposalAnalysis);
 
         return $this->authorizationChecker->isGranted(
             ProposalAnalysisCommentVoter::CREATE,
@@ -65,10 +65,10 @@ class CreateProposalAnalysisCommentMutation implements MutationInterface
 
     private function getProposalAnalysis(string $proposalAnalysisId, User $viewer)
     {
-        $proposalAnalysis = $this->globalIdResolver->resolve($proposalAnalysisId, $viewer);
+        $proposalAnalysis = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalAnalysisId, userOrAnon: $viewer);
 
         if (!$proposalAnalysis) {
-            throw new UserError("ProposalAnalysis with id {$proposalAnalysisId} was not found.");
+            throw new UserError(message: "ProposalAnalysis with id {$proposalAnalysisId} was not found.");
         }
 
         return $proposalAnalysis;
@@ -88,9 +88,9 @@ class CreateProposalAnalysisCommentMutation implements MutationInterface
         }
 
         $this->publisher->publish(
-            'comment.proposal_analysis_create',
-            new Message(
-                json_encode([
+            messageType: 'comment.proposal_analysis_create',
+            message: new Message(
+                body: json_encode(value: [
                     'commentId' => $proposalAnalysisComment->getId(),
                     'emailsRecipients' => $emailsRecipients,
                 ])

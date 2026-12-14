@@ -14,7 +14,7 @@ class RegistrationFormQuestionsUpdateType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->add('questions', CollectionType::class, [
+        $builder->add(child: 'questions', type: CollectionType::class, options: [
             'allow_add' => true,
             'allow_delete' => true,
             'entry_type' => QuestionnaireAbstractQuestionType::class,
@@ -26,7 +26,7 @@ class RegistrationFormQuestionsUpdateType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => RegistrationForm::class,
             'constraints' => new Valid(),

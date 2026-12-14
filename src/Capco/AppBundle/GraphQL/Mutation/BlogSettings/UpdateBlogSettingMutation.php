@@ -31,38 +31,38 @@ class UpdateBlogSettingMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $siteParameter = $this->getSiteParameter($input);
+            $siteParameter = $this->getSiteParameter(input: $input);
             $currentLocale = $siteParameter->getCurrentLocale();
-            $value = (string) $input->offsetGet('value');
-            self::checkValue($siteParameter, $value);
-            $locale = $input->offsetGet('locale');
-            $siteParameter->setValue($value, $locale);
-            $siteParameter->setCurrentLocale($locale);
-            if ($this->validator->validate($siteParameter)->count() > 0) {
-                throw new UserError(self::BLOG_PARAMETER_INVALID_VALUE);
+            $value = (string) $input->offsetGet(offset: 'value');
+            self::checkValue(siteParameter: $siteParameter, value: $value);
+            $locale = $input->offsetGet(offset: 'locale');
+            $siteParameter->setValue(value: $value, locale: $locale);
+            $siteParameter->setCurrentLocale(locale: $locale);
+            if ($this->validator->validate(value: $siteParameter)->count() > 0) {
+                throw new UserError(message: self::BLOG_PARAMETER_INVALID_VALUE);
             }
-            $siteParameter->setCurrentLocale($currentLocale);
-            $siteParameter->setIsEnabled((bool) $input->offsetGet('isEnabled'));
+            $siteParameter->setCurrentLocale(locale: $currentLocale);
+            $siteParameter->setIsEnabled(isEnabled: (bool) $input->offsetGet(offset: 'isEnabled'));
             $siteParameter->mergeNewTranslations();
             $this->entityManager->flush();
         } catch (UserError $error) {
             return ['errorCode' => $error->getMessage()];
         }
 
-        $this->updateSiteParameterMutation->invalidateCache($siteParameter);
+        $this->updateSiteParameterMutation->invalidateCache(siteParameter: $siteParameter);
 
         return ['siteParameter' => $siteParameter];
     }
 
     private function getSiteParameter(Argument $input): SiteParameter
     {
-        $siteParameter = $this->repository->find($input->offsetGet('id'));
+        $siteParameter = $this->repository->find(id: $input->offsetGet(offset: 'id'));
 
         if (!$siteParameter instanceof SiteParameter || 'pages.blog' !== $siteParameter->getCategory()) {
-            throw new UserError(self::BLOG_PARAMETER_NOT_FOUND);
+            throw new UserError(message: self::BLOG_PARAMETER_NOT_FOUND);
         }
 
         return $siteParameter;
@@ -70,8 +70,8 @@ class UpdateBlogSettingMutation implements MutationInterface
 
     private static function checkValue(SiteParameter $siteParameter, string $value): void
     {
-        if (SiteParameter::TYPE_INTEGER === (int) $siteParameter->getType() && (!ctype_digit($value) || (int) $value <= 0)) {
-            throw new UserError(self::BLOG_PARAMETER_INVALID_VALUE);
+        if (SiteParameter::TYPE_INTEGER === (int) $siteParameter->getType() && (!ctype_digit(text: $value) || (int) $value <= 0)) {
+            throw new UserError(message: self::BLOG_PARAMETER_INVALID_VALUE);
         }
     }
 }

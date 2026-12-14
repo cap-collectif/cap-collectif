@@ -22,7 +22,7 @@ class ReplyAdmin extends AbstractAdmin
         string $baseControllerName,
         private readonly TokenStorageInterface $tokenStorage
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     /**
@@ -62,21 +62,21 @@ class ReplyAdmin extends AbstractAdmin
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('id', null, ['label' => 'admin.fields.reply.id'])
-            ->add('author', ModelAutocompleteFilter::class, [
+            ->add(name: 'id', type: null, filterOptions: ['label' => 'admin.fields.reply.id'])
+            ->add(name: 'author', type: ModelAutocompleteFilter::class, filterOptions: [
                 'field_options' => [
                     'label' => 'global.author',
                     'property' => 'email,username',
                     'to_string_callback' => fn ($entity) => $entity->getEmail() . ' - ' . $entity->getUsername(),
                 ],
             ])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
-            ->add('questionnaire.step', null, ['label' => 'global.questionnaire'])
-            ->add('questionnaire.step.projectAbstractStep.project', null, [
+            ->add(name: 'updatedAt', type: null, filterOptions: ['label' => 'global.maj'])
+            ->add(name: 'questionnaire.step', type: null, filterOptions: ['label' => 'global.questionnaire'])
+            ->add(name: 'questionnaire.step.projectAbstractStep.project', type: null, filterOptions: [
                 'label' => 'global.participative.project.label',
             ])
-            ->add('draft', null, ['label' => 'proposal.state.draft'])
-            ->add('published', null, ['label' => 'global.published'])
+            ->add(name: 'draft', type: null, filterOptions: ['label' => 'proposal.state.draft'])
+            ->add(name: 'published', type: null, filterOptions: ['label' => 'global.published'])
         ;
     }
 
@@ -84,40 +84,40 @@ class ReplyAdmin extends AbstractAdmin
     {
         // $this->setTemplate(
         $list
-            ->addIdentifier('id', null, ['label' => 'admin.fields.reply.id'])
-            ->add('author', ModelType::class, [
+            ->addIdentifier(name: 'id', type: null, fieldDescriptionOptions: ['label' => 'admin.fields.reply.id'])
+            ->add(name: 'author', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'global.author',
                 'template' => '@CapcoAdmin/common/author_list_field.html.twig',
             ])
-            ->add('project', ModelType::class, [
+            ->add(name: 'project', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'global.participative.project.label',
                 'template' => '@CapcoAdmin/Proposal/project_list_field.html.twig',
             ])
-            ->add('state', null, [
+            ->add(name: 'state', type: null, fieldDescriptionOptions: [
                 'mapped' => false,
                 'label' => 'global.state',
                 'template' => '@CapcoAdmin/Reply/state_list_field.html.twig',
             ])
-            ->add('createdAt', null, ['label' => 'global.creation'])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: ['label' => 'global.creation'])
+            ->add(name: 'updatedAt', type: null, fieldDescriptionOptions: ['label' => 'global.maj'])
         ;
     }
 
     protected function configureShowFields(ShowMapper $show): void
     {
         $show
-            ->add('id', null, ['label' => 'admin.fields.reply.id'])
-            ->add('author', ModelType::class, [
+            ->add(name: 'id', type: null, fieldDescriptionOptions: ['label' => 'admin.fields.reply.id'])
+            ->add(name: 'author', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'global.author',
                 'template' => '@CapcoAdmin/Reply/author_show_field.html.twig',
             ])
-            ->add('createdAt', null, ['label' => 'global.creation'])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
-            ->add('status', null, [
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: ['label' => 'global.creation'])
+            ->add(name: 'updatedAt', type: null, fieldDescriptionOptions: ['label' => 'global.maj'])
+            ->add(name: 'status', type: null, fieldDescriptionOptions: [
                 'label' => 'global.state',
                 'template' => '@CapcoAdmin/Reply/state_show_field.html.twig',
             ])
-            ->add('responses', null, [
+            ->add(name: 'responses', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.reply.responses',
                 'template' => '@CapcoAdmin/Reply/responses_show_field.html.twig',
             ])
@@ -126,8 +126,8 @@ class ReplyAdmin extends AbstractAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->remove('create');
-        $collection->remove('list');
-        $collection->remove('edit');
+        $collection->remove(name: 'create');
+        $collection->remove(name: 'list');
+        $collection->remove(name: 'edit');
     }
 }

@@ -15,26 +15,26 @@ class CreateDebateArgumentMutation extends AbstractDebateArgumentMutation implem
     public function __invoke(Arg $input, ?User $viewer = null): array
     {
         try {
-            $debate = $this->getDebateFromInput($input, $viewer);
-            $this->checkCreateRights($debate, $viewer, $input);
+            $debate = $this->getDebateFromInput(input: $input, viewer: $viewer);
+            $this->checkCreateRights(debate: $debate, viewer: $viewer, input: $input);
 
-            $debateArgument = (new DebateArgument($debate))->setAuthor($viewer);
-            $this->setDebateArgumentOrigin($debateArgument, $input);
-            self::setDebateArgumentContent($debateArgument, $input);
+            $debateArgument = (new DebateArgument(debate: $debate))->setAuthor(author: $viewer);
+            $this->setDebateArgumentOrigin(argument: $debateArgument, input: $input);
+            self::setDebateArgumentContent(debateArgument: $debateArgument, input: $input);
 
-            $this->saveAndIndex($debateArgument);
+            $this->saveAndIndex(debateArgument: $debateArgument);
         } catch (UserError $error) {
             return ['errorCode' => $error->getMessage()];
         }
 
-        return compact('debateArgument');
+        return compact(var_name: 'debateArgument');
     }
 
     protected function saveAndIndex(DebateArgumentInterface $debateArgument): void
     {
         $this->em->persist($debateArgument);
         $this->em->flush();
-        $this->indexer->index(ClassUtils::getClass($debateArgument), $debateArgument->getId());
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $debateArgument), identifier: $debateArgument->getId());
         $this->indexer->finishBulk();
     }
 
@@ -42,7 +42,7 @@ class CreateDebateArgumentMutation extends AbstractDebateArgumentMutation implem
         DebateArgumentInterface $argument,
         Arg $input
     ): DebateArgumentInterface {
-        $widgetOriginURI = $input->offsetGet('widgetOriginURI');
+        $widgetOriginURI = $input->offsetGet(offset: 'widgetOriginURI');
         if ($widgetOriginURI) {
             $argument->setWidgetOriginUrl($widgetOriginURI);
         }
@@ -59,8 +59,8 @@ class CreateDebateArgumentMutation extends AbstractDebateArgumentMutation implem
         DebateArgumentInterface $debateArgument,
         Arg $input
     ): DebateArgumentInterface {
-        $debateArgument->setBody(strip_tags((string) $input->offsetGet('body')));
-        $debateArgument->setType($input->offsetGet('type'));
+        $debateArgument->setBody(strip_tags(string: (string) $input->offsetGet(offset: 'body')));
+        $debateArgument->setType($input->offsetGet(offset: 'type'));
 
         return $debateArgument;
     }

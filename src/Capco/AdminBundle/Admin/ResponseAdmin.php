@@ -14,12 +14,12 @@ class ResponseAdmin extends CapcoAdmin
     protected function configureFormFields(FormMapper $form): void
     {
         $form
-            ->add('question', null, [
+            ->add(name: 'question', type: null, options: [
                 'label' => 'admin.fields.response.question',
                 'required' => false,
                 'attr' => ['readonly' => true, 'disabled' => true],
             ])
-            ->add('value', null, [
+            ->add(name: 'value', type: null, options: [
                 'label' => 'admin.fields.response.value',
                 'required' => false,
                 'attr' => ['readonly' => true],
@@ -29,6 +29,6 @@ class ResponseAdmin extends CapcoAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['edit', 'delete', 'show']);
+        $collection->clearExcept(routeList: ['edit', 'delete', 'show']);
     }
 }

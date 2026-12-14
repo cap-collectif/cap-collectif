@@ -23,7 +23,7 @@ final class Version20220905103557 extends AbstractMigration implements Container
 
     public function setContainer(?ContainerInterface $container = null)
     {
-        $this->em = $container->get('doctrine')->getManager();
+        $this->em = $container->get(id: 'doctrine')->getManager();
         $this->tokenGenerator = new TokenGenerator();
         $this->connection = $this->em->getConnection();
         $this->generator = new UuidGenerator();
@@ -36,14 +36,14 @@ final class Version20220905103557 extends AbstractMigration implements Container
 
     public function postUp(Schema $schema): void
     {
-        $rows = $this->connection->fetchAll('SELECT updated_by, comment from proposal_analysis WHERE comment IS NOT NULL');
-        if (\count($rows) > 0) {
+        $rows = $this->connection->fetchAll(sql: 'SELECT updated_by, comment from proposal_analysis WHERE comment IS NOT NULL');
+        if (\count(value: $rows) > 0) {
             foreach ($rows as $row) {
-                $uuid = $this->generator->generate($this->em, null);
+                $uuid = $this->generator->generate(em: $this->em, entity: null);
                 $token = $this->tokenGenerator->generateToken();
-                $createdAt = $row['created_at'] ?? (new \DateTime('now'))->format('Y-m-d h:i:s');
+                $createdAt = $row['created_at'] ?? (new \DateTime(datetime: 'now'))->format(format: 'Y-m-d h:i:s');
 
-                $this->connection->insert('comment', [
+                $this->connection->insert(table: 'comment', data: [
                     'id' => $uuid,
                     'author_id' => $row['updated_by'],
                     'body' => $row['comment'],
@@ -63,19 +63,19 @@ final class Version20220905103557 extends AbstractMigration implements Container
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE comment ADD proposal_analysis CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
+            sql: 'ALTER TABLE comment ADD proposal_analysis CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
         );
         $this->addSql(
-            'ALTER TABLE comment ADD CONSTRAINT FK_9474526CE168FB18 FOREIGN KEY (proposal_analysis) REFERENCES proposal_analysis (id) ON DELETE CASCADE'
+            sql: 'ALTER TABLE comment ADD CONSTRAINT FK_9474526CE168FB18 FOREIGN KEY (proposal_analysis) REFERENCES proposal_analysis (id) ON DELETE CASCADE'
         );
-        $this->addSql('CREATE INDEX IDX_9474526CE168FB18 ON comment (proposal_analysis)');
+        $this->addSql(sql: 'CREATE INDEX IDX_9474526CE168FB18 ON comment (proposal_analysis)');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE comment DROP FOREIGN KEY FK_9474526CE168FB18');
-        $this->addSql('DROP INDEX IDX_9474526CE168FB18 ON comment');
-        $this->addSql('ALTER TABLE comment DROP proposal_analysis');
+        $this->addSql(sql: 'ALTER TABLE comment DROP FOREIGN KEY FK_9474526CE168FB18');
+        $this->addSql(sql: 'DROP INDEX IDX_9474526CE168FB18 ON comment');
+        $this->addSql(sql: 'ALTER TABLE comment DROP proposal_analysis');
     }
 }

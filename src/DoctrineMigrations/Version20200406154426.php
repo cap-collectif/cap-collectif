@@ -21,12 +21,12 @@ final class Version20200406154426 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE analysis_configuration ADD cost_estimation_enabled TINYINT(1) NOT NULL'
+            sql: 'ALTER TABLE analysis_configuration ADD cost_estimation_enabled TINYINT(1) NOT NULL'
         );
     }
 
@@ -34,10 +34,10 @@ final class Version20200406154426 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE analysis_configuration DROP cost_estimation_enabled');
+        $this->addSql(sql: 'ALTER TABLE analysis_configuration DROP cost_estimation_enabled');
     }
 }

@@ -23,31 +23,31 @@ final class SkippedOptionalRequirementsHelper
     ): ?array {
         $identities = [];
         foreach (null === $source ? [$contributor] : [$contributor, $source] as $identity) {
-            if (!$em->contains($identity) || $em->getUnitOfWork()->isScheduledForInsert($identity)) {
+            if (!$em->contains($identity) || $em->getUnitOfWork()->isScheduledForInsert(entity: $identity)) {
                 continue;
             }
 
-            $metadata = $em->getClassMetadata(ClassUtils::getClass($identity));
+            $metadata = $em->getClassMetadata(className: ClassUtils::getClass(object: $identity));
             $table = $metadata->getTableName();
-            $id = $metadata->getIdentifierValues($identity)['id'];
+            $id = $metadata->getIdentifierValues(entity: $identity)['id'];
             $identities[$table . ':' . $id] = [$table, $id, $identity];
         }
 
         $flush = static function () use ($em, $identities, $contributor, $source, $removeSource, $beforeFlush): ?array {
             // Lock both identities in a stable order and retain locks until the flush commits.
-            ksort($identities);
+            ksort(array: $identities);
             foreach ($identities as [$table, $id, $identity]) {
-                $history = $em->getConnection()->fetchOne("SELECT skipped_optional_requirements FROM {$table} WHERE id = :id FOR UPDATE", ['id' => $id]);
+                $history = $em->getConnection()->fetchOne(query: "SELECT skipped_optional_requirements FROM {$table} WHERE id = :id FOR UPDATE", params: ['id' => $id]);
                 if (false === $history) {
-                    throw new \RuntimeException('The contributor no longer exists.');
+                    throw new \RuntimeException(message: 'The contributor no longer exists.');
                 }
-                foreach (json_decode($history ?? '[]', true, 512, JSON_THROW_ON_ERROR) as $key) {
-                    $identity->skipOptionalRequirement($key);
+                foreach (json_decode(json: $history ?? '[]', associative: true, depth: 512, flags: JSON_THROW_ON_ERROR) as $key) {
+                    $identity->skipOptionalRequirement(key: $key);
                 }
             }
 
             foreach ($source?->getSkippedOptionalRequirements() ?? [] as $key) {
-                $contributor->skipOptionalRequirement($key);
+                $contributor->skipOptionalRequirement(key: $key);
             }
 
             if ($removeSource && null !== $source) {
@@ -60,6 +60,6 @@ final class SkippedOptionalRequirementsHelper
             return $result;
         };
 
-        return [] === $identities ? $flush() : $em->getConnection()->transactional($flush);
+        return [] === $identities ? $flush() : $em->getConnection()->transactional(func: $flush);
     }
 }

@@ -72,155 +72,155 @@ class AddProposalSmsVoteMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $proposalId = $input->offsetGet('proposalId');
-        $stepId = $input->offsetGet('stepId');
+        $this->formatInput(input: $input);
+        $proposalId = $input->offsetGet(offset: 'proposalId');
+        $stepId = $input->offsetGet(offset: 'stepId');
 
-        $token = $input->offsetGet('token');
+        $token = $input->offsetGet(offset: 'token');
 
-        $participant = $this->participantHelper->getOrCreateParticipant($token);
+        $participant = $this->participantHelper->getOrCreateParticipant(token: $token);
 
-        $proposal = $this->globalIdResolver->resolve($proposalId);
-        $step = $this->globalIdResolver->resolve($stepId);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId);
 
         if (!$proposal) {
-            throw new UserError('Unknown proposal with id: ' . $proposalId);
+            throw new UserError(message: 'Unknown proposal with id: ' . $proposalId);
         }
         if (ProposalPublicationStatus::PUBLISHED !== $proposal->getPublicationStatus()) {
             throw new UserError(message: 'proposal.vote.not-published');
         }
         if (!$step) {
-            throw new UserError('Unknown step with id: ' . $stepId);
+            throw new UserError(message: 'Unknown step with id: ' . $stepId);
         }
 
         $countParticipantsVotes = 0;
         if ($step instanceof CollectStep) {
             // Check if proposal is in step
             if ($step !== $proposal->getProposalForm()->getStep()) {
-                throw new UserError('This proposal is not associated to this collect step.');
+                throw new UserError(message: 'This proposal is not associated to this collect step.');
             }
 
             $countParticipantsVotes = $this->proposalCollectVoteRepository->countByTokenAndStep(
-                $step,
-                $participant->getToken()
+                step: $step,
+                token: $participant->getToken()
             );
-            $vote = (new ProposalCollectVote())->setCollectStep($step);
+            $vote = (new ProposalCollectVote())->setCollectStep(collectStep: $step);
         } elseif ($step instanceof SelectionStep) {
-            if (!\in_array($step, $proposal->getSelectionSteps(), true)) {
-                throw new UserError('This proposal is not associated to this selection step.');
+            if (!\in_array(needle: $step, haystack: $proposal->getSelectionSteps(), strict: true)) {
+                throw new UserError(message: 'This proposal is not associated to this selection step.');
             }
             $countParticipantsVotes = $this->proposalSelectionVoteRepository->countByTokenAndStep(
-                $step,
-                $participant->getToken()
+                step: $step,
+                token: $participant->getToken()
             );
-            $vote = (new ProposalSelectionVote())->setSelectionStep($step);
+            $vote = (new ProposalSelectionVote())->setSelectionStep(selectionStep: $step);
         } else {
-            throw new UserError('Wrong step with id: ' . $stepId);
+            throw new UserError(message: 'Wrong step with id: ' . $stepId);
         }
 
         // Check if step is contributable
         if (!$step->canContribute()) {
-            throw new UserError('This step is no longer contributable.');
+            throw new UserError(message: 'This step is no longer contributable.');
         }
 
         // Check if step is votable
         if (!$step->isVotable()) {
-            throw new UserError('This step is not votable.');
+            throw new UserError(message: 'This step is not votable.');
         }
 
-        if ($this->proposalVotePeriodChecker->isVotePeriodOver($proposal, $step)) {
-            throw new UserError('This proposal no longer accepts votes.');
+        if ($this->proposalVotePeriodChecker->isVotePeriodOver(proposal: $proposal, step: $step)) {
+            throw new UserError(message: 'This proposal no longer accepts votes.');
         }
 
         // Check if user has reached limit of votes
         if ($step->isNumberOfVotesLimitted() && $countParticipantsVotes >= $step->getVotesLimit()) {
             // when vote limit is reached we need to fetch user votes to refresh the relay cache
-            $paginator = new Paginator(function () use ($step, $token) {
+            $paginator = new Paginator(fetcher: function () use ($step, $token) {
                 $repository
                     = $step instanceof CollectStep
                         ? $this->proposalCollectVoteRepository
                         : $this->proposalSelectionVoteRepository;
 
                 return $repository
-                    ->getByTokenAndStep($step, $token)
+                    ->getByTokenAndStep(step: $step, token: $token)
                     ->getIterator()
                     ->getArrayCopy()
                 ;
             });
-            $connection = $paginator->auto(new Argument(), $countParticipantsVotes);
+            $connection = $paginator->auto(args: new Argument(), total: $countParticipantsVotes);
 
             return ['errorCode' => self::VOTE_LIMIT_REACHED, 'votes' => $connection, 'shouldTriggerConsentInternalCommunication' => false];
         }
 
         try {
-            $this->contributionValidator->validatePhoneReusability($participant, $vote, $step);
+            $this->contributionValidator->validatePhoneReusability(contributor: $participant, contribution: $vote, step: $step);
         } catch (ContributorAlreadyUsedPhoneException) {
             return ['errorCode' => self::PHONE_ALREADY_USED, 'shouldTriggerConsentInternalCommunication' => false, 'participant' => $participant];
         }
 
         $vote
-            ->setIpAddress($this->requestGuesser->getClientIp())
-            ->setProposal($proposal)
-            ->setParticipant($participant)
-            ->setPrivate($input->offsetGet('anonymously'))
+            ->setIpAddress(ipAddress: $this->requestGuesser->getClientIp())
+            ->setProposal(proposal: $proposal)
+            ->setParticipant(participant: $participant)
+            ->setPrivate($input->offsetGet(offset: 'anonymously'))
         ;
 
         if ($step->isVotesRanking()) {
-            $vote->setPosition($countParticipantsVotes);
+            $vote->setPosition(position: $countParticipantsVotes);
         }
 
-        $this->removePendingVotes($step, $participant);
+        $this->removePendingVotes(step: $step, participant: $participant);
 
         $isParticipantMeetingRequirements = false;
         if ($step->getVotesMin() && $countParticipantsVotes + 1 < $step->getVotesMin()) {
             $vote->setCompletedStatus();
         } else {
-            $isParticipantMeetingRequirements = $this->participantIsMeetingRequirementsResolver->__invoke($participant, new Argument(['stepId' => GlobalId::toGlobalId('AbstractStep', $step->getId())]));
+            $isParticipantMeetingRequirements = $this->participantIsMeetingRequirementsResolver->__invoke(participant: $participant, args: new Argument(rawArguments: ['stepId' => GlobalId::toGlobalId(type: 'AbstractStep', id: $step->getId())]));
             if (!$isParticipantMeetingRequirements) {
-                $vote->setIsAccounted(false);
+                $vote->setIsAccounted(isAccounted: false);
                 $vote->setMissingRequirementsStatus();
             } else {
                 $vote->setCompletedStatus();
             }
         }
 
-        $errors = $this->validator->validate($vote);
+        $errors = $this->validator->validate(value: $vote);
         foreach ($errors as $error) {
-            $this->logger->error((string) $error->getMessage());
+            $this->logger->error(message: (string) $error->getMessage());
 
-            throw new UserError((string) $error->getMessage());
+            throw new UserError(message: (string) $error->getMessage());
         }
 
         if (ContributionCompletionStatus::COMPLETED === $vote->getCompletionStatus()) {
             $this->proposalVoteAccountHandler->checkIfParticipantVotesAreStillAccounted(
-                $step,
-                $vote,
-                $participant,
-                true,
+                step: $step,
+                vote: $vote,
+                participant: $participant,
+                isAddingVote: true,
                 publishValidatedVotes: $isParticipantMeetingRequirements
             );
         }
 
         $this->em->persist($vote);
 
-        $hasAlreadyParticipatedInThisProject = $this->participantRepository->findWithContributionsByProjectAndParticipant($step->getProject(), $participant);
+        $hasAlreadyParticipatedInThisProject = $this->participantRepository->findWithContributionsByProjectAndParticipant(project: $step->getProject(), participant: $participant);
 
         try {
             if ($isParticipantMeetingRequirements && $vote->getIsAccounted() && ContributionCompletionStatus::COMPLETED === $vote->getCompletionStatus()) {
                 $participant->recordValidatedParticipation();
             }
             $this->em->flush();
-            $this->proposalVoteConfirmation->schedule($vote);
-            $this->proposalVotesDataLoader->invalidate($proposal);
-            $this->proposalViewerVoteDataLoader->invalidate($proposal);
-            $this->proposalViewerHasVoteDataLoader->invalidate($proposal);
+            $this->proposalVoteConfirmation->schedule(vote: $vote);
+            $this->proposalVotesDataLoader->invalidate(proposal: $proposal);
+            $this->proposalViewerVoteDataLoader->invalidate(proposal: $proposal);
+            $this->proposalViewerHasVoteDataLoader->invalidate(proposal: $proposal);
 
             $this->participantsTotalCountCacheHandler->incrementTotalCount(
                 project: $step->getProject(),
                 conditionCallBack: fn ($cachedItem) => $cachedItem->isHit() && $isParticipantMeetingRequirements && !$hasAlreadyParticipatedInThisProject && $vote->getIsAccounted(),
             );
 
-            $this->proposalVoteAccountHandler->indexVoteAddition($step, $vote, $participant, $countParticipantsVotes);
+            $this->proposalVoteAccountHandler->indexVoteAddition(step: $step, vote: $vote, contributor: $participant, previousVoteCount: $countParticipantsVotes);
             if ($vote->getIsAccounted()) {
                 $this->indexer->finishBulk();
             }
@@ -230,9 +230,9 @@ class AddProposalSmsVoteMutation implements MutationInterface
 
         // Synchronously index for mutation payload
         $this->proposalVotesDataLoader->useElasticsearch = false;
-        $edge = new Edge(ConnectionBuilder::offsetToCursor(0), $vote);
+        $edge = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: 0), node: $vote);
 
-        $shouldTriggerConsentInternalCommunication = $this->getShouldTriggerConsentInternalCommunication($countParticipantsVotes, $participant->isConsentInternalCommunication(), $step->getVotesMin());
+        $shouldTriggerConsentInternalCommunication = $this->getShouldTriggerConsentInternalCommunication(totalVotesCount: $countParticipantsVotes, consentInternalCommunication: $participant->isConsentInternalCommunication(), votesMin: $step->getVotesMin());
 
         return [
             'vote' => $vote,
@@ -255,17 +255,17 @@ class AddProposalSmsVoteMutation implements MutationInterface
 
     private function removePendingVotes(ProposalStepInterface $step, Participant $participant): void
     {
-        if ($this->em->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-            $this->em->getFilters()->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+        if ($this->em->getFilters()->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)) {
+            $this->em->getFilters()->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
 
         if ($step instanceof SelectionStep) {
-            $votes = $this->proposalSelectionVoteRepository->getVotesByStepAndContributor($step, $participant, false);
+            $votes = $this->proposalSelectionVoteRepository->getVotesByStepAndContributor(step: $step, contributor: $participant, published: false);
         } else {
-            $votes = $this->proposalCollectVoteRepository->getVotesByStepAndContributor($step, $participant, false);
+            $votes = $this->proposalCollectVoteRepository->getVotesByStepAndContributor(step: $step, contributor: $participant, published: false);
         }
 
-        $this->em->getFilters()->enable(ContributionCompletionStatusFilter::FILTER_NAME);
+        $this->em->getFilters()->enable(name: ContributionCompletionStatusFilter::FILTER_NAME);
 
         foreach ($votes as $vote) {
             if (ContributionCompletionStatus::MISSING_REQUIREMENTS === $vote->getCompletionStatus()) {

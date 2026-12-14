@@ -39,12 +39,12 @@ class DeletePostMutationSpec extends ObjectBehavior
         Post $post
     ) {
         $id = 'abc';
-        $arguments->offsetGet('id')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $arguments->offsetGet(offset: 'id')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
-        $globalIdResolver->resolve($id, $viewer)->willReturn($post);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($post);
 
-        $em->remove(Argument::type(Post::class))->shouldBeCalled();
+        $em->remove(Argument::type(type: Post::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
         $this->__invoke($arguments, $viewer)->shouldReturn([
@@ -57,7 +57,7 @@ class DeletePostMutationSpec extends ObjectBehavior
         GlobalIdResolver $globalIdResolver
     ) {
         $postId = 'abc';
-        $globalIdResolver->resolve($postId, $viewer)->willReturn(null);
+        $globalIdResolver->resolve(uuidOrGlobalId: $postId, userOrAnon: $viewer)->willReturn(null);
 
         $this->isGranted($postId, $viewer)->shouldReturn(false);
     }
@@ -69,7 +69,7 @@ class DeletePostMutationSpec extends ObjectBehavior
         AuthorizationCheckerInterface $authorizationChecker
     ) {
         $postId = 'abc';
-        $globalIdResolver->resolve($postId, $viewer)->willReturn($post);
+        $globalIdResolver->resolve(uuidOrGlobalId: $postId, userOrAnon: $viewer)->willReturn($post);
         $authorizationChecker->isGranted(PostVoter::DELETE, $post)->shouldBeCalled()->willReturn(true);
 
         $this->isGranted($postId, $viewer);

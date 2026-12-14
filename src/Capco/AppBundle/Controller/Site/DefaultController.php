@@ -28,7 +28,7 @@ class DefaultController extends AbstractController
         $user = $this->getUser();
 
         if (!$user instanceof User) {
-            return $this->json([
+            return $this->json(data: [
                 'success' => false,
             ]);
         }
@@ -38,19 +38,19 @@ class DefaultController extends AbstractController
 
             $tokenStorage->setToken();
 
-            if ($user->getEmailConfirmationSentAt() > (new \DateTime())->modify('- 1 minutes')) {
-                $logger->warning('Email already sent less than a minute ago.');
+            if ($user->getEmailConfirmationSentAt() > (new \DateTime())->modify(modifier: '- 1 minutes')) {
+                $logger->warning(message: 'Email already sent less than a minute ago.');
             } else {
-                $notifier->sendConfirmationEmailMessage($user);
+                $notifier->sendConfirmationEmailMessage(user: $user);
             }
 
-            return $this->json([
+            return $this->json(data: [
                 'success' => false,
                 'reason' => 'please-confirm-your-email-address-to-login',
             ]);
         }
 
-        return $this->json([
+        return $this->json(data: [
             'success' => true,
         ]);
     }
@@ -60,7 +60,7 @@ class DefaultController extends AbstractController
      */
     public function loginSamlAction(Request $request)
     {
-        return $this->redirect($this->getSafeRedirectDestinationFromRequest($request));
+        return $this->redirect(url: $this->getSafeRedirectDestinationFromRequest(request: $request));
     }
 
     /**
@@ -71,12 +71,12 @@ class DefaultController extends AbstractController
         CASSSOConfigurationRepository $repository,
         CasHandler $casHandler
     ) {
-        $configuration = $repository->findOneBy([]);
+        $configuration = $repository->findOneBy(criteria: []);
         if ($configuration && $configuration->isEnabled()) {
-            return $casHandler->login($this->getSafeRedirectDestinationFromRequest($request));
+            return $casHandler->login(destination: $this->getSafeRedirectDestinationFromRequest(request: $request));
         }
 
-        return $this->redirectToRoute('app_homepage');
+        return $this->redirectToRoute(route: 'app_homepage');
     }
 
     /**
@@ -91,11 +91,11 @@ class DefaultController extends AbstractController
     ): array {
         try {
             $siteParameterRepository->getValue(
-                'cookies-list',
-                $request->getLocale()
+                keyname: 'cookies-list',
+                locale: $request->getLocale()
             );
         } catch (NoResultException) {
-            throw $this->createNotFoundException($translator->trans('page.error.not_found'));
+            throw $this->createNotFoundException(message: $translator->trans(id: 'page.error.not_found'));
         }
 
         return [];
@@ -113,15 +113,15 @@ class DefaultController extends AbstractController
     ): array {
         try {
             $policy = $siteParameterRepository->getValue(
-                'privacy-policy',
-                $request->getLocale()
+                keyname: 'privacy-policy',
+                locale: $request->getLocale()
             );
         } catch (NoResultException) {
-            throw $this->createNotFoundException($translator->trans('page.error.not_found'));
+            throw $this->createNotFoundException(message: $translator->trans(id: 'page.error.not_found'));
         }
 
         return [
-            'privacy' => html_entity_decode((string) $policy),
+            'privacy' => html_entity_decode(string: (string) $policy),
         ];
     }
 
@@ -137,15 +137,15 @@ class DefaultController extends AbstractController
     ): array {
         try {
             $legal = $siteParameterRepository->getValue(
-                'legal-mentions',
-                $request->getLocale()
+                keyname: 'legal-mentions',
+                locale: $request->getLocale()
             );
         } catch (NoResultException) {
-            throw $this->createNotFoundException($translator->trans('page.error.not_found'));
+            throw $this->createNotFoundException(message: $translator->trans(id: 'page.error.not_found'));
         }
 
         return [
-            'legal' => html_entity_decode((string) $legal),
+            'legal' => html_entity_decode(string: (string) $legal),
         ];
     }
 
@@ -159,12 +159,13 @@ class DefaultController extends AbstractController
     {
         if (isset(MessagesList::MESSAGES_LIST[$messageType])) {
             $messager = MessagesList::MESSAGES_LIST[$messageType];
+            // @phpstan-ignore capcoStyle.namedArguments (Some message classes accept no container parameter.)
             $data = $messager::mockData($this->container);
 
-            return $this->render(MessagesList::TEMPLATE_LIST[$messageType], $data);
+            return $this->render(view: MessagesList::TEMPLATE_LIST[$messageType], parameters: $data);
         }
 
-        throw new NotFoundHttpException("{$messageType} message doesnt exist");
+        throw new NotFoundHttpException(message: "{$messageType} message doesnt exist");
     }
 
     /**
@@ -315,14 +316,14 @@ class DefaultController extends AbstractController
           ]
         };';
 
-        $strToArray = json_decode($str);
+        $strToArray = json_decode(json: $str);
         $template = '@CapcoPDF/siretPdf.html.twig';
         if ('kbis' === $messageType) {
-            $strToArray = json_decode($rcsKbis);
+            $strToArray = json_decode(json: $rcsKbis);
             $template = '@CapcoPDF/kbisPdf.html.twig';
         }
 
-        return $this->render($template, ['data' => $strToArray]);
+        return $this->render(view: $template, parameters: ['data' => $strToArray]);
     }
 
     /**
@@ -330,15 +331,15 @@ class DefaultController extends AbstractController
      */
     private function getSafeRedirectDestinationFromRequest(Request $request): string
     {
-        $destination = $request->query->get('_destination');
-        $homePageUrl = $this->generateUrl('app_homepage', [], true);
+        $destination = $request->query->get(key: '_destination');
+        $homePageUrl = $this->generateUrl(route: 'app_homepage', parameters: [], referenceType: true);
 
         if (!$destination) {
             return $homePageUrl;
         }
 
         // Important security check to allow only redirect to an URL of this website.
-        if (!str_contains((string) $destination, $homePageUrl)) {
+        if (!str_contains(haystack: (string) $destination, needle: $homePageUrl)) {
             return $homePageUrl;
         }
 

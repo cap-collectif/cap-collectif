@@ -30,15 +30,15 @@ class UserArgumentsResolver implements QueryInterface
     ): Promise {
         $aclDisabled
             = $context
-            && $context->offsetExists('disable_acl')
-            && true === $context->offsetGet('disable_acl');
+            && $context->offsetExists(key: 'disable_acl')
+            && true === $context->offsetGet(key: 'disable_acl');
 
         if (!$args) {
-            $args = new Argument(['first' => 0]);
+            $args = new Argument(rawArguments: ['first' => 0]);
         }
 
         return $this->userArgumentsDataLoader->load(
-            compact('viewer', 'user', 'args', 'aclDisabled')
+            key: compact('viewer', 'user', 'args', 'aclDisabled')
         );
     }
 
@@ -49,12 +49,12 @@ class UserArgumentsResolver implements QueryInterface
     ): int {
         $aclDisabled
             = $context
-            && $context->offsetExists('disable_acl')
-            && true === $context->offsetGet('disable_acl');
+            && $context->offsetExists(key: 'disable_acl')
+            && true === $context->offsetGet(key: 'disable_acl');
 
         return $aclDisabled
-            ? $this->argumentRepository->countAllByUser($user)
-            : $this->argumentRepository->countByUser($user, $viewer);
+            ? $this->argumentRepository->countAllByUser(user: $user)
+            : $this->argumentRepository->countByUser(user: $user, viewer: $viewer);
     }
 
     public function resolveSync(
@@ -65,7 +65,7 @@ class UserArgumentsResolver implements QueryInterface
     ): Connection {
         $connection = null;
         $this->promiseAdapter->await(
-            $this->__invoke($viewer, $user, $args, $context)->then(static function ($value) use (
+            promise: $this->__invoke(viewer: $viewer, user: $user, args: $args, context: $context)->then(onFulfilled: static function ($value) use (
                 &$connection
             ) {
                 $connection = $value;

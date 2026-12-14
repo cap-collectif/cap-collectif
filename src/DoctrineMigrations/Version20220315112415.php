@@ -20,12 +20,12 @@ final class Version20220315112415 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE map_token DROP initial_public_token');
+        $this->addSql(sql: 'ALTER TABLE map_token DROP initial_public_token');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE map_token ADD initial_public_token VARCHAR(255) CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`');
+        $this->addSql(sql: 'ALTER TABLE map_token ADD initial_public_token VARCHAR(255) CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`');
     }
 }

@@ -29,7 +29,7 @@ class OpinionVersionAdmin extends AbstractAdmin
         string $baseControllerName,
         private readonly TokenStorageInterface $tokenStorage
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     public function getBatchActions(): array
@@ -76,21 +76,21 @@ class OpinionVersionAdmin extends AbstractAdmin
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('title', null, ['label' => 'global.title'])
-            ->add('body', null, ['label' => 'global.contenu'])
-            ->add('comment', null, ['label' => 'global.explanation'])
-            ->add('author', ModelAutocompleteFilter::class, [
+            ->add(name: 'title', type: null, filterOptions: ['label' => 'global.title'])
+            ->add(name: 'body', type: null, filterOptions: ['label' => 'global.contenu'])
+            ->add(name: 'comment', type: null, filterOptions: ['label' => 'global.explanation'])
+            ->add(name: 'author', type: ModelAutocompleteFilter::class, filterOptions: [
                 'field_options' => [
                     'label' => 'global.author',
                     'property' => 'email,username',
                     'to_string_callback' => fn (User $entity) => $entity->getEmail() . ' - ' . $entity->getUsername(),
                 ],
             ])
-            ->add('parent', null, ['label' => 'admin.fields.opinion_version.parent'])
-            ->add('published', null, ['label' => 'global.published'])
-            ->add('trashedStatus', null, ['label' => 'global.is_trashed'])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
-            ->add('parent.consultation.step.projectAbstractStep.project', null, [
+            ->add(name: 'parent', type: null, filterOptions: ['label' => 'admin.fields.opinion_version.parent'])
+            ->add(name: 'published', type: null, filterOptions: ['label' => 'global.published'])
+            ->add(name: 'trashedStatus', type: null, filterOptions: ['label' => 'global.is_trashed'])
+            ->add(name: 'updatedAt', type: null, filterOptions: ['label' => 'global.maj'])
+            ->add(name: 'parent.consultation.step.projectAbstractStep.project', type: null, filterOptions: [
                 'label' => 'global.participative.project.label',
             ])
         ;
@@ -99,40 +99,40 @@ class OpinionVersionAdmin extends AbstractAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->addIdentifier('title', null, [
+            ->addIdentifier(name: 'title', type: null, fieldDescriptionOptions: [
                 'label' => 'global.title',
                 'template' => '@CapcoAdmin/common/title_list_field.html.twig',
                 'route' => [
                     'name' => 'edit',
                 ],
             ])
-            ->add('body', null, [
+            ->add(name: 'body', type: null, fieldDescriptionOptions: [
                 'label' => 'global.contenu',
                 'template' => '@CapcoAdmin/common/body_list_field.html.twig',
             ])
-            ->add('comment', null, ['label' => 'global.explanation'])
-            ->add('author', null, [
+            ->add(name: 'comment', type: null, fieldDescriptionOptions: ['label' => 'global.explanation'])
+            ->add(name: 'author', type: null, fieldDescriptionOptions: [
                 'label' => 'global.author',
                 'template' => '@CapcoAdmin/common/author_list_field.html.twig',
             ])
-            ->add('project', ModelType::class, [
+            ->add(name: 'project', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'global.participative.project.label',
                 'template' => '@CapcoAdmin/Proposal/project_list_field.html.twig',
             ])
-            ->add('parent', null, [
+            ->add(name: 'parent', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.opinion_version.parent',
                 'template' => '@CapcoAdmin/OpinionVersion/parent_list_field.html.twig',
             ])
-            ->add('published', null, [
+            ->add(name: 'published', type: null, fieldDescriptionOptions: [
                 'label' => 'global.published',
                 'editable' => false,
             ])
-            ->add('trashedStatus', null, [
+            ->add(name: 'trashedStatus', type: null, fieldDescriptionOptions: [
                 'label' => 'global.is_trashed',
                 'template' => '@CapcoAdmin/Trashable/trashable_status.html.twig',
             ])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
-            ->add('_action', 'actions', [
+            ->add(name: 'updatedAt', type: null, fieldDescriptionOptions: ['label' => 'global.maj'])
+            ->add(name: '_action', type: 'actions', fieldDescriptionOptions: [
                 'label' => 'link_actions',
                 'actions' => ['delete' => []],
             ])
@@ -142,47 +142,47 @@ class OpinionVersionAdmin extends AbstractAdmin
     protected function configureFormFields(FormMapper $form): void
     {
         $form
-            ->with('global.contenu', ['class' => 'col-md-12'])
+            ->with(name: 'global.contenu', options: ['class' => 'col-md-12'])
             ->end()
-            ->with('admin.fields.opinion_version.group_publication', ['class' => 'col-md-12'])
+            ->with(name: 'admin.fields.opinion_version.group_publication', options: ['class' => 'col-md-12'])
             ->end()
-            ->with('admin.fields.opinion_version.group_answer', ['class' => 'col-md-12'])
+            ->with(name: 'admin.fields.opinion_version.group_answer', options: ['class' => 'col-md-12'])
             ->end()
             ->end()
         ;
         $form
-            ->with('global.contenu')
-            ->add('title', null, ['label' => 'global.title'])
-            ->add('author', ModelAutocompleteType::class, [
+            ->with(name: 'global.contenu')
+            ->add(name: 'title', type: null, options: ['label' => 'global.title'])
+            ->add(name: 'author', type: ModelAutocompleteType::class, options: [
                 'label' => 'global.author',
                 'property' => 'username,email',
                 'to_string_callback' => fn (User $entity) => $entity->getEmail() . ' - ' . $entity->getUsername(),
             ])
-            ->add('parent', ModelType::class, ['label' => 'admin.fields.opinion_version.parent'])
-            ->add('body', CKEditorType::class, [
+            ->add(name: 'parent', type: ModelType::class, options: ['label' => 'admin.fields.opinion_version.parent'])
+            ->add(name: 'body', type: CKEditorType::class, options: [
                 'label' => 'global.contenu',
                 'config_name' => 'admin_editor',
             ])
-            ->add('comment', CKEditorType::class, [
+            ->add(name: 'comment', type: CKEditorType::class, options: [
                 'label' => 'global.explanation',
                 'config_name' => 'admin_editor',
             ])
             ->end()
 
-            ->with('admin.fields.opinion_version.group_publication')
-            ->add('published', null, [
+            ->with(name: 'admin.fields.opinion_version.group_publication')
+            ->add(name: 'published', type: null, options: [
                 'label' => 'global.published',
                 'disabled' => true,
                 'attr' => ['readonly' => true],
             ])
-            ->add('trashedStatus', TrashedStatusType::class, [
+            ->add(name: 'trashedStatus', type: TrashedStatusType::class, options: [
                 'label' => 'global.is_trashed',
             ])
-            ->add('trashedReason', null, ['label' => 'global.trashed_reason'])
+            ->add(name: 'trashedReason', type: null, options: ['label' => 'global.trashed_reason'])
             ->end()
 
-            ->with('admin.fields.opinion_version.group_answer')
-            ->add('answer', ModelListType::class, [
+            ->with(name: 'admin.fields.opinion_version.group_answer')
+            ->add(name: 'answer', type: ModelListType::class, options: [
                 'label' => 'official.answer',
                 'btn_list' => false,
                 'required' => false,
@@ -193,13 +193,13 @@ class OpinionVersionAdmin extends AbstractAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['list', 'create', 'edit', 'delete', 'show']);
+        $collection->clearExcept(routeList: ['list', 'create', 'edit', 'delete', 'show']);
     }
 
     protected function configureShowFields(ShowMapper $show): void {}
 
     protected function configure(): void
     {
-        $this->setTemplate('edit', '@CapcoAdmin/CRUD/edit.html.twig');
+        $this->setTemplate(name: 'edit', template: '@CapcoAdmin/CRUD/edit.html.twig');
     }
 }

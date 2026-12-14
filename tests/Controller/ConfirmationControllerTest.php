@@ -27,32 +27,32 @@ class ConfirmationControllerTest extends KernelTestCase
     {
         self::bootKernel();
         $container = self::getContainer();
-        $em = $container->get('doctrine')->getManager();
+        $em = $container->get(id: 'doctrine')->getManager();
         $connection = $em->getConnection();
         $connection->beginTransaction();
 
-        $listener = $container->get(ElasticsearchDoctrineListener::class);
+        $listener = $container->get(id: ElasticsearchDoctrineListener::class);
         $em->getEventManager()->removeEventListener($listener->getSubscribedEvents(), $listener);
-        $container->set(Indexer::class, $this->createMock(Indexer::class));
+        $container->set(id: Indexer::class, service: $this->createMock(Indexer::class));
 
         try {
             $existingParticipant = $em->find(Participant::class, 'participant1');
             self::assertInstanceOf(Participant::class, $existingParticipant);
             self::assertFalse($existingParticipant->getReplies()->isEmpty());
-            $existingParticipant->setConfirmationToken(null);
+            $existingParticipant->setConfirmationToken(confirmationToken: null);
 
             $participant = (new Participant())
-                ->setToken('proposal-confirmation-test')
-                ->setConfirmationToken('proposal-confirmation-test')
-                ->setNewEmailConfirmationToken('proposal-confirmation-test')
-                ->setNewEmailToConfirm($existingParticipant->getEmail())
+                ->setToken(token: 'proposal-confirmation-test')
+                ->setConfirmationToken(confirmationToken: 'proposal-confirmation-test')
+                ->setNewEmailConfirmationToken(newEmailConfirmationToken: 'proposal-confirmation-test')
+                ->setNewEmailToConfirm(newEmailToConfirm: $existingParticipant->getEmail())
             ;
             $em->persist($participant);
 
             $proposal = $em->find(Proposal::class, 'proposal2');
             self::assertInstanceOf(Proposal::class, $proposal);
-            $proposal->setContributor($participant);
-            $participant->addProposal($proposal);
+            $proposal->setContributor(contributor: $participant);
+            $participant->addProposal(proposal: $proposal);
             foreach ($proposal->getResponses() as $response) {
                 $response->setContributor($participant);
             }
@@ -65,14 +65,14 @@ class ConfirmationControllerTest extends KernelTestCase
             );
             self::assertNotEmpty($responsesBeforeConfirmation);
 
-            $encryptor = $container->get(Encryptor::class);
-            $request = new Request([
-                'participationCookies' => $encryptor->encryptData(json_encode([
+            $encryptor = $container->get(id: Encryptor::class);
+            $request = new Request(query: [
+                'participationCookies' => $encryptor->encryptData(json_encode(value: [
                     'replyCookie' => null,
-                    'participantCookie' => $encryptor->encryptData(base64_encode($participant->getToken())),
-                ], \JSON_THROW_ON_ERROR)),
+                    'participantCookie' => $encryptor->encryptData(base64_encode(string: $participant->getToken())),
+                ], flags: \JSON_THROW_ON_ERROR)),
             ]);
-            $controller = $container->get(ConfirmationController::class);
+            $controller = $container->get(id: ConfirmationController::class);
             $response = $controller->confirmEmailParticipantAction($request, 'proposal-confirmation-test');
 
             self::assertTrue($response->isRedirection());

@@ -13,7 +13,7 @@ class ProposalAnalysisType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('responses', PolyCollectionType::class, [
+        $builder->add(child: 'responses', type: PolyCollectionType::class, options: [
             'allow_add' => true,
             'allow_delete' => true,
             'by_reference' => false,
@@ -25,12 +25,12 @@ class ProposalAnalysisType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => ProposalAnalysis::class,
             'csrf_protection' => false,
             'is_draft' => false,
         ]);
 
-        $resolver->setAllowedTypes('is_draft', 'bool');
+        $resolver->setAllowedTypes(option: 'is_draft', allowedTypes: 'bool');
     }
 }

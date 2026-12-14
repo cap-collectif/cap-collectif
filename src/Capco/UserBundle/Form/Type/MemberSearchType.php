@@ -18,16 +18,16 @@ class MemberSearchType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('sort', ChoiceType::class, [
+        $builder->add(child: 'sort', type: ChoiceType::class, options: [
             'required' => false,
-            'choices' => array_flip(User::$sortOrderLabels),
+            'choices' => array_flip(array: User::$sortOrderLabels),
             'translation_domain' => 'CapcoAppBundle',
             'label' => 'user.index.sort.label',
             'placeholder' => false,
             'attr' => ['onchange' => 'this.form.submit()'],
         ]);
-        if ($this->toggleManager->isActive('user_type')) {
-            $builder->add('userType', RelayNodeType::class, [
+        if ($this->toggleManager->isActive(name: 'user_type')) {
+            $builder->add(child: 'userType', type: RelayNodeType::class, options: [
                 'required' => false,
                 'class' => 'CapcoUserBundle:UserType',
                 'choice_label' => 'name',
@@ -41,6 +41,6 @@ class MemberSearchType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults(['csrf_protection' => false]);
+        $resolver->setDefaults(defaults: ['csrf_protection' => false]);
     }
 }

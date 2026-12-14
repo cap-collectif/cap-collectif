@@ -35,14 +35,30 @@ class ExportReadyEmailMessageHandlerTest extends TestCase
             ->method('send')
             ->willReturnCallback(static function (Email $email): void {
                 self::assertSame('Export ready', $email->getSubject());
+                $transform = static fn (Address $address): string => $address->getAddress();
+
+                $mappedValues = [];
+
+                foreach ($email->getFrom() as $key => $address2) {
+                    $mappedValues[$key] = $transform(address: $address2);
+                }
+
                 self::assertSame(
                     ['sender@example.com'],
-                    array_map(static fn (Address $address): string => $address->getAddress(), $email->getFrom())
+                    $mappedValues
                 );
                 self::assertSame('Cap Collectif', $email->getFrom()[0]->getName());
+                $transform = static fn (Address $address): string => $address->getAddress();
+
+                $mappedValues2 = [];
+
+                foreach ($email->getTo() as $key => $address2) {
+                    $mappedValues2[$key] = $transform(address: $address2);
+                }
+
                 self::assertSame(
                     ['recipient@example.com'],
-                    array_map(static fn (Address $address): string => $address->getAddress(), $email->getTo())
+                    $mappedValues2
                 );
                 self::assertSame('recipient@example.com', $email->getTo()[0]->getName());
                 self::assertSame('<p>Export ready</p>', $email->getHtmlBody());
@@ -89,27 +105,27 @@ class ExportReadyEmailMessageHandlerTest extends TestCase
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::never())->method('warning');
         $handler = new ExportReadyEmailMessageHandler(
-            $mailer,
-            $twig,
-            $translator,
-            $siteParameterResolver,
-            $senderEmailResolver,
-            $router,
-            $logger
+            mailer: $mailer,
+            twig: $twig,
+            translator: $translator,
+            siteParameterResolver: $siteParameterResolver,
+            senderEmailResolver: $senderEmailResolver,
+            router: $router,
+            logger: $logger
         );
 
-        $handler(new ExportReadyEmailMessage(
-            'recipient@example.com',
-            'https://example.com/export.csv?token=abc',
-            'Ada',
-            'en-GB',
-            'export.csv'
+        $handler(message: new ExportReadyEmailMessage(
+            userEmail: 'recipient@example.com',
+            downloadUrl: 'https://example.com/export.csv?token=abc',
+            username: 'Ada',
+            userLocale: 'en-GB',
+            fileName: 'export.csv'
         ));
     }
 
     public function testRethrowsTransportFailureAfterLoggingIt(): void
     {
-        $exception = new TransportException('Provider unavailable');
+        $exception = new TransportException(message: 'Provider unavailable');
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->expects(self::once())->method('send')->willThrowException($exception);
         $twig = $this->createStub(Environment::class);
@@ -132,23 +148,23 @@ class ExportReadyEmailMessageHandlerTest extends TestCase
             ])
         ;
         $handler = new ExportReadyEmailMessageHandler(
-            $mailer,
-            $twig,
-            $translator,
-            $siteParameterResolver,
-            $senderEmailResolver,
-            $router,
-            $logger
+            mailer: $mailer,
+            twig: $twig,
+            translator: $translator,
+            siteParameterResolver: $siteParameterResolver,
+            senderEmailResolver: $senderEmailResolver,
+            router: $router,
+            logger: $logger
         );
         $message = new ExportReadyEmailMessage(
-            'recipient@example.com',
-            'https://example.com/export.csv',
-            'Ada',
-            'en-GB',
-            'export.csv'
+            userEmail: 'recipient@example.com',
+            downloadUrl: 'https://example.com/export.csv',
+            username: 'Ada',
+            userLocale: 'en-GB',
+            fileName: 'export.csv'
         );
         $this->expectExceptionObject($exception);
 
-        $handler($message);
+        $handler(message: $message);
     }
 }

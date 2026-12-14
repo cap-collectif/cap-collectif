@@ -28,17 +28,17 @@ class UpdateOfficialResponseMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $user): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $officialResponse = $this->getOfficialResponse($input, $user);
-            $this->updateOfficialResponse($officialResponse, $input, $user);
+            $officialResponse = $this->getOfficialResponse(input: $input, user: $user);
+            $this->updateOfficialResponse(officialResponse: $officialResponse, input: $input, user: $user);
             $this->em->flush();
         } catch (UserError $exception) {
             return ['error' => $exception->getMessage()];
         }
 
-        return compact('officialResponse');
+        return compact(var_name: 'officialResponse');
     }
 
     public function isGranted(string $proposalId, ?User $viewer = null): bool
@@ -48,7 +48,7 @@ class UpdateOfficialResponseMutation implements MutationInterface
         }
 
         /** * @var Proposal $proposal  */
-        $proposal = $this->resolver->resolve($proposalId, $viewer);
+        $proposal = $this->resolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $viewer);
         if (!$proposal) {
             return false;
         }
@@ -63,18 +63,18 @@ class UpdateOfficialResponseMutation implements MutationInterface
         Argument $input,
         User $user
     ): OfficialResponse {
-        $officialResponse->setBody($input->offsetGet('body'));
-        $officialResponse->setBodyUsingJoditWysiwyg($input->offsetGet('bodyUsingJoditWysiwyg') ?? false);
-        $this->updateOfficialResponsePublication($officialResponse, $input);
+        $officialResponse->setBody(body: $input->offsetGet(offset: 'body'));
+        $officialResponse->setBodyUsingJoditWysiwyg(bodyUsingJoditWysiwyg: $input->offsetGet(offset: 'bodyUsingJoditWysiwyg') ?? false);
+        $this->updateOfficialResponsePublication(officialResponse: $officialResponse, input: $input);
         $this->updateOfficialResponseAuthors(
-            $officialResponse,
-            $input->offsetGet('authors'),
-            $user
+            officialResponse: $officialResponse,
+            authorsIds: $input->offsetGet(offset: 'authors'),
+            user: $user
         );
         $this->updateOfficialResponseProposal(
-            $officialResponse,
-            $input->offsetGet('proposal'),
-            $user
+            officialResponse: $officialResponse,
+            proposalId: $input->offsetGet(offset: 'proposal'),
+            user: $user
         );
 
         return $officialResponse;
@@ -84,18 +84,18 @@ class UpdateOfficialResponseMutation implements MutationInterface
         OfficialResponse $officialResponse,
         Argument $input
     ): OfficialResponse {
-        $officialResponse->setIsPublished($input->offsetGet('isPublished'));
+        $officialResponse->setIsPublished(isPublished: $input->offsetGet(offset: 'isPublished'));
 
-        if (!$officialResponse->isPublished() && $input->offsetGet('publishedAt')) {
-            $publishedAt = $input->offsetGet('publishedAt');
+        if (!$officialResponse->isPublished() && $input->offsetGet(offset: 'publishedAt')) {
+            $publishedAt = $input->offsetGet(offset: 'publishedAt');
             if (!$publishedAt instanceof \DateTime) {
                 try {
-                    $publishedAt = new \DateTime($publishedAt);
+                    $publishedAt = new \DateTime(datetime: $publishedAt);
                 } catch (\Exception) {
-                    throw new UserError(UpdateOfficialResponseErrorCode::INVALID_DATE);
+                    throw new UserError(message: UpdateOfficialResponseErrorCode::INVALID_DATE);
                 }
             }
-            $officialResponse->setPublishedAt($publishedAt);
+            $officialResponse->setPublishedAt(publishedAt: $publishedAt);
         }
 
         return $officialResponse;
@@ -107,31 +107,31 @@ class UpdateOfficialResponseMutation implements MutationInterface
         User $user
     ): OfficialResponse {
         if (empty($authorsIds)) {
-            throw new UserError(UpdateOfficialResponseErrorCode::NO_AUTHOR);
+            throw new UserError(message: UpdateOfficialResponseErrorCode::NO_AUTHOR);
         }
 
         if ($user->isOrganizationMember()) {
-            $organization = $this->resolver->resolve($user->getOrganizationId(), $user);
+            $organization = $this->resolver->resolve(uuidOrGlobalId: $user->getOrganizationId(), userOrAnon: $user);
             $officialResponseAuthor = (new OfficialResponseAuthor())
-                ->setAuthor($organization)
-                ->setOfficialResponse($officialResponse)
+                ->setAuthor(author: $organization)
+                ->setOfficialResponse(officialResponse: $officialResponse)
             ;
-            $officialResponse->addAuthor($officialResponseAuthor);
+            $officialResponse->addAuthor(officialResponseAuthor: $officialResponseAuthor);
 
             return $officialResponse;
         }
 
         $officialResponse->getAuthors()->clear();
         foreach ($authorsIds as $authorsId) {
-            $author = $this->resolver->resolve($authorsId, $user);
+            $author = $this->resolver->resolve(uuidOrGlobalId: $authorsId, userOrAnon: $user);
             if (null === $author) {
-                throw new UserError(UpdateOfficialResponseErrorCode::AUTHOR_NOT_FOUND);
+                throw new UserError(message: UpdateOfficialResponseErrorCode::AUTHOR_NOT_FOUND);
             }
             $officialResponseAuthor = (new OfficialResponseAuthor())
-                ->setAuthor($author)
-                ->setOfficialResponse($officialResponse)
+                ->setAuthor(author: $author)
+                ->setOfficialResponse(officialResponse: $officialResponse)
             ;
-            $officialResponse->addAuthor($officialResponseAuthor);
+            $officialResponse->addAuthor(officialResponseAuthor: $officialResponseAuthor);
         }
 
         return $officialResponse;
@@ -142,17 +142,17 @@ class UpdateOfficialResponseMutation implements MutationInterface
         string $proposalId,
         User $user
     ): OfficialResponse {
-        $proposal = $this->resolver->resolve($proposalId, $user);
+        $proposal = $this->resolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $user);
         if (null === $proposal) {
-            throw new UserError(UpdateOfficialResponseErrorCode::PROPOSAL_NOT_FOUND);
+            throw new UserError(message: UpdateOfficialResponseErrorCode::PROPOSAL_NOT_FOUND);
         }
         if (
             $proposal->getOfficialResponse()
             && $proposal->getOfficialResponse() !== $officialResponse
         ) {
-            throw new UserError(UpdateOfficialResponseErrorCode::PROPOSAL_HAS_RESPONSE);
+            throw new UserError(message: UpdateOfficialResponseErrorCode::PROPOSAL_HAS_RESPONSE);
         }
-        $officialResponse->setProposal($proposal);
+        $officialResponse->setProposal(proposal: $proposal);
         $proposal->setOfficialResponse($officialResponse);
 
         return $officialResponse;
@@ -160,10 +160,10 @@ class UpdateOfficialResponseMutation implements MutationInterface
 
     private function getOfficialResponse(Argument $input, User $user): OfficialResponse
     {
-        if ($input->offsetExists('id')) {
-            $officialResponse = $this->resolver->resolve($input->offsetGet('id'), $user);
+        if ($input->offsetExists(offset: 'id')) {
+            $officialResponse = $this->resolver->resolve(uuidOrGlobalId: $input->offsetGet(offset: 'id'), userOrAnon: $user);
             if (null === $officialResponse) {
-                throw new UserError(UpdateOfficialResponseErrorCode::ID_NOT_FOUND);
+                throw new UserError(message: UpdateOfficialResponseErrorCode::ID_NOT_FOUND);
             }
         } else {
             $officialResponse = new OfficialResponse();

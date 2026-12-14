@@ -35,16 +35,16 @@ class ProjectSearchResolverSpec extends ObjectBehavior
         $paginator->getIterator()->willReturn($arrayIterator);
 
         $projectRepository
-            ->getSearchResults(0, 1, null, null, null, null, null)
+            ->getSearchResults(nbByPage: 0, page: 1, theme: null, sort: null, term: null, type: null, viewer: null)
             ->willReturn($paginator)
         ;
 
         $projectSearchParameters
-            ->setElements(Argument::type('int'))
+            ->setElements(elements: Argument::type(type: 'int'))
             ->willReturn($projectSearchParameters)
         ;
         $projectSearchParameters
-            ->setPage(Argument::type('int'))
+            ->setPage(page: Argument::type(type: 'int'))
             ->willReturn($projectSearchParameters)
         ;
 

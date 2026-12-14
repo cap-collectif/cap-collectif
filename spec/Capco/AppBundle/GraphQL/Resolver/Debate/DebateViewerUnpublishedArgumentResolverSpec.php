@@ -29,7 +29,7 @@ class DebateViewerUnpublishedArgumentResolverSpec extends ObjectBehavior
         DebateArgument $argument
     ) {
         $repository
-            ->getUnpublishedByDebateAndUser($debate, $viewer)
+            ->getUnpublishedByDebateAndUser(debate: $debate, user: $viewer)
             ->willReturn($argument)
             ->shouldBeCalled()
         ;
@@ -39,11 +39,11 @@ class DebateViewerUnpublishedArgumentResolverSpec extends ObjectBehavior
 
     public function it_throws_if_viewer_has_no_session(Debate $debate)
     {
-        $this->shouldThrow(UserWarning::class)->during('__invoke', [$debate, null]);
+        $this->shouldThrow(UserWarning::class)->during(method: '__invoke', arguments: [$debate, null]);
     }
 
     public function it_throws_if_viewer_has_an_anonymous_session(Debate $debate)
     {
-        $this->shouldThrow(UserWarning::class)->during('__invoke', [$debate, 'anon.']);
+        $this->shouldThrow(UserWarning::class)->during(method: '__invoke', arguments: [$debate, 'anon.']);
     }
 }

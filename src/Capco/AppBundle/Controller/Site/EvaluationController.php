@@ -23,7 +23,7 @@ class EvaluationController extends Controller
     {
         $viewer = $this->getUser();
         $viewerCanSeeEvaluationsPageResolver = $this->get(
-            QueryViewerCanSeeEvaluationsPageResolver::class
+            id: QueryViewerCanSeeEvaluationsPageResolver::class
         );
 
         if (!$viewerCanSeeEvaluationsPageResolver->__invoke($viewer)) {

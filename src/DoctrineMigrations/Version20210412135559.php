@@ -17,20 +17,20 @@ final class Version20210412135559 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE debate_vote_token ADD consumption_date DATETIME DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE debate_vote_token ADD consumption_date DATETIME DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE debate_vote_token DROP consumption_date');
+        $this->addSql(sql: 'ALTER TABLE debate_vote_token DROP consumption_date');
     }
 }

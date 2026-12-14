@@ -25,18 +25,18 @@ final class UpdateProfileAccountEmailMutationTest extends IdentityWebTestCase
         $user = $this->account();
         $id = $user->getId();
         $email = $user->getEmail();
-        $newEmail = \in_array($case, ['used', 'used-with-different-casing'], true) ? $this->account()->getEmail() : $this->uniqueEmail();
+        $newEmail = \in_array(needle: $case, haystack: ['used', 'used-with-different-casing'], strict: true) ? $this->account()->getEmail() : $this->uniqueEmail();
         if ('used-with-different-casing' === $case) {
-            $newEmail = strtoupper((string) $newEmail);
+            $newEmail = strtoupper(string: (string) $newEmail);
         }
         if ('domain' === $case) {
-            $this->setFeature('restrict_registration_via_email_domain', true);
+            $this->setFeature(feature: 'restrict_registration_via_email_domain', enabled: true);
             $newEmail = 'new@unlisted-contract-domain.example';
         }
-        $this->login($email);
-        $payload = $this->graphql('mutation($input: UpdateProfileAccountEmailInput!) { updateProfileAccountEmail(input: $input) { error viewer { id } } }', ['input' => ['email' => $newEmail, 'passwordConfirm' => 'password' === $case ? 'wrong' : self::PASSWORD]])['updateProfileAccountEmail'];
+        $this->login(email: $email);
+        $payload = $this->graphql(query: 'mutation($input: UpdateProfileAccountEmailInput!) { updateProfileAccountEmail(input: $input) { error viewer { id } } }', variables: ['input' => ['email' => $newEmail, 'passwordConfirm' => 'password' === $case ? 'wrong' : self::PASSWORD]])['updateProfileAccountEmail'];
         self::assertSame($expected, $payload['error']);
-        $persisted = $this->reload($id);
+        $persisted = $this->reload(id: $id);
         self::assertSame($email, $persisted->getEmail());
         if (null === $expected) {
             self::assertSame($newEmail, $persisted->getNewEmailToConfirm());
@@ -65,7 +65,7 @@ final class UpdateProfileAccountEmailMutationTest extends IdentityWebTestCase
 
     public function testUsedEmailDoesNotCreateAPasswordForAFranceConnectAccount(): void
     {
-        $viewer = $this->account()->setPassword(null)->setFranceConnectAccessToken('provider-access-token');
+        $viewer = $this->account()->setPassword(password: null)->setFranceConnectAccessToken(accessToken: 'provider-access-token');
         $id = $viewer->getId();
         $email = $viewer->getEmail();
         $existing = $this->account();
@@ -73,18 +73,18 @@ final class UpdateProfileAccountEmailMutationTest extends IdentityWebTestCase
         $existingEmail = $existing->getEmail();
         $existingPassword = $existing->getPassword();
         $this->em->flush();
-        $this->browser->loginUser($viewer);
+        $this->browser->loginUser(user: $viewer);
 
-        $result = $this->graphql('mutation($input: UpdateProfileAccountEmailInput!) { updateProfileAccountEmail(input: $input) { error } }', ['input' => ['email' => $existingEmail, 'passwordConfirm' => self::PASSWORD]])['updateProfileAccountEmail'];
+        $result = $this->graphql(query: 'mutation($input: UpdateProfileAccountEmailInput!) { updateProfileAccountEmail(input: $input) { error } }', variables: ['input' => ['email' => $existingEmail, 'passwordConfirm' => self::PASSWORD]])['updateProfileAccountEmail'];
 
         self::assertSame('ALREADY_USED_EMAIL', $result['error']);
-        $persisted = $this->reload($id);
+        $persisted = $this->reload(id: $id);
         self::assertSame($email, $persisted->getEmail());
         self::assertNull($persisted->getPassword());
         self::assertNull($persisted->getNewEmailToConfirm());
         self::assertNull($persisted->getNewEmailConfirmationToken());
         self::assertSame([], $this->messages);
-        $existing = $this->reload($existingId);
+        $existing = $this->reload(id: $existingId);
         self::assertSame($existingEmail, $existing->getEmail());
         self::assertSame($existingPassword, $existing->getPassword());
     }
@@ -93,19 +93,19 @@ final class UpdateProfileAccountEmailMutationTest extends IdentityWebTestCase
     {
         $user = $this->account();
         $id = $user->getId();
-        $this->useProviderEnvironment(RateLimiter::class);
-        $this->login($user->getEmail());
-        $cache = self::getContainer()->get(RedisCache::class);
+        $this->useProviderEnvironment(service: RateLimiter::class);
+        $this->login(email: $user->getEmail());
+        $cache = self::getContainer()->get(id: RedisCache::class);
         $key = 'rateLimiterCacheKey-UpdateProfileAccountEmail-' . $id;
 
         try {
             $query = 'mutation($input: UpdateProfileAccountEmailInput!) { updateProfileAccountEmail(input: $input) { error } }';
             for ($attempt = 0; $attempt < 3; ++$attempt) {
                 $accepted = $this->uniqueEmail();
-                self::assertNull($this->graphql($query, ['input' => ['email' => $accepted, 'passwordConfirm' => self::PASSWORD]])['updateProfileAccountEmail']['error']);
+                self::assertNull($this->graphql(query: $query, variables: ['input' => ['email' => $accepted, 'passwordConfirm' => self::PASSWORD]])['updateProfileAccountEmail']['error']);
             }
-            self::assertSame('RATE_LIMIT_REACHED', $this->graphql($query, ['input' => ['email' => $this->uniqueEmail(), 'passwordConfirm' => self::PASSWORD]])['updateProfileAccountEmail']['error']);
-            self::assertSame($accepted, $this->reload($id)->getNewEmailToConfirm());
+            self::assertSame('RATE_LIMIT_REACHED', $this->graphql(query: $query, variables: ['input' => ['email' => $this->uniqueEmail(), 'passwordConfirm' => self::PASSWORD]])['updateProfileAccountEmail']['error']);
+            self::assertSame($accepted, $this->reload(id: $id)->getNewEmailToConfirm());
         } finally {
             $cache->deleteItem($key);
         }

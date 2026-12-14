@@ -21,14 +21,14 @@ class ParticipantMeetsTheRequirementResolver implements QueryInterface
 
     public function __invoke(Requirement $requirement, Argument $args): bool
     {
-        $token = $args->offsetGet('token');
+        $token = $args->offsetGet(offset: 'token');
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($token);
+            $participant = $this->participantHelper->getParticipantByToken(token: $token);
         } catch (ParticipantNotFoundException) {
             return false;
         }
 
-        return $this->viewerMeetsTheRequirementResolver->__invoke($requirement, $participant);
+        return $this->viewerMeetsTheRequirementResolver->__invoke(requirement: $requirement, contributor: $participant);
     }
 }

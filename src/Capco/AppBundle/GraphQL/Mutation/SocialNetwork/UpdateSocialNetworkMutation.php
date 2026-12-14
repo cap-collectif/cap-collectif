@@ -27,26 +27,26 @@ class UpdateSocialNetworkMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $id = (string) $input->offsetGet('id');
-        $decodedId = GlobalId::fromGlobalId($id)['id'] ?? $id;
+        $id = (string) $input->offsetGet(offset: 'id');
+        $decodedId = GlobalId::fromGlobalId(globalId: $id)['id'] ?? $id;
 
-        $socialNetwork = $this->socialNetworkRepository->find($decodedId);
+        $socialNetwork = $this->socialNetworkRepository->find(id: $decodedId);
         if (!$socialNetwork instanceof SocialNetwork) {
             return ['socialNetwork' => null, 'errorCode' => SocialNetworkErrorCode::NOT_FOUND];
         }
 
-        $mediaId = $input->offsetGet('media');
+        $mediaId = $input->offsetGet(offset: 'media');
 
         $socialNetwork
-            ->setTitle((string) $input->offsetGet('title'))
-            ->setLink((string) $input->offsetGet('link'))
-            ->setPosition((int) $input->offsetGet('position'))
-            ->setIsEnabled((bool) $input->offsetGet('isEnabled'))
+            ->setTitle(title: (string) $input->offsetGet(offset: 'title'))
+            ->setLink(link: (string) $input->offsetGet(offset: 'link'))
+            ->setPosition(position: (int) $input->offsetGet(offset: 'position'))
+            ->setIsEnabled(isEnabled: (bool) $input->offsetGet(offset: 'isEnabled'))
         ;
 
-        $socialNetwork->setMedia($mediaId ? $this->mediaRepository->find($mediaId) : null);
+        $socialNetwork->setMedia(media: $mediaId ? $this->mediaRepository->find(id: $mediaId) : null);
 
         $this->entityManager->flush();
 

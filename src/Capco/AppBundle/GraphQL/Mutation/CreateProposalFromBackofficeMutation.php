@@ -57,42 +57,42 @@ class CreateProposalFromBackofficeMutation extends CreateProposalMutation
         TokenGeneratorInterface $tokenGenerator
     ) {
         parent::__construct(
-            $logger,
-            $globalidResolver,
-            $em,
-            $formFactory,
-            $proposalFormRepository,
-            $redisStorageHelper,
-            $proposalFormProposalsDataLoader,
-            $indexer,
-            $toggleManager,
-            $responsesFormatter,
-            $proposalRepository,
-            $publisher,
-            $participantIsMeetingRequirementsResolver,
-            $viewerIsMeetingRequirementsResolver,
-            $participantHelper,
-            $participantRepository,
-            $participantsTotalCountCacheHandler,
-            $tokenGenerator
+            logger: $logger,
+            globalIdResolver: $globalidResolver,
+            em: $em,
+            formFactory: $formFactory,
+            proposalFormRepository: $proposalFormRepository,
+            redisStorageHelper: $redisStorageHelper,
+            proposalFormProposalsDataLoader: $proposalFormProposalsDataLoader,
+            indexer: $indexer,
+            toggleManager: $toggleManager,
+            responsesFormatter: $responsesFormatter,
+            proposalRepository: $proposalRepository,
+            publisher: $publisher,
+            participantIsMeetingRequirementsResolver: $participantIsMeetingRequirementsResolver,
+            viewerIsMeetingRequirementsResolver: $viewerIsMeetingRequirementsResolver,
+            participantHelper: $participantHelper,
+            participantRepository: $participantRepository,
+            participantsTotalCountCacheHandler: $participantsTotalCountCacheHandler,
+            tokenGenerator: $tokenGenerator
         );
     }
 
     public function __invoke(Argument $input, ?User $user = null): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
-        $proposalForm = $this->getProposalForm($values, $user);
+        $proposalForm = $this->getProposalForm(values: $values, contributor: $user);
         unset($values['proposalFormId']); // This only useful to retrieve the proposalForm
-        $author = $this->globalIdResolver->resolve($values['author'], $user);
+        $author = $this->globalIdResolver->resolve(uuidOrGlobalId: $values['author'], userOrAnon: $user);
         unset($values['author']);
 
         $proposal = $this->createAndIndexProposal(
-            $values,
-            $proposalForm,
-            false,
-            ProposalAdminType::class,
-            $author
+            values: $values,
+            proposalForm: $proposalForm,
+            draft: false,
+            formType: ProposalAdminType::class,
+            contributor: $author
         );
 
         $this->em->flush();
@@ -115,8 +115,8 @@ class CreateProposalFromBackofficeMutation extends CreateProposalMutation
     public function isGranted(User $viewer, string $proposalFormId): bool
     {
         $project = $this->getProposalForm(
-            ['proposalFormId' => $proposalFormId],
-            $viewer
+            values: ['proposalFormId' => $proposalFormId],
+            contributor: $viewer
         )->getProject();
         if ($project) {
             return $this->authorizationChecker->isGranted(
@@ -128,19 +128,19 @@ class CreateProposalFromBackofficeMutation extends CreateProposalMutation
         return false;
     }
 
-    protected function getProposalForm(array $values, ?ContributorInterface $userOrParticipant = null): ProposalForm
+    protected function getProposalForm(array $values, ?ContributorInterface $contributor = null): ProposalForm
     {
-        if ($userOrParticipant instanceof Participant) {
-            throw new UserError('Participants cannot create proposals from back office');
+        if ($contributor instanceof Participant) {
+            throw new UserError(message: 'Participants cannot create proposals from back office');
         }
 
         /** @var ProposalForm $proposalForm */
-        $proposalForm = $this->proposalFormRepository->find($values['proposalFormId']);
+        $proposalForm = $this->proposalFormRepository->find(id: $values['proposalFormId']);
         if (!$proposalForm) {
             $error = sprintf('Unknown proposalForm with id "%s"', $values['proposalFormId']);
-            $this->logger->error($error);
+            $this->logger->error(message: $error);
 
-            throw new UserError($error);
+            throw new UserError(message: $error);
         }
 
         return $proposalForm;

@@ -31,8 +31,8 @@ class CommentResolverSpec extends ObjectBehavior
     public function it_should_get_object_depending_on_type(EntityManager $em, Router $router, UrlResolver $urlResolver, EventRepository $eventRepo, Event $event)
     {
         $objectId = 1;
-        $eventRepo->find($objectId)->willReturn($event)->shouldBeCalled();
-        $em->getRepository('CapcoAppBundle:Event')->willReturn($eventRepo)->shouldBeCalled();
+        $eventRepo->find(id: $objectId)->willReturn($event)->shouldBeCalled();
+        $em->getRepository(entityName: 'CapcoAppBundle:Event')->willReturn($eventRepo)->shouldBeCalled();
         $this->beConstructedWith($em, $router, $urlResolver);
 
         $this->getObjectByTypeAndId('Event', $objectId)->shouldReturn($event);

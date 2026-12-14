@@ -18,7 +18,7 @@ final class Version20250305093403 extends AbstractMigration implements Container
 
     public function setContainer(?ContainerInterface $container = null): void
     {
-        $this->entityManager = $container->get('doctrine')->getManager();
+        $this->entityManager = $container->get(id: 'doctrine')->getManager();
         $this->uuidGenerator = new UuidGenerator();
     }
 
@@ -29,12 +29,12 @@ final class Version20250305093403 extends AbstractMigration implements Container
 
     public function up(Schema $schema): void
     {
-        $uuidSectionCarrouselHighlighted = $this->uuidGenerator->generate($this->entityManager, null);
-        $uuidSectionTranslationEn = $this->uuidGenerator->generate($this->entityManager, null);
-        $uuidSectionTranslationFr = $this->uuidGenerator->generate($this->entityManager, null);
+        $uuidSectionCarrouselHighlighted = $this->uuidGenerator->generate(em: $this->entityManager, entity: null);
+        $uuidSectionTranslationEn = $this->uuidGenerator->generate(em: $this->entityManager, entity: null);
+        $uuidSectionTranslationFr = $this->uuidGenerator->generate(em: $this->entityManager, entity: null);
 
         $this->addSql(
-            "INSERT INTO `section` (
+            sql: "INSERT INTO `section` (
             `id`, `type`, `position`, `nb_objects`, `enabled`, `created_at`, `updated_at`,
             `associated_features`, `step_id`, `metrics_to_display_basics`, `metrics_to_display_events`,
             `metrics_to_display_projects`, `display_mode`, `center_latitude`, `center_longitude`, `zoom_map`, `is_legend_enabled_on_image`
@@ -46,7 +46,7 @@ final class Version20250305093403 extends AbstractMigration implements Container
         );
 
         $this->addSql(
-            "INSERT INTO `section_translation` (`id`, `translatable_id`, `title`, `teaser`, `body`, `locale`)
+            sql: "INSERT INTO `section_translation` (`id`, `translatable_id`, `title`, `teaser`, `body`, `locale`)
         VALUES
             ('{$uuidSectionTranslationEn}', '{$uuidSectionCarrouselHighlighted}', '(New) Highlighted', NULL, NULL, 'en-GB'),
             ('{$uuidSectionTranslationFr}', '{$uuidSectionCarrouselHighlighted}', '(Nouveau) A la une', NULL, NULL, 'fr-FR')"

@@ -25,11 +25,11 @@ class DeleteOpinionAdminMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $id = (string) $input->offsetGet('id');
+        $id = (string) $input->offsetGet(offset: 'id');
         // Like the Sonata delete action, any administrator can delete any opinion (Opinion::canDisplay()).
-        $opinion = $this->opinionRepository->find(GlobalIdResolver::getDecodedId($id, true));
+        $opinion = $this->opinionRepository->find(id: GlobalIdResolver::getDecodedId(uuidOrGlobalId: $id, returnId: true));
         if (!$opinion instanceof Opinion) {
             return ['deletedOpinionId' => null, 'errorCode' => OpinionAdminErrorCode::NOT_FOUND];
         }

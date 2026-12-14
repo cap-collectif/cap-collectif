@@ -37,61 +37,69 @@ class InviteUsersMutation implements MutationInterface
 
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
         [$emails, $role, $maxResults, $groupIds, $message, $redirectionUrl] = [
-            array_filter($args->offsetGet('emails')),
-            $args->offsetGet('role'),
-            $args->offsetGet('maxResults'),
-            $args->offsetGet('groups'),
-            $args->offsetGet('message'),
-            $args->offsetGet('redirectionUrl'),
+            array_filter(array: $args->offsetGet(offset: 'emails')),
+            $args->offsetGet(offset: 'role'),
+            $args->offsetGet(offset: 'maxResults'),
+            $args->offsetGet(offset: 'groups'),
+            $args->offsetGet(offset: 'message'),
+            $args->offsetGet(offset: 'redirectionUrl'),
         ];
 
         $hostname = getenv('SYMFONY_ROUTER__REQUEST_CONTEXT__HOST');
-        if ($redirectionUrl && !preg_match('/' . $hostname . '/i', (string) $redirectionUrl)) {
-            throw new UserError('The hostname provided does not match a platform name from Cap Collectif');
+        if ($redirectionUrl && !preg_match(pattern: '/' . $hostname . '/i', subject: (string) $redirectionUrl)) {
+            throw new UserError(message: 'The hostname provided does not match a platform name from Cap Collectif');
         }
 
-        if (null !== $message && mb_strlen((string) $message) > 500) {
-            throw new UserError('The message length cannot exceed 500 characters.');
+        if (null !== $message && mb_strlen(string: (string) $message) > 500) {
+            throw new UserError(message: 'The message length cannot exceed 500 characters.');
         }
 
         $isAdmin = UserRole::ROLE_ADMIN === $role;
         $isProjectAdmin
-            = $this->manager->isActive(Manager::project_admin)
+            = $this->manager->isActive(name: Manager::project_admin)
             && UserRole::ROLE_PROJECT_ADMIN === $role;
 
         $existingInviteEmails = $this->userInviteRepository->findAllEmails();
-        $existingUserEmails = $this->userRepository->findByEmails($emails);
+        $existingUserEmails = $this->userRepository->findByEmails(emails: $emails);
 
-        $groupIds = array_map(static fn (string $groupId) => GlobalId::fromGlobalId($groupId)['id'], $groupIds);
-        $groupEntities = $this->groupRepository->findBy(['id' => $groupIds]);
+        $transform = static fn (string $groupId) => GlobalId::fromGlobalId(globalId: $groupId)['id'];
+
+        $mappedGroupIds = [];
+
+        foreach ($groupIds as $key => $groupId) {
+            $mappedGroupIds[$key] = $transform(groupId: $groupId);
+        }
+
+        $groupIds = $mappedGroupIds;
+        $groupEntities = $this->groupRepository->findBy(criteria: ['id' => $groupIds]);
         $toUpdateEmails = [];
         $newInvitations = [];
 
         $insertions = 0;
         foreach ($emails as $email) {
-            if (\in_array($email, $existingInviteEmails, true)) {
+            if (\in_array(needle: $email, haystack: $existingInviteEmails, strict: true)) {
                 $toUpdateEmails[] = $email;
 
                 continue;
             }
-            if (\in_array($email, $existingUserEmails, true)) {
+            if (\in_array(needle: $email, haystack: $existingUserEmails, strict: true)) {
                 continue;
             }
             $invitation = UserInvite::invite(
-                $email,
-                $isAdmin,
-                $isProjectAdmin,
-                $this->tokenGenerator->generateToken(),
-                $message,
-                $redirectionUrl
+                email: $email,
+                isAdmin: $isAdmin,
+                isProjectAdmin: $isProjectAdmin,
+                token: $this->tokenGenerator->generateToken(),
+                message: $message,
+                redirectionUrl: $redirectionUrl
             );
 
-            $invitation->addEmailMessage(new UserInviteEmailMessage($invitation));
+            $invitation->addEmailMessage(emailMessage: new UserInviteEmailMessage(invitation: $invitation));
 
             foreach ($groupEntities as $groupEntity) {
-                $invitation->addGroup($groupEntity);
+                $invitation->addGroup(group: $groupEntity);
             }
 
             $newInvitations[] = $invitation;
@@ -103,36 +111,37 @@ class InviteUsersMutation implements MutationInterface
             }
         }
 
-        if (\count($toUpdateEmails) > 0) {
-            $userInvites = $this->userInviteRepository->findBy(['email' => $toUpdateEmails]);
+        if (\count(value: $toUpdateEmails) > 0) {
+            $userInvites = $this->userInviteRepository->findBy(criteria: ['email' => $toUpdateEmails]);
             foreach ($userInvites as $userInvite) {
                 $userInvite
-                    ->setExpiresAt(new \DateTimeImmutable(Expirable::EXPIRES_AT_PERIOD))
-                    ->setIsAdmin($isAdmin)
-                    ->setIsProjectAdmin($isProjectAdmin)
-                    ->setGroups(new ArrayCollection($groupEntities))
-                    ->setMessage($message)
-                    ->setRedirectionUrl($redirectionUrl)
+                    ->setExpiresAt(expiresAt: new \DateTimeImmutable(datetime: Expirable::EXPIRES_AT_PERIOD))
+                    ->setIsAdmin(isAdmin: $isAdmin)
+                    ->setIsProjectAdmin(isProjectAdmin: $isProjectAdmin)
+                    ->setGroups(groups: new ArrayCollection(elements: $groupEntities))
+                    ->setMessage(message: $message)
+                    ->setRedirectionUrl(redirectionUrl: $redirectionUrl)
                 ;
-                $userInvite->addEmailMessage(new UserInviteEmailMessage($userInvite));
+                $userInvite->addEmailMessage(emailMessage: new UserInviteEmailMessage(invitation: $userInvite));
             }
         }
 
         $this->em->flush();
         $offset = 0;
-        $newInvitations = array_map(static function (UserInvite $invite) use (&$offset) {
-            return new Edge(ConnectionBuilder::offsetToCursor($offset++), $invite);
-        }, $newInvitations);
-        $newInvitations = \array_slice($newInvitations, 0, $maxResults);
+        $newInvitationEdges = [];
+        foreach ($newInvitations as $key => $newInvitation) {
+            $newInvitationEdges[$key] = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: $offset++), node: $newInvitation);
+        }
+        $newInvitations = \array_slice(array: $newInvitationEdges, offset: 0, length: $maxResults);
 
         $offset = 0;
-        $updatedInvitations
-            = 0 === \count($toUpdateEmails)
-                ? []
-                : array_map(static function (UserInvite $invite) use (&$offset) {
-                    return new Edge(ConnectionBuilder::offsetToCursor($offset++), $invite);
-                }, $this->userInviteRepository->findByEmails($toUpdateEmails));
-        $updatedInvitations = \array_slice($updatedInvitations, 0, $maxResults);
+        $updatedInvitations = [];
+        if ([] !== $toUpdateEmails) {
+            foreach ($this->userInviteRepository->findByEmails(emails: $toUpdateEmails) as $key => $updatedInvitation) {
+                $updatedInvitations[$key] = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: $offset++), node: $updatedInvitation);
+            }
+        }
+        $updatedInvitations = \array_slice(array: $updatedInvitations, offset: 0, length: $maxResults);
 
         return compact('newInvitations', 'updatedInvitations');
     }

@@ -45,7 +45,7 @@ trait QuestionPersisterTrait
 
         foreach ($arguments['questions'] as $key => &$dataQuestion) {
             // we create a unique identifier for the question because new questions didn't have id
-            $temporaryId = $dataQuestion['question']['temporaryId'] ?? uniqid('', false);
+            $temporaryId = $dataQuestion['question']['temporaryId'] ?? uniqid(prefix: '', more_entropy: false);
             $dataQuestion['question']['temporaryId'] = $temporaryId;
             $questionsOrderedById[] = $temporaryId;
 
@@ -53,12 +53,12 @@ trait QuestionPersisterTrait
             if (isset($dataQuestion['question']['id'])) {
                 // decode GraphQL id to id
                 $dataQuestion['question']['id'] = GlobalId::fromGlobalId(
-                    $dataQuestion['question']['id']
+                    globalId: $dataQuestion['question']['id']
                 )['id'];
                 $dataQuestionId = $dataQuestion['question']['id'];
                 $argumentsQuestionsId[] = $dataQuestionId;
 
-                $abstractQuestion = $this->abstractQuestionRepo->find($dataQuestionId);
+                $abstractQuestion = $this->abstractQuestionRepo->find(id: $dataQuestionId);
 
                 // If it's not a multiple choice question
                 if (!$abstractQuestion instanceof MultipleChoiceQuestion) {
@@ -70,22 +70,22 @@ trait QuestionPersisterTrait
                 foreach ($dataQuestion['question']['choices'] as $key => &$dataQuestionChoice) {
                     if (isset($dataQuestionChoice['id'])) {
                         $dataQuestionChoicesIds[] = GlobalId::fromGlobalId(
-                            $dataQuestionChoice['id']
+                            globalId: $dataQuestionChoice['id']
                         )['id'];
                     }
                 }
 
                 // Mark as deleted every removed choice
                 foreach ($abstractQuestion->getChoices() as $position => &$questionChoice) {
-                    if (!\in_array($questionChoice->getId(), $dataQuestionChoicesIds, false)) {
+                    if (!\in_array(needle: $questionChoice->getId(), haystack: $dataQuestionChoicesIds, strict: false)) {
                         $deletedChoice = [
                             'id' => GlobalId::toGlobalId(
-                                'QuestionChoice',
-                                $questionChoice->getId()
+                                type: 'QuestionChoice',
+                                id: $questionChoice->getId()
                             ),
                             'deleteMe' => true,
                         ];
-                        array_splice($dataQuestion['question']['choices'], $position, 0, [
+                        array_splice(array: $dataQuestion['question']['choices'], offset: $position, length: 0, replacement: [
                             $deletedChoice,
                         ]);
                     }
@@ -94,10 +94,10 @@ trait QuestionPersisterTrait
         }
 
         // we must reorder arguments datas to match database order (used in the symfony form)
-        usort($arguments['questions'], static function ($a, $b) use ($questionsOrderedByIdInDb) {
+        usort(array: $arguments['questions'], callback: static function ($a, $b) use ($questionsOrderedByIdInDb) {
             if (isset($a['question']['id'], $b['question']['id'])) {
-                return array_search($a['question']['id'], $questionsOrderedByIdInDb, false)
-                    <=> array_search($b['question']['id'], $questionsOrderedByIdInDb, false);
+                return array_search(needle: $a['question']['id'], haystack: $questionsOrderedByIdInDb, strict: false)
+                    <=> array_search(needle: $b['question']['id'], haystack: $questionsOrderedByIdInDb, strict: false);
             }
 
             // @todo respect the user order, for now we just put new items at the end
@@ -108,7 +108,7 @@ trait QuestionPersisterTrait
             // Handle questions deletions
             /** @var AbstractQuestion $realQuestion */
             $realQuestion = $questionnaireQuestion->getQuestion();
-            if (!\in_array($realQuestion->getId(), $argumentsQuestionsId, false)) {
+            if (!\in_array(needle: $realQuestion->getId(), haystack: $argumentsQuestionsId, strict: false)) {
                 // Put the title to null to be delete from delete_empty CollectionType field
                 $deletedQuestion = [
                     'question' => [
@@ -118,12 +118,16 @@ trait QuestionPersisterTrait
                     ],
                 ];
                 // Inject back the deleted question into the arguments question array
-                array_splice($arguments['questions'], $position, 0, [$deletedQuestion]);
+                array_splice(array: $arguments['questions'], offset: $position, length: 0, replacement: [$deletedQuestion]);
             }
 
-            $questions = array_map(static fn (array $question) => $question['question'], $arguments['questions']);
+            $questions = [];
 
-            $realArgumentQuestion = array_reduce($questions, static function (
+            foreach ($arguments['questions'] as $key2 => $question2) {
+                $questions[$key2] = $question2['question'];
+            }
+
+            $realArgumentQuestion = array_reduce(array: $questions, callback: static function (
                 ?array $acc,
                 array $question
             ) use ($realQuestion) {
@@ -136,11 +140,15 @@ trait QuestionPersisterTrait
 
             // Handle Question's logic jumps deletions
             if (isset($realArgumentQuestion['jumps'])) {
-                $argumentsJumpsIds = array_map(static fn (array $jump) => $jump['id'] ?? null, $realArgumentQuestion['jumps']);
+                $argumentsJumpsIds = [];
+
+                foreach ($realArgumentQuestion['jumps'] as $key2 => $jump2) {
+                    $argumentsJumpsIds[$key2] = $jump2['id'] ?? null;
+                }
                 foreach ($realQuestion->getJumps() as $jumpPosition => $jump) {
                     // Handle jump deletion when a user delete a logic jump, and the conditions are handled automatically by
                     // doctrine by using the cascade remove and orphanRemoval=true
-                    if (false === \in_array($jump->getId(), $argumentsJumpsIds, true)) {
+                    if (false === \in_array(needle: $jump->getId(), haystack: $argumentsJumpsIds, strict: true)) {
                         $deletedJump = [
                             'id' => $jump->getId(),
                             'origin' => null,
@@ -149,18 +157,22 @@ trait QuestionPersisterTrait
 
                         // Inject back the deleted question's logic jump into the arguments question jumps array
                         array_splice(
-                            $arguments['questions'][$position]['question']['jumps'],
-                            $jumpPosition,
-                            0,
-                            [$deletedJump]
+                            array: $arguments['questions'][$position]['question']['jumps'],
+                            offset: $jumpPosition,
+                            length: 0,
+                            replacement: [$deletedJump]
                         );
                     } elseif (isset($realArgumentQuestion['jumps'][$jumpPosition]['conditions'])) {
                         // Otherwise, we want to remove a condition in a logic jump
-                        $argumentsJumpConditionsIds = array_map(static fn (array $condition) => $condition['id'] ?? null, $realArgumentQuestion['jumps'][$jumpPosition]['conditions']);
+                        $argumentsJumpConditionsIds = [];
+
+                        foreach ($realArgumentQuestion['jumps'][$jumpPosition]['conditions'] as $key2 => $condition2) {
+                            $argumentsJumpConditionsIds[$key2] = $condition2['id'] ?? null;
+                        }
                         foreach ($jump->getConditions() as $conditionPosition => $condition) {
                             if (
                                 false
-                                === \in_array($condition->getId(), $argumentsJumpConditionsIds, true)
+                                === \in_array(needle: $condition->getId(), haystack: $argumentsJumpConditionsIds, strict: true)
                             ) {
                                 $deletedJumpCondition = [
                                     'id' => $condition->getId(),
@@ -168,57 +180,45 @@ trait QuestionPersisterTrait
                                 ];
                                 // Inject back the deleted question's logic jump into the arguments question jumps array
                                 array_splice(
-                                    $arguments['questions'][$position]['question']['jumps'][
+                                    array: $arguments['questions'][$position]['question']['jumps'][
                                         $jumpPosition
                                     ]['conditions'],
-                                    $conditionPosition,
-                                    0,
-                                    [$deletedJumpCondition]
+                                    offset: $conditionPosition,
+                                    length: 0,
+                                    replacement: [$deletedJumpCondition]
                                 );
                             }
                         }
                     }
                 }
                 // And we set manually question jumps position to keep the same order between the front-end and the back-end
-                $arguments['questions'][$position]['question']['jumps'] = array_map(
-                    static function (array $jump, $key) {
-                        $jump['position'] = $key + 1;
-
-                        return $jump;
-                    },
-                    $arguments['questions'][$position]['question']['jumps'],
-                    array_keys($arguments['questions'][$position]['question']['jumps'])
-                );
-
-                foreach ($arguments['questions'][$position]['question']['jumps'] as &$jump) {
+                $positionedJumps = [];
+                foreach ($arguments['questions'][$position]['question']['jumps'] as $jumpIndex => $positionedJump) {
+                    $positionedJump['position'] = $jumpIndex + 1;
                     // We do the same things for a jump conditions list
-                    if (isset($jump['conditions'])) {
-                        $jump['conditions'] = array_map(
-                            static function (array $condition, $key) {
-                                $condition['position'] = $key + 1;
-                                if (isset($condition['value'])) {
-                                    $condition['value'] = GlobalId::fromGlobalId(
-                                        $condition['value']
-                                    )['id'];
-                                }
-
-                                return $condition;
-                            },
-                            $jump['conditions'],
-                            array_keys($jump['conditions'])
-                        );
+                    if (isset($positionedJump['conditions'])) {
+                        $positionedConditions = [];
+                        foreach ($positionedJump['conditions'] as $conditionIndex => $positionedCondition) {
+                            $positionedCondition['position'] = $conditionIndex + 1;
+                            if (isset($positionedCondition['value'])) {
+                                $positionedCondition['value'] = GlobalId::fromGlobalId(globalId: $positionedCondition['value'])['id'];
+                            }
+                            $positionedConditions[] = $positionedCondition;
+                        }
+                        $positionedJump['conditions'] = $positionedConditions;
                     }
+                    $positionedJumps[] = $positionedJump;
                 }
-                unset($jump);
+                $arguments['questions'][$position]['question']['jumps'] = $positionedJumps;
             }
         }
 
         try {
-            $arguments['questions'] = array_map(static function (array $question) {
+            $transform = static function (array $question) {
                 if (isset($question['question']['choices'])) {
                     // delete duplicate choices
-                    $question['question']['choices'] = \is_array($question['question']['choices'])
-                        ? array_unique($question['question']['choices'], \SORT_REGULAR)
+                    $question['question']['choices'] = \is_array(value: $question['question']['choices'])
+                        ? array_unique(array: $question['question']['choices'], flags: \SORT_REGULAR)
                         : $question['question']['choices'];
                     foreach ($question['question']['choices'] as &$choice) {
                         // We need to check if the choice id is null in which case we cannot retrieve from a global Id
@@ -228,21 +228,29 @@ trait QuestionPersisterTrait
                             && '' !== $choice['id']
                             && (int) $question['question']['id'] !== $choice['id']
                         ) {
-                            $choice['id'] = GlobalId::fromGlobalId($choice['id'])['id'];
+                            $choice['id'] = GlobalId::fromGlobalId(globalId: $choice['id'])['id'];
                         }
                     }
                 }
 
                 return $question;
-            }, $arguments['questions']);
+            };
 
-            $form->submit($arguments, false);
+            $mappedValues = [];
+
+            foreach ($arguments['questions'] as $key2 => $question2) {
+                $mappedValues[$key2] = $transform(question: $question2);
+            }
+
+            $arguments['questions'] = $mappedValues;
+
+            $form->submit(submittedData: $arguments, clearMissing: false);
         } catch (\RuntimeException $exception) {
             $this->logger->error(
-                __METHOD__
+                message: __METHOD__
                     . ' : '
                     . $exception->getMessage()
-                    . var_export($form->getExtraData(), true)
+                    . var_export(value: $form->getExtraData(), return: true)
             );
         }
 
@@ -252,21 +260,21 @@ trait QuestionPersisterTrait
         // We make sure a question position by questionnaire is unique
         if ('questionnaire' === $type) {
             $delta
-                = $this->questionRepo->getCurrentMaxPositionForQuestionnaire($entity->getId()) + 1;
+                = $this->questionRepo->getCurrentMaxPositionForQuestionnaire(id: $entity->getId()) + 1;
         } elseif ('proposal' === $type) {
             $delta
-                = $this->questionRepo->getCurrentMaxPositionForProposalForm($entity->getId()) + 1;
+                = $this->questionRepo->getCurrentMaxPositionForProposalForm(id: $entity->getId()) + 1;
         } else {
             $delta
-                = $this->questionRepo->getCurrentMaxPositionForRegistrationForm($entity->getId()) + 1;
+                = $this->questionRepo->getCurrentMaxPositionForRegistrationForm(id: $entity->getId()) + 1;
         }
 
         $this->persistQuestions(
-            $qaq,
-            $this->em,
-            $delta,
-            $questionsOrderedById,
-            $arguments['questions']
+            questionnaireAbstractQuestions: $qaq,
+            em: $this->em,
+            delta: $delta,
+            questionsOrdered: $questionsOrderedById,
+            argumentsQuestions: $arguments['questions']
         );
     }
 
@@ -302,7 +310,7 @@ trait QuestionPersisterTrait
                 $em->persist($question);
             }
             if ($question instanceof MultipleChoiceQuestion) {
-                $this->persistQuestionMultiChoice($question, $em, $argumentsQuestions, $index);
+                $this->persistQuestionMultiChoice(question: $question, em: $em, argumentsQuestions: $argumentsQuestions, index: $index);
             }
 
             $em->persist($abstractQuestion);
@@ -318,10 +326,10 @@ trait QuestionPersisterTrait
         $choicesData = $argumentsQuestions[$index]['question']['choices'];
         $choices = $question->getChoices();
         if (!isset($argumentsQuestions[$index]['question']['validationRule'])) {
-            $question->setValidationRule(null);
+            $question->setValidationRule(validationRule: null);
         }
 
-        if (\is_array($choicesData)) {
+        if (\is_array(value: $choicesData)) {
             foreach ($choicesData as $choiceData) {
                 $choice = null;
                 if (isset($choiceData['id'])) {
@@ -335,17 +343,17 @@ trait QuestionPersisterTrait
                         }
                     }
                     if (!$choice) {
-                        throw new \RuntimeException('Choice not found, this should never happen.', 1);
+                        throw new \RuntimeException(message: 'Choice not found, this should never happen.', code: 1);
                     }
                     if (isset($choiceData['deleteMe'])) {
-                        $question->removeChoice($choice);
+                        $question->removeChoice(questionChoice: $choice);
 
                         continue;
                     }
                 } else {
                     $choice = new QuestionChoice();
-                    $choice->setTemporaryId($choiceData['temporaryId'] ?? null);
-                    $question->addChoice($choice);
+                    $choice->setTemporaryId(temporaryId: $choiceData['temporaryId'] ?? null);
+                    $question->addChoice(questionChoice: $choice);
                 }
                 $choice->setTitle($choiceData['title']);
                 $choice->setDescriptionUsingJoditWysiwyg($choiceData['descriptionUsingJoditWysiwyg'] ?? false);
@@ -355,18 +363,18 @@ trait QuestionPersisterTrait
 
                 if (isset($choiceData['color'])) {
                     $violations = $this->colorValidator->validate(
-                        $choiceData['color'],
-                        new CheckColor()
+                        value: $choiceData['color'],
+                        constraints: new CheckColor()
                     );
-                    if (0 !== \count($violations)) {
-                        throw GraphQLException::fromString($violations[0]->getMessage());
+                    if (0 !== \count(value: $violations)) {
+                        throw GraphQLException::fromString(message: $violations[0]->getMessage());
                     }
                     $choice->setColor($choiceData['color']);
                 }
                 if (isset($choiceData['image'])) {
                     $image = null;
                     if (null !== $choiceData['image']) {
-                        $image = $em->getRepository(Media::class)->find($choiceData['image']);
+                        $image = $em->getRepository(Media::class)->find(id: $choiceData['image']);
                     }
                     $choice->setImage($image);
                 }
@@ -384,7 +392,7 @@ trait QuestionPersisterTrait
         /** @var MultipleChoiceQuestionRepository $choiceRepo */
         $choiceRepo = $this->choiceQuestionRepository;
         $updatedMultipleChoiceQuestions = $choiceRepo->findMultipleChoiceQuestionsByQuestionable(
-            $questionnableId
+            questionnableId: $questionnableId
         );
         $choices = [];
 
@@ -401,7 +409,7 @@ trait QuestionPersisterTrait
     private function indexQuestionChoicesValues(array $questionChoices): void
     {
         foreach ($questionChoices as $choice) {
-            $this->indexer->index(QuestionChoice::class, $choice);
+            $this->indexer->index(entityFQN: QuestionChoice::class, identifier: $choice);
         }
 
         $this->indexer->finishBulk();

@@ -21,12 +21,12 @@ class AbstractDebateVoteTypeResolver implements QueryInterface
     public function __invoke($vote): Type
     {
         if ($vote instanceof DebateVote) {
-            return $this->typeResolver->resolve('InternalDebateVote');
+            return $this->typeResolver->resolve(alias: 'InternalDebateVote');
         }
         if ($vote instanceof DebateAnonymousVote) {
-            return $this->typeResolver->resolve('InternalDebateAnonymousVote');
+            return $this->typeResolver->resolve(alias: 'InternalDebateAnonymousVote');
         }
 
-        throw new UserError('Could not resolve type of AbstractDebateVote.');
+        throw new UserError(message: 'Could not resolve type of AbstractDebateVote.');
     }
 }

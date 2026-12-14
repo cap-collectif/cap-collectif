@@ -29,25 +29,25 @@ class RemoveCommentVoteMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $id = $input->offsetGet('commentId');
-        $comment = $this->commentRepo->find(GlobalId::fromGlobalId($id)['id']);
+        $this->formatInput(input: $input);
+        $id = $input->offsetGet(offset: 'commentId');
+        $comment = $this->commentRepo->find(id: GlobalId::fromGlobalId(globalId: $id)['id']);
 
-        $vote = $this->commentVoteRepo->findOneBy(['user' => $viewer, 'comment' => $comment]);
+        $vote = $this->commentVoteRepo->findOneBy(criteria: ['user' => $viewer, 'comment' => $comment]);
 
         if (!$vote) {
-            throw new UserError('You have not voted for this comment.');
+            throw new UserError(message: 'You have not voted for this comment.');
         }
 
         $typeName = 'CommentVote';
-        $deletedVoteId = GlobalId::toGlobalId($typeName, $vote->getId());
+        $deletedVoteId = GlobalId::toGlobalId(type: $typeName, id: $vote->getId());
 
-        $this->indexer->remove(ClassUtils::getClass($vote), $vote->getId());
+        $this->indexer->remove(entityFQN: ClassUtils::getClass(object: $vote), identifier: $vote->getId());
         $this->em->remove($vote);
         $this->em->flush();
         $this->indexer->finishBulk();
 
-        $this->redisStorageHelper->recomputeUserCounters($viewer);
+        $this->redisStorageHelper->recomputeUserCounters(user: $viewer);
 
         return [
             'deletedVoteId' => $deletedVoteId,

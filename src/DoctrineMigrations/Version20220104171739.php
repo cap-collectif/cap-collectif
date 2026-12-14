@@ -21,13 +21,13 @@ final class Version20220104171739 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE step ADD secret_ballot TINYINT(1) DEFAULT 0, ADD published_vote_date DATETIME DEFAULT NULL'
+            sql: 'ALTER TABLE step ADD secret_ballot TINYINT(1) DEFAULT 0, ADD published_vote_date DATETIME DEFAULT NULL'
         );
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE step DROP secret_ballot, DROP published_vote_date');
+        $this->addSql(sql: 'ALTER TABLE step DROP secret_ballot, DROP published_vote_date');
     }
 }

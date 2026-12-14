@@ -34,38 +34,38 @@ final class MagicLinkTest extends AccountWebTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => \OPENSSL_KEYTYPE_RSA]);
+        $key = openssl_pkey_new(options: ['private_key_bits' => 2048, 'private_key_type' => \OPENSSL_KEYTYPE_RSA]);
         self::assertNotFalse($key);
-        self::assertTrue(openssl_pkey_export($key, $privateKey));
+        self::assertTrue(openssl_pkey_export(key: $key, output: $privateKey));
         $this->privateKey = $privateKey;
-        $details = openssl_pkey_get_details($key);
+        $details = openssl_pkey_get_details(key: $key);
         self::assertNotFalse($details);
         $filesystem = $this->createStub(ConfigFileSystem::class);
         $filesystem->method('get')->willReturnCallback(function (string $path) use ($details): File {
             $file = $this->createStub(File::class);
-            $file->method('getContent')->willReturn(str_ends_with($path, 'private.pem') ? $this->privateKey : $details['key']);
+            $file->method('getContent')->willReturn(str_ends_with(haystack: $path, needle: 'private.pem') ? $this->privateKey : $details['key']);
 
             return $file;
         });
-        self::getContainer()->set(ConfigFileSystem::class, $filesystem);
+        self::getContainer()->set(id: ConfigFileSystem::class, service: $filesystem);
     }
 
     public function testCharacterizationGapRequestedMagicLinkAuthenticatesAndRemainsReplayable(): void
     {
         $user = $this->account();
         $id = $user->getId();
-        $result = $this->send($user->getEmail());
+        $result = $this->send(email: $user->getEmail());
         self::assertNull($result['errorCode']);
         self::assertCount(1, $this->messages);
         $url = $this->messages[0]['body']['magicLinkUrl'];
-        self::assertNotNull($this->reload($id)->getMagicLinkSentAt());
-        $this->request('GET', $url);
+        self::assertNotNull($this->reload(id: $id)->getMagicLinkSentAt());
+        $this->request(method: 'GET', uri: $url);
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        self::assertSame('https://capco.test/themes', $this->browser->getResponse()->headers->get('Location'));
-        $this->assertViewer(true, $id);
+        self::assertSame('https://capco.test/themes', $this->browser->getResponse()->headers->get(key: 'Location'));
+        $this->assertViewer(authenticated: true, accountId: $id);
         $this->logout();
-        $this->request('GET', $url);
-        $this->assertViewer(true, $id);
+        $this->request(method: 'GET', uri: $url);
+        $this->assertViewer(authenticated: true, accountId: $id);
     }
 
     public function testRepeatedMagicLinkRequestReturnsRateLimitErrorWithoutOutboundEffects(): void
@@ -77,37 +77,37 @@ final class MagicLinkTest extends AccountWebTestCase
         $cache->method('save')->willReturnCallback($pool->save(...));
         $kernel = $this->createStub(KernelInterface::class);
         $kernel->method('getEnvironment')->willReturn('prod');
-        self::getContainer()->set(EmailRateLimiter::class, new EmailRateLimiter($cache, new NullLogger(), $kernel));
+        self::getContainer()->set(id: EmailRateLimiter::class, service: new EmailRateLimiter(redis: $cache, logger: new NullLogger(), kernel: $kernel));
         $user = $this->account();
         $id = $user->getId();
         $email = $user->getEmail();
-        self::assertNull($this->send($email)['errorCode']);
+        self::assertNull($this->send(email: $email)['errorCode']);
         self::assertCount(1, $this->messages);
-        $sentAt = $this->reload($id)->getMagicLinkSentAt();
+        $sentAt = $this->reload(id: $id)->getMagicLinkSentAt();
         self::assertNotNull($sentAt);
-        self::assertSame('EMAIL_RECENTLY_SENT', $this->send($email)['errorCode']);
+        self::assertSame('EMAIL_RECENTLY_SENT', $this->send(email: $email)['errorCode']);
         self::assertCount(1, $this->messages);
-        self::assertEquals($sentAt, $this->reload($id)->getMagicLinkSentAt());
-        $this->assertViewer(false);
+        self::assertEquals($sentAt, $this->reload(id: $id)->getMagicLinkSentAt());
+        $this->assertViewer(authenticated: false);
     }
 
     public function testUnknownEmailReturnsSuccessWithoutPublishingOrCreatingAnAccount(): void
     {
         $email = $this->uniqueEmail();
-        self::assertNull($this->send($email)['errorCode']);
+        self::assertNull($this->send(email: $email)['errorCode']);
         self::assertSame([], $this->messages);
         $this->em->clear();
-        self::assertNull($this->em->getRepository(User::class)->findOneBy(['email' => $email]));
+        self::assertNull($this->em->getRepository(User::class)->findOneBy(criteria: ['email' => $email]));
     }
 
     public function testAnonymizedAccountCannotUseAnExistingMagicLink(): void
     {
         $user = $this->account();
-        $token = $this->token($user->getEmail());
-        self::getContainer()->get(UserAnonymizer::class)->anonymize($user);
-        $this->request('GET', '/magic-link/' . $token);
+        $token = $this->token(email: $user->getEmail());
+        self::getContainer()->get(id: UserAnonymizer::class)->anonymize($user);
+        $this->request(method: 'GET', uri: '/magic-link/' . $token);
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        $this->assertViewer(false);
+        $this->assertViewer(authenticated: false);
     }
 
     /** @dataProvider invalidTokens */
@@ -117,16 +117,16 @@ final class MagicLinkTest extends AccountWebTestCase
         $id = $user->getId();
         $hash = $user->getPassword();
         $email = 'unknown' === $kind ? $this->uniqueEmail() : $user->getEmail();
-        $token = $this->token($email, 'expired' === $kind ? '2000-01-01 00:00:00' : 'now');
+        $token = $this->token(email: $email, date: 'expired' === $kind ? '2000-01-01 00:00:00' : 'now');
         if ('signature' === $kind) {
-            $parts = explode('.', $token);
-            $parts[2] = str_repeat('a', \strlen($parts[2]));
-            $token = implode('.', $parts);
+            $parts = explode(separator: '.', string: $token);
+            $parts[2] = str_repeat(string: 'a', times: \strlen(string: $parts[2]));
+            $token = implode(separator: '.', array: $parts);
         }
-        $this->request('GET', '/magic-link/' . $token);
+        $this->request(method: 'GET', uri: '/magic-link/' . $token);
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        $this->assertViewer(false);
-        $user = $this->reload($id);
+        $this->assertViewer(authenticated: false);
+        $user = $this->reload(id: $id);
         self::assertSame($hash, $user->getPassword());
         self::assertNull($user->getMagicLinkSentAt());
         self::assertSame([], $this->messages);
@@ -148,19 +148,19 @@ final class MagicLinkTest extends AccountWebTestCase
         $user = $this->account();
         $id = $user->getId();
         if ('disabled' === $state) {
-            $user->setEnabled(false);
+            $user->setEnabled(enabled: false);
         } elseif ('locked' === $state) {
-            $user->setLocked(true);
+            $user->setLocked(value: true);
         } elseif ('unconfirmed' === $state) {
-            $user->setConfirmationToken(str_repeat('a', 43));
+            $user->setConfirmationToken(confirmationToken: str_repeat(string: 'a', times: 43));
         } elseif ('deleted' === $state) {
-            $user->setDeletedAccountAt(new \DateTime());
+            $user->setDeletedAccountAt(date: new \DateTime());
         }
         $this->em->flush();
-        $this->request('GET', '/magic-link/' . $this->token($user->getEmail()));
-        self::assertSame('https://capco.test/themes', $this->browser->getResponse()->headers->get('Location'));
+        $this->request(method: 'GET', uri: '/magic-link/' . $this->token(email: $user->getEmail()));
+        self::assertSame('https://capco.test/themes', $this->browser->getResponse()->headers->get(key: 'Location'));
         // Session refresh rejects deleted identities on the next request.
-        $this->assertViewer('deleted' !== $state, $id);
+        $this->assertViewer(authenticated: 'deleted' !== $state, accountId: $id);
     }
 
     /** @return iterable<string, array{string}> */
@@ -178,15 +178,15 @@ final class MagicLinkTest extends AccountWebTestCase
     /** @return array<string, mixed> */
     private function send(string $email): array
     {
-        return $this->graphql(self::SEND, ['input' => ['email' => $email, 'redirectUrl' => 'https://capco.test/themes']])['sendMagicLinkEmail'];
+        return $this->graphql(query: self::SEND, variables: ['input' => ['email' => $email, 'redirectUrl' => 'https://capco.test/themes']])['sendMagicLinkEmail'];
     }
 
     private function token(string $email, string $date = 'now'): string
     {
-        return JWT::encode([
+        return JWT::encode(payload: [
             'email' => $email, 'username' => 'Account',
-            'createdAt' => (new \DateTimeImmutable($date))->format('Y-m-d H:i:s'),
+            'createdAt' => (new \DateTimeImmutable(datetime: $date))->format(format: 'Y-m-d H:i:s'),
             'redirect' => 'https://capco.test/themes',
-        ], $this->privateKey, 'RS256');
+        ], key: $this->privateKey, alg: 'RS256');
     }
 }

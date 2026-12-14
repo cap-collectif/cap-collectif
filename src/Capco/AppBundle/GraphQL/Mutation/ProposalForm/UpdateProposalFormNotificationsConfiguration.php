@@ -24,32 +24,32 @@ class UpdateProposalFormNotificationsConfiguration extends AbstractProposalFormM
         private readonly FormFactoryInterface $formFactory,
         private readonly LoggerInterface $logger
     ) {
-        parent::__construct($entityManager, $globalIdResolver, $authorizationChecker);
+        parent::__construct(em: $entityManager, globalIdResolver: $globalIdResolver, authorizationChecker: $authorizationChecker);
     }
 
     public function __invoke(Argument $input, User $viewer)
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
-        $proposalForm = $this->getProposalForm($arguments['proposalFormId'], $viewer);
+        $proposalForm = $this->getProposalForm(id: $arguments['proposalFormId'], viewer: $viewer);
 
         unset($arguments['proposalFormId']);
 
         $form = $this->formFactory->create(
-            ProposalFormNotificationsConfigurationType::class,
-            $proposalForm->getNotificationsConfiguration()
+            type: ProposalFormNotificationsConfigurationType::class,
+            data: $proposalForm->getNotificationsConfiguration()
         );
 
-        $form->submit($arguments, false);
+        $form->submit(submittedData: $arguments, clearMissing: false);
 
         if (!$form->isValid()) {
             $this->logger->error(
-                static::class
+                message: static::class
                     . ' updateNotificationsConfiguration: '
-                    . (string) $form->getErrors(true, false)
+                    . (string) $form->getErrors(deep: true, flatten: false)
             );
 
-            throw new UserError('Can\'t change the notification config!');
+            throw new UserError(message: 'Can\'t change the notification config!');
         }
 
         $this->em->flush();

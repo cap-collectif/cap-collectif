@@ -22,8 +22,8 @@ class QuestionChoicesResolver implements QueryInterface
         $viewer,
         RequestStack $request
     ): Promise {
-        $seed = Search::generateSeed($request, $viewer);
+        $seed = Search::generateSeed(requestStack: $request, viewer: $viewer);
 
-        return $this->dataLoader->load(compact('question', 'args', 'seed'));
+        return $this->dataLoader->load(key: compact('question', 'args', 'seed'));
     }
 }

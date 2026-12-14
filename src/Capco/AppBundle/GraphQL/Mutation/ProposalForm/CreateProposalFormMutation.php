@@ -31,25 +31,25 @@ class CreateProposalFormMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer, bool $toLogUserAction = true): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $proposalForm = new ProposalForm();
-        $proposalForm->setDescriptionUsingJoditWysiwyg(true);
+        $proposalForm->setDescriptionUsingJoditWysiwyg(descriptionUsingJoditWysiwyg: true);
 
-        $form = $this->formFactory->create(ProposalFormCreateType::class, $proposalForm);
+        $form = $this->formFactory->create(type: ProposalFormCreateType::class, data: $proposalForm);
 
         $data = $input->getArrayCopy();
         unset($data['owner']);
-        $form->submit($data, false);
+        $form->submit(submittedData: $data, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw new UserError('Input not valid : ' . $form->getErrors(true, false));
+            throw new UserError(message: 'Input not valid : ' . $form->getErrors(deep: true, flatten: false));
         }
 
         $proposalForm->setOwner(
-            $this->settableOwnerResolver->__invoke($input->offsetGet('owner'), $viewer)
+            owner: $this->settableOwnerResolver->__invoke(ownerId: $input->offsetGet(offset: 'owner'), viewer: $viewer)
         );
-        $proposalForm->setCreator($viewer);
-        $proposalForm->setAllowAknowledge(true);
+        $proposalForm->setCreator(creator: $viewer);
+        $proposalForm->setAllowAknowledge(allowAknowledge: true);
 
         $this->em->persist($proposalForm);
         $this->em->flush();
@@ -58,11 +58,11 @@ class CreateProposalFormMutation implements MutationInterface
             $projetTitle = $proposalForm->getProject()?->getTitle();
 
             $this->actionLogger->logGraphQLMutation(
-                $viewer,
-                LogActionType::CREATE,
-                sprintf('le formulaire de dépôt %s%s', $proposalForm->getTitle(), null === $projetTitle ? '' : sprintf(' du projet %s', $projetTitle)),
-                ProposalForm::class,
-                $proposalForm->getId()
+                user: $viewer,
+                actionType: LogActionType::CREATE,
+                description: sprintf('le formulaire de dépôt %s%s', $proposalForm->getTitle(), null === $projetTitle ? '' : sprintf(' du projet %s', $projetTitle)),
+                entityType: ProposalForm::class,
+                entityId: $proposalForm->getId()
             );
         }
 

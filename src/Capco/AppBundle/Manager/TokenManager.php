@@ -23,10 +23,10 @@ class TokenManager
 
     public function consumeVoteToken(DebateVoteToken $voteToken, string $value): DebateVote
     {
-        $this->checkValue($value);
-        $this->checkUserHasNotVoted($voteToken);
-        $debateVote = $this->createDebateVote($voteToken, $value);
-        $voteToken->setConsumptionDate(new \DateTime());
+        $this->checkValue(value: $value);
+        $this->checkUserHasNotVoted(voteToken: $voteToken);
+        $debateVote = $this->createDebateVote(voteToken: $voteToken, value: $value);
+        $voteToken->setConsumptionDate(consumptionDate: new \DateTime());
         $this->em->flush();
 
         return $debateVote;
@@ -34,35 +34,35 @@ class TokenManager
 
     public function getOrCreateActionToken(User $user, string $action): ActionToken
     {
-        $token = $this->repository->getUserActionToken($user, $action);
+        $token = $this->repository->getUserActionToken(user: $user, action: $action);
         if ($token) {
             if ($token->getConsumptionDate()) {
-                $token->setConsumptionDate(null);
+                $token->setConsumptionDate(consumptionDate: null);
                 $this->em->flush();
             }
 
             return $token;
         }
 
-        return $this->createActionToken($user, $action);
+        return $this->createActionToken(user: $user, action: $action);
     }
 
     public function consumeActionToken(ActionToken $actionToken): string
     {
         if (ActionToken::UNSUBSCRIBE === $actionToken->getAction()) {
-            $this->consumeUnsubscribeToken($actionToken);
+            $this->consumeUnsubscribeToken(actionToken: $actionToken);
 
             return 'unsubscribe.success';
         }
 
-        throw new \RuntimeException('invalid action ' . $actionToken->getAction());
+        throw new \RuntimeException(message: 'invalid action ' . $actionToken->getAction());
     }
 
     private function consumeUnsubscribeToken(ActionToken $actionToken): void
     {
         if ($actionToken->getUser()->isConsentInternalCommunication()) {
-            $actionToken->getUser()->setConsentInternalCommunication(false);
-            $actionToken->setConsumptionDate(new \DateTime());
+            $actionToken->getUser()->setConsentInternalCommunication(consentInternalCommunication: false);
+            $actionToken->setConsumptionDate(consumptionDate: new \DateTime());
             $this->em->flush();
         }
     }
@@ -70,10 +70,10 @@ class TokenManager
     private function createDebateVote(DebateVoteToken $voteToken, string $value): DebateVote
     {
         $vote = (new DebateVote())
-            ->setType($value)
-            ->setPublishedAt(new \DateTime())
-            ->setUser($voteToken->getUser())
-            ->setCreatedAt(new \DateTime())
+            ->setType(type: $value)
+            ->setPublishedAt(publishedAt: new \DateTime())
+            ->setUser(author: $voteToken->getUser())
+            ->setCreatedAt(createdAt: new \DateTime())
             ->setDebate($voteToken->getDebate())
             ->setNavigator($this->requestGuesser->getUserAgent())
             ->setIpAddress($this->requestGuesser->getClientIp())
@@ -86,10 +86,10 @@ class TokenManager
 
     private function checkValue(string $value): void
     {
-        if (!ForOrAgainstType::isValid($value)) {
-            $this->logger->info("invalid value {$value} used to vote on debate");
+        if (!ForOrAgainstType::isValid(value: $value)) {
+            $this->logger->info(message: "invalid value {$value} used to vote on debate");
 
-            throw new \RuntimeException("invalid value {$value}");
+            throw new \RuntimeException(message: "invalid value {$value}");
         }
     }
 
@@ -98,7 +98,7 @@ class TokenManager
         foreach ($voteToken->getUser()->getVotes() as $vote) {
             if ($vote instanceof DebateVote && $vote->getDebate() === $voteToken->getDebate()) {
                 $this->logger->info(
-                    $voteToken->getUser()->getUsername()
+                    message: $voteToken->getUser()->getUsername()
                         . ' has already voted on debate '
                         . $voteToken
                             ->getDebate()
@@ -106,14 +106,14 @@ class TokenManager
                             ->getTitle()
                 );
 
-                throw new \RuntimeException('global.already_voted');
+                throw new \RuntimeException(message: 'global.already_voted');
             }
         }
     }
 
     private function createActionToken(User $user, string $action): ActionToken
     {
-        $token = new ActionToken($user, $action);
+        $token = new ActionToken(user: $user, action: $action);
         $this->em->persist($token);
         $this->em->flush();
 

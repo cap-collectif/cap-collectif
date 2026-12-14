@@ -11,18 +11,18 @@ class ProjectTabRepository extends EntityRepository
 {
     public function isSlugUsedInProject(Project $project, string $slug, ?ProjectTab $excludedTab = null): bool
     {
-        $qb = $this->createQueryBuilder('projectTab')
-            ->select('COUNT(projectTab.id)')
+        $qb = $this->createQueryBuilder(alias: 'projectTab')
+            ->select(select: 'COUNT(projectTab.id)')
             ->andWhere('projectTab.project = :project')
             ->andWhere('projectTab.slug = :slug')
-            ->setParameter('project', $project)
-            ->setParameter('slug', $slug)
+            ->setParameter(key: 'project', value: $project)
+            ->setParameter(key: 'slug', value: $slug)
         ;
 
         if (null !== $excludedTab) {
             $qb
                 ->andWhere('projectTab.id != :excludedTabId')
-                ->setParameter('excludedTabId', $excludedTab->getId())
+                ->setParameter(key: 'excludedTabId', value: $excludedTab->getId())
             ;
         }
 
@@ -31,19 +31,19 @@ class ProjectTabRepository extends EntityRepository
 
     public function hasPresentationTab(Project $project, ?ProjectTab $excludedTab = null): bool
     {
-        $qb = $this->createQueryBuilder('projectTab');
+        $qb = $this->createQueryBuilder(alias: 'projectTab');
         $qb
-            ->select('COUNT(projectTab.id)')
+            ->select(select: 'COUNT(projectTab.id)')
             ->andWhere('projectTab.project = :project')
             ->andWhere('projectTab INSTANCE OF :type')
-            ->setParameter('project', $project)
-            ->setParameter('type', $this->_em->getClassMetadata(ProjectTabPresentation::class))
+            ->setParameter(key: 'project', value: $project)
+            ->setParameter(key: 'type', value: $this->_em->getClassMetadata(className: ProjectTabPresentation::class))
         ;
 
         if (null !== $excludedTab) {
             $qb
                 ->andWhere('projectTab.id != :excludedTabId')
-                ->setParameter('excludedTabId', $excludedTab->getId())
+                ->setParameter(key: 'excludedTabId', value: $excludedTab->getId())
             ;
         }
 

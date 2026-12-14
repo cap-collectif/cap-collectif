@@ -39,83 +39,83 @@ class DebateInvitationCommand extends Command
         private readonly DebateVoteTokenRepository $voteTokenRepository,
         private readonly DebateNotifier $debateNotifier
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function configure()
     {
-        $this->setName(self::NAME)
-            ->setDescription('Send an email to all confirmed users who has not voted in debate')
-            ->addArgument(self::ARG_DEBATE, InputArgument::REQUIRED, 'the id of the debate')
+        $this->setName(name: self::NAME)
+            ->setDescription(description: 'Send an email to all confirmed users who has not voted in debate')
+            ->addArgument(name: self::ARG_DEBATE, mode: InputArgument::REQUIRED, description: 'the id of the debate')
             ->addOption(
-                self::OPT_REMINDER,
-                'r',
-                InputOption::VALUE_NONE,
-                'the email shall be sent as a reminder'
+                name: self::OPT_REMINDER,
+                shortcut: 'r',
+                mode: InputOption::VALUE_NONE,
+                description: 'the email shall be sent as a reminder'
             )
             ->addOption(
-                self::OPT_BATCH,
-                'b',
-                InputOption::VALUE_OPTIONAL,
-                'the amount of email to launch between each save',
-                self::OPT_BATCH_DEFAULT
+                name: self::OPT_BATCH,
+                shortcut: 'b',
+                mode: InputOption::VALUE_OPTIONAL,
+                description: 'the amount of email to launch between each save',
+                default: self::OPT_BATCH_DEFAULT
             )
             ->addOption(
-                self::OPT_LIMIT,
-                'l',
-                InputOption::VALUE_OPTIONAL,
-                'the limit of emails to be sent',
-                null
+                name: self::OPT_LIMIT,
+                shortcut: 'l',
+                mode: InputOption::VALUE_OPTIONAL,
+                description: 'the limit of emails to be sent',
+                default: null
             )
             ->addOption(
-                self::OPT_TEST_TOKEN,
-                null,
-                InputOption::VALUE_NONE,
-                '/!\ Should be used for CI only /!\ .To generate non-randomized tokens.'
+                name: self::OPT_TEST_TOKEN,
+                shortcut: null,
+                mode: InputOption::VALUE_NONE,
+                description: '/!\ Should be used for CI only /!\ .To generate non-randomized tokens.'
             )
             ->addOption(
-                self::OPT_TEST_EMAIL,
-                null,
-                InputOption::VALUE_OPTIONAL,
-                'To send the email to a tester.'
+                name: self::OPT_TEST_EMAIL,
+                shortcut: null,
+                mode: InputOption::VALUE_OPTIONAL,
+                description: 'To send the email to a tester.'
             )
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        $debate = $this->getDebate($input);
-        $isReminder = $input->getOption(self::OPT_REMINDER);
-        $limit = $input->getOption(self::OPT_LIMIT);
-        $batch = $input->getOption(self::OPT_BATCH);
-        $testEmail = $input->getOption(self::OPT_TEST_EMAIL);
+        $debate = $this->getDebate(input: $input);
+        $isReminder = $input->getOption(name: self::OPT_REMINDER);
+        $limit = $input->getOption(name: self::OPT_LIMIT);
+        $batch = $input->getOption(name: self::OPT_BATCH);
+        $testEmail = $input->getOption(name: self::OPT_TEST_EMAIL);
         if ($batch < 1) {
             $batch = self::OPT_BATCH_DEFAULT;
         }
         $total = $testEmail
             ? 1
-            : $this->userRepository->countConfirmedUsersWithoutVoteInDebate($debate);
+            : $this->userRepository->countConfirmedUsersWithoutVoteInDebate(debate: $debate);
         $usersLoaded = 0;
         $mailSent = 0;
-        $progressBar = new ProgressBar($output, $limit ?? $total);
+        $progressBar = new ProgressBar(output: $output, max: $limit ?? $total);
         do {
-            $users = $this->getUsers($debate, $usersLoaded, $testEmail);
-            $usersLoaded += \count($users);
+            $users = $this->getUsers(debate: $debate, usersLoaded: $usersLoaded, testEmail: $testEmail);
+            $usersLoaded += \count(value: $users);
 
             foreach ($users as $user) {
                 try {
-                    $voteToken = $this->getVoteToken($user, $debate);
+                    $voteToken = $this->getVoteToken(user: $user, debate: $debate);
                     if (
                         null === $voteToken
                         || ($isReminder && $voteToken->isValid())
                         || $testEmail
                     ) {
                         $this->sendInvitation(
-                            $user,
-                            $debate,
-                            $voteToken,
-                            $isReminder,
-                            $input->getOption(self::OPT_TEST_TOKEN)
+                            user: $user,
+                            debate: $debate,
+                            token: $voteToken,
+                            isReminder: $isReminder,
+                            fixedToken: $input->getOption(name: self::OPT_TEST_TOKEN)
                         );
                         ++$mailSent;
                         if (0 === $mailSent % $batch) {
@@ -130,7 +130,7 @@ class DebateInvitationCommand extends Command
                     }
                 } catch (\Exception $exception) {
                     $output->writeln(
-                        '<error>DebateInvitationCommand error : '
+                        messages: '<error>DebateInvitationCommand error : '
                             . $user->getEmail()
                             . ' => '
                             . $exception->getMessage()
@@ -145,7 +145,7 @@ class DebateInvitationCommand extends Command
         $this->em->flush();
         $progressBar->finish();
 
-        $output->writeln("\n{$mailSent} email(s) sent to invite to debate " . $debate->getId());
+        $output->writeln(messages: "\n{$mailSent} email(s) sent to invite to debate " . $debate->getId());
 
         return 0;
     }
@@ -153,15 +153,15 @@ class DebateInvitationCommand extends Command
     private function getUsers(Debate $debate, int $usersLoaded, ?string $testEmail): array
     {
         if ($testEmail) {
-            $testUser = $this->userRepository->findOneByEmail($testEmail);
+            $testUser = $this->userRepository->findOneByEmail(email: $testEmail);
             if ($testUser) {
                 return [$testUser];
             }
 
-            throw new \RuntimeException($testEmail . ' not found');
+            throw new \RuntimeException(message: $testEmail . ' not found');
         }
 
-        return $this->userRepository->getConfirmedUsersWithoutVoteInDebate($debate, $usersLoaded);
+        return $this->userRepository->getConfirmedUsersWithoutVoteInDebate(debate: $debate, firstResult: $usersLoaded);
     }
 
     private function sendInvitation(
@@ -172,10 +172,10 @@ class DebateInvitationCommand extends Command
         bool $fixedToken = false
     ): void {
         if (null === $token) {
-            $token = $this->createVoteToken($user, $debate, $fixedToken);
+            $token = $this->createVoteToken(user: $user, debate: $debate, fixedToken: $fixedToken);
         }
 
-        $this->debateNotifier->sendDebateInvitation($token, $isReminder);
+        $this->debateNotifier->sendDebateInvitation(voteToken: $token, isReminder: $isReminder);
     }
 
     private function createVoteToken(
@@ -185,7 +185,7 @@ class DebateInvitationCommand extends Command
     ): DebateVoteToken {
         $testToken = $fixedToken ? $debate->getId() . '-' . $user->getId() : null;
 
-        $token = new DebateVoteToken($user, $debate, $testToken);
+        $token = new DebateVoteToken(user: $user, debate: $debate, token: $testToken);
         $this->em->persist($token);
 
         return $token;
@@ -193,15 +193,15 @@ class DebateInvitationCommand extends Command
 
     private function getVoteToken(User $user, Debate $debate): ?DebateVoteToken
     {
-        return $this->voteTokenRepository->getUserDebateToken($user, $debate);
+        return $this->voteTokenRepository->getUserDebateToken(user: $user, debate: $debate);
     }
 
     private function getDebate(InputInterface $input): Debate
     {
-        $debateId = $input->getArgument(self::ARG_DEBATE);
-        $debate = $this->debateRepository->find($debateId);
+        $debateId = $input->getArgument(name: self::ARG_DEBATE);
+        $debate = $this->debateRepository->find(id: $debateId);
         if (null === $debate) {
-            throw new \RuntimeException("debate {$debateId} not found");
+            throw new \RuntimeException(message: "debate {$debateId} not found");
         }
 
         return $debate;

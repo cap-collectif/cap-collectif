@@ -25,38 +25,38 @@ class DebateVotesResolver implements QueryInterface
         Argument $args,
         ?User $viewer = null
     ): ConnectionInterface {
-        $filters = $this->getFilters($args, $viewer);
-        $orderBy = $args->offsetGet('orderBy');
+        $filters = $this->getFilters(args: $args, viewer: $viewer);
+        $orderBy = $args->offsetGet(offset: 'orderBy');
         $paginator = new ElasticsearchPaginator(
-            fn (?string $cursor, int $limit) => $this->voteSearch->searchDebateVote(
-                $debate,
-                $filters,
-                $limit,
-                $orderBy,
-                $cursor
+            fetcher: fn (?string $cursor, int $limit) => $this->voteSearch->searchDebateVote(
+                debate: $debate,
+                filters: $filters,
+                limit: $limit,
+                orderBy: $orderBy,
+                cursor: $cursor
             )
         );
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 
     private function getFilters(Argument $args, ?User $viewer = null): array
     {
         $filters = [];
-        if (null !== $args->offsetGet('type')) {
+        if (null !== $args->offsetGet(offset: 'type')) {
             try {
-                $type = $args->offsetGet('type');
-                ForOrAgainstType::checkIsValid($type);
+                $type = $args->offsetGet(offset: 'type');
+                ForOrAgainstType::checkIsValid(value: $type);
                 $filters['voteType'] = $type;
             } catch (UserError $exception) {
-                $this->logger->error(__METHOD__ . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . $exception->getMessage());
 
                 throw $exception;
             }
         }
 
-        if ($args->offsetExists('isPublished')) {
-            $filters['published'] = $args->offsetGet('isPublished');
+        if ($args->offsetExists(offset: 'isPublished')) {
+            $filters['published'] = $args->offsetGet(offset: 'isPublished');
         }
 
         // An anonymous user or non-admin can only access published data.

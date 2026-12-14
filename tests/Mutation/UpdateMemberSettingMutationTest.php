@@ -54,8 +54,8 @@ class UpdateMemberSettingMutationTest extends TestCase
 
     public function testSavesEveryReceivedLocaleAtOnceWhenMultilangueIsActive(): void
     {
-        $siteParameter = $this->createSiteParameter('members.jumbotron.title');
-        $frenchTranslation = $this->createTranslation($siteParameter, 'fr-FR', 'Ancien titre');
+        $siteParameter = $this->createSiteParameter(keyname: 'members.jumbotron.title');
+        $frenchTranslation = $this->createTranslation(siteParameter: $siteParameter, locale: 'fr-FR', value: 'Ancien titre');
         $this->repository->method('find')->with('member-title')->willReturn($siteParameter);
         $this->toggleManager->method('isActive')->with(Manager::multilangue)->willReturn(true);
         $this->translationRepository
@@ -81,7 +81,7 @@ class UpdateMemberSettingMutationTest extends TestCase
             ->withConsecutive([$siteParameter, 'fr-FR'], [$siteParameter, 'en-GB'])
         ;
 
-        $payload = $this->invoke([
+        $payload = $this->invoke(input: [
             'id' => 'member-title',
             'translations' => [
                 ['locale' => 'fr-FR', 'value' => 'Nouveau titre'],
@@ -97,8 +97,8 @@ class UpdateMemberSettingMutationTest extends TestCase
 
     public function testStoresTheValueUnderTheDefaultLocaleWhenMultilangueIsInactive(): void
     {
-        $siteParameter = $this->createSiteParameter('members.jumbotron.title');
-        $frenchTranslation = $this->createTranslation($siteParameter, 'fr-FR', 'Ancien titre');
+        $siteParameter = $this->createSiteParameter(keyname: 'members.jumbotron.title');
+        $frenchTranslation = $this->createTranslation(siteParameter: $siteParameter, locale: 'fr-FR', value: 'Ancien titre');
         $this->repository->method('find')->willReturn($siteParameter);
         $this->toggleManager->method('isActive')->with(Manager::multilangue)->willReturn(false);
         $this->translationRepository
@@ -117,7 +117,7 @@ class UpdateMemberSettingMutationTest extends TestCase
         ;
 
         // The admin browses in English, but without multilangue only the default locale exists.
-        $this->invoke([
+        $this->invoke(input: [
             'id' => 'member-title',
             'translations' => [['locale' => 'en-GB', 'value' => 'Titre unique']],
             'isEnabled' => true,
@@ -128,7 +128,7 @@ class UpdateMemberSettingMutationTest extends TestCase
 
     public function testStoresANonTranslatableSettingInItsValueColumn(): void
     {
-        $siteParameter = $this->createSiteParameter('members.customcode');
+        $siteParameter = $this->createSiteParameter(keyname: 'members.customcode');
         $this->repository->method('find')->willReturn($siteParameter);
 
         $this->toggleManager->expects(self::never())->method('isActive');
@@ -140,7 +140,7 @@ class UpdateMemberSettingMutationTest extends TestCase
             ->with($siteParameter, self::DEFAULT_LOCALE)
         ;
 
-        $this->invoke([
+        $this->invoke(input: [
             'id' => 'member-customcode',
             'translations' => [['locale' => 'en-GB', 'value' => '<script></script>']],
             'isEnabled' => false,
@@ -152,8 +152,8 @@ class UpdateMemberSettingMutationTest extends TestCase
 
     public function testAnEmptiedValueRemovesTheTranslationOfThatLocale(): void
     {
-        $siteParameter = $this->createSiteParameter('members.jumbotron.title');
-        $englishTranslation = $this->createTranslation($siteParameter, 'en-GB', 'Old title');
+        $siteParameter = $this->createSiteParameter(keyname: 'members.jumbotron.title');
+        $englishTranslation = $this->createTranslation(siteParameter: $siteParameter, locale: 'en-GB', value: 'Old title');
         $this->repository->method('find')->willReturn($siteParameter);
         $this->toggleManager->method('isActive')->willReturn(true);
         $this->translationRepository->method('findOneBy')->willReturn($englishTranslation);
@@ -163,7 +163,7 @@ class UpdateMemberSettingMutationTest extends TestCase
         $this->entityManager->expects(self::once())->method('flush');
         $this->cacheInvalidator->expects(self::once())->method('invalidateCache')->with($siteParameter, 'en-GB');
 
-        $this->invoke([
+        $this->invoke(input: [
             'id' => 'member-title',
             'translations' => [['locale' => 'en-GB', 'value' => '   ']],
             'isEnabled' => true,
@@ -172,7 +172,7 @@ class UpdateMemberSettingMutationTest extends TestCase
 
     public function testRejectsASocialNetworkDescriptionLongerThan160CharactersInAnyLocale(): void
     {
-        $siteParameter = $this->createSiteParameter('members.metadescription')->setIsSocialNetworkDescription(true);
+        $siteParameter = $this->createSiteParameter(keyname: 'members.metadescription')->setIsSocialNetworkDescription(isSocialNetworkDescription: true);
         $this->repository->method('find')->willReturn($siteParameter);
         $this->toggleManager->method('isActive')->willReturn(true);
 
@@ -180,11 +180,11 @@ class UpdateMemberSettingMutationTest extends TestCase
         $this->entityManager->expects(self::never())->method('flush');
         $this->cacheInvalidator->expects(self::never())->method('invalidateCache');
 
-        $payload = $this->invoke([
+        $payload = $this->invoke(input: [
             'id' => 'member-metadescription',
             'translations' => [
                 ['locale' => 'fr-FR', 'value' => 'Description courte'],
-                ['locale' => 'en-GB', 'value' => str_repeat('a', 161)],
+                ['locale' => 'en-GB', 'value' => str_repeat(string: 'a', times: 161)],
             ],
             'isEnabled' => true,
         ]);
@@ -194,7 +194,7 @@ class UpdateMemberSettingMutationTest extends TestCase
 
     public function testSavesIsEnabledAloneWhenNoValueChanged(): void
     {
-        $siteParameter = $this->createSiteParameter('members.jumbotron.title');
+        $siteParameter = $this->createSiteParameter(keyname: 'members.jumbotron.title');
         $this->repository->method('find')->willReturn($siteParameter);
 
         $this->toggleManager->expects(self::never())->method('isActive');
@@ -205,7 +205,7 @@ class UpdateMemberSettingMutationTest extends TestCase
         // The Doctrine SiteParameterCacheSubscriber invalidates every published locale on postFlush.
         $this->cacheInvalidator->expects(self::never())->method('invalidateCache');
 
-        $payload = $this->invoke(['id' => 'member-title', 'translations' => [], 'isEnabled' => false]);
+        $payload = $this->invoke(input: ['id' => 'member-title', 'translations' => [], 'isEnabled' => false]);
 
         self::assertSame($siteParameter, $payload['siteParameter']);
         self::assertFalse($siteParameter->getIsEnabled());
@@ -213,12 +213,12 @@ class UpdateMemberSettingMutationTest extends TestCase
 
     public function testRejectsASettingOfAnotherCategory(): void
     {
-        $siteParameter = $this->createSiteParameter('events.jumbotron.title')->setCategory('pages.events');
+        $siteParameter = $this->createSiteParameter(keyname: 'events.jumbotron.title')->setCategory(category: 'pages.events');
         $this->repository->method('find')->willReturn($siteParameter);
 
         $this->entityManager->expects(self::never())->method('flush');
 
-        $payload = $this->invoke(['id' => 'event-title', 'translations' => [], 'isEnabled' => true]);
+        $payload = $this->invoke(input: ['id' => 'event-title', 'translations' => [], 'isEnabled' => true]);
 
         self::assertSame(['errorCode' => UpdateMemberSettingMutation::MEMBER_PARAMETER_NOT_FOUND], $payload);
     }
@@ -231,23 +231,23 @@ class UpdateMemberSettingMutationTest extends TestCase
     private function invoke(array $input): array
     {
         $mutation = new UpdateMemberSettingMutation(
-            $this->repository,
-            $this->localeRepository,
-            $this->entityManager,
-            $this->cacheInvalidator,
-            $this->toggleManager
+            repository: $this->repository,
+            localeRepository: $this->localeRepository,
+            entityManager: $this->entityManager,
+            updateSiteParameterMutation: $this->cacheInvalidator,
+            toggleManager: $this->toggleManager
         );
 
-        return $mutation(new Argument(['input' => $input]));
+        return $mutation(input: new Argument(rawArguments: ['input' => $input]));
     }
 
     private function createSiteParameter(string $keyname): SiteParameter
     {
         return (new SiteParameter())
-            ->setId('member-' . $keyname)
-            ->setKeyname($keyname)
-            ->setCategory('pages.members')
-            ->setType((string) SiteParameter::TYPE_SIMPLE_TEXT)
+            ->setId(id: 'member-' . $keyname)
+            ->setKeyname(keyname: $keyname)
+            ->setCategory(category: 'pages.members')
+            ->setType(type: (string) SiteParameter::TYPE_SIMPLE_TEXT)
         ;
     }
 
@@ -257,11 +257,11 @@ class UpdateMemberSettingMutationTest extends TestCase
         string $value
     ): SiteParameterTranslation {
         $translation = (new SiteParameterTranslation())
-            ->setTranslatable($siteParameter)
-            ->setLocale($locale)
-            ->setValue($value)
+            ->setTranslatable(translatable: $siteParameter)
+            ->setLocale(locale: $locale)
+            ->setValue(value: $value)
         ;
-        $siteParameter->addTranslation($translation);
+        $siteParameter->addTranslation(translation: $translation);
 
         return $translation;
     }

@@ -29,24 +29,24 @@ class CreateVideoMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $link = trim((string) $input->offsetGet('link'));
+        $link = trim(string: (string) $input->offsetGet(offset: 'link'));
         if ('' === $link) {
             return ['video' => null, 'errorCode' => VideoErrorCode::LINK_REQUIRED];
         }
 
-        $translations = $input->offsetGet('translations') ?? [];
-        if (!$this->hasValidTranslations($translations, $this->localeRepository->getDefaultCode())) {
+        $translations = $input->offsetGet(offset: 'translations') ?? [];
+        if (!$this->hasValidTranslations(translations: $translations, defaultLocale: $this->localeRepository->getDefaultCode())) {
             return ['video' => null, 'errorCode' => VideoErrorCode::TITLE_REQUIRED];
         }
 
         $video = new Video();
-        $this->applyTranslations($video, $translations);
-        $video->setLink($link);
-        $video->setIsEnabled((bool) ($input->offsetGet('isEnabled') ?? true));
-        $video->setPosition((int) ($input->offsetGet('position') ?? 0));
-        $this->applyAuthorAndMedia($video, $input, $this->userRepository, $this->mediaRepository);
+        $this->applyTranslations(video: $video, translations: $translations);
+        $video->setLink(link: $link);
+        $video->setIsEnabled(isEnabled: (bool) ($input->offsetGet(offset: 'isEnabled') ?? true));
+        $video->setPosition(position: (int) ($input->offsetGet(offset: 'position') ?? 0));
+        $this->applyAuthorAndMedia(video: $video, input: $input, userRepository: $this->userRepository, mediaRepository: $this->mediaRepository);
 
         $this->em->persist($video);
         $this->em->flush();

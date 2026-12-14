@@ -44,15 +44,15 @@ class MessageBuilder
             'Variables' => [
                 'unsubscribePart' => str_replace(
                     search: '_UNSUBSCRIBE_URL_',
-                    replace: $this->getUnsubscribeBaseUrl($recipientFromPage, $token),
-                    subject: $this->translateUnsubscribePart($recipientFromPage->getLocale())
+                    replace: $this->getUnsubscribeBaseUrl(recipient: $recipientFromPage, unsubscribeToken: $token),
+                    subject: $this->translateUnsubscribePart(locale: $recipientFromPage->getLocale())
                 ),
                 'subscribedPart' => $this->translateSubscribedPart(
-                    $recipientFromPage->getLocale(),
-                    $siteName,
-                    $siteUrl
+                    locale: $recipientFromPage->getLocale(),
+                    siteName: $siteName,
+                    siteUrl: $siteUrl
                 ),
-                'signaturePart' => $this->translateSignaturePart($recipientFromPage->getLocale()),
+                'signaturePart' => $this->translateSignaturePart(locale: $recipientFromPage->getLocale()),
             ],
         ];
     }
@@ -139,7 +139,7 @@ class MessageBuilder
             ],
             replace: [
                 $unsubscribeToken,
-                rawurlencode($recipient->getEmail()),
+                rawurlencode(string: $recipient->getEmail()),
             ],
             subject: $baseUrl
         );

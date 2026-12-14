@@ -31,8 +31,8 @@ class HasOnlyOneSelectionStepAllowingProgressStepsValidatorSpec extends ObjectBe
         $selectionStep2->isAllowingProgressSteps()->willReturn(true);
 
         $builder->addViolation()->shouldBeCalled();
-        $builder->atPath('project')->willReturn($builder)->shouldBeCalled();
-        $context->buildViolation($constraint->message)->willReturn($builder)->shouldBeCalled();
+        $builder->atPath(path: 'project')->willReturn($builder)->shouldBeCalled();
+        $context->buildViolation(message: $constraint->message)->willReturn($builder)->shouldBeCalled();
 
         $this->initialize($context);
         $this->validate([$selectionStep1, $selectionStep2], $constraint)->shouldReturn(false);
@@ -51,7 +51,7 @@ class HasOnlyOneSelectionStepAllowingProgressStepsValidatorSpec extends ObjectBe
         $selectionStep->isAllowingProgressSteps()->willReturn(true);
         $selectionStepNotAllowing->isAllowingProgressSteps()->willReturn(false);
 
-        $context->buildViolation($constraint->message)->shouldNotBeCalled();
+        $context->buildViolation(message: $constraint->message)->shouldNotBeCalled();
 
         $this->initialize($context);
         $this->validate([$selectionStep, $selectionStepNotAllowing, $randomStep], $constraint)->shouldReturn(true);
@@ -61,11 +61,11 @@ class HasOnlyOneSelectionStepAllowingProgressStepsValidatorSpec extends ObjectBe
         HasOnlyOneSelectionStepAllowingProgressSteps $constraint,
         ExecutionContextInterface $context
     ) {
-        $context->buildViolation($constraint->message)->shouldNotBeCalled();
+        $context->buildViolation(message: $constraint->message)->shouldNotBeCalled();
 
         $this->initialize($context);
         $this->validate([null, null], $constraint)->shouldReturn(true);
         $this->validate([], $constraint)->shouldReturn(true);
-        $this->validate(new ArrayCollection([null, null]), $constraint)->shouldReturn(true);
+        $this->validate(new ArrayCollection(elements: [null, null]), $constraint)->shouldReturn(true);
     }
 }

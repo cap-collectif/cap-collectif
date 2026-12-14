@@ -15,6 +15,6 @@ class PerformanceSettingsQueryResolver implements QueryInterface
      */
     public function __invoke(): array
     {
-        return $this->repository->findBy(['category' => 'settings.performance'], ['position' => 'ASC']);
+        return $this->repository->findBy(criteria: ['category' => 'settings.performance'], orderBy: ['position' => 'ASC']);
     }
 }

@@ -21,23 +21,23 @@ class FacebookOptionsModifier implements OptionsModifierInterface
     public function modifyOptions(array $options, ResourceOwnerInterface $resourceOwner): array
     {
         $cachedSSOConfiguration = $this->redisCache->getItem(
-            self::REDIS_CACHE_KEY . ' - ' . $resourceOwner->getName()
+            key: self::REDIS_CACHE_KEY . ' - ' . $resourceOwner->getName()
         );
 
         if (!$cachedSSOConfiguration->isHit()) {
-            $ssoConfiguration = $this->repository->findOneBy([
+            $ssoConfiguration = $this->repository->findOneBy(criteria: [
                 'enabled' => true,
             ]);
 
             if (!$ssoConfiguration) {
-                $cachedSSOConfiguration->set($options)->expiresAfter($this->redisCache::ONE_MINUTE);
+                $cachedSSOConfiguration->set(value: $options)->expiresAfter(time: $this->redisCache::ONE_MINUTE);
             } else {
                 $cachedSSOConfiguration
-                    ->set([
+                    ->set(value: [
                         'client_id' => $ssoConfiguration->getClientId(),
                         'client_secret' => $ssoConfiguration->getSecret(),
                     ])
-                    ->expiresAfter($this->redisCache::ONE_DAY)
+                    ->expiresAfter(time: $this->redisCache::ONE_DAY)
                 ;
             }
         }

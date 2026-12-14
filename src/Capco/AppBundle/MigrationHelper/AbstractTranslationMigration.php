@@ -17,36 +17,36 @@ abstract class AbstractTranslationMigration extends AbstractMigration implements
 
     public function setContainer(?ContainerInterface $container = null)
     {
-        $this->entityManager = $container->get('doctrine')->getManager();
+        $this->entityManager = $container->get(id: 'doctrine')->getManager();
     }
 
     public function preUp(Schema $schema): void
     {
-        self::$entities = $this->connection->fetchAll('SELECT * from ' . $this->getEntityTable());
+        self::$entities = $this->connection->fetchAll(sql: 'SELECT * from ' . $this->getEntityTable());
     }
 
     public function postUp(Schema $schema): void
     {
         $generator = new UuidGenerator();
-        $locale = $this->connection->fetchColumn('SELECT code FROM locale WHERE is_default = TRUE');
+        $locale = $this->connection->fetchColumn(sql: 'SELECT code FROM locale WHERE is_default = TRUE');
         foreach (self::$entities as $entity) {
             $dataToInsert = [
-                'id' => $generator->generate($this->entityManager, null),
+                'id' => $generator->generate(em: $this->entityManager, entity: null),
                 'translatable_id' => $entity['id'],
                 'locale' => $locale,
             ];
             foreach ($this->getFieldsToTranslate() as $fieldName) {
                 $dataToInsert[$fieldName] = $entity[$fieldName];
             }
-            $this->connection->insert($this->getTranslationTable(), $dataToInsert);
+            $this->connection->insert(table: $this->getTranslationTable(), data: $dataToInsert);
         }
     }
 
     public function preDown(Schema $schema): void
     {
-        $locale = $this->connection->fetchColumn('SELECT code FROM locale WHERE is_default = TRUE');
+        $locale = $this->connection->fetchColumn(sql: 'SELECT code FROM locale WHERE is_default = TRUE');
         self::$translations = $this->connection->fetchAll(
-            'SELECT * FROM ' . $this->getTranslationTable() . " WHERE locale = '" . $locale . "'"
+            sql: 'SELECT * FROM ' . $this->getTranslationTable() . " WHERE locale = '" . $locale . "'"
         );
     }
 
@@ -57,7 +57,7 @@ abstract class AbstractTranslationMigration extends AbstractMigration implements
             foreach ($this->getFieldsToTranslate() as $fieldName) {
                 $fieldsToUpdate[$fieldName] = $translation[$fieldName];
             }
-            $this->connection->update($this->getEntityTable(), $fieldsToUpdate, [
+            $this->connection->update(table: $this->getEntityTable(), data: $fieldsToUpdate, criteria: [
                 'id' => $translation['translatable_id'],
             ]);
         }

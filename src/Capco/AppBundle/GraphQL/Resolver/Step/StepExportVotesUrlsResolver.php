@@ -25,7 +25,7 @@ class StepExportVotesUrlsResolver implements QueryInterface
             'simplified' => 'true',
         ];
 
-        $simplifiedUrl = $this->router->generate($routeName, $parameters, UrlGeneratorInterface::ABSOLUTE_URL);
+        $simplifiedUrl = $this->router->generate(name: $routeName, parameters: $parameters, referenceType: UrlGeneratorInterface::ABSOLUTE_URL);
 
         return [
             ['variant' => ExportVariantsEnum::SIMPLIFIED->value, 'url' => $simplifiedUrl],

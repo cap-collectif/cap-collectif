@@ -32,8 +32,8 @@ class ProposalFormViewerProposalsUnpublishedResolver implements QueryInterface
             $proposals = $this->proposalRepo->getUnpublishedByFormAndParticipantToken(form: $form, participantToken: $args->offsetGet(offset: 'participantToken'));
         }
 
-        $connection = $this->builder->connectionFromArray($proposals, $args);
-        $connection->setTotalCount(\count($proposals));
+        $connection = $this->builder->connectionFromArray(array: $proposals, args: $args);
+        $connection->setTotalCount(totalCount: \count(value: $proposals));
 
         return $connection;
     }

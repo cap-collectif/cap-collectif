@@ -10,11 +10,11 @@ class HighlightedContentExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('capco_is_first_highlighted', [
+            new TwigFilter(name: 'capco_is_first_highlighted', callable: [
                 HighlightedContentRuntime::class,
                 'isFirstHighlightedContent',
             ]),
-            new TwigFilter('capco_is_last_highlighted', [
+            new TwigFilter(name: 'capco_is_last_highlighted', callable: [
                 HighlightedContentRuntime::class,
                 'isLastHighlightedContent',
             ]),

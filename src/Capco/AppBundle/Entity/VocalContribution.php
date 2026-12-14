@@ -119,10 +119,10 @@ class VocalContribution implements EntityInterface
     public function setContributor(ContributorInterface $contributor): self
     {
         if ($contributor instanceof User) {
-            return $this->setUser($contributor);
+            return $this->setUser(user: $contributor);
         }
         if ($contributor instanceof Participant) {
-            return $this->setParticipant($contributor);
+            return $this->setParticipant(participant: $contributor);
         }
 
         return $this;

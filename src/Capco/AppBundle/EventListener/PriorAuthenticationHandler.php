@@ -25,43 +25,43 @@ class PriorAuthenticationHandler
     {
         $request = $event->getRequest();
 
-        if ('login_check' === $request->get('_route')) {
-            if ($this->toggleManager->isActive('restrict_connection')) {
-                $data = json_decode($request->getContent(), true);
+        if ('login_check' === $request->get(key: '_route')) {
+            if ($this->toggleManager->isActive(name: 'restrict_connection')) {
+                $data = json_decode(json: $request->getContent(), associative: true);
 
                 $email = $data['username'] ?? null;
                 if (!$email) {
                     $event->setResponse(
-                        new JsonResponse(['reason' => 'Username must be provided.'], 401)
+                        response: new JsonResponse(data: ['reason' => 'Username must be provided.'], status: 401)
                     );
 
                     return;
                 }
 
-                $ip = RequestGuesser::getClientIpFromRequest($request);
+                $ip = RequestGuesser::getClientIpFromRequest(request: $request);
                 $failedAttempts = $this->userConnectionRepository->countFailedAttemptByEmailAndIPInLastHour(
-                    $email,
-                    $ip
+                    email: $email,
+                    ip: $ip
                 );
 
                 if ($failedAttempts >= self::MAX_FAILED_LOGIN_ATTEMPT) {
                     if (!isset($data['captcha'])) {
                         $this->logger->warning(
-                            'Someone is certainly trying to bruteforce an email',
-                            ['email' => $email]
+                            message: 'Someone is certainly trying to bruteforce an email',
+                            context: ['email' => $email]
                         );
 
                         $event->setResponse(
-                            new JsonResponse(
-                                ['reason' => 'You must provide a captcha to login.'],
-                                401
+                            response: new JsonResponse(
+                                data: ['reason' => 'You must provide a captcha to login.'],
+                                status: 401
                             )
                         );
                     } else {
-                        $success = $this->captchaChecker->__invoke($data['captcha'], $ip);
+                        $success = $this->captchaChecker->__invoke(captcha: $data['captcha'], ip: $ip);
                         if (!$success) {
                             $event->setResponse(
-                                new JsonResponse(['reason' => 'Invalid captcha.'], 401)
+                                response: new JsonResponse(data: ['reason' => 'Invalid captcha.'], status: 401)
                             );
                         }
                     }

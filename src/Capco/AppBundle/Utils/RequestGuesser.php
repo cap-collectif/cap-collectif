@@ -15,14 +15,14 @@ final class RequestGuesser implements RequestGuesserInterface
     {
         $request = $this->getCurrentRequest();
 
-        return $request ? self::getClientIpFromRequest($request) : null;
+        return $request ? self::getClientIpFromRequest(request: $request) : null;
     }
 
     public function getUserAgent(): ?string
     {
         $request = $this->getCurrentRequest();
 
-        return $request ? self::getUserAgentFromRequest($request) : null;
+        return $request ? self::getUserAgentFromRequest(request: $request) : null;
     }
 
     public function getJsonContent(): ?array
@@ -33,7 +33,7 @@ final class RequestGuesser implements RequestGuesserInterface
         }
         $requestContent = $request->getContent();
 
-        return null !== $requestContent ? json_decode($requestContent, true) : null;
+        return null !== $requestContent ? json_decode(json: $requestContent, associative: true) : null;
     }
 
     /**
@@ -42,8 +42,8 @@ final class RequestGuesser implements RequestGuesserInterface
     public static function getClientIpFromRequest(Request $request): ?string
     {
         // Symfony normalized HTTP request headers with lowercase keys
-        return $request->headers->get('true-client-ip')
-            ?? ($request->headers->get('cf-connecting-ip') ?? $request->getClientIp());
+        return $request->headers->get(key: 'true-client-ip')
+            ?? ($request->headers->get(key: 'cf-connecting-ip') ?? $request->getClientIp());
     }
 
     /**
@@ -51,7 +51,7 @@ final class RequestGuesser implements RequestGuesserInterface
      */
     public static function getUserAgentFromRequest(Request $request): ?string
     {
-        return $request->headers->get('User-Agent');
+        return $request->headers->get(key: 'User-Agent');
     }
 
     private function getCurrentRequest(): ?Request

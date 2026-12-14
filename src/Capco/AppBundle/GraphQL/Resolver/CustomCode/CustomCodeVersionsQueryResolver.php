@@ -16,9 +16,9 @@ class CustomCodeVersionsQueryResolver implements QueryInterface
     public function __invoke(Argument $argument): array
     {
         return $this->customCodeVersioning->getVersionMetadataPage(
-            $argument->offsetGet('keyname'),
-            $argument->offsetGet('limit') ?? CustomCodeVersioningService::DEFAULT_VERSIONS_LIMIT,
-            $argument->offsetGet('offset') ?? 0
+            keyname: $argument->offsetGet(offset: 'keyname'),
+            limit: $argument->offsetGet(offset: 'limit') ?? CustomCodeVersioningService::DEFAULT_VERSIONS_LIMIT,
+            offset: $argument->offsetGet(offset: 'offset') ?? 0
         );
     }
 }

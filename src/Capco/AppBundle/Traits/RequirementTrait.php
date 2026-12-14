@@ -34,9 +34,9 @@ trait RequirementTrait
 
     public function addRequirement(Requirement $requirement): self
     {
-        if (!$this->requirements->contains($requirement)) {
+        if (!$this->requirements->contains(element: $requirement)) {
             $this->requirements[] = $requirement;
-            $requirement->setStep($this);
+            $requirement->setStep(step: $this);
         }
 
         return $this;
@@ -44,8 +44,8 @@ trait RequirementTrait
 
     public function removeRequirement(Requirement $requirement): self
     {
-        if ($this->requirements->contains($requirement)) {
-            $this->requirements->removeElement($requirement);
+        if ($this->requirements->contains(element: $requirement)) {
+            $this->requirements->removeElement(element: $requirement);
         }
 
         return $this;

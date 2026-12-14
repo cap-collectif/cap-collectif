@@ -36,9 +36,9 @@ class QuestionnaireSubscriber implements EventSubscriber
 
         $notificationConfiguration = $questionnaire
             ->getNotificationsConfiguration()
-            ->setEmail($email)
+            ->setEmail(email: $email)
         ;
 
-        $questionnaire->setNotificationsConfiguration($notificationConfiguration);
+        $questionnaire->setNotificationsConfiguration(notificationsConfiguration: $notificationConfiguration);
     }
 }

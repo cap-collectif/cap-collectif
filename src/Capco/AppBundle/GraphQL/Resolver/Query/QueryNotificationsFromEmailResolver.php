@@ -15,10 +15,10 @@ class QueryNotificationsFromEmailResolver implements QueryInterface
 
     public function __invoke(): ?string
     {
-        $siteParameter = $this->repository->findOneBy([
+        $siteParameter = $this->repository->findOneBy(criteria: [
             'keyname' => 'admin.mail.notifications.send_address',
         ]);
 
-        return $siteParameter ? $siteParameter->getValue($this->localeResolver->resolve()) : null;
+        return $siteParameter ? $siteParameter->getValue(locale: $this->localeResolver->resolve()) : null;
     }
 }

@@ -61,14 +61,14 @@ class ThemeTranslation implements EntityInterface, TranslationInterface
 
     public function getBodyExcerpt(?int $nb = 100): string
     {
-        $excerpt = substr((string) $this->body, 0, $nb);
+        $excerpt = substr(string: (string) $this->body, offset: 0, length: $nb);
 
         return $excerpt . '...';
     }
 
     public function getTeaserExcerpt(?int $nb = 100): string
     {
-        $excerpt = substr((string) $this->teaser, 0, $nb);
+        $excerpt = substr(string: (string) $this->teaser, offset: 0, length: $nb);
 
         return $excerpt . '...';
     }

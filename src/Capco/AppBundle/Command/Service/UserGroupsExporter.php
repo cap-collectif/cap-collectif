@@ -40,10 +40,10 @@ class UserGroupsExporter
 
     public function exportUserGroups(string $delimiter): void
     {
-        $this->setDelimiter($delimiter);
+        $this->setDelimiter(delimiter: $delimiter);
         $path = $this->userGroupsFilePathResolver->getExportPath();
 
-        $this->exportUserGroupsByBatch($path);
+        $this->exportUserGroupsByBatch(path: $path);
     }
 
     private function setDelimiter(?string $delimiter): void
@@ -56,10 +56,10 @@ class UserGroupsExporter
     private function initializeSerializer(): SerializerInterface
     {
         return new Serializer(
-            [
+            normalizers: [
                 $this->userGroupNormalizer,
             ],
-            [new CsvEncoder()],
+            encoders: [new CsvEncoder()],
         );
     }
 
@@ -77,15 +77,15 @@ class UserGroupsExporter
         ];
 
         $content = $this->serializer->serialize(
-            $userGroups,
-            CsvEncoder::FORMAT,
-            $context
+            data: $userGroups,
+            format: CsvEncoder::FORMAT,
+            context: $context
         );
 
         if ($withHeader) {
-            $this->fileSystem->dumpFile($path, $content);
+            $this->fileSystem->dumpFile(filename: $path, content: $content);
         } else {
-            $this->fileSystem->appendToFile($path, $content);
+            $this->fileSystem->appendToFile(filename: $path, content: $content);
         }
 
         unset($content);
@@ -97,19 +97,19 @@ class UserGroupsExporter
         $countUserGroups = 0;
         $withHeaders = true;
         do {
-            $userGroups = $this->userGroupRepository->findAllUserGroupsPaginated($offset, self::BATCH_SIZE);
+            $userGroups = $this->userGroupRepository->findAllUserGroupsPaginated(offset: $offset, limit: self::BATCH_SIZE);
 
             if ([] === $userGroups) {
                 continue;
             }
 
-            $this->write($userGroups, $withHeaders, $path);
+            $this->write(userGroups: $userGroups, withHeader: $withHeaders, path: $path);
             $withHeaders = false;
             $this->entityManager->clear();
             $offset += self::BATCH_SIZE;
-            $countUserGroups += \count($userGroups);
-        } while (\count($userGroups) > 0);
+            $countUserGroups += \count(value: $userGroups);
+        } while (\count(value: $userGroups) > 0);
 
-        $this->style->writeln(sprintf('%d user groups have been exported', $countUserGroups));
+        $this->style->writeln(messages: sprintf('%d user groups have been exported', $countUserGroups));
     }
 }

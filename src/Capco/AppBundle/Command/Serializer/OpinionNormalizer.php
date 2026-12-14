@@ -139,7 +139,7 @@ class OpinionNormalizer extends BaseNormalizer implements NormalizerInterface
         private readonly OpinionUrlResolver $opinionUrlResolver,
         TranslatorInterface $translator
     ) {
-        parent::__construct($translator);
+        parent::__construct(translator: $translator);
     }
 
     /**
@@ -156,13 +156,13 @@ class OpinionNormalizer extends BaseNormalizer implements NormalizerInterface
 
     public function normalize($object, $format = null, array $context = [])
     {
-        $variant = BaseNormalizer::getVariantFromContext($context);
-        $isFullExport = ExportVariantsEnum::isFull($variant);
+        $variant = BaseNormalizer::getVariantFromContext(context: $context);
+        $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
 
         if (isset($context['skip']) && true === $context['skip']) {
             $exportData = $isFullExport ? self::FULL_EXPORT_SORTED : self::SIMPLIFIED_EXPORT_SORTED;
 
-            return $this->translateHeaders($exportData);
+            return $this->translateHeaders(array: $exportData);
         }
 
         $step = $object->getStep();
@@ -175,10 +175,10 @@ class OpinionNormalizer extends BaseNormalizer implements NormalizerInterface
         $versions = $object->getVersions();
         $userType = $author?->getUserType();
         $opinionTypeConsultation = $opinionType?->getConsultation();
-        $visibleArgumentsCount = $this->getArgumentCountPerOpinion($object, $object->getStep(), null, true);
+        $visibleArgumentsCount = $this->getArgumentCountPerOpinion(opinion: $object, consultationStep: $object->getStep(), filterValue: null, excludeTrashed: true);
 
         $opinionArray = [
-            self::EXPORT_CONTRIBUTION_TYPE => $this->translator->trans(self::EXPORT_CONTRIBUTION_TYPE_NAME),
+            self::EXPORT_CONTRIBUTION_TYPE => $this->translator->trans(id: self::EXPORT_CONTRIBUTION_TYPE_NAME),
             self::EXPORT_CONTRIBUTION_ID => $object->getId(),
             self::EXPORT_CONTRIBUTION_AUTHOR_ID => $author?->getId(),
             self::EXPORT_CONTRIBUTION_AUTHOR_TYPE_NAME => $userType?->getName(),
@@ -186,14 +186,14 @@ class OpinionNormalizer extends BaseNormalizer implements NormalizerInterface
             self::EXPORT_CONTRIBUTION_SECTION_TITLE => $opinionType?->getTitle(),
             self::EXPORT_CONTRIBUTION_TITLE => $object->getTitle(),
             self::EXPORT_CONTRIBUTION_BODY_TEXT => $object->getBodyText(),
-            self::EXPORT_CONTRIBUTION_URL => $this->opinionUrlResolver->__invoke($object),
+            self::EXPORT_CONTRIBUTION_URL => $this->opinionUrlResolver->__invoke(contribution: $object),
             self::EXPORT_CONTRIBUTION_VOTES_COUNT => $isVotable ? $votes->count() : 0,
-            self::EXPORT_CONTRIBUTION_VOTES_COUNT_OK => $isVotable ? $this->getVoteCountPerOpinion($object, $object->getStep(), 1) : 0,
-            self::EXPORT_CONTRIBUTION_VOTES_COUNT_MITIGE => $isVotable ? $this->getVoteCountPerOpinion($object, $object->getStep(), 0) : 0,
-            self::EXPORT_CONTRIBUTION_VOTES_COUNT_NOK => $isVotable ? $this->getVoteCountPerOpinion($object, $object->getStep(), -1) : 0,
+            self::EXPORT_CONTRIBUTION_VOTES_COUNT_OK => $isVotable ? $this->getVoteCountPerOpinion(opinion: $object, consultationStep: $object->getStep(), filterValue: 1) : 0,
+            self::EXPORT_CONTRIBUTION_VOTES_COUNT_MITIGE => $isVotable ? $this->getVoteCountPerOpinion(opinion: $object, consultationStep: $object->getStep(), filterValue: 0) : 0,
+            self::EXPORT_CONTRIBUTION_VOTES_COUNT_NOK => $isVotable ? $this->getVoteCountPerOpinion(opinion: $object, consultationStep: $object->getStep(), filterValue: -1) : 0,
             self::EXPORT_CONTRIBUTION_ARGUMENTS_COUNT => $visibleArgumentsCount,
-            self::EXPORT_CONTRIBUTION_ARGUMENTS_COUNT_FOR => $this->getArgumentCountPerOpinion($object, $object->getStep(), Argument::TYPE_FOR, true),
-            self::EXPORT_CONTRIBUTION_ARGUMENTS_COUNT_AGAINST => $this->getArgumentCountPerOpinion($object, $object->getStep(), Argument::TYPE_AGAINST, true),
+            self::EXPORT_CONTRIBUTION_ARGUMENTS_COUNT_FOR => $this->getArgumentCountPerOpinion(opinion: $object, consultationStep: $object->getStep(), filterValue: Argument::TYPE_FOR, excludeTrashed: true),
+            self::EXPORT_CONTRIBUTION_ARGUMENTS_COUNT_AGAINST => $this->getArgumentCountPerOpinion(opinion: $object, consultationStep: $object->getStep(), filterValue: Argument::TYPE_AGAINST, excludeTrashed: true),
             self::EXPORT_CONTRIBUTION_VOTES_ID => null,
             self::EXPORT_CONTRIBUTION_VOTES_RELATED_ID => null,
             self::EXPORT_CONTRIBUTION_VOTES_AUTHOR_ID => null,
@@ -217,7 +217,7 @@ class OpinionNormalizer extends BaseNormalizer implements NormalizerInterface
 
         if ($isFullExport) {
             $opinionArray = [
-                self::EXPORT_CONTRIBUTION_TYPE => $this->translator->trans(self::EXPORT_CONTRIBUTION_TYPE_NAME),
+                self::EXPORT_CONTRIBUTION_TYPE => $this->translator->trans(id: self::EXPORT_CONTRIBUTION_TYPE_NAME),
                 self::EXPORT_CONTRIBUTION_ID => $object->getId(),
                 self::EXPORT_CONTRIBUTION_AUTHOR_ID => $author?->getId(),
                 self::EXPORT_CONTRIBUTION_AUTHOR_TYPE_NAME => $userType?->getName(),
@@ -225,21 +225,21 @@ class OpinionNormalizer extends BaseNormalizer implements NormalizerInterface
                 self::EXPORT_CONTRIBUTION_SECTION_TITLE => $opinionType?->getTitle(),
                 self::EXPORT_CONTRIBUTION_TITLE => $object->getTitle(),
                 self::EXPORT_CONTRIBUTION_BODY_TEXT => $object->getBodyText(),
-                self::EXPORT_CONTRIBUTIONS_CREATED_AT => $this->getNullableDatetime($object->getCreatedAt()),
-                self::EXPORT_CONTRIBUTIONS_UPDATED_AT => $this->getNullableDatetime($object->getUpdatedAt()),
-                self::EXPORT_CONTRIBUTION_URL => $this->opinionUrlResolver->__invoke($object),
-                self::EXPORT_CONTRIBUTION_PUBLISHED => $this->getReadableBoolean($object->isPublished()),
-                self::EXPORT_CONTRIBUTION_TRASHED => $this->getReadableBoolean($object->isTrashed()),
+                self::EXPORT_CONTRIBUTIONS_CREATED_AT => $this->getNullableDatetime(dateTime: $object->getCreatedAt()),
+                self::EXPORT_CONTRIBUTIONS_UPDATED_AT => $this->getNullableDatetime(dateTime: $object->getUpdatedAt()),
+                self::EXPORT_CONTRIBUTION_URL => $this->opinionUrlResolver->__invoke(contribution: $object),
+                self::EXPORT_CONTRIBUTION_PUBLISHED => $this->getReadableBoolean(value: $object->isPublished()),
+                self::EXPORT_CONTRIBUTION_TRASHED => $this->getReadableBoolean(value: $object->isTrashed()),
                 self::EXPORT_CONTRIBUTION_TRASHED_STATUS => $object->getTrashedStatus(),
-                self::EXPORT_CONTRIBUTION_TRASHED_AT => $this->getNullableDatetime($object->getTrashedAt()),
+                self::EXPORT_CONTRIBUTION_TRASHED_AT => $this->getNullableDatetime(dateTime: $object->getTrashedAt()),
                 self::EXPORT_CONTRIBUTION_TRASHED_REASON => $object->getTrashedReason(),
                 self::EXPORT_CONTRIBUTION_VOTES_COUNT => $isVotable ? $votes->count() : 0,
-                self::EXPORT_CONTRIBUTION_VOTES_COUNT_OK => $isVotable ? $this->getVoteCountPerOpinion($object, $object->getStep(), 1) : 0,
-                self::EXPORT_CONTRIBUTION_VOTES_COUNT_MITIGE => $isVotable ? $this->getVoteCountPerOpinion($object, $object->getStep(), 0) : 0,
-                self::EXPORT_CONTRIBUTION_VOTES_COUNT_NOK => $isVotable ? $this->getVoteCountPerOpinion($object, $object->getStep(), -1) : 0,
+                self::EXPORT_CONTRIBUTION_VOTES_COUNT_OK => $isVotable ? $this->getVoteCountPerOpinion(opinion: $object, consultationStep: $object->getStep(), filterValue: 1) : 0,
+                self::EXPORT_CONTRIBUTION_VOTES_COUNT_MITIGE => $isVotable ? $this->getVoteCountPerOpinion(opinion: $object, consultationStep: $object->getStep(), filterValue: 0) : 0,
+                self::EXPORT_CONTRIBUTION_VOTES_COUNT_NOK => $isVotable ? $this->getVoteCountPerOpinion(opinion: $object, consultationStep: $object->getStep(), filterValue: -1) : 0,
                 self::EXPORT_CONTRIBUTION_ARGUMENTS_COUNT => $arguments->count(),
-                self::EXPORT_CONTRIBUTION_ARGUMENTS_COUNT_FOR => $this->getArgumentCountPerOpinion($object, $object->getStep(), Argument::TYPE_FOR),
-                self::EXPORT_CONTRIBUTION_ARGUMENTS_COUNT_AGAINST => $this->getArgumentCountPerOpinion($object, $object->getStep(), Argument::TYPE_AGAINST),
+                self::EXPORT_CONTRIBUTION_ARGUMENTS_COUNT_FOR => $this->getArgumentCountPerOpinion(opinion: $object, consultationStep: $object->getStep(), filterValue: Argument::TYPE_FOR),
+                self::EXPORT_CONTRIBUTION_ARGUMENTS_COUNT_AGAINST => $this->getArgumentCountPerOpinion(opinion: $object, consultationStep: $object->getStep(), filterValue: Argument::TYPE_AGAINST),
                 self::EXPORT_CONTRIBUTION_SOURCES_COUNT => $sources->count(),
                 self::EXPORT_CONTRIBUTION_VERSIONS_COUNT => $versions->count(),
                 self::EXPORT_CONTRIBUTION_CONTEXT_ELEMENT_TITLE => null,
@@ -298,7 +298,7 @@ class OpinionNormalizer extends BaseNormalizer implements NormalizerInterface
             ];
         }
 
-        return $this->translateHeaders($opinionArray);
+        return $this->translateHeaders(array: $opinionArray);
     }
 
     private function getArgumentCountPerOpinion(
@@ -313,7 +313,7 @@ class OpinionNormalizer extends BaseNormalizer implements NormalizerInterface
             && (!$excludeTrashed || !$argument->isTrashed())
             && (null === $filterValue || $argument->getType() === $filterValue);
 
-        return $opinion->getArguments()->filter($filterClosure)->count();
+        return $opinion->getArguments()->filter(p: $filterClosure)->count();
     }
 
     private function getVoteCountPerOpinion(Opinion $opinion, ConsultationStep $consultationStep, int $filterValue): int
@@ -323,6 +323,6 @@ class OpinionNormalizer extends BaseNormalizer implements NormalizerInterface
             && $vote->getIsAccounted()
             && ($vote->getValue() === $filterValue);
 
-        return $opinion->getVotes()->filter($filterClosure)->count();
+        return $opinion->getVotes()->filter(p: $filterClosure)->count();
     }
 }

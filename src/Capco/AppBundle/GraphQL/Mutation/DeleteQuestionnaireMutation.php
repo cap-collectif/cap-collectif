@@ -29,9 +29,9 @@ class DeleteQuestionnaireMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $id = $input->offsetGet('id');
-        $questionnaire = $this->globalIdResolver->resolve($id, $viewer);
+        $this->formatInput(input: $input);
+        $id = $input->offsetGet(offset: 'id');
+        $questionnaire = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
         $proposalForm = $questionnaire->getProposalForm();
         $step = $questionnaire->getStep();
 
@@ -43,12 +43,12 @@ class DeleteQuestionnaireMutation implements MutationInterface
             $proposalForm->setEvaluationForm(null);
         }
 
-        $analysisConfiguration = $this->analysisConfigurationRepository->findOneBy([
+        $analysisConfiguration = $this->analysisConfigurationRepository->findOneBy(criteria: [
             'evaluationForm' => $questionnaire,
         ]);
 
         if ($analysisConfiguration) {
-            $analysisConfiguration->setEvaluationForm(null);
+            $analysisConfiguration->setEvaluationForm(evaluationForm: null);
         }
 
         $this->em->remove($questionnaire);
@@ -57,11 +57,11 @@ class DeleteQuestionnaireMutation implements MutationInterface
         $projectTitle = $step?->getProject()?->getTitle();
 
         $this->actionLogger->logGraphQLMutation(
-            $viewer,
-            LogActionType::DELETE,
-            sprintf('le formulaire de questionnaire %s%s', $questionnaire->getTitle(), null === $projectTitle ? '' : sprintf(' du projet %s', $projectTitle)),
-            Questionnaire::class,
-            $questionnaire->getId()
+            user: $viewer,
+            actionType: LogActionType::DELETE,
+            description: sprintf('le formulaire de questionnaire %s%s', $questionnaire->getTitle(), null === $projectTitle ? '' : sprintf(' du projet %s', $projectTitle)),
+            entityType: Questionnaire::class,
+            entityId: $questionnaire->getId()
         );
 
         return ['deletedQuestionnaireId' => $id];
@@ -69,7 +69,7 @@ class DeleteQuestionnaireMutation implements MutationInterface
 
     public function isGranted(string $id, User $viewer): bool
     {
-        $questionnaire = $this->globalIdResolver->resolve($id, $viewer);
+        $questionnaire = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
 
         if ($questionnaire) {
             return $this->authorizationChecker->isGranted(

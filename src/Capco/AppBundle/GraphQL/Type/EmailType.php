@@ -15,17 +15,17 @@ class EmailType extends ScalarType implements AliasedInterface
 
     public function serialize($value): string
     {
-        return self::coerceEmail($value);
+        return self::coerceEmail(value: $value);
     }
 
     public function parseValue($value): string
     {
-        return self::coerceEmail($value);
+        return self::coerceEmail(value: $value);
     }
 
     public function parseLiteral($valueNode, ?array $variables = null)
     {
-        return self::coerceEmail($valueNode->value);
+        return self::coerceEmail(value: $valueNode->value);
     }
 
     public static function getAliases(): array
@@ -40,11 +40,11 @@ class EmailType extends ScalarType implements AliasedInterface
             return '';
         }
 
-        if (!\is_string($value)) {
-            throw new Error('Email cannot represent a non string value: ' . Utils::printSafe($value));
+        if (!\is_string(value: $value)) {
+            throw new Error(message: 'Email cannot represent a non string value: ' . Utils::printSafe(var: $value));
         }
 
-        if (!(new EmailValidator())->isValid($value, new RFCValidation())) {
+        if (!(new EmailValidator())->isValid(email: $value, emailValidation: new RFCValidation())) {
             return 'INVALID_EMAIL';
         }
 

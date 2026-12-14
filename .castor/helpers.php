@@ -43,7 +43,7 @@ function compose(array $arguments, string $environment = 'local'): void
 {
     $command = ['docker', 'compose', '-p', 'capco'];
 
-    foreach (composeFiles($environment) as $file) {
+    foreach (composeFiles(environment: $environment) as $file) {
         $command[] = '-f';
         $command[] = $file;
     }
@@ -52,8 +52,8 @@ function compose(array $arguments, string $environment = 'local'): void
 
     if ('local' === $environment
         && $processContext->supportsInteraction()
-        && stream_isatty(\STDOUT)
-        && stream_isatty(\STDERR)
+        && stream_isatty(stream: \STDOUT)
+        && stream_isatty(stream: \STDERR)
     ) {
         $processContext = $processContext->withTty();
     }

@@ -25,11 +25,11 @@ class QuestionnaireEmailConfirmationTest extends AccountWebTestCase
         $participant = $this->unconfirmedParticipant();
         $id = $participant->getId();
 
-        $this->request('GET', '/confirmAnonymousEmail?token=unknown-token');
+        $this->request(method: 'GET', uri: '/confirmAnonymousEmail?token=unknown-token');
 
-        self::assertResponseRedirects('/');
+        self::assertResponseRedirects(expectedLocation: '/');
         $this->em->clear();
-        $participant = $this->em->find(Participant::class, $id);
+        $participant = $this->em->find(className: Participant::class, id: $id);
         self::assertInstanceOf(Participant::class, $participant);
         self::assertFalse($participant->isEmailConfirmed());
         self::assertSame('known-confirmation-token', $participant->getConfirmationToken());
@@ -41,11 +41,11 @@ class QuestionnaireEmailConfirmationTest extends AccountWebTestCase
         $id = $participant->getId();
         $this->em->clear();
 
-        $this->request('GET', '/confirmAnonymousEmail?token=known-confirmation-token');
+        $this->request(method: 'GET', uri: '/confirmAnonymousEmail?token=known-confirmation-token');
 
-        self::assertResponseRedirects('/');
+        self::assertResponseRedirects(expectedLocation: '/');
         $this->em->clear();
-        $participant = $this->em->find(Participant::class, $id);
+        $participant = $this->em->find(className: Participant::class, id: $id);
         self::assertInstanceOf(Participant::class, $participant);
         self::assertTrue($participant->isEmailConfirmed());
         self::assertNull($participant->getConfirmationToken());
@@ -53,9 +53,9 @@ class QuestionnaireEmailConfirmationTest extends AccountWebTestCase
 
     private function unconfirmedParticipant(): Participant
     {
-        $participant = $this->em->find(Participant::class, 'participant1');
+        $participant = $this->em->find(className: Participant::class, id: 'participant1');
         self::assertInstanceOf(Participant::class, $participant);
-        $participant->setConfirmationToken('known-confirmation-token');
+        $participant->setConfirmationToken(confirmationToken: 'known-confirmation-token');
         $this->em->flush();
 
         return $participant;

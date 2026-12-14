@@ -98,7 +98,7 @@ class Video implements EntityInterface, DisplayableInBOInterface, TranslatableIn
 
     public function setTitle(string $title): self
     {
-        $this->translate(null, false)->setTitle($title);
+        $this->translate(locale: null, fallbackToDefault: false)->setTitle($title);
 
         return $this;
     }
@@ -106,25 +106,25 @@ class Video implements EntityInterface, DisplayableInBOInterface, TranslatableIn
     // Make sure to use nullable typehint in case field is not translated yet.
     public function getTitle(?string $locale = null): ?string
     {
-        return $this->translate($locale, false)->getTitle();
+        return $this->translate(locale: $locale, fallbackToDefault: false)->getTitle();
     }
 
     // Make sure to use nullable typehint in case field is not translated yet.
     public function getSlug(?string $locale = null): ?string
     {
-        return $this->translate($locale, false)->getSlug();
+        return $this->translate(locale: $locale, fallbackToDefault: false)->getSlug();
     }
 
     public function setSlug(string $slug): self
     {
-        $this->translate(null, false)->setSlug($slug);
+        $this->translate(locale: null, fallbackToDefault: false)->setSlug($slug);
 
         return $this;
     }
 
     public function setBody(string $body): self
     {
-        $this->translate(null, false)->setBody($body);
+        $this->translate(locale: null, fallbackToDefault: false)->setBody($body);
 
         return $this;
     }
@@ -132,7 +132,7 @@ class Video implements EntityInterface, DisplayableInBOInterface, TranslatableIn
     // Make sure to use nullable typehint in case field is not translated yet.
     public function getBody(?string $locale = null): ?string
     {
-        return $this->translate($locale, false)->getBody();
+        return $this->translate(locale: $locale, fallbackToDefault: false)->getBody();
     }
 
     /**

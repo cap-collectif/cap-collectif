@@ -74,47 +74,47 @@ class ValidateContributionMutation implements MutationInterface
      */
     public function __invoke(Argument $input, ?User $viewer = null): array
     {
-        $this->formatInput($input);
-        $token = $input->offsetGet('token');
+        $this->formatInput(input: $input);
+        $token = $input->offsetGet(offset: 'token');
 
         if (!$viewer && !$token) {
-            throw new UserError('You must be logged in or send a participant token');
+            throw new UserError(message: 'You must be logged in or send a participant token');
         }
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($token);
+            $participant = $this->participantHelper->getParticipantByToken(token: $token);
         } catch (ParticipantNotFoundException) {
             $participant = null;
         }
 
         $contributor = $participant ?? $viewer;
         if (!$contributor) {
-            throw new UserError('You must be logged in or send a valid participant token');
+            throw new UserError(message: 'You must be logged in or send a valid participant token');
         }
 
-        $contributionId = $input->offsetGet('contributionId');
-        if ('VocalContribution' === (GlobalId::fromGlobalId($contributionId)['type'] ?? null)) {
-            if (!$this->toggleManager->isActive(Manager::vocal_contribution)) {
-                throw new UserError('Vocal contributions feature is disabled.');
+        $contributionId = $input->offsetGet(offset: 'contributionId');
+        if ('VocalContribution' === (GlobalId::fromGlobalId(globalId: $contributionId)['type'] ?? null)) {
+            if (!$this->toggleManager->isActive(name: Manager::vocal_contribution)) {
+                throw new UserError(message: 'Vocal contributions feature is disabled.');
             }
 
-            $vocal = $this->getVocalContribution($contributionId, $viewer, $participant);
-            $this->validateVocalContribution($vocal, $viewer, $participant);
+            $vocal = $this->getVocalContribution(contributionId: $contributionId, viewer: $viewer, participant: $participant);
+            $this->validateVocalContribution(vocal: $vocal, viewer: $viewer, participant: $participant);
             $this->em->flush();
 
             return ['redirectUrl' => '/'];
         }
 
-        $contribution = $this->getContribution($contributionId, $viewer, $participant);
-        $step = $this->getStep($contribution);
+        $contribution = $this->getContribution(contributionId: $contributionId, viewer: $viewer, participant: $participant);
+        $step = $this->getStep(contribution: $contribution);
 
         if (!$step->isOpen()) {
-            throw new UserError('Step closed');
+            throw new UserError(message: 'Step closed');
         }
 
-        $redirectUrl = $this->getRedirectUrl($contribution);
+        $redirectUrl = $this->getRedirectUrl(contribution: $contribution);
 
-        $this->validateContribution($contributor, $contribution);
+        $this->validateContribution(contributor: $contributor, contribution: $contribution);
 
         $this->em->flush();
 
@@ -128,12 +128,12 @@ class ValidateContributionMutation implements MutationInterface
     {
         $context = null;
         if (!$viewer && $participant) {
-            $context = new \ArrayObject(['disable_acl' => true]);
+            $context = new \ArrayObject(array: ['disable_acl' => true]);
         }
 
-        $vocal = $this->globalIdResolver->resolve($contributionId, $viewer ?? $participant, $context);
+        $vocal = $this->globalIdResolver->resolve(uuidOrGlobalId: $contributionId, userOrAnon: $viewer ?? $participant, context: $context);
         if (!$vocal instanceof VocalContribution) {
-            throw new UserError(sprintf('Vocal contribution with ID %s not found.', $contributionId));
+            throw new UserError(message: sprintf('Vocal contribution with ID %s not found.', $contributionId));
         }
 
         return $vocal;
@@ -143,21 +143,21 @@ class ValidateContributionMutation implements MutationInterface
     {
         $step = $this->collectStepRepository->findVocalContributionStep();
         if (!$step || !$step->isOpen()) {
-            throw new UserError('Step closed');
+            throw new UserError(message: 'Step closed');
         }
 
         if ($viewer) {
             if ($vocal->getUser() !== $viewer) {
                 if (!$participant || $vocal->getParticipant() !== $participant) {
-                    throw new UserError('Given viewer is not the author of the vocal contribution');
+                    throw new UserError(message: 'Given viewer is not the author of the vocal contribution');
                 }
-                $vocal->setUser($viewer);
+                $vocal->setUser(user: $viewer);
             }
-            $this->validateViewerRequirements($step, $viewer);
+            $this->validateViewerRequirements(step: $step, viewer: $viewer);
         } elseif (!$participant || $vocal->getParticipant() !== $participant) {
-            throw new UserError('Given participant is not the author of the vocal contribution');
+            throw new UserError(message: 'Given participant is not the author of the vocal contribution');
         } else {
-            $this->validateParticipantRequirements($participant, $step);
+            $this->validateParticipantRequirements(participant: $participant, step: $step);
         }
 
         if (!$viewer && ContributionCompletionStatus::COMPLETED !== $vocal->getCompletionStatus()) {
@@ -170,13 +170,13 @@ class ValidateContributionMutation implements MutationInterface
     {
         $context = null;
         if (!$viewer && $participant) {
-            $context = new \ArrayObject(['disable_acl' => true]);
+            $context = new \ArrayObject(array: ['disable_acl' => true]);
         }
 
-        $contribution = $this->globalIdResolver->resolve($contributionId, $viewer, $context);
+        $contribution = $this->globalIdResolver->resolve(uuidOrGlobalId: $contributionId, userOrAnon: $viewer, context: $context);
 
         if (!$contribution instanceof ContributionInterface) {
-            throw new UserError(sprintf('Contribution with ID %s not found.', $contributionId));
+            throw new UserError(message: sprintf('Contribution with ID %s not found.', $contributionId));
         }
 
         return $contribution;
@@ -197,19 +197,19 @@ class ValidateContributionMutation implements MutationInterface
             return $contribution->getCollectStep();
         }
 
-        throw new UserError('No Step found for this contribution');
+        throw new UserError(message: 'No Step found for this contribution');
     }
 
     private function validateContribution(ContributorInterface $contributor, ContributionInterface $contribution): void
     {
-        $step = $this->getStep($contribution);
+        $step = $this->getStep(contribution: $contribution);
 
         if ($contributor instanceof Participant) {
-            $this->validateParticipant($contribution, $contributor, $step);
+            $this->validateParticipant(contribution: $contribution, participant: $contributor, step: $step);
         }
 
         if ($contributor instanceof User) {
-            $this->validateViewer($contribution, $contributor, $step);
+            $this->validateViewer(contribution: $contribution, viewer: $contributor, step: $step);
         }
 
         $wasCompleted = ContributionCompletionStatus::COMPLETED === $contribution->getCompletionStatus();
@@ -226,56 +226,56 @@ class ValidateContributionMutation implements MutationInterface
             $contribution instanceof Publishable
             && !($contribution instanceof Proposal && $contribution->requiresPriorModeration())
         ) {
-            $contribution->setPublishedAt(new \DateTime());
+            $contribution->setPublishedAt(publishedAt: new \DateTime());
         }
 
         if ($contribution instanceof Reply) {
             $this->em->flush();
-            $this->replyCounterIndexer->syncIndex($contribution);
+            $this->replyCounterIndexer->syncIndex(reply: $contribution);
         }
 
         if (
             $contribution instanceof Proposal
             && !$contribution->isAwaitingEmailConfirmationForPriorModeration()
         ) {
-            $messageBody = json_encode(['proposalId' => $contribution->getId()]);
+            $messageBody = json_encode(value: ['proposalId' => $contribution->getId()]);
             if (false === $messageBody) {
-                throw new UserError('Could not encode proposalId.');
+                throw new UserError(message: 'Could not encode proposalId.');
             }
 
             $this->em->flush();
 
             $this->publisher->publish(
-                CapcoAppBundleMessagesTypes::PROPOSAL_CREATE,
-                new Message($messageBody)
+                messageType: CapcoAppBundleMessagesTypes::PROPOSAL_CREATE,
+                message: new Message(body: $messageBody)
             );
 
-            $this->indexer->index(Proposal::class, $contribution->getId());
+            $this->indexer->index(entityFQN: Proposal::class, identifier: $contribution->getId());
             $this->indexer->finishBulk();
         }
 
         if ($contribution instanceof AbstractProposalVote) {
             if (!$step instanceof ProposalStepInterface) {
-                throw new UserError('Invalid step for proposal votes');
+                throw new UserError(message: 'Invalid step for proposal votes');
             }
             if ($contributor instanceof Participant) {
                 $project = $step->getProject();
-                $hasAlreadyParticipatedInThisProject = $this->paritcipantRepository->findWithContributionsByProjectAndParticipant($project, $contributor);
+                $hasAlreadyParticipatedInThisProject = $this->paritcipantRepository->findWithContributionsByProjectAndParticipant(project: $project, participant: $contributor);
 
                 $wasAccounted = $contribution->getIsAccounted();
                 $this->proposalVoteAccountHandler->checkIfParticipantVotesAreStillAccounted(
-                    $step,
-                    $contribution,
-                    $contributor,
-                    true,
+                    step: $step,
+                    vote: $contribution,
+                    participant: $contributor,
+                    isAddingVote: true,
                     publishValidatedVotes: true
                 );
                 if ((!$wasCompleted || !$wasAccounted) && $contribution->getIsAccounted()) {
                     $contributor->recordValidatedParticipation();
                 }
-                $this->saveValidatedVote($contribution, $wasCompleted);
-                $this->indexer->index(AbstractVote::class, $contribution->getId());
-                $this->indexer->index(Proposal::class, $contribution->getProposal()->getId());
+                $this->saveValidatedVote(vote: $contribution, wasCompleted: $wasCompleted);
+                $this->indexer->index(entityFQN: AbstractVote::class, identifier: $contribution->getId());
+                $this->indexer->index(entityFQN: Proposal::class, identifier: $contribution->getProposal()->getId());
 
                 if ($step instanceof CollectStep || $step instanceof SelectionStep) {
                     $isVotesRanking = $step->isVotesRanking();
@@ -286,12 +286,12 @@ class ValidateContributionMutation implements MutationInterface
                 if ($isVotesRanking) {
                     $votes = [];
                     if ($contribution instanceof ProposalSelectionVote) {
-                        $votes = $this->proposalSelectionVoteRepository->findBy(['selectionStep' => $step, 'participant' => $contributor]);
+                        $votes = $this->proposalSelectionVoteRepository->findBy(criteria: ['selectionStep' => $step, 'participant' => $contributor]);
                     } elseif ($contribution instanceof ProposalCollectVote) {
-                        $votes = $this->proposalCollectVoteRepository->findBy(['collectStep' => $step, 'participant' => $contributor]);
+                        $votes = $this->proposalCollectVoteRepository->findBy(criteria: ['collectStep' => $step, 'participant' => $contributor]);
                     }
                     foreach ($votes as $vote) {
-                        $this->indexer->index(AbstractVote::class, $vote->getId());
+                        $this->indexer->index(entityFQN: AbstractVote::class, identifier: $vote->getId());
                     }
                 }
 
@@ -302,16 +302,16 @@ class ValidateContributionMutation implements MutationInterface
 
                 $this->indexer->finishBulk();
             } elseif ($contributor instanceof User) {
-                $this->proposalVoteAccountHandler->checkIfUserVotesAreStillAccounted($step, $contribution, $contributor, true);
-                $this->saveValidatedVote($contribution, $wasCompleted);
+                $this->proposalVoteAccountHandler->checkIfUserVotesAreStillAccounted(step: $step, vote: $contribution, user: $contributor, isAddingVote: true);
+                $this->saveValidatedVote(vote: $contribution, wasCompleted: $wasCompleted);
                 if (($step instanceof CollectStep || $step instanceof SelectionStep) && $step->isVotesRanking()) {
-                    $this->proposalVoteAccountHandler->indexBallot($step, $contributor);
+                    $this->proposalVoteAccountHandler->indexBallot(step: $step, contributor: $contributor);
                 } else {
-                    $this->indexer->index(AbstractVote::class, $contribution->getId());
+                    $this->indexer->index(entityFQN: AbstractVote::class, identifier: $contribution->getId());
                 }
                 $this->indexer->finishBulk();
 
-                $this->indexer->index(User::class, $contributor->getId());
+                $this->indexer->index(entityFQN: User::class, identifier: $contributor->getId());
 
                 if ($step instanceof CollectStep || $step instanceof SelectionStep) {
                     $isVotesRanking = $step->isVotesRanking();
@@ -322,12 +322,12 @@ class ValidateContributionMutation implements MutationInterface
                 if ($isVotesRanking) {
                     $votes = [];
                     if ($contribution instanceof ProposalSelectionVote) {
-                        $votes = $this->proposalSelectionVoteRepository->findBy(['selectionStep' => $step, 'user' => $contributor]);
+                        $votes = $this->proposalSelectionVoteRepository->findBy(criteria: ['selectionStep' => $step, 'user' => $contributor]);
                     } elseif ($contribution instanceof ProposalCollectVote) {
-                        $votes = $this->proposalCollectVoteRepository->findBy(['collectStep' => $step, 'user' => $contributor]);
+                        $votes = $this->proposalCollectVoteRepository->findBy(criteria: ['collectStep' => $step, 'user' => $contributor]);
                     }
                     foreach ($votes as $vote) {
-                        $this->indexer->index(AbstractVote::class, $vote->getId());
+                        $this->indexer->index(entityFQN: AbstractVote::class, identifier: $vote->getId());
                     }
                 }
                 $this->indexer->finishBulk();
@@ -340,52 +340,52 @@ class ValidateContributionMutation implements MutationInterface
         $this->em->flush();
 
         if (!$wasCompleted) {
-            $this->proposalVoteConfirmation->schedule($vote);
+            $this->proposalVoteConfirmation->schedule(vote: $vote);
         }
     }
 
     private function validateParticipant(ContributionInterface $contribution, Participant $participant, AbstractStep $step): void
     {
         if ($contribution->getParticipant() !== $participant) {
-            throw new UserError('Given participant is not the author of the contribution');
+            throw new UserError(message: 'Given participant is not the author of the contribution');
         }
 
-        $this->validateParticipantRequirements($participant, $step);
+        $this->validateParticipantRequirements(participant: $participant, step: $step);
     }
 
     private function validateViewer(ContributionInterface $contribution, User $viewer, AbstractStep $step): void
     {
         if (!$contribution instanceof Authorable) {
-            throw new UserError('Contribution does not have an author');
+            throw new UserError(message: 'Contribution does not have an author');
         }
 
         if ($contribution->getAuthor() !== $viewer) {
-            throw new UserError('Given viewer is not the author of the contribution');
+            throw new UserError(message: 'Given viewer is not the author of the contribution');
         }
 
-        $this->validateViewerRequirements($step, $viewer);
+        $this->validateViewerRequirements(step: $step, viewer: $viewer);
     }
 
     private function validateParticipantRequirements(?Participant $participant, AbstractStep $step): void
     {
-        $isMeetingTheRequirements = $this->participantIsMeetingRequirementsResolver->__invoke($participant, new Argument(['stepId' => GlobalId::toGlobalId('AbstractStep', $step->getId())]));
+        $isMeetingTheRequirements = $this->participantIsMeetingRequirementsResolver->__invoke(participant: $participant, args: new Argument(rawArguments: ['stepId' => GlobalId::toGlobalId(type: 'AbstractStep', id: $step->getId())]));
         if (!$isMeetingTheRequirements) {
-            throw new UserError('Participant does not meet requirements');
+            throw new UserError(message: 'Participant does not meet requirements');
         }
     }
 
     private function validateViewerRequirements(AbstractStep $step, User $viewer): void
     {
-        $isMeetingTheRequirements = $this->viewerIsMeetingRequirementsResolver->__invoke(new Argument(['stepId' => GlobalId::toGlobalId('AbstractStep', $step->getId())]), $viewer);
+        $isMeetingTheRequirements = $this->viewerIsMeetingRequirementsResolver->__invoke(args: new Argument(rawArguments: ['stepId' => GlobalId::toGlobalId(type: 'AbstractStep', id: $step->getId())]), viewer: $viewer);
         if (!$isMeetingTheRequirements) {
-            throw new UserError('Viewer does not meet requirements');
+            throw new UserError(message: 'Viewer does not meet requirements');
         }
     }
 
     private function getRedirectUrl(ContributionInterface $contribution): string
     {
-        $step = $this->getStep($contribution);
+        $step = $this->getStep(contribution: $contribution);
 
-        return $this->stepUrlResolver->getStepUrl($step, true);
+        return $this->stepUrlResolver->getStepUrl(step: $step, absolute: true);
     }
 }

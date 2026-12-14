@@ -81,7 +81,7 @@ class ProposalRevision implements EntityInterface, Authorable
 
     public function getState(): string
     {
-        $now = new \DateTime('now');
+        $now = new \DateTime(datetime: 'now');
         if ($this->expiresAt < $now && ProposalRevisionStateType::PENDING === $this->state) {
             return ProposalRevisionStateType::EXPIRED;
         }

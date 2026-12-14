@@ -32,7 +32,7 @@ class SmsNotifier extends BaseNotifier
         private readonly RequestContext $context,
         private readonly UserRepository $userRepository
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function onCreateSmsOrder(SmsOrder $smsOrder): void
@@ -40,14 +40,14 @@ class SmsNotifier extends BaseNotifier
         $platformLink = "{$this->context->getScheme()}://{$this->context->getHost()}";
 
         $this->mailer->createAndSendMessage(
-            CreateSmsOrderMessage::class,
-            $smsOrder,
-            [
+            type: CreateSmsOrderMessage::class,
+            element: $smsOrder,
+            params: [
                 'platformLink' => $platformLink,
-                'platformName' => $this->siteParams->getValue('global.site.fullname'),
+                'platformName' => $this->siteParams->getValue(key: 'global.site.fullname'),
             ],
-            null,
-            self::BUSINESS_TEAM_EMAIL
+            recipient: null,
+            recipientEmail: self::BUSINESS_TEAM_EMAIL
         );
     }
 
@@ -60,15 +60,15 @@ class SmsNotifier extends BaseNotifier
 
         foreach ($users as $user) {
             $this->mailer->createAndSendMessage(
-                InitialSmsCreditMessage::class,
-                $smsCredit,
-                [
+                type: InitialSmsCreditMessage::class,
+                element: $smsCredit,
+                params: [
                     'platformLink' => $platformLink,
-                    'platformName' => $this->siteParams->getValue('global.site.fullname'),
+                    'platformName' => $this->siteParams->getValue(key: 'global.site.fullname'),
                     'projectsUrl' => $projectsUrl,
                 ],
-                null,
-                $user->getEmail()
+                recipient: null,
+                recipientEmail: $user->getEmail()
             );
         }
     }
@@ -78,14 +78,14 @@ class SmsNotifier extends BaseNotifier
         $platformLink = "{$this->context->getScheme()}://{$this->context->getHost()}";
 
         $this->mailer->createAndSendMessage(
-            RefillSmsOrderMessage::class,
-            $smsOrder,
-            [
+            type: RefillSmsOrderMessage::class,
+            element: $smsOrder,
+            params: [
                 'platformLink' => $platformLink,
-                'platformName' => $this->siteParams->getValue('global.site.fullname'),
+                'platformName' => $this->siteParams->getValue(key: 'global.site.fullname'),
             ],
-            null,
-            self::BUSINESS_TEAM_EMAIL
+            recipient: null,
+            recipientEmail: self::BUSINESS_TEAM_EMAIL
         );
     }
 
@@ -98,15 +98,15 @@ class SmsNotifier extends BaseNotifier
 
         foreach ($users as $user) {
             $this->mailer->createAndSendMessage(
-                RefillSmsCreditMessage::class,
-                $smsCredit,
-                [
+                type: RefillSmsCreditMessage::class,
+                element: $smsCredit,
+                params: [
                     'platformLink' => $platformLink,
-                    'platformName' => $this->siteParams->getValue('global.site.fullname'),
+                    'platformName' => $this->siteParams->getValue(key: 'global.site.fullname'),
                     'adminUrl' => $adminUrl,
                 ],
-                null,
-                $user->getEmail()
+                recipient: null,
+                recipientEmail: $user->getEmail()
             );
         }
     }
@@ -118,20 +118,24 @@ class SmsNotifier extends BaseNotifier
         $platformLink = "{$this->context->getScheme()}://{$this->context->getHost()}";
         $adminUrl = "{$platformLink}/admin-next/secure-participation";
 
-        $emails = array_map(fn ($user) => $user->getEmail(), $users);
+        $emails = [];
+
+        foreach ($users as $key => $user) {
+            $emails[$key] = $user->getEmail();
+        }
         $emails[] = self::BUSINESS_TEAM_EMAIL;
         foreach ($emails as $email) {
             $this->mailer->createAndSendMessage(
-                AlertSmsConsumedCreditMessage::class,
-                null,
-                [
-                    'platformName' => $this->siteParams->getValue('global.site.fullname'),
+                type: AlertSmsConsumedCreditMessage::class,
+                element: null,
+                params: [
+                    'platformName' => $this->siteParams->getValue(key: 'global.site.fullname'),
                     'remainingCredits' => $remainingCredits,
                     'remainingCreditsPercent' => $remainingCreditsPercent,
                     'adminUrl' => $adminUrl,
                 ],
-                null,
-                $email
+                recipient: null,
+                recipientEmail: $email
             );
         }
     }

@@ -72,28 +72,28 @@ class ChangeProposalDecisionMutationTest extends TestCase
         $this->publisher = $this->createMock(Publisher::class);
 
         $decisionFlowSideEffectsService = new DecisionFlowSideEffectsService(
-            $this->indexer,
-            $this->publisher
+            indexer: $this->indexer,
+            publisher: $this->publisher
         );
 
         $this->mutation = new ChangeProposalDecisionMutation(
-            $this->proposalRepository,
-            $this->userRepository,
-            $this->entityManager,
-            $this->statusRepository,
-            $this->authorizationChecker,
-            $this->translator,
-            $this->globalIdResolver,
-            new ImmediatelyEffectiveDecisionFlowStrategy(
-                $this->entityManager,
-                $this->indexer,
-                $this->eventDispatcher,
-                $decisionFlowSideEffectsService
+            proposalRepository: $this->proposalRepository,
+            userRepository: $this->userRepository,
+            entityManager: $this->entityManager,
+            statusRepository: $this->statusRepository,
+            authorizationChecker: $this->authorizationChecker,
+            translator: $this->translator,
+            globalIdResolver: $this->globalIdResolver,
+            immediatelyEffectiveDecisionFlowStrategy: new ImmediatelyEffectiveDecisionFlowStrategy(
+                entityManager: $this->entityManager,
+                indexer: $this->indexer,
+                eventDispatcher: $this->eventDispatcher,
+                decisionFlowSideEffectsService: $decisionFlowSideEffectsService
             ),
-            new StandardDecisionFlowStrategy(
-                $this->entityManager,
-                $this->logger,
-                $decisionFlowSideEffectsService
+            standardDecisionFlowStrategy: new StandardDecisionFlowStrategy(
+                entityManager: $this->entityManager,
+                logger: $this->logger,
+                decisionFlowSideEffectsService: $decisionFlowSideEffectsService
             )
         );
     }
@@ -103,17 +103,17 @@ class ChangeProposalDecisionMutationTest extends TestCase
         $viewer = new User();
         $proposal = $this->createImmediatelyEffectiveProposal();
         $decision = $proposal->getDecision();
-        $assessment = new ProposalAssessment($proposal);
-        $analysis = (new ProposalAnalysis())->setProposal($proposal);
-        $proposal->addAnalysis($analysis);
+        $assessment = new ProposalAssessment(proposal: $proposal);
+        $analysis = (new ProposalAnalysis())->setProposal(proposal: $proposal);
+        $proposal->addAnalysis(proposalAnalysis: $analysis);
 
         $this->eventDispatcher->expects($this->never())->method('dispatch');
         $this->publisher->expects($this->never())->method('publish');
 
-        $result = $this->mutation->__invoke($this->createArgument([
+        $result = $this->mutation->__invoke(args: $this->createArgument(overrides: [
             'isApproved' => null,
             'isDone' => false,
-        ]), $viewer);
+        ]), viewer: $viewer);
 
         self::assertNull($result['errorCode']);
         self::assertSame($decision, $result['decision']);
@@ -132,15 +132,15 @@ class ChangeProposalDecisionMutationTest extends TestCase
     {
         $proposal = $this->createImmediatelyEffectiveProposal();
         $decision = $proposal->getDecision();
-        $decision->setEstimatedCost(42);
+        $decision->setEstimatedCost(estimatedCost: 42);
 
         $this->eventDispatcher->expects($this->never())->method('dispatch');
         $this->publisher->expects($this->never())->method('publish');
 
-        $result = $this->mutation->__invoke($this->createArgument([
+        $result = $this->mutation->__invoke(args: $this->createArgument(overrides: [
             'isApproved' => null,
             'isDone' => true,
-        ]), new User());
+        ]), viewer: new User());
 
         self::assertNull($result['decision']);
         self::assertSame(ProposalStatementErrorCode::DECISION_REQUIRED, $result['errorCode']);
@@ -155,8 +155,8 @@ class ChangeProposalDecisionMutationTest extends TestCase
      */
     private function createArgument(array $overrides = []): Argument
     {
-        return new Argument(['input' => array_merge([
-            'proposalId' => GlobalId::toGlobalId('Proposal', 'proposalId'),
+        return new Argument(rawArguments: ['input' => array_merge([
+            'proposalId' => GlobalId::toGlobalId(type: 'Proposal', id: 'proposalId'),
             'body' => 'body',
             'authors' => [],
             'estimatedCost' => 10,
@@ -168,13 +168,13 @@ class ChangeProposalDecisionMutationTest extends TestCase
 
     private function createImmediatelyEffectiveProposal(): Proposal
     {
-        $proposal = (new Proposal())->setId('proposalId');
+        $proposal = (new Proposal())->setId(id: 'proposalId');
         $form = new ProposalForm();
-        (new AnalysisConfiguration())->setProposalForm($form);
-        $proposal->setProposalForm($form);
-        $decision = new ProposalDecision($proposal);
-        $decision->setUpdatedAt(new \DateTimeImmutable('2026-10-01 12:00:00'));
-        $proposal->setDecision($decision);
+        (new AnalysisConfiguration())->setProposalForm(proposalForm: $form);
+        $proposal->setProposalForm(proposalForm: $form);
+        $decision = new ProposalDecision(proposal: $proposal);
+        $decision->setUpdatedAt(updatedAt: new \DateTimeImmutable(datetime: '2026-10-01 12:00:00'));
+        $proposal->setDecision(decision: $decision);
 
         $this->proposalRepository->method('find')->willReturn($proposal);
         $this->authorizationChecker->method('isGranted')->willReturn(true);

@@ -21,13 +21,13 @@ final class Version20210421074613 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE section CHANGE enabled enabled TINYINT(1) DEFAULT \'0\' NOT NULL'
+            sql: 'ALTER TABLE section CHANGE enabled enabled TINYINT(1) DEFAULT \'0\' NOT NULL'
         );
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE section CHANGE enabled enabled TINYINT(1) NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE section CHANGE enabled enabled TINYINT(1) NOT NULL');
     }
 }

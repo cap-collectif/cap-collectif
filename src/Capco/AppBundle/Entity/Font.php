@@ -76,12 +76,12 @@ class Font implements EntityInterface
         $instance = new self();
 
         $instance
-            ->setFamilyName($font['name'])
-            ->setFormat($font['format'])
-            ->setWeight($font['weight'])
-            ->setName($font['name'])
-            ->setStyle($font['style'])
-            ->setFullname($font['fullname'])
+            ->setFamilyName(familyName: $font['name'])
+            ->setFormat(format: $font['format'])
+            ->setWeight(weight: $font['weight'])
+            ->setName(name: $font['name'])
+            ->setStyle(style: $font['style'])
+            ->setFullname(fullname: $font['fullname'])
         ;
 
         return $instance;

@@ -25,14 +25,14 @@ final class IsViewerParticipatingAtEventResolverTest extends IdentityWebTestCase
     {
         $viewer = $this->account();
         $other = $this->account();
-        $event = $this->em->getRepository(Event::class)->findOneBy([]);
+        $event = $this->em->getRepository(Event::class)->findOneBy(criteria: []);
         self::assertNotNull($event);
-        $registration = (new EventRegistration())->setEvent($event)->setUser($registered ? $viewer : $other);
+        $registration = (new EventRegistration())->setEvent(event: $event)->setUser(user: $registered ? $viewer : $other);
         $this->em->persist($registration);
         $this->em->flush();
-        $id = GlobalId::toGlobalId('Event', $event->getId());
-        $this->login($viewer->getEmail());
-        $result = $this->graphql('query($id: ID!) { node(id: $id) { ... on Event { isViewerParticipatingAtEvent } } }', ['id' => $id]);
+        $id = GlobalId::toGlobalId(type: 'Event', id: $event->getId());
+        $this->login(email: $viewer->getEmail());
+        $result = $this->graphql(query: 'query($id: ID!) { node(id: $id) { ... on Event { isViewerParticipatingAtEvent } } }', variables: ['id' => $id]);
         self::assertSame($registered, $result['node']['isViewerParticipatingAtEvent']);
     }
 

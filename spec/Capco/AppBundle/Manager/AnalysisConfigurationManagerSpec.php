@@ -56,18 +56,18 @@ class AnalysisConfigurationManagerSpec extends ObjectBehavior
     ) {
         $config->getProposalForm()->willReturn($proposalForm);
         $proposalRepository
-            ->findByProposalForm($proposalForm)
+            ->findByProposalForm(form: $proposalForm)
             ->shouldBeCalled()
             ->willReturn([])
         ;
-        $config->setEffectiveDateProcessed(true)->shouldBeCalled();
+        $config->setEffectiveDateProcessed(effectiveDateProcessed: true)->shouldBeCalled();
         $entityManager
-            ->persist(Argument::type(AnalysisConfigurationProcess::class))
+            ->persist(Argument::type(type: AnalysisConfigurationProcess::class))
             ->shouldBeCalled()
         ;
         $entityManager->flush()->shouldBeCalled();
         $jpecGhost
-            ->generateAndSendMessage(Argument::type(AnalysisConfigurationProcess::class))
+            ->generateAndSendMessage(process: Argument::type(type: AnalysisConfigurationProcess::class))
             ->shouldBeCalled()
         ;
 
@@ -84,23 +84,23 @@ class AnalysisConfigurationManagerSpec extends ObjectBehavior
     ) {
         $config->getProposalForm()->willReturn($proposalForm);
         $proposalRepository
-            ->findByProposalForm($proposalForm)
+            ->findByProposalForm(form: $proposalForm)
             ->shouldBeCalled()
             ->willReturn(['proposalId'])
         ;
         $proposalDecisionRepository
-            ->findUserProcessedProposalByIds(['proposalId'])
+            ->findUserProcessedProposalByIds(ids: ['proposalId'])
             ->shouldBeCalled()
             ->willReturn(new ArrayCollection())
         ;
-        $config->setEffectiveDateProcessed(true)->shouldBeCalled();
+        $config->setEffectiveDateProcessed(effectiveDateProcessed: true)->shouldBeCalled();
         $entityManager
-            ->persist(Argument::type(AnalysisConfigurationProcess::class))
+            ->persist(Argument::type(type: AnalysisConfigurationProcess::class))
             ->shouldBeCalled()
         ;
         $entityManager->flush()->shouldBeCalled();
         $jpecGhost
-            ->generateAndSendMessage(Argument::type(AnalysisConfigurationProcess::class))
+            ->generateAndSendMessage(process: Argument::type(type: AnalysisConfigurationProcess::class))
             ->shouldBeCalled()
         ;
 
@@ -127,12 +127,12 @@ class AnalysisConfigurationManagerSpec extends ObjectBehavior
         $proposalDecisionNegative->getProposal()->willReturn($proposalNegative);
         $proposalDecisionNegative->isApproved()->willReturn(false);
         $proposalRepository
-            ->findByProposalForm($proposalForm)
+            ->findByProposalForm(form: $proposalForm)
             ->shouldBeCalled()
             ->willReturn(['proposalPositive', 'proposalNegative', 'proposalUndecided'])
         ;
         $proposalDecisionRepository
-            ->findUserProcessedProposalByIds([
+            ->findUserProcessedProposalByIds(ids: [
                 'proposalPositive',
                 'proposalNegative',
                 'proposalUndecided',
@@ -140,34 +140,34 @@ class AnalysisConfigurationManagerSpec extends ObjectBehavior
             ->shouldBeCalled()
             ->willReturn([$proposalDecisionPositive, $proposalDecisionNegative])
         ;
-        $config->setEffectiveDateProcessed(true)->shouldBeCalled();
+        $config->setEffectiveDateProcessed(effectiveDateProcessed: true)->shouldBeCalled();
         $entityManager
-            ->persist(Argument::type(AnalysisConfigurationProcess::class))
+            ->persist(Argument::type(type: AnalysisConfigurationProcess::class))
             ->shouldBeCalled()
         ;
         $entityManager->flush()->shouldBeCalled();
         $jpecGhost
-            ->generateAndSendMessage(Argument::type(AnalysisConfigurationProcess::class))
+            ->generateAndSendMessage(process: Argument::type(type: AnalysisConfigurationProcess::class))
             ->shouldBeCalled()
         ;
         $eventDispatcher
             ->dispatch(
-                Argument::type(DecisionEvent::class),
-                CapcoAppBundleEvents::DECISION_APPROVED
+                event: Argument::type(type: DecisionEvent::class),
+                eventName: CapcoAppBundleEvents::DECISION_APPROVED
             )
             ->shouldBeCalled()
         ;
         $eventDispatcher
             ->dispatch(
-                Argument::type(DecisionEvent::class),
-                CapcoAppBundleEvents::DECISION_REFUSED
+                event: Argument::type(type: DecisionEvent::class),
+                eventName: CapcoAppBundleEvents::DECISION_REFUSED
             )
             ->shouldBeCalled()
         ;
         $publisher
             ->publish(
-                CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE_STATUS,
-                Argument::type(Message::class)
+                messageType: CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE_STATUS,
+                message: Argument::type(type: Message::class)
             )
             ->shouldBeCalled()
         ;

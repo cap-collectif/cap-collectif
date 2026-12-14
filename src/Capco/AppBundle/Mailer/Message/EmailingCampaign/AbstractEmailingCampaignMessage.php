@@ -16,18 +16,18 @@ class AbstractEmailingCampaignMessage extends AbstractMessage
     ) {
         $params['content'] = $emailingCampaign->getContent();
         parent::__construct(
-            $recipientEmail,
-            null,
-            null,
-            $emailingCampaign->getObject(),
-            [],
-            self::TEMPLATE,
-            $params,
-            $emailingCampaign->getSenderEmail(),
-            $emailingCampaign->getSenderName(),
-            $emailingCampaign->getSenderEmail(),
-            null,
-            []
+            recipientEmail: $recipientEmail,
+            locale: null,
+            recipientName: null,
+            subject: $emailingCampaign->getObject(),
+            subjectVars: [],
+            template: self::TEMPLATE,
+            templateVars: $params,
+            senderEmail: $emailingCampaign->getSenderEmail(),
+            senderName: $emailingCampaign->getSenderName(),
+            replyTo: $emailingCampaign->getSenderEmail(),
+            footerTemplate: null,
+            footerTemplateVars: []
         );
     }
 }

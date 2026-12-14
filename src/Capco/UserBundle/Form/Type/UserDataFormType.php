@@ -35,87 +35,87 @@ class UserDataFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('firstname', PurifiedTextType::class, [
+            ->add(child: 'firstname', type: PurifiedTextType::class, options: [
                 'purify_html' => true,
                 'strip_tags' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('lastname', PurifiedTextType::class, [
+            ->add(child: 'lastname', type: PurifiedTextType::class, options: [
                 'strip_tags' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('postalAddress', PurifiedTextType::class, [
+            ->add(child: 'postalAddress', type: PurifiedTextType::class, options: [
                 'strip_tags' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('address', PurifiedTextType::class, [
+            ->add(child: 'address', type: PurifiedTextType::class, options: [
                 'strip_tags' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('address2', PurifiedTextType::class, [
+            ->add(child: 'address2', type: PurifiedTextType::class, options: [
                 'strip_tags' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('zipCode')
-            ->add('city', PurifiedTextType::class, [
+            ->add(child: 'zipCode')
+            ->add(child: 'city', type: PurifiedTextType::class, options: [
                 'strip_tags' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('phone', TelType::class, [
+            ->add(child: 'phone', type: TelType::class, options: [
                 'constraints' => [new CheckPhoneNumber()],
             ])
-            ->add('email', EmailType::class)
-            ->add('phoneConfirmed')
-            ->add('birthPlace')
-            ->add('dateOfBirth', DateType::class, [
+            ->add(child: 'email', type: EmailType::class)
+            ->add(child: 'phoneConfirmed')
+            ->add(child: 'birthPlace')
+            ->add(child: 'dateOfBirth', type: DateType::class, options: [
                 'widget' => 'single_text',
             ])
-            ->add('gender', ChoiceType::class, ['choices' => array_keys(User::getGenderList())])
-            ->add('userIdentificationCode', EntityType::class, [
+            ->add(child: 'gender', type: ChoiceType::class, options: ['choices' => array_keys(array: User::getGenderList())])
+            ->add(child: 'userIdentificationCode', type: EntityType::class, options: [
                 'class' => UserIdentificationCode::class,
                 'invalid_message' => CheckIdentificationCode::BAD_CODE,
                 'constraints' => [new CheckIdentificationCode()],
             ])
-            ->add('twitterUrl', UrlType::class)
-            ->add('instagramUrl', UrlType::class)
-            ->add('facebookUrl', UrlType::class)
-            ->add('linkedInUrl', UrlType::class)
-            ->add('username', PurifiedTextType::class, [
+            ->add(child: 'twitterUrl', type: UrlType::class)
+            ->add(child: 'instagramUrl', type: UrlType::class)
+            ->add(child: 'facebookUrl', type: UrlType::class)
+            ->add(child: 'linkedInUrl', type: UrlType::class)
+            ->add(child: 'username', type: PurifiedTextType::class, options: [
                 'strip_tags' => true,
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('neighborhood')
-            ->add('media')
-            ->add('profilePageIndexed', CheckboxType::class)
-            ->add('websiteUrl', UrlType::class)
-            ->add('biography', TextareaType::class, [
+            ->add(child: 'neighborhood')
+            ->add(child: 'media')
+            ->add(child: 'profilePageIndexed', type: CheckboxType::class)
+            ->add(child: 'websiteUrl', type: UrlType::class)
+            ->add(child: 'biography', type: TextareaType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
-                'constraints' => [new Assert\Length([
+                'constraints' => [new Assert\Length(exactly: [
                     'max' => 246,
                     'maxMessage' => 'MAX_LENGTH_EXCEEDED',
                 ])],
             ])
-            ->add('locked', CheckboxType::class)
-            ->add('vip', CheckboxType::class)
-            ->add('enabled', CheckboxType::class)
-            ->add('roles', CollectionType::class, [
+            ->add(child: 'locked', type: CheckboxType::class)
+            ->add(child: 'vip', type: CheckboxType::class)
+            ->add(child: 'enabled', type: CheckboxType::class)
+            ->add(child: 'roles', type: CollectionType::class, options: [
                 'entry_type' => TextType::class,
                 'allow_add' => true,
                 'allow_delete' => true,
                 'by_reference' => false,
             ])
         ;
-        $builder->add('subscribedToProposalNews', CheckboxType::class);
-        if ($this->toggleManager->isActive('user_type')) {
-            $builder->add('userType', RelayNodeType::class, [
+        $builder->add(child: 'subscribedToProposalNews', type: CheckboxType::class);
+        if ($this->toggleManager->isActive(name: 'user_type')) {
+            $builder->add(child: 'userType', type: RelayNodeType::class, options: [
                 'required' => false,
                 'class' => UserType::class,
                 'empty_data' => null,
@@ -125,12 +125,12 @@ class UserDataFormType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => User::class,
             'csrf_protection' => false,
             'stepId' => null,
             'constraints' => [
-                new UniqueEntity([
+                new UniqueEntity(fields: [
                     'entityClass' => User::class,
                     'fields' => 'email',
                     'message' => 'EMAIL_ALREADY_USED',

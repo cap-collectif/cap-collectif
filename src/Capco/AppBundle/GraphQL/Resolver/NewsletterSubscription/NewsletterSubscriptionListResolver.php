@@ -19,16 +19,16 @@ class NewsletterSubscriptionListResolver implements QueryInterface
         $search = $args['search'] ?? null;
 
         $paginator = new Paginator(
-            fn (?int $offset = null, ?int $limit = null) => $this->newsletterSubscriptionRepository->getPaginated(
-                $search,
-                $offset,
-                $limit
+            fetcher: fn (?int $offset = null, ?int $limit = null) => $this->newsletterSubscriptionRepository->getPaginated(
+                search: $search,
+                offset: $offset,
+                limit: $limit
             )
         );
 
-        $connection = $paginator->auto($args, $this->newsletterSubscriptionRepository->countAll($search));
+        $connection = $paginator->auto(args: $args, total: $this->newsletterSubscriptionRepository->countAll(search: $search));
         if (!$connection instanceof Connection) {
-            throw new \RuntimeException('Unexpected Promise result while resolving newsletter subscriptions.');
+            throw new \RuntimeException(message: 'Unexpected Promise result while resolving newsletter subscriptions.');
         }
 
         return $connection;

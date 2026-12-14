@@ -10,6 +10,6 @@ class VocalContributionMediaIdResolver implements QueryInterface
 {
     public function __invoke(VocalContribution $vocalContribution): string
     {
-        return GlobalId::toGlobalId('Media', $vocalContribution->getMedia()->getId());
+        return GlobalId::toGlobalId(type: 'Media', id: $vocalContribution->getMedia()->getId());
     }
 }

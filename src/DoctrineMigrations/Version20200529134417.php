@@ -21,12 +21,12 @@ final class Version20200529134417 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE proposal_decision DROP INDEX UNIQ_65F7826081B0B4FB, ADD INDEX IDX_65F7826081B0B4FB (refused_reason)'
+            sql: 'ALTER TABLE proposal_decision DROP INDEX UNIQ_65F7826081B0B4FB, ADD INDEX IDX_65F7826081B0B4FB (refused_reason)'
         );
     }
 
@@ -34,12 +34,12 @@ final class Version20200529134417 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE proposal_decision DROP INDEX IDX_65F7826081B0B4FB, ADD UNIQUE INDEX UNIQ_65F7826081B0B4FB (refused_reason)'
+            sql: 'ALTER TABLE proposal_decision DROP INDEX IDX_65F7826081B0B4FB, ADD UNIQUE INDEX UNIQ_65F7826081B0B4FB (refused_reason)'
         );
     }
 }

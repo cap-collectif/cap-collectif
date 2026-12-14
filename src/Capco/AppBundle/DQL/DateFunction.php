@@ -18,11 +18,11 @@ class DateFunction extends FunctionNode
 
     public function parse(Parser $parser)
     {
-        $parser->match(Lexer::T_IDENTIFIER);
-        $parser->match(Lexer::T_OPEN_PARENTHESIS);
+        $parser->match(token: Lexer::T_IDENTIFIER);
+        $parser->match(token: Lexer::T_OPEN_PARENTHESIS);
 
         $this->arg = $parser->ArithmeticPrimary();
 
-        $parser->match(Lexer::T_CLOSE_PARENTHESIS);
+        $parser->match(token: Lexer::T_CLOSE_PARENTHESIS);
     }
 }

@@ -18,8 +18,8 @@ class AddConsultationStepMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        return $this->addStepService->addStep($input, $viewer, 'CONSULTATION');
+        return $this->addStepService->addStep(input: $input, viewer: $viewer, stepType: 'CONSULTATION');
     }
 }

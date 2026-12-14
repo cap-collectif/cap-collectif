@@ -21,11 +21,11 @@ class NewsletterSubscriptionEmailValidator
      */
     public function getErrorCode(string $email, ?NewsletterSubscription $current = null): ?string
     {
-        if (\count($this->validator->validate($email, [new NotBlank(), new Email()])) > 0) {
+        if (\count(value: $this->validator->validate(value: $email, constraints: [new NotBlank(), new Email()])) > 0) {
             return NewsletterSubscriptionErrorCode::INVALID_EMAIL;
         }
 
-        $existing = $this->newsletterSubscriptionRepository->findOneBy(['email' => $email]);
+        $existing = $this->newsletterSubscriptionRepository->findOneBy(criteria: ['email' => $email]);
         if ($existing instanceof NewsletterSubscription && $existing !== $current) {
             return NewsletterSubscriptionErrorCode::EMAIL_ALREADY_USED;
         }

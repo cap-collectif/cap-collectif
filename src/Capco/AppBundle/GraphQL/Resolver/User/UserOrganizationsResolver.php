@@ -12,7 +12,7 @@ class UserOrganizationsResolver implements QueryInterface
     {
         return $user
             ->getMemberOfOrganizations()
-            ->map(fn (OrganizationMember $organizationMember) => $organizationMember->getOrganization())
+            ->map(func: fn (OrganizationMember $organizationMember) => $organizationMember->getOrganization())
             ->toArray()
         ;
     }

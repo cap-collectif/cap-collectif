@@ -14,14 +14,14 @@ class FirstFunction extends FunctionNode
 
     public function getSql(SqlWalker $sqlWalker): string
     {
-        return '(' . $this->subSelect->dispatch($sqlWalker) . ' LIMIT 1)';
+        return '(' . $this->subSelect->dispatch(sqlWalker: $sqlWalker) . ' LIMIT 1)';
     }
 
     public function parse(Parser $parser): void
     {
-        $parser->match(Lexer::T_IDENTIFIER);
-        $parser->match(Lexer::T_OPEN_PARENTHESIS);
+        $parser->match(token: Lexer::T_IDENTIFIER);
+        $parser->match(token: Lexer::T_OPEN_PARENTHESIS);
         $this->subSelect = $parser->Subselect();
-        $parser->match(Lexer::T_CLOSE_PARENTHESIS);
+        $parser->match(token: Lexer::T_CLOSE_PARENTHESIS);
     }
 }

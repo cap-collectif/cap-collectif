@@ -21,7 +21,7 @@ class ProcessingProposalCommandTest extends DatabaseCommandTestCase
     {
         $configuration = $this->entityManager
             ->getRepository(AnalysisConfiguration::class)
-            ->find('analysisConfigurationIdf')
+            ->find(id: 'analysisConfigurationIdf')
         ;
         self::assertInstanceOf(AnalysisConfiguration::class, $configuration);
         self::assertFalse($configuration->getEffectiveDateProcessed());
@@ -29,12 +29,12 @@ class ProcessingProposalCommandTest extends DatabaseCommandTestCase
         $processRepository = $this->entityManager->getRepository(
             AnalysisConfigurationProcess::class
         );
-        $initialProcessCount = $processRepository->count([
+        $initialProcessCount = $processRepository->count(criteria: [
             'analysisConfiguration' => $configuration,
         ]);
 
-        $commandTester = $this->createCommandTester('capco:process_proposals');
-        $commandTester->execute([
+        $commandTester = $this->createCommandTester(commandName: 'capco:process_proposals');
+        $commandTester->execute(input: [
             '--time' => '2021-01-01 03:00:00',
             '--message' => 'no',
         ]);
@@ -46,12 +46,12 @@ class ProcessingProposalCommandTest extends DatabaseCommandTestCase
         );
         self::assertTrue($configuration->getEffectiveDateProcessed());
 
-        $processes = $processRepository->findBy([
+        $processes = $processRepository->findBy(criteria: [
             'analysisConfiguration' => $configuration,
         ]);
         self::assertCount($initialProcessCount + 1, $processes);
 
-        $latestProcess = end($processes);
+        $latestProcess = end(array: $processes);
         self::assertInstanceOf(AnalysisConfigurationProcess::class, $latestProcess);
         self::assertCount(2, $latestProcess->getDecisions());
     }

@@ -20,21 +20,21 @@ class ResponseResolver implements QueryInterface
         $currentSchemaName = $this->typeResolver->getCurrentSchemaName();
 
         if ($response instanceof MediaResponse) {
-            if (\in_array($currentSchemaName, ['public', 'preview'], true)) {
-                return $this->typeResolver->resolve('PreviewMediaResponse');
+            if (\in_array(needle: $currentSchemaName, haystack: ['public', 'preview'], strict: true)) {
+                return $this->typeResolver->resolve(alias: 'PreviewMediaResponse');
             }
 
-            return $this->typeResolver->resolve('InternalMediaResponse');
+            return $this->typeResolver->resolve(alias: 'InternalMediaResponse');
         }
 
         if ($response instanceof ValueResponse) {
-            if (\in_array($currentSchemaName, ['public', 'preview'], true)) {
-                return $this->typeResolver->resolve('PreviewValueResponse');
+            if (\in_array(needle: $currentSchemaName, haystack: ['public', 'preview'], strict: true)) {
+                return $this->typeResolver->resolve(alias: 'PreviewValueResponse');
             }
 
-            return $this->typeResolver->resolve('InternalValueResponse');
+            return $this->typeResolver->resolve(alias: 'InternalValueResponse');
         }
 
-        throw new UserError('Could not resolve type of Response.');
+        throw new UserError(message: 'Could not resolve type of Response.');
     }
 }

@@ -24,9 +24,9 @@ class RateLimiterSpec extends ObjectBehavior
 
     public function it_should_be_true_on_first_try(RedisCache $cache, ItemInterface $cachedItem)
     {
-        $this->prepareMocks(null, 1, $cachedItem, $cache);
+        $this->prepareMocks(existingCachedValue: null, newCachedValue: 1, cachedItem: $cachedItem, cache: $cache);
         $cachedItem
-            ->expiresAfter(60)
+            ->expiresAfter(time: 60)
             ->shouldBeCalled()
             ->willReturn($cachedItem)
         ;
@@ -36,10 +36,10 @@ class RateLimiterSpec extends ObjectBehavior
 
     public function it_should_be_true_up_to_10_tries(RedisCache $cache, ItemInterface $cachedItem)
     {
-        $this->prepareMocks(9, 10, $cachedItem, $cache);
-        $cache->getItemTtl(RateLimiter::USER_CACHE_KEY . '-someAction-123456')->shouldBeCalled()->willReturn(60);
+        $this->prepareMocks(existingCachedValue: 9, newCachedValue: 10, cachedItem: $cachedItem, cache: $cache);
+        $cache->getItemTtl(key: RateLimiter::USER_CACHE_KEY . '-someAction-123456')->shouldBeCalled()->willReturn(60);
         $cachedItem
-            ->expiresAfter(60)
+            ->expiresAfter(time: 60)
             ->shouldBeCalled()
             ->willReturn($cachedItem)
         ;
@@ -49,10 +49,10 @@ class RateLimiterSpec extends ObjectBehavior
 
     public function it_should_be_false_over_10_tries(RedisCache $cache, ItemInterface $cachedItem)
     {
-        $this->prepareMocks(10, 'RATE_LIMIT_REACHED', $cachedItem, $cache);
-        $cache->getItemTtl(RateLimiter::USER_CACHE_KEY . '-someAction-123456')->shouldBeCalled()->willReturn(60);
+        $this->prepareMocks(existingCachedValue: 10, newCachedValue: 'RATE_LIMIT_REACHED', cachedItem: $cachedItem, cache: $cache);
+        $cache->getItemTtl(key: RateLimiter::USER_CACHE_KEY . '-someAction-123456')->shouldBeCalled()->willReturn(60);
         $cachedItem
-            ->expiresAfter(300)
+            ->expiresAfter(time: 300)
             ->shouldBeCalled()
             ->willReturn($cachedItem)
         ;
@@ -63,10 +63,10 @@ class RateLimiterSpec extends ObjectBehavior
     public function it_should_be_false_over_N_tries(RedisCache $cache, ItemInterface $cachedItem)
     {
         $specificLimit = 3;
-        $this->prepareMocks($specificLimit, 'RATE_LIMIT_REACHED', $cachedItem, $cache);
-        $cache->getItemTtl(RateLimiter::USER_CACHE_KEY . '-someAction-123456')->shouldBeCalled()->willReturn(60);
+        $this->prepareMocks(existingCachedValue: $specificLimit, newCachedValue: 'RATE_LIMIT_REACHED', cachedItem: $cachedItem, cache: $cache);
+        $cache->getItemTtl(key: RateLimiter::USER_CACHE_KEY . '-someAction-123456')->shouldBeCalled()->willReturn(60);
         $cachedItem
-            ->expiresAfter(300)
+            ->expiresAfter(time: 300)
             ->shouldBeCalled()
             ->willReturn($cachedItem)
         ;
@@ -80,9 +80,9 @@ class RateLimiterSpec extends ObjectBehavior
         ItemInterface $cachedItem,
         LoggerInterface $logger
     ) {
-        $this->prepareMocks(null, 1, $cachedItem, $cache);
+        $this->prepareMocks(existingCachedValue: null, newCachedValue: 1, cachedItem: $cachedItem, cache: $cache);
         $cachedItem
-            ->expiresAfter(60)
+            ->expiresAfter(time: 60)
             ->shouldBeCalled()
             ->willReturn($cachedItem)
         ;
@@ -92,10 +92,10 @@ class RateLimiterSpec extends ObjectBehavior
 
     public function it_should_reset_a_counter_without_expiration(RedisCache $cache, ItemInterface $cachedItem)
     {
-        $this->prepareMocks(10, 1, $cachedItem, $cache);
-        $cache->getItemTtl(RateLimiter::USER_CACHE_KEY . '-someAction-123456')->shouldBeCalled()->willReturn(-1);
+        $this->prepareMocks(existingCachedValue: 10, newCachedValue: 1, cachedItem: $cachedItem, cache: $cache);
+        $cache->getItemTtl(key: RateLimiter::USER_CACHE_KEY . '-someAction-123456')->shouldBeCalled()->willReturn(-1);
         $cachedItem
-            ->expiresAfter(60)
+            ->expiresAfter(time: 60)
             ->shouldBeCalled()
             ->willReturn($cachedItem)
         ;
@@ -105,10 +105,10 @@ class RateLimiterSpec extends ObjectBehavior
 
     public function it_should_reset_a_reached_limit_without_expiration(RedisCache $cache, ItemInterface $cachedItem)
     {
-        $this->prepareMocks(RateLimiter::LIMIT_REACHED, 1, $cachedItem, $cache);
-        $cache->getItemTtl(RateLimiter::USER_CACHE_KEY . '-someAction-123456')->shouldBeCalled()->willReturn(-1);
+        $this->prepareMocks(existingCachedValue: RateLimiter::LIMIT_REACHED, newCachedValue: 1, cachedItem: $cachedItem, cache: $cache);
+        $cache->getItemTtl(key: RateLimiter::USER_CACHE_KEY . '-someAction-123456')->shouldBeCalled()->willReturn(-1);
         $cachedItem
-            ->expiresAfter(60)
+            ->expiresAfter(time: 60)
             ->shouldBeCalled()
             ->willReturn($cachedItem)
         ;
@@ -131,6 +131,6 @@ class RateLimiterSpec extends ObjectBehavior
             ->shouldBeCalled()
             ->willReturn($cachedItem)
         ;
-        $cache->save(Argument::type(ItemInterface::class))->shouldBeCalled();
+        $cache->save(Argument::type(type: ItemInterface::class))->shouldBeCalled();
     }
 }

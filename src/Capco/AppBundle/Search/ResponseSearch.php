@@ -27,7 +27,7 @@ class ResponseSearch extends Search
         Index $index,
         private readonly AbstractResponseRepository $responseRepository
     ) {
-        parent::__construct($index);
+        parent::__construct(index: $index);
         $this->type = 'response';
     }
 
@@ -35,34 +35,34 @@ class ResponseSearch extends Search
         AbstractQuestion $question,
         bool $withNotConfirmedUser = false
     ): int {
-        $boolQuery = $this->getNoEmptyResultQueryBuilder($question, $withNotConfirmedUser);
+        $boolQuery = $this->getNoEmptyResultQueryBuilder(question: $question, withNotConfirmedUser: $withNotConfirmedUser);
 
         // we are applying the same filters as getResponsesByQuestion to avoid counting participant that does not reply to optionnal question
         $boolQuery->addFilter(
-            (new BoolQuery())
-                ->addShould((new BoolQuery())->addFilter(new Exists('objectValue.labels')))
-                ->addShould((new BoolQuery())->addFilter(new Exists('objectValue.other')))
-                ->addShould((new BoolQuery())->addFilter(new Exists('textValue')))
+            filter: (new BoolQuery())
+                ->addShould(args: (new BoolQuery())->addFilter(filter: new Exists(field: 'objectValue.labels')))
+                ->addShould(args: (new BoolQuery())->addFilter(filter: new Exists(field: 'objectValue.other')))
+                ->addShould(args: (new BoolQuery())->addFilter(filter: new Exists(field: 'textValue')))
         );
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
         $query
-            ->setSource(['id'])
-            ->setSize(0)
-            ->setTrackTotalHits(true)
+            ->setSource(params: ['id'])
+            ->setSize(size: 0)
+            ->setTrackTotalHits(trackTotalHits: true)
         ;
-        $this->addObjectTypeFilter($query, $this->type);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
 
-        $authenticatedParticipantsAggs = new Cardinality('authenticatedParticipants');
-        $authenticatedParticipantsAggs->setField('reply.author.id');
-        $query->addAggregation($authenticatedParticipantsAggs);
+        $authenticatedParticipantsAggs = new Cardinality(name: 'authenticatedParticipants');
+        $authenticatedParticipantsAggs->setField(field: 'reply.author.id');
+        $query->addAggregation(agg: $authenticatedParticipantsAggs);
 
-        $allParticipantsAggs = new Terms('allParticipants');
-        $allParticipantsAggs->setField('reply.replyType');
-        $query->addAggregation($allParticipantsAggs);
+        $allParticipantsAggs = new Terms(name: 'allParticipants');
+        $allParticipantsAggs->setField(field: 'reply.replyType');
+        $query->addAggregation(agg: $allParticipantsAggs);
 
-        $resultSet = $this->index->search($query);
-        $authenticatedParticipants = $resultSet->getAggregation('authenticatedParticipants');
-        $allParticipants = $resultSet->getAggregation('allParticipants');
+        $resultSet = $this->index->search(query: $query);
+        $authenticatedParticipants = $resultSet->getAggregation(name: 'authenticatedParticipants');
+        $allParticipants = $resultSet->getAggregation(name: 'allParticipants');
 
         $anonymousParticipantsCount = 0;
         foreach ($allParticipants['buckets'] as $bucket) {
@@ -85,53 +85,53 @@ class ResponseSearch extends Search
         int $limit = 20,
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
-        $boolQuery = $this->getNoEmptyResultQueryBuilder($question, $withNotConfirmedUser);
+        $boolQuery = $this->getNoEmptyResultQueryBuilder(question: $question, withNotConfirmedUser: $withNotConfirmedUser);
         $boolQuery->addFilter(
-            (new BoolQuery())
-                ->addShould((new BoolQuery())->addFilter(new Exists('objectValue.other')))
-                ->addShould((new BoolQuery())->addFilter(new Exists('objectValue.labels')))
-                ->addShould((new BoolQuery())->addFilter(new Exists('textValue')))
+            filter: (new BoolQuery())
+                ->addShould(args: (new BoolQuery())->addFilter(filter: new Exists(field: 'objectValue.other')))
+                ->addShould(args: (new BoolQuery())->addFilter(filter: new Exists(field: 'objectValue.labels')))
+                ->addShould(args: (new BoolQuery())->addFilter(filter: new Exists(field: 'textValue')))
         );
 
         if ($term) {
             $boolQuery->addFilter(
-                (new Query\MatchQuery())
-                    ->setFieldQuery('textValue', Sanitizer::escape($term, [' ']))
-                    ->setFieldOperator('textValue', Query\MatchQuery::OPERATOR_AND)
+                filter: (new Query\MatchQuery())
+                    ->setFieldQuery(field: 'textValue', query: Sanitizer::escape(query: $term, exclude: [' ']))
+                    ->setFieldOperator(field: 'textValue', operator: Query\MatchQuery::OPERATOR_AND)
             );
         }
 
         if ($sentimentFilter) {
-            $boolQuery->addFilter(new Term(['iaSentiment' => strtolower($sentimentFilter)]));
+            $boolQuery->addFilter(filter: new Term(term: ['iaSentiment' => strtolower(string: $sentimentFilter)]));
         }
 
         if ($category) {
             $boolQuery->addFilter(
-                (new Query\MatchQuery())
-                    ->setFieldQuery('iaCategory', Sanitizer::escape($category, [' ']))
-                    ->setFieldOperator('iaCategory', Query\MatchQuery::OPERATOR_AND)
+                filter: (new Query\MatchQuery())
+                    ->setFieldQuery(field: 'iaCategory', query: Sanitizer::escape(query: $category, exclude: [' ']))
+                    ->setFieldOperator(field: 'iaCategory', operator: Query\MatchQuery::OPERATOR_AND)
             );
         }
 
         if ($starCrafter) {
-            $boolQuery->addFilter(new Term(['starCrafters.id' => ['value' => $starCrafter->getId()]]));
+            $boolQuery->addFilter(filter: new Term(term: ['starCrafters.id' => ['value' => $starCrafter->getId()]]));
         }
 
-        $boolQuery->addFilter(new Term(['reply.completionStatus' => 'COMPLETED']));
+        $boolQuery->addFilter(filter: new Term(term: ['reply.completionStatus' => 'COMPLETED']));
 
-        $query = new Query($boolQuery);
-        $this->setSortWithId($query, $orderBy);
-        $this->applyCursor($query, $cursor);
-        $query->setSource(['id'])->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
-        $cursors = $this->getCursors($resultSet);
+        $query = new Query(query: $boolQuery);
+        $this->setSortWithId(query: $query, sortArgs: $orderBy);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSource(params: ['id'])->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $resultSet);
 
         return new ElasticsearchPaginatedResult(
-            $this->getHydratedResultsFromResultSet($this->responseRepository, $resultSet),
-            $cursors,
-            $resultSet->getTotalHits()
+            entities: $this->getHydratedResultsFromResultSet(repository: $this->responseRepository, resultSet: $resultSet),
+            cursors: $cursors,
+            totalCount: $resultSet->getTotalHits()
         );
     }
 
@@ -140,25 +140,25 @@ class ResponseSearch extends Search
         int $limit = 20,
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
-        $boolQuery = $this->getNoEmptyResultQueryBuilder($question, false);
+        $boolQuery = $this->getNoEmptyResultQueryBuilder(question: $question, withNotConfirmedUser: false);
         $boolQuery
-            ->addFilter(new Exists('objectValue'))
-            ->addFilter(new Exists('objectValue.other'))
+            ->addFilter(filter: new Exists(field: 'objectValue'))
+            ->addFilter(filter: new Exists(field: 'objectValue.other'))
         ;
 
-        $query = new Query($boolQuery);
-        $this->setSortWithId($query, ['createdAt' => ['order' => 'desc']]);
-        $this->applyCursor($query, $cursor);
-        $query->setSource(['id'])->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
-        $cursors = $this->getCursors($resultSet);
+        $query = new Query(query: $boolQuery);
+        $this->setSortWithId(query: $query, sortArgs: ['createdAt' => ['order' => 'desc']]);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSource(params: ['id'])->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $resultSet);
 
         return new ElasticsearchPaginatedResult(
-            $this->getHydratedResultsFromResultSet($this->responseRepository, $resultSet),
-            $cursors,
-            $resultSet->getTotalHits()
+            entities: $this->getHydratedResultsFromResultSet(repository: $this->responseRepository, resultSet: $resultSet),
+            cursors: $cursors,
+            totalCount: $resultSet->getTotalHits()
         );
     }
 
@@ -169,67 +169,67 @@ class ResponseSearch extends Search
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
         $boolQuery = (new BoolQuery())->addFilter(
-            (new BoolQuery())
+            filter: (new BoolQuery())
                 ->addShould(
-                    (new BoolQuery())
-                        ->addMustNot(new Term(['question.type' => ['value' => 'select']]))
-                        ->addFilter(new Exists('objectValue.labels'))
+                    args: (new BoolQuery())
+                        ->addMustNot(args: new Term(term: ['question.type' => ['value' => 'select']]))
+                        ->addFilter(filter: new Exists(field: 'objectValue.labels'))
                         ->addFilter(
-                            new Query\Terms('objectValue.labels', [$questionChoice->getTitle()])
+                            filter: new Query\Terms(field: 'objectValue.labels', terms: [$questionChoice->getTitle()])
                         )
                 )
                 ->addShould(
-                    (new BoolQuery())->addFilter(
-                        new Term(['textValue.key' => $questionChoice->getTitle()])
+                    args: (new BoolQuery())->addFilter(
+                        filter: new Term(term: ['textValue.key' => $questionChoice->getTitle()])
                     )
                 )
         );
 
         if ($question = $questionChoice->getQuestion()) {
-            $boolQuery->addFilter(new Term(['question.id' => ['value' => $question->getId()]]));
+            $boolQuery->addFilter(filter: new Term(term: ['question.id' => ['value' => $question->getId()]]));
         }
 
         if (!$withNotConfirmedUser) {
-            $boolQuery->addFilter(new Term(['reply.published' => ['value' => true]]));
+            $boolQuery->addFilter(filter: new Term(term: ['reply.published' => ['value' => true]]));
         }
 
         $boolQuery
-            ->addFilter(new Exists('reply'))
-            ->addMustNot(new Term(['reply.draft' => ['value' => true]]))
-            ->addMust(new Term(['reply.completionStatus' => ['value' => 'COMPLETED']]))
+            ->addFilter(filter: new Exists(field: 'reply'))
+            ->addMustNot(args: new Term(term: ['reply.draft' => ['value' => true]]))
+            ->addMust(args: new Term(term: ['reply.completionStatus' => ['value' => 'COMPLETED']]))
         ;
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
 
-        $this->setSortWithId($query, ['createdAt' => ['order' => 'desc']]);
-        $this->applyCursor($query, $cursor);
-        $query->setSource(['id'])->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
-        $cursors = $this->getCursors($resultSet);
+        $this->setSortWithId(query: $query, sortArgs: ['createdAt' => ['order' => 'desc']]);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSource(params: ['id'])->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $resultSet);
 
         return new ElasticsearchPaginatedResult(
-            $this->getHydratedResultsFromResultSet($this->responseRepository, $resultSet),
-            $cursors,
-            $resultSet->getTotalHits()
+            entities: $this->getHydratedResultsFromResultSet(repository: $this->responseRepository, resultSet: $resultSet),
+            cursors: $cursors,
+            totalCount: $resultSet->getTotalHits()
         );
     }
 
     public function getTagCloud(AbstractQuestion $question, int $size): ResultSet
     {
-        $boolQuery = $this->getNoEmptyResultQueryBuilder($question, false);
-        $query = new Query($boolQuery);
-        $query->setSize(0);
-        $agg = new Terms('tagCloud');
-        $agg->setOrder('_count', 'desc');
-        $agg->setField('textValue.tag')->setSize($size);
-        $agg = $this->setTagCloudBucketMinOccurrences($agg, $question);
-        $query->addAggregation($agg);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
+        $boolQuery = $this->getNoEmptyResultQueryBuilder(question: $question, withNotConfirmedUser: false);
+        $query = new Query(query: $boolQuery);
+        $query->setSize(size: 0);
+        $agg = new Terms(name: 'tagCloud');
+        $agg->setOrder(order: '_count', direction: 'desc');
+        $agg->setField(field: 'textValue.tag')->setSize(size: $size);
+        $agg = $this->setTagCloudBucketMinOccurrences(agg: $agg, question: $question);
+        $query->addAggregation(agg: $agg);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
 
-        return $this->index->search($query);
+        return $this->index->search(query: $query);
     }
 
     private function setTagCloudBucketMinOccurrences(
@@ -245,7 +245,7 @@ class ResponseSearch extends Search
             default => 5,
         };
 
-        $agg->setMinimumDocumentCount($minimumDocumentCount);
+        $agg->setMinimumDocumentCount(count: $minimumDocumentCount);
 
         return $agg;
     }
@@ -257,14 +257,14 @@ class ResponseSearch extends Search
         $boolQuery = new BoolQuery();
 
         $boolQuery
-            ->addFilter(new Exists('reply'))
-            ->addMustNot(new Term(['reply.draft' => ['value' => true]]))
-            ->addFilter(new Term(['question.id' => ['value' => $question->getId()]]))
-            ->addFilter(new Term(['reply.completionStatus' => 'COMPLETED']))
+            ->addFilter(filter: new Exists(field: 'reply'))
+            ->addMustNot(args: new Term(term: ['reply.draft' => ['value' => true]]))
+            ->addFilter(filter: new Term(term: ['question.id' => ['value' => $question->getId()]]))
+            ->addFilter(filter: new Term(term: ['reply.completionStatus' => 'COMPLETED']))
         ;
 
         if (!$withNotConfirmedUser) {
-            $boolQuery->addFilter(new Term(['reply.published' => ['value' => true]]));
+            $boolQuery->addFilter(filter: new Term(term: ['reply.published' => ['value' => true]]));
         }
 
         if (
@@ -273,17 +273,17 @@ class ResponseSearch extends Search
                 && AbstractQuestion::QUESTION_TYPE_SELECT === $question->getType())
         ) {
             $boolQuery
-                ->addShould((new BoolQuery())->addFilter(new Exists('objectValue')))
-                ->addShould((new BoolQuery())->addFilter(new Exists('textValue')))
+                ->addShould(args: (new BoolQuery())->addFilter(filter: new Exists(field: 'objectValue')))
+                ->addShould(args: (new BoolQuery())->addFilter(filter: new Exists(field: 'textValue')))
             ;
         }
 
         if ($question instanceof SimpleQuestion) {
-            $boolQuery->addFilter(new Exists('textValue'));
+            $boolQuery->addFilter(filter: new Exists(field: 'textValue'));
         }
 
         if ($question instanceof MediaQuestion) {
-            $boolQuery->addFilter(new Exists('medias'));
+            $boolQuery->addFilter(filter: new Exists(field: 'medias'));
         }
 
         return $boolQuery;

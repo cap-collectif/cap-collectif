@@ -16,12 +16,12 @@ final class Version20190807085800 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE fos_user DROP post_comments_count, DROP proposal_comments_count'
+            sql: 'ALTER TABLE fos_user DROP post_comments_count, DROP proposal_comments_count'
         );
     }
 
@@ -29,12 +29,12 @@ final class Version20190807085800 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE fos_user ADD post_comments_count INT NOT NULL, ADD proposal_comments_count INT NOT NULL'
+            sql: 'ALTER TABLE fos_user ADD post_comments_count INT NOT NULL, ADD proposal_comments_count INT NOT NULL'
         );
     }
 }

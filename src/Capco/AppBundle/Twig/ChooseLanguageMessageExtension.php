@@ -10,7 +10,7 @@ class ChooseLanguageMessageExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('get_locale_choice_trans', [
+            new TwigFunction(name: 'get_locale_choice_trans', callable: [
                 ChooseLanguageMessageRuntime::class,
                 'getLocaleChoiceTranslations',
             ]),

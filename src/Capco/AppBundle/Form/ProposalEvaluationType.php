@@ -18,7 +18,7 @@ class ProposalEvaluationType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('version', IntegerType::class)->add('responses', PolyCollectionType::class, [
+        $builder->add(child: 'version', type: IntegerType::class)->add(child: 'responses', type: PolyCollectionType::class, options: [
             'allow_add' => true,
             'allow_delete' => true,
             'by_reference' => false,
@@ -30,7 +30,7 @@ class ProposalEvaluationType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => ProposalEvaluation::class,
             'csrf_protection' => false,
             'constraints' => new Valid(),

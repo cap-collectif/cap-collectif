@@ -18,8 +18,8 @@ class DebateViewerUnpublishedArgumentResolver implements QueryInterface
 
     public function __invoke(Debate $debate, $viewer): ?DebateArgument
     {
-        $user = $this->preventNullableViewer($viewer);
+        $user = $this->preventNullableViewer(viewer: $viewer);
 
-        return $this->repository->getUnpublishedByDebateAndUser($debate, $user);
+        return $this->repository->getUnpublishedByDebateAndUser(debate: $debate, user: $user);
     }
 }

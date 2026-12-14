@@ -28,16 +28,16 @@ class CreateConsultationMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $title = $input->offsetGet('title');
+        $title = $input->offsetGet(offset: 'title');
 
         $consultation = new Consultation();
-        $consultation->setTitle($title);
+        $consultation->setTitle(title: $title);
 
-        $consultation->setCreator($viewer);
+        $consultation->setCreator(creator: $viewer);
         $consultation->setOwner(
-            $this->settableOwnerResolver->__invoke($input->offsetGet('owner'), $viewer)
+            owner: $this->settableOwnerResolver->__invoke(ownerId: $input->offsetGet(offset: 'owner'), viewer: $viewer)
         );
 
         $this->em->persist($consultation);
@@ -51,11 +51,11 @@ class CreateConsultationMutation implements MutationInterface
         }
 
         $this->actionLogger->logGraphQLMutation(
-            $viewer,
-            LogActionType::CREATE,
-            $actionDescription,
-            ConsultationStep::class,
-            $consultation->getId()
+            user: $viewer,
+            actionType: LogActionType::CREATE,
+            description: $actionDescription,
+            entityType: ConsultationStep::class,
+            entityId: $consultation->getId()
         );
 
         return ['consultation' => $consultation];

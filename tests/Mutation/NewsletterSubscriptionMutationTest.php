@@ -43,7 +43,7 @@ class NewsletterSubscriptionMutationTest extends TestCase
 
         self::assertSame(
             ['newsletterSubscription' => null, 'errorCode' => NewsletterSubscriptionErrorCode::INVALID_EMAIL],
-            $this->createMutation()(new Argument(['input' => ['email' => 'not-an-email', 'isEnabled' => true]]))
+            $this->createMutation()(input: new Argument(rawArguments: ['input' => ['email' => 'not-an-email', 'isEnabled' => true]]))
         );
     }
 
@@ -58,7 +58,7 @@ class NewsletterSubscriptionMutationTest extends TestCase
 
         self::assertSame(
             ['newsletterSubscription' => null, 'errorCode' => NewsletterSubscriptionErrorCode::EMAIL_ALREADY_USED],
-            $this->createMutation()(new Argument(['input' => ['email' => 'taken@example.test', 'isEnabled' => true]]))
+            $this->createMutation()(input: new Argument(rawArguments: ['input' => ['email' => 'taken@example.test', 'isEnabled' => true]]))
         );
     }
 
@@ -68,7 +68,7 @@ class NewsletterSubscriptionMutationTest extends TestCase
         $this->entityManager->expects(self::once())->method('persist');
         $this->entityManager->expects(self::once())->method('flush');
 
-        $result = $this->createMutation()(new Argument(['input' => [
+        $result = $this->createMutation()(input: new Argument(rawArguments: ['input' => [
             'email' => ' new@example.test ',
             'isEnabled' => false,
         ]]));
@@ -86,7 +86,7 @@ class NewsletterSubscriptionMutationTest extends TestCase
 
         self::assertSame(
             ['newsletterSubscription' => null, 'errorCode' => NewsletterSubscriptionErrorCode::NOT_FOUND],
-            $this->updateMutation()(new Argument(['input' => [
+            $this->updateMutation()(input: new Argument(rawArguments: ['input' => [
                 'id' => '404',
                 'email' => 'a@example.test',
                 'isEnabled' => true,
@@ -96,12 +96,12 @@ class NewsletterSubscriptionMutationTest extends TestCase
 
     public function testUpdateKeepsItsOwnEmail(): void
     {
-        $subscription = (new NewsletterSubscription())->setEmail('me@example.test')->setIsEnabled(true);
+        $subscription = (new NewsletterSubscription())->setEmail(email: 'me@example.test')->setIsEnabled(isEnabled: true);
         $this->repository->method('find')->with('1')->willReturn($subscription);
         $this->repository->method('findOneBy')->with(['email' => 'me@example.test'])->willReturn($subscription);
         $this->entityManager->expects(self::once())->method('flush');
 
-        $result = $this->updateMutation()(new Argument(['input' => [
+        $result = $this->updateMutation()(input: new Argument(rawArguments: ['input' => [
             'id' => '1',
             'email' => 'me@example.test',
             'isEnabled' => false,
@@ -113,12 +113,12 @@ class NewsletterSubscriptionMutationTest extends TestCase
 
     public function testUpdateRejectsTheEmailOfAnotherSubscription(): void
     {
-        $subscription = (new NewsletterSubscription())->setEmail('me@example.test');
+        $subscription = (new NewsletterSubscription())->setEmail(email: 'me@example.test');
         $this->repository->method('find')->with('1')->willReturn($subscription);
-        $this->repository->method('findOneBy')->willReturn((new NewsletterSubscription())->setEmail('other@example.test'));
+        $this->repository->method('findOneBy')->willReturn((new NewsletterSubscription())->setEmail(email: 'other@example.test'));
         $this->entityManager->expects(self::never())->method('flush');
 
-        $result = $this->updateMutation()(new Argument(['input' => [
+        $result = $this->updateMutation()(input: new Argument(rawArguments: ['input' => [
             'id' => '1',
             'email' => 'other@example.test',
             'isEnabled' => true,
@@ -135,7 +135,7 @@ class NewsletterSubscriptionMutationTest extends TestCase
 
         self::assertSame(
             ['deletedNewsletterSubscriptionId' => null, 'errorCode' => NewsletterSubscriptionErrorCode::NOT_FOUND],
-            $this->deleteMutation()(new Argument(['input' => ['id' => '404']]))
+            $this->deleteMutation()(input: new Argument(rawArguments: ['input' => ['id' => '404']]))
         );
     }
 
@@ -148,27 +148,27 @@ class NewsletterSubscriptionMutationTest extends TestCase
 
         self::assertSame(
             ['deletedNewsletterSubscriptionId' => '1', 'errorCode' => null],
-            $this->deleteMutation()(new Argument(['input' => ['id' => '1']]))
+            $this->deleteMutation()(input: new Argument(rawArguments: ['input' => ['id' => '1']]))
         );
     }
 
     private function emailValidator(): NewsletterSubscriptionEmailValidator
     {
-        return new NewsletterSubscriptionEmailValidator(Validation::createValidator(), $this->repository);
+        return new NewsletterSubscriptionEmailValidator(validator: Validation::createValidator(), newsletterSubscriptionRepository: $this->repository);
     }
 
     private function createMutation(): CreateNewsletterSubscriptionMutation
     {
-        return new CreateNewsletterSubscriptionMutation($this->entityManager, $this->emailValidator());
+        return new CreateNewsletterSubscriptionMutation(entityManager: $this->entityManager, emailValidator: $this->emailValidator());
     }
 
     private function updateMutation(): UpdateNewsletterSubscriptionMutation
     {
-        return new UpdateNewsletterSubscriptionMutation($this->entityManager, $this->repository, $this->emailValidator());
+        return new UpdateNewsletterSubscriptionMutation(entityManager: $this->entityManager, newsletterSubscriptionRepository: $this->repository, emailValidator: $this->emailValidator());
     }
 
     private function deleteMutation(): DeleteNewsletterSubscriptionMutation
     {
-        return new DeleteNewsletterSubscriptionMutation($this->entityManager, $this->repository);
+        return new DeleteNewsletterSubscriptionMutation(entityManager: $this->entityManager, newsletterSubscriptionRepository: $this->repository);
     }
 }

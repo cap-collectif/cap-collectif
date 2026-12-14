@@ -25,9 +25,9 @@ final class MailChimpClientTest extends TestCase
     /** @dataProvider temporaryHttpStatuses */
     public function testTemporaryHttpErrorsAreRetried(int $status): void
     {
-        $client = $this->clientWithResponse(new Response($status));
+        $client = $this->clientWithResponse(response: new Response(status: $status));
         $this->expectException(RequestException::class);
-        $client->sendSingleMessage('sender@example.test', 'recipient@example.test', 'subject', 'body');
+        $client->sendSingleMessage(senderEmail: 'sender@example.test', email: 'recipient@example.test', subject: 'subject', htmlContent: 'body');
     }
 
     /** @return iterable<string, array{int}> */
@@ -45,10 +45,10 @@ final class MailChimpClientTest extends TestCase
      */
     public function testSendOutcome(array $message, bool|string $expected): void
     {
-        $response = new Response(200, ['Content-Type' => 'application/json'], json_encode([$message], JSON_THROW_ON_ERROR));
-        $client = $this->clientWithResponse($response);
+        $response = new Response(status: 200, headers: ['Content-Type' => 'application/json'], body: json_encode(value: [$message], flags: JSON_THROW_ON_ERROR));
+        $client = $this->clientWithResponse(response: $response);
 
-        self::assertSame($expected, $client->sendSingleMessage('sender@example.test', 'recipient@example.test', 'subject', 'body'));
+        self::assertSame($expected, $client->sendSingleMessage(senderEmail: 'sender@example.test', email: 'recipient@example.test', subject: 'subject', htmlContent: 'body'));
     }
 
     /** @return iterable<string, array{array<string, string>, bool|string}> */
@@ -82,10 +82,10 @@ final class MailChimpClientTest extends TestCase
      */
     public function testMessageOutcome(array $message, bool|string|null $expected): void
     {
-        $response = new Response(200, ['Content-Type' => 'application/json'], json_encode($message, JSON_THROW_ON_ERROR));
-        $client = $this->clientWithResponse($response);
+        $response = new Response(status: 200, headers: ['Content-Type' => 'application/json'], body: json_encode(value: $message, flags: JSON_THROW_ON_ERROR));
+        $client = $this->clientWithResponse(response: $response);
 
-        self::assertSame($expected, $client->wasMessageSent('message-id'));
+        self::assertSame($expected, $client->wasMessageSent(id: 'message-id'));
     }
 
     /** @return iterable<string, array{array<string, string>, null|bool|string}> */
@@ -108,8 +108,8 @@ final class MailChimpClientTest extends TestCase
 
     private function clientWithResponse(Response $response): MailChimpClient
     {
-        $http = new Client(['handler' => HandlerStack::create(new MockHandler([$response]))]);
-        $api = new class($http) extends ApiClient {
+        $http = new Client(config: ['handler' => HandlerStack::create(handler: new MockHandler(queue: [$response]))]);
+        $api = new class(http: $http) extends ApiClient {
             public function __construct(Client $http)
             {
                 parent::__construct();
@@ -117,10 +117,10 @@ final class MailChimpClientTest extends TestCase
             }
         };
 
-        return new class($api) extends MailChimpClient {
+        return new class(api: $api) extends MailChimpClient {
             public function __construct(private readonly ApiClient $api)
             {
-                parent::__construct('test-key');
+                parent::__construct(mandrillApiKey: 'test-key');
             }
 
             protected function createClient(): ApiClient

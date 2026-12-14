@@ -18,17 +18,17 @@ class GroupMembersResolver implements QueryInterface
 
     public function __invoke(Group $group, Argument $args): ConnectionInterface|Promise
     {
-        $term = $args->offsetGet('term') ?? '';
+        $term = $args->offsetGet(offset: 'term') ?? '';
         $paginator = new Paginator(
-            function (?int $offset = 0, ?int $limit = 10000) use ($group, $term) {
+            fetcher: function (?int $offset = 0, ?int $limit = 10000) use ($group, $term) {
                 $limit = $limit ?: 10000;
 
-                return $this->groupRepository->getMembers($group, $term, $offset, $limit);
+                return $this->groupRepository->getMembers(group: $group, term: $term, offset: $offset, limit: $limit);
             }
         );
 
-        $totalCount = $this->groupRepository->countMembers($group, $term);
+        $totalCount = $this->groupRepository->countMembers(group: $group, term: $term);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

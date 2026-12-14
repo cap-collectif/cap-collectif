@@ -24,30 +24,30 @@ class ProposalVotesResolver implements QueryInterface
         \ArrayObject $context,
         ?User $viewer = null
     ) {
-        $includeNotAccounted = true === $args->offsetGet('includeNotAccounted');
+        $includeNotAccounted = true === $args->offsetGet(offset: 'includeNotAccounted');
         $includeUnpublished
-            = true === $args->offsetGet('includeUnpublished')
-            || ($context->offsetExists('disable_acl') && true === $context->offsetGet('disable_acl'));
+            = true === $args->offsetGet(offset: 'includeUnpublished')
+            || ($context->offsetExists(key: 'disable_acl') && true === $context->offsetGet(key: 'disable_acl'));
         $includeSecretBallot
-            = true === $args->offsetGet('includeSecretBallot')
-            || ($context->offsetExists('disable_acl') && true === $context->offsetGet('disable_acl'));
+            = true === $args->offsetGet(offset: 'includeSecretBallot')
+            || ($context->offsetExists(key: 'disable_acl') && true === $context->offsetGet(key: 'disable_acl'));
         $step = null;
-        if ($args->offsetExists('stepId') && $args->offsetGet('stepId')) {
-            $step = $this->globalIdResolver->resolve($args->offsetGet('stepId'), $viewer, $context);
+        if ($args->offsetExists(offset: 'stepId') && $args->offsetGet(offset: 'stepId')) {
+            $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $args->offsetGet(offset: 'stepId'), userOrAnon: $viewer, context: $context);
         }
 
         if ($step instanceof AbstractStep) {
-            if (!$this->resolveSecretBallot($step, $viewer, $includeSecretBallot)) {
-                return ConnectionBuilder::empty(['totalPointsCount' => 0]);
+            if (!$this->resolveSecretBallot(step: $step, viewer: $viewer, includeSecretBallot: $includeSecretBallot)) {
+                return ConnectionBuilder::empty(extraFields: ['totalPointsCount' => 0]);
             }
 
             return $this->proposalVotesDataLoader->load(
-                compact('proposal', 'step', 'args', 'includeUnpublished', 'includeNotAccounted')
+                key: compact('proposal', 'step', 'args', 'includeUnpublished', 'includeNotAccounted')
             );
         }
 
         return $this->proposalVotesDataLoader->load(
-            compact('proposal', 'args', 'includeUnpublished', 'includeNotAccounted')
+            key: compact('proposal', 'args', 'includeUnpublished', 'includeNotAccounted')
         );
     }
 
@@ -56,6 +56,6 @@ class ProposalVotesResolver implements QueryInterface
         $viewer,
         bool $includeSecretBallot = false
     ): bool {
-        return $includeSecretBallot || $step->canResolverDisplayBallot($viewer);
+        return $includeSecretBallot || $step->canResolverDisplayBallot(viewer: $viewer);
     }
 }

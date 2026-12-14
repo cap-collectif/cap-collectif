@@ -31,10 +31,10 @@ class ProposalAccessResolverTest extends TestCase
     {
         $author = new User();
         $participant = new Participant();
-        $proposal = $this->proposalWithRestrictions($draft, $preventEdit, $preventDelete);
-        $proposal->setAuthor($author);
-        $proposal->setParticipant($participant);
-        $proposal->setEmailToken('email-token');
+        $proposal = $this->proposalWithRestrictions(draft: $draft, preventEdit: $preventEdit, preventDelete: $preventDelete);
+        $proposal->setAuthor(author: $author);
+        $proposal->setParticipant(participant: $participant);
+        $proposal->setEmailToken(emailToken: 'email-token');
         $helper = $this->createStub(ParticipantHelper::class);
         $helper->method('getParticipantByToken')->willReturn($participant);
         $args = match ($identity) {
@@ -43,7 +43,7 @@ class ProposalAccessResolverTest extends TestCase
             default => [],
         };
 
-        $access = (new ProposalAccessResolver($helper))($proposal, new Argument($args), 'user' === $identity ? $author : null);
+        $access = (new ProposalAccessResolver(participantHelper: $helper))(proposal: $proposal, args: new Argument(rawArguments: $args), viewer: 'user' === $identity ? $author : null);
 
         self::assertSame(['canEdit' => $expectedEdit, 'canDelete' => $expectedDelete], $access);
     }
@@ -71,10 +71,10 @@ class ProposalAccessResolverTest extends TestCase
     /** @dataProvider provideUnauthorizedIdentities */
     public function testUnauthorizedIdentityHasNoWriteAccess(string $identity): void
     {
-        $proposal = $this->proposalWithRestrictions(true, false, false);
-        $proposal->setAuthor(new User());
-        $proposal->setParticipant(new Participant());
-        $proposal->setEmailToken('email-token');
+        $proposal = $this->proposalWithRestrictions(draft: true, preventEdit: false, preventDelete: false);
+        $proposal->setAuthor(author: new User());
+        $proposal->setParticipant(participant: new Participant());
+        $proposal->setEmailToken(emailToken: 'email-token');
         $helper = $this->createStub(ParticipantHelper::class);
         if ('invalid-participant' === $identity) {
             $helper->method('getParticipantByToken')->willThrowException(new ParticipantNotFoundException());
@@ -88,7 +88,7 @@ class ProposalAccessResolverTest extends TestCase
         };
         $viewer = 'other-user' === $identity ? new User() : null;
 
-        self::assertSame(['canEdit' => false, 'canDelete' => false], (new ProposalAccessResolver($helper))($proposal, new Argument($args), $viewer));
+        self::assertSame(['canEdit' => false, 'canDelete' => false], (new ProposalAccessResolver(participantHelper: $helper))(proposal: $proposal, args: new Argument(rawArguments: $args), viewer: $viewer));
     }
 
     /** @return iterable<string, array{string}> */
@@ -104,22 +104,22 @@ class ProposalAccessResolverTest extends TestCase
     {
         $viewer = new User();
         if ('super-admin' === $role) {
-            $viewer->addRole('ROLE_SUPER_ADMIN');
-        } elseif (str_starts_with($role, 'admin')) {
-            $viewer->addRole('ROLE_ADMIN');
+            $viewer->addRole(role: 'ROLE_SUPER_ADMIN');
+        } elseif (str_starts_with(haystack: $role, needle: 'admin')) {
+            $viewer->addRole(role: 'ROLE_ADMIN');
         }
-        $proposal = $this->proposalWithRestrictions(false, true, true);
-        $proposal->setAuthor('admin-author' === $role ? $viewer : new User());
+        $proposal = $this->proposalWithRestrictions(draft: false, preventEdit: true, preventDelete: true);
+        $proposal->setAuthor(author: 'admin-author' === $role ? $viewer : new User());
         if ('organization-owner' === $role) {
             $organization = new Organization();
-            (new OrganizationMember())->setOrganization($organization)->setUser($viewer);
+            (new OrganizationMember())->setOrganization(organization: $organization)->setUser(user: $viewer);
             $form = new ProposalForm();
-            $form->setOwner($organization);
-            $proposal->setProposalForm($form);
+            $form->setOwner(owner: $organization);
+            $proposal->setProposalForm(proposalForm: $form);
         }
         $helper = $this->createStub(ParticipantHelper::class);
 
-        self::assertSame(['canEdit' => $expectedEdit, 'canDelete' => $expectedDelete], (new ProposalAccessResolver($helper))($proposal, new Argument([]), $viewer));
+        self::assertSame(['canEdit' => $expectedEdit, 'canDelete' => $expectedDelete], (new ProposalAccessResolver(participantHelper: $helper))(proposal: $proposal, args: new Argument(rawArguments: []), viewer: $viewer));
     }
 
     /** @return iterable<string, array{string, bool, bool}> */
@@ -236,11 +236,11 @@ class ProposalAccessResolverTest extends TestCase
     private function proposalWithRestrictions(bool $draft, bool $preventEdit, bool $preventDelete): Proposal
     {
         $step = new CollectStep();
-        $step->setPreventProposalEdit($preventEdit);
-        $step->setPreventProposalDelete($preventDelete);
+        $step->setPreventProposalEdit(preventProposalEdit: $preventEdit);
+        $step->setPreventProposalDelete(preventProposalDelete: $preventDelete);
         $proposal = new Proposal();
-        $proposal->setProposalForm((new ProposalForm())->setStep($step));
-        $proposal->setDraft($draft);
+        $proposal->setProposalForm(proposalForm: (new ProposalForm())->setStep(step: $step));
+        $proposal->setDraft(draft: $draft);
 
         return $proposal;
     }

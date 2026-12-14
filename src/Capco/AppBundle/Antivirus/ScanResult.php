@@ -19,22 +19,22 @@ class ScanResult
 
     public static function clean(): self
     {
-        return new self(self::STATUS_CLEAN);
+        return new self(status: self::STATUS_CLEAN);
     }
 
     public static function infected(string $virusName): self
     {
-        return new self(self::STATUS_INFECTED, $virusName);
+        return new self(status: self::STATUS_INFECTED, virusName: $virusName);
     }
 
     public static function error(string $message): self
     {
-        return new self(self::STATUS_ERROR, null, $message);
+        return new self(status: self::STATUS_ERROR, virusName: null, errorMessage: $message);
     }
 
     public static function unavailable(): self
     {
-        return new self(self::STATUS_UNAVAILABLE, null, 'clamd is not available');
+        return new self(status: self::STATUS_UNAVAILABLE, virusName: null, errorMessage: 'clamd is not available');
     }
 
     public function isClean(): bool

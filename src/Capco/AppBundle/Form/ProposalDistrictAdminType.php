@@ -15,21 +15,21 @@ class ProposalDistrictAdminType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('name', TextType::class, [
+            ->add(child: 'name', type: TextType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('geojson', TextType::class, [
+            ->add(child: 'geojson', type: TextType::class, options: [
                 'constraints' => [new CheckGeoJson()],
             ])
-            ->add('geojsonStyle')
-            ->add('displayedOnMap', CheckboxType::class)
+            ->add(child: 'geojsonStyle')
+            ->add(child: 'displayedOnMap', type: CheckboxType::class)
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => ProposalDistrict::class,
             'csrf_protection' => false,
         ]);

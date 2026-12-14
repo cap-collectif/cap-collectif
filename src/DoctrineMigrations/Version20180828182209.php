@@ -21,22 +21,22 @@ final class Version20180828182209 extends AbstractMigration implements Container
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
         $this->addSql(
-            'ALTER TABLE fos_user ADD openid_id VARCHAR(255) DEFAULT NULL, ADD openid_access_token VARCHAR(255) DEFAULT NULL'
+            sql: 'ALTER TABLE fos_user ADD openid_id VARCHAR(255) DEFAULT NULL, ADD openid_access_token VARCHAR(255) DEFAULT NULL'
         );
-        $this->container->get(Manager::class)->deactivate('login_openid');
+        $this->container->get(id: Manager::class)->deactivate('login_openid');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
-        $this->addSql('ALTER TABLE fos_user DROP openid_id, DROP openid_access_token');
+        $this->addSql(sql: 'ALTER TABLE fos_user DROP openid_id, DROP openid_access_token');
     }
 }

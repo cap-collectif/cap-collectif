@@ -17,7 +17,7 @@ final class Version20200602184400 extends AbstractMigration implements Container
 
     public function setContainer(?ContainerInterface $container = null)
     {
-        $this->entityManager = $container->get('doctrine')->getManager();
+        $this->entityManager = $container->get(id: 'doctrine')->getManager();
         $this->uuidGenerator = new UuidGenerator();
     }
 
@@ -29,23 +29,23 @@ final class Version20200602184400 extends AbstractMigration implements Container
     public function up(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DELETE FROM site_parameter WHERE keyname="global.locale"');
+        $this->addSql(sql: 'DELETE FROM site_parameter WHERE keyname="global.locale"');
     }
 
     public function down(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            $this->generateInsertSql(
-                $this->connection->fetchOne('SELECT code FROM locale WHERE is_default=1', [], 0)
+            sql: $this->generateInsertSql(
+                locale: $this->connection->fetchOne(query: 'SELECT code FROM locale WHERE is_default=1', params: [], types: 0)
             )
         );
     }

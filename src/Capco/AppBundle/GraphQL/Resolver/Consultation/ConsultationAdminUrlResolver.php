@@ -15,9 +15,9 @@ class ConsultationAdminUrlResolver implements QueryInterface
     public function __invoke(Consultation $consultation): string
     {
         return $this->router->generate(
-            'admin_capco_app_consultation_edit',
-            ['id' => $consultation->getId()],
-            RouterInterface::ABSOLUTE_URL
+            name: 'admin_capco_app_consultation_edit',
+            parameters: ['id' => $consultation->getId()],
+            referenceType: RouterInterface::ABSOLUTE_URL
         );
     }
 }

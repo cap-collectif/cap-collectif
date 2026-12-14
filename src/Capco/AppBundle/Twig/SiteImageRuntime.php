@@ -32,20 +32,20 @@ class SiteImageRuntime implements RuntimeExtensionInterface
             return null;
         }
 
-        $routerRequestContextHost = $this->container->getParameter('router.request_context.host');
-        $assetsHost = $this->container->getParameter('assets_host');
+        $routerRequestContextHost = $this->container->getParameter(name: 'router.request_context.host');
+        $assetsHost = $this->container->getParameter(name: 'assets_host');
 
         return $assetsHost
             ? str_replace(
-                $routerRequestContextHost,
-                $assetsHost,
-                $this->mediaProvider->generatePublicUrl($media, 'default_logo')
+                search: $routerRequestContextHost,
+                replace: $assetsHost,
+                subject: $this->mediaProvider->generatePublicUrl(media: $media, format: 'default_logo')
             )
-            : $this->mediaProvider->generatePublicUrl($media, 'default_logo');
+            : $this->mediaProvider->generatePublicUrl(media: $media, format: 'default_logo');
     }
 
     public function getSiteImageMedia($key): ?Media
     {
-        return $this->resolver->getMedia($key);
+        return $this->resolver->getMedia(key: $key);
     }
 }

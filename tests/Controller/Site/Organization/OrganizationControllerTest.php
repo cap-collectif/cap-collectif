@@ -23,42 +23,42 @@ final class OrganizationControllerTest extends IdentityWebTestCase
 {
     public function testInvitationWithDifferentEmailCasingLinksAndAuthenticatesTheExistingAccount(): void
     {
-        $admin = $this->account()->setRoles(['ROLE_ADMIN']);
+        $admin = $this->account()->setRoles(roles: ['ROLE_ADMIN']);
         $invitee = $this->account();
         $inviteeId = $invitee->getId();
         $email = $invitee->getEmail();
-        $organization = (new Organization())->setTitle('Case-insensitive invitation')->setBody('Invitation context')->setEmail($this->uniqueEmail());
+        $organization = (new Organization())->setTitle(title: 'Case-insensitive invitation')->setBody(body: 'Invitation context')->setEmail(email: $this->uniqueEmail());
         $this->em->persist($organization);
         $this->em->flush();
         $organizationId = $organization->getId();
-        $this->login($admin->getEmail());
+        $this->login(email: $admin->getEmail());
 
-        $payload = $this->graphql('mutation($input: InviteOrganizationMemberInput!) { inviteOrganizationMember(input: $input) { errorCode invitation { user { id } } } }', ['input' => [
-            'organizationId' => base64_encode('Organization:' . $organizationId),
-            'email' => strtoupper((string) $email),
+        $payload = $this->graphql(query: 'mutation($input: InviteOrganizationMemberInput!) { inviteOrganizationMember(input: $input) { errorCode invitation { user { id } } } }', variables: ['input' => [
+            'organizationId' => base64_encode(string: 'Organization:' . $organizationId),
+            'email' => strtoupper(string: (string) $email),
             'role' => 'USER',
         ]])['inviteOrganizationMember'];
 
         self::assertNull($payload['errorCode']);
-        self::assertSame(base64_encode('User:' . $inviteeId), $payload['invitation']['user']['id']);
+        self::assertSame(base64_encode(string: 'User:' . $inviteeId), $payload['invitation']['user']['id']);
         $this->em->clear();
-        $invitation = $this->em->getRepository(PendingOrganizationInvitation::class)->findOneBy(['organization' => $organizationId, 'user' => $inviteeId]);
+        $invitation = $this->em->getRepository(PendingOrganizationInvitation::class)->findOneBy(criteria: ['organization' => $organizationId, 'user' => $inviteeId]);
         self::assertInstanceOf(PendingOrganizationInvitation::class, $invitation);
         $token = $invitation->getToken();
         $invitationId = $invitation->getId();
-        self::assertCount(0, $this->em->getRepository(UserInvite::class)->findBy(['organization' => $organizationId]));
+        self::assertCount(0, $this->em->getRepository(UserInvite::class)->findBy(criteria: ['organization' => $organizationId]));
         $this->logout();
 
-        $this->browser->request('GET', '/invitation/organization/' . $token);
+        $this->browser->request(method: 'GET', uri: '/invitation/organization/' . $token);
 
-        self::assertSame('/admin-next/projects', $this->browser->getResponse()->headers->get('Location'));
-        $this->assertViewer(true, $inviteeId);
+        self::assertSame('/admin-next/projects', $this->browser->getResponse()->headers->get(key: 'Location'));
+        $this->assertViewer(authenticated: true, userId: $inviteeId);
         $this->em->clear();
-        $member = $this->em->getRepository(OrganizationMember::class)->findOneBy(['organization' => $organizationId, 'user' => $inviteeId]);
+        $member = $this->em->getRepository(OrganizationMember::class)->findOneBy(criteria: ['organization' => $organizationId, 'user' => $inviteeId]);
         self::assertInstanceOf(OrganizationMember::class, $member);
         self::assertSame('user', $member->getRole());
-        self::assertNull($this->em->find(PendingOrganizationInvitation::class, $invitationId));
-        self::assertSame($email, $this->reload($inviteeId)->getEmail());
+        self::assertNull($this->em->find(className: PendingOrganizationInvitation::class, id: $invitationId));
+        self::assertSame($email, $this->reload(id: $inviteeId)->getEmail());
     }
 
     /** @dataProvider invitationViewers */
@@ -66,9 +66,9 @@ final class OrganizationControllerTest extends IdentityWebTestCase
     {
         $invitee = $this->account();
         $other = $this->account();
-        $organization = (new Organization())->setTitle('Invited organization')->setBody('Invitation context')->setEmail($this->uniqueEmail());
-        $invitation = (new PendingOrganizationInvitation())->setUser($invitee)->setOrganization($organization)->setRole($role)->setCreator($invitee)->setExpiresAt(new \DateTime('2100-01-01'))->setToken(bin2hex(random_bytes(16)));
-        $otherInvitation = (new PendingOrganizationInvitation())->setUser($other)->setOrganization($organization)->setRole('admin')->setCreator($invitee)->setExpiresAt(new \DateTime('2100-01-01'))->setToken(bin2hex(random_bytes(16)));
+        $organization = (new Organization())->setTitle(title: 'Invited organization')->setBody(body: 'Invitation context')->setEmail(email: $this->uniqueEmail());
+        $invitation = (new PendingOrganizationInvitation())->setUser(user: $invitee)->setOrganization(organization: $organization)->setRole(role: $role)->setCreator(creator: $invitee)->setExpiresAt(expiresAt: new \DateTime(datetime: '2100-01-01'))->setToken(token: bin2hex(string: random_bytes(length: 16)));
+        $otherInvitation = (new PendingOrganizationInvitation())->setUser(user: $other)->setOrganization(organization: $organization)->setRole(role: 'admin')->setCreator(creator: $invitee)->setExpiresAt(expiresAt: new \DateTime(datetime: '2100-01-01'))->setToken(token: bin2hex(string: random_bytes(length: 16)));
         $this->em->persist($organization);
         $this->em->persist($invitation);
         $this->em->persist($otherInvitation);
@@ -80,26 +80,26 @@ final class OrganizationControllerTest extends IdentityWebTestCase
         $inviteeId = $invitee->getId();
         $otherId = $other->getId();
         if ('anonymous' !== $viewer) {
-            $this->login('invitee' === $viewer ? $invitee->getEmail() : $other->getEmail());
+            $this->login(email: 'invitee' === $viewer ? $invitee->getEmail() : $other->getEmail());
         }
 
-        $this->browser->request('GET', '/invitation/organization/' . ($knownToken ? $invitation->getToken() : bin2hex(random_bytes(16))));
+        $this->browser->request(method: 'GET', uri: '/invitation/organization/' . ($knownToken ? $invitation->getToken() : bin2hex(string: random_bytes(length: 16))));
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertSame($accepted ? '/admin-next/projects' : '/', $this->browser->getResponse()->headers->get('Location'));
-        $this->assertViewer($accepted || 'anonymous' !== $viewer, $accepted || 'invitee' === $viewer ? $inviteeId : $otherId);
+        self::assertSame($accepted ? '/admin-next/projects' : '/', $this->browser->getResponse()->headers->get(key: 'Location'));
+        $this->assertViewer(authenticated: $accepted || 'anonymous' !== $viewer, userId: $accepted || 'invitee' === $viewer ? $inviteeId : $otherId);
         $this->em->clear();
-        $member = $this->em->getRepository(OrganizationMember::class)->findOneBy(['organization' => $organizationId, 'user' => $inviteeId]);
+        $member = $this->em->getRepository(OrganizationMember::class)->findOneBy(criteria: ['organization' => $organizationId, 'user' => $inviteeId]);
         if ($accepted) {
             self::assertInstanceOf(OrganizationMember::class, $member);
             self::assertSame($role, $member->getRole());
-            self::assertNull($this->em->find(PendingOrganizationInvitation::class, $id)?->getId());
+            self::assertNull($this->em->find(className: PendingOrganizationInvitation::class, id: $id)?->getId());
         } else {
             self::assertNull($member?->getId());
-            self::assertNotNull($this->em->find(PendingOrganizationInvitation::class, $id));
+            self::assertNotNull($this->em->find(className: PendingOrganizationInvitation::class, id: $id));
         }
-        self::assertCount($accepted ? 1 : 0, $this->em->getRepository(OrganizationMember::class)->findBy(['organization' => $organizationId]));
-        $pending = $this->em->find(PendingOrganizationInvitation::class, $otherInvitationId);
+        self::assertCount($accepted ? 1 : 0, $this->em->getRepository(OrganizationMember::class)->findBy(criteria: ['organization' => $organizationId]));
+        $pending = $this->em->find(className: PendingOrganizationInvitation::class, id: $otherInvitationId);
         self::assertInstanceOf(PendingOrganizationInvitation::class, $pending);
         self::assertSame($otherToken, $pending->getToken());
         self::assertSame('admin', $pending->getRole());

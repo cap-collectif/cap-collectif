@@ -22,9 +22,9 @@ class OrganizationMembersResolver implements QueryInterface
         ?User $viewer = null,
         ?Argument $args = null
     ): ConnectionInterface {
-        $accessAllowed = $this->organizationAdminAccessResolver->__invoke($organization, $viewer);
+        $accessAllowed = $this->organizationAdminAccessResolver->__invoke(organization: $organization, viewer: $viewer);
 
-        $paginator = new Paginator(function (int $offset, int $limit) use (
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
             $organization,
             $accessAllowed
         ) {
@@ -33,16 +33,16 @@ class OrganizationMembersResolver implements QueryInterface
             }
 
             return $this->memberRepository->findPaginatedByOrganization(
-                $organization,
-                $limit,
-                $offset
+                organization: $organization,
+                limit: $limit,
+                offset: $offset
             );
         });
 
         $totalCount = !$accessAllowed
             ? 0
-            : $this->memberRepository->countByOrganization($organization);
+            : $this->memberRepository->countByOrganization(organization: $organization);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

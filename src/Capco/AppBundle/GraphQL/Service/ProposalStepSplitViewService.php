@@ -20,12 +20,12 @@ class ProposalStepSplitViewService
      */
     public function proposalStepSplitViewWasDisabled(AbstractStep $step, array $data): bool
     {
-        $shouldDisableProposalStepSplitView = $this->shouldDisableProposalStepSplitView($step, $data);
+        $shouldDisableProposalStepSplitView = $this->shouldDisableProposalStepSplitView(step: $step, data: $data);
 
         $proposalStepSplitViewWasDisabled = $step->getProject()->getIsProposalStepSplitViewEnabled() && $shouldDisableProposalStepSplitView;
 
         if ($proposalStepSplitViewWasDisabled) {
-            $step->getProject()->setIsProposalStepSplitViewEnabled(false);
+            $step->getProject()->setIsProposalStepSplitViewEnabled(isProposalStepSplitViewEnabled: false);
             $this->em->flush();
         }
 
@@ -41,8 +41,8 @@ class ProposalStepSplitViewService
             return false;
         }
 
-        if (!\array_key_exists('voteType', $data)
-            || !\array_key_exists('voteThreshold', $data)) {
+        if (!\array_key_exists(key: 'voteType', array: $data)
+            || !\array_key_exists(key: 'voteThreshold', array: $data)) {
             return false;
         }
 

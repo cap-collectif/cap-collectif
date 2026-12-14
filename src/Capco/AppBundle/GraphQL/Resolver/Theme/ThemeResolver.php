@@ -15,7 +15,7 @@ class ThemeResolver implements QueryInterface
 
     public function __invoke(Argument $args): ?Theme
     {
-        $theme = $this->themeRepository->find($args->offsetGet('id'));
+        $theme = $this->themeRepository->find(id: $args->offsetGet(offset: 'id'));
 
         return $theme instanceof Theme ? $theme : null;
     }

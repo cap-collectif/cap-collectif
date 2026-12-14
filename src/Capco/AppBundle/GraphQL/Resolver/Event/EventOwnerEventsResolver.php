@@ -24,47 +24,47 @@ class EventOwnerEventsResolver implements QueryInterface
 
     public function __invoke(Argument $args, ?User $viewer): ConnectionInterface
     {
-        $this->protectArguments($args);
+        $this->protectArguments(args: $args);
 
         try {
-            $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+            $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
                 $args,
                 $viewer
             ) {
                 $filters = [];
-                $orderBy = $args->offsetExists('orderBy')
-                    ? $args->offsetGet('orderBy')
+                $orderBy = $args->offsetExists(offset: 'orderBy')
+                    ? $args->offsetGet(offset: 'orderBy')
                     : ['field' => EventOrderField::START_AT, 'direction' => OrderDirection::ASC];
 
-                $search = $args->offsetGet('search') ?? null;
-                $affiliations = $args->offsetGet('affiliations') ?? null;
-                $filters['status'] = $args->offsetGet('status') ?? null;
-                $onlyWhenAuthor = $args->offsetGet('onlyWhenAuthor') ?? false;
+                $search = $args->offsetGet(offset: 'search') ?? null;
+                $affiliations = $args->offsetGet(offset: 'affiliations') ?? null;
+                $filters['status'] = $args->offsetGet(offset: 'status') ?? null;
+                $onlyWhenAuthor = $args->offsetGet(offset: 'onlyWhenAuthor') ?? false;
 
                 return $this->eventSearch->searchEvents(
-                    $cursor,
-                    $limit,
-                    $search,
-                    $filters,
-                    $orderBy,
-                    $affiliations,
-                    $viewer,
-                    $onlyWhenAuthor,
-                    true
+                    cursor: $cursor,
+                    limit: $limit,
+                    terms: $search,
+                    providedFilters: $filters,
+                    orderBy: $orderBy,
+                    affiliations: $affiliations,
+                    user: $viewer,
+                    onlyWhenAuthor: $onlyWhenAuthor,
+                    showProjectAdmin: true
                 );
             });
 
-            return $paginator->auto($args);
+            return $paginator->auto(args: $args);
         } catch (\RuntimeException $exception) {
             $this->logger->error(
-                __METHOD__
+                message: __METHOD__
                     . ' : '
                     . $exception->getMessage()
                     . ' -> '
-                    . var_export($args->getArrayCopy(), true)
+                    . var_export(value: $args->getArrayCopy(), return: true)
             );
 
-            throw new \RuntimeException('Could not find events');
+            throw new \RuntimeException(message: 'Could not find events');
         }
     }
 }

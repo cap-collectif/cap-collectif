@@ -60,20 +60,20 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
     {
         self::bootKernel();
         $container = self::getContainer();
-        $this->entityManager = $container->get('doctrine')->getManager();
+        $this->entityManager = $container->get(id: 'doctrine')->getManager();
         $this->entityManager->getConnection()->beginTransaction();
 
         // Scenario setup must not publish indexing messages or populate the shared fixture index.
-        $listener = $container->get(ElasticsearchDoctrineListener::class);
+        $listener = $container->get(id: ElasticsearchDoctrineListener::class);
         $this->entityManager->getEventManager()->removeEventListener($listener->getSubscribedEvents(), $listener);
 
-        $this->index = $container->get(Client::class)->getIndex('test_population_' . bin2hex(random_bytes(8)));
-        $mapping = Yaml::parseFile(__DIR__ . '/../../src/Capco/AppBundle/Elasticsearch/mapping.yaml');
+        $this->index = $container->get(id: Client::class)->getIndex('test_population_' . bin2hex(string: random_bytes(length: 8)));
+        $mapping = Yaml::parseFile(filename: __DIR__ . '/../../src/Capco/AppBundle/Elasticsearch/mapping.yaml');
         $mapping['settings']['refresh_interval'] = '-1';
         $this->index->create($mapping);
         // Bind before constructing either the indexer or any search-dependent normalizer.
-        $container->set(Index::class, $this->index);
-        $this->commandTester = new CommandTester((new Application(self::$kernel))->find('capco:es:populate'));
+        $container->set(id: Index::class, service: $this->index);
+        $this->commandTester = new CommandTester(command: (new Application(kernel: self::$kernel))->find(name: 'capco:es:populate'));
     }
 
     protected function tearDown(): void
@@ -101,9 +101,9 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
 
     public function testCommandFailsWithoutChangingTheIndexWhenIndexationIsDisabled(): void
     {
-        $this->setFeatureFlags([Manager::indexation => false]);
+        $this->setFeatureFlags(overrides: [Manager::indexation => false]);
 
-        $this->commandTester->execute([]);
+        $this->commandTester->execute(input: []);
 
         self::assertSame(Command::FAILURE, $this->commandTester->getStatusCode());
         self::assertStringContainsString('Please enable "indexation" feature to run this command', $this->commandTester->getDisplay());
@@ -257,8 +257,8 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
         $draftReply = $this->entityManager->find(className: Reply::class, id: 'reply1');
         $publishedReply = $this->entityManager->find(className: Reply::class, id: 'reply2');
         $responses = $this->entityManager->getRepository(ValueResponse::class);
-        $draftResponseId = $responses->findOneBy(['reply' => $draftReply])->getId();
-        $publishedResponseId = $responses->findOneBy(['reply' => $publishedReply])->getId();
+        $draftResponseId = $responses->findOneBy(criteria: ['reply' => $draftReply])->getId();
+        $publishedResponseId = $responses->findOneBy(criteria: ['reply' => $publishedReply])->getId();
 
         $this->populateProject(projectId: 'project8');
         $this->assertDocumentFields(documentId: 'response:' . $draftResponseId, fields: ['reply.id' => 'reply1', 'reply.draft' => false]);
@@ -282,7 +282,7 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
     {
         // Seed only the two documents so a full bulk cannot refresh the vote by chance.
         foreach (['vote' => '1', 'opinion' => 'opinion3'] as $type => $id) {
-            $this->commandTester->execute(['type' => $type, '--id' => $id]);
+            $this->commandTester->execute(input: ['type' => $type, '--id' => $id]);
             self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
         }
         $this->assertDocumentFields(documentId: 'opinion:opinion3', fields: ['project.id' => 'project1', 'votesCountOk' => 1, 'votesCountNok' => 0]);
@@ -329,10 +329,10 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
     {
         $scenario = $this->prepareScenario();
         // Fixture associations identify generated IDs without deriving expected fields from the serializer.
-        $follower = $this->entityManager->getRepository(Follower::class)->findOneBy(['proposal' => 'proposal1', 'user' => 'user1']);
-        $statistics = $this->entityManager->getRepository(ProposalStatistics::class)->findOneBy(['proposal' => 'proposal109']);
-        $valueResponse = $this->entityManager->getRepository(ValueResponse::class)->findOneBy(['proposal' => 'proposal1', 'question' => 1]);
-        $mediaResponse = $this->entityManager->getRepository(MediaResponse::class)->findOneBy(['proposal' => 'proposal1']);
+        $follower = $this->entityManager->getRepository(Follower::class)->findOneBy(criteria: ['proposal' => 'proposal1', 'user' => 'user1']);
+        $statistics = $this->entityManager->getRepository(ProposalStatistics::class)->findOneBy(criteria: ['proposal' => 'proposal109']);
+        $valueResponse = $this->entityManager->getRepository(ValueResponse::class)->findOneBy(criteria: ['proposal' => 'proposal1', 'question' => 1]);
+        $mediaResponse = $this->entityManager->getRepository(MediaResponse::class)->findOneBy(criteria: ['proposal' => 'proposal1']);
         self::assertNotNull($follower);
         self::assertNotNull($statistics);
         self::assertNotNull($valueResponse);
@@ -373,9 +373,9 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
         $this->populate();
 
         foreach ($expected as $documentId => $fields) {
-            $this->assertDocumentFields($documentId, ['objectType' => explode(':', $documentId, 2)[0]] + $fields);
+            $this->assertDocumentFields(documentId: $documentId, fields: ['objectType' => explode(separator: ':', string: $documentId, limit: 2)[0]] + $fields);
         }
-        $this->assertDocumentsAbsent([
+        $this->assertDocumentsAbsent(documentIds: [
             'proposal:' . $scenario['deleted'],
             'opinion:' . $scenario['unpublished'],
             'vote:' . $scenario['excludedVote'],
@@ -389,24 +389,24 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
 
         $this->populate();
 
-        $this->assertDocumentFields('opinion:' . $scenario['opinion'], [
+        $this->assertDocumentFields(documentId: 'opinion:' . $scenario['opinion'], fields: [
             'votesCount' => 3, 'votesCountOk' => 1, 'votesCountNok' => 1, 'votesCountMitige' => 1,
         ]);
-        $this->assertDocumentFields('opinion:' . $scenario['emptyOpinion'], [
+        $this->assertDocumentFields(documentId: 'opinion:' . $scenario['emptyOpinion'], fields: [
             'votesCount' => 0, 'votesCountOk' => 0, 'votesCountNok' => 0, 'votesCountMitige' => 0,
         ]);
         // Two published opinions and two completed proposals; drafts, incomplete and deleted proposals do not count.
-        $this->assertDocumentFields('user:' . $scenario['author'], [
+        $this->assertDocumentFields(documentId: 'user:' . $scenario['author'], fields: [
             'totalContributionsCount' => 4, 'totalParticipationsCount' => 4, 'totalVotesCount' => 0,
         ]);
-        $this->assertDocumentFields('user:' . $scenario['emptyAuthor'], [
+        $this->assertDocumentFields(documentId: 'user:' . $scenario['emptyAuthor'], fields: [
             'totalContributionsCount' => 0, 'totalParticipationsCount' => 0, 'totalVotesCount' => 0,
         ]);
 
         $container = self::getContainer();
-        self::assertSame(3, $container->get(VoteSearch::class)->getVotesCountsByOpinion($scenario['opinion'])->getTotalHits());
-        $author = $this->entityManager->getRepository(User::class)->find($scenario['author']);
-        self::assertSame(4, $container->get(ContributionSearch::class)->getSubmissionsByAuthor($author, 'contributions')->getTotalHits());
+        self::assertSame(3, $container->get(id: VoteSearch::class)->getVotesCountsByOpinion($scenario['opinion'])->getTotalHits());
+        $author = $this->entityManager->getRepository(User::class)->find(id: $scenario['author']);
+        self::assertSame(4, $container->get(id: ContributionSearch::class)->getSubmissionsByAuthor($author, 'contributions')->getTotalHits());
     }
 
     public function testSearchesTheRebuiltIndexWithTermsFiltersAndPagination(): void
@@ -415,29 +415,29 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
 
         $this->populate();
 
-        $search = self::getContainer()->get(ProposalSearch::class);
-        $filters = ['author' => $scenario['author'], 'step' => GlobalId::toGlobalId('CollectStep', 'collectstep1')];
+        $search = self::getContainer()->get(id: ProposalSearch::class);
+        $filters = ['author' => $scenario['author'], 'step' => GlobalId::toGlobalId(type: 'CollectStep', id: 'collectstep1')];
         $orders = ['old'];
         $filters['selectionStep'] = null;
         $firstPage = $search->searchProposals(1, $filters, 0, null, 'Rebuildcontract', $orders);
         self::assertSame(2, $firstPage->getTotalCount());
-        self::assertSame([$scenario['first']], $this->entityIds($firstPage->getEntities()));
-        $cursor = ElasticsearchPaginator::encodeCursor($firstPage->getCursors()[0]);
+        self::assertSame([$scenario['first']], $this->entityIds(entities: $firstPage->getEntities()));
+        $cursor = ElasticsearchPaginator::encodeCursor(cursor: $firstPage->getCursors()[0]);
         $secondPage = $search->searchProposals(1, $filters, 0, $cursor, 'Rebuildcontract', $orders);
         self::assertSame(2, $secondPage->getTotalCount());
-        self::assertSame([$scenario['second']], $this->entityIds($secondPage->getEntities()));
-        $cursor = ElasticsearchPaginator::encodeCursor($secondPage->getCursors()[0]);
+        self::assertSame([$scenario['second']], $this->entityIds(entities: $secondPage->getEntities()));
+        $cursor = ElasticsearchPaginator::encodeCursor(cursor: $secondPage->getCursors()[0]);
         self::assertSame([], $search->searchProposals(1, $filters, 0, $cursor, 'Rebuildcontract', $orders)->getEntities());
 
         $byStatus = $search->searchProposals(10, $filters + ['status' => 'status2'], 0, null, 'Rebuildcontract', $orders);
         self::assertSame(1, $byStatus->getTotalCount());
-        self::assertSame([$scenario['second']], $this->entityIds($byStatus->getEntities()));
+        self::assertSame([$scenario['second']], $this->entityIds(entities: $byStatus->getEntities()));
         $byReference = $search->searchProposals(10, $filters + ['reference' => '1-900001'], 0, null, null, $orders);
         self::assertSame(1, $byReference->getTotalCount());
-        self::assertSame([$scenario['first']], $this->entityIds($byReference->getEntities()));
+        self::assertSame([$scenario['first']], $this->entityIds(entities: $byReference->getEntities()));
         self::assertSame(2, $search->searchProposals(10, $filters + ['restrictedViewerId' => $scenario['author']], 0, null, 'Rebuildcontract', $orders)->getTotalCount());
         self::assertSame(0, $search->searchProposals(10, $filters + ['restrictedViewerId' => $scenario['emptyAuthor']], 0, null, 'Rebuildcontract', $orders)->getTotalCount());
-        $wrongStep = ['author' => $scenario['author'], 'step' => GlobalId::toGlobalId('CollectStep', 'collectstep2'), 'selectionStep' => null];
+        $wrongStep = ['author' => $scenario['author'], 'step' => GlobalId::toGlobalId(type: 'CollectStep', id: 'collectstep2'), 'selectionStep' => null];
         self::assertSame(0, $search->searchProposals(10, $wrongStep, 0, null, 'Rebuildcontract', $orders)->getTotalCount());
     }
 
@@ -447,7 +447,7 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
         $this->entityManager->clear();
         self::assertSame(0, $this->index->count(), 'Assertions must read a reconstruction from an empty index, without an ES snapshot.');
 
-        $this->commandTester->execute([]);
+        $this->commandTester->execute(input: []);
 
         self::assertSame(Command::SUCCESS, $this->commandTester->getStatusCode(), $this->commandTester->getDisplay());
     }
@@ -463,52 +463,52 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
     /** @return array<string, string> */
     private function prepareScenario(): array
     {
-        $author = $this->createAuthor('Rebuild contract author');
-        $emptyAuthor = $this->createAuthor('Rebuild contract empty author');
-        $unconfirmedAuthor = $this->createAuthor('Rebuild contract unconfirmed author', false);
-        $emptyParticipant = (new Participant())->setToken('index-contract-empty')->setCreatedAt(new \DateTime('2020-01-01'));
+        $author = $this->createAuthor(username: 'Rebuild contract author');
+        $emptyAuthor = $this->createAuthor(username: 'Rebuild contract empty author');
+        $unconfirmedAuthor = $this->createAuthor(username: 'Rebuild contract unconfirmed author', emailConfirmed: false);
+        $emptyParticipant = (new Participant())->setToken(token: 'index-contract-empty')->setCreatedAt(createdAt: new \DateTime(datetime: '2020-01-01'));
         $this->entityManager->persist($emptyParticipant);
-        $context = $this->entityManager->getRepository(Opinion::class)->find('opinion1');
+        $context = $this->entityManager->getRepository(Opinion::class)->find(id: 'opinion1');
         self::assertNotNull($context);
         $opinions = [];
         foreach (['opinion', 'emptyOpinion', 'unpublished'] as $name) {
-            $opinion = (new Opinion())->setTitle('Rebuild contract ' . $name)->setBody('Index reconstruction contract')
-                ->setAuthor('unpublished' === $name ? $unconfirmedAuthor : $author)
-                ->setCreatedAt(new \DateTime('2020-01-01'))
-                ->setConsultation($context->getConsultation())->setOpinionType($context->getOpinionType())
+            $opinion = (new Opinion())->setTitle(title: 'Rebuild contract ' . $name)->setBody(body: 'Index reconstruction contract')
+                ->setAuthor(author: 'unpublished' === $name ? $unconfirmedAuthor : $author)
+                ->setCreatedAt(createdAt: new \DateTime(datetime: '2020-01-01'))
+                ->setConsultation(consultation: $context->getConsultation())->setOpinionType(OpinionType: $context->getOpinionType())
             ;
             if ('unpublished' !== $name) {
-                $opinion->setPublishedAt(new \DateTime('2020-01-01'));
+                $opinion->setPublishedAt(publishedAt: new \DateTime(datetime: '2020-01-01'));
             }
             $this->entityManager->persist($opinion);
             $opinions[$name] = $opinion;
         }
         $votes = [];
         foreach ([1, 0, -1] as $position => $value) {
-            $voter = $this->entityManager->getRepository(User::class)->find('user' . ($position + 1));
-            $vote = (new OpinionVote())->setOpinion($opinions['opinion'])->setUser($voter)->setValue($value)->setPublishedAt(new \DateTime('2020-01-01'));
+            $voter = $this->entityManager->getRepository(User::class)->find(id: 'user' . ($position + 1));
+            $vote = (new OpinionVote())->setOpinion(opinion: $opinions['opinion'])->setUser(author: $voter)->setValue($value)->setPublishedAt(new \DateTime(datetime: '2020-01-01'));
             $this->entityManager->persist($vote);
             $votes[] = $vote;
         }
-        $excludedVote = (new OpinionVote())->setOpinion($opinions['unpublished'])->setUser($author)->setValue(1)->setPublishedAt(new \DateTime('2020-01-01'));
+        $excludedVote = (new OpinionVote())->setOpinion(opinion: $opinions['unpublished'])->setUser(author: $author)->setValue(1)->setPublishedAt(new \DateTime(datetime: '2020-01-01'));
         $this->entityManager->persist($excludedVote);
 
-        $proposalContext = $this->entityManager->getRepository(Proposal::class)->find('proposal1');
+        $proposalContext = $this->entityManager->getRepository(Proposal::class)->find(id: 'proposal1');
         self::assertNotNull($proposalContext);
         $proposals = [];
         foreach (['first', 'second', 'incomplete', 'draft', 'deleted'] as $position => $name) {
-            $proposal = (new Proposal())->setTitle('Rebuildcontract ' . ('first' === $name ? 'orchard' : $name))
-                ->setBody('Index reconstruction contract')->setAuthor($author)->setProposalForm($proposalContext->getProposalForm())
-                ->setReference(900001 + $position)->setCreatedAt(new \DateTime('2020-01-0' . ($position + 1)))
-                ->setStatus($this->entityManager->getRepository(Status::class)->find('second' === $name ? 'status2' : 'status1'))
+            $proposal = (new Proposal())->setTitle(title: 'Rebuildcontract ' . ('first' === $name ? 'orchard' : $name))
+                ->setBody(body: 'Index reconstruction contract')->setAuthor(author: $author)->setProposalForm(proposalForm: $proposalContext->getProposalForm())
+                ->setReference(reference: 900001 + $position)->setCreatedAt(createdAt: new \DateTime(datetime: '2020-01-0' . ($position + 1)))
+                ->setStatus(status: $this->entityManager->getRepository(Status::class)->find(id: 'second' === $name ? 'status2' : 'status1'))
             ;
             if ('draft' === $name) {
-                $proposal->setDraft(true);
+                $proposal->setDraft(draft: true);
             } else {
-                $proposal->setDraft(false)->setPublishedAt(new \DateTime('2020-01-01'));
+                $proposal->setDraft(draft: false)->setPublishedAt(publishedAt: new \DateTime(datetime: '2020-01-01'));
             }
             if ('deleted' === $name) {
-                $proposal->setDeletedAt(new \DateTime('2020-02-01'));
+                $proposal->setDeletedAt(deletedAt: new \DateTime(datetime: '2020-02-01'));
             }
             if ('incomplete' === $name) {
                 $proposal->setMissingRequirementsStatus();
@@ -528,8 +528,8 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
 
     private function createAuthor(string $username, bool $emailConfirmed = true): User
     {
-        $author = (new User())->setUsername($username)->setEmail(bin2hex(random_bytes(8)) . '@index-contract.test')
-            ->setEnabled($emailConfirmed)->setConfirmationToken($emailConfirmed ? null : 'index-contract-unconfirmed')
+        $author = (new User())->setUsername(username: $username)->setEmail(email: bin2hex(string: random_bytes(length: 8)) . '@index-contract.test')
+            ->setEnabled(enabled: $emailConfirmed)->setConfirmationToken(confirmationToken: $emailConfirmed ? null : 'index-contract-unconfirmed')
         ;
         $this->entityManager->persist($author);
 
@@ -539,10 +539,10 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
     /** @param array<string, mixed> $fields */
     private function assertDocumentFields(string $documentId, array $fields): void
     {
-        $data = $this->index->getDocument($documentId)->getData();
+        $data = $this->index->getDocument(id: $documentId)->getData();
         foreach ($fields as $path => $expected) {
             $value = $data;
-            foreach (explode('.', $path) as $key) {
+            foreach (explode(separator: '.', string: $path) as $key) {
                 self::assertIsArray($value, $documentId . ': ' . $path);
                 self::assertArrayHasKey($key, $value, $documentId . ': ' . $path);
                 $value = $value[$key];
@@ -554,8 +554,16 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
     /** @param list<string> $documentIds */
     private function assertDocumentsAbsent(array $documentIds): void
     {
-        $results = $this->index->search(new Query((new Ids())->setIds($documentIds)));
-        self::assertSame([], array_map(static fn ($result): string => $result->getId(), $results->getResults()), 'Excluded documents must not be indexed.');
+        $results = $this->index->search(query: new Query(query: (new Ids())->setIds(ids: $documentIds)));
+        $transform = static fn ($result): string => $result->getId();
+
+        $mappedValues = [];
+
+        foreach ($results->getResults() as $key => $result) {
+            $mappedValues[$key] = $transform(result: $result);
+        }
+
+        self::assertSame([], $mappedValues, 'Excluded documents must not be indexed.');
     }
 
     /**
@@ -565,6 +573,14 @@ final class PopulateIndexCommandTest extends KernelTestCase implements FeatureFl
      */
     private function entityIds(array $entities): array
     {
-        return array_values(array_map(static fn (object $entity): string => $entity->getId(), $entities));
+        $transform = static fn (object $entity): string => $entity->getId();
+
+        $mappedEntities = [];
+
+        foreach ($entities as $key => $entity) {
+            $mappedEntities[$key] = $transform(entity: $entity);
+        }
+
+        return array_values(array: $mappedEntities);
     }
 }

@@ -22,8 +22,8 @@ class GeoIPReader
         }
 
         return $this->cloudflareElasticClient->getGeoIpByIpAddress(
-            $ipAddress,
-            $sources
+            ipAddress: $ipAddress,
+            sources: $sources
         );
     }
 }

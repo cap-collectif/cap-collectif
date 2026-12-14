@@ -19,11 +19,11 @@ class OrderedCollectionType extends CollectionType
 
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        parent::buildForm($builder, $options);
-        $builder->addEventListener(FormEvents::SUBMIT, function (FormEvent $event) use ($options) {
+        parent::buildForm(builder: $builder, options: $options);
+        $builder->addEventListener(eventName: FormEvents::SUBMIT, listener: function (FormEvent $event) use ($options) {
             $parentForm = $event->getForm()->getParent();
             if (!$parentForm) {
-                throw new \LogicException('The OrderedCollectionType must be used within a form');
+                throw new \LogicException(message: 'The OrderedCollectionType must be used within a form');
             }
             $parent = $parentForm->getData();
             if (!$parent) {
@@ -31,16 +31,16 @@ class OrderedCollectionType extends CollectionType
             }
             $onUpdate = $options['on_update'];
             $field = $event->getForm()->getName();
-            $collectionInDb = $this->propertyAccessor->getValue($parent, $field);
-            $userCollection = new ArrayCollection($event->getData());
+            $collectionInDb = $this->propertyAccessor->getValue(objectOrArray: $parent, propertyPath: $field);
+            $userCollection = new ArrayCollection(elements: $event->getData());
             $position = 0;
             if ($collectionInDb instanceof ArrayCollection) {
                 foreach ($userCollection as $item) {
-                    if (method_exists($item, 'setPosition')) {
+                    if (method_exists(object_or_class: $item, method: 'setPosition')) {
                         $item->setPosition(++$position);
                     }
                 }
-                $this->propertyAccessor->setValue($parent, $field, $userCollection);
+                $this->propertyAccessor->setValue(objectOrArray: $parent, propertyPath: $field, value: $userCollection);
             } else {
                 foreach ($userCollection as $item) {
                     $match = $collectionInDb
@@ -54,32 +54,32 @@ class OrderedCollectionType extends CollectionType
                         if ($onUpdate) {
                             $onUpdate($match, $item);
                         }
-                        if (method_exists($match, 'setPosition')) {
-                            $this->propertyAccessor->setValue($match, 'position', ++$position);
+                        if (method_exists(object_or_class: $match, method: 'setPosition')) {
+                            $this->propertyAccessor->setValue(objectOrArray: $match, propertyPath: 'position', value: ++$position);
                         }
                     } elseif (!$item->getId()) {
                         // Else, it is a creation
-                        if (method_exists($item, 'setPosition')) {
-                            $this->propertyAccessor->setValue($item, 'position', ++$position);
+                        if (method_exists(object_or_class: $item, method: 'setPosition')) {
+                            $this->propertyAccessor->setValue(objectOrArray: $item, propertyPath: 'position', value: ++$position);
                         }
                         $this->propertyAccessor->setValue(
-                            $parent,
-                            $field,
-                            array_merge(
-                                $this->propertyAccessor->getValue($parent, $field)->toArray(),
+                            objectOrArray: $parent,
+                            propertyPath: $field,
+                            value: array_merge(
+                                $this->propertyAccessor->getValue(objectOrArray: $parent, propertyPath: $field)->toArray(),
                                 [$item]
                             )
                         );
                     }
                 }
                 foreach (
-                    Diff::fromCollectionsWithId($collectionInDb, $userCollection) as $itemToDelete
+                    Diff::fromCollectionsWithId(a: $collectionInDb, b: $userCollection) as $itemToDelete
                 ) {
-                    $items = $this->propertyAccessor->getValue($parent, $field);
+                    $items = $this->propertyAccessor->getValue(objectOrArray: $parent, propertyPath: $field);
                     $this->propertyAccessor->setValue(
-                        $parent,
-                        $field,
-                        $items->filter(static fn ($i) => $i->getId() !== $itemToDelete->getId())
+                        objectOrArray: $parent,
+                        propertyPath: $field,
+                        value: $items->filter(static fn ($i) => $i->getId() !== $itemToDelete->getId())
                     );
                 }
             }
@@ -88,8 +88,8 @@ class OrderedCollectionType extends CollectionType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        parent::configureOptions($resolver);
-        $resolver->setDefaults([
+        parent::configureOptions(resolver: $resolver);
+        $resolver->setDefaults(defaults: [
             'on_update' => null,
             'mapped' => false,
             'allow_add' => true,

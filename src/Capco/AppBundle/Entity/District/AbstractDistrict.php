@@ -112,17 +112,17 @@ abstract class AbstractDistrict implements EntityInterface, IndexableInterface, 
 
     public function getName(?string $locale = null, ?bool $fallbackToDefault = true): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getName();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getName();
     }
 
     public function getTitleOnMap(?string $locale = null, ?bool $fallbackToDefault = true): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getTitleOnMap();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getTitleOnMap();
     }
 
     public function setName(?string $name = null): self
     {
-        $this->translate(null, false)->setName($name);
+        $this->translate(locale: null, fallbackToDefault: false)->setName($name);
 
         return $this;
     }

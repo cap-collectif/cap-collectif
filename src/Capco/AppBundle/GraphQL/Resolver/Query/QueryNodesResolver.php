@@ -20,11 +20,11 @@ class QueryNodesResolver implements QueryInterface
         \ArrayObject $context,
         ResolveInfo $resolveInfo
     ): array {
-        $this->queryAnalyzer->analyseQuery($resolveInfo);
+        $this->queryAnalyzer->analyseQuery(resolveInfo: $resolveInfo);
 
         $results = [];
         foreach ($ids as $id) {
-            $results[] = $this->globalIdResolver->resolve($id, $viewer, $context);
+            $results[] = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer, context: $context);
         }
 
         return $results;

@@ -16,6 +16,6 @@ class ReportingUrlResolver implements QueryInterface
     // The back office link is exposed separately by Reporting.relatedAdminUrl.
     public function __invoke(Reporting $reporting): string
     {
-        return $this->urlResolver->getObjectUrl($reporting, true);
+        return $this->urlResolver->getObjectUrl(object: $reporting, absolute: true);
     }
 }

@@ -20,19 +20,19 @@ final class Version20200914144417 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
-        $this->addSql(self::generateSQL(self::OLD_VALUE, self::NEW_VALUE));
+        $this->addSql(sql: self::generateSQL(find: self::OLD_VALUE, replace: self::NEW_VALUE));
     }
 
     public function down(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
-        $this->addSql(self::generateSQL(self::NEW_VALUE, self::OLD_VALUE));
+        $this->addSql(sql: self::generateSQL(find: self::NEW_VALUE, replace: self::OLD_VALUE));
     }
 
     private static function generateSQL(string $find, string $replace): string

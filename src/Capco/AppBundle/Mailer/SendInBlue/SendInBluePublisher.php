@@ -17,11 +17,11 @@ class SendInBluePublisher
      */
     public function pushToSendinblue(string $method, array $args): void
     {
-        $jsonData = json_encode(['method' => $method, 'args' => $args]);
+        $jsonData = json_encode(value: ['method' => $method, 'args' => $args]);
         $body = (false !== $jsonData) ? $jsonData : null;
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::SENDINBLUE,
-            new Message($body)
+            messageType: CapcoAppBundleMessagesTypes::SENDINBLUE,
+            message: new Message(body: $body)
         );
     }
 }

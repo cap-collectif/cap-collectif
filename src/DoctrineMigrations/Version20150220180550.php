@@ -25,7 +25,7 @@ class Version20150220180550 extends AbstractMigration
         ];
 
         foreach ($parameters as $keyname) {
-            $this->connection->update('site_parameter', ['type' => 1], ['keyname' => $keyname]);
+            $this->connection->update(table: 'site_parameter', data: ['type' => 1], criteria: ['keyname' => $keyname]);
         }
     }
 

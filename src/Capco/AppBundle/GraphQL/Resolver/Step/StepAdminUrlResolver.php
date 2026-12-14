@@ -34,18 +34,18 @@ class StepAdminUrlResolver implements QueryInterface
 
     public function __invoke(AbstractStep $step, Argument $args): string
     {
-        $operationType = $args->offsetGet('operationType');
+        $operationType = $args->offsetGet(offset: 'operationType');
 
-        $className = ClassUtils::getClass($step);
+        $className = ClassUtils::getClass(object: $step);
         $stepType = self::ADMIN_NEXT_STEP_TYPE[$className];
 
         $baseUrl = $this->router->getContext()->getBaseUrl();
         $project = $step->getProject();
-        $projectId = GlobalId::toGlobalId('Project', $project->getId());
+        $projectId = GlobalId::toGlobalId(type: 'Project', id: $project->getId());
 
-        $splittedClassName = explode('\\', $className);
-        $classNameWithoutNameSpace = end($splittedClassName);
-        $stepId = GlobalId::toGlobalId($classNameWithoutNameSpace, $step->getId());
+        $splittedClassName = explode(separator: '\\', string: $className);
+        $classNameWithoutNameSpace = end(array: $splittedClassName);
+        $stepId = GlobalId::toGlobalId(type: $classNameWithoutNameSpace, id: $step->getId());
 
         $url = "{$baseUrl}/admin-next/project/{$projectId}/update-step/{$stepType}/{$stepId}";
 

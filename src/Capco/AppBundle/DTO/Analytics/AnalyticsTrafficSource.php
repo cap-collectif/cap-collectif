@@ -11,7 +11,7 @@ class AnalyticsTrafficSource
 
     public static function create(int $totalCount, string $type): self
     {
-        return new self($totalCount, $type);
+        return new self(totalCount: $totalCount, type: $type);
     }
 
     public function getType(): string

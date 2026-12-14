@@ -41,26 +41,26 @@ class ModerationControllerTest extends KernelTestCase
             ->with(
                 $queue,
                 self::callback(
-                    static fn (Message $message): bool => $message->getBody() === json_encode($payload)
+                    static fn (Message $message): bool => $message->getBody() === json_encode(value: $payload)
                 )
             )
         ;
 
         $container = static::getContainer();
-        $entityManager = $container->get('doctrine')->getManager();
+        $entityManager = $container->get(id: 'doctrine')->getManager();
         $connection = $entityManager->getConnection();
         $connection->beginTransaction();
         $translator = $this->createMock(TranslatorInterface::class);
         $translator->method('trans')->willReturn('translated');
         $controller = new ModerationController(
-            $this->createMock(LoggerInterface::class),
-            $translator,
-            $publisher
+            logger: $this->createMock(LoggerInterface::class),
+            translator: $translator,
+            publisher: $publisher
         );
-        $controller->setContainer($container);
+        $controller->setContainer(container: $container);
 
         try {
-            $response = $controller->moderateAction($token, $reason);
+            $response = $controller->moderateAction(token: $token, reason: $reason);
 
             self::assertTrue($response->isRedirection());
         } finally {

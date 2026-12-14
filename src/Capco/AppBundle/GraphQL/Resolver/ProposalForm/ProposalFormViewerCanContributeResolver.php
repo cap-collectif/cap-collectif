@@ -9,6 +9,6 @@ class ProposalFormViewerCanContributeResolver implements QueryInterface
 {
     public function __invoke(ProposalForm $form, $user = null): bool
     {
-        return $form->canContribute($user);
+        return $form->canContribute(user: $user);
     }
 }

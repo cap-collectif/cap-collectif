@@ -28,16 +28,16 @@ class ProposalAuthorDataLoader extends BatchDataLoader
         bool $enableCache
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -48,9 +48,17 @@ class ProposalAuthorDataLoader extends BatchDataLoader
 
     public function all(array $keys)
     {
-        $ids = array_map(fn ($key) => $key['proposal']->getId(), $keys);
+        $ids = [];
 
-        $authors = array_map(fn ($key) => $this->resolve($key['proposal']), $keys);
+        foreach ($keys as $index => $key2) {
+            $ids[$index] = $key2['proposal']->getId();
+        }
+
+        $authors = [];
+
+        foreach ($keys as $index => $key2) {
+            $authors[$index] = $this->resolve(proposal: $key2['proposal']);
+        }
 
         // TO fix tests, disable batching
         // TODO restore this

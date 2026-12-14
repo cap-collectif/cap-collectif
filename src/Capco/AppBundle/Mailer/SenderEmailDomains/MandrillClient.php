@@ -25,10 +25,10 @@ class MandrillClient
 
     public function getSenderEmailDomains(): array
     {
-        $data = json_decode($this->post('senders/domains')->getBody());
+        $data = json_decode(json: $this->post(endPoint: 'senders/domains')->getBody());
         $senderEmailDomains = [];
         foreach ($data as $datum) {
-            $senderEmailDomain = self::senderEmailDomainFromData($datum);
+            $senderEmailDomain = self::senderEmailDomainFromData(data: $datum);
             $senderEmailDomains[$senderEmailDomain->getValue()] = $senderEmailDomain;
         }
 
@@ -38,15 +38,15 @@ class MandrillClient
     public function getSenderEmailDomain(SenderEmailDomain $domain): ?SenderEmailDomain
     {
         $data = json_decode(
-            $this->post('senders/check-domain', ['domain' => $domain->getValue()])->getBody()
+            json: $this->post(endPoint: 'senders/check-domain', data: ['domain' => $domain->getValue()])->getBody()
         );
         $serviceDomain = clone $domain;
         $serviceDomain
-            ->setDkimValidation($data->dkim->valid)
-            ->setSpfValidation($data->spf->valid)
-            ->setTxtKey('mandrill_verify')
-            ->setTxtValue($data->verify_txt_key)
-            ->setTxtValidation($data->valid_signing)
+            ->setDkimValidation(dkimValidation: $data->dkim->valid)
+            ->setSpfValidation(spfValidation: $data->spf->valid)
+            ->setTxtKey(txtKey: 'mandrill_verify')
+            ->setTxtValue(txtValue: $data->verify_txt_key)
+            ->setTxtValidation(txtValidation: $data->valid_signing)
         ;
 
         return $serviceDomain;
@@ -56,18 +56,18 @@ class MandrillClient
     {
         // when already existing, mandrill api send back the existing domain
         $mandrillDomain = self::senderEmailDomainFromData(
-            json_decode(
-                $this->post('senders/add-domain', [
+            data: json_decode(
+                json: $this->post(endPoint: 'senders/add-domain', data: [
                     'domain' => $domain->getValue(),
                 ])->getBody()
             )
         );
 
-        $domain->setSpfValidation($mandrillDomain->getSpfValidation());
-        $domain->setDkimValidation($mandrillDomain->getDkimValidation());
-        $domain->setTxtKey('mandrill_verify');
-        $domain->setTxtValue($mandrillDomain->getTxtValue());
-        $domain->setTxtValidation($mandrillDomain->getTxtValidation());
+        $domain->setSpfValidation(spfValidation: $mandrillDomain->getSpfValidation());
+        $domain->setDkimValidation(dkimValidation: $mandrillDomain->getDkimValidation());
+        $domain->setTxtKey(txtKey: 'mandrill_verify');
+        $domain->setTxtValue(txtValue: $mandrillDomain->getTxtValue());
+        $domain->setTxtValidation(txtValidation: $mandrillDomain->getTxtValidation());
 
         return $domain;
     }
@@ -76,24 +76,24 @@ class MandrillClient
     {
         $data['key'] = $this->getAuth();
 
-        return $this->client->post(self::BASE_URL . $endPoint, [
+        return $this->client->post(uri: self::BASE_URL . $endPoint, options: [
             'headers' => [
                 'content-type' => 'application/json',
             ],
-            'body' => json_encode($data),
+            'body' => json_encode(value: $data),
         ]);
     }
 
     public static function senderEmailDomainFromData(object $data): SenderEmailDomain
     {
         return (new SenderEmailDomain())
-            ->setValue($data->domain)
-            ->setService(ExternalServiceConfiguration::MAILER_MANDRILL)
-            ->setSpfValidation($data->spf->valid)
-            ->setDkimValidation($data->dkim->valid)
-            ->setTxtKey('mandrill_verify')
-            ->setTxtValue($data->verify_txt_key)
-            ->setTxtValidation($data->valid_signing)
+            ->setValue(value: $data->domain)
+            ->setService(service: ExternalServiceConfiguration::MAILER_MANDRILL)
+            ->setSpfValidation(spfValidation: $data->spf->valid)
+            ->setDkimValidation(dkimValidation: $data->dkim->valid)
+            ->setTxtKey(txtKey: 'mandrill_verify')
+            ->setTxtValue(txtValue: $data->verify_txt_key)
+            ->setTxtValidation(txtValidation: $data->valid_signing)
         ;
     }
 

@@ -26,18 +26,18 @@ class PreConfigureProjectProjectPersister
 
     public function updateProject(array $projectInput, User $viewer, Project $project, array $proposalFormTitleToIdMap, array $questionnaireTitleToIdMap): Project
     {
-        $projectId = GlobalId::toGlobalId('Project', $project->getId());
+        $projectId = GlobalId::toGlobalId(type: 'Project', id: $project->getId());
         $projectInput['projectId'] = $projectId;
 
-        $stepsWithDefaultStatus = $this->getStepsWithDefaultStatus($projectInput['steps']);
-        $stepsWithProposalForm = $this->getStepsWithProposalForm($projectInput['steps']);
-        $stepsWithQuestionnaire = $this->getStepsWithQuestionnaire($projectInput['steps']);
+        $stepsWithDefaultStatus = $this->getStepsWithDefaultStatus(steps: $projectInput['steps']);
+        $stepsWithProposalForm = $this->getStepsWithProposalForm(steps: $projectInput['steps']);
+        $stepsWithQuestionnaire = $this->getStepsWithQuestionnaire(steps: $projectInput['steps']);
 
-        ['project' => $updatedProject] = $this->updateAlphaProjectMutation->__invoke(new Argument(['input' => $projectInput]), $viewer);
+        ['project' => $updatedProject] = $this->updateAlphaProjectMutation->__invoke(input: new Argument(rawArguments: ['input' => $projectInput]), viewer: $viewer);
 
-        $this->addDefaultStatus($updatedProject, $stepsWithDefaultStatus);
-        $this->addProposalFormToProject($updatedProject, $stepsWithProposalForm, $proposalFormTitleToIdMap);
-        $this->addQuestionnaireToProject($updatedProject, $stepsWithQuestionnaire, $questionnaireTitleToIdMap);
+        $this->addDefaultStatus(project: $updatedProject, stepsWithDefaultStatus: $stepsWithDefaultStatus);
+        $this->addProposalFormToProject(project: $updatedProject, stepsWithProposalForm: $stepsWithProposalForm, proposalFormMap: $proposalFormTitleToIdMap);
+        $this->addQuestionnaireToProject(project: $updatedProject, stepsWithQuestionnaire: $stepsWithQuestionnaire, questionnaireTitleToIdMap: $questionnaireTitleToIdMap);
 
         return $updatedProject;
     }
@@ -91,8 +91,8 @@ class PreConfigureProjectProjectPersister
         foreach ($stepsWithDefaultStatus as $stepWithDefaultStatus) {
             $stepLabel = $stepWithDefaultStatus['stepLabel'];
             $statusTitle = $stepWithDefaultStatus['defaultStatus'];
-            $step = $this->abstractStepRepository->findOneByProjectAndStepLabel($project, $stepLabel);
-            $defaultStatus = $this->statusRepository->getByProjectAndStepAndStatusTitle($project, $step, [$statusTitle]);
+            $step = $this->abstractStepRepository->findOneByProjectAndStepLabel(project: $project, stepLabel: $stepLabel);
+            $defaultStatus = $this->statusRepository->getByProjectAndStepAndStatusTitle(project: $project, step: $step, statusesTitle: [$statusTitle]);
             if ($defaultStatus) {
                 $step->setDefaultStatus($defaultStatus[0]);
             }
@@ -110,9 +110,9 @@ class PreConfigureProjectProjectPersister
         foreach ($stepsWithProposalForm as $stepWithProposalForm) {
             $stepLabel = $stepWithProposalForm['stepLabel'];
             $proposalFormTitle = $stepWithProposalForm['proposalFormTitle'];
-            $step = $this->abstractStepRepository->findOneByProjectAndStepLabel($project, $stepLabel);
+            $step = $this->abstractStepRepository->findOneByProjectAndStepLabel(project: $project, stepLabel: $stepLabel);
             $proposalFormId = $proposalFormMap[$proposalFormTitle];
-            $proposalForm = $this->proposalFormRepository->find($proposalFormId);
+            $proposalForm = $this->proposalFormRepository->find(id: $proposalFormId);
             $step->setProposalForm($proposalForm);
         }
 
@@ -148,9 +148,9 @@ class PreConfigureProjectProjectPersister
         foreach ($stepsWithQuestionnaire as $stepWithQuestionnaire) {
             $stepLabel = $stepWithQuestionnaire['stepLabel'];
             $questionnaireTitle = $stepWithQuestionnaire['questionnaireTitle'];
-            $step = $this->abstractStepRepository->findOneByProjectAndStepLabel($project, $stepLabel);
+            $step = $this->abstractStepRepository->findOneByProjectAndStepLabel(project: $project, stepLabel: $stepLabel);
             $questionnaireId = $questionnaireTitleToIdMap[$questionnaireTitle];
-            $questionnaire = $this->questionnaireRepository->find($questionnaireId);
+            $questionnaire = $this->questionnaireRepository->find(id: $questionnaireId);
             $step->setQuestionnaire($questionnaire);
         }
 

@@ -47,16 +47,16 @@ class ExportConsultationContributionsCommand extends BaseExportCommand
     ) {
         $this->projectRootDir = $projectRootDir;
 
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
     }
 
     protected function configure(): void
     {
         parent::configure();
         $this->configureSnapshot();
-        $this->setName(self::CAPCO_EXPORT_CONSULTATION_CONTRIBUTIONS)
+        $this->setName(name: self::CAPCO_EXPORT_CONSULTATION_CONTRIBUTIONS)
             ->setDescription(
-                'Create csv file of contributions from consultation step data.'
+                description: 'Create csv file of contributions from consultation step data.'
             )
         ;
         $this->addOption(name: 'stepId', mode: InputOption::VALUE_REQUIRED, description: 'Only generate this step.');
@@ -64,97 +64,97 @@ class ExportConsultationContributionsCommand extends BaseExportCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $style = new SymfonyStyle($input, $output);
+        $style = new SymfonyStyle(input: $input, output: $output);
 
-        if (!$input->getOption('force') && !$this->toggleManager->isActive('export')) {
-            $style->error('Please enable "export" feature to run this command');
+        if (!$input->getOption(name: 'force') && !$this->toggleManager->isActive(name: 'export')) {
+            $style->error(message: 'Please enable "export" feature to run this command');
 
             return 1;
         }
 
-        $this->stopwatch->start('export_consultation_contributions', 'Memory usage - Execution time');
+        $this->stopwatch->start(name: 'export_consultation_contributions', category: 'Memory usage - Execution time');
 
-        if ($input->getOption('stepId')) {
-            $consultationStep = $this->consultationStepRepository->find($input->getOption('stepId'));
+        if ($input->getOption(name: 'stepId')) {
+            $consultationStep = $this->consultationStepRepository->find(id: $input->getOption(name: 'stepId'));
             $consultationSteps = $consultationStep ? [$consultationStep] : [];
         } else {
             $consultationSteps = null;
         }
 
-        $stepCount = $consultationSteps ? \count($consultationSteps) : $this->consultationStepRepository->count([]);
+        $stepCount = $consultationSteps ? \count(value: $consultationSteps) : $this->consultationStepRepository->count(criteria: []);
 
         if (0 === $stepCount) {
-            $style->error('No consultation step found');
+            $style->error(message: 'No consultation step found');
 
             return 0;
         }
 
         $filesystem = $this->cleanTmpExportsFiles();
 
-        $style->writeln(sprintf('Found %d consultation step', $stepCount));
-        $style->note('Starting the export.');
+        $style->writeln(messages: sprintf('Found %d consultation step', $stepCount));
+        $style->note(message: 'Starting the export.');
         $totalOpinions = 0;
 
-        $tableSummary = (new Table($output))
-            ->setHeaderTitle('Export Consultation Step Contributions')
-            ->setStyle('box-double')
-            ->setHeaders(['Step', 'Opinion(s) contributions exported'])
+        $tableSummary = (new Table(output: $output))
+            ->setHeaderTitle(title: 'Export Consultation Step Contributions')
+            ->setStyle(name: 'box-double')
+            ->setHeaders(headers: ['Step', 'Opinion(s) contributions exported'])
         ;
 
         if (null !== $consultationSteps) {
             foreach ($consultationSteps as $consultationStep) {
-                $this->consultationContributionsExporter->initializeStyle($style);
-                $filePaths = $this->getFilePaths($consultationStep);
+                $this->consultationContributionsExporter->initializeStyle(style: $style);
+                $filePaths = $this->getFilePaths(consultationStep: $consultationStep);
                 $opinionsExported = $this->exportConsultationStepOpinionsByBatch(
-                    $input,
-                    $consultationStep,
-                    $filePaths
+                    input: $input,
+                    consultationStep: $consultationStep,
+                    filePaths: $filePaths
                 );
 
                 $totalOpinions += $opinionsExported;
-                $tableSummary->addRows([[$consultationStep->getTitle(), $opinionsExported], new TableSeparator()]);
+                $tableSummary->addRows(rows: [[$consultationStep->getTitle(), $opinionsExported], new TableSeparator()]);
 
-                $this->finalizeExportFiles($filesystem, $consultationStep, $filePaths, $style, $input, $output);
+                $this->finalizeExportFiles(filesystem: $filesystem, consultationStep: $consultationStep, filePaths: $filePaths, style: $style, input: $input, output: $output);
             }
         } else {
             $offset = 0;
             do {
-                $consultationSteps = $this->consultationStepRepository->findBy([], null, self::CONSULTATION_STEP_BATCH_SIZE, $offset);
+                $consultationSteps = $this->consultationStepRepository->findBy(criteria: [], orderBy: null, limit: self::CONSULTATION_STEP_BATCH_SIZE, offset: $offset);
 
                 if (empty($consultationSteps)) {
                     break;
                 }
 
                 foreach ($consultationSteps as $consultationStep) {
-                    $this->consultationContributionsExporter->initializeStyle($style);
-                    $filePaths = $this->getFilePaths($consultationStep);
+                    $this->consultationContributionsExporter->initializeStyle(style: $style);
+                    $filePaths = $this->getFilePaths(consultationStep: $consultationStep);
                     $opinionsExported = $this->exportConsultationStepOpinionsByBatch(
-                        $input,
-                        $consultationStep,
-                        $filePaths
+                        input: $input,
+                        consultationStep: $consultationStep,
+                        filePaths: $filePaths
                     );
 
                     $totalOpinions += $opinionsExported;
-                    $tableSummary->addRows([[$consultationStep->getTitle(), $opinionsExported], new TableSeparator()]);
+                    $tableSummary->addRows(rows: [[$consultationStep->getTitle(), $opinionsExported], new TableSeparator()]);
 
-                    $this->finalizeExportFiles($filesystem, $consultationStep, $filePaths, $style, $input, $output);
+                    $this->finalizeExportFiles(filesystem: $filesystem, consultationStep: $consultationStep, filePaths: $filePaths, style: $style, input: $input, output: $output);
                 }
 
                 $this->entityManager->clear();
                 $offset += self::CONSULTATION_STEP_BATCH_SIZE;
-            } while (self::CONSULTATION_STEP_BATCH_SIZE === \count($consultationSteps));
+            } while (self::CONSULTATION_STEP_BATCH_SIZE === \count(value: $consultationSteps));
         }
 
-        $tableSummary->setFooterTitle('Total Opinions: ' . $totalOpinions);
+        $tableSummary->setFooterTitle(title: 'Total Opinions: ' . $totalOpinions);
         $tableSummary->render();
 
-        $this->stopwatch->stop('export_consultation_contributions');
+        $this->stopwatch->stop(name: 'export_consultation_contributions');
         $monitoreMemoryAndTime = $this->stopwatch
-            ->getEvent('export_consultation_contributions')
+            ->getEvent(name: 'export_consultation_contributions')
             ->__toString()
         ;
 
-        $style->success(sprintf(
+        $style->success(message: sprintf(
             "Command '%s' ended successfully. %s",
             self::CAPCO_EXPORT_CONSULTATION_CONTRIBUTIONS,
             $monitoreMemoryAndTime
@@ -169,11 +169,11 @@ class ExportConsultationContributionsCommand extends BaseExportCommand
     private function getFilePaths(ConsultationStep $consultationStep): array
     {
         $filePaths = [
-            ExportVariantsEnum::FULL->value => $this->contributionsFilePathResolver->getFullExportPath($consultationStep),
-            ExportVariantsEnum::SIMPLIFIED->value => $this->contributionsFilePathResolver->getSimplifiedExportPath($consultationStep),
+            ExportVariantsEnum::FULL->value => $this->contributionsFilePathResolver->getFullExportPath(step: $consultationStep),
+            ExportVariantsEnum::SIMPLIFIED->value => $this->contributionsFilePathResolver->getSimplifiedExportPath(step: $consultationStep),
         ];
 
-        $this->ensureExportDirectories($filePaths);
+        $this->ensureExportDirectories(filePaths: $filePaths);
 
         return $filePaths;
     }
@@ -189,32 +189,32 @@ class ExportConsultationContributionsCommand extends BaseExportCommand
 
         do {
             $opinions = $this->opinionRepository->getOpinionsByConsultationStepWithUserConfirmed(
-                $consultationStep,
-                $offset,
-                self::OPINION_BATCH_SIZE
+                consultationStep: $consultationStep,
+                offset: $offset,
+                limit: self::OPINION_BATCH_SIZE
             );
 
             if (empty($opinions)) {
                 break;
             }
 
-            $countOpinions += \count($opinions);
+            $countOpinions += \count(value: $opinions);
 
             //            if (!file_exists($filePaths[ExportVariantsEnum::FULL->value]) && !file_exists($filePaths[ExportVariantsEnum::SIMPLIFIED->value])) {
             //                $append = false;
             //            }
 
             $this->consultationContributionsExporter->exportConsultationContributions(
-                $opinions,
-                $input->getOption('delimiter'),
-                $consultationStep,
-                $append,
+                opinions: $opinions,
+                delimiter: $input->getOption(name: 'delimiter'),
+                consultationStep: $consultationStep,
+                append: $append,
             );
 
             $append = true;
             $this->entityManager->clear();
             $offset += self::OPINION_BATCH_SIZE;
-        } while (self::OPINION_BATCH_SIZE === \count($opinions));
+        } while (self::OPINION_BATCH_SIZE === \count(value: $opinions));
 
         return $countOpinions;
     }
@@ -233,23 +233,23 @@ class ExportConsultationContributionsCommand extends BaseExportCommand
         $tmpFullExport = $filePaths[ExportVariantsEnum::FULL->value] . '.tmp';
         $tmpSimplifiedExport = $filePaths[ExportVariantsEnum::SIMPLIFIED->value] . '.tmp';
 
-        if (file_exists($tmpFullExport)) {
-            $filesystem->rename($tmpFullExport, $filePaths[ExportVariantsEnum::FULL->value], true);
+        if (file_exists(filename: $tmpFullExport)) {
+            $filesystem->rename(origin: $tmpFullExport, target: $filePaths[ExportVariantsEnum::FULL->value], overwrite: true);
         }
 
-        if (file_exists($tmpSimplifiedExport)) {
-            $filesystem->rename($tmpSimplifiedExport, $filePaths[ExportVariantsEnum::SIMPLIFIED->value], true);
+        if (file_exists(filename: $tmpSimplifiedExport)) {
+            $filesystem->rename(origin: $tmpSimplifiedExport, target: $filePaths[ExportVariantsEnum::SIMPLIFIED->value], overwrite: true);
         }
 
         foreach ($filePaths as $type => $path) {
-            $variant = ExportVariantsEnum::from($type);
+            $variant = ExportVariantsEnum::from(value: $type);
 
-            if (file_exists($path)) {
-                $style->writeln("\n<info>Exported the CSV files {$type}: {$path}</info>\n");
+            if (file_exists(filename: $path)) {
+                $style->writeln(messages: "\n<info>Exported the CSV files {$type}: {$path}</info>\n");
                 $this->executeSnapshot(
-                    $input,
-                    $output,
-                    $consultationStep->getType() . '/' . $this->contributionsFilePathResolver->getFileName($consultationStep, $variant)
+                    input: $input,
+                    output: $output,
+                    id: $consultationStep->getType() . '/' . $this->contributionsFilePathResolver->getFileName(step: $consultationStep, variant: $variant)
                 );
             }
         }
@@ -257,11 +257,11 @@ class ExportConsultationContributionsCommand extends BaseExportCommand
 
     private function cleanTmpExportsFiles(): Filesystem
     {
-        $finder = (new Finder())->files()->in($this->exportDirectory)->name('*.tmp');
+        $finder = (new Finder())->files()->in(dirs: $this->exportDirectory)->name(patterns: '*.tmp');
         $filesystem = new Filesystem();
 
         foreach ($finder as $file) {
-            $filesystem->remove($file->getRealPath());
+            $filesystem->remove(files: $file->getRealPath());
         }
 
         return $filesystem;

@@ -9,10 +9,10 @@ class ProposalAnalysisCommentRepository extends EntityRepository
 {
     public function countByProposalAnalysis(ProposalAnalysis $proposalAnalysis): int
     {
-        $qb = $this->createQueryBuilder('c')
-            ->select('COUNT(c.id)')
-            ->where('c.proposalAnalysis = :proposalAnalysis')
-            ->setParameter('proposalAnalysis', $proposalAnalysis)
+        $qb = $this->createQueryBuilder(alias: 'c')
+            ->select(select: 'COUNT(c.id)')
+            ->where(predicates: 'c.proposalAnalysis = :proposalAnalysis')
+            ->setParameter(key: 'proposalAnalysis', value: $proposalAnalysis)
         ;
 
         return $qb->getQuery()->getSingleScalarResult() ?? 0;

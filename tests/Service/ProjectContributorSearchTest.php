@@ -58,12 +58,12 @@ class ProjectContributorSearchTest extends TestCase
         $userRepository->expects($this->once())->method('hydrateFromIdsOrdered')->with(['user-1'])->willReturn([$user]);
         $participantRepository->expects($this->once())->method('hydrateFromIdsOrdered')->with(['participant-1'])->willReturn([$participant]);
 
-        $service = new ProjectContributorSearch($connection, $userRepository, $participantRepository, $authorizationChecker);
+        $service = new ProjectContributorSearch(connection: $connection, userRepository: $userRepository, participantRepository: $participantRepository, authorizationChecker: $authorizationChecker);
         $result = $service->findContributors(
-            $project,
-            [],
-            ['field' => UserOrderField::ACTIVITY, 'direction' => 'DESC'],
-            2
+            project: $project,
+            providedFilters: [],
+            orderBy: ['field' => UserOrderField::ACTIVITY, 'direction' => 'DESC'],
+            limit: 2
         );
 
         $this->assertSame([$user, $participant], $result->getEntities());
@@ -99,13 +99,13 @@ class ProjectContributorSearchTest extends TestCase
         $userRepository->expects($this->once())->method('hydrateFromIdsOrdered')->with([])->willReturn([]);
         $participantRepository->expects($this->once())->method('hydrateFromIdsOrdered')->with(['participant-2'])->willReturn([$participant]);
 
-        $service = new ProjectContributorSearch($connection, $userRepository, $participantRepository, $authorizationChecker);
+        $service = new ProjectContributorSearch(connection: $connection, userRepository: $userRepository, participantRepository: $participantRepository, authorizationChecker: $authorizationChecker);
         $result = $service->findContributors(
-            $project,
-            [],
-            ['field' => UserOrderField::ACTIVITY, 'direction' => 'DESC'],
-            1,
-            ElasticsearchPaginator::encodeCursor([1])
+            project: $project,
+            providedFilters: [],
+            orderBy: ['field' => UserOrderField::ACTIVITY, 'direction' => 'DESC'],
+            limit: 1,
+            cursor: ElasticsearchPaginator::encodeCursor(cursor: [1])
         );
 
         $this->assertSame([$participant], $result->getEntities());

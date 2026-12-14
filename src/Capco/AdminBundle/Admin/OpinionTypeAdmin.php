@@ -32,9 +32,9 @@ class OpinionTypeAdmin extends AbstractAdmin
         private readonly ConsultationRepository $consultationRepository,
         private readonly OpinionTypeRepository $repository
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
         if (!$this->hasSubject()) {
-            $this->setSubject(new OpinionType());
+            $this->setSubject(subject: new OpinionType());
         }
     }
 
@@ -63,10 +63,10 @@ class OpinionTypeAdmin extends AbstractAdmin
         }
 
         if (null === $consultationId) {
-            $consultationId = $this->getRequest()->get('consultation_id');
+            $consultationId = $this->getRequest()->get(key: 'consultation_id');
         }
 
-        $consultationName = $this->getRequest()->get('consultation_name');
+        $consultationName = $this->getRequest()->get(key: 'consultation_name');
 
         return [
             'consultation_id' => $consultationId,
@@ -79,7 +79,7 @@ class OpinionTypeAdmin extends AbstractAdmin
         if (!$object->getConsultation()) {
             $object->setConsultation(
                 $this->consultationRepository->find(
-                    $this->getPersistentParameter('consultation_id')
+                    id: $this->getPersistentParameter(name: 'consultation_id')
                 )
             );
         }
@@ -100,15 +100,15 @@ class OpinionTypeAdmin extends AbstractAdmin
         }
 
         $form
-            ->with('admin.fields.opinion_type.group_info', ['class' => 'col-md-12'])
+            ->with(name: 'admin.fields.opinion_type.group_info', options: ['class' => 'col-md-12'])
             ->end()
-            ->with('admin.fields.opinion_type.group_options', ['class' => 'col-md-12'])
+            ->with(name: 'admin.fields.opinion_type.group_options', options: ['class' => 'col-md-12'])
             ->end()
-            ->with('admin.fields.opinion_type.group_votes', ['class' => 'col-md-6'])
+            ->with(name: 'admin.fields.opinion_type.group_votes', options: ['class' => 'col-md-6'])
             ->end()
-            ->with('admin.fields.opinion_type.group_contribution', ['class' => 'col-md-6'])
+            ->with(name: 'admin.fields.opinion_type.group_contribution', options: ['class' => 'col-md-6'])
             ->end()
-            ->with('admin.fields.opinion_type.group_appendices', ['class' => 'col-md-12'])
+            ->with(name: 'admin.fields.opinion_type.group_appendices', options: ['class' => 'col-md-12'])
             ->end()
             ->end()
         ;
@@ -117,28 +117,28 @@ class OpinionTypeAdmin extends AbstractAdmin
         // Options
         // Appendices
         $form
-            ->with('admin.fields.opinion_type.group_info')
-            ->add('title', null, [
+            ->with(name: 'admin.fields.opinion_type.group_info')
+            ->add(name: 'title', type: null, options: [
                 'label' => 'global.title',
             ])
-            ->add('subtitle', null, [
+            ->add(name: 'subtitle', type: null, options: [
                 'label' => 'global.subtitle',
             ])
-            ->add('description', CKEditorType::class, [
+            ->add(name: 'description', type: CKEditorType::class, options: [
                 'config_name' => 'admin_editor',
                 'label' => 'global.description',
                 'required' => false,
             ])
-            ->add('parent', ModelType::class, [
+            ->add(name: 'parent', type: ModelType::class, options: [
                 'label' => 'admin.fields.menu_item.parent',
                 'required' => false,
                 'query' => $this->createQueryForParent(),
                 'btn_add' => false,
             ])
-            ->add('position', null, [
+            ->add(name: 'position', type: null, options: [
                 'label' => 'global.position',
             ])
-            ->add('slug', null, [
+            ->add(name: 'slug', type: null, options: [
                 'label' => 'global.link',
                 'attr' => [
                     'readonly' => true,
@@ -146,23 +146,23 @@ class OpinionTypeAdmin extends AbstractAdmin
                 ],
             ])
             ->end()
-            ->with('admin.fields.opinion_type.group_options')
-            ->add('color', ChoiceType::class, [
+            ->with(name: 'admin.fields.opinion_type.group_options')
+            ->add(name: 'color', type: ChoiceType::class, options: [
                 'label' => 'global.color',
                 'choices' => OpinionType::$colorsType,
                 'translation_domain' => 'CapcoAppBundle',
             ])
-            ->add('defaultFilter', ChoiceType::class, [
+            ->add(name: 'defaultFilter', type: ChoiceType::class, options: [
                 'label' => 'admin.fields.opinion_type.default_filter',
                 'choices' => Opinion::$sortCriterias,
                 'translation_domain' => 'CapcoAppBundle',
             ])
             ->end()
-            ->with('admin.fields.opinion_type.group_votes')
+            ->with(name: 'admin.fields.opinion_type.group_votes')
         ;
 
         if ($user->isSuperAdmin()) {
-            $form->add('voteWidgetType', ChoiceType::class, [
+            $form->add(name: 'voteWidgetType', type: ChoiceType::class, options: [
                 'label' => 'vote.type',
                 'label_attr' => ['id' => 'voteWidgetType'],
                 'choices' => OpinionType::$voteWidgetLabels,
@@ -172,35 +172,35 @@ class OpinionTypeAdmin extends AbstractAdmin
         }
 
         $form
-            ->add('votesHelpText', TextareaType::class, [
+            ->add(name: 'votesHelpText', type: TextareaType::class, options: [
                 'label' => 'admin.fields.opinion_type.votes_help_text',
                 'required' => false,
             ])
-            ->add('votesThreshold', IntegerType::class, [
+            ->add(name: 'votesThreshold', type: IntegerType::class, options: [
                 'label' => 'admin.fields.opinion_type.votes_threshold',
                 'required' => false,
             ])
-            ->add('votesThresholdHelpText', TextareaType::class, [
+            ->add(name: 'votesThresholdHelpText', type: TextareaType::class, options: [
                 'label' => 'admin.fields.opinion_type.votes_threshold_help_text',
                 'required' => false,
             ])
             ->end()
-            ->with('admin.fields.opinion_type.group_contribution')
-            ->add('isEnabled', null, [
+            ->with(name: 'admin.fields.opinion_type.group_contribution')
+            ->add(name: 'isEnabled', type: null, options: [
                 'label' => 'admin.fields.opinion_type.is_enabled',
                 'required' => false,
             ])
-            ->add('versionable', null, [
+            ->add(name: 'versionable', type: null, options: [
                 'label' => 'admin.fields.opinion_type.versionable',
                 'required' => false,
             ])
-            ->add('sourceable', null, [
+            ->add(name: 'sourceable', type: null, options: [
                 'label' => 'admin.fields.opinion_type.sourceable',
                 'required' => false,
             ])
         ;
         if ($user->isSuperAdmin()) {
-            $form->add('commentSystem', ChoiceType::class, [
+            $form->add(name: 'commentSystem', type: ChoiceType::class, options: [
                 'label' => 'comment.type',
                 'label_attr' => ['id' => 'commentSystem'],
                 'choices' => $commentSystemChoices,
@@ -210,16 +210,16 @@ class OpinionTypeAdmin extends AbstractAdmin
         }
         $form
             ->end()
-            ->with('admin.fields.opinion_type.group_appendices')
+            ->with(name: 'admin.fields.opinion_type.group_appendices')
             ->add(
-                'appendixTypes',
-                CollectionType::class,
-                [
+                name: 'appendixTypes',
+                type: CollectionType::class,
+                options: [
                     'label' => 'global.context.elements',
                     'by_reference' => false,
                     'required' => false,
                 ],
-                [
+                fieldDescriptionOptions: [
                     'edit' => 'inline',
                     'inline' => 'table',
                     'sortable' => 'position',
@@ -231,24 +231,24 @@ class OpinionTypeAdmin extends AbstractAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['create', 'edit', 'delete']);
+        $collection->clearExcept(routeList: ['create', 'edit', 'delete']);
     }
 
     private function createQueryForParent(): ProxyQuery
     {
-        $consultationId = $this->getPersistentParameter('consultation_id');
+        $consultationId = $this->getPersistentParameter(name: 'consultation_id');
 
         $qb = $this->repository
-            ->createQueryBuilder('ot')
-            ->leftJoin('ot.consultation', 'consultation')
-            ->where('consultation.id = :consultationId')
-            ->setParameter('consultationId', $consultationId)
+            ->createQueryBuilder(alias: 'ot')
+            ->leftJoin(join: 'ot.consultation', alias: 'consultation')
+            ->where(predicates: 'consultation.id = :consultationId')
+            ->setParameter(key: 'consultationId', value: $consultationId)
         ;
 
         if ($this->getSubject()->getId()) {
-            $qb->andWhere('ot.id != :otId')->setParameter('otId', $this->getSubject()->getId());
+            $qb->andWhere('ot.id != :otId')->setParameter(key: 'otId', value: $this->getSubject()->getId());
         }
 
-        return new ProxyQuery($qb);
+        return new ProxyQuery(queryBuilder: $qb);
     }
 }

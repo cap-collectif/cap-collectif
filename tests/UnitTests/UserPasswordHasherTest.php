@@ -21,25 +21,25 @@ final class UserPasswordHasherTest extends TestCase
 {
     public function testItHashesAndErasesAPlainPassword(): void
     {
-        $user = (new User())->setPlainPassword('Changed456!');
+        $user = (new User())->setPlainPassword(plainPassword: 'Changed456!');
         $hasher = $this->hasher();
 
-        $hasher->hashPasswordIfNeeded($user);
+        $hasher->hashPasswordIfNeeded(user: $user);
 
-        self::assertTrue(password_verify('Changed456!', (string) $user->getPassword()));
-        self::assertFalse(password_verify('wrong-password', (string) $user->getPassword()));
+        self::assertTrue(password_verify(password: 'Changed456!', hash: (string) $user->getPassword()));
+        self::assertFalse(password_verify(password: 'wrong-password', hash: (string) $user->getPassword()));
         self::assertNull($user->getPlainPassword());
         $hash = $user->getPassword();
-        $hasher->hashPasswordIfNeeded($user);
+        $hasher->hashPasswordIfNeeded(user: $user);
         self::assertSame($hash, $user->getPassword());
     }
 
     /** @dataProvider existingPasswords */
     public function testItPreservesThePasswordWithoutPlainCredentials(?string $password): void
     {
-        $user = (new User())->setPassword($password);
+        $user = (new User())->setPassword(password: $password);
 
-        $this->hasher()->hashPasswordIfNeeded($user);
+        $this->hasher()->hashPasswordIfNeeded(user: $user);
 
         self::assertSame($password, $user->getPassword());
         self::assertNull($user->getPlainPassword());
@@ -55,7 +55,7 @@ final class UserPasswordHasherTest extends TestCase
 
     private function hasher(): UserPasswordHasher
     {
-        return new UserPasswordHasher(new SymfonyUserPasswordHasher(new PasswordHasherFactory([
+        return new UserPasswordHasher(passwordHasher: new SymfonyUserPasswordHasher(hasherFactory: new PasswordHasherFactory(passwordHashers: [
             User::class => ['algorithm' => 'bcrypt', 'cost' => 4],
         ])));
     }

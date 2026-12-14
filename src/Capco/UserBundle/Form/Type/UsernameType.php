@@ -10,7 +10,7 @@ class UsernameType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('username', PurifiedTextType::class, [
+        $builder->add(child: 'username', type: PurifiedTextType::class, options: [
             'strip_tags' => true,
             'required' => true,
             'purify_html' => true,

@@ -34,70 +34,70 @@ class UserNotifier extends BaseNotifier
         private readonly LoggerInterface $logger,
         LocaleResolver $localeResolver
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function newEmailConfirmation(User $user): void
     {
         if (null === $user->getNewEmailToConfirm() || '' === $user->getNewEmailToConfirm()) {
-            $this->logger->error(__METHOD__ . ' user newemail can not be empty');
+            $this->logger->error(message: __METHOD__ . ' user newemail can not be empty');
 
             return;
         }
         if (null === $user->getNewEmailConfirmationToken()) {
-            $this->logger->error(__METHOD__ . ' user confirmation token must exist');
+            $this->logger->error(message: __METHOD__ . ' user confirmation token must exist');
 
             return;
         }
 
         $this->mailer->createAndSendMessage(
-            UserNewEmailConfirmationMessage::class,
-            $user,
-            ['confirmationURL' => $this->userConfirmNewEmailUrlResolver->__invoke($user)],
-            $user,
-            $user->getNewEmailToConfirm()
+            type: UserNewEmailConfirmationMessage::class,
+            element: $user,
+            params: ['confirmationURL' => $this->userConfirmNewEmailUrlResolver->__invoke(user: $user)],
+            recipient: $user,
+            recipientEmail: $user->getNewEmailToConfirm()
         );
 
         $this->mailer->createAndSendMessage(
-            UserConfirmEmailChangedMessage::class,
-            $user,
-            ['date' => $user->getUpdatedAt()],
-            $user
+            type: UserConfirmEmailChangedMessage::class,
+            element: $user,
+            params: ['date' => $user->getUpdatedAt()],
+            recipient: $user
         );
     }
 
     public function emailConfirmation(User $user): void
     {
         if (null === $user->getConfirmationToken()) {
-            $this->logger->error(__METHOD__ . ' user confirmation token must exist');
+            $this->logger->error(message: __METHOD__ . ' user confirmation token must exist');
         }
 
         $this->mailer->createAndSendMessage(
-            UserNewEmailConfirmationMessage::class,
-            $user,
-            ['confirmationURL' => $this->userConfirmNewEmailUrlResolver->__invoke($user)],
-            $user,
-            $user->getNewEmailToConfirm()
+            type: UserNewEmailConfirmationMessage::class,
+            element: $user,
+            params: ['confirmationURL' => $this->userConfirmNewEmailUrlResolver->__invoke(user: $user)],
+            recipient: $user,
+            recipientEmail: $user->getNewEmailToConfirm()
         );
     }
 
     public function passwordChangeConfirmation(User $user): void
     {
         $this->mailer->createAndSendMessage(
-            UserNewPasswordConfirmationMessage::class,
-            $user,
-            ['date' => $user->getUpdatedAt()],
-            $user
+            type: UserNewPasswordConfirmationMessage::class,
+            element: $user,
+            params: ['date' => $user->getUpdatedAt()],
+            recipient: $user
         );
     }
 
     public function remingAccountConfirmation(User $user): void
     {
         $this->mailer->createAndSendMessage(
-            UserAccountConfirmationReminderMessage::class,
-            $user,
-            ['confirmationURL' => $this->userRegistrationConfirmationUrlResolver->__invoke($user)],
-            $user
+            type: UserAccountConfirmationReminderMessage::class,
+            element: $user,
+            params: ['confirmationURL' => $this->userRegistrationConfirmationUrlResolver->__invoke(user: $user)],
+            recipient: $user
         );
     }
 
@@ -107,66 +107,66 @@ class UserNotifier extends BaseNotifier
         string $urlConfirmation,
         string $projectTitle
     ): void {
-        $user = (new User())->setEmail($email)->setUsername($username);
+        $user = (new User())->setEmail(email: $email)->setUsername(username: $username);
         $this->mailer->createAndSendMessage(
-            UserAccountConfirmationStepReminderMessage::class,
-            $user,
-            [
+            type: UserAccountConfirmationStepReminderMessage::class,
+            element: $user,
+            params: [
                 'confirmationURL' => $urlConfirmation,
                 'projectTitle' => $projectTitle,
             ],
-            $user
+            recipient: $user
         );
     }
 
     public function onAccountConfirmationParticipation(User $user): void
     {
         $this->mailer->createAndSendMessage(
-            UserAccountConfirmationParticipationMessage::class,
-            $user,
-            [
+            type: UserAccountConfirmationParticipationMessage::class,
+            element: $user,
+            params: [
                 'confirmationURL' => $this->userRegistrationConfirmationUrlResolver->__invoke(
-                    $user
+                    user: $user
                 ),
-                'organizationName' => $this->siteParams->getValue('global.site.organization_name'),
-                'platformName' => $this->siteParams->getValue('global.site.fullname'),
+                'organizationName' => $this->siteParams->getValue(key: 'global.site.organization_name'),
+                'platformName' => $this->siteParams->getValue(key: 'global.site.fullname'),
             ],
-            $user
+            recipient: $user
         );
     }
 
     public function sendConfirmationEmailMessage(User $user): void
     {
         if (null === $user->getEmail() || '' === $user->getEmail()) {
-            $this->logger->error(__METHOD__ . ' user email can not be empty');
+            $this->logger->error(message: __METHOD__ . ' user email can not be empty');
 
             return;
         }
         if (null === $user->getConfirmationToken()) {
-            $this->logger->error(__METHOD__ . ' user must have confirmation token');
+            $this->logger->error(message: __METHOD__ . ' user must have confirmation token');
 
             return;
         }
         $this->mailer->createAndSendMessage(
-            UserRegistrationConfirmationMessage::class,
-            $user,
-            [
-                'profileURL' => $this->userUrlResolver->__invoke($user),
+            type: UserRegistrationConfirmationMessage::class,
+            element: $user,
+            params: [
+                'profileURL' => $this->userUrlResolver->__invoke(user: $user),
                 'confirmationURL' => $this->userRegistrationConfirmationUrlResolver->__invoke(
-                    $user
+                    user: $user
                 ),
             ],
-            $user
+            recipient: $user
         );
     }
 
     public function sendResettingEmailMessage(User $user): void
     {
         $this->mailer->createAndSendMessage(
-            UserResettingPasswordMessage::class,
-            $user,
-            ['confirmationURL' => $this->userResettingPasswordUrlResolver->__invoke($user)],
-            $user
+            type: UserResettingPasswordMessage::class,
+            element: $user,
+            params: ['confirmationURL' => $this->userResettingPasswordUrlResolver->__invoke(user: $user)],
+            recipient: $user
         );
     }
 }

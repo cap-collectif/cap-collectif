@@ -12,22 +12,22 @@ class CheckPhoneNumberValidator extends ConstraintValidator
         if (!$value) {
             return;
         }
-        $this->validateNumberLength($value, $constraint);
-        $this->validateMobilePhoneNumber($value, $constraint);
+        $this->validateNumberLength(phone: $value, constraint: $constraint);
+        $this->validateMobilePhoneNumber(phone: $value, constraint: $constraint);
     }
 
     private function validateNumberLength(string $phone, Constraint $constraint): void
     {
         $phoneMaxLength = 12; // +33 and 9 digits
-        if (\strlen($phone) !== $phoneMaxLength) {
-            $this->context->buildViolation($constraint->invalidLength)->addViolation();
+        if (\strlen(string: $phone) !== $phoneMaxLength) {
+            $this->context->buildViolation(message: $constraint->invalidLength)->addViolation();
         }
     }
 
     private function validateMobilePhoneNumber(string $phone, Constraint $constraint): void
     {
-        if (!preg_match('/^\+33[67]/', $phone)) {
-            $this->context->buildViolation($constraint->mobilePhone)->addViolation();
+        if (!preg_match(pattern: '/^\+33[67]/', subject: $phone)) {
+            $this->context->buildViolation(message: $constraint->mobilePhone)->addViolation();
         }
     }
 }

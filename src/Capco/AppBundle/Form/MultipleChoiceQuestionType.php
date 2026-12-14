@@ -12,19 +12,19 @@ class MultipleChoiceQuestionType extends AbstractQuestionType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        parent::buildForm($builder, $options);
+        parent::buildForm(builder: $builder, options: $options);
         $builder
-            ->add('randomQuestionChoices', CheckboxType::class)
-            ->add('groupedResponsesEnabled')
-            ->add('responseColorsDisabled')
-            ->add('otherAllowed', CheckboxType::class)
-            ->add('validationRule', QuestionValidationRuleType::class)
+            ->add(child: 'randomQuestionChoices', type: CheckboxType::class)
+            ->add(child: 'groupedResponsesEnabled')
+            ->add(child: 'responseColorsDisabled')
+            ->add(child: 'otherAllowed', type: CheckboxType::class)
+            ->add(child: 'validationRule', type: QuestionValidationRuleType::class)
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'allow_extra_fields' => true, // `choices` is handled in QuestionPersisterTrait.
             'csrf_protection' => false,
             'prototype' => false,

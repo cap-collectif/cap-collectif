@@ -27,14 +27,14 @@ class QuestionnaireRepliesResolver implements QueryInterface
         ?User $viewer = null,
         ?\ArrayObject $context = null
     ): ConnectionInterface {
-        if (!$questionnaire->canDisplay($viewer)) {
+        if (!$questionnaire->canDisplay(user: $viewer)) {
             return ConnectionBuilder::empty();
         }
 
-        if (!$this->resultsAccess->canViewResults($questionnaire, $context)) {
+        if (!$this->resultsAccess->canViewResults(questionnaire: $questionnaire, context: $context)) {
             $connection = ConnectionBuilder::empty();
-            $connection->setTotalCount($questionnaire->getStep()
-                ? $this->replySearch->getRepliesByStep($questionnaire->getStep()->getId(), ['published' => true, 'draft' => false], 0, null)->getTotalCount()
+            $connection->setTotalCount(totalCount: $questionnaire->getStep()
+                ? $this->replySearch->getRepliesByStep(stepId: $questionnaire->getStep()->getId(), filters: ['published' => true, 'draft' => false], limit: 0, cursor: null)->getTotalCount()
                 : 0);
 
             return $connection;
@@ -49,42 +49,42 @@ class QuestionnaireRepliesResolver implements QueryInterface
 
         if (
             $viewer
-            && $args->offsetExists('includeUnpublished')
-            && true === $args->offsetGet('includeUnpublished')
+            && $args->offsetExists(offset: 'includeUnpublished')
+            && true === $args->offsetGet(offset: 'includeUnpublished')
         ) {
             unset($filters['published']);
         }
 
         if (
             $viewer
-            && $args->offsetExists('includeDraft')
-            && true === $args->offsetGet('includeDraft')
+            && $args->offsetExists(offset: 'includeDraft')
+            && true === $args->offsetGet(offset: 'includeDraft')
         ) {
             unset($filters['draft']);
         }
 
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $questionnaire,
             $filters
         ) {
             if (!$questionnaire->getStep()) {
-                return new ElasticsearchPaginatedResult([], [], 0);
+                return new ElasticsearchPaginatedResult(entities: [], cursors: [], totalCount: 0);
             }
 
             try {
                 return $this->replySearch->getRepliesByStep(
-                    $questionnaire->getStep()->getId(),
-                    $filters,
-                    $limit,
-                    $cursor
+                    stepId: $questionnaire->getStep()->getId(),
+                    filters: $filters,
+                    limit: $limit,
+                    cursor: $cursor
                 );
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException('An error occured while retrieving replies.');
+                throw new \RuntimeException(message: 'An error occured while retrieving replies.');
             }
         });
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 }

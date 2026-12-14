@@ -14,8 +14,8 @@ class CommentDeleteProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $comment = json_decode((string) $message->getBody(), true);
-        $this->notifier->onDelete($comment);
+        $comment = json_decode(json: (string) $message->getBody(), associative: true);
+        $this->notifier->onDelete(comment: $comment);
 
         return true;
     }

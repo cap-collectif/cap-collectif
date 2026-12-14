@@ -37,22 +37,22 @@ class MediaManager
         $contentType = $file->getMimeType();
 
         $media = new Media();
-        $media->setProviderName(MediaProvider::class);
-        $media->setBinaryContent($file);
+        $media->setProviderName(providerName: MediaProvider::class);
+        $media->setBinaryContent(binaryContent: $file);
         $media->setProviderReference(
-            $providerReference ?: $this->mediaProvider->generateName($media)
+            providerReference: $providerReference ?: $this->mediaProvider->generateName(media: $media)
         );
         if ($private) {
-            $media->setMetadataValue('private_attachment', '1');
+            $media->setMetadataValue(name: 'private_attachment', value: '1');
         }
-        $media->setName($name);
-        $media->setAuthorName($authorName);
-        $media->setContentType($contentType);
-        $media->setSize($size);
-        $media->setContext($context);
-        $media->setEnabled(true);
+        $media->setName(name: $name);
+        $media->setAuthorName(authorName: $authorName);
+        $media->setContentType(contentType: $contentType);
+        $media->setSize(size: $size);
+        $media->setContext(context: $context);
+        $media->setEnabled(enabled: true);
         $this->entityManager->persist($media);
-        $this->mediaProvider->writeBinaryContentInFile($media);
+        $this->mediaProvider->writeBinaryContentInFile(media: $media);
 
         if ($flush) {
             $this->entityManager->flush();
@@ -69,19 +69,19 @@ class MediaManager
         ?bool $createFile = true
     ): Media {
         $media = new Media();
-        $media->setProviderName(MediaProvider::class);
-        $file = new File($path);
-        $media->setBinaryContent($file);
-        $media->setSize($file->getSize());
-        $media->setContentType($file->getMimeType());
-        $media->setContext($context);
-        $media->setEnabled(true);
-        $media->setName($mediaName);
-        $media->setProviderReference($this->mediaProvider->generateName($media));
+        $media->setProviderName(providerName: MediaProvider::class);
+        $file = new File(path: $path);
+        $media->setBinaryContent(binaryContent: $file);
+        $media->setSize(size: $file->getSize());
+        $media->setContentType(contentType: $file->getMimeType());
+        $media->setContext(context: $context);
+        $media->setEnabled(enabled: true);
+        $media->setName(name: $mediaName);
+        $media->setProviderReference(providerReference: $this->mediaProvider->generateName(media: $media));
         if (!$dryRun) {
             $this->entityManager->persist($media);
             if ($createFile) {
-                $this->mediaProvider->writeBinaryContentInFile($media);
+                $this->mediaProvider->writeBinaryContentInFile(media: $media);
             }
         }
 
@@ -98,8 +98,8 @@ class MediaManager
         array $allowedMimeTypes = AllowedExtensions::ALLOWED_MIMETYPES,
         ?Constraint $folderSizeConstraint = null
     ): bool {
-        $violations = $this->validator->validate($file, [
-            new FileConstraint([
+        $violations = $this->validator->validate(value: $file, constraints: [
+            new FileConstraint(options: [
                 'maxSize' => $this->mediaSizeLimit,
                 'mimeTypes' => $allowedMimeTypes,
             ]),
@@ -110,8 +110,8 @@ class MediaManager
 
         if (0 < $violationsCount) {
             $this->logger->error(
-                'An error occured while uploading the file',
-                [
+                message: 'An error occured while uploading the file',
+                context: [
                     'method' => __METHOD__,
                     'file-myme-type' => $file->getMimeType(),
                     'file-size' => $file->getSize(),
@@ -119,7 +119,7 @@ class MediaManager
                 ]
             );
 
-            throw new \RuntimeException('An error occured while validating uploaded file.');
+            throw new \RuntimeException(message: 'An error occured while validating uploaded file.');
         }
 
         return 0 === $violationsCount;
@@ -130,18 +130,18 @@ class MediaManager
      */
     public static function assertMimeTypeIsAllowed(?string $mimeType, array $allowedMimeTypes = AllowedExtensions::ALLOWED_MIMETYPES): void
     {
-        $mimeType = strtolower((string) $mimeType);
+        $mimeType = strtolower(string: (string) $mimeType);
 
-        if (!\in_array($mimeType, $allowedMimeTypes, true)) {
-            throw new \RuntimeException('INVALID_FILE_TYPE');
+        if (!\in_array(needle: $mimeType, haystack: $allowedMimeTypes, strict: true)) {
+            throw new \RuntimeException(message: 'INVALID_FILE_TYPE');
         }
     }
 
     public static function formatBytes(int $bytes): string
     {
         $units = ['O', 'Ko', 'Mo', 'Go', 'To'];
-        $power = $bytes > 0 ? floor(log($bytes, 1024)) : 0;
+        $power = $bytes > 0 ? floor(num: log(num: $bytes, base: 1024)) : 0;
 
-        return number_format($bytes / 1024 ** $power, 1) . ' ' . $units[$power];
+        return number_format(num: $bytes / 1024 ** $power, decimals: 1) . ' ' . $units[$power];
     }
 }

@@ -18,28 +18,28 @@ class OrganizationEmailingCampaignsResolver implements QueryInterface
     public function __invoke(Organization $organization, Argument $argument): ConnectionInterface
     {
         $totalCount = 0;
-        $paginator = new Paginator(function (int $offset, int $limit) use (
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
             &$totalCount,
             $organization,
             $argument
         ) {
-            $status = $argument->offsetGet('status');
+            $status = $argument->offsetGet(offset: 'status');
             $results = $this->repository->findByOwner(
-                $organization,
-                $offset,
-                $limit,
-                $status,
-                $argument->offsetGet('orderBy')['field'],
-                $argument->offsetGet('orderBy')['direction'],
-                $argument->offsetGet('term')
+                owner: $organization,
+                offset: $offset,
+                limit: $limit,
+                status: $status,
+                orderByField: $argument->offsetGet(offset: 'orderBy')['field'],
+                orderByDirection: $argument->offsetGet(offset: 'orderBy')['direction'],
+                search: $argument->offsetGet(offset: 'term')
             );
-            $totalCount = $this->repository->countByOwner($organization, $status);
+            $totalCount = $this->repository->countByOwner(owner: $organization, status: $status);
 
             return $results;
         });
 
-        $connection = $paginator->auto($argument, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $argument, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

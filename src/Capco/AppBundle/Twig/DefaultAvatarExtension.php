@@ -10,7 +10,7 @@ class DefaultAvatarExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('capco_default_avatar', [
+            new TwigFilter(name: 'capco_default_avatar', callable: [
                 DefaultAvatarRuntime::class,
                 'getDefaultAvatarIfNull',
             ]),

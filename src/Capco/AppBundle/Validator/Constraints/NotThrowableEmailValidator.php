@@ -22,12 +22,12 @@ class NotThrowableEmailValidator extends ConstraintValidator
             return;
         }
 
-        if (!\is_scalar($value) && !(\is_object($value) && method_exists($value, '__toString'))) {
-            throw new UnexpectedTypeException($value, 'string');
+        if (!\is_scalar(value: $value) && !(\is_object(value: $value) && method_exists(object_or_class: $value, method: '__toString'))) {
+            throw new UnexpectedTypeException(value: $value, expectedType: 'string');
         }
 
         if (!$this->emailChecker->isValid($value)) {
-            $this->context->addViolation($constraint->message);
+            $this->context->addViolation(message: $constraint->message);
         }
     }
 }

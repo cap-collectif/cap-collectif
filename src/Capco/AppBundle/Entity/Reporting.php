@@ -230,7 +230,7 @@ class Reporting implements EntityInterface, CreatableInterface, ExportableContri
     public function setComment(Comment $Comment): self
     {
         $this->Comment = $Comment;
-        $this->Comment->addReport($this);
+        $this->Comment->addReport(report: $this);
 
         return $this;
     }
@@ -259,7 +259,7 @@ class Reporting implements EntityInterface, CreatableInterface, ExportableContri
     public function setDebateArgument(DebateArgument $debateArgument): self
     {
         $this->debateArgument = $debateArgument;
-        $debateArgument->addReport($this);
+        $debateArgument->addReport(report: $this);
 
         return $this;
     }
@@ -321,19 +321,19 @@ class Reporting implements EntityInterface, CreatableInterface, ExportableContri
     public function setRelatedObject(ReportableInterface $reportable): self
     {
         if ($reportable instanceof Opinion) {
-            $this->setOpinion($reportable);
+            $this->setOpinion(Opinion: $reportable);
         } elseif ($reportable instanceof Source) {
-            $this->setSource($reportable);
+            $this->setSource(Source: $reportable);
         } elseif ($reportable instanceof Argument) {
-            $this->setArgument($reportable);
+            $this->setArgument(Argument: $reportable);
         } elseif ($reportable instanceof Comment) {
-            $this->setComment($reportable);
+            $this->setComment(Comment: $reportable);
         } elseif ($reportable instanceof OpinionVersion) {
-            $this->setOpinionVersion($reportable);
+            $this->setOpinionVersion(opinionVersion: $reportable);
         } elseif ($reportable instanceof Proposal) {
-            $this->setProposal($reportable);
+            $this->setProposal(proposal: $reportable);
         } elseif ($reportable instanceof DebateArgument) {
-            $this->setDebateArgument($reportable);
+            $this->setDebateArgument(debateArgument: $reportable);
         }
 
         return $this;
@@ -347,27 +347,27 @@ class Reporting implements EntityInterface, CreatableInterface, ExportableContri
     public function deleteReport()
     {
         if (null !== $this->Opinion) {
-            $this->Opinion->removeReport($this);
+            $this->Opinion->removeReport(report: $this);
         }
 
         if (null !== $this->Source) {
-            $this->Source->removeReport($this);
+            $this->Source->removeReport(report: $this);
         }
 
         if (null !== $this->Argument) {
-            $this->Argument->removeReport($this);
+            $this->Argument->removeReport(report: $this);
         }
 
         if (null !== $this->Comment) {
-            $this->Comment->removeReport($this);
+            $this->Comment->removeReport(report: $this);
         }
 
         if (null !== $this->proposal) {
-            $this->proposal->removeReport($this);
+            $this->proposal->removeReport(report: $this);
         }
 
         if (null !== $this->debateArgument) {
-            $this->debateArgument->removeReport($this);
+            $this->debateArgument->removeReport(report: $this);
         }
     }
 }

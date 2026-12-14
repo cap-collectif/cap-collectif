@@ -43,40 +43,40 @@ class AnalyticsSearch
         array $requestedFields,
         ?string $projectId = null
     ): \Elastica\Multi\ResultSet {
-        $multiSearchQuery = new Search($this->getClient());
+        $multiSearchQuery = new Search(client: $this->getClient());
         $searchQueries = [
-            'registrations' => $this->createUserRegistrationsQuery($start, $end),
-            'contributors' => $this->createContributorsQuery($start, $end, $projectId),
-            'votes' => $this->createVotesQuery($start, $end, $projectId),
-            'comments' => $this->createCommentsQuery($start, $end, $projectId),
-            'contributions' => $this->createContributionsQuery($start, $end, $projectId),
-            'followers' => $this->createFollowersQuery($start, $end, $projectId),
+            'registrations' => $this->createUserRegistrationsQuery(start: $start, end: $end),
+            'contributors' => $this->createContributorsQuery(start: $start, end: $end, projectId: $projectId),
+            'votes' => $this->createVotesQuery(start: $start, end: $end, projectId: $projectId),
+            'comments' => $this->createCommentsQuery(start: $start, end: $end, projectId: $projectId),
+            'contributions' => $this->createContributionsQuery(start: $start, end: $end, projectId: $projectId),
+            'followers' => $this->createFollowersQuery(start: $start, end: $end, projectId: $projectId),
             'topContributors' => $this->createTopContributorsQuery(
-                $start,
-                $end,
-                $topContributorsCount,
-                $projectId
+                start: $start,
+                end: $end,
+                topContributorsCount: $topContributorsCount,
+                projectId: $projectId
             ),
             'anonymousContributors' => $this->createAnonymousContributorsQuery(
-                $start,
-                $end,
-                $projectId
+                start: $start,
+                end: $end,
+                projectId: $projectId
             ),
             'mostUsedProposalCategories' => $this->createMostUsedProposalCategoriesQuery(
-                $start,
-                $end,
-                $projectId
+                start: $start,
+                end: $end,
+                projectId: $projectId
             ),
         ];
 
-        $searches = $this->unsetNonRequestedSearchQueries($searchQueries, $requestedFields);
-        $multiSearchQuery->addSearches($searches);
+        $searches = $this->unsetNonRequestedSearchQueries(searchQueries: $searchQueries, requestedFields: $requestedFields);
+        $multiSearchQuery->addSearches(searches: $searches);
 
         try {
             $searchResult = $multiSearchQuery->search();
         } catch (HttpException) {
             $searchResult = null;
-            $this->logger->error('Internal analytics multi search query timed out.', [
+            $this->logger->error(message: 'Internal analytics multi search query timed out.', context: [
                 'requested_fields' => $requestedFields,
                 'project_id' => $projectId,
                 'date_interval' => compact($start, $end),
@@ -91,14 +91,14 @@ class AnalyticsSearch
         \DateTimeInterface $end,
         ?string $projectId = null
     ): ResultSet {
-        return $this->createAnonymousContributorsQuery($start, $end, $projectId)->search();
+        return $this->createAnonymousContributorsQuery(start: $start, end: $end, projectId: $projectId)->search();
     }
 
     public function getUserRegistrationsResultSet(
         \DateTimeInterface $start,
         \DateTimeInterface $end
     ): ResultSet {
-        return $this->createUserRegistrationsQuery($start, $end)->search();
+        return $this->createUserRegistrationsQuery(start: $start, end: $end)->search();
     }
 
     public function getVotesResultSet(
@@ -106,7 +106,7 @@ class AnalyticsSearch
         \DateTimeInterface $end,
         ?string $projectId = null
     ): ResultSet {
-        return $this->createVotesQuery($start, $end, $projectId)->search();
+        return $this->createVotesQuery(start: $start, end: $end, projectId: $projectId)->search();
     }
 
     public function getCommentsResultSet(
@@ -114,7 +114,7 @@ class AnalyticsSearch
         \DateTimeInterface $end,
         ?string $projectId = null
     ): ResultSet {
-        return $this->createCommentsQuery($start, $end, $projectId)->search();
+        return $this->createCommentsQuery(start: $start, end: $end, projectId: $projectId)->search();
     }
 
     public function getContributionsResultSet(
@@ -122,7 +122,7 @@ class AnalyticsSearch
         \DateTimeInterface $end,
         ?string $projectId = null
     ): ResultSet {
-        return $this->createContributionsQuery($start, $end, $projectId)->search();
+        return $this->createContributionsQuery(start: $start, end: $end, projectId: $projectId)->search();
     }
 
     public function getFollowersResultSet(
@@ -130,7 +130,7 @@ class AnalyticsSearch
         \DateTimeInterface $end,
         ?string $projectId = null
     ): ResultSet {
-        return $this->createFollowersQuery($start, $end, $projectId)->search();
+        return $this->createFollowersQuery(start: $start, end: $end, projectId: $projectId)->search();
     }
 
     public function getMostActiveContributorsResultSet(
@@ -138,7 +138,7 @@ class AnalyticsSearch
         \DateTimeInterface $end,
         ?string $projectId = null
     ): ResultSet {
-        return $this->createTopContributorsQuery($start, $end, $projectId)->search();
+        return $this->createTopContributorsQuery(start: $start, end: $end, topContributorsCount: $projectId)->search();
     }
 
     public function getMostUsedProposalCategoriesResultSet(
@@ -146,7 +146,7 @@ class AnalyticsSearch
         \DateTimeInterface $end,
         ?string $projectId = null
     ): ResultSet {
-        return $this->createMostUsedProposalCategoriesQuery($start, $end, $projectId)->search();
+        return $this->createMostUsedProposalCategoriesQuery(start: $start, end: $end, projectId: $projectId)->search();
     }
 
     public function getParticipantsResultSet(
@@ -154,7 +154,7 @@ class AnalyticsSearch
         \DateTimeInterface $end,
         ?string $projectId = null
     ): ResultSet {
-        return $this->createContributorsQuery($start, $end, $projectId)->search();
+        return $this->createContributorsQuery(start: $start, end: $end, projectId: $projectId)->search();
     }
 
     public function createAnonymousContributorsQuery(
@@ -164,55 +164,55 @@ class AnalyticsSearch
     ): \Elastica\Search {
         // the object should either be debateAnonymousVote or an anonymous reply
         $objectTypeBoolQuery = new BoolQuery();
-        $objectTypeBoolQuery->addShould(new Query\Term(['objectType' => 'debateAnonymousVote']));
+        $objectTypeBoolQuery->addShould(args: new Query\Term(term: ['objectType' => 'debateAnonymousVote']));
         $objectTypeBoolQuery->addShould(
-            (new BoolQuery())
-                ->addFilter(new Query\Term(['objectType' => 'reply']))
-                ->addFilter(new Query\Term(['replyType' => 'replyAnonymous']))
+            args: (new BoolQuery())
+                ->addFilter(filter: new Query\Term(term: ['objectType' => 'reply']))
+                ->addFilter(filter: new Query\Term(term: ['replyType' => 'replyAnonymous']))
         );
 
         $boolQuery = new BoolQuery();
         $boolQuery
-            ->addFilter($objectTypeBoolQuery)
+            ->addFilter(filter: $objectTypeBoolQuery)
             ->addFilter(
-                new Range('createdAt', [
-                    'gte' => $start->format(\DateTimeInterface::ATOM),
-                    'lt' => $end->format(\DateTimeInterface::ATOM),
+                filter: new Range(fieldName: 'createdAt', args: [
+                    'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                    'lt' => $end->format(format: \DateTimeInterface::ATOM),
                 ])
             )
-            ->addFilter(new Query\Term(['published' => true]))
+            ->addFilter(filter: new Query\Term(term: ['published' => true]))
         ;
-        $this->addProjectFilters($boolQuery, $projectId);
+        $this->addProjectFilters(boolQuery: $boolQuery, projectId: $projectId);
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
         $query
-            ->setTrackTotalHits(true)
-            ->setSize(0)
+            ->setTrackTotalHits(trackTotalHits: true)
+            ->setSize(size: 0)
             ->addAggregation(
-                $this->addDateHistogram('anonymous_participations_per_interval', 'createdAt', $start, $end)
+                agg: $this->addDateHistogram(name: 'anonymous_participations_per_interval', field: 'createdAt', start: $start, end: $end)
                     ->addAggregation(
-                        (new Cardinality('anonymous_participants_per_interval'))->setField('ipAddress')
+                        aggregation: (new Cardinality(name: 'anonymous_participants_per_interval'))->setField(field: 'ipAddress')
                     )
             )
-            ->addAggregation((new Cardinality('anonymous_participants'))->setField('ipAddress'))
+            ->addAggregation(agg: (new Cardinality(name: 'anonymous_participants'))->setField(field: 'ipAddress'))
         ;
 
-        return $this->index->createSearch($query);
+        return $this->index->createSearch(query: $query);
     }
 
     public function addDateHistogram(string $name, string $field, \DateTimeInterface $start, \DateTimeInterface $end): DateHistogram
     {
         return (new DateHistogram(
-            $name,
-            $field,
-            $this->getDateHistogramInterval($start, $end)
+            name: $name,
+            field: $field,
+            interval: $this->getDateHistogramInterval(start: $start, end: $end)
         ))
-            ->setParam('min_doc_count', 0)
-            ->setParam('extended_bounds', [
-                'min' => $start->format('Y-m-d\TH:i'),
-                'max' => $end->format('Y-m-d\TH:i'),
+            ->setParam(key: 'min_doc_count', value: 0)
+            ->setParam(key: 'extended_bounds', value: [
+                'min' => $start->format(format: 'Y-m-d\TH:i'),
+                'max' => $end->format(format: 'Y-m-d\TH:i'),
             ])
-            ->setTimezone($this->timezoneDetector->getTimezone())
+            ->setTimezone(timezone: $this->timezoneDetector->getTimezone())
         ;
     }
 
@@ -227,24 +227,24 @@ class AnalyticsSearch
     ): \Elastica\Search {
         $boolQuery = new BoolQuery();
         $boolQuery
-            ->addFilter(new Query\Terms('objectType', ['user']))
+            ->addFilter(filter: new Query\Terms(field: 'objectType', terms: ['user']))
             ->addFilter(
-                new Range('createdAt', [
-                    'gte' => $start->format(\DateTimeInterface::ATOM),
-                    'lt' => $end->format(\DateTimeInterface::ATOM),
+                filter: new Range(fieldName: 'createdAt', args: [
+                    'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                    'lt' => $end->format(format: \DateTimeInterface::ATOM),
                 ])
             )
-            ->addFilter(new Query\Term(['enabled' => true]))
+            ->addFilter(filter: new Query\Term(term: ['enabled' => true]))
         ;
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
         $query
-            ->setTrackTotalHits(true)
-            ->setSize(0)
-            ->addAggregation($this->addDateHistogram('registrations', 'createdAt', $start, $end))
+            ->setTrackTotalHits(trackTotalHits: true)
+            ->setSize(size: 0)
+            ->addAggregation(agg: $this->addDateHistogram(name: 'registrations', field: 'createdAt', start: $start, end: $end))
         ;
 
-        return $this->index->createSearch($query);
+        return $this->index->createSearch(query: $query);
     }
 
     private function createVotesQuery(
@@ -254,33 +254,33 @@ class AnalyticsSearch
     ): \Elastica\Search {
         $boolQuery = new BoolQuery();
         $boolQuery
-            ->addFilter(new Query\Terms('objectType', ['vote', 'debateAnonymousVote']))
+            ->addFilter(filter: new Query\Terms(field: 'objectType', terms: ['vote', 'debateAnonymousVote']))
             ->addFilter(
-                new Range('createdAt', [
-                    'gte' => $start->format(\DateTimeInterface::ATOM),
-                    'lt' => $end->format(\DateTimeInterface::ATOM),
+                filter: new Range(fieldName: 'createdAt', args: [
+                    'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                    'lt' => $end->format(format: \DateTimeInterface::ATOM),
                 ])
             )
-            ->addFilter(new Query\Term(['published' => true]))
-            ->addFilter(new Query\Term(['isAccounted' => true]))
+            ->addFilter(filter: new Query\Term(term: ['published' => true]))
+            ->addFilter(filter: new Query\Term(term: ['isAccounted' => true]))
         ;
 
         if ($projectId) {
             $boolQuery->addFilter(
-                new Query\Term([
+                filter: new Query\Term(term: [
                     'project.id' => ['value' => $projectId],
                 ])
             );
         }
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
         $query
-            ->setTrackTotalHits(true)
-            ->setSize(0)
-            ->addAggregation($this->addDateHistogram('votes', 'createdAt', $start, $end))
+            ->setTrackTotalHits(trackTotalHits: true)
+            ->setSize(size: 0)
+            ->addAggregation(agg: $this->addDateHistogram(name: 'votes', field: 'createdAt', start: $start, end: $end))
         ;
 
-        return $this->index->createSearch($query);
+        return $this->index->createSearch(query: $query);
     }
 
     private function createCommentsQuery(
@@ -290,42 +290,42 @@ class AnalyticsSearch
     ): \Elastica\Search {
         $boolQuery = new BoolQuery();
         $boolQuery
-            ->addFilter(new Query\Terms('objectType', ['comment']))
+            ->addFilter(filter: new Query\Terms(field: 'objectType', terms: ['comment']))
             ->addFilter(
-                new Range('createdAt', [
-                    'gte' => $start->format(\DateTimeInterface::ATOM),
-                    'lt' => $end->format(\DateTimeInterface::ATOM),
+                filter: new Range(fieldName: 'createdAt', args: [
+                    'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                    'lt' => $end->format(format: \DateTimeInterface::ATOM),
                 ])
             )
-            ->addFilter(new Query\Term(['published' => true]))
+            ->addFilter(filter: new Query\Term(term: ['published' => true]))
         ;
 
         if ($projectId) {
             $boolQuery->addFilter(
-                (new BoolQuery())
+                filter: (new BoolQuery())
                     ->addShould(
-                        (new BoolQuery())
-                            ->addMustNot(new Query\Exists('project'))
-                            ->addFilter(new Query\Term(['event.projects.id' => $projectId]))
+                        args: (new BoolQuery())
+                            ->addMustNot(args: new Query\Exists(field: 'project'))
+                            ->addFilter(filter: new Query\Term(term: ['event.projects.id' => $projectId]))
                     )
                     ->addShould(
-                        (new BoolQuery())
-                            ->addMustNot(new Query\Exists('project'))
-                            ->addFilter(new Query\Term(['proposal.project.id' => $projectId]))
+                        args: (new BoolQuery())
+                            ->addMustNot(args: new Query\Exists(field: 'project'))
+                            ->addFilter(filter: new Query\Term(term: ['proposal.project.id' => $projectId]))
                     )
             );
         }
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
         $query
-            ->setTrackTotalHits(true)
-            ->setSize(0)
+            ->setTrackTotalHits(trackTotalHits: true)
+            ->setSize(size: 0)
             ->addAggregation(
-                $this->addDateHistogram('comments', 'createdAt', $start, $end)
+                agg: $this->addDateHistogram(name: 'comments', field: 'createdAt', start: $start, end: $end)
             )
         ;
 
-        return $this->index->createSearch($query);
+        return $this->index->createSearch(query: $query);
     }
 
     private function createContributionsQuery(
@@ -346,11 +346,11 @@ class AnalyticsSearch
         ];
 
         return $this->createAggregatedQuery(
-            $objectTypes,
-            'contributions',
-            $start,
-            $end,
-            $projectId
+            objectTypes: $objectTypes,
+            aggregationName: 'contributions',
+            start: $start,
+            end: $end,
+            projectId: $projectId
         );
     }
 
@@ -360,30 +360,30 @@ class AnalyticsSearch
         ?string $projectId = null
     ): \Elastica\Search {
         $boolQuery = new BoolQuery();
-        $boolQuery->addFilter(new Query\Term(['objectType' => 'follower']))->addFilter(
-            new Range('followedAt', [
-                'gte' => $start->format(\DateTimeInterface::ATOM),
-                'lt' => $end->format(\DateTimeInterface::ATOM),
+        $boolQuery->addFilter(filter: new Query\Term(term: ['objectType' => 'follower']))->addFilter(
+            filter: new Range(fieldName: 'followedAt', args: [
+                'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                'lt' => $end->format(format: \DateTimeInterface::ATOM),
             ])
         );
 
         if ($projectId) {
             $boolQuery->addFilter(
-                (new BoolQuery())
-                    ->addShould(new Query\Term(['opinion.project.id' => $projectId]))
-                    ->addShould(new Query\Term(['opinionVersion.project.id' => $projectId]))
-                    ->addShould(new Query\Term(['proposal.project.id' => $projectId]))
+                filter: (new BoolQuery())
+                    ->addShould(args: new Query\Term(term: ['opinion.project.id' => $projectId]))
+                    ->addShould(args: new Query\Term(term: ['opinionVersion.project.id' => $projectId]))
+                    ->addShould(args: new Query\Term(term: ['proposal.project.id' => $projectId]))
             );
         }
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
         $query
-            ->setTrackTotalHits(true)
-            ->setSize(0)
-            ->addAggregation($this->addDateHistogram('followers', 'followedAt', $start, $end))
+            ->setTrackTotalHits(trackTotalHits: true)
+            ->setSize(size: 0)
+            ->addAggregation(agg: $this->addDateHistogram(name: 'followers', field: 'followedAt', start: $start, end: $end))
         ;
 
-        return $this->index->createSearch($query);
+        return $this->index->createSearch(query: $query);
     }
 
     private function createTopContributorsQuery(
@@ -393,36 +393,36 @@ class AnalyticsSearch
         ?string $projectId = null
     ): \Elastica\Search {
         $boolQuery = new BoolQuery();
-        $boolQuery->addFilter(new Query\Term(['published' => true]))->addFilter(
-            new Range('createdAt', [
-                'gte' => $start->format(\DateTimeInterface::ATOM),
-                'lt' => $end->format(\DateTimeInterface::ATOM),
+        $boolQuery->addFilter(filter: new Query\Term(term: ['published' => true]))->addFilter(
+            filter: new Range(fieldName: 'createdAt', args: [
+                'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                'lt' => $end->format(format: \DateTimeInterface::ATOM),
             ])
         );
         if ($projectId) {
-            $boolQuery->addFilter(new Query\Term(['project.id' => $projectId]));
+            $boolQuery->addFilter(filter: new Query\Term(term: ['project.id' => $projectId]));
         }
 
-        $this->addContributionsFilters($boolQuery);
-        $this->addProjectFilters($boolQuery, $projectId);
-        $query = new Query($boolQuery);
+        $this->addContributionsFilters(boolQuery: $boolQuery);
+        $this->addProjectFilters(boolQuery: $boolQuery, projectId: $projectId);
+        $query = new Query(query: $boolQuery);
         $query
             ->addAggregation(
-                (new Terms('author'))
-                    ->setField('author.id')
-                    ->setOrder('_count', 'desc')
-                    ->setSize($topContributorsCount)
+                agg: (new Terms(name: 'author'))
+                    ->setField(field: 'author.id')
+                    ->setOrder(order: '_count', direction: 'desc')
+                    ->setSize(size: $topContributorsCount)
                     ->addAggregation(
-                        (new Terms('objectType'))
-                            ->setField('objectType')
-                            ->setOrder('_count', 'desc')
-                            ->setSize(2)
+                        aggregation: (new Terms(name: 'objectType'))
+                            ->setField(field: 'objectType')
+                            ->setOrder(order: '_count', direction: 'desc')
+                            ->setSize(size: 2)
                     )
             )
-            ->setSize(0)
+            ->setSize(size: 0)
         ;
 
-        return $this->index->createSearch($query);
+        return $this->index->createSearch(query: $query);
     }
 
     private function createAggregatedQuery(
@@ -435,28 +435,28 @@ class AnalyticsSearch
     ): \Elastica\Search {
         $boolQuery = new BoolQuery();
         $boolQuery
-            ->addFilter(new Query\Terms('objectType', $objectTypes))
+            ->addFilter(filter: new Query\Terms(field: 'objectType', terms: $objectTypes))
             ->addFilter(
-                new Range($aggregatedField, [
-                    'gte' => $start->format(\DateTimeInterface::ATOM),
-                    'lt' => $end->format(\DateTimeInterface::ATOM),
+                filter: new Range(fieldName: $aggregatedField, args: [
+                    'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                    'lt' => $end->format(format: \DateTimeInterface::ATOM),
                 ])
             )
-            ->addFilter(new Query\Term(['published' => true]))
+            ->addFilter(filter: new Query\Term(term: ['published' => true]))
         ;
 
-        $this->addProjectFilters($boolQuery, $projectId);
+        $this->addProjectFilters(boolQuery: $boolQuery, projectId: $projectId);
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
         $query
-            ->setTrackTotalHits(true)
-            ->setSize(0)
+            ->setTrackTotalHits(trackTotalHits: true)
+            ->setSize(size: 0)
             ->addAggregation(
-                $this->addDateHistogram($aggregationName, $aggregatedField, $start, $end)
+                agg: $this->addDateHistogram(name: $aggregationName, field: $aggregatedField, start: $start, end: $end)
             )
         ;
 
-        return $this->index->createSearch($query);
+        return $this->index->createSearch(query: $query);
     }
 
     private function createMostUsedProposalCategoriesQuery(
@@ -466,33 +466,33 @@ class AnalyticsSearch
     ): \Elastica\Search {
         $boolQuery = new BoolQuery();
         $boolQuery
-            ->addFilter(new Query\Term(['objectType' => 'proposal']))
+            ->addFilter(filter: new Query\Term(term: ['objectType' => 'proposal']))
             ->addFilter(
-                new Range('createdAt', [
-                    'gte' => $start->format(\DateTimeInterface::ATOM),
-                    'lt' => $end->format(\DateTimeInterface::ATOM),
+                filter: new Range(fieldName: 'createdAt', args: [
+                    'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                    'lt' => $end->format(format: \DateTimeInterface::ATOM),
                 ])
             )
-            ->addFilter(new Query\Term(['published' => true]))
+            ->addFilter(filter: new Query\Term(term: ['published' => true]))
         ;
 
         if ($projectId) {
-            $boolQuery->addFilter(new Query\Term(['project.id' => $projectId]));
+            $boolQuery->addFilter(filter: new Query\Term(term: ['project.id' => $projectId]));
         }
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
         $query
-            ->setSize(0)
-            ->setTrackTotalHits(true)
+            ->setSize(size: 0)
+            ->setTrackTotalHits(trackTotalHits: true)
             ->addAggregation(
-                (new Terms('most_used_proposal_categories'))
-                    ->setField('category.id')
-                    ->setOrder('_count', 'desc')
-                    ->setSize(5)
+                agg: (new Terms(name: 'most_used_proposal_categories'))
+                    ->setField(field: 'category.id')
+                    ->setOrder(order: '_count', direction: 'desc')
+                    ->setSize(size: 5)
             )
         ;
 
-        return $this->index->createSearch($query);
+        return $this->index->createSearch(query: $query);
     }
 
     private function createContributorsQuery(
@@ -503,36 +503,36 @@ class AnalyticsSearch
         $boolQuery = new BoolQuery();
         $boolQuery
             ->addFilter(
-                new Range('createdAt', [
-                    'gte' => $start->format(\DateTimeInterface::ATOM),
-                    'lt' => $end->format(\DateTimeInterface::ATOM),
+                filter: new Range(fieldName: 'createdAt', args: [
+                    'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                    'lt' => $end->format(format: \DateTimeInterface::ATOM),
                 ])
             )
-            ->addFilter(new Query\Term(['published' => true]))
+            ->addFilter(filter: new Query\Term(term: ['published' => true]))
         ;
-        $this->addContributionsAndVotesFilters($boolQuery);
+        $this->addContributionsAndVotesFilters(boolQuery: $boolQuery);
 
-        $this->addProjectFilters($boolQuery, $projectId);
+        $this->addProjectFilters(boolQuery: $boolQuery, projectId: $projectId);
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
         $query
-            ->setTrackTotalHits(true)
-            ->setSize(0)
+            ->setTrackTotalHits(trackTotalHits: true)
+            ->setSize(size: 0)
             ->addAggregation(
-                $this->addDateHistogram('participations_per_interval', 'createdAt', $start, $end)
+                agg: $this->addDateHistogram(name: 'participations_per_interval', field: 'createdAt', start: $start, end: $end)
                     ->addAggregation(
-                        (new Cardinality('participants_per_interval'))->setField('author.id')
+                        aggregation: (new Cardinality(name: 'participants_per_interval'))->setField(field: 'author.id')
                     )
             )
-            ->addAggregation((new Cardinality('participants'))->setField('author.id'))
+            ->addAggregation(agg: (new Cardinality(name: 'participants'))->setField(field: 'author.id'))
         ;
 
-        return $this->index->createSearch($query);
+        return $this->index->createSearch(query: $query);
     }
 
     private function addContributionsFilters(BoolQuery $boolQuery): BoolQuery
     {
-        $boolQuery->addFilter(new Query\Terms('objectType', self::CONTRIBUTION_TYPES));
+        $boolQuery->addFilter(filter: new Query\Terms(field: 'objectType', terms: self::CONTRIBUTION_TYPES));
 
         return $boolQuery;
     }
@@ -540,9 +540,9 @@ class AnalyticsSearch
     private function addContributionsAndVotesFilters(BoolQuery $boolQuery): BoolQuery
     {
         $boolQuery->addFilter(
-            new Query\Terms(
-                'objectType',
-                array_merge(self::CONTRIBUTION_TYPES, ['vote', 'debateAnonymousVote'])
+            filter: new Query\Terms(
+                field: 'objectType',
+                terms: array_merge(self::CONTRIBUTION_TYPES, ['vote', 'debateAnonymousVote'])
             )
         );
 
@@ -553,21 +553,21 @@ class AnalyticsSearch
     {
         if ($projectId) {
             $boolQuery->addFilter(
-                (new BoolQuery())
+                filter: (new BoolQuery())
                     ->addShould(
-                        (new BoolQuery())
-                            ->addMustNot(new Query\Exists('project'))
-                            ->addFilter(new Query\Term(['event.projects.id' => $projectId]))
+                        args: (new BoolQuery())
+                            ->addMustNot(args: new Query\Exists(field: 'project'))
+                            ->addFilter(filter: new Query\Term(term: ['event.projects.id' => $projectId]))
                     )
                     ->addShould(
-                        (new BoolQuery())
-                            ->addMustNot(new Query\Exists('project'))
-                            ->addFilter(new Query\Term(['proposal.project.id' => $projectId]))
+                        args: (new BoolQuery())
+                            ->addMustNot(args: new Query\Exists(field: 'project'))
+                            ->addFilter(filter: new Query\Term(term: ['proposal.project.id' => $projectId]))
                     )
                     ->addShould(
-                        (new BoolQuery())
-                            ->addFilter(new Query\Exists('project'))
-                            ->addFilter(new Query\Term(['project.id' => $projectId]))
+                        args: (new BoolQuery())
+                            ->addFilter(filter: new Query\Exists(field: 'project'))
+                            ->addFilter(filter: new Query\Term(term: ['project.id' => $projectId]))
                     )
             );
         }
@@ -585,7 +585,7 @@ class AnalyticsSearch
         \DateTimeInterface $start,
         \DateTimeInterface $end
     ): string {
-        $daysDiff = $start->diff($end)->days;
+        $daysDiff = $start->diff(targetObject: $end)->days;
         $dateHistogramInterval = 'day';
         if ($daysDiff > 365) {
             $dateHistogramInterval = 'month';
@@ -599,7 +599,7 @@ class AnalyticsSearch
         array $requestedFields
     ): array {
         // We unset the non-requested fields before starting the request.
-        $requestedFieldsDiff = array_diff(array_keys($searchQueries), $requestedFields);
+        $requestedFieldsDiff = array_diff(array_keys(array: $searchQueries), $requestedFields);
         if (!empty($requestedFieldsDiff)) {
             foreach ($requestedFieldsDiff as $field) {
                 unset($searchQueries[$field]);

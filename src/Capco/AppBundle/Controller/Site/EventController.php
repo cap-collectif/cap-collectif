@@ -46,12 +46,12 @@ class EventController extends Controller
         return [
             'props' => [
                 'eventPageTitle' => $this->parameterResolver->getValue(
-                    'events.jumbotron.title',
-                    $locale
+                    key: 'events.jumbotron.title',
+                    locale: $locale
                 ),
                 'eventPageBody' => $this->parameterResolver->getValue(
-                    'events.content.body',
-                    $locale
+                    key: 'events.content.body',
+                    locale: $locale
                 ),
                 'locale' => $request->getLocale(),
             ],
@@ -65,26 +65,26 @@ class EventController extends Controller
      */
     public function downloadAction(Request $request)
     {
-        if (!$this->get('security.authorization_checker')->isGranted('ROLE_ADMIN')) {
-            throw new ProjectAccessDeniedException($this->tranlator->trans('project.error.not_exportable'));
+        if (!$this->get(id: 'security.authorization_checker')->isGranted('ROLE_ADMIN')) {
+            throw new ProjectAccessDeniedException(message: $this->tranlator->trans(id: 'project.error.not_exportable'));
         }
 
         $path = sprintf('%s/public/export/', $this->projectDir);
         $csvFile = 'events.csv';
 
-        if (!file_exists($path . $csvFile)) {
+        if (!file_exists(filename: $path . $csvFile)) {
             return new JsonResponse(
-                ['errorTranslationKey' => 'project.download.not_yet_generated'],
-                404
+                data: ['errorTranslationKey' => 'project.download.not_yet_generated'],
+                status: 404
             );
         }
 
         $filename = $csvFile;
         $contentType = 'text/csv';
 
-        $date = (new \DateTime())->format('Y-m-d');
-        $response = $this->file($path . $filename, $date . '_' . $filename);
-        $response->headers->set('Content-Type', $contentType . '; charset=utf-8');
+        $date = (new \DateTime())->format(format: 'Y-m-d');
+        $response = $this->file(file: $path . $filename, fileName: $date . '_' . $filename);
+        $response->headers->set(key: 'Content-Type', values: $contentType . '; charset=utf-8');
 
         return $response;
     }
@@ -97,21 +97,21 @@ class EventController extends Controller
     public function showAction(Request $request, mixed $slug)
     {
         $filters = $this->entityManager->getFilters();
-        if ($filters->isEnabled('softdeleted')) {
-            $filters->disable('softdeleted');
+        if ($filters->isEnabled(name: 'softdeleted')) {
+            $filters->disable(name: 'softdeleted');
         }
-        $event = $this->eventRepository->getOneBySlug($slug);
+        $event = $this->eventRepository->getOneBySlug(slug: $slug);
 
         if (!$event) {
-            throw $this->createNotFoundException('Could not find a published event for this slug.');
+            throw $this->createNotFoundException(message: 'Could not find a published event for this slug.');
         }
 
         if ($event->isDeleted()) {
             return new Response(
-                $this->renderView('@CapcoApp/Event/show.html.twig', ['event' => $event, 'isDeleted' => true])
+                content: $this->renderView(view: '@CapcoApp/Event/show.html.twig', parameters: ['event' => $event, 'isDeleted' => true])
             );
         }
-        $this->denyAccessUnlessGranted(EventVoter::VIEW_FRONT, $event);
+        $this->denyAccessUnlessGranted(attribute: EventVoter::VIEW_FRONT, subject: $event);
 
         // TODO https://github.com/cap-collectif/platform/issues/10940
         // we can use session to avoid this.
@@ -124,7 +124,7 @@ class EventController extends Controller
 
         /** @var User $viewer */
         $viewer = $this->getUser();
-        if (!$this->eventHelper->isRegistrationPossible($event)) {
+        if (!$this->eventHelper->isRegistrationPossible(event: $event)) {
             return [
                 'viewerIsAuthor' => $event->getAuthor() === $this->getUser(),
                 'event' => $event,
@@ -134,8 +134,8 @@ class EventController extends Controller
         }
 
         $user = $this->getUser();
-        $registration = $this->eventHelper->findUserRegistrationOrCreate($event, $user);
-        $form = $this->formFactory->create(EventRegistrationType::class, $registration, [
+        $registration = $this->eventHelper->findUserRegistrationOrCreate(event: $event, user: $user);
+        $form = $this->formFactory->create(type: EventRegistrationType::class, data: $registration, options: [
             'registered' => $registration->isConfirmed(),
             'adminAuthorizeDataTransferTradKey' => $event->getAdminAuthorizeDataTransfer()
                 ? 'privacy-policy-accepted-2'

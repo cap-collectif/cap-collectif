@@ -15,15 +15,19 @@ final class Version20190503144016 extends AbstractMigration
     public function preUp(Schema $schema): void
     {
         $table = 'event';
-        $data = $this->connection->fetchAllAssociative('SELECT id, slug FROM ' . $table);
-        $slugs = array_map(fn ($d) => $d['slug'], $data);
-        $duplicates = array_diff_assoc($slugs, array_unique($slugs));
+        $data = $this->connection->fetchAllAssociative(query: 'SELECT id, slug FROM ' . $table);
+        $slugs = [];
+
+        foreach ($data as $key2 => $d) {
+            $slugs[$key2] = $d['slug'];
+        }
+        $duplicates = array_diff_assoc($slugs, array_unique(array: $slugs));
         foreach ($duplicates as $key => $duplicate) {
             echo 'Updating slug : ' . $duplicate;
             $this->connection->update(
-                $table,
-                ['slug' => $duplicate . '-' . $key],
-                ['id' => $data[$key]['id']]
+                table: $table,
+                data: ['slug' => $duplicate . '-' . $key],
+                criteria: ['id' => $data[$key]['id']]
             );
         }
     }
@@ -32,21 +36,21 @@ final class Version20190503144016 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('CREATE UNIQUE INDEX UNIQ_3BAE0AA7989D9B62 ON event (slug)');
+        $this->addSql(sql: 'CREATE UNIQUE INDEX UNIQ_3BAE0AA7989D9B62 ON event (slug)');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP INDEX UNIQ_3BAE0AA7989D9B62 ON event');
+        $this->addSql(sql: 'DROP INDEX UNIQ_3BAE0AA7989D9B62 ON event');
     }
 }

@@ -39,7 +39,7 @@ class ElasticsearchRabbitMQListenerSpec extends ObjectBehavior
     ) {
         $event->getId()->willReturn('event1');
         $event->getAuthor()->willReturn($author);
-        $event->getProjects()->willReturn(new ArrayCollection([]));
+        $event->getProjects()->willReturn(new ArrayCollection(elements: []));
 
         $proposal->getId()->willReturn('proposal1');
         $proposal->getAuthor()->willReturn($author);
@@ -48,14 +48,14 @@ class ElasticsearchRabbitMQListenerSpec extends ObjectBehavior
         $proposal->getSelectionVotes()->willReturn(new ArrayCollection());
 
         $messageEvent = new Message(
-            json_encode([
+            body: json_encode(value: [
                 'class' => $event->getWrappedObject()::class,
                 'id' => 'event1',
             ])
         );
 
         $messageProposal = new Message(
-            json_encode([
+            body: json_encode(value: [
                 'class' => $proposal->getWrappedObject()::class,
                 'id' => 'proposal1',
             ])
@@ -68,7 +68,7 @@ class ElasticsearchRabbitMQListenerSpec extends ObjectBehavior
         ]);
         $this->onKernelTerminate();
 
-        $publisher->publish('elasticsearch.indexation', $messageEvent)->shouldBeCalledOnce();
-        $publisher->publish('elasticsearch.indexation', $messageProposal)->shouldBeCalledOnce();
+        $publisher->publish(messageType: 'elasticsearch.indexation', message: $messageEvent)->shouldBeCalledOnce();
+        $publisher->publish(messageType: 'elasticsearch.indexation', message: $messageProposal)->shouldBeCalledOnce();
     }
 }

@@ -25,77 +25,77 @@ class ProposalFormUpdateType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('title', TextType::class, [
+            ->add(child: 'title', type: TextType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('titleHelpText', TextType::class, [
-                'purify_html' => true,
-                'purify_html_profile' => 'admin',
-            ])
-
-            ->add('description', TextType::class, [
-                'purify_html' => true,
-                'purify_html_profile' => 'admin',
-            ])
-            ->add('descriptionUsingJoditWysiwyg')
-            ->add('usingDescription', CheckboxType::class)
-            ->add('descriptionMandatory', CheckboxType::class)
-            ->add('descriptionHelpText', TextType::class, [
+            ->add(child: 'titleHelpText', type: TextType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
 
-            ->add('usingSummary', CheckboxType::class)
-            ->add('summaryHelpText', TextType::class, [
+            ->add(child: 'description', type: TextType::class, options: [
+                'purify_html' => true,
+                'purify_html_profile' => 'admin',
+            ])
+            ->add(child: 'descriptionUsingJoditWysiwyg')
+            ->add(child: 'usingDescription', type: CheckboxType::class)
+            ->add(child: 'descriptionMandatory', type: CheckboxType::class)
+            ->add(child: 'descriptionHelpText', type: TextType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
 
-            ->add('usingIllustration', CheckboxType::class)
-            ->add('illustrationHelpText', TextType::class, [
+            ->add(child: 'usingSummary', type: CheckboxType::class)
+            ->add(child: 'summaryHelpText', type: TextType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
 
-            ->add('proposalInAZoneRequired', CheckboxType::class)
-
-            ->add('usingThemes', CheckboxType::class)
-            ->add('themeMandatory', CheckboxType::class)
-            ->add('themeHelpText', TextType::class, [
+            ->add(child: 'usingIllustration', type: CheckboxType::class)
+            ->add(child: 'illustrationHelpText', type: TextType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
 
-            ->add('usingDistrict', CheckboxType::class)
-            ->add('districtMandatory', CheckboxType::class)
-            ->add('districtHelpText', TextType::class, [
+            ->add(child: 'proposalInAZoneRequired', type: CheckboxType::class)
+
+            ->add(child: 'usingThemes', type: CheckboxType::class)
+            ->add(child: 'themeMandatory', type: CheckboxType::class)
+            ->add(child: 'themeHelpText', type: TextType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
 
-            ->add('usingCategories', CheckboxType::class)
-            ->add('categoryMandatory', CheckboxType::class)
-            ->add('categoryHelpText', TextType::class, [
+            ->add(child: 'usingDistrict', type: CheckboxType::class)
+            ->add(child: 'districtMandatory', type: CheckboxType::class)
+            ->add(child: 'districtHelpText', type: TextType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
 
-            ->add('usingAddress', CheckboxType::class)
-            ->add('addressHelpText', TextType::class, [
+            ->add(child: 'usingCategories', type: CheckboxType::class)
+            ->add(child: 'categoryMandatory', type: CheckboxType::class)
+            ->add(child: 'categoryHelpText', type: TextType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('mapCenter', TextType::class, [
+
+            ->add(child: 'usingAddress', type: CheckboxType::class)
+            ->add(child: 'addressHelpText', type: TextType::class, options: [
+                'purify_html' => true,
+                'purify_html_profile' => 'admin',
+            ])
+            ->add(child: 'mapCenter', type: TextType::class, options: [
                 'constraints' => [new CheckMapCenter()],
             ])
-            ->add('zoomMap', IntegerType::class)
+            ->add(child: 'zoomMap', type: IntegerType::class)
 
-            ->add('commentable', CheckboxType::class)
-            ->add('costable', CheckboxType::class)
-            ->add('suggestingSimilarProposals', CheckboxType::class)
+            ->add(child: 'commentable', type: CheckboxType::class)
+            ->add(child: 'costable', type: CheckboxType::class)
+            ->add(child: 'suggestingSimilarProposals', type: CheckboxType::class)
 
-            ->add('categories', CollectionType::class, [
+            ->add(child: 'categories', type: CollectionType::class, options: [
                 'entry_type' => ProposalCategoryType::class,
                 'allow_add' => true,
                 'allow_delete' => true,
@@ -103,7 +103,7 @@ class ProposalFormUpdateType extends AbstractType
                 'delete_empty' => fn (?ProposalCategory $category = null) => null === $category || 'NULL' === $category->getName(),
             ])
 
-            ->add('questions', CollectionType::class, [
+            ->add(child: 'questions', type: CollectionType::class, options: [
                 'allow_add' => true,
                 'allow_delete' => true,
                 'entry_type' => QuestionnaireAbstractQuestionType::class,
@@ -113,27 +113,27 @@ class ProposalFormUpdateType extends AbstractType
                     || empty($questionnaireAbstractQuestion->getQuestion()->getTitle()),
             ])
 
-            ->add('allowAknowledge', CheckboxType::class)
-            ->add('objectType', TextType::class)
-            ->add('canContact', CheckboxType::class)
-            ->add('isGridViewEnabled', CheckboxType::class)
-            ->add('isListViewEnabled', CheckboxType::class)
-            ->add('isMapViewEnabled', CheckboxType::class)
+            ->add(child: 'allowAknowledge', type: CheckboxType::class)
+            ->add(child: 'objectType', type: TextType::class)
+            ->add(child: 'canContact', type: CheckboxType::class)
+            ->add(child: 'isGridViewEnabled', type: CheckboxType::class)
+            ->add(child: 'isListViewEnabled', type: CheckboxType::class)
+            ->add(child: 'isMapViewEnabled', type: CheckboxType::class)
         ;
 
         $builder
-            ->add('usingWebPage', CheckboxType::class)
-            ->add('usingFacebook', CheckboxType::class)
-            ->add('usingTwitter', CheckboxType::class)
-            ->add('usingLinkedIn', CheckboxType::class)
-            ->add('usingInstagram', CheckboxType::class)
-            ->add('usingYoutube', CheckboxType::class)
+            ->add(child: 'usingWebPage', type: CheckboxType::class)
+            ->add(child: 'usingFacebook', type: CheckboxType::class)
+            ->add(child: 'usingTwitter', type: CheckboxType::class)
+            ->add(child: 'usingLinkedIn', type: CheckboxType::class)
+            ->add(child: 'usingInstagram', type: CheckboxType::class)
+            ->add(child: 'usingYoutube', type: CheckboxType::class)
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => ProposalForm::class,
             'constraints' => new Valid(),

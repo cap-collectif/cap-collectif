@@ -30,9 +30,9 @@ class UpdateProjectSettingMutationTest extends TestCase
     public function testValidatesTheEditedLocaleWhenTranslationsWerePartiallyLoaded(): void
     {
         $siteParameter = $this->createSiteParameter();
-        $siteParameter->addTranslation($this->createTranslation($siteParameter, 'fr-FR', 'Description française'));
+        $siteParameter->addTranslation(translation: $this->createTranslation(siteParameter: $siteParameter, locale: 'fr-FR', value: 'Description française'));
 
-        $englishTranslation = $this->createTranslation($siteParameter, 'en-GB', 'Old English description');
+        $englishTranslation = $this->createTranslation(siteParameter: $siteParameter, locale: 'en-GB', value: 'Old English description');
         $translationRepository = $this->createMock(ObjectRepository::class);
         $translationRepository
             ->expects(self::once())
@@ -55,20 +55,20 @@ class UpdateProjectSettingMutationTest extends TestCase
             ->method('validate')
             ->with($siteParameter)
             ->willReturnCallback(static function (SiteParameter $parameter) use ($violation): ConstraintViolationList {
-                self::assertSame(str_repeat('a', 161), $parameter->getValue());
+                self::assertSame(str_repeat(string: 'a', times: 161), $parameter->getValue());
                 self::assertCount(2, $parameter->getTranslations());
 
-                return new ConstraintViolationList([$violation]);
+                return new ConstraintViolationList(violations: [$violation]);
             })
         ;
 
         $cacheInvalidator = $this->createMock(UpdateSiteParameterMutation::class);
         $cacheInvalidator->expects(self::never())->method('invalidateCache');
 
-        $mutation = new UpdateProjectSettingMutation($repository, $entityManager, $cacheInvalidator, $validator);
-        $payload = $mutation(new Argument(['input' => [
+        $mutation = new UpdateProjectSettingMutation(repository: $repository, entityManager: $entityManager, updateSiteParameterMutation: $cacheInvalidator, validator: $validator);
+        $payload = $mutation(input: new Argument(rawArguments: ['input' => [
             'id' => 'project-meta-description',
-            'value' => str_repeat('a', 161),
+            'value' => str_repeat(string: 'a', times: 161),
             'locale' => 'en-GB',
             'isEnabled' => true,
         ]]));
@@ -79,10 +79,10 @@ class UpdateProjectSettingMutationTest extends TestCase
     public function testReturnsAllTranslationsAndInvalidatesTheEditedLocale(): void
     {
         $siteParameter = $this->createSiteParameter();
-        $frenchTranslation = $this->createTranslation($siteParameter, 'fr-FR', 'Description française');
-        $siteParameter->addTranslation($frenchTranslation);
+        $frenchTranslation = $this->createTranslation(siteParameter: $siteParameter, locale: 'fr-FR', value: 'Description française');
+        $siteParameter->addTranslation(translation: $frenchTranslation);
 
-        $englishTranslation = $this->createTranslation($siteParameter, 'en-GB', 'Old English description');
+        $englishTranslation = $this->createTranslation(siteParameter: $siteParameter, locale: 'en-GB', value: 'Old English description');
         $translationRepository = $this->createMock(ObjectRepository::class);
         $translationRepository->method('findBy')->willReturn([$frenchTranslation, $englishTranslation]);
 
@@ -103,8 +103,8 @@ class UpdateProjectSettingMutationTest extends TestCase
             ->with($siteParameter, 'en-GB')
         ;
 
-        $mutation = new UpdateProjectSettingMutation($repository, $entityManager, $cacheInvalidator, $validator);
-        $payload = $mutation(new Argument(['input' => [
+        $mutation = new UpdateProjectSettingMutation(repository: $repository, entityManager: $entityManager, updateSiteParameterMutation: $cacheInvalidator, validator: $validator);
+        $payload = $mutation(input: new Argument(rawArguments: ['input' => [
             'id' => 'project-meta-description',
             'value' => 'New English description',
             'locale' => 'en-GB',
@@ -119,11 +119,11 @@ class UpdateProjectSettingMutationTest extends TestCase
     private function createSiteParameter(): SiteParameter
     {
         return (new SiteParameter())
-            ->setId('project-meta-description')
-            ->setKeyname('projects.metadescription')
-            ->setCategory('pages.projects')
-            ->setType((string) SiteParameter::TYPE_SIMPLE_TEXT)
-            ->setIsSocialNetworkDescription(true)
+            ->setId(id: 'project-meta-description')
+            ->setKeyname(keyname: 'projects.metadescription')
+            ->setCategory(category: 'pages.projects')
+            ->setType(type: (string) SiteParameter::TYPE_SIMPLE_TEXT)
+            ->setIsSocialNetworkDescription(isSocialNetworkDescription: true)
         ;
     }
 
@@ -133,9 +133,9 @@ class UpdateProjectSettingMutationTest extends TestCase
         string $value
     ): SiteParameterTranslation {
         return (new SiteParameterTranslation())
-            ->setTranslatable($siteParameter)
-            ->setLocale($locale)
-            ->setValue($value)
+            ->setTranslatable(translatable: $siteParameter)
+            ->setLocale(locale: $locale)
+            ->setValue(value: $value)
         ;
     }
 }

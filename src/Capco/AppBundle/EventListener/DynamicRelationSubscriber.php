@@ -31,13 +31,13 @@ class DynamicRelationSubscriber implements EventSubscriber
                 case 'selflinkable':
                     if (
                         \count(
-                            array_intersect(
-                                class_implements($metadata->getName()),
+                            value: array_intersect(
+                                class_implements(object_or_class: $metadata->getName()),
                                 $params['interfaces']
                             )
                         ) > 0
                     ) {
-                        $metadata->mapManyToMany([
+                        $metadata->mapManyToMany(mapping: [
                             'targetEntity' => $metadata->getName(),
                             'fieldName' => 'childConnections',
                             'cascade' => ['persist'],
@@ -46,7 +46,7 @@ class DynamicRelationSubscriber implements EventSubscriber
                                 'name' => $metadata->getTableName() . '_relation',
                             ],
                         ]);
-                        $metadata->mapManyToMany([
+                        $metadata->mapManyToMany(mapping: [
                             'targetEntity' => $metadata->getName(),
                             'fieldName' => 'parentConnections',
                             'cascade' => ['persist'],
@@ -59,21 +59,21 @@ class DynamicRelationSubscriber implements EventSubscriber
                 case 'votable':
                     if (
                         \count(
-                            array_intersect(
-                                class_implements($metadata->getName()),
+                            value: array_intersect(
+                                class_implements(object_or_class: $metadata->getName()),
                                 $params['interfaces']
                             )
                         ) > 0
                     ) {
-                        if (\array_key_exists('votes', $metadata->getReflectionProperties())) {
+                        if (\array_key_exists(key: 'votes', array: $metadata->getReflectionProperties())) {
                             break;
                         }
 
                         $fieldName = lcfirst(
-                            substr($metadata->getName(), strrpos($metadata->getName(), '\\') + 1)
+                            string: substr(string: $metadata->getName(), offset: strrpos(haystack: $metadata->getName(), needle: '\\') + 1)
                         );
 
-                        $metadata->mapOneToMany([
+                        $metadata->mapOneToMany(mapping: [
                             'targetEntity' => $metadata->getName() . 'Vote',
                             'fieldName' => 'votes',
                             'cascade' => ['persist', 'remove'],

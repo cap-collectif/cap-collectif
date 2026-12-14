@@ -243,7 +243,7 @@ class Source implements EntityInterface, Contribution, Trashable, VotableInterfa
     public function setOpinion(?Opinion $opinion): self
     {
         $this->opinion = $opinion;
-        $this->opinion->addSource($this);
+        $this->opinion->addSource(source: $this);
 
         return $this;
     }
@@ -256,7 +256,7 @@ class Source implements EntityInterface, Contribution, Trashable, VotableInterfa
     public function setOpinionVersion(?OpinionVersion $opinionVersion): self
     {
         $this->opinionVersion = $opinionVersion;
-        $this->opinionVersion->addSource($this);
+        $this->opinionVersion->addSource(source: $this);
 
         return $this;
     }
@@ -269,7 +269,7 @@ class Source implements EntityInterface, Contribution, Trashable, VotableInterfa
     public function setCategory(SourceCategory $category): self
     {
         $this->category = $category;
-        $this->category->addSource($this);
+        $this->category->addSource(source: $this);
 
         return $this;
     }
@@ -364,7 +364,7 @@ class Source implements EntityInterface, Contribution, Trashable, VotableInterfa
     public function canDisplay($user = null): bool
     {
         return ($this->isPublished()
-            && ($this->getParent() && $this->getParent()->canDisplay($user)))
+            && ($this->getParent() && $this->getParent()->canDisplay(user: $user)))
             || ($user && $user->isAdmin());
     }
 
@@ -372,7 +372,7 @@ class Source implements EntityInterface, Contribution, Trashable, VotableInterfa
     {
         return $this->isPublished()
             && !$this->isTrashed()
-            && ($this->getParent() && $this->getParent()->canContribute($user));
+            && ($this->getParent() && $this->getParent()->canContribute(user: $user));
     }
 
     // ******************** Lifecycle ************************************

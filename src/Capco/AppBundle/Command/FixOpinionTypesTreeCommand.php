@@ -19,7 +19,7 @@ class FixOpinionTypesTreeCommand extends Command
 
     protected function configure()
     {
-        $this->setName('capco:fix:opinion-types')->setDescription('Fix opinion types hierarchy');
+        $this->setName(name: 'capco:fix:opinion-types')->setDescription(description: 'Fix opinion types hierarchy');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)

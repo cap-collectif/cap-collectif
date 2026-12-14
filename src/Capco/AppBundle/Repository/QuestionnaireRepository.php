@@ -34,20 +34,20 @@ class QuestionnaireRepository extends EntityRepository
     public function getManagedQuestionnaireStepIds(User $viewer): array
     {
         /** @var list<array{id: string, stepId: null|string}> $rows */
-        $rows = $this->createQueryBuilder('q')
+        $rows = $this->createQueryBuilder(alias: 'q')
             ->select('q.id', 's.id AS stepId')
-            ->leftJoin('q.step', 's')
-            ->leftJoin('s.projectAbstractStep', 'pas')
-            ->leftJoin('pas.project', 'p')
-            ->leftJoin(OrganizationMember::class, 'pm', 'WITH', 'pm.organization = p.organizationOwner AND pm.user = :viewer')
-            ->leftJoin(OrganizationMember::class, 'qm', 'WITH', 'qm.organization = q.organizationOwner AND qm.user = :viewer')
-            ->where('(p.id IS NOT NULL AND (p.owner = :viewer OR (p.owner IS NULL AND pm.id IS NOT NULL)))
+            ->leftJoin(join: 'q.step', alias: 's')
+            ->leftJoin(join: 's.projectAbstractStep', alias: 'pas')
+            ->leftJoin(join: 'pas.project', alias: 'p')
+            ->leftJoin(join: OrganizationMember::class, alias: 'pm', conditionType: 'WITH', condition: 'pm.organization = p.organizationOwner AND pm.user = :viewer')
+            ->leftJoin(join: OrganizationMember::class, alias: 'qm', conditionType: 'WITH', condition: 'qm.organization = q.organizationOwner AND qm.user = :viewer')
+            ->where(predicates: '(p.id IS NOT NULL AND (p.owner = :viewer OR (p.owner IS NULL AND pm.id IS NOT NULL)))
                 OR (p.id IS NULL AND (q.owner = :viewer OR (q.owner IS NULL AND qm.id IS NOT NULL)))')
-            ->setParameter('viewer', $viewer->getId())
+            ->setParameter(key: 'viewer', value: $viewer->getId())
             ->getQuery()->getArrayResult()
         ;
 
-        return array_column($rows, 'stepId', 'id');
+        return array_column(array: $rows, column_key: 'stepId', index_key: 'id');
     }
 
     /**
@@ -57,12 +57,12 @@ class QuestionnaireRepository extends EntityRepository
      */
     public function getOne(mixed $id)
     {
-        $qb = $this->createQueryBuilder('q')
+        $qb = $this->createQueryBuilder(alias: 'q')
             ->addSelect('q', 'qaq', 'qt')
-            ->leftJoin('q.questions', 'qaq')
-            ->leftJoin('qaq.question', 'qt')
+            ->leftJoin(join: 'q.questions', alias: 'qaq')
+            ->leftJoin(join: 'qaq.question', alias: 'qt')
             ->andWhere('q.id = :id')
-            ->setParameter('id', $id)
+            ->setParameter(key: 'id', value: $id)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -70,25 +70,25 @@ class QuestionnaireRepository extends EntityRepository
 
     public function getAvailableQuestionnaires(?string $term = null)
     {
-        $qb = $this->createQueryBuilder('q');
-        $qb->leftJoin(ProposalForm::class, 'prf', 'WITH', 'prf.evaluationForm = q.id')
-            ->leftJoin(AnalysisConfiguration::class, 'ac', 'WITH', 'ac.evaluationForm = q.id')
-            ->leftJoin('q.proposalForm', 'pf')
+        $qb = $this->createQueryBuilder(alias: 'q');
+        $qb->leftJoin(join: ProposalForm::class, alias: 'prf', conditionType: 'WITH', condition: 'prf.evaluationForm = q.id')
+            ->leftJoin(join: AnalysisConfiguration::class, alias: 'ac', conditionType: 'WITH', condition: 'ac.evaluationForm = q.id')
+            ->leftJoin(join: 'q.proposalForm', alias: 'pf')
             ->where(
-                $qb
+                predicates: $qb
                     ->expr()
                     ->andX(
-                        $qb->expr()->isNull('pf.id'),
-                        $qb->expr()->isNull('q.step'),
-                        $qb->expr()->isNull('prf.evaluationForm'),
-                        $qb->expr()->isNull('ac.evaluationForm')
+                        $qb->expr()->isNull(x: 'pf.id'),
+                        $qb->expr()->isNull(x: 'q.step'),
+                        $qb->expr()->isNull(x: 'prf.evaluationForm'),
+                        $qb->expr()->isNull(x: 'ac.evaluationForm')
                     )
             )
         ;
 
         if (null !== $term) {
-            $qb->where('q.title LIKE :query');
-            $qb->setParameter('query', "%{$term}%");
+            $qb->where(predicates: 'q.title LIKE :query');
+            $qb->setParameter(key: 'query', value: "%{$term}%");
         }
 
         return $qb->getQuery()->execute();
@@ -105,31 +105,31 @@ class QuestionnaireRepository extends EntityRepository
         ?bool $availableOnly,
         ?array $types
     ): QueryBuilder {
-        $qb = $this->createQueryBuilder('q');
+        $qb = $this->createQueryBuilder(alias: 'q');
 
         if ($query) {
-            $qb->where('q.title LIKE :query');
-            $qb->setParameter('query', "%{$query}%");
+            $qb->where(predicates: 'q.title LIKE :query');
+            $qb->setParameter(key: 'query', value: "%{$query}%");
         }
 
-        if ($affiliations && \in_array(QuestionnaireAffiliation::OWNER, $affiliations) && $user) {
-            $qb->join('q.owner', 'o');
+        if ($affiliations && \in_array(needle: QuestionnaireAffiliation::OWNER, haystack: $affiliations) && $user) {
+            $qb->join(join: 'q.owner', alias: 'o');
             $qb->andWhere('q.owner = :user');
-            $qb->setParameter('user', $user);
+            $qb->setParameter(key: 'user', value: $user);
         }
 
         if ($availableOnly) {
-            $qb->leftJoin(ProposalForm::class, 'prf', 'WITH', 'prf.evaluationForm = q.id')
-                ->leftJoin(AnalysisConfiguration::class, 'ac', 'WITH', 'ac.evaluationForm = q.id')
-                ->leftJoin('q.proposalForm', 'pf')
+            $qb->leftJoin(join: ProposalForm::class, alias: 'prf', conditionType: 'WITH', condition: 'prf.evaluationForm = q.id')
+                ->leftJoin(join: AnalysisConfiguration::class, alias: 'ac', conditionType: 'WITH', condition: 'ac.evaluationForm = q.id')
+                ->leftJoin(join: 'q.proposalForm', alias: 'pf')
                 ->andWhere(
                     $qb
                         ->expr()
                         ->andX(
-                            $qb->expr()->isNull('pf.id'),
-                            $qb->expr()->isNull('q.step'),
-                            $qb->expr()->isNull('prf.evaluationForm'),
-                            $qb->expr()->isNull('ac.evaluationForm')
+                            $qb->expr()->isNull(x: 'pf.id'),
+                            $qb->expr()->isNull(x: 'q.step'),
+                            $qb->expr()->isNull(x: 'prf.evaluationForm'),
+                            $qb->expr()->isNull(x: 'ac.evaluationForm')
                         )
                 )
             ;
@@ -137,19 +137,19 @@ class QuestionnaireRepository extends EntityRepository
 
         if ($types) {
             $qb->andWhere('q.type IN (:types)');
-            $qb->setParameter('types', $types);
+            $qb->setParameter(key: 'types', value: $types);
         }
 
         if ($orderByField) {
-            $qb->orderBy("q.{$orderByField}", $orderByDirection);
+            $qb->orderBy(sort: "q.{$orderByField}", order: $orderByDirection);
         }
 
         if ($offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
 
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         return $qb;
@@ -167,15 +167,15 @@ class QuestionnaireRepository extends EntityRepository
         ?array $types
     ) {
         return $this->getAllQueryBuilder(
-            $offset,
-            $limit,
-            $affiliations,
-            $user,
-            $query,
-            $orderByField,
-            $orderByDirection,
-            $availableOnly,
-            $types
+            offset: $offset,
+            limit: $limit,
+            affiliations: $affiliations,
+            user: $user,
+            query: $query,
+            orderByField: $orderByField,
+            orderByDirection: $orderByDirection,
+            availableOnly: $availableOnly,
+            types: $types
         )
             ->getQuery()
             ->getResult()
@@ -194,26 +194,26 @@ class QuestionnaireRepository extends EntityRepository
         ?array $types
     ): int {
         $qb = $this->getAllQueryBuilder(
-            $offset,
-            $limit,
-            $affiliations,
-            $user,
-            $query,
-            $orderByField,
-            $orderByDirection,
-            $availableOnly,
-            $types
+            offset: $offset,
+            limit: $limit,
+            affiliations: $affiliations,
+            user: $user,
+            query: $query,
+            orderByField: $orderByField,
+            orderByDirection: $orderByDirection,
+            availableOnly: $availableOnly,
+            types: $types
         );
-        $qb->select('COUNT(q.id)');
+        $qb->select(select: 'COUNT(q.id)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     public function getByOwner(Owner $owner, int $offset, int $limit, array $options): array
     {
-        return $this->getByOwnerQueryBuilder($owner, $options)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+        return $this->getByOwnerQueryBuilder(owner: $owner, options: $options)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
             ->getQuery()
             ->getResult()
         ;
@@ -221,8 +221,8 @@ class QuestionnaireRepository extends EntityRepository
 
     public function countByOwner(Owner $owner, array $options): int
     {
-        return $this->getByOwnerQueryBuilder($owner, $options)
-            ->select('count(p.id)')
+        return $this->getByOwnerQueryBuilder(owner: $owner, options: $options)
+            ->select(select: 'count(p.id)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -235,7 +235,7 @@ class QuestionnaireRepository extends EntityRepository
     public function hasRecentRepliesOrUpdatedUsers(mixed $questionnaireId, \DateTime $date): bool
     {
         $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('hasRecentRepliesOrUpdatedUsers', 'hasRecentRepliesOrUpdatedUsers', 'boolean');
+        $rsm->addScalarResult(columnName: 'hasRecentRepliesOrUpdatedUsers', alias: 'hasRecentRepliesOrUpdatedUsers', type: 'boolean');
 
         $sql = '
             SELECT
@@ -256,9 +256,9 @@ class QuestionnaireRepository extends EntityRepository
                 AND (r.updated_at > :date OR u.updated_at > :date OR resr.updated_at > :date)
         ';
 
-        $query = $this->getEntityManager()->createNativeQuery($sql, $rsm);
-        $query->setParameter('questionnaireId', $questionnaireId);
-        $query->setParameter('date', $date->format('Y-m-d H:i:s'));
+        $query = $this->getEntityManager()->createNativeQuery(sql: $sql, rsm: $rsm);
+        $query->setParameter(key: 'questionnaireId', value: $questionnaireId);
+        $query->setParameter(key: 'date', value: $date->format(format: 'Y-m-d H:i:s'));
 
         if ($query->getSingleScalarResult() > 0) {
             return true;
@@ -269,14 +269,14 @@ class QuestionnaireRepository extends EntityRepository
 
     public function getQuestionnaire(string $questionnaireStepId): ?Questionnaire
     {
-        $qb = $this->createQueryBuilder('q')
+        $qb = $this->createQueryBuilder(alias: 'q')
             ->select('q', 'questions')
-            ->innerJoin('q.questions', 'questions')
-            ->where('q.step = :questionnaireStepId')
+            ->innerJoin(join: 'q.questions', alias: 'questions')
+            ->where(predicates: 'q.step = :questionnaireStepId')
             ->andWhere('q.type = :questionnaireType')
-            ->setParameter('questionnaireStepId', $questionnaireStepId)
-            ->setParameter('questionnaireType', QuestionnaireType::QUESTIONNAIRE)
-            ->setMaxResults(1)
+            ->setParameter(key: 'questionnaireStepId', value: $questionnaireStepId)
+            ->setParameter(key: 'questionnaireType', value: QuestionnaireType::QUESTIONNAIRE)
+            ->setMaxResults(maxResults: 1)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -287,10 +287,10 @@ class QuestionnaireRepository extends EntityRepository
      */
     public function getWithRepliesByParticipant(Participant $participant): array
     {
-        $qb = $this->createQueryBuilder('q')
-            ->join('q.replies', 'r')
-            ->where('r.participant = :participant')
-            ->setParameter('participant', $participant)
+        $qb = $this->createQueryBuilder(alias: 'q')
+            ->join(join: 'q.replies', alias: 'r')
+            ->where(predicates: 'r.participant = :participant')
+            ->setParameter(key: 'participant', value: $participant)
         ;
 
         return $qb->getQuery()->getResult();
@@ -300,14 +300,14 @@ class QuestionnaireRepository extends EntityRepository
     {
         $ownerField = $owner instanceof User ? 'p.owner' : 'p.organizationOwner';
 
-        $qb = $this->createQueryBuilder('p')
-            ->where("{$ownerField} = :owner")
-            ->setParameter('owner', $owner)
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->where(predicates: "{$ownerField} = :owner")
+            ->setParameter(key: 'owner', value: $owner)
         ;
 
         if ($query = $options['query']) {
             $qb->andWhere('p.title LIKE :query');
-            $qb->setParameter('query', "%{$query}%");
+            $qb->setParameter(key: 'query', value: "%{$query}%");
         }
         if ($options['availableOnly']) {
             $qb->andWhere('p.step IS NULL');

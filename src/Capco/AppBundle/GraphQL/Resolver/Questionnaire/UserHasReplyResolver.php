@@ -21,21 +21,21 @@ class UserHasReplyResolver implements QueryInterface
 
     public function __invoke(Questionnaire $questionnaire, Argument $args, ?User $viewer = null, ?\ArrayObject $context = null): bool
     {
-        if (!$this->resultsAccess->canViewResults($questionnaire, $context)
-            && (!$viewer || 0 !== strcasecmp((string) $viewer->getEmail(), (string) $args->offsetGet('login')))) {
+        if (!$this->resultsAccess->canViewResults(questionnaire: $questionnaire, context: $context)
+            && (!$viewer || 0 !== strcasecmp(string1: (string) $viewer->getEmail(), string2: (string) $args->offsetGet(offset: 'login')))) {
             return false;
         }
 
-        $user = $this->userRepository->findOneByEmail($args->offsetGet('login'));
+        $user = $this->userRepository->findOneByEmail(email: $args->offsetGet(offset: 'login'));
 
         if (!$user) {
-            $this->logger->warning(self::class . ' : Could not find user.');
+            $this->logger->warning(message: self::class . ' : Could not find user.');
 
             return false;
         }
 
         return !$this->replyRepository
-            ->getForUserAndQuestionnaire($questionnaire, $user, true)
+            ->getForUserAndQuestionnaire(questionnaire: $questionnaire, user: $user, excludePrivate: true)
             ->isEmpty()
         ;
     }

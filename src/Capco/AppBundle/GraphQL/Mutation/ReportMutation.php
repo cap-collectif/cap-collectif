@@ -30,15 +30,15 @@ class ReportMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $reportable = $this->getReportable($input, $viewer);
-            self::checkNotAlreadyReported($reportable, $viewer);
-            $report = self::generateReporting($reportable, $input, $viewer);
+            $reportable = $this->getReportable(input: $input, viewer: $viewer);
+            self::checkNotAlreadyReported(reportable: $reportable, viewer: $viewer);
+            $report = self::generateReporting(reportable: $reportable, input: $input, viewer: $viewer);
             $this->em->persist($report);
             $this->em->flush();
-            $this->notify($report);
+            $this->notify(reporting: $report);
 
             return ['report' => $report];
         } catch (UserError $error) {
@@ -48,9 +48,9 @@ class ReportMutation implements MutationInterface
 
     private function getReportable(Arg $input, User $viewer): ReportableInterface
     {
-        $reportable = $this->globalIdResolver->resolve($input->offsetGet('reportableId'), $viewer);
+        $reportable = $this->globalIdResolver->resolve(uuidOrGlobalId: $input->offsetGet(offset: 'reportableId'), userOrAnon: $viewer);
         if (!$reportable instanceof ReportableInterface) {
-            throw new UserError(self::REPORTABLE_NOT_FOUND);
+            throw new UserError(message: self::REPORTABLE_NOT_FOUND);
         }
 
         return $reportable;
@@ -62,12 +62,12 @@ class ReportMutation implements MutationInterface
         User $viewer
     ): Reporting {
         $reporting = new Reporting();
-        $reporting->setReporter($viewer);
-        $reporting->setRelatedObject($reportable);
-        $reporting->setBody($input->offsetGet('body'));
-        $reporting->setStatus($input->offsetGet('type'));
+        $reporting->setReporter(reporter: $viewer);
+        $reporting->setRelatedObject(reportable: $reportable);
+        $reporting->setBody(body: $input->offsetGet(offset: 'body'));
+        $reporting->setStatus(status: $input->offsetGet(offset: 'type'));
 
-        $reportable->addReport($reporting);
+        $reportable->addReport(report: $reporting);
 
         return $reporting;
     }
@@ -78,7 +78,7 @@ class ReportMutation implements MutationInterface
     ): void {
         foreach ($reportable->getReports() as $report) {
             if ($report->getReporter() === $viewer) {
-                throw new UserError(self::ALREADY_REPORTED);
+                throw new UserError(message: self::ALREADY_REPORTED);
             }
         }
     }
@@ -86,9 +86,9 @@ class ReportMutation implements MutationInterface
     private function notify(Reporting $reporting): void
     {
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::REPORT,
-            new Message(
-                json_encode([
+            messageType: CapcoAppBundleMessagesTypes::REPORT,
+            message: new Message(
+                body: json_encode(value: [
                     'reportingId' => $reporting->getId(),
                 ])
             )

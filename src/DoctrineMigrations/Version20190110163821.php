@@ -13,13 +13,13 @@ final class Version20190110163821 extends AbstractMigration
     {
         // Add consent internal communication to the table user
         $this->addSql(
-            'ALTER TABLE fos_user ADD consent_internal_communication TINYINT(1) NOT NULL'
+            sql: 'ALTER TABLE fos_user ADD consent_internal_communication TINYINT(1) NOT NULL'
         );
     }
 
     public function down(Schema $schema): void
     {
         // Remove consent internal communication to the table user
-        $this->addSql('ALTER TABLE fos_user DROP consent_internal_communication');
+        $this->addSql(sql: 'ALTER TABLE fos_user DROP consent_internal_communication');
     }
 }

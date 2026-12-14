@@ -17,25 +17,25 @@ class DebateOpinionType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('title', TextType::class, [
+            ->add(child: 'title', type: TextType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('body', TextareaType::class, [
+            ->add(child: 'body', type: TextareaType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('bodyUsingJoditWysiwyg')
-            ->add('author', RelayNodeType::class, [
+            ->add(child: 'bodyUsingJoditWysiwyg')
+            ->add(child: 'author', type: RelayNodeType::class, options: [
                 'class' => User::class,
             ])
-            ->add('type', TextType::class, [])
+            ->add(child: 'type', type: TextType::class, options: [])
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => DebateOpinion::class,
             'csrf_protection' => false,
             'constraints' => new Valid(),

@@ -34,18 +34,18 @@ class UpdateOpinionMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $opinionId = $input->offsetGet('opinionId');
+        $this->formatInput(input: $input);
+        $opinionId = $input->offsetGet(offset: 'opinionId');
         $data = $input->getArrayCopy();
 
-        return $this->updateOpinion($opinionId, $viewer, $data);
+        return $this->updateOpinion(id: $opinionId, viewer: $viewer, data: $data);
     }
 
     private function updateOpinion(string $id, User $viewer, array $data): array
     {
         unset($data['opinionId']);
 
-        $opinion = $this->opinionRepository->getOne(GlobalId::fromGlobalId($id)['id']);
+        $opinion = $this->opinionRepository->getOne(id: GlobalId::fromGlobalId(globalId: $id)['id']);
         if (!$viewer || $viewer !== $opinion->getAuthor()) {
             return ['opinion' => null, 'errorCode' => self::NOT_AUTHORIZED];
         }
@@ -54,8 +54,8 @@ class UpdateOpinionMutation implements MutationInterface
             return ['opinion' => null, 'errorCode' => self::OPINION_NOT_CONTRIBUABLE];
         }
 
-        $form = $this->formFactory->create(OpinionForm::class, $opinion);
-        $form->submit($data, false);
+        $form = $this->formFactory->create(type: OpinionForm::class, data: $opinion);
+        $form->submit(submittedData: $data, clearMissing: false);
 
         if (!$form->isValid()) {
             return ['opinion' => null, 'errorCode' => self::INVALID_FORM];
@@ -65,8 +65,8 @@ class UpdateOpinionMutation implements MutationInterface
         $this->em->flush();
 
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::OPINION_UPDATE,
-            new Message(json_encode(['opinionId' => $opinion->getId()]))
+            messageType: CapcoAppBundleMessagesTypes::OPINION_UPDATE,
+            message: new Message(body: json_encode(value: ['opinionId' => $opinion->getId()]))
         );
 
         return ['opinion' => $opinion];

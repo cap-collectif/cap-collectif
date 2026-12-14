@@ -17,14 +17,14 @@ class OrganizationMemberProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
-        $invitation = $this->repository->find($json['id']);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
+        $invitation = $this->repository->find(id: $json['id']);
 
         if (!$invitation instanceof PendingOrganizationInvitation) {
-            throw new \RuntimeException('Unable to find invitation with id : ' . $json['invitationID']);
+            throw new \RuntimeException(message: 'Unable to find invitation with id : ' . $json['invitationID']);
         }
 
         // $delivered is always true in UserInviteEmailMessageNotifier.
-        return $this->notifier->onNewInvitation($invitation);
+        return $this->notifier->onNewInvitation(invitation: $invitation);
     }
 }

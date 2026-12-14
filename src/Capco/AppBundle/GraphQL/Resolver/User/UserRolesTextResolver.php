@@ -10,12 +10,12 @@ class UserRolesTextResolver implements QueryInterface
 {
     public function __invoke(User $user, $viewer, \ArrayObject $context): ?string
     {
-        if ($context->offsetExists('disable_acl') && true === $context->offsetGet('disable_acl')) {
-            return $this->resolve($user);
+        if ($context->offsetExists(key: 'disable_acl') && true === $context->offsetGet(key: 'disable_acl')) {
+            return $this->resolve(user: $user);
         }
 
         if ($viewer instanceof User && ($user === $viewer || $viewer->isAdmin())) {
-            return $this->resolve($user);
+            return $this->resolve(user: $user);
         }
 
         return null;
@@ -23,26 +23,30 @@ class UserRolesTextResolver implements QueryInterface
 
     public function resolve(User $user): string
     {
-        return $this->formatRoles($user->getRoles());
+        return $this->formatRoles(roles: $user->getRoles());
     }
 
     /** @param string[] $roles */
     public function formatRoles(array $roles): string
     {
-        $convertedRoles = array_map(fn ($role) => str_replace(
-            [
-                UserRole::ROLE_USER,
-                UserRole::ROLE_ADMIN,
-                UserRole::ROLE_PROJECT_ADMIN,
-                UserRole::ROLE_SUPER_ADMIN,
-                UserRole::ROLE_MEDIATOR,
-            ],
-            ['Utilisateur', 'Administrateur', 'Créateur de projet', 'Super Admin', 'Mediateur'],
-            $role
-        ), $roles);
+        $convertedRoles = [];
 
-        sort($convertedRoles);
+        foreach ($roles as $key => $role) {
+            $convertedRoles[$key] = str_replace(
+                search: [
+                    UserRole::ROLE_USER,
+                    UserRole::ROLE_ADMIN,
+                    UserRole::ROLE_PROJECT_ADMIN,
+                    UserRole::ROLE_SUPER_ADMIN,
+                    UserRole::ROLE_MEDIATOR,
+                ],
+                replace: ['Utilisateur', 'Administrateur', 'Créateur de projet', 'Super Admin', 'Mediateur'],
+                subject: $role
+            );
+        }
 
-        return implode('|', $convertedRoles);
+        sort(array: $convertedRoles);
+
+        return implode(separator: '|', array: $convertedRoles);
     }
 }

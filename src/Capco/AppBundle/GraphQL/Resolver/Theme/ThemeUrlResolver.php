@@ -20,9 +20,9 @@ class ThemeUrlResolver implements QueryInterface
         $locale = $this->localeResolver->resolve();
 
         return $this->router->generate(
-            'app_theme_show',
-            ['slug' => $theme->getSlug($locale, true), '_locale' => $locale],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            name: 'app_theme_show',
+            parameters: ['slug' => $theme->getSlug(locale: $locale, fallbackToDefault: true), '_locale' => $locale],
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

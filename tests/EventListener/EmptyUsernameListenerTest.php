@@ -20,32 +20,32 @@ final class EmptyUsernameListenerTest extends IdentityWebTestCase
     public function testMissingUsernameShowsPromptOnOrdinaryPagesButAllowsGraphql(): void
     {
         $user = $this->account();
-        $this->setFeature('server_side_rendering', false);
-        $this->login($user->getEmail());
-        $user = $this->reload($user->getId());
-        $user->setUsername('');
+        $this->setFeature(feature: 'server_side_rendering', enabled: false);
+        $this->login(email: $user->getEmail());
+        $user = $this->reload(id: $user->getId());
+        $user->setUsername(username: '');
         $this->em->flush();
-        $this->browser->loginUser($user);
+        $this->browser->loginUser(user: $user);
 
-        $this->browser->request('GET', '/profile/edit-profile');
+        $this->browser->request(method: 'GET', uri: '/profile/edit-profile');
 
-        self::assertSame(200, $this->browser->getResponse()->getStatusCode(), substr((string) $this->browser->getResponse()->getContent(), 0, 2000));
+        self::assertSame(200, $this->browser->getResponse()->getStatusCode(), substr(string: (string) $this->browser->getResponse()->getContent(), offset: 0, length: 2000));
         self::assertStringContainsString('ChooseAUsernameApp', (string) $this->browser->getResponse()->getContent());
-        $viewer = $this->graphql('{ viewer { username } }');
+        $viewer = $this->graphql(query: '{ viewer { username } }');
         self::assertSame('', $viewer['viewer']['username']);
     }
 
     /** @dataProvider ordinaryPageViewers */
     public function testOrdinaryPagesDoNotPromptAnonymousOrNamedViewers(bool $authenticated, int $status): void
     {
-        $this->setFeature('server_side_rendering', false);
+        $this->setFeature(feature: 'server_side_rendering', enabled: false);
         if ($authenticated) {
-            $this->login($this->account()->getEmail());
+            $this->login(email: $this->account()->getEmail());
         }
 
-        $this->browser->request('GET', '/profile/edit-profile');
+        $this->browser->request(method: 'GET', uri: '/profile/edit-profile');
 
-        self::assertSame($status, $this->browser->getResponse()->getStatusCode(), substr((string) $this->browser->getResponse()->getContent(), 0, 2000));
+        self::assertSame($status, $this->browser->getResponse()->getStatusCode(), substr(string: (string) $this->browser->getResponse()->getContent(), offset: 0, length: 2000));
         self::assertStringNotContainsString('ChooseAUsernameApp', (string) $this->browser->getResponse()->getContent());
     }
 

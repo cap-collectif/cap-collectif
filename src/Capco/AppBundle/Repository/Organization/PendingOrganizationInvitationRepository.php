@@ -20,11 +20,11 @@ class PendingOrganizationInvitationRepository extends EntityRepository
         ?int $limit = null,
         ?int $offset = null
     ): array {
-        return $this->createQueryBuilder('p')
-            ->where('p.organization = :organization')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
-            ->setParameter('organization', $organization)
+        return $this->createQueryBuilder(alias: 'p')
+            ->where(predicates: 'p.organization = :organization')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
+            ->setParameter(key: 'organization', value: $organization)
             ->getQuery()
             ->getResult()
         ;
@@ -32,10 +32,10 @@ class PendingOrganizationInvitationRepository extends EntityRepository
 
     public function countByOrganization(Organization $organization): int
     {
-        return $this->createQueryBuilder('p')
-            ->select('COUNT(p.id)')
-            ->where('p.organization = :organization')
-            ->setParameter('organization', $organization)
+        return $this->createQueryBuilder(alias: 'p')
+            ->select(select: 'COUNT(p.id)')
+            ->where(predicates: 'p.organization = :organization')
+            ->setParameter(key: 'organization', value: $organization)
             ->getQuery()
             ->getSingleScalarResult() ?? 0
         ;
@@ -43,10 +43,10 @@ class PendingOrganizationInvitationRepository extends EntityRepository
 
     public function countByEmail(string $email): int
     {
-        return $this->createQueryBuilder('p')
-            ->select('COUNT(p.id)')
-            ->where('p.email = :email')
-            ->setParameter('email', $email)
+        return $this->createQueryBuilder(alias: 'p')
+            ->select(select: 'COUNT(p.id)')
+            ->where(predicates: 'p.email = :email')
+            ->setParameter(key: 'email', value: $email)
             ->getQuery()
             ->getSingleScalarResult() ?? 0
         ;
@@ -57,11 +57,11 @@ class PendingOrganizationInvitationRepository extends EntityRepository
         ?User $user = null,
         ?string $email = null
     ): array {
-        return $this->createQueryBuilder('p')
-            ->where('p.organization = :organization')
+        return $this->createQueryBuilder(alias: 'p')
+            ->where(predicates: 'p.organization = :organization')
             ->andWhere('p.user = :user')
             ->orWhere('p.email = :email')
-            ->setParameters(['organization' => $organization, 'user' => $user, 'email' => $email])
+            ->setParameters(parameters: ['organization' => $organization, 'user' => $user, 'email' => $email])
             ->getQuery()
             ->getResult()
         ;

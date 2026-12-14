@@ -21,9 +21,9 @@ class CustomCodeVersionsConnectionResolver implements QueryInterface
         $keyname = $customCode['keyname'];
         $total = $customCode['versionsCount'];
         $paginator = new Paginator(
-            fn (int $offset, int $limit) => $this->customCodeVersioning->getVersionMetadataPage($keyname, $limit, $offset)
+            fetcher: fn (int $offset, int $limit) => $this->customCodeVersioning->getVersionMetadataPage(keyname: $keyname, limit: $limit, offset: $offset)
         );
 
-        return $paginator->auto($args, $total);
+        return $paginator->auto(args: $args, total: $total);
     }
 }

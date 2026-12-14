@@ -33,21 +33,21 @@ class SentryListener implements EventSubscriberInterface
         }
 
         $request = $event->getRequest();
-        $userData['ip_address'] = RequestGuesser::getClientIpFromRequest($request);
+        $userData['ip_address'] = RequestGuesser::getClientIpFromRequest(request: $request);
 
         if ($user = $this->security->getUser()) {
             $userData['username'] = $user instanceof User ? $user->getUsername() : $user->getUserIdentifier();
             if ($user instanceof User) {
                 $userData['email'] = $user->getEmail();
             }
-            $userData['roles'] = json_encode($user->getRoles());
+            $userData['roles'] = json_encode(value: $user->getRoles());
         } else {
             $userData['username'] = 'anon.';
         }
 
-        $this->hub->configureScope(static function (Scope $scope) use ($userData, $request): void {
-            $scope->setUser($userData);
-            $scope->setTag('request_locale', $request->getLocale());
+        $this->hub->configureScope(callback: static function (Scope $scope) use ($userData, $request): void {
+            $scope->setUser(user: $userData);
+            $scope->setTag(key: 'request_locale', value: $request->getLocale());
         });
     }
 
@@ -57,20 +57,20 @@ class SentryListener implements EventSubscriberInterface
             return;
         }
 
-        if (!$event->getRequest()->attributes->has('_route')) {
+        if (!$event->getRequest()->attributes->has(key: '_route')) {
             return;
         }
 
         $request = $event->getRequest();
-        $matchedRoute = (string) $request->attributes->get('_route');
-        $refererUrl = filter_var($request->headers->get('referer'), \FILTER_SANITIZE_URL);
+        $matchedRoute = (string) $request->attributes->get(key: '_route');
+        $refererUrl = filter_var(value: $request->headers->get(key: 'referer'), filter: \FILTER_SANITIZE_URL);
 
-        $this->hub->configureScope(static function (Scope $scope) use (
+        $this->hub->configureScope(callback: static function (Scope $scope) use (
             $matchedRoute,
             $refererUrl
         ): void {
-            $scope->setTag('route', $matchedRoute);
-            $scope->setTag('referer', $refererUrl);
+            $scope->setTag(key: 'route', value: $matchedRoute);
+            $scope->setTag(key: 'referer', value: $refererUrl);
         });
     }
 
@@ -78,36 +78,36 @@ class SentryListener implements EventSubscriberInterface
     {
         $statusCode = $event->getResponse()->getStatusCode();
 
-        $this->hub->configureScope(static function (Scope $scope) use ($statusCode): void {
-            $scope->setTag('status_code', (string) $statusCode);
+        $this->hub->configureScope(callback: static function (Scope $scope) use ($statusCode): void {
+            $scope->setTag(key: 'status_code', value: (string) $statusCode);
         });
 
         if ($statusCode >= 500) {
             // 5XX response are private/security data safe so let's log them for debugging purpose
-            $this->logger->error('500 returned', ['response' => $event->getResponse()]);
+            $this->logger->error(message: '500 returned', context: ['response' => $event->getResponse()]);
         }
     }
 
     public function onConsoleCommand(ConsoleCommandEvent $event): void
     {
         $command = $event->getCommand();
-        $this->hub->configureScope(static function (Scope $scope) use ($command): void {
-            $scope->setTag('command', $command ? $command->getName() : 'N/A');
+        $this->hub->configureScope(callback: static function (Scope $scope) use ($command): void {
+            $scope->setTag(key: 'command', value: $command ? $command->getName() : 'N/A');
         });
     }
 
     public function onKernelException(ExceptionEvent $event): void
     {
-        $this->hub->captureException($event->getThrowable());
+        $this->hub->captureException(exception: $event->getThrowable());
     }
 
     public function onConsoleError(ConsoleErrorEvent $event): void
     {
-        $this->hub->captureException($event->getError());
+        $this->hub->captureException(exception: $event->getError());
 
         $command = $event->getCommand();
-        $this->hub->configureScope(static function (Scope $scope) use ($command): void {
-            $scope->setTag('command', $command ? $command->getName() : 'N/A');
+        $this->hub->configureScope(callback: static function (Scope $scope) use ($command): void {
+            $scope->setTag(key: 'command', value: $command ? $command->getName() : 'N/A');
         });
     }
 

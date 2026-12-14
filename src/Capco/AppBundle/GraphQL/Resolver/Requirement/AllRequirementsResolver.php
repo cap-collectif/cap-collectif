@@ -31,12 +31,12 @@ class AllRequirementsResolver implements QueryInterface
         AbstractStep $step,
         Argument $args
     ): ConnectionInterface {
-        $requirements = $this->getAllRequirements($step);
+        $requirements = $this->getAllRequirements(step: $step);
 
         /** * @var Requirement[] $requirements  */
-        $requirements = array_filter($requirements, function ($requirement) use ($step) {
+        $requirements = array_filter(array: $requirements, callback: function ($requirement) use ($step) {
             if (Requirement::PHONE_VERIFIED === $requirement->getType()) {
-                return $this->isPhoneVerfiedAllowed($step);
+                return $this->isPhoneVerfiedAllowed(step: $step);
             }
 
             if (Requirement::EMAIL_VERIFIED === $requirement->getType() && $this->isSSOEnabled()) {
@@ -51,7 +51,7 @@ class AllRequirementsResolver implements QueryInterface
                 return $this->isSSOEnabled();
             }
 
-            if ((!$step instanceof QuestionnaireStep && !$step instanceof ProposalStepInterface) && \in_array($requirement->getType(), [Requirement::EMAIL_VERIFIED, Requirement::ZIP_CODE, Requirement::SSO])) {
+            if ((!$step instanceof QuestionnaireStep && !$step instanceof ProposalStepInterface) && \in_array(needle: $requirement->getType(), haystack: [Requirement::EMAIL_VERIFIED, Requirement::ZIP_CODE, Requirement::SSO])) {
                 return false;
             }
 
@@ -62,9 +62,9 @@ class AllRequirementsResolver implements QueryInterface
             return true;
         });
 
-        $connection = $this->builder->connectionFromArray($requirements, $args);
+        $connection = $this->builder->connectionFromArray(array: $requirements, args: $args);
         $connection->{'viewerMeetsTheRequirements'} = false;
-        $connection->setTotalCount(\count($requirements));
+        $connection->setTotalCount(totalCount: \count(value: $requirements));
 
         return $connection;
     }
@@ -77,7 +77,7 @@ class AllRequirementsResolver implements QueryInterface
             return false;
         }
 
-        $twilioEnabled = $this->manager->isActive(Manager::twilio);
+        $twilioEnabled = $this->manager->isActive(name: Manager::twilio);
 
         if (!$twilioEnabled) {
             return false;
@@ -88,16 +88,16 @@ class AllRequirementsResolver implements QueryInterface
 
     private function isSSOEnabled(): bool
     {
-        $ssoByPassAuthEnabled = $this->manager->isActive(Manager::sso_by_pass_auth);
-        $ssoList = array_filter($this->abstractSSOConfigurationRepository->getPublicList(), fn ($requirement) => 'franceconnect' !== $requirement['ssoType']);
+        $ssoByPassAuthEnabled = $this->manager->isActive(name: Manager::sso_by_pass_auth);
+        $ssoList = array_filter(array: $this->abstractSSOConfigurationRepository->getPublicList(), callback: fn ($requirement) => 'franceconnect' !== $requirement['ssoType']);
 
         return !empty($ssoList) && $ssoByPassAuthEnabled;
     }
 
     private function isFranceConnectAllowed(): bool
     {
-        $featureEnabled = $this->manager->isActive(Manager::login_franceconnect);
-        $sso = $this->abstractSSOConfigurationRepository->findOneByType(SSOType::FRANCE_CONNECT, true);
+        $featureEnabled = $this->manager->isActive(name: Manager::login_franceconnect);
+        $sso = $this->abstractSSOConfigurationRepository->findOneByType(type: SSOType::FRANCE_CONNECT, isEnabled: true);
 
         if (false === $sso instanceof FranceConnectSSOConfiguration) {
             return false;
@@ -112,8 +112,8 @@ class AllRequirementsResolver implements QueryInterface
 
     private function getAllRequirements(AbstractStep $step): array
     {
-        $types = array_filter(Requirement::$types, function ($type) {
-            if (\in_array($type, [Requirement::CHECKBOX, Requirement::USAGE_FIRSTNAME, Requirement::USAGE_LASTNAME], true)) {
+        $types = array_filter(array: Requirement::$types, callback: function ($type) {
+            if (\in_array(needle: $type, haystack: [Requirement::CHECKBOX, Requirement::USAGE_FIRSTNAME, Requirement::USAGE_LASTNAME], strict: true)) {
                 return false;
             }
 
@@ -124,9 +124,9 @@ class AllRequirementsResolver implements QueryInterface
         foreach ($types as $type) {
             // we generate a fake id since relay is always querying an id even if you don't specify it in the query it avoids globalId conflicts
             $requirements[] = (new Requirement())
-                ->setStep($step)
-                ->setType($type)
-                ->setId($this->tokenGenerator->generateToken())
+                ->setStep(step: $step)
+                ->setType(type: $type)
+                ->setId(id: $this->tokenGenerator->generateToken())
             ;
         }
 

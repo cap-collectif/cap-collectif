@@ -145,7 +145,7 @@ class ReinitCommand extends Command
         private readonly Stopwatch $stopwatch,
         ?string $name = null,
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
         $this->eventManager = $this->em->getEventManager();
     }
 
@@ -153,22 +153,22 @@ class ReinitCommand extends Command
     {
         $this
             ->addOption(
-                'force',
-                null,
-                InputOption::VALUE_NONE,
-                'set this option to force the rebuild'
+                name: 'force',
+                shortcut: null,
+                mode: InputOption::VALUE_NONE,
+                description: 'set this option to force the rebuild'
             )
             ->addOption(
-                'migrate',
-                null,
-                InputOption::VALUE_NONE,
-                'set this option to execute the migrations instead of creating schema'
+                name: 'migrate',
+                shortcut: null,
+                mode: InputOption::VALUE_NONE,
+                description: 'set this option to execute the migrations instead of creating schema'
             )
             ->addOption(
-                'no-toggles',
-                null,
-                InputOption::VALUE_NONE,
-                'set this option to skip reseting feature flags'
+                name: 'no-toggles',
+                shortcut: null,
+                mode: InputOption::VALUE_NONE,
+                description: 'set this option to skip reseting feature flags'
             )
         ;
     }
@@ -180,30 +180,30 @@ class ReinitCommand extends Command
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $this->io = new SymfonyStyle($input, $output);
+        $this->io = new SymfonyStyle(input: $input, output: $output);
 
-        if (!$input->getOption('force')) {
-            $this->io->error('Please set the --force option to run this command');
+        if (!$input->getOption(name: 'force')) {
+            $this->io->error(message: 'Please set the --force option to run this command');
 
             return Command::FAILURE;
         }
 
-        $this->stopwatch->start('reinit');
+        $this->stopwatch->start(name: 'reinit');
 
-        $this->progressBarProcessor->setOutput($output);
+        $this->progressBarProcessor->setOutput(output: $output);
 
-        $this->env = $input->getOption('env');
+        $this->env = $input->getOption(name: 'env');
 
-        $this->io->info('Droping database...');
+        $this->io->info(message: 'Droping database...');
 
         try {
-            $this->dropDatabase($output);
+            $this->dropDatabase(output: $output);
         } catch (\Throwable $e) {
-            $this->io->error('Database could not be deleted: ' . $e->getMessage());
+            $this->io->error(message: 'Database could not be deleted: ' . $e->getMessage());
         }
 
-        $this->io->info('Database is cleared !');
-        $this->io->info('Disable event listeners…');
+        $this->io->info(message: 'Database is cleared !');
+        $this->io->info(message: 'Disable event listeners…');
 
         $listeners = [
             $this->elasticsearchListener,
@@ -212,26 +212,26 @@ class ReinitCommand extends Command
         ];
 
         foreach ($listeners as $listener) {
-            $this->eventManager->removeEventListener($listener->getSubscribedEvents(), $listener);
-            $this->io->writeln(sprintf('Disabled %s.', $listener::class));
+            $this->eventManager->removeEventListener(events: $listener->getSubscribedEvents(), listener: $listener);
+            $this->io->writeln(messages: sprintf('Disabled %s.', $listener::class));
         }
 
         foreach (self::ENTITIES_WITH_LISTENERS as $entity) {
-            $metadata = $this->em->getMetadataFactory()->getMetadataFor($entity);
+            $metadata = $this->em->getMetadataFactory()->getMetadataFor(className: $entity);
 
             foreach ($metadata->entityListeners as $event => $listeners) {
                 foreach ($listeners as $key => $listener) {
-                    if (\in_array($listener['class'], self::LISTENERS_TO_DISABLE)) {
+                    if (\in_array(needle: $listener['class'], haystack: self::LISTENERS_TO_DISABLE)) {
                         unset($listeners[$key]);
-                        $this->io->writeln(sprintf('Disabled %s.', $listener['class']));
+                        $this->io->writeln(messages: sprintf('Disabled %s.', $listener['class']));
                     }
                 }
                 $metadata->entityListeners[$event] = $listeners;
             }
-            $this->em->getMetadataFactory()->setMetadataFor($entity, $metadata);
+            $this->em->getMetadataFactory()->setMetadataFor(className: $entity, class: $metadata);
         }
 
-        $this->io->info("Disable dataloader's cache…");
+        $this->io->info(message: "Disable dataloader's cache…");
 
         // Disable some dataloader cache
         $dataloaders = [
@@ -245,41 +245,41 @@ class ReinitCommand extends Command
         ];
         foreach ($dataloaders as $dl) {
             $dl->disableCache();
-            $this->io->writeln(sprintf('Disabled %s.', $dl::class));
+            $this->io->writeln(messages: sprintf('Disabled %s.', $dl::class));
         }
 
-        $this->createDatabase($output);
-        if ($input->getOption('migrate')) {
-            $this->executeMigrations($output);
+        $this->createDatabase(output: $output);
+        if ($input->getOption(name: 'migrate')) {
+            $this->executeMigrations(output: $output);
         } else {
-            $this->createSchema($output);
-            $this->mockMigrations($output);
+            $this->createSchema(output: $output);
+            $this->mockMigrations(output: $output);
         }
 
-        $this->loadFixtures($output, $this->env);
+        $this->loadFixtures(output: $output, env: $this->env);
 
-        $this->io->info('Database is ready!');
+        $this->io->info(message: 'Database is ready!');
 
-        if (!$input->getOption('no-toggles')) {
-            $this->loadToggles($output);
+        if (!$input->getOption(name: 'no-toggles')) {
+            $this->loadToggles(output: $output);
         }
-        $this->io->info('Redis is ready!');
+        $this->io->info(message: 'Redis is ready!');
         $this->em->clear();
 
-        $this->recalculateCounters($output);
+        $this->recalculateCounters(output: $output);
 
-        $this->io->info('Database counters are ready!');
+        $this->io->info(message: 'Database counters are ready!');
 
-        $this->populateElasticsearch($output);
+        $this->populateElasticsearch(output: $output);
 
-        $this->io->info('Elasticsearch is ready!');
+        $this->io->info(message: 'Elasticsearch is ready!');
 
-        $event = $this->stopwatch->stop('reinit');
+        $event = $this->stopwatch->stop(name: 'reinit');
         $this->io->info(
-            sprintf(
+            message: sprintf(
                 'Total command duration: %ss. %s',
-                floor($event->getDuration() / 1000),
-                MediaManager::formatBytes($event->getMemory())
+                floor(num: $event->getDuration() / 1000),
+                MediaManager::formatBytes(bytes: $event->getMemory())
             )
         );
 
@@ -291,16 +291,16 @@ class ReinitCommand extends Command
      */
     protected function createDatabase(OutputInterface $output): void
     {
-        $this->stopwatch->start('createDatabase');
+        $this->stopwatch->start(name: 'createDatabase');
         $this->runCommands(
-            [
+            commands: [
                 'doctrine:database:create' => [],
                 'doctrine:migration:sync-metadata-storage' => [],
             ],
-            $output
+            output: $output
         );
-        $event = $this->stopwatch->stop('createDatabase');
-        $this->io->info(sprintf('Creating database duration: %ss', $event->getDuration() / 1000));
+        $event = $this->stopwatch->stop(name: 'createDatabase');
+        $this->io->info(message: sprintf('Creating database duration: %ss', $event->getDuration() / 1000));
     }
 
     /**
@@ -308,15 +308,15 @@ class ReinitCommand extends Command
      */
     protected function createSchema(OutputInterface $output): void
     {
-        $this->stopwatch->start('createSchema');
+        $this->stopwatch->start(name: 'createSchema');
         $this->runCommands(
-            [
+            commands: [
                 'doctrine:schema:create' => [],
             ],
-            $output
+            output: $output
         );
-        $event = $this->stopwatch->stop('createSchema');
-        $this->io->info(sprintf('Creating database schema duration: %s.', $event->getDuration() / 1000));
+        $event = $this->stopwatch->stop(name: 'createSchema');
+        $this->io->info(message: sprintf('Creating database schema duration: %s.', $event->getDuration() / 1000));
     }
 
     /**
@@ -324,15 +324,15 @@ class ReinitCommand extends Command
      */
     protected function dropDatabase(OutputInterface $output): void
     {
-        $this->stopwatch->start('dropDatabase');
+        $this->stopwatch->start(name: 'dropDatabase');
         $this->runCommands(
-            [
+            commands: [
                 'doctrine:database:drop' => ['--if-exists' => true, '--force' => true],
             ],
-            $output
+            output: $output
         );
-        $event = $this->stopwatch->stop('dropDatabase');
-        $this->io->info(sprintf('Dropping database duration: %s', $event->getDuration() / 1000));
+        $event = $this->stopwatch->stop(name: 'dropDatabase');
+        $this->io->info(message: sprintf('Dropping database duration: %s', $event->getDuration() / 1000));
     }
 
     /**
@@ -340,9 +340,9 @@ class ReinitCommand extends Command
      */
     protected function loadFixtures(OutputInterface $output, string $env = 'dev'): void
     {
-        $this->stopwatch->start('loadFixtures');
+        $this->stopwatch->start(name: 'loadFixtures');
 
-        $this->setDefaultLocale($output);
+        $this->setDefaultLocale(output: $output);
 
         $classesDev = [
             Media::class,
@@ -423,28 +423,28 @@ class ReinitCommand extends Command
         $classes = 'prod' === $env ? $classesProd : $classesDev;
         foreach ($classes as $class) {
             /** @var ClassMetadata $metadata */
-            $metadata = $this->doctrine->getManager()->getClassMetaData($class);
-            $metadata->setIdGeneratorType(ClassMetadataInfo::GENERATOR_TYPE_NONE);
-            $metadata->setIdGenerator(new AssignedGenerator());
+            $metadata = $this->doctrine->getManager()->getClassMetaData(className: $class);
+            $metadata->setIdGeneratorType(generatorType: ClassMetadataInfo::GENERATOR_TYPE_NONE);
+            $metadata->setIdGenerator(generator: new AssignedGenerator());
         }
 
         $this->runCommands(
-            [
+            commands: [
                 'hautelook:fixtures:load' => [
                     '-e' => $env,
                     '--append' => true,
                     '--no-bundles' => true,
                 ],
             ],
-            $output
+            output: $output
         );
 
-        $this->translateBaseParameters($output);
+        $this->translateBaseParameters(output: $output);
 
         $this->progressBarProcessor->finish();
 
-        $event = $this->stopwatch->stop('loadFixtures');
-        $this->io->info(sprintf('Loading fixtures duration: %s.', $event->getDuration() / 1000));
+        $event = $this->stopwatch->stop(name: 'loadFixtures');
+        $this->io->info(message: sprintf('Loading fixtures duration: %s.', $event->getDuration() / 1000));
     }
 
     /**
@@ -453,13 +453,13 @@ class ReinitCommand extends Command
     protected function loadToggles(OutputInterface $output): void
     {
         $this->runCommands(
-            [
+            commands: [
                 'capco:reset-feature-flags' => [
                     '--force' => true,
                     '--env' => $this->env,
                 ],
             ],
-            $output
+            output: $output
         );
     }
 
@@ -469,10 +469,10 @@ class ReinitCommand extends Command
     protected function recalculateCounters(OutputInterface $output): void
     {
         $this->runCommands(
-            [
+            commands: [
                 'capco:compute:users-counters' => ['--env' => $this->env, '--force' => true],
             ],
-            $output
+            output: $output
         );
     }
 
@@ -484,13 +484,13 @@ class ReinitCommand extends Command
         // /!\ Do not use create --populate
         // Because for correct counters value we need to query ES
         $this->runCommands(
-            [
+            commands: [
                 'capco:es:clean' => ['--all' => true, '--no-debug' => true],
                 'capco:es:create' => ['--quiet' => true, '--no-debug' => true],
                 'capco:es:populate' => ['--quiet' => true, '--no-debug' => true],
                 'capco:es:create-analytics-test-index' => ['--quiet' => true, '--no-debug' => true],
             ],
-            $output
+            output: $output
         );
     }
 
@@ -499,17 +499,17 @@ class ReinitCommand extends Command
      */
     protected function executeMigrations(OutputInterface $output): void
     {
-        $this->stopwatch->start('executeMigrations');
+        $this->stopwatch->start(name: 'executeMigrations');
 
         $this->runCommands(
-            [
+            commands: [
                 'doctrine:migration:migrate' => ['--no-interaction' => true],
             ],
-            $output
+            output: $output
         );
 
-        $event = $this->stopwatch->stop('executeMigrations');
-        $this->io->info(sprintf('Adding migrations duration: %s.', $event->getDuration() / 1000));
+        $event = $this->stopwatch->stop(name: 'executeMigrations');
+        $this->io->info(message: sprintf('Adding migrations duration: %s.', $event->getDuration() / 1000));
     }
 
     /**
@@ -517,32 +517,32 @@ class ReinitCommand extends Command
      */
     protected function mockMigrations(OutputInterface $output): void
     {
-        $this->stopwatch->start('mockMigrations');
-        $migrationOutput = new BufferedOutput($output->getVerbosity(), $output->isDecorated());
+        $this->stopwatch->start(name: 'mockMigrations');
+        $migrationOutput = new BufferedOutput(verbosity: $output->getVerbosity(), decorated: $output->isDecorated());
 
         try {
             $this->runCommands(
-                [
+                commands: [
                     'doctrine:migration:version' => [
                         '--add' => true,
                         '--all' => true,
                         '--no-debug' => true,
                     ],
                 ],
-                $migrationOutput
+                output: $migrationOutput
             );
         } catch (\Throwable $exception) {
-            $output->write($migrationOutput->fetch());
+            $output->write(messages: $migrationOutput->fetch());
 
             throw $exception;
         }
 
         if ($output->isVerbose()) {
-            $output->write($migrationOutput->fetch());
+            $output->write(messages: $migrationOutput->fetch());
         }
 
-        $event = $this->stopwatch->stop('mockMigrations');
-        $this->io->info(sprintf('Migrations marked as executed without running migration SQL in %ss.', $event->getDuration() / 1000));
+        $event = $this->stopwatch->stop(name: 'mockMigrations');
+        $this->io->info(message: sprintf('Migrations marked as executed without running migration SQL in %ss.', $event->getDuration() / 1000));
     }
 
     /**
@@ -551,13 +551,13 @@ class ReinitCommand extends Command
     private function setDefaultLocale(OutputInterface $output): void
     {
         $this->runCommands(
-            [
+            commands: [
                 'capco:reset:default-locale' => [
                     '--code' => 'fr-FR',
                     '--locale' => 'french',
                 ],
             ],
-            $output
+            output: $output
         );
     }
 
@@ -567,12 +567,12 @@ class ReinitCommand extends Command
     private function translateBaseParameters(OutputInterface $output): void
     {
         $this->runCommands(
-            [
+            commands: [
                 'capco:reset:translate-parameters' => [
                     '--defaultLocale' => 'fr-FR',
                 ],
             ],
-            $output
+            output: $output
         );
     }
 
@@ -582,15 +582,15 @@ class ReinitCommand extends Command
     private function runCommands(array $commands, mixed $output): void
     {
         foreach ($commands as $key => $value) {
-            $input = new ArrayInput($value);
-            $input->setInteractive(false);
+            $input = new ArrayInput(parameters: $value);
+            $input->setInteractive(interactive: false);
             $returnCode = $this->getApplication()
-                ->find($key)
-                ->run($input, $output)
+                ->find(name: $key)
+                ->run(input: $input, output: $output)
             ;
 
             if (Command::SUCCESS !== $returnCode) {
-                throw new \RuntimeException('Command' . $key . 'failed…', Command::FAILURE);
+                throw new \RuntimeException(message: 'Command' . $key . 'failed…', code: Command::FAILURE);
             }
         }
     }

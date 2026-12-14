@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require dirname(__DIR__) . '/vendor/autoload.php';
+require dirname(path: __DIR__) . '/vendor/autoload.php';
 
 // Load cached env vars if the .env.local.php file exists
 // Run "composer dump-env prod" to create it (requires symfony/flex >=1.2)
@@ -18,6 +18,6 @@ $_SERVER['SYMFONY_ENV'] = $_ENV['SYMFONY_ENV'] =
 $_SERVER['APP_DEBUG'] =
     $_SERVER['APP_DEBUG'] ?? ($_ENV['APP_DEBUG'] ?? 'prod' !== $_SERVER['SYMFONY_ENV']);
 $_SERVER['APP_DEBUG'] = $_ENV['APP_DEBUG'] =
-    (int) $_SERVER['APP_DEBUG'] || filter_var($_SERVER['APP_DEBUG'], \FILTER_VALIDATE_BOOLEAN)
+    (int) $_SERVER['APP_DEBUG'] || filter_var(value: $_SERVER['APP_DEBUG'], filter: \FILTER_VALIDATE_BOOLEAN)
         ? '1'
         : '0';

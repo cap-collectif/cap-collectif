@@ -20,10 +20,10 @@ class LoginSettingsQueryResolver implements QueryInterface
      */
     public function __invoke(): array
     {
-        $siteParameters = $this->repository->findBy(['category' => 'pages.login'], ['position' => 'ASC']);
+        $siteParameters = $this->repository->findBy(criteria: ['category' => 'pages.login'], orderBy: ['position' => 'ASC']);
 
         foreach ($siteParameters as $siteParameter) {
-            $this->loadTranslations($siteParameter);
+            $this->loadTranslations(siteParameter: $siteParameter);
         }
 
         return $siteParameters;
@@ -33,10 +33,10 @@ class LoginSettingsQueryResolver implements QueryInterface
     {
         $translations = $this->entityManager
             ->getRepository(SiteParameterTranslation::class)
-            ->findBy(['translatable' => $siteParameter])
+            ->findBy(criteria: ['translatable' => $siteParameter])
         ;
         foreach ($translations as $translation) {
-            $siteParameter->addTranslation($translation);
+            $siteParameter->addTranslation(translation: $translation);
         }
     }
 }

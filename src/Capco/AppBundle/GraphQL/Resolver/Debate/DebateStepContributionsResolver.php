@@ -24,9 +24,9 @@ class DebateStepContributionsResolver implements QueryInterface
         return [
             'key' => 'contributions',
             'totalCount' => $debate
-                ? $this->debateArgumentRepository->countByDebate($debate, [
+                ? $this->debateArgumentRepository->countByDebate(debate: $debate, filters: [
                     'isPublished' => true,
-                ]) + $this->debateAnonymousArgumentRepository->countPublishedByDebate($debate)
+                ]) + $this->debateAnonymousArgumentRepository->countPublishedByDebate(debate: $debate)
                 : 0,
         ];
     }

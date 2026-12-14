@@ -14,21 +14,21 @@ class SendConfirmationEmailDebateAnonymousArgumentMutation extends AbstractDebat
     public function __invoke(Argument $input): array
     {
         try {
-            self::checkDebateIsOpen($this->getDebateFromInput($input, null));
-            $debateArgument = $this->getArgumentFromHash($input);
-            $this->checkArgumentIsNotPublished($debateArgument);
-            $this->debateNotifier->sendArgumentConfirmation($debateArgument);
+            self::checkDebateIsOpen(debate: $this->getDebateFromInput(input: $input, viewer: null));
+            $debateArgument = $this->getArgumentFromHash(input: $input);
+            $this->checkArgumentIsNotPublished(argument: $debateArgument);
+            $this->debateNotifier->sendArgumentConfirmation(argument: $debateArgument);
         } catch (UserError $userError) {
             return ['errorCode' => $userError->getMessage()];
         }
 
-        return compact('debateArgument');
+        return compact(var_name: 'debateArgument');
     }
 
     private function checkArgumentIsNotPublished(DebateAnonymousArgument $argument): void
     {
         if ($argument->isPublished()) {
-            throw new UserError(self::ALREADY_PUBLISHED_ARGUMENT);
+            throw new UserError(message: self::ALREADY_PUBLISHED_ARGUMENT);
         }
     }
 }

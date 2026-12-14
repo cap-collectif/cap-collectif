@@ -20,13 +20,13 @@ class MediaWidthResolver implements QueryInterface
             return $media->getWidth();
         }
 
-        ['width' => $width] = $this->mediaSizeRetriever->getSize($media);
+        ['width' => $width] = $this->mediaSizeRetriever->getSize(media: $media);
 
         if (!$width) {
             return null;
         }
 
-        $media->setWidth($width);
+        $media->setWidth(width: $width);
         $this->em->flush();
 
         return $width;

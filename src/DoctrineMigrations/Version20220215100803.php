@@ -16,11 +16,11 @@ final class Version20220215100803 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE sso_configuration DROP button_color, DROP label_color');
+        $this->addSql(sql: 'ALTER TABLE sso_configuration DROP button_color, DROP label_color');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE sso_configuration ADD button_color VARCHAR(7) CHARACTER SET utf8 DEFAULT \'#7498C0\' NOT NULL COLLATE `utf8_unicode_ci`, ADD label_color VARCHAR(7) CHARACTER SET utf8 DEFAULT \'#FFFFFF\' NOT NULL COLLATE `utf8_unicode_ci`');
+        $this->addSql(sql: 'ALTER TABLE sso_configuration ADD button_color VARCHAR(7) CHARACTER SET utf8 DEFAULT \'#7498C0\' NOT NULL COLLATE `utf8_unicode_ci`, ADD label_color VARCHAR(7) CHARACTER SET utf8 DEFAULT \'#FFFFFF\' NOT NULL COLLATE `utf8_unicode_ci`');
     }
 }

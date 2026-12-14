@@ -23,25 +23,25 @@ abstract class DatabaseCommandTestCase extends KernelTestCase implements Feature
     {
         self::bootKernel();
 
-        $entityManager = self::getContainer()->get('doctrine')->getManager();
-        \assert($entityManager instanceof EntityManagerInterface);
+        $entityManager = self::getContainer()->get(id: 'doctrine')->getManager();
+        \assert(assertion: $entityManager instanceof EntityManagerInterface);
         $this->entityManager = $entityManager;
         $this->entityManager->getConnection()->beginTransaction();
 
-        $elasticsearchListener = self::getContainer()->get(ElasticsearchDoctrineListener::class);
-        \assert($elasticsearchListener instanceof ElasticsearchDoctrineListener);
+        $elasticsearchListener = self::getContainer()->get(id: ElasticsearchDoctrineListener::class);
+        \assert(assertion: $elasticsearchListener instanceof ElasticsearchDoctrineListener);
         $this->entityManager
             ->getEventManager()
             ->removeEventListener(
-                $elasticsearchListener->getSubscribedEvents(),
-                $elasticsearchListener
+                events: $elasticsearchListener->getSubscribedEvents(),
+                listener: $elasticsearchListener
             )
         ;
-        self::getContainer()->set(Indexer::class, $this->createMock(Indexer::class));
+        self::getContainer()->set(id: Indexer::class, service: $this->createMock(Indexer::class));
 
         $this->temporaryDirectory
-            = sys_get_temp_dir() . '/capco-command-tests-' . bin2hex(random_bytes(8));
-        (new Filesystem())->mkdir($this->temporaryDirectory);
+            = sys_get_temp_dir() . '/capco-command-tests-' . bin2hex(string: random_bytes(length: 8));
+        (new Filesystem())->mkdir(dirs: $this->temporaryDirectory);
     }
 
     protected function tearDown(): void
@@ -52,22 +52,22 @@ abstract class DatabaseCommandTestCase extends KernelTestCase implements Feature
         }
         $this->entityManager->clear();
 
-        (new Filesystem())->remove($this->temporaryDirectory);
+        (new Filesystem())->remove(files: $this->temporaryDirectory);
 
         parent::tearDown();
     }
 
     protected function createCommandTester(string $commandName): CommandTester
     {
-        $application = new Application(self::$kernel);
+        $application = new Application(kernel: self::$kernel);
 
-        return new CommandTester($application->find($commandName));
+        return new CommandTester(command: $application->find(name: $commandName));
     }
 
     protected function writeTemporaryFile(string $filename, string $contents): string
     {
         $path = $this->temporaryDirectory . '/' . $filename;
-        file_put_contents($path, $contents);
+        file_put_contents(filename: $path, data: $contents);
 
         return $path;
     }

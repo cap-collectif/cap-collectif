@@ -16,7 +16,7 @@ class QuestionnaireReplyProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         $state = $json['state'];
 
         switch ($state) {
@@ -24,25 +24,25 @@ class QuestionnaireReplyProcessor implements ProcessorInterface
             case QuestionnaireReplyNotifier::QUESTIONNAIRE_REPLY_UPDATE_STATE:
                 $replyId = $json['replyId'];
 
-                $reply = $this->replyRepository->find($replyId);
+                $reply = $this->replyRepository->find(id: $replyId);
                 if (!$reply) {
-                    throw new \RuntimeException('Unable to find reply/replyAnonymous with id : ' . $replyId);
+                    throw new \RuntimeException(message: 'Unable to find reply/replyAnonymous with id : ' . $replyId);
                 }
 
                 QuestionnaireReplyNotifier::QUESTIONNAIRE_REPLY_CREATE_STATE === $state
-                    ? $this->notifier->onCreate($reply)
-                    : $this->notifier->onUpdate($reply);
+                    ? $this->notifier->onCreate(reply: $reply)
+                    : $this->notifier->onUpdate(reply: $reply);
 
                 break;
 
             case QuestionnaireReplyNotifier::QUESTIONNAIRE_REPLY_DELETE_STATE:
                 $reply = $json['reply'];
-                $this->notifier->onDelete($reply);
+                $this->notifier->onDelete(reply: $reply);
 
                 break;
 
             default:
-                throw new \LogicException(sprintf('Unknown questionnaire reply state: "%s"', $state));
+                throw new \LogicException(message: sprintf('Unknown questionnaire reply state: "%s"', $state));
         }
 
         return true;

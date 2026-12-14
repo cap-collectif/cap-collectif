@@ -97,7 +97,7 @@ class OpinionVote extends AbstractVote implements ExportableContributionInterfac
     public function setOpinion(Opinion $opinion): self
     {
         $this->opinion = $opinion;
-        $this->opinion->addVote($this);
+        $this->opinion->addVote(vote: $this);
 
         return $this;
     }

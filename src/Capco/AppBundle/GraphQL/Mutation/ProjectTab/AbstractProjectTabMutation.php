@@ -24,15 +24,15 @@ abstract class AbstractProjectTabMutation
 
     protected function getProject(string $projectId, ?User $viewer = null): ?Project
     {
-        $project = $this->globalIdResolver->resolve($projectId, $viewer);
+        $project = $this->globalIdResolver->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer);
 
         return $project instanceof Project ? $project : null;
     }
 
     protected function getProjectTab(string $tabId, ?User $viewer = null): ?ProjectTab
     {
-        $decodedId = GlobalIdResolver::getDecodedId($tabId, true);
-        $tab = \is_string($decodedId) ? $this->em->getRepository(ProjectTab::class)->find($decodedId) : null;
+        $decodedId = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $tabId, returnId: true);
+        $tab = \is_string(value: $decodedId) ? $this->em->getRepository(ProjectTab::class)->find(id: $decodedId) : null;
 
         return $tab instanceof ProjectTab ? $tab : null;
     }
@@ -44,6 +44,6 @@ abstract class AbstractProjectTabMutation
 
     protected function normalizeInput(Argument $input): void
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
     }
 }

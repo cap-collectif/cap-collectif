@@ -24,12 +24,12 @@ final class ProposalDraftAccessTest extends IdentityWebTestCase
     /** @dataProvider viewers */
     public function testIncompleteDraftAccess(string $viewer, int $expectedStatus, bool $draft = true): void
     {
-        $proposal = $this->em->find(Proposal::class, 'proposal20');
+        $proposal = $this->em->find(className: Proposal::class, id: 'proposal20');
         $proposal->setMissingRequirementsStatus();
-        $proposal->setSlug('incomplete-draft-' . bin2hex(random_bytes(8)));
-        $proposal->setDraft($draft);
+        $proposal->setSlug(slug: 'incomplete-draft-' . bin2hex(string: random_bytes(length: 8)));
+        $proposal->setDraft(draft: $draft);
         $author = $proposal->getAuthor();
-        $url = self::getContainer()->get('router')->generate('app_project_show_proposal', [
+        $url = self::getContainer()->get(id: 'router')->generate('app_project_show_proposal', [
             'projectSlug' => $proposal->getProject()->getSlug(),
             'stepSlug' => $proposal->getStep()->getSlug(),
             'proposalSlug' => $proposal->getSlug(),
@@ -38,14 +38,14 @@ final class ProposalDraftAccessTest extends IdentityWebTestCase
         $this->em->clear();
 
         if ('author' === $viewer) {
-            $this->browser->loginUser($author, 'main');
+            $this->browser->loginUser(user: $author, firewallContext: 'main');
         } elseif ('other' === $viewer) {
-            $this->browser->loginUser($this->account(), 'main');
+            $this->browser->loginUser(user: $this->account(), firewallContext: 'main');
         }
 
-        $this->browser->request('GET', $url);
+        $this->browser->request(method: 'GET', uri: $url);
 
-        self::assertResponseStatusCodeSame($expectedStatus);
+        self::assertResponseStatusCodeSame(expectedCode: $expectedStatus);
     }
 
     /** @return iterable<string, array{0: string, 1: int, 2?: bool}> */
@@ -63,19 +63,19 @@ final class ProposalDraftAccessTest extends IdentityWebTestCase
     /** @dataProvider participantCredentials */
     public function testParticipantDraftPageAccess(string $credential, bool $completed, bool $allowed): void
     {
-        [$proposal, $token] = $this->participantDraft($credential, $completed);
+        [$proposal, $token] = $this->participantDraft(credential: $credential, completed: $completed);
         if (null !== $token) {
-            $this->browser->getCookieJar()->set(new Cookie('CapcoParticipant', $token, null, '/', 'capco.test', true));
+            $this->browser->getCookieJar()->set(cookie: new Cookie(name: 'CapcoParticipant', value: $token, expires: null, path: '/', domain: 'capco.test', secure: true));
         }
-        $url = self::getContainer()->get('router')->generate('app_project_show_proposal', [
+        $url = self::getContainer()->get(id: 'router')->generate('app_project_show_proposal', [
             'projectSlug' => $proposal->getProject()->getSlug(),
             'stepSlug' => $proposal->getStep()->getSlug(),
             'proposalSlug' => $proposal->getSlug(),
         ]);
 
-        $this->browser->request('GET', $url);
+        $this->browser->request(method: 'GET', uri: $url);
 
-        self::assertResponseStatusCodeSame($allowed ? 200 : 404);
+        self::assertResponseStatusCodeSame(expectedCode: $allowed ? 200 : 404);
         if (!$allowed) {
             self::assertStringNotContainsString($proposal->getBody(), (string) $this->browser->getResponse()->getContent());
         }
@@ -84,9 +84,9 @@ final class ProposalDraftAccessTest extends IdentityWebTestCase
     /** @dataProvider participantCredentials */
     public function testParticipantDraftGraphqlAccess(string $credential, bool $completed, bool $allowed): void
     {
-        [$proposal, $token] = $this->participantDraft($credential, $completed);
+        [$proposal, $token] = $this->participantDraft(credential: $credential, completed: $completed);
 
-        $data = $this->graphql('query($slug: String!, $token: String) { proposalFromSlug(slug: $slug, participantToken: $token) { title body } }', [
+        $data = $this->graphql(query: 'query($slug: String!, $token: String) { proposalFromSlug(slug: $slug, participantToken: $token) { title body } }', variables: [
             'slug' => $proposal->getSlug(), 'token' => $token,
         ]);
 
@@ -112,15 +112,15 @@ final class ProposalDraftAccessTest extends IdentityWebTestCase
     /** @return array{Proposal, ?string} */
     private function participantDraft(string $credential, bool $completed): array
     {
-        $participant = (new Participant())->setToken(bin2hex(random_bytes(32)));
-        $other = (new Participant())->setToken(bin2hex(random_bytes(32)));
-        $form = $this->em->find(ProposalForm::class, 'proposalForm4');
-        $form->getStep()->setPrivate(false);
-        $form->getStep()->getProject()->setVisibility(2);
-        $proposal = (new Proposal())->setTitle('Participant draft')->setBody('Confidential draft body')
-            ->setSlug('participant-draft-' . bin2hex(random_bytes(8)))
-            ->setProposalForm($form)->setParticipant($participant)->setDraft(true)
-            ->setEmailToken(bin2hex(random_bytes(32)))
+        $participant = (new Participant())->setToken(token: bin2hex(string: random_bytes(length: 32)));
+        $other = (new Participant())->setToken(token: bin2hex(string: random_bytes(length: 32)));
+        $form = $this->em->find(className: ProposalForm::class, id: 'proposalForm4');
+        $form->getStep()->setPrivate(private: false);
+        $form->getStep()->getProject()->setVisibility(visibility: 2);
+        $proposal = (new Proposal())->setTitle(title: 'Participant draft')->setBody(body: 'Confidential draft body')
+            ->setSlug(slug: 'participant-draft-' . bin2hex(string: random_bytes(length: 8)))
+            ->setProposalForm(proposalForm: $form)->setParticipant(participant: $participant)->setDraft(draft: true)
+            ->setEmailToken(emailToken: bin2hex(string: random_bytes(length: 32)))
         ;
         if (!$completed) {
             $proposal->setMissingRequirementsStatus();
@@ -131,9 +131,9 @@ final class ProposalDraftAccessTest extends IdentityWebTestCase
         $this->em->flush();
 
         $token = match ($credential) {
-            'owner' => base64_encode($participant->getToken()),
-            'other' => base64_encode($other->getToken()),
-            'email' => base64_encode((string) $proposal->getEmailToken()),
+            'owner' => base64_encode(string: $participant->getToken()),
+            'other' => base64_encode(string: $other->getToken()),
+            'email' => base64_encode(string: (string) $proposal->getEmailToken()),
             default => null,
         };
         $this->em->clear();

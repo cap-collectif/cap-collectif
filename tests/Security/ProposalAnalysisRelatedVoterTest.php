@@ -28,11 +28,11 @@ class ProposalAnalysisRelatedVoterTest extends AuthorizationTestCase
 {
     public function testAnonymousCannotUseAnalysisActions(): void
     {
-        $token = $this->token('anon.');
+        $token = $this->token(user: 'anon.');
         $voter = new ProposalAnalysisRelatedVoter();
         $proposal = (new Proposal());
         foreach ([ProposalAnalysisRelatedVoter::ANALYSE, ProposalAnalysisRelatedVoter::EVALUATE, ProposalAnalysisRelatedVoter::VIEW, ProposalAnalysisRelatedVoter::REVISE, ProposalAnalysisRelatedVoter::DECIDE, ProposalAnalysisRelatedVoter::ASSIGN_SUPERVISOR, ProposalAnalysisRelatedVoter::ASSIGN_ANALYST, ProposalAnalysisRelatedVoter::ASSIGN_DECISION_MAKER] as $attribute) {
-            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $proposal, [$attribute]));
+            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $proposal, attributes: [$attribute]));
         }
     }
 
@@ -135,22 +135,22 @@ class ProposalAnalysisRelatedVoterTest extends AuthorizationTestCase
     public function testAdministratorsAndProjectOwnersCanViewAndRevise(): void
     {
         $admin = (new User());
-        $admin->addRole('ROLE_ADMIN');
+        $admin->addRole(role: 'ROLE_ADMIN');
         $proposal = (new Proposal());
-        $this->attachProposalToProject($proposal, new Project());
+        $this->attachProposalToProject(proposal: $proposal, project: new Project());
         $voter = new ProposalAnalysisRelatedVoter();
         foreach ([ProposalAnalysisRelatedVoter::VIEW, ProposalAnalysisRelatedVoter::REVISE] as $attribute) {
-            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($this->token($admin), $proposal, [$attribute]));
+            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $this->token(user: $admin), subject: $proposal, attributes: [$attribute]));
         }
 
         $owner = (new User());
 
         $project = (new Project());
-        $project->setOwner($owner);
+        $project->setOwner(owner: $owner);
         $ownedProposal = (new Proposal());
-        $this->attachProposalToProject($ownedProposal, $project);
+        $this->attachProposalToProject(proposal: $ownedProposal, project: $project);
         foreach ([ProposalAnalysisRelatedVoter::VIEW, ProposalAnalysisRelatedVoter::REVISE] as $attribute) {
-            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($this->token($owner), $ownedProposal, [$attribute]));
+            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $this->token(user: $owner), subject: $ownedProposal, attributes: [$attribute]));
         }
     }
 
@@ -159,18 +159,18 @@ class ProposalAnalysisRelatedVoterTest extends AuthorizationTestCase
     {
         $user = new User();
         $proposal = new Proposal();
-        $this->attachProposalToProject($proposal, new Project());
+        $this->attachProposalToProject(proposal: $proposal, project: new Project());
         if ('decisionMaker' === $role) {
-            $proposal->setProposalDecisionMaker(new ProposalDecisionMaker($proposal, $user));
+            $proposal->setProposalDecisionMaker(proposalDecisionMaker: new ProposalDecisionMaker(proposal: $proposal, decisionMaker: $user));
         } elseif ('supervisor' === $role) {
-            $proposal->setSupervisor(new ProposalSupervisor($proposal, $user));
+            $proposal->setSupervisor(proposalSupervisor: new ProposalSupervisor(proposal: $proposal, supervisor: $user));
         } elseif ('analyst' === $role) {
-            $proposal->addAnalysts([$user]);
+            $proposal->addAnalysts(analysts: [$user]);
         }
         $voter = new ProposalAnalysisRelatedVoter();
 
         foreach ([ProposalAnalysisRelatedVoter::VIEW, ProposalAnalysisRelatedVoter::REVISE] as $attribute) {
-            self::assertSame($expected, $voter->vote($this->token($user), $proposal, [$attribute]));
+            self::assertSame($expected, $voter->vote(token: $this->token(user: $user), subject: $proposal, attributes: [$attribute]));
         }
     }
 
@@ -190,14 +190,14 @@ class ProposalAnalysisRelatedVoterTest extends AuthorizationTestCase
     {
         $user = (new User());
         $proposal = (new Proposal());
-        $proposal->addAnalysts([$user]);
-        $proposal->setProposalDecisionMaker(new ProposalDecisionMaker($proposal, $user));
+        $proposal->addAnalysts(analysts: [$user]);
+        $proposal->setProposalDecisionMaker(proposalDecisionMaker: new ProposalDecisionMaker(proposal: $proposal, decisionMaker: $user));
         $voter = new ProposalAnalysisRelatedVoter();
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($this->token($user), $proposal, [ProposalAnalysisRelatedVoter::ANALYSE]));
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($this->token($user), $proposal, [ProposalAnalysisRelatedVoter::DECIDE]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $this->token(user: $user), subject: $proposal, attributes: [ProposalAnalysisRelatedVoter::ANALYSE]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $this->token(user: $user), subject: $proposal, attributes: [ProposalAnalysisRelatedVoter::DECIDE]));
         $other = (new User());
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->token($other), $proposal, [ProposalAnalysisRelatedVoter::ANALYSE]));
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->token($other), $proposal, [ProposalAnalysisRelatedVoter::DECIDE]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $this->token(user: $other), subject: $proposal, attributes: [ProposalAnalysisRelatedVoter::ANALYSE]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $this->token(user: $other), subject: $proposal, attributes: [ProposalAnalysisRelatedVoter::DECIDE]));
     }
 
     /** @dataProvider evaluationRights */
@@ -205,10 +205,10 @@ class ProposalAnalysisRelatedVoterTest extends AuthorizationTestCase
     {
         $viewer = new User();
         $proposal = new Proposal();
-        $proposal->setDecision((new ProposalDecision($proposal))->setState($state));
-        $proposal->setSupervisor(new ProposalSupervisor($proposal, $assigned ? $viewer : new User()));
+        $proposal->setDecision(decision: (new ProposalDecision(proposal: $proposal))->setState(state: $state));
+        $proposal->setSupervisor(proposalSupervisor: new ProposalSupervisor(proposal: $proposal, supervisor: $assigned ? $viewer : new User()));
 
-        self::assertSame($expected, (new ProposalAnalysisRelatedVoter())->vote($this->token($viewer), $proposal, [ProposalAnalysisRelatedVoter::EVALUATE]));
+        self::assertSame($expected, (new ProposalAnalysisRelatedVoter())->vote(token: $this->token(user: $viewer), subject: $proposal, attributes: [ProposalAnalysisRelatedVoter::EVALUATE]));
     }
 
     /** @return iterable<string, array{bool, string, int}> */
@@ -231,22 +231,22 @@ class ProposalAnalysisRelatedVoterTest extends AuthorizationTestCase
         $viewer = new User();
         $project = new Project();
         $proposal = new Proposal();
-        $this->attachProposalToProject($proposal, $project);
+        $this->attachProposalToProject(proposal: $proposal, project: $project);
         if ('admin' === $role) {
-            $viewer->addRole('ROLE_ADMIN');
+            $viewer->addRole(role: 'ROLE_ADMIN');
         } elseif ('owner' === $role) {
-            $viewer->addRole('ROLE_PROJECT_ADMIN');
-            $project->setOwner($viewer);
+            $viewer->addRole(role: 'ROLE_PROJECT_ADMIN');
+            $project->setOwner(owner: $viewer);
         } elseif ('decisionMaker' === $role) {
-            $proposal->setProposalDecisionMaker(new ProposalDecisionMaker($proposal, $viewer));
+            $proposal->setProposalDecisionMaker(proposalDecisionMaker: new ProposalDecisionMaker(proposal: $proposal, decisionMaker: $viewer));
         } elseif ('supervisor' === $role) {
-            $proposal->setSupervisor(new ProposalSupervisor($proposal, $viewer));
+            $proposal->setSupervisor(proposalSupervisor: new ProposalSupervisor(proposal: $proposal, supervisor: $viewer));
         } elseif ('analyst' === $role) {
-            $proposal->addAnalysts([$viewer]);
+            $proposal->addAnalysts(analysts: [$viewer]);
         }
         $voter = new ProposalAnalysisRelatedVoter();
         foreach ([ProposalAnalysisRelatedVoter::ASSIGN_SUPERVISOR, ProposalAnalysisRelatedVoter::ASSIGN_ANALYST, ProposalAnalysisRelatedVoter::ASSIGN_DECISION_MAKER] as $index => $attribute) {
-            self::assertSame($expected[$index], $voter->vote($this->token($viewer), $proposal, [$attribute]), $attribute);
+            self::assertSame($expected[$index], $voter->vote(token: $this->token(user: $viewer), subject: $proposal, attributes: [$attribute]), $attribute);
         }
     }
 
@@ -269,9 +269,9 @@ class ProposalAnalysisRelatedVoterTest extends AuthorizationTestCase
     public function testItAbstainsForUnsupportedSubjectsAndAttributes(): void
     {
         $voter = new ProposalAnalysisRelatedVoter();
-        $token = $this->token(new User());
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new ProposalForm(), [ProposalAnalysisRelatedVoter::VIEW]));
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new Proposal(), ['unknown']));
+        $token = $this->token(user: new User());
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new ProposalForm(), attributes: [ProposalAnalysisRelatedVoter::VIEW]));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new Proposal(), attributes: ['unknown']));
     }
 
     private function token(mixed $user): TokenInterface

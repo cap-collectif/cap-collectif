@@ -13,15 +13,15 @@ class UpdateLocaleMutation implements MutationInterface
 
     public function __invoke(Argument $input, RequestStack $requestStack): array
     {
-        $this->formatInput($input);
-        $locale = $input->offsetGet('locale');
+        $this->formatInput(input: $input);
+        $locale = $input->offsetGet(offset: 'locale');
 
         $request = $requestStack->getCurrentRequest();
         if (null !== $request) {
-            $request->setLocale($locale);
+            $request->setLocale(locale: $locale);
 
             if ($request->hasSession()) {
-                $request->getSession()->set('_locale', $locale);
+                $request->getSession()->set(name: '_locale', value: $locale);
             }
         }
 

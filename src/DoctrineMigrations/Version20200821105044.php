@@ -17,29 +17,29 @@ final class Version20200821105044 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE proposal_form ADD map_center LONGTEXT DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE proposal_form ADD map_center LONGTEXT DEFAULT NULL');
     }
 
     public function postUp(Schema $schema): void
     {
         $latLng = $this->connection->fetchAllAssociative(
-            'SELECT id, lat_map, lng_map FROM proposal_form'
+            query: 'SELECT id, lat_map, lng_map FROM proposal_form'
         );
         foreach ($latLng as $row) {
             if ($row['lat_map'] && $row['lng_map']) {
                 $this->connection->update(
-                    'proposal_form',
-                    [
+                    table: 'proposal_form',
+                    data: [
                         'map_center' => self::generateJSONFromCoordinates(
-                            $row['lat_map'],
-                            $row['lng_map']
+                            lat: $row['lat_map'],
+                            lng: $row['lng_map']
                         ),
                     ],
-                    ['id' => $row['id']]
+                    criteria: ['id' => $row['id']]
                 );
             }
         }
@@ -48,16 +48,16 @@ final class Version20200821105044 extends AbstractMigration
     public function down(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE proposal_form DROP map_center');
+        $this->addSql(sql: 'ALTER TABLE proposal_form DROP map_center');
     }
 
     private static function generateJSONFromCoordinates(string $lat, string $lng): string
     {
-        return json_encode([
+        return json_encode(value: [
             0 => [
                 'geometry' => [
                     'location_type' => 'GEOMETRIC_CENTER',

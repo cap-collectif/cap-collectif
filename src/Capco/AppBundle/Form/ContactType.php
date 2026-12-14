@@ -19,19 +19,19 @@ class ContactType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('name', TextType::class, [
+            ->add(child: 'name', type: TextType::class, options: [
                 'label' => 'global.name',
                 'required' => false,
                 'constraints' => [],
             ])
-            ->add('title', TextType::class, [
+            ->add(child: 'title', type: TextType::class, options: [
                 'label' => 'contact.form.title',
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
-                'constraints' => [new NotBlank(['message' => 'contact.title'])],
+                'constraints' => [new NotBlank(options: ['message' => 'contact.title'])],
             ])
-            ->add('email', EmailType::class, [
+            ->add(child: 'email', type: EmailType::class, options: [
                 'label' => 'global.email',
                 'required' => true,
                 'help' => 'global.email.format',
@@ -42,39 +42,39 @@ class ContactType extends AbstractType
                     'aria-describedby' => 'email-error email-help',
                 ],
                 'constraints' => [
-                    new NotBlank(['message' => 'contact.no_email']),
-                    new Email([
+                    new NotBlank(options: ['message' => 'contact.no_email']),
+                    new Email(options: [
                         'message' => 'global.constraints.email.invalid',
                         'payload' => ['id' => 'email-error'],
                     ]),
                 ],
             ])
-            ->add('captcha', CaptchaType::class, ['validation_groups' => ['registration']])
-            ->add('body', TextType::class, [
+            ->add(child: 'captcha', type: CaptchaType::class, options: ['validation_groups' => ['registration']])
+            ->add(child: 'body', type: TextType::class, options: [
                 'label' => 'contact.form.message',
                 'required' => false,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
-                'constraints' => [new NotBlank(['message' => 'contact.no_message'])],
+                'constraints' => [new NotBlank(options: ['message' => 'contact.no_message'])],
             ])
-            ->add('customCode', TextType::class, [
+            ->add(child: 'customCode', type: TextType::class, options: [
                 'label' => 'contact.form.body',
                 'required' => false,
-                'constraints' => [new NotBlank(['message' => 'contact.no_body'])],
+                'constraints' => [new NotBlank(options: ['message' => 'contact.no_body'])],
             ])
-            ->add('metadatas', TextType::class, [
+            ->add(child: 'metadatas', type: TextType::class, options: [
                 'label' => 'contact.form.body',
                 'required' => false,
                 'purify_html' => false,
                 'purify_html_profile' => 'admin',
-                'constraints' => [new NotBlank(['message' => 'contact.no_body'])],
+                'constraints' => [new NotBlank(options: ['message' => 'contact.no_body'])],
             ])
-            ->add('socialMedias', EntityType::class, [
+            ->add(child: 'socialMedias', type: EntityType::class, options: [
                 'class' => Media::class,
                 'multiple' => false,
                 'required' => false,
                 'constraints' => [
-                    new Count([
+                    new Count(exactly: [
                         'max' => 1,
                         'maxMessage' => 'You must add one file or none.',
                     ]),
@@ -85,7 +85,7 @@ class ContactType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'translation_domain' => 'CapcoAppBundle',
             'csrf_protection' => false,
         ]);

@@ -39,41 +39,41 @@ class AddOpinionVoteMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $contributionId = GlobalId::fromGlobalId($input->offsetGet('opinionId'))['id'];
-        $opinion = $this->opinionRepo->find($contributionId);
-        $version = $this->versionRepo->find($contributionId);
+        $this->formatInput(input: $input);
+        $contributionId = GlobalId::fromGlobalId(globalId: $input->offsetGet(offset: 'opinionId'))['id'];
+        $opinion = $this->opinionRepo->find(id: $contributionId);
+        $version = $this->versionRepo->find(id: $contributionId);
 
         if (!$opinion && !$version) {
-            throw new UserError('Unknown opinion/version with id: ' . $contributionId);
+            throw new UserError(message: 'Unknown opinion/version with id: ' . $contributionId);
         }
 
         $contribution = $opinion ?? $version;
         $step = $contribution->getStep();
 
         if (!$step->canContribute($viewer)) {
-            throw new UserError('This step is no longer contributable.');
+            throw new UserError(message: 'This step is no longer contributable.');
         }
 
         if (!$contribution->canContribute($viewer)) {
-            throw new UserError('Uncontribuable opinion.');
+            throw new UserError(message: 'Uncontribuable opinion.');
         }
 
-        if (!$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver($viewer, $step)) {
-            throw new UserError('You dont meets all the requirements.');
+        if (!$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver(user: $viewer, step: $step)) {
+            throw new UserError(message: 'You dont meets all the requirements.');
         }
 
-        $voteValue = $input->offsetGet('value');
+        $voteValue = $input->offsetGet(offset: 'value');
         $previousVote = null;
 
         if ($contribution instanceof Opinion) {
-            $previousVote = $this->opinionVoteRepo->findOneBy([
+            $previousVote = $this->opinionVoteRepo->findOneBy(criteria: [
                 'user' => $viewer,
                 'opinion' => $contribution,
             ]);
         }
         if ($contribution instanceof OpinionVersion) {
-            $previousVote = $this->versionVoteRepo->findOneBy([
+            $previousVote = $this->versionVoteRepo->findOneBy(criteria: [
                 'user' => $viewer,
                 'opinionVersion' => $contribution,
             ]);
@@ -82,30 +82,30 @@ class AddOpinionVoteMutation implements MutationInterface
         $previousVoteId = null;
         if ($previousVote) {
             $typeName = $contribution instanceof Opinion ? 'OpinionVote' : 'VersionVote';
-            $previousVoteId = GlobalId::toGlobalId($typeName, $previousVote->getId());
+            $previousVoteId = GlobalId::toGlobalId(type: $typeName, id: $previousVote->getId());
             $this->em->remove($previousVote);
             $this->em->flush();
         }
 
         $vote = null;
         if ($contribution instanceof Opinion) {
-            $vote = (new OpinionVote())->setOpinion($contribution);
+            $vote = (new OpinionVote())->setOpinion(opinion: $contribution);
         }
         if ($contribution instanceof OpinionVersion) {
-            $vote = (new OpinionVersionVote())->setOpinionVersion($contribution);
+            $vote = (new OpinionVersionVote())->setOpinionVersion(version: $contribution);
         }
 
-        $vote->setUser($viewer)->setValue($voteValue);
+        $vote->setUser(author: $viewer)->setValue($voteValue);
 
         try {
             $this->em->persist($vote);
             $this->em->flush();
         } catch (DriverException $e) {
             // Updating opinion votes count failed
-            throw new UserError($e->getMessage());
+            throw new UserError(message: $e->getMessage());
         }
 
-        $edge = new Edge(ConnectionBuilder::offsetToCursor(0), $vote);
+        $edge = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: 0), node: $vote);
 
         return [
             'vote' => $vote,

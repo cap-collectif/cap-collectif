@@ -12,9 +12,9 @@ class GroupRepository extends EntityRepository
 {
     public function getOneByTitle(string $title): ?Group
     {
-        $qb = $this->createQueryBuilder('g')
+        $qb = $this->createQueryBuilder(alias: 'g')
             ->andWhere('g.title = :title')
-            ->setParameter('title', $title)
+            ->setParameter(key: 'title', value: $title)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -22,11 +22,11 @@ class GroupRepository extends EntityRepository
 
     public function getGroupsByUser(User $user): array
     {
-        $qb = $this->createQueryBuilder('g');
-        $qb->leftJoin('g.userGroups', 'ug')
+        $qb = $this->createQueryBuilder(alias: 'g');
+        $qb->leftJoin(join: 'g.userGroups', alias: 'ug')
             ->andWhere('ug.user = :user')
-            ->addOrderBy('g.createdAt', 'ASC')
-            ->setParameter('user', $user)
+            ->addOrderBy(sort: 'g.createdAt', order: 'ASC')
+            ->setParameter(key: 'user', value: $user)
         ;
 
         return $qb->getQuery()->getResult();
@@ -37,27 +37,27 @@ class GroupRepository extends EntityRepository
         ?int $offset = null,
         ?int $limit = null
     ): Paginator {
-        $qb = $this->createQueryBuilder('g');
-        $qb->leftJoin('g.projectsVisibleByTheGroup', 'p')
+        $qb = $this->createQueryBuilder(alias: 'g');
+        $qb->leftJoin(join: 'g.projectsVisibleByTheGroup', alias: 'p')
             ->andWhere('p.id = :project')
-            ->setParameter('project', $project->getId())
+            ->setParameter(key: 'project', value: $project->getId())
         ;
         $query = $qb
             ->getQuery()
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
-        return new Paginator($query);
+        return new Paginator(query: $query);
     }
 
     public function countGroupsAllowedForProject(Project $project): int
     {
-        $qb = $this->createQueryBuilder('g');
-        $qb->select('COUNT(g.id)')
-            ->leftJoin('g.projectsVisibleByTheGroup', 'p')
+        $qb = $this->createQueryBuilder(alias: 'g');
+        $qb->select(select: 'COUNT(g.id)')
+            ->leftJoin(join: 'g.projectsVisibleByTheGroup', alias: 'p')
             ->andWhere('p.id = :project')
-            ->setParameter('project', $project->getId())
+            ->setParameter(key: 'project', value: $project->getId())
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -65,8 +65,8 @@ class GroupRepository extends EntityRepository
 
     public function countAll(): int
     {
-        return (int) $this->createQueryBuilder('g')
-            ->select('count(g.id)')
+        return (int) $this->createQueryBuilder(alias: 'g')
+            ->select(select: 'count(g.id)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -74,17 +74,17 @@ class GroupRepository extends EntityRepository
 
     public function getByTerm(?int $offset = null, ?int $limit = null, ?string $term = ''): array
     {
-        $qb = $this->createQueryBuilder('g')
-            ->where('g.title LIKE :term')
-            ->setParameters(['term' => "%{$term}%"])
+        $qb = $this->createQueryBuilder(alias: 'g')
+            ->where(predicates: 'g.title LIKE :term')
+            ->setParameters(parameters: ['term' => "%{$term}%"])
         ;
 
         if ($offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
 
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         return $qb
@@ -116,12 +116,12 @@ class GroupRepository extends EntityRepository
                         LIMIT :limit OFFSET :offset
             SQL;
 
-        $stmt = $conn->prepare($sql);
+        $stmt = $conn->prepare(sql: $sql);
 
-        $stmt->bindValue('groupId', $group->getId(), \PDO::PARAM_STR);
-        $stmt->bindValue('term', '%' . $term . '%', \PDO::PARAM_STR);
-        $stmt->bindValue('limit', $limit, \PDO::PARAM_INT);
-        $stmt->bindValue('offset', $offset, \PDO::PARAM_INT);
+        $stmt->bindValue(param: 'groupId', value: $group->getId(), type: \PDO::PARAM_STR);
+        $stmt->bindValue(param: 'term', value: '%' . $term . '%', type: \PDO::PARAM_STR);
+        $stmt->bindValue(param: 'limit', value: $limit, type: \PDO::PARAM_INT);
+        $stmt->bindValue(param: 'offset', value: $offset, type: \PDO::PARAM_INT);
 
         $stmt->execute();
 
@@ -146,9 +146,9 @@ class GroupRepository extends EntityRepository
                              WHERE user_invite_groups.group_id = :groupId AND user_invite.email LIKE :term
                         ) AS members
             SQL;
-        $stmt = $conn->prepare($sql);
+        $stmt = $conn->prepare(sql: $sql);
         $params = ['term' => "%{$term}%", 'groupId' => $group->getId()];
-        $stmt->execute($params);
+        $stmt->execute(params: $params);
 
         return $stmt->fetchColumn();
     }

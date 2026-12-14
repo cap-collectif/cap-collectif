@@ -11,7 +11,7 @@ class ApiQuestionChoiceType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('label', TextType::class, [
+        $builder->add(child: 'label', type: TextType::class, options: [
             'required' => true,
             'purify_html' => true,
             'purify_html_profile' => 'admin',
@@ -21,7 +21,7 @@ class ApiQuestionChoiceType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
         ]);
     }

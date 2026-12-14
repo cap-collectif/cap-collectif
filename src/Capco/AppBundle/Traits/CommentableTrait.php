@@ -55,7 +55,7 @@ trait CommentableTrait
 
     public function addComment(Comment $comment): self
     {
-        if (!$this->comments->contains($comment)) {
+        if (!$this->comments->contains(element: $comment)) {
             $this->comments->add($comment);
         }
 
@@ -64,7 +64,7 @@ trait CommentableTrait
 
     public function removeComment(Comment $comment): self
     {
-        $this->comments->removeElement($comment);
+        $this->comments->removeElement(element: $comment);
 
         return $this;
     }

@@ -20,17 +20,17 @@ class MailingListOwnerTypeResolver implements QueryInterface
     {
         $currentSchemaName = $this->typeResolver->getCurrentSchemaName();
 
-        if (!\in_array($currentSchemaName, ['internal', 'dev']) && !$data instanceof Author) {
-            throw new UserError('Could not resolve type of MailingListOwner.');
+        if (!\in_array(needle: $currentSchemaName, haystack: ['internal', 'dev']) && !$data instanceof Author) {
+            throw new UserError(message: 'Could not resolve type of MailingListOwner.');
         }
 
         if ($data instanceof User) {
-            return $this->typeResolver->resolve('InternalUser');
+            return $this->typeResolver->resolve(alias: 'InternalUser');
         }
         if ($data instanceof Organization) {
-            return $this->typeResolver->resolve('InternalOrganization');
+            return $this->typeResolver->resolve(alias: 'InternalOrganization');
         }
 
-        throw new UserError('Could not resolve type of MailingListOwner.');
+        throw new UserError(message: 'Could not resolve type of MailingListOwner.');
     }
 }

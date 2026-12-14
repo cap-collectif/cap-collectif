@@ -16,14 +16,14 @@ class ArgumentCreateProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         $id = $json['argumentId'];
-        $argument = $this->repository->find($id);
+        $argument = $this->repository->find(id: $id);
         if (!$argument) {
-            throw new \RuntimeException('Unable to find argument with id : ' . $id);
+            throw new \RuntimeException(message: 'Unable to find argument with id : ' . $id);
         }
 
-        $this->notifier->onCreation($argument);
+        $this->notifier->onCreation(argument: $argument);
 
         return true;
     }

@@ -20,45 +20,45 @@ class QueryUserInvitationsResolver implements QueryInterface
 
     public function __invoke(Argument $args, ResolveInfo $info): ConnectionInterface
     {
-        $this->protectArguments($args);
+        $this->protectArguments(args: $args);
         $fields = $info->getFieldSelection();
         // If the only field requested is totalCount we set the arg 'first' to 0 to retrieve all invitations.
-        if (\array_key_exists('totalCount', $fields) && 1 === \count($fields)) {
-            $args->offsetSet('first', 0);
+        if (\array_key_exists(key: 'totalCount', array: $fields) && 1 === \count(value: $fields)) {
+            $args->offsetSet(offset: 'first', value: 0);
         }
 
-        return $this->getConnection($args);
+        return $this->getConnection(args: $args);
     }
 
     public function getConnection(Argument $args): ConnectionInterface
     {
         $totalCount = 0;
-        $term = $args->offsetGet('term');
-        $status = $args->offsetGet('status');
+        $term = $args->offsetGet(offset: 'term');
+        $status = $args->offsetGet(offset: 'status');
 
-        if (0 === $args->offsetGet('first')) {
-            $totalCount = $this->repository->getInvitationsCount($status)[0][1] ?? 0;
-            $paginator = new Paginator(fn (int $offset, int $limit) => []);
+        if (0 === $args->offsetGet(offset: 'first')) {
+            $totalCount = $this->repository->getInvitationsCount(status: $status)[0][1] ?? 0;
+            $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => []);
 
-            $connection = $paginator->auto($args, $totalCount);
-            $connection->setTotalCount($totalCount);
+            $connection = $paginator->auto(args: $args, total: $totalCount);
+            $connection->setTotalCount(totalCount: $totalCount);
 
             return $connection;
         }
 
-        $paginator = new Paginator(function (int $offset, int $limit) use (
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
             &$totalCount,
             $term,
             $status
         ) {
-            $results = $this->repository->findPaginated($limit, $offset, $term, $status);
-            $totalCount = \count($results);
+            $results = $this->repository->findPaginated(limit: $limit, offset: $offset, term: $term, status: $status);
+            $totalCount = \count(value: $results);
 
             return $results;
         });
 
-        $connection = $paginator->auto($args, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

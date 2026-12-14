@@ -15,6 +15,6 @@ class GroupIsUsedInEmailingCampaignResolver implements QueryInterface
 
     public function __invoke(Group $group, Argument $args): bool
     {
-        return $this->repository->countEmailingCampaignUsingGroup($group) > 0;
+        return $this->repository->countEmailingCampaignUsingGroup(group: $group) > 0;
     }
 }

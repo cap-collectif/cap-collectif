@@ -19,11 +19,11 @@ final class Version20240201091818 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('UPDATE district SET district_type = \'global\' WHERE district_type = \'project\'');
+        $this->addSql(sql: 'UPDATE district SET district_type = \'global\' WHERE district_type = \'project\'');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('UPDATE district SET district_type = \'project\' WHERE district_type = \'global\'');
+        $this->addSql(sql: 'UPDATE district SET district_type = \'project\' WHERE district_type = \'global\'');
     }
 }

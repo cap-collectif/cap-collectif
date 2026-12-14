@@ -35,41 +35,41 @@ class UpdateAnonymousReplyMutation extends ReplyMutation implements MutationInte
         private readonly ParticipantIsMeetingRequirementsResolver $participantIsMeetingRequirementsResolver,
         ValidatePhoneReusabilityMutation $validatePhoneReusabilityMutation
     ) {
-        parent::__construct($validatePhoneReusabilityMutation);
+        parent::__construct(validatePhoneReusabilityMutation: $validatePhoneReusabilityMutation);
     }
 
     public function __invoke(Argument $input, ?\ArrayObject $context = null): array
     {
-        $this->formatInput($input);
-        $reply = $this->getReply($input);
+        $this->formatInput(input: $input);
+        $reply = $this->getReply(argument: $input);
 
         $participant = $reply->getParticipant();
         $participantToken = $participant->getToken();
 
-        if (!$this->canReusePhone($reply, $participantToken)) {
+        if (!$this->canReusePhone(reply: $reply, participantToken: $participantToken)) {
             return ['errorCode' => ValidatePhoneReusabilityMutation::PHONE_ALREADY_USED];
         }
 
-        $previousResponses = ResponsesFormatter::contents($reply->getResponses());
+        $previousResponses = ResponsesFormatter::contents(responses: $reply->getResponses());
         $wasDraft = $reply->isDraft();
-        $reply = $this->updateReply($reply, $input);
+        $reply = $this->updateReply(reply: $reply, input: $input);
 
         $step = $reply->getStep();
         if (
             $step && !$reply->isDraft()
             && ContributionCompletionStatus::COMPLETED === $reply->getCompletionStatus()
-            && ($wasDraft || $previousResponses !== ResponsesFormatter::contents($reply->getResponses()))
+            && ($wasDraft || $previousResponses !== ResponsesFormatter::contents(responses: $reply->getResponses()))
             && ($this->participantIsMeetingRequirementsResolver)(
-                $participant,
-                new Argument(['stepId' => GlobalId::toGlobalId('AbstractStep', $step->getId())])
+                participant: $participant,
+                args: new Argument(rawArguments: ['stepId' => GlobalId::toGlobalId(type: 'AbstractStep', id: $step->getId())])
             )
         ) {
             $participant->recordValidatedParticipation();
         }
         $this->em->flush();
 
-        if (self::shouldNotify($reply)) {
-            $this->notify($reply);
+        if (self::shouldNotify(reply: $reply)) {
+            $this->notify(reply: $reply);
         }
 
         return ['reply' => $reply];
@@ -78,9 +78,9 @@ class UpdateAnonymousReplyMutation extends ReplyMutation implements MutationInte
     private function notify(Reply $reply): void
     {
         $this->publisher->publish(
-            'questionnaire.reply',
-            new Message(
-                json_encode([
+            messageType: 'questionnaire.reply',
+            message: new Message(
+                body: json_encode(value: [
                     'replyId' => $reply->getId(),
                     'state' => QuestionnaireReplyNotifier::QUESTIONNAIRE_REPLY_UPDATE_STATE,
                 ])
@@ -90,27 +90,27 @@ class UpdateAnonymousReplyMutation extends ReplyMutation implements MutationInte
 
     private function getReply(Argument $argument): Reply
     {
-        $replyId = $argument->offsetGet('replyId');
+        $replyId = $argument->offsetGet(offset: 'replyId');
 
         $participant = $this->participantAuthentication->getParticipant();
         if (!$participant) {
-            throw new UserError('Participant not found.');
+            throw new UserError(message: 'Participant not found.');
         }
 
         /** * @var Reply $reply  */
-        $reply = $this->globalIdResolver->resolve($replyId, $participant);
+        $reply = $this->globalIdResolver->resolve(uuidOrGlobalId: $replyId, userOrAnon: $participant);
 
         if (null === $reply) {
-            throw new UserError('Reply not found');
+            throw new UserError(message: 'Reply not found');
         }
 
         $replyParticipant = $reply->getParticipant();
         if (null === $replyParticipant) {
-            throw new UserError('Reply is not anonymous');
+            throw new UserError(message: 'Reply is not anonymous');
         }
 
         if ($replyParticipant->getId() !== $participant->getId()) {
-            throw new UserError('Given token does not match corresponding Participant');
+            throw new UserError(message: 'Given token does not match corresponding Participant');
         }
 
         return $reply;
@@ -118,10 +118,10 @@ class UpdateAnonymousReplyMutation extends ReplyMutation implements MutationInte
 
     private function updateReply(Reply $reply, Argument $input): Reply
     {
-        $form = $this->formFactory->create(ReplyType::class, $reply);
-        $form->submit($this->formatValuesForForm($input), false);
+        $form = $this->formFactory->create(type: ReplyType::class, data: $reply);
+        $form->submit(submittedData: $this->formatValuesForForm(argument: $input), clearMissing: false);
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         return $reply;
@@ -132,7 +132,7 @@ class UpdateAnonymousReplyMutation extends ReplyMutation implements MutationInte
         $values = $argument->getArrayCopy();
         unset($values['replyId']);
 
-        $values['responses'] = $this->responsesFormatter->format($values['responses']);
+        $values['responses'] = $this->responsesFormatter->format(responses: $values['responses']);
 
         return $values;
     }

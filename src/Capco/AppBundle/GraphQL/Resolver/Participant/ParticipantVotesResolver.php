@@ -23,41 +23,41 @@ class ParticipantVotesResolver implements QueryInterface
 
     public function __invoke(Participant $participant, User $viewer, ?Argument $args = null): ConnectionInterface
     {
-        $mediatorId = $args->offsetGet('mediatorId') ?? null;
-        $mediator = $mediatorId ? $this->getMediator($mediatorId, $viewer) : null;
+        $mediatorId = $args->offsetGet(offset: 'mediatorId') ?? null;
+        $mediator = $mediatorId ? $this->getMediator(mediatorId: $mediatorId, viewer: $viewer) : null;
 
-        ['project' => $project, 'step' => $step] = $this->getContribuable($args, $viewer);
+        ['project' => $project, 'step' => $step] = $this->getContribuable(args: $args, viewer: $viewer);
 
         $paginator = new Paginator(
-            fn (int $offset, int $limit) => $this->voteRepository->findPaginatedByParticipant(
-                $participant,
-                $mediator,
-                $project,
-                $step,
-                $limit,
-                $offset
+            fetcher: fn (int $offset, int $limit) => $this->voteRepository->findPaginatedByParticipant(
+                participant: $participant,
+                mediator: $mediator,
+                project: $project,
+                step: $step,
+                limit: $limit,
+                offset: $offset
             )
         );
 
         $totalCount = $this->voteRepository->countByParticipant(
-            $participant,
-            $mediator,
-            $project,
-            $step
+            participant: $participant,
+            mediator: $mediator,
+            project: $project,
+            step: $step
         );
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 
     public function getContribuable(?Argument $args, User $viewer): array
     {
-        $contribuableId = $args->offsetGet('contribuableId');
+        $contribuableId = $args->offsetGet(offset: 'contribuableId');
 
         if (!$contribuableId) {
             return ['project' => null, 'step' => null];
         }
 
-        $contribuable = $this->globalIdResolver->resolve($contribuableId, $viewer);
+        $contribuable = $this->globalIdResolver->resolve(uuidOrGlobalId: $contribuableId, userOrAnon: $viewer);
 
         if ($contribuable instanceof Project) {
             return ['project' => $contribuable, 'step' => null];
@@ -72,10 +72,10 @@ class ParticipantVotesResolver implements QueryInterface
 
     private function getMediator(string $mediatorId, User $viewer): Mediator
     {
-        $mediator = $this->globalIdResolver->resolve($mediatorId, $viewer);
+        $mediator = $this->globalIdResolver->resolve(uuidOrGlobalId: $mediatorId, userOrAnon: $viewer);
 
         if (!$mediator instanceof Mediator) {
-            throw new \RuntimeException("Mediator not found for id : {$mediatorId}");
+            throw new \RuntimeException(message: "Mediator not found for id : {$mediatorId}");
         }
 
         return $mediator;

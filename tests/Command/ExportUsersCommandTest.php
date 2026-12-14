@@ -42,7 +42,7 @@ class ExportUsersCommandTest extends DatabaseCommandTestCase
     {
         parent::setUp();
         self::assertSame('test', self::$kernel->getEnvironment());
-        $this->isolateExportDirectory(self::OUTPUT_DIRECTORY);
+        $this->isolateExportDirectory(directory: self::OUTPUT_DIRECTORY);
     }
 
     protected function tearDown(): void
@@ -58,12 +58,12 @@ class ExportUsersCommandTest extends DatabaseCommandTestCase
     {
         $this->emptyOutputDirectory();
 
-        $actualOutputs = $this->executeCommand(self::COMMAND);
+        $actualOutputs = $this->executeCommand(name: self::COMMAND);
 
-        $completedFileNames = self::getCompletedFileNames(self::FULL_SUFFIX);
+        $completedFileNames = self::getCompletedFileNames(suffix: self::FULL_SUFFIX);
 
-        self::assertSame($completedFileNames, array_keys($actualOutputs));
-        $this->assertOutputs($actualOutputs, $completedFileNames);
+        self::assertSame($completedFileNames, array_keys(array: $actualOutputs));
+        $this->assertOutputs(actualOutputs: $actualOutputs, expectedFiles: $completedFileNames);
     }
 
     /**
@@ -72,36 +72,36 @@ class ExportUsersCommandTest extends DatabaseCommandTestCase
     public function testExportsEachUserOnceAcrossBatchBoundaries(int $tiedUsers, bool $includeOlderUser): void
     {
         $this->excludeFixtureUsers();
-        $this->insertUsersWithSameCreationDate($tiedUsers);
+        $this->insertUsersWithSameCreationDate(count: $tiedUsers);
         $expectedIds = [];
         for ($number = $tiedUsers; $number >= 1; --$number) {
-            $expectedIds[] = self::userId($number);
+            $expectedIds[] = self::userId(number: $number);
         }
 
         if ($includeOlderUser) {
-            $olderUserId = self::userId($tiedUsers + 1);
-            $this->insertUsers([$olderUserId], '2020-01-01 10:00:00');
+            $olderUserId = self::userId(number: $tiedUsers + 1);
+            $this->insertUsers(ids: [$olderUserId], createdAt: '2020-01-01 10:00:00');
             $expectedIds[] = $olderUserId;
         }
 
-        $exports = $this->executeCommand(self::COMMAND);
-        self::assertSame(['users.csv'], array_keys($exports));
+        $exports = $this->executeCommand(name: self::COMMAND);
+        self::assertSame(['users.csv'], array_keys(array: $exports));
         $content = $exports['users.csv'];
         self::assertIsString($content);
         self::assertStringStartsWith("\xEF\xBB\xBF", $content);
-        self::assertSame(1, substr_count($content, "\xEF\xBB\xBF"));
+        self::assertSame(1, substr_count(haystack: $content, needle: "\xEF\xBB\xBF"));
 
-        $csv = new \SplFileObject(self::OUTPUT_DIRECTORY . '/users.csv');
-        $header = $csv->fgetcsv(',', '"', '');
+        $csv = new \SplFileObject(filename: self::OUTPUT_DIRECTORY . '/users.csv');
+        $header = $csv->fgetcsv(separator: ',', enclosure: '"', escape: '');
         self::assertSame("\xEF\xBB\xBFexport_participant_user_id", $header[0]);
         $actualIds = [];
         $columnCounts = [];
-        while (false !== ($row = $csv->fgetcsv(',', '"', '')) && [null] !== $row) {
-            $columnCounts[\count($row)] = true;
+        while (false !== ($row = $csv->fgetcsv(separator: ',', enclosure: '"', escape: '')) && [null] !== $row) {
+            $columnCounts[\count(value: $row)] = true;
             $actualIds[] = $row[0];
         }
 
-        self::assertSame([\count($header)], array_keys($columnCounts));
+        self::assertSame([\count(value: $header)], array_keys(array: $columnCounts));
         self::assertSame($expectedIds, $actualIds);
     }
 
@@ -118,74 +118,80 @@ class ExportUsersCommandTest extends DatabaseCommandTestCase
         $this->excludeFixtureUsers();
         $previousExport = "user_id,username\nprevious-user,Previous user\n";
         $path = self::OUTPUT_DIRECTORY . '/users.csv';
-        file_put_contents($path, $previousExport);
+        file_put_contents(filename: $path, data: $previousExport);
 
-        $command = $this->createCommandTester(self::COMMAND);
-        $command->execute(['--force' => true, '--delimiter' => ',']);
+        $command = $this->createCommandTester(commandName: self::COMMAND);
+        $command->execute(input: ['--force' => true, '--delimiter' => ',']);
 
         self::assertSame(0, $command->getStatusCode());
         self::assertStringContainsString('0 users has been exported', $command->getDisplay());
-        self::assertSame($previousExport, file_get_contents($path));
-        self::assertSame([], glob(self::OUTPUT_DIRECTORY . '/.users-export-*'));
+        self::assertSame($previousExport, file_get_contents(filename: $path));
+        self::assertSame([], glob(pattern: self::OUTPUT_DIRECTORY . '/.users-export-*'));
     }
 
     public function testKeepsExistingExportWhenWritingTheSecondBatchFails(): void
     {
         $this->excludeFixtureUsers();
-        $this->insertUsersWithSameCreationDate(UserExporter::BATCH_SIZE + 1);
+        $this->insertUsersWithSameCreationDate(count: UserExporter::BATCH_SIZE + 1);
         $previousExport = "user_id,username\nprevious-user,Previous user\n";
         $path = self::OUTPUT_DIRECTORY . '/users.csv';
-        file_put_contents($path, $previousExport);
+        file_put_contents(filename: $path, data: $previousExport);
 
         $filesystem = new class extends Filesystem {
             public function appendToFile(string $filename, $content): void
             {
-                throw new IOException('Unable to write the next batch.', 0, null, $filename);
+                throw new IOException(message: 'Unable to write the next batch.', code: 0, previous: null, path: $filename);
             }
         };
         $container = self::getContainer();
-        $normalizer = $container->get(UserNormalizer::class);
-        $repository = $container->get(UserRepository::class);
-        $localeProvider = $container->get(LocaleProvider::class);
-        \assert($normalizer instanceof UserNormalizer);
-        \assert($repository instanceof UserRepository);
-        \assert($localeProvider instanceof LocaleProvider);
+        $normalizer = $container->get(id: UserNormalizer::class);
+        $repository = $container->get(id: UserRepository::class);
+        $localeProvider = $container->get(id: LocaleProvider::class);
+        \assert(assertion: $normalizer instanceof UserNormalizer);
+        \assert(assertion: $repository instanceof UserRepository);
+        \assert(assertion: $localeProvider instanceof LocaleProvider);
 
         $exporter = new UserExporter(
-            $filesystem,
-            new UsersFilePathResolver(\dirname(self::OUTPUT_DIRECTORY) . '/'),
-            $normalizer,
-            $repository,
-            $localeProvider,
-            new NullLogger(),
+            fileSystem: $filesystem,
+            usersFilePathResolver: new UsersFilePathResolver(exportDirectory: \dirname(path: self::OUTPUT_DIRECTORY) . '/'),
+            userNormalizer: $normalizer,
+            userRepository: $repository,
+            localeProvider: $localeProvider,
+            logger: new NullLogger(),
         );
-        $exporter->initializeStyle(new SymfonyStyle(new ArrayInput([]), new NullOutput()));
+        $exporter->initializeStyle(style: new SymfonyStyle(input: new ArrayInput(parameters: []), output: new NullOutput()));
 
         $this->expectException(IOException::class);
         $this->expectExceptionMessage('Unable to write the next batch.');
 
         try {
-            $exporter->exportUsers(',');
+            $exporter->exportUsers(delimiter: ',');
         } finally {
-            self::assertSame(hash('sha256', $previousExport), hash_file('sha256', $path), 'The published CSV must survive a failed batch.');
-            self::assertSame([], glob(self::OUTPUT_DIRECTORY . '/.users-export-*'));
+            self::assertSame(hash(algo: 'sha256', data: $previousExport), hash_file(algo: 'sha256', filename: $path), 'The published CSV must survive a failed batch.');
+            self::assertSame([], glob(pattern: self::OUTPUT_DIRECTORY . '/.users-export-*'));
         }
     }
 
     private function excludeFixtureUsers(): void
     {
         $this->entityManager->getConnection()->executeStatement(
-            'UPDATE fos_user SET roles = ?',
-            [[UserRole::ROLE_SUPER_ADMIN]],
-            [Types::ARRAY]
+            sql: 'UPDATE fos_user SET roles = ?',
+            params: [[UserRole::ROLE_SUPER_ADMIN]],
+            types: [Types::ARRAY]
         );
     }
 
     private function insertUsersWithSameCreationDate(int $count): void
     {
-        $ids = array_map(self::userId(...), range(1, $count));
-        foreach (array_chunk($ids, 250) as $chunk) {
-            $this->insertUsers($chunk, '2020-01-02 10:00:00');
+        $transform = self::userId(...);
+
+        $ids = [];
+
+        foreach (range(start: 1, end: $count) as $key => $value) {
+            $ids[$key] = $transform(number: $value);
+        }
+        foreach (array_chunk(array: $ids, length: 250) as $chunk) {
+            $this->insertUsers(ids: $chunk, createdAt: '2020-01-02 10:00:00');
         }
     }
 
@@ -193,20 +199,20 @@ class ExportUsersCommandTest extends DatabaseCommandTestCase
     private function insertUsers(array $ids, string $createdAt): void
     {
         $row = '(?, ?, 0, 0, 1, ?, ?, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)';
-        $values = implode(', ', array_fill(0, \count($ids), $row));
+        $values = implode(separator: ', ', array: array_fill(start_index: 0, count: \count(value: $ids), value: $row));
         $parameters = [];
         foreach ($ids as $id) {
-            array_push($parameters, $id, $id, serialize([UserRole::ROLE_USER]), $createdAt);
+            array_push($parameters, $id, $id, serialize(value: [UserRole::ROLE_USER]), $createdAt);
         }
 
         $this->entityManager->getConnection()->executeStatement(
-            'INSERT INTO fos_user (
+            sql: 'INSERT INTO fos_user (
                 id, slug, locked, credentials_expired, enabled, roles, created_at,
                 proposal_votes_count, opinion_version_votes_count, source_votes_count, argument_votes_count,
                 remind_account_confirmation, subscribed_to_proposal_news, vip, phone_confirmed,
                 consent_external_communication, consent_internal_communication
             ) VALUES ' . $values,
-            $parameters
+            params: $parameters
         );
     }
 

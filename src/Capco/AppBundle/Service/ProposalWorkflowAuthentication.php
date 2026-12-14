@@ -30,38 +30,38 @@ class ProposalWorkflowAuthentication
     {
         $participant = $proposal->getParticipant();
         if (!$participant || !$participant->getEmail()) {
-            throw new \LogicException('A participant email is required to resume the workflow.');
+            throw new \LogicException(message: 'A participant email is required to resume the workflow.');
         }
 
         try {
-            $this->rateLimiter->rateLimit('proposal.workflow.authentication.' . $proposal->getId());
+            $this->rateLimiter->rateLimit(cacheKey: 'proposal.workflow.authentication.' . $proposal->getId());
         } catch (RecentlySentException) {
             return;
         }
 
-        $token = bin2hex(random_bytes(32));
-        $key = 'proposal_workflow_authentication:' . hash('sha256', $token);
-        $redirectUrl = $this->urlResolver->getStepUrl($proposal->getStep(), true) . '?' . http_build_query([
+        $token = bin2hex(string: random_bytes(length: 32));
+        $key = 'proposal_workflow_authentication:' . hash(algo: 'sha256', data: $token);
+        $redirectUrl = $this->urlResolver->getStepUrl(step: $proposal->getStep(), absolute: true) . '?' . http_build_query(data: [
             'workflow' => '',
-            'contributionId' => GlobalId::toGlobalId('Proposal', $proposal->getId()),
+            'contributionId' => GlobalId::toGlobalId(type: 'Proposal', id: $proposal->getId()),
         ]);
-        $this->redis->setex($key, 900, json_encode([
+        $this->redis->setex($key, 900, json_encode(value: [
             'participantId' => $participant->getId(),
             'email' => $participant->getEmail(),
-            'tokenHash' => hash('sha256', $participant->getToken()),
+            'tokenHash' => hash(algo: 'sha256', data: $participant->getToken()),
             'redirectUrl' => $redirectUrl,
-        ], \JSON_THROW_ON_ERROR));
+        ], flags: \JSON_THROW_ON_ERROR));
 
         try {
             $sent = $this->mailer->createAndSendMessage(
-                ParticipantConfirmEmailMessage::class,
-                $participant,
-                ['confirmationURL' => $this->router->generate('app_proposal_workflow_authenticate', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL)],
-                $participant,
-                $participant->getEmail()
+                type: ParticipantConfirmEmailMessage::class,
+                element: $participant,
+                params: ['confirmationURL' => $this->router->generate(name: 'app_proposal_workflow_authenticate', parameters: ['token' => $token], referenceType: UrlGeneratorInterface::ABSOLUTE_URL)],
+                recipient: $participant,
+                recipientEmail: $participant->getEmail()
             );
             if (!$sent) {
-                throw new \RuntimeException('Unable to send the workflow authentication email.');
+                throw new \RuntimeException(message: 'Unable to send the workflow authentication email.');
             }
         } catch (\Throwable $exception) {
             $this->redis->del($key);
@@ -74,13 +74,13 @@ class ProposalWorkflowAuthentication
     public function consume(string $token): array
     {
         // Consume atomically so concurrent requests cannot reuse the same email proof.
-        $data = $this->redis->eval("local value = redis.call('GET', KEYS[1]); redis.call('DEL', KEYS[1]); return value", 1, 'proposal_workflow_authentication:' . hash('sha256', $token));
-        if (!\is_string($data)) {
+        $data = $this->redis->eval("local value = redis.call('GET', KEYS[1]); redis.call('DEL', KEYS[1]); return value", 1, 'proposal_workflow_authentication:' . hash(algo: 'sha256', data: $token));
+        if (!\is_string(value: $data)) {
             throw new NotFoundHttpException();
         }
-        $data = json_decode($data, true, 512, \JSON_THROW_ON_ERROR);
-        $participant = $this->participants->find($data['participantId']);
-        if (!$participant || $participant->getEmail() !== $data['email'] || !hash_equals($data['tokenHash'], hash('sha256', $participant->getToken()))) {
+        $data = json_decode(json: $data, associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
+        $participant = $this->participants->find(id: $data['participantId']);
+        if (!$participant || $participant->getEmail() !== $data['email'] || !hash_equals(known_string: $data['tokenHash'], user_string: hash(algo: 'sha256', data: $participant->getToken()))) {
             throw new NotFoundHttpException();
         }
 

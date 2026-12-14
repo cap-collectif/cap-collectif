@@ -89,7 +89,7 @@ class QuestionnaireAbstractQuestion implements EntityInterface, \Stringable
         if ($this->id) {
             $this->id = null;
             $clonedQuestion = clone $this->question;
-            $this->setQuestion($clonedQuestion);
+            $this->setQuestion(question: $clonedQuestion);
         }
     }
 
@@ -107,7 +107,7 @@ class QuestionnaireAbstractQuestion implements EntityInterface, \Stringable
 
     public function setQuestion(AbstractQuestion $question): self
     {
-        $question->setQuestionnaireAbstractQuestion($this);
+        $question->setQuestionnaireAbstractQuestion(questionnaireAbstractQuestion: $this);
         $this->question = $question;
 
         return $this;

@@ -35,43 +35,43 @@ class BenchmarkAnonymizeAccountByEmailCommand extends Command
     {
         $this
             ->addArgument(
-                'emails',
-                InputArgument::IS_ARRAY,
-                'Email addresses to anonymize. If omitted, the command will pick recent non-admin users (use --limit).'
+                name: 'emails',
+                mode: InputArgument::IS_ARRAY,
+                description: 'Email addresses to anonymize. If omitted, the command will pick recent non-admin users (use --limit).'
             )
-            ->addOption('limit', 'l', InputOption::VALUE_REQUIRED, 'How many users to pick when no emails are provided.', 10)
-            ->addOption('viewer-email', null, InputOption::VALUE_REQUIRED, 'Admin email used as mutation viewer.', 'admin@cap-collectif.com')
-            ->addOption('profile-sql', null, InputOption::VALUE_NONE, 'Enable SQL profiling (query count and slowest query).')
-            ->addOption('force', 'f', InputOption::VALUE_NONE, 'Skip confirmation prompt.')
+            ->addOption(name: 'limit', shortcut: 'l', mode: InputOption::VALUE_REQUIRED, description: 'How many users to pick when no emails are provided.', default: 10)
+            ->addOption(name: 'viewer-email', shortcut: null, mode: InputOption::VALUE_REQUIRED, description: 'Admin email used as mutation viewer.', default: 'admin@cap-collectif.com')
+            ->addOption(name: 'profile-sql', shortcut: null, mode: InputOption::VALUE_NONE, description: 'Enable SQL profiling (query count and slowest query).')
+            ->addOption(name: 'force', shortcut: 'f', mode: InputOption::VALUE_NONE, description: 'Skip confirmation prompt.')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $io = new SymfonyStyle($input, $output);
-        $emails = $input->getArgument('emails');
-        $viewerEmail = (string) $input->getOption('viewer-email');
-        $profileSql = (bool) $input->getOption('profile-sql');
-        $limit = (int) $input->getOption('limit');
+        $io = new SymfonyStyle(input: $input, output: $output);
+        $emails = $input->getArgument(name: 'emails');
+        $viewerEmail = (string) $input->getOption(name: 'viewer-email');
+        $profileSql = (bool) $input->getOption(name: 'profile-sql');
+        $limit = (int) $input->getOption(name: 'limit');
 
-        $viewer = $this->userRepository->findOneByEmail($viewerEmail);
+        $viewer = $this->userRepository->findOneByEmail(email: $viewerEmail);
         if (!$viewer instanceof User) {
-            $io->error(sprintf('Viewer user "%s" not found.', $viewerEmail));
+            $io->error(message: sprintf('Viewer user "%s" not found.', $viewerEmail));
 
             return Command::FAILURE;
         }
 
         if (!$emails) {
-            $emails = $this->pickCandidateEmails($limit);
+            $emails = $this->pickCandidateEmails(limit: $limit);
         }
 
         if (!$emails) {
-            $io->warning('No users found to anonymize.');
+            $io->warning(message: 'No users found to anonymize.');
 
             return Command::SUCCESS;
         }
 
-        if (!$input->getOption('force') && !$io->confirm(sprintf('This will anonymize %d users. Continue?', \count($emails)), false)) {
+        if (!$input->getOption(name: 'force') && !$io->confirm(question: sprintf('This will anonymize %d users. Continue?', \count(value: $emails)), default: false)) {
             return Command::SUCCESS;
         }
 
@@ -82,22 +82,22 @@ class BenchmarkAnonymizeAccountByEmailCommand extends Command
         $previousSqlLogger = $connection->getConfiguration()->getSQLLogger();
         if ($profileSql) {
             $sqlLogger = new DebugStack();
-            $connection->getConfiguration()->setSQLLogger($sqlLogger);
+            $connection->getConfiguration()->setSQLLogger(logger: $sqlLogger);
         }
 
-        $io->section(sprintf('Starting anonymizeAccountByEmail for %d users...', \count($emails)));
-        $overallEvent = $stopwatch->start('anonymize_accounts');
+        $io->section(message: sprintf('Starting anonymizeAccountByEmail for %d users...', \count(value: $emails)));
+        $overallEvent = $stopwatch->start(name: 'anonymize_accounts');
         $rows = [];
         $peakMemory = 0;
 
         foreach ($emails as $email) {
             $eventName = 'anonymize_' . $email;
-            $perUserStopwatch->start($eventName);
+            $perUserStopwatch->start(name: $eventName);
             $status = 'ok';
             $message = '';
 
             try {
-                $result = ($this->mutation)(new Arg(['input' => ['email' => $email]]), $viewer);
+                $result = ($this->mutation)(input: new Arg(rawArguments: ['input' => ['email' => $email]]), viewer: $viewer);
                 if (isset($result['errorCode'])) {
                     $status = 'error';
                     $message = (string) $result['errorCode'];
@@ -108,37 +108,37 @@ class BenchmarkAnonymizeAccountByEmailCommand extends Command
             }
             // Keep the UnitOfWork small when iterating over many users.
             $this->entityManager->clear();
-            $event = $perUserStopwatch->stop($eventName);
-            $peakMemory = max($peakMemory, memory_get_peak_usage(true));
+            $event = $perUserStopwatch->stop(name: $eventName);
+            $peakMemory = max($peakMemory, memory_get_peak_usage(real_usage: true));
             $rows[] = [
                 $email,
                 $event->getDuration(),
-                round($event->getMemory() / 1024 / 1024, 2),
+                round(num: $event->getMemory() / 1024 / 1024, precision: 2),
                 $status,
                 $message,
             ];
         }
 
-        $overallEvent = $stopwatch->stop('anonymize_accounts');
+        $overallEvent = $stopwatch->stop(name: 'anonymize_accounts');
         if ($profileSql) {
-            $connection->getConfiguration()->setSQLLogger($previousSqlLogger);
+            $connection->getConfiguration()->setSQLLogger(logger: $previousSqlLogger);
         }
 
-        $io->table(['Email', 'Duration (ms)', 'Memory (MB)', 'Status', 'Message'], $rows);
-        $io->success(sprintf(
+        $io->table(headers: ['Email', 'Duration (ms)', 'Memory (MB)', 'Status', 'Message'], rows: $rows);
+        $io->success(message: sprintf(
             'Anonymized %d users in %d ms (peak memory %.2f MB).',
-            \count($emails),
+            \count(value: $emails),
             $overallEvent->getDuration(),
             $peakMemory / 1024 / 1024
         ));
 
         if ($profileSql && $sqlLogger instanceof DebugStack) {
-            $slowest = $this->extractSlowestQuery($sqlLogger);
-            $io->section('SQL profile');
-            $io->writeln(sprintf('Total queries: %d', \count($sqlLogger->queries)));
+            $slowest = $this->extractSlowestQuery(stack: $sqlLogger);
+            $io->section(message: 'SQL profile');
+            $io->writeln(messages: sprintf('Total queries: %d', \count(value: $sqlLogger->queries)));
             if ($slowest) {
-                $io->writeln(sprintf('Slowest query: %.2f ms', $slowest['time'] * 1000));
-                $io->writeln($slowest['sql']);
+                $io->writeln(messages: sprintf('Slowest query: %.2f ms', $slowest['time'] * 1000));
+                $io->writeln(messages: $slowest['sql']);
             }
         }
 
@@ -150,18 +150,24 @@ class BenchmarkAnonymizeAccountByEmailCommand extends Command
      */
     private function pickCandidateEmails(int $limit): array
     {
-        $rows = $this->userRepository->createQueryBuilder('u')
-            ->select('u.email')
-            ->where('u.deletedAccountAt IS NULL')
+        $rows = $this->userRepository->createQueryBuilder(alias: 'u')
+            ->select(select: 'u.email')
+            ->where(predicates: 'u.deletedAccountAt IS NULL')
             ->andWhere('u.roles NOT LIKE :adminRole')
-            ->orderBy('u.createdAt', 'DESC')
-            ->setParameter('adminRole', '%ADMIN%')
-            ->setMaxResults($limit)
+            ->orderBy(sort: 'u.createdAt', order: 'DESC')
+            ->setParameter(key: 'adminRole', value: '%ADMIN%')
+            ->setMaxResults(maxResults: $limit)
             ->getQuery()
             ->getScalarResult()
         ;
 
-        return array_map(static fn (array $row): string => (string) $row['email'], $rows);
+        $mappedRows = [];
+
+        foreach ($rows as $key => $row) {
+            $mappedRows[$key] = (string) $row['email'];
+        }
+
+        return $mappedRows;
     }
 
     /**

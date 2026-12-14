@@ -24,14 +24,14 @@ class StatusAdmin extends CapcoAdmin
     protected function configureFormFields(FormMapper $form): void
     {
         $form
-            ->add('position', null, [
+            ->add(name: 'position', type: null, options: [
                 'label' => 'global.position',
             ])
-            ->add('name', null, [
+            ->add(name: 'name', type: null, options: [
                 'label' => 'global.name',
                 'required' => true,
             ])
-            ->add('color', ChoiceType::class, [
+            ->add(name: 'color', type: ChoiceType::class, options: [
                 'choices' => Status::$statusesLabels,
                 'label' => 'global.color',
                 'required' => true,

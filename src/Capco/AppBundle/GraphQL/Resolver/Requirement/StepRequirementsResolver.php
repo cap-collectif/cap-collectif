@@ -27,10 +27,10 @@ class StepRequirementsResolver implements QueryInterface
         Argument $args,
         ?User $user = null
     ): ConnectionInterface {
-        $requirements = $this->repository->getByStep($step);
+        $requirements = $this->repository->getByStep(step: $step);
 
-        $connection = $this->builder->connectionFromArray($requirements, $args);
-        $connection->setTotalCount(\count($requirements));
+        $connection = $this->builder->connectionFromArray(array: $requirements, args: $args);
+        $connection->setTotalCount(totalCount: \count(value: $requirements));
 
         if (
             $step instanceof QuestionnaireStep
@@ -44,8 +44,8 @@ class StepRequirementsResolver implements QueryInterface
 
         if ($user instanceof User) {
             $connection->{'viewerMeetsTheRequirements'} = $this->viewerMeetsTheRequirementsResolver(
-                $user,
-                $step
+                user: $user,
+                step: $step
             );
         }
 
@@ -54,9 +54,9 @@ class StepRequirementsResolver implements QueryInterface
 
     public function viewerMeetsTheRequirementsResolver(User $user, AbstractStep $step): bool
     {
-        $requirements = $this->repository->getByStep($step);
+        $requirements = $this->repository->getByStep(step: $step);
         foreach ($requirements as $requirement) {
-            if (!$this->viewerMeetsTheRequirementResolver->__invoke($requirement, $user)) {
+            if (!$this->viewerMeetsTheRequirementResolver->__invoke(requirement: $requirement, contributor: $user)) {
                 return false;
             }
         }

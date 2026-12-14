@@ -35,7 +35,7 @@ class OperationalEmailTest extends MailerSnapshotCommandTestCase
     {
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(ContactNotifier::class)->onContact(
+        self::getContainer()->get(id: ContactNotifier::class)->onContact(
             'contact@example.com',
             'visitor@example.com',
             'Visitor Name',
@@ -45,68 +45,68 @@ class OperationalEmailTest extends MailerSnapshotCommandTestCase
         );
 
         self::assertCount(1, $emails->messages);
-        $this->assertBusinessMessage($emails->messages[0], 'contact@example.com', 'The actual question');
+        $this->assertBusinessMessage(message: $emails->messages[0], recipient: 'contact@example.com', content: 'The actual question');
         self::assertSame('visitor@example.com', $emails->messages[0]->getReplyTo()[0]->getAddress());
     }
 
     public function testMediatorParticipationIsSentToParticipant(): void
     {
-        $mediator = $this->entity(Mediator::class, 'mediator1');
-        $participant = $this->entity(Participant::class, 'participant1');
+        $mediator = $this->entity(class: Mediator::class, id: 'mediator1');
+        $participant = $this->entity(class: Participant::class, id: 'participant1');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(MediatorNotifier::class)->onMediatorAddNewParticipant($mediator, $participant);
+        self::getContainer()->get(id: MediatorNotifier::class)->onMediatorAddNewParticipant($mediator, $participant);
 
         self::assertCount(1, $emails->messages);
-        $this->assertBusinessMessage($emails->messages[0], $participant->getEmail(), 'http');
+        $this->assertBusinessMessage(message: $emails->messages[0], recipient: $participant->getEmail(), content: 'http');
         self::assertStringContainsString('notification.pub.participation.subject', (string) $emails->messages[0]->getSubject());
     }
 
     public function testNewReportNotifiesAdministrationWithReportLink(): void
     {
-        $report = $this->entity(Reporting::class, 2);
+        $report = $this->entity(class: Reporting::class, id: 2);
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(ReportNotifier::class)->onCreate($report);
+        self::getContainer()->get(id: ReportNotifier::class)->onCreate($report);
 
         self::assertCount(1, $emails->messages);
-        $this->assertBusinessMessage($emails->messages[0], 'dev@cap-collectif.com', 'http');
+        $this->assertBusinessMessage(message: $emails->messages[0], recipient: 'dev@cap-collectif.com', content: 'http');
         self::assertStringContainsString('reporting.notification.subject', (string) $emails->messages[0]->getSubject());
     }
 
     public function testReadyArchiveIsSentToTheArchiveOwner(): void
     {
-        $archive = $this->entity(UserArchive::class, 'userArchive2');
+        $archive = $this->entity(class: UserArchive::class, id: 'userArchive2');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(UserArchiveNotifier::class)->onUserArchiveGenerated($archive);
+        self::getContainer()->get(id: UserArchiveNotifier::class)->onUserArchiveGenerated($archive);
 
         self::assertCount(1, $emails->messages);
-        $this->assertBusinessMessage($emails->messages[0], $archive->getUser()->getEmail(), 'http');
+        $this->assertBusinessMessage(message: $emails->messages[0], recipient: $archive->getUser()->getEmail(), content: 'http');
         self::assertStringContainsString('email-name-download-copy', (string) $emails->messages[0]->getSubject());
     }
 
     public function testAnonymousDebateArgumentReceivesItsConfirmationLink(): void
     {
-        $argument = $this->entity(DebateAnonymousArgument::class, 'DebateAnonymousArgumentAgainst1');
+        $argument = $this->entity(class: DebateAnonymousArgument::class, id: 'DebateAnonymousArgumentAgainst1');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(DebateNotifier::class)->sendArgumentConfirmation($argument);
+        self::getContainer()->get(id: DebateNotifier::class)->sendArgumentConfirmation($argument);
 
         self::assertCount(1, $emails->messages);
-        $this->assertBusinessMessage($emails->messages[0], $argument->getEmail(), $argument->getToken());
+        $this->assertBusinessMessage(message: $emails->messages[0], recipient: $argument->getEmail(), content: $argument->getToken());
     }
 
     /** @dataProvider smsOrderScenarios */
     public function testSmsOrderNotifiesBusinessTeam(string $method, string $id): void
     {
-        $order = $this->entity(SmsOrder::class, $id);
+        $order = $this->entity(class: SmsOrder::class, id: $id);
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(SmsNotifier::class)->{$method}($order);
+        self::getContainer()->get(id: SmsNotifier::class)->{$method}($order);
 
         self::assertCount(1, $emails->messages);
-        $this->assertBusinessMessage($emails->messages[0], 'developpement@cap-collectif.com', 'capco.dev');
+        $this->assertBusinessMessage(message: $emails->messages[0], recipient: 'developpement@cap-collectif.com', content: 'capco.dev');
     }
 
     /** @return iterable<string, array{string, string}> */
@@ -120,17 +120,23 @@ class OperationalEmailTest extends MailerSnapshotCommandTestCase
     /** @dataProvider smsCreditScenarios */
     public function testSmsCreditNotifiesEveryAdministrator(string $method, string $linkFragment): void
     {
-        $credit = $this->entity(SmsCredit::class, 'smsCredit1');
-        $admins = self::getContainer()->get(UserRepository::class)->findByRoleAdminOrSuperAdmin();
-        $expected = array_map(static fn ($user): string => $user->getEmail(), $admins);
+        $credit = $this->entity(class: SmsCredit::class, id: 'smsCredit1');
+        $admins = self::getContainer()->get(id: UserRepository::class)->findByRoleAdminOrSuperAdmin();
+        $transform = static fn ($user): string => $user->getEmail();
+
+        $expected = [];
+
+        foreach ($admins as $key => $user) {
+            $expected[$key] = $transform(user: $user);
+        }
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(SmsNotifier::class)->{$method}($credit);
+        self::getContainer()->get(id: SmsNotifier::class)->{$method}($credit);
 
-        self::assertCount(\count($expected), $emails->messages);
-        self::assertEqualsCanonicalizing($expected, $this->recipients($emails->messages));
+        self::assertCount(\count(value: $expected), $emails->messages);
+        self::assertEqualsCanonicalizing($expected, $this->recipients(messages: $emails->messages));
         foreach ($emails->messages as $message) {
-            $this->assertBusinessMessage($message, null, $linkFragment);
+            $this->assertBusinessMessage(message: $message, recipient: null, content: $linkFragment);
         }
     }
 
@@ -144,17 +150,23 @@ class OperationalEmailTest extends MailerSnapshotCommandTestCase
 
     public function testConsumedSmsCreditsAlertIncludesAdminsAndBusinessTeam(): void
     {
-        $admins = self::getContainer()->get(UserRepository::class)->findByRoleAdminOrSuperAdmin();
-        $expected = array_map(static fn ($user): string => $user->getEmail(), $admins);
+        $admins = self::getContainer()->get(id: UserRepository::class)->findByRoleAdminOrSuperAdmin();
+        $transform = static fn ($user): string => $user->getEmail();
+
+        $expected = [];
+
+        foreach ($admins as $key => $user) {
+            $expected[$key] = $transform(user: $user);
+        }
         $expected[] = 'developpement@cap-collectif.com';
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(SmsNotifier::class)->onAlertSmsConsumedCredit(10, 5);
+        self::getContainer()->get(id: SmsNotifier::class)->onAlertSmsConsumedCredit(10, 5);
 
-        self::assertCount(\count($expected), $emails->messages);
-        self::assertEqualsCanonicalizing($expected, $this->recipients($emails->messages));
+        self::assertCount(\count(value: $expected), $emails->messages);
+        self::assertEqualsCanonicalizing($expected, $this->recipients(messages: $emails->messages));
         foreach ($emails->messages as $message) {
-            $this->assertBusinessMessage($message, null, 'admin-next/secure-participation');
+            $this->assertBusinessMessage(message: $message, recipient: null, content: 'admin-next/secure-participation');
             self::assertStringContainsString('10', (string) $message->getHtmlBody());
             self::assertStringContainsString('5', (string) $message->getHtmlBody());
         }
@@ -163,7 +175,7 @@ class OperationalEmailTest extends MailerSnapshotCommandTestCase
     /** @param class-string $class */
     private function entity(string $class, int|string $id): object
     {
-        $entity = $this->entityManager->getRepository($class)->find($id);
+        $entity = $this->entityManager->getRepository($class)->find(id: $id);
         self::assertInstanceOf($class, $entity);
 
         return $entity;
@@ -172,13 +184,21 @@ class OperationalEmailTest extends MailerSnapshotCommandTestCase
     private function assertBusinessMessage(Email $message, ?string $recipient, string $content): void
     {
         if (null !== $recipient) {
-            self::assertSame([$recipient], array_map(static fn (Address $address): string => $address->getAddress(), $message->getTo()));
+            $transform = static fn (Address $address): string => $address->getAddress();
+
+            $mappedValues = [];
+
+            foreach ($message->getTo() as $key => $address) {
+                $mappedValues[$key] = $transform(address: $address);
+            }
+
+            self::assertSame([$recipient], $mappedValues);
         } else {
             self::assertNotEmpty($message->getTo());
         }
         self::assertNotEmpty($message->getFrom());
         self::assertNotEmpty($message->getSubject());
-        self::assertStringContainsString($content, html_entity_decode((string) $message->getHtmlBody()));
+        self::assertStringContainsString($content, html_entity_decode(string: (string) $message->getHtmlBody()));
     }
 
     /** @param list<Email> $messages
@@ -186,6 +206,14 @@ class OperationalEmailTest extends MailerSnapshotCommandTestCase
      */
     private function recipients(array $messages): array
     {
-        return array_map(static fn (Email $message): string => $message->getTo()[0]->getAddress(), $messages);
+        $transform = static fn (Email $message): string => $message->getTo()[0]->getAddress();
+
+        $mappedMessages = [];
+
+        foreach ($messages as $message) {
+            $mappedMessages[] = $transform(message: $message);
+        }
+
+        return $mappedMessages;
     }
 }

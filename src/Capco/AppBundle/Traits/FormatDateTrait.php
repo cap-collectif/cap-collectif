@@ -8,7 +8,7 @@ trait FormatDateTrait
 {
     public function getTime(\DateTimeInterface $dateTime): string
     {
-        return $dateTime->format('H:i:s');
+        return $dateTime->format(format: 'H:i:s');
     }
 
     public function getLongDate(
@@ -21,13 +21,13 @@ trait FormatDateTrait
             $locale,
             $format,
             \IntlDateFormatter::NONE,
-            DateHelper::clearTimeZone($timezone),
+            DateHelper::clearTimeZone(timezone: $timezone),
             \IntlDateFormatter::GREGORIAN
         );
 
-        $formattedDate = $dateFormatter->format($dateTime);
-        if (!\is_string($formattedDate)) {
-            throw new \RuntimeException('Cannot format the date.');
+        $formattedDate = $dateFormatter->format(datetime: $dateTime);
+        if (!\is_string(value: $formattedDate)) {
+            throw new \RuntimeException(message: 'Cannot format the date.');
         }
 
         return $formattedDate;

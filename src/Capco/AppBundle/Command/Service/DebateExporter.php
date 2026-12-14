@@ -35,10 +35,10 @@ class DebateExporter
      */
     protected function getOldestUpdateDate(array $paths): \DateTime
     {
-        $simplifiedFileDate = filemtime($paths[ExportVariantsEnum::SIMPLIFIED->value]);
-        $fullFileDate = filemtime($paths[ExportVariantsEnum::FULL->value]);
+        $simplifiedFileDate = filemtime(filename: $paths[ExportVariantsEnum::SIMPLIFIED->value]);
+        $fullFileDate = filemtime(filename: $paths[ExportVariantsEnum::FULL->value]);
 
-        return (new \DateTime())->setTimestamp(min($simplifiedFileDate, $fullFileDate));
+        return (new \DateTime())->setTimestamp(timestamp: min($simplifiedFileDate, $fullFileDate));
     }
 
     /**
@@ -51,7 +51,7 @@ class DebateExporter
             return;
         }
         $this->hasDebates = true;
-        $this->writeFiles($data, $paths, $withHeaders);
+        $this->writeFiles(data: $data, paths: $paths, withHeaders: $withHeaders);
     }
 
     /**
@@ -60,8 +60,8 @@ class DebateExporter
      */
     protected function writeFiles(array $data, array $paths, bool $withHeaders): void
     {
-        $this->write($paths[ExportVariantsEnum::SIMPLIFIED->value], $data, $withHeaders, ExportVariantsEnum::SIMPLIFIED);
-        $this->write($paths[ExportVariantsEnum::FULL->value], $data, $withHeaders, ExportVariantsEnum::FULL);
+        $this->write(path: $paths[ExportVariantsEnum::SIMPLIFIED->value], data: $data, withHeader: $withHeaders, variant: ExportVariantsEnum::SIMPLIFIED);
+        $this->write(path: $paths[ExportVariantsEnum::FULL->value], data: $data, withHeader: $withHeaders, variant: ExportVariantsEnum::FULL);
     }
 
     protected function setDelimiter(?string $delimiter): void
@@ -85,17 +85,17 @@ class DebateExporter
         ];
 
         $content = $this->serializer->serialize(
-            $data,
-            CsvEncoder::FORMAT,
-            $context
+            data: $data,
+            format: CsvEncoder::FORMAT,
+            context: $context
         );
 
         if ($withHeader) {
-            $this->fileSystem->dumpFile($path, $content);
+            $this->fileSystem->dumpFile(filename: $path, content: $content);
 
-            $this->style->writeln("\n<info>Exported the CSV files : {$path}</info>");
+            $this->style->writeln(messages: "\n<info>Exported the CSV files : {$path}</info>");
         } else {
-            $this->fileSystem->appendToFile($path, $content);
+            $this->fileSystem->appendToFile(filename: $path, content: $content);
         }
 
         unset($content);

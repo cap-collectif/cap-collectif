@@ -23,36 +23,36 @@ class UserCommentsResolver implements QueryInterface
         ?\ArrayObject $context = null
     ): ConnectionInterface {
         if (!$args) {
-            $args = new Argument(['first' => 0]);
+            $args = new Argument(rawArguments: ['first' => 0]);
         }
 
         $aclDisabled
             = $context
-            && $context->offsetExists('disable_acl')
-            && true === $context->offsetGet('disable_acl');
+            && $context->offsetExists(key: 'disable_acl')
+            && true === $context->offsetGet(key: 'disable_acl');
         $validViewer = $viewer instanceof UserInterface;
 
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $aclDisabled,
             $user,
             $validViewer,
             $viewer
         ) {
             if ($aclDisabled) {
-                return $this->commentSearch->getCommentsByUser($user, $limit, $cursor);
+                return $this->commentSearch->getCommentsByUser(user: $user, limit: $limit, cursor: $cursor);
             }
             if ($validViewer && $user) {
                 return $this->commentSearch->getCommentsByAuthorViewerCanSee(
-                    $user,
-                    $viewer,
-                    $limit,
-                    $cursor
+                    author: $user,
+                    viewer: $viewer,
+                    limit: $limit,
+                    cursor: $cursor
                 );
             }
 
-            return $this->commentSearch->getPublicCommentsByAuthor($user, $limit, $cursor);
+            return $this->commentSearch->getPublicCommentsByAuthor(author: $user, limit: $limit, cursor: $cursor);
         });
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 }

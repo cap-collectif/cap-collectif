@@ -22,21 +22,21 @@ class ValueResponseRepository extends EntityRepository
             return [];
         }
         $filters = $this->getEntityManager()->getFilters();
-        $wasEnabled = $filters->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME);
+        $wasEnabled = $filters->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME);
         if ($wasEnabled) {
-            $filters->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+            $filters->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
 
         try {
             // Initialize incomplete replies before restoring the filter so ownership can be checked.
-            return $this->createQueryBuilder('r')
-                ->addSelect('reply')->leftJoin('r.reply', 'reply')
-                ->where('r.id IN (:ids)')->setParameter('ids', $ids)
+            return $this->createQueryBuilder(alias: 'r')
+                ->addSelect(select: 'reply')->leftJoin(join: 'r.reply', alias: 'reply')
+                ->where(predicates: 'r.id IN (:ids)')->setParameter(key: 'ids', value: $ids)
                 ->getQuery()->getResult()
             ;
         } finally {
             if ($wasEnabled) {
-                $filters->enable(ContributionCompletionStatusFilter::FILTER_NAME);
+                $filters->enable(name: ContributionCompletionStatusFilter::FILTER_NAME);
             }
         }
     }
@@ -46,9 +46,9 @@ class ValueResponseRepository extends EntityRepository
         bool $withNotConfirmedUser = false
     ): int {
         $qb = $this->getNoEmptyResultQueryBuilder()
-            ->select('COUNT(r.id)')
-            ->leftJoin('r.question', 'question')
-            ->leftJoin('reply.author', 'author')
+            ->select(select: 'COUNT(r.id)')
+            ->leftJoin(join: 'r.question', alias: 'question')
+            ->leftJoin(join: 'reply.author', alias: 'author')
             ->andWhere('question.id = :question')
         ;
         if (!$withNotConfirmedUser) {
@@ -56,7 +56,7 @@ class ValueResponseRepository extends EntityRepository
                 'author.newEmailConfirmationToken IS NULL AND author.confirmationToken IS NULL'
             );
         }
-        $qb->setParameter('question', $question);
+        $qb->setParameter(key: 'question', value: $question);
 
         return $qb->getQuery()->getSingleScalarResult();
     }
@@ -66,9 +66,9 @@ class ValueResponseRepository extends EntityRepository
         bool $withNotConfirmedUser = false
     ): int {
         $qb = $this->getNoEmptyResultQueryBuilder()
-            ->select('COUNT(DISTINCT reply.author)')
-            ->leftJoin('r.question', 'question')
-            ->leftJoin('reply.author', 'author')
+            ->select(select: 'COUNT(DISTINCT reply.author)')
+            ->leftJoin(join: 'r.question', alias: 'question')
+            ->leftJoin(join: 'reply.author', alias: 'author')
             ->andWhere('question.id = :question')
         ;
 
@@ -77,7 +77,7 @@ class ValueResponseRepository extends EntityRepository
                 'author.newEmailConfirmationToken IS NULL AND author.confirmationToken IS NULL'
             );
         }
-        $qb->setParameter('question', $question);
+        $qb->setParameter(key: 'question', value: $question);
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
@@ -89,8 +89,8 @@ class ValueResponseRepository extends EntityRepository
         bool $withNotConfirmedUser = false
     ): Paginator {
         $qb = $this->getNoEmptyResultQueryBuilder()
-            ->leftJoin('r.question', 'question')
-            ->leftJoin('reply.author', 'author')
+            ->leftJoin(join: 'r.question', alias: 'question')
+            ->leftJoin(join: 'reply.author', alias: 'author')
             ->andWhere('question.id = :question')
         ;
         if (!$withNotConfirmedUser) {
@@ -98,16 +98,16 @@ class ValueResponseRepository extends EntityRepository
                 'author.newEmailConfirmationToken IS NULL AND author.confirmationToken IS NULL'
             );
         }
-        $qb->setParameter('question', $question);
+        $qb->setParameter(key: 'question', value: $question);
 
         $query = $qb
             ->getQuery()
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
-            ->useQueryCache(true)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
+            ->useQueryCache(bool: true)
         ;
 
-        return new Paginator($query);
+        return new Paginator(query: $query);
     }
 
     public function getAllByQuestionWithoutPaginator(
@@ -115,8 +115,8 @@ class ValueResponseRepository extends EntityRepository
         bool $withNotConfirmedUser = false
     ) {
         $qb = $this->getNoEmptyResultQueryBuilder()
-            ->leftJoin('r.question', 'question')
-            ->leftJoin('reply.author', 'author')
+            ->leftJoin(join: 'r.question', alias: 'question')
+            ->leftJoin(join: 'reply.author', alias: 'author')
             ->andWhere('question.id = :question')
         ;
         if (!$withNotConfirmedUser) {
@@ -124,9 +124,9 @@ class ValueResponseRepository extends EntityRepository
                 'author.newEmailConfirmationToken IS NULL AND author.confirmationToken IS NULL'
             );
         }
-        $qb->setParameter('question', $question);
+        $qb->setParameter(key: 'question', value: $question);
 
-        $query = $qb->getQuery()->useQueryCache(true);
+        $query = $qb->getQuery()->useQueryCache(bool: true);
 
         return $query->getResult();
     }
@@ -136,11 +136,11 @@ class ValueResponseRepository extends EntityRepository
         $qb = $this->getNoEmptyResultQueryBuilder();
 
         return $qb
-            ->select('r.value as choice, COUNT(r.value) AS count')
+            ->select(select: 'r.value as choice, COUNT(r.value) AS count')
             ->andWhere('r.question = :id')
-            ->setParameter('id', $questionId)
-            ->groupBy('r.value')
-            ->orderBy('r.value', 'ASC')
+            ->setParameter(key: 'id', value: $questionId)
+            ->groupBy(groupBy: 'r.value')
+            ->orderBy(sort: 'r.value', order: 'ASC')
             ->getQuery()
             ->getResult()
         ;
@@ -148,17 +148,17 @@ class ValueResponseRepository extends EntityRepository
 
     public function countCategories(?AbstractQuestion $question = null, ?int $limit = null): array
     {
-        $qb = $this->createQueryBuilder('r')
-            ->select('r.iaCategory as value')
-            ->addSelect('count(r.id) as counter')
+        $qb = $this->createQueryBuilder(alias: 'r')
+            ->select(select: 'r.iaCategory as value')
+            ->addSelect(select: 'count(r.id) as counter')
             ->andWhere('r.iaCategory IS NOT NULL')
-            ->groupBy('r.iaCategory')
-            ->orderBy('counter', 'DESC')
-            ->setMaxResults($limit)
+            ->groupBy(groupBy: 'r.iaCategory')
+            ->orderBy(sort: 'counter', order: 'DESC')
+            ->setMaxResults(maxResults: $limit)
         ;
 
         if ($question) {
-            $qb->andWhere('r.question = :question')->setParameter('question', $question);
+            $qb->andWhere('r.question = :question')->setParameter(key: 'question', value: $question);
         }
 
         return $qb->getQuery()->getArrayResult();
@@ -169,16 +169,16 @@ class ValueResponseRepository extends EntityRepository
         return // Some fixes until we use a proper JSON query
             // TODO: This only works for question on a reply
             // We must support responses on a proposal/other object
-            $this->createQueryBuilder('r')
-                ->leftJoin('r.reply', 'reply')
+            $this->createQueryBuilder(alias: 'r')
+                ->leftJoin(join: 'r.reply', alias: 'reply')
                 ->andWhere('(reply.draft = false')
                 ->andWhere('r.value IS NOT NULL')
                 ->andWhere('r.value NOT LIKE :emptyValueOne')
                 ->andWhere('r.value NOT LIKE :emptyValueTwo')
                 ->andWhere('r.value NOT LIKE :emptyValueTree)')
-                ->setParameter('emptyValueOne', '{"labels":[],"other":null}')
-                ->setParameter('emptyValueTwo', '{"labels":[null],"other":null}')
-                ->setParameter('emptyValueTree', 'null')
+                ->setParameter(key: 'emptyValueOne', value: '{"labels":[],"other":null}')
+                ->setParameter(key: 'emptyValueTwo', value: '{"labels":[null],"other":null}')
+                ->setParameter(key: 'emptyValueTree', value: 'null')
         ;
     }
 }

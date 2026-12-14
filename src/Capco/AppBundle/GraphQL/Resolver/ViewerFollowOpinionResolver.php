@@ -17,8 +17,8 @@ class ViewerFollowOpinionResolver implements QueryInterface
 
     public function __invoke(Opinion $opinion, $viewer): bool
     {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
 
-        return $this->userRepository->isViewerFollowingOpinion($opinion, $viewer);
+        return $this->userRepository->isViewerFollowingOpinion(opinion: $opinion, viewer: $viewer);
     }
 }

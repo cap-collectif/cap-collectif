@@ -40,19 +40,19 @@ class ValidatePhoneReusabilityMutation implements MutationInterface
      */
     public function __invoke(Argument $input, ?User $viewer = null): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $participantToken = $input->offsetGet('participantToken');
-        $contributionId = $input->offsetGet('contributionId');
+        $participantToken = $input->offsetGet(offset: 'participantToken');
+        $contributionId = $input->offsetGet(offset: 'contributionId');
 
-        $contributor = $this->getContributor($viewer, $participantToken);
-        $contribution = $this->getContribution($contributionId, $contributor);
+        $contributor = $this->getContributor(viewer: $viewer, token: $participantToken);
+        $contribution = $this->getContribution(contributionId: $contributionId, contributor: $contributor);
         $step = $contribution->getStep();
 
         try {
-            $this->contributionValidator->validatePhoneReusability($contributor, $contribution, $step);
+            $this->contributionValidator->validatePhoneReusability(contributor: $contributor, contribution: $contribution, step: $step);
         } catch (ContributorAlreadyUsedPhoneException) {
-            $this->updateLastSMSPhoneVerificationStatus($contributor);
+            $this->updateLastSMSPhoneVerificationStatus(contributor: $contributor);
 
             return ['errorCode' => self::PHONE_ALREADY_USED];
         }
@@ -67,9 +67,9 @@ class ValidatePhoneReusabilityMutation implements MutationInterface
         }
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($token);
+            $participant = $this->participantHelper->getParticipantByToken(token: $token);
         } catch (ParticipantNotFoundException $e) {
-            throw new UserError($e->getMessage());
+            throw new UserError(message: $e->getMessage());
         }
 
         return $participant;
@@ -77,10 +77,10 @@ class ValidatePhoneReusabilityMutation implements MutationInterface
 
     private function getContribution(string $contributionId, ContributorInterface $contributor): ContributionInterface
     {
-        $contribution = $this->globalIdResolver->resolve($contributionId, $contributor);
+        $contribution = $this->globalIdResolver->resolve(uuidOrGlobalId: $contributionId, userOrAnon: $contributor);
 
         if (!$contribution instanceof ContributionInterface) {
-            throw new UserError(sprintf('Contribution with ID %s not found.', $contributionId));
+            throw new UserError(message: sprintf('Contribution with ID %s not found.', $contributionId));
         }
 
         return $contribution;
@@ -90,11 +90,11 @@ class ValidatePhoneReusabilityMutation implements MutationInterface
     {
         if ($contributor instanceof Participant) {
             /** * @var ParticipantPhoneVerificationSms $log */
-            $log = $this->participantPhoneVerificationSmsRepository->findLastByCreatedAtAndParticipant($contributor);
+            $log = $this->participantPhoneVerificationSmsRepository->findLastByCreatedAtAndParticipant(participant: $contributor);
             $log?->setAlreadyConfirmed();
         } elseif ($contributor instanceof User) {
             /** * @var ParticipantPhoneVerificationSms $log */
-            $log = $this->userPhoneVerificationSmsRepository->findLastByCreatedAtAndParticipant($contributor);
+            $log = $this->userPhoneVerificationSmsRepository->findLastByCreatedAtAndParticipant(user: $contributor);
             $log?->setAlreadyConfirmed();
         }
 

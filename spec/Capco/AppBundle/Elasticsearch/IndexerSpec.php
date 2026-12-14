@@ -48,23 +48,23 @@ class IndexerSpec extends ObjectBehavior
         $factory
             ->getAllMetadata()
             ->willReturn([
-                new ClassMetadata(ProposalComment::class),
-                new ClassMetadata(EventComment::class),
-                new ClassMetadata(PostComment::class),
-                new ClassMetadata(ValueResponse::class),
-                new ClassMetadata(MediaResponse::class),
-                new ClassMetadata(GlobalDistrict::class),
-                new ClassMetadata(AbstractVote::class),
-                new ClassMetadata(ProposalSelectionVote::class),
-                new ClassMetadata(ProposalCollectVote::class),
-                new ClassMetadata(SourceVote::class),
-                new ClassMetadata(ArgumentVote::class),
-                new ClassMetadata(OpinionVote::class),
-                new ClassMetadata(OpinionVersionVote::class),
+                new ClassMetadata(entityName: ProposalComment::class),
+                new ClassMetadata(entityName: EventComment::class),
+                new ClassMetadata(entityName: PostComment::class),
+                new ClassMetadata(entityName: ValueResponse::class),
+                new ClassMetadata(entityName: MediaResponse::class),
+                new ClassMetadata(entityName: GlobalDistrict::class),
+                new ClassMetadata(entityName: AbstractVote::class),
+                new ClassMetadata(entityName: ProposalSelectionVote::class),
+                new ClassMetadata(entityName: ProposalCollectVote::class),
+                new ClassMetadata(entityName: SourceVote::class),
+                new ClassMetadata(entityName: ArgumentVote::class),
+                new ClassMetadata(entityName: OpinionVote::class),
+                new ClassMetadata(entityName: OpinionVersionVote::class),
             ])
         ;
 
-        $types = new IndexableTypesRegistry($registry->getWrappedObject(), new ArrayAdapter());
+        $types = new IndexableTypesRegistry(registry: $registry->getWrappedObject(), cache: new ArrayAdapter());
         $this->beConstructedWith($registry, $serializer, $index, $logger, $stopwatch, $types);
     }
 
@@ -75,77 +75,77 @@ class IndexerSpec extends ObjectBehavior
 
     public function it_remove_proposal_comment()
     {
-        $this->itShouldDeleteIndex(ProposalComment::class, 'proposalComment3', '_doc');
+        $this->itShouldDeleteIndex(class: ProposalComment::class, id: 'proposalComment3', type: '_doc');
     }
 
     public function it_remove_event_comment()
     {
-        $this->itShouldDeleteIndex(EventComment::class, 'eventComment2', '_doc');
+        $this->itShouldDeleteIndex(class: EventComment::class, id: 'eventComment2', type: '_doc');
     }
 
     public function it_remove_post_comment()
     {
-        $this->itShouldDeleteIndex(PostComment::class, 'postComment1', '_doc');
+        $this->itShouldDeleteIndex(class: PostComment::class, id: 'postComment1', type: '_doc');
     }
 
     public function it_remove_value_response()
     {
-        $this->itShouldDeleteIndex(ValueResponse::class, 'valueResponse1', '_doc');
+        $this->itShouldDeleteIndex(class: ValueResponse::class, id: 'valueResponse1', type: '_doc');
     }
 
     public function it_remove_media_response()
     {
-        $this->itShouldDeleteIndex(MediaResponse::class, 'mediaResponse1', '_doc');
+        $this->itShouldDeleteIndex(class: MediaResponse::class, id: 'mediaResponse1', type: '_doc');
     }
 
     public function it_remove_project_district()
     {
-        $this->itShouldDeleteIndex(GlobalDistrict::class, 'district1', '_doc');
+        $this->itShouldDeleteIndex(class: GlobalDistrict::class, id: 'district1', type: '_doc');
     }
 
     public function it_remove_vote()
     {
-        $this->itShouldDeleteIndex(AbstractVote::class, 'vote1', '_doc');
+        $this->itShouldDeleteIndex(class: AbstractVote::class, id: 'vote1', type: '_doc');
     }
 
     public function it_remove_proposal_selection_vote()
     {
-        $this->itShouldDeleteIndex(ProposalSelectionVote::class, 'proposalSelectionVote1', '_doc');
+        $this->itShouldDeleteIndex(class: ProposalSelectionVote::class, id: 'proposalSelectionVote1', type: '_doc');
     }
 
     public function it_remove_argument_vote()
     {
-        $this->itShouldDeleteIndex(ArgumentVote::class, 'argumentVote1', '_doc');
+        $this->itShouldDeleteIndex(class: ArgumentVote::class, id: 'argumentVote1', type: '_doc');
     }
 
     public function it_remove_source_vote()
     {
-        $this->itShouldDeleteIndex(SourceVote::class, 'sourceVote1', '_doc');
+        $this->itShouldDeleteIndex(class: SourceVote::class, id: 'sourceVote1', type: '_doc');
     }
 
     public function it_remove_opinion_vote()
     {
-        $this->itShouldDeleteIndex(OpinionVote::class, 'opinionVote1', '_doc');
+        $this->itShouldDeleteIndex(class: OpinionVote::class, id: 'opinionVote1', type: '_doc');
     }
 
     public function it_remove_opinion_version_vote()
     {
-        $this->itShouldDeleteIndex(OpinionVersionVote::class, 'opinionVersionVote1', '_doc');
+        $this->itShouldDeleteIndex(class: OpinionVersionVote::class, id: 'opinionVersionVote1', type: '_doc');
     }
 
     public function it_remove_proposal_collect_vote()
     {
-        $this->itShouldDeleteIndex(ProposalCollectVote::class, 'proposalCollectVote1', '_doc');
+        $this->itShouldDeleteIndex(class: ProposalCollectVote::class, id: 'proposalCollectVote1', type: '_doc');
     }
 
     private function itShouldDeleteIndex(string $class, string $id, string $type)
     {
         $this->remove($class, $id);
-        $this->__get('currentDeleteBulk')->shouldHaveCount(1);
-        $document = $this->__get('currentDeleteBulk')[0];
+        $this->__get(property: 'currentDeleteBulk')->shouldHaveCount(1);
+        $document = $this->__get(property: 'currentDeleteBulk')[0];
         $document
             ->getId()
-            ->shouldBe(\call_user_func([$class, 'getElasticsearchTypeName']) . ':' . $id)
+            ->shouldBe(\call_user_func(callback: [$class, 'getElasticsearchTypeName']) . ':' . $id)
         ;
     }
 }

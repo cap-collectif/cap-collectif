@@ -13,13 +13,13 @@ final class CommentCreateAuthorAnonymousMessage extends AbstractExternalMessage
     public static function getMyTemplateVars(Comment $comment, array $params): array
     {
         return [
-            'username' => self::escape($comment->getAuthorName()),
+            'username' => self::escape(string: $comment->getAuthorName()),
             'proposal' => self::escape(
-                $comment->getRelatedObject() ? $comment->getRelatedObject()->getTitle() : 'none'
+                string: $comment->getRelatedObject() ? $comment->getRelatedObject()->getTitle() : 'none'
             ),
-            'date' => $comment->getCreatedAt()->format('d/m/Y'),
-            'time' => $comment->getCreatedAt()->format('H:i:s'),
-            'comment' => self::escape($comment->getBodyTextExcerpt()),
+            'date' => $comment->getCreatedAt()->format(format: 'd/m/Y'),
+            'time' => $comment->getCreatedAt()->format(format: 'H:i:s'),
+            'comment' => self::escape(string: $comment->getBodyTextExcerpt()),
             'proposalUrl' => $params['elementURL'],
             'disableNotificationsUrl' => $params['disableNotificationURL'],
             'notificationsUrl' => $params['notificationURL'],
@@ -30,7 +30,7 @@ final class CommentCreateAuthorAnonymousMessage extends AbstractExternalMessage
     public static function getMySubjectVars(Comment $comment, array $params): array
     {
         return [
-            'username' => self::escape($comment->getAuthorName()),
+            'username' => self::escape(string: $comment->getAuthorName()),
             'objectType' => $params['objectType'],
         ];
     }

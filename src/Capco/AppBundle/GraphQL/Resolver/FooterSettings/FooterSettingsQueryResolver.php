@@ -17,15 +17,15 @@ class FooterSettingsQueryResolver implements QueryInterface
     /** @return array<int, object> */
     public function __invoke(): array
     {
-        $parameters = $this->repository->findBy(['category' => 'pages.footer'], ['position' => 'ASC']);
+        $parameters = $this->repository->findBy(criteria: ['category' => 'pages.footer'], orderBy: ['position' => 'ASC']);
         $translations = $this->entityManager->getRepository(SiteParameterTranslation::class);
 
         foreach ($parameters as $parameter) {
             if (!$parameter->isTranslatable()) {
                 continue;
             }
-            foreach ($translations->findBy(['translatable' => $parameter]) as $translation) {
-                $parameter->addTranslation($translation);
+            foreach ($translations->findBy(criteria: ['translatable' => $parameter]) as $translation) {
+                $parameter->addTranslation(translation: $translation);
             }
         }
 

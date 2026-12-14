@@ -45,7 +45,7 @@ class OpenIdCallbackTargetPathSubscriber implements EventSubscriberInterface
         }
 
         if (!$request->hasSession()) {
-            $this->logger->debug(self::LOG_PREFIX . ' Skipping fallback: no session available.', [
+            $this->logger->debug(message: self::LOG_PREFIX . ' Skipping fallback: no session available.', context: [
                 'path' => $request->getPathInfo(),
                 'host' => $request->getHost(),
             ]);
@@ -54,8 +54,8 @@ class OpenIdCallbackTargetPathSubscriber implements EventSubscriberInterface
         }
 
         $session = $request->getSession();
-        if ($this->getTargetPath($session, self::FIREWALL_NAME)) {
-            $this->logger->debug(self::LOG_PREFIX . ' Skipping fallback: target path already present.', [
+        if ($this->getTargetPath(session: $session, firewallName: self::FIREWALL_NAME)) {
+            $this->logger->debug(message: self::LOG_PREFIX . ' Skipping fallback: target path already present.', context: [
                 'firewall' => self::FIREWALL_NAME,
                 'path' => $request->getPathInfo(),
             ]);
@@ -63,10 +63,10 @@ class OpenIdCallbackTargetPathSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $targetPath = $this->resolveTargetPathFromReferer($request, $request->headers->get('referer'));
+        $targetPath = $this->resolveTargetPathFromReferer(request: $request, referer: $request->headers->get(key: 'referer'));
         if (!$targetPath) {
-            $this->logger->debug(self::LOG_PREFIX . ' No safe target could be resolved from referer.', [
-                'referer' => $request->headers->get('referer'),
+            $this->logger->debug(message: self::LOG_PREFIX . ' No safe target could be resolved from referer.', context: [
+                'referer' => $request->headers->get(key: 'referer'),
                 'host' => $request->getHost(),
                 'scheme' => $request->getScheme(),
             ]);
@@ -74,8 +74,8 @@ class OpenIdCallbackTargetPathSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $this->saveTargetPath($session, self::FIREWALL_NAME, $targetPath);
-        $this->logger->info(self::LOG_PREFIX . ' Restored target path from referer.', [
+        $this->saveTargetPath(session: $session, firewallName: self::FIREWALL_NAME, uri: $targetPath);
+        $this->logger->info(message: self::LOG_PREFIX . ' Restored target path from referer.', context: [
             'targetPath' => $targetPath,
             'firewall' => self::FIREWALL_NAME,
         ]);
@@ -83,33 +83,33 @@ class OpenIdCallbackTargetPathSubscriber implements EventSubscriberInterface
 
     private function resolveTargetPathFromReferer(Request $request, ?string $referer): ?string
     {
-        if (!$referer || !$this->isSameHostUrl($request, $referer)) {
+        if (!$referer || !$this->isSameHostUrl(request: $request, url: $referer)) {
             return null;
         }
 
-        $path = parse_url($referer, \PHP_URL_PATH) ?: '/';
+        $path = parse_url(url: $referer, component: \PHP_URL_PATH) ?: '/';
         if (self::OPENID_REDIRECT_PATH === $path) {
-            $queryString = parse_url($referer, \PHP_URL_QUERY);
-            if (!\is_string($queryString)) {
+            $queryString = parse_url(url: $referer, component: \PHP_URL_QUERY);
+            if (!\is_string(value: $queryString)) {
                 $queryString = '';
             }
-            parse_str($queryString, $query);
+            parse_str(string: $queryString, result: $query);
 
             $destination = $query['_destination'] ?? null;
-            if (!\is_string($destination) || '' === $destination || !$this->isSameHostUrl($request, $destination)) {
+            if (!\is_string(value: $destination) || '' === $destination || !$this->isSameHostUrl(request: $request, url: $destination)) {
                 return null;
             }
 
             return $destination;
         }
 
-        if (str_starts_with($path, self::LOGIN_PATH_PREFIX)) {
+        if (str_starts_with(haystack: $path, needle: self::LOGIN_PATH_PREFIX)) {
             return null;
         }
 
         if (
-            str_starts_with($path, self::OPENID_PROVIDER_PATH_PREFIX)
-            || str_contains($path, self::OPENID_PROVIDER_PATH_FRAGMENT)
+            str_starts_with(haystack: $path, needle: self::OPENID_PROVIDER_PATH_PREFIX)
+            || str_contains(haystack: $path, needle: self::OPENID_PROVIDER_PATH_FRAGMENT)
         ) {
             return null;
         }
@@ -119,7 +119,7 @@ class OpenIdCallbackTargetPathSubscriber implements EventSubscriberInterface
 
     private function isSameHostUrl(Request $request, string $url): bool
     {
-        $parts = parse_url($url);
+        $parts = parse_url(url: $url);
         if (!$parts || !isset($parts['host'], $parts['scheme'])) {
             return false;
         }

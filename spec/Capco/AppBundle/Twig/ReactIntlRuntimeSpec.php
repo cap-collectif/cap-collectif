@@ -35,10 +35,10 @@ class ReactIntlRuntimeSpec extends ObjectBehavior
     public function it_get_timezone(
         SiteParameterResolver $resolver
     ) {
-        $resolver->getValue('global.timezone')->willReturn('America/Toronto GMT+05:00');
+        $resolver->getValue(key: 'global.timezone')->willReturn('America/Toronto GMT+05:00');
 
         $this->getTimeZone()->shouldReturn('America/Toronto');
-        $resolver->getValue('global.timezone')->willReturn('Europe/Paris');
+        $resolver->getValue(key: 'global.timezone')->willReturn('Europe/Paris');
 
         $this->getTimeZone()->shouldReturn('Europe/Paris');
     }

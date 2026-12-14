@@ -12,16 +12,16 @@ final class ElasticsearchHelper
      */
     public static function debugQuery(Query $query, bool $asYaml = false): ?string
     {
-        $debug = $query->hasParam('sort')
-            ? ['query' => $query->getQuery()->toArray(), 'sort' => $query->getParam('sort')]
+        $debug = $query->hasParam(key: 'sort')
+            ? ['query' => $query->getQuery()->toArray(), 'sort' => $query->getParam(key: 'sort')]
             : ['query' => $query->getQuery()->toArray()];
 
         if (false === $asYaml) {
-            return json_encode($debug, \JSON_PRETTY_PRINT);
+            return json_encode(value: $debug, flags: \JSON_PRETTY_PRINT);
         }
 
         $dumper = new Dumper();
 
-        return $dumper->dump($debug, 100);
+        return $dumper->dump(input: $debug, inline: 100);
     }
 }

@@ -19,24 +19,24 @@ class CanSetOwnerTest extends AuthorizationTestCase
     public function testAdminCanSetAnyOwner(): void
     {
         $viewer = (new User());
-        $viewer->addRole('ROLE_ADMIN');
+        $viewer->addRole(role: 'ROLE_ADMIN');
 
-        self::assertTrue(CanSetOwner::check(new User(), $viewer));
-        self::assertTrue(CanSetOwner::check(new Organization(), $viewer));
+        self::assertTrue(CanSetOwner::check(owner: new User(), viewer: $viewer));
+        self::assertTrue(CanSetOwner::check(owner: new Organization(), viewer: $viewer));
     }
 
     public function testUserCanSetThemselfAsOwner(): void
     {
         $viewer = (new User());
 
-        self::assertTrue(CanSetOwner::check($viewer, $viewer));
+        self::assertTrue(CanSetOwner::check(owner: $viewer, viewer: $viewer));
     }
 
     public function testUserCannotSetAnotherUserAsOwner(): void
     {
         $viewer = (new User());
 
-        self::assertFalse(CanSetOwner::check(new User(), $viewer));
+        self::assertFalse(CanSetOwner::check(owner: new User(), viewer: $viewer));
     }
 
     public function testOrganizationMemberCanSetOrganizationAsOwner(): void
@@ -44,9 +44,9 @@ class CanSetOwnerTest extends AuthorizationTestCase
         $viewer = (new User());
 
         $organization = (new Organization());
-        $organization->addMember((new OrganizationMember())->setUser($viewer)->setOrganization($organization));
+        $organization->addMember(member: (new OrganizationMember())->setUser(user: $viewer)->setOrganization(organization: $organization));
 
-        self::assertTrue(CanSetOwner::check($organization, $viewer));
+        self::assertTrue(CanSetOwner::check(owner: $organization, viewer: $viewer));
     }
 
     public function testNonMemberCannotSetOrganizationAsOwner(): void
@@ -55,6 +55,6 @@ class CanSetOwnerTest extends AuthorizationTestCase
 
         $organization = (new Organization());
 
-        self::assertFalse(CanSetOwner::check($organization, $viewer));
+        self::assertFalse(CanSetOwner::check(owner: $organization, viewer: $viewer));
     }
 }

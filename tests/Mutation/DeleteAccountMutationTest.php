@@ -28,49 +28,49 @@ final class DeleteAccountMutationTest extends IdentityWebTestCase
         $neighbor = $this->account();
         $neighborId = $neighbor->getId();
         $neighborEmail = $neighbor->getEmail();
-        $proposal = (new Proposal())->setProposalForm($this->em->getRepository(ProposalForm::class)->findOneBy([]))->setAuthor($user)->setTitle('Associated content')->setBody('Retained body');
+        $proposal = (new Proposal())->setProposalForm(proposalForm: $this->em->getRepository(ProposalForm::class)->findOneBy(criteria: []))->setAuthor(author: $user)->setTitle(title: 'Associated content')->setBody(body: 'Retained body');
         $this->em->persist($proposal);
         $this->em->flush();
         $proposalId = $proposal->getId();
-        $this->login($email);
-        $result = $this->graphql('mutation($input: DeleteAccountInput!) { deleteAccount(input: $input) { userId errorCode } }', ['input' => ['type' => 'SOFT']])['deleteAccount'];
+        $this->login(email: $email);
+        $result = $this->graphql(query: 'mutation($input: DeleteAccountInput!) { deleteAccount(input: $input) { userId errorCode } }', variables: ['input' => ['type' => 'SOFT']])['deleteAccount'];
         self::assertNull($result['errorCode']);
-        self::assertSame(GlobalId::toGlobalId('User', $id), $result['userId']);
-        $persisted = $this->reload($id);
+        self::assertSame(GlobalId::toGlobalId(type: 'User', id: $id), $result['userId']);
+        $persisted = $this->reload(id: $id);
         self::assertNotSame($email, $persisted->getEmail());
         self::assertNotNull($persisted->getDeletedAccountAt());
         self::assertSame('global.user.anonymized', $persisted->getUsername());
         self::assertSame('global.user.anonymized', $persisted->getUsernameCanonical());
-        $proposal = $this->em->find(Proposal::class, $proposalId);
+        $proposal = $this->em->find(className: Proposal::class, id: $proposalId);
         self::assertSame('Associated content', $proposal->getTitle());
         self::assertSame('Retained body', $proposal->getBody());
         self::assertSame($id, $proposal->getAuthor()->getId());
-        $neighbor = $this->reload($neighborId);
+        $neighbor = $this->reload(id: $neighborId);
         self::assertSame($neighborEmail, $neighbor->getEmail());
         self::assertNull($neighbor->getDeletedAccountAt());
-        $this->assertViewer(false);
+        $this->assertViewer(authenticated: false);
     }
 
     /** @dataProvider refusedDeletions */
     public function testRefusedDeletionPreservesTheProtectedAccount(bool $missing, string $type): void
     {
-        $admin = $this->account()->addRole('ROLE_ADMIN');
-        $target = $this->account()->addRole('ROLE_SUPER_ADMIN');
+        $admin = $this->account()->addRole(role: 'ROLE_ADMIN');
+        $target = $this->account()->addRole(role: 'ROLE_SUPER_ADMIN');
         $id = $target->getId();
         $email = $target->getEmail();
         $this->em->flush();
-        $this->login($admin->getEmail());
+        $this->login(email: $admin->getEmail());
         $query = 'mutation($input: DeleteAccountInput!) { deleteAccount(input: $input) { userId errorCode } }';
-        $input = ['type' => $type, 'userId' => GlobalId::toGlobalId('User', $missing ? 'missing' : $id)];
+        $input = ['type' => $type, 'userId' => GlobalId::toGlobalId(type: 'User', id: $missing ? 'missing' : $id)];
         if ($missing) {
-            $result = $this->graphResponse($query, ['input' => $input]);
+            $result = $this->graphResponse(query: $query, variables: ['input' => $input]);
             self::assertSame('Can not find this userId !', $result['errors'][0]['message']);
         } else {
-            $result = $this->graphql($query, ['input' => $input])['deleteAccount'];
+            $result = $this->graphql(query: $query, variables: ['input' => $input])['deleteAccount'];
             self::assertSame('CANNOT_DELETE_SUPER_ADMIN', $result['errorCode']);
-            self::assertSame(GlobalId::toGlobalId('User', $id), $result['userId']);
+            self::assertSame(GlobalId::toGlobalId(type: 'User', id: $id), $result['userId']);
         }
-        $persisted = $this->reload($id);
+        $persisted = $this->reload(id: $id);
         self::assertSame($email, $persisted->getEmail());
         self::assertNull($persisted->getDeletedAccountAt());
     }
@@ -90,20 +90,20 @@ final class DeleteAccountMutationTest extends IdentityWebTestCase
     /** @dataProvider anonymizationTypes */
     public function testSuperAdminCanAnonymizeAnotherSuperAdminAccount(string $type): void
     {
-        $viewer = $this->account()->addRole('ROLE_SUPER_ADMIN');
+        $viewer = $this->account()->addRole(role: 'ROLE_SUPER_ADMIN');
         $viewerId = $viewer->getId();
         $viewerEmail = $viewer->getEmail();
-        $target = $this->account()->addRole('ROLE_SUPER_ADMIN');
+        $target = $this->account()->addRole(role: 'ROLE_SUPER_ADMIN');
         $targetId = $target->getId();
         $targetEmail = $target->getEmail();
-        $openForm = $this->em->find(ProposalForm::class, 'proposalForm1');
+        $openForm = $this->em->find(className: ProposalForm::class, id: 'proposalForm1');
         self::assertNotNull($openForm);
-        $openForm->getStep()->setTimeless(true)->setIsEnabled(true);
-        $retainedForm = (new ProposalForm())->setTitle('Retained contribution structure');
+        $openForm->getStep()->setTimeless(timeless: true)->setIsEnabled(isEnabled: true);
+        $retainedForm = (new ProposalForm())->setTitle(title: 'Retained contribution structure');
         $this->em->persist($retainedForm);
-        $removable = (new Proposal())->setProposalForm($openForm)->setAuthor($target)->setTitle('Removable content')->setBody('Removable body');
-        $retained = (new Proposal())->setProposalForm($retainedForm)->setAuthor($target)->setTitle('Retained structure')->setBody('Retained personal content');
-        $neighbor = (new Proposal())->setProposalForm($openForm)->setAuthor($viewer)->setTitle('Another authors content')->setBody('Unchanged neighboring body');
+        $removable = (new Proposal())->setProposalForm(proposalForm: $openForm)->setAuthor(author: $target)->setTitle(title: 'Removable content')->setBody(body: 'Removable body');
+        $retained = (new Proposal())->setProposalForm(proposalForm: $retainedForm)->setAuthor(author: $target)->setTitle(title: 'Retained structure')->setBody(body: 'Retained personal content');
+        $neighbor = (new Proposal())->setProposalForm(proposalForm: $openForm)->setAuthor(author: $viewer)->setTitle(title: 'Another authors content')->setBody(body: 'Unchanged neighboring body');
         foreach ([$removable, $retained, $neighbor] as $proposal) {
             $this->em->persist($proposal);
         }
@@ -111,20 +111,20 @@ final class DeleteAccountMutationTest extends IdentityWebTestCase
         $removableId = $removable->getId();
         $retainedId = $retained->getId();
         $neighborId = $neighbor->getId();
-        $this->login($viewerEmail);
+        $this->login(email: $viewerEmail);
 
-        $result = $this->graphql('mutation($input: DeleteAccountInput!) { deleteAccount(input: $input) { userId errorCode } }', ['input' => ['type' => $type, 'userId' => GlobalId::toGlobalId('User', $targetId)]])['deleteAccount'];
+        $result = $this->graphql(query: 'mutation($input: DeleteAccountInput!) { deleteAccount(input: $input) { userId errorCode } }', variables: ['input' => ['type' => $type, 'userId' => GlobalId::toGlobalId(type: 'User', id: $targetId)]])['deleteAccount'];
 
         self::assertNull($result['errorCode']);
-        self::assertSame(GlobalId::toGlobalId('User', $targetId), $result['userId']);
-        $target = $this->reload($targetId);
+        self::assertSame(GlobalId::toGlobalId(type: 'User', id: $targetId), $result['userId']);
+        $target = $this->reload(id: $targetId);
         self::assertNotSame($targetEmail, $target->getEmail());
         self::assertNotNull($target->getDeletedAccountAt());
-        $viewer = $this->reload($viewerId);
+        $viewer = $this->reload(id: $viewerId);
         self::assertSame($viewerEmail, $viewer->getEmail());
         self::assertNull($viewer->getDeletedAccountAt());
-        $removable = $this->em->find(Proposal::class, $removableId);
-        $retained = $this->em->find(Proposal::class, $retainedId);
+        $removable = $this->em->find(className: Proposal::class, id: $removableId);
+        $retained = $this->em->find(className: Proposal::class, id: $retainedId);
         self::assertNotNull($retained);
         self::assertSame($targetId, $retained->getAuthor()->getId());
         if ('HARD' === $type) {
@@ -138,12 +138,12 @@ final class DeleteAccountMutationTest extends IdentityWebTestCase
             self::assertSame('Retained structure', $retained->getTitle());
             self::assertSame('Retained personal content', $retained->getBody());
         }
-        $neighbor = $this->em->find(Proposal::class, $neighborId);
+        $neighbor = $this->em->find(className: Proposal::class, id: $neighborId);
         self::assertNotNull($neighbor);
         self::assertSame('Another authors content', $neighbor->getTitle());
         self::assertSame('Unchanged neighboring body', $neighbor->getBody());
         self::assertSame($viewerId, $neighbor->getAuthor()->getId());
-        $this->assertViewer(true, $viewerId);
+        $this->assertViewer(authenticated: true, userId: $viewerId);
     }
 
     /** @return iterable<string, array{string}> */

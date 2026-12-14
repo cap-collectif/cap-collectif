@@ -55,10 +55,10 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
         Arg $arguments,
         User $viewer
     ) {
-        $arguments->offsetGet('postId')->willReturn('123456');
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $arguments->offsetGet(offset: 'postId')->willReturn('123456');
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
-        $globalIdResolver->resolve('123456', $viewer)->willReturn(null);
+        $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn(null);
         $payload = $this->__invoke($arguments, $viewer);
         $payload['errorCode']->shouldBe(DeleteProposalNewsMutation::POST_NOT_FOUND);
     }
@@ -75,11 +75,11 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
         $proposal->getAuthor()->willReturn($proposalAuthor);
         $viewer->getId()->willReturn('viewer');
         $viewer->isAdmin()->willReturn(false);
-        $arguments->offsetGet('postId')->willReturn('123456');
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $arguments->offsetGet(offset: 'postId')->willReturn('123456');
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
-        $post->isAuthor($viewer)->willReturn(false);
-        $globalIdResolver->resolve('123456', $viewer)->willReturn($post);
+        $post->isAuthor(author: $viewer)->willReturn(false);
+        $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn($post);
         $payload = $this->__invoke($arguments, $viewer);
         $payload['errorCode']->shouldBe(DeleteProposalNewsMutation::ACCESS_DENIED);
     }
@@ -98,20 +98,20 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
         ProposalUrlResolver $proposalUrlResolver,
         CollectStep $collectStep
     ) {
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
         $this->mockData(
-            $globalIdResolver,
-            $arguments,
-            $viewer,
-            $proposal,
-            $proposalNews,
-            $proposalForm,
-            $project,
-            $collectStep
+            globalIdResolver: $globalIdResolver,
+            arguments: $arguments,
+            viewer: $viewer,
+            proposal: $proposal,
+            proposalNews: $proposalNews,
+            proposalForm: $proposalForm,
+            project: $project,
+            collectStep: $collectStep
         );
 
-        $proposalNews->getAuthorsObject()->willReturn(new ArrayCollection([$viewer->getWrappedObject()]));
+        $proposalNews->getAuthorsObject()->willReturn(new ArrayCollection(elements: [$viewer->getWrappedObject()]));
 
         // we test this
         $configuration->isOnProposalNewsDelete()->willReturn(true);
@@ -119,18 +119,18 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
         $proposalForm->getNotificationsConfiguration()->willReturn($configuration);
         $proposal->getProposalForm()->willReturn($proposalForm);
         $proposalUrlResolver
-            ->__invoke($proposal, Argument::type(RequestStack::class))
+            ->__invoke(proposal: $proposal, requestStack: Argument::type(type: RequestStack::class))
             ->willReturn('test')
         ;
 
-        $em->remove(Argument::type(Post::class))->shouldBeCalled();
+        $em->remove(Argument::type(type: Post::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
         $publisher
             ->publish(
-                'proposal_news.delete',
-                new Message(
-                    json_encode([
+                messageType: 'proposal_news.delete',
+                message: new Message(
+                    body: json_encode(value: [
                         'postId' => '123456',
                         'proposalName' => 'proposal title',
                         'projectName' => 'project title',
@@ -162,20 +162,20 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
         ProposalUrlResolver $proposalUrlResolver,
         CollectStep $collectStep
     ) {
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
         $this->mockData(
-            $globalIdResolver,
-            $arguments,
-            $viewer,
-            $proposal,
-            $proposalNews,
-            $proposalForm,
-            $project,
-            $collectStep
+            globalIdResolver: $globalIdResolver,
+            arguments: $arguments,
+            viewer: $viewer,
+            proposal: $proposal,
+            proposalNews: $proposalNews,
+            proposalForm: $proposalForm,
+            project: $project,
+            collectStep: $collectStep
         );
 
-        $proposalNews->getAuthorsObject()->willReturn(new ArrayCollection([$viewer->getWrappedObject()]));
+        $proposalNews->getAuthorsObject()->willReturn(new ArrayCollection(elements: [$viewer->getWrappedObject()]));
 
         // we test this
         $configuration->isOnProposalNewsDelete()->willReturn(false);
@@ -183,17 +183,17 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
         $proposalForm->getNotificationsConfiguration()->willReturn($configuration);
         $proposal->getProposalForm()->willReturn($proposalForm);
         $proposalUrlResolver
-            ->__invoke($proposal, Argument::type(RequestStack::class))
+            ->__invoke(proposal: $proposal, requestStack: Argument::type(type: RequestStack::class))
             ->willReturn('test')
         ;
-        $em->remove(Argument::type(Post::class))->shouldBeCalled();
+        $em->remove(Argument::type(type: Post::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
         $publisher
             ->publish(
-                'proposal_news.delete',
-                new Message(
-                    json_encode([
+                messageType: 'proposal_news.delete',
+                message: new Message(
+                    body: json_encode(value: [
                         'postId' => '123456',
                         'proposalName' => 'proposal title',
                         'projectName' => 'project title',
@@ -224,11 +224,11 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
         $viewer->getId()->willReturn('viewer');
         $viewer->isAdmin()->willReturn(false);
         $viewer->getDisplayName()->willReturn('username');
-        $arguments->offsetGet('postId')->willReturn('123456');
-        $globalIdResolver->resolve('123456', $viewer)->willReturn($proposalNews);
-        $proposalNews->isAuthor($viewer)->willReturn(true);
+        $arguments->offsetGet(offset: 'postId')->willReturn('123456');
+        $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn($proposalNews);
+        $proposalNews->isAuthor(author: $viewer)->willReturn(true);
         $proposalNews->getId()->willReturn('123456');
-        $proposalNews->getAuthorsObject()->willReturn(new ArrayCollection([$viewer->getWrappedObject()]));
+        $proposalNews->getAuthorsObject()->willReturn(new ArrayCollection(elements: [$viewer->getWrappedObject()]));
 
         $proposal->getProposalForm()->willReturn($proposalForm);
         $proposal->getTitle()->willReturn('proposal title');
@@ -237,7 +237,7 @@ class DeleteProposalNewsMutationSpec extends ObjectBehavior
         $collectStep->getProject()->willReturn($project);
         $collectStep->getSlug()->willReturn('step');
         $proposal->getStep()->willReturn($collectStep);
-        $proposals = new ArrayCollection([$proposal->getWrappedObject()]);
+        $proposals = new ArrayCollection(elements: [$proposal->getWrappedObject()]);
         $proposalNews->getProposals()->willReturn($proposals);
         $proposal->getProposalForm()->willReturn($proposalForm);
     }

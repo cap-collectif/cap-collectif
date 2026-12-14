@@ -21,26 +21,26 @@ class UserOpinionsResolver implements QueryInterface
     public function __invoke(User $user, ?User $viewer, ?Argument $args = null): Connection
     {
         if (!$args) {
-            $args = new Argument([
+            $args = new Argument(rawArguments: [
                 'first' => 0,
             ]);
         }
 
-        $paginator = new Paginator(function (int $offset, int $limit) use ($user, $viewer) {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($user, $viewer) {
             try {
-                $arguments = $this->opinionRepository->getByUser($user, $viewer);
+                $arguments = $this->opinionRepository->getByUser(user: $user, viewer: $viewer);
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new UserError('Error during fetching arguments of ' . $user->getLastname());
+                throw new UserError(message: 'Error during fetching arguments of ' . $user->getLastname());
             }
 
             return $arguments;
         });
 
-        $totalCount = $this->getCountPublicPublished($user, false, $viewer);
+        $totalCount = $this->getCountPublicPublished(user: $user, includeTrashed: false, viewer: $viewer);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 
     public function getCountPublicPublished(
@@ -48,6 +48,6 @@ class UserOpinionsResolver implements QueryInterface
         bool $includeTrashed = false,
         ?User $viewer = null
     ): int {
-        return $this->opinionRepository->countByUser($user, $includeTrashed, $viewer);
+        return $this->opinionRepository->countByUser(user: $user, includeTrashed: $includeTrashed, viewer: $viewer);
     }
 }

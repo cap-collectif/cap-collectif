@@ -11,6 +11,6 @@ class ConfigLocalAdapter extends LocalAdapter
 {
     public function __construct(KernelInterface $kernel)
     {
-        parent::__construct($kernel->getProjectDir() . '/config');
+        parent::__construct(directory: $kernel->getProjectDir() . '/config');
     }
 }

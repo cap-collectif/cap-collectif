@@ -15,7 +15,7 @@ class LogicJumpConditionOperator
     public static function getOperatorValue(string $operatorShortName): string
     {
         if (!isset(static::$operatorName[$operatorShortName])) {
-            throw new \RuntimeException("Unknown operator '{$operatorShortName}'");
+            throw new \RuntimeException(message: "Unknown operator '{$operatorShortName}'");
         }
 
         return static::$operatorName[$operatorShortName];
@@ -33,6 +33,6 @@ class LogicJumpConditionOperator
 
     public static function getAvailableOperatorValuesToString(): string
     {
-        return implode(' | ', self::getAvailableOperatorValues());
+        return implode(separator: ' | ', array: self::getAvailableOperatorValues());
     }
 }

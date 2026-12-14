@@ -39,10 +39,10 @@ class RecalculateUsersCountersCommand extends Command
     {
         $this
             ->addOption(
-                'force',
-                'f',
-                InputOption::VALUE_NONE,
-                'Force complete recomputation for all users'
+                name: 'force',
+                shortcut: 'f',
+                mode: InputOption::VALUE_NONE,
+                description: 'Force complete recomputation for all users'
             )
         ;
     }
@@ -52,15 +52,15 @@ class RecalculateUsersCountersCommand extends Command
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $io = new SymfonyStyle($input, $output);
+        $io = new SymfonyStyle(input: $input, output: $output);
 
         if (!$this->lock()) {
-            $io->warning('The command is already running in another process.');
+            $io->warning(message: 'The command is already running in another process.');
 
             return Command::SUCCESS;
         }
 
-        $this->force = $input->getOption('force');
+        $this->force = $input->getOption(name: 'force');
         $this->ids = $this->redis->smembers(self::REDIS_KEY);
         $this->redis->del(self::REDIS_KEY);
 
@@ -71,7 +71,7 @@ class RecalculateUsersCountersCommand extends Command
 
         $this->release();
 
-        $io->success('User counters calculation completed!');
+        $io->success(message: 'User counters calculation completed!');
 
         return Command::SUCCESS;
     }
@@ -82,7 +82,7 @@ class RecalculateUsersCountersCommand extends Command
     private function computeOpinionVersionVotesCount(): void
     {
         $this->executeUpdate(
-            "UPDATE fos_user SET opinion_version_votes_count =
+            sql: "UPDATE fos_user SET opinion_version_votes_count =
                 IFNULL((SELECT count(v0_.id) AS sclr_0 FROM votes v0_
                 INNER JOIN opinion_version o1_ ON (v0_.opinion_version_id = o1_.id)
                 INNER JOIN opinion o2_ ON (o1_.opinion_id = o2_.id)
@@ -100,7 +100,7 @@ class RecalculateUsersCountersCommand extends Command
     private function computeProposalVotesCount(): void
     {
         $this->executeUpdate(
-            'UPDATE fos_user SET fos_user.proposal_votes_count =
+            sql: 'UPDATE fos_user SET fos_user.proposal_votes_count =
                 IFNULL((SELECT count(pv.id) FROM votes pv
                 INNER JOIN proposal p ON pv.proposal_id = p.id
                 WHERE pv.voter_id = fos_user.id AND pv.published = 1 AND pv.private = 0
@@ -116,7 +116,7 @@ class RecalculateUsersCountersCommand extends Command
     private function computeArgumentVotesCount(): void
     {
         $this->executeUpdate(
-            "UPDATE fos_user SET argument_votes_count = IFNULL((SELECT count(DISTINCT v0_.id) AS sclr_0 FROM votes v0_ LEFT JOIN argument a1_ ON (v0_.argument_id = a1_.id) LEFT JOIN opinion_version o2_ ON (a1_.opinion_version_id = o2_.id) LEFT JOIN opinion o3_ ON (a1_.opinion_id = o3_.id) LEFT JOIN consultation c4_ ON (o3_.consultation_id = c4_.id) LEFT JOIN step s5_ ON s5_.step_type IN ('consultation') LEFT JOIN opinion o6_ ON (o2_.opinion_id = o6_.id) LEFT JOIN consultation c7_ ON (o6_.consultation_id = c7_.id) LEFT JOIN step s8_ ON s8_.step_type IN ('consultation') WHERE (v0_.voter_id = fos_user.id AND a1_.published = 1 AND ((c4_.step_id = s5_.id AND a1_.opinion_id IS NOT NULL AND o3_.published = 1 AND s5_.is_enabled = 1) OR (c7_.step_id = s8_.id AND a1_.opinion_version_id IS NOT NULL AND o2_.published = 1 AND o6_.published = 1 AND s8_.is_enabled = 1))) AND v0_.voteType IN ('argument') GROUP BY v0_.voter_id),0)"
+            sql: "UPDATE fos_user SET argument_votes_count = IFNULL((SELECT count(DISTINCT v0_.id) AS sclr_0 FROM votes v0_ LEFT JOIN argument a1_ ON (v0_.argument_id = a1_.id) LEFT JOIN opinion_version o2_ ON (a1_.opinion_version_id = o2_.id) LEFT JOIN opinion o3_ ON (a1_.opinion_id = o3_.id) LEFT JOIN consultation c4_ ON (o3_.consultation_id = c4_.id) LEFT JOIN step s5_ ON s5_.step_type IN ('consultation') LEFT JOIN opinion o6_ ON (o2_.opinion_id = o6_.id) LEFT JOIN consultation c7_ ON (o6_.consultation_id = c7_.id) LEFT JOIN step s8_ ON s8_.step_type IN ('consultation') WHERE (v0_.voter_id = fos_user.id AND a1_.published = 1 AND ((c4_.step_id = s5_.id AND a1_.opinion_id IS NOT NULL AND o3_.published = 1 AND s5_.is_enabled = 1) OR (c7_.step_id = s8_.id AND a1_.opinion_version_id IS NOT NULL AND o2_.published = 1 AND o6_.published = 1 AND s8_.is_enabled = 1))) AND v0_.voteType IN ('argument') GROUP BY v0_.voter_id),0)"
         );
     }
 
@@ -126,7 +126,7 @@ class RecalculateUsersCountersCommand extends Command
     private function computeSourceVotesCount(): void
     {
         $this->executeUpdate(
-            "UPDATE fos_user SET source_votes_count = IFNULL((SELECT count(v0_.id) AS sclr_0 FROM votes v0_ LEFT JOIN source s1_ ON (v0_.source_id = s1_.id) LEFT JOIN opinion_version o2_ ON (s1_.opinion_version_id = o2_.id) LEFT JOIN opinion o3_ ON (s1_.opinion_id = o3_.id) LEFT JOIN consultation c4_ ON (o3_.consultation_id = c4_.id) INNER JOIN step s5_ ON (c4_.step_id = s5_.id) AND s5_.step_type IN ('consultation') LEFT JOIN opinion o6_ ON (o2_.opinion_id = o6_.id) LEFT JOIN consultation c7_ ON (o6_.consultation_id = c7_.id) INNER JOIN step s8_ ON (c7_.step_id = s8_.id) AND s8_.step_type IN ('consultation') WHERE (v0_.voter_id = fos_user.id AND s1_.published = 1 AND ((s1_.opinion_id IS NOT NULL AND o3_.published = 1 AND s5_.is_enabled = 1) OR (s1_.opinion_version_id IS NOT NULL AND o2_.published = 1 AND o6_.published = 1 AND s8_.is_enabled = 1))) AND v0_.voteType IN ('source') GROUP BY v0_.voter_id),0)"
+            sql: "UPDATE fos_user SET source_votes_count = IFNULL((SELECT count(v0_.id) AS sclr_0 FROM votes v0_ LEFT JOIN source s1_ ON (v0_.source_id = s1_.id) LEFT JOIN opinion_version o2_ ON (s1_.opinion_version_id = o2_.id) LEFT JOIN opinion o3_ ON (s1_.opinion_id = o3_.id) LEFT JOIN consultation c4_ ON (o3_.consultation_id = c4_.id) INNER JOIN step s5_ ON (c4_.step_id = s5_.id) AND s5_.step_type IN ('consultation') LEFT JOIN opinion o6_ ON (o2_.opinion_id = o6_.id) LEFT JOIN consultation c7_ ON (o6_.consultation_id = c7_.id) INNER JOIN step s8_ ON (c7_.step_id = s8_.id) AND s8_.step_type IN ('consultation') WHERE (v0_.voter_id = fos_user.id AND s1_.published = 1 AND ((s1_.opinion_id IS NOT NULL AND o3_.published = 1 AND s5_.is_enabled = 1) OR (s1_.opinion_version_id IS NOT NULL AND o2_.published = 1 AND o6_.published = 1 AND s8_.is_enabled = 1))) AND v0_.voteType IN ('source') GROUP BY v0_.voter_id),0)"
         );
     }
 
@@ -136,9 +136,9 @@ class RecalculateUsersCountersCommand extends Command
     private function executeUpdate(string $sql): void
     {
         if ($this->force) {
-            $this->em->getConnection()->executeStatement($sql);
+            $this->em->getConnection()->executeStatement(sql: $sql);
         } else {
-            $this->executeOnlyChangesFromLastRun($sql);
+            $this->executeOnlyChangesFromLastRun(sql: $sql);
         }
     }
 
@@ -151,9 +151,15 @@ class RecalculateUsersCountersCommand extends Command
             return;
         }
 
-        $ids = implode(',', array_map(fn ($id) => "'{$id}'", $this->ids));
+        $mappedValues = [];
+
+        foreach ($this->ids as $key => $id) {
+            $mappedValues[$key] = "'{$id}'";
+        }
+
+        $ids = implode(separator: ',', array: $mappedValues);
         $sql .= " WHERE fos_user.id IN ({$ids})";
 
-        $this->em->getConnection()->executeStatement($sql);
+        $this->em->getConnection()->executeStatement(sql: $sql);
     }
 }

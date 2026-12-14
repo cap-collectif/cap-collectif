@@ -15,25 +15,25 @@ class Oauth2SSOConfigurationFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('name', PurifiedTextType::class, [
+            ->add(child: 'name', type: PurifiedTextType::class, options: [
                 'strip_tags' => true,
             ])
-            ->add('enabled', CheckboxType::class)
-            ->add('disconnectSsoOnLogout', CheckboxType::class)
-            ->add('accessTokenUrl', UrlType::class)
-            ->add('userInfoUrl', UrlType::class)
-            ->add('authorizationUrl', UrlType::class)
-            ->add('clientId', PurifiedTextType::class, ['strip_tags' => true])
-            ->add('secret', PurifiedTextType::class, ['strip_tags' => true])
-            ->add('profileUrl', UrlType::class)
-            ->add('logoutUrl', UrlType::class)
-            ->add('postLogoutRedirectUri', UrlType::class)
+            ->add(child: 'enabled', type: CheckboxType::class)
+            ->add(child: 'disconnectSsoOnLogout', type: CheckboxType::class)
+            ->add(child: 'accessTokenUrl', type: UrlType::class)
+            ->add(child: 'userInfoUrl', type: UrlType::class)
+            ->add(child: 'authorizationUrl', type: UrlType::class)
+            ->add(child: 'clientId', type: PurifiedTextType::class, options: ['strip_tags' => true])
+            ->add(child: 'secret', type: PurifiedTextType::class, options: ['strip_tags' => true])
+            ->add(child: 'profileUrl', type: UrlType::class)
+            ->add(child: 'logoutUrl', type: UrlType::class)
+            ->add(child: 'postLogoutRedirectUri', type: UrlType::class)
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Oauth2SSOConfiguration::class,
             'csrf_protection' => false,
         ]);

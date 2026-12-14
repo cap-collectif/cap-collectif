@@ -12,7 +12,7 @@ class DebateAnonymousArgumentNormalizer extends BaseNormalizer implements Contex
 {
     public function __construct(TranslatorInterface $translator)
     {
-        parent::__construct($translator);
+        parent::__construct(translator: $translator);
     }
 
     public function supportsNormalization($data, $format = null, array $context = []): bool
@@ -25,15 +25,15 @@ class DebateAnonymousArgumentNormalizer extends BaseNormalizer implements Contex
 
     public function normalize($object, $format = null, array $context = [])
     {
-        $variant = BaseNormalizer::getVariantFromContext($context);
-        $isFullExport = ExportVariantsEnum::isFull($variant);
+        $variant = BaseNormalizer::getVariantFromContext(context: $context);
+        $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
 
         /** @var DebateAnonymousArgument $object */
         $userArray = [
             self::EXPORT_PARTICIPANT_USER_ID => null,
             self::EXPORT_PARTICIPANT_USERNAME => null,
             self::EXPORT_PARTICIPANT_USER_EMAIL => $object->getEmail(),
-            self::EXPORT_PARTICIPANT_CONSENT_INTERNAL_COMMUNICATION => $this->getReadableBoolean($object->isConsentInternalCommunication()),
+            self::EXPORT_PARTICIPANT_CONSENT_INTERNAL_COMMUNICATION => $this->getReadableBoolean(value: $object->isConsentInternalCommunication()),
             self::EXPORT_PARTICIPANT_PHONE => null,
             self::EXPORT_PARTICIPANT_TYPE => null,
             self::EXPORT_PARTICIPANT_FIRSTNAME => null,
@@ -67,6 +67,6 @@ class DebateAnonymousArgumentNormalizer extends BaseNormalizer implements Contex
             $userArray = array_merge($userArray, $fullExportData);
         }
 
-        return $this->translateHeaders($userArray);
+        return $this->translateHeaders(array: $userArray);
     }
 }

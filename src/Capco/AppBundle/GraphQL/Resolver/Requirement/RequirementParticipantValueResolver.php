@@ -17,14 +17,14 @@ class RequirementParticipantValueResolver implements QueryInterface
 
     public function __invoke(Requirement $requirement, Argument $args)
     {
-        $token = $args->offsetGet('token');
+        $token = $args->offsetGet(offset: 'token');
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($token);
+            $participant = $this->participantHelper->getParticipantByToken(token: $token);
         } catch (ParticipantNotFoundException) {
             return null;
         }
 
-        return $this->requirementViewerValueResolver->__invoke($requirement, $participant);
+        return $this->requirementViewerValueResolver->__invoke(requirement: $requirement, contributor: $participant);
     }
 }

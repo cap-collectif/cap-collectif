@@ -31,15 +31,15 @@ class ProposalVoteConfirmation
             || !$step->isVotable()
             || null !== $step->getVotesMin()
             || $step->isNumberOfVotesLimitted()
-            || !self::getRecipient($vote)
+            || !self::getRecipient(vote: $vote)
         ) {
             return;
         }
 
         try {
-            $this->bus->dispatch(new ProposalVoteConfirmationMessage((int) $vote->getId()));
+            $this->bus->dispatch(new ProposalVoteConfirmationMessage(voteId: (int) $vote->getId()));
         } catch (TransportException $exception) {
-            $this->logger->error('Unable to queue the proposal vote confirmation email.', [
+            $this->logger->error(message: 'Unable to queue the proposal vote confirmation email.', context: [
                 'voteId' => $vote->getId(),
                 'exception' => $exception,
             ]);

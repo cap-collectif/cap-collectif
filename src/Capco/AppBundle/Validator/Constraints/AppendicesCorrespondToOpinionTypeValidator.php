@@ -23,8 +23,8 @@ class AppendicesCorrespondToOpinionTypeValidator extends ConstraintValidator
                 $at = $appendix->getAppendixType();
                 if (!$at || !$opinionTypeappendixTypesIds->contains($at->getId())) {
                     $this->context
-                        ->buildViolation($constraint->message)
-                        ->atPath('appendices')
+                        ->buildViolation(message: $constraint->message)
+                        ->atPath(path: 'appendices')
                         ->addViolation()
                     ;
 

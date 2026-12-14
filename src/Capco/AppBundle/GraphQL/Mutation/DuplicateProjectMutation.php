@@ -25,22 +25,22 @@ class DuplicateProjectMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer)
     {
-        $this->formatInput($input);
-        $projectId = $input->offsetGet('id');
-        $originalProject = $this->globalIdResolver->resolve($projectId, $viewer);
+        $this->formatInput(input: $input);
+        $projectId = $input->offsetGet(offset: 'id');
+        $originalProject = $this->globalIdResolver->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer);
 
         if (!$originalProject instanceof Project) {
-            throw new UserError('This project does not exist.');
+            throw new UserError(message: 'This project does not exist.');
         }
 
-        $clonedProject = $this->cloneStepService->cloneProject($originalProject, $viewer);
+        $clonedProject = $this->cloneStepService->cloneProject(originalProject: $originalProject, viewer: $viewer);
 
         return ['oldProject' => $originalProject, 'newProject' => $clonedProject];
     }
 
     public function isGranted(string $projectId, User $viewer): bool
     {
-        $project = $this->globalIdResolver->resolve($projectId, $viewer);
+        $project = $this->globalIdResolver->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer);
 
         return $this->authorizationChecker->isGranted(ProjectVoter::DUPLICATE, $project);
     }

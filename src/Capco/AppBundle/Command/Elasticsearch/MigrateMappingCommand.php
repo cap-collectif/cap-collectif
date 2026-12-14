@@ -22,24 +22,24 @@ class MigrateMappingCommand extends Command
 
     protected function configure(): void
     {
-        $this->setName('capco:es:migrate')->setDescription('Migrate Elasticsearch mapping.');
+        $this->setName(name: 'capco:es:migrate')->setDescription(description: 'Migrate Elasticsearch mapping.');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $io = new SymfonyStyle($input, $output);
-        $io->title('Elasticsearch Mapping Migrator');
-        $io->text('<info>Starting Elasticsearch mapping migration...</info>');
+        $io = new SymfonyStyle(input: $input, output: $output);
+        $io->title(message: 'Elasticsearch Mapping Migrator');
+        $io->text(message: '<info>Starting Elasticsearch mapping migration...</info>');
 
         try {
-            $upToDateIndex = $this->indexBuilder->migrate($this->indexer->getIndex(), [], $output);
-            $this->indexBuilder->markAsLive($upToDateIndex);
-            $io->success('Migration has succeed. Bye !');
+            $upToDateIndex = $this->indexBuilder->migrate(currentIndex: $this->indexer->getIndex(), params: [], output: $output);
+            $this->indexBuilder->markAsLive(index: $upToDateIndex);
+            $io->success(message: 'Migration has succeed. Bye !');
 
             return 1;
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
-            $io->error('The mapping migration failed.');
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
+            $io->error(message: 'The mapping migration failed.');
 
             return 0;
         }

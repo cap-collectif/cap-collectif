@@ -31,24 +31,24 @@ class DeleteStepMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $stepId = $input->offsetGet('stepId');
-        $deleteRelatedResource = $input->offsetGet('deleteRelatedResource');
-        $step = $this->getStep($stepId, $viewer);
+        $this->formatInput(input: $input);
+        $stepId = $input->offsetGet(offset: 'stepId');
+        $deleteRelatedResource = $input->offsetGet(offset: 'deleteRelatedResource');
+        $step = $this->getStep(stepId: $stepId, viewer: $viewer);
 
         if ($deleteRelatedResource) {
-            $this->deleteResource($step);
+            $this->deleteResource(step: $step);
         }
 
         $this->em->remove($step);
         $this->em->flush();
 
         $this->actionLogger->logGraphQLMutation(
-            $viewer,
-            LogActionType::DELETE,
-            sprintf('l\'étape %s du projet %s', $step->getTitle(), $step->getProject()->getTitle()),
-            AbstractStep::class,
-            $step->getId()
+            user: $viewer,
+            actionType: LogActionType::DELETE,
+            description: sprintf('l\'étape %s du projet %s', $step->getTitle(), $step->getProject()->getTitle()),
+            entityType: AbstractStep::class,
+            entityId: $step->getId()
         );
 
         return ['stepId' => $stepId];
@@ -59,16 +59,16 @@ class DeleteStepMutation implements MutationInterface
         if (!$viewer) {
             return false;
         }
-        $step = $this->getStep($stepId, $viewer);
+        $step = $this->getStep(stepId: $stepId, viewer: $viewer);
 
-        return $this->stepAccessResolver->canDelete($step, $viewer);
+        return $this->stepAccessResolver->canDelete(step: $step, viewer: $viewer);
     }
 
     private function getStep(string $stepId, User $viewer): AbstractStep
     {
-        $step = $this->globalIdResolver->resolve($stepId, $viewer);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $viewer);
         if (!$step instanceof AbstractStep) {
-            throw new UserError('Given step is not of type AbstractStep');
+            throw new UserError(message: 'Given step is not of type AbstractStep');
         }
 
         return $step;

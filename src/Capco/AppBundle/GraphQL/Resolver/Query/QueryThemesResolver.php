@@ -14,8 +14,8 @@ class QueryThemesResolver implements QueryInterface
 
     public function __invoke(Argument $args): array
     {
-        $title = $args->offsetGet('title');
+        $title = $args->offsetGet(offset: 'title');
 
-        return $this->repository->findWithTitle($title);
+        return $this->repository->findWithTitle(term: $title);
     }
 }

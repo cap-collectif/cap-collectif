@@ -24,25 +24,25 @@ class UpdateSourceCategoryMutation implements MutationInterface
      */
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
 
-        $id = $args->offsetGet('id');
-        $sourceCategory = $this->repository->find($id);
+        $id = $args->offsetGet(offset: 'id');
+        $sourceCategory = $this->repository->find(id: $id);
         if (!$sourceCategory instanceof SourceCategory) {
-            throw new UserError(sprintf('SourceCategory with id: %s not found.', $id));
+            throw new UserError(message: sprintf('SourceCategory with id: %s not found.', $id));
         }
 
-        if ($args->offsetExists('title') && null !== $args->offsetGet('title')) {
-            $title = trim((string) $args->offsetGet('title'));
+        if ($args->offsetExists(offset: 'title') && null !== $args->offsetGet(offset: 'title')) {
+            $title = trim(string: (string) $args->offsetGet(offset: 'title'));
             if ('' === $title) {
-                throw new UserError('Title cannot be empty.');
+                throw new UserError(message: 'Title cannot be empty.');
             }
-            $sourceCategory->setTitle($title);
+            $sourceCategory->setTitle(title: $title);
             $sourceCategory->mergeNewTranslations();
         }
 
-        if ($args->offsetExists('isEnabled') && null !== $args->offsetGet('isEnabled')) {
-            $sourceCategory->setIsEnabled((bool) $args->offsetGet('isEnabled'));
+        if ($args->offsetExists(offset: 'isEnabled') && null !== $args->offsetGet(offset: 'isEnabled')) {
+            $sourceCategory->setIsEnabled(isEnabled: (bool) $args->offsetGet(offset: 'isEnabled'));
         }
 
         $this->em->flush();

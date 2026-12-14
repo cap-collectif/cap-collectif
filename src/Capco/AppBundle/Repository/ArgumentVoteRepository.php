@@ -26,7 +26,7 @@ class ArgumentVoteRepository extends EntityRepository
             ->andWhere('oc.step IN (:steps) OR ovoc.step IN (:steps)')
             ->setParameter(
                 'steps',
-                array_filter($project->getRealSteps(), fn ($step) => $step->isConsultationStep())
+                array_filter(array: $project->getRealSteps(), callback: fn ($step) => $step->isConsultationStep())
             )
             ->andWhere('v.user = :author')
             ->setParameter('author', $author)
@@ -87,11 +87,11 @@ class ArgumentVoteRepository extends EntityRepository
 
     public function getByArgumentAndUser(Argument $argument, User $author): ?ArgumentVote
     {
-        $qb = $this->createQueryBuilder('v')
+        $qb = $this->createQueryBuilder(alias: 'v')
             ->andWhere('v.argument = :argument')
             ->andWhere('v.user = :author')
-            ->setParameter('argument', $argument)
-            ->setParameter('author', $author)
+            ->setParameter(key: 'argument', value: $argument)
+            ->setParameter(key: 'author', value: $author)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -107,7 +107,7 @@ class ArgumentVoteRepository extends EntityRepository
 
         $qb->setFirstResult($offset)->setMaxResults($limit);
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countByContribution(Argument $argument): int
@@ -123,6 +123,6 @@ class ArgumentVoteRepository extends EntityRepository
 
     protected function getPublishedQueryBuilder()
     {
-        return $this->createQueryBuilder('v')->andWhere('v.published = true');
+        return $this->createQueryBuilder(alias: 'v')->andWhere('v.published = true');
     }
 }

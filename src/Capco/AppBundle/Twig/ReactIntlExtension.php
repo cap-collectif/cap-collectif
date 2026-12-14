@@ -10,8 +10,8 @@ class ReactIntlExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('intl_locale', [ReactIntlRuntime::class, 'getLocale']),
-            new TwigFunction('intl_timeZone', [ReactIntlRuntime::class, 'getTimeZone']),
+            new TwigFunction(name: 'intl_locale', callable: [ReactIntlRuntime::class, 'getLocale']),
+            new TwigFunction(name: 'intl_timeZone', callable: [ReactIntlRuntime::class, 'getTimeZone']),
         ];
     }
 }

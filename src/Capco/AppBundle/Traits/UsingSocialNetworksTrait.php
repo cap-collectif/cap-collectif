@@ -141,8 +141,8 @@ trait UsingSocialNetworksTrait
 
             /** @var ConstraintViolationListInterface $isValid */
             $isValid = $validator->validate(
-                $row[$socialNetwork],
-                new IsSocialNetworkUrl(['social_network' => $socialNetwork])
+                value: $row[$socialNetwork],
+                constraints: new IsSocialNetworkUrl(options: ['social_network' => $socialNetwork])
             );
             if ($isValid->count() > 0) {
                 return false;

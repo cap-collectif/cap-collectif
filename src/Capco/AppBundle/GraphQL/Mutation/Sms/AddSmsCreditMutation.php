@@ -45,11 +45,11 @@ class AddSmsCreditMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $smsOrderId = $input->offsetGet('smsOrder');
+        $this->formatInput(input: $input);
+        $smsOrderId = $input->offsetGet(offset: 'smsOrder');
 
         /** * @var SmsOrder $smsOrder  */
-        $smsOrder = $this->globalIdResolver->resolve($smsOrderId, $viewer);
+        $smsOrder = $this->globalIdResolver->resolve(uuidOrGlobalId: $smsOrderId, userOrAnon: $viewer);
 
         if (!$smsOrder) {
             return ['errorCode' => self::SMS_ORDER_NOT_FOUND];
@@ -58,11 +58,11 @@ class AddSmsCreditMutation implements MutationInterface
         $values = $input->getArrayCopy();
 
         $smsCredit = new SmsCredit();
-        $form = $this->formFactory->create(SmsCreditType::class, $smsCredit);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: SmsCreditType::class, data: $smsCredit);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            $errors = $form->getErrors(true, true);
+            $errors = $form->getErrors(deep: true, flatten: true);
             foreach ($errors as $error) {
                 if ('This value is already used.' === $error->getMessageTemplate()) {
                     return ['errorCode' => self::ORDER_ALREADY_PROCESSED];
@@ -79,9 +79,9 @@ class AddSmsCreditMutation implements MutationInterface
 
         if ($smsCreditsCount > 0) {
             $this->publisher->publish(
-                'sms_credit.refill_credit',
-                new Message(
-                    json_encode([
+                messageType: 'sms_credit.refill_credit',
+                message: new Message(
+                    body: json_encode(value: [
                         'smsCreditId' => $smsCredit->getId(),
                     ])
                 )
@@ -98,9 +98,9 @@ class AddSmsCreditMutation implements MutationInterface
             }
         }
         $this->publisher->publish(
-            'sms_credit.initial_credit',
-            new Message(
-                json_encode([
+            messageType: 'sms_credit.initial_credit',
+            message: new Message(
+                body: json_encode(value: [
                     'smsCreditId' => $smsCredit->getId(),
                 ])
             )
@@ -113,19 +113,19 @@ class AddSmsCreditMutation implements MutationInterface
     {
         try {
             $organizationName = $this->siteParameterResolver->getValue(
-                'global.site.organization_name'
+                key: 'global.site.organization_name'
             );
-            $subAccount = $this->twilioClient->createSubAccount($organizationName);
-            $this->persistExternalServiceConfiguration('twilio_subaccount_sid', $subAccount->sid);
+            $subAccount = $this->twilioClient->createSubAccount(name: $organizationName);
+            $this->persistExternalServiceConfiguration(type: 'twilio_subaccount_sid', value: $subAccount->sid);
             $this->persistExternalServiceConfiguration(
-                'twilio_subaccount_auth_token',
-                $subAccount->authToken
+                type: 'twilio_subaccount_auth_token',
+                value: $subAccount->authToken
             );
             $this->em->flush();
 
             return null;
         } catch (TwilioException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
             return self::TWILIO_API_ERROR;
         }
@@ -133,23 +133,23 @@ class AddSmsCreditMutation implements MutationInterface
 
     private function createTwilioVerifyServiceName(): ?string
     {
-        $organizationName = $this->siteParameterResolver->getValue('global.site.organization_name');
-        $organizationName = substr((string) $organizationName, 0, self::VERIFY_SERVICE_NAME_MAX_LENGTH);
+        $organizationName = $this->siteParameterResolver->getValue(key: 'global.site.organization_name');
+        $organizationName = substr(string: (string) $organizationName, offset: 0, length: self::VERIFY_SERVICE_NAME_MAX_LENGTH);
 
-        $response = $this->twilioClient->createVerifyService($organizationName);
+        $response = $this->twilioClient->createVerifyService(serviceName: $organizationName);
         $statusCode = $response['statusCode'];
 
         if (201 !== $statusCode) {
-            $this->logger->error(__METHOD__ . ' : ' . $response['data']['message']);
+            $this->logger->error(message: __METHOD__ . ' : ' . $response['data']['message']);
 
             return self::TWILIO_API_ERROR;
         }
 
         $service = $response['data'];
-        $this->persistExternalServiceConfiguration('twilio_verify_service_sid', $service['sid']);
+        $this->persistExternalServiceConfiguration(type: 'twilio_verify_service_sid', value: $service['sid']);
         $this->persistExternalServiceConfiguration(
-            'twilio_verify_service_name',
-            $service['friendly_name']
+            type: 'twilio_verify_service_name',
+            value: $service['friendly_name']
         );
         $this->em->flush();
 
@@ -159,8 +159,8 @@ class AddSmsCreditMutation implements MutationInterface
     private function persistExternalServiceConfiguration(string $type, string $value): void
     {
         $config = new ExternalServiceConfiguration();
-        $config->setType($type);
-        $config->setValue($value);
+        $config->setType(type: $type);
+        $config->setValue(value: $value);
         $this->em->persist($config);
     }
 }

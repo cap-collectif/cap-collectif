@@ -21,13 +21,13 @@ final class Version20220603113215 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE fos_user ADD openid_sessions_id LONGTEXT DEFAULT NULL COMMENT \'(DC2Type:array)\''
+            sql: 'ALTER TABLE fos_user ADD openid_sessions_id LONGTEXT DEFAULT NULL COMMENT \'(DC2Type:array)\''
         );
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE fos_user DROP openid_sessions_id');
+        $this->addSql(sql: 'ALTER TABLE fos_user DROP openid_sessions_id');
     }
 }

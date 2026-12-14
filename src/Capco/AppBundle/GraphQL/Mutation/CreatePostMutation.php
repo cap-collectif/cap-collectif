@@ -41,23 +41,23 @@ class CreatePostMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $post = Post::create($viewer);
+        $this->formatInput(input: $input);
+        $post = Post::create(creator: $viewer);
         $data = $input->getArrayCopy();
 
         try {
-            $owner = $this->getOwner($data['owner'] ?? null, $viewer);
-            $post->setOwner($owner);
+            $owner = $this->getOwner(ownerId: $data['owner'] ?? null, viewer: $viewer);
+            $post->setOwner(owner: $owner);
         } catch (UserError) {
-            throw new UserError(self::INVALID_OWNER);
+            throw new UserError(message: self::INVALID_OWNER);
         }
 
         if (isset($data['authors'])) {
             $authorsId = $data['authors'];
             $postAuthors = $this->postAuthorFactory->findOrCreatePostAuthors(
-                $post,
-                $authorsId,
-                $viewer
+                post: $post,
+                authorsId: $authorsId,
+                viewer: $viewer
             );
             $data['authors'] = $postAuthors;
         }
@@ -66,9 +66,9 @@ class CreatePostMutation implements MutationInterface
             unset($data['owner']);
         }
 
-        LocaleUtils::indexTranslations($data);
-        $form = $this->formFactory->create(PostType::class, $post);
-        $form->submit($data, false);
+        LocaleUtils::indexTranslations(values: $data);
+        $form = $this->formFactory->create(type: PostType::class, data: $post);
+        $form->submit(submittedData: $data, clearMissing: false);
         if (!$form->isValid()) {
             return ['post' => null, 'errorCode' => self::INVALID_FORM];
         }
@@ -79,13 +79,13 @@ class CreatePostMutation implements MutationInterface
             $this->em->flush();
         } catch (\Exception $e) {
             $this->logger->error(
-                __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
+                message: __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
             );
 
-            throw new BadRequestHttpException('Sorry, please retry.');
+            throw new BadRequestHttpException(message: 'Sorry, please retry.');
         }
 
-        $this->indexer->index(ClassUtils::getClass($post), $post->getId());
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $post), identifier: $post->getId());
         $this->indexer->finishBulk();
 
         return ['post' => $post, 'errorCode' => null];
@@ -98,6 +98,6 @@ class CreatePostMutation implements MutationInterface
 
     public function getOwner(?string $ownerId, User $viewer): Owner
     {
-        return $this->settableOwnerResolver->__invoke($ownerId, $viewer);
+        return $this->settableOwnerResolver->__invoke(ownerId: $ownerId, viewer: $viewer);
     }
 }

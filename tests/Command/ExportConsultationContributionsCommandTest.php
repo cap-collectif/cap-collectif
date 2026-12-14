@@ -43,11 +43,11 @@ class ExportConsultationContributionsCommandTest extends KernelTestCase
 
     public function testCommand(): void
     {
-        $actualOutputs = $this->executeCommand(self::CAPCO_EXPORT_CONSULTATION_CONTRIBUTIONS);
+        $actualOutputs = $this->executeCommand(name: self::CAPCO_EXPORT_CONSULTATION_CONTRIBUTIONS);
 
-        $completedFileNames = $this->getCompletedFileNames(self::FULL_SUFFIX);
-        $simplifiedFileNames = $this->getCompletedFileNames(self::SIMPLIFIED_SUFFIX);
+        $completedFileNames = $this->getCompletedFileNames(suffix: self::FULL_SUFFIX);
+        $simplifiedFileNames = $this->getCompletedFileNames(suffix: self::SIMPLIFIED_SUFFIX);
 
-        $this->assertOutputs($actualOutputs, array_merge($simplifiedFileNames, $completedFileNames));
+        $this->assertOutputs(actualOutputs: $actualOutputs, expectedFiles: array_merge($simplifiedFileNames, $completedFileNames));
     }
 }

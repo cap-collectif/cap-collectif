@@ -8,7 +8,7 @@ class GlobalDistrictAdmin extends AbstractAdmin
 
     public function __construct(string $code, string $class, string $baseControllerName)
     {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     protected function configure(): void

@@ -23,7 +23,7 @@ final class Version20250403145004 extends AbstractMigration
                         GROUP BY r.step_id
             SQL;
 
-        $this->addSql($sql);
+        $this->addSql(sql: $sql);
     }
 
     public function down(Schema $schema): void {}

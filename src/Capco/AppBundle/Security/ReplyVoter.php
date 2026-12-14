@@ -12,7 +12,7 @@ class ReplyVoter extends AbstractOwnerableVoter
 
     protected function supports($attribute, $subject): bool
     {
-        if (!\in_array($attribute, [self::DELETE_REPLY])) {
+        if (!\in_array(needle: $attribute, haystack: [self::DELETE_REPLY])) {
             return false;
         }
 
@@ -35,8 +35,8 @@ class ReplyVoter extends AbstractOwnerableVoter
         $reply = $subject;
 
         return match ($attribute) {
-            self::DELETE_REPLY => $this->canDeleteReply($reply, $viewer),
-            default => throw new \LogicException('This code should not be reached!'),
+            self::DELETE_REPLY => $this->canDeleteReply(reply: $reply, viewer: $viewer),
+            default => throw new \LogicException(message: 'This code should not be reached!'),
         };
     }
 
@@ -50,7 +50,7 @@ class ReplyVoter extends AbstractOwnerableVoter
             return true;
         }
 
-        if ($reply->isViewerProjectOwner($viewer)) {
+        if ($reply->isViewerProjectOwner(viewer: $viewer)) {
             return true;
         }
 
@@ -58,6 +58,6 @@ class ReplyVoter extends AbstractOwnerableVoter
             return true;
         }
 
-        return self::isAdminOrOwnerOrMember($reply->getQuestionnaire(), $viewer);
+        return self::isAdminOrOwnerOrMember(ownerable: $reply->getQuestionnaire(), viewer: $viewer);
     }
 }

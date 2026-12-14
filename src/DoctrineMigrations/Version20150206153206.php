@@ -23,7 +23,7 @@ class Version20150206153206 extends AbstractMigration implements ContainerAwareI
 
     public function postUp(Schema $schema): void
     {
-        $em = $this->container->get('doctrine.orm.entity_manager');
+        $em = $this->container->get(id: 'doctrine.orm.entity_manager');
 
         $query = $em->createQuery(
             'SELECT si.id FROM Capco\AppBundle\Entity\SiteImage si WHERE si.keyname = :keyname'
@@ -33,9 +33,9 @@ class Version20150206153206 extends AbstractMigration implements ContainerAwareI
 
         if (null != $siteImage) {
             $this->connection->update(
-                'site_image',
-                ['is_enabled' => 0],
-                ['id' => $siteImage['id']]
+                table: 'site_image',
+                data: ['is_enabled' => 0],
+                criteria: ['id' => $siteImage['id']]
             );
         }
     }
@@ -44,7 +44,7 @@ class Version20150206153206 extends AbstractMigration implements ContainerAwareI
 
     public function postDown(Schema $schema): void
     {
-        $em = $this->container->get('doctrine.orm.entity_manager');
+        $em = $this->container->get(id: 'doctrine.orm.entity_manager');
 
         $query = $em->createQuery(
             'SELECT si.id FROM Capco\AppBundle\Entity\SiteImage si WHERE si.keyname = :keyname'
@@ -54,9 +54,9 @@ class Version20150206153206 extends AbstractMigration implements ContainerAwareI
 
         if (null != $siteImage) {
             $this->connection->update(
-                'site_image',
-                ['is_enabled' => 1],
-                ['id' => $siteImage['id']]
+                table: 'site_image',
+                data: ['is_enabled' => 1],
+                criteria: ['id' => $siteImage['id']]
             );
         }
     }

@@ -52,8 +52,8 @@ class SenderEmailDomain implements EntityInterface
 
     public function setService(string $service): self
     {
-        if (!\in_array($service, ExternalServiceConfiguration::AVAILABLE_VALUES['mailer'])) {
-            throw new \Exception(__METHOD__ . " : invalid service {$service}");
+        if (!\in_array(needle: $service, haystack: ExternalServiceConfiguration::AVAILABLE_VALUES['mailer'])) {
+            throw new \Exception(message: __METHOD__ . " : invalid service {$service}");
         }
         $this->service = $service;
 

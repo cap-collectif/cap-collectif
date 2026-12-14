@@ -10,7 +10,7 @@ class DefaultLanguageExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('capco_default_locale_code', [
+            new TwigFunction(name: 'capco_default_locale_code', callable: [
                 DefaultLanguageRuntime::class,
                 'getDefaultLocale',
             ]),

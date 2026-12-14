@@ -10,7 +10,7 @@ class ProjectAdminAlphaUrlResolver implements QueryInterface
 {
     public function __invoke(Project $project): string
     {
-        $projectId = GlobalId::toGlobalId('Project', $project->getId());
+        $projectId = GlobalId::toGlobalId(type: 'Project', id: $project->getId());
 
         return "/admin-next/project/{$projectId}";
     }

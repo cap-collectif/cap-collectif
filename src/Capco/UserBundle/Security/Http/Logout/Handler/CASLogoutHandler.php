@@ -19,7 +19,7 @@ class CASLogoutHandler implements LogoutHandlerInterface
         CASSSOConfigurationRepository $repository,
         private readonly CasHandler $casHandler
     ) {
-        $this->configuration = $repository->findOneBy([]);
+        $this->configuration = $repository->findOneBy(criteria: []);
     }
 
     /**
@@ -29,7 +29,7 @@ class CASLogoutHandler implements LogoutHandlerInterface
         RedirectResponseWithRequestInterface $responseWithRequest
     ): RedirectResponseWithRequestInterface {
         if (
-            $this->toggleManager->isActive('login_cas')
+            $this->toggleManager->isActive(name: 'login_cas')
             && $this->configuration
             && $this->configuration->isEnabled()
         ) {
@@ -39,7 +39,7 @@ class CASLogoutHandler implements LogoutHandlerInterface
                 ->invalidate()
             ;
 
-            $this->casHandler->logout($responseWithRequest->getResponse()->getTargetUrl());
+            $this->casHandler->logout(destination: $responseWithRequest->getResponse()->getTargetUrl());
         }
 
         return $responseWithRequest;

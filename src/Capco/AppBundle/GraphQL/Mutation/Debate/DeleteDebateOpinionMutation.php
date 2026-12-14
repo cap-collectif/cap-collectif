@@ -28,14 +28,14 @@ class DeleteDebateOpinionMutation implements MutationInterface
 
     public function __invoke(Arg $input): array
     {
-        $this->formatInput($input);
-        $debateOpinionId = $input->offsetGet('debateOpinionId');
-        $debateOpinion = $this->globalIdResolver->resolve($debateOpinionId, null);
+        $this->formatInput(input: $input);
+        $debateOpinionId = $input->offsetGet(offset: 'debateOpinionId');
+        $debateOpinion = $this->globalIdResolver->resolve(uuidOrGlobalId: $debateOpinionId, userOrAnon: null);
 
         if (!$debateOpinion) {
-            $this->logger->error('Unknown argument `debateOpinionId`.', ['id' => $debateOpinionId]);
+            $this->logger->error(message: 'Unknown argument `debateOpinionId`.', context: ['id' => $debateOpinionId]);
 
-            return $this->generateErrorPayload(self::UNKNOWN_DEBATE_OPINION);
+            return $this->generateErrorPayload(errorCode: self::UNKNOWN_DEBATE_OPINION);
         }
 
         $debate = $debateOpinion->getDebate();
@@ -43,12 +43,12 @@ class DeleteDebateOpinionMutation implements MutationInterface
         $this->em->remove($debateOpinion);
         $this->em->flush();
 
-        return $this->generateSuccessFulPayload($debateOpinionId, $debate);
+        return $this->generateSuccessFulPayload(deletedId: $debateOpinionId, debate: $debate);
     }
 
     public function isGranted(string $debateOpinionId, User $viewer): bool
     {
-        $debateOpinion = $this->globalIdResolver->resolve($debateOpinionId, $viewer);
+        $debateOpinion = $this->globalIdResolver->resolve(uuidOrGlobalId: $debateOpinionId, userOrAnon: $viewer);
         if (!$debateOpinion) {
             return false;
         }

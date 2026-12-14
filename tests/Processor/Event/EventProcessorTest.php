@@ -37,16 +37,16 @@ class EventProcessorTest extends MailerSnapshotCommandTestCase
         string $snapshot
     ): void {
         $emails = $this->captureEmails();
-        $this->process($processorClass, $this->message($payload));
-        $message = $emails->getMessageForRecipient($recipient);
+        $this->process(class: $processorClass, message: $this->message(payload: $payload));
+        $message = $emails->getMessageForRecipient(recipient: $recipient);
 
         self::assertStringContainsString($subject, $message->getSubject());
 
         if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
-            $this->updateEmailSnapshot($message, $snapshot);
+            $this->updateEmailSnapshot(message: $message, snapshotFilename: $snapshot);
         }
 
-        $this->assertEmailMatchesSnapshot($message, $snapshot);
+        $this->assertEmailMatchesSnapshot(message: $message, snapshotFilename: $snapshot);
     }
 
     /** @return iterable<string, array{class-string, array<string, mixed>, string, string, string}> */
@@ -154,7 +154,7 @@ class EventProcessorTest extends MailerSnapshotCommandTestCase
      */
     private function processor(string $class): object
     {
-        $processor = self::getContainer()->get($class);
+        $processor = self::getContainer()->get(id: $class);
         self::assertIsObject($processor);
 
         return $processor;
@@ -166,7 +166,7 @@ class EventProcessorTest extends MailerSnapshotCommandTestCase
         ob_start();
 
         try {
-            $this->processor($class)->process($message, []);
+            $this->processor(class: $class)->process($message, []);
         } finally {
             ob_end_clean();
         }
@@ -175,6 +175,6 @@ class EventProcessorTest extends MailerSnapshotCommandTestCase
     /** @param array<string, mixed> $payload */
     private function message(array $payload): Message
     {
-        return new Message(json_encode($payload, \JSON_THROW_ON_ERROR));
+        return new Message(body: json_encode(value: $payload, flags: \JSON_THROW_ON_ERROR));
     }
 }

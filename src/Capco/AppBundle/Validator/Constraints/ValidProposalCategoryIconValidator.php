@@ -14,8 +14,8 @@ class ValidProposalCategoryIconValidator extends ConstraintValidator
             return;
         }
 
-        if (!AvailableProposalCategoryIcon::isValid($icon)) {
-            $this->context->buildViolation($constraint->message)->addViolation();
+        if (!AvailableProposalCategoryIcon::isValid(value: $icon)) {
+            $this->context->buildViolation(message: $constraint->message)->addViolation();
         }
     }
 }

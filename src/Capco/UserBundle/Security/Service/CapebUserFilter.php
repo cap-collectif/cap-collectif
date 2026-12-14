@@ -37,7 +37,7 @@ class CapebUserFilter
         }
 
         try {
-            $response = $this->client->post($this->url, [
+            $response = $this->client->post(uri: $this->url, options: [
                 'headers' => [
                     'Content-Type' => 'application/xml',
                 ],
@@ -51,24 +51,24 @@ class CapebUserFilter
                           </IdentificationRequest>',
             ]);
 
-            $attributes = json_decode(json_encode(simplexml_load_string($response->getBody()->getContents())), true);
-            if (!\array_key_exists('role', $attributes)) {
+            $attributes = json_decode(json: json_encode(value: simplexml_load_string(data: $response->getBody()->getContents())), associative: true);
+            if (!\array_key_exists(key: 'role', array: $attributes)) {
                 return null;
             }
             $userRole = $attributes['role'];
             if (self::COLLABORATOR_LABEL === $userRole) {
-                return $this->userTypeRepository->findOneBySlug('collaborateur');
+                return $this->userTypeRepository->findOneBySlug(slug: 'collaborateur');
             }
             if (self::ELECTED_LABEL === $userRole) {
-                return $this->userTypeRepository->findOneBySlug('elu');
+                return $this->userTypeRepository->findOneBySlug(slug: 'elu');
             }
 
-            $this->logger->error('Cas user "' . $username . '" has not authorized role : ' . $userRole);
+            $this->logger->error(message: 'Cas user "' . $username . '" has not authorized role : ' . $userRole);
 
             return null;
         } catch (ClientException|ClientExceptionInterface|RedirectionExceptionInterface|ServerExceptionInterface|TransportException $exception) {
-            $this->logger->error('Cas user "' . $username . '" api request failed');
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: 'Cas user "' . $username . '" api request failed');
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
             return null;
         }

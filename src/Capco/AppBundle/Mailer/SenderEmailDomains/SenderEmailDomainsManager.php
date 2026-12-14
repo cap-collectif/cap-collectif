@@ -25,21 +25,21 @@ class SenderEmailDomainsManager
             return $domains;
         }
 
-        return $this->updateLocalDomains($domains);
+        return $this->updateLocalDomains(domains: $domains);
     }
 
     public function createSenderEmailDomain(string $domain, string $service): SenderEmailDomain
     {
-        $senderEmailDomain = (new SenderEmailDomain())->setService($service)->setValue($domain);
+        $senderEmailDomain = (new SenderEmailDomain())->setService(service: $service)->setValue(value: $domain);
 
         if ('test' === $this->environment) {
             return $senderEmailDomain;
         }
 
         if (ExternalServiceConfiguration::MAILER_MAILJET === $service) {
-            $senderEmailDomain = $this->mailjetClient->createSenderDomain($senderEmailDomain);
+            $senderEmailDomain = $this->mailjetClient->createSenderDomain(domain: $senderEmailDomain);
         } else {
-            $senderEmailDomain = $this->mandrillClient->createSenderDomain($senderEmailDomain);
+            $senderEmailDomain = $this->mandrillClient->createSenderDomain(domain: $senderEmailDomain);
         }
 
         return $senderEmailDomain;
@@ -49,7 +49,7 @@ class SenderEmailDomainsManager
     {
         $hasChange = false;
         foreach ($domains as $domain) {
-            if ($this->updateDomain($domain)) {
+            if ($this->updateDomain(domain: $domain)) {
                 $hasChange = true;
             }
         }
@@ -63,8 +63,8 @@ class SenderEmailDomainsManager
 
     private function updateDomain(SenderEmailDomain $domain): bool
     {
-        $serviceDomain = self::getMatchingServiceDomain($domain);
-        if ($serviceDomain && self::updateDomainFromService($domain, $serviceDomain)) {
+        $serviceDomain = self::getMatchingServiceDomain(domain: $domain);
+        if ($serviceDomain && self::updateDomainFromService(domain: $domain, serviceDomain: $serviceDomain)) {
             return true;
         }
 
@@ -75,12 +75,12 @@ class SenderEmailDomainsManager
         SenderEmailDomain $domain,
         SenderEmailDomain $serviceDomain
     ): bool {
-        $domain->setTxtKey($serviceDomain->getTxtKey());
-        $domain->setTxtValue($serviceDomain->getTxtValue());
-        $domain->setTxtValidation($serviceDomain->getTxtValidation());
-        if (self::hasChangeInValidation($domain, $serviceDomain)) {
-            $domain->setDkimValidation($serviceDomain->getDkimValidation());
-            $domain->setSpfValidation($serviceDomain->getSpfValidation());
+        $domain->setTxtKey(txtKey: $serviceDomain->getTxtKey());
+        $domain->setTxtValue(txtValue: $serviceDomain->getTxtValue());
+        $domain->setTxtValidation(txtValidation: $serviceDomain->getTxtValidation());
+        if (self::hasChangeInValidation(domain: $domain, serviceDomain: $serviceDomain)) {
+            $domain->setDkimValidation(dkimValidation: $serviceDomain->getDkimValidation());
+            $domain->setSpfValidation(spfValidation: $serviceDomain->getSpfValidation());
 
             return true;
         }
@@ -91,10 +91,10 @@ class SenderEmailDomainsManager
     private function getMatchingServiceDomain(SenderEmailDomain $domain): ?SenderEmailDomain
     {
         if (ExternalServiceConfiguration::MAILER_MANDRILL === $domain->getService()) {
-            return $this->mandrillClient->getSenderEmailDomain($domain);
+            return $this->mandrillClient->getSenderEmailDomain(domain: $domain);
         }
 
-        return $this->mailjetClient->getSenderEmailDomain($domain->getValue());
+        return $this->mailjetClient->getSenderEmailDomain(domain: $domain->getValue());
     }
 
     private static function hasChangeInValidation(

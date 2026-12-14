@@ -14,7 +14,7 @@ class DebugController extends AbstractController
      */
     public function health(): Response
     {
-        return new JsonResponse([
+        return new JsonResponse(data: [
             'success' => true,
             'message' => 'Instance is alive',
             'data' => [

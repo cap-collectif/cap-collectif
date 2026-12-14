@@ -19,8 +19,8 @@ final class Version20241115081929 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('UPDATE question SET temporary_id = NULL');
-        $this->addSql('UPDATE question_choice SET temporary_id = NULL');
+        $this->addSql(sql: 'UPDATE question SET temporary_id = NULL');
+        $this->addSql(sql: 'UPDATE question_choice SET temporary_id = NULL');
     }
 
     public function down(Schema $schema): void

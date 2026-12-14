@@ -58,7 +58,7 @@ class ActivitiesServiceSpec extends ObjectBehavior
         ]);
 
         $user1Activity
-            ->setUserProjects([
+            ->setUserProjects(userProjects: [
                 'project1' => [
                     'proposals' => [
                         'proposal1' => [
@@ -129,7 +129,7 @@ class ActivitiesServiceSpec extends ObjectBehavior
         ]);
 
         $user1Activity
-            ->setUserProjects([
+            ->setUserProjects(userProjects: [
                 'project1' => [
                     'proposals' => [
                         'proposal1' => [

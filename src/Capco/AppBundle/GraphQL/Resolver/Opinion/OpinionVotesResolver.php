@@ -25,7 +25,7 @@ class OpinionVotesResolver implements QueryInterface
         ?Argument $args = null
     ): Connection {
         if (!$args) {
-            $args = new Argument([
+            $args = new Argument(rawArguments: [
                 'first' => 0,
                 'orderBy' => [
                     'field' => OpinionOrderField::PUBLISHED_AT,
@@ -34,38 +34,38 @@ class OpinionVotesResolver implements QueryInterface
             ]);
         }
 
-        $field = $args->offsetGet('orderBy')['field'];
-        $direction = $args->offsetGet('orderBy')['direction'];
+        $field = $args->offsetGet(offset: 'orderBy')['field'];
+        $direction = $args->offsetGet(offset: 'orderBy')['direction'];
 
         $repo = $this->opinionVoteRepository;
         if ($contribution instanceof OpinionVersion) {
             $repo = $this->versionVoteRepository;
         }
 
-        if ($args->offsetExists('value')) {
-            $value = $args->offsetGet('value');
-            $paginator = new Paginator(fn (int $offset, int $limit) => $repo
+        if ($args->offsetExists(offset: 'value')) {
+            $value = $args->offsetGet(offset: 'value');
+            $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $repo
                 ->getByContributionAndValue(
-                    $contribution,
-                    $value,
-                    $limit,
-                    $offset,
-                    $field,
-                    $direction
+                    votable: $contribution,
+                    value: $value,
+                    limit: $limit,
+                    first: $offset,
+                    field: $field,
+                    direction: $direction
                 )
                 ->getIterator()
                 ->getArrayCopy());
-            $totalCount = $repo->countByContributionAndValue($contribution, $value);
+            $totalCount = $repo->countByContributionAndValue(votable: $contribution, value: $value);
 
-            return $paginator->auto($args, $totalCount);
+            return $paginator->auto(args: $args, total: $totalCount);
         }
 
-        $paginator = new Paginator(fn (int $offset, int $limit) => $repo
-            ->getByContribution($contribution, $limit, $offset, $field, $direction)
+        $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $repo
+            ->getByContribution(votable: $contribution, limit: $limit, first: $offset, field: $field, direction: $direction)
             ->getIterator()
             ->getArrayCopy());
-        $totalCount = $repo->countByContribution($contribution);
+        $totalCount = $repo->countByContribution(votable: $contribution);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

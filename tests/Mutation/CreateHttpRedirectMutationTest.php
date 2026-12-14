@@ -40,16 +40,16 @@ class CreateHttpRedirectMutationTest extends TestCase
         $this->cacheInvalidator = $this->createMock(HttpRedirectCacheInvalidator::class);
 
         $this->mutation = new CreateHttpRedirectMutation(
-            $this->entityManager,
-            $this->httpRedirectRepository,
-            $this->urlNormalizer,
-            $this->cacheInvalidator
+            entityManager: $this->entityManager,
+            httpRedirectRepository: $this->httpRedirectRepository,
+            urlNormalizer: $this->urlNormalizer,
+            httpRedirectCacheInvalidator: $this->cacheInvalidator
         );
     }
 
     public function testUrlShorteningDefaultsToTemporaryRedirect(): void
     {
-        $args = new Argument(['input' => [
+        $args = new Argument(rawArguments: ['input' => [
             'sourceUrl' => '/go/budget',
             'destinationUrl' => 'https://example.org/very/long/path',
             'redirectType' => HttpRedirectType::URL_SHORTENING,
@@ -79,7 +79,7 @@ class CreateHttpRedirectMutationTest extends TestCase
         $this->entityManager->expects($this->once())->method('flush');
         $this->cacheInvalidator->expects($this->once())->method('invalidateAll');
 
-        $result = $this->mutation->__invoke($args);
+        $result = $this->mutation->__invoke(input: $args);
 
         self::assertNull($result['errorCode']);
         self::assertInstanceOf(HttpRedirect::class, $persistedRedirect);

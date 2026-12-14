@@ -125,10 +125,10 @@ class AnalysisConfiguration implements EntityInterface, Timestampable
             if ($this->evaluationForm) {
                 $clonedEvaluationForm = clone $this->evaluationForm;
                 $clonedEvaluationForm
-                    ->setProposalForm($this->proposalForm)
-                    ->setSlug('copy-of-' . $clonedEvaluationForm->getSlug())
+                    ->setProposalForm(proposalForm: $this->proposalForm)
+                    ->setSlug(slug: 'copy-of-' . $clonedEvaluationForm->getSlug())
                 ;
-                $this->setEvaluationForm($clonedEvaluationForm);
+                $this->setEvaluationForm(evaluationForm: $clonedEvaluationForm);
             }
         }
     }
@@ -141,7 +141,7 @@ class AnalysisConfiguration implements EntityInterface, Timestampable
     public function setProposalForm(ProposalForm $proposalForm): self
     {
         $this->proposalForm = $proposalForm;
-        $proposalForm->setAnalysisConfiguration($this);
+        $proposalForm->setAnalysisConfiguration(analysisConfiguration: $this);
 
         return $this;
     }
@@ -155,7 +155,7 @@ class AnalysisConfiguration implements EntityInterface, Timestampable
     {
         if ($evaluationForm) {
             $type = QuestionnaireType::QUESTIONNAIRE_ANALYSIS;
-            $evaluationForm->setType($type);
+            $evaluationForm->setType(type: $type);
         }
 
         $this->evaluationForm = $evaluationForm;
@@ -183,7 +183,7 @@ class AnalysisConfiguration implements EntityInterface, Timestampable
     public function setEffectiveDateAndProcessed(?\DateTime $effectiveDate = null): self
     {
         if ($effectiveDate !== $this->effectiveDate) {
-            $this->setEffectiveDateProcessed(false);
+            $this->setEffectiveDateProcessed(effectiveDateProcessed: false);
         }
         $this->effectiveDate = $effectiveDate;
 
@@ -228,7 +228,7 @@ class AnalysisConfiguration implements EntityInterface, Timestampable
 
     public function addUnfavourableStatus(Status $favourableStatus): self
     {
-        if (!$this->unfavourableStatuses->contains($favourableStatus)) {
+        if (!$this->unfavourableStatuses->contains(element: $favourableStatus)) {
             $this->unfavourableStatuses[] = $favourableStatus;
         }
 
@@ -245,8 +245,8 @@ class AnalysisConfiguration implements EntityInterface, Timestampable
 
     public function removeUnfavourableStatus(Status $favourableStatus): self
     {
-        if ($this->unfavourableStatuses->contains($favourableStatus)) {
-            $this->unfavourableStatuses->removeElement($favourableStatus);
+        if ($this->unfavourableStatuses->contains(element: $favourableStatus)) {
+            $this->unfavourableStatuses->removeElement(element: $favourableStatus);
         }
 
         return $this;
@@ -254,7 +254,7 @@ class AnalysisConfiguration implements EntityInterface, Timestampable
 
     public function setUnfavourablesStatuses(array $unfavourablesStatuses = []): self
     {
-        $this->unfavourableStatuses = new ArrayCollection($unfavourablesStatuses);
+        $this->unfavourableStatuses = new ArrayCollection(elements: $unfavourablesStatuses);
 
         return $this;
     }
@@ -302,9 +302,9 @@ class AnalysisConfiguration implements EntityInterface, Timestampable
 
     public function addProcess(AnalysisConfigurationProcess $process): self
     {
-        if (!$this->processes->contains($process)) {
+        if (!$this->processes->contains(element: $process)) {
             $this->processes[] = $process;
-            $process->setAnalysisConfiguration($this);
+            $process->setAnalysisConfiguration(analysisConfiguration: $this);
         }
 
         return $this;
@@ -312,10 +312,10 @@ class AnalysisConfiguration implements EntityInterface, Timestampable
 
     public function removeProcess(AnalysisConfigurationProcess $process): self
     {
-        if ($this->processes->removeElement($process)) {
+        if ($this->processes->removeElement(element: $process)) {
             // set the owning side to null (unless already changed)
             if ($process->getAnalysisConfiguration() === $this) {
-                $process->setAnalysisConfiguration(null);
+                $process->setAnalysisConfiguration(analysisConfiguration: null);
             }
         }
 

@@ -21,12 +21,12 @@ trait ContributionRepositoryTrait
         string $authorField = 'author'
     ): array {
         $now = new \DateTime();
-        $from = (new \DateTime())->sub(new \DateInterval($interval));
+        $from = (new \DateTime())->sub(interval: new \DateInterval(duration: $interval));
 
-        $qb = $this->createQueryBuilder('o');
-        $qb->andWhere($qb->expr()->between('o.createdAt', ':from', ':to'))
+        $qb = $this->createQueryBuilder(alias: 'o');
+        $qb->andWhere($qb->expr()->between(val: 'o.createdAt', x: ':from', y: ':to'))
             ->andWhere('o.' . $authorField . ' = :author')
-            ->setParameters(['from' => $from, 'to' => $now, 'author' => $author])
+            ->setParameters(parameters: ['from' => $from, 'to' => $now, 'author' => $author])
         ;
 
         return $qb->getQuery()->getArrayResult();
@@ -34,24 +34,24 @@ trait ContributionRepositoryTrait
 
     public function searchByBodyOrAuthorUsername(QueryBuilder $qb, string $search, string $alias): void
     {
-        $qb->leftJoin("{$alias}.author", 'a')
+        $qb->leftJoin(join: "{$alias}.author", alias: 'a')
             ->andWhere("{$alias}.body LIKE :search OR a.username LIKE :search")
-            ->setParameter('search', "%{$search}%")
+            ->setParameter(key: 'search', value: "%{$search}%")
         ;
     }
 
     public function countPublished(): int
     {
-        $qb = $this->createQueryBuilder('o');
-        $qb->select('count(DISTINCT o.id)')->andWhere('o.published = true');
+        $qb = $this->createQueryBuilder(alias: 'o');
+        $qb->select(select: 'count(DISTINCT o.id)')->andWhere('o.published = true');
 
         return $qb->getQuery()->getSingleScalarResult();
     }
 
     public function countUnpublished(): int
     {
-        $qb = $this->createQueryBuilder('o');
-        $qb->select('count(DISTINCT o.id)')->andWhere('o.published = false');
+        $qb = $this->createQueryBuilder(alias: 'o');
+        $qb->select(select: 'count(DISTINCT o.id)')->andWhere('o.published = false');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
@@ -59,8 +59,8 @@ trait ContributionRepositoryTrait
     // Only for trashable contribution
     public function countTrashed(): int
     {
-        $qb = $this->createQueryBuilder('o');
-        $qb->select('count(DISTINCT o.id)')->andWhere('o.trashedAt IS NOT NULL');
+        $qb = $this->createQueryBuilder(alias: 'o');
+        $qb->select(select: 'count(DISTINCT o.id)')->andWhere('o.trashedAt IS NOT NULL');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
@@ -71,19 +71,20 @@ trait ContributionRepositoryTrait
     public function getVotesByProject(Project $project): array
     {
         $steps = $project->getSteps();
-        $stepIds = array_map(
-            static fn ($projectAbstractStep) => $projectAbstractStep->getStep()->getId(),
-            $steps->toArray()
-        );
+        $stepIds = [];
 
-        $qb = $this->createQueryBuilder('v');
-        $qb->leftJoin('v.proposal', 'p')
-            ->leftJoin('p.proposalForm', 'pf')
-            ->leftJoin('pf.step', 'pfs')
-            ->andWhere($qb->expr()->in('pfs.id', ':stepIds'))
+        foreach ($steps->toArray() as $key => $projectAbstractStep) {
+            $stepIds[$key] = $projectAbstractStep->getStep()->getId();
+        }
+
+        $qb = $this->createQueryBuilder(alias: 'v');
+        $qb->leftJoin(join: 'v.proposal', alias: 'p')
+            ->leftJoin(join: 'p.proposalForm', alias: 'pf')
+            ->leftJoin(join: 'pf.step', alias: 'pfs')
+            ->andWhere($qb->expr()->in(x: 'pfs.id', y: ':stepIds'))
         ;
 
-        $qb->setParameters([
+        $qb->setParameters(parameters: [
             ':stepIds' => $stepIds,
         ]);
 
@@ -104,32 +105,32 @@ trait ContributionRepositoryTrait
                         ->orX(
                             $qb
                                 ->expr()
-                                ->eq('pro.visibility', ProjectVisibilityMode::VISIBILITY_PUBLIC),
-                            $qb->expr()->eq(':' . $viewerParamName, 'pr_au.user')
+                                ->eq(x: 'pro.visibility', y: ProjectVisibilityMode::VISIBILITY_PUBLIC),
+                            $qb->expr()->eq(x: ':' . $viewerParamName, y: 'pr_au.user')
                         ),
                     $qb
                         ->expr()
                         ->andX(
                             $qb
                                 ->expr()
-                                ->eq('pro.visibility', ProjectVisibilityMode::VISIBILITY_CUSTOM),
-                            $qb->expr()->in('prvg.id', ':prvgId')
+                                ->eq(x: 'pro.visibility', y: ProjectVisibilityMode::VISIBILITY_CUSTOM),
+                            $qb->expr()->in(x: 'prvg.id', y: ':prvgId')
                         ),
                     $qb
                         ->expr()
                         ->andX(
-                            $qb->expr()->in('pro.visibility', ':visibility'),
+                            $qb->expr()->in(x: 'pro.visibility', y: ':visibility'),
                             $qb
                                 ->expr()
-                                ->lt('pro.visibility', ProjectVisibilityMode::VISIBILITY_CUSTOM)
+                                ->lt(x: 'pro.visibility', y: ProjectVisibilityMode::VISIBILITY_CUSTOM)
                         )
                 )
         );
 
-        $qb->setParameter(':prvgId', $viewer->getUserGroupIds());
+        $qb->setParameter(key: ':prvgId', value: $viewer->getUserGroupIds());
         $qb->setParameter(
-            ':visibility',
-            ProjectVisibilityMode::getProjectVisibilityByRoles($viewer)
+            key: ':visibility',
+            value: ProjectVisibilityMode::getProjectVisibilityByRoles(user: $viewer)
         );
 
         return $qb;

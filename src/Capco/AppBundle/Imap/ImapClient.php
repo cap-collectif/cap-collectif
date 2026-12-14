@@ -25,7 +25,7 @@ class ImapClient
     {
         $cm = new ClientManager();
 
-        return $cm->make([
+        return $cm->make(config: [
             'host' => $this->serverUrl,
             'port' => $this->port,
             'encryption' => 'ssl',
@@ -43,15 +43,15 @@ class ImapClient
         try {
             $client->connect();
         } catch (AuthFailedException|ImapBadRequestException|ImapServerErrorException) {
-            throw new AuthenticationFailedException('Authentication Failed');
+            throw new AuthenticationFailedException(message: 'Authentication Failed');
         } catch (ConnectionFailedException) {
-            throw new ConnectionToServerFailedException('Connection Failed to the server');
+            throw new ConnectionToServerFailedException(message: 'Connection Failed to the server');
         }
 
-        $folder = $client->getFolderByPath($folderPath);
+        $folder = $client->getFolderByPath(folder_path: $folderPath);
 
         if (!$folder) {
-            throw new FolderNotFoundException('Folder not found: ' . $folderPath);
+            throw new FolderNotFoundException(message: 'Folder not found: ' . $folderPath);
         }
     }
 }

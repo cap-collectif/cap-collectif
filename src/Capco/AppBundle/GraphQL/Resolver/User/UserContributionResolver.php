@@ -29,34 +29,34 @@ class UserContributionResolver implements ContainerAwareInterface, QueryInterfac
         ?\ArrayObject $context = null
     ): ConnectionInterface {
         if (!$args) {
-            $args = new Argument(['first' => 0]);
+            $args = new Argument(rawArguments: ['first' => 0]);
         }
 
         [$type, $contribuableId, $includeTrashed, $field, $direction] = [
-            $args->offsetGet('type'),
-            $args->offsetGet('contribuableId'),
-            $args->offsetGet('includeTrashed'),
-            $args->offsetGet('orderBy')['field'],
-            $args->offsetGet('orderBy')['direction'],
+            $args->offsetGet(offset: 'type'),
+            $args->offsetGet(offset: 'contribuableId'),
+            $args->offsetGet(offset: 'includeTrashed'),
+            $args->offsetGet(offset: 'orderBy')['field'],
+            $args->offsetGet(offset: 'orderBy')['direction'],
         ];
 
-        $order = ContributionSearch::findOrderFromFieldAndDirection($field, $direction);
-        $seed = Search::generateSeed($request, $viewer);
+        $order = ContributionSearch::findOrderFromFieldAndDirection(field: $field, direction: $direction);
+        $seed = Search::generateSeed(requestStack: $request, viewer: $viewer);
 
-        $paginator = new ElasticsearchPaginator(fn (?string $cursor, int $limit) => $this->contributionSearch->getUserContributions(
-            $user,
-            $limit,
-            $order,
-            $seed,
-            $contribuableId,
-            $type,
-            $cursor,
-            [],
-            $includeTrashed,
-            $viewer,
-            $context
+        $paginator = new ElasticsearchPaginator(fetcher: fn (?string $cursor, int $limit) => $this->contributionSearch->getUserContributions(
+            user: $user,
+            limit: $limit,
+            order: $order,
+            seed: $seed,
+            contribuableId: $contribuableId,
+            type: $type,
+            cursor: $cursor,
+            filters: [],
+            includeTrashed: $includeTrashed,
+            viewer: $viewer,
+            context: $context
         ));
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 }

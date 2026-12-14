@@ -65,33 +65,33 @@ class ProposalVotesDataLoaderSpec extends ObjectBehavior
             [
                 'proposal' => $proposal1,
                 'step' => null,
-                'args' => new Arg(['first' => 0]),
+                'args' => new Arg(rawArguments: ['first' => 0]),
                 'includeUnpublished' => true,
                 'includeNotAccounted' => true,
             ],
             [
                 'proposal' => $proposal2,
                 'step' => null,
-                'args' => new Arg(['first' => 100]),
+                'args' => new Arg(rawArguments: ['first' => 100]),
                 'includeUnpublished' => true,
                 'includeNotAccounted' => true,
             ],
         ];
 
-        $res1 = new ElasticsearchPaginatedResult([$vote1], [['azerty']], 1);
+        $res1 = new ElasticsearchPaginatedResult(entities: [$vote1], cursors: [['azerty']], totalCount: 1);
         $res1->totalPointsCount = 3;
-        $res2 = new ElasticsearchPaginatedResult([$vote1, $vote2], [['uiop'], ['uioazp']], 2);
+        $res2 = new ElasticsearchPaginatedResult(entities: [$vote1, $vote2], cursors: [['uiop'], ['uioazp']], totalCount: 2);
         $res2->totalPointsCount = 7;
         $voteSearch
-            ->searchProposalVotes($keys)
+            ->searchProposalVotes(keys: $keys)
             ->shouldBeCalled()
             ->willReturn([$res1, $res2])
         ;
 
-        $promise = new Promise(null, new SyncPromiseAdapter());
+        $promise = new Promise(adoptedPromise: null, adapter: new SyncPromiseAdapter());
         $promiseFactory
             ->createAll(
-                Argument::that(fn ($connections): bool => 2 === \count($connections)
+                promisesOrValues: Argument::that(callback: fn ($connections): bool => 2 === \count(value: $connections)
                     && 1 === $connections[0]->totalCount
                     && 3 === $connections[0]->totalPointsCount
                     && 2 === $connections[1]->totalCount
@@ -121,34 +121,34 @@ class ProposalVotesDataLoaderSpec extends ObjectBehavior
             [
                 'proposal' => $proposal1,
                 'step' => null,
-                'args' => new Arg(['first' => 0]),
+                'args' => new Arg(rawArguments: ['first' => 0]),
                 'includeUnpublished' => true,
                 'includeNotAccounted' => true,
             ],
             [
                 'proposal' => $proposal2,
                 'step' => null,
-                'args' => new Arg(['first' => 100]),
+                'args' => new Arg(rawArguments: ['first' => 100]),
                 'includeUnpublished' => false,
                 'includeNotAccounted' => false,
             ],
         ];
 
-        $res1 = new ElasticsearchPaginatedResult([$vote1], [['azerty']], 1);
+        $res1 = new ElasticsearchPaginatedResult(entities: [$vote1], cursors: [['azerty']], totalCount: 1);
         $res1->totalPointsCount = 3;
-        $res2 = new ElasticsearchPaginatedResult([$vote1, $vote2], [['uiop'], ['uioazp']], 2);
+        $res2 = new ElasticsearchPaginatedResult(entities: [$vote1, $vote2], cursors: [['uiop'], ['uioazp']], totalCount: 2);
         $res2->totalPointsCount = 7;
 
         $voteSearch
-            ->searchProposalVotes($keys)
+            ->searchProposalVotes(keys: $keys)
             ->shouldBeCalled()
             ->willReturn([$res1, $res2])
         ;
 
-        $promise = new Promise(null, new SyncPromiseAdapter());
+        $promise = new Promise(adoptedPromise: null, adapter: new SyncPromiseAdapter());
         $promiseFactory
             ->createAll(
-                Argument::that(fn ($connections): bool => 2 === \count($connections)
+                promisesOrValues: Argument::that(callback: fn ($connections): bool => 2 === \count(value: $connections)
                     && 1 === $connections[0]->totalCount
                     && 3 === $connections[0]->totalPointsCount
                     && 2 === $connections[1]->totalCount

@@ -67,62 +67,62 @@ class ConfirmationController extends Controller
      */
     public function emailAction(Request $request, string $token, ?string $stepId = null): RedirectResponse
     {
-        $step = $stepId ? $this->stepRepo->find($stepId) : null;
+        $step = $stepId ? $this->stepRepo->find(id: $stepId) : null;
 
         $response = new RedirectResponse(
-            $step
-            ? $this->stepUrlResolver->__invoke($step)
-            : $this->router->generate('app_homepage')
+            url: $step
+            ? $this->stepUrlResolver->__invoke(step: $step)
+            : $this->router->generate(name: 'app_homepage')
         );
 
         // We create a session for flashBag
         $flashBag = $this->session->getFlashBag();
 
         /** @var User $user */
-        $user = $this->userRepo->findOneBy(['confirmationToken' => $token]);
+        $user = $this->userRepo->findOneBy(criteria: ['confirmationToken' => $token]);
 
         if (!$user) {
             // We could not find a user with this token
             $flashBag->add(
                 'success',
                 $this->translator->trans(
-                    'global.alert.already_email_confirmed',
-                    [],
-                    'CapcoAppBundle'
+                    id: 'global.alert.already_email_confirmed',
+                    parameters: [],
+                    domain: 'CapcoAppBundle'
                 )
             );
 
             return $response;
         }
 
-        $user->setEnabled(true);
-        $user->setLastLogin(new \DateTime());
-        $user->setAnonymizationReminderEmailSentAt(null);
-        $user->setAnonymizationEligibilityAt(null);
+        $user->setEnabled(enabled: true);
+        $user->setLastLogin(lastLogin: new \DateTime());
+        $user->setAnonymizationReminderEmailSentAt(anonymizationReminderEmailSentAt: null);
+        $user->setAnonymizationEligibilityAt(anonymizationEligibilityAt: null);
 
-        $hasPublishedContributions = $this->confirmUser($user);
-        $this->reconcileParticipantContributions($request, $user);
+        $hasPublishedContributions = $this->confirmUser(user: $user);
+        $this->reconcileParticipantContributions(request: $request, user: $user);
 
         // If user has been created via API he has no password yet.
         // That's why we create a reset password request to let him chose a password
         if (null === $user->getPassword()) {
-            $user->setPasswordRequestedAt(new \DateTime());
+            $user->setPasswordRequestedAt(passwordRequestedAt: new \DateTime());
             $this->em->flush();
 
-            return $this->redirectToRoute('capco_user_resetting_reset', [
+            return $this->redirectToRoute(route: 'capco_user_resetting_reset', parameters: [
                 'token' => $user->getResetPasswordToken(),
             ]);
         }
 
         $this->em->flush();
         if ($user->isConsentInternalCommunication()) {
-            $this->sendInBluePublisher->pushToSendinblue('addEmailToSendInBlue', ['email' => $user->getEmail()]);
+            $this->sendInBluePublisher->pushToSendinblue(method: 'addEmailToSendInBlue', args: ['email' => $user->getEmail()]);
         }
         if ($this->login) {
-            $this->loginManager->loginUser($this->firewallName, $user);
+            $this->loginManager->loginUser(firewallName: $this->firewallName, user: $user);
         }
 
-        $this->addConfirmationMessageToFlashbag($step, $hasPublishedContributions);
+        $this->addConfirmationMessageToFlashbag(step: $step, hasPublishedContributions: $hasPublishedContributions);
 
         return $response;
     }
@@ -132,21 +132,21 @@ class ConfirmationController extends Controller
      */
     public function newEmailAction(string $token): RedirectResponse
     {
-        $response = new RedirectResponse($this->router->generate('app_homepage'));
+        $response = new RedirectResponse(url: $this->router->generate(name: 'app_homepage'));
 
         // We create a session for flashBag
         $flashBag = $this->session->getFlashBag();
 
-        $user = $this->userRepo->findUserByNewEmailConfirmationToken($token);
+        $user = $this->userRepo->findUserByNewEmailConfirmationToken(token: $token);
 
         if (!$user) {
             // We could not find a user with this token
             $flashBag->add(
                 'success',
                 $this->translator->trans(
-                    'global.alert.already_email_confirmed',
-                    [],
-                    'CapcoAppBundle'
+                    id: 'global.alert.already_email_confirmed',
+                    parameters: [],
+                    domain: 'CapcoAppBundle'
                 )
             );
 
@@ -178,12 +178,12 @@ class ConfirmationController extends Controller
         $this->em->flush();
 
         if ($this->login) {
-            $this->loginManager->loginUser($this->firewallName, $user);
+            $this->loginManager->loginUser(firewallName: $this->firewallName, user: $user);
         }
 
         $flashBag->add(
             'success',
-            $this->translator->trans('global.alert.new_email_confirmed', [], 'CapcoAppBundle')
+            $this->translator->trans(id: 'global.alert.new_email_confirmed', parameters: [], domain: 'CapcoAppBundle')
         );
 
         return $response;
@@ -194,19 +194,19 @@ class ConfirmationController extends Controller
      */
     public function commentConfirmAnonymousEmail(string $token): RedirectResponse
     {
-        $response = new RedirectResponse($this->router->generate('app_homepage'));
+        $response = new RedirectResponse(url: $this->router->generate(name: 'app_homepage'));
 
         $flashBag = $this->session->getFlashBag();
 
-        $comment = $this->commentRepository->findOneBy(['confirmationToken' => $token]);
+        $comment = $this->commentRepository->findOneBy(criteria: ['confirmationToken' => $token]);
 
         if (!$comment) {
-            $this->logger->error(__METHOD__ . ' : comment with token: ' . $token . 'was not found');
+            $this->logger->error(message: __METHOD__ . ' : comment with token: ' . $token . 'was not found');
 
             // We could not find a comment with this token
             $flashBag->add(
                 'error',
-                $this->translator->trans('no-token-matching-comment', [], 'CapcoAppBundle')
+                $this->translator->trans(id: 'no-token-matching-comment', parameters: [], domain: 'CapcoAppBundle')
             );
 
             return $response;
@@ -218,9 +218,9 @@ class ConfirmationController extends Controller
         $flashBag->add(
             'success',
             $this->translator->trans(
-                'comment-email-confirm-waiting-for-moderation',
-                [],
-                'CapcoAppBundle'
+                id: 'comment-email-confirm-waiting-for-moderation',
+                parameters: [],
+                domain: 'CapcoAppBundle'
             )
         );
 
@@ -232,65 +232,65 @@ class ConfirmationController extends Controller
      */
     public function confirmEmailParticipantAction(Request $request, string $token): RedirectResponse
     {
-        if ($this->em->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-            $this->em->getFilters()->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+        if ($this->em->getFilters()->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)) {
+            $this->em->getFilters()->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
 
-        $redirectUrl = $request->get('redirectUrl');
-        $homePageUrl = $this->router->generate('app_homepage');
+        $redirectUrl = $request->get(key: 'redirectUrl');
+        $homePageUrl = $this->router->generate(name: 'app_homepage');
 
         $responseUrl = $redirectUrl ?? $homePageUrl;
-        $response = new RedirectResponse($responseUrl);
+        $response = new RedirectResponse(url: $responseUrl);
 
-        $participant = $this->participantRepository->findOneBy(['newEmailConfirmationToken' => $token]);
+        $participant = $this->participantRepository->findOneBy(criteria: ['newEmailConfirmationToken' => $token]);
 
         if (!$participant instanceof Participant) {
             return $response;
         }
 
-        $participationCookies = $request->get('participationCookies');
-        $decryptedParticipationCookies = $this->encryptor->decryptData($participationCookies);
-        $cookies = json_decode($decryptedParticipationCookies, true);
+        $participationCookies = $request->get(key: 'participationCookies');
+        $decryptedParticipationCookies = $this->encryptor->decryptData(encodedData: $participationCookies);
+        $cookies = json_decode(json: $decryptedParticipationCookies, associative: true);
 
-        $existingParticipant = $this->participantRepository->findOneBy([
+        $existingParticipant = $this->participantRepository->findOneBy(criteria: [
             'email' => $participant->getNewEmailToConfirm(),
             'confirmationToken' => null,
         ]);
 
         if (($cookies['replyCookie'] ?? null) && !$existingParticipant) {
-            $decryptedReplyCookie = $this->encryptor->decryptData($cookies['replyCookie']);
-            $replyCookie = Cookie::create(ParticipationCookieManager::REPLY_COOKIE, $decryptedReplyCookie, (new \DateTime())->modify('+1 year'), null, null, false, false);
-            $response->headers->setCookie($replyCookie);
+            $decryptedReplyCookie = $this->encryptor->decryptData(encodedData: $cookies['replyCookie']);
+            $replyCookie = Cookie::create(name: ParticipationCookieManager::REPLY_COOKIE, value: $decryptedReplyCookie, expire: (new \DateTime())->modify(modifier: '+1 year'), path: null, domain: null, secure: false, httpOnly: false);
+            $response->headers->setCookie(cookie: $replyCookie);
         }
 
         if ($existingParticipant && $cookies['replyCookie']) {
-            $this->replyReconcilier->reconcile($participant, $existingParticipant);
-            $this->replyReconcilier->updateParticipantInfos($existingParticipant, $participant);
+            $this->replyReconcilier->reconcile(participant: $participant, contributorTarget: $existingParticipant);
+            $this->replyReconcilier->updateParticipantInfos(existingParticipant: $existingParticipant, newParticipant: $participant);
             $this->em->flush();
-            $jsonReplies = $this->replyReconcilier->getJSONReplies($existingParticipant);
+            $jsonReplies = $this->replyReconcilier->getJSONReplies(participant: $existingParticipant);
 
-            $replyCookie = Cookie::create(ParticipationCookieManager::REPLY_COOKIE, base64_encode($jsonReplies), (new \DateTime())->modify('+1 year'), null, null, false, false);
-            $response->headers->setCookie($replyCookie);
+            $replyCookie = Cookie::create(name: ParticipationCookieManager::REPLY_COOKIE, value: base64_encode(string: $jsonReplies), expire: (new \DateTime())->modify(modifier: '+1 year'), path: null, domain: null, secure: false, httpOnly: false);
+            $response->headers->setCookie(cookie: $replyCookie);
         }
 
         if (($cookies['participantCookie'] ?? null) && !$existingParticipant) {
-            $decryptedParticipantCookies = $this->encryptor->decryptData($cookies['participantCookie']);
-            $participantCookie = Cookie::create(ParticipationCookieManager::PARTICIPANT_COOKIE, $decryptedParticipantCookies, (new \DateTime())->modify('+1 year'), null, null, false, false);
-            $response->headers->setCookie($participantCookie);
+            $decryptedParticipantCookies = $this->encryptor->decryptData(encodedData: $cookies['participantCookie']);
+            $participantCookie = Cookie::create(name: ParticipationCookieManager::PARTICIPANT_COOKIE, value: $decryptedParticipantCookies, expire: (new \DateTime())->modify(modifier: '+1 year'), path: null, domain: null, secure: false, httpOnly: false);
+            $response->headers->setCookie(cookie: $participantCookie);
         }
 
         if ($existingParticipant && ($cookies['participantCookie'] ?? null)) {
-            $this->votesReconcilier->reconcile($participant, $existingParticipant);
-            $this->vocalContributionReconcilier->reconcile($participant, $existingParticipant);
-            $this->votesReconcilier->updateParticipantInfos($existingParticipant, $participant);
-            $decryptedParticipantCookies = $this->encryptor->decryptData($cookies['participantCookie']);
-            $participantCookie = Cookie::create(ParticipationCookieManager::PARTICIPANT_COOKIE, $decryptedParticipantCookies, (new \DateTime())->modify('+1 year'), null, null, false, false);
-            $response->headers->setCookie($participantCookie);
+            $this->votesReconcilier->reconcile(participant: $participant, contributorTarget: $existingParticipant);
+            $this->vocalContributionReconcilier->reconcile(participant: $participant, contributorTarget: $existingParticipant);
+            $this->votesReconcilier->updateParticipantInfos(existingParticipant: $existingParticipant, newParticipant: $participant);
+            $decryptedParticipantCookies = $this->encryptor->decryptData(encodedData: $cookies['participantCookie']);
+            $participantCookie = Cookie::create(name: ParticipationCookieManager::PARTICIPANT_COOKIE, value: $decryptedParticipantCookies, expire: (new \DateTime())->modify(modifier: '+1 year'), path: null, domain: null, secure: false, httpOnly: false);
+            $response->headers->setCookie(cookie: $participantCookie);
             $this->em->flush();
         }
 
         if ($existingParticipant) {
-            $existingParticipant->mergeAnonymizationActivity($participant);
+            $existingParticipant->mergeAnonymizationActivity(source: $participant);
             if ($participant->isEmailConfirmed()) {
                 $proposal = $participant->getProposals()->first();
                 if ($proposal) {
@@ -351,38 +351,38 @@ class ConfirmationController extends Controller
      */
     public function preserveAccountData(string $token): RedirectResponse
     {
-        $response = new RedirectResponse($this->router->generate('app_homepage'));
+        $response = new RedirectResponse(url: $this->router->generate(name: 'app_homepage'));
         $flashBag = $this->session->getFlashBag();
 
-        $user = $this->userRepo->findOneBy(['anonymizationReminderEmailToken' => $token]);
+        $user = $this->userRepo->findOneBy(criteria: ['anonymizationReminderEmailToken' => $token]);
 
         if ($user) {
-            $user->setLastLogin(new \DateTime());
-            $user->setAnonymizationReminderEmailSentAt(null);
-            $user->setAnonymizationEligibilityAt(null);
+            $user->setLastLogin(lastLogin: new \DateTime());
+            $user->setAnonymizationReminderEmailSentAt(anonymizationReminderEmailSentAt: null);
+            $user->setAnonymizationEligibilityAt(anonymizationEligibilityAt: null);
             $this->em->flush();
 
             $flashBag->add(
                 'success',
                 $this->translator->trans(
-                    'preserve-data-toast-message',
-                    [],
-                    'CapcoAppBundle'
+                    id: 'preserve-data-toast-message',
+                    parameters: [],
+                    domain: 'CapcoAppBundle'
                 )
             );
 
             return $response;
         }
 
-        $participant = $this->participantRepository->findOneBy(['anonymizationReminderEmailToken' => $token]);
+        $participant = $this->participantRepository->findOneBy(criteria: ['anonymizationReminderEmailToken' => $token]);
 
         if (!$participant || $participant->isAnonymized() || null === $participant->getLastContributedAt()) {
             $flashBag->add(
                 'danger',
                 $this->translator->trans(
-                    'invalid-token',
-                    [],
-                    'CapcoAppBundle'
+                    id: 'invalid-token',
+                    parameters: [],
+                    domain: 'CapcoAppBundle'
                 )
             );
 
@@ -395,9 +395,9 @@ class ConfirmationController extends Controller
         $flashBag->add(
             'success',
             $this->translator->trans(
-                'preserve-data-toast-message',
-                [],
-                'CapcoAppBundle'
+                id: 'preserve-data-toast-message',
+                parameters: [],
+                domain: 'CapcoAppBundle'
             )
         );
 
@@ -417,7 +417,7 @@ class ConfirmationController extends Controller
 
         $this->session->getFlashBag()->add(
             $type,
-            $this->translator->trans($message, [], 'CapcoAppBundle')
+            $this->translator->trans(id: $message, parameters: [], domain: 'CapcoAppBundle')
         );
     }
 
@@ -434,35 +434,35 @@ class ConfirmationController extends Controller
                 $confirmedUser->setConfirmedAccountAt(confirmedAccountAt: new \DateTime());
             }
         );
-        $hasPulishedContributions = $this->contributionManager->publishContributions($user);
+        $hasPulishedContributions = $this->contributionManager->publishContributions(contributor: $user);
 
         return $hasPulishedContributions || $hasPublishedPendingContributions;
     }
 
     private function reconcileParticipantContributions(Request $request, User $user): void
     {
-        $participantCookie = $request->cookies->get(ParticipationCookieManager::PARTICIPANT_COOKIE);
+        $participantCookie = $request->cookies->get(key: ParticipationCookieManager::PARTICIPANT_COOKIE);
         if (!$participantCookie) {
             return;
         }
 
         $participant = $this->participantRepository->findByTokens(
-            $participantCookie,
-            (string) base64_decode($participantCookie)
+            token: $participantCookie,
+            base64Token: (string) base64_decode(string: $participantCookie)
         );
 
         if (!$participant instanceof Participant) {
             return;
         }
 
-        if ($request->cookies->get(ParticipationCookieManager::REPLY_COOKIE)) {
-            $this->replyReconcilier->reconcile($participant, $user);
+        if ($request->cookies->get(key: ParticipationCookieManager::REPLY_COOKIE)) {
+            $this->replyReconcilier->reconcile(participant: $participant, contributorTarget: $user);
         }
 
         $wasParticipantUnconfirmed = !$participant->isEmailConfirmed();
         $transferredProposalIds = $this->proposalReconcillier->reconcile(participant: $participant, contributorTarget: $user);
-        $this->votesReconcilier->reconcile($participant, $user);
-        $this->vocalContributionReconcilier->reconcile($participant, $user);
+        $this->votesReconcilier->reconcile(participant: $participant, contributorTarget: $user);
+        $this->vocalContributionReconcilier->reconcile(participant: $participant, contributorTarget: $user);
         if ($wasParticipantUnconfirmed) {
             $this->contributionManager->publishPendingModerationProposalIds(proposalIds: $transferredProposalIds);
         }

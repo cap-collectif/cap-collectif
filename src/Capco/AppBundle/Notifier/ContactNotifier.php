@@ -25,14 +25,14 @@ final class ContactNotifier extends BaseNotifier
             'senderEmail' => $senderEmail,
         ];
         $recipient = new User();
-        $recipient->setEmail($recipientEmail); // todo set locale
+        $recipient->setEmail(email: $recipientEmail); // todo set locale
         $this->mailer->createAndSendMessage(
-            ContactMessage::class,
-            $message,
-            $params,
-            $recipient,
-            null,
-            $senderEmail
+            type: ContactMessage::class,
+            element: $message,
+            params: $params,
+            recipient: $recipient,
+            recipientEmail: null,
+            replyTo: $senderEmail
         );
     }
 }

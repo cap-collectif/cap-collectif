@@ -23,6 +23,6 @@ final class GraphQLSchemaContextSubscriber implements EventSubscriberInterface
     public function onPreExecutor(ExecutorArgumentsEvent $event): void
     {
         // Cached schemas may execute without loading types, leaving the previous schema selected.
-        $this->typeResolver->setCurrentSchemaName($event->getSchemaName());
+        $this->typeResolver->setCurrentSchemaName(currentSchemaName: $event->getSchemaName());
     }
 }

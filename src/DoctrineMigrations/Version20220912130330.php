@@ -20,12 +20,12 @@ final class Version20220912130330 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE proposal_analysis DROP comment');
+        $this->addSql(sql: 'ALTER TABLE proposal_analysis DROP comment');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE proposal_analysis ADD comment LONGTEXT CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`');
+        $this->addSql(sql: 'ALTER TABLE proposal_analysis ADD comment LONGTEXT CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`');
     }
 }

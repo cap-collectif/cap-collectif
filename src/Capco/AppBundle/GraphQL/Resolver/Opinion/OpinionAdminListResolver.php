@@ -18,16 +18,16 @@ class OpinionAdminListResolver implements QueryInterface
     public function __invoke(Argument $args, User $viewer): Connection
     {
         $search = $args['search'] ?? null;
-        $totalCount = $this->opinionRepository->countAdmin($viewer, $search);
+        $totalCount = $this->opinionRepository->countAdmin(viewer: $viewer, search: $search);
         $paginator = new Paginator(
-            fn (int $offset, int $limit) => $this->opinionRepository->getAdminPaginated($viewer, $search, $offset, $limit)
+            fetcher: fn (int $offset, int $limit) => $this->opinionRepository->getAdminPaginated(viewer: $viewer, search: $search, offset: $offset, limit: $limit)
         );
 
-        $connection = $paginator->auto($args, $totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
         if (!$connection instanceof Connection) {
-            throw new \RuntimeException('Unexpected Promise result while resolving opinions.');
+            throw new \RuntimeException(message: 'Unexpected Promise result while resolving opinions.');
         }
-        $connection->setTotalCount($totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

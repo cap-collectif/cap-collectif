@@ -9,7 +9,7 @@ class StepDisplayType implements EnumType
 
     public static function isValid(mixed $value): bool
     {
-        return \is_string($value) && \in_array($value, self::getAvailableTypes(), true);
+        return \is_string(value: $value) && \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
     /**
@@ -22,6 +22,6 @@ class StepDisplayType implements EnumType
 
     public static function getAvailableTypesToString(): string
     {
-        return implode(' | ', self::getAvailableTypes());
+        return implode(separator: ' | ', array: self::getAvailableTypes());
     }
 }

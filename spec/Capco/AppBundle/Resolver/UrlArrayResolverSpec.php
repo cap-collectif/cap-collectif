@@ -32,13 +32,13 @@ class UrlArrayResolverSpec extends ObjectBehavior
         $expectedUrl = 'http://capco.dev/project/projet-1/consultation/etape-1/opinions/proposal-1';
 
         $router->generate(
-            'app_project_show_proposal',
-            [
+            name: 'app_project_show_proposal',
+            parameters: [
                 'projectSlug' => 'projet-1',
                 'stepSlug' => 'etape-1',
                 'proposalSlug' => 'proposal-1',
             ],
-            0
+            referenceType: 0
         )->shouldBeCalled()->willReturn($expectedUrl);
 
         $this->getRoute($proposal)->shouldReturn($expectedUrl);
@@ -57,14 +57,14 @@ class UrlArrayResolverSpec extends ObjectBehavior
         $expectedUrl = 'http://capco.dev/project/projet-1/consultation/consultation-1/opinions/consultation-1/opinion-1';
 
         $router->generate(
-            'app_project_show_opinion',
-            [
+            name: 'app_project_show_opinion',
+            parameters: [
                 'projectSlug' => 'projet-1',
                 'stepSlug' => 'etape-1',
                 'opinionTypeSlug' => 'consultation-1',
                 'opinionSlug' => 'opinion-1',
             ],
-            0
+            referenceType: 0
         )->shouldBeCalled()->willReturn($expectedUrl);
 
         $this->getRoute($opinion)->shouldReturn($expectedUrl);
@@ -84,15 +84,15 @@ class UrlArrayResolverSpec extends ObjectBehavior
         $expectedUrl = 'http://capco.dev/project/projet-1/consultation/consultation-1/opinions/consultation-1/opinion-1';
 
         $router->generate(
-            'app_project_show_opinion_version',
-            [
+            name: 'app_project_show_opinion_version',
+            parameters: [
                 'projectSlug' => 'projet-1',
                 'stepSlug' => 'etape-1',
                 'opinionTypeSlug' => 'consultation-1',
                 'opinionSlug' => 'parent-1',
                 'versionSlug' => 'opinion-1',
             ],
-            0
+            referenceType: 0
         )->shouldBeCalled()->willReturn($expectedUrl);
 
         $this->getRoute($version)->shouldReturn($expectedUrl);

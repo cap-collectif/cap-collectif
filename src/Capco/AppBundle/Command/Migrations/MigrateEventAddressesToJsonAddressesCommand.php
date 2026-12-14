@@ -24,35 +24,35 @@ class MigrateEventAddressesToJsonAddressesCommand extends Command
 
     protected function configure()
     {
-        $this->setName('capco:migrate:eventAddress-to-jsonAddress')
-            ->setDescription('Transform all event address to a jsonAddress.')
-            ->addArgument('offset', InputArgument::OPTIONAL, 'use this to set the offset')
-            ->addArgument('limit', InputArgument::OPTIONAL, 'use this to set the limit')
+        $this->setName(name: 'capco:migrate:eventAddress-to-jsonAddress')
+            ->setDescription(description: 'Transform all event address to a jsonAddress.')
+            ->addArgument(name: 'offset', mode: InputArgument::OPTIONAL, description: 'use this to set the offset')
+            ->addArgument(name: 'limit', mode: InputArgument::OPTIONAL, description: 'use this to set the limit')
             ->addOption(
-                'all',
-                null,
-                InputArgument::OPTIONAL,
-                'use this if you want to migrate all address',
-                false
+                name: 'all',
+                shortcut: null,
+                mode: InputArgument::OPTIONAL,
+                description: 'use this if you want to migrate all address',
+                default: false
             )
         ;
         $this->setHelp(
-            'To receive output in file use the native linux syntax as bin/console y:command > output.txt'
+            help: 'To receive output in file use the native linux syntax as bin/console y:command > output.txt'
         );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        $offset = $input->getArgument('offset') ?: 0;
-        $limit = $input->getArgument('limit') ?: 1000;
-        $all = $input->getOption('all');
+        $offset = $input->getArgument(name: 'offset') ?: 0;
+        $limit = $input->getArgument(name: 'limit') ?: 1000;
+        $all = $input->getOption(name: 'all');
         $offset = $all ? 0 : $offset;
 
         $totalEvents = $all ? $this->eventRepository->countAllWithoutJsonAddress() : $limit;
 
         for ($i = 0; $i < $totalEvents; $i += $limit) {
-            $events = $this->eventRepository->getEventsWithAddress($offset, $limit);
-            $this->migrate($events, $output);
+            $events = $this->eventRepository->getEventsWithAddress(offset: $offset, limit: $limit);
+            $this->migrate(events: $events, output: $output);
             $offset = $limit;
         }
 
@@ -64,19 +64,19 @@ class MigrateEventAddressesToJsonAddressesCommand extends Command
         foreach ($events as $event) {
             $jsonAddress
                 = !empty($event['lng']) && !empty($event['lat'])
-                    ? $this->map->reverserGeocodingAddress($event['lat'], $event['lng'])
+                    ? $this->map->reverserGeocodingAddress(lat: $event['lat'], lng: $event['lng'])
                     : '';
-            $similarity = $this->checkSimilarityAddressDiff($jsonAddress, $output, $event);
+            $similarity = $this->checkSimilarityAddressDiff(jsonAddress: $jsonAddress, output: $output, event: $event);
 
             if (!empty($jsonAddress) && $similarity) {
                 $this->connection->update(
-                    'event',
-                    [
+                    table: 'event',
+                    data: [
                         'address_json' => $jsonAddress,
                         'similarity_of_new_address' => ($similarity['percLat'] + $similarity['percLng']) / 2,
                         'new_address_is_similar' => $similarity['newAddressIsSimilar'],
                     ],
-                    ['id' => $event['id']]
+                    criteria: ['id' => $event['id']]
                 );
             }
         }
@@ -84,23 +84,23 @@ class MigrateEventAddressesToJsonAddressesCommand extends Command
 
     private function checkSimilarityAddressDiff($jsonAddress, OutputInterface $output, array $event)
     {
-        $newLat = $this->getLatFromJson($jsonAddress);
-        $newLng = $this->getLngFromJson($jsonAddress);
+        $newLat = $this->getLatFromJson(jsonAddress: $jsonAddress);
+        $newLng = $this->getLngFromJson(jsonAddress: $jsonAddress);
 
         if ($event['lng'] && $newLng && $event['lat'] && $newLat) {
-            similar_text((string) $event['lng'], $newLng, $percLng);
-            similar_text((string) $event['lng'], $newLng, $percLat);
-            $similarity = ['percLat' => round($percLat, 2), 'percLng' => round($percLng, 2)];
+            similar_text(string1: (string) $event['lng'], string2: $newLng, percent: $percLng);
+            similar_text(string1: (string) $event['lng'], string2: $newLng, percent: $percLat);
+            $similarity = ['percLat' => round(num: $percLat, precision: 2), 'percLng' => round(num: $percLng, precision: 2)];
             $similarity['newAddressIsSimilar'] = true;
 
             if ($percLng < 75) {
                 $similarity['newAddressIsSimilar'] = false;
                 $output->writeln(
-                    sprintf(
+                    messages: sprintf(
                         '<comment>the eventId %s with lng "%s" is only %s similar with new lng %s</comment>',
                         $event['id'],
                         $event['lng'],
-                        round($percLng, 2) . '%',
+                        round(num: $percLng, precision: 2) . '%',
                         $newLng
                     )
                 );
@@ -108,11 +108,11 @@ class MigrateEventAddressesToJsonAddressesCommand extends Command
             if ($percLat < 75) {
                 $similarity['newAddressIsSimilar'] = false;
                 $output->writeln(
-                    sprintf(
+                    messages: sprintf(
                         '<comment>the eventId %s with lat "%s" is only %s similar with new lat %s</comment>',
                         $event['id'],
                         $event['lat'],
-                        round($percLat, 2) . '%',
+                        round(num: $percLat, precision: 2) . '%',
                         $newLat
                     )
                 );
@@ -125,7 +125,7 @@ class MigrateEventAddressesToJsonAddressesCommand extends Command
     private function getLatFromJson($jsonAddress): ?string
     {
         if ($jsonAddress) {
-            return json_decode((string) $jsonAddress, true)[0]['geometry']['location']['lat'];
+            return json_decode(json: (string) $jsonAddress, associative: true)[0]['geometry']['location']['lat'];
         }
 
         return null;
@@ -134,7 +134,7 @@ class MigrateEventAddressesToJsonAddressesCommand extends Command
     private function getLngFromJson($jsonAddress): ?string
     {
         if ($jsonAddress) {
-            return json_decode((string) $jsonAddress, true)[0]['geometry']['location']['lng'];
+            return json_decode(json: (string) $jsonAddress, associative: true)[0]['geometry']['location']['lng'];
         }
 
         return null;

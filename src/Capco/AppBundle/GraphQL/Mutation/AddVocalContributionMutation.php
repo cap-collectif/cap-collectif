@@ -35,19 +35,19 @@ class AddVocalContributionMutation implements MutationInterface
      */
     public function __invoke(Argument $input, ?User $viewer = null): array
     {
-        $values = $input->offsetGet('input');
-        $vocal = $this->getVocalContribution($values['vocalId'] ?? null);
-        $participant = $this->getParticipant($values['participantToken'] ?? null, $viewer, $vocal);
+        $values = $input->offsetGet(offset: 'input');
+        $vocal = $this->getVocalContribution(globalId: $values['vocalId'] ?? null);
+        $participant = $this->getParticipant(token: $values['participantToken'] ?? null, viewer: $viewer, vocal: $vocal);
 
-        $this->assertCanUseVocal($vocal, $viewer, $participant);
+        $this->assertCanUseVocal(vocal: $vocal, viewer: $viewer, participant: $participant);
 
         if ($viewer) {
-            $vocal->setUser($viewer);
+            $vocal->setUser(user: $viewer);
         } else {
-            $vocal->setParticipant($participant);
+            $vocal->setParticipant(participant: $participant);
         }
 
-        $meetsRequirements = $this->meetsRequirements($viewer, $participant);
+        $meetsRequirements = $this->meetsRequirements(viewer: $viewer, participant: $participant);
         if ($meetsRequirements) {
             $vocal->setCompletedStatus();
             if (!$viewer) {
@@ -60,7 +60,7 @@ class AddVocalContributionMutation implements MutationInterface
         $this->entityManager->flush();
 
         return [
-            'contributionId' => GlobalId::toGlobalId('VocalContribution', $vocal->getId()),
+            'contributionId' => GlobalId::toGlobalId(type: 'VocalContribution', id: $vocal->getId()),
             'shouldTriggerParticipationWorkflow' => !$meetsRequirements,
             'shouldTriggerConsentInternalCommunication' => !($viewer ?? $participant)->isConsentInternalCommunication(),
             'completionStatus' => $vocal->getCompletionStatus(),
@@ -70,18 +70,18 @@ class AddVocalContributionMutation implements MutationInterface
 
     private function getVocalContribution(?string $globalId): VocalContribution
     {
-        $decoded = null !== $globalId ? GlobalId::fromGlobalId($globalId) : [];
+        $decoded = null !== $globalId ? GlobalId::fromGlobalId(globalId: $globalId) : [];
         if ('VocalContribution' !== ($decoded['type'] ?? null)) {
-            throw new UserError('Invalid vocal contribution ID.');
+            throw new UserError(message: 'Invalid vocal contribution ID.');
         }
 
-        $vocal = $this->vocalContributionRepository->find($decoded['id']);
+        $vocal = $this->vocalContributionRepository->find(id: $decoded['id']);
         if (!$vocal instanceof VocalContribution) {
-            throw new UserError('Vocal contribution not found.');
+            throw new UserError(message: 'Vocal contribution not found.');
         }
 
         if (Media::VOCAL_CONTRIBUTION_CONTEXT !== $vocal->getMedia()->getContext()) {
-            throw new UserError('Invalid vocal contribution media.');
+            throw new UserError(message: 'Invalid vocal contribution media.');
         }
 
         return $vocal;
@@ -91,7 +91,7 @@ class AddVocalContributionMutation implements MutationInterface
     {
         if (null === $token && $vocal->getParticipant()) {
             if (!$viewer) {
-                throw new UserError('A participant token is required.');
+                throw new UserError(message: 'A participant token is required.');
             }
 
             return null;
@@ -99,9 +99,9 @@ class AddVocalContributionMutation implements MutationInterface
 
         if (null !== $token) {
             try {
-                return $this->participantHelper->getParticipantByToken($token);
+                return $this->participantHelper->getParticipantByToken(token: $token);
             } catch (ParticipantNotFoundException) {
-                throw new UserError('Invalid participant token.');
+                throw new UserError(message: 'Invalid participant token.');
             }
         }
 
@@ -111,22 +111,22 @@ class AddVocalContributionMutation implements MutationInterface
     private function assertCanUseVocal(VocalContribution $vocal, ?User $viewer, ?Participant $participant): void
     {
         if (ContributionCompletionStatus::COMPLETED === $vocal->getCompletionStatus()) {
-            throw new UserError('Vocal contribution is already submitted.');
+            throw new UserError(message: 'Vocal contribution is already submitted.');
         }
 
         if ($viewer) {
             if ($vocal->getUser() && $vocal->getUser() !== $viewer) {
-                throw new UserError('Vocal contribution does not belong to this user.');
+                throw new UserError(message: 'Vocal contribution does not belong to this user.');
             }
             if ($vocal->getParticipant() && $participant !== $vocal->getParticipant()) {
-                throw new UserError('Participant token does not match the vocal contribution.');
+                throw new UserError(message: 'Participant token does not match the vocal contribution.');
             }
 
             return;
         }
 
         if ($vocal->getUser() || !$participant || ($vocal->getParticipant() && $vocal->getParticipant() !== $participant)) {
-            throw new UserError('Vocal contribution does not belong to this participant.');
+            throw new UserError(message: 'Vocal contribution does not belong to this participant.');
         }
     }
 
@@ -134,19 +134,19 @@ class AddVocalContributionMutation implements MutationInterface
     {
         $step = $this->collectStepRepository->findVocalContributionStep();
         if (null === $step) {
-            throw new UserError('No vocal contribution step is configured.');
+            throw new UserError(message: 'No vocal contribution step is configured.');
         }
 
-        $args = new Argument([
-            'stepId' => GlobalId::toGlobalId('AbstractStep', $step->getId()),
+        $args = new Argument(rawArguments: [
+            'stepId' => GlobalId::toGlobalId(type: 'AbstractStep', id: $step->getId()),
         ]);
 
         if ($viewer) {
-            return $this->viewerIsMeetingRequirementsResolver->__invoke($args, $viewer);
+            return $this->viewerIsMeetingRequirementsResolver->__invoke(args: $args, viewer: $viewer);
         }
 
-        \assert(null !== $participant);
+        \assert(assertion: null !== $participant);
 
-        return $this->participantIsMeetingRequirementsResolver->__invoke($participant, $args);
+        return $this->participantIsMeetingRequirementsResolver->__invoke(participant: $participant, args: $args);
     }
 }

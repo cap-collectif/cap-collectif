@@ -32,7 +32,7 @@ class EventComment extends Comment
     public function setEvent(Event $Event): self
     {
         $this->Event = $Event;
-        $Event->addComment($this);
+        $Event->addComment(comment: $this);
 
         return $this;
     }
@@ -59,7 +59,7 @@ class EventComment extends Comment
 
     public function setRelatedObject($object): self
     {
-        return $this->setEvent($object);
+        return $this->setEvent(Event: $object);
     }
 
     public static function getElasticsearchSerializationGroups(): array

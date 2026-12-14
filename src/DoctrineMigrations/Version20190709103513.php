@@ -16,12 +16,12 @@ final class Version20190709103513 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE event ADD address_json LONGTEXT DEFAULT NULL, CHANGE registration_enable guest_list_enabled TINYINT(1) NOT NULL'
+            sql: 'ALTER TABLE event ADD address_json LONGTEXT DEFAULT NULL, CHANGE registration_enable guest_list_enabled TINYINT(1) NOT NULL'
         );
     }
 
@@ -29,12 +29,12 @@ final class Version20190709103513 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE event DROP address_json, CHANGE guest_list_enabled registration_enable TINYINT(1) NOT NULL'
+            sql: 'ALTER TABLE event DROP address_json, CHANGE guest_list_enabled registration_enable TINYINT(1) NOT NULL'
         );
     }
 }

@@ -18,16 +18,16 @@ abstract class AbstractExternalMessage extends AbstractMessage
         ?string $replyTo = null
     ) {
         parent::__construct(
-            $recipientEmail,
-            $recipient ? $recipient->getLocale() : null,
-            $recipient ? $recipient->getShowName() : null,
-            $subject,
-            $subjectVars,
-            $template,
-            $templateVars,
-            null,
-            null,
-            $replyTo
+            recipientEmail: $recipientEmail,
+            locale: $recipient ? $recipient->getLocale() : null,
+            recipientName: $recipient ? $recipient->getShowName() : null,
+            subject: $subject,
+            subjectVars: $subjectVars,
+            template: $template,
+            templateVars: $templateVars,
+            senderEmail: null,
+            senderName: null,
+            replyTo: $replyTo
         );
     }
 

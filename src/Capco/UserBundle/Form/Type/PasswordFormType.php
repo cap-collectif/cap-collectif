@@ -12,7 +12,7 @@ class PasswordFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('plainPassword', PasswordType::class, [
+        $builder->add(child: 'plainPassword', type: PasswordType::class, options: [
             'constraints' => [new NotBlank(), new PasswordComplexity()],
         ]);
     }

@@ -2,10 +2,6 @@
 
 namespace Capco\AppBundle\Twig;
 
-use Capco\AppBundle\Entity\Consultation;
-use Capco\AppBundle\Entity\Project;
-use Capco\AppBundle\Entity\Questionnaire;
-use Capco\AppBundle\Entity\Steps\CollectStep;
 use Capco\AppBundle\GraphQL\ConnectionBuilder;
 use Capco\AppBundle\Repository\CollectStepRepository;
 use Capco\AppBundle\Repository\ConsultationRepository;
@@ -25,46 +21,70 @@ class GraphQLRuntime implements RuntimeExtensionInterface
 
     public function getOffsetToCursor(int $key): string
     {
-        return ConnectionBuilder::offsetToCursor($key);
+        return ConnectionBuilder::offsetToCursor(offset: $key);
     }
 
     public function getCollectSteps(): array
     {
         $steps = $this->collectStepRepo->findAll();
 
-        return array_map(static fn (CollectStep $step) => [
-            'id' => GlobalId::toGlobalId('CollectStep', $step->getId()),
-            'label' => (string) $step,
-        ], $steps);
+        $mappedSteps = [];
+
+        foreach ($steps as $key => $step) {
+            $mappedSteps[$key] = [
+                'id' => GlobalId::toGlobalId(type: 'CollectStep', id: $step->getId()),
+                'label' => (string) $step,
+            ];
+        }
+
+        return $mappedSteps;
     }
 
     public function getQuestionnaires(): array
     {
         $questionnaires = $this->questionnaireRepo->findAll();
 
-        return array_map(static fn (Questionnaire $questionnaire) => [
-            'id' => GlobalId::toGlobalId('Questionnaire', $questionnaire->getId()),
-            'label' => (string) $questionnaire,
-        ], $questionnaires);
+        $mappedQuestionnaires = [];
+
+        foreach ($questionnaires as $key => $questionnaire) {
+            $mappedQuestionnaires[$key] = [
+                'id' => GlobalId::toGlobalId(type: 'Questionnaire', id: $questionnaire->getId()),
+                'label' => (string) $questionnaire,
+            ];
+        }
+
+        return $mappedQuestionnaires;
     }
 
     public function getConsultations(): array
     {
         $consultations = $this->consultationRepository->findAll();
 
-        return array_map(static fn (Consultation $consultation) => [
-            'id' => GlobalId::toGlobalId('Consultation', $consultation->getId()),
-            'label' => (string) $consultation,
-        ], $consultations);
+        $mappedConsultations = [];
+
+        foreach ($consultations as $key => $consultation) {
+            $mappedConsultations[$key] = [
+                'id' => GlobalId::toGlobalId(type: 'Consultation', id: $consultation->getId()),
+                'label' => (string) $consultation,
+            ];
+        }
+
+        return $mappedConsultations;
     }
 
     public function getProjects(): array
     {
         $projects = $this->projectRepo->findAll();
 
-        return array_map(static fn (Project $project) => [
-            'id' => GlobalId::toGlobalId('Project', $project->getId()),
-            'label' => (string) $project,
-        ], $projects);
+        $mappedProjects = [];
+
+        foreach ($projects as $key => $project) {
+            $mappedProjects[$key] = [
+                'id' => GlobalId::toGlobalId(type: 'Project', id: $project->getId()),
+                'label' => (string) $project,
+            ];
+        }
+
+        return $mappedProjects;
     }
 }

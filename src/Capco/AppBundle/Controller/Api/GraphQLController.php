@@ -44,7 +44,7 @@ class GraphQLController extends BaseController
         private readonly string $env,
         private readonly ParticipantAuthentication $participantAuthentication
     ) {
-        parent::__construct($batchParser, $requestExecutor, $requestParser, false, $graphqlBatchingMethod = 'apollo');
+        parent::__construct(batchParser: $batchParser, requestExecutor: $requestExecutor, requestParser: $requestParser, shouldHandleCORS: false, graphQLBatchingMethod: $graphqlBatchingMethod = 'apollo');
         $this->batchParser = $batchParser;
         $this->requestExecutor = $requestExecutor;
         $this->requestParser = $requestParser;
@@ -59,23 +59,23 @@ class GraphQLController extends BaseController
     {
         if (!$schemaName) {
             $schemaName = self::SCHEMA_PUBLIC;
-            if (self::PREVIEW_HEADER === $request->headers->get('accept')) {
+            if (self::PREVIEW_HEADER === $request->headers->get(key: 'accept')) {
                 $schemaName = self::SCHEMA_PREVIEW;
             }
         }
         if (self::SCHEMA_DEV === $schemaName && self::ENV_PROD === $this->env) {
-            $this->logger->warning('trying to access dev schema in prod environment.');
+            $this->logger->warning(message: 'trying to access dev schema in prod environment.');
 
-            throw new BadRequestHttpException('trying to access dev schema in prod environment.');
+            throw new BadRequestHttpException(message: 'trying to access dev schema in prod environment.');
         }
 
         try {
-            return $this->createResponse($request, $schemaName, false);
+            return $this->createResponse(request: $request, schemaName: $schemaName, batched: false);
         } catch (BadRequestHttpException $e) {
             if (self::SCHEMA_PUBLIC === $schemaName || self::SCHEMA_PREVIEW === $schemaName) {
-                $this->logger->warning('Wrong public query');
+                $this->logger->warning(message: 'Wrong public query');
 
-                return new Response('Wrong public query', Response::HTTP_BAD_REQUEST);
+                return new Response(content: 'Wrong public query', status: Response::HTTP_BAD_REQUEST);
             }
 
             throw $e;
@@ -88,49 +88,49 @@ class GraphQLController extends BaseController
     private function createResponse(Request $request, ?string $schemaName, bool $batched): Response
     {
         if ('OPTIONS' === $request->getMethod()) {
-            $response = new JsonResponse([], 200);
-            $this->addCORSAndCacheHeadersIfNeeded($response, $request);
+            $response = new JsonResponse(data: [], status: 200);
+            $this->addCORSAndCacheHeadersIfNeeded(response: $response, request: $request);
 
             return $response;
         }
 
         if ('POST' !== $request->getMethod()) {
-            $response = new JsonResponse('', 405);
-            $this->addCORSAndCacheHeadersIfNeeded($response, $request);
+            $response = new JsonResponse(data: '', status: 405);
+            $this->addCORSAndCacheHeadersIfNeeded(response: $response, request: $request);
 
             return $response;
         }
 
-        if ($this->manager->isActive(Manager::graphql_introspection)) {
+        if ($this->manager->isActive(name: Manager::graphql_introspection)) {
             $this->requestExecutor->enableIntrospectionQuery();
         }
 
         try {
-            $this->participantAuthentication->authenticate($request);
+            $this->participantAuthentication->authenticate(request: $request);
         } catch (ParticipantNotFoundException) {
-            $response = new JsonResponse(['errors' => [['message' => 'Invalid participant cookie.', 'extensions' => ['code' => 'INVALID_PARTICIPANT_COOKIE']]]], 401);
-            $this->addCORSAndCacheHeadersIfNeeded($response, $request);
+            $response = new JsonResponse(data: ['errors' => [['message' => 'Invalid participant cookie.', 'extensions' => ['code' => 'INVALID_PARTICIPANT_COOKIE']]]], status: 401);
+            $this->addCORSAndCacheHeadersIfNeeded(response: $response, request: $request);
 
             return $response;
         }
 
         if ($this->participantAuthentication->getParticipant()
-            && (($request->headers->has('Origin') && $request->headers->get('Origin') !== $request->getSchemeAndHttpHost())
-                || 'cross-site' === $request->headers->get('Sec-Fetch-Site'))) {
-            $response = new JsonResponse(['errors' => [['message' => 'Cross-site participant request denied.']]], 403);
+            && (($request->headers->has(key: 'Origin') && $request->headers->get(key: 'Origin') !== $request->getSchemeAndHttpHost())
+                || 'cross-site' === $request->headers->get(key: 'Sec-Fetch-Site'))) {
+            $response = new JsonResponse(data: ['errors' => [['message' => 'Cross-site participant request denied.']]], status: 403);
             $response->setPrivate();
-            $response->headers->addCacheControlDirective('no-store');
+            $response->headers->addCacheControlDirective(key: 'no-store');
 
             return $response;
         }
 
-        $payload = $this->processQuery($request, $schemaName, $batched);
+        $payload = $this->processQuery(request: $request, schemaName: $schemaName, batched: $batched);
 
         // look for a syntax error in graphql response
         $syntaxError = false;
-        if (isset($payload['errors']) && \count($payload['errors']) > 0) {
+        if (isset($payload['errors']) && \count(value: $payload['errors']) > 0) {
             foreach ($payload['errors'] as $error) {
-                if (str_contains((string) $error['message'], 'Syntax Error')) {
+                if (str_contains(haystack: (string) $error['message'], needle: 'Syntax Error')) {
                     $syntaxError = true;
 
                     break;
@@ -139,8 +139,8 @@ class GraphQLController extends BaseController
         }
 
         $statusCode = $syntaxError ? 400 : 200;
-        $response = new JsonResponse($payload, $statusCode);
-        $this->addCORSAndCacheHeadersIfNeeded($response, $request);
+        $response = new JsonResponse(data: $payload, status: $statusCode);
+        $this->addCORSAndCacheHeadersIfNeeded(response: $response, request: $request);
 
         return $response;
     }
@@ -150,31 +150,31 @@ class GraphQLController extends BaseController
         // We make sure to handle CORS correctly in development/testing
         if (self::ENV_DEV === $this->env || self::ENV_TEST === $this->env) {
             $response->headers->set(
-                'Access-Control-Allow-Origin',
-                $request->headers->get('Origin') ?? '*',
-                true
+                key: 'Access-Control-Allow-Origin',
+                values: $request->headers->get(key: 'Origin') ?? '*',
+                replace: true
             );
-            $response->headers->set('Access-Control-Allow-Credentials', 'true', true);
+            $response->headers->set(key: 'Access-Control-Allow-Credentials', values: 'true', replace: true);
             $response->headers->set(
-                'Access-Control-Allow-Headers',
-                'Accept, Accept-Language, Origin, Content-Type, Authorization, SetBySymfonyShouldBeOnDevOnly',
-                true
+                key: 'Access-Control-Allow-Headers',
+                values: 'Accept, Accept-Language, Origin, Content-Type, Authorization, SetBySymfonyShouldBeOnDevOnly',
+                replace: true
             );
-            $response->headers->set('Access-Control-Allow-Methods', 'OPTIONS, POST', true);
-            $response->headers->set('Access-Control-Max-Age', '3600', true);
+            $response->headers->set(key: 'Access-Control-Allow-Methods', values: 'OPTIONS, POST', replace: true);
+            $response->headers->set(key: 'Access-Control-Max-Age', values: '3600', replace: true);
         }
 
         // Even a credential-free mutation can return a newly created participant token.
         $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-store');
+        $response->headers->addCacheControlDirective(key: 'no-store');
     }
 
     private function processQuery(Request $request, ?string $schemaName, bool $batched): array
     {
         if ($batched) {
-            $payload = $this->processBatchQuery($request, $schemaName);
+            $payload = $this->processBatchQuery(request: $request, schemaName: $schemaName);
         } else {
-            $payload = $this->processNormalQuery($request, $schemaName);
+            $payload = $this->processNormalQuery(request: $request, schemaName: $schemaName);
         }
 
         return $payload;
@@ -182,11 +182,11 @@ class GraphQLController extends BaseController
 
     private function processBatchQuery(Request $request, ?string $schemaName = null): array
     {
-        $queries = $this->batchParser->parse($request);
+        $queries = $this->batchParser->parse(request: $request);
         $payloads = [];
         foreach ($queries as $query) {
             $payload = $this->requestExecutor
-                ->execute($schemaName, [
+                ->execute(schemaName: $schemaName, request: [
                     'query' => $query['query'],
                     'variables' => $query['variables'],
                 ])
@@ -203,8 +203,8 @@ class GraphQLController extends BaseController
 
     private function processNormalQuery(Request $request, ?string $schemaName = null): array
     {
-        $params = $this->requestParser->parse($request);
+        $params = $this->requestParser->parse(request: $request);
 
-        return $this->requestExecutor->execute($schemaName, $params)->toArray();
+        return $this->requestExecutor->execute(schemaName: $schemaName, request: $params)->toArray();
     }
 }

@@ -32,16 +32,16 @@ class CaptchaChecker
             return true;
         }
 
-        if ($this->toggle->isActive(Manager::captchetat)) {
+        if ($this->toggle->isActive(name: Manager::captchetat)) {
             if ('' === $this->captchetatClientId) {
-                $this->logger->error('Captchetat validation failed because client id is missing.');
+                $this->logger->error(message: 'Captchetat validation failed because client id is missing.');
 
                 return false;
             }
 
-            $payload = json_decode($captcha, true);
-            if (!\is_array($payload) || !isset($payload['uuid']) || !isset($payload['code'])) {
-                $this->logger->warning('Captchetat validation failed because payload is invalid.');
+            $payload = json_decode(json: $captcha, associative: true);
+            if (!\is_array(value: $payload) || !isset($payload['uuid']) || !isset($payload['code'])) {
+                $this->logger->warning(message: 'Captchetat validation failed because payload is invalid.');
 
                 return false;
             }
@@ -50,10 +50,10 @@ class CaptchaChecker
                 $token = $this->fetchAccessToken();
 
                 if (null === $token) {
-                    throw new \RuntimeException('Captchat validation failed because access_token is null.');
+                    throw new \RuntimeException(message: 'Captchat validation failed because access_token is null.');
                 }
 
-                $response = $this->client->request('POST', $this->captchetatValidateUrl, [
+                $response = $this->client->request(method: 'POST', url: $this->captchetatValidateUrl, options: [
                     'headers' => [
                         'Authorization' => sprintf('Bearer %s', $token),
                         'Content-Type' => 'application/json',
@@ -62,12 +62,12 @@ class CaptchaChecker
                 ]);
 
                 $statusCode = $response->getStatusCode();
-                $raw = $response->getContent(false);
-                $content = json_decode($raw, true);
+                $raw = $response->getContent(throw: false);
+                $content = json_decode(json: $raw, associative: true);
 
                 $contentIndicatesSuccess = false;
 
-                if (\is_bool($content)) {
+                if (\is_bool(value: $content)) {
                     $contentIndicatesSuccess = $content;
                 } elseif (isset($content['success'])) {
                     $contentIndicatesSuccess = $content['success'];
@@ -78,7 +78,7 @@ class CaptchaChecker
                 $success = Response::HTTP_OK === $statusCode && $contentIndicatesSuccess;
 
                 if (!$success) {
-                    $this->logger->warning('Captchetat validation failed.', [
+                    $this->logger->warning(message: 'Captchetat validation failed.', context: [
                         'statusCode' => $statusCode,
                         'uuid' => $payload['uuid'],
                     ]);
@@ -86,7 +86,7 @@ class CaptchaChecker
 
                 return $success;
             } catch (\Throwable $exception) {
-                $this->logger->error('Captchetat validation request failed.', [
+                $this->logger->error(message: 'Captchetat validation request failed.', context: [
                     'exception' => $exception::class,
                     'message' => $exception->getMessage(),
                 ]);
@@ -95,11 +95,11 @@ class CaptchaChecker
             }
         }
 
-        if ($this->toggle->isActive(Manager::turnstile_captcha)) {
+        if ($this->toggle->isActive(name: Manager::turnstile_captcha)) {
             $response = $this->client->request(
-                'POST',
-                'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-                [
+                method: 'POST',
+                url: 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+                options: [
                     'body' => [
                         'secret' => $this->turnstilePrivateKey,
                         'response' => $captcha,
@@ -113,19 +113,19 @@ class CaptchaChecker
 
             return Response::HTTP_OK === $statusCode && $content['success'];
         }
-        $recaptcha = new ReCaptcha($this->recaptchaPrivateKey);
+        $recaptcha = new ReCaptcha(secret: $this->recaptchaPrivateKey);
 
-        return $recaptcha->verify($captcha, $ip)->isSuccess();
+        return $recaptcha->verify(response: $captcha, remoteIp: $ip)->isSuccess();
     }
 
     public function fetchAccessToken(): ?string
     {
-        $response = $this->client->request('POST', $this->captchetatTokenUrl, [
+        $response = $this->client->request(method: 'POST', url: $this->captchetatTokenUrl, options: [
             'headers' => [
                 'Content-Type' => 'application/x-www-form-urlencoded',
-                'Authorization' => 'Basic ' . base64_encode($this->captchetatClientId . ':' . $this->captchetatClientSecret),
+                'Authorization' => 'Basic ' . base64_encode(string: $this->captchetatClientId . ':' . $this->captchetatClientSecret),
             ],
-            'body' => http_build_query([
+            'body' => http_build_query(data: [
                 'grant_type' => 'client_credentials',
                 'scope' => 'piste.captchetat',
             ]),

@@ -15,7 +15,7 @@ abstract class AbstractModeratorMessage extends AbstractAdminMessage
         string $template,
         array $templateVars
     ) {
-        parent::__construct($recipientEmail, $subject, $subjectVars, $template, $templateVars);
+        parent::__construct(recipientEmail: $recipientEmail, subject: $subject, subjectVars: $subjectVars, template: $template, templateVars: $templateVars);
     }
 
     public function setModerationLinks(array $moderationLinks): self

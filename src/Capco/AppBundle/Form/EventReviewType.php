@@ -16,12 +16,12 @@ class EventReviewType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('reviewer')
-            ->add('comment', TextType::class)
-            ->add('refusedReason', ChoiceType::class, [
+            ->add(child: 'reviewer')
+            ->add(child: 'comment', type: TextType::class)
+            ->add(child: 'refusedReason', type: ChoiceType::class, options: [
                 'choices' => EventReviewRefusedReasonType::$refusedReasons,
             ])
-            ->add('status', ChoiceType::class, [
+            ->add(child: 'status', type: ChoiceType::class, options: [
                 'choices' => EventReviewStatusType::$eventReviewStatus,
             ])
         ;
@@ -29,7 +29,7 @@ class EventReviewType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => EventReview::class,
             'csrf_protection' => false,
             'translation_domain' => 'CapcoAppBundle',

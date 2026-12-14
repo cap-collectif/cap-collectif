@@ -14,11 +14,11 @@ class ReportingType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('status', ChoiceType::class, [
+            ->add(child: 'status', type: ChoiceType::class, options: [
                 'required' => true,
-                'choices' => array_keys(Reporting::$statusesLabels),
+                'choices' => array_keys(array: Reporting::$statusesLabels),
             ])
-            ->add('body', TextareaType::class, [
+            ->add(child: 'body', type: TextareaType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
@@ -28,7 +28,7 @@ class ReportingType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
         ]);
     }

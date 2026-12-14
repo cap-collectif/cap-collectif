@@ -15,6 +15,6 @@ class ProposalCurrentVotableStepResolver implements QueryInterface
 
     public function __invoke(Proposal $proposal): Promise
     {
-        return $this->dataLoader->load(compact('proposal'));
+        return $this->dataLoader->load(key: compact(var_name: 'proposal'));
     }
 }

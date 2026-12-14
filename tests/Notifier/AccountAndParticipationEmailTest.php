@@ -30,13 +30,13 @@ class AccountAndParticipationEmailTest extends MailerSnapshotCommandTestCase
     /** @dataProvider accountActionEmails */
     public function testAccountActionEmailContainsItsOwnLink(string $method, string $token): void
     {
-        $user = $this->entity(User::class, 'user514');
+        $user = $this->entity(class: User::class, id: 'user514');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(UserNotifier::class)->{$method}($user);
+        self::getContainer()->get(id: UserNotifier::class)->{$method}($user);
 
         self::assertCount(1, $emails->messages);
-        $this->assertMessage($emails->messages[0], $user->getEmail(), $token);
+        $this->assertMessage(message: $emails->messages[0], recipient: $user->getEmail(), linkFragment: $token);
     }
 
     /** @return iterable<string, array{string, string}> */
@@ -49,44 +49,44 @@ class AccountAndParticipationEmailTest extends MailerSnapshotCommandTestCase
 
     public function testRegistrationWithoutConfirmationTokenDoesNotSendEmail(): void
     {
-        $user = $this->entity(User::class, 'user1');
+        $user = $this->entity(class: User::class, id: 'user1');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(UserNotifier::class)->sendConfirmationEmailMessage($user);
+        self::getContainer()->get(id: UserNotifier::class)->sendConfirmationEmailMessage($user);
 
         self::assertCount(0, $emails->messages);
     }
 
     public function testEmailChangeSendsDifferentMessagesToNewAndOldAddresses(): void
     {
-        $user = $this->entity(User::class, 'user515');
+        $user = $this->entity(class: User::class, id: 'user515');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(UserNotifier::class)->newEmailConfirmation($user);
+        self::getContainer()->get(id: UserNotifier::class)->newEmailConfirmation($user);
 
         self::assertCount(2, $emails->messages);
-        $this->assertMessage($emails->getMessageForRecipient('new-email-to-confirm@test.com'), 'new-email-to-confirm@test.com', 'check-my-new-email-token');
-        $oldAddressMessage = $emails->getMessageForRecipient('user_updating_email@test.com');
-        $this->assertMessage($oldAddressMessage, 'user_updating_email@test.com');
+        $this->assertMessage(message: $emails->getMessageForRecipient(recipient: 'new-email-to-confirm@test.com'), recipient: 'new-email-to-confirm@test.com', linkFragment: 'check-my-new-email-token');
+        $oldAddressMessage = $emails->getMessageForRecipient(recipient: 'user_updating_email@test.com');
+        $this->assertMessage(message: $oldAddressMessage, recipient: 'user_updating_email@test.com');
         self::assertStringNotContainsString('check-my-new-email-token', (string) $oldAddressMessage->getHtmlBody());
     }
 
     public function testEmailChangeWithoutNewAddressDoesNotSendEmail(): void
     {
-        $user = $this->entity(User::class, 'user1');
+        $user = $this->entity(class: User::class, id: 'user1');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(UserNotifier::class)->newEmailConfirmation($user);
+        self::getContainer()->get(id: UserNotifier::class)->newEmailConfirmation($user);
 
         self::assertCount(0, $emails->messages);
     }
 
     public function testStepReminderContainsConfirmationLinkAndProjectTitle(): void
     {
-        $user = $this->entity(User::class, 'user_not_confirmed');
+        $user = $this->entity(class: User::class, id: 'user_not_confirmed');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(UserNotifier::class)->remindingEmailConfirmationBeforeStepEnd(
+        self::getContainer()->get(id: UserNotifier::class)->remindingEmailConfirmationBeforeStepEnd(
             $user->getEmail(),
             $user->getUsername(),
             'https://capco.dev/confirm-step',
@@ -94,31 +94,31 @@ class AccountAndParticipationEmailTest extends MailerSnapshotCommandTestCase
         );
 
         self::assertCount(1, $emails->messages);
-        $this->assertMessage($emails->messages[0], $user->getEmail(), 'https://capco.dev/confirm-step');
+        $this->assertMessage(message: $emails->messages[0], recipient: $user->getEmail(), linkFragment: 'https://capco.dev/confirm-step');
         self::assertStringContainsString('Projet à confirmer', (string) $emails->messages[0]->getHtmlBody());
     }
 
     public function testParticipationReminderContainsAccountConfirmationToken(): void
     {
-        $user = $this->entity(User::class, 'user_not_confirmed');
+        $user = $this->entity(class: User::class, id: 'user_not_confirmed');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(UserNotifier::class)->onAccountConfirmationParticipation($user);
+        self::getContainer()->get(id: UserNotifier::class)->onAccountConfirmationParticipation($user);
 
         self::assertCount(1, $emails->messages);
-        $this->assertMessage($emails->messages[0], $user->getEmail(), $user->getConfirmationToken());
+        $this->assertMessage(message: $emails->messages[0], recipient: $user->getEmail(), linkFragment: $user->getConfirmationToken());
     }
 
     /** @dataProvider magicLinkVariants */
     public function testMagicLinkVariantHasExpectedBusinessContent(string $variant, string $expectedText): void
     {
-        $user = $this->entity(User::class, 'user5');
+        $user = $this->entity(class: User::class, id: 'user5');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(MagicLinkNotifier::class)->sendEmail($user, 'https://capco.dev/magic?token=known-token', $variant);
+        self::getContainer()->get(id: MagicLinkNotifier::class)->sendEmail($user, 'https://capco.dev/magic?token=known-token', $variant);
 
         self::assertCount(1, $emails->messages);
-        $this->assertMessage($emails->messages[0], $user->getEmail(), 'https://capco.dev/magic?token=known-token');
+        $this->assertMessage(message: $emails->messages[0], recipient: $user->getEmail(), linkFragment: 'https://capco.dev/magic?token=known-token');
         self::assertStringContainsString($expectedText, (string) $emails->messages[0]->getHtmlBody());
     }
 
@@ -134,8 +134,8 @@ class AccountAndParticipationEmailTest extends MailerSnapshotCommandTestCase
     public function testUserInvitationContainsAcceptanceLink(string $messageId, string $recipient, string $token): void
     {
         $emails = $this->captureEmails();
-        $notifier = self::getContainer()->get(UserInviteEmailMessageNotifier::class);
-        $invitationMessage = $this->entity(UserInviteEmailMessage::class, $messageId);
+        $notifier = self::getContainer()->get(id: UserInviteEmailMessageNotifier::class);
+        $invitationMessage = $this->entity(class: UserInviteEmailMessage::class, id: $messageId);
 
         if ('remEmailMessage' === $messageId) {
             $notifier->onNewInvitation($invitationMessage);
@@ -144,7 +144,7 @@ class AccountAndParticipationEmailTest extends MailerSnapshotCommandTestCase
         }
 
         self::assertCount(1, $emails->messages);
-        $this->assertMessage($emails->messages[0], $recipient, '/invitation?token=' . $token);
+        $this->assertMessage(message: $emails->messages[0], recipient: $recipient, linkFragment: '/invitation?token=' . $token);
     }
 
     /** @return iterable<string, array{string, string, string}> */
@@ -157,22 +157,22 @@ class AccountAndParticipationEmailTest extends MailerSnapshotCommandTestCase
 
     public function testExistingOrganizationMemberInvitationContainsAcceptanceLink(): void
     {
-        $invitation = $this->entity(PendingOrganizationInvitation::class, 'inviteWelcomatic');
+        $invitation = $this->entity(class: PendingOrganizationInvitation::class, id: 'inviteWelcomatic');
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(OrganizationMemberNotifier::class)->onNewInvitation($invitation);
+        self::getContainer()->get(id: OrganizationMemberNotifier::class)->onNewInvitation($invitation);
 
         self::assertCount(1, $emails->messages);
-        $this->assertMessage($emails->messages[0], $invitation->getUser()->getEmail(), 'token1');
+        $this->assertMessage(message: $emails->messages[0], recipient: $invitation->getUser()->getEmail(), linkFragment: 'token1');
     }
 
     public function testParticipantWithoutNewEmailDoesNotReceiveConfirmation(): void
     {
-        $participant = $this->entity(Participant::class, 'participant1');
+        $participant = $this->entity(class: Participant::class, id: 'participant1');
         $participant->setNewEmailToConfirm(null);
         $emails = $this->captureEmails();
 
-        self::getContainer()->get(ParticipantNotifier::class)->sendEmailConfirmation(
+        self::getContainer()->get(id: ParticipantNotifier::class)->sendEmailConfirmation(
             $participant,
             'https://capco.dev/after-confirmation',
             'cookie-value'
@@ -183,23 +183,23 @@ class AccountAndParticipationEmailTest extends MailerSnapshotCommandTestCase
 
     public function testParticipantNewEmailReceivesConfirmationToken(): void
     {
-        $participant = $this->entity(Participant::class, 'participant1');
+        $participant = $this->entity(class: Participant::class, id: 'participant1');
         $emails = $this->captureEmails();
-        $notifier = self::getContainer()->get(ParticipantNotifier::class);
+        $notifier = self::getContainer()->get(id: ParticipantNotifier::class);
 
         $participant->setNewEmailToConfirm('participant-new@example.com');
         $participant->setNewEmailConfirmationToken('participant-confirmation-token');
         $notifier->sendEmailConfirmation($participant, 'https://capco.dev/after-confirmation', 'cookie-value');
 
         self::assertCount(1, $emails->messages);
-        $this->assertMessage($emails->messages[0], 'participant-new@example.com', 'participant-confirmation-token');
+        $this->assertMessage(message: $emails->messages[0], recipient: 'participant-new@example.com', linkFragment: 'participant-confirmation-token');
     }
 
     /** @dataProvider consentScenarios */
     public function testConsentNotificationContainsTheActionLink(bool $consent, string $linkFragment): void
     {
         $emails = $this->captureEmails();
-        $notifier = self::getContainer()->get(ParticipantConsentInternalCommunicationEmailNotifier::class);
+        $notifier = self::getContainer()->get(id: ParticipantConsentInternalCommunicationEmailNotifier::class);
 
         if ($consent) {
             $notifier->sendRegisterEmail('participant@example.com', 'https://capco.dev/?participationCookies=cookie-value');
@@ -208,7 +208,7 @@ class AccountAndParticipationEmailTest extends MailerSnapshotCommandTestCase
         }
 
         self::assertCount(1, $emails->messages);
-        $this->assertMessage($emails->messages[0], 'participant@example.com', $linkFragment);
+        $this->assertMessage(message: $emails->messages[0], recipient: 'participant@example.com', linkFragment: $linkFragment);
     }
 
     /** @return iterable<string, array{bool, string}> */
@@ -222,7 +222,7 @@ class AccountAndParticipationEmailTest extends MailerSnapshotCommandTestCase
     /** @param class-string $class */
     private function entity(string $class, string $id): object
     {
-        $entity = $this->entityManager->getRepository($class)->find($id);
+        $entity = $this->entityManager->getRepository($class)->find(id: $id);
         self::assertInstanceOf($class, $entity);
 
         return $entity;
@@ -230,12 +230,20 @@ class AccountAndParticipationEmailTest extends MailerSnapshotCommandTestCase
 
     private function assertMessage(Email $message, string $recipient, ?string $linkFragment = null): void
     {
-        self::assertSame([$recipient], array_map(static fn (Address $address): string => $address->getAddress(), $message->getTo()));
+        $transform = static fn (Address $address): string => $address->getAddress();
+
+        $mappedValues = [];
+
+        foreach ($message->getTo() as $key => $address) {
+            $mappedValues[$key] = $transform(address: $address);
+        }
+
+        self::assertSame([$recipient], $mappedValues);
         self::assertNotEmpty($message->getFrom());
         self::assertNotEmpty($message->getSubject());
         self::assertNotEmpty($message->getHtmlBody());
         if (null !== $linkFragment) {
-            self::assertStringContainsString($linkFragment, html_entity_decode((string) $message->getHtmlBody()));
+            self::assertStringContainsString($linkFragment, html_entity_decode(string: (string) $message->getHtmlBody()));
         }
     }
 }

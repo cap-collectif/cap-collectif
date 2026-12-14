@@ -17,7 +17,7 @@ class QuestionChoiceRankingResolver implements QueryInterface
 
     public function __invoke(QuestionChoice $questionChoice, ?User $viewer = null, ?\ArrayObject $context = null): ?array
     {
-        if (!$this->resultsAccess->canViewQuestionResults($questionChoice->getQuestion(), $context)) {
+        if (!$this->resultsAccess->canViewQuestionResults(question: $questionChoice->getQuestion(), context: $context)) {
             return [];
         }
 
@@ -28,7 +28,7 @@ class QuestionChoiceRankingResolver implements QueryInterface
             return null;
         }
 
-        $responses = $this->responseRepository->findBy([
+        $responses = $this->responseRepository->findBy(criteria: [
             'question' => $questionChoice->getQuestion(),
         ]);
         $rankingArray = [];
@@ -51,7 +51,7 @@ class QuestionChoiceRankingResolver implements QueryInterface
             }
         }
 
-        usort($rankingArray, fn ($a, $b) => $a['position'] <=> $b['position']);
+        usort(array: $rankingArray, callback: fn ($a, $b) => $a['position'] <=> $b['position']);
 
         return $rankingArray;
     }

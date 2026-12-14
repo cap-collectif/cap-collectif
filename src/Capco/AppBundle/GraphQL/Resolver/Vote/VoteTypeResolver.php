@@ -29,41 +29,41 @@ class VoteTypeResolver implements QueryInterface
         $currentSchemaName = $this->typeResolver->getCurrentSchemaName();
 
         if ($node instanceof OpinionVote) {
-            return $this->typeResolver->resolve('OpinionVote');
+            return $this->typeResolver->resolve(alias: 'OpinionVote');
         }
         if ($node instanceof ProposalCollectVote) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewProposalVote');
+                return $this->typeResolver->resolve(alias: 'PreviewProposalVote');
             }
 
-            return $this->typeResolver->resolve('InternalProposalVote');
+            return $this->typeResolver->resolve(alias: 'InternalProposalVote');
         }
         if ($node instanceof ProposalSelectionVote) {
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewProposalVote');
+                return $this->typeResolver->resolve(alias: 'PreviewProposalVote');
             }
 
-            return $this->typeResolver->resolve('InternalProposalVote');
+            return $this->typeResolver->resolve(alias: 'InternalProposalVote');
         }
         if ($node instanceof OpinionVersionVote) {
-            return $this->typeResolver->resolve('VersionVote');
+            return $this->typeResolver->resolve(alias: 'VersionVote');
         }
         if ($node instanceof ArgumentVote) {
-            return $this->typeResolver->resolve('ArgumentVote');
+            return $this->typeResolver->resolve(alias: 'ArgumentVote');
         }
         if ($node instanceof SourceVote) {
-            return $this->typeResolver->resolve('SourceVote');
+            return $this->typeResolver->resolve(alias: 'SourceVote');
         }
         if ($node instanceof CommentVote) {
-            return $this->typeResolver->resolve('CommentVote');
+            return $this->typeResolver->resolve(alias: 'CommentVote');
         }
         if ($node instanceof DebateVote) {
-            return $this->typeResolver->resolve('InternalDebateVote');
+            return $this->typeResolver->resolve(alias: 'InternalDebateVote');
         }
         if ($node instanceof DebateArgumentVote || $node instanceof DebateAnonymousArgumentVote) {
-            return $this->typeResolver->resolve('InternalDebateArgumentVote');
+            return $this->typeResolver->resolve(alias: 'InternalDebateArgumentVote');
         }
 
-        throw new UserError('Could not resolve type of Vote.');
+        throw new UserError(message: 'Could not resolve type of Vote.');
     }
 }

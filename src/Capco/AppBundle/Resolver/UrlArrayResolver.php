@@ -23,15 +23,15 @@ class UrlArrayResolver
         $this->referenceType = $referenceType;
 
         if ('opinion' === $array['entity_type']) {
-            return $this->getOpinionRoute($array);
+            return $this->getOpinionRoute(opinion: $array);
         }
 
         if ('opinionVersion' === $array['entity_type']) {
-            return $this->getOpinionVersionRoute($array);
+            return $this->getOpinionVersionRoute(version: $array);
         }
 
         if ('proposal' === $array['entity_type']) {
-            return $this->getProposalRoute($array);
+            return $this->getProposalRoute(proposal: $array);
         }
 
         return 'n/a';

@@ -60,17 +60,17 @@ class ExportCollectAndSelectionVotesCommandTest extends KernelTestCase
     public function testCommand(): void
     {
         foreach (self::OUTPUT_DIRECTORIES_STEP_TYPE as $outputDir) {
-            $this->emptyOutputDirectory($outputDir);
+            $this->emptyOutputDirectory(outputDir: $outputDir);
         }
 
         $actualOutputs = $this->executeCommand(
-            self::CAPCO_EXPORT_COLLECT_SELECTION_VOTES,
-            array_values(self::OUTPUT_DIRECTORIES_STEP_TYPE)
+            name: self::CAPCO_EXPORT_COLLECT_SELECTION_VOTES,
+            outputDirs: array_values(array: self::OUTPUT_DIRECTORIES_STEP_TYPE)
         );
 
-        $simplifiedFileNames = $this->getCompletedFileNames(self::SIMPLIFIED_SUFFIX, array_merge(...array_values(self::EXPECTED_FILE_NAMES)));
+        $simplifiedFileNames = $this->getCompletedFileNames(suffix: self::SIMPLIFIED_SUFFIX, expectedFileNames: array_merge(...array_values(array: self::EXPECTED_FILE_NAMES)));
 
-        $this->assertOutputs($actualOutputs, [
+        $this->assertOutputs(actualOutputs: $actualOutputs, expectedFiles: [
             self::EXPECTED_DIRECTORY . '/collect' => $simplifiedFileNames,
             self::EXPECTED_DIRECTORY . '/selection' => $simplifiedFileNames,
         ]);
@@ -79,10 +79,10 @@ class ExportCollectAndSelectionVotesCommandTest extends KernelTestCase
     public function testCommandWithStepIdOption(): void
     {
         foreach (self::OUTPUT_DIRECTORIES_STEP_TYPE as $outputDir) {
-            $this->emptyOutputDirectory($outputDir);
+            $this->emptyOutputDirectory(outputDir: $outputDir);
         }
 
-        $doctrine = self::getContainer()->get('doctrine');
+        $doctrine = self::getContainer()->get(id: 'doctrine');
 
         /** @var array<int, CollectStep> $collectSteps */
         $collectSteps = $doctrine->getRepository(CollectStep::class)->findWithVotes();
@@ -95,9 +95,9 @@ class ExportCollectAndSelectionVotesCommandTest extends KernelTestCase
         $this->assertNotNull($step);
 
         $actualOutputs = $this->executeCommand(
-            self::CAPCO_EXPORT_COLLECT_SELECTION_VOTES,
-            array_values(self::OUTPUT_DIRECTORIES_STEP_TYPE),
-            [
+            name: self::CAPCO_EXPORT_COLLECT_SELECTION_VOTES,
+            outputDirs: array_values(array: self::OUTPUT_DIRECTORIES_STEP_TYPE),
+            customOptions: [
                 '--stepId' => $step->getId(),
             ]
         );
@@ -113,7 +113,7 @@ class ExportCollectAndSelectionVotesCommandTest extends KernelTestCase
     {
         foreach ($expectedFiles as $expectedDir => $files) {
             $finder = new Finder();
-            $finder->files()->in($expectedDir)->name($files);
+            $finder->files()->in(dirs: $expectedDir)->name(patterns: $files);
 
             foreach ($finder as $file) {
                 $expectedFileName = $file->getRelativePathname();
@@ -123,7 +123,7 @@ class ExportCollectAndSelectionVotesCommandTest extends KernelTestCase
                 if (!$isDirectory) {
                     $this->assertArrayHasKey($expectedFileName, $actualOutputs);
 
-                    $expectedOutput = file_get_contents($expectedDir . '/' . $expectedFileName);
+                    $expectedOutput = file_get_contents(filename: $expectedDir . '/' . $expectedFileName);
                     $actualOutput = $actualOutputs[$expectedFileName];
 
                     $this->assertSame($expectedOutput, $actualOutput);

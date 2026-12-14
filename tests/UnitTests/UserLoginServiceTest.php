@@ -28,24 +28,24 @@ final class UserLoginServiceTest extends TestCase
 {
     public function testItRotatesTheSessionAndStoresTheAuthenticationTokenWithoutLosingSessionData(): void
     {
-        $user = (new User())->setId('account-one')->setEmail('user@example.com')->setRoles(['ROLE_ADMIN']);
-        $user->setEnabled(true);
-        $session = new Session(new MockArraySessionStorage());
+        $user = (new User())->setId(id: 'account-one')->setEmail(email: 'user@example.com')->setRoles(roles: ['ROLE_ADMIN']);
+        $user->setEnabled(enabled: true);
+        $session = new Session(storage: new MockArraySessionStorage());
         $request = new Request();
-        $request->setSession($session);
+        $request->setSession(session: $session);
         $requestStack = new RequestStack();
-        $requestStack->push($request);
+        $requestStack->push(request: $request);
 
         $tokenStorage = new TokenStorage();
-        $session->set('_security_other', 'other-firewall-session');
+        $session->set(name: '_security_other', value: 'other-firewall-session');
         $originalSessionId = $session->getId();
 
         (new UserLoginService(
-            $tokenStorage,
-            $requestStack,
-            new UserChecker(),
-            new SessionAuthenticationStrategy(SessionAuthenticationStrategy::MIGRATE)
-        ))->loginUser('main', $user);
+            tokenStorage: $tokenStorage,
+            requestStack: $requestStack,
+            userChecker: new UserChecker(),
+            sessionStrategy: new SessionAuthenticationStrategy(strategy: SessionAuthenticationStrategy::MIGRATE)
+        ))->loginUser(firewallName: 'main', user: $user);
 
         self::assertNotSame($originalSessionId, $session->getId());
         $token = $tokenStorage->getToken();
@@ -53,37 +53,37 @@ final class UserLoginServiceTest extends TestCase
         self::assertSame($user, $token->getUser());
         self::assertSame(['ROLE_ADMIN', 'ROLE_USER'], $token->getRoleNames());
         self::assertSame('main', $token->getFirewallName());
-        $serializedToken = $session->get('_security_main');
+        $serializedToken = $session->get(name: '_security_main');
         self::assertIsString($serializedToken);
-        $storedToken = unserialize($serializedToken);
+        $storedToken = unserialize(data: $serializedToken);
         self::assertInstanceOf(UsernamePasswordToken::class, $storedToken);
         self::assertSame('user@example.com', $storedToken->getUserIdentifier());
         self::assertSame(['ROLE_ADMIN', 'ROLE_USER'], $storedToken->getRoleNames());
         self::assertSame('main', $storedToken->getFirewallName());
-        self::assertSame('other-firewall-session', $session->get('_security_other'));
+        self::assertSame('other-firewall-session', $session->get(name: '_security_other'));
     }
 
     public function testItRefusesDisabledAccountsWithoutChangingAuthenticationOrSession(): void
     {
-        $user = (new User())->setId('disabled-account')->setEmail('disabled@example.com');
-        $user->setEnabled(false);
-        $session = new Session(new MockArraySessionStorage());
-        $session->set('anonymous-data', 'preserved');
+        $user = (new User())->setId(id: 'disabled-account')->setEmail(email: 'disabled@example.com');
+        $user->setEnabled(enabled: false);
+        $session = new Session(storage: new MockArraySessionStorage());
+        $session->set(name: 'anonymous-data', value: 'preserved');
         $originalSessionId = $session->getId();
         $request = new Request();
-        $request->setSession($session);
+        $request->setSession(session: $session);
         $requestStack = new RequestStack();
-        $requestStack->push($request);
+        $requestStack->push(request: $request);
         $tokenStorage = new TokenStorage();
         $service = new UserLoginService(
-            $tokenStorage,
-            $requestStack,
-            new UserChecker(),
-            new SessionAuthenticationStrategy(SessionAuthenticationStrategy::MIGRATE)
+            tokenStorage: $tokenStorage,
+            requestStack: $requestStack,
+            userChecker: new UserChecker(),
+            sessionStrategy: new SessionAuthenticationStrategy(strategy: SessionAuthenticationStrategy::MIGRATE)
         );
 
         try {
-            $service->loginUser('main', $user);
+            $service->loginUser(firewallName: 'main', user: $user);
             self::fail('Disabled accounts must not be authenticated.');
         } catch (DisabledException $exception) {
             self::assertSame($user, $exception->getUser());
@@ -91,7 +91,7 @@ final class UserLoginServiceTest extends TestCase
 
         self::assertNull($tokenStorage->getToken());
         self::assertSame($originalSessionId, $session->getId());
-        self::assertFalse($session->has('_security_main'));
-        self::assertSame('preserved', $session->get('anonymous-data'));
+        self::assertFalse($session->has(name: '_security_main'));
+        self::assertSame('preserved', $session->get(name: 'anonymous-data'));
     }
 }

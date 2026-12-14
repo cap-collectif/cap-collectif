@@ -23,21 +23,21 @@ class QuestionnaireVoterTest extends AuthorizationTestCase
 {
     public function testAnonymousCannotPerformQuestionnaireActions(): void
     {
-        $token = $this->token('anon.');
+        $token = $this->token(user: 'anon.');
         $questionnaire = (new Questionnaire());
         $voter = new QuestionnaireVoter();
         foreach ([QuestionnaireVoter::CREATE, QuestionnaireVoter::VIEW, QuestionnaireVoter::EDIT, QuestionnaireVoter::DELETE, QuestionnaireVoter::EXPORT] as $attribute) {
-            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $questionnaire, [$attribute]));
+            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $questionnaire, attributes: [$attribute]));
         }
     }
 
     public function testAdminCanPerformEveryQuestionnaireAction(): void
     {
         $admin = (new User());
-        $admin->addRole('ROLE_ADMIN');
+        $admin->addRole(role: 'ROLE_ADMIN');
         $voter = new QuestionnaireVoter();
         foreach ([QuestionnaireVoter::CREATE, QuestionnaireVoter::VIEW, QuestionnaireVoter::EDIT, QuestionnaireVoter::DELETE, QuestionnaireVoter::EXPORT] as $attribute) {
-            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($this->token($admin), new Questionnaire(), [$attribute]));
+            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $this->token(user: $admin), subject: new Questionnaire(), attributes: [$attribute]));
         }
     }
 
@@ -45,17 +45,17 @@ class QuestionnaireVoterTest extends AuthorizationTestCase
     {
         $user = (new User());
 
-        $user->addRole('ROLE_PROJECT_ADMIN');
+        $user->addRole(role: 'ROLE_PROJECT_ADMIN');
         $voter = new QuestionnaireVoter();
         $owned = (new Questionnaire());
-        $owned->setOwner($user);
+        $owned->setOwner(owner: $user);
         foreach ([QuestionnaireVoter::VIEW, QuestionnaireVoter::EDIT, QuestionnaireVoter::DELETE, QuestionnaireVoter::EXPORT] as $attribute) {
-            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($this->token($user), $owned, [$attribute]));
+            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $this->token(user: $user), subject: $owned, attributes: [$attribute]));
         }
         $other = (new Questionnaire());
-        $other->setOwner(null);
+        $other->setOwner(owner: null);
         foreach ([QuestionnaireVoter::VIEW, QuestionnaireVoter::EDIT, QuestionnaireVoter::DELETE, QuestionnaireVoter::EXPORT] as $attribute) {
-            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($this->token($user), $other, [$attribute]));
+            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $this->token(user: $user), subject: $other, attributes: [$attribute]));
         }
     }
 
@@ -64,20 +64,20 @@ class QuestionnaireVoterTest extends AuthorizationTestCase
         $user = (new User());
 
         $membership = (new OrganizationMember());
-        $membership->setRole(OrganizationMemberRoleType::USER);
-        $user->addMemberOfOrganization($membership);
+        $membership->setRole(role: OrganizationMemberRoleType::USER);
+        $user->addMemberOfOrganization(organizationMember: $membership);
         $organization = (new Organization());
-        $membership->setUser($user)->setOrganization($organization);
-        $organization->addMember($membership);
+        $membership->setUser(user: $user)->setOrganization(organization: $organization);
+        $organization->addMember(member: $membership);
         $questionnaire = (new Questionnaire());
-        $questionnaire->setOwner($organization);
+        $questionnaire->setOwner(owner: $organization);
 
-        $token = $this->token($user);
+        $token = $this->token(user: $user);
         $voter = new QuestionnaireVoter();
         foreach ([QuestionnaireVoter::CREATE, QuestionnaireVoter::VIEW, QuestionnaireVoter::EDIT, QuestionnaireVoter::EXPORT] as $attribute) {
-            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $questionnaire, [$attribute]));
+            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $questionnaire, attributes: [$attribute]));
         }
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $questionnaire, [QuestionnaireVoter::DELETE]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $questionnaire, attributes: [QuestionnaireVoter::DELETE]));
     }
 
     /** @dataProvider organizationDeletionRoles */
@@ -86,22 +86,22 @@ class QuestionnaireVoterTest extends AuthorizationTestCase
         $user = (new User());
 
         $membership = (new OrganizationMember());
-        $membership->setRole($role);
+        $membership->setRole(role: $role);
         $organization = (new Organization());
-        $membership->setUser($user)->setOrganization($organization);
-        $organization->addMember($membership);
+        $membership->setUser(user: $user)->setOrganization(organization: $organization);
+        $organization->addMember(member: $membership);
         $questionnaire = (new Questionnaire());
-        $questionnaire->setOwner($organization);
-        $questionnaire->setCreator(OrganizationMemberRoleType::USER === $role ? $user : new User());
-        self::assertSame(VoterInterface::ACCESS_GRANTED, (new QuestionnaireVoter())->vote($this->token($user), $questionnaire, [QuestionnaireVoter::DELETE]));
+        $questionnaire->setOwner(owner: $organization);
+        $questionnaire->setCreator(creator: OrganizationMemberRoleType::USER === $role ? $user : new User());
+        self::assertSame(VoterInterface::ACCESS_GRANTED, (new QuestionnaireVoter())->vote(token: $this->token(user: $user), subject: $questionnaire, attributes: [QuestionnaireVoter::DELETE]));
     }
 
     public function testItAbstainsForUnsupportedSubjectsAndAttributes(): void
     {
         $voter = new QuestionnaireVoter();
-        $token = $this->token(new User());
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new Project(), [QuestionnaireVoter::DELETE]));
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new Questionnaire(), ['unknown']));
+        $token = $this->token(user: new User());
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new Project(), attributes: [QuestionnaireVoter::DELETE]));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new Questionnaire(), attributes: ['unknown']));
     }
 
     private function token(mixed $user): TokenInterface

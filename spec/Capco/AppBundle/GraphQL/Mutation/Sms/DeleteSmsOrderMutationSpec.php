@@ -33,14 +33,14 @@ class DeleteSmsOrderMutationSpec extends ObjectBehavior
         SmsOrder $smsOrder
     ) {
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input
-            ->offsetGet('id')
+            ->offsetGet(offset: 'id')
             ->shouldBeCalledOnce()
             ->willReturn($id)
         ;
         $globalIdResolver
-            ->resolve($id, $viewer)
+            ->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)
             ->shouldBeCalledOnce()
             ->willReturn($smsOrder)
         ;
@@ -57,14 +57,14 @@ class DeleteSmsOrderMutationSpec extends ObjectBehavior
         User $viewer
     ) {
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input
-            ->offsetGet('id')
+            ->offsetGet(offset: 'id')
             ->shouldBeCalledOnce()
             ->willReturn($id)
         ;
         $globalIdResolver
-            ->resolve($id, $viewer)
+            ->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)
             ->shouldBeCalledOnce()
             ->willReturn(null)
         ;

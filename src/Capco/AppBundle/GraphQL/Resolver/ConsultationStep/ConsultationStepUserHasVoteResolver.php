@@ -25,19 +25,19 @@ class ConsultationStepUserHasVoteResolver implements QueryInterface
 
     public function __invoke(ConsultationStep $step, Argument $args): bool
     {
-        $user = $this->userRepo->findOneByEmail($args->offsetGet('login'));
+        $user = $this->userRepo->findOneByEmail(email: $args->offsetGet(offset: 'login'));
 
         if (!$user) {
-            $this->logger->warning(self::class . ' : Could not find user.');
+            $this->logger->warning(message: self::class . ' : Could not find user.');
 
             return false;
         }
 
         $votesCount = 0;
-        $votesCount += $this->opinionVoteRepo->countByAuthorAndStep($user, $step);
-        $votesCount += $this->argumentVoteRepo->countByAuthorAndStep($user, $step);
-        $votesCount += $this->sourceVoteRepo->countByAuthorAndStep($user, $step);
-        $votesCount += $this->versionVoteRepo->countByAuthorAndStep($user, $step);
+        $votesCount += $this->opinionVoteRepo->countByAuthorAndStep(author: $user, step: $step);
+        $votesCount += $this->argumentVoteRepo->countByAuthorAndStep(author: $user, step: $step);
+        $votesCount += $this->sourceVoteRepo->countByAuthorAndStep(author: $user, step: $step);
+        $votesCount += $this->versionVoteRepo->countByAuthorAndStep(author: $user, step: $step);
 
         return $votesCount > 0;
     }

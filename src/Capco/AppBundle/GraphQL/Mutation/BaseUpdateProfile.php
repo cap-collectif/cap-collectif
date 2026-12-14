@@ -31,18 +31,18 @@ abstract class BaseUpdateProfile implements MutationInterface
     {
         $this->arguments = $input->getArrayCopy();
         $this->user = $viewer;
-        $userId = GlobalId::fromGlobalId($this->arguments[self::USER_ID])['id'];
+        $userId = GlobalId::fromGlobalId(globalId: $this->arguments[self::USER_ID])['id'];
         if (!empty($this->arguments[self::USER_ID])) {
             if ($viewer->isAdmin() && !$viewer->isSuperAdmin() && $viewer->getId() !== $userId) {
-                throw new UserError('Only a SUPER_ADMIN can edit data from another user. Or the account owner');
+                throw new UserError(message: 'Only a SUPER_ADMIN can edit data from another user. Or the account owner');
             }
             if (!$viewer->isAdmin() && !$viewer->isSuperAdmin() && $viewer->getId() !== $userId) {
-                throw new UserError('Only a SUPER_ADMIN can edit data from another user. Or the account owner');
+                throw new UserError(message: 'Only a SUPER_ADMIN can edit data from another user. Or the account owner');
             }
         }
 
         if ($viewer->isSuperAdmin() && !empty($this->arguments[self::USER_ID])) {
-            $user = $this->userRepository->find($userId);
+            $user = $this->userRepository->find(id: $userId);
             if ($user && $user->getId() !== $viewer->getId()) {
                 $this->user = $user;
             }

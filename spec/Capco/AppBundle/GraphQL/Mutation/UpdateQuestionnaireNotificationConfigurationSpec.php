@@ -64,19 +64,19 @@ class UpdateQuestionnaireNotificationConfigurationSpec extends ObjectBehavior
         ];
         $questionnaireId = 'abc';
 
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
         $arguments->getArrayCopy()->willReturn($data);
-        $arguments->offsetGet('questionnaireId')->willReturn($questionnaireId);
+        $arguments->offsetGet(offset: 'questionnaireId')->willReturn($questionnaireId);
 
-        $globalIdResolver->resolve($questionnaireId, $viewer)->willReturn($questionnaire);
+        $globalIdResolver->resolve(uuidOrGlobalId: $questionnaireId, userOrAnon: $viewer)->willReturn($questionnaire);
         $questionnaire->getNotificationsConfiguration()->willReturn($notificationConfiguration);
 
         $formFactory
-            ->create(QuestionnaireNotificationConfigurationType::class, $notificationConfiguration)
+            ->create(type: QuestionnaireNotificationConfigurationType::class, data: $notificationConfiguration)
             ->willReturn($form)
         ;
-        $form->submit($data, false)->shouldBeCalled();
+        $form->submit(submittedData: $data, clearMissing: false)->shouldBeCalled();
         $form
             ->isValid()
             ->shouldBeCalled()
@@ -109,19 +109,19 @@ class UpdateQuestionnaireNotificationConfigurationSpec extends ObjectBehavior
         ];
         $questionnaireId = 'abc';
 
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
         $arguments->getArrayCopy()->willReturn($data);
-        $arguments->offsetGet('questionnaireId')->willReturn($questionnaireId);
+        $arguments->offsetGet(offset: 'questionnaireId')->willReturn($questionnaireId);
 
-        $globalIdResolver->resolve($questionnaireId, $viewer)->willReturn($questionnaire);
+        $globalIdResolver->resolve(uuidOrGlobalId: $questionnaireId, userOrAnon: $viewer)->willReturn($questionnaire);
         $questionnaire->getNotificationsConfiguration()->willReturn($notificationConfiguration);
 
         $formFactory
-            ->create(QuestionnaireNotificationConfigurationType::class, $notificationConfiguration)
+            ->create(type: QuestionnaireNotificationConfigurationType::class, data: $notificationConfiguration)
             ->willReturn($form)
         ;
-        $form->submit($data, false)->shouldBeCalled();
+        $form->submit(submittedData: $data, clearMissing: false)->shouldBeCalled();
         $form
             ->isValid()
             ->shouldBeCalled()
@@ -129,14 +129,14 @@ class UpdateQuestionnaireNotificationConfigurationSpec extends ObjectBehavior
         ;
         $em->flush()->shouldNotBeCalled();
 
-        $form->getErrors(true, false)->willReturn($formErrorIterator);
+        $form->getErrors(deep: true, flatten: false)->willReturn($formErrorIterator);
         $formErrorIterator->__toString()->willReturn('abc');
-        $logger->error(Argument::any())->shouldBeCalled();
+        $logger->error(message: Argument::any())->shouldBeCalled();
 
         $form->all()->willReturn([]);
         $form->getErrors()->willReturn([]);
 
-        $this->shouldThrow(GraphQLException::class)->during('__invoke', [$arguments, $viewer]);
+        $this->shouldThrow(GraphQLException::class)->during(method: '__invoke', arguments: [$arguments, $viewer]);
     }
 
     public function it_should_return_false_if_questionnaire_is_not_found(
@@ -146,7 +146,7 @@ class UpdateQuestionnaireNotificationConfigurationSpec extends ObjectBehavior
     ) {
         $id = 'abc';
         $questionnaire = null;
-        $globalIdResolver->resolve($id, $viewer)->willReturn($questionnaire);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($questionnaire);
 
         $authorizationChecker
             ->isGranted(QuestionnaireVoter::EDIT, $questionnaire)
@@ -163,7 +163,7 @@ class UpdateQuestionnaireNotificationConfigurationSpec extends ObjectBehavior
         Questionnaire $questionnaire
     ) {
         $id = 'abc';
-        $globalIdResolver->resolve($id, $viewer)->willReturn($questionnaire);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($questionnaire);
 
         $authorizationChecker
             ->isGranted(QuestionnaireVoter::EDIT, $questionnaire)

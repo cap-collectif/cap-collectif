@@ -80,10 +80,10 @@ class ProposalSupervisor implements EntityInterface, Timestampable
     public function changeSupervisor(User $newSupervisor, User $viewer): self
     {
         if ($this->getSupervisor()) {
-            $this->getSupervisor()->removeProposalSupervisor($this);
+            $this->getSupervisor()->removeProposalSupervisor(proposalSupervisor: $this);
             $this->supervisor = $newSupervisor;
-            $this->supervisor->addSupervisedProposal($this);
-            $this->setAssignedBy($viewer);
+            $this->supervisor->addSupervisedProposal(proposalSupervisor: $this);
+            $this->setAssignedBy(assignedBy: $viewer);
         }
 
         return $this;
@@ -92,7 +92,7 @@ class ProposalSupervisor implements EntityInterface, Timestampable
     public function removeSupervisor(): self
     {
         if ($this->getSupervisor()) {
-            $this->getSupervisor()->removeProposalSupervisor($this);
+            $this->getSupervisor()->removeProposalSupervisor(proposalSupervisor: $this);
             $this->supervisor = null;
         }
 

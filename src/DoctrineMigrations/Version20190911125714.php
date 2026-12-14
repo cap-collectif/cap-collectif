@@ -19,23 +19,23 @@ final class Version20190911125714 extends AbstractMigration implements Container
 
     public function setContainer(?ContainerInterface $container = null)
     {
-        $this->translator = $container->get('translator');
+        $this->translator = $container->get(id: 'translator');
     }
 
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE contact_form CHANGE interlocutor interlocutor VARCHAR(255) DEFAULT NULL'
+            sql: 'ALTER TABLE contact_form CHANGE interlocutor interlocutor VARCHAR(255) DEFAULT NULL'
         );
         $this->addSql(
-            'UPDATE contact_form SET confidentiality = concat(:beforeText, interlocutor, :afterText) WHERE interlocutor IS NOT NULL AND interlocutor <> \'\'',
-            [
+            sql: 'UPDATE contact_form SET confidentiality = concat(:beforeText, interlocutor, :afterText) WHERE interlocutor IS NOT NULL AND interlocutor <> \'\'',
+            params: [
                 'beforeText' => $this->translator->trans(
                     'information-for-the-contact-form-1',
                     [],
@@ -47,7 +47,7 @@ final class Version20190911125714 extends AbstractMigration implements Container
                     'CapcoAppBundle'
                 ),
             ],
-            [ParameterType::STRING, ParameterType::STRING]
+            types: [ParameterType::STRING, ParameterType::STRING]
         );
     }
 
@@ -55,15 +55,15 @@ final class Version20190911125714 extends AbstractMigration implements Container
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE contact_form CHANGE interlocutor interlocutor VARCHAR(255) NOT NULL COLLATE utf8_unicode_ci'
+            sql: 'ALTER TABLE contact_form CHANGE interlocutor interlocutor VARCHAR(255) NOT NULL COLLATE utf8_unicode_ci'
         );
         $this->addSql(
-            'UPDATE contact_form SET confidentiality = NULL WHERE interlocutor IS NOT NULL AND interlocutor <> \'\''
+            sql: 'UPDATE contact_form SET confidentiality = NULL WHERE interlocutor IS NOT NULL AND interlocutor <> \'\''
         );
     }
 }

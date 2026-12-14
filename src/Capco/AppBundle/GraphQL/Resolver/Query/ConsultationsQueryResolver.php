@@ -25,34 +25,34 @@ class ConsultationsQueryResolver implements QueryInterface
 
         $query = $args['query'] ?? null;
 
-        $totalCount = $this->consultationRepository->count([]);
+        $totalCount = $this->consultationRepository->count(criteria: []);
 
-        if ($args->offsetExists('id')) {
-            $globalId = $args->offsetGet('id');
-            $consultationId = GlobalId::fromGlobalId($globalId)['id'];
-            $consultation = $this->consultationRepository->find($consultationId);
+        if ($args->offsetExists(offset: 'id')) {
+            $globalId = $args->offsetGet(offset: 'id');
+            $consultationId = GlobalId::fromGlobalId(globalId: $globalId)['id'];
+            $consultation = $this->consultationRepository->find(id: $consultationId);
 
             if (false === $consultation instanceof Consultation) {
-                throw new \Exception("No consultation found for the id ${$globalId}");
+                throw new \Exception(message: "No consultation found for the id ${$globalId}");
             }
 
-            $paginator = new Paginator(fn () => [$consultation]);
+            $paginator = new Paginator(fetcher: fn () => [$consultation]);
 
-            return $paginator->auto($args, $totalCount);
+            return $paginator->auto(args: $args, total: $totalCount);
         }
 
-        $paginator = new Paginator(function (int $offset, int $limit) use ($query, $orderByField, $orderByDirection) {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($query, $orderByField, $orderByDirection) {
             if (0 === $offset && 0 === $limit) {
                 return [];
             }
 
             return $this->consultationRepository
-                ->findPaginated($orderByField, $orderByDirection, $offset, $limit, $query)
+                ->findPaginated(orderByField: $orderByField, orderByDirection: $orderByDirection, offset: $offset, limit: $limit, query: $query)
                 ->getIterator()
                 ->getArrayCopy()
             ;
         });
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

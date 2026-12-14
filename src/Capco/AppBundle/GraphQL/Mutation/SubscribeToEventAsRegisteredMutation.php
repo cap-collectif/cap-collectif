@@ -28,32 +28,32 @@ class SubscribeToEventAsRegisteredMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $eventId = $input->offsetGet('eventId');
-        $isPrivate = $input->offsetGet('private');
+        $this->formatInput(input: $input);
+        $eventId = $input->offsetGet(offset: 'eventId');
+        $isPrivate = $input->offsetGet(offset: 'private');
 
         /** @var Event $event */
-        $event = $this->globalIdResolver->resolve($eventId, $viewer);
+        $event = $this->globalIdResolver->resolve(uuidOrGlobalId: $eventId, userOrAnon: $viewer);
         if (!$event) {
-            throw new BadRequestHttpException("Not valid event id {$eventId}");
+            throw new BadRequestHttpException(message: "Not valid event id {$eventId}");
         }
         $email = $viewer->getEmail();
         $username = $viewer->getUsername();
 
         $eventRegistration = $this->eventRegistrationRepository->getOneByUserEmailAndEvent(
-            $email,
-            $event
+            email: $email,
+            event: $event
         );
 
         if ($eventRegistration) {
-            throw new UserError('User is already registered for this event.');
+            throw new UserError(message: 'User is already registered for this event.');
         }
         if ($event->isRegistrationComplete()) {
-            throw new UserError('Event is complete');
+            throw new UserError(message: 'Event is complete');
         }
-        $eventRegistration = new EventRegistration($event);
+        $eventRegistration = new EventRegistration(event: $event);
         $eventRegistration
-            ->setPrivate($isPrivate)
+            ->setPrivate(private: $isPrivate)
             ->setUser($viewer)
             ->setUsername($username)
             ->setIpAddress($this->requestGuesser->getClientIp())

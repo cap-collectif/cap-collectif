@@ -10,19 +10,19 @@ class DateExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('date_diff', $this->getDatesDiff(...)),
-            new TwigFilter('has_significant_diff', $this->hasSignificantDiff(...)),
+            new TwigFilter(name: 'date_diff', callable: $this->getDatesDiff(...)),
+            new TwigFilter(name: 'has_significant_diff', callable: $this->hasSignificantDiff(...)),
         ];
     }
 
     public function getDatesDiff($firstDate, $secondDate, $absolute = true)
     {
-        return $this->getDiffInSeconds($firstDate, $secondDate, $absolute);
+        return $this->getDiffInSeconds(firstDate: $firstDate, secondDate: $secondDate, absolute: $absolute);
     }
 
     public function hasSignificantDiff($firstDate, $secondDate, $maxDiff = 60): bool
     {
-        $diff = $this->getDiffInSeconds($firstDate, $secondDate, true);
+        $diff = $this->getDiffInSeconds(firstDate: $firstDate, secondDate: $secondDate, absolute: true);
 
         return $diff > $maxDiff;
     }
@@ -34,6 +34,6 @@ class DateExtension extends AbstractExtension
     ) {
         $diff = $firstDate->getTimestamp() - $secondDate->getTimestamp();
 
-        return $absolute ? abs($diff) : $diff;
+        return $absolute ? abs(num: $diff) : $diff;
     }
 }

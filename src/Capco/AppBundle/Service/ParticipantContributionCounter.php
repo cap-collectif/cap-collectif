@@ -20,7 +20,7 @@ class ParticipantContributionCounter
         $byStep = [];
         $total = 0;
 
-        $voteCounts = $this->getVoteCountsByParticipant($participant);
+        $voteCounts = $this->getVoteCountsByParticipant(participant: $participant);
         foreach ($voteCounts as $count) {
             $projectId = $count['projectId'];
             $stepId = $count['stepId'];
@@ -41,7 +41,7 @@ class ParticipantContributionCounter
             $total += $cnt;
         }
 
-        $replyCounts = $this->getReplyCountsByParticipant($participant);
+        $replyCounts = $this->getReplyCountsByParticipant(participant: $participant);
         foreach ($replyCounts as $count) {
             $projectId = $count['projectId'];
             $stepId = $count['stepId'];
@@ -63,8 +63,8 @@ class ParticipantContributionCounter
         }
 
         return [
-            'byProject' => array_values($byProject),
-            'byStep' => array_values($byStep),
+            'byProject' => array_values(array: $byProject),
+            'byStep' => array_values(array: $byStep),
             'total' => $total,
         ];
     }
@@ -90,7 +90,7 @@ class ParticipantContributionCounter
 
         return $this->em
             ->getConnection()
-            ->executeQuery($sql, ['participantId' => $participant->getId()])
+            ->executeQuery(sql: $sql, params: ['participantId' => $participant->getId()])
             ->fetchAllAssociative()
         ;
     }
@@ -118,7 +118,7 @@ class ParticipantContributionCounter
 
         return $this->em
             ->getConnection()
-            ->executeQuery($sql, ['participantId' => $participant->getId()])
+            ->executeQuery(sql: $sql, params: ['participantId' => $participant->getId()])
             ->fetchAllAssociative()
         ;
     }

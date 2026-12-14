@@ -29,7 +29,7 @@ class ProposalController extends CRUDController
         Proposal $proposal,
         string $_format
     ): Response {
-        $followerResolver = $this->get(ProposalResolver::class);
+        $followerResolver = $this->get(id: ProposalResolver::class);
 
         $export = $followerResolver->exportProposalFollowers($proposal, $_format);
         $filename = $export['filename'];
@@ -40,8 +40,8 @@ class ProposalController extends CRUDController
             $contentType = 'application/vnd.ms-excel';
         }
 
-        $response = $this->file($absolutePath, $filename);
-        $response->headers->set('Content-Type', $contentType . '; charset=utf-8');
+        $response = $this->file(file: $absolutePath, fileName: $filename);
+        $response->headers->set(key: 'Content-Type', values: $contentType . '; charset=utf-8');
 
         return $response;
     }
@@ -50,12 +50,12 @@ class ProposalController extends CRUDController
     {
         $this->throwIfNoAccess();
 
-        return parent::editAction($request);
+        return parent::editAction(request: $request);
     }
 
     private function throwIfNoAccess()
     {
-        if (!$this->isGranted(ProposalVoter::EDIT, $this->admin->getSubject())) {
+        if (!$this->isGranted(attribute: ProposalVoter::EDIT, subject: $this->admin->getSubject())) {
             throw $this->createAccessDeniedException();
         }
     }

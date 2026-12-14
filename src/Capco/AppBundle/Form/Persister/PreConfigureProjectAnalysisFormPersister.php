@@ -25,33 +25,36 @@ class PreConfigureProjectAnalysisFormPersister
         }
 
         $input['proposalFormId'] = $proposalFormTitleToIdMap[$input['proposalFormId']];
-        $input['evaluationFormId'] = GlobalId::toGlobalId('Questionnaire', $questionnaireTitleToIdMap[$input['evaluationFormId']]);
+        $input['evaluationFormId'] = GlobalId::toGlobalId(type: 'Questionnaire', id: $questionnaireTitleToIdMap[$input['evaluationFormId']]);
 
-        $analysisStep = $this->abstractStepRepository->findOneByProjectAndStepLabel($project, $input['analysisStepId']);
-        $input['analysisStepId'] = GlobalId::toGlobalId('SelectionStep', $analysisStep->getId());
+        $analysisStep = $this->abstractStepRepository->findOneByProjectAndStepLabel(project: $project, stepLabel: $input['analysisStepId']);
+        $input['analysisStepId'] = GlobalId::toGlobalId(type: 'SelectionStep', id: $analysisStep->getId());
 
         if ($input['moveToSelectionStepId'] ?? null) {
-            $selectionStep = $this->abstractStepRepository->findOneByProjectAndStepLabel($project, $input['moveToSelectionStepId']);
-            $input['moveToSelectionStepId'] = GlobalId::toGlobalId('SelectionStep', $selectionStep->getId());
-            $selectionStepStatuses = $this->statusRepository->getByProjectAndStepAndStatusTitle($project, $selectionStep, [$input['selectionStepStatusId']]);
+            $selectionStep = $this->abstractStepRepository->findOneByProjectAndStepLabel(project: $project, stepLabel: $input['moveToSelectionStepId']);
+            $input['moveToSelectionStepId'] = GlobalId::toGlobalId(type: 'SelectionStep', id: $selectionStep->getId());
+            $selectionStepStatuses = $this->statusRepository->getByProjectAndStepAndStatusTitle(project: $project, step: $selectionStep, statusesTitle: [$input['selectionStepStatusId']]);
             if ($selectionStepStatuses) {
                 $input['selectionStepStatusId'] = $selectionStepStatuses[0]->getId();
             }
         }
 
-        $unfavourableStatus = $this->statusRepository->getByProjectAndStepAndStatusTitle($project, $analysisStep, $input['unfavourableStatuses']);
-        $input['unfavourableStatuses'] = array_map(
-            fn ($unfavourableStatus) => $unfavourableStatus->getId(),
-            $unfavourableStatus
-        );
+        $unfavourableStatus = $this->statusRepository->getByProjectAndStepAndStatusTitle(project: $project, step: $analysisStep, statusesTitle: $input['unfavourableStatuses']);
+        $mappedUnfavourableStatus = [];
+
+        foreach ($unfavourableStatus as $key => $unfavourableStatus2) {
+            $mappedUnfavourableStatus[$key] = $unfavourableStatus2->getId();
+        }
+
+        $input['unfavourableStatuses'] = $mappedUnfavourableStatus;
 
         if ($input['favourableStatus'] ?? null) {
-            $favourableStatuses = $this->statusRepository->getByProjectAndStepAndStatusTitle($project, $analysisStep, [$input['favourableStatus']]);
+            $favourableStatuses = $this->statusRepository->getByProjectAndStepAndStatusTitle(project: $project, step: $analysisStep, statusesTitle: [$input['favourableStatus']]);
             if ($favourableStatuses) {
                 $input['favourableStatus'] = $favourableStatuses[0]->getId();
             }
         }
 
-        $this->configureAnalysisMutation->__invoke(new Argument(['input' => $input]), $viewer);
+        $this->configureAnalysisMutation->__invoke(args: new Argument(rawArguments: ['input' => $input]), viewer: $viewer);
     }
 }

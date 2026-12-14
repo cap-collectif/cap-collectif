@@ -41,7 +41,7 @@ class Version20150227184834 extends AbstractMigration implements ContainerAwareI
         $em = $this->container->get('doctrine.orm.entity_manager');
 
         $date = new \DateTime();
-        $created = $date->format('Y-m-d H:i:s');
+        $created = $date->format(format: 'Y-m-d H:i:s');
         $updated = $created;
 
         $newParameters = [
@@ -76,8 +76,8 @@ class Version20150227184834 extends AbstractMigration implements ContainerAwareI
 
             if (null == $param) {
                 $this->connection->executeQuery(
-                    'INSERT INTO site_parameter (keyname, title, value, position, type, is_enabled, updated_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-                    $values
+                    sql: 'INSERT INTO site_parameter (keyname, title, value, position, type, is_enabled, updated_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                    params: $values
                 );
             }
         }
@@ -93,7 +93,7 @@ class Version20150227184834 extends AbstractMigration implements ContainerAwareI
         $newParameters = ['security.shield_mode.username', 'security.shield_mode.password'];
 
         foreach ($newParameters as $key) {
-            $this->connection->delete('site_parameter', ['keyname' => $key]);
+            $this->connection->delete(table: 'site_parameter', criteria: ['keyname' => $key]);
         }
     }
 }

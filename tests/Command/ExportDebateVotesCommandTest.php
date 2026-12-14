@@ -39,11 +39,11 @@ class ExportDebateVotesCommandTest extends KernelTestCase
     {
         $this->emptyOutputDirectory();
 
-        $actualOutputs = $this->executeCommand(self::COMMAND);
+        $actualOutputs = $this->executeCommand(name: self::COMMAND);
 
-        $fullFileNames = self::getCompletedFileNames(self::FULL_SUFFIX);
-        $simplifiedFileNames = self::getCompletedFileNames(self::SIMPLIFIED_SUFFIX);
+        $fullFileNames = self::getCompletedFileNames(suffix: self::FULL_SUFFIX);
+        $simplifiedFileNames = self::getCompletedFileNames(suffix: self::SIMPLIFIED_SUFFIX);
 
-        $this->assertOutputs($actualOutputs, array_merge($simplifiedFileNames, $fullFileNames));
+        $this->assertOutputs(actualOutputs: $actualOutputs, expectedFiles: array_merge($simplifiedFileNames, $fullFileNames));
     }
 }

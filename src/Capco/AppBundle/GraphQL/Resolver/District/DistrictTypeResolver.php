@@ -21,22 +21,22 @@ class DistrictTypeResolver implements QueryInterface
         $currentSchemaName = $this->typeResolver->getCurrentSchemaName();
 
         if ($district instanceof ProposalDistrict) {
-            if (\in_array($currentSchemaName, ['internal', 'dev'])) {
-                return $this->typeResolver->resolve('InternalProposalDistrict');
+            if (\in_array(needle: $currentSchemaName, haystack: ['internal', 'dev'])) {
+                return $this->typeResolver->resolve(alias: 'InternalProposalDistrict');
             }
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewProposalDistrict');
+                return $this->typeResolver->resolve(alias: 'PreviewProposalDistrict');
             }
         }
         if ($district instanceof GlobalDistrict) {
-            if (\in_array($currentSchemaName, ['internal', 'dev'])) {
-                return $this->typeResolver->resolve('InternalGlobalDistrict');
+            if (\in_array(needle: $currentSchemaName, haystack: ['internal', 'dev'])) {
+                return $this->typeResolver->resolve(alias: 'InternalGlobalDistrict');
             }
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewGlobalDistrict');
+                return $this->typeResolver->resolve(alias: 'PreviewGlobalDistrict');
             }
         }
 
-        throw new UserError('Could not resolve type of District.');
+        throw new UserError(message: 'Could not resolve type of District.');
     }
 }

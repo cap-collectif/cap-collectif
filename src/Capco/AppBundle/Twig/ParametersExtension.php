@@ -10,24 +10,24 @@ class ParametersExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('is_feature_enabled', [
+            new TwigFunction(name: 'is_feature_enabled', callable: [
                 ParametersRuntime::class,
                 'getIsFeatureEnabled',
             ]),
-            new TwigFunction('has_feature_enabled', [
+            new TwigFunction(name: 'has_feature_enabled', callable: [
                 ParametersRuntime::class,
                 'getHasFeatureEnabled',
             ]),
-            new TwigFunction('features_list', [ParametersRuntime::class, 'getFeatures']),
-            new TwigFunction('features_flags_for_relay', [
+            new TwigFunction(name: 'features_list', callable: [ParametersRuntime::class, 'getFeatures']),
+            new TwigFunction(name: 'features_flags_for_relay', callable: [
                 ParametersRuntime::class,
                 'getFeaturesFlagsForRelay',
             ]),
-            new TwigFunction('site_parameters_list', [
+            new TwigFunction(name: 'site_parameters_list', callable: [
                 ParametersRuntime::class,
                 'getSiteParameters',
             ]),
-            new TwigFunction('availableLocales', [ParametersRuntime::class, 'getAvailableLocales']),
+            new TwigFunction(name: 'availableLocales', callable: [ParametersRuntime::class, 'getAvailableLocales']),
         ];
     }
 }

@@ -30,10 +30,10 @@ class AuthenticationListener implements EventSubscriberInterface
         $email = $data['username'] ?? null;
         $userConnection = new UserConnection();
         $userConnection
-            ->setSuccess(false)
-            ->setEmail($email)
-            ->setIpAddress($this->requestGuesser->getClientIp())
-            ->setNavigator($this->requestGuesser->getUserAgent())
+            ->setSuccess(success: false)
+            ->setEmail(email: $email)
+            ->setIpAddress(ipAddress: $this->requestGuesser->getClientIp())
+            ->setNavigator(navigator: $this->requestGuesser->getUserAgent())
         ;
         $this->em->persist($userConnection);
         $this->em->flush();
@@ -51,24 +51,24 @@ class AuthenticationListener implements EventSubscriberInterface
         $request = $event->getRequest();
         $session = $request->getSession();
         $serialized = $authenticationToken->serialize();
-        $session->set('theToken', $serialized);
+        $session->set(name: 'theToken', value: $serialized);
 
         // Save a successfull user login.
         $data = $this->requestGuesser->getJsonContent();
         $email = $data['username'] ?? '';
         $userConnection = new UserConnection();
         $userConnection
-            ->setUser($user)
-            ->setEmail($email)
-            ->setSuccess(true)
-            ->setIpAddress($this->requestGuesser->getClientIp())
-            ->setNavigator($this->requestGuesser->getUserAgent())
+            ->setUser(user: $user)
+            ->setEmail(email: $email)
+            ->setSuccess(success: true)
+            ->setIpAddress(ipAddress: $this->requestGuesser->getClientIp())
+            ->setNavigator(navigator: $this->requestGuesser->getUserAgent())
         ;
 
-        if ($request->query->get('session_state')) {
-            $this->setUserOpenIdSID($request, $user);
+        if ($request->query->get(key: 'session_state')) {
+            $this->setUserOpenIdSID(request: $request, user: $user);
         }
-        $user->setLastLogin(new \DateTime());
+        $user->setLastLogin(lastLogin: new \DateTime());
         $this->em->persist($userConnection);
 
         $this->em->flush();
@@ -85,16 +85,16 @@ class AuthenticationListener implements EventSubscriberInterface
     private function setUserOpenIdSID(Request $request, User $user): void
     {
         $sessionId = $request->getSession()->getId();
-        $openIdSid = $request->query->get('session_state');
+        $openIdSid = $request->query->get(key: 'session_state');
         if (empty($openIdSid)) {
-            $this->logger->error(__METHOD__ . ' : openId SID is required  - ' . var_export($openIdSid, true));
+            $this->logger->error(message: __METHOD__ . ' : openId SID is required  - ' . var_export(value: $openIdSid, return: true));
 
-            throw new \RuntimeException('openId SID is required');
+            throw new \RuntimeException(message: 'openId SID is required');
         }
 
-        if ($user->hasOpenIdSession($openIdSid)) {
-            $this->openIDBackchannel->processToDeleteUserRedisSession($user, $openIdSid, false);
+        if ($user->hasOpenIdSession(openIdSID: $openIdSid)) {
+            $this->openIDBackchannel->processToDeleteUserRedisSession(user: $user, openIdSID: $openIdSid, flush: false);
         }
-        $user->addOpenIdSessionId($openIdSid, $sessionId);
+        $user->addOpenIdSessionId(openIdSessionId: $openIdSid, sessionId: $sessionId);
     }
 }

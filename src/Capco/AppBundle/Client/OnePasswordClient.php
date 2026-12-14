@@ -21,7 +21,7 @@ final class OnePasswordClient
         private readonly string $connectToken,
         private readonly string $vaultId,
     ) {
-        $this->connectUrl = rtrim(trim($connectUrl), '/');
+        $this->connectUrl = rtrim(string: trim(string: $connectUrl), characters: '/');
     }
 
     /**
@@ -29,35 +29,35 @@ final class OnePasswordClient
      */
     public function credentials(string $itemName): array
     {
-        $itemName = trim($itemName);
+        $itemName = trim(string: $itemName);
         if ('' === $itemName) {
-            throw new \InvalidArgumentException('1Password item name is required.');
+            throw new \InvalidArgumentException(message: '1Password item name is required.');
         }
 
         $this->validateConfiguration();
 
-        $items = $this->request($this->itemsUrl());
+        $items = $this->request(url: $this->itemsUrl());
         $itemId = null;
         foreach ($items as $item) {
-            if (!\is_array($item) || ($item['title'] ?? null) !== $itemName) {
+            if (!\is_array(value: $item) || ($item['title'] ?? null) !== $itemName) {
                 continue;
             }
             $itemId = $item['id'] ?? null;
         }
 
-        if (!\is_string($itemId) || '' === $itemId) {
-            throw new \RuntimeException(sprintf('1Password item "%s" not found.', $itemName));
+        if (!\is_string(value: $itemId) || '' === $itemId) {
+            throw new \RuntimeException(message: sprintf('1Password item "%s" not found.', $itemName));
         }
 
-        $item = $this->request($this->itemsUrl() . '/' . rawurlencode($itemId));
+        $item = $this->request(url: $this->itemsUrl() . '/' . rawurlencode(string: $itemId));
         $username = null;
         $password = null;
         $fields = $item['fields'] ?? [];
-        if (!\is_array($fields)) {
-            throw new \RuntimeException(sprintf('1Password item "%s" has incomplete login fields.', $itemName));
+        if (!\is_array(value: $fields)) {
+            throw new \RuntimeException(message: sprintf('1Password item "%s" has incomplete login fields.', $itemName));
         }
         foreach ($fields as $field) {
-            if (!\is_array($field) || !\is_string($field['value'] ?? null)) {
+            if (!\is_array(value: $field) || !\is_string(value: $field['value'] ?? null)) {
                 continue;
             }
             if (self::FIELD_USERNAME === ($field['purpose'] ?? null)) {
@@ -69,10 +69,10 @@ final class OnePasswordClient
         }
 
         if (null === $username || null === $password || '' === $username || '' === $password) {
-            throw new \RuntimeException(sprintf('1Password item "%s" has incomplete login fields.', $itemName));
+            throw new \RuntimeException(message: sprintf('1Password item "%s" has incomplete login fields.', $itemName));
         }
         if ($username !== $itemName) {
-            throw new \RuntimeException(sprintf('1Password item "%s" username does not match item name.', $itemName));
+            throw new \RuntimeException(message: sprintf('1Password item "%s" username does not match item name.', $itemName));
         }
 
         return ['username' => $username, 'password' => $password];
@@ -84,7 +84,7 @@ final class OnePasswordClient
     private function request(string $url): array
     {
         try {
-            $response = $this->httpClient->request('GET', $url, [
+            $response = $this->httpClient->request(method: 'GET', url: $url, options: [
                 'headers' => [
                     'Accept' => 'application/json',
                     'Authorization' => 'Bearer ' . $this->connectToken,
@@ -93,16 +93,16 @@ final class OnePasswordClient
             ]);
             $statusCode = $response->getStatusCode();
         } catch (\Throwable $exception) {
-            throw new \RuntimeException('1Password Connect request failed.', 0, $exception);
+            throw new \RuntimeException(message: '1Password Connect request failed.', code: 0, previous: $exception);
         }
 
         if ($statusCode < Response::HTTP_OK || $statusCode >= Response::HTTP_MULTIPLE_CHOICES) {
-            throw new \RuntimeException(sprintf('1Password Connect returned HTTP %d.', $statusCode));
+            throw new \RuntimeException(message: sprintf('1Password Connect returned HTTP %d.', $statusCode));
         }
 
         try {
             $content = '';
-            foreach ($this->httpClient->stream($response) as $chunk) {
+            foreach ($this->httpClient->stream(responses: $response) as $chunk) {
                 if ($chunk->isTimeout()) {
                     continue;
                 }
@@ -111,26 +111,26 @@ final class OnePasswordClient
                 }
 
                 $chunkContent = $chunk->getContent();
-                if (self::MAX_RESPONSE_BODY_LENGTH < \strlen($content) + \strlen($chunkContent)) {
+                if (self::MAX_RESPONSE_BODY_LENGTH < \strlen(string: $content) + \strlen(string: $chunkContent)) {
                     $response->cancel();
 
-                    throw new \LengthException('1Password Connect response is too large.');
+                    throw new \LengthException(message: '1Password Connect response is too large.');
                 }
                 $content .= $chunkContent;
             }
         } catch (\LengthException $exception) {
             throw $exception;
         } catch (\Throwable $exception) {
-            throw new \RuntimeException('Unable to read the 1Password Connect response.', 0, $exception);
+            throw new \RuntimeException(message: 'Unable to read the 1Password Connect response.', code: 0, previous: $exception);
         }
 
         try {
-            $data = json_decode($content, true, 512, \JSON_THROW_ON_ERROR);
+            $data = json_decode(json: $content, associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
         } catch (\Throwable $exception) {
-            throw new \RuntimeException('Invalid JSON returned by 1Password Connect.', 0, $exception);
+            throw new \RuntimeException(message: 'Invalid JSON returned by 1Password Connect.', code: 0, previous: $exception);
         }
-        if (!\is_array($data)) {
-            throw new \RuntimeException('Invalid JSON returned by 1Password Connect.');
+        if (!\is_array(value: $data)) {
+            throw new \RuntimeException(message: 'Invalid JSON returned by 1Password Connect.');
         }
 
         return $data;
@@ -138,24 +138,24 @@ final class OnePasswordClient
 
     private function validateConfiguration(): void
     {
-        $parsedUrl = parse_url($this->connectUrl);
+        $parsedUrl = parse_url(url: $this->connectUrl);
         if (
             false === $parsedUrl
             || !isset($parsedUrl['scheme'], $parsedUrl['host'])
-            || !\in_array($parsedUrl['scheme'], ['http', 'https'], true)
+            || !\in_array(needle: $parsedUrl['scheme'], haystack: ['http', 'https'], strict: true)
         ) {
-            throw new \RuntimeException('1Password Connect URL must be an absolute HTTP(S) URL.');
+            throw new \RuntimeException(message: '1Password Connect URL must be an absolute HTTP(S) URL.');
         }
-        if ('' === trim($this->connectToken)) {
-            throw new \RuntimeException('1Password Connect token is required.');
+        if ('' === trim(string: $this->connectToken)) {
+            throw new \RuntimeException(message: '1Password Connect token is required.');
         }
-        if ('' === trim($this->vaultId)) {
-            throw new \RuntimeException('1Password vault ID is required.');
+        if ('' === trim(string: $this->vaultId)) {
+            throw new \RuntimeException(message: '1Password vault ID is required.');
         }
     }
 
     private function itemsUrl(): string
     {
-        return $this->connectUrl . '/v1/vaults/' . rawurlencode($this->vaultId) . '/items';
+        return $this->connectUrl . '/v1/vaults/' . rawurlencode(string: $this->vaultId) . '/items';
     }
 }

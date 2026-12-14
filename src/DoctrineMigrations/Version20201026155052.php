@@ -86,7 +86,7 @@ final class Version20201026155052 extends AbstractMigration
     {
         $categoriesWithDefaultImage = $this->connection
             ->executeQuery(
-                <<<'SQL'
+                sql: <<<'SQL'
                     SELECT proposal_category.id AS proposal_category_id, media__media.provider_metadata FROM proposal_category
                     LEFT JOIN category_image ON proposal_category.category_media_id = category_image.id
                     LEFT JOIN media__media ON category_image.image_id = media__media.id
@@ -95,26 +95,27 @@ final class Version20201026155052 extends AbstractMigration
             )
             ->fetchAllAssociative()
         ;
-        $informations = array_map(
-            static fn (array $category) => [
+        $informations = [];
+
+        foreach ($categoriesWithDefaultImage as $key => $category) {
+            $informations[$key] = [
                 'proposal_category_id' => $category['proposal_category_id'],
-                'filename' => json_decode((string) $category['provider_metadata'], true)['filename'],
-            ],
-            $categoriesWithDefaultImage
-        );
+                'filename' => json_decode(json: (string) $category['provider_metadata'], associative: true)['filename'],
+            ];
+        }
 
         echo '-> Migrating old default images to new format...' . \PHP_EOL;
 
         foreach ($informations as $information) {
             $metadata = self::MEDIA_MAPPING[$information['filename']];
             $this->connection->update(
-                'proposal_category',
-                [
+                table: 'proposal_category',
+                data: [
                     'color' => $metadata['color'],
                     'icon' => $metadata['icon'],
                     'category_media_id' => null,
                 ],
-                ['id' => $information['proposal_category_id']]
+                criteria: ['id' => $information['proposal_category_id']]
             );
         }
     }
@@ -123,12 +124,12 @@ final class Version20201026155052 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE proposal_category ADD color VARCHAR(7) NOT NULL, ADD icon VARCHAR(100) DEFAULT NULL'
+            sql: 'ALTER TABLE proposal_category ADD color VARCHAR(7) NOT NULL, ADD icon VARCHAR(100) DEFAULT NULL'
         );
     }
 
@@ -136,10 +137,10 @@ final class Version20201026155052 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE proposal_category DROP color, DROP icon');
+        $this->addSql(sql: 'ALTER TABLE proposal_category DROP color, DROP icon');
     }
 }

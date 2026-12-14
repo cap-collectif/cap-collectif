@@ -59,20 +59,20 @@ class UserRepository extends EntityRepository
 
     public function findConfirmedByPhone(string $phone, ?User $excludedUser = null): ?User
     {
-        $qb = $this->createQueryBuilder('u')
-            ->where('u.phone = :phone')
+        $qb = $this->createQueryBuilder(alias: 'u')
+            ->where(predicates: 'u.phone = :phone')
             ->andWhere('u.phoneConfirmed = true')
             ->andWhere('u.confirmationToken IS NULL')
-            ->setParameter('phone', $phone)
-            ->orderBy('u.createdAt', 'ASC')
-            ->addOrderBy('u.id', 'ASC')
-            ->setMaxResults(1)
+            ->setParameter(key: 'phone', value: $phone)
+            ->orderBy(sort: 'u.createdAt', order: 'ASC')
+            ->addOrderBy(sort: 'u.id', order: 'ASC')
+            ->setMaxResults(maxResults: 1)
         ;
 
         if ($excludedUser instanceof User) {
             $qb
                 ->andWhere('u != :excludedUser')
-                ->setParameter('excludedUser', $excludedUser)
+                ->setParameter(key: 'excludedUser', value: $excludedUser)
             ;
         }
 
@@ -81,10 +81,10 @@ class UserRepository extends EntityRepository
 
     public function findFacebookUsers(): array
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
 
         return $qb
-            ->where('u.facebook_id IS NOT NULL')
+            ->where(predicates: 'u.facebook_id IS NOT NULL')
             ->getQuery()
             ->getResult()
         ;
@@ -92,12 +92,12 @@ class UserRepository extends EntityRepository
 
     public function hydrateFromIds(array $ids): array
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
         $qb->addSelect('media', 'userType')
-            ->leftJoin('u.media', 'media')
-            ->leftJoin('u.userType', 'userType')
-            ->where('u.id IN (:ids)')
-            ->setParameter('ids', $ids)
+            ->leftJoin(join: 'u.media', alias: 'media')
+            ->leftJoin(join: 'u.userType', alias: 'userType')
+            ->where(predicates: 'u.id IN (:ids)')
+            ->setParameter(key: 'ids', value: $ids)
         ;
 
         return $qb->getQuery()->getResult();
@@ -105,13 +105,13 @@ class UserRepository extends EntityRepository
 
     public function hydrateFromIdsOrdered(array $ids): array
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
         $qb->addSelect('media', 'userType')
-            ->leftJoin('u.media', 'media')
-            ->leftJoin('u.userType', 'userType')
-            ->addOrderBy('FIELD(u.id, :ids)')
-            ->where('u.id IN (:ids)')
-            ->setParameter('ids', $ids)
+            ->leftJoin(join: 'u.media', alias: 'media')
+            ->leftJoin(join: 'u.userType', alias: 'userType')
+            ->addOrderBy(sort: 'FIELD(u.id, :ids)')
+            ->where(predicates: 'u.id IN (:ids)')
+            ->setParameter(key: 'ids', value: $ids)
         ;
 
         return $qb->getQuery()->getResult();
@@ -119,11 +119,11 @@ class UserRepository extends EntityRepository
 
     public function findAuthorsByProjectId(string $projectId)
     {
-        $qb = $this->createQueryBuilder('u')
-            ->innerJoin(ProjectAuthor::class, 'pa', Expr\Join::WITH, 'u.id = pa.user')
-            ->where('pa.project = :id')
-            ->setParameter('id', $projectId)
-            ->orderBy('u.createdAt')
+        $qb = $this->createQueryBuilder(alias: 'u')
+            ->innerJoin(join: ProjectAuthor::class, alias: 'pa', conditionType: Expr\Join::WITH, condition: 'u.id = pa.user')
+            ->where(predicates: 'pa.project = :id')
+            ->setParameter(key: 'id', value: $projectId)
+            ->orderBy(sort: 'u.createdAt')
             ->getQuery()
         ;
 
@@ -132,10 +132,10 @@ class UserRepository extends EntityRepository
 
     public function findUserByPublicApiKey(string $apiKey): ?User
     {
-        return $this->createQueryBuilder('u')
-            ->innerJoin(PublicApiToken::class, 't', Expr\Join::WITH, 't.user = u.id')
-            ->where('t.value = :apiKey')
-            ->setParameter('apiKey', $apiKey)
+        return $this->createQueryBuilder(alias: 'u')
+            ->innerJoin(join: PublicApiToken::class, alias: 't', conditionType: Expr\Join::WITH, condition: 't.user = u.id')
+            ->where(predicates: 't.value = :apiKey')
+            ->setParameter(key: 'apiKey', value: $apiKey)
             ->getQuery()
             ->getOneOrNullResult()
         ;
@@ -146,16 +146,16 @@ class UserRepository extends EntityRepository
         ?bool $consentInternalCommunication = null,
         bool $emailConfirmed = true
     ): int {
-        $qb = $this->createQueryBuilder('u');
-        $qb->select('COUNT(u.id)')
-            ->innerJoin('u.userGroups', 'ug')
+        $qb = $this->createQueryBuilder(alias: 'u');
+        $qb->select(select: 'COUNT(u.id)')
+            ->innerJoin(join: 'u.userGroups', alias: 'ug')
             ->andWhere('ug.group = :group')
-            ->setParameter('group', $group)
+            ->setParameter(key: 'group', value: $group)
         ;
         if (null !== $consentInternalCommunication) {
             $qb->andWhere(
                 'u.consentInternalCommunication = :consentInternalCommunication'
-            )->setParameter('consentInternalCommunication', $consentInternalCommunication);
+            )->setParameter(key: 'consentInternalCommunication', value: $consentInternalCommunication);
         }
         if ($emailConfirmed) {
             $qb->andWhere('u.confirmationToken IS NULL');
@@ -173,22 +173,22 @@ class UserRepository extends EntityRepository
         ?bool $consentInternalCommunication = null,
         bool $emailConfirmed = true
     ): array {
-        $qb = $this->createQueryBuilder('u');
-        $qb->innerJoin('u.userGroups', 'ug')
+        $qb = $this->createQueryBuilder(alias: 'u');
+        $qb->innerJoin(join: 'u.userGroups', alias: 'ug')
             ->andWhere('ug.group = :group')
-            ->setParameter('group', $group)
+            ->setParameter(key: 'group', value: $group)
         ;
         if (null !== $consentInternalCommunication) {
             $qb->andWhere(
                 'u.consentInternalCommunication = :consentInternalCommunication'
-            )->setParameter('consentInternalCommunication', $consentInternalCommunication);
+            )->setParameter(key: 'consentInternalCommunication', value: $consentInternalCommunication);
         }
         if ($emailConfirmed) {
             $qb->andWhere('u.confirmationToken IS NULL');
         } else {
             $qb->andWhere('u.confirmationToken <> NULL');
         }
-        $qb->setFirstResult($offset)->setMaxResults($limit);
+        $qb->setFirstResult(firstResult: $offset)->setMaxResults(maxResults: $limit);
 
         return $qb->getQuery()->getResult();
     }
@@ -215,7 +215,7 @@ class UserRepository extends EntityRepository
             $sql .= ' LIMIT ' . $limit;
         }
 
-        return $this->getEntityManager()->getConnection()->fetchAllAssociative($sql, [
+        return $this->getEntityManager()->getConnection()->fetchAllAssociative(query: $sql, params: [
             'emailingCampaign' => $emailingCampaign->getId(),
             'groupId' => $emailingCampaign->getEmailingGroup()->getId(),
             'userType' => RecipientType::User->value,
@@ -229,11 +229,11 @@ class UserRepository extends EntityRepository
      */
     public function findUsersNotInGroup(array $userIds, string $groupId): array
     {
-        $qb = $this->createQueryBuilder('u')
-            ->leftJoin('u.userGroups', 'uig', Expr\Join::WITH, 'uig.group = :groupId')
-            ->where('u.id IN (:userIds)')
+        $qb = $this->createQueryBuilder(alias: 'u')
+            ->leftJoin(join: 'u.userGroups', alias: 'uig', conditionType: Expr\Join::WITH, condition: 'uig.group = :groupId')
+            ->where(predicates: 'u.id IN (:userIds)')
             ->andWhere('uig.group IS NULL')
-            ->setParameters([
+            ->setParameters(parameters: [
                 'userIds' => $userIds,
                 'groupId' => $groupId,
             ])
@@ -245,93 +245,93 @@ class UserRepository extends EntityRepository
     public function getRegisteredNotConfirmedByEmailCount(): int
     {
         // TODO why do we need DISTINCT ?
-        $qb = $this->createQueryBuilder('u');
-        $qb->select('count(DISTINCT u.id)');
+        $qb = $this->createQueryBuilder(alias: 'u');
+        $qb->select(select: 'count(DISTINCT u.id)');
         $qb->andWhere('u.confirmationToken IS NOT NULL');
 
         return $qb
             ->getQuery()
-            ->useQueryCache(true)
+            ->useQueryCache(bool: true)
             ->getSingleScalarResult()
         ;
     }
 
     public function getRegisteredContributorCount(): int
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
 
-        $qbOpinion = $this->createQueryBuilder('userOpinion');
+        $qbOpinion = $this->createQueryBuilder(alias: 'userOpinion');
         $qbOpinion
-            ->select('userOpinion.id')
-            ->innerJoin('userOpinion.opinions', 'opinion', 'WITH', 'opinion.published = true')
+            ->select(select: 'userOpinion.id')
+            ->innerJoin(join: 'userOpinion.opinions', alias: 'opinion', conditionType: 'WITH', condition: 'opinion.published = true')
         ;
 
-        $qbSource = $this->createQueryBuilder('userSource');
+        $qbSource = $this->createQueryBuilder(alias: 'userSource');
         $qbSource
-            ->select('userSource.id')
-            ->innerJoin('userSource.sources', 'source', 'WITH', 'source.published = true')
+            ->select(select: 'userSource.id')
+            ->innerJoin(join: 'userSource.sources', alias: 'source', conditionType: 'WITH', condition: 'source.published = true')
         ;
 
-        $qbComment = $this->createQueryBuilder('userComment');
+        $qbComment = $this->createQueryBuilder(alias: 'userComment');
         $qbComment
-            ->select('userComment.id')
-            ->innerJoin('userComment.comments', 'comment', 'WITH', 'comment.published = true')
+            ->select(select: 'userComment.id')
+            ->innerJoin(join: 'userComment.comments', alias: 'comment', conditionType: 'WITH', condition: 'comment.published = true')
         ;
 
-        $qbVote = $this->createQueryBuilder('userVote');
+        $qbVote = $this->createQueryBuilder(alias: 'userVote');
         $qbVote
-            ->select('userVote.id')
-            ->innerJoin('userVote.votes', 'vote', 'WITH', 'vote.published = true')
+            ->select(select: 'userVote.id')
+            ->innerJoin(join: 'userVote.votes', alias: 'vote', conditionType: 'WITH', condition: 'vote.published = true')
         ;
 
-        $qbArgument = $this->createQueryBuilder('userArgument');
+        $qbArgument = $this->createQueryBuilder(alias: 'userArgument');
         $qbArgument
-            ->select('userArgument.id')
-            ->innerJoin('userArgument.arguments', 'argument', 'WITH', 'argument.published = true')
+            ->select(select: 'userArgument.id')
+            ->innerJoin(join: 'userArgument.arguments', alias: 'argument', conditionType: 'WITH', condition: 'argument.published = true')
         ;
 
-        $qbOpinionVersions = $this->createQueryBuilder('userOpinionVersions');
+        $qbOpinionVersions = $this->createQueryBuilder(alias: 'userOpinionVersions');
         $qbOpinionVersions
-            ->select('userOpinionVersions.id')
+            ->select(select: 'userOpinionVersions.id')
             ->innerJoin(
-                'userOpinionVersions.opinionVersions',
-                'version',
-                'WITH',
-                'version.published = true'
+                join: 'userOpinionVersions.opinionVersions',
+                alias: 'version',
+                conditionType: 'WITH',
+                condition: 'version.published = true'
             )
         ;
 
-        $qbProposal = $this->createQueryBuilder('userProposal');
+        $qbProposal = $this->createQueryBuilder(alias: 'userProposal');
         $qbProposal
-            ->select('userProposal.id')
+            ->select(select: 'userProposal.id')
             ->innerJoin(
-                'userProposal.proposals',
-                'proposal',
-                'WITH',
-                'proposal.published = true AND proposal.draft = false'
+                join: 'userProposal.proposals',
+                alias: 'proposal',
+                conditionType: 'WITH',
+                condition: 'proposal.published = true AND proposal.draft = false'
             )
         ;
 
-        $qbReply = $this->createQueryBuilder('userReply');
+        $qbReply = $this->createQueryBuilder(alias: 'userReply');
         $qbReply
-            ->select('userReply.id')
-            ->innerJoin('userReply.replies', 'reply', 'WITH', 'reply.published = true')
+            ->select(select: 'userReply.id')
+            ->innerJoin(join: 'userReply.replies', alias: 'reply', conditionType: 'WITH', condition: 'reply.published = true')
         ;
 
-        $qb->select('count(DISTINCT u.id)')
-            ->orWhere($qb->expr()->in('u.id', $qbReply->getDQL()))
-            ->orWhere($qb->expr()->in('u.id', $qbOpinion->getDQL()))
-            ->orWhere($qb->expr()->in('u.id', $qbArgument->getDQL()))
-            ->orWhere($qb->expr()->in('u.id', $qbProposal->getDQL()))
-            ->orWhere($qb->expr()->in('u.id', $qbOpinionVersions->getDQL()))
-            ->orWhere($qb->expr()->in('u.id', $qbVote->getDQL()))
-            ->orWhere($qb->expr()->in('u.id', $qbComment->getDQL()))
-            ->orWhere($qb->expr()->in('u.id', $qbSource->getDQL()))
+        $qb->select(select: 'count(DISTINCT u.id)')
+            ->orWhere($qb->expr()->in(x: 'u.id', y: $qbReply->getDQL()))
+            ->orWhere($qb->expr()->in(x: 'u.id', y: $qbOpinion->getDQL()))
+            ->orWhere($qb->expr()->in(x: 'u.id', y: $qbArgument->getDQL()))
+            ->orWhere($qb->expr()->in(x: 'u.id', y: $qbProposal->getDQL()))
+            ->orWhere($qb->expr()->in(x: 'u.id', y: $qbOpinionVersions->getDQL()))
+            ->orWhere($qb->expr()->in(x: 'u.id', y: $qbVote->getDQL()))
+            ->orWhere($qb->expr()->in(x: 'u.id', y: $qbComment->getDQL()))
+            ->orWhere($qb->expr()->in(x: 'u.id', y: $qbSource->getDQL()))
         ;
 
         return $qb
             ->getQuery()
-            ->useQueryCache(true)
+            ->useQueryCache(bool: true)
             ->getSingleScalarResult()
         ;
     }
@@ -340,7 +340,7 @@ class UserRepository extends EntityRepository
     {
         return $this->getEntityManager()
             ->createQuery(
-                'SELECT count(u.id)
+                dql: 'SELECT count(u.id)
                 FROM CapcoUserBundle:User u
                 WHERE
                     u.confirmationToken IS NULL
@@ -356,7 +356,7 @@ class UserRepository extends EntityRepository
                     )
                 '
             )
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
             ->getSingleScalarResult()
         ;
     }
@@ -368,7 +368,7 @@ class UserRepository extends EntityRepository
     ): array {
         return $this->getEntityManager()
             ->createQuery(
-                'SELECT u
+                dql: 'SELECT u
                 FROM CapcoUserBundle:User u
                 WHERE
                     u.confirmationToken IS NULL
@@ -385,9 +385,9 @@ class UserRepository extends EntityRepository
                 ORDER BY u.id ASC
                 '
             )
-            ->setFirstResult($firstResult)
-            ->setMaxResults($maxResult)
-            ->setParameter('debate', $debate)
+            ->setFirstResult(firstResult: $firstResult)
+            ->setMaxResults(maxResults: $maxResult)
+            ->setParameter(key: 'debate', value: $debate)
             ->getResult()
         ;
     }
@@ -397,7 +397,7 @@ class UserRepository extends EntityRepository
         $em = $this->getEntityManager();
         $query = $em
             ->createQuery(
-                'SELECT u.id, count(distinct s) AS sources_count
+                dql: 'SELECT u.id, count(distinct s) AS sources_count
           FROM CapcoUserBundle:User u
           LEFT JOIN CapcoAppBundle:Source s WITH s.author = u
           LEFT JOIN CapcoAppBundle:OpinionVersion ov WITH s.opinionVersion = ov
@@ -417,7 +417,7 @@ class UserRepository extends EntityRepository
           GROUP BY u.id
         '
             )
-            ->setParameter('project', $project)
+            ->setParameter(key: 'project', value: $project)
         ;
 
         return $query->getResult();
@@ -428,7 +428,7 @@ class UserRepository extends EntityRepository
         $em = $this->getEntityManager();
         $query = $em
             ->createQuery(
-                'SELECT u.id, count(distinct a) AS arguments_count
+                dql: 'SELECT u.id, count(distinct a) AS arguments_count
           from CapcoUserBundle:User u
           LEFT JOIN CapcoAppBundle:Argument a WITH a.author = u
           LEFT JOIN CapcoAppBundle:OpinionVersion ov WITH a.opinionVersion = ov
@@ -448,7 +448,7 @@ class UserRepository extends EntityRepository
           GROUP BY u.id
         '
             )
-            ->setParameter('project', $project)
+            ->setParameter(key: 'project', value: $project)
         ;
 
         return $query->getResult();
@@ -456,26 +456,26 @@ class UserRepository extends EntityRepository
 
     public function findOneByEmail(string $email): ?User
     {
-        $qb = $this->createQueryBuilder('u');
-        $qb->andWhere('u.email = :email')->setParameter('email', $email);
+        $qb = $this->createQueryBuilder(alias: 'u');
+        $qb->andWhere('u.email = :email')->setParameter(key: 'email', value: $email);
 
         return $qb->getQuery()->getOneOrNullResult();
     }
 
     public function findOneByCanonicalEmail(string $email): ?User
     {
-        $qb = $this->createQueryBuilder('u');
-        $qb->andWhere('u.emailCanonical = :email')->setParameter('email', Canonicalizer::canonicalizeString($email));
+        $qb = $this->createQueryBuilder(alias: 'u');
+        $qb->andWhere('u.emailCanonical = :email')->setParameter(key: 'email', value: Canonicalizer::canonicalizeString(string: $email));
 
         return $qb->getQuery()->getOneOrNullResult();
     }
 
     public function findOneByOpenIdSID(string $openIdSID): ?User
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
         $qb->andWhere('u.openIdSessionsId LIKE :openIdSessionsId')->setParameter(
-            'openIdSessionsId',
-            '%' . $openIdSID . '%'
+            key: 'openIdSessionsId',
+            value: '%' . $openIdSID . '%'
         );
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -483,23 +483,23 @@ class UserRepository extends EntityRepository
 
     public function findUserByNewEmailConfirmationToken(string $token)
     {
-        $qb = $this->createQueryBuilder('u');
-        $qb->andWhere('u.newEmailConfirmationToken = :token')->setParameter('token', $token);
+        $qb = $this->createQueryBuilder(alias: 'u');
+        $qb->andWhere('u.newEmailConfirmationToken = :token')->setParameter(key: 'token', value: $token);
 
         return $qb->getQuery()->getOneOrNullResult();
     }
 
     public function findProjectOpinionContributorsWithCount(Project $project): array
     {
-        $qb = $this->createQueryBuilder('u')
+        $qb = $this->createQueryBuilder(alias: 'u')
             ->select('u.id', 'count(distinct opinions) AS opinions_count')
-            ->leftJoin('u.opinions', 'opinions', 'WITH', 'opinions.published = 1')
-            ->leftJoin('opinions.consultation', 'consultation')
-            ->leftJoin('consultation.step', 'step', 'WITH', 'step.isEnabled = 1')
-            ->leftJoin('step.projectAbstractStep', 'cas')
-            ->where('cas.project = :project')
-            ->groupBy('u.id')
-            ->setParameter('project', $project)
+            ->leftJoin(join: 'u.opinions', alias: 'opinions', conditionType: 'WITH', condition: 'opinions.published = 1')
+            ->leftJoin(join: 'opinions.consultation', alias: 'consultation')
+            ->leftJoin(join: 'consultation.step', alias: 'step', conditionType: 'WITH', condition: 'step.isEnabled = 1')
+            ->leftJoin(join: 'step.projectAbstractStep', alias: 'cas')
+            ->where(predicates: 'cas.project = :project')
+            ->groupBy(groupBy: 'u.id')
+            ->setParameter(key: 'project', value: $project)
         ;
 
         return $qb->getQuery()->getResult();
@@ -507,16 +507,16 @@ class UserRepository extends EntityRepository
 
     public function findProjectProposalContributorsWithCount(Project $project): array
     {
-        $qb = $this->createQueryBuilder('u')
+        $qb = $this->createQueryBuilder(alias: 'u')
             ->select('u.id', 'count(distinct proposals) AS proposals_count')
-            ->leftJoin('u.proposals', 'proposals', 'WITH', 'proposals.published = 1')
-            ->leftJoin('proposals.proposalForm', 'proposalForm')
-            ->leftJoin('proposalForm.step', 'step', 'WITH', 'step.isEnabled = 1')
-            ->leftJoin('step.projectAbstractStep', 'pas')
-            ->where('pas.project = :project')
+            ->leftJoin(join: 'u.proposals', alias: 'proposals', conditionType: 'WITH', condition: 'proposals.published = 1')
+            ->leftJoin(join: 'proposals.proposalForm', alias: 'proposalForm')
+            ->leftJoin(join: 'proposalForm.step', alias: 'step', conditionType: 'WITH', condition: 'step.isEnabled = 1')
+            ->leftJoin(join: 'step.projectAbstractStep', alias: 'pas')
+            ->where(predicates: 'pas.project = :project')
             ->andWhere('proposals.draft = 0')
-            ->groupBy('u.id')
-            ->setParameter('project', $project)
+            ->groupBy(groupBy: 'u.id')
+            ->setParameter(key: 'project', value: $project)
         ;
 
         return $qb->getQuery()->getResult();
@@ -529,15 +529,15 @@ class UserRepository extends EntityRepository
         $replyWith = $excludePrivate
             ? '(replies.published = 1 AND replies.private = 0)'
             : 'replies.published = 1';
-        $qb = $this->createQueryBuilder('u')
+        $qb = $this->createQueryBuilder(alias: 'u')
             ->select('u.id', 'count(distinct replies) AS replies_count')
-            ->leftJoin('u.replies', 'replies', 'WITH', $replyWith)
-            ->leftJoin('replies.questionnaire', 'questionnaire')
-            ->leftJoin('questionnaire.step', 'step', 'WITH', 'step.isEnabled = 1')
-            ->leftJoin('step.projectAbstractStep', 'pas')
-            ->where('pas.project = :project')
-            ->groupBy('u.id')
-            ->setParameter('project', $project)
+            ->leftJoin(join: 'u.replies', alias: 'replies', conditionType: 'WITH', condition: $replyWith)
+            ->leftJoin(join: 'replies.questionnaire', alias: 'questionnaire')
+            ->leftJoin(join: 'questionnaire.step', alias: 'step', conditionType: 'WITH', condition: 'step.isEnabled = 1')
+            ->leftJoin(join: 'step.projectAbstractStep', alias: 'pas')
+            ->where(predicates: 'pas.project = :project')
+            ->groupBy(groupBy: 'u.id')
+            ->setParameter(key: 'project', value: $project)
         ;
 
         return $qb->getQuery()->getResult();
@@ -545,16 +545,16 @@ class UserRepository extends EntityRepository
 
     public function findProjectVersionContributorsWithCount(Project $project): array
     {
-        $qb = $this->createQueryBuilder('u')
+        $qb = $this->createQueryBuilder(alias: 'u')
             ->select('u.id', 'count(distinct versions) AS versions_count')
-            ->leftJoin('u.opinionVersions', 'versions', 'WITH', 'versions.published = 1')
-            ->leftJoin('versions.parent', 'opinions', 'WITH', 'opinions.published = 1')
-            ->leftJoin('opinions.consultation', 'consultation')
-            ->leftJoin('consultation.step', 'step', 'WITH', 'step.isEnabled = 1')
-            ->leftJoin('step.projectAbstractStep', 'cas')
-            ->where('cas.project = :project')
-            ->groupBy('u.id')
-            ->setParameter('project', $project)
+            ->leftJoin(join: 'u.opinionVersions', alias: 'versions', conditionType: 'WITH', condition: 'versions.published = 1')
+            ->leftJoin(join: 'versions.parent', alias: 'opinions', conditionType: 'WITH', condition: 'opinions.published = 1')
+            ->leftJoin(join: 'opinions.consultation', alias: 'consultation')
+            ->leftJoin(join: 'consultation.step', alias: 'step', conditionType: 'WITH', condition: 'step.isEnabled = 1')
+            ->leftJoin(join: 'step.projectAbstractStep', alias: 'cas')
+            ->where(predicates: 'cas.project = :project')
+            ->groupBy(groupBy: 'u.id')
+            ->setParameter(key: 'project', value: $project)
         ;
 
         return $qb->getQuery()->getResult();
@@ -562,31 +562,31 @@ class UserRepository extends EntityRepository
 
     public function findProjectOpinionVotersWithCount(Project $project): array
     {
-        $qb = $this->createQueryBuilder('u')
+        $qb = $this->createQueryBuilder(alias: 'u')
             ->select('u.id', 'count(distinct opinions_votes) AS opinions_votes_count')
             ->leftJoin(
-                'CapcoAppBundle:OpinionVote',
-                'opinions_votes',
-                'WITH',
-                'opinions_votes.user = u AND opinions_votes.published = 1'
+                join: 'CapcoAppBundle:OpinionVote',
+                alias: 'opinions_votes',
+                conditionType: 'WITH',
+                condition: 'opinions_votes.user = u AND opinions_votes.published = 1'
             )
             ->leftJoin(
-                'opinions_votes.opinion',
-                'opinions_votes_opinion',
-                'WITH',
-                'opinions_votes_opinion.published = 1'
+                join: 'opinions_votes.opinion',
+                alias: 'opinions_votes_opinion',
+                conditionType: 'WITH',
+                condition: 'opinions_votes_opinion.published = 1'
             )
-            ->leftJoin('opinions_votes_opinion.consultation', 'opinions_votes_opinion_consultation')
+            ->leftJoin(join: 'opinions_votes_opinion.consultation', alias: 'opinions_votes_opinion_consultation')
             ->leftJoin(
-                'opinions_votes_opinion_consultation.step',
-                'opinions_votes_opinion_consultation_step',
-                'WITH',
-                'opinions_votes_opinion_consultation_step.isEnabled = 1'
+                join: 'opinions_votes_opinion_consultation.step',
+                alias: 'opinions_votes_opinion_consultation_step',
+                conditionType: 'WITH',
+                condition: 'opinions_votes_opinion_consultation_step.isEnabled = 1'
             )
-            ->leftJoin('opinions_votes_opinion_consultation_step.projectAbstractStep', 'cas')
-            ->where('cas.project = :project')
-            ->groupBy('u.id')
-            ->setParameter('project', $project)
+            ->leftJoin(join: 'opinions_votes_opinion_consultation_step.projectAbstractStep', alias: 'cas')
+            ->where(predicates: 'cas.project = :project')
+            ->groupBy(groupBy: 'u.id')
+            ->setParameter(key: 'project', value: $project)
         ;
 
         return $qb->getQuery()->getResult();
@@ -594,40 +594,40 @@ class UserRepository extends EntityRepository
 
     public function findProjectVersionVotersWithCount(Project $project): array
     {
-        $qb = $this->createQueryBuilder('u')
+        $qb = $this->createQueryBuilder(alias: 'u')
             ->select('u.id', 'count(distinct versions_votes) AS versions_votes_count')
             ->leftJoin(
-                'CapcoAppBundle:OpinionVersionVote',
-                'versions_votes',
-                'WITH',
-                'versions_votes.user = u AND versions_votes.published = 1'
+                join: 'CapcoAppBundle:OpinionVersionVote',
+                alias: 'versions_votes',
+                conditionType: 'WITH',
+                condition: 'versions_votes.user = u AND versions_votes.published = 1'
             )
             ->leftJoin(
-                'versions_votes.opinionVersion',
-                'versions_votes_version',
-                'WITH',
-                'versions_votes_version.published = 1'
+                join: 'versions_votes.opinionVersion',
+                alias: 'versions_votes_version',
+                conditionType: 'WITH',
+                condition: 'versions_votes_version.published = 1'
             )
             ->leftJoin(
-                'versions_votes_version.parent',
-                'versions_votes_version_parent',
-                'WITH',
-                'versions_votes_version_parent.published = 1'
+                join: 'versions_votes_version.parent',
+                alias: 'versions_votes_version_parent',
+                conditionType: 'WITH',
+                condition: 'versions_votes_version_parent.published = 1'
             )
             ->leftJoin(
-                'versions_votes_version_parent.consultation',
-                'versions_votes_version_parent_consultation'
+                join: 'versions_votes_version_parent.consultation',
+                alias: 'versions_votes_version_parent_consultation'
             )
             ->leftJoin(
-                'versions_votes_version_parent_consultation.step',
-                'versions_votes_version_parent_consultation_step',
-                'WITH',
-                'versions_votes_version_parent_consultation_step.isEnabled = 1'
+                join: 'versions_votes_version_parent_consultation.step',
+                alias: 'versions_votes_version_parent_consultation_step',
+                conditionType: 'WITH',
+                condition: 'versions_votes_version_parent_consultation_step.isEnabled = 1'
             )
-            ->leftJoin('versions_votes_version_parent_consultation_step.projectAbstractStep', 'cas')
-            ->where('cas.project = :project')
-            ->groupBy('u.id')
-            ->setParameter('project', $project)
+            ->leftJoin(join: 'versions_votes_version_parent_consultation_step.projectAbstractStep', alias: 'cas')
+            ->where(predicates: 'cas.project = :project')
+            ->groupBy(groupBy: 'u.id')
+            ->setParameter(key: 'project', value: $project)
         ;
 
         return $qb->getQuery()->getResult();
@@ -638,7 +638,7 @@ class UserRepository extends EntityRepository
         $em = $this->getEntityManager();
         $query = $em
             ->createQuery(
-                'SELECT u.id, count(distinct av) AS arguments_votes_count
+                dql: 'SELECT u.id, count(distinct av) AS arguments_votes_count
           FROM CapcoUserBundle:User u
           LEFT JOIN CapcoAppBundle:ArgumentVote av WITH av.user = u
           LEFT JOIN CapcoAppBundle:Argument a WITH av.argument = a
@@ -656,7 +656,7 @@ class UserRepository extends EntityRepository
           )
           GROUP BY av.user'
             )
-            ->setParameter('project', $project)
+            ->setParameter(key: 'project', value: $project)
         ;
 
         return $query->getResult();
@@ -667,7 +667,7 @@ class UserRepository extends EntityRepository
         $em = $this->getEntityManager();
         $query = $em
             ->createQuery(
-                'SELECT u.id, count(distinct sv) AS sources_votes_count
+                dql: 'SELECT u.id, count(distinct sv) AS sources_votes_count
           FROM CapcoUserBundle:User u
           LEFT JOIN CapcoAppBundle:SourceVote sv WITH sv.user = u
           LEFT JOIN CapcoAppBundle:Source s WITH sv.source = s
@@ -686,7 +686,7 @@ class UserRepository extends EntityRepository
           GROUP BY sv.user
         '
             )
-            ->setParameter('project', $project)
+            ->setParameter(key: 'project', value: $project)
         ;
 
         return $query->getResult();
@@ -710,18 +710,18 @@ class UserRepository extends EntityRepository
           WHERE pv.user = u AND p.published = 1 AND pas.project = :project
           GROUP BY pv.user
         ';
-        $query = $em->createQuery($rawQuery)->setParameter('project', $project);
+        $query = $em->createQuery(dql: $rawQuery)->setParameter(key: 'project', value: $project);
 
         return $query->getResult();
     }
 
     public function findWithMediaByIds($ids): array
     {
-        $qb = $this->createQueryBuilder('u');
-        $qb->addSelect('m')
-            ->leftJoin('u.media', 'm')
-            ->where('u.id IN (:ids)')
-            ->setParameter('ids', $ids)
+        $qb = $this->createQueryBuilder(alias: 'u');
+        $qb->addSelect(select: 'm')
+            ->leftJoin(join: 'u.media', alias: 'm')
+            ->where(predicates: 'u.id IN (:ids)')
+            ->setParameter(key: 'ids', value: $ids)
         ;
 
         return $qb->getQuery()->getResult();
@@ -732,15 +732,15 @@ class UserRepository extends EntityRepository
         $qb = $this->getIsEnabledQueryBuilder();
 
         if ($type) {
-            $qb->andWhere('u.userType = :type')->setParameter('type', $type);
+            $qb->andWhere('u.userType = :type')->setParameter(key: 'type', value: $type);
         }
 
         if ($from) {
-            $qb->andWhere('u.createdAt >= :from')->setParameter('from', $from);
+            $qb->andWhere('u.createdAt >= :from')->setParameter(key: 'from', value: $from);
         }
 
         if ($to) {
-            $qb->andWhere('u.createdAt <= :to')->setParameter('to', $to);
+            $qb->andWhere('u.createdAt <= :to')->setParameter(key: 'to', value: $to);
         }
 
         return $qb->getQuery()->getResult();
@@ -771,8 +771,8 @@ class UserRepository extends EntityRepository
             $hasUsersConfirmed
         );
         $query = $em
-            ->createQuery($dql)
-            ->setParameter('step', $step)
+            ->createQuery(dql: $dql)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         return $query->getResult();
@@ -803,8 +803,8 @@ class UserRepository extends EntityRepository
             $hasUsersConfirmed
         );
         $query = $em
-            ->createQuery($dql)
-            ->setParameter('step', $step)
+            ->createQuery(dql: $dql)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         return $query->getResult();
@@ -812,17 +812,17 @@ class UserRepository extends EntityRepository
 
     public function findConsultationStepOpinionContributorsWithCount(ConsultationStep $step, bool $hasOnlyUsersConfirmed = false): array
     {
-        $qb = $this->createQueryBuilder('u')
+        $qb = $this->createQueryBuilder(alias: 'u')
             ->select('u.id', 'count(distinct opinions) AS opinions_count')
-            ->leftJoin('u.opinions', 'opinions', 'WITH', 'opinions.published = 1')
+            ->leftJoin(join: 'u.opinions', alias: 'opinions', conditionType: 'WITH', condition: 'opinions.published = 1')
             ->innerJoin(
-                'opinions.consultation',
-                'consultation',
-                'WITH',
-                'consultation.step = :step'
+                join: 'opinions.consultation',
+                alias: 'consultation',
+                conditionType: 'WITH',
+                condition: 'consultation.step = :step'
             )
-            ->groupBy('u.id')
-            ->setParameter('step', $step)
+            ->groupBy(groupBy: 'u.id')
+            ->setParameter(key: 'step', value: $step)
         ;
 
         if ($hasOnlyUsersConfirmed) {
@@ -834,18 +834,18 @@ class UserRepository extends EntityRepository
 
     public function findCollectStepProposalContributorsWithCount(CollectStep $step): array
     {
-        $qb = $this->createQueryBuilder('u')
+        $qb = $this->createQueryBuilder(alias: 'u')
             ->select('u.id', 'count(distinct proposals) AS proposals_count')
             ->leftJoin(
-                'u.proposals',
-                'proposals',
-                'WITH',
-                'proposals.draft = 0 AND proposals.trashedAt IS NULL AND proposals.deletedAt IS NULL AND proposals.published = 1'
+                join: 'u.proposals',
+                alias: 'proposals',
+                conditionType: 'WITH',
+                condition: 'proposals.draft = 0 AND proposals.trashedAt IS NULL AND proposals.deletedAt IS NULL AND proposals.published = 1'
             )
-            ->leftJoin('proposals.proposalForm', 'proposalForm')
-            ->where('proposalForm.step = :step')
-            ->groupBy('u.id')
-            ->setParameter('step', $step)
+            ->leftJoin(join: 'proposals.proposalForm', alias: 'proposalForm')
+            ->where(predicates: 'proposalForm.step = :step')
+            ->groupBy(groupBy: 'u.id')
+            ->setParameter(key: 'step', value: $step)
         ;
 
         return $qb->getQuery()->getResult();
@@ -853,13 +853,13 @@ class UserRepository extends EntityRepository
 
     public function findQuestionnaireStepReplyContributorsWithCount(QuestionnaireStep $step): array
     {
-        $qb = $this->createQueryBuilder('u')
+        $qb = $this->createQueryBuilder(alias: 'u')
             ->select('u.id', 'count(distinct replies) AS replies_count')
-            ->leftJoin('u.replies', 'replies', 'WITH', 'replies.published = 1')
-            ->leftJoin('replies.questionnaire', 'questionnaire')
-            ->where('questionnaire.step = :step')
-            ->groupBy('u.id')
-            ->setParameter('step', $step)
+            ->leftJoin(join: 'u.replies', alias: 'replies', conditionType: 'WITH', condition: 'replies.published = 1')
+            ->leftJoin(join: 'replies.questionnaire', alias: 'questionnaire')
+            ->where(predicates: 'questionnaire.step = :step')
+            ->groupBy(groupBy: 'u.id')
+            ->setParameter(key: 'step', value: $step)
         ;
 
         return $qb->getQuery()->getResult();
@@ -867,18 +867,18 @@ class UserRepository extends EntityRepository
 
     public function findConsultationStepVersionContributorsWithCount(ConsultationStep $step, bool $hasOnlyUsersConfirmed = false): array
     {
-        $qb = $this->createQueryBuilder('u')
+        $qb = $this->createQueryBuilder(alias: 'u')
             ->select('u.id', 'count(distinct versions) AS versions_count')
-            ->leftJoin('u.opinionVersions', 'versions', 'WITH', 'versions.published = 1')
-            ->leftJoin('versions.parent', 'opinions', 'WITH', 'opinions.published = 1')
+            ->leftJoin(join: 'u.opinionVersions', alias: 'versions', conditionType: 'WITH', condition: 'versions.published = 1')
+            ->leftJoin(join: 'versions.parent', alias: 'opinions', conditionType: 'WITH', condition: 'opinions.published = 1')
             ->innerJoin(
-                'opinions.consultation',
-                'consultation',
-                'WITH',
-                'consultation.step = :step'
+                join: 'opinions.consultation',
+                alias: 'consultation',
+                conditionType: 'WITH',
+                condition: 'consultation.step = :step'
             )
-            ->groupBy('u.id')
-            ->setParameter('step', $step)
+            ->groupBy(groupBy: 'u.id')
+            ->setParameter(key: 'step', value: $step)
         ;
 
         if ($hasOnlyUsersConfirmed) {
@@ -890,29 +890,29 @@ class UserRepository extends EntityRepository
 
     public function findConsultationStepOpinionVotersWithCount(ConsultationStep $step, bool $hasOnlyUsersConfirmed = false): array
     {
-        $qb = $this->createQueryBuilder('u')
+        $qb = $this->createQueryBuilder(alias: 'u')
             ->select('u.id', 'count(distinct opinions_votes) AS opinions_votes_count')
             ->leftJoin(
-                'CapcoAppBundle:OpinionVote',
-                'opinions_votes',
-                'WITH',
-                'opinions_votes.user = u AND opinions_votes.published = 1'
+                join: 'CapcoAppBundle:OpinionVote',
+                alias: 'opinions_votes',
+                conditionType: 'WITH',
+                condition: 'opinions_votes.user = u AND opinions_votes.published = 1'
             )
             ->leftJoin(
-                'opinions_votes.opinion',
-                'opinions_votes_opinion',
-                'WITH',
-                'opinions_votes_opinion.published = 1'
+                join: 'opinions_votes.opinion',
+                alias: 'opinions_votes_opinion',
+                conditionType: 'WITH',
+                condition: 'opinions_votes_opinion.published = 1'
             )
-            ->leftJoin('opinions_votes_opinion.consultation', 'opinions_votes_opinion_consultation')
+            ->leftJoin(join: 'opinions_votes_opinion.consultation', alias: 'opinions_votes_opinion_consultation')
             ->innerJoin(
-                'opinions_votes_opinion_consultation.step',
-                'opinions_votes_opinion_consultation_step',
-                'WITH',
-                'opinions_votes_opinion_consultation.step = :step'
+                join: 'opinions_votes_opinion_consultation.step',
+                alias: 'opinions_votes_opinion_consultation_step',
+                conditionType: 'WITH',
+                condition: 'opinions_votes_opinion_consultation.step = :step'
             )
-            ->groupBy('u.id')
-            ->setParameter('step', $step)
+            ->groupBy(groupBy: 'u.id')
+            ->setParameter(key: 'step', value: $step)
         ;
 
         if ($hasOnlyUsersConfirmed) {
@@ -924,38 +924,38 @@ class UserRepository extends EntityRepository
 
     public function findConsultationStepVersionVotersWithCount(ConsultationStep $step, bool $hasOnlyUsersConfirmed = false): array
     {
-        $qb = $this->createQueryBuilder('u')
+        $qb = $this->createQueryBuilder(alias: 'u')
             ->select('u.id', 'count(distinct versions_votes) AS versions_votes_count')
             ->leftJoin(
-                'CapcoAppBundle:OpinionVersionVote',
-                'versions_votes',
-                'WITH',
-                'versions_votes.user = u AND versions_votes.published = 1'
+                join: 'CapcoAppBundle:OpinionVersionVote',
+                alias: 'versions_votes',
+                conditionType: 'WITH',
+                condition: 'versions_votes.user = u AND versions_votes.published = 1'
             )
             ->leftJoin(
-                'versions_votes.opinionVersion',
-                'versions_votes_version',
-                'WITH',
-                'versions_votes_version.published = 1'
+                join: 'versions_votes.opinionVersion',
+                alias: 'versions_votes_version',
+                conditionType: 'WITH',
+                condition: 'versions_votes_version.published = 1'
             )
             ->leftJoin(
-                'versions_votes_version.parent',
-                'versions_votes_version_parent',
-                'WITH',
-                'versions_votes_version_parent.published = 1'
+                join: 'versions_votes_version.parent',
+                alias: 'versions_votes_version_parent',
+                conditionType: 'WITH',
+                condition: 'versions_votes_version_parent.published = 1'
             )
             ->leftJoin(
-                'versions_votes_version_parent.consultation',
-                'versions_votes_version_parent_consultation'
+                join: 'versions_votes_version_parent.consultation',
+                alias: 'versions_votes_version_parent_consultation'
             )
             ->innerJoin(
-                'versions_votes_version_parent_consultation.step',
-                'versions_votes_version_parent_consultation_step',
-                'WITH',
-                'versions_votes_version_parent_consultation.step = :step'
+                join: 'versions_votes_version_parent_consultation.step',
+                alias: 'versions_votes_version_parent_consultation_step',
+                conditionType: 'WITH',
+                condition: 'versions_votes_version_parent_consultation.step = :step'
             )
-            ->groupBy('u.id')
-            ->setParameter('step', $step)
+            ->groupBy(groupBy: 'u.id')
+            ->setParameter(key: 'step', value: $step)
         ;
 
         if ($hasOnlyUsersConfirmed) {
@@ -991,8 +991,8 @@ class UserRepository extends EntityRepository
             $hasUsersConfirmed
         );
         $query = $em
-            ->createQuery($dql)
-            ->setParameter('step', $step)
+            ->createQuery(dql: $dql)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         return $query->getResult();
@@ -1024,8 +1024,8 @@ class UserRepository extends EntityRepository
             $hasUsersConfirmed
         );
         $query = $em
-            ->createQuery($dql)
-            ->setParameter('step', $step)
+            ->createQuery(dql: $dql)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         return $query->getResult();
@@ -1036,7 +1036,7 @@ class UserRepository extends EntityRepository
         $em = $this->getEntityManager();
         $query = $em
             ->createQuery(
-                'SELECT u.id, count(distinct pv) AS proposals_votes_count
+                dql: 'SELECT u.id, count(distinct pv) AS proposals_votes_count
           FROM CapcoUserBundle:User u
           LEFT JOIN CapcoAppBundle:ProposalSelectionVote pv WITH (pv.user = u AND pv.selectionStep = :step)
           LEFT JOIN CapcoAppBundle:Proposal p WITH pv.proposal = p
@@ -1044,7 +1044,7 @@ class UserRepository extends EntityRepository
           GROUP BY pv.user
         '
             )
-            ->setParameter('step', $step)
+            ->setParameter(key: 'step', value: $step)
         ;
 
         return $query->getResult();
@@ -1055,18 +1055,18 @@ class UserRepository extends EntityRepository
         $first = 0,
         $offset = 100
     ): Paginator {
-        $query = $this->createQueryBuilder('u')
-            ->join('u.followingContributions', 'f')
-            ->join('f.proposal', 'p')
-            ->where('f.proposal = :proposal')
+        $query = $this->createQueryBuilder(alias: 'u')
+            ->join(join: 'u.followingContributions', alias: 'f')
+            ->join(join: 'f.proposal', alias: 'p')
+            ->where(predicates: 'f.proposal = :proposal')
             ->andWhere('p.deletedAt IS NULL')
-            ->setParameter('proposal', $proposal)
-            ->setMaxResults($offset)
-            ->setFirstResult($first)
-            ->addOrderBy('f.followedAt', 'ASC')
+            ->setParameter(key: 'proposal', value: $proposal)
+            ->setMaxResults(maxResults: $offset)
+            ->setFirstResult(firstResult: $first)
+            ->addOrderBy(sort: 'f.followedAt', order: 'ASC')
         ;
 
-        return new Paginator($query);
+        return new Paginator(query: $query);
     }
 
     public function findUsersFollowingAnOpinion(
@@ -1074,39 +1074,39 @@ class UserRepository extends EntityRepository
         $first = 0,
         $offset = 100
     ): Paginator {
-        $query = $this->createQueryBuilder('u')
-            ->join('u.followingContributions', 'f')
-            ->join('f.opinion', 'o')
+        $query = $this->createQueryBuilder(alias: 'u')
+            ->join(join: 'u.followingContributions', alias: 'f')
+            ->join(join: 'f.opinion', alias: 'o')
             ->andWhere('f.opinion = :opinion')
-            ->setParameter('opinion', $opinion)
-            ->setMaxResults($offset)
-            ->setFirstResult($first)
-            ->addOrderBy('f.followedAt', 'ASC')
+            ->setParameter(key: 'opinion', value: $opinion)
+            ->setMaxResults(maxResults: $offset)
+            ->setFirstResult(firstResult: $first)
+            ->addOrderBy(sort: 'f.followedAt', order: 'ASC')
         ;
 
-        return new Paginator($query);
+        return new Paginator(query: $query);
     }
 
     public function findFollowersToExport(string $proposalId, ?string $locale = null): array
     {
-        $locale = $this->getLocale($locale);
+        $locale = $this->getLocale(locale: $locale);
         $em = $this->getEntityManager();
 
         $query = $em
             ->createQueryBuilder()
-            ->select(['u.id, u.email, u.username, u.firstname, u.lastname, u.slug'])
-            ->from('CapcoUserBundle:User', 'u')
-            ->addSelect(' f.followedAt, utt.name AS userTypeName, p.slug AS proposalSlug')
-            ->join('u.followingContributions', 'f')
-            ->join('f.proposal', 'p')
-            ->join('u.userType', 'ut')
-            ->leftJoin('ut.translations', 'utt')
+            ->select(select: ['u.id, u.email, u.username, u.firstname, u.lastname, u.slug'])
+            ->from(from: 'CapcoUserBundle:User', alias: 'u')
+            ->addSelect(select: ' f.followedAt, utt.name AS userTypeName, p.slug AS proposalSlug')
+            ->join(join: 'u.followingContributions', alias: 'f')
+            ->join(join: 'f.proposal', alias: 'p')
+            ->join(join: 'u.userType', alias: 'ut')
+            ->leftJoin(join: 'ut.translations', alias: 'utt')
             ->andWhere('p.id = :proposalId')
             ->andWhere('p.deletedAt IS NULL')
             ->andWhere('utt.locale = :locale')
-            ->orderBy('f.followedAt', 'ASC')
-            ->setParameter('proposalId', $proposalId)
-            ->setParameter('locale', $locale)
+            ->orderBy(sort: 'f.followedAt', order: 'ASC')
+            ->setParameter(key: 'proposalId', value: $proposalId)
+            ->setParameter(key: 'locale', value: $locale)
         ;
 
         return $query->getQuery()->getResult();
@@ -1114,17 +1114,17 @@ class UserRepository extends EntityRepository
 
     public function isViewerFollowingProposal(Proposal $proposal, User $viewer): bool
     {
-        return $this->countFollowerForProposalAndUser($proposal, $viewer) > 0;
+        return $this->countFollowerForProposalAndUser(proposal: $proposal, user: $viewer) > 0;
     }
 
     public function isViewerFollowingOpinion(Opinion $opinion, User $viewer): bool
     {
-        return $this->countFollowerForOpinionAndUser($opinion, $viewer) > 0;
+        return $this->countFollowerForOpinionAndUser(opinion: $opinion, user: $viewer) > 0;
     }
 
     public function isViewerFollowingOpinionVersion(OpinionVersion $version, User $viewer): bool
     {
-        return $this->countFollowerForOpinionVersionAndUser($version, $viewer) > 0;
+        return $this->countFollowerForOpinionVersionAndUser(version: $version, user: $viewer) > 0;
     }
 
     public function getByCriteriaOrdered(
@@ -1133,80 +1133,80 @@ class UserRepository extends EntityRepository
         $limit = 32,
         $offset = 0
     ): Paginator {
-        $qb = $this->getIsEnabledQueryBuilder()->join('u.followingContributions', 'f');
+        $qb = $this->getIsEnabledQueryBuilder()->join(join: 'u.followingContributions', alias: 'f');
 
         if (isset($criteria['proposal'])) {
-            $qb->join('f.proposal', 'p')
+            $qb->join(join: 'f.proposal', alias: 'p')
                 ->andWhere('p.deletedAt IS NULL')
                 ->andWhere('p.id = :proposalId')
-                ->setParameter('proposalId', $criteria['proposal']->getId())
+                ->setParameter(key: 'proposalId', value: $criteria['proposal']->getId())
             ;
         }
 
         if (isset($criteria['opinion'])) {
-            $qb->join('f.opinion', 'o')
+            $qb->join(join: 'f.opinion', alias: 'o')
                 ->andWhere('o.id = :opinionId')
-                ->setParameter('opinionId', $criteria['opinion']->getId())
+                ->setParameter(key: 'opinionId', value: $criteria['opinion']->getId())
             ;
         }
 
         if (isset($criteria['opinionVersion'])) {
-            $qb->join('f.opinionVersion', 'ov')
+            $qb->join(join: 'f.opinionVersion', alias: 'ov')
                 ->andWhere('ov.id = :opinionVersionId')
-                ->setParameter('opinionVersionId', $criteria['opinionVersion']->getId())
+                ->setParameter(key: 'opinionVersionId', value: $criteria['opinionVersion']->getId())
             ;
         }
 
         if (isset($criteria['globalDistrict'])) {
-            $qb->join('f.globalDistrict', 'pd')
+            $qb->join(join: 'f.globalDistrict', alias: 'pd')
                 ->andWhere('pd.id = :globalDistrict')
-                ->setParameter('globalDistrict', $criteria['globalDistrict']->getId())
+                ->setParameter(key: 'globalDistrict', value: $criteria['globalDistrict']->getId())
             ;
         }
 
-        $sortField = array_keys($orderBy)[0];
+        $sortField = array_keys(array: $orderBy)[0];
         $direction = $orderBy[$sortField];
 
         switch ($sortField) {
             case 'NAME':
             case 'USERNAME':
-                $qb->addOrderBy('u.username', $direction);
+                $qb->addOrderBy(sort: 'u.username', order: $direction);
 
                 break;
 
             case 'RANDOM':
-                $qb->addSelect('RAND() AS HIDDEN rand')->addOrderBy('rand');
+                $qb->addSelect(select: 'RAND() AS HIDDEN rand')->addOrderBy(sort: 'rand');
 
                 break;
 
             case 'FOLLOWED_AT':
-                $qb->addOrderBy('f.followedAt', $direction);
+                $qb->addOrderBy(sort: 'f.followedAt', order: $direction);
 
                 // no break
             default:
-                $qb->addOrderBy('u.username', $direction);
+                $qb->addOrderBy(sort: 'u.username', order: $direction);
 
                 break;
         }
         $query = $qb
             ->getQuery()
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
-            ->useQueryCache(true)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
+            ->useQueryCache(bool: true)
         ;
 
-        return new Paginator($query);
+        return new Paginator(query: $query);
     }
 
     public function countFollowerForProposal(Proposal $proposal): int
     {
-        $query = $this->createQueryBuilder('u')
-            ->select('count(u.id)')
-            ->join('u.followingContributions', 'f')
-            ->join('f.proposal', 'p')
+        $query = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'count(u.id)')
+            ->join(join: 'u.followingContributions', alias: 'f')
+            ->join(join: 'f.proposal', alias: 'p')
             ->andWhere('f.proposal = :proposal')
             ->andWhere('p.deletedAt IS NULL')
-            ->setParameter('proposal', $proposal)
+            ->setParameter(key: 'proposal', value: $proposal)
         ;
 
         return (int) $query->getQuery()->getSingleScalarResult();
@@ -1214,12 +1214,12 @@ class UserRepository extends EntityRepository
 
     public function countFollowerForOpinion(Opinion $opinion): int
     {
-        $query = $this->createQueryBuilder('u')
-            ->select('count(u.id)')
-            ->join('u.followingContributions', 'f')
-            ->join('f.opinion', 'p')
+        $query = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'count(u.id)')
+            ->join(join: 'u.followingContributions', alias: 'f')
+            ->join(join: 'f.opinion', alias: 'p')
             ->andWhere('f.opinion = :opinion')
-            ->setParameter('opinion', $opinion)
+            ->setParameter(key: 'opinion', value: $opinion)
         ;
 
         return (int) $query->getQuery()->getSingleScalarResult();
@@ -1227,12 +1227,12 @@ class UserRepository extends EntityRepository
 
     public function countFollowerForOpinionVersion(OpinionVersion $opinionVersion): int
     {
-        $query = $this->createQueryBuilder('u')
-            ->select('count(u.id)')
-            ->join('u.followingContributions', 'f')
-            ->join('f.opinionVersion', 'ov')
+        $query = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'count(u.id)')
+            ->join(join: 'u.followingContributions', alias: 'f')
+            ->join(join: 'f.opinionVersion', alias: 'ov')
             ->andWhere('f.opinionVersion = :opinionVersion')
-            ->setParameter('opinionVersion', $opinionVersion)
+            ->setParameter(key: 'opinionVersion', value: $opinionVersion)
         ;
 
         return (int) $query->getQuery()->getSingleScalarResult();
@@ -1240,15 +1240,15 @@ class UserRepository extends EntityRepository
 
     public function countFollowerForProposalAndUser(Proposal $proposal, User $user): int
     {
-        $query = $this->createQueryBuilder('u')
-            ->select('count(u.id)')
-            ->join('u.followingContributions', 'f')
-            ->join('f.proposal', 'p')
+        $query = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'count(u.id)')
+            ->join(join: 'u.followingContributions', alias: 'f')
+            ->join(join: 'f.proposal', alias: 'p')
             ->andWhere('p.id = :proposalId')
             ->andWhere('p.deletedAt IS NULL')
             ->andWhere('u.id = :userId')
-            ->setParameter('proposalId', $proposal->getId())
-            ->setParameter('userId', $user->getId())
+            ->setParameter(key: 'proposalId', value: $proposal->getId())
+            ->setParameter(key: 'userId', value: $user->getId())
         ;
 
         return (int) $query->getQuery()->getSingleScalarResult();
@@ -1256,14 +1256,14 @@ class UserRepository extends EntityRepository
 
     public function countFollowerForOpinionAndUser(Opinion $opinion, User $user): int
     {
-        $query = $this->createQueryBuilder('u')
-            ->select('count(u.id)')
-            ->join('u.followingContributions', 'f')
-            ->join('f.opinion', 'o')
+        $query = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'count(u.id)')
+            ->join(join: 'u.followingContributions', alias: 'f')
+            ->join(join: 'f.opinion', alias: 'o')
             ->andWhere('o.id = :opinionId')
             ->andWhere('u.id = :userId')
-            ->setParameter('opinionId', $opinion->getId())
-            ->setParameter('userId', $user->getId())
+            ->setParameter(key: 'opinionId', value: $opinion->getId())
+            ->setParameter(key: 'userId', value: $user->getId())
         ;
 
         return (int) $query->getQuery()->getSingleScalarResult();
@@ -1271,14 +1271,14 @@ class UserRepository extends EntityRepository
 
     public function countFollowerForOpinionVersionAndUser(OpinionVersion $version, User $user): int
     {
-        $query = $this->createQueryBuilder('u')
-            ->select('count(u.id)')
-            ->join('u.followingContributions', 'f')
-            ->join('f.opinionVersion', 'ov')
+        $query = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'count(u.id)')
+            ->join(join: 'u.followingContributions', alias: 'f')
+            ->join(join: 'f.opinionVersion', alias: 'ov')
             ->andWhere('ov.id = :versionId')
             ->andWhere('u.id = :userId')
-            ->setParameter('versionId', $version->getId())
-            ->setParameter('userId', $user->getId())
+            ->setParameter(key: 'versionId', value: $version->getId())
+            ->setParameter(key: 'userId', value: $user->getId())
         ;
 
         return (int) $query->getQuery()->getSingleScalarResult();
@@ -1286,30 +1286,30 @@ class UserRepository extends EntityRepository
 
     public function findUsersFollowingProposal()
     {
-        $followerQuery = $this->getEntityManager()->getRepository('CapcoAppBundle:Follower');
-        $followerQuery = $followerQuery->createQueryBuilder('f2')->select('f2.user');
+        $followerQuery = $this->getEntityManager()->getRepository(entityName: 'CapcoAppBundle:Follower');
+        $followerQuery = $followerQuery->createQueryBuilder(alias: 'f2')->select(select: 'f2.user');
         $qb = $this->getIsEnabledQueryBuilder()
-            ->select('u, p, f1')
-            ->join('u.followingContributions', 'f1')
-            ->join('f1.proposal', 'p')
+            ->select(select: 'u, p, f1')
+            ->join(join: 'u.followingContributions', alias: 'f1')
+            ->join(join: 'f1.proposal', alias: 'p')
             ->andWhere('p.deletedAt IS NULL')
             ->andWhere('p IS NOT NULL')
         ;
-        $qb->where($qb->expr()->in('u.id', $followerQuery->getDQL()));
+        $qb->where(predicates: $qb->expr()->in(x: 'u.id', y: $followerQuery->getDQL()));
 
         return $qb->getQuery()->getResult();
     }
 
     public function countProposalsFollowed(User $user): int
     {
-        $query = $this->createQueryBuilder('u')
-            ->select('count(f.id)')
-            ->join('u.followingContributions', 'f')
-            ->join('f.proposal', 'p')
+        $query = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'count(f.id)')
+            ->join(join: 'u.followingContributions', alias: 'f')
+            ->join(join: 'f.proposal', alias: 'p')
             ->andWhere('f.user = :user')
             ->andWhere('f.proposal IS NOT NULL')
             ->andWhere('p.deletedAt IS NULL')
-            ->setParameter('user', $user)
+            ->setParameter(key: 'user', value: $user)
         ;
 
         return $query->getQuery()->getSingleScalarResult();
@@ -1317,13 +1317,13 @@ class UserRepository extends EntityRepository
 
     public function foundUnconfirmedUsersInTheLast24Hours(): array
     {
-        $qb = $this->createQueryBuilder('u');
-        $qb->select('u.id')
+        $qb = $this->createQueryBuilder(alias: 'u');
+        $qb->select(select: 'u.id')
             ->andWhere('u.confirmationToken IS NOT NULL')
             ->andWhere('u.createdAt < :oneDayAgo AND u.createdAt > :oneWeekAgo')
             ->andWhere('u.remindedAccountConfirmationAfter24Hours = false')
-            ->setParameter('oneDayAgo', new \DateTime('-1 day'))
-            ->setParameter('oneWeekAgo', new \DateTime('-7 day'))
+            ->setParameter(key: 'oneDayAgo', value: new \DateTime(datetime: '-1 day'))
+            ->setParameter(key: 'oneWeekAgo', value: new \DateTime(datetime: '-7 day'))
         ;
 
         return $qb->getQuery()->getResult();
@@ -1331,7 +1331,7 @@ class UserRepository extends EntityRepository
 
     public function getUnconfirmedUsers(): array
     {
-        return $this->createQueryBuilder('u')
+        return $this->createQueryBuilder(alias: 'u')
             ->andWhere('u.confirmationToken IS NOT NULL')
             ->getQuery()
             ->getResult()
@@ -1341,13 +1341,13 @@ class UserRepository extends EntityRepository
     public function countAllowedViewersForProject(Project $project): int
     {
         // TODO why do we need DISTINCT ?
-        $query = $this->createQueryBuilder('u')
-            ->select('count(DISTINCT u.id)')
-            ->leftJoin('u.userGroups', 'uG')
-            ->leftJoin('uG.group', 'g')
-            ->leftJoin('g.projectsVisibleByTheGroup', 'p')
+        $query = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'count(DISTINCT u.id)')
+            ->leftJoin(join: 'u.userGroups', alias: 'uG')
+            ->leftJoin(join: 'uG.group', alias: 'g')
+            ->leftJoin(join: 'g.projectsVisibleByTheGroup', alias: 'p')
             ->andWhere('p.id = :project')
-            ->setParameter('project', $project->getId())
+            ->setParameter(key: 'project', value: $project->getId())
         ;
 
         return $query->getQuery()->getSingleScalarResult();
@@ -1355,13 +1355,13 @@ class UserRepository extends EntityRepository
 
     public function getUserFromProposalIds(array $proposalsId): array
     {
-        $query = $this->createQueryBuilder('u');
+        $query = $this->createQueryBuilder(alias: 'u');
 
         return $query
-            ->select('u AS user, p.id')
-            ->leftJoin('u.proposals', 'p')
-            ->where('p.id IN (:ids)')
-            ->setParameter('ids', $proposalsId)
+            ->select(select: 'u AS user, p.id')
+            ->leftJoin(join: 'u.proposals', alias: 'p')
+            ->where(predicates: 'p.id IN (:ids)')
+            ->setParameter(key: 'ids', value: $proposalsId)
             ->getQuery()
             ->getArrayResult()
         ;
@@ -1369,10 +1369,10 @@ class UserRepository extends EntityRepository
 
     public function findByRole(string $role): array
     {
-        $qb = $this->createQueryBuilder('u');
-        $qb->where('u.roles LIKE :roles')
-            ->orderBy('u.email', 'ASC')
-            ->setParameter('roles', '%"' . $role . '"%')
+        $qb = $this->createQueryBuilder(alias: 'u');
+        $qb->where(predicates: 'u.roles LIKE :roles')
+            ->orderBy(sort: 'u.email', order: 'ASC')
+            ->setParameter(key: 'roles', value: '%"' . $role . '"%')
         ;
 
         return $qb->getQuery()->getResult();
@@ -1380,8 +1380,8 @@ class UserRepository extends EntityRepository
 
     public function findByRoleAdminOrSuperAdmin(): array
     {
-        $qb = $this->createQueryBuilder('u');
-        $qb->where('u.roles LIKE :roleAdmin OR u.roles LIKE :roleSuperAdmin')->setParameters([
+        $qb = $this->createQueryBuilder(alias: 'u');
+        $qb->where(predicates: 'u.roles LIKE :roleAdmin OR u.roles LIKE :roleSuperAdmin')->setParameters(parameters: [
             'roleAdmin' => '%ROLE_ADMIN%',
             'roleSuperAdmin' => '%ROLE_SUPER_ADMIN%',
         ]);
@@ -1394,26 +1394,32 @@ class UserRepository extends EntityRepository
      */
     public function findByEmails(array $emails): array
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
         $results = $qb
-            ->select('u.email')
-            ->where('u.email IN (:emails)')
-            ->setParameter('emails', $emails)
+            ->select(select: 'u.email')
+            ->where(predicates: 'u.email IN (:emails)')
+            ->setParameter(key: 'emails', value: $emails)
             ->getQuery()
             ->getArrayResult()
         ;
 
-        return array_map(fn (array $row) => $row['email'], $results);
+        $mappedResults = [];
+
+        foreach ($results as $key => $row) {
+            $mappedResults[$key] = $row['email'];
+        }
+
+        return $mappedResults;
     }
 
     public function findByAccessTokenOrUsername(
         ?string $accessToken = '',
         ?string $accessId = ''
     ): ?User {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
 
         return $qb
-            ->select('u')
+            ->select(select: 'u')
             ->orWhere('u.franceConnectId = :accessId')
             ->orWhere('u.franceConnectAccessToken = :accessToken')
             ->orWhere('u.facebook_access_token = :accessToken')
@@ -1422,8 +1428,8 @@ class UserRepository extends EntityRepository
             ->orWhere('u.openId = :accessId')
             ->orWhere('u.twitter_access_token = :accessToken')
             ->orWhere('u.twitter_id = :accessId')
-            ->setParameter('accessToken', $accessToken)
-            ->setParameter('accessId', $accessId)
+            ->setParameter(key: 'accessToken', value: $accessToken)
+            ->setParameter(key: 'accessId', value: $accessId)
             ->getQuery()
             ->getOneOrNullResult()
         ;
@@ -1431,7 +1437,7 @@ class UserRepository extends EntityRepository
 
     public function getAllAdmin(): array
     {
-        return $this->findByRole('ROLE_ADMIN');
+        return $this->findByRole(role: 'ROLE_ADMIN');
     }
 
     public function getAssignedUsersOnProposal(Proposal $proposal, string $revisedAt)
@@ -1456,10 +1462,10 @@ class UserRepository extends EntityRepository
 
         $stmt = $this->getEntityManager()
             ->getConnection()
-            ->prepare($sql)
+            ->prepare(sql: $sql)
         ;
-        $stmt->bindValue('proposalId', $proposal->getId());
-        $stmt->bindValue('revisedAt', new \DateTime($revisedAt), 'datetime');
+        $stmt->bindValue(param: 'proposalId', value: $proposal->getId());
+        $stmt->bindValue(param: 'revisedAt', value: new \DateTime(datetime: $revisedAt), type: 'datetime');
         $stmt->execute();
 
         return $stmt->fetchAll();
@@ -1491,7 +1497,7 @@ class UserRepository extends EntityRepository
 
         $stmt = $this->getEntityManager()
             ->getConnection()
-            ->prepare($sql)
+            ->prepare(sql: $sql)
         ;
         $result = $stmt->executeQuery();
 
@@ -1500,16 +1506,16 @@ class UserRepository extends EntityRepository
 
     public function prefixUserSSoId(string $userId, string $ssoFieldName, int $key)
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
 
         return $qb
             ->update()
             ->set(
-                'u.' . $ssoFieldName,
-                $qb->expr()->concat($qb->expr()->literal("duplicate-{$key}-"), 'u.' . $ssoFieldName)
+                key: 'u.' . $ssoFieldName,
+                value: $qb->expr()->concat(x: $qb->expr()->literal(literal: "duplicate-{$key}-"), y: 'u.' . $ssoFieldName)
             )
-            ->where('u.id = :userId')
-            ->setParameter('userId', $userId)
+            ->where(predicates: 'u.id = :userId')
+            ->setParameter(key: 'userId', value: $userId)
             ->getQuery()
             ->getResult()
         ;
@@ -1517,7 +1523,7 @@ class UserRepository extends EntityRepository
 
     public function findDuplicateFranceConnect(): array
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
 
         return $qb
             ->select(
@@ -1526,9 +1532,9 @@ class UserRepository extends EntityRepository
                 'u.email',
                 'COUNT(u.id) AS duplicates'
             )
-            ->where('u.franceConnectId IS NOT NULL')
-            ->groupBy('u.franceConnectId')
-            ->having('duplicates > 1')
+            ->where(predicates: 'u.franceConnectId IS NOT NULL')
+            ->groupBy(groupBy: 'u.franceConnectId')
+            ->having(having: 'duplicates > 1')
             ->getQuery()
             ->getResult()
         ;
@@ -1536,13 +1542,13 @@ class UserRepository extends EntityRepository
 
     public function findDuplicateFacebook(): array
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
 
         return $qb
             ->select('u.id AS userId', 'u.facebook_id', 'u.email', 'COUNT(u.id) AS duplicates')
-            ->where('u.facebook_id IS NOT NULL')
-            ->groupBy('u.facebook_id')
-            ->having('duplicates > 1')
+            ->where(predicates: 'u.facebook_id IS NOT NULL')
+            ->groupBy(groupBy: 'u.facebook_id')
+            ->having(having: 'duplicates > 1')
             ->getQuery()
             ->getResult()
         ;
@@ -1550,13 +1556,13 @@ class UserRepository extends EntityRepository
 
     public function findDuplicateTwitter(): array
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
 
         return $qb
             ->select('u.id AS userId', 'u.twitter_id', 'u.email', 'COUNT(u.id) AS duplicates')
-            ->where('u.twitter_id IS NOT NULL')
-            ->groupBy('u.twitter_id')
-            ->having('duplicates > 1')
+            ->where(predicates: 'u.twitter_id IS NOT NULL')
+            ->groupBy(groupBy: 'u.twitter_id')
+            ->having(having: 'duplicates > 1')
             ->getQuery()
             ->getResult()
         ;
@@ -1564,7 +1570,7 @@ class UserRepository extends EntityRepository
 
     public function findDuplicateOpenId(): array
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
 
         return $qb
             ->select(
@@ -1573,9 +1579,9 @@ class UserRepository extends EntityRepository
                 'u.email',
                 'COUNT(u.id) AS duplicates'
             )
-            ->where('u.openId IS NOT NULL')
-            ->groupBy('u.openId')
-            ->having('duplicates > 1')
+            ->where(predicates: 'u.openId IS NOT NULL')
+            ->groupBy(groupBy: 'u.openId')
+            ->having(having: 'duplicates > 1')
             ->getQuery()
             ->getResult()
         ;
@@ -1583,12 +1589,12 @@ class UserRepository extends EntityRepository
 
     public function findSameFranceConnectId(string $franceConnectId): array
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
 
         return $qb
             ->select('u.id AS userId', 'u.franceConnectId AS france_connect_id', 'u.email')
-            ->where('u.franceConnectId = :fcId')
-            ->setParameter('fcId', $franceConnectId)
+            ->where(predicates: 'u.franceConnectId = :fcId')
+            ->setParameter(key: 'fcId', value: $franceConnectId)
             ->getQuery()
             ->getResult()
         ;
@@ -1596,12 +1602,12 @@ class UserRepository extends EntityRepository
 
     public function findSameFacebookId(string $facebookId): array
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
 
         return $qb
             ->select('u.id AS userId', 'u.facebook_id', 'u.email')
-            ->where('u.facebook_id = :fbId')
-            ->setParameter('fbId', $facebookId)
+            ->where(predicates: 'u.facebook_id = :fbId')
+            ->setParameter(key: 'fbId', value: $facebookId)
             ->getQuery()
             ->getResult()
         ;
@@ -1609,12 +1615,12 @@ class UserRepository extends EntityRepository
 
     public function findSameTwitterId(string $twitterId): array
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
 
         return $qb
             ->select('u.id AS userId', 'u.twitter_id', 'u.email')
-            ->where('u.twitter_id = :twitterId')
-            ->setParameter('twitterId', $twitterId)
+            ->where(predicates: 'u.twitter_id = :twitterId')
+            ->setParameter(key: 'twitterId', value: $twitterId)
             ->getQuery()
             ->getResult()
         ;
@@ -1622,12 +1628,12 @@ class UserRepository extends EntityRepository
 
     public function findSameOpenId(string $samlId): array
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
 
         return $qb
             ->select('u.id AS userId', 'u.openId AS openId_id', 'u.email')
-            ->where('u.openId = :openId')
-            ->setParameter('openId', $samlId)
+            ->where(predicates: 'u.openId = :openId')
+            ->setParameter(key: 'openId', value: $samlId)
             ->getQuery()
             ->getResult()
         ;
@@ -1651,11 +1657,11 @@ class UserRepository extends EntityRepository
 
         $stmt = $this->getEntityManager()
             ->getConnection()
-            ->prepare($sql)
+            ->prepare(sql: $sql)
         ;
-        $stmt->bindValue('userid', $user->getId());
+        $stmt->bindValue(param: 'userid', value: $user->getId());
 
-        return \count($stmt->executeQuery()->fetchAllAssociative()) > 0;
+        return \count(value: $stmt->executeQuery()->fetchAllAssociative()) > 0;
     }
 
     /**
@@ -1668,16 +1674,16 @@ class UserRepository extends EntityRepository
         ?int $offset = null,
         ?int $limit = null
     ): array {
-        $qb = $this->createQueryBuilder('u')
+        $qb = $this->createQueryBuilder(alias: 'u')
             ->innerJoin(
-                'CapcoAppBundle:MailingListUser',
-                'mlu',
-                'WITH',
-                'mlu.user = u'
+                join: 'CapcoAppBundle:MailingListUser',
+                alias: 'mlu',
+                conditionType: 'WITH',
+                condition: 'mlu.user = u'
             )
-            ->where('mlu.mailingList = :mailingList')
-            ->orderBy('u.createdAt')
-            ->setParameter('mailingList', $mailingList)
+            ->where(predicates: 'mlu.mailingList = :mailingList')
+            ->orderBy(sort: 'u.createdAt')
+            ->setParameter(key: 'mailingList', value: $mailingList)
         ;
         if ($validEmailOnly) {
             $qb->andWhere('u.email IS NOT NULL');
@@ -1686,10 +1692,10 @@ class UserRepository extends EntityRepository
             $qb->andWhere('u.consentInternalCommunication = 1');
         }
         if ($offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         return $qb->getQuery()->getResult();
@@ -1700,16 +1706,16 @@ class UserRepository extends EntityRepository
         bool $validEmailOnly = true,
         bool $consentInternalOnly = true
     ): int {
-        $qb = $this->createQueryBuilder('u')
-            ->select('count(u.id)')
+        $qb = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'count(u.id)')
             ->innerJoin(
-                'CapcoAppBundle:MailingListUser',
-                'mlu',
-                'WITH',
-                'mlu.user = u'
+                join: 'CapcoAppBundle:MailingListUser',
+                alias: 'mlu',
+                conditionType: 'WITH',
+                condition: 'mlu.user = u'
             )
-            ->where('mlu.mailingList = :mailingList')
-            ->setParameter('mailingList', $mailingList)
+            ->where(predicates: 'mlu.mailingList = :mailingList')
+            ->setParameter(key: 'mailingList', value: $mailingList)
         ;
 
         if ($validEmailOnly) {
@@ -1724,9 +1730,9 @@ class UserRepository extends EntityRepository
 
     public function countPhoneConfirmedUsers(): int
     {
-        $qb = $this->createQueryBuilder('u')
-            ->select('count(u.id)')
-            ->where('u.phoneConfirmed = true')
+        $qb = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'count(u.id)')
+            ->where(predicates: 'u.phoneConfirmed = true')
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -1734,19 +1740,19 @@ class UserRepository extends EntityRepository
 
     public function findAllNonAdmin(): array
     {
-        $qb = $this->createQueryBuilder('u');
+        $qb = $this->createQueryBuilder(alias: 'u');
 
         /**
          * This can be improved when php enums are implemented.
          */
-        $allRoles = new \ReflectionClass(UserRole::class);
+        $allRoles = new \ReflectionClass(objectOrClass: UserRole::class);
         $roles = $allRoles->getConstants();
 
-        $qb->select('u');
+        $qb->select(select: 'u');
 
         foreach ($roles as $role) {
             if ('ROLE_USER' != $role) {
-                $qb->andWhere('u.roles NOT LIKE :' . strtolower((string) $role))->setParameter(strtolower((string) $role), '%' . $role . '%');
+                $qb->andWhere('u.roles NOT LIKE :' . strtolower(string: (string) $role))->setParameter(key: strtolower(string: (string) $role), value: '%' . $role . '%');
             }
         }
 
@@ -1755,22 +1761,22 @@ class UserRepository extends EntityRepository
 
     public function getQuestionnaireParticipants(Questionnaire $questionnaire, int $offset, int $limit): array
     {
-        $qb = $this->createQueryBuilder('u')
-            ->select('u')
-            ->innerJoin('u.replies', 'r')
-            ->innerJoin('r.questionnaire', 'q')
-            ->leftJoin('u.userType', 'ut')
-            ->leftJoin('ut.translations', 'utt', 'WITH', 'utt.locale = :locale')
-            ->where('q.id = :questionnaireId')
+        $qb = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'u')
+            ->innerJoin(join: 'u.replies', alias: 'r')
+            ->innerJoin(join: 'r.questionnaire', alias: 'q')
+            ->leftJoin(join: 'u.userType', alias: 'ut')
+            ->leftJoin(join: 'ut.translations', alias: 'utt', conditionType: 'WITH', condition: 'utt.locale = :locale')
+            ->where(predicates: 'q.id = :questionnaireId')
             ->andWhere('u.confirmationToken IS NULL')
             ->andWhere('r.draft = :draft')
-            ->groupBy('u.id')
-            ->orderBy('u.id', 'ASC')
-            ->setParameter('questionnaireId', $questionnaire->getId())
-            ->setParameter('locale', 'fr-FR')
-            ->setParameter('draft', false)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->groupBy(groupBy: 'u.id')
+            ->orderBy(sort: 'u.id', order: 'ASC')
+            ->setParameter(key: 'questionnaireId', value: $questionnaire->getId())
+            ->setParameter(key: 'locale', value: 'fr-FR')
+            ->setParameter(key: 'draft', value: false)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         return $qb->getQuery()->getResult();
@@ -1781,24 +1787,24 @@ class UserRepository extends EntityRepository
      */
     public function getCollectParticipants(CollectStep $step, int $offset, int $limit): array
     {
-        $qb = $this->createQueryBuilder('user');
+        $qb = $this->createQueryBuilder(alias: 'user');
         $qb
-            ->select('DISTINCT user')
-            ->leftJoin('CapcoAppBundle:ProposalCollectVote', 'vote', 'WITH', 'vote.user = user.id')
-            ->leftJoin('user.proposals', 'proposal')
-            ->leftJoin('proposal.proposalForm', 'proposalForm')
+            ->select(select: 'DISTINCT user')
+            ->leftJoin(join: 'CapcoAppBundle:ProposalCollectVote', alias: 'vote', conditionType: 'WITH', condition: 'vote.user = user.id')
+            ->leftJoin(join: 'user.proposals', alias: 'proposal')
+            ->leftJoin(join: 'proposal.proposalForm', alias: 'proposalForm')
             ->where(
-                $qb->expr()->orX(
+                predicates: $qb->expr()->orX(
                     'vote.collectStep = :collectStep',
                     'proposalForm.step = :collectStep'
                 )
             )
             ->andWhere('user.confirmationToken IS NULL')
-            ->orderBy('user.createdAt', 'ASC')
-            ->addOrderBy('user.id', 'ASC')
-            ->setParameter('collectStep', $step)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->orderBy(sort: 'user.createdAt', order: 'ASC')
+            ->addOrderBy(sort: 'user.id', order: 'ASC')
+            ->setParameter(key: 'collectStep', value: $step)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         return $qb->getQuery()->getResult();
@@ -1806,20 +1812,20 @@ class UserRepository extends EntityRepository
 
     public function countCollectConfirmedParticipants(CollectStep $step): int
     {
-        $qb = $this->createQueryBuilder('user');
+        $qb = $this->createQueryBuilder(alias: 'user');
         $qb
-            ->select('COUNT(DISTINCT user.id)')
-            ->leftJoin('CapcoAppBundle:ProposalCollectVote', 'vote', 'WITH', 'vote.user = user.id')
-            ->leftJoin('user.proposals', 'proposal')
-            ->leftJoin('proposal.proposalForm', 'proposalForm')
+            ->select(select: 'COUNT(DISTINCT user.id)')
+            ->leftJoin(join: 'CapcoAppBundle:ProposalCollectVote', alias: 'vote', conditionType: 'WITH', condition: 'vote.user = user.id')
+            ->leftJoin(join: 'user.proposals', alias: 'proposal')
+            ->leftJoin(join: 'proposal.proposalForm', alias: 'proposalForm')
             ->where(
-                $qb->expr()->orX(
+                predicates: $qb->expr()->orX(
                     'vote.collectStep = :collectStep',
                     'proposalForm.step = :collectStep'
                 )
             )
             ->andWhere('user.confirmationToken IS NULL')
-            ->setParameter('collectStep', $step)
+            ->setParameter(key: 'collectStep', value: $step)
         ;
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -1827,36 +1833,36 @@ class UserRepository extends EntityRepository
 
     public function getDebateParticipantsCombined(Debate $debate, int $offset, int $limit): array
     {
-        $userIdsFromArguments = $this->createQueryBuilder('u')
-            ->select('DISTINCT u.id')
-            ->innerJoin('u.debateArguments', 'da')
-            ->where('da.debate = :debate')
+        $userIdsFromArguments = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'DISTINCT u.id')
+            ->innerJoin(join: 'u.debateArguments', alias: 'da')
+            ->where(predicates: 'da.debate = :debate')
             ->andWhere('u.confirmationToken IS NULL')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
             ->getQuery()
             ->getResult()
         ;
 
-        $userIdsFromVotes = $this->createQueryBuilder('dv')
-            ->select('DISTINCT voter.id')
-            ->from(DebateVote::class, 'vote')
-            ->join('vote.debate', 'debate')
-            ->join('vote.user', 'voter')
-            ->where('debate = :debate')
+        $userIdsFromVotes = $this->createQueryBuilder(alias: 'dv')
+            ->select(select: 'DISTINCT voter.id')
+            ->from(from: DebateVote::class, alias: 'vote')
+            ->join(join: 'vote.debate', alias: 'debate')
+            ->join(join: 'vote.user', alias: 'voter')
+            ->where(predicates: 'debate = :debate')
             ->andWhere('voter.confirmationToken IS NULL')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
             ->getQuery()
             ->getResult()
         ;
 
-        $combinedUserIds = array_unique(array_column(array_merge($userIdsFromArguments, $userIdsFromVotes), 'id'));
+        $combinedUserIds = array_unique(array: array_column(array: array_merge($userIdsFromArguments, $userIdsFromVotes), column_key: 'id'));
 
-        $qbCombined = $this->createQueryBuilder('u');
+        $qbCombined = $this->createQueryBuilder(alias: 'u');
         $qbCombined
-            ->where('u.id IN (:combinedUserIds)')
-            ->setParameter('combinedUserIds', $combinedUserIds, Connection::PARAM_STR_ARRAY)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->where(predicates: 'u.id IN (:combinedUserIds)')
+            ->setParameter(key: 'combinedUserIds', value: $combinedUserIds, type: Connection::PARAM_STR_ARRAY)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         return $qbCombined->getQuery()->getResult();
@@ -1864,82 +1870,82 @@ class UserRepository extends EntityRepository
 
     public function countDebateParticipantsCombined(Debate $debate): int
     {
-        $userIdsFromArguments = $this->createQueryBuilder('u')
-            ->select('DISTINCT u.id')
-            ->innerJoin('u.debateArguments', 'da')
-            ->where('da.debate = :debate')
+        $userIdsFromArguments = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'DISTINCT u.id')
+            ->innerJoin(join: 'u.debateArguments', alias: 'da')
+            ->where(predicates: 'da.debate = :debate')
             ->andWhere('da.published = true')
             ->andWhere('da.trashedStatus IS NULL')
             ->andWhere('u.confirmationToken IS NULL')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
             ->getQuery()
             ->getResult()
         ;
 
-        $userIdsFromVotes = $this->createQueryBuilder('dv')
-            ->select('DISTINCT voter.id')
-            ->from(DebateVote::class, 'vote')
-            ->join('vote.debate', 'debate')
-            ->join('vote.user', 'voter')
-            ->where('debate = :debate')
+        $userIdsFromVotes = $this->createQueryBuilder(alias: 'dv')
+            ->select(select: 'DISTINCT voter.id')
+            ->from(from: DebateVote::class, alias: 'vote')
+            ->join(join: 'vote.debate', alias: 'debate')
+            ->join(join: 'vote.user', alias: 'voter')
+            ->where(predicates: 'debate = :debate')
             ->andWhere('voter.confirmationToken IS NULL')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
             ->getQuery()
             ->getResult()
         ;
 
-        return \count(array_unique(array_column(array_merge($userIdsFromArguments, $userIdsFromVotes), 'id')));
+        return \count(value: array_unique(array: array_column(array: array_merge($userIdsFromArguments, $userIdsFromVotes), column_key: 'id')));
     }
 
     public function countDebateParticipants(Debate $debate): int
     {
-        $userIdsFromArguments = array_column($this->createQueryBuilder('u')
-            ->select('DISTINCT u.id')
-            ->innerJoin('u.debateArguments', 'da')
-            ->where('da.debate = :debate')
+        $userIdsFromArguments = array_column(array: $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'DISTINCT u.id')
+            ->innerJoin(join: 'u.debateArguments', alias: 'da')
+            ->where(predicates: 'da.debate = :debate')
             ->andWhere('da.published = true')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
             ->getQuery()
-            ->getResult(), 'id');
+            ->getResult(), column_key: 'id');
 
-        $userIdsFromDebateVotes = array_column($this->createQueryBuilder('u')
-            ->select('DISTINCT voter.id')
-            ->from(DebateVote::class, 'vote')
-            ->join('vote.debate', 'debate')
-            ->join('vote.user', 'voter')
-            ->where('debate = :debate')
+        $userIdsFromDebateVotes = array_column(array: $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'DISTINCT voter.id')
+            ->from(from: DebateVote::class, alias: 'vote')
+            ->join(join: 'vote.debate', alias: 'debate')
+            ->join(join: 'vote.user', alias: 'voter')
+            ->where(predicates: 'debate = :debate')
             ->andWhere('vote.published = true')
             ->andWhere('(vote.isCreatedBeforeWorkflow = true OR (vote.isCreatedBeforeWorkflow = false AND vote.isAccounted = true))')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
             ->getQuery()
-            ->getResult(), 'id');
+            ->getResult(), column_key: 'id');
 
-        $userIdsFromDebateArgumentVotes = array_column($this->createQueryBuilder('u')
-            ->select('DISTINCT voter.id')
-            ->from(DebateArgumentVote::class, 'vote')
-            ->join('vote.debateArgument', 'argument')
-            ->join('vote.user', 'voter')
-            ->where('argument.debate = :debate')
+        $userIdsFromDebateArgumentVotes = array_column(array: $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'DISTINCT voter.id')
+            ->from(from: DebateArgumentVote::class, alias: 'vote')
+            ->join(join: 'vote.debateArgument', alias: 'argument')
+            ->join(join: 'vote.user', alias: 'voter')
+            ->where(predicates: 'argument.debate = :debate')
             ->andWhere('argument.published = true')
             ->andWhere('vote.published = true')
             ->andWhere('(vote.isCreatedBeforeWorkflow = true OR (vote.isCreatedBeforeWorkflow = false AND vote.isAccounted = true))')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
             ->getQuery()
-            ->getResult(), 'id');
+            ->getResult(), column_key: 'id');
 
-        $userIdsFromDebateAnonymousArgumentVotes = array_column($this->createQueryBuilder('u')
-            ->select('DISTINCT voter.id')
-            ->from(DebateAnonymousArgumentVote::class, 'vote')
-            ->join('vote.debateAnonymousArgument', 'argument')
-            ->join('vote.user', 'voter')
-            ->where('argument.debate = :debate')
+        $userIdsFromDebateAnonymousArgumentVotes = array_column(array: $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'DISTINCT voter.id')
+            ->from(from: DebateAnonymousArgumentVote::class, alias: 'vote')
+            ->join(join: 'vote.debateAnonymousArgument', alias: 'argument')
+            ->join(join: 'vote.user', alias: 'voter')
+            ->where(predicates: 'argument.debate = :debate')
             ->andWhere('vote.published = true')
             ->andWhere('(vote.isCreatedBeforeWorkflow = true OR (vote.isCreatedBeforeWorkflow = false AND vote.isAccounted = true))')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
             ->getQuery()
-            ->getResult(), 'id');
+            ->getResult(), column_key: 'id');
 
-        return \count(array_unique(array_merge(
+        return \count(value: array_unique(array: array_merge(
             $userIdsFromArguments,
             $userIdsFromDebateVotes,
             $userIdsFromDebateArgumentVotes,
@@ -1949,16 +1955,16 @@ class UserRepository extends EntityRepository
 
     public function hasNewParticipantsForAQuestionnaire(Questionnaire $questionnaire, \DateTime $mostRecentFileModificationDate): bool
     {
-        $qb = $this->createQueryBuilder('u')
-            ->select('count(u.id)')
-            ->innerJoin('u.replies', 'r')
-            ->innerJoin('r.questionnaire', 'q')
-            ->where('q.id = :questionnaireId')
+        $qb = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'count(u.id)')
+            ->innerJoin(join: 'u.replies', alias: 'r')
+            ->innerJoin(join: 'r.questionnaire', alias: 'q')
+            ->where(predicates: 'q.id = :questionnaireId')
             ->andWhere('u.updatedAt > :userLastUpdateDate')
             ->orWhere('r.updatedAt > :replyLastUpdateDate')
-            ->setParameter('questionnaireId', $questionnaire->getId())
-            ->setParameter('userLastUpdateDate', $mostRecentFileModificationDate)
-            ->setParameter('replyLastUpdateDate', $mostRecentFileModificationDate)
+            ->setParameter(key: 'questionnaireId', value: $questionnaire->getId())
+            ->setParameter(key: 'userLastUpdateDate', value: $mostRecentFileModificationDate)
+            ->setParameter(key: 'replyLastUpdateDate', value: $mostRecentFileModificationDate)
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -1966,25 +1972,25 @@ class UserRepository extends EntityRepository
 
     public function hasNewParticipantsForACollectStep(CollectStep $collectStep, \DateTime $mostRecentFileModificationDate): bool
     {
-        $qb = $this->createQueryBuilder('user')
-            ->select('COUNT(DISTINCT user.id)')
+        $qb = $this->createQueryBuilder(alias: 'user')
+            ->select(select: 'COUNT(DISTINCT user.id)')
         ;
 
-        $qb = $this->getConfirmedParticipantsFromCollectOrSelectionStep($qb)
+        $qb = $this->getConfirmedParticipantsFromCollectOrSelectionStep(qb: $qb)
             ->andWhere('proposalForm.step = :step')
-            ->setParameter('step', $collectStep)
+            ->setParameter(key: 'step', value: $collectStep)
             ->andWhere('user.confirmationToken IS NULL')
             ->andWhere('(user.updatedAt > :date OR collectVotes.createdAt > :date)')
-            ->setParameter('date', $mostRecentFileModificationDate)
+            ->setParameter(key: 'date', value: $mostRecentFileModificationDate)
         ;
 
         $hasNewParticipantsForACollectStep = $qb->getQuery()->getSingleScalarResult() > 0;
         $this->logger->info(
-            sprintf(
+            message: sprintf(
                 'Export command: capco:export:collect:participants, checking for new participants since the last export generation %s',
-                $mostRecentFileModificationDate->format('d-m-Y H:i:s')
+                $mostRecentFileModificationDate->format(format: 'd-m-Y H:i:s')
             ),
-            [
+            context: [
                 'hasNewParticipantsForACollectStep' => $hasNewParticipantsForACollectStep,
                 'stepSlug' => $collectStep->getSlug(),
             ]
@@ -1995,24 +2001,24 @@ class UserRepository extends EntityRepository
 
     public function hasNewParticipantsForASelectionStep(SelectionStep $selectionStep, \DateTime $mostRecentFileModificationDate): bool
     {
-        $qb = $this->createQueryBuilder('user')
-            ->select('COUNT(DISTINCT user.id)')
+        $qb = $this->createQueryBuilder(alias: 'user')
+            ->select(select: 'COUNT(DISTINCT user.id)')
         ;
 
-        $qb = $this->getConfirmedParticipantsFromCollectOrSelectionStep($qb, false)
-            ->setParameter('step', $selectionStep)
+        $qb = $this->getConfirmedParticipantsFromCollectOrSelectionStep(qb: $qb, isCollectStep: false)
+            ->setParameter(key: 'step', value: $selectionStep)
             ->andWhere('user.confirmationToken IS NULL')
             ->andWhere('(user.updatedAt > :date OR selectionVotes.createdAt > :date)')
-            ->setParameter('date', $mostRecentFileModificationDate)
+            ->setParameter(key: 'date', value: $mostRecentFileModificationDate)
         ;
 
         $hasNewParticipantsForASelectionStep = $qb->getQuery()->getSingleScalarResult() > 0;
         $this->logger->info(
-            sprintf(
+            message: sprintf(
                 'Export command: capco:export:selection:participants, checking for new participants since the last export generation %s',
-                $mostRecentFileModificationDate->format('d-m-Y H:i:s')
+                $mostRecentFileModificationDate->format(format: 'd-m-Y H:i:s')
             ),
-            [
+            context: [
                 'hasNewParticipantsForACollectStep' => $hasNewParticipantsForASelectionStep,
                 'stepSlug' => $selectionStep->getSlug(),
             ]
@@ -2027,13 +2033,13 @@ class UserRepository extends EntityRepository
      */
     public function hasNewParticipantsForADebate(Debate $debate, \DateTime $mostRecentFileModificationDate): bool
     {
-        $qb = $this->createQueryBuilder('u')
-            ->select('count(u.id)')
-            ->innerJoin('u.debateArguments', 'a')
-            ->where('a.debate = :debate')
+        $qb = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'count(u.id)')
+            ->innerJoin(join: 'u.debateArguments', alias: 'a')
+            ->where(predicates: 'a.debate = :debate')
             ->andWhere('u.updatedAt > :lastCheck')
-            ->setParameter('debate', $debate)
-            ->setParameter('lastCheck', $mostRecentFileModificationDate)
+            ->setParameter(key: 'debate', value: $debate)
+            ->setParameter(key: 'lastCheck', value: $mostRecentFileModificationDate)
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -2045,30 +2051,30 @@ class UserRepository extends EntityRepository
     public function findParticipantForCollectStep(CollectStep $collectStep, int $offset, int $limit): array
     {
         $voteMin = $collectStep->getVotesMin();
-        $subQueryBuilder = $this->createQueryBuilder('uv');
-        $subQuery = $subQueryBuilder->select('IDENTITY(userVote.user)')
-            ->from('CapcoAppBundle:ProposalCollectVote', 'userVote')
-            ->where('userVote.collectStep = :collectStep')
+        $subQueryBuilder = $this->createQueryBuilder(alias: 'uv');
+        $subQuery = $subQueryBuilder->select(select: 'IDENTITY(userVote.user)')
+            ->from(from: 'CapcoAppBundle:ProposalCollectVote', alias: 'userVote')
+            ->where(predicates: 'userVote.collectStep = :collectStep')
             ->andWhere('userVote.isAccounted = 1')
-            ->groupBy('userVote.user')
+            ->groupBy(groupBy: 'userVote.user')
         ;
 
         if (null !== $voteMin) {
-            $subQuery->having($subQueryBuilder->expr()->gte('COUNT(userVote.id)', $voteMin));
+            $subQuery->having(having: $subQueryBuilder->expr()->gte(x: 'COUNT(userVote.id)', y: $voteMin));
         }
 
         $subQueryDQL = $subQuery->getDQL();
 
-        $queryBuilder = $this->createQueryBuilder('user');
+        $queryBuilder = $this->createQueryBuilder(alias: 'user');
 
-        $query = $queryBuilder->select('user')
+        $query = $queryBuilder->select(select: 'user')
             ->where(
-                $queryBuilder->expr()->in('user.id', $subQueryDQL)
+                predicates: $queryBuilder->expr()->in(x: 'user.id', y: $subQueryDQL)
             )
             ->andWhere('user.confirmationToken IS NULL')
-            ->setParameter('collectStep', $collectStep)
-            ->setMaxResults($limit)
-            ->setFirstResult($offset)
+            ->setParameter(key: 'collectStep', value: $collectStep)
+            ->setMaxResults(maxResults: $limit)
+            ->setFirstResult(firstResult: $offset)
             ->getQuery()
         ;
 
@@ -2109,7 +2115,7 @@ class UserRepository extends EntityRepository
 
         $sql .= ' ORDER BY u.created_at DESC, u.id DESC LIMIT :limit';
 
-        return array_values($this->getEntityManager()->getConnection()->fetchAllAssociative($sql, $parameters, ['limit' => ParameterType::INTEGER]));
+        return array_values(array: $this->getEntityManager()->getConnection()->fetchAllAssociative(query: $sql, params: $parameters, types: ['limit' => ParameterType::INTEGER]));
     }
 
     /**
@@ -2120,15 +2126,15 @@ class UserRepository extends EntityRepository
     public function findGroupTitlesForExport(array $userIds): array
     {
         $rows = $this->getEntityManager()->getConnection()->executeQuery(
-            <<<'SQL'
+            sql: <<<'SQL'
                 SELECT membership.user_id, user_group.title
                 FROM user_in_group membership
                 INNER JOIN user_group ON user_group.id = membership.group_id
                 WHERE membership.user_id IN (?)
                 ORDER BY membership.user_id, membership.id
                 SQL,
-            [$userIds],
-            [Connection::PARAM_STR_ARRAY]
+            params: [$userIds],
+            types: [Connection::PARAM_STR_ARRAY]
         );
 
         $titlesByUser = [];
@@ -2144,9 +2150,9 @@ class UserRepository extends EntityRepository
     public function hasNewUsers(\DateTimeInterface $since): bool
     {
         return false !== $this->getEntityManager()->getConnection()->fetchOne(
-            'SELECT 1 FROM fos_user WHERE created_at > ? OR updated_at > ? LIMIT 1',
-            [$since, $since],
-            [Types::DATETIME_MUTABLE, Types::DATETIME_MUTABLE]
+            query: 'SELECT 1 FROM fos_user WHERE created_at > ? OR updated_at > ? LIMIT 1',
+            params: [$since, $since],
+            types: [Types::DATETIME_MUTABLE, Types::DATETIME_MUTABLE]
         );
     }
 
@@ -2179,23 +2185,23 @@ class UserRepository extends EntityRepository
     public function getContributorsWithRole(array $roles, string $direction, ?string $field = null, ?array $search = null): array
     {
         $em = $this->getEntityManager();
-        $rsm = new ResultSetMappingBuilder($em);
+        $rsm = new ResultSetMappingBuilder(em: $em);
 
-        $rsm->addRootEntityFromClassMetadata(User::class, 'u');
+        $rsm->addRootEntityFromClassMetadata(class: User::class, alias: 'u');
         $term = $search['term'] ?? null;
 
         $sql = '';
 
-        if (\in_array(ContributorsRole::ROLE_SUPER_ADMIN, $roles)) {
+        if (\in_array(needle: ContributorsRole::ROLE_SUPER_ADMIN, haystack: $roles)) {
             $sql .= "SELECT u.*
                 FROM fos_user u
                 WHERE roles LIKE '%ROLE_SUPER_ADMIN%'";
             if ($term) {
-                $sql .= $this->getStringOfFieldAndTerm($search);
+                $sql .= $this->getStringOfFieldAndTerm(search: $search);
             }
         }
 
-        if (\in_array(ContributorsRole::ROLE_ADMIN, $roles)) {
+        if (\in_array(needle: ContributorsRole::ROLE_ADMIN, haystack: $roles)) {
             if ('' !== $sql) {
                 $sql .= ' UNION ';
             }
@@ -2203,11 +2209,11 @@ class UserRepository extends EntityRepository
                 FROM fos_user u
                 WHERE roles like '%ROLE_ADMIN%' AND roles NOT LIKE '%ROLE_SUPER_ADMIN%'";
             if ($term) {
-                $sql .= $this->getStringOfFieldAndTerm($search);
+                $sql .= $this->getStringOfFieldAndTerm(search: $search);
             }
         }
 
-        if (\in_array(ContributorsRole::ROLE_USER, $roles)) {
+        if (\in_array(needle: ContributorsRole::ROLE_USER, haystack: $roles)) {
             if ('' !== $sql) {
                 $sql .= ' UNION ';
             }
@@ -2216,11 +2222,11 @@ class UserRepository extends EntityRepository
                 LEFT JOIN organization_member om ON u.id = om.user_id
                 WHERE roles LIKE '%ROLE_USER%' AND roles NOT LIKE '%ROLE_ADMIN%' AND roles NOT LIKE '%ROLE_SUPER_ADMIN%' AND om.id is null";
             if ($term) {
-                $sql .= $this->getStringOfFieldAndTerm($search);
+                $sql .= $this->getStringOfFieldAndTerm(search: $search);
             }
         }
 
-        if (\in_array(ContributorsRole::ORGANIZATION, $roles)) {
+        if (\in_array(needle: ContributorsRole::ORGANIZATION, haystack: $roles)) {
             if ('' !== $sql) {
                 $sql .= ' UNION ';
             }
@@ -2228,7 +2234,7 @@ class UserRepository extends EntityRepository
                 FROM fos_user u
                 JOIN organization_member om ON u.id = om.user_id';
             if ($term) {
-                $sql .= $this->getStringOfFieldAndTerm($search);
+                $sql .= $this->getStringOfFieldAndTerm(search: $search);
             }
         }
 
@@ -2236,15 +2242,15 @@ class UserRepository extends EntityRepository
             $sql .= ' ORDER BY ' . $field . ' ' . $direction;
         }
 
-        $query = $em->createNativeQuery($sql, $rsm);
+        $query = $em->createNativeQuery(sql: $sql, rsm: $rsm);
         if ($term) {
-            $query->setParameter('term', '%' . $term . '%');
+            $query->setParameter(key: 'term', value: '%' . $term . '%');
         }
 
         if ($field) {
-            $query->setParameter('field', $field);
+            $query->setParameter(key: 'field', value: $field);
         }
-        $query->setParameter('direction', $direction);
+        $query->setParameter(key: 'direction', value: $direction);
 
         return $query->getResult();
     }
@@ -2259,16 +2265,16 @@ class UserRepository extends EntityRepository
 
         $sql = '';
 
-        if (\in_array(ContributorsRole::ROLE_SUPER_ADMIN, $roles)) {
+        if (\in_array(needle: ContributorsRole::ROLE_SUPER_ADMIN, haystack: $roles)) {
             $sql .= "SELECT COUNT(*)
                 FROM fos_user u
                 WHERE roles LIKE '%ROLE_SUPER_ADMIN%'";
             if ($term) {
-                $sql .= $this->getStringOfFieldAndTerm($search);
+                $sql .= $this->getStringOfFieldAndTerm(search: $search);
             }
         }
 
-        if (\in_array(ContributorsRole::ROLE_ADMIN, $roles)) {
+        if (\in_array(needle: ContributorsRole::ROLE_ADMIN, haystack: $roles)) {
             if ('' !== $sql) {
                 $sql .= ' UNION ';
             }
@@ -2276,11 +2282,11 @@ class UserRepository extends EntityRepository
                 FROM fos_user u
                 WHERE roles like '%ROLE_ADMIN%' AND roles NOT LIKE '%ROLE_SUPER_ADMIN%'";
             if ($term) {
-                $sql .= $this->getStringOfFieldAndTerm($search);
+                $sql .= $this->getStringOfFieldAndTerm(search: $search);
             }
         }
 
-        if (\in_array(ContributorsRole::ROLE_USER, $roles)) {
+        if (\in_array(needle: ContributorsRole::ROLE_USER, haystack: $roles)) {
             if ('' !== $sql) {
                 $sql .= ' UNION ';
             }
@@ -2289,11 +2295,11 @@ class UserRepository extends EntityRepository
                 LEFT JOIN organization_member om ON u.id = om.user_id
                 WHERE roles LIKE '%ROLE_USER%' AND roles NOT LIKE '%ROLE_ADMIN%' AND roles NOT LIKE '%ROLE_SUPER_ADMIN%' AND om.id is null";
             if ($term) {
-                $sql .= $this->getStringOfFieldAndTerm($search);
+                $sql .= $this->getStringOfFieldAndTerm(search: $search);
             }
         }
 
-        if (\in_array(ContributorsRole::ORGANIZATION, $roles)) {
+        if (\in_array(needle: ContributorsRole::ORGANIZATION, haystack: $roles)) {
             if ('' !== $sql) {
                 $sql .= ' UNION ';
             }
@@ -2301,7 +2307,7 @@ class UserRepository extends EntityRepository
                 FROM fos_user u
                 JOIN organization_member om ON u.id = om.user_id';
             if ($term) {
-                $sql .= $this->getStringOfFieldAndTerm($search);
+                $sql .= $this->getStringOfFieldAndTerm(search: $search);
             }
         }
 
@@ -2311,7 +2317,7 @@ class UserRepository extends EntityRepository
         }
 
         $conn = $this->getEntityManager()->getConnection();
-        $stmt = $conn->executeQuery($sql, $param);
+        $stmt = $conn->executeQuery(sql: $sql, params: $param);
 
         $results = $stmt->fetchFirstColumn();
 
@@ -2325,14 +2331,14 @@ class UserRepository extends EntityRepository
 
     public function hasNewVotersOrUpdatedUsersForSelection(SelectionStep $selectionStep, \DateTime $mostRecentFileModificationDate): bool
     {
-        $voteQueryBuilder = $this->createQueryBuilder('uv');
-        $userVoteQuery = $voteQueryBuilder->select('count(userVote.id)')
-            ->from('CapcoAppBundle:ProposalSelectionVote', 'userVote')
-            ->where('userVote.selectionStep = :selectionStep')
+        $voteQueryBuilder = $this->createQueryBuilder(alias: 'uv');
+        $userVoteQuery = $voteQueryBuilder->select(select: 'count(userVote.id)')
+            ->from(from: 'CapcoAppBundle:ProposalSelectionVote', alias: 'userVote')
+            ->where(predicates: 'userVote.selectionStep = :selectionStep')
             ->andWhere('userVote.isAccounted = 1')
             ->andWhere('userVote.createdAt > :lastCheck')
-            ->setParameter('selectionStep', $selectionStep)
-            ->setParameter('lastCheck', $mostRecentFileModificationDate)
+            ->setParameter(key: 'selectionStep', value: $selectionStep)
+            ->setParameter(key: 'lastCheck', value: $mostRecentFileModificationDate)
             ->getQuery()
         ;
 
@@ -2340,14 +2346,14 @@ class UserRepository extends EntityRepository
             return true;
         }
 
-        $userQueryBuilder = $this->createQueryBuilder('user');
-        $userQuery = $userQueryBuilder->select('count(distinct user.id)')
-            ->join('CapcoAppBundle:ProposalSelectionVote', 'userVote', 'WITH', 'userVote.user = user.id')
-            ->where('userVote.selectionStep = :selectionStep')
+        $userQueryBuilder = $this->createQueryBuilder(alias: 'user');
+        $userQuery = $userQueryBuilder->select(select: 'count(distinct user.id)')
+            ->join(join: 'CapcoAppBundle:ProposalSelectionVote', alias: 'userVote', conditionType: 'WITH', condition: 'userVote.user = user.id')
+            ->where(predicates: 'userVote.selectionStep = :selectionStep')
             ->andWhere('user.confirmationToken IS NULL')
             ->andWhere('user.updatedAt > :lastCheck')
-            ->setParameter('selectionStep', $selectionStep)
-            ->setParameter('lastCheck', $mostRecentFileModificationDate)
+            ->setParameter(key: 'selectionStep', value: $selectionStep)
+            ->setParameter(key: 'lastCheck', value: $mostRecentFileModificationDate)
             ->getQuery()
         ;
 
@@ -2363,23 +2369,23 @@ class UserRepository extends EntityRepository
      */
     public function findVotersForSelection(SelectionStep $selectionStep, int $offset, int $limit): array
     {
-        $subQueryBuilder = $this->createQueryBuilder('uv');
-        $subQuery = $subQueryBuilder->select('IDENTITY(userVote.user)')
-            ->from('CapcoAppBundle:ProposalSelectionVote', 'userVote')
-            ->where('userVote.selectionStep = :selectionStep')
+        $subQueryBuilder = $this->createQueryBuilder(alias: 'uv');
+        $subQuery = $subQueryBuilder->select(select: 'IDENTITY(userVote.user)')
+            ->from(from: 'CapcoAppBundle:ProposalSelectionVote', alias: 'userVote')
+            ->where(predicates: 'userVote.selectionStep = :selectionStep')
             ->andWhere('userVote.isAccounted = 1')
             ->getDQL()
         ;
 
-        $queryBuilder = $this->createQueryBuilder('user');
-        $query = $queryBuilder->select('user')
+        $queryBuilder = $this->createQueryBuilder(alias: 'user');
+        $query = $queryBuilder->select(select: 'user')
             ->where(
-                $queryBuilder->expr()->in('user.id', $subQuery)
+                predicates: $queryBuilder->expr()->in(x: 'user.id', y: $subQuery)
             )
             ->andWhere('user.confirmationToken IS NULL')
-            ->setParameter('selectionStep', $selectionStep)
-            ->setMaxResults($limit)
-            ->setFirstResult($offset)
+            ->setParameter(key: 'selectionStep', value: $selectionStep)
+            ->setMaxResults(maxResults: $limit)
+            ->setFirstResult(firstResult: $offset)
             ->getQuery()
         ;
 
@@ -2406,7 +2412,7 @@ class UserRepository extends EntityRepository
             ) AS TOTAL;
     ";
 
-        return (int) $conn->fetchOne($sql, [
+        return (int) $conn->fetchOne(query: $sql, params: [
             'step' => $selectionStep->getId(),
         ]);
     }
@@ -2416,12 +2422,12 @@ class UserRepository extends EntityRepository
      */
     public function hasNewParticipantsForAConsultation(array $participantsIds, \DateTimeInterface $mostRecentFileModificationDate): bool
     {
-        $qb = $this->createQueryBuilder('u')
-            ->select('count(u.id)')
-            ->where('u.id IN (:participantsIds)')
+        $qb = $this->createQueryBuilder(alias: 'u')
+            ->select(select: 'count(u.id)')
+            ->where(predicates: 'u.id IN (:participantsIds)')
             ->andWhere('u.updatedAt > :lastCheck')
-            ->setParameter('lastCheck', $mostRecentFileModificationDate)
-            ->setParameter('participantsIds', $participantsIds)
+            ->setParameter(key: 'lastCheck', value: $mostRecentFileModificationDate)
+            ->setParameter(key: 'participantsIds', value: $participantsIds)
         ;
 
         if ($qb->getQuery()->getSingleScalarResult() > 0) {
@@ -2436,14 +2442,14 @@ class UserRepository extends EntityRepository
      */
     public function getParticipantsIdsConfirmedForAConsultation(ConsultationStep $consultationStep): array
     {
-        $participantsOpinion = $this->findConsultationStepOpinionContributorsWithCount($consultationStep, true);
-        $participantsOpinionVoters = $this->findConsultationStepOpinionVotersWithCount($consultationStep, true);
-        $participantsArgument = $this->findConsultationStepArgumentVotersWithCount($consultationStep, true);
-        $participantsArgumentVoters = $this->findConsultationStepArgumentVotersWithCount($consultationStep, true);
-        $participantsSource = $this->findConsultationStepSourceContributorsWithCount($consultationStep, true);
-        $participantsSourceVoters = $this->findConsultationStepSourceVotersWithCount($consultationStep, true);
-        $participantsVersion = $this->findConsultationStepVersionContributorsWithCount($consultationStep, true);
-        $participantsVersionVoters = $this->findConsultationStepVersionVotersWithCount($consultationStep, true);
+        $participantsOpinion = $this->findConsultationStepOpinionContributorsWithCount(step: $consultationStep, hasOnlyUsersConfirmed: true);
+        $participantsOpinionVoters = $this->findConsultationStepOpinionVotersWithCount(step: $consultationStep, hasOnlyUsersConfirmed: true);
+        $participantsArgument = $this->findConsultationStepArgumentVotersWithCount(step: $consultationStep, hasOnlyUsersConfirmed: true);
+        $participantsArgumentVoters = $this->findConsultationStepArgumentVotersWithCount(step: $consultationStep, hasOnlyUsersConfirmed: true);
+        $participantsSource = $this->findConsultationStepSourceContributorsWithCount(step: $consultationStep, hasOnlyUsersConfirmed: true);
+        $participantsSourceVoters = $this->findConsultationStepSourceVotersWithCount(step: $consultationStep, hasOnlyUsersConfirmed: true);
+        $participantsVersion = $this->findConsultationStepVersionContributorsWithCount(step: $consultationStep, hasOnlyUsersConfirmed: true);
+        $participantsVersionVoters = $this->findConsultationStepVersionVotersWithCount(step: $consultationStep, hasOnlyUsersConfirmed: true);
 
         $participants = array_merge(
             $participantsOpinion,
@@ -2456,7 +2462,7 @@ class UserRepository extends EntityRepository
             $participantsVersionVoters
         );
 
-        return array_unique(array_column($participants, 'id'));
+        return array_unique(array: array_column(array: $participants, column_key: 'id'));
     }
 
     /**
@@ -2466,17 +2472,17 @@ class UserRepository extends EntityRepository
      */
     public function findInactiveUsersEmailAndAnonToken(\DatetimeInterface $inactivityLimitDate, int $limit, ?string $afterId = null, ?array $ids = null, bool $idsOnly = false): array
     {
-        $qb = $this->inactiveUsersReminderQuery($inactivityLimitDate)
-            ->select($idsOnly ? 'u.id' : 'u.id, u.email, u.lastLogin, u.anonymizationReminderEmailToken, u.anonymizationReminderMessageId')
-            ->orderBy('u.id', 'ASC')
-            ->setMaxResults($limit)
+        $qb = $this->inactiveUsersReminderQuery(inactivityLimitDate: $inactivityLimitDate)
+            ->select(select: $idsOnly ? 'u.id' : 'u.id, u.email, u.lastLogin, u.anonymizationReminderEmailToken, u.anonymizationReminderMessageId')
+            ->orderBy(sort: 'u.id', order: 'ASC')
+            ->setMaxResults(maxResults: $limit)
         ;
 
         if (null !== $afterId) {
-            $qb->andWhere('u.id > :afterId')->setParameter('afterId', $afterId);
+            $qb->andWhere('u.id > :afterId')->setParameter(key: 'afterId', value: $afterId);
         }
         if (null !== $ids) {
-            $qb->andWhere('u.id IN (:ids)')->setParameter('ids', $ids);
+            $qb->andWhere('u.id IN (:ids)')->setParameter(key: 'ids', value: $ids);
         }
 
         return $qb->getQuery()->getArrayResult();
@@ -2484,8 +2490,8 @@ class UserRepository extends EntityRepository
 
     public function countInactiveUsersForReminder(\DateTimeInterface $inactivityLimitDate): int
     {
-        return (int) $this->inactiveUsersReminderQuery($inactivityLimitDate)
-            ->select('COUNT(u.id)')->getQuery()->getSingleScalarResult()
+        return (int) $this->inactiveUsersReminderQuery(inactivityLimitDate: $inactivityLimitDate)
+            ->select(select: 'COUNT(u.id)')->getQuery()->getSingleScalarResult()
         ;
     }
 
@@ -2501,8 +2507,8 @@ class UserRepository extends EntityRepository
     ): bool {
         $conn = $this->getEntityManager()->getConnection();
 
-        return $conn->transactional(static function () use ($conn, $id, $email, $lastLogin, $inactivityLimitDate, $messageId, $reminderDays, $sendOrCheck): bool {
-            $eligible = $conn->fetchOne(<<<'SQL'
+        return $conn->transactional(func: static function () use ($conn, $id, $email, $lastLogin, $inactivityLimitDate, $messageId, $reminderDays, $sendOrCheck): bool {
+            $eligible = $conn->fetchOne(query: <<<'SQL'
                 SELECT u.id
                 FROM fos_user u
                 LEFT JOIN organization_member om ON om.user_id = u.id
@@ -2520,11 +2526,11 @@ class UserRepository extends EntityRepository
                     AND u.roles NOT LIKE '%MEDIATOR%'
                     AND om.id IS NULL
                 FOR UPDATE
-                SQL, [
+                SQL, params: [
                 'id' => $id,
                 'email' => $email,
-                'lastLogin' => $lastLogin?->format('Y-m-d H:i:s'),
-                'inactivityLimitDate' => $inactivityLimitDate->format('Y-m-d H:i:s'),
+                'lastLogin' => $lastLogin?->format(format: 'Y-m-d H:i:s'),
+                'inactivityLimitDate' => $inactivityLimitDate->format(format: 'Y-m-d H:i:s'),
                 'messageId' => $messageId,
             ]);
             if (false === $eligible) {
@@ -2534,28 +2540,28 @@ class UserRepository extends EntityRepository
             $result = $sendOrCheck($messageId);
 
             if (MailChimpClient::REJECTED === $result) {
-                $conn->executeStatement(<<<'SQL'
+                $conn->executeStatement(sql: <<<'SQL'
                     UPDATE fos_user
                     SET anonymization_reminder_email_token = NULL,
                         anonymization_reminder_message_id = NULL
                     WHERE id = :id
-                    SQL, ['id' => $id]);
+                    SQL, params: ['id' => $id]);
 
                 return true;
             }
 
             if (null !== $result) {
-                $conn->executeStatement(<<<'SQL'
+                $conn->executeStatement(sql: <<<'SQL'
                     UPDATE fos_user
                     SET anonymization_reminder_email_sent_at = IF(:sent, NOW(), NULL),
                         anonymization_eligibility_at = IF(:sent, DATE_ADD(NOW(), INTERVAL :reminderDays DAY), NULL),
                         anonymization_reminder_message_id = :messageId
                     WHERE id = :id
-                    SQL, [
+                    SQL, params: [
                     'id' => $id,
                     'sent' => (int) (true === $result),
                     'reminderDays' => $reminderDays,
-                    'messageId' => \is_string($result) ? $result : null,
+                    'messageId' => \is_string(value: $result) ? $result : null,
                 ]);
             }
 
@@ -2592,20 +2598,20 @@ class UserRepository extends EntityRepository
 ";
         $params = ['projectId' => $project->getId(), 'userId' => $user->getId()];
 
-        return $em->getConnection()->executeStatement($sql, $params) > 0;
+        return $em->getConnection()->executeStatement(sql: $sql, params: $params) > 0;
     }
 
     protected function getIsEnabledQueryBuilder(): QueryBuilder
     {
-        return $this->createQueryBuilder('u')->andWhere('u.enabled = true');
+        return $this->createQueryBuilder(alias: 'u')->andWhere('u.enabled = true');
     }
 
     private function inactiveUsersReminderQuery(\DateTimeInterface $inactivityLimitDate): QueryBuilder
     {
-        return $this->createQueryBuilder('u')
-            ->leftJoin('u.memberOfOrganizations', 'om')
+        return $this->createQueryBuilder(alias: 'u')
+            ->leftJoin(join: 'u.memberOfOrganizations', alias: 'om')
             ->where(
-                "(u.roles NOT LIKE '%ADMIN%' AND u.roles NOT LIKE '%MEDIATOR%')
+                predicates: "(u.roles NOT LIKE '%ADMIN%' AND u.roles NOT LIKE '%MEDIATOR%')
                 AND om IS NULL
                 AND COALESCE(u.lastLogin, u.createdAt) < :inactivityLimitDate
                 AND u.email IS NOT NULL
@@ -2614,7 +2620,7 @@ class UserRepository extends EntityRepository
                 AND (u.confirmationToken IS NULL OR u.anonymizationReminderMessageId IS NOT NULL)
             "
             )
-            ->setParameter('inactivityLimitDate', $inactivityLimitDate->format('Y-m-d H:i:s'))
+            ->setParameter(key: 'inactivityLimitDate', value: $inactivityLimitDate->format(format: 'Y-m-d H:i:s'))
         ;
     }
 
@@ -2624,24 +2630,24 @@ class UserRepository extends EntityRepository
         $accessToStepProperty = $isCollectStep ? 'proposalForm' : 'selections';
 
         return $qb
-            ->innerJoin('user.proposals', 'proposal', 'WITH', 'proposal.published = 1')
-            ->leftJoin(sprintf('proposal.%s', $votesProperty), $votesProperty, 'WITH', sprintf('%s.isAccounted = true', $votesProperty))
-            ->leftJoin('proposal.comments', 'proposalComment')
-            ->leftJoin('proposalComment.author', 'proposalCommentAuthor', 'WITH', 'proposalCommentAuthor.confirmationToken IS NULL')
-            ->leftJoin('proposalComment.votes', 'proposalCommentVote')
-            ->leftJoin('proposalCommentVote.user', 'proposalCommentVoteUser', 'WITH', 'proposalCommentVoteUser.confirmationToken IS NULL')
-            ->leftJoin('proposal.reports', 'proposalReport')
-            ->leftJoin('proposalReport.Reporter', 'proposalReportUser', 'WITH', 'proposalReportUser.confirmationToken IS NULL')
-            ->leftJoin('CapcoAppBundle:Post', 'post', 'WITH', 'proposal MEMBER OF post.proposals')
-            ->leftJoin('post.authors', 'postAuthorRelation')
-            ->leftJoin('postAuthorRelation.author', 'postAuthor', 'WITH', 'postAuthor.confirmationToken IS NULL')
-            ->leftJoin('post.comments', 'postComment')
-            ->leftJoin('postComment.author', 'postCommentAuthor', 'WITH', 'postCommentAuthor.confirmationToken IS NULL')
-            ->leftJoin('postComment.votes', 'postCommentVote')
-            ->leftJoin('postCommentVote.user', 'postCommentVoteUser', 'WITH', 'postCommentVoteUser.confirmationToken IS NULL')
-            ->leftJoin('postComment.Reports', 'postCommentReport')
-            ->leftJoin('postCommentReport.Reporter', 'postCommentReportUser', 'WITH', 'postCommentReportUser.confirmationToken IS NULL')
-            ->leftJoin(sprintf('proposal.%s', $accessToStepProperty), $accessToStepProperty, !$isCollectStep ? 'WITH' : null, !$isCollectStep ? sprintf('%s.selectionStep = :step', $accessToStepProperty) : null)
+            ->innerJoin(join: 'user.proposals', alias: 'proposal', conditionType: 'WITH', condition: 'proposal.published = 1')
+            ->leftJoin(join: sprintf('proposal.%s', $votesProperty), alias: $votesProperty, conditionType: 'WITH', condition: sprintf('%s.isAccounted = true', $votesProperty))
+            ->leftJoin(join: 'proposal.comments', alias: 'proposalComment')
+            ->leftJoin(join: 'proposalComment.author', alias: 'proposalCommentAuthor', conditionType: 'WITH', condition: 'proposalCommentAuthor.confirmationToken IS NULL')
+            ->leftJoin(join: 'proposalComment.votes', alias: 'proposalCommentVote')
+            ->leftJoin(join: 'proposalCommentVote.user', alias: 'proposalCommentVoteUser', conditionType: 'WITH', condition: 'proposalCommentVoteUser.confirmationToken IS NULL')
+            ->leftJoin(join: 'proposal.reports', alias: 'proposalReport')
+            ->leftJoin(join: 'proposalReport.Reporter', alias: 'proposalReportUser', conditionType: 'WITH', condition: 'proposalReportUser.confirmationToken IS NULL')
+            ->leftJoin(join: 'CapcoAppBundle:Post', alias: 'post', conditionType: 'WITH', condition: 'proposal MEMBER OF post.proposals')
+            ->leftJoin(join: 'post.authors', alias: 'postAuthorRelation')
+            ->leftJoin(join: 'postAuthorRelation.author', alias: 'postAuthor', conditionType: 'WITH', condition: 'postAuthor.confirmationToken IS NULL')
+            ->leftJoin(join: 'post.comments', alias: 'postComment')
+            ->leftJoin(join: 'postComment.author', alias: 'postCommentAuthor', conditionType: 'WITH', condition: 'postCommentAuthor.confirmationToken IS NULL')
+            ->leftJoin(join: 'postComment.votes', alias: 'postCommentVote')
+            ->leftJoin(join: 'postCommentVote.user', alias: 'postCommentVoteUser', conditionType: 'WITH', condition: 'postCommentVoteUser.confirmationToken IS NULL')
+            ->leftJoin(join: 'postComment.Reports', alias: 'postCommentReport')
+            ->leftJoin(join: 'postCommentReport.Reporter', alias: 'postCommentReportUser', conditionType: 'WITH', condition: 'postCommentReportUser.confirmationToken IS NULL')
+            ->leftJoin(join: sprintf('proposal.%s', $accessToStepProperty), alias: $accessToStepProperty, conditionType: !$isCollectStep ? 'WITH' : null, condition: !$isCollectStep ? sprintf('%s.selectionStep = :step', $accessToStepProperty) : null)
         ;
     }
 }

@@ -47,7 +47,7 @@ class StepUrlResolver implements QueryInterface
 
         $routeName = null;
 
-        switch (ClassUtils::getClass($step)) {
+        switch (ClassUtils::getClass(object: $step)) {
             case PresentationStep::class:
                 $routeName = $step->isConsultationStep()
                     ? 'app_consultation_show_presentation'
@@ -93,7 +93,7 @@ class StepUrlResolver implements QueryInterface
                 break;
 
             default:
-                throw new \RuntimeException("Could not resolve a route for a step.'");
+                throw new \RuntimeException(message: "Could not resolve a route for a step.'");
         }
 
         return $this->router->generate(

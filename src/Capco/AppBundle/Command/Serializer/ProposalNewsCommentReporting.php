@@ -16,7 +16,7 @@ class ProposalNewsCommentReporting extends BaseNormalizer implements NormalizerI
         private readonly ProposalNormalizer $proposalNormalizer,
         TranslatorInterface $translator
     ) {
-        parent::__construct($translator);
+        parent::__construct(translator: $translator);
     }
 
     /**
@@ -35,17 +35,17 @@ class ProposalNewsCommentReporting extends BaseNormalizer implements NormalizerI
     public function normalize($object, $format = null, array $context = [])
     {
         $fullExportData = [];
-        $variant = BaseNormalizer::getVariantFromContext($context);
-        $isFullExport = ExportVariantsEnum::isFull($variant);
+        $variant = BaseNormalizer::getVariantFromContext(context: $context);
+        $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
 
         $author = $object->getReporter();
         $userType = $author?->getUserType();
         if ($isFullExport) {
             $fullExportData = [
                 self::EXPORT_PROPOSAL_NEWS_COMMENTS_REPORTINGS_ID => $object->getId(),
-                self::EXPORT_PROPOSAL_NEWS_COMMENTS_REPORTINGS_CREATED_AT => $this->getNullableDatetime($object->getCreatedAt()),
+                self::EXPORT_PROPOSAL_NEWS_COMMENTS_REPORTINGS_CREATED_AT => $this->getNullableDatetime(dateTime: $object->getCreatedAt()),
                 self::EXPORT_PROPOSAL_NEWS_COMMENTS_REPORTINGS_AUTHOR_ID => $author?->getId(),
-                self::EXPORT_PROPOSAL_NEWS_COMMENTS_REPORTINGS_AUTHOR_USERNAME => $this->contributorNameResolver->resolveUsername($author),
+                self::EXPORT_PROPOSAL_NEWS_COMMENTS_REPORTINGS_AUTHOR_USERNAME => $this->contributorNameResolver->resolveUsername(contributor: $author),
                 self::EXPORT_PROPOSAL_NEWS_COMMENTS_REPORTINGS_AUTHOR_IS_EMAIL_CONFIRMED => $author?->isEmailConfirmed(),
                 self::EXPORT_PROPOSAL_NEWS_COMMENTS_REPORTINGS_AUTHOR_USER_TYPE_ID => $userType?->getId(),
                 self::EXPORT_PROPOSAL_NEWS_COMMENTS_REPORTINGS_AUTHOR_USER_TYPE_NAME => $userType?->getName(),
@@ -53,16 +53,16 @@ class ProposalNewsCommentReporting extends BaseNormalizer implements NormalizerI
         }
 
         $proposalNormalized = $this->proposalNormalizer->normalize(
-            $context['proposal'],
-            null,
-            [
+            object: $context['proposal'],
+            format: null,
+            context: [
                 'step' => $context['step'],
                 BaseNormalizer::EXPORT_VARIANT => $variant,
                 'questionsResponses' => $context['questionsResponses'],
             ]
         );
-        $proposalNormalized[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(self::EXPORT_CONTRIBUTION_TYPE_NAME);
+        $proposalNormalized[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(id: self::EXPORT_CONTRIBUTION_TYPE_NAME);
 
-        return $this->translateHeaders(array_merge((array) $proposalNormalized, $fullExportData), array_keys($context['questionsResponses']));
+        return $this->translateHeaders(array: array_merge((array) $proposalNormalized, $fullExportData), excludedKeys: array_keys(array: $context['questionsResponses']));
     }
 }

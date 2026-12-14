@@ -37,17 +37,17 @@ class SiteParameterCacheSubscriber implements EventSubscriber
 
     public function postPersist(LifecycleEventArgs $args): void
     {
-        $this->collectEntity($args->getEntity());
+        $this->collectEntity(entity: $args->getEntity());
     }
 
     public function postUpdate(LifecycleEventArgs $args): void
     {
-        $this->collectEntity($args->getEntity());
+        $this->collectEntity(entity: $args->getEntity());
     }
 
     public function postRemove(LifecycleEventArgs $args): void
     {
-        $this->collectEntity($args->getEntity());
+        $this->collectEntity(entity: $args->getEntity());
     }
 
     public function postFlush(PostFlushEventArgs $args): void
@@ -64,7 +64,7 @@ class SiteParameterCacheSubscriber implements EventSubscriber
                 ? [$invalidation['locale']]
                 : $this->getPublishedLocales();
 
-            $this->invalidateByKeyAndLocales($invalidation['keyname'], $locales);
+            $this->invalidateByKeyAndLocales(keyname: $invalidation['keyname'], locales: $locales);
         }
     }
 
@@ -101,15 +101,15 @@ class SiteParameterCacheSubscriber implements EventSubscriber
 
         $resultCache = $this->entityManager->getConfiguration()->getResultCacheImpl();
         foreach ($locales as $locale) {
-            $this->cache->deleteItem('site_parameters_' . $locale);
-            $this->cache->deleteItem(SiteParameterRuntime::getCacheKey($keyname, $locale));
-            $this->cache->deleteItem(ParametersRuntime::getCacheKey($locale));
-            $this->cache->deleteItem(FooterRuntime::generateFooterLegalCacheKey($locale));
-            $this->cache->deleteItem(FooterRuntime::generateFooterSocialNetworksCacheKey($locale));
+            $this->cache->deleteItem(key: 'site_parameters_' . $locale);
+            $this->cache->deleteItem(key: SiteParameterRuntime::getCacheKey(key: $keyname, locale: $locale));
+            $this->cache->deleteItem(key: ParametersRuntime::getCacheKey(locale: $locale));
+            $this->cache->deleteItem(key: FooterRuntime::generateFooterLegalCacheKey(locale: $locale));
+            $this->cache->deleteItem(key: FooterRuntime::generateFooterSocialNetworksCacheKey(locale: $locale));
 
             if ($resultCache) {
-                $resultCache->delete(SiteParameterRepository::getValuesIfEnabledCacheKey($locale));
-                $resultCache->delete(SiteParameterRepository::getValueCacheKey($locale, $keyname));
+                $resultCache->delete(id: SiteParameterRepository::getValuesIfEnabledCacheKey(locale: $locale));
+                $resultCache->delete(id: SiteParameterRepository::getValueCacheKey(locale: $locale, keyname: $keyname));
             }
         }
     }
@@ -124,6 +124,12 @@ class SiteParameterCacheSubscriber implements EventSubscriber
             ->findPublishedLocales()
         ;
 
-        return array_map(static fn (Locale $locale) => $locale->getCode(), $locales);
+        $mappedLocales = [];
+
+        foreach ($locales as $key => $locale) {
+            $mappedLocales[$key] = $locale->getCode();
+        }
+
+        return $mappedLocales;
     }
 }

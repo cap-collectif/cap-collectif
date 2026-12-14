@@ -43,7 +43,7 @@ class ArgumentProcessorTest extends MailerSnapshotCommandTestCase
 
         $processor = new $processorClass($repository, $notifier);
 
-        self::assertTrue($processor->process($this->message($argumentId), []));
+        self::assertTrue($processor->process($this->message(argumentId: $argumentId), []));
     }
 
     /** @return iterable<string, array{class-string, string, string}> */
@@ -75,19 +75,19 @@ class ArgumentProcessorTest extends MailerSnapshotCommandTestCase
         string $snapshot
     ): void {
         $emails = $this->captureEmails();
-        $this->processor($processorClass)->process($this->message($argumentId), []);
-        $message = $emails->getMessageForRecipient($recipient);
+        $this->processor(class: $processorClass)->process($this->message(argumentId: $argumentId), []);
+        $message = $emails->getMessageForRecipient(recipient: $recipient);
 
         self::assertStringContainsString($subject, $message->getSubject());
 
         if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
             file_put_contents(
-                static::EMAIL_SNAPSHOT_DIRECTORY . '/' . $snapshot,
-                $this->getSnapshotBody($message)
+                filename: static::EMAIL_SNAPSHOT_DIRECTORY . '/' . $snapshot,
+                data: $this->getSnapshotBody(message: $message)
             );
         }
 
-        $this->assertEmailMatchesSnapshot($message, $snapshot);
+        $this->assertEmailMatchesSnapshot(message: $message, snapshotFilename: $snapshot);
     }
 
     /** @return iterable<string, array{class-string, string, string, string, string}> */
@@ -126,7 +126,7 @@ class ArgumentProcessorTest extends MailerSnapshotCommandTestCase
     public function testDisabledModerationDoesNotSendEmail(string $processorClass, string $argumentId): void
     {
         $emails = $this->captureEmails();
-        $this->processor($processorClass)->process($this->message($argumentId), []);
+        $this->processor(class: $processorClass)->process($this->message(argumentId: $argumentId), []);
 
         self::assertCount(0, $emails->messages);
     }
@@ -144,7 +144,7 @@ class ArgumentProcessorTest extends MailerSnapshotCommandTestCase
      */
     private function processor(string $class): object
     {
-        $processor = self::getContainer()->get($class);
+        $processor = self::getContainer()->get(id: $class);
         self::assertIsObject($processor);
 
         return $processor;
@@ -152,6 +152,6 @@ class ArgumentProcessorTest extends MailerSnapshotCommandTestCase
 
     private function message(string $argumentId): Message
     {
-        return new Message(json_encode(['argumentId' => $argumentId], \JSON_THROW_ON_ERROR));
+        return new Message(body: json_encode(value: ['argumentId' => $argumentId], flags: \JSON_THROW_ON_ERROR));
     }
 }

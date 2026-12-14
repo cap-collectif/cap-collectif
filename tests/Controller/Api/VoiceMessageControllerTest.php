@@ -32,7 +32,7 @@ class VoiceMessageControllerTest extends TestCase
         $csrf = $this->createStub(CsrfTokenManagerInterface::class);
         $csrf->method('isTokenValid')->willReturn('csrf' !== $scenario);
         $container = new Container();
-        $container->set('security.csrf.token_manager', $csrf);
+        $container->set(id: 'security.csrf.token_manager', service: $csrf);
         $controller = $this->getMockBuilder(MediasController::class)
             ->setConstructorArgs([
                 $this->createStub(MediaManager::class),
@@ -45,28 +45,28 @@ class VoiceMessageControllerTest extends TestCase
             ->getMock()
         ;
         $controller->method('getUser')->willReturn(null);
-        $controller->setContainer($container);
+        $controller->setContainer(container: $container);
 
         $file = $this->createMock(UploadedFile::class);
-        $contribution = (new VocalContribution())->setId('vocal-id');
+        $contribution = (new VocalContribution())->setId(id: 'vocal-id');
         if ('success' === $scenario) {
             $service->expects(self::once())->method('upload')->with($file, null, null)->willReturn($contribution);
         } elseif ('success-with-participant' === $scenario) {
-            $service->expects(self::once())->method('upload')->with($file, null, null)->willReturn($contribution->setParticipant((new Participant())->setToken('participant-token')));
+            $service->expects(self::once())->method('upload')->with($file, null, null)->willReturn($contribution->setParticipant(participant: (new Participant())->setToken(token: 'participant-token')));
         } else {
             $service->expects(self::never())->method('upload');
         }
 
-        $request = new Request([], [], [], [], 'missing-file' === $scenario ? [] : ['file' => $file], ['HTTP_X_CSRF_TOKEN' => 'token', 'REMOTE_ADDR' => '127.0.0.1']);
-        $response = $controller->postVoiceMessageAction($request);
+        $request = new Request(query: [], request: [], attributes: [], cookies: [], files: 'missing-file' === $scenario ? [] : ['file' => $file], server: ['HTTP_X_CSRF_TOKEN' => 'token', 'REMOTE_ADDR' => '127.0.0.1']);
+        $response = $controller->postVoiceMessageAction(request: $request);
         self::assertSame($expectedStatus, $response->getStatusCode());
         if ('success' === $scenario) {
-            self::assertSame(['vocalId' => 'Vm9jYWxDb250cmlidXRpb246dm9jYWwtaWQ='], json_decode((string) $response->getContent(), true));
+            self::assertSame(['vocalId' => 'Vm9jYWxDb250cmlidXRpb246dm9jYWwtaWQ='], json_decode(json: (string) $response->getContent(), associative: true));
         } elseif ('success-with-participant' === $scenario) {
             self::assertSame([
                 'vocalId' => 'Vm9jYWxDb250cmlidXRpb246dm9jYWwtaWQ=',
                 'participantToken' => 'participant-token',
-            ], json_decode((string) $response->getContent(), true));
+            ], json_decode(json: (string) $response->getContent(), associative: true));
         }
     }
 

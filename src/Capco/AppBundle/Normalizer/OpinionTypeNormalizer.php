@@ -29,20 +29,20 @@ class OpinionTypeNormalizer implements NormalizerInterface, SerializerAwareInter
     public function normalize($object, $format = null, array $context = [])
     {
         $groups
-            = isset($context['groups']) && \is_array($context['groups']) ? $context['groups'] : [];
-        $data = $this->normalizer->normalize($object, $format, $context);
+            = isset($context['groups']) && \is_array(value: $context['groups']) ? $context['groups'] : [];
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
 
-        if (\in_array('ElasticsearchOpinionNestedOpinionType', $groups, true)) {
+        if (\in_array(needle: 'ElasticsearchOpinionNestedOpinionType', haystack: $groups, strict: true)) {
             return $data;
         }
-        if (\in_array('OpinionTypeLinks', $groups)) {
+        if (\in_array(needle: 'OpinionTypeLinks', haystack: $groups)) {
             $availableTypes = $this->resolver->getAvailableLinkTypesForConsultation(
-                $object->getConsultation()
+                consultation: $object->getConsultation()
             );
 
             $serializedTypes = [];
             foreach ($availableTypes as $type) {
-                $serializedTypes[] = $this->normalizer->normalize($type, $format, $context);
+                $serializedTypes[] = $this->normalizer->normalize(object: $type, format: $format, context: $context);
             }
 
             $data['availableLinkTypes'] = $serializedTypes;

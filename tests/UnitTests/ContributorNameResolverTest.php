@@ -25,27 +25,27 @@ final class ContributorNameResolverTest extends TestCase
     /** @dataProvider contributorNames */
     public function testUserNamesFollowAnonymizationStatus(string $locale, ?string $name, bool $anonymized, ?string $expected): void
     {
-        $user = (new User())->setUsername($name);
+        $user = (new User())->setUsername(username: $name);
         if ($anonymized) {
-            $user->setAnonymizedAt(new \DateTime('2026-10-20'));
+            $user->setAnonymizedAt(anonymizedAt: new \DateTime(datetime: '2026-10-20'));
         }
-        $resolver = $this->resolver($locale);
+        $resolver = $this->resolver(locale: $locale);
 
-        self::assertSame($expected, $resolver->resolveUsername($user));
-        self::assertSame($expected ?? 'Utilisateur sans nom', $resolver->resolveDisplayName($user));
+        self::assertSame($expected, $resolver->resolveUsername(contributor: $user));
+        self::assertSame($expected ?? 'Utilisateur sans nom', $resolver->resolveDisplayName(contributor: $user));
     }
 
     /** @dataProvider contributorNames */
     public function testParticipantNamesFollowAnonymizationStatus(string $locale, ?string $name, bool $anonymized, ?string $expected): void
     {
-        $participant = (new Participant())->setUsername($name);
+        $participant = (new Participant())->setUsername(username: $name);
         if ($anonymized) {
-            $participant->setAnonymizedAt(new \DateTime('2026-10-20'));
+            $participant->setAnonymizedAt(anonymizedAt: new \DateTime(datetime: '2026-10-20'));
         }
-        $resolver = $this->resolver($locale);
+        $resolver = $this->resolver(locale: $locale);
 
-        self::assertSame($expected, $resolver->resolveUsername($participant));
-        self::assertSame($expected ?? 'Anonyme', $resolver->resolveDisplayName($participant));
+        self::assertSame($expected, $resolver->resolveUsername(contributor: $participant));
+        self::assertSame($expected ?? 'Anonyme', $resolver->resolveDisplayName(contributor: $participant));
     }
 
     /** @return iterable<string, array{string, ?string, bool, ?string}> */
@@ -71,9 +71,9 @@ final class ContributorNameResolverTest extends TestCase
     /** @dataProvider localizedNames */
     public function testAnonymousDebateNamesFollowTheLocaleCatalog(string $locale, ?string $name, ?string $expected): void
     {
-        $argument = (new DebateAnonymousArgument(new Debate()))->setUsername($name);
+        $argument = (new DebateAnonymousArgument(debate: new Debate()))->setUsername(username: $name);
 
-        self::assertSame($expected, $this->resolver($locale)->resolveUsername($argument));
+        self::assertSame($expected, $this->resolver(locale: $locale)->resolveUsername(contributor: $argument));
     }
 
     /** @return iterable<string, array{string, ?string, ?string}> */
@@ -96,19 +96,19 @@ final class ContributorNameResolverTest extends TestCase
 
     private function resolver(string $locale): ContributorNameResolver
     {
-        $translator = new Translator($locale);
-        $translator->addLoader('array', new ArrayLoader());
-        $translator->addResource('array', [
+        $translator = new Translator(locale: $locale);
+        $translator->addLoader(format: 'array', loader: new ArrayLoader());
+        $translator->addResource(format: 'array', resource: [
             'global.user.anonymized' => 'Profil anonymisé',
             'deleted-user' => 'Utilisateur supprimé',
-        ], 'fr-FR', 'CapcoAppBundle');
-        $translator->addResource('array', [
+        ], locale: 'fr-FR', domain: 'CapcoAppBundle');
+        $translator->addResource(format: 'array', resource: [
             'global.user.anonymized' => 'Anonymized profile',
             'deleted-user' => 'Deleted user',
-        ], 'en-GB', 'CapcoAppBundle');
+        ], locale: 'en-GB', domain: 'CapcoAppBundle');
 
-        $translator->addResource('array', ['global.user.anonymized' => ''], 'de-DE', 'CapcoAppBundle');
+        $translator->addResource(format: 'array', resource: ['global.user.anonymized' => ''], locale: 'de-DE', domain: 'CapcoAppBundle');
 
-        return new ContributorNameResolver($translator);
+        return new ContributorNameResolver(translator: $translator);
     }
 }

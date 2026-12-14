@@ -24,16 +24,16 @@ class RequirementsUrlResolver implements QueryInterface
 
     public function __invoke(ContributionInterface $contribution): ?string
     {
-        $stepId = $this->getStepGlobalId($contribution->getStep());
-        $contributionId = $this->getContributionId($contribution);
+        $stepId = $this->getStepGlobalId(step: $contribution->getStep());
+        $contributionId = $this->getContributionId(contribution: $contribution);
 
         return $this->router->generate(
-            'requirements',
-            [
+            name: 'requirements',
+            parameters: [
                 'stepId' => $stepId,
                 'contributionId' => $contributionId,
             ],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 
@@ -49,10 +49,10 @@ class RequirementsUrlResolver implements QueryInterface
         }
 
         if (null === $type) {
-            throw new \Exception('Given Step Type not available.');
+            throw new \Exception(message: 'Given Step Type not available.');
         }
 
-        return GlobalId::toGlobalId($type, $step->getId());
+        return GlobalId::toGlobalId(type: $type, id: $step->getId());
     }
 
     private function getContributionId(ContributionInterface $contribution): string
@@ -66,6 +66,6 @@ class RequirementsUrlResolver implements QueryInterface
             $type = 'AbstractVote';
         }
 
-        return GlobalId::toGlobalId($type, $contribution->getId());
+        return GlobalId::toGlobalId(type: $type, id: $contribution->getId());
     }
 }

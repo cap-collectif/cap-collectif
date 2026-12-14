@@ -22,19 +22,19 @@ class UpdateRegistrationPageMutation implements MutationInterface
 
     public function __invoke(Argument $args)
     {
-        $this->formatInput($args);
-        $customcode = $args->offsetGet('customcode');
-        $codeParameter = $this->siteParameterRepository->findOneBy([
+        $this->formatInput(input: $args);
+        $customcode = $args->offsetGet(offset: 'customcode');
+        $codeParameter = $this->siteParameterRepository->findOneBy(criteria: [
             'keyname' => SiteParameterRepository::REGISTRATION_PAGE_CODE_KEYNAME,
         ]);
 
         if ($codeParameter) {
-            $codeParameter->setUpdatedAt(new \DateTime())->setValue($customcode);
+            $codeParameter->setUpdatedAt(updatedAt: new \DateTime())->setValue(value: $customcode);
             $this->em->flush();
         }
 
         $this->cache->deleteItem(
-            SiteParameterRuntime::CACHE_KEY
+            key: SiteParameterRuntime::CACHE_KEY
                 . SiteParameterRepository::REGISTRATION_PAGE_CODE_KEYNAME
         );
 

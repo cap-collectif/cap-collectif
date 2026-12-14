@@ -102,57 +102,57 @@ class ExportController extends Controller
         $user = $this->getUser();
 
         if ($user->isProjectAdmin()) {
-            if ($em->getFilters()->isEnabled('softdeleted')) {
-                $em->getFilters()->disable('softdeleted');
+            if ($em->getFilters()->isEnabled(name: 'softdeleted')) {
+                $em->getFilters()->disable(name: 'softdeleted');
             }
         }
 
-        $event = $eventRepository->find($eventId);
-        $this->denyAccessUnlessGranted(EventVoter::EXPORT, $event);
+        $event = $eventRepository->find(id: $eventId);
+        $this->denyAccessUnlessGranted(attribute: EventVoter::EXPORT, subject: $event);
 
         $this->aclListener->disableAcl();
 
         $data = $this->executor
-            ->execute('internal', [
-                'query' => $this->getEventContributorsGraphQLQuery($event->getId()),
+            ->execute(schemaName: 'internal', request: [
+                'query' => $this->getEventContributorsGraphQLQuery(eventId: $event->getId()),
                 'variables' => [],
             ])
             ->toArray()
         ;
 
         if (!isset($data['data'])) {
-            $this->logger->error('GraphQL Query Error: ' . $data['errors']);
-            $this->logger->info('GraphQL query: ' . json_encode($data));
+            $this->logger->error(message: 'GraphQL Query Error: ' . $data['errors']);
+            $this->logger->info(message: 'GraphQL query: ' . json_encode(value: $data));
         }
         $fileName
-            = (new \DateTime())->format('Y-m-d')
+            = (new \DateTime())->format(format: 'Y-m-d')
             . '-registeredAttendees-'
             . $event->getSlug()
             . '.csv';
 
         $optionsManager = new CSVOptionsManager();
-        $optionsManager->setOption(Options::FIELD_DELIMITER, ';');
+        $optionsManager->setOption(optionName: Options::FIELD_DELIMITER, optionValue: ';');
         $globalFunctionsHelper = new GlobalFunctionsHelper();
 
         $helperFactory = new HelperFactory();
 
-        $writer = new CSVWriter($optionsManager, $globalFunctionsHelper, $helperFactory);
+        $writer = new CSVWriter(optionsManager: $optionsManager, globalFunctionsHelper: $globalFunctionsHelper, helperFactory: $helperFactory);
 
-        $response = new StreamedResponse(function () use ($writer, $data, $event) {
-            $writer->openToFile('php://output');
+        $response = new StreamedResponse(callback: function () use ($writer, $data, $event) {
+            $writer->openToFile(outputFilePath: 'php://output');
             $writer->addRow(
-                Creator\WriterEntityFactory::createRowFromArray(
-                    GraphqlQueryAndCsvHeaderHelper::USER_HEADERS_EVENTS
+                row: Creator\WriterEntityFactory::createRowFromArray(
+                    cellValues: GraphqlQueryAndCsvHeaderHelper::USER_HEADERS_EVENTS
                 )
             );
             $this->connectionTraversor->traverse(
-                $data,
-                'participants',
-                function ($edge) use ($writer) {
+                data: $data,
+                path: 'participants',
+                callback: function ($edge) use ($writer) {
                     $contributor = $edge['node'];
                     if (isset($contributor['id'])) {
                         $writer->addRow(
-                            Creator\WriterEntityFactory::createRowFromArray([
+                            row: Creator\WriterEntityFactory::createRowFromArray(cellValues: [
                                 $contributor['id'],
                                 $contributor['email'],
                                 $contributor['username'],
@@ -181,7 +181,7 @@ class ExportController extends Controller
                         );
                     } else {
                         $writer->addRow(
-                            Creator\WriterEntityFactory::createRowFromArray([
+                            row: Creator\WriterEntityFactory::createRowFromArray(cellValues: [
                                 null,
                                 $contributor['notRegisteredEmail'],
                                 $contributor['username'],
@@ -210,16 +210,16 @@ class ExportController extends Controller
                         );
                     }
                 },
-                fn ($pageInfo) => $this->getEventContributorsGraphQLQuery(
-                    $event->getId(),
-                    $pageInfo['endCursor']
+                renewalQuery: fn ($pageInfo) => $this->getEventContributorsGraphQLQuery(
+                    eventId: $event->getId(),
+                    userCursor: $pageInfo['endCursor']
                 )
             );
             $writer->close();
         });
 
-        $response->headers->set('Content-Type', 'text/csv');
-        $response->headers->set('Content-Disposition', "attachment; filename={$fileName}");
+        $response->headers->set(key: 'Content-Type', values: 'text/csv');
+        $response->headers->set(key: 'Content-Disposition', values: "attachment; filename={$fileName}");
 
         return $response;
     }
@@ -233,11 +233,11 @@ class ExportController extends Controller
      */
     public function downloadMyEventParticipantsAction(Request $request, Event $event): Response
     {
-        if (!$event->viewerDidAuthor($this->getUser()) && !$this->getUser()->isAdmin()) {
+        if (!$event->viewerDidAuthor(viewer: $this->getUser()) && !$this->getUser()->isAdmin()) {
             throw new AccessDeniedException();
         }
 
-        $fileName = CreateCsvFromEventParticipantsCommand::getFilename($event->getSlug());
+        $fileName = CreateCsvFromEventParticipantsCommand::getFilename(eventSlug: $event->getSlug());
         $filePath = $this->exportDir . $fileName;
         $pendingResponse = $this->handleOnDemandExport(
             request: $request,
@@ -250,8 +250,8 @@ class ExportController extends Controller
             return $pendingResponse;
         }
 
-        $response = $this->file($filePath, $fileName);
-        $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
+        $response = $this->file(file: $filePath, fileName: $fileName);
+        $response->headers->set(key: 'Content-Type', values: 'text/csv; charset=utf-8');
 
         return $response;
     }
@@ -265,7 +265,7 @@ class ExportController extends Controller
      */
     public function downloadProjectContributorsAction(Request $request, Project $project)
     {
-        $fileName = CreateCsvFromProjectsContributorsCommand::getFilename($project->getSlug());
+        $fileName = CreateCsvFromProjectsContributorsCommand::getFilename(slug: $project->getSlug());
 
         $filePath = $this->exportDir . $fileName;
         $pendingResponse = $this->handleOnDemandExport(
@@ -279,10 +279,10 @@ class ExportController extends Controller
             return $pendingResponse;
         }
 
-        $response = $this->file($filePath, $fileName);
-        $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
+        $response = $this->file(file: $filePath, fileName: $fileName);
+        $response->headers->set(key: 'Content-Type', values: 'text/csv; charset=utf-8');
 
-        $this->actionLogger->logExport($this->getUser(), sprintf('participants du projet %s', $project->getTitle()));
+        $this->actionLogger->logExport(user: $this->getUser(), description: sprintf('participants du projet %s', $project->getTitle()));
 
         return $response;
     }
@@ -294,27 +294,27 @@ class ExportController extends Controller
      */
     public function downloadStepContributorsAction(Request $request, mixed $stepId): Response
     {
-        $id = GlobalId::fromGlobalId($stepId);
+        $id = GlobalId::fromGlobalId(globalId: $stepId);
         if ($id && isset($id['id'])) {
             $stepId = $id['id'];
         }
 
         /** @var null|AbstractStep $step */
-        $step = $this->abstractStepRepository->find($stepId);
+        $step = $this->abstractStepRepository->find(id: $stepId);
         if (!$step) {
-            $this->logger->error('An error occured while downloading the csv file', [
+            $this->logger->error(message: 'An error occured while downloading the csv file', context: [
                 'stepId' => $stepId,
             ]);
 
-            throw new BadRequestHttpException('You must provide a valid step id.');
+            throw new BadRequestHttpException(message: 'You must provide a valid step id.');
         }
 
-        $this->denyAccessUnlessGranted(ProjectVoter::EXPORT, $step->getProject());
+        $this->denyAccessUnlessGranted(attribute: ProjectVoter::EXPORT, subject: $step->getProject());
 
-        $isSimplified = 'true' === $request->query->get('simplified');
+        $isSimplified = 'true' === $request->query->get(key: 'simplified');
         $variant = $isSimplified ? ExportVariantsEnum::SIMPLIFIED : ExportVariantsEnum::FULL;
 
-        $fileName = $this->participantsFilePathResolver->getFileName($step, $variant);
+        $fileName = $this->participantsFilePathResolver->getFileName(step: $step, variant: $variant);
         $filePath = sprintf(
             '%s%s/%s',
             $this->exportDir,
@@ -322,23 +322,23 @@ class ExportController extends Controller
             $fileName
         );
 
-        if ($this->isExportEmailDownload($request)) {
-            if (!file_exists($filePath)) {
-                return new JsonResponse(['errorTranslationKey' => 'project.download.not_yet_generated'], 404);
+        if ($this->isExportEmailDownload(request: $request)) {
+            if (!file_exists(filename: $filePath)) {
+                return new JsonResponse(data: ['errorTranslationKey' => 'project.download.not_yet_generated'], status: 404);
             }
 
-            $response = $this->file($filePath);
-            $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
-            $this->logStepParticipantsExport($step);
+            $response = $this->file(file: $filePath);
+            $response->headers->set(key: 'Content-Type', values: 'text/csv; charset=utf-8');
+            $this->logStepParticipantsExport(step: $step);
 
             return $response;
         }
 
-        $exportCommand = $this->getStepContributorsExportCommand($step);
+        $exportCommand = $this->getStepContributorsExportCommand(step: $step);
         if (null === $exportCommand) {
             return new JsonResponse(
-                ['errorTranslationKey' => 'project.download.not_yet_generated'],
-                404
+                data: ['errorTranslationKey' => 'project.download.not_yet_generated'],
+                status: 404
             );
         }
 
@@ -359,10 +359,10 @@ class ExportController extends Controller
             return $pendingResponse;
         }
 
-        $this->logStepParticipantsExport($step);
+        $this->logStepParticipantsExport(step: $step);
 
-        $response = $this->file($filePath, $fileName);
-        $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
+        $response = $this->file(file: $filePath, fileName: $fileName);
+        $response->headers->set(key: 'Content-Type', values: 'text/csv; charset=utf-8');
 
         return $response;
     }
@@ -388,12 +388,12 @@ class ExportController extends Controller
             return $pendingResponse;
         }
 
-        $fileName = (new \DateTime())->format('Y-m-d') . '_' . $fileName;
+        $fileName = (new \DateTime())->format(format: 'Y-m-d') . '_' . $fileName;
 
-        $this->actionLogger->logExport($this->getUser(), 'logs applicatifs');
+        $this->actionLogger->logExport(user: $this->getUser(), description: 'logs applicatifs');
 
-        $response = $this->file($filePath, $fileName);
-        $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
+        $response = $this->file(file: $filePath, fileName: $fileName);
+        $response->headers->set(key: 'Content-Type', values: 'text/csv; charset=utf-8');
 
         return $response;
     }
@@ -404,7 +404,7 @@ class ExportController extends Controller
     public function downloadProposalFormCsvModelAction(Request $request, string $stepId): Response
     {
         /** @var CollectStep|SelectionStep $step */
-        $step = $this->globalIdResolver->resolve($stepId, $this->getUser());
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $this->getUser());
         $output = new NullOutput();
 
         $proposalFormId = $step->getProposalFormId();
@@ -425,35 +425,35 @@ class ExportController extends Controller
         }
 
         $this->runCommands(
-            [
+            commands: [
                 'capco:import-proposals:generate-header-csv' => [
                     'proposal-form' => $proposalFormId,
                     '--isCliModel' => false,
                 ],
             ],
-            $output
+            output: $output
         );
 
         $filename
-            = Text::sanitizeFileName($step->getProject()->getTitle())
+            = Text::sanitizeFileName(dangerousFilename: $step->getProject()->getTitle())
             . '-'
-            . Text::sanitizeFileName($step->getTitle())
+            . Text::sanitizeFileName(dangerousFilename: $step->getTitle())
             . '_vierge.csv';
 
-        setlocale(\LC_CTYPE, str_replace('-', '_', $this->locale));
-        $filename = iconv('UTF-8', 'ASCII//TRANSLIT', $filename);
+        setlocale(category: \LC_CTYPE, locales: str_replace(search: '-', replace: '_', subject: $this->locale));
+        $filename = iconv(from_encoding: 'UTF-8', to_encoding: 'ASCII//TRANSLIT', string: $filename);
 
         $filePath = '/tmp/' . $filename;
-        if (!file_exists($filePath)) {
+        if (!file_exists(filename: $filePath)) {
             $this->flashBag->add(
-                'danger',
-                $this->translator->trans('proposal-csv-model-download-error', [], 'CapcoAppBundle')
+                type: 'danger',
+                message: $this->translator->trans(id: 'proposal-csv-model-download-error', parameters: [], domain: 'CapcoAppBundle')
             );
 
-            return $this->redirect($request->headers->get('referer'));
+            return $this->redirect(url: $request->headers->get(key: 'referer'));
         }
-        $response = $this->file($filePath, $filename);
-        $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
+        $response = $this->file(file: $filePath, fileName: $filename);
+        $response->headers->set(key: 'Content-Type', values: 'text/csv; charset=utf-8');
 
         return $response;
     }
@@ -505,7 +505,11 @@ class ExportController extends Controller
             '',
         ];
 
-        $headers = array_map(fn ($key) => $translator->trans($key), $headerKeys);
+        $headers = [];
+
+        foreach ($headerKeys as $index => $key) {
+            $headers[$index] = $translator->trans(id: $key);
+        }
 
         $data = [
             $headers,
@@ -517,22 +521,22 @@ class ExportController extends Controller
         // set encoding
         $csvContent = "\xEF\xBB\xBF";
 
-        $file = fopen('php://temp', 'r+');
+        $file = fopen(filename: 'php://temp', mode: 'r+');
 
         if (false === $file) {
-            throw new \Exception('Could not open file.');
+            throw new \Exception(message: 'Could not open file.');
         }
 
         foreach ($data as $row) {
-            fputcsv($file, $row, ';');
+            fputcsv(stream: $file, fields: $row, separator: ';');
         }
-        rewind($file);
-        $csvContent .= stream_get_contents($file);
-        fclose($file);
+        rewind(stream: $file);
+        $csvContent .= stream_get_contents(stream: $file);
+        fclose(stream: $file);
 
-        $response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
-        $response->headers->set('Content-Disposition', 'attachment; filename="import_events_template.csv"');
-        $response->setContent($csvContent);
+        $response->headers->set(key: 'Content-Type', values: 'text/csv; charset=UTF-8');
+        $response->headers->set(key: 'Content-Disposition', values: 'attachment; filename="import_events_template.csv"');
+        $response->setContent(content: $csvContent);
 
         return $response;
     }
@@ -544,19 +548,19 @@ class ExportController extends Controller
      */
     public function downloadProjectMediatorsProposalsVotesAction(string $projectId): BinaryFileResponse
     {
-        $project = $this->globalIdResolver->resolve($projectId, $this->getUser());
+        $project = $this->globalIdResolver->resolve(uuidOrGlobalId: $projectId, userOrAnon: $this->getUser());
         $output = new NullOutput();
         $this->runCommands(
-            [
+            commands: [
                 'capco:export:projects-mediators-proposals-votes' => ['projectId' => $project->getId()],
             ],
-            $output
+            output: $output
         );
 
-        $fileName = CreateCsvFromProjectMediatorsProposalsVotesCommand::getFilename($project->getSlug());
+        $fileName = CreateCsvFromProjectMediatorsProposalsVotesCommand::getFilename(slug: $project->getSlug());
 
-        $response = $this->file($this->exportDir . $fileName, $fileName);
-        $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
+        $response = $this->file(file: $this->exportDir . $fileName, fileName: $fileName);
+        $response->headers->set(key: 'Content-Type', values: 'text/csv; charset=utf-8');
 
         return $response;
     }
@@ -568,20 +572,20 @@ class ExportController extends Controller
      */
     public function downloadQuestionnaireAction(Request $request, Questionnaire $questionnaire): Response
     {
-        $this->denyAccessUnlessGranted(QuestionnaireVoter::EDIT, $questionnaire);
+        $this->denyAccessUnlessGranted(attribute: QuestionnaireVoter::EDIT, subject: $questionnaire);
 
         $questionnaireStep = $questionnaire->getStep();
         if (!$questionnaireStep instanceof QuestionnaireStep) {
-            throw new BadRequestHttpException('You must provide a valid questionnaire id.');
+            throw new BadRequestHttpException(message: 'You must provide a valid questionnaire id.');
         }
 
-        $filePath = 'true' === $request->query->get('simplified')
-            ? $this->contributionsFilePathResolver->getSimplifiedExportPath($questionnaireStep)
-            : $this->contributionsFilePathResolver->getFullExportPath($questionnaireStep);
+        $filePath = 'true' === $request->query->get(key: 'simplified')
+            ? $this->contributionsFilePathResolver->getSimplifiedExportPath(step: $questionnaireStep)
+            : $this->contributionsFilePathResolver->getFullExportPath(step: $questionnaireStep);
 
         try {
-            $response = $this->file($filePath);
-            $response->headers->set('Content-Type', 'application/vnd.ms-excel; charset=utf-8');
+            $response = $this->file(file: $filePath);
+            $response->headers->set(key: 'Content-Type', values: 'application/vnd.ms-excel; charset=utf-8');
 
             return $response;
         } catch (FileNotFoundException) {
@@ -592,7 +596,7 @@ class ExportController extends Controller
                 filePath: $filePath
             );
 
-            return $pendingResponse ?? $this->redirect($request->headers->get('referer'));
+            return $pendingResponse ?? $this->redirect(url: $request->headers->get(key: 'referer'));
         }
     }
 
@@ -608,12 +612,12 @@ class ExportController extends Controller
      */
     public function downloadAction(Request $request, Project $project, AbstractStep $step): Response
     {
-        $this->denyAccessUnlessGranted(ProjectVoter::EDIT, $project);
+        $this->denyAccessUnlessGranted(attribute: ProjectVoter::EDIT, subject: $project);
         $filePath = match (true) {
-            'true' === $request->query->get('simplified') && 'true' === $request->query->get('votes') => $this->votesFilePathResolver->getSimplifiedExportPath($step),
-            'true' === $request->query->get('simplified') => $this->contributionsFilePathResolver->getSimplifiedExportPath($step),
-            'true' === $request->query->get('grouped') => $this->contributionsFilePathResolver->getGroupedExportPath($step),
-            default => $this->contributionsFilePathResolver->getFullExportPath($step)
+            'true' === $request->query->get(key: 'simplified') && 'true' === $request->query->get(key: 'votes') => $this->votesFilePathResolver->getSimplifiedExportPath(step: $step),
+            'true' === $request->query->get(key: 'simplified') => $this->contributionsFilePathResolver->getSimplifiedExportPath(step: $step),
+            'true' === $request->query->get(key: 'grouped') => $this->contributionsFilePathResolver->getGroupedExportPath(step: $step),
+            default => $this->contributionsFilePathResolver->getFullExportPath(step: $step)
         };
 
         if (
@@ -624,14 +628,14 @@ class ExportController extends Controller
             $filePath = $this->contributionsFilePathResolver->getRestrictedFullExportPath(step: $step);
         }
 
-        if ($this->isExportEmailDownload($request)) {
-            if (!file_exists($filePath)) {
-                return new JsonResponse(['errorTranslationKey' => 'project.download.not_yet_generated'], 404);
+        if ($this->isExportEmailDownload(request: $request)) {
+            if (!file_exists(filename: $filePath)) {
+                return new JsonResponse(data: ['errorTranslationKey' => 'project.download.not_yet_generated'], status: 404);
             }
 
-            $response = $this->file($filePath);
-            $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
-            $this->logStepContributionsExport($request, $step);
+            $response = $this->file(file: $filePath);
+            $response->headers->set(key: 'Content-Type', values: 'text/csv; charset=utf-8');
+            $this->logStepContributionsExport(request: $request, step: $step);
 
             return $response;
         }
@@ -639,7 +643,7 @@ class ExportController extends Controller
         [
             'commandName' => $commandName,
             'commandOptions' => $commandOptions,
-        ] = $this->getProjectStepExportCommand($request, $step);
+        ] = $this->getProjectStepExportCommand(request: $request, step: $step);
 
         $pendingResponse = $this->handleOnDemandExport(
             request: $request,
@@ -652,9 +656,9 @@ class ExportController extends Controller
             return $pendingResponse;
         }
 
-        $response = $this->file($filePath);
-        $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
-        $this->logStepContributionsExport($request, $step);
+        $response = $this->file(file: $filePath);
+        $response->headers->set(key: 'Content-Type', values: 'text/csv; charset=utf-8');
+        $this->logStepContributionsExport(request: $request, step: $step);
 
         return $response;
     }
@@ -666,11 +670,11 @@ class ExportController extends Controller
      */
     public function downloadVoiceMessagesAction(Request $request, Manager $toggleManager): Response
     {
-        if (!$toggleManager->isActive(Manager::vocal_contribution)) {
+        if (!$toggleManager->isActive(name: Manager::vocal_contribution)) {
             throw new AccessDeniedException();
         }
 
-        $fileName = 'vocals_' . (new \DateTime())->format('Y-m-d') . '.zip';
+        $fileName = 'vocals_' . (new \DateTime())->format(format: 'Y-m-d') . '.zip';
         $filePath = $this->exportDir . 'vocals/' . $fileName;
         $pendingResponse = $this->handleOnDemandExport(
             request: $request,
@@ -683,10 +687,10 @@ class ExportController extends Controller
             return $pendingResponse;
         }
 
-        $response = $this->file($filePath, $fileName);
-        $response->headers->set('Content-Type', 'application/zip');
-        $response->headers->set('Cache-Control', 'private, no-store');
-        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response = $this->file(file: $filePath, fileName: $fileName);
+        $response->headers->set(key: 'Content-Type', values: 'application/zip');
+        $response->headers->set(key: 'Cache-Control', values: 'private, no-store');
+        $response->headers->set(key: 'X-Content-Type-Options', values: 'nosniff');
 
         return $response;
     }
@@ -713,7 +717,7 @@ class ExportController extends Controller
                 'commandName' => 'capco:export:questionnaire:participants',
                 'commandOptions' => ['stepId' => $step->getId()],
             ],
-            DebateStep::TYPE => $this->getDebateParticipantsExportCommand($step),
+            DebateStep::TYPE => $this->getDebateParticipantsExportCommand(step: $step),
             default => null,
         };
     }
@@ -724,12 +728,12 @@ class ExportController extends Controller
     private function getDebateParticipantsExportCommand(AbstractStep $step): array
     {
         if (!$step instanceof DebateStep) {
-            throw new \LogicException(sprintf('Unexpected step class "%s" for debate participants export.', get_debug_type($step)));
+            throw new \LogicException(message: sprintf('Unexpected step class "%s" for debate participants export.', get_debug_type(value: $step)));
         }
 
         $debate = $step->getDebate();
         if (null === $debate) {
-            throw new BadRequestHttpException(sprintf('Debate step "%s" has no debate.', $step->getId()));
+            throw new BadRequestHttpException(message: sprintf('Debate step "%s" has no debate.', $step->getId()));
         }
 
         return [
@@ -743,8 +747,8 @@ class ExportController extends Controller
      */
     private function getProjectStepExportCommand(Request $request, AbstractStep $step): array
     {
-        $isVotesExport = 'true' === $request->query->get('votes') && 'true' === $request->query->get('simplified');
-        $isGroupedExport = 'true' === $request->query->get('grouped');
+        $isVotesExport = 'true' === $request->query->get(key: 'votes') && 'true' === $request->query->get(key: 'simplified');
+        $isGroupedExport = 'true' === $request->query->get(key: 'grouped');
 
         return match ($step->getType()) {
             CollectStep::TYPE, SelectionStep::TYPE => [
@@ -759,8 +763,8 @@ class ExportController extends Controller
                 'commandName' => 'capco:export:questionnaire:contributions',
                 'commandOptions' => ['stepId' => $step->getId()],
             ],
-            DebateStep::TYPE => $this->getDebateExportCommand($step, $isVotesExport, $isGroupedExport),
-            default => throw new BadRequestHttpException(sprintf('Step type "%s" is not exportable.', $step->getType())),
+            DebateStep::TYPE => $this->getDebateExportCommand(step: $step, isVotesExport: $isVotesExport, isGroupedExport: $isGroupedExport),
+            default => throw new BadRequestHttpException(message: sprintf('Step type "%s" is not exportable.', $step->getType())),
         };
     }
 
@@ -770,7 +774,7 @@ class ExportController extends Controller
     private function getDebateExportCommand(AbstractStep $step, bool $isVotesExport, bool $isGroupedExport): array
     {
         if (!$step instanceof DebateStep) {
-            throw new \LogicException(sprintf('Unexpected step class "%s" for debate export.', get_debug_type($step)));
+            throw new \LogicException(message: sprintf('Unexpected step class "%s" for debate export.', get_debug_type(value: $step)));
         }
 
         if ($isVotesExport) {
@@ -789,7 +793,7 @@ class ExportController extends Controller
 
         $debate = $step->getDebate();
         if (null === $debate) {
-            throw new BadRequestHttpException(sprintf('Debate step "%s" has no debate.', $step->getId()));
+            throw new BadRequestHttpException(message: sprintf('Debate step "%s" has no debate.', $step->getId()));
         }
 
         return [
@@ -806,7 +810,7 @@ class ExportController extends Controller
             $userCursor = sprintf(', after: "%s"', $userCursor);
         }
 
-        $eventId = GlobalId::toGlobalId('Event', $eventId);
+        $eventId = GlobalId::toGlobalId(type: 'Event', id: $eventId);
         $USER_FRAGMENT = GraphqlQueryAndCsvHeaderHelper::USER_FRAGMENT;
         $CONTRIBUTOR_FRAGMENT = GraphqlQueryAndCsvHeaderHelper::CONTRIBUTOR_FRAGMENT;
 
@@ -845,12 +849,12 @@ class ExportController extends Controller
 
     private function runCommands(array $commands, $output)
     {
-        $application = new Application($this->kernel);
+        $application = new Application(kernel: $this->kernel);
 
         foreach ($commands as $key => $value) {
-            $input = new ArrayInput($value);
-            $input->setInteractive(false);
-            $application->find($key)->run($input, $output);
+            $input = new ArrayInput(parameters: $value);
+            $input->setInteractive(interactive: false);
+            $application->find(name: $key)->run(input: $input, output: $output);
         }
     }
 
@@ -879,51 +883,51 @@ class ExportController extends Controller
             fileName: $fileName
         );
 
-        $availability = $this->exportOnDemandManager->ensureExportAvailable($exportRequest);
+        $availability = $this->exportOnDemandManager->ensureExportAvailable(request: $exportRequest);
 
         if (ExportOnDemandAvailability::AVAILABLE === $availability) {
             return null;
         }
 
         if (ExportOnDemandAvailability::EMPTY === $availability) {
-            return new JsonResponse(['errorTranslationKey' => 'export.empty'], 202);
+            return new JsonResponse(data: ['errorTranslationKey' => 'export.empty'], status: 202);
         }
 
         if (ExportOnDemandAvailability::FAILED === $availability) {
-            return new JsonResponse(['errorTranslationKey' => 'global.saving.error'], 500);
+            return new JsonResponse(data: ['errorTranslationKey' => 'global.saving.error'], status: 500);
         }
 
-        return new JsonResponse(['errorTranslationKey' => 'export.requested'], 202);
+        return new JsonResponse(data: ['errorTranslationKey' => 'export.requested'], status: 202);
     }
 
     private function isExportEmailDownload(Request $request): bool
     {
-        return \in_array($request->query->get('fromEmail'), ['1', 'true'], true);
+        return \in_array(needle: $request->query->get(key: 'fromEmail'), haystack: ['1', 'true'], strict: true);
     }
 
     private function logStepParticipantsExport(AbstractStep $step): void
     {
         $this->actionLogger->logExport(
-            $this->getUser(),
-            sprintf("%s de l'étape %s", self::EXPORT_LOG_DESCRIPTION_PARTICIPANTS, $step->getTitle())
+            user: $this->getUser(),
+            description: sprintf("%s de l'étape %s", self::EXPORT_LOG_DESCRIPTION_PARTICIPANTS, $step->getTitle())
         );
     }
 
     private function logStepContributionsExport(Request $request, AbstractStep $step): void
     {
         $this->actionLogger->logExport(
-            $this->getUser(),
-            sprintf("%s de l'étape %s", $this->getStepContributionsExportLogDescription($request), $step->getTitle())
+            user: $this->getUser(),
+            description: sprintf("%s de l'étape %s", $this->getStepContributionsExportLogDescription(request: $request), $step->getTitle())
         );
     }
 
     private function getStepContributionsExportLogDescription(Request $request): string
     {
-        if ('true' === $request->query->get('grouped')) {
+        if ('true' === $request->query->get(key: 'grouped')) {
             return self::EXPORT_LOG_DESCRIPTION_GROUPED;
         }
 
-        if ('true' === $request->query->get('votes') && 'true' === $request->query->get('simplified')) {
+        if ('true' === $request->query->get(key: 'votes') && 'true' === $request->query->get(key: 'simplified')) {
             return self::EXPORT_LOG_DESCRIPTION_VOTES;
         }
 

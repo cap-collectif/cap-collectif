@@ -34,9 +34,9 @@ class ProposalStepPaperVoteTotalCountResolverSpec extends ObjectBehavior
         AbstractStep $step
     ) {
         $viewer->isAdmin()->willReturn(false);
-        $args->offsetGet('stepId')->willReturn('stepWithSecretBallot');
-        $step->canResolverDisplayBallot($viewer)->willReturn(false);
-        $globalIdResolver->resolve('stepWithSecretBallot', $viewer)->willReturn($step);
+        $args->offsetGet(offset: 'stepId')->willReturn('stepWithSecretBallot');
+        $step->canResolverDisplayBallot(viewer: $viewer)->willReturn(false);
+        $globalIdResolver->resolve(uuidOrGlobalId: 'stepWithSecretBallot', userOrAnon: $viewer)->willReturn($step);
 
         $this->__invoke($proposal, $args, $viewer)->shouldReturn(0);
     }
@@ -52,12 +52,12 @@ class ProposalStepPaperVoteTotalCountResolverSpec extends ObjectBehavior
         ProposalStepPaperVoteCounterRepository $repository
     ) {
         $viewer->isAdmin()->willReturn(false);
-        $args->offsetGet('stepId')->willReturn('stepWithSecretBallot');
-        $step->canResolverDisplayBallot($viewer)->willReturn(true);
-        $globalIdResolver->resolve('stepWithSecretBallot', $viewer)->willReturn($step);
+        $args->offsetGet(offset: 'stepId')->willReturn('stepWithSecretBallot');
+        $step->canResolverDisplayBallot(viewer: $viewer)->willReturn(true);
+        $globalIdResolver->resolve(uuidOrGlobalId: 'stepWithSecretBallot', userOrAnon: $viewer)->willReturn($step);
 
         $repository
-            ->findBy(['proposal' => $proposal, 'step' => $step])
+            ->findBy(criteria: ['proposal' => $proposal, 'step' => $step])
             ->willReturn([$vote1->getWrappedObject(), $vote2->getWrappedObject()])
         ;
 

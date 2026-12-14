@@ -28,7 +28,7 @@ class UserArchiveRequestProcessorTest extends KernelTestCase
     protected function tearDown(): void
     {
         foreach ($this->archivePaths as $path) {
-            @unlink($path);
+            @unlink(filename: $path);
         }
 
         parent::tearDown();
@@ -48,47 +48,47 @@ class UserArchiveRequestProcessorTest extends KernelTestCase
         $container = static::getContainer();
         $mailer = $this->createMock(MailerService::class);
         $mailer->expects(self::once())->method('createAndSendMessage');
-        $container->set(MailerService::class, $mailer);
-        $processor = $container->get(UserArchiveRequestProcessor::class);
+        $container->set(id: MailerService::class, service: $mailer);
+        $processor = $container->get(id: UserArchiveRequestProcessor::class);
         self::assertTrue(
-            $processor->process(new Message(json_encode(['userArchiveId' => $archiveId], \JSON_THROW_ON_ERROR)), [])
+            $processor->process(new Message(body: json_encode(value: ['userArchiveId' => $archiveId], flags: \JSON_THROW_ON_ERROR)), [])
         );
 
-        $archive = $container->get(UserArchiveRepository::class)->find($archiveId);
+        $archive = $container->get(id: UserArchiveRepository::class)->find($archiveId);
         self::assertInstanceOf(UserArchive::class, $archive);
         self::assertTrue($archive->isReady());
         self::assertNotNull($archive->getPath());
-        $archivePath = $container->getParameter('kernel.project_dir') . '/public/export/' . $archive->getPath();
+        $archivePath = $container->getParameter(name: 'kernel.project_dir') . '/public/export/' . $archive->getPath();
         self::assertFileExists($archivePath);
 
         $this->archivePaths[] = $archivePath;
         $zip = new \ZipArchive();
-        self::assertTrue($zip->open($archivePath));
+        self::assertTrue($zip->open(filename: $archivePath));
 
         try {
             $snapshots = new Finder();
             $snapshots
                 ->files()
-                ->name('*.csv')
-                ->in(__DIR__ . '/../../../__snapshots__/rgpd_user_archives/' . $snapshot)
+                ->name(patterns: '*.csv')
+                ->in(dirs: __DIR__ . '/../../../__snapshots__/rgpd_user_archives/' . $snapshot)
             ;
             $expectedFiles = [];
             foreach ($snapshots as $file) {
-                $actualContent = $zip->getFromName($file->getFilename());
+                $actualContent = $zip->getFromName(name: $file->getFilename());
                 self::assertIsString($actualContent);
-                self::assertSame($file->getContents(), $this->normalizeLocale($actualContent));
+                self::assertSame($file->getContents(), $this->normalizeLocale(content: $actualContent));
                 $expectedFiles[] = $file->getFilename();
             }
 
             $actualCsvFiles = [];
             for ($index = 0; $index < $zip->numFiles; ++$index) {
-                $filename = $zip->getNameIndex($index);
-                if (false !== $filename && str_ends_with($filename, '.csv')) {
+                $filename = $zip->getNameIndex(index: $index);
+                if (false !== $filename && str_ends_with(haystack: $filename, needle: '.csv')) {
                     $actualCsvFiles[] = $filename;
                 }
             }
-            sort($expectedFiles);
-            sort($actualCsvFiles);
+            sort(array: $expectedFiles);
+            sort(array: $actualCsvFiles);
             self::assertSame($expectedFiles, $actualCsvFiles);
         } finally {
             $zip->close();
@@ -104,6 +104,6 @@ class UserArchiveRequestProcessorTest extends KernelTestCase
 
     private function normalizeLocale(string $content): string
     {
-        return preg_replace('/\?_locale=[a-z]{2}-[A-Z]{2}/', '', $content) ?? $content;
+        return preg_replace(pattern: '/\?_locale=[a-z]{2}-[A-Z]{2}/', replacement: '', subject: $content) ?? $content;
     }
 }

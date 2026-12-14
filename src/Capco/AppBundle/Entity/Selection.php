@@ -105,7 +105,7 @@ class Selection implements EntityInterface
     public function preRemove()
     {
         if ($this->getProposal()) {
-            $this->getProposal()->removeSelection($this);
+            $this->getProposal()->removeSelection(selection: $this);
         }
     }
 

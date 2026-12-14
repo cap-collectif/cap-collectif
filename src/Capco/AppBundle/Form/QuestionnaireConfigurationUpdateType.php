@@ -17,18 +17,18 @@ class QuestionnaireConfigurationUpdateType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('title', PurifiedTextType::class, [
+            ->add(child: 'title', type: PurifiedTextType::class, options: [
                 'strip_tags' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
                 'trim' => true,
             ])
-            ->add('description', TextType::class, [
+            ->add(child: 'description', type: TextType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('descriptionUsingJoditWysiwyg')
-            ->add('questions', CollectionType::class, [
+            ->add(child: 'descriptionUsingJoditWysiwyg')
+            ->add(child: 'questions', type: CollectionType::class, options: [
                 'allow_add' => true,
                 'allow_delete' => true,
                 'entry_type' => QuestionnaireAbstractQuestionType::class,
@@ -42,7 +42,7 @@ class QuestionnaireConfigurationUpdateType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => Questionnaire::class,
             'constraints' => new Valid(),

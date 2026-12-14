@@ -12,7 +12,7 @@ class NewsletterSubscriptionType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('email', EmailType::class, [
+        $builder->add(child: 'email', type: EmailType::class, options: [
             'required' => true,
             'label' => 'homepage.newsletter.form.email',
         ]);
@@ -20,7 +20,7 @@ class NewsletterSubscriptionType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => NewsletterSubscription::class,
             'translation_domain' => 'CapcoAppBundle',
             'csrf_protection' => false,

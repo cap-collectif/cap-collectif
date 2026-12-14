@@ -16,11 +16,11 @@ final class Version20240221162546 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE fos_user ADD magic_link_sent_at DATETIME DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE fos_user ADD magic_link_sent_at DATETIME DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE fos_user DROP magic_link_sent_at');
+        $this->addSql(sql: 'ALTER TABLE fos_user DROP magic_link_sent_at');
     }
 }

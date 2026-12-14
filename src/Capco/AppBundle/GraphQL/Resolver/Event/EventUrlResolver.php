@@ -18,12 +18,12 @@ class EventUrlResolver implements QueryInterface
     {
         if ($isAdminUrl) {
             return $this->router->generate(
-                'admin_capco_app_event_edit',
-                ['id' => $event->getId()],
-                RouterInterface::ABSOLUTE_URL
+                name: 'admin_capco_app_event_edit',
+                parameters: ['id' => $event->getId()],
+                referenceType: RouterInterface::ABSOLUTE_URL
             );
         }
 
-        return $this->urlResolver->getObjectUrl($event, true);
+        return $this->urlResolver->getObjectUrl(object: $event, absolute: true);
     }
 }

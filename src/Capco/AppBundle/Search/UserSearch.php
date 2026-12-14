@@ -37,7 +37,7 @@ class UserSearch extends Search
         private readonly ProposalSelectionVoteRepository $proposalSelectionVoteRepository,
         private readonly ProposalStepPaperVoteCounterRepository $paperVoteCounterRepository
     ) {
-        parent::__construct($index);
+        parent::__construct(index: $index);
         $this->type = 'user';
     }
 
@@ -49,14 +49,14 @@ class UserSearch extends Search
     ): array {
         $boolQuery = new Query\BoolQuery();
         if (null !== $type && UserType::FILTER_ALL !== $type) {
-            $boolQuery->addFilter(new Term(['userType.id' => ['value' => $type->getId()]]));
+            $boolQuery->addFilter(filter: new Term(term: ['userType.id' => ['value' => $type->getId()]]));
         }
-        $boolQuery->addFilter(new Term(['enabled' => true]));
+        $boolQuery->addFilter(filter: new Term(term: ['enabled' => true]));
 
         $query = new Query();
-        $query->setQuery($boolQuery);
+        $query->setQuery(query: $boolQuery);
         if ('activity' === $sort) {
-            $query->setSort([
+            $query->setSort(sortArgs: [
                 'totalParticipationsCount' => [
                     'order' => 'DESC',
                 ],
@@ -65,20 +65,20 @@ class UserSearch extends Search
                 ],
             ]);
         } else {
-            $query->addSort([
+            $query->addSort(sort: [
                 'createdAt' => ['order' => 'DESC'],
             ]);
         }
 
         if ($pagination > 0) {
-            $query->setFrom(($page - 1) * $pagination)->setSize($pagination);
+            $query->setFrom(from: ($page - 1) * $pagination)->setSize(size: $pagination);
         }
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
 
         return [
-            'results' => $this->getHydratedResultsFromResultSet($this->userRepo, $resultSet),
+            'results' => $this->getHydratedResultsFromResultSet(repository: $this->userRepo, resultSet: $resultSet),
             'totalCount' => $resultSet->getTotalHits(),
         ];
     }
@@ -96,41 +96,41 @@ class UserSearch extends Search
         $boolQuery = new Query\BoolQuery();
         if (!$showSuperAdmin) {
             $queryString = new Query\QueryString();
-            $queryString->setQuery('ROLE_SUPER_ADMIN');
-            $queryString->setFields(['roles']);
-            $boolQuery->addMustNot($queryString);
+            $queryString->setQuery(query: 'ROLE_SUPER_ADMIN');
+            $queryString->setFields(fields: ['roles']);
+            $boolQuery->addMustNot(args: $queryString);
         }
         if (!$includeDisabled) {
-            $boolQuery->addFilter(new Term(['enabled' => !$includeDisabled]));
+            $boolQuery->addFilter(filter: new Term(term: ['enabled' => !$includeDisabled]));
         }
         if (null !== $emailConfirmed) {
-            $boolQuery->addFilter(new Term(['isEmailConfirmed' => $emailConfirmed]));
+            $boolQuery->addFilter(filter: new Term(term: ['isEmailConfirmed' => $emailConfirmed]));
         }
         if (null !== $consentInternalCommunication) {
             $boolQuery->addFilter(
-                new Term(['isConsentInternalCommunication' => $consentInternalCommunication])
+                filter: new Term(term: ['isConsentInternalCommunication' => $consentInternalCommunication])
             );
         }
 
         if (null !== $onlyProjectAdmins) {
-            $boolQuery->addFilter(new Term(['isOnlyProjectAdmin' => $onlyProjectAdmins]));
+            $boolQuery->addFilter(filter: new Term(term: ['isOnlyProjectAdmin' => $onlyProjectAdmins]));
         }
 
         $query = new Query();
-        $query->setQuery($boolQuery);
-        $this->applyCursor($query, $cursor);
-        $query->setSize($limit);
+        $query->setQuery(query: $boolQuery);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSize(size: $limit);
 
-        $query->addSort($this->getUserSort($orderBy));
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $response = $this->index->search($query);
-        $cursors = $this->getCursors($response);
+        $query->addSort(sort: $this->getUserSort(orderBy: $orderBy));
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $response = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $response);
 
         return new ElasticsearchPaginatedResult(
-            $this->getHydratedResultsFromResultSet($this->userRepo, $response),
-            $cursors,
-            $response->getTotalHits()
+            entities: $this->getHydratedResultsFromResultSet(repository: $this->userRepo, resultSet: $response),
+            cursors: $cursors,
+            totalCount: $response->getTotalHits()
         );
     }
 
@@ -142,11 +142,11 @@ class UserSearch extends Search
         bool $isMediatorCompliant = false
     ): array {
         $query = new Query\BoolQuery();
-        $query->addFilter(new Term(['enabled' => true]));
+        $query->addFilter(filter: new Term(term: ['enabled' => true]));
 
         if ($terms && $authorsOfEventOnly) {
-            $authorIds = $this->eventSearch->getAllIdsOfAuthorOfEvent($terms);
-            $users = $this->getHydratedResults($this->userRepo, $authorIds);
+            $authorIds = $this->eventSearch->getAllIdsOfAuthorOfEvent(terms: $terms);
+            $users = $this->getHydratedResults(repository: $this->userRepo, ids: $authorIds);
 
             if ($onlyUsers) {
                 return $users;
@@ -154,35 +154,35 @@ class UserSearch extends Search
 
             return [
                 'users' => $users,
-                'count' => \count($authorIds),
+                'count' => \count(value: $authorIds),
             ];
         }
 
         if ($terms) {
             $query = $this->searchTermsInMultipleFields(
-                $query,
-                self::SEARCH_FIELDS,
-                $terms,
-                'phrase_prefix'
+                query: $query,
+                fields: self::SEARCH_FIELDS,
+                terms: $terms,
+                type: 'phrase_prefix'
             );
         }
 
-        if (null !== $notInIds && \count($notInIds) > 0) {
-            $query = $this->searchNotInTermsForField($query, 'id', array_filter($notInIds));
+        if (null !== $notInIds && \count(value: $notInIds) > 0) {
+            $query = $this->searchNotInTermsForField(query: $query, fieldName: 'id', terms: array_filter(array: $notInIds));
         }
 
         if ($isMediatorCompliant) {
-            $query->addFilter(new Term(['isOnlyUser' => true]));
-            $query->addMustNot(new Query\Exists('organizationId'));
-            $query->addMustNot(new Term(['roles' => 'ROLE_MEDIATOR']));
+            $query->addFilter(filter: new Term(term: ['isOnlyUser' => true]));
+            $query->addMustNot(args: new Query\Exists(field: 'organizationId'));
+            $query->addMustNot(args: new Term(term: ['roles' => 'ROLE_MEDIATOR']));
         }
 
-        $realQuery = Query::create($query);
-        $this->addObjectTypeFilter($realQuery);
+        $realQuery = Query::create(query: $query);
+        $this->addObjectTypeFilter(query: $realQuery);
         $realQuery->setTrackTotalHits();
 
-        $resultSet = $this->index->search($realQuery);
-        $users = $this->getHydratedResultsFromResultSet($this->userRepo, $resultSet);
+        $resultSet = $this->index->search(query: $realQuery);
+        $users = $this->getHydratedResultsFromResultSet(repository: $this->userRepo, resultSet: $resultSet);
 
         if ($onlyUsers) {
             return $users;
@@ -201,19 +201,19 @@ class UserSearch extends Search
         bool $onlyUsers = false
     ): array {
         $query = new Query\BoolQuery();
-        $query->addFilter(new Term(['enabled' => true]));
+        $query->addFilter(filter: new Term(term: ['enabled' => true]));
         if ($terms) {
-            $query = $this->searchTermsInMultipleFields($query, $fields, $terms, 'best_fields');
+            $query = $this->searchTermsInMultipleFields(query: $query, fields: $fields, terms: $terms, type: 'best_fields');
         }
-        if (\count($notInIds) > 0) {
-            $query = $this->searchNotInTermsForField($query, 'id', $notInIds);
+        if (\count(value: $notInIds) > 0) {
+            $query = $this->searchNotInTermsForField(query: $query, fieldName: 'id', terms: $notInIds);
         }
 
-        $realQuery = Query::create($query);
-        $this->addObjectTypeFilter($realQuery, $this->type);
-        $realQuery->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query, 300);
-        $users = $this->getHydratedResultsFromResultSet($this->userRepo, $resultSet);
+        $realQuery = Query::create(query: $query);
+        $this->addObjectTypeFilter(query: $realQuery, type: $this->type);
+        $realQuery->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query, options: 300);
+        $users = $this->getHydratedResultsFromResultSet(repository: $this->userRepo, resultSet: $resultSet);
 
         if ($onlyUsers) {
             return $users;
@@ -234,19 +234,19 @@ class UserSearch extends Search
     ): ElasticsearchPaginatedResult {
         $sort = [];
         $boolQuery = new Query\BoolQuery();
-        $boolQuery->addFilter(new Term(['enabled' => true]));
+        $boolQuery->addFilter(filter: new Term(term: ['enabled' => true]));
 
         if (isset($providedFilters['step'])) {
             $nestedQueryStep = new Query\Nested();
-            $nestedQueryStep->setPath('participationsCountByStep');
+            $nestedQueryStep->setPath(path: 'participationsCountByStep');
             $nestedQueryStep->setQuery(
-                (new Query\BoolQuery())
+                query: (new Query\BoolQuery())
                     ->addFilter(
-                        new Term(['participationsCountByStep.step.id' => $providedFilters['step']])
+                        filter: new Term(term: ['participationsCountByStep.step.id' => $providedFilters['step']])
                     )
-                    ->addFilter(new Range('participationsCountByStep.count', ['gt' => 0]))
+                    ->addFilter(filter: new Range(fieldName: 'participationsCountByStep.count', args: ['gt' => 0]))
             );
-            $boolQuery->addFilter($nestedQueryStep);
+            $boolQuery->addFilter(filter: $nestedQueryStep);
             if (
                 !empty($orderBy)
                 && $orderBy['direction']
@@ -254,7 +254,7 @@ class UserSearch extends Search
             ) {
                 $sort = [
                     'participationsCountByStep.count' => [
-                        'order' => strtolower((string) $orderBy['direction']),
+                        'order' => strtolower(string: (string) $orderBy['direction']),
                         'nested' => [
                             'path' => 'participationsCountByStep',
                             'filter' => [
@@ -269,18 +269,18 @@ class UserSearch extends Search
             }
         } else {
             $nestedQueryProject = new Query\Nested();
-            $nestedQueryProject->setPath('participationsCountByProject');
+            $nestedQueryProject->setPath(path: 'participationsCountByProject');
             $nestedQueryProject->setQuery(
-                (new Query\BoolQuery())
+                query: (new Query\BoolQuery())
                     ->addFilter(
-                        new Term([
+                        filter: new Term(term: [
                             'participationsCountByProject.project.id' => $project->getId(),
                         ])
                     )
-                    ->addFilter(new Range('participationsCountByProject.count', ['gt' => 0]))
+                    ->addFilter(filter: new Range(fieldName: 'participationsCountByProject.count', args: ['gt' => 0]))
             );
 
-            $boolQuery->addFilter($nestedQueryProject);
+            $boolQuery->addFilter(filter: $nestedQueryProject);
         }
 
         // add search query that match provided term with selected fields.
@@ -290,10 +290,10 @@ class UserSearch extends Search
                 $multiMatchQueryFields[] = 'email';
             }
             $boolQuery->addMust(
-                (new Query\MultiMatch())
-                    ->setQuery($providedFilters['term'])
-                    ->setType('phrase_prefix')
-                    ->setFields($multiMatchQueryFields)
+                args: (new Query\MultiMatch())
+                    ->setQuery(query: $providedFilters['term'])
+                    ->setType(type: 'phrase_prefix')
+                    ->setFields(fields: $multiMatchQueryFields)
             );
             $sort = [
                 '_score' => [
@@ -304,22 +304,22 @@ class UserSearch extends Search
         }
 
         if (isset($providedFilters['vip'])) {
-            $boolQuery->addFilter(new Term(['vip' => $providedFilters['vip']]));
+            $boolQuery->addFilter(filter: new Term(term: ['vip' => $providedFilters['vip']]));
         }
         if (isset($providedFilters['userType'])) {
-            $boolQuery->addFilter(new Term(['userType.id' => $providedFilters['userType']]));
+            $boolQuery->addFilter(filter: new Term(term: ['userType.id' => $providedFilters['userType']]));
         }
         if (isset($providedFilters['emailConfirmed']) && $providedFilters['emailConfirmed']) {
-            $boolQuery->addFilter(new Term(['isEmailConfirmed' => true]));
+            $boolQuery->addFilter(filter: new Term(term: ['isEmailConfirmed' => true]));
         }
         if (
             isset($providedFilters['consentInternalCommunication'])
             && $providedFilters['consentInternalCommunication']
         ) {
-            $boolQuery->addFilter(new Term(['isConsentInternalCommunication' => true]));
+            $boolQuery->addFilter(filter: new Term(term: ['isConsentInternalCommunication' => true]));
         }
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
         if (
             empty($sort)
             && !empty($orderBy)
@@ -328,7 +328,7 @@ class UserSearch extends Search
         ) {
             $sort = [
                 'participationsCountByProject.count' => [
-                    'order' => strtolower((string) $orderBy['direction']),
+                    'order' => strtolower(string: (string) $orderBy['direction']),
                     'nested' => [
                         'path' => 'participationsCountByProject',
                         'filter' => [
@@ -343,7 +343,7 @@ class UserSearch extends Search
         }
 
         $query->setSort(
-            empty($sort)
+            sortArgs: empty($sort)
                 ? [
                     !empty($orderBy) && $orderBy['field']
                         ? SortField::SORT_FIELD[$orderBy['field']]
@@ -356,14 +356,14 @@ class UserSearch extends Search
                 ]
                 : $sort
         );
-        $this->applyCursor($query, $cursor);
-        $query->setSource(['id'])->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
-        $cursors = $this->getCursors($resultSet);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSource(params: ['id'])->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $resultSet);
 
-        return $this->getData($cursors, $resultSet);
+        return $this->getData(cursors: $cursors, response: $resultSet);
     }
 
     public function getContributorByStep(
@@ -372,13 +372,13 @@ class UserSearch extends Search
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
         $nestedQuery = new Query\Nested();
-        $nestedQuery->setPath('participationsCountByStep');
+        $nestedQuery->setPath(path: 'participationsCountByStep');
         $boolQuery = new Query\BoolQuery();
-        $boolQuery->addFilter(new Term(['participationsCountByStep.step.id' => $step->getId()]));
-        $boolQuery->addFilter(new Range('participationsCountByStep.count', ['gt' => 0]));
-        $nestedQuery->setQuery($boolQuery);
-        $query = new Query($nestedQuery);
-        $query->setSort([
+        $boolQuery->addFilter(filter: new Term(term: ['participationsCountByStep.step.id' => $step->getId()]));
+        $boolQuery->addFilter(filter: new Range(fieldName: 'participationsCountByStep.count', args: ['gt' => 0]));
+        $nestedQuery->setQuery(query: $boolQuery);
+        $query = new Query(query: $nestedQuery);
+        $query->setSort(sortArgs: [
             'participationsCountByStep.count' => [
                 'order' => 'desc',
                 'nested' => [
@@ -393,16 +393,16 @@ class UserSearch extends Search
             ],
         ]);
 
-        $query->setSize($limit);
+        $query->setSize(size: $limit);
 
-        $this->applyCursor($query, $cursor);
-        $query->setSource(['id']);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
-        $cursors = $this->getCursors($resultSet);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSource(params: ['id']);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $resultSet);
 
-        return $this->getData($cursors, $resultSet);
+        return $this->getData(cursors: $cursors, response: $resultSet);
     }
 
     public function getContributorsByConsultation(
@@ -411,41 +411,41 @@ class UserSearch extends Search
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
         $nestedQuery = new Query\Nested();
-        $nestedQuery->setPath('participationsCountByConsultation');
+        $nestedQuery->setPath(path: 'participationsCountByConsultation');
         $boolQuery = new Query\BoolQuery();
         $boolQuery->addFilter(
-            new Term([
+            filter: new Term(term: [
                 'participationsCountByConsultation.consultation.id' => $consultation->getId(),
             ])
         );
-        $boolQuery->addFilter(new Range('participationsCountByConsultation.count', ['gt' => 0]));
-        $nestedQuery->setQuery($boolQuery);
-        $query = new Query($nestedQuery);
+        $boolQuery->addFilter(filter: new Range(fieldName: 'participationsCountByConsultation.count', args: ['gt' => 0]));
+        $nestedQuery->setQuery(query: $boolQuery);
+        $query = new Query(query: $nestedQuery);
 
-        $query->setSort([
+        $query->setSort(sortArgs: [
             'createdAt' => [
                 'order' => 'desc',
             ],
         ]);
 
-        $this->applyCursor($query, $cursor);
-        $query->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
-        $cursors = $this->getCursors($resultSet);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $resultSet);
 
-        return $this->getData($cursors, $resultSet);
+        return $this->getData(cursors: $cursors, response: $resultSet);
     }
 
     public function getAllContributors(int $offset, int $limit): array
     {
         $boolQuery = new Query\BoolQuery();
-        $boolQuery->addFilter(new Range('totalParticipationsCount', ['gt' => 0]));
-        $boolQuery->addFilter(new Term(['enabled' => true]));
+        $boolQuery->addFilter(filter: new Range(fieldName: 'totalParticipationsCount', args: ['gt' => 0]));
+        $boolQuery->addFilter(filter: new Term(term: ['enabled' => true]));
 
-        $query = new Query($boolQuery);
-        $query->setSort([
+        $query = new Query(query: $boolQuery);
+        $query->setSort(sortArgs: [
             'totalParticipationsCount' => [
                 'order' => 'desc',
             ],
@@ -455,13 +455,13 @@ class UserSearch extends Search
         ]);
 
         $query
-            ->setFrom($offset)
-            ->setSize($limit)
-            ->setSource(['id'])
+            ->setFrom(from: $offset)
+            ->setSize(size: $limit)
+            ->setSource(params: ['id'])
         ;
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
 
         $questionnaireAnonymousRepliesCount = $this->getAnonymousQuestionnaireRepliesCount();
         $proposalSmsAnonymousVotesCount = $this->getProposalSmsAnonymousVotesCount();
@@ -474,7 +474,7 @@ class UserSearch extends Search
             + $paperVotesCount;
 
         return [
-            'results' => $this->getHydratedResultsFromResultSet($this->userRepo, $resultSet),
+            'results' => $this->getHydratedResultsFromResultSet(repository: $this->userRepo, resultSet: $resultSet),
             'totalCount' => $totalCount,
         ];
     }
@@ -500,9 +500,9 @@ class UserSearch extends Search
     private function getData(array $cursors, ResultSet $response): ElasticsearchPaginatedResult
     {
         return new ElasticsearchPaginatedResult(
-            $this->getHydratedResultsFromResultSet($this->userRepo, $response),
-            $cursors,
-            $response->getTotalHits()
+            entities: $this->getHydratedResultsFromResultSet(repository: $this->userRepo, resultSet: $response),
+            cursors: $cursors,
+            totalCount: $response->getTotalHits()
         );
     }
 
@@ -510,7 +510,7 @@ class UserSearch extends Search
     {
         $sortField = match ($orderBy['field']) {
             SortField::CREATED_AT => SortField::SORT_FIELD[SortField::CREATED_AT],
-            default => throw new \RuntimeException("Unknown order: {$orderBy}"),
+            default => throw new \RuntimeException(message: "Unknown order: {$orderBy}"),
         };
 
         return [$sortField => ['order' => $orderBy['direction']], 'id' => new \stdClass()];

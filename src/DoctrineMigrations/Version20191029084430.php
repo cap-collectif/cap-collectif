@@ -22,18 +22,18 @@ final class Version20191029084430 extends AbstractMigration implements Container
     public function setContainer(?ContainerInterface $container = null)
     {
         $this->container = $container;
-        $this->em = $container->get('doctrine')->getManager();
+        $this->em = $container->get(id: 'doctrine')->getManager();
         $this->generator = new UuidGenerator();
     }
 
     public function postUp(Schema $schema): void
     {
         $medias = $this->connection->fetchAllAssociative(
-            'SELECT id from media__media where category_id = 2'
+            query: 'SELECT id from media__media where category_id = 2'
         );
 
         $categoryImages = $this->connection->fetchAllAssociative(
-            'SELECT id from category_image where is_default = true'
+            query: 'SELECT id from category_image where is_default = true'
         );
         $now = new \DateTime();
 
@@ -46,11 +46,11 @@ final class Version20191029084430 extends AbstractMigration implements Container
                 'id' => $this->generator->generate($this->em, null),
                 'is_default' => 1,
                 'image_id' => $media['id'],
-                'updated_at' => $now->format('Y-m-d H:i:s'),
-                'created_at' => $now->format('Y-m-d H:i:s'),
+                'updated_at' => $now->format(format: 'Y-m-d H:i:s'),
+                'created_at' => $now->format(format: 'Y-m-d H:i:s'),
             ];
 
-            $this->connection->insert('category_image', $categoryImage);
+            $this->connection->insert(table: 'category_image', data: $categoryImage);
         }
     }
 

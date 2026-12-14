@@ -55,24 +55,32 @@ class CustomCodeVersioningService
     {
         $versionsLimit = max(1, min($versionsLimit, 50));
 
-        return array_map(function (string $keyname) use ($versionsLimit): array {
-            $siteParameter = $this->getSiteParameter($keyname);
+        $transform = function (string $keyname) use ($versionsLimit): array {
+            $siteParameter = $this->getSiteParameter(keyname: $keyname);
             $activeContent = $siteParameter?->getValue();
-            $versions = $this->getVersionMetadataPage($keyname, $versionsLimit + 1);
-            $versionsCount = $this->customCodeVersionRepository->countByKeyname($keyname);
+            $versions = $this->getVersionMetadataPage(keyname: $keyname, limit: $versionsLimit + 1);
+            $versionsCount = $this->customCodeVersionRepository->countByKeyname(keyname: $keyname);
 
             return [
                 'id' => $keyname,
                 'keyname' => $keyname,
-                'label' => self::getLabel($keyname),
-                'description' => self::getDescription($keyname),
+                'label' => self::getLabel(keyname: $keyname),
+                'description' => self::getDescription(keyname: $keyname),
                 'activeContent' => $activeContent,
-                'activeContentHash' => self::hashContent($activeContent),
-                'versions' => \array_slice($versions, 0, $versionsLimit),
-                'hasMoreVersions' => \count($versions) > $versionsLimit,
+                'activeContentHash' => self::hashContent(content: $activeContent),
+                'versions' => \array_slice(array: $versions, offset: 0, length: $versionsLimit),
+                'hasMoreVersions' => \count(value: $versions) > $versionsLimit,
                 'versionsCount' => $versionsCount,
             ];
-        }, self::ALLOWED_KEYNAMES);
+        };
+
+        $mappedValues = [];
+
+        foreach (self::ALLOWED_KEYNAMES as $key => $keyname) {
+            $mappedValues[$key] = $transform(keyname: $keyname);
+        }
+
+        return $mappedValues;
     }
 
     /**
@@ -80,12 +88,12 @@ class CustomCodeVersioningService
      */
     public function getVersionMetadataPage(string $keyname, int $limit, int $offset = 0): array
     {
-        $this->assertAllowedKeyname($keyname);
+        $this->assertAllowedKeyname(keyname: $keyname);
 
         return $this->customCodeVersionRepository->findLatestMetadataByKeyname(
-            $keyname,
-            max(1, min($limit, 50)),
-            max(0, $offset)
+            keyname: $keyname,
+            limit: max(1, min($limit, 50)),
+            offset: max(0, $offset)
         );
     }
 
@@ -99,22 +107,22 @@ class CustomCodeVersioningService
         string $baseContentHash,
         ?User $createdByUser = null
     ): CustomCodeVersion {
-        $this->assertAllowedKeyname($keyname);
-        $this->assertContentIsValid($content);
-        $this->assertMetadataIsValid($title, $authorName);
-        $this->assertReferenceUrlIsValid($referenceUrl);
+        $this->assertAllowedKeyname(keyname: $keyname);
+        $this->assertContentIsValid(content: $content);
+        $this->assertMetadataIsValid(title: $title, authorName: $authorName);
+        $this->assertReferenceUrlIsValid(referenceUrl: $referenceUrl);
 
         return $this->createVersion(
-            $keyname,
-            $content,
-            $title,
-            $authorName,
-            $description,
-            $referenceUrl,
-            $baseContentHash,
-            CustomCodeVersion::TYPE_COMMIT,
-            null,
-            $createdByUser
+            keyname: $keyname,
+            content: $content,
+            title: $title,
+            authorName: $authorName,
+            description: $description,
+            referenceUrl: $referenceUrl,
+            baseContentHash: $baseContentHash,
+            type: CustomCodeVersion::TYPE_COMMIT,
+            restoredFromVersion: null,
+            createdByUser: $createdByUser
         );
     }
 
@@ -127,31 +135,31 @@ class CustomCodeVersioningService
         string $baseContentHash,
         ?User $createdByUser = null
     ): CustomCodeVersion {
-        $this->assertMetadataIsValid($title, $authorName);
-        $this->assertReferenceUrlIsValid($referenceUrl);
+        $this->assertMetadataIsValid(title: $title, authorName: $authorName);
+        $this->assertReferenceUrlIsValid(referenceUrl: $referenceUrl);
 
-        $versionToRestore = $this->customCodeVersionRepository->find($versionId);
+        $versionToRestore = $this->customCodeVersionRepository->find(id: $versionId);
         if (!$versionToRestore instanceof CustomCodeVersion) {
-            throw new UserError(self::VERSION_NOT_FOUND);
+            throw new UserError(message: self::VERSION_NOT_FOUND);
         }
 
         return $this->createVersion(
-            $versionToRestore->getKeyname(),
-            $versionToRestore->getContent(),
-            $title,
-            $authorName,
-            $description,
-            $referenceUrl,
-            $baseContentHash,
-            CustomCodeVersion::TYPE_RESTORE,
-            $versionToRestore,
-            $createdByUser
+            keyname: $versionToRestore->getKeyname(),
+            content: $versionToRestore->getContent(),
+            title: $title,
+            authorName: $authorName,
+            description: $description,
+            referenceUrl: $referenceUrl,
+            baseContentHash: $baseContentHash,
+            type: CustomCodeVersion::TYPE_RESTORE,
+            restoredFromVersion: $versionToRestore,
+            createdByUser: $createdByUser
         );
     }
 
     public static function hashContent(?string $content): string
     {
-        return hash('sha256', $content ?? '');
+        return hash(algo: 'sha256', data: $content ?? '');
     }
 
     /**
@@ -159,9 +167,9 @@ class CustomCodeVersioningService
      */
     public function getVersion(string $versionId, bool $includeContent = true): ?array
     {
-        $version = $this->customCodeVersionRepository->find($versionId);
+        $version = $this->customCodeVersionRepository->find(id: $versionId);
 
-        return $version instanceof CustomCodeVersion ? self::normalizeVersion($version, $includeContent) : null;
+        return $version instanceof CustomCodeVersion ? self::normalizeVersion(version: $version, includeContent: $includeContent) : null;
     }
 
     /**
@@ -170,7 +178,7 @@ class CustomCodeVersioningService
     public static function normalizeVersion(CustomCodeVersion $version, bool $includeContent = false): array
     {
         $normalizedVersion = [
-            'id' => GlobalId::toGlobalId('CustomCodeVersion', $version->getId()),
+            'id' => GlobalId::toGlobalId(type: 'CustomCodeVersion', id: $version->getId()),
             'keyname' => $version->getKeyname(),
             'title' => $version->getTitle(),
             'authorName' => $version->getAuthorName(),
@@ -180,7 +188,7 @@ class CustomCodeVersioningService
             'previousContentHash' => $version->getPreviousContentHash(),
             'type' => $version->getType(),
             'restoredFromVersion' => $version->getRestoredFromVersion()
-                ? self::normalizeVersion($version->getRestoredFromVersion(), false)
+                ? self::normalizeVersion(version: $version->getRestoredFromVersion(), includeContent: false)
                 : null,
             'createdByUserId' => $version->getCreatedByUserId(),
             'createdAt' => $version->getCreatedAt(),
@@ -237,9 +245,9 @@ class CustomCodeVersioningService
         ?CustomCodeVersion $restoredFromVersion,
         ?User $createdByUser
     ): CustomCodeVersion {
-        $this->assertAllowedKeyname($keyname);
+        $this->assertAllowedKeyname(keyname: $keyname);
         // Validation errors must roll back without closing the entity manager.
-        [$version, $siteParameter] = $this->entityManager->getConnection()->transactional(function () use (
+        [$version, $siteParameter] = $this->entityManager->getConnection()->transactional(func: function () use (
             $keyname,
             $content,
             $title,
@@ -251,41 +259,41 @@ class CustomCodeVersioningService
             $restoredFromVersion,
             $createdByUser
         ): array {
-            $siteParameter = $this->getRequiredSiteParameter($keyname);
+            $siteParameter = $this->getRequiredSiteParameter(keyname: $keyname);
             $activeContent = $siteParameter->getValue();
-            $activeContentHash = self::hashContent($activeContent);
-            $newContentHash = self::hashContent($content);
+            $activeContentHash = self::hashContent(content: $activeContent);
+            $newContentHash = self::hashContent(content: $content);
 
             if ($activeContentHash !== $baseContentHash) {
-                throw new UserError(self::CONFLICT);
+                throw new UserError(message: self::CONFLICT);
             }
 
             if ($newContentHash === $activeContentHash) {
-                throw new UserError(self::NO_CHANGES);
+                throw new UserError(message: self::NO_CHANGES);
             }
 
             $version = (new CustomCodeVersion())
-                ->setKeyname($keyname)
-                ->setTitle(trim($title))
-                ->setAuthorName(self::capitalizeAuthorName($authorName))
-                ->setDescription($description ? trim($description) : null)
-                ->setReferenceUrl($referenceUrl ? trim($referenceUrl) : null)
-                ->setContent($content)
-                ->setContentHash($newContentHash)
-                ->setPreviousContentHash($activeContentHash)
-                ->setType($type)
-                ->setRestoredFromVersion($restoredFromVersion)
-                ->setCreatedByUserId($createdByUser?->getId())
+                ->setKeyname(keyname: $keyname)
+                ->setTitle(title: trim(string: $title))
+                ->setAuthorName(authorName: self::capitalizeAuthorName(authorName: $authorName))
+                ->setDescription(description: $description ? trim(string: $description) : null)
+                ->setReferenceUrl(referenceUrl: $referenceUrl ? trim(string: $referenceUrl) : null)
+                ->setContent(content: $content)
+                ->setContentHash(contentHash: $newContentHash)
+                ->setPreviousContentHash(previousContentHash: $activeContentHash)
+                ->setType(type: $type)
+                ->setRestoredFromVersion(restoredFromVersion: $restoredFromVersion)
+                ->setCreatedByUserId(createdByUserId: $createdByUser?->getId())
             ;
 
             $this->entityManager->persist($version);
-            $siteParameter->setValue($content);
+            $siteParameter->setValue(value: $content);
             $this->entityManager->flush();
 
             return [$version, $siteParameter];
         });
 
-        $this->updateSiteParameterMutation->invalidateCache($siteParameter);
+        $this->updateSiteParameterMutation->invalidateCache(siteParameter: $siteParameter);
 
         return $version;
     }
@@ -293,16 +301,16 @@ class CustomCodeVersioningService
     private function getRequiredSiteParameter(string $keyname): SiteParameter
     {
         // Refresh already-managed entities with the value read under the lock.
-        $siteParameter = $this->siteParameterRepository->createQueryBuilder('parameter')
-            ->where('parameter.keyname = :keyname')
-            ->setParameter('keyname', $keyname)
+        $siteParameter = $this->siteParameterRepository->createQueryBuilder(alias: 'parameter')
+            ->where(predicates: 'parameter.keyname = :keyname')
+            ->setParameter(key: 'keyname', value: $keyname)
             ->getQuery()
-            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
-            ->setHint(Query::HINT_REFRESH, true)
+            ->setLockMode(lockMode: LockMode::PESSIMISTIC_WRITE)
+            ->setHint(name: Query::HINT_REFRESH, value: true)
             ->getOneOrNullResult()
         ;
         if (!$siteParameter instanceof SiteParameter) {
-            throw new UserError(self::INVALID_KEYNAME);
+            throw new UserError(message: self::INVALID_KEYNAME);
         }
 
         return $siteParameter;
@@ -315,62 +323,62 @@ class CustomCodeVersioningService
 
     private static function capitalizeAuthorName(string $authorName): string
     {
-        $normalizedAuthorName = preg_replace('/\s+/', ' ', trim($authorName)) ?? trim($authorName);
+        $normalizedAuthorName = preg_replace(pattern: '/\s+/', replacement: ' ', subject: trim(string: $authorName)) ?? trim(string: $authorName);
 
         return preg_replace_callback(
-            '/(^|[\s\'-])(\p{L})/u',
-            static fn (array $matches): string => $matches[1] . mb_strtoupper($matches[2], 'UTF-8'),
-            $normalizedAuthorName
+            pattern: '/(^|[\s\'-])(\p{L})/u',
+            callback: static fn (array $matches): string => $matches[1] . mb_strtoupper(string: $matches[2], encoding: 'UTF-8'),
+            subject: $normalizedAuthorName
         ) ?? $normalizedAuthorName;
     }
 
     private function assertAllowedKeyname(string $keyname): void
     {
-        $violations = $this->validator->validate($keyname, [
-            new Assert\Choice(['choices' => self::ALLOWED_KEYNAMES]),
+        $violations = $this->validator->validate(value: $keyname, constraints: [
+            new Assert\Choice(options: ['choices' => self::ALLOWED_KEYNAMES]),
         ]);
 
         if ($violations->count() > 0) {
-            throw new UserError(self::INVALID_KEYNAME);
+            throw new UserError(message: self::INVALID_KEYNAME);
         }
     }
 
     private function assertReferenceUrlIsValid(?string $referenceUrl): void
     {
-        if (null === $referenceUrl || '' === trim($referenceUrl)) {
+        if (null === $referenceUrl || '' === trim(string: $referenceUrl)) {
             return;
         }
 
-        $violations = $this->validator->validate(trim($referenceUrl), [
-            new Assert\Url(['protocols' => ['https']]),
-            new Assert\Length(['max' => 2048]),
+        $violations = $this->validator->validate(value: trim(string: $referenceUrl), constraints: [
+            new Assert\Url(options: ['protocols' => ['https']]),
+            new Assert\Length(exactly: ['max' => 2048]),
         ]);
 
         if ($violations->count() > 0) {
-            throw new UserError(self::INVALID_REFERENCE_URL);
+            throw new UserError(message: self::INVALID_REFERENCE_URL);
         }
     }
 
     private function assertMetadataIsValid(string $title, string $authorName): void
     {
-        $violations = $this->validator->validate(['title' => trim($title), 'authorName' => trim($authorName)], [
-            new Assert\Collection([
-                'title' => [new Assert\NotBlank(), new Assert\Length(['max' => 255])],
-                'authorName' => [new Assert\NotBlank(), new Assert\Length(['max' => 120])],
+        $violations = $this->validator->validate(value: ['title' => trim(string: $title), 'authorName' => trim(string: $authorName)], constraints: [
+            new Assert\Collection(fields: [
+                'title' => [new Assert\NotBlank(), new Assert\Length(exactly: ['max' => 255])],
+                'authorName' => [new Assert\NotBlank(), new Assert\Length(exactly: ['max' => 120])],
             ]),
         ]);
 
         if ($violations->count() > 0) {
-            throw new UserError(self::INVALID_METADATA);
+            throw new UserError(message: self::INVALID_METADATA);
         }
     }
 
     private function assertContentIsValid(?string $content): void
     {
-        $violations = $this->validator->validate($content, [new ValidCustomCodeContent()]);
+        $violations = $this->validator->validate(value: $content, constraints: [new ValidCustomCodeContent()]);
 
         if ($violations->count() > 0) {
-            throw new UserError(self::INVALID_CONTENT);
+            throw new UserError(message: self::INVALID_CONTENT);
         }
     }
 }

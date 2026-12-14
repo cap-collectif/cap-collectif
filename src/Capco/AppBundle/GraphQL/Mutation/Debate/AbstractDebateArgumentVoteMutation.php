@@ -33,16 +33,16 @@ abstract class AbstractDebateArgumentVoteMutation
 
     protected function getDebateArgument(Arg $input, User $viewer): DebateArgumentInterface
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $debateArgument = $this->globalIdResolver->resolve(
-            $input->offsetGet('debateArgumentId'),
-            $viewer
+            uuidOrGlobalId: $input->offsetGet(offset: 'debateArgumentId'),
+            userOrAnon: $viewer
         );
         if (
             !($debateArgument instanceof DebateArgumentInterface)
             || !$debateArgument->isPublished()
         ) {
-            throw new UserError(self::UNKNOWN_DEBATE_ARGUMENT);
+            throw new UserError(message: self::UNKNOWN_DEBATE_ARGUMENT);
         }
 
         return $debateArgument;
@@ -56,7 +56,7 @@ abstract class AbstractDebateArgumentVoteMutation
                 $debateArgument
             )
         ) {
-            throw new UserError(self::CLOSED_DEBATE);
+            throw new UserError(message: self::CLOSED_DEBATE);
         }
     }
 }

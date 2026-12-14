@@ -16,7 +16,7 @@ final class Version20250926085728 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->updateColumnCharset('utf8mb4', 'utf8mb4_unicode_ci');
+        $this->updateColumnCharset(charset: 'utf8mb4', charsetCollate: 'utf8mb4_unicode_ci');
     }
 
     public function down(Schema $schema): void
@@ -28,10 +28,10 @@ final class Version20250926085728 extends AbstractMigration
     {
         $schemaManager = $this->connection->getSchemaManager();
 
-        $this->addSql('SET FOREIGN_KEY_CHECKS=0');
+        $this->addSql(sql: 'SET FOREIGN_KEY_CHECKS=0');
 
         foreach ($schemaManager->listTableNames() as $tableName) {
-            $this->addSql(sprintf(
+            $this->addSql(sql: sprintf(
                 'ALTER TABLE `%s` CONVERT TO CHARACTER SET `%s` COLLATE `%s`',
                 $tableName,
                 $charset,
@@ -39,6 +39,6 @@ final class Version20250926085728 extends AbstractMigration
             ));
         }
 
-        $this->addSql('SET FOREIGN_KEY_CHECKS=1');
+        $this->addSql(sql: 'SET FOREIGN_KEY_CHECKS=1');
     }
 }

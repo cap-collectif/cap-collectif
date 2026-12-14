@@ -18,22 +18,22 @@ class SectionCarrouselElementType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('id')
-            ->add('type')
-            ->add('title')
-            ->add('description')
-            ->add('buttonLabel')
-            ->add('isDisplayed')
-            ->add('position')
-            ->add('redirectLink')
-            ->add('image', RelayNodeType::class, ['class' => Media::class])
-            ->add('section', RelayNodeType::class, ['class' => Section::class])
+            ->add(child: 'id')
+            ->add(child: 'type')
+            ->add(child: 'title')
+            ->add(child: 'description')
+            ->add(child: 'buttonLabel')
+            ->add(child: 'isDisplayed')
+            ->add(child: 'position')
+            ->add(child: 'redirectLink')
+            ->add(child: 'image', type: RelayNodeType::class, options: ['class' => Media::class])
+            ->add(child: 'section', type: RelayNodeType::class, options: ['class' => Section::class])
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => SectionCarrouselElement::class,
         ]);
     }

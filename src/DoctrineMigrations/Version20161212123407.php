@@ -11,13 +11,13 @@ class Version20161212123407 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE step ADD opinion_count_shown_by_section INT DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE step ADD opinion_count_shown_by_section INT DEFAULT NULL');
         $this->addSql(
-            'UPDATE step SET opinion_count_shown_by_section = 5 WHERE step.step_type = "consultation"'
+            sql: 'UPDATE step SET opinion_count_shown_by_section = 5 WHERE step.step_type = "consultation"'
         );
     }
 
@@ -25,10 +25,10 @@ class Version20161212123407 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE step DROP opinion_count_shown_by_section');
+        $this->addSql(sql: 'ALTER TABLE step DROP opinion_count_shown_by_section');
     }
 }

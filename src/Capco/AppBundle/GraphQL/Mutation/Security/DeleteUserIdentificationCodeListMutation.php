@@ -24,12 +24,12 @@ class DeleteUserIdentificationCodeListMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $globalId = $input->offsetGet('id');
+        $this->formatInput(input: $input);
+        $globalId = $input->offsetGet(offset: 'id');
 
         try {
-            $list = $this->getList($globalId);
-            $this->deleteList($list);
+            $list = $this->getList(globalId: $globalId);
+            $this->deleteList(list: $list);
 
             return ['deletedUserIdentificationCodeListId' => $globalId];
         } catch (UserError $error) {
@@ -45,14 +45,14 @@ class DeleteUserIdentificationCodeListMutation implements MutationInterface
 
     private function getList(string $globalId): UserIdentificationCodeList
     {
-        $decoded = GlobalId::fromGlobalId($globalId);
+        $decoded = GlobalId::fromGlobalId(globalId: $globalId);
         if ($decoded['id']) {
-            $list = $this->repository->find($decoded['id']);
+            $list = $this->repository->find(id: $decoded['id']);
             if ($list) {
                 return $list;
             }
         }
 
-        throw new UserError(self::NOT_FOUND);
+        throw new UserError(message: self::NOT_FOUND);
     }
 }

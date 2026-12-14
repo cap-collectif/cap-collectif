@@ -20,26 +20,26 @@ class MediaResponseType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('question', EntityType::class, ['class' => MediaQuestion::class])
-            ->add('medias', EntityType::class, [
+            ->add(child: 'question', type: EntityType::class, options: ['class' => MediaQuestion::class])
+            ->add(child: 'medias', type: EntityType::class, options: [
                 'class' => Media::class,
                 'multiple' => true,
                 'constraints' => [
-                    new Assert\Count([
+                    new Assert\Count(exactly: [
                         'max' => 20,
                         'maxMessage' => 'You must add 20 files or less.',
                     ]),
                 ],
             ])
-            ->add('user', EntityType::class, ['class' => User::class])
-            ->add('participant', EntityType::class, ['class' => Participant::class])
+            ->add(child: 'user', type: EntityType::class, options: ['class' => User::class])
+            ->add(child: 'participant', type: EntityType::class, options: ['class' => Participant::class])
         ;
 
-        $builder->add('position', HiddenType::class, [
+        $builder->add(child: 'position', type: HiddenType::class, options: [
             'mapped' => false,
         ]);
 
-        $builder->add(AbstractResponse::TYPE_FIELD_NAME, HiddenType::class, [
+        $builder->add(child: AbstractResponse::TYPE_FIELD_NAME, type: HiddenType::class, options: [
             'data' => $this->getBlockPrefix(),
             'mapped' => false,
         ]);
@@ -47,7 +47,7 @@ class MediaResponseType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => MediaResponse::class,
             'model_class' => MediaResponse::class,
         ]);

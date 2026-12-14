@@ -19,13 +19,13 @@ class ReplyTypeResolver implements QueryInterface
         $currentSchemaName = $this->typeResolver->getCurrentSchemaName();
 
         if ('preview' === $currentSchemaName) {
-            return $this->typeResolver->resolve('PreviewReply');
+            return $this->typeResolver->resolve(alias: 'PreviewReply');
         }
 
-        if (\in_array($currentSchemaName, ['internal', 'dev'])) {
-            return $this->typeResolver->resolve('InternalReply');
+        if (\in_array(needle: $currentSchemaName, haystack: ['internal', 'dev'])) {
+            return $this->typeResolver->resolve(alias: 'InternalReply');
         }
 
-        throw new UserError('Could not resolve type of Reply.');
+        throw new UserError(message: 'Could not resolve type of Reply.');
     }
 }

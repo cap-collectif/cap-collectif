@@ -69,7 +69,7 @@ class Debate implements EntityInterface
             $this->articles = new ArrayCollection();
             foreach ($originalArticles as $article) {
                 $clonedArticle = clone $article;
-                $this->addArticle($clonedArticle);
+                $this->addArticle(article: $clonedArticle);
                 $clonedArticle->setDebate($this);
             }
 
@@ -77,7 +77,7 @@ class Debate implements EntityInterface
             $this->opinions = new ArrayCollection();
             foreach ($originalOpinions as $opinion) {
                 $clonedOpinion = clone $opinion;
-                $this->addOpinion($clonedOpinion);
+                $this->addOpinion(opinion: $clonedOpinion);
                 $clonedOpinion->setDebate($this);
             }
 
@@ -90,11 +90,11 @@ class Debate implements EntityInterface
     {
         $step = $this->getStep();
         $project = $step->getProject();
-        if ($project && !$project->viewerCanSee($viewer)) {
+        if ($project && !$project->viewerCanSee(viewer: $viewer)) {
             return false;
         }
 
-        return $step->canContribute($viewer);
+        return $step->canContribute(user: $viewer);
     }
 
     public function getProject(): ?Project
@@ -143,7 +143,7 @@ class Debate implements EntityInterface
 
     public function addOpinion(DebateOpinion $opinion): self
     {
-        if (!$this->opinions->contains($opinion)) {
+        if (!$this->opinions->contains(element: $opinion)) {
             $this->opinions[] = $opinion;
         }
 
@@ -152,7 +152,7 @@ class Debate implements EntityInterface
 
     public function removeOpinion(DebateOpinion $opinion): self
     {
-        $this->opinions->removeElement($opinion);
+        $this->opinions->removeElement(element: $opinion);
 
         return $this;
     }
@@ -164,7 +164,7 @@ class Debate implements EntityInterface
 
     public function addArgument(DebateArgument $argument): self
     {
-        if (!$this->arguments->contains($argument)) {
+        if (!$this->arguments->contains(element: $argument)) {
             $this->arguments[] = $argument;
         }
 
@@ -173,7 +173,7 @@ class Debate implements EntityInterface
 
     public function removeArgument(DebateArgument $argument): self
     {
-        $this->arguments->removeElement($argument);
+        $this->arguments->removeElement(element: $argument);
 
         return $this;
     }
@@ -185,7 +185,7 @@ class Debate implements EntityInterface
 
     public function addAnonymousArgument(DebateAnonymousArgument $argument): self
     {
-        if (!$this->anonymousArguments->contains($argument)) {
+        if (!$this->anonymousArguments->contains(element: $argument)) {
             $this->anonymousArguments[] = $argument;
         }
 
@@ -194,7 +194,7 @@ class Debate implements EntityInterface
 
     public function removeAnonymousArgument(DebateAnonymousArgument $argument): self
     {
-        $this->anonymousArguments->removeElement($argument);
+        $this->anonymousArguments->removeElement(element: $argument);
 
         return $this;
     }
@@ -209,9 +209,9 @@ class Debate implements EntityInterface
 
     public function addArticle(DebateArticle $article): self
     {
-        if (!$this->articles->contains($article)) {
+        if (!$this->articles->contains(element: $article)) {
             $this->articles[] = $article;
-            $article->setDebate($this);
+            $article->setDebate(debate: $this);
         }
 
         return $this;
@@ -219,11 +219,11 @@ class Debate implements EntityInterface
 
     public function removeArticle(DebateArticle $article): self
     {
-        if ($this->articles->contains($article)) {
-            $this->articles->removeElement($article);
+        if ($this->articles->contains(element: $article)) {
+            $this->articles->removeElement(element: $article);
             // set the owning side to null (unless already changed)
             if ($article->getDebate() === $this) {
-                $article->setDebate(null);
+                $article->setDebate(debate: null);
             }
         }
 

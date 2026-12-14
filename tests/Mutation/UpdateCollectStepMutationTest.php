@@ -53,12 +53,12 @@ class UpdateCollectStepMutationTest extends TestCase
         int $expectedHubCalls
     ): void {
         $events = [];
-        $scenario = $this->createScenario($projectTypeSlug, $datesChanged, $expectedHubCalls, $events);
+        $scenario = $this->createScenario(projectTypeSlug: $projectTypeSlug, datesChanged: $datesChanged, expectedHubCalls: $expectedHubCalls, events: $events);
         $startAt = $datesChanged ? '2026-09-22 10:00:00' : '2026-09-21 10:00:00';
         $endAt = $datesChanged ? '2026-10-01 18:00:00' : '2026-09-30 18:00:00';
 
         $payload = ($scenario['mutation'])(
-            new Argument([
+            input: new Argument(rawArguments: [
                 'input' => [
                     'stepId' => 'collect-step',
                     'operationType' => 'EDIT',
@@ -66,7 +66,7 @@ class UpdateCollectStepMutationTest extends TestCase
                     'endAt' => $endAt,
                 ],
             ]),
-            $scenario['viewer']
+            viewer: $scenario['viewer']
         );
 
         self::assertSame($scenario['collectStep'], $payload['collectStep']);
@@ -91,11 +91,11 @@ class UpdateCollectStepMutationTest extends TestCase
     public function testConvertsHubErrorToGraphQLException(): void
     {
         $events = [];
-        $scenario = $this->createScenario('public-consultation', true, 1, $events, true);
+        $scenario = $this->createScenario(projectTypeSlug: 'public-consultation', datesChanged: true, expectedHubCalls: 1, events: $events, hubFailure: true);
 
         try {
             ($scenario['mutation'])(
-                new Argument([
+                input: new Argument(rawArguments: [
                     'input' => [
                         'stepId' => 'collect-step',
                         'operationType' => 'EDIT',
@@ -103,7 +103,7 @@ class UpdateCollectStepMutationTest extends TestCase
                         'endAt' => '2026-10-01 18:00:00',
                     ],
                 ]),
-                $scenario['viewer']
+                viewer: $scenario['viewer']
             );
             self::fail('Expected the Hub error to be converted to a GraphQLException.');
         } catch (GraphQLException $exception) {
@@ -135,7 +135,7 @@ class UpdateCollectStepMutationTest extends TestCase
         $formFactory
             ->expects($isRefused ? $this->never() : $this->once())
             ->method('create')
-            ->willThrowException(new \LogicException('Form reached'))
+            ->willThrowException(new \LogicException(message: 'Form reached'))
         ;
 
         $mutation = new UpdateCollectStepMutation(
@@ -148,7 +148,7 @@ class UpdateCollectStepMutationTest extends TestCase
             actionLogger: $this->createMock(ActionLogger::class),
             hubApiGreenClient: $this->createMock(HubApiGreenClient::class),
             hubMetadataRepository: $this->createMock(HubMetadataRepository::class),
-            hubDocumentsStepGuard: new HubDocumentsStepGuard($toggleManager),
+            hubDocumentsStepGuard: new HubDocumentsStepGuard(toggleManager: $toggleManager),
             collectStepRepository: $this->createMock(CollectStepRepository::class),
             toggleManager: $toggleManager,
             proposalRepository: $this->createMock(ProposalRepository::class),
@@ -160,14 +160,14 @@ class UpdateCollectStepMutationTest extends TestCase
 
         $this->expectException($isRefused ? UserError::class : \LogicException::class);
         $mutation(
-            new Argument([
+            input: new Argument(rawArguments: [
                 'input' => [
                     'stepId' => 'collect-step',
                     'operationType' => 'EDIT',
                     'isVocalContributionEnabled' => true,
                 ],
             ]),
-            $viewer
+            viewer: $viewer
         );
     }
 
@@ -199,10 +199,10 @@ class UpdateCollectStepMutationTest extends TestCase
         array &$events,
         bool $hubFailure = false
     ): array {
-        $oldStartAt = new \DateTime('2026-09-21 10:00:00');
-        $oldEndAt = new \DateTime('2026-09-30 18:00:00');
-        $newStartAt = new \DateTime('2026-09-22 10:00:00');
-        $newEndAt = new \DateTime('2026-10-01 18:00:00');
+        $oldStartAt = new \DateTime(datetime: '2026-09-21 10:00:00');
+        $oldEndAt = new \DateTime(datetime: '2026-09-30 18:00:00');
+        $newStartAt = new \DateTime(datetime: '2026-09-22 10:00:00');
+        $newEndAt = new \DateTime(datetime: '2026-10-01 18:00:00');
 
         $projectType = $this->createMock(ProjectType::class);
         $projectType->method('getSlug')->willReturn($projectTypeSlug);
@@ -281,7 +281,7 @@ class UpdateCollectStepMutationTest extends TestCase
             $hubExpectation->willReturnCallback(static function () use (&$events): void {
                 $events[] = 'hub';
 
-                throw new \RuntimeException('Hub refused the update.');
+                throw new \RuntimeException(message: 'Hub refused the update.');
             });
         } elseif ($expectedHubCalls > 0) {
             $hubExpectation->willReturnCallback(static function () use (&$events): void {
@@ -300,7 +300,7 @@ class UpdateCollectStepMutationTest extends TestCase
                 actionLogger: $this->createMock(ActionLogger::class),
                 hubApiGreenClient: $hubApiGreenClient,
                 hubMetadataRepository: $hubMetadataRepository,
-                hubDocumentsStepGuard: new HubDocumentsStepGuard($toggleManager),
+                hubDocumentsStepGuard: new HubDocumentsStepGuard(toggleManager: $toggleManager),
                 toggleManager: $toggleManager,
                 collectStepRepository: $this->createMock(CollectStepRepository::class),
                 proposalRepository: $this->createMock(ProposalRepository::class),

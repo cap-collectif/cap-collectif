@@ -16,11 +16,11 @@ final class Version20230911130028 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE proposal_form CHANGE costable costable TINYINT(1) DEFAULT \'0\' NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE proposal_form CHANGE costable costable TINYINT(1) DEFAULT \'0\' NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE proposal_form CHANGE costable costable TINYINT(1) DEFAULT \'1\' NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE proposal_form CHANGE costable costable TINYINT(1) DEFAULT \'1\' NOT NULL');
     }
 }

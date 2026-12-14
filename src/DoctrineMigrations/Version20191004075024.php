@@ -14,13 +14,13 @@ final class Version20191004075024 extends AbstractMigration
 {
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE user_connection CHANGE navigator navigator LONGTEXT NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE user_connection CHANGE navigator navigator LONGTEXT NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
         $this->addSql(
-            'ALTER TABLE user_connection CHANGE navigator navigator VARCHAR(255) NOT NULL'
+            sql: 'ALTER TABLE user_connection CHANGE navigator navigator VARCHAR(255) NOT NULL'
         );
     }
 }

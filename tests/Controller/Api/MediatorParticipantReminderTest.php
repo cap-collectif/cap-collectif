@@ -30,23 +30,23 @@ final class MediatorParticipantReminderTest extends AccountWebTestCase
 
     public function testMediatorConfirmsCorrectedAddressAndRestartsTheReminderAtThatAddress(): void
     {
-        $participant = $this->em->find(Participant::class, 'participant1');
+        $participant = $this->em->find(className: Participant::class, id: 'participant1');
         self::assertInstanceOf(Participant::class, $participant);
-        $activity = new \DateTime('2024-01-01');
-        $participant->setLastContributedAt($activity);
-        $participant->setAnonymizationReminderEmailSentAt(new \DateTime('2025-01-01'));
-        $participant->setConfirmationToken('previous-token');
-        $participant->setNewEmailConfirmationToken('previous-token');
-        $participant->setNewEmailToConfirm('pending@example.com');
+        $activity = new \DateTime(datetime: '2024-01-01');
+        $participant->setLastContributedAt(lastContributedAt: $activity);
+        $participant->setAnonymizationReminderEmailSentAt(anonymizationReminderEmailSentAt: new \DateTime(datetime: '2025-01-01'));
+        $participant->setConfirmationToken(confirmationToken: 'previous-token');
+        $participant->setNewEmailConfirmationToken(newEmailConfirmationToken: 'previous-token');
+        $participant->setNewEmailToConfirm(newEmailToConfirm: 'pending@example.com');
         $this->em->flush();
 
-        $this->login('mediator@cap-collectif.com', 'toto');
-        $response = $this->updateAddress('participant1');
-        self::assertArrayNotHasKey('errors', $response, json_encode($response, \JSON_THROW_ON_ERROR));
+        $this->login(email: 'mediator@cap-collectif.com', password: 'toto');
+        $response = $this->updateAddress(participantId: 'participant1');
+        self::assertArrayNotHasKey('errors', $response, json_encode(value: $response, flags: \JSON_THROW_ON_ERROR));
         self::assertNotNull($response['data']['updateMediatorVotes']['mediator']);
 
         $this->em->clear();
-        $participant = $this->em->find(Participant::class, 'participant1');
+        $participant = $this->em->find(className: Participant::class, id: 'participant1');
         self::assertInstanceOf(Participant::class, $participant);
         self::assertSame('corrected@example.com', $participant->getEmail());
         self::assertTrue($participant->isEmailConfirmed());
@@ -58,59 +58,59 @@ final class MediatorParticipantReminderTest extends AccountWebTestCase
 
     public function testMediatorCannotConfirmAnAddressOutsideTheirMediation(): void
     {
-        $participant = (new Participant())->setToken('unassigned-mediation')->setEmail('original@example.com');
+        $participant = (new Participant())->setToken(token: 'unassigned-mediation')->setEmail(email: 'original@example.com');
         $this->em->persist($participant);
         $this->em->flush();
         $id = $participant->getId();
 
-        $this->login('mediator@cap-collectif.com', 'toto');
-        $response = $this->updateAddress($id);
+        $this->login(email: 'mediator@cap-collectif.com', password: 'toto');
+        $response = $this->updateAddress(participantId: $id);
         self::assertSame('This participant is not assigned to this mediator.', $response['errors'][0]['message']);
 
         $this->em->clear();
-        $participant = $this->em->find(Participant::class, $id);
+        $participant = $this->em->find(className: Participant::class, id: $id);
         self::assertInstanceOf(Participant::class, $participant);
         self::assertSame('original@example.com', $participant->getEmail());
     }
 
     public function testCountedMediatedVotesRestartTheReminderCycle(): void
     {
-        $step = $this->em->find(SelectionStep::class, 'selectionstep1');
+        $step = $this->em->find(className: SelectionStep::class, id: 'selectionstep1');
         self::assertInstanceOf(SelectionStep::class, $step);
-        $step->setVotesMin(2);
+        $step->setVotesMin(votesMin: 2);
         $step->getRequirements()->clear();
-        $step->addRequirement((new Requirement())->setType(Requirement::EMAIL_VERIFIED)->setPosition(0));
+        $step->addRequirement(requirement: (new Requirement())->setType(type: Requirement::EMAIL_VERIFIED)->setPosition(position: 0));
         $this->em->flush();
-        $this->login('mediator@cap-collectif.com', 'toto');
+        $this->login(email: 'mediator@cap-collectif.com', password: 'toto');
 
-        $firstProposal = GlobalId::toGlobalId('Proposal', 'proposal1');
-        $secondProposal = GlobalId::toGlobalId('Proposal', 'proposal2');
+        $firstProposal = GlobalId::toGlobalId(type: 'Proposal', id: 'proposal1');
+        $secondProposal = GlobalId::toGlobalId(type: 'Proposal', id: 'proposal2');
         $input = [
-            'mediatorId' => GlobalId::toGlobalId('Mediator', 'mediator1'),
+            'mediatorId' => GlobalId::toGlobalId(type: 'Mediator', id: 'mediator1'),
             'participantInfos' => ['email' => 'mediated-vote-reminder@example.test'],
         ];
         $created = $this->graphql(
-            'mutation($input: AddMediatorVotesInput!) { addMediatorVotes(input: $input) { participant { id } } }',
-            ['input' => $input + [
-                'stepId' => GlobalId::toGlobalId('SelectionStep', $step->getId()),
+            query: 'mutation($input: AddMediatorVotesInput!) { addMediatorVotes(input: $input) { participant { id } } }',
+            variables: ['input' => $input + [
+                'stepId' => GlobalId::toGlobalId(type: 'SelectionStep', id: $step->getId()),
                 'proposals' => [$firstProposal],
             ]]
         );
         $globalParticipantId = $created['addMediatorVotes']['participant']['id'];
-        $participantId = GlobalId::fromGlobalId($globalParticipantId)['id'];
+        $participantId = GlobalId::fromGlobalId(globalId: $globalParticipantId)['id'];
         $this->em->clear();
-        $participant = $this->em->find(Participant::class, $participantId);
+        $participant = $this->em->find(className: Participant::class, id: $participantId);
         self::assertInstanceOf(Participant::class, $participant);
         self::assertNull($participant->getLastContributedAt());
-        $activity = new \DateTime('2024-01-01');
-        $participant->setLastContributedAt($activity);
-        $participant->setAnonymizationReminderEmailSentAt(new \DateTime('2025-01-01'));
-        $participant->setConfirmationToken('pending-email-change');
+        $activity = new \DateTime(datetime: '2024-01-01');
+        $participant->setLastContributedAt(lastContributedAt: $activity);
+        $participant->setAnonymizationReminderEmailSentAt(anonymizationReminderEmailSentAt: new \DateTime(datetime: '2025-01-01'));
+        $participant->setConfirmationToken(confirmationToken: 'pending-email-change');
         $this->em->flush();
 
         $this->graphql(
-            'mutation($input: UpdateMediatorVotesInput!) { updateMediatorVotes(input: $input) { participant { id } } }',
-            ['input' => [
+            query: 'mutation($input: UpdateMediatorVotesInput!) { updateMediatorVotes(input: $input) { participant { id } } }',
+            variables: ['input' => [
                 'participantInfos' => ['email' => 'corrected-mediated-vote@example.test'],
                 'participantId' => $globalParticipantId,
                 'proposals' => [$firstProposal, $secondProposal],
@@ -118,11 +118,11 @@ final class MediatorParticipantReminderTest extends AccountWebTestCase
         );
 
         self::assertSame(2, (int) $this->em->getConnection()->fetchOne(
-            'SELECT COUNT(*) FROM votes WHERE participant_id = ? AND is_accounted = 1 AND published = 1',
-            [$participantId]
+            query: 'SELECT COUNT(*) FROM votes WHERE participant_id = ? AND is_accounted = 1 AND published = 1',
+            params: [$participantId]
         ));
         $this->em->clear();
-        $participant = $this->em->find(Participant::class, $participantId);
+        $participant = $this->em->find(className: Participant::class, id: $participantId);
         self::assertInstanceOf(Participant::class, $participant);
         self::assertNotNull($participant->getLastContributedAt());
         self::assertGreaterThan($activity, $participant->getLastContributedAt());
@@ -133,10 +133,10 @@ final class MediatorParticipantReminderTest extends AccountWebTestCase
     private function updateAddress(string $participantId): array
     {
         return $this->graphResponse(
-            'mutation($input:UpdateMediatorVotesInput!){updateMediatorVotes(input:$input){mediator{id}}}',
-            ['input' => [
-                'participantId' => GlobalId::toGlobalId('Participant', $participantId),
-                'mediatorId' => GlobalId::toGlobalId('Mediator', 'mediator1'),
+            query: 'mutation($input:UpdateMediatorVotesInput!){updateMediatorVotes(input:$input){mediator{id}}}',
+            variables: ['input' => [
+                'participantId' => GlobalId::toGlobalId(type: 'Participant', id: $participantId),
+                'mediatorId' => GlobalId::toGlobalId(type: 'Mediator', id: 'mediator1'),
                 'participantInfos' => ['email' => 'corrected@example.com'],
                 'proposals' => [],
             ]]

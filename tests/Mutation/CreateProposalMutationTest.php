@@ -175,7 +175,7 @@ class CreateProposalMutationTest extends TestCase
             ->with(
                 CapcoAppBundleMessagesTypes::PROPOSAL_CREATE,
                 $this->callback(
-                    fn (Message $message): bool => $message->getBody() === json_encode(['proposalId' => $proposalId])
+                    fn (Message $message): bool => $message->getBody() === json_encode(value: ['proposalId' => $proposalId])
                 )
             )
         ;
@@ -183,7 +183,7 @@ class CreateProposalMutationTest extends TestCase
         $viewerIsMeetingRequirementsResolver = $this->createMock(ViewerIsMeetingRequirementsResolver::class);
         $viewerIsMeetingRequirementsResolver->method('__invoke')->willReturn(true);
 
-        $mutation = new class($this->createMock(LoggerInterface::class), $this->createMock(GlobalIdResolver::class), $em, $this->createMock(FormFactoryInterface::class), $this->createMock(ProposalFormRepository::class), $this->createMock(RedisStorageHelper::class), $this->createMock(ProposalFormProposalsDataLoader::class), $this->createMock(Indexer::class), $this->createMock(Manager::class), $this->createMock(ResponsesFormatter::class), $proposalRepository, $publisher, $this->createMock(ParticipantIsMeetingRequirementsResolver::class), $viewerIsMeetingRequirementsResolver, $this->createMock(ParticipantHelper::class), $this->createMock(ParticipantRepository::class), $this->createMock(ProjectParticipantsTotalCountCacheHandler::class), $this->createMock(TokenGeneratorInterface::class)) extends CreateProposalMutation {
+        $mutation = new class(logger: $this->createMock(LoggerInterface::class), globalIdResolver: $this->createMock(GlobalIdResolver::class), em: $em, formFactory: $this->createMock(FormFactoryInterface::class), proposalFormRepository: $this->createMock(ProposalFormRepository::class), redisStorageHelper: $this->createMock(RedisStorageHelper::class), proposalFormProposalsDataLoader: $this->createMock(ProposalFormProposalsDataLoader::class), indexer: $this->createMock(Indexer::class), toggleManager: $this->createMock(Manager::class), responsesFormatter: $this->createMock(ResponsesFormatter::class), proposalRepository: $proposalRepository, publisher: $publisher, participantIsMeetingRequirementsResolver: $this->createMock(ParticipantIsMeetingRequirementsResolver::class), viewerIsMeetingRequirementsResolver: $viewerIsMeetingRequirementsResolver, participantHelper: $this->createMock(ParticipantHelper::class), participantRepository: $this->createMock(ParticipantRepository::class), participantsTotalCountCacheHandler: $this->createMock(ProjectParticipantsTotalCountCacheHandler::class), tokenGenerator: $this->createMock(TokenGeneratorInterface::class)) extends CreateProposalMutation {
             public ProposalForm $proposalForm;
             public Proposal $proposal;
 
@@ -209,10 +209,10 @@ class CreateProposalMutationTest extends TestCase
         $mutation->proposalForm = $proposalForm;
         $mutation->proposal = $proposal;
 
-        $payload = $mutation(new Argument(['input' => [
+        $payload = $mutation(input: new Argument(rawArguments: ['input' => [
             'proposalFormId' => $proposalFormId,
             'title' => 'A proposal',
-        ]]), $viewer);
+        ]]), user: $viewer);
 
         self::assertFalse($payload['shouldTriggerWorkflow']);
     }

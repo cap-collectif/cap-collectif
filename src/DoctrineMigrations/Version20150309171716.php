@@ -33,36 +33,36 @@ class Version20150309171716 extends AbstractMigration implements ContainerAwareI
 
     public function postUp(Schema $schema): void
     {
-        $menuId = $this->connection->fetchOne('SELECT id FROM menu WHERE type = 1');
+        $menuId = $this->connection->fetchOne(query: 'SELECT id FROM menu WHERE type = 1');
 
         if (!$menuId) {
-            $this->connection->insert('menu', ['type' => 1]);
+            $this->connection->insert(table: 'menu', data: ['type' => 1]);
             $menuId = $this->connection->lastInsertId();
         }
 
         $menuItemId = $this->connection->fetchOne(
-            'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
-            ['link' => 'events', 'deletable' => 0]
+            query: 'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
+            params: ['link' => 'events', 'deletable' => 0]
         );
 
         if (!$menuItemId) {
             $menuItemId = $this->connection->fetchOne(
-                'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
-                ['link' => 'event', 'deletable' => 0]
+                query: 'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
+                params: ['link' => 'event', 'deletable' => 0]
             );
         }
 
         if (null !== $menuItemId) {
             $this->connection->update(
-                'menu_item',
-                ['link' => 'events', 'associated_features' => 'blog'],
-                ['id' => $menuItemId]
+                table: 'menu_item',
+                data: ['link' => 'events', 'associated_features' => 'blog'],
+                criteria: ['id' => $menuItemId]
             );
         } else {
             $date = new \DateTime();
-            $formattedDate = $date->format('Y-m-d H:i:s');
+            $formattedDate = $date->format(format: 'Y-m-d H:i:s');
 
-            $this->connection->insert('menu_item', [
+            $this->connection->insert(table: 'menu_item', data: [
                 'parent_id' => null,
                 'menu_id' => $menuId,
                 'title' => 'Évènements',

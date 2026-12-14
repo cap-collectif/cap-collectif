@@ -16,12 +16,12 @@ class CustomCodeVersionRepository extends EntityRepository
      */
     public function findLatestByKeyname(string $keyname, int $limit = 20): array
     {
-        return $this->createQueryBuilder('version')
+        return $this->createQueryBuilder(alias: 'version')
             ->andWhere('version.keyname = :keyname')
-            ->setParameter('keyname', $keyname)
-            ->orderBy('version.createdAt', 'DESC')
-            ->addOrderBy('version.id', 'DESC')
-            ->setMaxResults($limit)
+            ->setParameter(key: 'keyname', value: $keyname)
+            ->orderBy(sort: 'version.createdAt', order: 'DESC')
+            ->addOrderBy(sort: 'version.id', order: 'DESC')
+            ->setMaxResults(maxResults: $limit)
             ->getQuery()
             ->getResult()
         ;
@@ -32,7 +32,7 @@ class CustomCodeVersionRepository extends EntityRepository
      */
     public function findLatestMetadataByKeyname(string $keyname, int $limit = 20, int $offset = 0): array
     {
-        $versions = $this->createQueryBuilder('version')
+        $versions = $this->createQueryBuilder(alias: 'version')
             ->select(
                 'version.id',
                 'version.keyname',
@@ -47,30 +47,38 @@ class CustomCodeVersionRepository extends EntityRepository
                 'version.createdAt'
             )
             ->andWhere('version.keyname = :keyname')
-            ->setParameter('keyname', $keyname)
-            ->orderBy('version.createdAt', 'DESC')
-            ->addOrderBy('version.id', 'DESC')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setParameter(key: 'keyname', value: $keyname)
+            ->orderBy(sort: 'version.createdAt', order: 'DESC')
+            ->addOrderBy(sort: 'version.id', order: 'DESC')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
             ->getQuery()
             ->getArrayResult()
         ;
 
-        return array_map(static function (array $version): array {
-            $version['id'] = GlobalId::toGlobalId('CustomCodeVersion', $version['id']);
+        $transform = static function (array $version): array {
+            $version['id'] = GlobalId::toGlobalId(type: 'CustomCodeVersion', id: $version['id']);
             $version['content'] = null;
             $version['restoredFromVersion'] = null;
 
             return $version;
-        }, $versions);
+        };
+
+        $mappedVersions = [];
+
+        foreach ($versions as $key => $version) {
+            $mappedVersions[$key] = $transform(version: $version);
+        }
+
+        return $mappedVersions;
     }
 
     public function countByKeyname(string $keyname): int
     {
-        return (int) $this->createQueryBuilder('version')
-            ->select('COUNT(version.id)')
+        return (int) $this->createQueryBuilder(alias: 'version')
+            ->select(select: 'COUNT(version.id)')
             ->andWhere('version.keyname = :keyname')
-            ->setParameter('keyname', $keyname)
+            ->setParameter(key: 'keyname', value: $keyname)
             ->getQuery()
             ->getSingleScalarResult()
         ;

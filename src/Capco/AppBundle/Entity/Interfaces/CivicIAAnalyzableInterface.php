@@ -18,9 +18,9 @@ interface CivicIAAnalyzableInterface
 
     public function getIaCategoryDetails(): ?string;
 
-    public function setIaCategoryDetails(?string $iaCategory): void;
+    public function setIaCategoryDetails(?string $iaCategoryDetails): void;
 
     public function getIaSentimentDetails(): ?string;
 
-    public function setIaSentimentDetails(?string $iaSentiment): void;
+    public function setIaSentimentDetails(?string $iaSentimentDetails): void;
 }

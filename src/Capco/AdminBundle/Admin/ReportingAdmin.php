@@ -22,25 +22,25 @@ class ReportingAdmin extends AbstractAdmin
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('status', null, [
+            ->add(name: 'status', type: null, filterOptions: [
                 'label' => 'admin.fields.reporting.status',
             ])
-            ->add('Opinion', null, [
+            ->add(name: 'Opinion', type: null, filterOptions: [
                 'label' => 'admin.fields.reporting.opinion',
             ])
-            ->add('Source', null, [
+            ->add(name: 'Source', type: null, filterOptions: [
                 'label' => 'admin.fields.reporting.source',
             ])
-            ->add('Argument', null, [
+            ->add(name: 'Argument', type: null, filterOptions: [
                 'label' => 'global.argument.label',
             ])
-            ->add('Comment', null, [
+            ->add(name: 'Comment', type: null, filterOptions: [
                 'label' => 'global.comment',
             ])
             ->add(
-                'Reporter',
-                ModelFilter::class,
-                [
+                name: 'Reporter',
+                type: ModelFilter::class,
+                filterOptions: [
                     'field_type' => ModelAutocompleteType::class,
                     'field_options' => [
                         'property' => 'username',
@@ -48,10 +48,10 @@ class ReportingAdmin extends AbstractAdmin
                     'label' => 'global.author',
                 ],
             )
-            ->add('createdAt', null, [
+            ->add(name: 'createdAt', type: null, filterOptions: [
                 'label' => 'global.creation',
             ])
-            ->add('isArchived', null, [
+            ->add(name: 'isArchived', type: null, filterOptions: [
                 'label' => 'admin.fields.reporting.is_archived',
             ])
         ;
@@ -61,32 +61,32 @@ class ReportingAdmin extends AbstractAdmin
     {
         // $this->setTemplate(
         $list
-            ->addIdentifier('object', null, [
+            ->addIdentifier(name: 'object', type: null, fieldDescriptionOptions: [
                 'label' => 'global.contribution',
                 'template' => '@CapcoAdmin/Reporting/object_list_field.html.twig',
                 'mapped' => false,
             ])
-            ->add('type', null, [
+            ->add(name: 'type', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.reporting.type',
                 'template' => '@CapcoAdmin/Reporting/type_list_field.html.twig',
                 'mapped' => false,
             ])
-            ->add('status', null, [
+            ->add(name: 'status', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.reporting.status',
                 'template' => '@CapcoAdmin/Reporting/status_list_field.html.twig',
                 'statusLabels' => Reporting::$statusesLabels,
             ])
-            ->add('isArchived', null, [
+            ->add(name: 'isArchived', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.reporting.is_archived',
                 'editable' => true,
             ])
-            ->add('Reporter', null, [
+            ->add(name: 'Reporter', type: null, fieldDescriptionOptions: [
                 'label' => 'global.author',
             ])
-            ->add('createdAt', null, [
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: [
                 'label' => 'global.creation',
             ])
-            ->add('_action', 'actions', [
+            ->add(name: '_action', type: 'actions', fieldDescriptionOptions: [
                 'actions' => [
                     'show' => [],
                 ],
@@ -97,7 +97,7 @@ class ReportingAdmin extends AbstractAdmin
     protected function configureShowFields(ShowMapper $show): void
     {
         $show
-            ->add('relatedObject', null, [
+            ->add(name: 'relatedObject', type: null, fieldDescriptionOptions: [
                 'label' => 'global.contribution',
                 'template' => '@CapcoAdmin/Reporting/object_show_field.html.twig',
                 'mapped' => false,
@@ -107,24 +107,24 @@ class ReportingAdmin extends AbstractAdmin
             //                'template' => '@CapcoAdmin/Reporting/type_show_field.html.twig',
             //                'mapped' => false,
             //            ])
-            ->add('status', null, [
+            ->add(name: 'status', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.reporting.status',
                 'template' => '@CapcoAdmin/Reporting/status_show_field.html.twig',
                 'statusLabels' => Reporting::$statusesLabels,
             ])
-            ->add('body', null, [
+            ->add(name: 'body', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.reporting.body',
                 'template' => '@CapcoAdmin/Reporting/body_show_field.html.twig',
             ])
-            ->add('isArchived', null, [
+            ->add(name: 'isArchived', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.reporting.is_archived',
                 'editable' => true,
             ])
-            ->add('Reporter', null, [
+            ->add(name: 'Reporter', type: null, fieldDescriptionOptions: [
                 'label' => 'global.author',
                 'template' => '@CapcoAdmin/Reporting/reporter_show_field.html.twig',
             ])
-            ->add('createdAt', null, [
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: [
                 'label' => 'global.creation',
             ])
         ;
@@ -132,12 +132,12 @@ class ReportingAdmin extends AbstractAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->remove('create');
-        $collection->remove('edit');
-        $collection->remove('delete');
-        $collection->remove('list');
-        $collection->add('archive', $this->getRouterIdParameter() . '/archive');
-        $collection->add('disable', $this->getRouterIdParameter() . '/disable');
-        $collection->add('trash', $this->getRouterIdParameter() . '/trash');
+        $collection->remove(name: 'create');
+        $collection->remove(name: 'edit');
+        $collection->remove(name: 'delete');
+        $collection->remove(name: 'list');
+        $collection->add(name: 'archive', pattern: $this->getRouterIdParameter() . '/archive');
+        $collection->add(name: 'disable', pattern: $this->getRouterIdParameter() . '/disable');
+        $collection->add(name: 'trash', pattern: $this->getRouterIdParameter() . '/trash');
     }
 }

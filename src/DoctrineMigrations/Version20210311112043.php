@@ -17,32 +17,32 @@ final class Version20210311112043 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE debate_argument ADD widget_origin_url VARCHAR(255) DEFAULT NULL, ADD external_origin ENUM(\'MAIL\', \'WIDGET\')'
+            sql: 'ALTER TABLE debate_argument ADD widget_origin_url VARCHAR(255) DEFAULT NULL, ADD external_origin ENUM(\'MAIL\', \'WIDGET\')'
         );
         $this->addSql(
-            'ALTER TABLE votes ADD widget_origin_url VARCHAR(255) DEFAULT NULL, ADD external_origin ENUM(\'MAIL\', \'WIDGET\')'
+            sql: 'ALTER TABLE votes ADD widget_origin_url VARCHAR(255) DEFAULT NULL, ADD external_origin ENUM(\'MAIL\', \'WIDGET\')'
         );
         $this->addSql(
-            'ALTER TABLE debate_anonymous_vote ADD widget_origin_url VARCHAR(255) DEFAULT NULL, ADD external_origin ENUM(\'MAIL\', \'WIDGET\')'
+            sql: 'ALTER TABLE debate_anonymous_vote ADD widget_origin_url VARCHAR(255) DEFAULT NULL, ADD external_origin ENUM(\'MAIL\', \'WIDGET\')'
         );
     }
 
     public function down(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE debate_argument DROP widget_origin_url, DROP external_origin');
-        $this->addSql('ALTER TABLE votes DROP widget_origin_url, DROP external_origin');
+        $this->addSql(sql: 'ALTER TABLE debate_argument DROP widget_origin_url, DROP external_origin');
+        $this->addSql(sql: 'ALTER TABLE votes DROP widget_origin_url, DROP external_origin');
         $this->addSql(
-            'ALTER TABLE debate_anonymous_vote DROP widget_origin_url, DROP external_origin'
+            sql: 'ALTER TABLE debate_anonymous_vote DROP widget_origin_url, DROP external_origin'
         );
     }
 }

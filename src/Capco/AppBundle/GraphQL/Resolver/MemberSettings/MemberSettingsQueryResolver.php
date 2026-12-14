@@ -22,8 +22,8 @@ class MemberSettingsQueryResolver implements QueryInterface
     {
         /** @var SiteParameter[] $parameters */
         $parameters = $this->repository->findBy(
-            ['category' => 'pages.members'],
-            ['position' => 'ASC', 'isSocialNetworkDescription' => 'ASC']
+            criteria: ['category' => 'pages.members'],
+            orderBy: ['position' => 'ASC', 'isSocialNetworkDescription' => 'ASC']
         );
         $translationRepository = $this->entityManager->getRepository(SiteParameterTranslation::class);
 
@@ -32,8 +32,8 @@ class MemberSettingsQueryResolver implements QueryInterface
                 continue;
             }
 
-            foreach ($translationRepository->findBy(['translatable' => $parameter]) as $translation) {
-                $parameter->addTranslation($translation);
+            foreach ($translationRepository->findBy(criteria: ['translatable' => $parameter]) as $translation) {
+                $parameter->addTranslation(translation: $translation);
             }
         }
 

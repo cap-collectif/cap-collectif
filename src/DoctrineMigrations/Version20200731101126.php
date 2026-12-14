@@ -21,23 +21,23 @@ final class Version20200731101126 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE votes ADD is_accounted TINYINT(1) DEFAULT \'1\' NOT NULL');
-        $this->addSql('ALTER TABLE step ADD votes_min INT DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE votes ADD is_accounted TINYINT(1) DEFAULT \'1\' NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE step ADD votes_min INT DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE step DROP votes_min');
-        $this->addSql('ALTER TABLE votes DROP is_accounted');
+        $this->addSql(sql: 'ALTER TABLE step DROP votes_min');
+        $this->addSql(sql: 'ALTER TABLE votes DROP is_accounted');
     }
 }

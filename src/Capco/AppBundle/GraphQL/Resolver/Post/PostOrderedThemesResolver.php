@@ -19,13 +19,13 @@ class PostOrderedThemesResolver implements QueryInterface
         $themes = $post->getThemes()->toArray();
         $locale = $this->localeResolver->resolve();
 
-        usort($themes, function (Theme $themeA, Theme $themeB) use ($locale) {
+        usort(array: $themes, callback: function (Theme $themeA, Theme $themeB) use ($locale) {
             if ($themeA->getPosition() !== $themeB->getPosition()) {
                 return $themeA->getPosition() <=> $themeB->getPosition();
             }
 
-            $themeASlug = $themeA->getSlug($locale, true);
-            $themeBSlug = $themeB->getSlug($locale, true);
+            $themeASlug = $themeA->getSlug(locale: $locale, fallbackToDefault: true);
+            $themeBSlug = $themeB->getSlug(locale: $locale, fallbackToDefault: true);
             if ($themeASlug !== $themeBSlug) {
                 return (string) $themeASlug <=> (string) $themeBSlug;
             }

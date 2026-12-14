@@ -3,19 +3,19 @@
 use PhpCsFixer\Config;
 use PhpCsFixer\Finder;
 
-if (!file_exists(__DIR__ . '/src')) {
+if (!file_exists(filename: __DIR__ . '/src')) {
     exit(0);
 }
 
 $finder = Finder::create()
-    ->in([
+    ->in(dirs: [
         'src',
         'spec',
         'tests',
         '.castor',
         'scripts/qa',
     ])
-    ->exclude('Capco/AppBundle/GraphQL/__generated__')
+    ->exclude(dirs: 'Capco/AppBundle/GraphQL/__generated__')
 ;
 
 $config = new Config();

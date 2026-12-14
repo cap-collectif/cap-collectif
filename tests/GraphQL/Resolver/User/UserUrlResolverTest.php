@@ -24,9 +24,9 @@ class UserUrlResolverTest extends TestCase
         $router = $this->createMock(RouterInterface::class);
         $router->expects($this->never())->method('generate');
 
-        $resolver = new UserUrlResolver($router);
+        $resolver = new UserUrlResolver(router: $router);
 
-        $this->assertNull($resolver->getBySlug(''));
+        $this->assertNull($resolver->getBySlug(slug: ''));
     }
 
     /**
@@ -48,8 +48,8 @@ class UserUrlResolverTest extends TestCase
             ->willReturn('https://capco.test/profile/jane-doe')
         ;
 
-        $resolver = new UserUrlResolver($router);
+        $resolver = new UserUrlResolver(router: $router);
 
-        $this->assertSame('https://capco.test/profile/jane-doe', $resolver->getBySlug('jane-doe'));
+        $this->assertSame('https://capco.test/profile/jane-doe', $resolver->getBySlug(slug: 'jane-doe'));
     }
 }

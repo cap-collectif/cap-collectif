@@ -20,12 +20,12 @@ final class Version20220518161130 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE project ADD address LONGTEXT DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE project ADD address LONGTEXT DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE project DROP address');
+        $this->addSql(sql: 'ALTER TABLE project DROP address');
     }
 }

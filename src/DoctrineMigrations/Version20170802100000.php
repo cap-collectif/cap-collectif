@@ -14,20 +14,20 @@ class Version20170802100000 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $proposals = $this->connection->fetchAllAssociative(
-            'SELECT id, address FROM proposal WHERE address IS NOT NULL'
+            query: 'SELECT id, address FROM proposal WHERE address IS NOT NULL'
         );
 
         foreach ($proposals as $proposal) {
-            if (str_starts_with((string) $proposal['address'], '"')) {
-                $newAddressField = stripslashes(trim((string) $proposal['address'], '"'));
-                $query = $this->connection->prepare('UPDATE proposal SET address = ? WHERE id = ?');
-                $query->bindParam(1, $newAddressField);
-                $query->bindParam(2, $proposal['id']);
+            if (str_starts_with(haystack: (string) $proposal['address'], needle: '"')) {
+                $newAddressField = stripslashes(string: trim(string: (string) $proposal['address'], characters: '"'));
+                $query = $this->connection->prepare(sql: 'UPDATE proposal SET address = ? WHERE id = ?');
+                $query->bindParam(param: 1, variable: $newAddressField);
+                $query->bindParam(param: 2, variable: $proposal['id']);
                 $query->execute();
             }
 
@@ -37,9 +37,9 @@ class Version20170802100000 extends AbstractMigration
                 || '' === $proposal['address']
             ) {
                 $newAddressField = null;
-                $query = $this->connection->prepare('UPDATE proposal SET address = ? WHERE id = ?');
-                $query->bindParam(1, $newAddressField);
-                $query->bindParam(2, $proposal['id']);
+                $query = $this->connection->prepare(sql: 'UPDATE proposal SET address = ? WHERE id = ?');
+                $query->bindParam(param: 1, variable: $newAddressField);
+                $query->bindParam(param: 2, variable: $proposal['id']);
                 $query->execute();
             }
         }
@@ -49,8 +49,8 @@ class Version20170802100000 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
     }
 }

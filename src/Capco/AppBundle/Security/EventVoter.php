@@ -23,7 +23,7 @@ class EventVoter extends AbstractOwnerableVoter
     protected function supports($attribute, $subject)
     {
         if (
-            !\in_array($attribute, [
+            !\in_array(needle: $attribute, haystack: [
                 self::CREATE,
                 self::VIEW_FRONT,
                 self::VIEW_ADMIN,
@@ -54,20 +54,20 @@ class EventVoter extends AbstractOwnerableVoter
         $event = $subject;
 
         return match ($attribute) {
-            self::CREATE => $viewer && $this->canCreateEvent($viewer),
-            self::VIEW_FRONT => self::canViewFront($event, $viewer),
-            self::VIEW_ADMIN => $viewer && self::canViewAdmin($event, $viewer),
-            self::EDIT => $viewer && self::canEdit($event, $viewer),
-            self::DELETE => $viewer && self::canDelete($event, $viewer),
-            self::EXPORT => $viewer && self::canExport($event, $viewer),
-            default => throw new \LogicException(self::class . " - Unknown attribute {$attribute}"),
+            self::CREATE => $viewer && $this->canCreateEvent(viewer: $viewer),
+            self::VIEW_FRONT => self::canViewFront(event: $event, viewer: $viewer),
+            self::VIEW_ADMIN => $viewer && self::canViewAdmin(event: $event, viewer: $viewer),
+            self::EDIT => $viewer && self::canEdit(ownerable: $event, viewer: $viewer),
+            self::DELETE => $viewer && self::canDelete(ownerable: $event, viewer: $viewer),
+            self::EXPORT => $viewer && self::canExport(event: $event, viewer: $viewer),
+            default => throw new \LogicException(message: self::class . " - Unknown attribute {$attribute}"),
         };
     }
 
     private function canCreateEvent(User $viewer): bool
     {
-        return self::canCreate($viewer)
-            || $this->manager->isActive('allow_users_to_propose_events');
+        return self::canCreate(viewer: $viewer)
+            || $this->manager->isActive(name: 'allow_users_to_propose_events');
     }
 
     private static function canViewAdmin(Event $event, User $viewer): bool
@@ -78,11 +78,11 @@ class EventVoter extends AbstractOwnerableVoter
     private static function canViewFront(Event $event, ?User $viewer): bool
     {
         return $event->isEnabledOrApproved()
-            || ($viewer instanceof User && self::canView($event, $viewer));
+            || ($viewer instanceof User && self::canView(ownerable: $event, viewer: $viewer));
     }
 
     private static function canExport(Event $event, User $viewer): bool
     {
-        return self::isAdminOrOwnerOrMember($event, $viewer);
+        return self::isAdminOrOwnerOrMember(ownerable: $event, viewer: $viewer);
     }
 }

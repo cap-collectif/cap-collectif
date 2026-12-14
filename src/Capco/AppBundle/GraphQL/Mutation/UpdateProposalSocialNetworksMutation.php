@@ -27,11 +27,11 @@ class UpdateProposalSocialNetworksMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $proposal = $this->getProposal($input, $viewer);
-            $this->updateProposalSocialNetworks($input, $proposal);
+            $proposal = $this->getProposal(input: $input, viewer: $viewer);
+            $this->updateProposalSocialNetworks(input: $input, proposal: $proposal);
 
             return ['proposal' => $proposal, 'errorCode' => null];
         } catch (UserError $error) {
@@ -41,23 +41,23 @@ class UpdateProposalSocialNetworksMutation implements MutationInterface
 
     private function getProposal(Arg $input, User $viewer): Proposal
     {
-        $proposalId = $input->offsetGet('proposalId');
-        $proposal = $this->globalIdResolver->resolve($proposalId, $viewer);
+        $proposalId = $input->offsetGet(offset: 'proposalId');
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $viewer);
         if (!$proposal || !$proposal instanceof Proposal) {
-            $this->logger->error('Unknown proposal with id: ' . $proposalId);
+            $this->logger->error(message: 'Unknown proposal with id: ' . $proposalId);
 
-            throw new UserError(BaseProposalError::PROPOSAL_NOT_FOUND);
+            throw new UserError(message: BaseProposalError::PROPOSAL_NOT_FOUND);
         }
         if (!$proposal->getProposalForm()->isUsingAnySocialNetworks()) {
             $this->logger->error(
-                'Proposal form does not allow social networks on proposal with id: ' . $proposalId
+                message: 'Proposal form does not allow social networks on proposal with id: ' . $proposalId
             );
 
-            throw new UserError(self::PROPOSAL_DOESNT_ALLOW_SOCIAL_NETWORKS);
+            throw new UserError(message: self::PROPOSAL_DOESNT_ALLOW_SOCIAL_NETWORKS);
         }
 
-        if (!$proposal->isUserAuthor($viewer) && !$viewer->isAdmin()) {
-            throw new UserError(BaseProposalError::ACCESS_DENIED);
+        if (!$proposal->isUserAuthor(user: $viewer) && !$viewer->isAdmin()) {
+            throw new UserError(message: BaseProposalError::ACCESS_DENIED);
         }
 
         return $proposal;
@@ -67,7 +67,7 @@ class UpdateProposalSocialNetworksMutation implements MutationInterface
     {
         $values = $input->getArrayCopy();
 
-        ProposalMutation::hydrateSocialNetworks($values, $proposal, $proposal->getProposalForm());
+        ProposalMutation::hydrateSocialNetworks(values: $values, proposal: $proposal, proposalForm: $proposal->getProposalForm());
         $this->em->flush();
     }
 }

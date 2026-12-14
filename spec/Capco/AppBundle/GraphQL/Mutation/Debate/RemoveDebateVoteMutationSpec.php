@@ -58,23 +58,23 @@ class RemoveDebateVoteMutationSpec extends ObjectBehavior
         Indexer $indexer
     ) {
         $id = '123';
-        $input->offsetGet('debateId')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $globalIdResolver->resolve($id, $viewer)->willReturn($debate);
+        $input->offsetGet(offset: 'debateId')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($debate);
 
-        $debate->viewerCanParticipate($viewer)->willReturn(true);
+        $debate->viewerCanParticipate(viewer: $viewer)->willReturn(true);
 
         $debateVote->getId()->willReturn('456');
-        $voteRepository->getOneByDebateAndUser($debate, $viewer)->willReturn($debateVote);
+        $voteRepository->getOneByDebateAndUser(debate: $debate, user: $viewer)->willReturn($debateVote);
         $viewer->getId()->willReturn('viewer-id');
 
-        $argumentRepository->getOneByDebateAndUser($debate, $viewer)->willReturn(null);
+        $argumentRepository->getOneByDebateAndUser(debate: $debate, user: $viewer)->willReturn(null);
 
         $em->remove($debateVote)->shouldBeCalled();
-        $indexer->remove(DebateVote::class, '456')->shouldBeCalled();
+        $indexer->remove(entityFQN: DebateVote::class, identifier: '456')->shouldBeCalled();
         $em->flush()->shouldBeCalled();
         $indexer->finishBulk()->shouldBeCalledTimes(2);
-        $indexer->index(User::class, 'viewer-id')->shouldBeCalled();
+        $indexer->index(entityFQN: User::class, identifier: 'viewer-id')->shouldBeCalled();
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(4);
@@ -97,26 +97,26 @@ class RemoveDebateVoteMutationSpec extends ObjectBehavior
         Indexer $indexer
     ) {
         $id = '123';
-        $input->offsetGet('debateId')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $globalIdResolver->resolve($id, $viewer)->willReturn($debate);
+        $input->offsetGet(offset: 'debateId')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($debate);
 
-        $debate->viewerCanParticipate($viewer)->willReturn(true);
+        $debate->viewerCanParticipate(viewer: $viewer)->willReturn(true);
 
         $debateVote->getId()->willReturn('456');
-        $voteRepository->getOneByDebateAndUser($debate, $viewer)->willReturn($debateVote);
+        $voteRepository->getOneByDebateAndUser(debate: $debate, user: $viewer)->willReturn($debateVote);
         $viewer->getId()->willReturn('viewer-id');
 
         $debateArgument->getId()->willReturn('789');
-        $argumentRepository->getOneByDebateAndUser($debate, $viewer)->willReturn($debateArgument);
+        $argumentRepository->getOneByDebateAndUser(debate: $debate, user: $viewer)->willReturn($debateArgument);
 
         $em->remove($debateArgument)->shouldBeCalled();
         $em->remove($debateVote)->shouldBeCalled();
         $em->flush()->shouldBeCalled();
-        $indexer->remove(DebateArgument::class, '789')->shouldBeCalled();
-        $indexer->remove(DebateVote::class, '456')->shouldBeCalled();
+        $indexer->remove(entityFQN: DebateArgument::class, identifier: '789')->shouldBeCalled();
+        $indexer->remove(entityFQN: DebateVote::class, identifier: '456')->shouldBeCalled();
         $indexer->finishBulk()->shouldBeCalledTimes(2);
-        $indexer->index(User::class, 'viewer-id')->shouldBeCalled();
+        $indexer->index(entityFQN: User::class, identifier: 'viewer-id')->shouldBeCalled();
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(4);
@@ -133,9 +133,9 @@ class RemoveDebateVoteMutationSpec extends ObjectBehavior
         User $viewer
     ) {
         $id = '123';
-        $input->offsetGet('debateId')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $globalIdResolver->resolve($id, $viewer)->willReturn(null);
+        $input->offsetGet(offset: 'debateId')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn(null);
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(4);
@@ -153,13 +153,13 @@ class RemoveDebateVoteMutationSpec extends ObjectBehavior
         DebateVoteRepository $voteRepository
     ) {
         $id = '123';
-        $input->offsetGet('debateId')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $globalIdResolver->resolve($id, $viewer)->willReturn($debate);
+        $input->offsetGet(offset: 'debateId')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($debate);
 
-        $debate->viewerCanParticipate($viewer)->willReturn(true);
+        $debate->viewerCanParticipate(viewer: $viewer)->willReturn(true);
 
-        $voteRepository->getOneByDebateAndUser($debate, $viewer)->willReturn(null);
+        $voteRepository->getOneByDebateAndUser(debate: $debate, user: $viewer)->willReturn(null);
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(4);
@@ -178,11 +178,11 @@ class RemoveDebateVoteMutationSpec extends ObjectBehavior
         DebateVoteRepository $voteRepository
     ) {
         $id = '123';
-        $input->offsetGet('debateId')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $globalIdResolver->resolve($id, $viewer)->willReturn($debate);
+        $input->offsetGet(offset: 'debateId')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($debate);
 
-        $debate->viewerCanParticipate($viewer)->willReturn(false);
+        $debate->viewerCanParticipate(viewer: $viewer)->willReturn(false);
 
         $payload = $this->__invoke($input, $viewer);
         $payload->shouldHaveCount(4);
@@ -204,19 +204,19 @@ class RemoveDebateVoteMutationSpec extends ObjectBehavior
         DriverException $exception
     ) {
         $id = '123';
-        $input->offsetGet('debateId')->willReturn($id);
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $globalIdResolver->resolve($id, $viewer)->willReturn($debate);
+        $input->offsetGet(offset: 'debateId')->willReturn($id);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($debate);
 
-        $debate->viewerCanParticipate($viewer)->willReturn(true);
+        $debate->viewerCanParticipate(viewer: $viewer)->willReturn(true);
 
         $debateVote->getId()->willReturn('456');
-        $voteRepository->getOneByDebateAndUser($debate, $viewer)->willReturn($debateVote);
-        $argumentRepository->getOneByDebateAndUser($debate, $viewer)->willReturn(null);
+        $voteRepository->getOneByDebateAndUser(debate: $debate, user: $viewer)->willReturn($debateVote);
+        $argumentRepository->getOneByDebateAndUser(debate: $debate, user: $viewer)->willReturn(null);
 
         $em->remove($debateVote)->shouldBeCalled();
         $em->flush()->willThrow($exception->getWrappedObject());
 
-        $this->shouldThrow(UserError::class)->during('__invoke', [$input, $viewer]);
+        $this->shouldThrow(UserError::class)->during(method: '__invoke', arguments: [$input, $viewer]);
     }
 }

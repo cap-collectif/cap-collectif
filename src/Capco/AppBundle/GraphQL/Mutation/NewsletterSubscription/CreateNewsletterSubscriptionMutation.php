@@ -22,16 +22,16 @@ class CreateNewsletterSubscriptionMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $email = trim((string) $input->offsetGet('email'));
-        if ($errorCode = $this->emailValidator->getErrorCode($email)) {
+        $email = trim(string: (string) $input->offsetGet(offset: 'email'));
+        if ($errorCode = $this->emailValidator->getErrorCode(email: $email)) {
             return ['newsletterSubscription' => null, 'errorCode' => $errorCode];
         }
 
         $newsletterSubscription = (new NewsletterSubscription())
-            ->setEmail($email)
-            ->setIsEnabled((bool) $input->offsetGet('isEnabled'))
+            ->setEmail(email: $email)
+            ->setIsEnabled(isEnabled: (bool) $input->offsetGet(offset: 'isEnabled'))
         ;
 
         $this->entityManager->persist($newsletterSubscription);

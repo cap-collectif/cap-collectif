@@ -19,7 +19,7 @@ class ProposalVoteNormalizer extends BaseNormalizer implements NormalizerInterfa
     public function __construct(
         TranslatorInterface $translator
     ) {
-        parent::__construct($translator);
+        parent::__construct(translator: $translator);
     }
 
     /**
@@ -37,8 +37,8 @@ class ProposalVoteNormalizer extends BaseNormalizer implements NormalizerInterfa
     public function normalize($object, $format = null, array $context = [])
     {
         $fullExportData = [];
-        $variant = BaseNormalizer::getVariantFromContext($context);
-        $isFullExport = ExportVariantsEnum::isFull($variant);
+        $variant = BaseNormalizer::getVariantFromContext(context: $context);
+        $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
 
         /** @var ProposalCollectVote|ProposalSelectionVote $object */
         $isPrivate = $object->isPrivate();
@@ -59,15 +59,15 @@ class ProposalVoteNormalizer extends BaseNormalizer implements NormalizerInterfa
 
         if ($isFullExport) {
             $fullExportData = [
-                self::EXPORT_PROPOSAL_VOTES_CREATED_AT => $this->getNullableDatetime($object->getCreatedAt()),
-                self::EXPORT_PROPOSAL_VOTES_PUBLISHED_AT => $this->getNullableDatetime($object->getPublishedAt()),
-                self::EXPORT_PROPOSAL_VOTES_PUBLISHED => $this->getReadableBoolean($object->isPublished()),
-                self::EXPORT_PROPOSAL_VOTES_ACCOUNTED => $this->getReadableBoolean($object->getIsAccounted()),
-                self::EXPORT_PROPOSAL_VOTES_ANONYMOUS => $this->getReadableBoolean($isPrivate),
+                self::EXPORT_PROPOSAL_VOTES_CREATED_AT => $this->getNullableDatetime(dateTime: $object->getCreatedAt()),
+                self::EXPORT_PROPOSAL_VOTES_PUBLISHED_AT => $this->getNullableDatetime(dateTime: $object->getPublishedAt()),
+                self::EXPORT_PROPOSAL_VOTES_PUBLISHED => $this->getReadableBoolean(value: $object->isPublished()),
+                self::EXPORT_PROPOSAL_VOTES_ACCOUNTED => $this->getReadableBoolean(value: $object->getIsAccounted()),
+                self::EXPORT_PROPOSAL_VOTES_ANONYMOUS => $this->getReadableBoolean(value: $isPrivate),
                 self::EXPORT_PROPOSAL_VOTES_AUTHOR_ID => $author->getId(),
-                self::EXPORT_PROPOSAL_VOTES_AUTHOR_USERNAME => $this->contributorNameResolver->resolveUsername($author),
-                self::EXPORT_PROPOSAL_VOTES_AUTHOR_IS_EMAIL_CONFIRMED => $this->getReadableBoolean($author->isEmailConfirmed()),
-                self::EXPORT_PROPOSAL_VOTES_AUTHOR_IS_PHONE_CONFIRMED => $this->getReadableBoolean($author->isPhoneConfirmed()),
+                self::EXPORT_PROPOSAL_VOTES_AUTHOR_USERNAME => $this->contributorNameResolver->resolveUsername(contributor: $author),
+                self::EXPORT_PROPOSAL_VOTES_AUTHOR_IS_EMAIL_CONFIRMED => $this->getReadableBoolean(value: $author->isEmailConfirmed()),
+                self::EXPORT_PROPOSAL_VOTES_AUTHOR_IS_PHONE_CONFIRMED => $this->getReadableBoolean(value: $author->isPhoneConfirmed()),
                 self::EXPORT_PROPOSAL_VOTES_AUTHOR_USER_TYPE_ID => $userType?->getId(),
                 self::EXPORT_PROPOSAL_VOTES_AUTHOR_USER_TYPE_NAME => $userType?->getName(),
             ];
@@ -75,8 +75,8 @@ class ProposalVoteNormalizer extends BaseNormalizer implements NormalizerInterfa
 
         $fullExportData[self::EXPORT_PROPOSAL_VOTES_ID] = $object->getId();
         $fullExportData[self::EXPORT_PROPOSAL_VOTES_RANKING] = null !== $position ? $position + 1 : null;
-        $fullExportData[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(self::EXPORT_CONTRIBUTION_TYPE_NAME);
+        $fullExportData[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(id: self::EXPORT_CONTRIBUTION_TYPE_NAME);
 
-        return $this->translateHeaders(array_merge($fullExportData, array_keys($context['questionsResponses'])));
+        return $this->translateHeaders(array: array_merge($fullExportData, array_keys(array: $context['questionsResponses'])));
     }
 }

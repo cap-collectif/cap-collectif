@@ -43,12 +43,12 @@ final class FooterLinksProviderTest extends TestCase
         $router->method('generate')->willReturn('/en/sitemap');
         $translator = $this->createMock(TranslatorInterface::class);
         $translator->method('trans')->willReturn('Sitemap');
-        $request = Request::create('https://capco.test/en/sitemap');
-        $request->setLocale('en-GB');
+        $request = Request::create(uri: 'https://capco.test/en/sitemap');
+        $request->setLocale(locale: 'en-GB');
 
-        $links = (new FooterLinksProvider($repository, $resolver, $router, $translator))->getLinks($request, 'en-GB');
+        $links = (new FooterLinksProvider(menuItemRepository: $repository, menuItemResolver: $resolver, router: $router, translator: $translator))->getLinks(request: $request, locale: 'en-GB');
 
-        self::assertSame(\array_slice($urls, 3), array_column(\array_slice($links, 0, -1), 'url'));
-        self::assertSame(['name' => 'Sitemap', 'url' => '/en/sitemap', 'isExternalLink' => false], end($links));
+        self::assertSame(\array_slice(array: $urls, offset: 3), array_column(array: \array_slice(array: $links, offset: 0, length: -1), column_key: 'url'));
+        self::assertSame(['name' => 'Sitemap', 'url' => '/en/sitemap', 'isExternalLink' => false], end(array: $links));
     }
 }

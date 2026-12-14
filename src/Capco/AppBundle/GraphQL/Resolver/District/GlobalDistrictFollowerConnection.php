@@ -21,9 +21,9 @@ class GlobalDistrictFollowerConnection implements QueryInterface
 
     public function __invoke(GlobalDistrict $globalDistrict, Arg $args): Connection
     {
-        $paginator = new Paginator(function ($offset, $limit) use ($globalDistrict, $args) {
-            $field = $args->offsetGet('orderBy')['field'];
-            $direction = $args->offsetGet('orderBy')['direction'];
+        $paginator = new Paginator(fetcher: function ($offset, $limit) use ($globalDistrict, $args) {
+            $field = $args->offsetGet(offset: 'orderBy')['field'];
+            $direction = $args->offsetGet(offset: 'orderBy')['direction'];
             $orderBy = [$field => $direction];
             $criteria = [
                 'globalDistrict' => $globalDistrict,
@@ -31,21 +31,21 @@ class GlobalDistrictFollowerConnection implements QueryInterface
 
             try {
                 $followers = $this->userRepository
-                    ->getByCriteriaOrdered($criteria, $orderBy, $limit, $offset)
+                    ->getByCriteriaOrdered(criteria: $criteria, orderBy: $orderBy, limit: $limit, offset: $offset)
                     ->getIterator()
                     ->getArrayCopy()
                 ;
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException('Find following project district by user failed');
+                throw new \RuntimeException(message: 'Find following project district by user failed');
             }
 
             return $followers;
         });
 
-        $totalCount = $this->followerRepository->countFollowersOfGlobalDistrict($globalDistrict);
+        $totalCount = $this->followerRepository->countFollowersOfGlobalDistrict(globalDistrict: $globalDistrict);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

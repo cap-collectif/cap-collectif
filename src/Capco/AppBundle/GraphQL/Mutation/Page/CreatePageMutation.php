@@ -26,18 +26,18 @@ class CreatePageMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $translations = $input->offsetGet('translations') ?? [];
-        $errorCode = $this->getTranslationsErrorCode($translations, $this->localeRepository->getDefaultCode());
+        $translations = $input->offsetGet(offset: 'translations') ?? [];
+        $errorCode = $this->getTranslationsErrorCode(translations: $translations, defaultLocale: $this->localeRepository->getDefaultCode());
         if (null !== $errorCode) {
             return ['page' => null, 'errorCode' => $errorCode];
         }
 
         $page = new Page();
-        $this->applyTranslations($page, $translations);
-        $page->setIsEnabled((bool) ($input->offsetGet('isEnabled') ?? true));
-        $this->applyCoverAndCustomCode($page, $input, $this->mediaRepository);
+        $this->applyTranslations(page: $page, translations: $translations);
+        $page->setIsEnabled(isEnabled: (bool) ($input->offsetGet(offset: 'isEnabled') ?? true));
+        $this->applyCoverAndCustomCode(page: $page, input: $input, mediaRepository: $this->mediaRepository);
 
         $this->em->persist($page);
         $this->em->flush();

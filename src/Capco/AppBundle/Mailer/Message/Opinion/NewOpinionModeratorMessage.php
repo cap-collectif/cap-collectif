@@ -13,11 +13,11 @@ final class NewOpinionModeratorMessage extends AbstractModeratorMessage
     public static function getMyTemplateVars(ModerableInterface $moderable, array $params): array
     {
         return [
-            '{title}' => self::escape($moderable->getTitle()),
-            '{body}' => self::escape(self::cleanHtml($moderable->getBody())),
+            '{title}' => self::escape(string: $moderable->getTitle()),
+            '{body}' => self::escape(string: self::cleanHtml(string: $moderable->getBody())),
             '{createdDate}' => $moderable->getCreatedAt()->format('d/m/Y'),
             '{createdTime}' => $moderable->getCreatedAt()->format('H:i:s'),
-            '{authorName}' => self::escape($moderable->getAuthor()->getUsername()),
+            '{authorName}' => self::escape(string: $moderable->getAuthor()->getUsername()),
             '{authorLink}' => $params['authorURL'],
             '{opinionLink}' => $params['moderableURL'],
         ];
@@ -26,8 +26,8 @@ final class NewOpinionModeratorMessage extends AbstractModeratorMessage
     public static function getMySubjectVars(ModerableInterface $moderable, array $params): array
     {
         return [
-            '{proposalTitle}' => self::escape($moderable->getTitle()),
-            '{authorName}' => self::escape($moderable->getAuthor()->getUsername()),
+            '{proposalTitle}' => self::escape(string: $moderable->getTitle()),
+            '{authorName}' => self::escape(string: $moderable->getAuthor()->getUsername()),
         ];
     }
 }

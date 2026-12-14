@@ -21,7 +21,7 @@ class EventRegistrationType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         if ($options['registered']) {
-            $builder->add('submit', SubmitType::class, [
+            $builder->add(child: 'submit', type: SubmitType::class, options: [
                 'label' => 'event_registration.unsubscribe',
                 'attr' => ['class' => 'btn  btn-danger  btn-block'],
             ]);
@@ -29,13 +29,13 @@ class EventRegistrationType extends AbstractType
             return;
         }
 
-        if (null !== $this->user && \is_object($this->user)) {
+        if (null !== $this->user && \is_object(value: $this->user)) {
             $builder
-                ->add('private', null, [
+                ->add(child: 'private', type: null, options: [
                     'required' => false,
                     'label' => 'make-my-registration-anonymous',
                 ])
-                ->add('submit', SubmitType::class, [
+                ->add(child: 'submit', type: SubmitType::class, options: [
                     'label' => 'global.register',
                     'attr' => ['class' => 'btn btn-success btn-block'],
                 ])
@@ -45,17 +45,17 @@ class EventRegistrationType extends AbstractType
         }
 
         $builder
-            ->add('username', null, [
+            ->add(child: 'username', type: null, options: [
                 'label' => 'global.name',
             ])
-            ->add('email', null, [
+            ->add(child: 'email', type: null, options: [
                 'label' => 'global.email',
             ])
-            ->add('private', null, [
+            ->add(child: 'private', type: null, options: [
                 'required' => false,
                 'label' => 'make-my-registration-anonymous',
             ])
-            ->add('submit', SubmitType::class, [
+            ->add(child: 'submit', type: SubmitType::class, options: [
                 'label' => 'global.register',
                 'attr' => ['class' => 'btn  btn-success  btn-block'],
             ])
@@ -64,7 +64,7 @@ class EventRegistrationType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => EventRegistration::class,
             'translation_domain' => 'CapcoAppBundle',
             'registered' => false,

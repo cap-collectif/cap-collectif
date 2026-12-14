@@ -27,10 +27,10 @@ class UpdateAlphaProjectMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $project = $this->persister->persist($input, $viewer, true);
+        $this->formatInput(input: $input);
+        $project = $this->persister->persist(input: $input, viewer: $viewer, editMode: true);
 
-        $this->invalidateCache($project);
+        $this->invalidateCache(project: $project);
 
         return ['project' => $project];
     }
@@ -39,12 +39,12 @@ class UpdateAlphaProjectMutation implements MutationInterface
     {
         $slug = $project->getSlug();
         $cacheDriver = $this->entityManager->getConfiguration()->getResultCacheImpl();
-        $cacheDriver->delete(ProjectRepository::getOneWithoutVisibilityCacheKey($slug));
+        $cacheDriver->delete(id: ProjectRepository::getOneWithoutVisibilityCacheKey(slug: $slug));
     }
 
     public function isGranted(string $projectId): bool
     {
-        $project = $this->projectRepository->find(GlobalId::fromGlobalId($projectId)['id']);
+        $project = $this->projectRepository->find(id: GlobalId::fromGlobalId(globalId: $projectId)['id']);
 
         if ($project) {
             return $this->authorizationChecker->isGranted(ProjectVoter::EDIT, $project);

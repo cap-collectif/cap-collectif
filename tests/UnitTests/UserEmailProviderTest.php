@@ -21,14 +21,14 @@ final class UserEmailProviderTest extends TestCase
 {
     public function testItLoadsAUserByEmail(): void
     {
-        $user = (new User())->setEmail('user@example.com');
+        $user = (new User())->setEmail(email: 'user@example.com');
         $repository = $this->createStub(UserRepository::class);
         $repository
             ->method('findOneByCanonicalEmail')
             ->willReturnMap([['user@example.com', $user]])
         ;
 
-        self::assertSame($user, (new UserEmailProvider($repository))->loadUserByIdentifier('user@example.com'));
+        self::assertSame($user, (new UserEmailProvider(userRepository: $repository))->loadUserByIdentifier(identifier: 'user@example.com'));
     }
 
     public function testItRejectsAnUnknownEmail(): void
@@ -38,16 +38,16 @@ final class UserEmailProviderTest extends TestCase
 
         $this->expectException(UserNotFoundException::class);
 
-        (new UserEmailProvider($repository))->loadUserByIdentifier('unknown@example.com');
+        (new UserEmailProvider(userRepository: $repository))->loadUserByIdentifier(identifier: 'unknown@example.com');
     }
 
     public function testItReloadsAnEmailLessSsoUserByItsSecurityIdentifier(): void
     {
-        $user = (new User())->setId('openid-account')->setOpenId('openid-subject');
+        $user = (new User())->setId(id: 'openid-account')->setOpenId(openId: 'openid-subject');
         $repository = $this->createStub(UserRepository::class);
         $repository->method('find')->willReturnMap([['openid-account', null, null, $user]]);
 
-        self::assertSame($user, (new UserEmailProvider($repository))->loadUserByIdentifier('user:openid-account'));
+        self::assertSame($user, (new UserEmailProvider(userRepository: $repository))->loadUserByIdentifier(identifier: 'user:openid-account'));
     }
 
     public function testItRejectsAnUnknownAccountIdentifierWithoutFallingBackToAnEmail(): void
@@ -57,7 +57,7 @@ final class UserEmailProviderTest extends TestCase
         $repository->method('findOneByCanonicalEmail')->willReturn(new User());
         $this->expectException(UserNotFoundException::class);
 
-        (new UserEmailProvider($repository))->loadUserByIdentifier('user:deleted-account');
+        (new UserEmailProvider(userRepository: $repository))->loadUserByIdentifier(identifier: 'user:deleted-account');
     }
 
     public function testOptionalLookupReturnsNullForAnUnknownEmail(): void
@@ -65,17 +65,17 @@ final class UserEmailProviderTest extends TestCase
         $repository = $this->createStub(UserRepository::class);
         $repository->method('findOneByCanonicalEmail')->willReturn(null);
 
-        self::assertNull((new UserEmailProvider($repository))->findUser('unknown@example.com'));
+        self::assertNull((new UserEmailProvider(userRepository: $repository))->findUser(email: 'unknown@example.com'));
     }
 
     public function testRefreshReturnsTheCurrentAccountIdentity(): void
     {
-        $sessionUser = (new User())->setId('account-one')->setEmail('old@example.com');
-        $currentUser = (new User())->setId('account-one')->setEmail('new@example.com');
+        $sessionUser = (new User())->setId(id: 'account-one')->setEmail(email: 'old@example.com');
+        $currentUser = (new User())->setId(id: 'account-one')->setEmail(email: 'new@example.com');
         $repository = $this->createStub(UserRepository::class);
         $repository->method('find')->willReturnMap([['account-one', null, null, $currentUser]]);
 
-        self::assertSame($currentUser, (new UserEmailProvider($repository))->refreshUser($sessionUser));
+        self::assertSame($currentUser, (new UserEmailProvider(userRepository: $repository))->refreshUser(user: $sessionUser));
     }
 
     public function testRefreshRejectsAnAccountThatNoLongerExists(): void
@@ -84,6 +84,6 @@ final class UserEmailProviderTest extends TestCase
         $repository->method('find')->willReturn(null);
         $this->expectException(UserNotFoundException::class);
 
-        (new UserEmailProvider($repository))->refreshUser((new User())->setId('deleted-account'));
+        (new UserEmailProvider(userRepository: $repository))->refreshUser(user: (new User())->setId(id: 'deleted-account'));
     }
 }

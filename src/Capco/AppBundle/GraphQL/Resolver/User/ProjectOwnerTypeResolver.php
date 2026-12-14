@@ -19,14 +19,14 @@ class ProjectOwnerTypeResolver implements QueryInterface
     {
         $currentSchemaName = $this->typeResolver->getCurrentSchemaName();
 
-        if (\in_array($currentSchemaName, ['dev', 'internal']) && $data instanceof User) {
-            return $this->typeResolver->resolve('InternalUser');
+        if (\in_array(needle: $currentSchemaName, haystack: ['dev', 'internal']) && $data instanceof User) {
+            return $this->typeResolver->resolve(alias: 'InternalUser');
         }
 
-        if (\in_array($currentSchemaName, ['dev', 'internal']) && $data instanceof Organization) {
-            return $this->typeResolver->resolve('InternalOrganization');
+        if (\in_array(needle: $currentSchemaName, haystack: ['dev', 'internal']) && $data instanceof Organization) {
+            return $this->typeResolver->resolve(alias: 'InternalOrganization');
         }
 
-        throw new UserError('Could not resolve type of ProjectOwner.');
+        throw new UserError(message: 'Could not resolve type of ProjectOwner.');
     }
 }

@@ -12,18 +12,18 @@ abstract class OAuthLogoutWebTestCase extends IdentityWebTestCase
     {
         $owner = $this->createStub(ResourceOwnerInterface::class);
         $owner->method('getOption')->willReturn('https://provider.test/logout');
-        self::getContainer()->set('hwi_oauth.resource_owner.' . $provider, $owner);
+        self::getContainer()->set(id: 'hwi_oauth.resource_owner.' . $provider, service: $owner);
         $user = $this->account();
-        $this->login($user->getEmail());
-        $user = $this->reload($user->getId());
-        $token = new OAuthToken('access-token', $user->getRoles());
-        $token->setUser($user);
-        $token->setAuthenticated(true);
-        $token->setResourceOwnerName($provider);
-        $token->setRawToken(['access_token' => 'access-token', 'id_token' => 'identity-token']);
+        $this->login(email: $user->getEmail());
+        $user = $this->reload(id: $user->getId());
+        $token = new OAuthToken(accessToken: 'access-token', roles: $user->getRoles());
+        $token->setUser(user: $user);
+        $token->setAuthenticated(authenticated: true);
+        $token->setResourceOwnerName(resourceOwnerName: $provider);
+        $token->setRawToken(token: ['access_token' => 'access-token', 'id_token' => 'identity-token']);
         $session = $this->browser->getRequest()->getSession();
-        $session->set('_security_main', serialize($token));
-        $session->set('theToken', $token->serialize());
+        $session->set(name: '_security_main', value: serialize(value: $token));
+        $session->set(name: 'theToken', value: $token->serialize());
         $session->save();
 
         return $session;
@@ -33,9 +33,9 @@ abstract class OAuthLogoutWebTestCase extends IdentityWebTestCase
     protected function logoutParameters(): array
     {
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        $url = $this->browser->getResponse()->headers->get('Location');
+        $url = $this->browser->getResponse()->headers->get(key: 'Location');
         self::assertSame('https://provider.test/logout', strtok($url, '?'));
-        parse_str((string) parse_url((string) $url, \PHP_URL_QUERY), $parameters);
+        parse_str(string: (string) parse_url(url: (string) $url, component: \PHP_URL_QUERY), result: $parameters);
 
         return $parameters;
     }

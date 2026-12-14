@@ -28,37 +28,37 @@ class QuestionnaireViewerRepliesResolver implements QueryInterface
         $viewer,
         Argument $args
     ): ConnectionInterface {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
         $totalCount = 0;
 
-        if ($this->em->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-            $this->em->getFilters()->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+        if ($this->em->getFilters()->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)) {
+            $this->em->getFilters()->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
 
-        $paginator = new Paginator(function (int $limit, int $offset) use (
+        $paginator = new Paginator(fetcher: function (int $limit, int $offset) use (
             $questionnaire,
             $viewer,
             &$totalCount
         ) {
             try {
                 $replies = $this->replyRepo->getForUserAndQuestionnaire(
-                    $questionnaire,
-                    $viewer,
-                    $limit,
-                    $offset
+                    questionnaire: $questionnaire,
+                    user: $viewer,
+                    excludePrivate: $limit,
+                    limit: $offset
                 );
                 $totalCount = $replies->count();
 
                 return $replies->getValues();
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException('Could not find replies.');
+                throw new \RuntimeException(message: 'Could not find replies.');
             }
         });
 
-        $connection = $paginator->auto($args, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

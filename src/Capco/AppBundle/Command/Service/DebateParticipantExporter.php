@@ -37,30 +37,30 @@ class DebateParticipantExporter extends ParticipantExporter
     ) {
         $this->serializer = $this->initializeSerializer();
 
-        parent::__construct($entityManager, $this->serializer, $fileSystem);
+        parent::__construct(entityManager: $entityManager, serializer: $this->serializer, fileSystem: $fileSystem);
     }
 
     public function exportDebateParticipants(DebateStep $debateStep, ?string $delimiter = null): void
     {
-        $this->setDelimiter($delimiter);
+        $this->setDelimiter(delimiter: $delimiter);
 
-        $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->participantsFilePathResolver->getSimplifiedExportPath($debateStep);
-        $paths[ExportVariantsEnum::FULL->value] = $this->participantsFilePathResolver->getFullExportPath($debateStep);
+        $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->participantsFilePathResolver->getSimplifiedExportPath(step: $debateStep);
+        $paths[ExportVariantsEnum::FULL->value] = $this->participantsFilePathResolver->getFullExportPath(step: $debateStep);
 
         /** @var Debate $debate */
         $debate = $debateStep->getDebate();
 
-        if ($this->shouldExport($paths, $debate)) {
-            $this->exportParticipantsInBatches($debate, $paths);
-            $this->exportAnonymousArgumentsInBatches($debate, $paths);
+        if ($this->shouldExport(paths: $paths, debate: $debate)) {
+            $this->exportParticipantsInBatches(debate: $debate, paths: $paths);
+            $this->exportAnonymousArgumentsInBatches(debate: $debate, paths: $paths);
         }
     }
 
     private function initializeSerializer(): Serializer
     {
         return new Serializer(
-            [$this->participantNormalizer, $this->debateAnonymousArgumentNormalizer],
-            [new CsvEncoder()]
+            normalizers: [$this->participantNormalizer, $this->debateAnonymousArgumentNormalizer],
+            encoders: [new CsvEncoder()]
         );
     }
 
@@ -75,9 +75,9 @@ class DebateParticipantExporter extends ParticipantExporter
 
         do {
             $participants = $this->userRepository->getDebateParticipantsCombined(
-                $debate,
-                $participantOffset,
-                self::BATCH_SIZE
+                debate: $debate,
+                offset: $participantOffset,
+                limit: self::BATCH_SIZE
             );
 
             if (empty($participants)) {
@@ -85,14 +85,14 @@ class DebateParticipantExporter extends ParticipantExporter
             }
 
             $this->exportParticipants(
-                $participants,
-                $paths,
-                0 === $participantOffset
+                participants: $participants,
+                paths: $paths,
+                withHeaders: 0 === $participantOffset
             );
 
             $participantOffset += self::BATCH_SIZE;
             $this->entityManager->clear();
-        } while (self::BATCH_SIZE === \count($participants));
+        } while (self::BATCH_SIZE === \count(value: $participants));
     }
 
     /**
@@ -100,19 +100,19 @@ class DebateParticipantExporter extends ParticipantExporter
      */
     private function shouldExport(array $paths, Debate $debate): bool
     {
-        if (!$this->participantNormalizer->hasUsageNameHeaders($paths[ExportVariantsEnum::SIMPLIFIED->value], $this->delimiter)
-            || !$this->participantNormalizer->hasUsageNameHeaders($paths[ExportVariantsEnum::FULL->value], $this->delimiter)) {
+        if (!$this->participantNormalizer->hasUsageNameHeaders(path: $paths[ExportVariantsEnum::SIMPLIFIED->value], delimiter: $this->delimiter)
+            || !$this->participantNormalizer->hasUsageNameHeaders(path: $paths[ExportVariantsEnum::FULL->value], delimiter: $this->delimiter)) {
             return true;
         }
 
-        $oldestUpdateDate = $this->getOldestUpdateDate($paths);
+        $oldestUpdateDate = $this->getOldestUpdateDate(paths: $paths);
 
         try {
-            return $this->debateArgumentRepository->hasNewArguments($debate, $oldestUpdateDate)
-                || $this->debateVoteRepository->hasNewVotes($debate, $oldestUpdateDate)
-                || $this->userRepository->hasNewParticipantsForADebate($debate, $oldestUpdateDate);
+            return $this->debateArgumentRepository->hasNewArguments(debate: $debate, oldestUpdateDate: $oldestUpdateDate)
+                || $this->debateVoteRepository->hasNewVotes(debate: $debate, oldestUpdateDate: $oldestUpdateDate)
+                || $this->userRepository->hasNewParticipantsForADebate(debate: $debate, mostRecentFileModificationDate: $oldestUpdateDate);
         } catch (\Exception $e) {
-            $this->logger->error($e->getMessage());
+            $this->logger->error(message: $e->getMessage());
 
             return false;
         }
@@ -127,9 +127,9 @@ class DebateParticipantExporter extends ParticipantExporter
 
         do {
             $anonymousArguments = $this->debateAnonymousArgumentRepository->getDebateAnonymousArguments(
-                $debate,
-                $anonymousArgumentsOffset,
-                self::BATCH_SIZE
+                debate: $debate,
+                anonymousArgumentsOffset: $anonymousArgumentsOffset,
+                maxResults: self::BATCH_SIZE
             );
 
             if (empty($anonymousArguments)) {
@@ -137,14 +137,14 @@ class DebateParticipantExporter extends ParticipantExporter
             }
 
             $this->exportAnonymousArguments(
-                $anonymousArguments,
-                $paths,
-                0 === $anonymousArgumentsOffset && !$this->hasParticipants
+                anonymousArguments: $anonymousArguments,
+                paths: $paths,
+                withHeaders: 0 === $anonymousArgumentsOffset && !$this->hasParticipants
             );
 
             $anonymousArgumentsOffset += self::BATCH_SIZE;
             $this->entityManager->clear();
-        } while (self::BATCH_SIZE === \count($anonymousArguments));
+        } while (self::BATCH_SIZE === \count(value: $anonymousArguments));
     }
 
     /**
@@ -160,6 +160,6 @@ class DebateParticipantExporter extends ParticipantExporter
             return;
         }
 
-        $this->writeFiles($anonymousArguments, $paths, $withHeaders);
+        $this->writeFiles(participants: $anonymousArguments, paths: $paths, withHeaders: $withHeaders);
     }
 }

@@ -91,7 +91,7 @@ class GoogleMapsAddressSpec extends ObjectBehavior
 
     public function it_should_decompose_correctly_with_point_of_interest(): void
     {
-        $addressFromApi = json_encode([
+        $addressFromApi = json_encode(value: [
             [
                 'address_components' => [
                     [
@@ -117,7 +117,7 @@ class GoogleMapsAddressSpec extends ObjectBehavior
 
     public function it_should_decompose_correctly_with_neighborhood(): void
     {
-        $addressFromApi = json_encode([
+        $addressFromApi = json_encode(value: [
             [
                 'address_components' => [
                     [

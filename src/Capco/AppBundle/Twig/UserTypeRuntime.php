@@ -24,7 +24,7 @@ class UserTypeRuntime implements RuntimeExtensionInterface
 
     public function getUserTypes(): array
     {
-        $cachedItem = $this->cache->getItem(self::CACHE_KEY);
+        $cachedItem = $this->cache->getItem(key: self::CACHE_KEY);
         $locale = $this->requestStack->getCurrentRequest()
             ? $this->requestStack->getCurrentRequest()->getLocale()
             : null;
@@ -32,9 +32,9 @@ class UserTypeRuntime implements RuntimeExtensionInterface
             $locale = $this->defaultLocale;
         }
         if (!$cachedItem->isHit()) {
-            $data = $this->repo->findAllToArray($locale);
-            $cachedItem->set($data)->expiresAfter(RedisCache::ONE_MINUTE);
-            $this->cache->save($cachedItem);
+            $data = $this->repo->findAllToArray(locale: $locale);
+            $cachedItem->set(value: $data)->expiresAfter(time: RedisCache::ONE_MINUTE);
+            $this->cache->save(item: $cachedItem);
         }
 
         return $cachedItem->get();

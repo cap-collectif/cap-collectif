@@ -57,10 +57,10 @@ class EmailingCampaignSender
     public function send(EmailingCampaign $emailingCampaign): int
     {
         // Initialisation of everything that does not need to be in the loop to improve performance by doing them only once
-        $siteName = $this->siteParams->getValue('global.site.fullname');
-        $siteUrl = $this->router->generate('app_homepage', [], UrlGeneratorInterface::ABSOLUTE_URL);
-        $htmlPart = $this->buildHtmlPart($emailingCampaign, $siteName, $siteUrl);
-        $basePayload = $this->getBasePayload($emailingCampaign, $htmlPart);
+        $siteName = $this->siteParams->getValue(key: 'global.site.fullname');
+        $siteUrl = $this->router->generate(name: 'app_homepage', parameters: [], referenceType: UrlGeneratorInterface::ABSOLUTE_URL);
+        $htmlPart = $this->buildHtmlPart(emailingCampaign: $emailingCampaign, siteName: $siteName, siteUrl: $siteUrl);
+        $basePayload = $this->getBasePayload(emailingCampaign: $emailingCampaign, htmlPart: $htmlPart);
         // end
 
         $totalRecipientsProcessed = 0;
@@ -70,13 +70,13 @@ class EmailingCampaignSender
                 limit: MailjetClientV2::MAX_RECIPIENTS,
             );
 
-            $recipientsCount = \count($recipientsPage);
+            $recipientsCount = \count(value: $recipientsPage);
             if (0 === $recipientsCount) {
                 break;
             }
             $totalRecipientsProcessed += $recipientsCount;
 
-            $this->enrichRecipientsWithActionTokenInfo($recipientsPage);
+            $this->enrichRecipientsWithActionTokenInfo(recipients: $recipientsPage);
 
             /**
              * In case there is a problem for one recipient, with the try catch we can still send emails to the rest of the current chunk.
@@ -90,9 +90,9 @@ class EmailingCampaignSender
                         siteUrl: $siteUrl,
                     );
 
-                    $recipientFromPage->setStatusToSave(EmailingCampaignUserStatus::Sent);
+                    $recipientFromPage->setStatusToSave(statusToSave: EmailingCampaignUserStatus::Sent);
                 } catch (\Throwable $throwable) {
-                    $recipientFromPage->setStatusToSave(EmailingCampaignUserStatus::Error);
+                    $recipientFromPage->setStatusToSave(statusToSave: EmailingCampaignUserStatus::Error);
                     $this->logger->error(
                         message: sprintf('Unable to process recipient: %s', $throwable->getMessage()),
                         context: [
@@ -114,16 +114,16 @@ class EmailingCampaignSender
             }
 
             try {
-                $mailjetResponse = $this->mailjetClient->post([
+                $mailjetResponse = $this->mailjetClient->post(payload: [
                     'Messages' => $messages,
                     ...$basePayload,
                 ]);
 
                 if (true !== $mailjetResponse->success()) {
-                    throw new MailerExternalServiceException('Mailjet API returned an error.');
+                    throw new MailerExternalServiceException(message: 'Mailjet API returned an error.');
                 }
 
-                $this->processMaijetSuccess($emailingCampaign, $recipientsPage);
+                $this->processMaijetSuccess(emailingCampaign: $emailingCampaign, recipientsPage: $recipientsPage);
             } catch (\Throwable $throwable) {
                 $this->processMailjetFailure(
                     emailingCampaign: $emailingCampaign,
@@ -134,8 +134,8 @@ class EmailingCampaignSender
             }
         } while (MailjetClientV2::MAX_RECIPIENTS === $recipientsCount);
 
-        $emailingCampaign->setSendAt(new \DateTime());
-        $emailingCampaign->setStatus(EmailingCampaignStatus::SENT);
+        $emailingCampaign->setSendAt(sendAt: new \DateTime());
+        $emailingCampaign->setStatus(status: EmailingCampaignStatus::SENT);
         $this->entityManager->flush();
 
         return $totalRecipientsProcessed;
@@ -148,24 +148,24 @@ class EmailingCampaignSender
      */
     private function enrichRecipientsWithActionTokenInfo(array $recipients): void
     {
-        $filteredRecipients = array_filter($recipients, fn (EmailCampaignRecipient $recipient) => RecipientType::User === $recipient->getType());
+        $filteredRecipients = array_filter(array: $recipients, callback: fn (EmailCampaignRecipient $recipient) => RecipientType::User === $recipient->getType());
 
         if (empty($filteredRecipients)) {
             return;
         }
 
-        $actionTokensAvailable = $this->actionTokenRepository->getUnsubscribeTokensFromRecipients($filteredRecipients);
+        $actionTokensAvailable = $this->actionTokenRepository->getUnsubscribeTokensFromRecipients(users: $filteredRecipients);
 
         foreach ($filteredRecipients as $recipient) {
             $recipientHasToken = isset($actionTokensAvailable[$recipient->getId()]);
             if ($recipientHasToken) {
-                $recipient->setActionToken($actionTokensAvailable[$recipient->getId()]['token'] ?? null);
-                $recipient->setResetConsuptionDate($actionTokensAvailable[$recipient->getId()]['reset_date']);
+                $recipient->setActionToken(actionToken: $actionTokensAvailable[$recipient->getId()]['token'] ?? null);
+                $recipient->setResetConsuptionDate(resetConsuptionDate: $actionTokensAvailable[$recipient->getId()]['reset_date']);
 
                 continue;
             }
-            $recipient->setActionToken($this->tokenGenerator->generateToken());
-            $recipient->setCreateTokenInDatabase(true);
+            $recipient->setActionToken(actionToken: $this->tokenGenerator->generateToken());
+            $recipient->setCreateTokenInDatabase(createTokenInDatabase: true);
         }
     }
 
@@ -176,7 +176,7 @@ class EmailingCampaignSender
      */
     private function buildHtmlPart(EmailingCampaign $emailingCampaign, int|string $siteName, string $siteUrl): string
     {
-        return $this->templateEngine->render('@CapcoMail/campaignMailjet.html.twig', [
+        return $this->templateEngine->render(name: '@CapcoMail/campaignMailjet.html.twig', context: [
             'content' => $emailingCampaign->getContent(),
             'siteName' => $siteName,
             'baseUrl' => $siteUrl,
@@ -209,9 +209,9 @@ class EmailingCampaignSender
      */
     private function processMaijetSuccess(EmailingCampaign $emailingCampaign, array $recipientsPage): void
     {
-        $this->actionTokenRepository->saveNewTokensFromRecipients($recipientsPage);
-        $this->actionTokenRepository->resetConsumptionDateFromRecipients($recipientsPage);
-        $this->emailingCampaignUserRepository->saveFromRecipients($emailingCampaign, $recipientsPage);
+        $this->actionTokenRepository->saveNewTokensFromRecipients(recipients: $recipientsPage);
+        $this->actionTokenRepository->resetConsumptionDateFromRecipients(recipients: $recipientsPage);
+        $this->emailingCampaignUserRepository->saveFromRecipients(emailingCampaign: $emailingCampaign, recipients: $recipientsPage);
     }
 
     /**
@@ -252,8 +252,8 @@ class EmailingCampaignSender
             context: $context
         );
         foreach ($recipientsPage as $recipientFromPage) {
-            $recipientFromPage->setStatusToSave(EmailingCampaignUserStatus::Error);
+            $recipientFromPage->setStatusToSave(statusToSave: EmailingCampaignUserStatus::Error);
         }
-        $this->emailingCampaignUserRepository->saveFromRecipients($emailingCampaign, $recipientsPage);
+        $this->emailingCampaignUserRepository->saveFromRecipients(emailingCampaign: $emailingCampaign, recipients: $recipientsPage);
     }
 }

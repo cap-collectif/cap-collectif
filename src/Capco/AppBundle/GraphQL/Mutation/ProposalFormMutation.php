@@ -22,16 +22,16 @@ class ProposalFormMutation
 
     public function setEvaluationForm(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
-        $proposalForm = $this->proposalFormRepository->find($arguments['proposalFormId']);
+        $proposalForm = $this->proposalFormRepository->find(id: $arguments['proposalFormId']);
 
         if (!$proposalForm) {
-            throw new UserError(sprintf('Unknown proposal form with id "%d"', $arguments['proposalFormId']));
+            throw new UserError(message: sprintf('Unknown proposal form with id "%d"', $arguments['proposalFormId']));
         }
 
         $evaluationForm = $this->questionnaireRepository->find(
-            GlobalId::fromGlobalId($arguments['evaluationFormId'])['id']
+            id: GlobalId::fromGlobalId(globalId: $arguments['evaluationFormId'])['id']
         );
 
         $proposalForm->setEvaluationForm($evaluationForm);

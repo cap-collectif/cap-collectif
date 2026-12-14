@@ -32,35 +32,35 @@ class RemoveArgumentVoteMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $id = GlobalId::fromGlobalId($input->offsetGet('argumentId'))['id'];
+        $this->formatInput(input: $input);
+        $id = GlobalId::fromGlobalId(globalId: $input->offsetGet(offset: 'argumentId'))['id'];
 
         /** @var Argument $argument */
-        $argument = $this->argumentRepo->find($id);
+        $argument = $this->argumentRepo->find(id: $id);
 
-        $vote = $this->argumentVoteRepo->findOneBy(['user' => $viewer, 'argument' => $argument]);
+        $vote = $this->argumentVoteRepo->findOneBy(criteria: ['user' => $viewer, 'argument' => $argument]);
 
         if (!$vote) {
-            throw new UserError('You have not voted for this argument.');
+            throw new UserError(message: 'You have not voted for this argument.');
         }
 
         $step = $argument->getStep();
 
         if (
             $step
-            && !$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver($viewer, $step)
+            && !$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver(user: $viewer, step: $step)
         ) {
-            throw new UserError('You dont meets all the requirements.');
+            throw new UserError(message: 'You dont meets all the requirements.');
         }
         $typeName = 'ArgumentVote';
-        $deletedVoteId = GlobalId::toGlobalId($typeName, $vote->getId());
+        $deletedVoteId = GlobalId::toGlobalId(type: $typeName, id: $vote->getId());
 
-        $this->indexer->remove(ClassUtils::getClass($vote), $vote->getId());
+        $this->indexer->remove(entityFQN: ClassUtils::getClass(object: $vote), identifier: $vote->getId());
         $this->em->remove($vote);
         $this->em->flush();
         $this->indexer->finishBulk();
 
-        $this->redisStorageHelper->recomputeUserCounters($viewer);
+        $this->redisStorageHelper->recomputeUserCounters(user: $viewer);
 
         return [
             'deletedVoteId' => $deletedVoteId,

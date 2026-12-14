@@ -17,27 +17,27 @@ final class Version20201218104314 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE debate_argument CHANGE type type ENUM(\'FOR\', \'AGAINST\')');
-        $this->addSql('ALTER TABLE debate_opinion CHANGE type type ENUM(\'FOR\', \'AGAINST\')');
-        $this->addSql('ALTER TABLE votes ADD type ENUM(\'FOR\', \'AGAINST\')');
-        $this->addSql('ALTER TABLE votes DROP yes_no_value');
+        $this->addSql(sql: 'ALTER TABLE debate_argument CHANGE type type ENUM(\'FOR\', \'AGAINST\')');
+        $this->addSql(sql: 'ALTER TABLE debate_opinion CHANGE type type ENUM(\'FOR\', \'AGAINST\')');
+        $this->addSql(sql: 'ALTER TABLE votes ADD type ENUM(\'FOR\', \'AGAINST\')');
+        $this->addSql(sql: 'ALTER TABLE votes DROP yes_no_value');
     }
 
     public function down(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE debate_argument CHANGE type type INT NOT NULL');
-        $this->addSql('ALTER TABLE debate_opinion CHANGE type type INT NOT NULL');
-        $this->addSql('ALTER TABLE votes ADD yes_no_value INT DEFAULT NULL');
-        $this->addSql('ALTER TABLE votes DROP type');
+        $this->addSql(sql: 'ALTER TABLE debate_argument CHANGE type type INT NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE debate_opinion CHANGE type type INT NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE votes ADD yes_no_value INT DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE votes DROP type');
     }
 
     // no need to convert old data format to new as this is not yet used in production

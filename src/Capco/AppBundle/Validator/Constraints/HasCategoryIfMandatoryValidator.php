@@ -13,11 +13,11 @@ class HasCategoryIfMandatoryValidator extends ConstraintValidator
         if (
             !$object->getCategory()
             && $form
-            && \count($form->getCategories()) > 0
+            && \count(value: $form->getCategories()) > 0
             && $form->isUsingCategories()
             && $form->isCategoryMandatory()
         ) {
-            $this->context->buildViolation($constraint->message)->addViolation();
+            $this->context->buildViolation(message: $constraint->message)->addViolation();
 
             return false;
         }

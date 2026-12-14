@@ -9,6 +9,6 @@ class NavigationExtension extends AbstractExtension
 {
     public function getFunctions(): array
     {
-        return [new TwigFunction('headers_list', [NavigationRuntime::class, 'getHeaders'])];
+        return [new TwigFunction(name: 'headers_list', callable: [NavigationRuntime::class, 'getHeaders'])];
     }
 }

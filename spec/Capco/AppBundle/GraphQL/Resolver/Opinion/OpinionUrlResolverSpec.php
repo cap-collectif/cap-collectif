@@ -38,7 +38,7 @@ class OpinionUrlResolverSpec extends ObjectBehavior
     ): void {
         $contribution->getId()->willReturn('opinionId');
         $contributionType->getSlug()->willReturn('opiniontype');
-        $repository->getByOpinionId('opinionId')->willReturn($step);
+        $repository->getByOpinionId(opinionId: 'opinionId')->willReturn($step);
         $contribution->getStep()->willReturn($step);
         $contribution->getSlug()->willReturn('myopinion');
         $contribution->getOpinionType()->willReturn($contributionType);
@@ -51,14 +51,14 @@ class OpinionUrlResolverSpec extends ObjectBehavior
 
         $router
             ->generate(
-                'app_consultation_show_opinion',
-                [
+                name: 'app_consultation_show_opinion',
+                parameters: [
                     'projectSlug' => 'myproject',
                     'stepSlug' => 'mystep',
                     'opinionTypeSlug' => 'opiniontype',
                     'opinionSlug' => 'myopinion',
                 ],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             )
             ->willReturn('http://capco.test/myproject/mystep/opiniontype/myopinion')
         ;
@@ -70,7 +70,7 @@ class OpinionUrlResolverSpec extends ObjectBehavior
         Opinion $contribution,
         ConsultationStepRepository $repository
     ): void {
-        $repository->getByOpinionId('opinionId')->willReturn(null);
+        $repository->getByOpinionId(opinionId: 'opinionId')->willReturn(null);
         $contribution->getId()->willReturn('opinionId');
         $contribution->getStep()->willReturn(null);
         $this->__invoke($contribution)->shouldReturn('');
@@ -81,7 +81,7 @@ class OpinionUrlResolverSpec extends ObjectBehavior
         ConsultationStep $step,
         ConsultationStepRepository $repository
     ): void {
-        $repository->getByOpinionId('opinionId')->willReturn($step);
+        $repository->getByOpinionId(opinionId: 'opinionId')->willReturn($step);
         $contribution->getId()->willReturn('opinionId');
         $step->getProject()->willReturn(null);
         $contribution->getProject()->willReturn(null);

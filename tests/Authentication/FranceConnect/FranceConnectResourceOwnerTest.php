@@ -84,19 +84,19 @@ final class FranceConnectResourceOwnerTest extends TestCase
         $this->optionsModifierMock->expects($this->once())->method('modifyOptions')->withAnyParameters()->willReturn($this->options);
 
         $this->franceConnectResourceOwner = new FranceConnectResourceOwner(
-            $this->httpClientMock,
-            $this->httpUtilsMock,
-            $this->options,
-            'name',
-            $this->storageMock,
-            $this->requestStackMock,
-            $this->redisCacheMock,
-            $this->optionsModifierMock,
-            $this->featureCheckerMock,
-            $this->translatorMock,
-            $this->loggerMock,
-            $this->repositoryMock,
-            $this->jwtMock
+            hwiHttpClient: $this->httpClientMock,
+            httpUtils: $this->httpUtilsMock,
+            options: $this->options,
+            name: 'name',
+            hwiStorage: $this->storageMock,
+            requestStack: $this->requestStackMock,
+            redisCache: $this->redisCacheMock,
+            optionsModifier: $this->optionsModifierMock,
+            featureChecker: $this->featureCheckerMock,
+            translator: $this->translatorMock,
+            logger: $this->loggerMock,
+            repository: $this->repositoryMock,
+            jwt: $this->jwtMock
         );
     }
 
@@ -125,17 +125,17 @@ final class FranceConnectResourceOwnerTest extends TestCase
 
         $this->assertMatchesRegularExpression(
             '/nonce=[a-zA-Z0-9]+/',
-            $this->franceConnectResourceOwner->getAuthorizationUrl('redirectUri')
+            $this->franceConnectResourceOwner->getAuthorizationUrl(redirectUri: 'redirectUri')
         );
     }
 
     public function testGetUserInformationV2(): void
     {
         $fcConfiguration = new FranceConnectSSOConfiguration();
-        $fcConfiguration->setId(1);
-        $fcConfiguration->setEmail('test@cap-collectif.com');
-        $fcConfiguration->setUseV2(true);
-        $fcConfiguration->setEnvironment('TESTING');
+        $fcConfiguration->setId(id: 1);
+        $fcConfiguration->setEmail(email: 'test@cap-collectif.com');
+        $fcConfiguration->setUseV2(useV2: true);
+        $fcConfiguration->setEnvironment(environment: 'TESTING');
 
         $this->repositoryMock->expects($this->once())->method('find')->willReturn($fcConfiguration);
 
@@ -163,7 +163,7 @@ final class FranceConnectResourceOwnerTest extends TestCase
             ->willReturn(new \stdClass())
         ;
 
-        $userInformation = $this->franceConnectResourceOwner->getUserInformation(['access_token' => 'mocked_access_token']);
+        $userInformation = $this->franceConnectResourceOwner->getUserInformation(accessToken: ['access_token' => 'mocked_access_token']);
 
         self::assertInstanceOf(UserResponseInterface::class, $userInformation);
         self::assertInstanceOf(ResourceOwnerInterface::class, $userInformation->getResourceOwner());
@@ -174,13 +174,13 @@ final class FranceConnectResourceOwnerTest extends TestCase
     public function testCheckSignatureConvertsUnexpectedJwtErrorsToAuthenticationException(): void
     {
         $fcConfiguration = new FranceConnectSSOConfiguration();
-        $fcConfiguration->setUseV2(true);
-        $fcConfiguration->setEnvironment('TESTING');
-        $fcConfiguration->setAuthorizationUrl('https://fcp-low.sbx.dev-franceconnect.fr/api/v2/authorize');
+        $fcConfiguration->setUseV2(useV2: true);
+        $fcConfiguration->setEnvironment(environment: 'TESTING');
+        $fcConfiguration->setAuthorizationUrl(authorizationUrl: 'https://fcp-low.sbx.dev-franceconnect.fr/api/v2/authorize');
 
         $this->jwtMock->expects($this->once())
             ->method('decode')
-            ->willThrowException(new \RuntimeException('Unknown kid'))
+            ->willThrowException(new \RuntimeException(message: 'Unknown kid'))
         ;
         $this->loggerMock->expects($this->once())
             ->method('error')
@@ -193,6 +193,6 @@ final class FranceConnectResourceOwnerTest extends TestCase
         $this->expectException(AuthenticationException::class);
         $this->expectExceptionMessage('FranceConnect token verification failed.');
 
-        $this->franceConnectResourceOwner->checkSignature('mock-token', $fcConfiguration);
+        $this->franceConnectResourceOwner->checkSignature(token: 'mock-token', fcConfiguration: $fcConfiguration);
     }
 }

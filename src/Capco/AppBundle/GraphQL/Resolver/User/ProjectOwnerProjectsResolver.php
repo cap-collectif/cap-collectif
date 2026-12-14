@@ -20,24 +20,24 @@ class ProjectOwnerProjectsResolver implements QueryInterface
     public function __invoke(User $user, ?Argument $args = null): ConnectionInterface
     {
         if (!$args) {
-            $args = new Argument([
+            $args = new Argument(rawArguments: [
                 'first' => 0,
                 'affiliations' => ['AUTHOR'],
             ]);
         }
 
         $affiliations = $args['affiliations'];
-        $query = $args->offsetGet('query');
-        $searchFields = $args->offsetGet('searchFields') ?? [];
+        $query = $args->offsetGet(offset: 'query');
+        $searchFields = $args->offsetGet(offset: 'searchFields') ?? [];
 
-        $orderByField = $args->offsetGet('orderBy')['field'] ?? ProjectOrderField::PUBLISHED_AT;
-        $orderByDirection = $args->offsetGet('orderBy')['direction'] ?? OrderDirection::DESC;
+        $orderByField = $args->offsetGet(offset: 'orderBy')['field'] ?? ProjectOrderField::PUBLISHED_AT;
+        $orderByDirection = $args->offsetGet(offset: 'orderBy')['direction'] ?? OrderDirection::DESC;
 
-        $filters = $this->getFilters($args);
+        $filters = $this->getFilters(args: $args);
         $orderBy = ['field' => $orderByField, 'direction' => $orderByDirection];
 
         $totalCount = 0;
-        $paginator = new Paginator(function (int $offset, int $limit) use (
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
             $affiliations,
             $query,
             $orderBy,
@@ -47,22 +47,22 @@ class ProjectOwnerProjectsResolver implements QueryInterface
             $searchFields
         ) {
             $response = $this->projectSearch->searchProjects(
-                $offset,
-                $limit,
-                $orderBy,
-                $query,
-                $filters,
-                $affiliations,
-                $user,
-                $searchFields
+                offset: $offset,
+                limit: $limit,
+                orderBy: $orderBy,
+                term: $query,
+                providedFilters: $filters,
+                affiliations: $affiliations,
+                user: $user,
+                searchFields: $searchFields
             );
             $totalCount = $response['count'];
 
             return $response['projects'];
         });
 
-        $connection = $paginator->auto($args, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }
@@ -70,8 +70,8 @@ class ProjectOwnerProjectsResolver implements QueryInterface
     private function getFilters(Argument $args): array
     {
         $filters = [];
-        if ($args->offsetExists('status') && '' !== $args['status']) {
-            $filters['projectStatus'] = $args->offsetGet('status');
+        if ($args->offsetExists(offset: 'status') && '' !== $args['status']) {
+            $filters['projectStatus'] = $args->offsetGet(offset: 'status');
         }
 
         return $filters;

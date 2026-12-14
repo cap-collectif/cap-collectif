@@ -21,13 +21,13 @@ final class Version20220328103012 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE event ADD measurable TINYINT(1) DEFAULT \'0\' NOT NULL, ADD max_registrations INT DEFAULT NULL'
+            sql: 'ALTER TABLE event ADD measurable TINYINT(1) DEFAULT \'0\' NOT NULL, ADD max_registrations INT DEFAULT NULL'
         );
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE event DROP measurable, DROP max_registrations');
+        $this->addSql(sql: 'ALTER TABLE event DROP measurable, DROP max_registrations');
     }
 }

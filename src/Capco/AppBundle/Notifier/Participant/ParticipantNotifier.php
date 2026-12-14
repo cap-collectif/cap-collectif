@@ -22,29 +22,29 @@ final class ParticipantNotifier extends BaseNotifier
         private readonly LoggerInterface $logger,
         LocaleResolver $localeResolver
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function sendEmailConfirmation(Participant $participant, string $redirectUrl, string $participationCookies): void
     {
         if (null === $participant->getNewEmailToConfirm()) {
-            $this->logger->error(__METHOD__ . ' participant new email must exist');
+            $this->logger->error(message: __METHOD__ . ' participant new email must exist');
 
             return;
         }
 
         if (null === $participant->getNewEmailConfirmationToken()) {
-            $this->logger->error(__METHOD__ . ' participant new email confirmation token must exist');
+            $this->logger->error(message: __METHOD__ . ' participant new email confirmation token must exist');
 
             return;
         }
 
         $this->mailer->createAndSendMessage(
-            ParticipantConfirmEmailMessage::class,
-            $participant,
-            ['confirmationURL' => $this->participantConfirmNewEmailUrlResolver->__invoke($participant, $redirectUrl, $participationCookies)],
-            $participant,
-            $participant->getNewEmailToConfirm()
+            type: ParticipantConfirmEmailMessage::class,
+            element: $participant,
+            params: ['confirmationURL' => $this->participantConfirmNewEmailUrlResolver->__invoke(participant: $participant, redirectUrl: $redirectUrl, participationCookies: $participationCookies)],
+            recipient: $participant,
+            recipientEmail: $participant->getNewEmailToConfirm()
         );
     }
 }

@@ -14,17 +14,17 @@ class VocalContributionReconcilier extends ContributionsReconcilier
         EntityManagerInterface $em,
         private readonly VocalContributionRepository $vocalContributionRepository
     ) {
-        parent::__construct($em);
+        parent::__construct(em: $em);
     }
 
     public function reconcile(Participant $participant, ContributorInterface $contributorTarget): void
     {
         $this->disableCompletionStatusFilter();
 
-        foreach ($this->vocalContributionRepository->findBy(['participant' => $participant]) as $vocalContribution) {
-            $vocalContribution->setContributor($contributorTarget);
+        foreach ($this->vocalContributionRepository->findBy(criteria: ['participant' => $participant]) as $vocalContribution) {
+            $vocalContribution->setContributor(contributor: $contributorTarget);
         }
 
-        SkippedOptionalRequirementsHelper::flush($this->em, $contributorTarget, $participant);
+        SkippedOptionalRequirementsHelper::flush(em: $this->em, contributor: $contributorTarget, source: $participant);
     }
 }

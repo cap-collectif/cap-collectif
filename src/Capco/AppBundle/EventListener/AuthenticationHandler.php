@@ -25,17 +25,17 @@ class AuthenticationHandler implements AuthenticationFailureHandlerInterface
         $data = $this->requestGuesser->getJsonContent();
         $email = $data['username'] ?? '';
         $failedAttempts = $this->userConnectionRepository->countFailedAttemptByEmailAndIPInLastHour(
-            $email,
-            $this->requestGuesser->getClientIp()
+            email: $email,
+            ip: $this->requestGuesser->getClientIp()
         );
         $this->logger->warning(
-            'Une tentative de connection ratée a été réalisée sur l\'adresse email',
-            ['email' => $email]
+            message: 'Une tentative de connection ratée a été réalisée sur l\'adresse email',
+            context: ['email' => $email]
         );
 
         return new JsonResponse(
-            ['reason' => self::BAD_CREDENTIALS, 'failedAttempts' => $failedAttempts],
-            401
+            data: ['reason' => self::BAD_CREDENTIALS, 'failedAttempts' => $failedAttempts],
+            status: 401
         );
     }
 }

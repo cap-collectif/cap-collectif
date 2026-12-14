@@ -29,12 +29,12 @@ class UpdateProfilePersonalDataMutation extends BaseUpdateProfile
         UserRepository $userRepository,
         private readonly RequirementIsCollectedByFranceConnectResolver $franceConnectResolver
     ) {
-        parent::__construct($em, $formFactory, $logger, $userRepository);
+        parent::__construct(em: $em, formFactory: $formFactory, logger: $logger, userRepository: $userRepository);
     }
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $this->user = $viewer;
         $this->arguments = $input->getArrayCopy();
 
@@ -42,43 +42,43 @@ class UpdateProfilePersonalDataMutation extends BaseUpdateProfile
 
         $isUpdatingFromBO = isset($this->arguments[self::USER_ID]) && $viewer->isAdmin();
         if (isset($this->arguments[self::USER_ID])) {
-            parent::__invoke($input, $viewer);
+            parent::__invoke(input: $input, viewer: $viewer);
         }
 
         foreach (['firstname' => Requirement::FIRSTNAME, 'lastname' => Requirement::LASTNAME, 'dateOfBirth' => Requirement::DATE_OF_BIRTH] as $field => $type) {
-            if (!\array_key_exists($field, $this->arguments)) {
+            if (!\array_key_exists(key: $field, array: $this->arguments)) {
                 continue;
             }
-            if (!$isUpdatingFromBO && $this->franceConnectResolver->__invoke((new Requirement())->setType($type), $this->user)) {
+            if (!$isUpdatingFromBO && $this->franceConnectResolver->__invoke(requirement: (new Requirement())->setType(type: $type), viewer: $this->user)) {
                 unset($this->arguments[$field]);
             } else {
-                $claim = strtolower((string) array_search($type, RequirementIsCollectedByFranceConnectResolver::MAP, true));
-                $this->user->setFranceConnectData(array_values(array_diff($this->user->getFranceConnectData(), [$claim])));
+                $claim = strtolower(string: (string) array_search(needle: $type, haystack: RequirementIsCollectedByFranceConnectResolver::MAP, strict: true));
+                $this->user->setFranceConnectData(franceConnectData: array_values(array: array_diff($this->user->getFranceConnectData(), [$claim])));
             }
         }
 
         $oldPhone = $viewer->getPhone();
         $newPhone = $this->arguments['phone'] ?? null;
 
-        $hasUpdatedPhoneWithEmptyValue = \array_key_exists('phone', $this->arguments) && null === $this->arguments['phone'];
+        $hasUpdatedPhoneWithEmptyValue = \array_key_exists(key: 'phone', array: $this->arguments) && null === $this->arguments['phone'];
         $hasUpdatedWithNewPhone = $newPhone && $oldPhone !== $newPhone;
         if (
             $hasUpdatedPhoneWithEmptyValue
             || $hasUpdatedWithNewPhone
         ) {
-            $viewer->setPhoneConfirmed(false);
+            $viewer->setPhoneConfirmed(phoneConfirmed: false);
         }
 
-        $form = $this->formFactory->create(PersonalDataFormType::class, $this->user);
+        $form = $this->formFactory->create(type: PersonalDataFormType::class, data: $this->user);
 
         try {
-            $form->submit($this->arguments, false);
+            $form->submit(submittedData: $this->arguments, clearMissing: false);
         } catch (\LogicException $e) {
-            $this->logger->error(__METHOD__ . ' : ' . $e->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $e->getMessage());
         }
 
         if (!$form->isValid()) {
-            $errors = $form->getErrors(true, true);
+            $errors = $form->getErrors(deep: true, flatten: true);
             foreach ($errors as $error) {
                 $message = $error->getMessageTemplate();
                 if (UserPhoneErrors::PHONE_INVALID_LENGTH === $message) {

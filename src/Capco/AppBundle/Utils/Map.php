@@ -18,12 +18,12 @@ class Map
         $endpoint = "https://maps.googleapis.com/maps/api/geocode/json?address={$address}&key={$this->apiServerKey}";
 
         $client = new Client();
-        $res = $client->request('GET', $endpoint);
+        $res = $client->request(method: 'GET', uri: $endpoint);
 
-        $content = json_decode($res->getBody()->getContents(), true);
+        $content = json_decode(json: $res->getBody()->getContents(), associative: true);
 
         if ('OK' === $content['status']) {
-            $updatedAddress = json_encode([$content['results'][0]]);
+            $updatedAddress = json_encode(value: [$content['results'][0]]);
         }
 
         return $updatedAddress;
@@ -31,9 +31,9 @@ class Map
 
     public static function decodeAddressFromJson(string $address)
     {
-        if (!\is_array($address)) {
-            if (null !== json_decode($address, true)) {
-                return json_decode($address, true)[0]['formatted_address'];
+        if (!\is_array(value: $address)) {
+            if (null !== json_decode(json: $address, associative: true)) {
+                return json_decode(json: $address, associative: true)[0]['formatted_address'];
             }
 
             return '';
@@ -44,8 +44,8 @@ class Map
 
     public static function getLocation(string $addressString): ?array
     {
-        $address = json_decode($addressString, true);
-        if (!\is_array($address)) {
+        $address = json_decode(json: $addressString, associative: true);
+        if (!\is_array(value: $address)) {
             return null;
         }
 
@@ -54,7 +54,7 @@ class Map
 
     public static function getFormattedESLocation(string $addressString): ?array
     {
-        $location = self::getLocation($addressString);
+        $location = self::getLocation(addressString: $addressString);
 
         if (!$location) {
             return null;
@@ -74,12 +74,12 @@ class Map
         $endpoint = "https://maps.googleapis.com/maps/api/geocode/json?latlng={$lat},{$lng}&key={$this->apiServerKey}";
 
         $client = new Client();
-        $res = $client->request('GET', $endpoint);
+        $res = $client->request(method: 'GET', uri: $endpoint);
 
-        $content = json_decode($res->getBody()->getContents(), true);
+        $content = json_decode(json: $res->getBody()->getContents(), associative: true);
 
         if ('OK' === $content['status']) {
-            $updatedAddress = json_encode([$content['results'][0]]);
+            $updatedAddress = json_encode(value: [$content['results'][0]]);
         }
 
         return $updatedAddress;
@@ -91,7 +91,7 @@ class Map
             return '';
         }
 
-        $jsonAddress = json_decode($jsonStringAddress, true);
+        $jsonAddress = json_decode(json: $jsonStringAddress, associative: true);
         if (!$jsonAddress[0] ?? null) {
             return '';
         }
@@ -102,7 +102,7 @@ class Map
     private function checkApiKey(): void
     {
         if (empty($this->apiServerKey) || 'INSERT_A_REAL_SECRET' === $this->apiServerKey) {
-            throw new \RuntimeException('You must provide an API key. Use `SYMFONY_GOOGLE_MAP_SERVER_KEY` with valid Google Map server API key.');
+            throw new \RuntimeException(message: 'You must provide an API key. Use `SYMFONY_GOOGLE_MAP_SERVER_KEY` with valid Google Map server API key.');
         }
     }
 }

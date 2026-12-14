@@ -35,7 +35,7 @@ class ParticipantNormalizerTest extends TestCase
         $userRolesTextResolver = $this->createMock(UserRolesTextResolver::class);
         $userUrlResolver = $this->createMock(UserUrlResolver::class);
 
-        $this->participantNormalizer = new ParticipantNormalizer($userRolesTextResolver, $userUrlResolver, $translator);
+        $this->participantNormalizer = new ParticipantNormalizer(userRolesTextResolver: $userRolesTextResolver, userUrlResolver: $userUrlResolver, translator: $translator);
 
         $translator->method('trans')
             ->willReturnCallback(fn ($key) => $key)
@@ -45,22 +45,22 @@ class ParticipantNormalizerTest extends TestCase
     public function testCsvTranslatesOnlyAnonymizedParticipantNames(): void
     {
         $key = 'global.user.anonymized';
-        $translator = new Translator('fr-FR');
-        $translator->addLoader('array', new ArrayLoader());
-        $translator->addResource('array', [$key => 'Profil anonymisé'], 'fr-FR', 'CapcoAppBundle');
+        $translator = new Translator(locale: 'fr-FR');
+        $translator->addLoader(format: 'array', loader: new ArrayLoader());
+        $translator->addResource(format: 'array', resource: [$key => 'Profil anonymisé'], locale: 'fr-FR', domain: 'CapcoAppBundle');
 
-        $normalizer = new ParticipantNormalizer($this->createStub(UserRolesTextResolver::class), $this->createStub(UserUrlResolver::class), $translator);
-        $serializer = new Serializer([$normalizer], [new CsvEncoder()]);
-        $active = (new Participant())->setUsername($key);
-        $anonymized = (new Participant())->setUsername($key)->setAnonymizedAt(new \DateTime());
+        $normalizer = new ParticipantNormalizer(userRolesTextResolver: $this->createStub(UserRolesTextResolver::class), userUrlResolver: $this->createStub(UserUrlResolver::class), translator: $translator);
+        $serializer = new Serializer(normalizers: [$normalizer], encoders: [new CsvEncoder()]);
+        $active = (new Participant())->setUsername(username: $key);
+        $anonymized = (new Participant())->setUsername(username: $key)->setAnonymizedAt(anonymizedAt: new \DateTime());
 
-        $csv = $serializer->serialize([$anonymized, $active], 'csv', [
+        $csv = $serializer->serialize(data: [$anonymized, $active], format: 'csv', context: [
             BaseNormalizer::IS_EXPORT_NORMALIZER => true,
             BaseNormalizer::EXPORT_VARIANT => ExportVariantsEnum::SIMPLIFIED,
         ]);
 
-        $rows = $serializer->decode($csv, 'csv');
-        self::assertSame(['Profil anonymisé', $key], array_column($rows, 'export_participant_username'));
+        $rows = $serializer->decode(data: $csv, format: 'csv');
+        self::assertSame(['Profil anonymisé', $key], array_column(array: $rows, column_key: 'export_participant_username'));
     }
 
     /**
@@ -80,27 +80,27 @@ class ParticipantNormalizerTest extends TestCase
     {
         $user = new User();
         $userIdentificationCode = new UserIdentificationCode();
-        $userIdentificationCode->setIdentificationCode('abcdef');
+        $userIdentificationCode->setIdentificationCode(identificationCode: 'abcdef');
 
         $expectedEmail = 'amelie.lecoz00@gmail.com';
-        $user->setId(1);
-        $user->setUsername('amelie.lecoz');
-        $user->setEmail($expectedEmail);
-        $user->setConsentInternalCommunication(true);
-        $user->setPhone('0987654321');
-        $user->setFirstName('Amélie');
-        $user->setLastName('Le Coz');
-        $user->setUsageFirstname('Lia');
-        $user->setUsageLastname('Martin');
-        $user->setDateOfBirth(new \DateTime('1990-11-30'));
-        $user->setZipCode('75000');
-        $user->setCity('Paris');
-        $user->setUserIdentificationCode($userIdentificationCode);
-        $user->setGender('f');
-        $user->setEnabled(true);
-        $user->setCreatedAt(new \DateTime('2021-01-01'));
+        $user->setId(id: 1);
+        $user->setUsername(username: 'amelie.lecoz');
+        $user->setEmail(email: $expectedEmail);
+        $user->setConsentInternalCommunication(consentInternalCommunication: true);
+        $user->setPhone(phone: '0987654321');
+        $user->setFirstName(firstname: 'Amélie');
+        $user->setLastName(lastname: 'Le Coz');
+        $user->setUsageFirstname(usageFirstname: 'Lia');
+        $user->setUsageLastname(usageLastname: 'Martin');
+        $user->setDateOfBirth(dateOfBirth: new \DateTime(datetime: '1990-11-30'));
+        $user->setZipCode(zipCode: '75000');
+        $user->setCity(city: 'Paris');
+        $user->setUserIdentificationCode(userIdentificationCode: $userIdentificationCode);
+        $user->setGender(gender: 'f');
+        $user->setEnabled(enabled: true);
+        $user->setCreatedAt(createdAt: new \DateTime(datetime: '2021-01-01'));
 
-        $result = $this->participantNormalizer->normalize($user, null, $context);
+        $result = $this->participantNormalizer->normalize(object: $user, format: null, context: $context);
 
         $this->assertEquals($result, $expectedResult);
     }
@@ -158,8 +158,8 @@ class ParticipantNormalizerTest extends TestCase
      */
     public function testSupportsNormalization(): void
     {
-        $this->assertTrue($this->participantNormalizer->supportsNormalization(new User(), 'csv', [BaseNormalizer::IS_EXPORT_NORMALIZER => true]));
-        $this->assertFalse($this->participantNormalizer->supportsNormalization(new User(), 'csv'));
-        $this->assertFalse($this->participantNormalizer->supportsNormalization(new \stdClass(), 'csv', [BaseNormalizer::IS_EXPORT_NORMALIZER => true]));
+        $this->assertTrue($this->participantNormalizer->supportsNormalization(data: new User(), format: 'csv', context: [BaseNormalizer::IS_EXPORT_NORMALIZER => true]));
+        $this->assertFalse($this->participantNormalizer->supportsNormalization(data: new User(), format: 'csv'));
+        $this->assertFalse($this->participantNormalizer->supportsNormalization(data: new \stdClass(), format: 'csv', context: [BaseNormalizer::IS_EXPORT_NORMALIZER => true]));
     }
 }

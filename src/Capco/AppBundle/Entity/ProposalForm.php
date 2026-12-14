@@ -314,17 +314,17 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
             if ($this->evaluationForm) {
                 /** @var Questionnaire $clonedEvaluationForm */
                 $clonedEvaluationForm = clone $this->evaluationForm;
-                $clonedEvaluationForm->setProposalForm($this);
-                $this->setEvaluationForm($clonedEvaluationForm);
+                $clonedEvaluationForm->setProposalForm(proposalForm: $this);
+                $this->setEvaluationForm(evaluationForm: $clonedEvaluationForm);
             }
 
             if ($this->analysisConfiguration) {
                 /** @var AnalysisConfiguration $clonedAnalysisConfig */
                 $clonedAnalysisConfig = clone $this->analysisConfiguration;
-                $clonedAnalysisConfig->setProposalForm($this);
+                $clonedAnalysisConfig->setProposalForm(proposalForm: $this);
 
                 if ($clonedEvaluationForm) {
-                    $clonedAnalysisConfig->setEvaluationForm($clonedEvaluationForm);
+                    $clonedAnalysisConfig->setEvaluationForm(evaluationForm: $clonedEvaluationForm);
                 }
             } else {
                 $this->analysisConfiguration = null;
@@ -336,14 +336,14 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
             foreach ($this->districts as $district) {
                 $itemClone = clone $district;
                 $itemClone->setForm($this);
-                $districtsClone->add($itemClone);
+                $districtsClone->add(element: $itemClone);
             }
 
             $categoriesClone = new ArrayCollection();
             foreach ($this->categories as $category) {
                 $itemClone = clone $category;
                 $itemClone->setForm($this);
-                $categoriesClone->add($itemClone);
+                $categoriesClone->add(element: $itemClone);
             }
 
             $this->questions = $questionsClone;
@@ -371,7 +371,7 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
     public function initializeNotificationConfiguration(): void
     {
         $proposalFormNotificationConfiguration = new ProposalFormNotificationConfiguration();
-        $proposalFormNotificationConfiguration->setProposalForm($this);
+        $proposalFormNotificationConfiguration->setProposalForm(proposalForm: $this);
 
         $this->notificationsConfiguration = $proposalFormNotificationConfiguration;
     }
@@ -428,7 +428,7 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
     {
         return $this->getQuestions()
             ? $this->getQuestions()->map(
-                fn (QuestionnaireAbstractQuestion $questionnaireAbstractQuestion) => $questionnaireAbstractQuestion->getQuestion()
+                func: fn (QuestionnaireAbstractQuestion $questionnaireAbstractQuestion) => $questionnaireAbstractQuestion->getQuestion()
             )
             : new ArrayCollection();
     }
@@ -467,17 +467,17 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
 
     public function addQuestion(QuestionnaireAbstractQuestion $question): self
     {
-        if (!$this->questions->contains($question)) {
+        if (!$this->questions->contains(element: $question)) {
             $this->questions->add($question);
         }
-        $question->setProposalForm($this);
+        $question->setProposalForm(proposalForm: $this);
 
         return $this;
     }
 
     public function removeQuestion(QuestionnaireAbstractQuestion $question): self
     {
-        $this->questions->removeElement($question);
+        $this->questions->removeElement(element: $question);
         $question->setProposalForm();
 
         return $this;
@@ -508,7 +508,7 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
     public function canDisplay($user = null): bool
     {
         if ($this->getStep()) {
-            return $this->getStep()->canDisplay($user);
+            return $this->getStep()->canDisplay(user: $user);
         }
 
         // not linked to a project so we can display it
@@ -518,7 +518,7 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
     public function viewerCanSeeInBo($user = null): bool
     {
         if ($this->getStep()) {
-            return $this->getStep()->viewerCanSeeInBo($user);
+            return $this->getStep()->viewerCanSeeInBo(user: $user);
         }
 
         // not linked to a project so we can display it
@@ -527,12 +527,12 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
 
     public function isContribuable($user = null): bool
     {
-        return $this->canContribute($user);
+        return $this->canContribute(user: $user);
     }
 
     public function canContribute($user = null): bool
     {
-        return $this->getStep() && $this->getStep()->canContribute($user);
+        return $this->getStep() && $this->getStep()->canContribute(user: $user);
     }
 
     public function getTitleHelpText(): ?string
@@ -590,9 +590,9 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
 
     public function addCategory(ProposalCategory $category): self
     {
-        if (!$this->categories->contains($category)) {
+        if (!$this->categories->contains(element: $category)) {
             $this->categories->add($category);
-            $category->setForm($this);
+            $category->setForm(form: $this);
         }
 
         return $this;
@@ -600,7 +600,7 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
 
     public function removeCategory(ProposalCategory $category): self
     {
-        $this->categories->removeElement($category);
+        $this->categories->removeElement(element: $category);
 
         return $this;
     }
@@ -612,9 +612,9 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
 
     public function addDistrict(ProposalDistrict $district): self
     {
-        if (!$this->districts->contains($district)) {
+        if (!$this->districts->contains(element: $district)) {
             $this->districts->add($district);
-            $district->setForm($this);
+            $district->setForm(form: $this);
         }
 
         return $this;
@@ -622,7 +622,7 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
 
     public function removeDistrict(ProposalDistrict $district): self
     {
-        $this->districts->removeElement($district);
+        $this->districts->removeElement(element: $district);
 
         return $this;
     }
@@ -777,7 +777,7 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
         ProposalFormNotificationConfiguration $configuration
     ): self {
         $this->notificationsConfiguration = $configuration;
-        $configuration->setProposalForm($this);
+        $configuration->setProposalForm(proposalForm: $this);
 
         return $this;
     }
@@ -1091,16 +1091,16 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
         /** @var AbstractQuestion $question */
         foreach ($this->getRealQuestions() as $question) {
             if (
-                !\in_array($question->getTitle(), $fields)
+                !\in_array(needle: $question->getTitle(), haystack: $fields)
                 && ($question instanceof SimpleQuestion
                     || ($question instanceof MediaQuestion && $isCliModel))
             ) {
                 $fields = array_merge($fields, [$question->getTitle()]);
             }
             if (
-                !\in_array($question->getTitle(), $fields)
+                !\in_array(needle: $question->getTitle(), haystack: $fields)
                 && $question instanceof MultipleChoiceQuestion
-                && \in_array($question->getType(), [
+                && \in_array(needle: $question->getType(), haystack: [
                     AbstractQuestion::QUESTION_TYPE_RADIO,
                     AbstractQuestion::QUESTION_TYPE_SELECT,
                     AbstractQuestion::QUESTION_TYPE_BUTTON,
@@ -1151,7 +1151,7 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
             }
             if (
                 $question instanceof MultipleChoiceQuestion
-                && \in_array($question->getType(), [
+                && \in_array(needle: $question->getType(), haystack: [
                     AbstractQuestion::QUESTION_TYPE_RADIO,
                     AbstractQuestion::QUESTION_TYPE_SELECT,
                     AbstractQuestion::QUESTION_TYPE_BUTTON,
@@ -1164,7 +1164,7 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
                 ;
 
                 $type
-                    = $nextChoice && \count($choices) > 1
+                    = $nextChoice && \count(value: $choices) > 1
                         ? $choices[1]->getTitle()
                         : ($firstPossibleAnswer ? $firstPossibleAnswer->getTitle() : '');
 
@@ -1186,12 +1186,12 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
         QuestionnaireAbstractQuestion $qaq
     ): QuestionnaireAbstractQuestion {
         $key = $qaq->getQuestion()->getTitle() . $qaq->getQuestion()->getPosition();
-        if (\array_key_exists($key, $cloneReferences)) {
+        if (\array_key_exists(key: $key, array: $cloneReferences)) {
             return $cloneReferences[$key];
         }
 
         $clonedAbstractQaq = clone $qaq;
-        $clonedAbstractQaq->setProposalForm($this);
+        $clonedAbstractQaq->setProposalForm(proposalForm: $this);
         $cloneReferences[$key] = $clonedAbstractQaq;
 
         return $clonedAbstractQaq;
@@ -1217,7 +1217,7 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
         /** @var QuestionnaireAbstractQuestion $question */
         $toCloneQuestions = $this->questions;
         foreach ($toCloneQuestions as $question) {
-            $clonedQuestion = $this->getCloneQuestionReference($cloneReferences, $question);
+            $clonedQuestion = $this->getCloneQuestionReference(cloneReferences: $cloneReferences, qaq: $question);
             if (($aq = $question->getQuestion()) && !empty($questionJumps = $aq->getJumps())) {
                 $clonedQuestionAq = $clonedQuestion->getQuestion();
 
@@ -1228,13 +1228,13 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
                 ) {
                     if (
                         $cloneReferenceQaq = $this->getCloneQuestionReference(
-                            $cloneReferences,
-                            $questionAqAlwaysJump->getQuestionnaireAbstractQuestion()
+                            cloneReferences: $cloneReferences,
+                            qaq: $questionAqAlwaysJump->getQuestionnaireAbstractQuestion()
                         )
                     ) {
                         // If the reference exists we use it
                         $clonedQuestionAq->setAlwaysJumpDestinationQuestion(
-                            $cloneReferenceQaq->getQuestion()
+                            alwaysJumpDestinationQuestion: $cloneReferenceQaq->getQuestion()
                         );
                     } else {
                         // Otherwise we duplicate the question, and we add it to the references colleciton.
@@ -1243,7 +1243,7 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
                             $clonedQuestion
                         );
                         $clonedQuestionAq->setAlwaysJumpDestinationQuestion(
-                            $clonedQuestionAqAlwaysJump
+                            alwaysJumpDestinationQuestion: $clonedQuestionAqAlwaysJump
                         );
                     }
                 }
@@ -1259,8 +1259,8 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
                     if ($jump->getDestination()) {
                         if (
                             $cloneReferenceJumpQaq = $this->getCloneQuestionReference(
-                                $cloneReferences,
-                                $jump->getDestination()->getQuestionnaireAbstractQuestion()
+                                cloneReferences: $cloneReferences,
+                                qaq: $jump->getDestination()->getQuestionnaireAbstractQuestion()
                             )
                         ) {
                             $clonedJump->setDestination($cloneReferenceJumpQaq->getQuestion());
@@ -1275,28 +1275,28 @@ class ProposalForm implements EntityInterface, DisplayableInBOInterface, Questio
                                 $clonedJumpQaq->getQuestion()->getTitle()
                             ] = $clonedJumpQaq;
                         }
-                        $clonedJumps->add($clonedJump);
+                        $clonedJumps->add(element: $clonedJump);
                     }
 
                     /** @var AbstractLogicJumpCondition $condition */
                     foreach ($jump->getConditions() as $condition) {
                         $clonedCondition = clone $condition;
-                        $clonedCondition->setQuestion($clonedQuestionAq);
-                        $clonedCondition->setJump($clonedJump);
+                        $clonedCondition->setQuestion(question: $clonedQuestionAq);
+                        $clonedCondition->setJump(jump: $clonedJump);
                         if ($clonedQuestionAq instanceof MultipleChoiceQuestion) {
                             $clonedCondition->setValue(
                                 $this->findChoiceByTitle(
-                                    $clonedQuestionAq->getChoices()->toArray(),
-                                    $condition->getValue()->getTitle()
+                                    array: $clonedQuestionAq->getChoices()->toArray(),
+                                    title: $condition->getValue()->getTitle()
                                 )
                             );
                         }
                         $clonedJump->addCondition($clonedCondition);
                     }
                 }
-                $clonedQuestionAq->setJumps($clonedJumps);
+                $clonedQuestionAq->setJumps(jumps: $clonedJumps);
             }
-            $questionsClone->add($clonedQuestion);
+            $questionsClone->add(element: $clonedQuestion);
         }
 
         return $questionsClone;

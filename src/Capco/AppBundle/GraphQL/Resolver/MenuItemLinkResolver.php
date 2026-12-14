@@ -20,8 +20,8 @@ class MenuItemLinkResolver implements QueryInterface
         RequestStack $requestStack
     ): string {
         $request = $requestStack->getCurrentRequest();
-        $locale = $this->localeResolver->resolveFromRequest($request);
+        $locale = $this->localeResolver->resolveFromRequest(request: $request);
 
-        return $this->urlGenerator->generate($item, $locale);
+        return $this->urlGenerator->generate(item: $item, locale: $locale);
     }
 }

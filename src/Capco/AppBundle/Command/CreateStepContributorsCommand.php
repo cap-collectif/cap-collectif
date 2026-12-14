@@ -37,7 +37,7 @@ class CreateStepContributorsCommand extends BaseExportCommand
     ) {
         $listener->disableAcl();
         $this->projectRootDir = $projectRootDir;
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
     }
 
     /**
@@ -53,7 +53,7 @@ class CreateStepContributorsCommand extends BaseExportCommand
         }
         $slug .= $step->getSlug();
 
-        return self::getShortenedFilename('participants_' . $slug, '.csv', false, $variant);
+        return self::getShortenedFilename(filename: 'participants_' . $slug, extension: '.csv', projectAdmin: false, variant: $variant);
     }
 
     public function generateSheet(
@@ -64,47 +64,47 @@ class CreateStepContributorsCommand extends BaseExportCommand
         bool $isVerbose
     ): void {
         $data = $this->executor
-            ->execute('internal', [
-                'query' => $this->getStepContributorsGraphQLQuery($step->getId()),
+            ->execute(schemaName: 'internal', request: [
+                'query' => $this->getStepContributorsGraphQLQuery(stepId: $step->getId()),
                 'variables' => [],
             ])
             ->toArray()
         ;
 
         if (!isset($data['data'])) {
-            $this->logger->error('GraphQL Query Error: ' . $data['error']);
-            $this->logger->info('GraphQL query: ' . json_encode($data));
+            $this->logger->error(message: 'GraphQL Query Error: ' . $data['error']);
+            $this->logger->info(message: 'GraphQL query: ' . json_encode(value: $data));
         }
         if (
             $isVerbose
             && isset($data['data']['node']['contributors']['totalCount'])
             && 0 === $data['data']['node']['contributors']['totalCount']
         ) {
-            $output->writeln("\t<fg=magenta>Empty export: there is no contributor.</>");
+            $output->writeln(messages: "\t<fg=magenta>Empty export: there is no contributor.</>");
         }
-        $writer = WriterFactory::create(Type::CSV, $delimiter);
+        $writer = WriterFactory::create(writerType: Type::CSV, delimiter: $delimiter);
         if (!$writer) {
-            throw new \RuntimeException('An exception occured while creating a writer.');
+            throw new \RuntimeException(message: 'An exception occured while creating a writer.');
         }
-        $writer->openToFile(sprintf('%s/public/export/%s', $this->projectRootDir, $fileName));
+        $writer->openToFile(outputFilePath: sprintf('%s/public/export/%s', $this->projectRootDir, $fileName));
         $header = GraphqlQueryAndCsvHeaderHelper::USER_HEADERS;
-        $isCollectOrSelectionStep = \in_array($step->getType(), ['collect', 'selection']);
-        $isFranceConnectAccountCsvLine = array_search('user_isFranceConnectAssociated', $header, true);
+        $isCollectOrSelectionStep = \in_array(needle: $step->getType(), haystack: ['collect', 'selection']);
+        $isFranceConnectAccountCsvLine = array_search(needle: 'user_isFranceConnectAssociated', haystack: $header, strict: true);
         if (!$isCollectOrSelectionStep) {
             unset($header[$isFranceConnectAccountCsvLine]);
         }
-        $writer->addRow(WriterEntityFactory::createRowFromArray($header));
+        $writer->addRow(row: WriterEntityFactory::createRowFromArray(cellValues: $header));
         $this->connectionTraversor->traverse(
-            $data,
-            'contributors',
-            function ($edge) use (
+            data: $data,
+            path: 'contributors',
+            callback: function ($edge) use (
                 $writer,
                 $isCollectOrSelectionStep,
                 $isFranceConnectAccountCsvLine
             ) {
                 $contributor = $edge['node'];
                 $row = [
-                    GlobalIdResolver::getDecodedId($contributor['id'])['id'],
+                    GlobalIdResolver::getDecodedId(uuidOrGlobalId: $contributor['id'])['id'],
                     $contributor['email'],
                     $contributor['username'] ?? null,
                     ($contributor['userType'] ?? null) ? $contributor['userType']['name'] : null,
@@ -130,7 +130,7 @@ class CreateStepContributorsCommand extends BaseExportCommand
                     $contributor['postalAddress']
                         ? $contributor['postalAddress']['formatted']
                         : null,
-                    ($contributor['isFranceConnectAccount'] ?? null) ? filter_var($contributor['isFranceConnectAccount'], \FILTER_VALIDATE_BOOLEAN)
+                    ($contributor['isFranceConnectAccount'] ?? null) ? filter_var(value: $contributor['isFranceConnectAccount'], filter: \FILTER_VALIDATE_BOOLEAN)
                         ? 'YES'
                         : 'NO' : 'NO',
                     $contributor['phone'],
@@ -140,41 +140,41 @@ class CreateStepContributorsCommand extends BaseExportCommand
                 if (!$isCollectOrSelectionStep) {
                     unset($row[$isFranceConnectAccountCsvLine]);
                 }
-                $writer->addRow(WriterEntityFactory::createRowFromArray($row));
+                $writer->addRow(row: WriterEntityFactory::createRowFromArray(cellValues: $row));
             },
-            fn ($pageInfo) => $this->getStepContributorsGraphQLQuery(
-                $step->getId(),
-                $pageInfo['endCursor']
+            renewalQuery: fn ($pageInfo) => $this->getStepContributorsGraphQLQuery(
+                stepId: $step->getId(),
+                userCursor: $pageInfo['endCursor']
             )
         );
         $writer->close();
         $this->logger->info(
-            sprintf('Done generating %s/public/export/%s', $this->projectRootDir, $fileName)
+            message: sprintf('Done generating %s/public/export/%s', $this->projectRootDir, $fileName)
         );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        if (!$this->toggleManager->isActive('export')) {
-            $output->writeln('Please enable "export" feature to run this command');
+        if (!$this->toggleManager->isActive(name: 'export')) {
+            $output->writeln(messages: 'Please enable "export" feature to run this command');
 
             return 1;
         }
-        $delimiter = $input->getOption('delimiter');
-        $isVerbose = $input->getOption('verbose');
+        $delimiter = $input->getOption(name: 'delimiter');
+        $isVerbose = $input->getOption(name: 'verbose');
 
         $steps = $this->stepRepository->findAllExceptDebateQuestionnaire();
         foreach ($steps as $step) {
             $type = $step->getType();
             if ($isVerbose) {
                 $stepSlug = $step->getSlug();
-                $output->writeln("<fg=white>Examining step {$stepSlug} of type {$type}</>");
+                $output->writeln(messages: "<fg=white>Examining step {$stepSlug} of type {$type}</>");
             }
             if ($step->isParticipative()) {
-                $fileName = self::getFilename($step);
-                $output->writeln("\t<info>Generating {$fileName} sheet as {$type}</info>");
-                $this->generateSheet($output, $step, $fileName, $delimiter, $isVerbose);
-                $this->executeSnapshot($input, $output, $fileName);
+                $fileName = self::getFilename(step: $step);
+                $output->writeln(messages: "\t<info>Generating {$fileName} sheet as {$type}</info>");
+                $this->generateSheet(output: $output, step: $step, fileName: $fileName, delimiter: $delimiter, isVerbose: $isVerbose);
+                $this->executeSnapshot(input: $input, output: $output, id: $fileName);
             }
         }
 
@@ -185,7 +185,7 @@ class CreateStepContributorsCommand extends BaseExportCommand
     {
         parent::configure();
         $this->configureSnapshot();
-        $this->setDescription('Create a csv file for each step');
+        $this->setDescription(description: 'Create a csv file for each step');
     }
 
     private function getStepContributorsGraphQLQuery(

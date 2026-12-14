@@ -24,16 +24,16 @@ class ProposalLikersDataLoader extends BatchDataLoader
         bool $enableCache
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -48,10 +48,10 @@ class ProposalLikersDataLoader extends BatchDataLoader
 
         foreach ($keys as $key) {
             $this->logger->info(
-                __METHOD__ . ' called with ' . var_export($this->serializeKey($key), true)
+                message: __METHOD__ . ' called with ' . var_export(value: $this->serializeKey(key: $key), return: true)
             );
 
-            $connections[] = $this->resolve($key['proposal']);
+            $connections[] = $this->resolve(proposal: $key['proposal']);
         }
 
         return $this->getPromiseAdapter()->createAll($connections);
@@ -59,7 +59,7 @@ class ProposalLikersDataLoader extends BatchDataLoader
 
     protected function serializeKey($key)
     {
-        if (\is_string($key)) {
+        if (\is_string(value: $key)) {
             return $key;
         }
 

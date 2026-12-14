@@ -30,7 +30,7 @@ trait AddressableTrait
             return '';
         }
 
-        $value = Map::decodeAddressFromJson($this->getAddress());
+        $value = Map::decodeAddressFromJson(address: $this->getAddress());
 
         return $value ?? '';
     }
@@ -41,6 +41,6 @@ trait AddressableTrait
             return null;
         }
 
-        return Map::getFormattedESLocation($this->address);
+        return Map::getFormattedESLocation(addressString: $this->address);
     }
 }

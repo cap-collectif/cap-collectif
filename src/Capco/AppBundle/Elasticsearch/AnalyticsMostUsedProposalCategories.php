@@ -27,28 +27,33 @@ class AnalyticsMostUsedProposalCategories
 
     public function fromEs(ResultSet $set): self
     {
-        $categories = array_map(
-            static fn (array $bucket) => [
+        $categories = [];
+
+        foreach ($set->getAggregation(name: 'most_used_proposal_categories')['buckets'] as $key => $bucket) {
+            $categories[$key] = [
                 'id' => $bucket['key'],
                 'doc_count' => $bucket['doc_count'],
-            ],
-            $set->getAggregation('most_used_proposal_categories')['buckets']
-        );
+            ];
+        }
         $this->totalCount = array_reduce(
-            $categories,
-            static fn (int $acc, array $category) => $acc + $category['doc_count'],
-            0
+            array: $categories,
+            callback: static fn (int $acc, array $category) => $acc + $category['doc_count'],
+            initial: 0
         );
-        $ids = array_map(static fn (array $category) => $category['id'], $categories);
-        $categoriesFromDb = $this->repository->hydrateFromIdsOrdered($ids);
+        $ids = [];
 
-        $this->values = array_map(
-            static fn (array $category, int $i) => isset($categoriesFromDb[$i])
-                ? new AnalyticsUsedProposalCategory($categoriesFromDb[$i], $category['doc_count'])
-                : null,
-            $categories,
-            array_keys($categories)
-        );
+        foreach ($categories as $key => $category2) {
+            $ids[$key] = $category2['id'];
+        }
+        $categoriesFromDb = $this->repository->hydrateFromIdsOrdered(ids: $ids);
+
+        $values = [];
+        foreach ($categories as $index => $category) {
+            $values[] = isset($categoriesFromDb[$index])
+                ? new AnalyticsUsedProposalCategory(category: $categoriesFromDb[$index], totalCount: $category['doc_count'])
+                : null;
+        }
+        $this->values = $values;
 
         return $this;
     }

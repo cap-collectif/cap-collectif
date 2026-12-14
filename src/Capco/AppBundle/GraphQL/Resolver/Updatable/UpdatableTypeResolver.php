@@ -17,9 +17,9 @@ class UpdatableTypeResolver implements QueryInterface
     public function __invoke($node): Type
     {
         if ($node instanceof Reply) {
-            return $this->typeResolver->resolve('InternalReply');
+            return $this->typeResolver->resolve(alias: 'InternalReply');
         }
 
-        throw new UserError('Could not resolve type of Updatable.');
+        throw new UserError(message: 'Could not resolve type of Updatable.');
     }
 }

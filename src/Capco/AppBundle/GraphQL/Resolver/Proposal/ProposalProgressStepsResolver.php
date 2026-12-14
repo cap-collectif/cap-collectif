@@ -15,6 +15,6 @@ class ProposalProgressStepsResolver implements QueryInterface
 
     public function __invoke(Proposal $proposal): Promise
     {
-        return $this->proposalProgressStepDataLoader->load($proposal);
+        return $this->proposalProgressStepDataLoader->load(key: $proposal);
     }
 }

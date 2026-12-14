@@ -14,6 +14,6 @@ class CarrouselConfigurationResolver implements QueryInterface
 
     public function __invoke(Argument $argument): ?object
     {
-        return $this->sectionRepository->findOneBy(['type' => $argument->offsetGet('type')]);
+        return $this->sectionRepository->findOneBy(criteria: ['type' => $argument->offsetGet(offset: 'type')]);
     }
 }

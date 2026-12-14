@@ -35,12 +35,12 @@ class ActionLoggerTest extends TestCase
         $this->request = new Request(server: ['REMOTE_ADDR' => '127.0.0.1']);
 
         $requestStack = new RequestStack();
-        $requestStack->push($this->request);
+        $requestStack->push(request: $this->request);
 
         $this->requestStack = $requestStack;
 
         $this->messageBus = $this->createMock(MessageBusInterface::class);
-        $this->requestGuesser = new RequestGuesser($requestStack);
+        $this->requestGuesser = new RequestGuesser(requestStack: $requestStack);
         $this->logger = $this->createMock(LoggerInterface::class);
     }
 
@@ -53,16 +53,16 @@ class ActionLoggerTest extends TestCase
     public function testLogGraphQLQuery(): void
     {
         $user = new User();
-        $user->setId(1);
-        $user->setUsername('test');
-        $user->setEmail('test@test.com');
-        $user->addRole(UserRole::ROLE_ADMIN);
+        $user->setId(id: 1);
+        $user->setUsername(username: 'test');
+        $user->setEmail(email: 'test@test.com');
+        $user->addRole(role: UserRole::ROLE_ADMIN);
 
         $this->messageBus
             ->expects($this->once())
             ->method('dispatch')
             ->with(self::isInstanceOf(AppLogMessage::class))
-            ->willReturn(new Envelope(new AppLogMessage(
+            ->willReturn(new Envelope(message: new AppLogMessage(
                 userId: $user->getId(),
                 actionType: 'SHOW',
                 description: 'de la liste des utilisateurs',
@@ -78,10 +78,10 @@ class ActionLoggerTest extends TestCase
             ->with(LogLevel::ERROR, 'You can not access to this action.')
         ;
 
-        $args = new Argument(['isLogged' => true]);
+        $args = new Argument(rawArguments: ['isLogged' => true]);
 
         $actionLogger = $this->init();
-        $actual = $actionLogger->logGraphQLQuery($user, $args, 'SHOW', 'de la liste des utilisateurs');
+        $actual = $actionLogger->logGraphQLQuery(user: $user, args: $args, actionType: 'SHOW', description: 'de la liste des utilisateurs');
 
         self::assertTrue($actual);
     }
@@ -111,7 +111,7 @@ class ActionLoggerTest extends TestCase
         ;
 
         $actionLogger = $this->init();
-        $actual = $actionLogger->logGraphQLQuery(null, $args, 'SHOW', 'de la liste des utilisateurs');
+        $actual = $actionLogger->logGraphQLQuery(user: null, args: $args, actionType: 'SHOW', description: 'de la liste des utilisateurs');
 
         self::assertFalse($actual);
     }
@@ -121,13 +121,13 @@ class ActionLoggerTest extends TestCase
         yield 'with null user' => [
             'user' => null,
             'request' => new Request(server: ['REMOTE_ADDR' => '127.0.0.1']),
-            'args' => new Argument(['isLogged' => true]),
+            'args' => new Argument(rawArguments: ['isLogged' => true]),
         ];
 
         yield 'with null request' => [
             'user' => new User(),
             'request' => null,
-            'args' => new Argument(['isLogged' => true]),
+            'args' => new Argument(rawArguments: ['isLogged' => true]),
         ];
 
         yield 'with null isLogged argument' => [
@@ -146,16 +146,16 @@ class ActionLoggerTest extends TestCase
     public function testLogExport(): void
     {
         $user = new User();
-        $user->setId(1);
-        $user->setUsername('test');
-        $user->setEmail('test@test.com');
-        $user->addRole(UserRole::ROLE_ADMIN);
+        $user->setId(id: 1);
+        $user->setUsername(username: 'test');
+        $user->setEmail(email: 'test@test.com');
+        $user->addRole(role: UserRole::ROLE_ADMIN);
 
         $this->messageBus
             ->expects($this->once())
             ->method('dispatch')
             ->with(self::isInstanceOf(AppLogMessage::class))
-            ->willReturn(new Envelope(new AppLogMessage(
+            ->willReturn(new Envelope(message: new AppLogMessage(
                 userId: $user->getId(),
                 actionType: 'SHOW',
                 description: 'de la liste des utilisateurs',
@@ -172,7 +172,7 @@ class ActionLoggerTest extends TestCase
         ;
 
         $actionLogger = $this->init();
-        $actual = $actionLogger->logExport($user, 'de la liste des utilisateurs');
+        $actual = $actionLogger->logExport(user: $user, description: 'de la liste des utilisateurs');
 
         self::assertTrue($actual);
     }
@@ -186,16 +186,16 @@ class ActionLoggerTest extends TestCase
     public function testLogGraphQLMutation(): void
     {
         $user = new User();
-        $user->setId(1);
-        $user->setUsername('test');
-        $user->setEmail('test@test.com');
-        $user->addRole(UserRole::ROLE_ADMIN);
+        $user->setId(id: 1);
+        $user->setUsername(username: 'test');
+        $user->setEmail(email: 'test@test.com');
+        $user->addRole(role: UserRole::ROLE_ADMIN);
 
         $this->messageBus
             ->expects($this->once())
             ->method('dispatch')
             ->with(self::isInstanceOf(AppLogMessage::class))
-            ->willReturn(new Envelope(new AppLogMessage(
+            ->willReturn(new Envelope(message: new AppLogMessage(
                 userId: $user->getId(),
                 actionType: 'SHOW',
                 description: 'de la liste des utilisateurs',
@@ -212,7 +212,7 @@ class ActionLoggerTest extends TestCase
         ;
 
         $actionLogger = $this->init();
-        $actual = $actionLogger->logGraphQLMutation($user, 'CREATE', 'de la liste des utilisateurs');
+        $actual = $actionLogger->logGraphQLMutation(user: $user, actionType: 'CREATE', description: 'de la liste des utilisateurs');
 
         self::assertTrue($actual);
     }
@@ -226,10 +226,10 @@ class ActionLoggerTest extends TestCase
     public function testLogError(): void
     {
         $user = new User();
-        $user->setId(1);
-        $user->setUsername('test');
-        $user->setEmail('test@test.com');
-        $user->addRole(UserRole::ROLE_USER);
+        $user->setId(id: 1);
+        $user->setUsername(username: 'test');
+        $user->setEmail(email: 'test@test.com');
+        $user->addRole(role: UserRole::ROLE_USER);
 
         $this->messageBus
             ->expects($this->never())
@@ -243,11 +243,11 @@ class ActionLoggerTest extends TestCase
         ;
 
         $actionLogger = $this->init();
-        $actionLogger->logExport($user, 'de la liste des utilisateurs');
+        $actionLogger->logExport(user: $user, description: 'de la liste des utilisateurs');
     }
 
     private function init(): ActionLogger
     {
-        return new ActionLogger($this->messageBus, $this->requestGuesser, $this->logger, $this->requestStack);
+        return new ActionLogger(messageBus: $this->messageBus, requestGuesser: $this->requestGuesser, logger: $this->logger, requestStack: $this->requestStack);
     }
 }

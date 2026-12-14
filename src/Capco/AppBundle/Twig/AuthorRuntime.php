@@ -26,21 +26,21 @@ class AuthorRuntime implements RuntimeExtensionInterface
         }
 
         $name = $author instanceof User
-            ? $this->nameResolver->resolveUsername($author)
+            ? $this->nameResolver->resolveUsername(contributor: $author)
             : $author->getUsername();
         $profile = [
             'name' => $name,
             'url' => null,
-            'globalId' => GlobalId::toGlobalId($author instanceof Organization ? 'Organization' : 'User', $author->getId()),
+            'globalId' => GlobalId::toGlobalId(type: $author instanceof Organization ? 'Organization' : 'User', id: $author->getId()),
         ];
 
-        if ($private || !$this->toggleManager->isActive(Manager::profiles) || ($author instanceof User && $author->isAnonymized())) {
+        if ($private || !$this->toggleManager->isActive(name: Manager::profiles) || ($author instanceof User && $author->isAnonymized())) {
             return $profile;
         }
 
         $profile['url'] = $this->router->generate(
-            $author instanceof Organization ? 'capco_organization_profile_show_all' : 'capco_user_profile_show_all',
-            ['slug' => $author->getSlug()]
+            name: $author instanceof Organization ? 'capco_organization_profile_show_all' : 'capco_user_profile_show_all',
+            parameters: ['slug' => $author->getSlug()]
         );
 
         return $profile;

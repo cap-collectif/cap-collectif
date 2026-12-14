@@ -45,7 +45,7 @@ class ExportCollectParticipantsCommand extends BaseExportCommand
         private readonly Stopwatch $stopwatch,
         private readonly string $exportDirectory,
     ) {
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
         $this->projectRootDir = $projectRootDir;
     }
 
@@ -54,64 +54,64 @@ class ExportCollectParticipantsCommand extends BaseExportCommand
      */
     public function execute(InputInterface $input, OutputInterface $output): int
     {
-        $style = new SymfonyStyle($input, $output);
+        $style = new SymfonyStyle(input: $input, output: $output);
 
-        if (!$input->getOption('force') && !$this->toggleManager->isActive('export')) {
-            $style->error('Please enable "export" feature to run this command');
+        if (!$input->getOption(name: 'force') && !$this->toggleManager->isActive(name: 'export')) {
+            $style->error(message: 'Please enable "export" feature to run this command');
 
             return 1;
         }
 
-        $count = $this->stepRepository->count([]);
+        $count = $this->stepRepository->count(criteria: []);
 
         if (0 === $count) {
-            $style->error('No collect step found');
+            $style->error(message: 'No collect step found');
 
             return 0;
         }
 
-        $style->writeln(sprintf('Found %d collect steps', $count));
+        $style->writeln(messages: sprintf('Found %d collect steps', $count));
 
-        $style->note('Starting the export.');
+        $style->note(message: 'Starting the export.');
 
-        $this->stopwatch->start('export_participants', 'Memory usage - Execution time');
+        $this->stopwatch->start(name: 'export_participants', category: 'Memory usage - Execution time');
         $filesystem = $this->cleanTmpExportsFiles();
 
-        if ($input->getOption('stepId')) {
-            $step = $this->stepRepository->find($input->getOption('stepId'));
+        if ($input->getOption(name: 'stepId')) {
+            $step = $this->stepRepository->find(id: $input->getOption(name: 'stepId'));
             $collectSteps = $step ? [$step] : [];
         } else {
             $collectSteps = $this->stepRepository->getAllStepsByCollectStep();
         }
 
-        $tableSummary = (new Table($output))
-            ->setHeaderTitle('Export Collect Step Participants')
-            ->setStyle('box-double')
-            ->setHeaders(['Step', 'Participant(s) exported'])
+        $tableSummary = (new Table(output: $output))
+            ->setHeaderTitle(title: 'Export Collect Step Participants')
+            ->setStyle(name: 'box-double')
+            ->setHeaders(headers: ['Step', 'Participant(s) exported'])
         ;
 
         $totalParticipants = 0;
 
         /** @var CollectStep $collectStep */
         foreach ($collectSteps as $collectStep) {
-            $this->stepParticipantExporter->initializeStyle($style);
+            $this->stepParticipantExporter->initializeStyle(style: $style);
 
-            $filePaths = $this->getFilePaths($collectStep);
+            $filePaths = $this->getFilePaths(step: $collectStep);
 
-            $userExported = $this->exportUsersByBatch($input, $collectStep, $output);
-            $participantsExported = $this->exportParticipantsByBatch($input, $collectStep, $output);
+            $userExported = $this->exportUsersByBatch(input: $input, step: $collectStep, output: $output);
+            $participantsExported = $this->exportParticipantsByBatch(input: $input, step: $collectStep, output: $output);
 
             $totalParticipants += $userExported + $participantsExported;
-            $tableSummary->addRows([[$collectStep->getTitle(), $totalParticipants], new TableSeparator()]);
+            $tableSummary->addRows(rows: [[$collectStep->getTitle(), $totalParticipants], new TableSeparator()]);
 
-            $this->finalizeExportFiles($filesystem, $collectStep, $filePaths, $input, $output);
+            $this->finalizeExportFiles(filesystem: $filesystem, step: $collectStep, filePaths: $filePaths, input: $input, output: $output);
         }
 
-        $tableSummary->setFooterTitle('Total Participants: ' . $totalParticipants);
+        $tableSummary->setFooterTitle(title: 'Total Participants: ' . $totalParticipants);
         $tableSummary->render();
 
-        $eventInfo = $this->stopwatch->stop('export_participants')->__toString();
-        $style->success(sprintf(
+        $eventInfo = $this->stopwatch->stop(name: 'export_participants')->__toString();
+        $style->success(message: sprintf(
             "Command '%s' ended successfully. %s",
             self::CAPCO_EXPORT_COLLECT_STEP_PARTICIPANTS,
             $eventInfo
@@ -124,8 +124,8 @@ class ExportCollectParticipantsCommand extends BaseExportCommand
     {
         parent::configure();
         $this->configureSnapshot();
-        $this->setName(self::CAPCO_EXPORT_COLLECT_STEP_PARTICIPANTS)
-            ->setDescription('Export collect step participants')
+        $this->setName(name: self::CAPCO_EXPORT_COLLECT_STEP_PARTICIPANTS)
+            ->setDescription(description: 'Export collect step participants')
         ;
         $this->addOption(name: 'stepId', mode: InputOption::VALUE_REQUIRED, description: 'Only generate this step.');
     }
@@ -136,11 +136,11 @@ class ExportCollectParticipantsCommand extends BaseExportCommand
     private function getFilePaths(CollectStep $step): array
     {
         $filePaths = [
-            ExportVariantsEnum::FULL->value => $this->participantFilePathResolver->getFullExportPath($step),
-            ExportVariantsEnum::SIMPLIFIED->value => $this->participantFilePathResolver->getSimplifiedExportPath($step),
+            ExportVariantsEnum::FULL->value => $this->participantFilePathResolver->getFullExportPath(step: $step),
+            ExportVariantsEnum::SIMPLIFIED->value => $this->participantFilePathResolver->getSimplifiedExportPath(step: $step),
         ];
 
-        $this->ensureExportDirectories($filePaths);
+        $this->ensureExportDirectories(filePaths: $filePaths);
 
         return $filePaths;
     }
@@ -153,18 +153,18 @@ class ExportCollectParticipantsCommand extends BaseExportCommand
         $this->append = false;
 
         do {
-            $participants = $this->userRepository->getCollectParticipants($step, $offset, self::BATCH_SIZE);
+            $participants = $this->userRepository->getCollectParticipants(step: $step, offset: $offset, limit: self::BATCH_SIZE);
 
             if (empty($participants)) {
                 break;
             }
 
-            $countParticipants += \count($participants);
+            $countParticipants += \count(value: $participants);
 
             $this->stepParticipantExporter->exportCollectParticipants(
                 collectStep: $step,
                 participants: $participants,
-                delimiter: $input->getOption('delimiter'),
+                delimiter: $input->getOption(name: 'delimiter'),
                 withHeaders: !$this->append,
                 append: $this->append,
                 output: $output
@@ -173,7 +173,7 @@ class ExportCollectParticipantsCommand extends BaseExportCommand
             $this->append = true;
             $this->entityManager->clear();
             $offset += self::BATCH_SIZE;
-        } while (self::BATCH_SIZE === \count($participants));
+        } while (self::BATCH_SIZE === \count(value: $participants));
 
         return $countParticipants;
     }
@@ -184,18 +184,18 @@ class ExportCollectParticipantsCommand extends BaseExportCommand
         $countParticipants = 0;
 
         do {
-            $participants = $this->participantRepository->findVotersAndProposalForCollect($step, $offset, self::BATCH_SIZE);
+            $participants = $this->participantRepository->findVotersAndProposalForCollect(collectStep: $step, offset: $offset, limit: self::BATCH_SIZE);
 
             if (empty($participants)) {
                 break;
             }
 
-            $countParticipants += \count($participants);
+            $countParticipants += \count(value: $participants);
 
             $this->stepParticipantExporter->exportCollectParticipants(
                 collectStep: $step,
                 participants: $participants,
-                delimiter: $input->getOption('delimiter'),
+                delimiter: $input->getOption(name: 'delimiter'),
                 withHeaders: !$this->append,
                 append: $this->append,
                 output: $output,
@@ -203,7 +203,7 @@ class ExportCollectParticipantsCommand extends BaseExportCommand
 
             $this->entityManager->clear();
             $offset += self::BATCH_SIZE;
-        } while (self::BATCH_SIZE === \count($participants));
+        } while (self::BATCH_SIZE === \count(value: $participants));
 
         return $countParticipants;
     }
@@ -221,21 +221,21 @@ class ExportCollectParticipantsCommand extends BaseExportCommand
         $tmpFullExport = $filePaths[ExportVariantsEnum::FULL->value] . '.tmp';
         $tmpSimplifiedExport = $filePaths[ExportVariantsEnum::SIMPLIFIED->value] . '.tmp';
 
-        if (file_exists($tmpFullExport)) {
-            $filesystem->rename($tmpFullExport, $filePaths[ExportVariantsEnum::FULL->value], true);
+        if (file_exists(filename: $tmpFullExport)) {
+            $filesystem->rename(origin: $tmpFullExport, target: $filePaths[ExportVariantsEnum::FULL->value], overwrite: true);
         }
 
-        if (file_exists($tmpSimplifiedExport)) {
-            $filesystem->rename($tmpSimplifiedExport, $filePaths[ExportVariantsEnum::SIMPLIFIED->value], true);
+        if (file_exists(filename: $tmpSimplifiedExport)) {
+            $filesystem->rename(origin: $tmpSimplifiedExport, target: $filePaths[ExportVariantsEnum::SIMPLIFIED->value], overwrite: true);
         }
 
         foreach ($filePaths as $type => $path) {
-            $variant = ExportVariantsEnum::from($type);
-            if (file_exists($path)) {
+            $variant = ExportVariantsEnum::from(value: $type);
+            if (file_exists(filename: $path)) {
                 $this->executeSnapshot(
-                    $input,
-                    $output,
-                    $step->getType() . '/' . $this->participantFilePathResolver->getFileName($step, $variant)
+                    input: $input,
+                    output: $output,
+                    id: $step->getType() . '/' . $this->participantFilePathResolver->getFileName(step: $step, variant: $variant)
                 );
             }
         }
@@ -243,11 +243,11 @@ class ExportCollectParticipantsCommand extends BaseExportCommand
 
     private function cleanTmpExportsFiles(): Filesystem
     {
-        $finder = (new Finder())->files()->in($this->exportDirectory)->name('*.tmp');
+        $finder = (new Finder())->files()->in(dirs: $this->exportDirectory)->name(patterns: '*.tmp');
         $filesystem = new Filesystem();
 
         foreach ($finder as $file) {
-            $filesystem->remove($file->getRealPath());
+            $filesystem->remove(files: $file->getRealPath());
         }
 
         return $filesystem;

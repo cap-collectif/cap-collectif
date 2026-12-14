@@ -13,13 +13,13 @@ class AppendixType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('body', TextType::class, [
+            ->add(child: 'body', type: TextType::class, options: [
                 'required' => false,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('bodyUsingJoditWysiwyg')
-            ->add('appendixType', null, [
+            ->add(child: 'bodyUsingJoditWysiwyg')
+            ->add(child: 'appendixType', type: null, options: [
                 'required' => true,
             ])
         ;
@@ -27,7 +27,7 @@ class AppendixType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => OpinionAppendix::class,
             'csrf_protection' => false,
         ]);

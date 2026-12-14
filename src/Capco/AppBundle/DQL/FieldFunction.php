@@ -20,8 +20,8 @@ class FieldFunction extends FunctionNode
 
     public function parse(Parser $parser)
     {
-        $parser->match(Lexer::T_IDENTIFIER);
-        $parser->match(Lexer::T_OPEN_PARENTHESIS);
+        $parser->match(token: Lexer::T_IDENTIFIER);
+        $parser->match(token: Lexer::T_OPEN_PARENTHESIS);
 
         // Do the field.
         $this->field = $parser->ArithmeticPrimary();
@@ -32,14 +32,14 @@ class FieldFunction extends FunctionNode
         $lexer = $parser->getLexer();
 
         while (
-            \count($this->values) < 1
+            \count(value: $this->values) < 1
             || Lexer::T_CLOSE_PARENTHESIS != $lexer->lookahead['type']
         ) {
-            $parser->match(Lexer::T_COMMA);
+            $parser->match(token: Lexer::T_COMMA);
             $this->values[] = $parser->ArithmeticPrimary();
         }
 
-        $parser->match(Lexer::T_CLOSE_PARENTHESIS);
+        $parser->match(token: Lexer::T_CLOSE_PARENTHESIS);
     }
 
     public function getSql(SqlWalker $sqlWalker)

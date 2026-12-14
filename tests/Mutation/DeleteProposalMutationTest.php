@@ -53,13 +53,13 @@ class DeleteProposalMutationTest extends TestCase
         $this->proposalAccessResolver = $this->createMock(ProposalAccessResolver::class);
 
         $this->deleteProposalMutation = new DeleteProposalMutation(
-            $this->em,
-            $this->redisHelper,
-            $this->publisher,
-            $this->indexer,
-            $this->dataloader,
-            $this->proposalAccessResolver,
-            $this->globalIdResolver,
+            em: $this->em,
+            redisHelper: $this->redisHelper,
+            publisher: $this->publisher,
+            indexer: $this->indexer,
+            dataloader: $this->dataloader,
+            proposalAccessResolver: $this->proposalAccessResolver,
+            globalIdResolver: $this->globalIdResolver,
         );
     }
 
@@ -101,7 +101,7 @@ class DeleteProposalMutationTest extends TestCase
             ->willReturn(['canDelete' => true])
         ;
 
-        $expectedMessage = json_encode([
+        $expectedMessage = json_encode(value: [
             'proposalId' => $internalProposalId,
             'supervisorId' => $supervisorId,
             'decisionMakerId' => $decisionMakerId,
@@ -116,14 +116,14 @@ class DeleteProposalMutationTest extends TestCase
             )
         ;
 
-        $arguments = new Argument([
+        $arguments = new Argument(rawArguments: [
             'input' => [
                 'proposalId' => $proposalId,
                 'participantToken' => null,
             ],
         ]);
 
-        $this->deleteProposalMutation->__invoke($arguments, $user);
+        $this->deleteProposalMutation->__invoke(arguments: $arguments, user: $user);
     }
 
     public function testDeleteProposalPublishesMessageWithoutSupervisorAndDecisionMaker(): void
@@ -157,7 +157,7 @@ class DeleteProposalMutationTest extends TestCase
             ->willReturn(['canDelete' => true])
         ;
 
-        $expectedMessage = json_encode([
+        $expectedMessage = json_encode(value: [
             'proposalId' => $internalProposalId,
             'supervisorId' => null,
             'decisionMakerId' => null,
@@ -172,14 +172,14 @@ class DeleteProposalMutationTest extends TestCase
             )
         ;
 
-        $arguments = new Argument([
+        $arguments = new Argument(rawArguments: [
             'input' => [
                 'proposalId' => $proposalId,
                 'participantToken' => null,
             ],
         ]);
 
-        $this->deleteProposalMutation->__invoke($arguments, $user);
+        $this->deleteProposalMutation->__invoke(arguments: $arguments, user: $user);
     }
 
     public function testDeleteProposalDoesNotRecomputeCountersForAnonymousParticipantWithoutLinkedUser(): void
@@ -223,14 +223,14 @@ class DeleteProposalMutationTest extends TestCase
             ->method('publish')
         ;
 
-        $arguments = new Argument([
+        $arguments = new Argument(rawArguments: [
             'input' => [
                 'proposalId' => $proposalId,
                 'participantToken' => 'participant-token',
             ],
         ]);
 
-        $this->deleteProposalMutation->__invoke($arguments, $user);
+        $this->deleteProposalMutation->__invoke(arguments: $arguments, user: $user);
     }
 
     public function testAnonymousAuthorCanDeletePendingProposalWithEmailToken(): void

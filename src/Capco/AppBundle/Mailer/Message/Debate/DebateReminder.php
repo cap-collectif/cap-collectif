@@ -10,7 +10,7 @@ class DebateReminder extends DebateLaunch
 
     public static function getMyTemplateVars(DebateVoteToken $voteToken, array $params): array
     {
-        return self::filterParams($params) + [
+        return self::filterParams(params: $params) + [
             'username' => $voteToken->getUser()->getDisplayName(),
             'debate' => $voteToken->getDebate(),
             'isReminder' => true,

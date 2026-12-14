@@ -15,6 +15,6 @@ class ProjectAbstractStepRepository extends AbstractStepRepository
 {
     public static function createOrderedByCritera(array $orderings): Criteria
     {
-        return Criteria::create()->orderBy($orderings);
+        return Criteria::create()->orderBy(orderings: $orderings);
     }
 }

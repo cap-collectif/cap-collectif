@@ -27,23 +27,23 @@ class ProposalAdminUrlResolver implements QueryInterface
         ?User $viewer = null,
         ?\ArrayObject $context = null
     ): ?string {
-        $isAuthorized = $this->isAdminOrAuthorized($context, $viewer);
+        $isAuthorized = $this->isAdminOrAuthorized(context: $context, viewer: $viewer);
 
         if (!$isAuthorized) {
             $project = $proposal->getProject();
             $owner = $project->getOwner();
             if ($owner instanceof Organization) {
-                $isAuthorized = $viewer->isMemberOfOrganization($owner);
+                $isAuthorized = $viewer->isMemberOfOrganization(organization: $owner);
             } elseif ($owner instanceof User) {
                 $isAuthorized = $owner === $viewer;
             }
         }
 
         if (!$isAuthorized) {
-            throw new UserWarning('Access denied to this field.');
+            throw new UserWarning(message: 'Access denied to this field.');
         }
 
-        return $this->getEditUrl($proposal);
+        return $this->getEditUrl(proposal: $proposal);
     }
 
     public function getEditUrl(Proposal $proposal): string

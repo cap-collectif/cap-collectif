@@ -24,70 +24,70 @@ final class AccountRateLimiterTest extends KernelTestCase
 {
     public function testActionLimitIsIsolatedByActionAndIdentity(): void
     {
-        $limiter = new RateLimiter($this->cache(), new NullLogger(), $this->kernel('prod'));
-        $limiter->setLimit(3);
+        $limiter = new RateLimiter(cache: $this->cache(), logger: new NullLogger(), kernel: $this->kernel(environment: 'prod'));
+        $limiter->setLimit(limit: 3);
         for ($attempt = 0; $attempt < 3; ++$attempt) {
-            self::assertTrue($limiter->canDoAction('register', 'identity-one'));
+            self::assertTrue($limiter->canDoAction(action: 'register', identifier: 'identity-one'));
         }
-        self::assertFalse($limiter->canDoAction('register', 'identity-one'));
-        self::assertFalse($limiter->canDoAction('register', 'identity-one'));
-        self::assertTrue($limiter->canDoAction('register', 'identity-two'));
-        self::assertTrue($limiter->canDoAction('email-change', 'identity-one'));
+        self::assertFalse($limiter->canDoAction(action: 'register', identifier: 'identity-one'));
+        self::assertFalse($limiter->canDoAction(action: 'register', identifier: 'identity-one'));
+        self::assertTrue($limiter->canDoAction(action: 'register', identifier: 'identity-two'));
+        self::assertTrue($limiter->canDoAction(action: 'email-change', identifier: 'identity-one'));
     }
 
     public function testEmailLimitBlocksImmediateRepeatButAllowsOtherAddress(): void
     {
-        $limiter = new EmailRateLimiter($this->cache(), new NullLogger(), $this->kernel('prod'));
-        $limiter->rateLimit('first-email');
-        $limiter->rateLimit('second-email');
+        $limiter = new EmailRateLimiter(redis: $this->cache(), logger: new NullLogger(), kernel: $this->kernel(environment: 'prod'));
+        $limiter->rateLimit(cacheKey: 'first-email');
+        $limiter->rateLimit(cacheKey: 'second-email');
         $this->expectException(RecentlySentException::class);
-        $limiter->rateLimit('first-email');
+        $limiter->rateLimit(cacheKey: 'first-email');
     }
 
     public function testExpiredEmailLimitAllowsAnotherRequest(): void
     {
         $cache = $this->cache();
-        $limiter = new EmailRateLimiter($cache, new NullLogger(), $this->kernel('prod'));
+        $limiter = new EmailRateLimiter(redis: $cache, logger: new NullLogger(), kernel: $this->kernel(environment: 'prod'));
         // Expire a limit created through the public API, without waiting on a clock.
-        $limiter->rateLimit('expired-email', -1);
-        $limiter->rateLimit('expired-email');
+        $limiter->rateLimit(cacheKey: 'expired-email', expiresAfterInSeconds: -1);
+        $limiter->rateLimit(cacheKey: 'expired-email');
         $this->expectException(RecentlySentException::class);
-        $limiter->rateLimit('expired-email');
+        $limiter->rateLimit(cacheKey: 'expired-email');
     }
 
     public function testTestEnvironmentDeliberatelyBypassesBothLimiters(): void
     {
         $cache = $this->cache();
-        $kernel = $this->kernel('test');
-        $limiter = new RateLimiter($cache, new NullLogger(), $kernel);
-        $limiter->setLimit(1);
-        self::assertTrue($limiter->canDoAction('register', 'identity'));
-        self::assertTrue($limiter->canDoAction('register', 'identity'));
-        $emailLimiter = new EmailRateLimiter($cache, new NullLogger(), $kernel);
-        $emailLimiter->rateLimit('email');
-        $emailLimiter->rateLimit('email');
+        $kernel = $this->kernel(environment: 'test');
+        $limiter = new RateLimiter(cache: $cache, logger: new NullLogger(), kernel: $kernel);
+        $limiter->setLimit(limit: 1);
+        self::assertTrue($limiter->canDoAction(action: 'register', identifier: 'identity'));
+        self::assertTrue($limiter->canDoAction(action: 'register', identifier: 'identity'));
+        $emailLimiter = new EmailRateLimiter(redis: $cache, logger: new NullLogger(), kernel: $kernel);
+        $emailLimiter->rateLimit(cacheKey: 'email');
+        $emailLimiter->rateLimit(cacheKey: 'email');
     }
 
     public function testRedisExpirationIsPreservedWhenIncrementing(): void
     {
         self::bootKernel();
-        $cache = self::getContainer()->get(RedisCache::class);
+        $cache = self::getContainer()->get(id: RedisCache::class);
         self::assertInstanceOf(RedisCache::class, $cache);
-        $suffix = bin2hex(random_bytes(8));
+        $suffix = bin2hex(string: random_bytes(length: 8));
         $action = 'rate-limiter-test-' . $suffix;
         $identifier = 'identity-' . $suffix;
         $cacheKey = RateLimiter::USER_CACHE_KEY . '-' . $action . '-' . $identifier;
-        $limiter = new RateLimiter($cache, new NullLogger(), $this->kernel('prod'));
-        $limiter->setLimit(3);
+        $limiter = new RateLimiter(cache: $cache, logger: new NullLogger(), kernel: $this->kernel(environment: 'prod'));
+        $limiter->setLimit(limit: 3);
 
         try {
-            self::assertTrue($limiter->canDoAction($action, $identifier, 60));
-            self::assertGreaterThan(0, $cache->getItemTtl($cacheKey));
+            self::assertTrue($limiter->canDoAction(action: $action, identifier: $identifier, windowInSeconds: 60));
+            self::assertGreaterThan(0, $cache->getItemTtl(key: $cacheKey));
 
-            self::assertTrue($limiter->canDoAction($action, $identifier, 60));
-            self::assertGreaterThan(0, $cache->getItemTtl($cacheKey));
+            self::assertTrue($limiter->canDoAction(action: $action, identifier: $identifier, windowInSeconds: 60));
+            self::assertGreaterThan(0, $cache->getItemTtl(key: $cacheKey));
         } finally {
-            $cache->deleteItem($cacheKey);
+            $cache->deleteItem(key: $cacheKey);
             self::ensureKernelShutdown();
         }
     }

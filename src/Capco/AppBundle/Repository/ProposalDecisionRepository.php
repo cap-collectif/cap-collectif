@@ -9,12 +9,12 @@ class ProposalDecisionRepository extends EntityRepository
 {
     public function findUserProcessedProposalByIds(array $ids): iterable
     {
-        return $this->createQueryBuilder('pd')
-            ->leftJoin('pd.proposal', 'p')
+        return $this->createQueryBuilder(alias: 'pd')
+            ->leftJoin(join: 'pd.proposal', alias: 'p')
             ->andWhere('p.id IN (:ids)')
             ->andWhere('pd.state = :state')
-            ->setParameter('ids', $ids)
-            ->setParameter('state', ProposalStatementState::DONE)
+            ->setParameter(key: 'ids', value: $ids)
+            ->setParameter(key: 'state', value: ProposalStatementState::DONE)
             ->getQuery()
             ->getResult()
         ;

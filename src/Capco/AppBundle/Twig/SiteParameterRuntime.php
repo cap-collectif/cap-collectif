@@ -25,12 +25,12 @@ class SiteParameterRuntime implements RuntimeExtensionInterface
         $locale = $request ? $request->getLocale() : $defaultLocale;
 
         /** @var CacheItemInterface $cachedItem */
-        $cachedItem = $this->cache->getItem(self::getCacheKey($key, $locale));
+        $cachedItem = $this->cache->getItem(key: self::getCacheKey(key: $key, locale: $locale));
         // sometimes, the cache failed, the item is hited but value is null. So, in this case we force to get the value
         if (!$cachedItem->isHit() || ($cachedItem->isHit() && !$cachedItem->get())) {
-            $data = $this->resolver->getValue($key, $locale);
-            $cachedItem->set($data)->expiresAfter(RedisCache::ONE_MINUTE);
-            $this->cache->save($cachedItem);
+            $data = $this->resolver->getValue(key: $key, locale: $locale);
+            $cachedItem->set(value: $data)->expiresAfter(time: RedisCache::ONE_MINUTE);
+            $this->cache->save(item: $cachedItem);
         }
 
         return $cachedItem->get();
@@ -43,7 +43,7 @@ class SiteParameterRuntime implements RuntimeExtensionInterface
             $request = $this->requestStack->getCurrentRequest();
             $locale = $request ? $request->getLocale() : $defaultLocale;
         }
-        $this->cache->deleteItem(self::getCacheKey($key, $locale));
+        $this->cache->deleteItem(key: self::getCacheKey(key: $key, locale: $locale));
     }
 
     public static function getCacheKey(string $key, string $locale): string

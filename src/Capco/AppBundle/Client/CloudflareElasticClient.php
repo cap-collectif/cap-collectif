@@ -38,16 +38,16 @@ class CloudflareElasticClient
         string $logpushElasticsearchPort,
         private readonly GlobalConfigurationTimeZoneDetector $timezoneDetector
     ) {
-        $this->hostname = strtolower($hostname);
+        $this->hostname = strtolower(string: $hostname);
         $this->esClient = $this->createEsClient(
-            $environment,
-            $elasticsearchHost,
-            $esLoggerCollector,
-            $logpushElasticsearchHost,
-            $logpushElasticsearchIndex,
-            $logpushElasticsearchUsername,
-            $logpushElasticsearchPassword,
-            $logpushElasticsearchPort
+            environment: $environment,
+            elasticsearchHost: $elasticsearchHost,
+            logger: $esLoggerCollector,
+            logpushElasticsearchHost: $logpushElasticsearchHost,
+            logpushElasticsearchIndex: $logpushElasticsearchIndex,
+            logpushElasticsearchUsername: $logpushElasticsearchUsername,
+            logpushElasticsearchPassword: $logpushElasticsearchPassword,
+            logpushElasticsearchPort: $logpushElasticsearchPort
         );
     }
 
@@ -56,38 +56,38 @@ class CloudflareElasticClient
         \DateTimeInterface $end,
         ?string $projectSlug = null
     ): ?ResultSet {
-        $multisearchQuery = new Search($this->esClient);
-        $multisearchQuery->addSearches([
+        $multisearchQuery = new Search(client: $this->esClient);
+        $multisearchQuery->addSearches(searches: [
             PlatformAnalyticsTrafficSourceType::SEARCH_ENGINE => $this->createSearchEngineEntriesQuery(
-                $start,
-                $end,
-                $projectSlug
+                start: $start,
+                end: $end,
+                projectSlug: $projectSlug
             ),
             PlatformAnalyticsTrafficSourceType::SOCIAL_NETWORK => $this->createSocialNetworksEntriesQuery(
-                $start,
-                $end,
-                $projectSlug
+                start: $start,
+                end: $end,
+                projectSlug: $projectSlug
             ),
             PlatformAnalyticsTrafficSourceType::DIRECT => $this->createDirectEntriesQuery(
-                $start,
-                $end,
-                $projectSlug
+                start: $start,
+                end: $end,
+                projectSlug: $projectSlug
             ),
             PlatformAnalyticsTrafficSourceType::EXTERNAL_LINK => $this->createExternalEntriesQuery(
-                $start,
-                $end,
-                $projectSlug
+                start: $start,
+                end: $end,
+                projectSlug: $projectSlug
             ),
         ]);
 
         try {
             $searchResult = $multisearchQuery->search();
         } catch (ClientException) {
-            $this->esClient->addConnection(new Connection($this->esClient->getConfig()));
+            $this->esClient->addConnection(connection: new Connection(params: $this->esClient->getConfig()));
             $searchResult = $multisearchQuery->search();
         } catch (HttpException) {
             $searchResult = null;
-            $this->logger->error('Traffic source multi search query timed out.', [
+            $this->logger->error(message: 'Traffic source multi search query timed out.', context: [
                 'project_slug' => $projectSlug,
                 'date_interval' => compact($start, $end),
             ]);
@@ -104,21 +104,21 @@ class CloudflareElasticClient
     ): array {
         $searchQueries = [];
 
-        if (\in_array('visitors', $requestedFields, true)) {
+        if (\in_array(needle: 'visitors', haystack: $requestedFields, strict: true)) {
             $searchQueries['visitors'] = $this->createUniqueVisitorsQuery(
-                $start,
-                $end,
-                $projectSlug
+                start: $start,
+                end: $end,
+                projectSlug: $projectSlug
             );
         }
-        if (\in_array('pageViews', $requestedFields, true)) {
-            $searchQueries['pageViews'] = $this->createPageViewsQuery($start, $end, $projectSlug);
+        if (\in_array(needle: 'pageViews', haystack: $requestedFields, strict: true)) {
+            $searchQueries['pageViews'] = $this->createPageViewsQuery(start: $start, end: $end, projectSlug: $projectSlug);
         }
-        if (\in_array('mostVisitedPages', $requestedFields, true)) {
+        if (\in_array(needle: 'mostVisitedPages', haystack: $requestedFields, strict: true)) {
             $searchQueries['mostVisitedPages'] = $this->createMostVisitedPagesQuery(
-                $start,
-                $end,
-                $projectSlug
+                start: $start,
+                end: $end,
+                projectSlug: $projectSlug
             );
         }
 
@@ -131,21 +131,21 @@ class CloudflareElasticClient
         ?string $projectSlug,
         array $requestedFields
     ): ?ResultSet {
-        $multisearchQuery = new Search($this->esClient);
+        $multisearchQuery = new Search(client: $this->esClient);
 
         $searchQueries = $this->getExternalAnalyticsSearches(
-            $start,
-            $end,
-            $projectSlug,
-            $requestedFields
+            start: $start,
+            end: $end,
+            projectSlug: $projectSlug,
+            requestedFields: $requestedFields
         );
-        $multisearchQuery->addSearches($searchQueries);
+        $multisearchQuery->addSearches(searches: $searchQueries);
 
         try {
             $searchResult = $multisearchQuery->search();
         } catch (HttpException) {
             $searchResult = null;
-            $this->logger->error('External analytic multi search query timed out.', [
+            $this->logger->error(message: 'External analytic multi search query timed out.', context: [
                 'project_slug' => $projectSlug,
                 'date_interval' => compact($start, $end),
             ]);
@@ -163,28 +163,28 @@ class CloudflareElasticClient
         \DateTimeInterface $end,
         ?string $projectSlug
     ): bool {
-        $useragentFieldSearchQuery = new Search($this->esClient);
+        $useragentFieldSearchQuery = new Search(client: $this->esClient);
 
         // Actually counting how many documents don't have "clientIP" field.
         $boolQuery = new BoolQuery();
 
         $boolQuery
-            ->addFilter(new Term(['clientRequestHost.keyword' => $this->hostname]))
+            ->addFilter(filter: new Term(term: ['clientRequestHost.keyword' => $this->hostname]))
             ->addFilter(
-                new Range('edgeEndTimestamp', [
-                    'gte' => $start->format(\DateTimeInterface::ATOM),
-                    'lt' => $end->format(\DateTimeInterface::ATOM),
+                filter: new Range(fieldName: 'edgeEndTimestamp', args: [
+                    'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                    'lt' => $end->format(format: \DateTimeInterface::ATOM),
                 ])
             )
             ->addMustNot(
-                new Query\Exists('clientIP')
+                args: new Query\Exists(field: 'clientIP')
             )
         ;
 
-        $query = new Query($this->filterClientRequestURIByProject($boolQuery, $projectSlug));
-        $query->setSize(1);
+        $query = new Query(query: $this->filterClientRequestURIByProject(boolQuery: $boolQuery, projectSlug: $projectSlug));
+        $query->setSize(size: 1);
 
-        $useragentFieldSearchQuery->addSearch($this->createSearchQuery($query));
+        $useragentFieldSearchQuery->addSearch(search: $this->createSearchQuery(query: $query));
 
         $searchResult = $useragentFieldSearchQuery->search()->getResponse()->getData();
 
@@ -201,15 +201,15 @@ class CloudflareElasticClient
     public function getGeoIpByIpAddress(string $ipAddress, array $sources): ?array
     {
         $boolQuery = (new BoolQuery())
-            ->addFilter(new Term(['clientIP' => $ipAddress]))
+            ->addFilter(filter: new Term(term: ['clientIP' => $ipAddress]))
         ;
 
-        $query = (new Query($boolQuery))
-            ->setSource($sources)
-            ->setSize(1)
+        $query = (new Query(query: $boolQuery))
+            ->setSource(params: $sources)
+            ->setSize(size: 1)
         ;
 
-        $response = $this->esClient->getIndex($this->index)->search($query);
+        $response = $this->esClient->getIndex(name: $this->index)->search(query: $query);
 
         if ([] === $response->getResults()) {
             return null;
@@ -225,58 +225,58 @@ class CloudflareElasticClient
     ): \Elastica\Search {
         $boolQuery = new BoolQuery();
         $boolQuery
-            ->addFilter(new Term(['clientRequestHost.keyword' => $this->hostname]))
+            ->addFilter(filter: new Term(term: ['clientRequestHost.keyword' => $this->hostname]))
             ->addMustNot(
-                (new BoolQuery())->addFilter(
-                    new Query\Terms('clientIPClass.keyword', ['searchEngine', 'monitoringService', 'badHost', 'scan'])
+                args: (new BoolQuery())->addFilter(
+                    filter: new Query\Terms(field: 'clientIPClass.keyword', terms: ['searchEngine', 'monitoringService', 'badHost', 'scan'])
                 )
             )
             ->addFilter(
-                new Range('edgeEndTimestamp', [
-                    'gte' => $start->format(\DateTimeInterface::ATOM),
-                    'lt' => $end->format(\DateTimeInterface::ATOM),
+                filter: new Range(fieldName: 'edgeEndTimestamp', args: [
+                    'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                    'lt' => $end->format(format: \DateTimeInterface::ATOM),
                 ])
             )
         ;
 
         $dateHistogram = (new DateHistogram(
-            'visitors_per_interval',
-            'edgeEndTimestamp',
-            $this->getDateHistogramInterval($start, $end)
+            name: 'visitors_per_interval',
+            field: 'edgeEndTimestamp',
+            interval: $this->getDateHistogramInterval(start: $start, end: $end)
         ))
-            ->setParam('min_doc_count', 0)
-            ->setParam('extended_bounds', [
-                'min' => $start->format('Y-m-d\TH:i'),
-                'max' => $end->format('Y-m-d\TH:i'),
+            ->setParam(key: 'min_doc_count', value: 0)
+            ->setParam(key: 'extended_bounds', value: [
+                'min' => $start->format(format: 'Y-m-d\TH:i'),
+                'max' => $end->format(format: 'Y-m-d\TH:i'),
             ])
-            ->setTimezone($this->timezoneDetector->getTimezone())
+            ->setTimezone(timezone: $this->timezoneDetector->getTimezone())
             ->addAggregation(
-                (new Cardinality('unique_visitors_per_interval'))->setField('clientIP.keyword')
+                aggregation: (new Cardinality(name: 'unique_visitors_per_interval'))->setField(field: 'clientIP.keyword')
             )
         ;
 
-        if ($this->canUseClientIpField($start, $end, $projectSlug)) {
+        if ($this->canUseClientIpField(start: $start, end: $end, projectSlug: $projectSlug)) {
             $dateHistogram
                 ->addAggregation(
-                    (new Cardinality('unique_visitors_per_interval'))->setField('clientIP.keyword')
+                    aggregation: (new Cardinality(name: 'unique_visitors_per_interval'))->setField(field: 'clientIP.keyword')
                 )
             ;
         } else {
             $dateHistogram
                 ->addAggregation(
-                    (new Cardinality('unique_visitors_per_interval'))->setField('uniqueVisitorFingerprint.keyword')
+                    aggregation: (new Cardinality(name: 'unique_visitors_per_interval'))->setField(field: 'uniqueVisitorFingerprint.keyword')
                 )
             ;
         }
 
-        $query = new Query($this->filterClientRequestURIByProject($boolQuery, $projectSlug));
+        $query = new Query(query: $this->filterClientRequestURIByProject(boolQuery: $boolQuery, projectSlug: $projectSlug));
         $query
-            ->setTrackTotalHits(true)
-            ->setSize(0)
-            ->addAggregation($dateHistogram)
+            ->setTrackTotalHits(trackTotalHits: true)
+            ->setSize(size: 0)
+            ->addAggregation(agg: $dateHistogram)
         ;
 
-        return $this->createSearchQuery($query);
+        return $this->createSearchQuery(query: $query);
     }
 
     private function createPageViewsQuery(
@@ -286,40 +286,40 @@ class CloudflareElasticClient
     ): \Elastica\Search {
         $boolQuery = new BoolQuery();
         $boolQuery
-            ->addFilter(new Term(['clientRequestHost.keyword' => $this->hostname]))
+            ->addFilter(filter: new Term(term: ['clientRequestHost.keyword' => $this->hostname]))
             ->addMustNot(
-                (new BoolQuery())->addFilter(
-                    new Query\Terms('clientIPClass.keyword', ['searchEngine', 'monitoringService', 'badHost', 'scan'])
+                args: (new BoolQuery())->addFilter(
+                    filter: new Query\Terms(field: 'clientIPClass.keyword', terms: ['searchEngine', 'monitoringService', 'badHost', 'scan'])
                 )
             )
             ->addFilter(
-                new Range('edgeEndTimestamp', [
-                    'gte' => $start->format(\DateTimeInterface::ATOM),
-                    'lt' => $end->format(\DateTimeInterface::ATOM),
+                filter: new Range(fieldName: 'edgeEndTimestamp', args: [
+                    'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                    'lt' => $end->format(format: \DateTimeInterface::ATOM),
                 ])
             )
         ;
 
-        $query = new Query($this->filterClientRequestURIByProject($boolQuery, $projectSlug));
+        $query = new Query(query: $this->filterClientRequestURIByProject(boolQuery: $boolQuery, projectSlug: $projectSlug));
         $query
-            ->setTrackTotalHits(true)
-            ->setSize(0)
+            ->setTrackTotalHits(trackTotalHits: true)
+            ->setSize(size: 0)
             ->addAggregation(
-                (new DateHistogram(
-                    'page_view_per_interval',
-                    'edgeEndTimestamp',
-                    $this->getDateHistogramInterval($start, $end)
+                agg: (new DateHistogram(
+                    name: 'page_view_per_interval',
+                    field: 'edgeEndTimestamp',
+                    interval: $this->getDateHistogramInterval(start: $start, end: $end)
                 ))
-                    ->setParam('min_doc_count', 0)
-                    ->setParam('extended_bounds', [
-                        'min' => $start->format('Y-m-d\TH:i'),
-                        'max' => $end->format('Y-m-d\TH:i'),
+                    ->setParam(key: 'min_doc_count', value: 0)
+                    ->setParam(key: 'extended_bounds', value: [
+                        'min' => $start->format(format: 'Y-m-d\TH:i'),
+                        'max' => $end->format(format: 'Y-m-d\TH:i'),
                     ])
-                    ->setTimezone($this->timezoneDetector->getTimezone())
+                    ->setTimezone(timezone: $this->timezoneDetector->getTimezone())
             )
         ;
 
-        return $this->createSearchQuery($query);
+        return $this->createSearchQuery(query: $query);
     }
 
     private function createMostVisitedPagesQuery(
@@ -330,27 +330,27 @@ class CloudflareElasticClient
         $boolQuery = new BoolQuery();
         $boolQuery
             ->addFilter(
-                new Range('edgeEndTimestamp', [
-                    'gte' => $start->format(\DateTimeInterface::ATOM),
-                    'lt' => $end->format(\DateTimeInterface::ATOM),
+                filter: new Range(fieldName: 'edgeEndTimestamp', args: [
+                    'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                    'lt' => $end->format(format: \DateTimeInterface::ATOM),
                 ])
             )
-            ->addFilter(new Term(['clientRequestHost.keyword' => $this->hostname]))
+            ->addFilter(filter: new Term(term: ['clientRequestHost.keyword' => $this->hostname]))
         ;
 
-        $query = new Query($this->filterClientRequestURIByProject($boolQuery, $projectSlug));
+        $query = new Query(query: $this->filterClientRequestURIByProject(boolQuery: $boolQuery, projectSlug: $projectSlug));
         $query
-            ->setTrackTotalHits(true)
-            ->setSize(0)
+            ->setTrackTotalHits(trackTotalHits: true)
+            ->setSize(size: 0)
             ->addAggregation(
-                (new Terms('most_seen_pages'))
-                    ->setField('clientRequestURI.keyword')
-                    ->setOrder('_count', 'desc')
-                    ->setSize(10)
+                agg: (new Terms(name: 'most_seen_pages'))
+                    ->setField(field: 'clientRequestURI.keyword')
+                    ->setOrder(order: '_count', direction: 'desc')
+                    ->setSize(size: 10)
             )
         ;
 
-        return $this->createSearchQuery($query);
+        return $this->createSearchQuery(query: $query);
     }
 
     private function createSearchEngineEntriesQuery(
@@ -361,37 +361,37 @@ class CloudflareElasticClient
         $boolQuery = new BoolQuery();
         $boolQuery
             ->addFilter(
-                (new BoolQuery())
+                filter: (new BoolQuery())
                     ->addShould(
-                        (new BoolQuery())->addFilter(
-                            new Term(['clientIPClass' => 'searchEngine'])
+                        args: (new BoolQuery())->addFilter(
+                            filter: new Term(term: ['clientIPClass' => 'searchEngine'])
                         )
                     )
                     ->addShould(
-                        (new BoolQuery())->addFilter(
-                            new Term(['searchEngineReferer' => true])
+                        args: (new BoolQuery())->addFilter(
+                            filter: new Term(term: ['searchEngineReferer' => true])
                         )
                     )
             )
             ->addFilter(
-                new Range('edgeEndTimestamp', [
-                    'gte' => $start->format(\DateTimeInterface::ATOM),
-                    'lt' => $end->format(\DateTimeInterface::ATOM),
+                filter: new Range(fieldName: 'edgeEndTimestamp', args: [
+                    'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                    'lt' => $end->format(format: \DateTimeInterface::ATOM),
                 ])
             )
-            ->addFilter(new Term(['clientRequestHost.keyword' => $this->hostname]))
+            ->addFilter(filter: new Term(term: ['clientRequestHost.keyword' => $this->hostname]))
         ;
 
-        $query = new Query($this->filterClientRequestURIByProject($boolQuery, $projectSlug));
+        $query = new Query(query: $this->filterClientRequestURIByProject(boolQuery: $boolQuery, projectSlug: $projectSlug));
         $query
             ->addAggregation(
-                (new Cardinality('search_engine_entries'))->setField('clientIP.keyword')
+                agg: (new Cardinality(name: 'search_engine_entries'))->setField(field: 'clientIP.keyword')
             )
-            ->setSize(0)
-            ->setTrackTotalHits(true)
+            ->setSize(size: 0)
+            ->setTrackTotalHits(trackTotalHits: true)
         ;
 
-        return $this->createSearchQuery($query);
+        return $this->createSearchQuery(query: $query);
     }
 
     private function createSocialNetworksEntriesQuery(
@@ -402,19 +402,19 @@ class CloudflareElasticClient
         $boolQuery = new BoolQuery();
         $boolQuery
             ->addFilter(
-                new Range('edgeEndTimestamp', [
-                    'gte' => $start->format(\DateTimeInterface::ATOM),
-                    'lt' => $end->format(\DateTimeInterface::ATOM),
+                filter: new Range(fieldName: 'edgeEndTimestamp', args: [
+                    'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                    'lt' => $end->format(format: \DateTimeInterface::ATOM),
                 ])
             )
-            ->addFilter(new Term(['socialNetworkReferer' => true]))
-            ->addFilter(new Term(['clientRequestHost.keyword' => $this->hostname]))
+            ->addFilter(filter: new Term(term: ['socialNetworkReferer' => true]))
+            ->addFilter(filter: new Term(term: ['clientRequestHost.keyword' => $this->hostname]))
         ;
 
-        $query = new Query($this->filterClientRequestURIByProject($boolQuery, $projectSlug));
-        $query->setSize(0)->setTrackTotalHits(true);
+        $query = new Query(query: $this->filterClientRequestURIByProject(boolQuery: $boolQuery, projectSlug: $projectSlug));
+        $query->setSize(size: 0)->setTrackTotalHits(trackTotalHits: true);
 
-        return $this->createSearchQuery($query);
+        return $this->createSearchQuery(query: $query);
     }
 
     private function createDirectEntriesQuery(
@@ -425,20 +425,20 @@ class CloudflareElasticClient
         $boolQuery = new BoolQuery();
         $boolQuery
             ->addFilter(
-                new Range('edgeEndTimestamp', [
-                    'gte' => $start->format(\DateTimeInterface::ATOM),
-                    'lt' => $end->format(\DateTimeInterface::ATOM),
+                filter: new Range(fieldName: 'edgeEndTimestamp', args: [
+                    'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                    'lt' => $end->format(format: \DateTimeInterface::ATOM),
                 ])
             )
-            ->addFilter(new Term(['clientRequestHost.keyword' => $this->hostname]))
-            ->addMustNot(new Query\Exists('clientRequestReferer'))
-            ->addMustNot(new Query\Exists('socialNetworkReferer'))
+            ->addFilter(filter: new Term(term: ['clientRequestHost.keyword' => $this->hostname]))
+            ->addMustNot(args: new Query\Exists(field: 'clientRequestReferer'))
+            ->addMustNot(args: new Query\Exists(field: 'socialNetworkReferer'))
         ;
 
-        $query = new Query($this->filterClientRequestURIByProject($boolQuery, $projectSlug));
-        $query->setSize(0)->setTrackTotalHits(true);
+        $query = new Query(query: $this->filterClientRequestURIByProject(boolQuery: $boolQuery, projectSlug: $projectSlug));
+        $query->setSize(size: 0)->setTrackTotalHits(trackTotalHits: true);
 
-        return $this->createSearchQuery($query);
+        return $this->createSearchQuery(query: $query);
     }
 
     private function createExternalEntriesQuery(
@@ -449,21 +449,21 @@ class CloudflareElasticClient
         $boolQuery = new BoolQuery();
         $boolQuery
             ->addFilter(
-                new Range('edgeEndTimestamp', [
-                    'gte' => $start->format(\DateTimeInterface::ATOM),
-                    'lt' => $end->format(\DateTimeInterface::ATOM),
+                filter: new Range(fieldName: 'edgeEndTimestamp', args: [
+                    'gte' => $start->format(format: \DateTimeInterface::ATOM),
+                    'lt' => $end->format(format: \DateTimeInterface::ATOM),
                 ])
             )
-            ->addFilter(new Query\Exists('clientRequestReferer'))
-            ->addMustNot(new Term(['socialNetworkReferer' => true]))
-            ->addMustNot(new Term(['searchEngineReferer' => true]))
-            ->addFilter(new Term(['clientRequestHost.keyword' => $this->hostname]))
+            ->addFilter(filter: new Query\Exists(field: 'clientRequestReferer'))
+            ->addMustNot(args: new Term(term: ['socialNetworkReferer' => true]))
+            ->addMustNot(args: new Term(term: ['searchEngineReferer' => true]))
+            ->addFilter(filter: new Term(term: ['clientRequestHost.keyword' => $this->hostname]))
         ;
 
-        $query = new Query($this->filterClientRequestURIByProject($boolQuery, $projectSlug));
-        $query->setSize(0)->setTrackTotalHits(true);
+        $query = new Query(query: $this->filterClientRequestURIByProject(boolQuery: $boolQuery, projectSlug: $projectSlug));
+        $query->setSize(size: 0)->setTrackTotalHits(trackTotalHits: true);
 
-        return $this->createSearchQuery($query);
+        return $this->createSearchQuery(query: $query);
     }
 
     private function filterClientRequestURIByProject(
@@ -471,7 +471,7 @@ class CloudflareElasticClient
         ?string $projectSlug = null
     ): BoolQuery {
         if ($projectSlug) {
-            $boolQuery->addFilter(new Term(['projectSlug.keyword' => $projectSlug]));
+            $boolQuery->addFilter(filter: new Term(term: ['projectSlug.keyword' => $projectSlug]));
         }
 
         return $boolQuery;
@@ -487,11 +487,11 @@ class CloudflareElasticClient
         string $logpushElasticsearchPassword,
         string $logpushElasticsearchPort
     ): Client {
-        $devOrTest = \in_array($environment, ['dev', 'test'], true);
+        $devOrTest = \in_array(needle: $environment, haystack: ['dev', 'test'], strict: true);
         $this->index = $devOrTest ? 'analytics_test' : $logpushElasticsearchIndex;
 
         return new Client(
-            [
+            config: [
                 'host' => $devOrTest ? $elasticsearchHost : $logpushElasticsearchHost,
                 'port' => $devOrTest ? '9200' : $logpushElasticsearchPort,
                 'username' => $devOrTest ? '' : $logpushElasticsearchUsername,
@@ -500,9 +500,9 @@ class CloudflareElasticClient
                 'log' => true,
                 'persistent' => false,
             ],
-            null,
-            $logger,
-            $devOrTest
+            callback: null,
+            logger: $logger,
+            debug: $devOrTest
         );
     }
 
@@ -516,7 +516,7 @@ class CloudflareElasticClient
         \DateTimeInterface $start,
         \DateTimeInterface $end
     ): string {
-        $daysDiff = $start->diff($end)->days;
+        $daysDiff = $start->diff(targetObject: $end)->days;
         $dateHistogramInterval = 'day';
         if ($daysDiff > 365) {
             $dateHistogramInterval = 'month';
@@ -527,6 +527,6 @@ class CloudflareElasticClient
 
     private function createSearchQuery(Query $query): \Elastica\Search
     {
-        return $this->esClient->getIndex($this->index)->createSearch($query);
+        return $this->esClient->getIndex(name: $this->index)->createSearch(query: $query);
     }
 }

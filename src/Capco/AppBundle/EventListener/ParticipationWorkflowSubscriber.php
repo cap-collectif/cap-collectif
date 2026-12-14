@@ -48,10 +48,10 @@ class ParticipationWorkflowSubscriber implements EventSubscriberInterface
     {
         $request = $event->getRequest();
 
-        $participantTokenBase64 = $request->cookies->get('CapcoParticipant');
+        $participantTokenBase64 = $request->cookies->get(key: 'CapcoParticipant');
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($participantTokenBase64);
+            $participant = $this->participantHelper->getParticipantByToken(token: $participantTokenBase64);
         } catch (ParticipantNotFoundException) {
             return;
         }
@@ -61,30 +61,30 @@ class ParticipationWorkflowSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $anonRepliesCookie = $request->cookies->get('CapcoAnonReply');
+        $anonRepliesCookie = $request->cookies->get(key: 'CapcoAnonReply');
 
         if ($anonRepliesCookie && $participant) {
-            $this->replyReconcilier->reconcile($participant, $viewer);
+            $this->replyReconcilier->reconcile(participant: $participant, contributorTarget: $viewer);
         }
 
         if ($participant) {
-            $this->proposalReconcillier->reconcile($participant, $viewer);
+            $this->proposalReconcillier->reconcile(participant: $participant, contributorTarget: $viewer);
         }
 
-        $this->votesReconcilier->reconcile($participant, $viewer);
-        $this->vocalContributionReconcilier->reconcile($participant, $viewer);
+        $this->votesReconcilier->reconcile(participant: $participant, contributorTarget: $viewer);
+        $this->vocalContributionReconcilier->reconcile(participant: $participant, contributorTarget: $viewer);
 
         $hasVotes = $participant->getVotes()->count() > 0;
         $hasReplies = $participant->getReplies()->count() > 0;
         $hasProposals = $participant->getProposals()->count() > 0;
-        $hasVocalContributions = 0 < \count($this->vocalContributionRepository->findBy(['participant' => $participant]));
+        $hasVocalContributions = 0 < \count(value: $this->vocalContributionRepository->findBy(criteria: ['participant' => $participant]));
 
         if ($hasVotes || $hasReplies || $hasProposals || $hasVocalContributions) {
             return;
         }
 
-        $this->removePhoneVerificationSms($participant);
-        SkippedOptionalRequirementsHelper::flush($this->em, $viewer, $participant, removeSource: true);
+        $this->removePhoneVerificationSms(participant: $participant);
+        SkippedOptionalRequirementsHelper::flush(em: $this->em, contributor: $viewer, source: $participant, removeSource: true);
     }
 
     public function removeParticipationCookies(ResponseEvent $event): void
@@ -97,13 +97,13 @@ class ParticipationWorkflowSubscriber implements EventSubscriberInterface
         }
 
         $response = $event->getResponse();
-        $response->headers->clearCookie('CapcoAnonReply');
-        $response->headers->clearCookie('CapcoParticipant');
+        $response->headers->clearCookie(name: 'CapcoAnonReply');
+        $response->headers->clearCookie(name: 'CapcoParticipant');
     }
 
     private function removePhoneVerificationSms(Participant $participant): void
     {
-        $phoneVerificationSmsList = $this->participantPhoneVerificationSmsRepository->findBy([
+        $phoneVerificationSmsList = $this->participantPhoneVerificationSmsRepository->findBy(criteria: [
             'participant' => $participant,
         ]);
 

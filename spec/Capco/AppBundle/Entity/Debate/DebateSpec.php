@@ -16,8 +16,8 @@ class DebateSpec extends ObjectBehavior
 
     public function it_can_participate_when_open(DebateStep $step, Project $project)
     {
-        $step->canContribute(null)->willReturn(true);
-        $project->viewerCanSee(null)->willReturn(true);
+        $step->canContribute(user: null)->willReturn(true);
+        $project->viewerCanSee(viewer: null)->willReturn(true);
         $step->getProject()->willReturn($project);
 
         $this->setStep($step);
@@ -26,8 +26,8 @@ class DebateSpec extends ObjectBehavior
 
     public function it_can_not_participate_when_closed(DebateStep $step, Project $project)
     {
-        $step->canContribute(null)->willReturn(false);
-        $project->viewerCanSee(null)->willReturn(true);
+        $step->canContribute(user: null)->willReturn(false);
+        $project->viewerCanSee(viewer: null)->willReturn(true);
         $step->getProject()->willReturn($project);
 
         $this->setStep($step);
@@ -36,7 +36,7 @@ class DebateSpec extends ObjectBehavior
 
     public function it_can_not_participate_if_no_access(DebateStep $step, Project $project)
     {
-        $project->viewerCanSee(null)->willReturn(false);
+        $project->viewerCanSee(viewer: null)->willReturn(false);
         $step->getProject()->willReturn($project);
 
         $this->setStep($step);

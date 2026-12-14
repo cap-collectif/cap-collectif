@@ -19,12 +19,12 @@ class OrganizationUrlResolver implements QueryInterface
     public function __invoke(Author $user): string
     {
         $locale = $this->localeResolver->resolve();
-        $slug = $user instanceof Organization ? $user->getSlug($locale, true) : $user->getSlug();
+        $slug = $user instanceof Organization ? $user->getSlug(locale: $locale, fallbackToDefault: true) : $user->getSlug();
 
         return $this->router->generate(
-            'capco_organization_profile_show_all',
-            ['slug' => $slug, '_locale' => $locale],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            name: 'capco_organization_profile_show_all',
+            parameters: ['slug' => $slug, '_locale' => $locale],
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

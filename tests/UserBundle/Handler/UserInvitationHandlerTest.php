@@ -30,28 +30,28 @@ final class UserInvitationHandlerTest extends IdentityWebTestCase
     public function testRegistrationAppliesOnlyEligibleInvitationRolesAndGroups(string $kind, bool $feature, array $roles, bool $confirmed): void
     {
         $email = $this->uniqueEmail();
-        $group = (new Group())->setTitle('Invited group')->setDescription('Registration membership');
+        $group = (new Group())->setTitle(title: 'Invited group')->setDescription(description: 'Registration membership');
         $this->em->persist($group);
-        $this->setFeature('project_admin', $feature);
+        $this->setFeature(feature: 'project_admin', enabled: $feature);
         $invitation = null;
         if ('none' !== $kind) {
-            $invitation = (new UserInvite())->setEmail($email)->setToken('invitation-' . bin2hex(random_bytes(8)))->setIsAdmin('admin' === $kind)->setIsProjectAdmin('project admin' === $kind)->setExpiresAt(new \DateTime('expired' === $kind ? '2000-01-01' : '2100-01-01'))->setGroups(new ArrayCollection([$group]));
+            $invitation = (new UserInvite())->setEmail(email: $email)->setToken(token: 'invitation-' . bin2hex(string: random_bytes(length: 8)))->setIsAdmin(isAdmin: 'admin' === $kind)->setIsProjectAdmin(isProjectAdmin: 'project admin' === $kind)->setExpiresAt(expiresAt: new \DateTime(datetime: 'expired' === $kind ? '2000-01-01' : '2100-01-01'))->setGroups(groups: new ArrayCollection(elements: [$group]));
             $this->em->persist($invitation);
         }
         $this->em->flush();
         $groupId = $group->getId();
-        $result = $this->register($email);
+        $result = $this->register(email: $email);
         self::assertNull($result['errorsCode']);
         $this->em->clear();
-        $user = $this->em->getRepository(User::class)->findOneBy(['email' => $email]);
+        $user = $this->em->getRepository(User::class)->findOneBy(criteria: ['email' => $email]);
         self::assertNotNull($user);
         self::assertSame($confirmed, $user->isEmailConfirmed());
         self::assertSame($roles, $user->getRoles());
-        $memberships = $this->em->getRepository(UserGroup::class)->findBy(['user' => $user]);
+        $memberships = $this->em->getRepository(UserGroup::class)->findBy(criteria: ['user' => $user]);
         self::assertCount($confirmed ? 1 : 0, $memberships);
         if ($confirmed) {
             self::assertSame($groupId, $memberships[0]->getGroup()->getId());
-            self::assertNotNull($this->em->getRepository(UserInvite::class)->findOneBy(['email' => $email]));
+            self::assertNotNull($this->em->getRepository(UserInvite::class)->findOneBy(criteria: ['email' => $email]));
         }
     }
 

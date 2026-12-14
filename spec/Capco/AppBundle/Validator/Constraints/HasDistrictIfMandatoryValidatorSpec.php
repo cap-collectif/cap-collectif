@@ -33,7 +33,7 @@ class HasDistrictIfMandatoryValidatorSpec extends ObjectBehavior
             ->shouldBeCalled()
         ;
 
-        $context->buildViolation($constraint->message)->shouldNotBeCalled();
+        $context->buildViolation(message: $constraint->message)->shouldNotBeCalled();
         $this->beConstructedWith($manager);
         $this->initialize($context);
         $this->validate($proposal, $constraint);
@@ -68,7 +68,7 @@ class HasDistrictIfMandatoryValidatorSpec extends ObjectBehavior
             ->shouldBeCalled()
         ;
         $manager
-            ->isActive('districts')
+            ->isActive(name: 'districts')
             ->willReturn(true)
             ->shouldBeCalled()
         ;
@@ -77,7 +77,7 @@ class HasDistrictIfMandatoryValidatorSpec extends ObjectBehavior
         $this->initialize($context);
         $builder->addViolation()->shouldBeCalled();
         $context
-            ->buildViolation($constraint->message)
+            ->buildViolation(message: $constraint->message)
             ->willReturn($builder)
             ->shouldBeCalled()
         ;

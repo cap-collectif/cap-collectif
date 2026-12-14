@@ -17,7 +17,7 @@ class OpinionVersionNormalizer extends BaseNormalizer implements NormalizerInter
         TranslatorInterface $translator,
         private readonly OpinionNormalizer $opinionNormalizer
     ) {
-        parent::__construct($translator);
+        parent::__construct(translator: $translator);
     }
 
     /**
@@ -34,8 +34,8 @@ class OpinionVersionNormalizer extends BaseNormalizer implements NormalizerInter
 
     public function normalize($object, $format = null, array $context = [])
     {
-        $variant = BaseNormalizer::getVariantFromContext($context);
-        $isFullExport = ExportVariantsEnum::isFull($variant);
+        $variant = BaseNormalizer::getVariantFromContext(context: $context);
+        $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
 
         $author = $object->getAuthor();
         $votes = $object->getVotes();
@@ -51,19 +51,19 @@ class OpinionVersionNormalizer extends BaseNormalizer implements NormalizerInter
         $opinionVersionArrayLastPart = [
             self::EXPORT_CONTRIBUTION_VERSIONS_VOTES_COUNT => null !== $votes ? $votes->count() : null,
             self::EXPORT_CONTRIBUTION_VERSIONS_VOTES_COUNT_OK => $this->getVoteCountPerOpinionVersion(
-                $object,
-                $object->getStep(),
-                OpinionVersionVote::VOTE_OK
+                opinionVersion: $object,
+                consultationStep: $object->getStep(),
+                filterValue: OpinionVersionVote::VOTE_OK
             ),
             self::EXPORT_CONTRIBUTION_VERSIONS_VOTES_COUNT_MITIGE => $this->getVoteCountPerOpinionVersion(
-                $object,
-                $object->getStep(),
-                OpinionVersionVote::VOTE_MITIGE
+                opinionVersion: $object,
+                consultationStep: $object->getStep(),
+                filterValue: OpinionVersionVote::VOTE_MITIGE
             ),
             self::EXPORT_CONTRIBUTION_VERSIONS_VOTES_COUNT_NOK => $this->getVoteCountPerOpinionVersion(
-                $object,
-                $object->getStep(),
-                OpinionVersionVote::VOTE_NOK
+                opinionVersion: $object,
+                consultationStep: $object->getStep(),
+                filterValue: OpinionVersionVote::VOTE_NOK
             ),
         ];
 
@@ -71,17 +71,17 @@ class OpinionVersionNormalizer extends BaseNormalizer implements NormalizerInter
             ? array_merge(
                 $opinionVersionArrayFisrtPart,
                 [
-                    self::EXPORT_CONTRIBUTION_VERSIONS_CREATED_AT => $this->getNullableDatetime($object->getCreatedAt()),
-                    self::EXPORT_CONTRIBUTION_VERSIONS_UPDATED_AT => $this->getNullableDatetime($object->getUpdatedAt()),
+                    self::EXPORT_CONTRIBUTION_VERSIONS_CREATED_AT => $this->getNullableDatetime(dateTime: $object->getCreatedAt()),
+                    self::EXPORT_CONTRIBUTION_VERSIONS_UPDATED_AT => $this->getNullableDatetime(dateTime: $object->getUpdatedAt()),
                 ],
                 $opinionVersionArrayLastPart
             )
             : array_merge($opinionVersionArrayFisrtPart, $opinionVersionArrayLastPart);
 
-        $opinionArray = $this->opinionNormalizer->normalize($object->getParent(), null, [BaseNormalizer::EXPORT_VARIANT => $variant, 'skip' => true]);
-        $opinionVersionArray[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(self::EXPORT_CONTRIBUTION_TYPE_NAME);
+        $opinionArray = $this->opinionNormalizer->normalize(object: $object->getParent(), format: null, context: [BaseNormalizer::EXPORT_VARIANT => $variant, 'skip' => true]);
+        $opinionVersionArray[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(id: self::EXPORT_CONTRIBUTION_TYPE_NAME);
 
-        return $this->translateHeaders(array_merge((array) $opinionArray, $opinionVersionArray));
+        return $this->translateHeaders(array: array_merge((array) $opinionArray, $opinionVersionArray));
     }
 
     private function getVoteCountPerOpinionVersion(OpinionVersion $opinionVersion, ConsultationStep $consultationStep, int $filterValue): int
@@ -91,6 +91,6 @@ class OpinionVersionNormalizer extends BaseNormalizer implements NormalizerInter
             && $vote->getIsAccounted()
             && ($vote->getValue() === $filterValue);
 
-        return $opinionVersion->getVotes()->filter($filterClosure)->count();
+        return $opinionVersion->getVotes()->filter(p: $filterClosure)->count();
     }
 }

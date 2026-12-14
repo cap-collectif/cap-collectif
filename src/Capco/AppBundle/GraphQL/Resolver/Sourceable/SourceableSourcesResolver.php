@@ -17,18 +17,18 @@ class SourceableSourcesResolver implements QueryInterface
 
     public function __invoke(Sourceable $sourceable, Argument $args): Connection
     {
-        $paginator = new Paginator(function (?int $offset, ?int $limit) use ($sourceable, $args) {
-            $field = $args->offsetGet('orderBy')['field'];
-            $direction = $args->offsetGet('orderBy')['direction'];
+        $paginator = new Paginator(fetcher: function (?int $offset, ?int $limit) use ($sourceable, $args) {
+            $field = $args->offsetGet(offset: 'orderBy')['field'];
+            $direction = $args->offsetGet(offset: 'orderBy')['direction'];
 
             return $this->sourceRepository
-                ->getByContribution($sourceable, $limit, $offset, $field, $direction)
+                ->getByContribution(sourceable: $sourceable, limit: $limit, first: $offset, field: $field, direction: $direction)
                 ->getIterator()
                 ->getArrayCopy()
             ;
         });
-        $totalCount = $this->sourceRepository->countByContribution($sourceable);
+        $totalCount = $this->sourceRepository->countByContribution(sourceable: $sourceable);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

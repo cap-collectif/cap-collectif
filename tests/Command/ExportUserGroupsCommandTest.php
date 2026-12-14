@@ -35,10 +35,10 @@ class ExportUserGroupsCommandTest extends KernelTestCase
     {
         $this->emptyOutputDirectory();
 
-        $actualOutputs = $this->executeCommand(self::COMMAND);
+        $actualOutputs = $this->executeCommand(name: self::COMMAND);
 
-        $completedFileNames = self::getCompletedFileNames(self::FULL_SUFFIX);
+        $completedFileNames = self::getCompletedFileNames(suffix: self::FULL_SUFFIX);
 
-        $this->assertOutputs($actualOutputs, $completedFileNames);
+        $this->assertOutputs(actualOutputs: $actualOutputs, expectedFiles: $completedFileNames);
     }
 }

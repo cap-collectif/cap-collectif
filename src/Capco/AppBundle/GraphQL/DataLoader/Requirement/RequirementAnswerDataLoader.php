@@ -25,7 +25,7 @@ final class RequirementAnswerDataLoader extends BatchDataLoader
         GraphQLCollector $collector,
         Stopwatch $stopwatch
     ) {
-        parent::__construct($this->all(...), $promiseFactory, $logger, $cache, $cachePrefix, $cacheTtl, $debug, $collector, $stopwatch, false);
+        parent::__construct(batchFunction: $this->all(...), promiseFactory: $promiseFactory, logger: $logger, cache: $cache, cachePrefix: $cachePrefix, cacheTtl: $cacheTtl, debug: $debug, collector: $collector, stopwatch: $stopwatch, enableCache: false);
     }
 
     /** @param list<AnswerKey> $keys */
@@ -44,19 +44,24 @@ final class RequirementAnswerDataLoader extends BatchDataLoader
 
             $table = $kind . '_requirement';
             $rows = $this->connection->fetchAllAssociative(
-                "SELECT {$column} AS contributor_id, requirement_id FROM {$table} WHERE {$column} IN (?) AND requirement_id IN (?)",
-                [array_keys($contributors[$kind]), array_keys($requirements[$kind])],
-                [Connection::PARAM_STR_ARRAY, Connection::PARAM_STR_ARRAY]
+                query: "SELECT {$column} AS contributor_id, requirement_id FROM {$table} WHERE {$column} IN (?) AND requirement_id IN (?)",
+                params: [array_keys(array: $contributors[$kind]), array_keys(array: $requirements[$kind])],
+                types: [Connection::PARAM_STR_ARRAY, Connection::PARAM_STR_ARRAY]
             );
             foreach ($rows as $row) {
                 $answers[$kind][$row['contributor_id']][$row['requirement_id']] = true;
             }
         }
 
-        return $this->getPromiseAdapter()->createAll(array_map(
-            static fn (array $key): bool => isset($answers[$key[0]][$key[1]][$key[2]]),
-            $keys
-        ));
+        $transform = static fn (array $key): bool => isset($answers[$key[0]][$key[1]][$key[2]]);
+
+        $mappedKeys = [];
+
+        foreach ($keys as $index => $key) {
+            $mappedKeys[$index] = $transform(key: $key);
+        }
+
+        return $this->getPromiseAdapter()->createAll($mappedKeys);
     }
 
     /** @return AnswerKey */

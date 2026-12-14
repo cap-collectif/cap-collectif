@@ -33,8 +33,8 @@ class QueryUsersResolver implements QueryInterface
 
     public function __invoke(Argument $args, ResolveInfo $resolveInfo): ConnectionInterface
     {
-        $this->protectArguments($args);
-        $this->queryAnalyzer->analyseQuery($resolveInfo);
+        $this->protectArguments(args: $args);
+        $this->queryAnalyzer->analyseQuery(resolveInfo: $resolveInfo);
 
         $isAdmin = $this->authorizationChecker->isGranted(UserRole::ROLE_ADMIN);
         $includeSuperAdmin = $isAdmin && isset($args['superAdmin']) && true === $args['superAdmin'];
@@ -43,21 +43,21 @@ class QueryUsersResolver implements QueryInterface
         $consentInternalCommunication = $isAdmin ? $args['consentInternalCommunication'] : null;
         $onlyProjectAdmins = $isAdmin ? $args['onlyProjectAdmins'] : null;
 
-        $orderBy = $args->offsetExists('orderBy')
-            ? $args->offsetGet('orderBy')
+        $orderBy = $args->offsetExists(offset: 'orderBy')
+            ? $args->offsetGet(offset: 'orderBy')
             : ['field' => SortField::CREATED_AT, 'direction' => OrderDirection::DESC];
 
-        $paginator = new ElasticsearchPaginator(fn (?string $cursor, int $limit) => $this->userSearch->getAllUsers(
-            $limit,
-            $orderBy,
-            $cursor,
-            $includeSuperAdmin,
-            $includeDisabled,
-            $emailConfirmed,
-            $consentInternalCommunication,
-            $onlyProjectAdmins
+        $paginator = new ElasticsearchPaginator(fetcher: fn (?string $cursor, int $limit) => $this->userSearch->getAllUsers(
+            limit: $limit,
+            orderBy: $orderBy,
+            cursor: $cursor,
+            showSuperAdmin: $includeSuperAdmin,
+            includeDisabled: $includeDisabled,
+            emailConfirmed: $emailConfirmed,
+            consentInternalCommunication: $consentInternalCommunication,
+            onlyProjectAdmins: $onlyProjectAdmins
         ));
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 }

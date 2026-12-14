@@ -19,7 +19,7 @@ class MediaExtension extends AbstractExtension
 
     public function getFunctions(): array
     {
-        return [new TwigFunction('media_public_url', $this->getMediaUrl(...))];
+        return [new TwigFunction(name: 'media_public_url', callable: $this->getMediaUrl(...))];
     }
 
     public function getMediaUrl(?Media $media, string $format): string
@@ -28,17 +28,17 @@ class MediaExtension extends AbstractExtension
             return '';
         }
 
-        return $this->generatePublicUrlForProvider($media, $format);
+        return $this->generatePublicUrlForProvider(media: $media, format: $format);
     }
 
     private function generatePublicUrlForProvider(Media $media, string $format): string
     {
-        return $this->assetsHost && !$this->mediaAccess->isPrivate($media)
+        return $this->assetsHost && !$this->mediaAccess->isPrivate(media: $media)
             ? str_replace(
-                $this->routerRequestContextHost,
-                $this->assetsHost,
-                $this->mediaProvider->generatePublicUrl($media, $format)
+                search: $this->routerRequestContextHost,
+                replace: $this->assetsHost,
+                subject: $this->mediaProvider->generatePublicUrl(media: $media, format: $format)
             )
-            : $this->mediaProvider->generatePublicUrl($media, $format);
+            : $this->mediaProvider->generatePublicUrl(media: $media, format: $format);
     }
 }

@@ -15,18 +15,18 @@ class ProposalRevisionType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('reason', TextType::class, [
+            ->add(child: 'reason', type: TextType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('body', TextareaType::class, [
+            ->add(child: 'body', type: TextareaType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('bodyUsingJoditWysiwyg')
-            ->add('expiresAt', DateTimeType::class, [
+            ->add(child: 'bodyUsingJoditWysiwyg')
+            ->add(child: 'expiresAt', type: DateTimeType::class, options: [
                 'required' => true,
                 'widget' => 'single_text',
             ])
@@ -35,7 +35,7 @@ class ProposalRevisionType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => ProposalRevision::class,
             'csrf_protection' => false,
             'translation_domain' => 'CapcoAppBundle',

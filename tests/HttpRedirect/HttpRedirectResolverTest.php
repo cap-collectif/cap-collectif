@@ -28,10 +28,10 @@ class HttpRedirectResolverTest extends TestCase
     public function testItCachesTheSameQueryVariantAfterResolvingTheBaseRule(): void
     {
         $redirect = (new HttpRedirect())
-            ->setSourceUrl('/go')
-            ->setDestinationUrl('https://capco.dev/projects')
-            ->setDuration(HttpRedirectDuration::TEMPORARY)
-            ->setRedirectType(HttpRedirectType::URL_SHORTENING)
+            ->setSourceUrl(sourceUrl: '/go')
+            ->setDestinationUrl(destinationUrl: 'https://capco.dev/projects')
+            ->setDuration(duration: HttpRedirectDuration::TEMPORARY)
+            ->setRedirectType(redirectType: HttpRedirectType::URL_SHORTENING)
         ;
 
         $repository = $this->createMock(HttpRedirectRepository::class);
@@ -45,14 +45,14 @@ class HttpRedirectResolverTest extends TestCase
         ;
 
         $resolver = new HttpRedirectResolver(
-            $repository,
-            $this->createRedisCacheMock(),
-            new SameRequestCache()
+            httpRedirectRepository: $repository,
+            httpRedirectCache: $this->createRedisCacheMock(),
+            sameRequestCache: new SameRequestCache()
         );
 
-        $firstResolve = $resolver->resolve(Request::create('/go'));
-        $secondResolve = $resolver->resolve(Request::create('/go?utm_source=newsletter'));
-        $thirdResolve = $resolver->resolve(Request::create('/go?utm_source=newsletter'));
+        $firstResolve = $resolver->resolve(request: Request::create(uri: '/go'));
+        $secondResolve = $resolver->resolve(request: Request::create(uri: '/go?utm_source=newsletter'));
+        $thirdResolve = $resolver->resolve(request: Request::create(uri: '/go?utm_source=newsletter'));
 
         self::assertNotNull($firstResolve);
         self::assertSame('https://capco.dev/projects', $firstResolve->getDestinationUrl());
@@ -65,17 +65,17 @@ class HttpRedirectResolverTest extends TestCase
     public function testItDoesNotShadowAQuerySpecificRedirectWithABaseRuleCachedFirst(): void
     {
         $baseRedirect = (new HttpRedirect())
-            ->setSourceUrl('/go')
-            ->setDestinationUrl('https://capco.dev/projects')
-            ->setDuration(HttpRedirectDuration::TEMPORARY)
-            ->setRedirectType(HttpRedirectType::URL_SHORTENING)
+            ->setSourceUrl(sourceUrl: '/go')
+            ->setDestinationUrl(destinationUrl: 'https://capco.dev/projects')
+            ->setDuration(duration: HttpRedirectDuration::TEMPORARY)
+            ->setRedirectType(redirectType: HttpRedirectType::URL_SHORTENING)
         ;
 
         $queryRedirect = (new HttpRedirect())
-            ->setSourceUrl('/go?lang=fr')
-            ->setDestinationUrl('https://capco.dev/projets')
-            ->setDuration(HttpRedirectDuration::TEMPORARY)
-            ->setRedirectType(HttpRedirectType::URL_SHORTENING)
+            ->setSourceUrl(sourceUrl: '/go?lang=fr')
+            ->setDestinationUrl(destinationUrl: 'https://capco.dev/projets')
+            ->setDuration(duration: HttpRedirectDuration::TEMPORARY)
+            ->setRedirectType(redirectType: HttpRedirectType::URL_SHORTENING)
         ;
 
         $repository = $this->createMock(HttpRedirectRepository::class);
@@ -89,13 +89,13 @@ class HttpRedirectResolverTest extends TestCase
         ;
 
         $resolver = new HttpRedirectResolver(
-            $repository,
-            $this->createRedisCacheMock(),
-            new SameRequestCache()
+            httpRedirectRepository: $repository,
+            httpRedirectCache: $this->createRedisCacheMock(),
+            sameRequestCache: new SameRequestCache()
         );
 
-        $firstResolve = $resolver->resolve(Request::create('/go'));
-        $secondResolve = $resolver->resolve(Request::create('/go?lang=fr'));
+        $firstResolve = $resolver->resolve(request: Request::create(uri: '/go'));
+        $secondResolve = $resolver->resolve(request: Request::create(uri: '/go?lang=fr'));
 
         self::assertNotNull($firstResolve);
         self::assertSame('https://capco.dev/projects', $firstResolve->getDestinationUrl());
@@ -114,11 +114,11 @@ class HttpRedirectResolverTest extends TestCase
 
         $redisCache
             ->method('getItem')
-            ->willReturnCallback(static fn (string $key) => $storage->getItem($key))
+            ->willReturnCallback(static fn (string $key) => $storage->getItem(key: $key))
         ;
         $redisCache
             ->method('save')
-            ->willReturnCallback(static fn ($item) => $storage->save($item))
+            ->willReturnCallback(static fn ($item) => $storage->save(item: $item))
         ;
 
         return $redisCache;

@@ -14,6 +14,6 @@ class ProposalLikersResolver implements QueryInterface
 
     public function __invoke(Proposal $proposal)
     {
-        return $this->proposalLikersDataLoader->load(compact('proposal'));
+        return $this->proposalLikersDataLoader->load(key: compact(var_name: 'proposal'));
     }
 }

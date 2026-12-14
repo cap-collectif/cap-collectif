@@ -25,13 +25,13 @@ class DeleteFooterSocialNetworkMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $globalId = (string) $input->offsetGet('id');
-        $id = GlobalId::fromGlobalId($globalId)['id'] ?? $globalId;
-        $footerSocialNetwork = $this->footerSocialNetworkRepository->find($id);
+        $globalId = (string) $input->offsetGet(offset: 'id');
+        $id = GlobalId::fromGlobalId(globalId: $globalId)['id'] ?? $globalId;
+        $footerSocialNetwork = $this->footerSocialNetworkRepository->find(id: $id);
         if (!$footerSocialNetwork instanceof FooterSocialNetwork) {
-            throw new UserError(sprintf('FooterSocialNetwork with id: %s not found.', $id));
+            throw new UserError(message: sprintf('FooterSocialNetwork with id: %s not found.', $id));
         }
 
         $this->entityManager->remove($footerSocialNetwork);

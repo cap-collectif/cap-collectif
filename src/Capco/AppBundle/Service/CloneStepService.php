@@ -44,15 +44,15 @@ class CloneStepService
 
     public function cloneProject(Project $originalProject, User $viewer): Project
     {
-        $clonedProject = $this->getClonedProject($originalProject, $viewer);
-        $this->cloneProjectAuthors($originalProject, $clonedProject);
-        $this->cloneThemes($originalProject, $clonedProject);
+        $clonedProject = $this->getClonedProject(originalProject: $originalProject, viewer: $viewer);
+        $this->cloneProjectAuthors(originalProject: $originalProject, clonedProject: $clonedProject);
+        $this->cloneThemes(originalProject: $originalProject, clonedProject: $clonedProject);
 
         $clonedProject->resetSteps();
 
         foreach ($originalProject->getSteps() as $originalAbstractStep) {
-            $clonedAbstractStep = $this->cloneAbstractStep($originalAbstractStep, $clonedProject, $originalProject);
-            $clonedProject->addStep($clonedAbstractStep);
+            $clonedAbstractStep = $this->cloneAbstractStep(originalAbstractStep: $originalAbstractStep, clonedProject: $clonedProject, originalProject: $originalProject);
+            $clonedProject->addStep(step: $clonedAbstractStep);
         }
 
         $this->entityManager->persist($clonedProject);
@@ -66,14 +66,14 @@ class CloneStepService
         foreach ($originalProject->getAuthors() as $author) {
             $clonedAuthor = clone $author;
             $clonedAuthor->setProject($clonedProject);
-            $clonedProject->addAuthor($clonedAuthor);
+            $clonedProject->addAuthor(projectAuthor: $clonedAuthor);
         }
     }
 
     private function cloneThemes(Project $originalProject, Project $clonedProject): void
     {
         foreach ($originalProject->getThemes() as $theme) {
-            $clonedProject->addTheme($theme);
+            $clonedProject->addTheme(theme: $theme);
         }
     }
 
@@ -82,19 +82,19 @@ class CloneStepService
         Project $clonedProject,
         Project $originalProject
     ): ProjectAbstractStep {
-        $clonedAbstractStep = $this->getOrCloneStep($originalAbstractStep, $clonedProject);
+        $clonedAbstractStep = $this->getOrCloneStep(abstractStep: $originalAbstractStep, clonedProject: $clonedProject);
 
         /** @var AbstractStep $originalStep */
         $originalStep = $originalAbstractStep->getStep();
         $clonedStep = $clonedAbstractStep->getStep();
 
-        $this->cloneStepStatus($originalStep, $clonedAbstractStep, $clonedStep);
+        $this->cloneStepStatus(originalStep: $originalStep, clonedAbstractStep: $clonedAbstractStep, clonedStep: $clonedStep);
 
         if ($originalStep instanceof CollectStep && ($originalProposalForm = $originalStep->getProposalForm())) {
-            $this->cloneAndConfigureCollectStep($clonedAbstractStep, $originalProposalForm, $originalStep, $clonedProject);
+            $this->cloneAndConfigureCollectStep(clonedAbstractStep: $clonedAbstractStep, proposalForm: $originalProposalForm, originalStep: $originalStep, clonedProject: $clonedProject);
         }
 
-        $this->configureFirstAnalysisStep($originalProject, $originalStep, $clonedAbstractStep);
+        $this->configureFirstAnalysisStep(originalProject: $originalProject, originalStep: $originalStep, clonedAbstractStep: $clonedAbstractStep);
 
         return $clonedAbstractStep;
     }
@@ -106,15 +106,15 @@ class CloneStepService
     ): void {
         /** @var Status $status */
         foreach ($originalStep->getStatuses() as $status) {
-            $this->getOrCloneStatus($status, $clonedAbstractStep, $originalStep->getId());
+            $this->getOrCloneStatus(status: $status, clonedAbstractStep: $clonedAbstractStep, stepId: $originalStep->getId());
         }
 
         if ($originalStep instanceof DefaultStatusInterface && null !== $originalStep->getDefaultStatus()) {
             $clonedStep->setDefaultStatus(
                 $this->getOrCloneStatus(
-                    $originalStep->getDefaultStatus(),
-                    $clonedAbstractStep,
-                    $originalStep->getId()
+                    status: $originalStep->getDefaultStatus(),
+                    clonedAbstractStep: $clonedAbstractStep,
+                    stepId: $originalStep->getId()
                 )
             );
         }
@@ -129,20 +129,20 @@ class CloneStepService
         $clonedProposalForm = $clonedAbstractStep->getStep()->getProposalForm();
         $proposalFormTitle = $proposalForm->getTitle();
 
-        $this->cloneCollectStepNotificationConfiguration($proposalForm, $clonedProposalForm);
+        $this->cloneCollectStepNotificationConfiguration(proposalForm: $proposalForm, clonedProposalForm: $clonedProposalForm);
 
         $clonedProposalForm->setTitle(
-            sprintf('%s %s', $this->translator->trans(self::COPY_TITLE_PREFIX), $proposalFormTitle)
+            sprintf('%s %s', $this->translator->trans(id: self::COPY_TITLE_PREFIX), $proposalFormTitle)
         );
 
         $clonedEvaluationForm = $clonedProposalForm->getEvaluationForm();
         if ($clonedEvaluationForm) {
             $clonedEvaluationForm->setTitle(
-                sprintf('%s %s', $this->translator->trans(self::COPY_TITLE_PREFIX), $proposalFormTitle)
+                sprintf('%s %s', $this->translator->trans(id: self::COPY_TITLE_PREFIX), $proposalFormTitle)
             );
             $this->cloneQuestionnaireNotificationConfiguration(
-                $proposalForm->getEvaluationForm(),
-                $clonedEvaluationForm
+                originalQuestionnaire: $proposalForm->getEvaluationForm(),
+                clonedQuestionnaire: $clonedEvaluationForm
             );
         }
 
@@ -156,17 +156,17 @@ class CloneStepService
 
             if ($proposalAnalysisConfiguration->getEvaluationForm()) {
                 $this->cloneQuestionnaireNotificationConfiguration(
-                    $proposalAnalysisConfiguration->getEvaluationForm(),
-                    $clonedAnalysisConfiguration->getEvaluationForm()
+                    originalQuestionnaire: $proposalAnalysisConfiguration->getEvaluationForm(),
+                    clonedQuestionnaire: $clonedAnalysisConfiguration->getEvaluationForm()
                 );
             }
 
             if ($proposalAnalysisConfiguration->getSelectionStepStatus()) {
                 $clonedAnalysisConfiguration->setSelectionStepStatus(
-                    $this->getOrCloneStatus(
-                        $proposalAnalysisConfiguration->getSelectionStepStatus(),
-                        $clonedAbstractStep,
-                        $originalStep->getId()
+                    selectionStepStatus: $this->getOrCloneStatus(
+                        status: $proposalAnalysisConfiguration->getSelectionStepStatus(),
+                        clonedAbstractStep: $clonedAbstractStep,
+                        stepId: $originalStep->getId()
                     )
                 );
             }
@@ -175,31 +175,31 @@ class CloneStepService
                 $analysisConfigFavourableStatus = $proposalAnalysisConfiguration->getFavourableStatus()
             ) {
                 $clonedAnalysisConfiguration->setFavourableStatus(
-                    $this->getOrCloneStatus(
-                        $analysisConfigFavourableStatus,
-                        $clonedAbstractStep,
-                        $originalStep->getId()
+                    favourableStatus: $this->getOrCloneStatus(
+                        status: $analysisConfigFavourableStatus,
+                        clonedAbstractStep: $clonedAbstractStep,
+                        stepId: $originalStep->getId()
                     )
                 );
             }
             if ($selectionStep = $proposalAnalysisConfiguration->getMoveToSelectionStep()) {
                 /** @var SelectionStep $clonedSelectionStep */
                 $clonedSelectionStep = $this->getOrCloneStep(
-                    $selectionStep->getProjectAbstractStep(),
-                    $clonedProject
+                    abstractStep: $selectionStep->getProjectAbstractStep(),
+                    clonedProject: $clonedProject
                 )->getStep();
-                $clonedAnalysisConfiguration->setMoveToSelectionStep($clonedSelectionStep);
+                $clonedAnalysisConfiguration->setMoveToSelectionStep(moveToSelectionStep: $clonedSelectionStep);
             }
             foreach (
                 $proposalAnalysisConfiguration->getUnfavourableStatuses() as $unfavourableStatus
             ) {
                 $clonedUnfavourableStatus = $this->getOrCloneStatus(
-                    $unfavourableStatus,
-                    $clonedAbstractStep,
-                    $originalStep->getId()
+                    status: $unfavourableStatus,
+                    clonedAbstractStep: $clonedAbstractStep,
+                    stepId: $originalStep->getId()
                 );
                 $clonedAnalysisConfiguration->addUnfavourableStatus(
-                    $clonedUnfavourableStatus
+                    favourableStatus: $clonedUnfavourableStatus
                 );
             }
         }
@@ -226,8 +226,8 @@ class CloneStepService
     private function getClonedProject(Project $originalProject, User $viewer): Project
     {
         $clonedProject = clone $originalProject;
-        $clonedProject->setTitle($this->translator->trans(self::COPY_TITLE_PREFIX) . ' ' . $originalProject->getTitle());
-        $clonedProject->setSlug(self::COPY_TITLE_PREFIX . '-' . $originalProject->getSlug());
+        $clonedProject->setTitle(title: $this->translator->trans(id: self::COPY_TITLE_PREFIX) . ' ' . $originalProject->getTitle());
+        $clonedProject->setSlug(slug: self::COPY_TITLE_PREFIX . '-' . $originalProject->getSlug());
 
         $projectVisibility = ProjectVisibilityMode::VISIBILITY_ADMIN;
 
@@ -243,10 +243,10 @@ class CloneStepService
         }
 
         if (ProjectVisibilityMode::VISIBILITY_CUSTOM === $originalProject->getVisibility()) {
-            $clonedProject->setRestrictedViewerGroups(new ArrayCollection());
+            $clonedProject->setRestrictedViewerGroups(restrictedViewerGroups: new ArrayCollection());
         }
 
-        $clonedProject->setVisibility($projectVisibility);
+        $clonedProject->setVisibility(visibility: $projectVisibility);
 
         return $clonedProject;
     }
@@ -259,19 +259,19 @@ class CloneStepService
 
         $newNotificationsConfiguration = (new QuestionnaireNotificationConfiguration())
             ->setOnQuestionnaireReplyUpdate(
-                $notificationsConfiguration->isOnQuestionnaireReplyUpdate()
+                onQuestionnaireReplyUpdate: $notificationsConfiguration->isOnQuestionnaireReplyUpdate()
             )
             ->setOnQuestionnaireReplyCreate(
-                $notificationsConfiguration->isOnQuestionnaireReplyCreate()
+                onQuestionnaireReplyCreate: $notificationsConfiguration->isOnQuestionnaireReplyCreate()
             )
             ->setOnQuestionnaireReplyDelete(
-                $notificationsConfiguration->isOnQuestionnaireReplyDelete()
+                onQuestionnaireReplyDelete: $notificationsConfiguration->isOnQuestionnaireReplyDelete()
             )
-            ->setEmail($notificationsConfiguration->getEmail())
+            ->setEmail(email: $notificationsConfiguration->getEmail())
             ->setQuestionnaire($clonedQuestionnaire)
         ;
 
-        $clonedQuestionnaire->setNotificationsConfiguration($newNotificationsConfiguration);
+        $clonedQuestionnaire->setNotificationsConfiguration(notificationsConfiguration: $newNotificationsConfiguration);
     }
 
     private function cloneCollectStepNotificationConfiguration(
@@ -282,23 +282,23 @@ class CloneStepService
 
         $newNotificationsConfiguration = (new ProposalFormNotificationConfiguration())
             ->setOnCommentCreate(
-                $notificationsConfiguration->isOnCommentCreate()
+                onCommentCreate: $notificationsConfiguration->isOnCommentCreate()
             )
             ->setOnCommentUpdate(
-                $notificationsConfiguration->isOnCommentUpdate()
+                onCommentUpdate: $notificationsConfiguration->isOnCommentUpdate()
             )
             ->setOnCommentDelete(
-                $notificationsConfiguration->isOnCommentDelete()
+                onCommentDelete: $notificationsConfiguration->isOnCommentDelete()
             )
-            ->setOnProposalNewsCreate($notificationsConfiguration->isOnProposalNewsCreate())
-            ->setOnProposalNewsUpdate($notificationsConfiguration->isOnProposalNewsUpdate())
-            ->setOnProposalNewsDelete($notificationsConfiguration->isOnProposalNewsDelete())
-            ->setOnCreate($notificationsConfiguration->isOnCreate())
-            ->setOnUpdate($notificationsConfiguration->isOnUpdate())
-            ->setOnDelete($notificationsConfiguration->isOnDelete())
+            ->setOnProposalNewsCreate(onProposalNewsCreate: $notificationsConfiguration->isOnProposalNewsCreate())
+            ->setOnProposalNewsUpdate(onProposalNewsUpdate: $notificationsConfiguration->isOnProposalNewsUpdate())
+            ->setOnProposalNewsDelete(onProposalNewsDelete: $notificationsConfiguration->isOnProposalNewsDelete())
+            ->setOnCreate(onCreate: $notificationsConfiguration->isOnCreate())
+            ->setOnUpdate(onUpdate: $notificationsConfiguration->isOnUpdate())
+            ->setOnDelete(onDelete: $notificationsConfiguration->isOnDelete())
         ;
 
-        $clonedProposalForm->setNotificationsConfiguration($newNotificationsConfiguration);
+        $clonedProposalForm->setNotificationsConfiguration(configuration: $newNotificationsConfiguration);
     }
 
     private function getOrCloneStatus(
@@ -306,20 +306,20 @@ class CloneStepService
         ProjectAbstractStep $clonedAbstractStep,
         string $stepId
     ): Status {
-        $cacheKey = $this->buildStatusCacheKey($status, $stepId);
+        $cacheKey = $this->buildStatusCacheKey(status: $status, stepId: $stepId);
 
-        if (\array_key_exists($cacheKey, $this->statusCloneCache)) {
+        if (\array_key_exists(key: $cacheKey, array: $this->statusCloneCache)) {
             return $this->statusCloneCache[$cacheKey];
         }
 
         $clonedStatus = clone $status;
         $clonedStatus->setStep(
-            $this->getOrCloneStep(
-                $clonedStatus->getStep()->getProjectAbstractStep(),
-                $clonedAbstractStep->getProject()
+            step: $this->getOrCloneStep(
+                abstractStep: $clonedStatus->getStep()->getProjectAbstractStep(),
+                clonedProject: $clonedAbstractStep->getProject()
             )->getStep()
         );
-        $clonedAbstractStep->getStep()->addStatus($clonedStatus);
+        $clonedAbstractStep->getStep()->addStatus(status: $clonedStatus);
         $this->statusCloneCache[$cacheKey] = $clonedStatus;
 
         return $clonedStatus;
@@ -329,14 +329,14 @@ class CloneStepService
         ProjectAbstractStep $abstractStep,
         Project $clonedProject
     ): ProjectAbstractStep {
-        $cacheKey = $this->buildStepCacheKey($abstractStep);
+        $cacheKey = $this->buildStepCacheKey(abstractStep: $abstractStep);
 
-        if (\array_key_exists($cacheKey, $this->stepCloneCache)) {
+        if (\array_key_exists(key: $cacheKey, array: $this->stepCloneCache)) {
             return $this->stepCloneCache[$cacheKey];
         }
 
         $clonedAbstractStep = clone $abstractStep;
-        $clonedAbstractStep->setProject($clonedProject);
+        $clonedAbstractStep->setProject(project: $clonedProject);
         $this->stepCloneCache[$cacheKey] = $clonedAbstractStep;
 
         return $clonedAbstractStep;

@@ -10,11 +10,11 @@ class UrlExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('usort', [UrlRuntime::class, 'getUsort']),
-            new TwigFilter('graphql_description', [UrlRuntime::class, 'formatDescription']),
-            new TwigFilter('capco_url', [UrlRuntime::class, 'getObjectUrl']),
-            new TwigFilter('capco_admin_url', [UrlRuntime::class, 'getAdminObjectUrl']),
-            new TwigFilter('capco_developer_type_url', [UrlRuntime::class, 'getDeveloperTypeUrl']),
+            new TwigFilter(name: 'usort', callable: [UrlRuntime::class, 'getUsort']),
+            new TwigFilter(name: 'graphql_description', callable: [UrlRuntime::class, 'formatDescription']),
+            new TwigFilter(name: 'capco_url', callable: [UrlRuntime::class, 'getObjectUrl']),
+            new TwigFilter(name: 'capco_admin_url', callable: [UrlRuntime::class, 'getAdminObjectUrl']),
+            new TwigFilter(name: 'capco_developer_type_url', callable: [UrlRuntime::class, 'getDeveloperTypeUrl']),
         ];
     }
 }

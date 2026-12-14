@@ -9,9 +9,9 @@ class Version20171018112232 extends AbstractMigration
 {
     public function up(Schema $schema): void
     {
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
 
-        $this->connection->insert('site_parameter', [
+        $this->connection->insert(table: 'site_parameter', data: [
             'keyname' => 'global.locale',
             'category' => 'settings.global',
             'value' => 'fr-FR',

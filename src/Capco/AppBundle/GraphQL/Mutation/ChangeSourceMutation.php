@@ -30,35 +30,35 @@ class ChangeSourceMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $sourceId = GlobalId::fromGlobalId($input->offsetGet('sourceId'))['id'];
+        $this->formatInput(input: $input);
+        $sourceId = GlobalId::fromGlobalId(globalId: $input->offsetGet(offset: 'sourceId'))['id'];
 
         /** @var Source $source */
-        $source = $this->sourceRepo->find($sourceId);
+        $source = $this->sourceRepo->find(id: $sourceId);
 
         if (!$source) {
-            throw new UserError("Unknown source with id: {$sourceId}");
+            throw new UserError(message: "Unknown source with id: {$sourceId}");
         }
 
         if ($viewer !== $source->getAuthor()) {
-            throw new UserError("Can't update the source of someone else.");
+            throw new UserError(message: "Can't update the source of someone else.");
         }
 
-        if (!$source->canContribute($viewer)) {
-            throw new UserError("Can't update uncontributable source.");
+        if (!$source->canContribute(user: $viewer)) {
+            throw new UserError(message: "Can't update uncontributable source.");
         }
 
         $values = $input->getArrayCopy();
         unset($values['sourceId']);
 
-        $form = $this->formFactory->create(ApiSourceType::class, $source);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: ApiSourceType::class, data: $source);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
-        $this->resetVotes($source);
+        $this->resetVotes(source: $source);
 
         $this->em->flush();
         $this->indexer->finishBulk();
@@ -69,7 +69,7 @@ class ChangeSourceMutation implements MutationInterface
     private function resetVotes(Source $source): Source
     {
         foreach ($source->getVotes() as $vote) {
-            $this->indexer->remove(ClassUtils::getClass($vote), $vote->getId());
+            $this->indexer->remove(entityFQN: ClassUtils::getClass(object: $vote), identifier: $vote->getId());
         }
         $source->resetVotes();
 

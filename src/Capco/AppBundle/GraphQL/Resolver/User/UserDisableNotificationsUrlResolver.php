@@ -16,9 +16,9 @@ class UserDisableNotificationsUrlResolver implements QueryInterface
     public function __invoke(User $user): string
     {
         return $this->router->generate(
-            'capco_profile_notifications_disable',
-            ['token' => $user->getNotificationsConfiguration()->getUnsubscribeToken()],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            name: 'capco_profile_notifications_disable',
+            parameters: ['token' => $user->getNotificationsConfiguration()->getUnsubscribeToken()],
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

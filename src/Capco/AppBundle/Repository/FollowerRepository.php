@@ -15,25 +15,25 @@ class FollowerRepository extends EntityRepository
 {
     public function getByProposalIdsAndUser(array $ids, User $user): array
     {
-        return $this->createQueryBuilder('f')
+        return $this->createQueryBuilder(alias: 'f')
             ->andWhere('f.user = :user')
             ->andWhere('f.proposal IN (:ids)')
-            ->setParameter('user', $user)
-            ->setParameter('ids', $ids)
+            ->setParameter(key: 'user', value: $user)
+            ->setParameter(key: 'ids', value: $ids)
             ->getQuery()
-            ->useQueryCache(true)
+            ->useQueryCache(bool: true)
             ->getResult()
         ;
     }
 
     public function countFollowersOfProposal(Proposal $proposal): int
     {
-        $query = $this->createQueryBuilder('f')
-            ->select('count(f.id)')
-            ->join('f.proposal', 'p')
-            ->join('f.user', 'u')
+        $query = $this->createQueryBuilder(alias: 'f')
+            ->select(select: 'count(f.id)')
+            ->join(join: 'f.proposal', alias: 'p')
+            ->join(join: 'f.user', alias: 'u')
             ->andWhere('p.id = :proposalId')
-            ->setParameter('proposalId', $proposal->getId())
+            ->setParameter(key: 'proposalId', value: $proposal->getId())
         ;
 
         return $query->getQuery()->getSingleScalarResult();
@@ -41,12 +41,12 @@ class FollowerRepository extends EntityRepository
 
     public function countFollowersOfGlobalDistrict(GlobalDistrict $globalDistrict): int
     {
-        $query = $this->createQueryBuilder('f')
-            ->select('count(f.id)')
-            ->join('f.globalDistrict', 'p')
-            ->join('f.user', 'u')
+        $query = $this->createQueryBuilder(alias: 'f')
+            ->select(select: 'count(f.id)')
+            ->join(join: 'f.globalDistrict', alias: 'p')
+            ->join(join: 'f.user', alias: 'u')
             ->andWhere('p.id = :districtId')
-            ->setParameter('districtId', $globalDistrict->getId())
+            ->setParameter(key: 'districtId', value: $globalDistrict->getId())
         ;
 
         return (int) $query->getQuery()->getSingleScalarResult();
@@ -54,12 +54,12 @@ class FollowerRepository extends EntityRepository
 
     public function countFollowersOfOpinion(Opinion $opinion): int
     {
-        $query = $this->createQueryBuilder('f')
-            ->select('count(f.id)')
-            ->join('f.opinion', 'o')
-            ->join('f.user', 'u')
+        $query = $this->createQueryBuilder(alias: 'f')
+            ->select(select: 'count(f.id)')
+            ->join(join: 'f.opinion', alias: 'o')
+            ->join(join: 'f.user', alias: 'u')
             ->andWhere('o.id = :opinionId')
-            ->setParameter('opinionId', $opinion->getId())
+            ->setParameter(key: 'opinionId', value: $opinion->getId())
         ;
 
         return $query->getQuery()->getSingleScalarResult();
@@ -67,11 +67,11 @@ class FollowerRepository extends EntityRepository
 
     public function countFollowersOfOpinionVersion(OpinionVersion $version): int
     {
-        $qb = $this->createQueryBuilder('f');
-        $qb->select($qb->expr()->count('f.id'))
-            ->leftJoin('f.opinionVersion', 'ov')
-            ->where($qb->expr()->eq('ov.id', ':versionId'))
-            ->setParameter(':versionId', $version->getId())
+        $qb = $this->createQueryBuilder(alias: 'f');
+        $qb->select(select: $qb->expr()->count(x: 'f.id'))
+            ->leftJoin(join: 'f.opinionVersion', alias: 'ov')
+            ->where(predicates: $qb->expr()->eq(x: 'ov.id', y: ':versionId'))
+            ->setParameter(key: ':versionId', value: $version->getId())
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -83,45 +83,45 @@ class FollowerRepository extends EntityRepository
         $limit = 32,
         $offset = 0
     ): Paginator {
-        $qb = $this->createQueryBuilder('f')
-            ->join('f.proposal', 'p')
-            ->join('f.user', 'u')
+        $qb = $this->createQueryBuilder(alias: 'f')
+            ->join(join: 'f.proposal', alias: 'p')
+            ->join(join: 'f.user', alias: 'u')
         ;
 
         if (isset($criteria['proposal'])) {
             $qb->andWhere('p.id = :proposalId')->setParameter(
-                'proposalId',
-                $criteria['proposal']->getId()
+                key: 'proposalId',
+                value: $criteria['proposal']->getId()
             );
         }
 
-        $sortField = array_keys($orderBy)[0];
+        $sortField = array_keys(array: $orderBy)[0];
         $direction = $orderBy[$sortField];
 
         match ($sortField) {
-            'NAME', 'USERNAME' => $qb->addOrderBy('u.username', $direction),
-            'RANDOM' => $qb->addSelect('RAND() as HIDDEN rand')->addOrderBy('rand'),
-            default => $qb->addOrderBy('u.username', $direction),
+            'NAME', 'USERNAME' => $qb->addOrderBy(sort: 'u.username', order: $direction),
+            'RANDOM' => $qb->addSelect(select: 'RAND() as HIDDEN rand')->addOrderBy(sort: 'rand'),
+            default => $qb->addOrderBy(sort: 'u.username', order: $direction),
         };
         $query = $qb
             ->getQuery()
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
-            ->useQueryCache(true)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
+            ->useQueryCache(bool: true)
         ;
 
-        return new Paginator($query);
+        return new Paginator(query: $query);
     }
 
     public function findAllWhereProposalDeleteAtIsNull(): array
     {
-        $qb = $this->createQueryBuilder('f')
-            ->leftJoin('f.proposal', 'p')
-            ->join('f.user', 'u')
+        $qb = $this->createQueryBuilder(alias: 'f')
+            ->leftJoin(join: 'f.proposal', alias: 'p')
+            ->join(join: 'f.user', alias: 'u')
             ->andWhere('p.deletedAt IS NULL')
             ->andWhere('f.proposal IS NOT NULL')
         ;
-        $this->filterAnonymizedUsers($qb);
+        $this->filterAnonymizedUsers(qb: $qb);
 
         return $qb->getQuery()->getResult();
     }
@@ -131,13 +131,13 @@ class FollowerRepository extends EntityRepository
      */
     public function findAllWithOpinion(): array
     {
-        $qd = $this->createQueryBuilder('f')
-            ->leftJoin('f.opinion', 'o')
-            ->join('f.user', 'u')
+        $qd = $this->createQueryBuilder(alias: 'f')
+            ->leftJoin(join: 'f.opinion', alias: 'o')
+            ->join(join: 'f.user', alias: 'u')
             ->andWhere('f.opinion IS NOT NULL')
             ->andWhere('o.published = 1')
         ;
-        $this->filterAnonymizedUsers($qd);
+        $this->filterAnonymizedUsers(qb: $qd);
 
         return $qd->getQuery()->getResult();
     }

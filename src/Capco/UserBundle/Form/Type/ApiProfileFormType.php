@@ -11,12 +11,12 @@ class ApiProfileFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('phone', null, ['required' => false]);
+        $builder->add(child: 'phone', type: null, options: ['required' => false]);
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'constraints' => new Valid(),
             'validation_groups' => ['profile'],

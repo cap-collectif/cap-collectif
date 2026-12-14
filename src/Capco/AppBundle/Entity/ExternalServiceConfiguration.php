@@ -52,7 +52,7 @@ class ExternalServiceConfiguration implements EntityInterface
 
     public function setType(string $type): self
     {
-        self::checkType($type);
+        self::checkType(type: $type);
         $this->type = $type;
 
         return $this;
@@ -72,8 +72,8 @@ class ExternalServiceConfiguration implements EntityInterface
 
     private static function checkType(string $type): void
     {
-        if (!\in_array($type, self::TYPES)) {
-            throw new \Exception('Invalid ExternalServiceConfiguration.type : ' . $type);
+        if (!\in_array(needle: $type, haystack: self::TYPES)) {
+            throw new \Exception(message: 'Invalid ExternalServiceConfiguration.type : ' . $type);
         }
     }
 }

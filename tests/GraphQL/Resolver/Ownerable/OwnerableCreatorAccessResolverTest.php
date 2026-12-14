@@ -24,19 +24,19 @@ final class OwnerableCreatorAccessResolverTest extends TestCase
     {
         $viewer = new User();
         $organization = new Organization();
-        $project = (new Project())->setCreator(new User())->setOwner($organization);
+        $project = (new Project())->setCreator(creator: new User())->setOwner(owner: $organization);
         if ('admin' === $kind) {
-            $viewer->addRole('ROLE_ADMIN');
+            $viewer->addRole(role: 'ROLE_ADMIN');
         } elseif ('creator' === $kind) {
-            $project->setCreator($viewer);
+            $project->setCreator(creator: $viewer);
         } elseif ('organization admin' === $kind || 'organization member' === $kind) {
-            $member = (new OrganizationMember())->setUser($viewer)->setOrganization($organization)->setRole('organization admin' === $kind ? 'admin' : 'user');
-            $organization->addMember($member);
+            $member = (new OrganizationMember())->setUser(user: $viewer)->setOrganization(organization: $organization)->setRole(role: 'organization admin' === $kind ? 'admin' : 'user');
+            $organization->addMember(member: $member);
         } elseif ('user owner' === $kind) {
-            $project->setOwner($viewer);
+            $project->setOwner(owner: $viewer);
         }
-        $resolver = new OwnerableCreatorAccessResolver(new OrganizationAdminAccessResolver());
-        self::assertSame($granted, $resolver($project, 'anonymous' === $kind ? null : $viewer));
+        $resolver = new OwnerableCreatorAccessResolver(organizationAdminAccessResolver: new OrganizationAdminAccessResolver());
+        self::assertSame($granted, $resolver(entity: $project, viewer: 'anonymous' === $kind ? null : $viewer));
     }
 
     /** @return iterable<string, array{string, bool}> */

@@ -21,16 +21,16 @@ final class OpenIDLogoutHandlerTest extends OAuthLogoutWebTestCase
     /** @dataProvider destinations */
     public function testOpenIdLogoutUsesTheConfiguredDestinationAndClearsLocalAuthentication(?string $configured, bool $switch, string $expected): void
     {
-        $configuration = $this->em->getRepository(Oauth2SSOConfiguration::class)->findOneBy([]) ?? new Oauth2SSOConfiguration();
-        $configuration->setEnabled(true)->setDisconnectSsoOnLogout(true)->setPostLogoutRedirectUri($configured)->setClientId('local-client');
+        $configuration = $this->em->getRepository(Oauth2SSOConfiguration::class)->findOneBy(criteria: []) ?? new Oauth2SSOConfiguration();
+        $configuration->setEnabled(enabled: true)->setDisconnectSsoOnLogout(disconnectSsoOnLogout: true)->setPostLogoutRedirectUri($configured)->setClientId('local-client');
         $this->em->persist($configuration);
         $this->em->flush();
-        $this->providerSession('openid');
-        $this->browser->request('GET', '/logout', $switch ? ['ssoSwitchUser' => true] : []);
+        $this->providerSession(provider: 'openid');
+        $this->browser->request(method: 'GET', uri: '/logout', parameters: $switch ? ['ssoSwitchUser' => true] : []);
         $parameters = $this->logoutParameters();
         self::assertSame($expected, $parameters['post_logout_redirect_uri']);
         self::assertSame('local-client', $parameters['client_id']);
-        $this->assertViewer(false);
+        $this->assertViewer(authenticated: false);
     }
 
     /** @return iterable<string, array{?string, bool, string}> */

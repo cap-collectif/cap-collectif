@@ -35,7 +35,7 @@ class DebateVoteToken extends AbstractUserToken implements EntityInterface
         private Debate $debate,
         ?string $token
     ) {
-        parent::__construct($user, $token);
+        parent::__construct(user: $user, token: $token);
     }
 
     public function getDebate(): Debate

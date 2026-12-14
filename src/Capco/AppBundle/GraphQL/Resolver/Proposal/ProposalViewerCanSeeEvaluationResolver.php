@@ -20,6 +20,6 @@ class ProposalViewerCanSeeEvaluationResolver implements QueryInterface
 
         return null !== $evalForm
             && (!$evalForm->isFullyPrivate()
-                || $this->isViewerAnEvaluerResolver->__invoke($proposal, $viewer));
+                || $this->isViewerAnEvaluerResolver->__invoke(proposal: $proposal, viewer: $viewer));
     }
 }

@@ -12,7 +12,7 @@ class QuestionnaireController extends CRUDController
     {
         $this->throwIfNoAccess();
 
-        return $this->renderWithExtraParams('@CapcoAdmin/Questionnaire/edit.html.twig', [
+        return $this->renderWithExtraParams(view: '@CapcoAdmin/Questionnaire/edit.html.twig', parameters: [
             'object' => $this->admin->getSubject(),
             'form' => $this->admin->getForm()->createView(),
             'action' => 'edit',
@@ -21,7 +21,7 @@ class QuestionnaireController extends CRUDController
 
     private function throwIfNoAccess()
     {
-        if (!$this->isGranted(QuestionnaireVoter::EDIT, $this->admin->getSubject())) {
+        if (!$this->isGranted(attribute: QuestionnaireVoter::EDIT, subject: $this->admin->getSubject())) {
             throw $this->createAccessDeniedException();
         }
     }

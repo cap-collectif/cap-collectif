@@ -15,7 +15,7 @@ class UserNotificationsListener
     {
         if (!$userNotificationsConfiguration->getUnsubscribeToken()) {
             $userNotificationsConfiguration->setUnsubscribeToken(
-                $this->tokenGenerator->generateToken()
+                unsubscribeToken: $this->tokenGenerator->generateToken()
             );
         }
     }

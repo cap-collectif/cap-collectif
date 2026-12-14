@@ -19,12 +19,12 @@ class RedisCache extends RedisAdapter
         string $namespace = '',
         int $defaultLifetime = 0
     ) {
-        parent::__construct($redisClient, $namespace, $defaultLifetime);
+        parent::__construct(redis: $redisClient, namespace: $namespace, defaultLifetime: $defaultLifetime);
         $this->client = $redisClient;
     }
 
     public function getItemTtl(string $key): int
     {
-        return (int) $this->client->ttl($this->getId($key));
+        return (int) $this->client->ttl($this->getId(key: $key));
     }
 }

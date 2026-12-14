@@ -24,13 +24,13 @@ class SendSmsCreditConsumptionAlertCommand extends Command
         private readonly SmsAnalyticsHelper $smsAnalyticsHelper,
         private readonly Publisher $publisher
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function configure()
     {
-        $this->setName('capco:sms-credit-consumption-alert')
-            ->setDescription('send email alert if sms credit is running low')
+        $this->setName(name: 'capco:sms-credit-consumption-alert')
+            ->setDescription(description: 'send email alert if sms credit is running low')
         ;
     }
 
@@ -39,16 +39,16 @@ class SendSmsCreditConsumptionAlertCommand extends Command
         $remainingCreditsAmount = $this->smsAnalyticsHelper->getRemainingCreditsAmount();
 
         if (!$remainingCreditsAmount) {
-            $output->writeln('no remaining credits found');
+            $output->writeln(messages: 'no remaining credits found');
 
             return 1;
         }
 
         $status = $this->smsAnalyticsHelper->getRemainingCreditsStatus();
-        $error = $this->sendEmailNotification($status, $remainingCreditsAmount);
+        $error = $this->sendEmailNotification(status: $status, remainingCreditsAmount: $remainingCreditsAmount);
 
         if ($error) {
-            $output->writeln($error);
+            $output->writeln(messages: $error);
 
             return 1;
         }
@@ -60,7 +60,7 @@ class SendSmsCreditConsumptionAlertCommand extends Command
     {
         $mostRecentRefill = $this->smsCreditRepository->findMostRecent();
         // we check if we already sent an alert for the most recent credit re-fill and this status
-        $emailAlreadySent = $this->smsRemainingCreditEmailAlertRepository->findOneBy(['status' => $status, 'smsCredit' => $mostRecentRefill]);
+        $emailAlreadySent = $this->smsRemainingCreditEmailAlertRepository->findOneBy(criteria: ['status' => $status, 'smsCredit' => $mostRecentRefill]);
 
         $percent = null;
         if ($emailAlreadySent) {
@@ -80,9 +80,9 @@ class SendSmsCreditConsumptionAlertCommand extends Command
         }
 
         $this->publisher->publish(
-            'sms_credit.alert_consumed_credit',
-            new Message(
-                json_encode([
+            messageType: 'sms_credit.alert_consumed_credit',
+            message: new Message(
+                body: json_encode(value: [
                     'remainingCreditsAmount' => $remainingCreditsAmount,
                     'percent' => $percent,
                 ])
@@ -90,8 +90,8 @@ class SendSmsCreditConsumptionAlertCommand extends Command
         );
 
         $emailAlert = new SmsRemainingCreditEmailAlert();
-        $emailAlert->setStatus($status);
-        $emailAlert->setSmsCredit($mostRecentRefill);
+        $emailAlert->setStatus(status: $status);
+        $emailAlert->setSmsCredit(smsCredit: $mostRecentRefill);
 
         $this->em->persist($emailAlert);
         $this->em->flush();

@@ -117,7 +117,7 @@ class ConsultationStepRepository extends AbstractStepRepository
     public function hasRecentContributionsOrUpdatedUsers(string $consultationStepId, \DateTimeInterface $mostRecentFileModificationDate): bool
     {
         $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('hasRecentContributionsOrUpdatedUsers', 'hasRecentContributionsOrUpdatedUsers', 'boolean');
+        $rsm->addScalarResult(columnName: 'hasRecentContributionsOrUpdatedUsers', alias: 'hasRecentContributionsOrUpdatedUsers', type: 'boolean');
 
         $sql = '
             SELECT
@@ -150,9 +150,9 @@ class ConsultationStepRepository extends AbstractStepRepository
                 )
     ';
 
-        $query = $this->getEntityManager()->createNativeQuery($sql, $rsm);
-        $query->setParameter('consultationStepId', $consultationStepId);
-        $query->setParameter('mostRecentFileModificationDate', $mostRecentFileModificationDate->format('Y-m-d H:i:s'));
+        $query = $this->getEntityManager()->createNativeQuery(sql: $sql, rsm: $rsm);
+        $query->setParameter(key: 'consultationStepId', value: $consultationStepId);
+        $query->setParameter(key: 'mostRecentFileModificationDate', value: $mostRecentFileModificationDate->format(format: 'Y-m-d H:i:s'));
 
         if ($query->getSingleScalarResult() > 0) {
             return true;
@@ -196,11 +196,11 @@ class ConsultationStepRepository extends AbstractStepRepository
 
     public function findByOrganization(Organization $organization)
     {
-        $qb = $this->createQueryBuilder('cs')
-            ->join('cs.projectAbstractStep', 'pas')
-            ->join('pas.project', 'p')
-            ->where('p.organizationOwner = :owner')
-            ->setParameter('owner', $organization)
+        $qb = $this->createQueryBuilder(alias: 'cs')
+            ->join(join: 'cs.projectAbstractStep', alias: 'pas')
+            ->join(join: 'pas.project', alias: 'p')
+            ->where(predicates: 'p.organizationOwner = :owner')
+            ->setParameter(key: 'owner', value: $organization)
         ;
 
         return $qb->getQuery()->getResult();
@@ -211,7 +211,7 @@ class ConsultationStepRepository extends AbstractStepRepository
      */
     public function findAllConsultations(): iterable
     {
-        return $this->createQueryBuilder('cs')
+        return $this->createQueryBuilder(alias: 'cs')
             ->getQuery()
             ->toIterable()
         ;
@@ -219,9 +219,9 @@ class ConsultationStepRepository extends AbstractStepRepository
 
     protected function getIsEnabledQueryBuilder()
     {
-        return $this->createQueryBuilder('cs')
+        return $this->createQueryBuilder(alias: 'cs')
             ->andWhere('cs.isEnabled = :isEnabled')
-            ->setParameter('isEnabled', true)
+            ->setParameter(key: 'isEnabled', value: true)
         ;
     }
 }

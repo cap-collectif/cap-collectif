@@ -25,7 +25,7 @@ class StepVoter extends AbstractOwnerableVoter
             return true;
         }
 
-        if ($viewer && self::isAdminOrOwnerOrMember($project, $viewer)) {
+        if ($viewer && self::isAdminOrOwnerOrMember(ownerable: $project, viewer: $viewer)) {
             return true;
         }
 
@@ -45,15 +45,15 @@ class StepVoter extends AbstractOwnerableVoter
             $viewerGroups = $viewer->getUserGroups()->toArray();
             $allowedGroups = $project->getRestrictedViewerGroups()->toArray();
             foreach ($viewerGroups as $userGroup) {
-                if (\in_array($userGroup->getGroup(), $allowedGroups)) {
+                if (\in_array(needle: $userGroup->getGroup(), haystack: $allowedGroups)) {
                     return true;
                 }
             }
         }
 
-        $viewerVisibility = $project->getVisibilityForViewer($viewer);
+        $viewerVisibility = $project->getVisibilityForViewer(viewer: $viewer);
 
-        return \in_array($project->getVisibility(), $viewerVisibility)
+        return \in_array(needle: $project->getVisibility(), haystack: $viewerVisibility)
             && $project->getVisibility() < ProjectVisibilityMode::VISIBILITY_CUSTOM;
     }
 
@@ -64,7 +64,7 @@ class StepVoter extends AbstractOwnerableVoter
     protected function supports($attribute, $subject): bool
     {
         if (
-            !\in_array($attribute, [
+            !\in_array(needle: $attribute, haystack: [
                 self::VIEW,
                 self::EDIT,
             ])
@@ -87,14 +87,14 @@ class StepVoter extends AbstractOwnerableVoter
 
         switch ($attribute) {
             case self::VIEW:
-                return static::view($step, $viewer);
+                return static::view(step: $step, viewer: $viewer);
 
             case self::EDIT:
                 if (!$viewer instanceof User) {
                     return false;
                 }
 
-                return static::canEdit($step->getProject(), $viewer);
+                return static::canEdit(ownerable: $step->getProject(), viewer: $viewer);
 
             default:
                 return false;

@@ -27,23 +27,23 @@ final class EmailLessSsoSessionTest extends OAuthWebTestCase
     /** @dataProvider providers */
     public function testAnExistingSessionWithoutEmailStillAuthenticatesTheSameAccount(string $provider): void
     {
-        $user = $this->emailLessAccount($provider);
+        $user = $this->emailLessAccount(provider: $provider);
         $id = $user->getId();
         $username = $user->getUsername();
-        $this->emailLessAccount($provider);
-        $fixture = file_get_contents(__DIR__ . '/../UserBundle/Entity/fixtures/fos-user-token.serialized');
+        $this->emailLessAccount(provider: $provider);
+        $fixture = file_get_contents(filename: __DIR__ . '/../UserBundle/Entity/fixtures/fos-user-token.serialized');
         self::assertIsString($fixture);
         // Adapt the frozen FOS O: token without serializing the migrated User.
         // Its old display name deliberately differs from SQL to prove that the account is refreshed.
-        $serializedToken = strtr($fixture, [
-            serialize('legacy-account') => serialize($id),
-            serialize('legacy-hash') => serialize($user->getPassword()),
-            serialize('legacy-salt') => serialize($user->getSalt()),
-            serialize('Legacy@example.com') => serialize(null),
-            serialize('legacy@example.com') => serialize(null),
-            serialize(['ROLE_USER', 'ROLE_ADMIN']) => serialize($user->getRoles()),
+        $serializedToken = strtr(string: $fixture, from: [
+            serialize(value: 'legacy-account') => serialize(value: $id),
+            serialize(value: 'legacy-hash') => serialize(value: $user->getPassword()),
+            serialize(value: 'legacy-salt') => serialize(value: $user->getSalt()),
+            serialize(value: 'Legacy@example.com') => serialize(value: null),
+            serialize(value: 'legacy@example.com') => serialize(value: null),
+            serialize(value: ['ROLE_USER', 'ROLE_ADMIN']) => serialize(value: $user->getRoles()),
         ]);
-        $session = self::getContainer()->get('session');
+        $session = self::getContainer()->get(id: 'session');
         $session->start();
         $sessionId = $session->getId();
 
@@ -51,21 +51,21 @@ final class EmailLessSsoSessionTest extends OAuthWebTestCase
             $session->set('_security_main', $serializedToken);
             $session->save();
             $session->setId('');
-            $this->browser->getCookieJar()->set(new Cookie($session->getName(), $sessionId, null, '/', 'capco.test', true));
+            $this->browser->getCookieJar()->set(cookie: new Cookie(name: $session->getName(), value: $sessionId, expires: null, path: '/', domain: 'capco.test', secure: true));
             $this->em->clear();
 
-            $viewer = $this->graphql('{ viewer { id username email } }')['viewer'];
+            $viewer = $this->graphql(query: '{ viewer { id username email } }')['viewer'];
 
-            self::assertSame(base64_encode('User:' . $id), $viewer['id']);
+            self::assertSame(base64_encode(string: 'User:' . $id), $viewer['id']);
             self::assertSame($username, $viewer['username']);
             self::assertNull($viewer['email']);
-            $this->selectCookies([]);
-            $this->assertViewer(false);
+            $this->selectCookies(cookies: []);
+            $this->assertViewer(authenticated: false);
         } finally {
             if ($session->isStarted()) {
                 $session->save();
             }
-            self::getContainer()->get(SessionWithJsonHandler::class)->destroy($sessionId);
+            self::getContainer()->get(id: SessionWithJsonHandler::class)->destroy($sessionId);
         }
     }
 
@@ -80,14 +80,14 @@ final class EmailLessSsoSessionTest extends OAuthWebTestCase
     /** @dataProvider rememberMeAccounts */
     public function testRememberMeRestoresOnlyEnabledEmailLessSsoAccounts(string $provider, bool $enabled): void
     {
-        $this->emailLessAccount($provider);
-        $this->configureProvider($provider, $this->uniqueEmail());
+        $this->emailLessAccount(provider: $provider);
+        $this->configureProvider(provider: $provider, email: $this->uniqueEmail());
         $claimsPath = 'facebook' === $provider ? '/v8.0/me' : '/openid/userinfo';
         unset($this->providerResponses[$claimsPath]['email']);
-        $parameters = $this->beginLogin($provider);
-        $this->setProviderNonce($parameters['nonce']);
+        $parameters = $this->beginLogin(provider: $provider);
+        $this->setProviderNonce(nonce: $parameters['nonce']);
 
-        $this->browser->request('GET', '/login/check-' . $provider . '?' . http_build_query([
+        $this->browser->request(method: 'GET', uri: '/login/check-' . $provider . '?' . http_build_query(data: [
             'code' => 'authorization-code',
             'state' => $parameters['state'],
             '_destination' => '/projects',
@@ -97,31 +97,31 @@ final class EmailLessSsoSessionTest extends OAuthWebTestCase
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
         $this->em->clear();
         $field = 'facebook' === $provider ? 'facebook_id' : 'openId';
-        $user = $this->em->getRepository(User::class)->findOneBy([$field => $this->providerSubject]);
+        $user = $this->em->getRepository(User::class)->findOneBy(criteria: [$field => $this->providerSubject]);
         self::assertInstanceOf(User::class, $user);
         self::assertNull($user->getEmail());
         $id = $user->getId();
-        $this->assertViewer(true, $id);
+        $this->assertViewer(authenticated: true, userId: $id);
         $originalSessionId = $this->browser->getRequest()->getSession()->getId();
-        $rememberMe = $this->browser->getCookieJar()->get('REMEMBERME', '/', 'capco.test');
+        $rememberMe = $this->browser->getCookieJar()->get(name: 'REMEMBERME', path: '/', domain: 'capco.test');
         self::assertNotNull($rememberMe, 'The OAuth callback must issue a real remember-me cookie.');
 
         // Drop all browser credentials without logging out, which would cancel remember-me.
-        $this->selectCookies([]);
-        $this->assertViewer(false);
-        $account = $this->reload($id);
-        $account->setEnabled($enabled);
+        $this->selectCookies(cookies: []);
+        $this->assertViewer(authenticated: false);
+        $account = $this->reload(id: $id);
+        $account->setEnabled(enabled: $enabled);
         $this->em->flush();
-        $this->selectCookies([$rememberMe]);
-        self::assertNull($this->browser->getCookieJar()->get('PHPSESSID', '/', 'capco.test'));
+        $this->selectCookies(cookies: [$rememberMe]);
+        self::assertNull($this->browser->getCookieJar()->get(name: 'PHPSESSID', path: '/', domain: 'capco.test'));
         $this->em->clear();
 
-        $this->assertViewer($enabled, $id);
+        $this->assertViewer(authenticated: $enabled, userId: $id);
 
         if ($enabled) {
             self::assertNotSame($originalSessionId, $this->browser->getRequest()->getSession()->getId());
         }
-        self::assertNull($this->reload($id)->getEmail());
+        self::assertNull($this->reload(id: $id)->getEmail());
     }
 
     /** @return iterable<string, array{string, bool}> */
@@ -137,12 +137,12 @@ final class EmailLessSsoSessionTest extends OAuthWebTestCase
     private function emailLessAccount(string $provider): User
     {
         $user = $this->account();
-        $user->setEmail(null);
-        $subject = 'existing-' . bin2hex(random_bytes(8));
+        $user->setEmail(email: null);
+        $subject = 'existing-' . bin2hex(string: random_bytes(length: 8));
         if ('facebook' === $provider) {
-            $user->setFacebookId($subject);
+            $user->setFacebookId(facebook_id: $subject);
         } else {
-            $user->setOpenId($subject);
+            $user->setOpenId(openId: $subject);
         }
         $this->em->flush();
 
@@ -157,10 +157,10 @@ final class EmailLessSsoSessionTest extends OAuthWebTestCase
         if ($session->isStarted()) {
             $session->save();
         }
-        $session->setId('');
+        $session->setId(id: '');
         $this->browser->getCookieJar()->clear();
         foreach ($cookies as $cookie) {
-            $this->browser->getCookieJar()->set($cookie);
+            $this->browser->getCookieJar()->set(cookie: $cookie);
         }
     }
 }

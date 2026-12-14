@@ -37,20 +37,20 @@ class UpdateLegalSettingMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $siteParameter = $this->getSiteParameter($input);
+            $siteParameter = $this->getSiteParameter(input: $input);
             $valuesByLocale = $this->resolveValuesByLocale(
-                $siteParameter,
-                (array) ($input->offsetGet('translations') ?? [])
+                siteParameter: $siteParameter,
+                translations: (array) ($input->offsetGet(offset: 'translations') ?? [])
             );
             foreach ($valuesByLocale as $value) {
-                self::checkValue($siteParameter, $value);
+                self::checkValue(siteParameter: $siteParameter, value: $value);
             }
-            $siteParameter->setIsEnabled((bool) $input->offsetGet('isEnabled'));
+            $siteParameter->setIsEnabled(isEnabled: (bool) $input->offsetGet(offset: 'isEnabled'));
             foreach ($valuesByLocale as $locale => $value) {
-                $this->updateValue($siteParameter, $value, $locale);
+                $this->updateValue(siteParameter: $siteParameter, value: $value, locale: $locale);
             }
             $this->entityManager->flush();
             // The current request may have loaded translations for only one locale. Refreshing makes the
@@ -61,8 +61,8 @@ class UpdateLegalSettingMutation implements MutationInterface
         }
 
         // The edited locale can differ from the viewer locale.
-        foreach (array_keys($valuesByLocale) as $locale) {
-            $this->updateSiteParameterMutation->invalidateCache($siteParameter, $locale);
+        foreach (array_keys(array: $valuesByLocale) as $locale) {
+            $this->updateSiteParameterMutation->invalidateCache(siteParameter: $siteParameter, locale: $locale);
         }
 
         return ['siteParameter' => $siteParameter];
@@ -70,10 +70,10 @@ class UpdateLegalSettingMutation implements MutationInterface
 
     private function getSiteParameter(Argument $input): SiteParameter
     {
-        $siteParameter = $this->repository->find($input->offsetGet('id'));
+        $siteParameter = $this->repository->find(id: $input->offsetGet(offset: 'id'));
 
         if (!$siteParameter instanceof SiteParameter || self::CATEGORY !== $siteParameter->getCategory()) {
-            throw new UserError(self::LEGAL_PARAMETER_NOT_FOUND);
+            throw new UserError(message: self::LEGAL_PARAMETER_NOT_FOUND);
         }
 
         return $siteParameter;
@@ -91,23 +91,23 @@ class UpdateLegalSettingMutation implements MutationInterface
             $valuesByLocale[(string) $translation['locale']] = (string) $translation['value'];
         }
 
-        if ([] === $valuesByLocale || ($siteParameter->isTranslatable() && $this->toggleManager->isActive(Manager::multilangue))) {
+        if ([] === $valuesByLocale || ($siteParameter->isTranslatable() && $this->toggleManager->isActive(name: Manager::multilangue))) {
             return $valuesByLocale;
         }
 
         $defaultLocale = $this->localeRepository->getDefaultCode();
 
-        return [$defaultLocale => $valuesByLocale[$defaultLocale] ?? array_values($valuesByLocale)[0]];
+        return [$defaultLocale => $valuesByLocale[$defaultLocale] ?? array_values(array: $valuesByLocale)[0]];
     }
 
     private static function checkValue(SiteParameter $siteParameter, string $value): void
     {
-        if (SiteParameter::TYPE_INTEGER === (int) $siteParameter->getType() && (!ctype_digit($value) || (int) $value <= 0)) {
-            throw new UserError(self::INVALID_VALUE);
+        if (SiteParameter::TYPE_INTEGER === (int) $siteParameter->getType() && (!ctype_digit(text: $value) || (int) $value <= 0)) {
+            throw new UserError(message: self::INVALID_VALUE);
         }
 
-        if ($siteParameter->isSocialNetworkDescription() && mb_strlen($value) > self::META_DESCRIPTION_MAX_LENGTH) {
-            throw new UserError(self::INVALID_VALUE);
+        if ($siteParameter->isSocialNetworkDescription() && mb_strlen(string: $value) > self::META_DESCRIPTION_MAX_LENGTH) {
+            throw new UserError(message: self::INVALID_VALUE);
         }
     }
 
@@ -115,17 +115,17 @@ class UpdateLegalSettingMutation implements MutationInterface
     private function updateValue(SiteParameter $siteParameter, string $value, string $locale): void
     {
         if (!$siteParameter->isTranslatable()) {
-            $siteParameter->setValue($value);
+            $siteParameter->setValue(value: $value);
 
             return;
         }
 
         $translation = $this->entityManager
             ->getRepository(SiteParameterTranslation::class)
-            ->findOneBy(['translatable' => $siteParameter, 'locale' => $locale])
+            ->findOneBy(criteria: ['translatable' => $siteParameter, 'locale' => $locale])
         ;
 
-        if ('' === trim($value)) {
+        if ('' === trim(string: $value)) {
             if ($translation) {
                 $this->entityManager->remove($translation);
             }
@@ -134,13 +134,13 @@ class UpdateLegalSettingMutation implements MutationInterface
         }
 
         if ($translation) {
-            $translation->setValue($value);
+            $translation->setValue(value: $value);
 
             return;
         }
 
         $this->entityManager->persist(
-            (new SiteParameterTranslation())->setTranslatable($siteParameter)->setLocale($locale)->setValue($value)
+            (new SiteParameterTranslation())->setTranslatable(translatable: $siteParameter)->setLocale(locale: $locale)->setValue(value: $value)
         );
     }
 }

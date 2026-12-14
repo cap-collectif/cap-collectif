@@ -39,7 +39,7 @@ class ThemeRuntime implements RuntimeExtensionInterface
 
     public function listThemes(): array
     {
-        $cachedItem = $this->cache->getItem(self::LIST_THEMES_CACHE_KEY);
+        $cachedItem = $this->cache->getItem(key: self::LIST_THEMES_CACHE_KEY);
 
         if (!$cachedItem->isHit()) {
             $themes = $this->themeRepo->findBy(['isEnabled' => true]);
@@ -52,8 +52,8 @@ class ThemeRuntime implements RuntimeExtensionInterface
                 ];
             }
 
-            $cachedItem->set($data)->expiresAfter(RedisCache::ONE_MINUTE);
-            $this->cache->save($cachedItem);
+            $cachedItem->set(value: $data)->expiresAfter(time: RedisCache::ONE_MINUTE);
+            $this->cache->save(item: $cachedItem);
         }
 
         return $cachedItem->get();
@@ -61,8 +61,8 @@ class ThemeRuntime implements RuntimeExtensionInterface
 
     private function getStepId($step): string
     {
-        return \in_array($step->getType(), ['collect', 'selection'])
-            ? GlobalId::toGlobalId(ucfirst((string) $step->getType()) . 'Step', $step->getId())
+        return \in_array(needle: $step->getType(), haystack: ['collect', 'selection'])
+            ? GlobalId::toGlobalId(type: ucfirst(string: (string) $step->getType()) . 'Step', id: $step->getId())
             : $step->getId();
     }
 }

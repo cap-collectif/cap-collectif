@@ -35,15 +35,15 @@ class Version20150212164448 extends AbstractMigration implements ContainerAwareI
     public function postUp(Schema $schema): void
     {
         $ideasMIId = $this->connection->fetchOne(
-            'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
-            ['link' => 'ideas', 'deletable' => 0]
+            query: 'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
+            params: ['link' => 'ideas', 'deletable' => 0]
         );
 
         if (null !== $ideasMIId) {
             $this->connection->update(
-                'menu_item',
-                ['associated_features' => 'ideas'],
-                ['id' => $ideasMIId]
+                table: 'menu_item',
+                data: ['associated_features' => 'ideas'],
+                criteria: ['id' => $ideasMIId]
             );
         }
 
@@ -59,15 +59,15 @@ class Version20150212164448 extends AbstractMigration implements ContainerAwareI
     public function postDown(Schema $schema): void
     {
         $ideasMIId = $this->connection->fetchOne(
-            'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
-            ['link' => 'ideas', 'deletable' => 0]
+            query: 'SELECT id FROM menu_item WHERE link = :link AND is_deletable = :deletable',
+            params: ['link' => 'ideas', 'deletable' => 0]
         );
 
         if (null !== $ideasMIId) {
             $this->connection->update(
-                'menu_item',
-                ['associated_features' => 'ideas'],
-                ['id' => $ideasMIId]
+                table: 'menu_item',
+                data: ['associated_features' => 'ideas'],
+                criteria: ['id' => $ideasMIId]
             );
         }
     }

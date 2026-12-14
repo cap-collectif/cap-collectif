@@ -15,9 +15,9 @@ class UserShowUrlBySlugResolver implements QueryInterface
     public function __invoke(string $slug): string
     {
         return $this->router->generate(
-            'capco_user_profile_show_all',
-            compact('slug'),
-            UrlGeneratorInterface::ABSOLUTE_URL
+            name: 'capco_user_profile_show_all',
+            parameters: compact(var_name: 'slug'),
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

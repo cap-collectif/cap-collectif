@@ -20,14 +20,14 @@ final class Version20231214100033 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE reply DROP FOREIGN KEY FK_FDA8C6E09D1C3019');
-        $this->addSql('ALTER TABLE reply ADD CONSTRAINT FK_FDA8C6E09D1C3019 FOREIGN KEY (participant_id) REFERENCES participant (id) ON DELETE CASCADE');
+        $this->addSql(sql: 'ALTER TABLE reply DROP FOREIGN KEY FK_FDA8C6E09D1C3019');
+        $this->addSql(sql: 'ALTER TABLE reply ADD CONSTRAINT FK_FDA8C6E09D1C3019 FOREIGN KEY (participant_id) REFERENCES participant (id) ON DELETE CASCADE');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE reply DROP FOREIGN KEY FK_FDA8C6E09D1C3019');
-        $this->addSql('ALTER TABLE reply ADD CONSTRAINT FK_FDA8C6E09D1C3019 FOREIGN KEY (participant_id) REFERENCES participant (id)');
+        $this->addSql(sql: 'ALTER TABLE reply DROP FOREIGN KEY FK_FDA8C6E09D1C3019');
+        $this->addSql(sql: 'ALTER TABLE reply ADD CONSTRAINT FK_FDA8C6E09D1C3019 FOREIGN KEY (participant_id) REFERENCES participant (id)');
     }
 }

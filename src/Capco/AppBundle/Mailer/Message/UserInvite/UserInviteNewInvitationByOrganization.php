@@ -14,7 +14,7 @@ final class UserInviteNewInvitationByOrganization extends AbstractExternalMessag
     public static function getMySubjectVars(UserInvite $invite, array $params): array
     {
         return [
-            'organizationName' => self::escape($params['organizationName']),
+            'organizationName' => self::escape(string: $params['organizationName']),
             'plateformName' => $params['platformName'],
         ];
     }

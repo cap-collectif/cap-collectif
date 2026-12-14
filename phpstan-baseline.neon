@@ -76,62 +76,62 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/AbstractAdmin.php
 
 		-
-			message: "#^Parameter \\#1 \\$class of static method Sonata\\\\AdminBundle\\\\Util\\\\Instantiator\\:\\:instantiate\\(\\) expects class\\-string\\<object\\>, string given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$class of static method Sonata\\\\AdminBundle\\\\Util\\\\Instantiator\\:\\:instantiate\\(\\) expects class\\-string\\<object\\>, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/AbstractAdmin.php
 
 		-
-			message: "#^Parameter \\#1 \\$filter of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:configureDatagridFilters\\(\\) expects Sonata\\\\AdminBundle\\\\Datagrid\\\\DatagridMapper\\<Capco\\\\AdminBundle\\\\Admin\\\\T\\>, Sonata\\\\AdminBundle\\\\Datagrid\\\\DatagridMapper\\<object\\> given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$filter of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:configureDatagridFilters\\(\\) expects Sonata\\\\AdminBundle\\\\Datagrid\\\\DatagridMapper\\<Capco\\\\AdminBundle\\\\Admin\\\\T\\>, Sonata\\\\AdminBundle\\\\Datagrid\\\\DatagridMapper\\<object\\> given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/AbstractAdmin.php
 
 		-
-			message: "#^Parameter \\#1 \\$form of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:configureFormFields\\(\\) expects Sonata\\\\AdminBundle\\\\Form\\\\FormMapper\\<Capco\\\\AdminBundle\\\\Admin\\\\T\\>, Sonata\\\\AdminBundle\\\\Form\\\\FormMapper\\<object\\> given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$form of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:configureFormFields\\(\\) expects Sonata\\\\AdminBundle\\\\Form\\\\FormMapper\\<Capco\\\\AdminBundle\\\\Admin\\\\T\\>, Sonata\\\\AdminBundle\\\\Form\\\\FormMapper\\<object\\> given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/AbstractAdmin.php
 
 		-
-			message: "#^Parameter \\#1 \\$list of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:configureListFields\\(\\) expects Sonata\\\\AdminBundle\\\\Datagrid\\\\ListMapper\\<Capco\\\\AdminBundle\\\\Admin\\\\T\\>, Sonata\\\\AdminBundle\\\\Datagrid\\\\ListMapper\\<object\\> given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$list of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:configureListFields\\(\\) expects Sonata\\\\AdminBundle\\\\Datagrid\\\\ListMapper\\<Capco\\\\AdminBundle\\\\Admin\\\\T\\>, Sonata\\\\AdminBundle\\\\Datagrid\\\\ListMapper\\<object\\> given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/AbstractAdmin.php
 
 		-
-			message: "#^Parameter \\#1 \\$object of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:alterObject\\(\\) expects Capco\\\\AdminBundle\\\\Admin\\\\T, object given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$object of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:alterObject\\(\\) expects Capco\\\\AdminBundle\\\\Admin\\\\T, object given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/AbstractAdmin.php
 
 		-
-			message: "#^Parameter \\#1 \\$object of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:postPersist\\(\\) expects Capco\\\\AdminBundle\\\\Admin\\\\T, object given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$object of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:postPersist\\(\\) expects Capco\\\\AdminBundle\\\\Admin\\\\T, object given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/AbstractAdmin.php
 
 		-
-			message: "#^Parameter \\#1 \\$object of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:postRemove\\(\\) expects Capco\\\\AdminBundle\\\\Admin\\\\T, object given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$object of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:postRemove\\(\\) expects Capco\\\\AdminBundle\\\\Admin\\\\T, object given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/AbstractAdmin.php
 
 		-
-			message: "#^Parameter \\#1 \\$object of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:postUpdate\\(\\) expects Capco\\\\AdminBundle\\\\Admin\\\\T, object given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$object of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:postUpdate\\(\\) expects Capco\\\\AdminBundle\\\\Admin\\\\T, object given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/AbstractAdmin.php
 
 		-
-			message: "#^Parameter \\#1 \\$object of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:prePersist\\(\\) expects Capco\\\\AdminBundle\\\\Admin\\\\T, object given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$object of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:prePersist\\(\\) expects Capco\\\\AdminBundle\\\\Admin\\\\T, object given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/AbstractAdmin.php
 
 		-
-			message: "#^Parameter \\#1 \\$object of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:preRemove\\(\\) expects Capco\\\\AdminBundle\\\\Admin\\\\T, object given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$object of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:preRemove\\(\\) expects Capco\\\\AdminBundle\\\\Admin\\\\T, object given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/AbstractAdmin.php
 
 		-
-			message: "#^Parameter \\#1 \\$object of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:preUpdate\\(\\) expects Capco\\\\AdminBundle\\\\Admin\\\\T, object given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$object of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:preUpdate\\(\\) expects Capco\\\\AdminBundle\\\\Admin\\\\T, object given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/AbstractAdmin.php
 
 		-
-			message: "#^Parameter \\#1 \\$show of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:configureShowFields\\(\\) expects Sonata\\\\AdminBundle\\\\Show\\\\ShowMapper\\<Capco\\\\AdminBundle\\\\Admin\\\\T\\>, Sonata\\\\AdminBundle\\\\Show\\\\ShowMapper\\<object\\> given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$show of method Capco\\\\AdminBundle\\\\Admin\\\\AbstractAdmin\\:\\:configureShowFields\\(\\) expects Sonata\\\\AdminBundle\\\\Show\\\\ShowMapper\\<Capco\\\\AdminBundle\\\\Admin\\\\T\\>, Sonata\\\\AdminBundle\\\\Show\\\\ShowMapper\\<object\\> given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/AbstractAdmin.php
 
@@ -171,7 +171,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/AppendixTypeAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/ArgumentAdmin.php
 
@@ -196,7 +196,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/CommentAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/CommentAdmin.php
 
@@ -258,7 +258,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/Extension/TranslatableAdminExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/GlobalDistrictAdmin.php
 
@@ -288,7 +288,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/MenuItemAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/OpinionAdmin.php
 
@@ -313,7 +313,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/OpinionTypeAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/OpinionTypeAdmin.php
 
@@ -338,7 +338,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/OpinionTypeAppendixTypeAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/OpinionVersionAdmin.php
 
@@ -359,7 +359,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/ProjectAbstractStepAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/ProjectAbstractStepAdmin.php
 
@@ -389,7 +389,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/ProjectAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/ProjectAdmin.php
 
@@ -404,7 +404,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/ProjectAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/ProposalAdmin.php
 
@@ -419,7 +419,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/ProposalCategoryAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/ProposalFormAdmin.php
 
@@ -439,7 +439,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/QuestionnaireAbstractQuestionAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/QuestionnaireAbstractQuestionAdmin.php
 
@@ -454,7 +454,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/QuestionnaireAbstractQuestionAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/QuestionnaireAdmin.php
 
@@ -469,7 +469,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/QuestionnaireAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/ReplyAdmin.php
 
@@ -499,7 +499,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/SectionAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/SectionAdmin.php
 
@@ -509,7 +509,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/SectionAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/SiteColorAdmin.php
 
@@ -519,7 +519,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/SiteColorAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/SiteImageAdmin.php
 
@@ -534,7 +534,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/SiteParameterAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/SiteParameterAdmin.php
 
@@ -544,7 +544,7 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/SiteParameterAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/SourceAdmin.php
 
@@ -569,12 +569,12 @@ parameters:
 			path: src/Capco/AdminBundle/Admin/StepAdmin.php
 
 		-
-			message: "#^Parameter \\#1 \\$step of method Capco\\\\AdminBundle\\\\Admin\\\\StepAdmin\\:\\:getLabelKey\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep, object given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$step of method Capco\\\\AdminBundle\\\\Admin\\\\StepAdmin\\:\\:getLabelKey\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep, object given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/StepAdmin.php
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/StepAdmin.php
 
@@ -602,7 +602,7 @@ parameters:
 
 
 		-
-			message: "#^Parameter \\#2 \\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$class of method Sonata\\\\AdminBundle\\\\DependencyInjection\\\\Admin\\\\AbstractTaggedAdmin\\<object\\>\\:\\:__construct\\(\\) expects class\\-string\\<object\\>\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Admin/UserAdmin.php
 
@@ -758,7 +758,7 @@ parameters:
 			path: src/Capco/AdminBundle/Controller/OpinionController.php
 
 		-
-			message: "#^Parameter \\#1 \\$opinion of method Capco\\\\AdminBundle\\\\Controller\\\\OpinionController\\:\\:updateAppendicesForOpinion\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Opinion, object given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$opinion of method Capco\\\\AdminBundle\\\\Controller\\\\OpinionController\\:\\:updateAppendicesForOpinion\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Opinion, object given\\.$#"
 			count: 2
 			path: src/Capco/AdminBundle/Controller/OpinionController.php
 
@@ -1090,7 +1090,7 @@ parameters:
 			path: src/Capco/AdminBundle/Twig/TranslationExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$haystack of function in_array expects array, array\\<string, class\\-string\\>\\|false given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$haystack of function in_array expects array, array\\<string, class\\-string\\>\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AdminBundle/Twig/TranslationExtension.php
 
@@ -1165,7 +1165,7 @@ parameters:
 			path: src/Capco/AppBundle/Client/CloudflareElasticClient.php
 
 		-
-			message: "#^Parameter \\#1 \\$params of class Elastica\\\\Connection constructor expects array, array\\|bool\\|string given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$params of class Elastica\\\\Connection constructor expects array, array\\|bool\\|string given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Client/CloudflareElasticClient.php
 
@@ -1810,7 +1810,7 @@ parameters:
 			path: src/Capco/AppBundle/Command/CreateCsvFromUserCommand.php
 
 		-
-			message: "#^Parameter \\#4 \\$delimiter of static method Capco\\\\AppBundle\\\\Utils\\\\Arr\\:\\:path\\(\\) expects null, string given\\.$#"
+			message: "#^Parameter (?:\\#4 )?\\$delimiter of static method Capco\\\\AppBundle\\\\Utils\\\\Arr\\:\\:path\\(\\) expects null, string given\\.$#"
 			count: 3
 			path: src/Capco/AppBundle/Command/CreateCsvFromUserCommand.php
 
@@ -1965,12 +1965,12 @@ parameters:
 			path: src/Capco/AppBundle/Command/Elasticsearch/CheckMappingCommand.php
 
 		-
-			message: "#^Parameter \\#1 \\$input of static method Symfony\\\\Component\\\\Yaml\\\\Yaml\\:\\:parse\\(\\) expects string, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$input of static method Symfony\\\\Component\\\\Yaml\\\\Yaml\\:\\:parse\\(\\) expects string, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/Elasticsearch/CheckMappingCommand.php
 
 		-
-			message: "#^Parameter \\#2 \\$data of function hash expects string, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$data of function hash expects string, string\\|false given\\.$#"
 			count: 2
 			path: src/Capco/AppBundle/Command/Elasticsearch/CheckMappingCommand.php
 
@@ -1985,12 +1985,12 @@ parameters:
 			path: src/Capco/AppBundle/Command/Elasticsearch/CleanIndexCommand.php
 
 		-
-			message: "#^Parameter \\#1 \\$input of static method Symfony\\\\Component\\\\Yaml\\\\Yaml\\:\\:parse\\(\\) expects string, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$input of static method Symfony\\\\Component\\\\Yaml\\\\Yaml\\:\\:parse\\(\\) expects string, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/Elasticsearch/CreateAnalyticsTestIndexCommand.php
 
 		-
-			message: "#^Parameter \\#1 \\$json of function json_decode expects string, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$json of function json_decode expects string, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/Elasticsearch/CreateAnalyticsTestIndexCommand.php
 
@@ -2200,12 +2200,12 @@ parameters:
 			path: src/Capco/AppBundle/Command/ExportDebateCommand.php
 
 		-
-			message: "#^Parameter \\#1 \\$writer of static method Capco\\\\AppBundle\\\\Command\\\\ExportDebateCommand\\:\\:addHeader\\(\\) expects Box\\\\Spout\\\\Writer\\\\CSV\\\\Writer, Box\\\\Spout\\\\Writer\\\\CSV\\\\Writer\\|Box\\\\Spout\\\\Writer\\\\ODS\\\\Writer\\|Box\\\\Spout\\\\Writer\\\\XLSX\\\\Writer given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$writer of static method Capco\\\\AppBundle\\\\Command\\\\ExportDebateCommand\\:\\:addHeader\\(\\) expects Box\\\\Spout\\\\Writer\\\\CSV\\\\Writer, Box\\\\Spout\\\\Writer\\\\CSV\\\\Writer\\|Box\\\\Spout\\\\Writer\\\\ODS\\\\Writer\\|Box\\\\Spout\\\\Writer\\\\XLSX\\\\Writer given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/ExportDebateCommand.php
 
 		-
-			message: "#^Parameter \\#1 \\$writer of static method Capco\\\\AppBundle\\\\Command\\\\ExportDebateCommand\\:\\:fillDocument\\(\\) expects Box\\\\Spout\\\\Writer\\\\CSV\\\\Writer, Box\\\\Spout\\\\Writer\\\\CSV\\\\Writer\\|Box\\\\Spout\\\\Writer\\\\ODS\\\\Writer\\|Box\\\\Spout\\\\Writer\\\\XLSX\\\\Writer given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$writer of static method Capco\\\\AppBundle\\\\Command\\\\ExportDebateCommand\\:\\:fillDocument\\(\\) expects Box\\\\Spout\\\\Writer\\\\CSV\\\\Writer, Box\\\\Spout\\\\Writer\\\\CSV\\\\Writer\\|Box\\\\Spout\\\\Writer\\\\ODS\\\\Writer\\|Box\\\\Spout\\\\Writer\\\\XLSX\\\\Writer given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/ExportDebateCommand.php
 
@@ -2285,12 +2285,12 @@ parameters:
 			path: src/Capco/AppBundle/Command/GenerateCSVFromProposalFormCommand.php
 
 		-
-			message: "#^Parameter \\#3 \\$id of method Capco\\\\AppBundle\\\\Command\\\\GenerateCSVFromProposalFormCommand\\:\\:executeSnapshot\\(\\) expects string, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#3 )?\\$id of method Capco\\\\AppBundle\\\\Command\\\\GenerateCSVFromProposalFormCommand\\:\\:executeSnapshot\\(\\) expects string, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/GenerateCSVFromProposalFormCommand.php
 
 		-
-			message: "#^Parameter \\#3 \\$proposalForm of method Capco\\\\AppBundle\\\\Command\\\\GenerateCSVFromProposalFormCommand\\:\\:addRowExample\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\ProposalForm, object given\\.$#"
+			message: "#^Parameter (?:\\#3 )?\\$proposalForm of method Capco\\\\AppBundle\\\\Command\\\\GenerateCSVFromProposalFormCommand\\:\\:addRowExample\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\ProposalForm, object given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/GenerateCSVFromProposalFormCommand.php
 
@@ -2315,22 +2315,22 @@ parameters:
 			path: src/Capco/AppBundle/Command/GenerateMagicLinksFromCSVCommand.php
 
 		-
-			message: "#^Parameter \\#1 \\$stream of function fclose expects resource, resource\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$stream of function fclose expects resource, resource\\|false given\\.$#"
 			count: 2
 			path: src/Capco/AppBundle/Command/GenerateMagicLinksFromCSVCommand.php
 
 		-
-			message: "#^Parameter \\#1 \\$stream of function fgetcsv expects resource, resource\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$stream of function fgetcsv expects resource, resource\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/GenerateMagicLinksFromCSVCommand.php
 
 		-
-			message: "#^Parameter \\#1 \\$stream of function fputcsv expects resource, resource\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$stream of function fputcsv expects resource, resource\\|false given\\.$#"
 			count: 5
 			path: src/Capco/AppBundle/Command/GenerateMagicLinksFromCSVCommand.php
 
 		-
-			message: "#^Parameter \\#1 \\$value of function count expects array\\|Countable, array\\<int, string\\>\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$value of function count expects array\\|Countable, array\\<int, string\\>\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/GenerateMagicLinksFromCSVCommand.php
 
@@ -2520,7 +2520,7 @@ parameters:
 			path: src/Capco/AppBundle/Command/Maker/AbstractMaker.php
 
 		-
-			message: "#^Parameter \\#1 \\$objectOrClass of class ReflectionClass constructor expects class\\-string\\<T of object\\>\\|T of object, string given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$objectOrClass of class ReflectionClass constructor expects class\\-string\\<T of object\\>\\|T of object, string given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/Maker/AbstractMaker.php
 
@@ -2615,12 +2615,12 @@ parameters:
 			path: src/Capco/AppBundle/Command/Maker/Makers/MakeProcessor.php
 
 		-
-			message: "#^Parameter \\#1 \\$array of function array_shift expects array, array\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$array of function array_shift expects array, array\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/Maker/NamespaceResolver.php
 
 		-
-			message: "#^Parameter \\#2 \\$array of function preg_grep expects array, array\\<int, string\\>\\|false given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$array of function preg_grep expects array, array\\<int, string\\>\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/Maker/NamespaceResolver.php
 
@@ -2890,7 +2890,7 @@ parameters:
 			path: src/Capco/AppBundle/Command/Migrations/FindDuplicatesSsoUsersCommand.php
 
 		-
-			message: "#^Parameter \\#7 \\$keyToKeep of method Capco\\\\AppBundle\\\\Command\\\\Migrations\\\\FindDuplicatesSsoUsersCommand\\:\\:blockUsers\\(\\) expects int, int\\|string\\|null given\\.$#"
+			message: "#^Parameter (?:\\#7 )?\\$keyToKeep of method Capco\\\\AppBundle\\\\Command\\\\Migrations\\\\FindDuplicatesSsoUsersCommand\\:\\:blockUsers\\(\\) expects int, int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/Migrations/FindDuplicatesSsoUsersCommand.php
 
@@ -3035,7 +3035,7 @@ parameters:
 			path: src/Capco/AppBundle/Command/RemindUserAccountConfirmationBeforeStepCloseCommand.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/RemindUserAccountConfirmationBeforeStepCloseCommand.php
 
@@ -3045,7 +3045,7 @@ parameters:
 			path: src/Capco/AppBundle/Command/RemindUserAccountConfirmationCommand.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/RemindUserAccountConfirmationCommand.php
 
@@ -3075,7 +3075,7 @@ parameters:
 			path: src/Capco/AppBundle/Command/SendSmsCreditConsumptionAlertCommand.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Command/SendSmsCreditConsumptionAlertCommand.php
 
@@ -3095,7 +3095,7 @@ parameters:
 			path: src/Capco/AppBundle/Command/Serializer/ProposalNormalizer.php
 
 		-
-			message: "#^Parameter \\#1 \\$elements of class Doctrine\\\\Common\\\\Collections\\\\ArrayCollection constructor expects array\\<TKey of \\(int\\|string\\), T\\>, iterable given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$elements of class Doctrine\\\\Common\\\\Collections\\\\ArrayCollection constructor expects array\\<TKey of \\(int\\|string\\), T\\>, iterable given\\.$#"
 			count: 3
 			path: src/Capco/AppBundle/Command/Serializer/ProposalNormalizer.php
 
@@ -3300,7 +3300,7 @@ parameters:
 			path: src/Capco/AppBundle/Controller/Site/DefaultController.php
 
 		-
-			message: "#^Parameter \\#3 \\$referenceType of method Symfony\\\\Bundle\\\\FrameworkBundle\\\\Controller\\\\AbstractController\\:\\:generateUrl\\(\\) expects int, true given\\.$#"
+			message: "#^Parameter (?:\\#3 )?\\$referenceType of method Symfony\\\\Bundle\\\\FrameworkBundle\\\\Controller\\\\AbstractController\\:\\:generateUrl\\(\\) expects int, true given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Controller/Site/DefaultController.php
 
@@ -3375,7 +3375,7 @@ parameters:
 			path: src/Capco/AppBundle/Controller/Site/ExportController.php
 
 		-
-			message: "#^Parameter \\#2 \\$fileName of method Symfony\\\\Bundle\\\\FrameworkBundle\\\\Controller\\\\AbstractController\\:\\:file\\(\\) expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$fileName of method Symfony\\\\Bundle\\\\FrameworkBundle\\\\Controller\\\\AbstractController\\:\\:file\\(\\) expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Controller/Site/ExportController.php
 
@@ -3390,7 +3390,7 @@ parameters:
 			path: src/Capco/AppBundle/Controller/Site/ModerationController.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 2
 			path: src/Capco/AppBundle/Controller/Site/ModerationController.php
 
@@ -3745,7 +3745,7 @@ parameters:
 			path: src/Capco/AppBundle/DTO/Analytics/AnalyticsContributor.php
 
 		-
-			message: "#^Parameter \\#1 \\$array of function array_slice expects array, iterable\\<Capco\\\\AppBundle\\\\DTO\\\\Analytics\\\\AnalyticsContributorContribution\\> given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$array of function array_slice expects array, iterable\\<Capco\\\\AppBundle\\\\DTO\\\\Analytics\\\\AnalyticsContributorContribution\\> given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/DTO/Analytics/AnalyticsContributor.php
 
@@ -3885,7 +3885,7 @@ parameters:
 			path: src/Capco/AppBundle/DTO/GoogleMapsAddress.php
 
 		-
-			message: "#^Parameter \\#1 \\$value of function count expects array\\|Countable, array\\|bool\\|float\\|int\\|object\\|string\\|null given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$value of function count expects array\\|Countable, array\\|bool\\|float\\|int\\|object\\|string\\|null given\\.$#"
 			count: 2
 			path: src/Capco/AppBundle/DTO/GoogleMapsAddress.php
 
@@ -4210,12 +4210,12 @@ parameters:
 			path: src/Capco/AppBundle/Elasticsearch/ElasticsearchDoctrineListener.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Elasticsearch/ElasticsearchDoctrineListener.php
 
 		-
-			message: "#^Parameter \\#1 \\$value of function count expects array\\|Countable, iterable given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$value of function count expects array\\|Countable, iterable given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Elasticsearch/ElasticsearchDoctrineListener.php
 
@@ -4375,7 +4375,7 @@ parameters:
 			path: src/Capco/AppBundle/Elasticsearch/IndexBuilder.php
 
 		-
-			message: "#^Parameter \\#1 \\$input of static method Symfony\\\\Component\\\\Yaml\\\\Yaml\\:\\:parse\\(\\) expects string, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$input of static method Symfony\\\\Component\\\\Yaml\\\\Yaml\\:\\:parse\\(\\) expects string, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Elasticsearch/IndexBuilder.php
 
@@ -4405,12 +4405,12 @@ parameters:
 			path: src/Capco/AppBundle/Elasticsearch/Indexer.php
 
 		-
-			message: "#^Parameter \\#1 \\$callback of function call_user_func expects callable\\(\\)\\: mixed, non\\-falsy\\-string given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$callback of function call_user_func expects callable\\(\\)\\: mixed, non\\-falsy\\-string given\\.$#"
 			count: 3
 			path: src/Capco/AppBundle/Elasticsearch/Indexer.php
 
 		-
-			message: "#^Parameter \\#1 \\$message of class RuntimeException constructor expects string, array\\|string given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$message of class RuntimeException constructor expects string, array\\|string given\\.$#"
 			count: 2
 			path: src/Capco/AppBundle/Elasticsearch/Indexer.php
 
@@ -5780,22 +5780,22 @@ parameters:
 			path: src/Capco/AppBundle/Entity/Event.php
 
 		-
-			message: "#^Parameter \\#1 \\$datetime of method Capco\\\\AppBundle\\\\Entity\\\\Event\\:\\:getMonth\\(\\) expects DateTime\\|null, DateTimeInterface given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$datetime of method Capco\\\\AppBundle\\\\Entity\\\\Event\\:\\:getMonth\\(\\) expects DateTime\\|null, DateTimeInterface given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Entity/Event.php
 
 		-
-			message: "#^Parameter \\#1 \\$datetime of method Capco\\\\AppBundle\\\\Entity\\\\Event\\:\\:getYear\\(\\) expects DateTime\\|null, DateTimeInterface given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$datetime of method Capco\\\\AppBundle\\\\Entity\\\\Event\\:\\:getYear\\(\\) expects DateTime\\|null, DateTimeInterface given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Entity/Event.php
 
 		-
-			message: "#^Parameter \\#1 \\$dt1 of method Capco\\\\AppBundle\\\\Entity\\\\Event\\:\\:isSameDate\\(\\) expects DateTime\\|null, DateTimeInterface given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$dt1 of method Capco\\\\AppBundle\\\\Entity\\\\Event\\:\\:isSameDate\\(\\) expects DateTime\\|null, DateTimeInterface given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Entity/Event.php
 
 		-
-			message: "#^Parameter \\#2 \\$dt2 of method Capco\\\\AppBundle\\\\Entity\\\\Event\\:\\:isSameDate\\(\\) expects DateTime\\|null, DateTimeInterface given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$dt2 of method Capco\\\\AppBundle\\\\Entity\\\\Event\\:\\:isSameDate\\(\\) expects DateTime\\|null, DateTimeInterface given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Entity/Event.php
 
@@ -6695,7 +6695,7 @@ parameters:
 			path: src/Capco/AppBundle/Entity/Opinion.php
 
 		-
-			message: "#^Method Capco\\\\AppBundle\\\\Entity\\\\Opinion\\:\\:canContribute\\(\\) has parameter \\$viewer with no type specified\\.$#"
+			message: "#^Method Capco\\\\AppBundle\\\\Entity\\\\Opinion\\:\\:canContribute\\(\\) has parameter \\$user with no type specified\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Entity/Opinion.php
 
@@ -9765,7 +9765,7 @@ parameters:
 			path: src/Capco/AppBundle/Entity/Responses/ValueResponse.php
 
 		-
-			message: "#^Parameter \\#1 \\$iaReadability of static method Capco\\\\AppBundle\\\\Entity\\\\Responses\\\\ValueResponse\\:\\:checkIaReadability\\(\\) expects int\\|null, float\\|null given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$iaReadability of static method Capco\\\\AppBundle\\\\Entity\\\\Responses\\\\ValueResponse\\:\\:checkIaReadability\\(\\) expects int\\|null, float\\|null given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Entity/Responses/ValueResponse.php
 
@@ -11830,12 +11830,12 @@ parameters:
 			path: src/Capco/AppBundle/EventListener/CommentListener.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 4
 			path: src/Capco/AppBundle/EventListener/CommentListener.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 4
 			path: src/Capco/AppBundle/EventListener/CommentSubscriber.php
 
@@ -11955,7 +11955,7 @@ parameters:
 			path: src/Capco/AppBundle/EventListener/ToggleSubscriber.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/EventListener/UserInviteEmailMessageListener.php
 
@@ -12230,12 +12230,12 @@ parameters:
 			path: src/Capco/AppBundle/Font/FontProcessor.php
 
 		-
-			message: "#^Parameter \\#1 \\$path of function pathinfo expects string, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$path of function pathinfo expects string, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Font/FontProcessor.php
 
 		-
-			message: "#^Parameter \\#2 \\$subject of function preg_match expects string, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$subject of function preg_match expects string, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Font/FontProcessor.php
 
@@ -12625,7 +12625,7 @@ parameters:
 			path: src/Capco/AppBundle/Form/Persister/EventDistrictsPersister.php
 
 		-
-			message: "#^Parameter \\#2 \\$callback of function array_filter expects \\(callable\\(object\\)\\: bool\\)\\|null, Closure\\(Capco\\\\AppBundle\\\\Entity\\\\District\\\\EventDistrictPositioner\\)\\: bool given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callback of function array_filter expects \\(callable\\(object\\)\\: bool\\)\\|null, Closure\\(Capco\\\\AppBundle\\\\Entity\\\\District\\\\EventDistrictPositioner\\)\\: bool given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Form/Persister/EventDistrictsPersister.php
 
@@ -12640,7 +12640,7 @@ parameters:
 			path: src/Capco/AppBundle/Form/Persister/GlobalDistrictsPersister.php
 
 		-
-			message: "#^Parameter \\#2 \\$callback of function array_filter expects \\(callable\\(object\\)\\: bool\\)\\|null, Closure\\(Capco\\\\AppBundle\\\\Entity\\\\District\\\\ProjectDistrictPositioner\\)\\: bool given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callback of function array_filter expects \\(callable\\(object\\)\\: bool\\)\\|null, Closure\\(Capco\\\\AppBundle\\\\Entity\\\\District\\\\ProjectDistrictPositioner\\)\\: bool given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Form/Persister/GlobalDistrictsPersister.php
 
@@ -12785,7 +12785,7 @@ parameters:
 			path: src/Capco/AppBundle/Form/Persister/PreConfigureProjectQuestionnairePersister.php
 
 		-
-			message: "#^Parameter \\#2 \\$question of method Capco\\\\AppBundle\\\\Form\\\\Persister\\\\PreConfigureProjectQuestionnairePersister\\:\\:addJumpConditions\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Questions\\\\MultipleChoiceQuestion, Capco\\\\AppBundle\\\\Entity\\\\Questions\\\\AbstractQuestion given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$question of method Capco\\\\AppBundle\\\\Form\\\\Persister\\\\PreConfigureProjectQuestionnairePersister\\:\\:addJumpConditions\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Questions\\\\MultipleChoiceQuestion, Capco\\\\AppBundle\\\\Entity\\\\Questions\\\\AbstractQuestion given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Form/Persister/PreConfigureProjectQuestionnairePersister.php
 
@@ -12815,7 +12815,7 @@ parameters:
 			path: src/Capco/AppBundle/Form/Persister/ProjectPersister.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Form/Persister/ProjectPersister.php
 
@@ -13505,7 +13505,7 @@ parameters:
 			path: src/Capco/AppBundle/Generator/IdentificationCodeGenerator.php
 
 		-
-			message: "#^Parameter \\#1 \\$prefix of function uniqid expects string, int\\<0, max\\> given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$prefix of function uniqid expects string, int\\<0, max\\> given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Generator/IdentificationCodeGenerator.php
 
@@ -14295,7 +14295,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/AddAnonymousReplyMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/AddAnonymousReplyMutation.php
 
@@ -14305,7 +14305,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/AddArgumentMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/AddArgumentMutation.php
 
@@ -14335,7 +14335,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/AddEventMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/AddEventMutation.php
 
@@ -14370,12 +14370,12 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/AddEventsMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$startAt of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\AddEventsMutation\\:\\:validateDates\\(\\) expects string, array\\|string\\|null given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$startAt of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\AddEventsMutation\\:\\:validateDates\\(\\) expects string, array\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/AddEventsMutation.php
 
 		-
-			message: "#^Parameter \\#2 \\$endAt of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\AddEventsMutation\\:\\:validateDates\\(\\) expects string\\|null, array\\|string\\|null given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$endAt of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\AddEventsMutation\\:\\:validateDates\\(\\) expects string\\|null, array\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/AddEventsMutation.php
 
@@ -14405,7 +14405,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/AddProposalNewsMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/AddProposalNewsMutation.php
 
@@ -14450,7 +14450,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/AddUserReplyMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/AddUserReplyMutation.php
 
@@ -14490,12 +14490,12 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/AnalyseProposalAnalysisMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/AnalyseProposalAnalysisMutation.php
 
 		-
-			message: "#^Parameter \\#2 \\$proposalAnalysis of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\AnalyseProposalAnalysisMutation\\:\\:notifyIfDecision\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\ProposalAnalysis, object given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$proposalAnalysis of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\AnalyseProposalAnalysisMutation\\:\\:notifyIfDecision\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\ProposalAnalysis, object given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/AnalyseProposalAnalysisMutation.php
 
@@ -14525,7 +14525,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/AskProposalRevisionMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/AskProposalRevisionMutation.php
 
@@ -14590,7 +14590,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/AssignAnalystsToProposalsMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/AssignAnalystsToProposalsMutation.php
 
@@ -14660,7 +14660,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/AssignDecisionMakerToProposalsMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 2
 			path: src/Capco/AppBundle/GraphQL/Mutation/AssignDecisionMakerToProposalsMutation.php
 
@@ -14745,7 +14745,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/AssignSupervisorToProposalsMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 2
 			path: src/Capco/AppBundle/GraphQL/Mutation/AssignSupervisorToProposalsMutation.php
 
@@ -14820,12 +14820,12 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/ChangeArgumentMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$argument of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\ChangeArgumentMutation\\:\\:resetVotes\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Argument, object given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$argument of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\ChangeArgumentMutation\\:\\:resetVotes\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Argument, object given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/ChangeArgumentMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/ChangeArgumentMutation.php
 
@@ -14850,7 +14850,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/ChangeEventMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/ChangeEventMutation.php
 
@@ -14875,12 +14875,12 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/ChangeProposalAnalysisMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/ChangeProposalAnalysisMutation.php
 
 		-
-			message: "#^Parameter \\#2 \\$proposalAnalysis of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\ChangeProposalAnalysisMutation\\:\\:notifyIfDecision\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\ProposalAnalysis, object given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$proposalAnalysis of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\ChangeProposalAnalysisMutation\\:\\:notifyIfDecision\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\ProposalAnalysis, object given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/ChangeProposalAnalysisMutation.php
 
@@ -14905,7 +14905,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/ChangeProposalAssessmentMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/ChangeProposalAssessmentMutation.php
 
@@ -15085,12 +15085,12 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/CreateCASSSOConfigurationMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$directory of function mkdir expects string, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$directory of function mkdir expects string, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/CreateCASSSOConfigurationMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$filename of function is_dir expects string, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$filename of function is_dir expects string, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/CreateCASSSOConfigurationMutation.php
 
@@ -15125,12 +15125,12 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/CreateOpinionMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/CreateOpinionMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$project of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\CreateOpinionMutation\\:\\:createOpinion\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Project, object given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$project of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\CreateOpinionMutation\\:\\:createOpinion\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Project, object given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/CreateOpinionMutation.php
 
@@ -15195,7 +15195,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/CreateProposalAnalysisCommentMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/CreateProposalAnalysisCommentMutation.php
 
@@ -15325,7 +15325,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/Debate/AddDebateVoteMutation.php
 
 		-
-			message: "#^Parameter \\#2 \\$previousVoteId of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\Debate\\\\AddDebateVoteMutation\\:\\:generateSuccessFulPayload\\(\\) expects string\\|null, int\\|string\\|null given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$previousVoteId of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\Debate\\\\AddDebateVoteMutation\\:\\:generateSuccessFulPayload\\(\\) expects string\\|null, int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/Debate/AddDebateVoteMutation.php
 
@@ -15385,12 +15385,12 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/Debate/RemoveDebateArgumentVoteMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$debateArgument of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\Debate\\\\RemoveDebateArgumentVoteMutation\\:\\:getPreviousVote\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Debate\\\\DebateArgument, Capco\\\\AppBundle\\\\Entity\\\\Interfaces\\\\DebateArgumentInterface given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$debateArgument of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\Debate\\\\RemoveDebateArgumentVoteMutation\\:\\:getPreviousVote\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Debate\\\\DebateArgument, Capco\\\\AppBundle\\\\Entity\\\\Interfaces\\\\DebateArgumentInterface given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/Debate/RemoveDebateArgumentVoteMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$debateArgument of static method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\Debate\\\\RemoveDebateArgumentVoteMutation\\:\\:removePreviousVote\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Debate\\\\DebateArgument, Capco\\\\AppBundle\\\\Entity\\\\Interfaces\\\\DebateArgumentInterface given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$debateArgument of static method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\Debate\\\\RemoveDebateArgumentVoteMutation\\:\\:removePreviousVote\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Debate\\\\DebateArgument, Capco\\\\AppBundle\\\\Entity\\\\Interfaces\\\\DebateArgumentInterface given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/Debate/RemoveDebateArgumentVoteMutation.php
 
@@ -15410,7 +15410,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/Debate/RemoveDebateVoteMutation.php
 
 		-
-			message: "#^Parameter \\#2 \\$voteId of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\Debate\\\\RemoveDebateVoteMutation\\:\\:generateSuccessFulPayload\\(\\) expects string, int\\|string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$voteId of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\Debate\\\\RemoveDebateVoteMutation\\:\\:generateSuccessFulPayload\\(\\) expects string, int\\|string given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/Debate/RemoveDebateVoteMutation.php
 
@@ -15450,7 +15450,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/DeleteAnonymousReplyMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/DeleteAnonymousReplyMutation.php
 
@@ -15480,7 +15480,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/DeleteEventMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/DeleteEventMutation.php
 
@@ -15530,7 +15530,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/DeleteProposalMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/DeleteProposalMutation.php
 
@@ -15540,7 +15540,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/DeleteProposalNewsMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/DeleteProposalNewsMutation.php
 
@@ -15580,7 +15580,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/DeleteUserReplyMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/DeleteUserReplyMutation.php
 
@@ -15685,7 +15685,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/EvaluateProposalAssessmentMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/EvaluateProposalAssessmentMutation.php
 
@@ -15895,7 +15895,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/Mailing/SendEmailingCampaignMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/Mailing/SendEmailingCampaignMutation.php
 
@@ -15925,7 +15925,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/Mediator/AddMediatorVotesMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/Mediator/AddMediatorVotesMutation.php
 
@@ -16020,7 +16020,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/Organization/InviteOrganizationMemberMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/Organization/InviteOrganizationMemberMutation.php
 
@@ -16070,7 +16070,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/Profile/UpdateProfilePasswordMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/Profile/UpdateProfilePasswordMutation.php
 
@@ -16140,7 +16140,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/Proposal/AbstractProposalStepMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/Proposal/AbstractProposalStepMutation.php
 
@@ -16505,7 +16505,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/ProposalMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 4
 			path: src/Capco/AppBundle/GraphQL/Mutation/ProposalMutation.php
 
@@ -16615,7 +16615,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/RemoveSsoConnectionMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/RemoveSsoConnectionMutation.php
 
@@ -16630,7 +16630,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/ReportMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/ReportMutation.php
 
@@ -16640,7 +16640,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/RequestUserArchiveMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/RequestUserArchiveMutation.php
 
@@ -16675,7 +16675,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/ResendEmailConfirmationMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/ResendEmailConfirmationMutation.php
 
@@ -16690,7 +16690,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/ReviewEventMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/ReviewEventMutation.php
 
@@ -16750,7 +16750,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/RevokeAnalystsToProposalsMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/RevokeAnalystsToProposalsMutation.php
 
@@ -16795,7 +16795,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/Sms/AddSmsCreditMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 2
 			path: src/Capco/AppBundle/GraphQL/Mutation/Sms/AddSmsCreditMutation.php
 
@@ -16805,7 +16805,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/Sms/CreateSmsOrderMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/Sms/CreateSmsOrderMutation.php
 
@@ -16835,7 +16835,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/StarResponseMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/StarResponseMutation.php
 
@@ -16920,7 +16920,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/UnfollowOpinionMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$opinion of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\UnfollowOpinionMutation\\:\\:unfollow\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Interfaces\\\\OpinionContributionInterface, object given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$opinion of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\UnfollowOpinionMutation\\:\\:unfollow\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Interfaces\\\\OpinionContributionInterface, object given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/UnfollowOpinionMutation.php
 
@@ -16970,7 +16970,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/UpdateAnonymousReplyMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/UpdateAnonymousReplyMutation.php
 
@@ -17105,7 +17105,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/UpdateNewProjectMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/UpdateNewProjectMutation.php
 
@@ -17150,7 +17150,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/UpdateOpinionMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/UpdateOpinionMutation.php
 
@@ -17245,7 +17245,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/UpdateProposalIllustrationMutation.php
 
 		-
-			message: "#^Parameter \\#2 \\$viewer of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\UpdateProposalIllustrationMutation\\:\\:getProposal\\(\\) expects Capco\\\\UserBundle\\\\Entity\\\\User, Capco\\\\AppBundle\\\\Entity\\\\Interfaces\\\\ContributorInterface given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$viewer of method Capco\\\\AppBundle\\\\GraphQL\\\\Mutation\\\\UpdateProposalIllustrationMutation\\:\\:getProposal\\(\\) expects Capco\\\\UserBundle\\\\Entity\\\\User, Capco\\\\AppBundle\\\\Entity\\\\Interfaces\\\\ContributorInterface given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/UpdateProposalIllustrationMutation.php
 
@@ -17255,7 +17255,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/UpdateProposalNewsMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/UpdateProposalNewsMutation.php
 
@@ -17465,7 +17465,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/UpdateUserAccountMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$errors of class Capco\\\\AppBundle\\\\GraphQL\\\\Exceptions\\\\GraphQLException constructor expects array, Symfony\\\\Component\\\\Form\\\\FormInterface\\<mixed\\> given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$errors of class Capco\\\\AppBundle\\\\GraphQL\\\\Exceptions\\\\GraphQLException constructor expects array, Symfony\\\\Component\\\\Form\\\\FormInterface\\<mixed\\> given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/UpdateUserAccountMutation.php
 
@@ -17480,7 +17480,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Mutation/UpdateUserReplyMutation.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Mutation/UpdateUserReplyMutation.php
 
@@ -18535,7 +18535,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Resolver/Proposal/ProposalEvaluationResolver.php
 
 		-
-			message: "#^Parameter \\#1 \\$elements of class Doctrine\\\\Common\\\\Collections\\\\ArrayCollection constructor expects array\\<TKey of \\(int\\|string\\), T\\>, iterable given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$elements of class Doctrine\\\\Common\\\\Collections\\\\ArrayCollection constructor expects array\\<TKey of \\(int\\|string\\), T\\>, iterable given\\.$#"
 			count: 3
 			path: src/Capco/AppBundle/GraphQL/Resolver/Proposal/ProposalEvaluationResolver.php
 
@@ -18605,12 +18605,12 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Resolver/Proposal/ProposalResponsesResolver.php
 
 		-
-			message: "#^Parameter \\#1 \\$array of function usort contains unresolvable type\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$array of function usort contains unresolvable type\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Resolver/Proposal/ProposalResponsesResolver.php
 
 		-
-			message: "#^Parameter \\#1 \\$elements of class Doctrine\\\\Common\\\\Collections\\\\ArrayCollection constructor expects array\\<TKey of \\(int\\|string\\), T\\>, iterable given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$elements of class Doctrine\\\\Common\\\\Collections\\\\ArrayCollection constructor expects array\\<TKey of \\(int\\|string\\), T\\>, iterable given\\.$#"
 			count: 3
 			path: src/Capco/AppBundle/GraphQL/Resolver/Proposal/ProposalResponsesResolver.php
 
@@ -19280,12 +19280,12 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Resolver/Reply/ReplyResponsesResolver.php
 
 		-
-			message: "#^Parameter \\#1 \\$array of function usort contains unresolvable type\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$array of function usort contains unresolvable type\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/GraphQL/Resolver/Reply/ReplyResponsesResolver.php
 
 		-
-			message: "#^Parameter \\#1 \\$elements of class Doctrine\\\\Common\\\\Collections\\\\ArrayCollection constructor expects array\\<TKey of \\(int\\|string\\), T\\>, iterable given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$elements of class Doctrine\\\\Common\\\\Collections\\\\ArrayCollection constructor expects array\\<TKey of \\(int\\|string\\), T\\>, iterable given\\.$#"
 			count: 3
 			path: src/Capco/AppBundle/GraphQL/Resolver/Reply/ReplyResponsesResolver.php
 
@@ -19950,7 +19950,7 @@ parameters:
 			path: src/Capco/AppBundle/GraphQL/Resolver/User/UserResponsesResolver.php
 
 		-
-			message: "#^Parameter \\#1 \\$elements of class Doctrine\\\\Common\\\\Collections\\\\ArrayCollection constructor expects array\\<TKey of \\(int\\|string\\), T\\>, iterable given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$elements of class Doctrine\\\\Common\\\\Collections\\\\ArrayCollection constructor expects array\\<TKey of \\(int\\|string\\), T\\>, iterable given\\.$#"
 			count: 3
 			path: src/Capco/AppBundle/GraphQL/Resolver/User/UserResponsesResolver.php
 
@@ -20540,12 +20540,12 @@ parameters:
 			path: src/Capco/AppBundle/Helper/QuestionJumpsHandler.php
 
 		-
-			message: "#^Parameter \\#1 \\$questions of method Capco\\\\AppBundle\\\\Helper\\\\QuestionJumpsHandler\\:\\:hasJumps\\(\\) expects array, string given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$questions of method Capco\\\\AppBundle\\\\Helper\\\\QuestionJumpsHandler\\:\\:hasJumps\\(\\) expects array, string given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Helper/QuestionJumpsHandler.php
 
 		-
-			message: "#^Parameter \\#1 \\$questions of method Capco\\\\AppBundle\\\\Helper\\\\QuestionJumpsHandler\\:\\:parseTemporaryId\\(\\) expects array, string given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$questions of method Capco\\\\AppBundle\\\\Helper\\\\QuestionJumpsHandler\\:\\:parseTemporaryId\\(\\) expects array, string given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Helper/QuestionJumpsHandler.php
 
@@ -20800,12 +20800,12 @@ parameters:
 			path: src/Capco/AppBundle/Mailer/MailerFactory.php
 
 		-
-			message: "#^Parameter \\#1 \\$message of method Capco\\\\AppBundle\\\\Mailer\\\\MailerFactory\\:\\:setModerationLinks\\(\\) expects Capco\\\\AppBundle\\\\Mailer\\\\Message\\\\AbstractModeratorMessage, Capco\\\\AppBundle\\\\Mailer\\\\Message\\\\AbstractMessage given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$message of method Capco\\\\AppBundle\\\\Mailer\\\\MailerFactory\\:\\:setModerationLinks\\(\\) expects Capco\\\\AppBundle\\\\Mailer\\\\Message\\\\AbstractModeratorMessage, Capco\\\\AppBundle\\\\Mailer\\\\Message\\\\AbstractMessage given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Mailer/MailerFactory.php
 
 		-
-			message: "#^Parameter \\#2 \\$haystack of function in_array expects array, array\\<string, class\\-string\\>\\|false given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$haystack of function in_array expects array, array\\<string, class\\-string\\>\\|false given\\.$#"
 			count: 4
 			path: src/Capco/AppBundle/Mailer/MailerFactory.php
 
@@ -23220,7 +23220,7 @@ parameters:
 			path: src/Capco/AppBundle/Manager/AnalysisConfigurationManager.php
 
 		-
-			message: "#^Parameter \\#1 \\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$body of class Swarrot\\\\Broker\\\\Message constructor expects string\\|null, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Manager/AnalysisConfigurationManager.php
 
@@ -23795,7 +23795,7 @@ parameters:
 			path: src/Capco/AppBundle/Normalizer/ProposalNormalizer.php
 
 		-
-			message: "#^Parameter \\#2 \\$data of method Capco\\\\AppBundle\\\\Normalizer\\\\ProposalNormalizer\\:\\:countPointsAndVotes\\(\\) expects array, array\\|ArrayObject\\<\\(int\\|string\\), mixed\\> given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$data of method Capco\\\\AppBundle\\\\Normalizer\\\\ProposalNormalizer\\:\\:countPointsAndVotes\\(\\) expects array, array\\|ArrayObject\\<\\(int\\|string\\), mixed\\> given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Normalizer/ProposalNormalizer.php
 
@@ -23815,7 +23815,7 @@ parameters:
 			path: src/Capco/AppBundle/Normalizer/UserNormalizer.php
 
 		-
-			message: "#^Parameter \\#2 \\$data of method Capco\\\\AppBundle\\\\Normalizer\\\\UserNormalizer\\:\\:addAggregateCounter\\(\\) expects array, array\\|ArrayObject\\<\\(int\\|string\\), mixed\\>\\|bool\\|float\\|int\\|string\\|null given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$data of method Capco\\\\AppBundle\\\\Normalizer\\\\UserNormalizer\\:\\:addAggregateCounter\\(\\) expects array, array\\|ArrayObject\\<\\(int\\|string\\), mixed\\>\\|bool\\|float\\|int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Normalizer/UserNormalizer.php
 
@@ -24055,17 +24055,17 @@ parameters:
 			path: src/Capco/AppBundle/Notifier/QuestionnaireReplyNotifier.php
 
 		-
-			message: "#^Parameter \\#1 \\$dateTime of method Capco\\\\AppBundle\\\\Notifier\\\\QuestionnaireReplyNotifier\\:\\:getLongDate\\(\\) expects DateTimeInterface, DateTimeImmutable\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$dateTime of method Capco\\\\AppBundle\\\\Notifier\\\\QuestionnaireReplyNotifier\\:\\:getLongDate\\(\\) expects DateTimeInterface, DateTimeImmutable\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Notifier/QuestionnaireReplyNotifier.php
 
 		-
-			message: "#^Parameter \\#1 \\$dateTime of method Capco\\\\AppBundle\\\\Notifier\\\\QuestionnaireReplyNotifier\\:\\:getTime\\(\\) expects DateTimeInterface, DateTimeImmutable\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$dateTime of method Capco\\\\AppBundle\\\\Notifier\\\\QuestionnaireReplyNotifier\\:\\:getTime\\(\\) expects DateTimeInterface, DateTimeImmutable\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Notifier/QuestionnaireReplyNotifier.php
 
 		-
-			message: "#^Parameter \\#1 \\$questionnaire of method Capco\\\\AppBundle\\\\Notifier\\\\QuestionnaireReplyNotifier\\:\\:getRecipientEmail\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Questionnaire, object\\|null given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$questionnaire of method Capco\\\\AppBundle\\\\Notifier\\\\QuestionnaireReplyNotifier\\:\\:getRecipientEmail\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Questionnaire, object\\|null given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Notifier/QuestionnaireReplyNotifier.php
 
@@ -25410,7 +25410,7 @@ parameters:
 			path: src/Capco/AppBundle/Repository/EventRepository.php
 
 		-
-			message: "#^Parameter \\#1 \\$alias of method Doctrine\\\\ORM\\\\EntityRepository\\<object\\>\\:\\:createQueryBuilder\\(\\) expects literal\\-string, string given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$alias of method Doctrine\\\\ORM\\\\EntityRepository\\<object\\>\\:\\:createQueryBuilder\\(\\) expects literal\\-string, string given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Repository/EventRepository.php
 
@@ -25975,7 +25975,7 @@ parameters:
 			path: src/Capco/AppBundle/Repository/OpinionRepository.php
 
 		-
-			message: "#^Parameter \\#1 \\$alias of method Doctrine\\\\ORM\\\\EntityRepository\\<object\\>\\:\\:createQueryBuilder\\(\\) expects literal\\-string, mixed given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$alias of method Doctrine\\\\ORM\\\\EntityRepository\\<object\\>\\:\\:createQueryBuilder\\(\\) expects literal\\-string, mixed given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Repository/OpinionRepository.php
 
@@ -26140,7 +26140,7 @@ parameters:
 			path: src/Capco/AppBundle/Repository/OpinionVersionRepository.php
 
 		-
-			message: "#^Parameter \\#1 \\$alias of method Doctrine\\\\ORM\\\\EntityRepository\\<object\\>\\:\\:createQueryBuilder\\(\\) expects literal\\-string, mixed given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$alias of method Doctrine\\\\ORM\\\\EntityRepository\\<object\\>\\:\\:createQueryBuilder\\(\\) expects literal\\-string, mixed given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Repository/OpinionVersionRepository.php
 
@@ -26525,7 +26525,7 @@ parameters:
 			path: src/Capco/AppBundle/Repository/PostRepository.php
 
 		-
-			message: "#^Parameter \\#1 \\$alias of method Doctrine\\\\ORM\\\\EntityRepository\\<object\\>\\:\\:createQueryBuilder\\(\\) expects literal\\-string, string given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$alias of method Doctrine\\\\ORM\\\\EntityRepository\\<object\\>\\:\\:createQueryBuilder\\(\\) expects literal\\-string, string given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Repository/PostRepository.php
 
@@ -27210,7 +27210,7 @@ parameters:
 			path: src/Capco/AppBundle/Repository/ProposalRepository.php
 
 		-
-			message: "#^Parameter \\#1 \\$alias of method Doctrine\\\\ORM\\\\EntityRepository\\<object\\>\\:\\:createQueryBuilder\\(\\) expects literal\\-string, string given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$alias of method Doctrine\\\\ORM\\\\EntityRepository\\<object\\>\\:\\:createQueryBuilder\\(\\) expects literal\\-string, string given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Repository/ProposalRepository.php
 
@@ -28650,37 +28650,37 @@ parameters:
 			path: src/Capco/AppBundle/Resolver/ProjectStatsResolver.php
 
 		-
-			message: "#^Parameter \\#1 \\$step of method Capco\\\\AppBundle\\\\Resolver\\\\ProjectStatsResolver\\:\\:getCategoriesWithProposalsCountForStep\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\CollectStep, Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$step of method Capco\\\\AppBundle\\\\Resolver\\\\ProjectStatsResolver\\:\\:getCategoriesWithProposalsCountForStep\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\CollectStep, Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Resolver/ProjectStatsResolver.php
 
 		-
-			message: "#^Parameter \\#1 \\$step of method Capco\\\\AppBundle\\\\Resolver\\\\ProjectStatsResolver\\:\\:getDistrictsWithProposalsCountForStep\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\CollectStep, Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$step of method Capco\\\\AppBundle\\\\Resolver\\\\ProjectStatsResolver\\:\\:getDistrictsWithProposalsCountForStep\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\CollectStep, Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Resolver/ProjectStatsResolver.php
 
 		-
-			message: "#^Parameter \\#1 \\$step of method Capco\\\\AppBundle\\\\Resolver\\\\ProjectStatsResolver\\:\\:getProposalsCountForSelectionStep\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\SelectionStep, Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$step of method Capco\\\\AppBundle\\\\Resolver\\\\ProjectStatsResolver\\:\\:getProposalsCountForSelectionStep\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\SelectionStep, Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Resolver/ProjectStatsResolver.php
 
 		-
-			message: "#^Parameter \\#1 \\$step of method Capco\\\\AppBundle\\\\Resolver\\\\ProjectStatsResolver\\:\\:getProposalsWithCostsForStep\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\CollectStep, Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$step of method Capco\\\\AppBundle\\\\Resolver\\\\ProjectStatsResolver\\:\\:getProposalsWithCostsForStep\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\CollectStep, Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Resolver/ProjectStatsResolver.php
 
 		-
-			message: "#^Parameter \\#1 \\$step of method Capco\\\\AppBundle\\\\Resolver\\\\ProjectStatsResolver\\:\\:getProposalsWithVotesCountForSelectionStep\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\SelectionStep, Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$step of method Capco\\\\AppBundle\\\\Resolver\\\\ProjectStatsResolver\\:\\:getProposalsWithVotesCountForSelectionStep\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\SelectionStep, Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Resolver/ProjectStatsResolver.php
 
 		-
-			message: "#^Parameter \\#1 \\$step of method Capco\\\\AppBundle\\\\Resolver\\\\ProjectStatsResolver\\:\\:getThemesWithProposalsCountForStep\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\CollectStep, Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$step of method Capco\\\\AppBundle\\\\Resolver\\\\ProjectStatsResolver\\:\\:getThemesWithProposalsCountForStep\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\CollectStep, Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Resolver/ProjectStatsResolver.php
 
 		-
-			message: "#^Parameter \\#1 \\$step of method Capco\\\\AppBundle\\\\Resolver\\\\ProjectStatsResolver\\:\\:getUserTypesWithProposalsCountForStep\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\CollectStep, Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$step of method Capco\\\\AppBundle\\\\Resolver\\\\ProjectStatsResolver\\:\\:getUserTypesWithProposalsCountForStep\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\CollectStep, Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Resolver/ProjectStatsResolver.php
 
@@ -28960,12 +28960,12 @@ parameters:
 			path: src/Capco/AppBundle/Router/DefaultPatternGenerationStrategy.php
 
 		-
-			message: "#^Parameter \\#1 \\$data of function unserialize expects string, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$data of function unserialize expects string, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Router/DefaultPatternGenerationStrategy.php
 
 		-
-			message: "#^Parameter \\#3 \\$length of function substr expects int\\|null, int\\<0, max\\>\\|false given\\.$#"
+			message: "#^Parameter (?:\\#3 )?\\$length of function substr expects int\\|null, int\\<0, max\\>\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Router/DefaultPatternGenerationStrategy.php
 
@@ -29090,7 +29090,7 @@ parameters:
 			path: src/Capco/AppBundle/Search/AnalyticsSearch.php
 
 		-
-			message: "#^Parameter \\#2 \\$terms of class Elastica\\\\Query\\\\Terms constructor expects list\\<bool\\|float\\|int\\|string\\>, array given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$terms of class Elastica\\\\Query\\\\Terms constructor expects list\\<bool\\|float\\|int\\|string\\>, array given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Search/AnalyticsSearch.php
 
@@ -29100,7 +29100,7 @@ parameters:
 			path: src/Capco/AppBundle/Search/AnalyticsSearch.php
 
 		-
-			message: "#^Parameter \\#3 \\$topContributorsCount of method Capco\\\\AppBundle\\\\Search\\\\AnalyticsSearch\\:\\:createTopContributorsQuery\\(\\) expects int, string\\|null given\\.$#"
+			message: "#^Parameter (?:\\#3 )?\\$topContributorsCount of method Capco\\\\AppBundle\\\\Search\\\\AnalyticsSearch\\:\\:createTopContributorsQuery\\(\\) expects int, string\\|null given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Search/AnalyticsSearch.php
 
@@ -29175,17 +29175,17 @@ parameters:
 			path: src/Capco/AppBundle/Search/ContributionSearch.php
 
 		-
-			message: "#^Parameter \\#1 \\$string of function strtoupper expects string, int\\|string given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$string of function strtoupper expects string, int\\|string given\\.$#"
 			count: 2
 			path: src/Capco/AppBundle/Search/ContributionSearch.php
 
 		-
-			message: "#^Parameter \\#2 \\$seed of method Capco\\\\AppBundle\\\\Search\\\\Search\\:\\:getRandomSortedQuery\\(\\) expects int\\|null, string given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$seed of method Capco\\\\AppBundle\\\\Search\\\\Search\\:\\:getRandomSortedQuery\\(\\) expects int\\|null, string given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Search/ContributionSearch.php
 
 		-
-			message: "#^Parameter \\#2 \\$terms of class Elastica\\\\Query\\\\Terms constructor expects list\\<bool\\|float\\|int\\|string\\>, array given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$terms of class Elastica\\\\Query\\\\Terms constructor expects list\\<bool\\|float\\|int\\|string\\>, array given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Search/ContributionSearch.php
 
@@ -29620,7 +29620,7 @@ parameters:
 			path: src/Capco/AppBundle/Search/Search.php
 
 		-
-			message: "#^Parameter \\#2 \\$terms of class Elastica\\\\Query\\\\Terms constructor expects list\\<bool\\|float\\|int\\|string\\>, array given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$terms of class Elastica\\\\Query\\\\Terms constructor expects list\\<bool\\|float\\|int\\|string\\>, array given\\.$#"
 			count: 2
 			path: src/Capco/AppBundle/Search/Search.php
 
@@ -29790,7 +29790,7 @@ parameters:
 			path: src/Capco/AppBundle/Search/VoteSearch.php
 
 		-
-			message: "#^Parameter \\#1 \\$entityId of method Capco\\\\AppBundle\\\\Search\\\\VoteSearch\\:\\:searchEntityVotes\\(\\) expects string, int\\|string given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$entityId of method Capco\\\\AppBundle\\\\Search\\\\VoteSearch\\:\\:searchEntityVotes\\(\\) expects string, int\\|string given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Search/VoteSearch.php
 
@@ -29935,7 +29935,7 @@ parameters:
 			path: src/Capco/AppBundle/Security/SettingsVoter.php
 
 		-
-			message: "#^Parameter \\#2 \\$viewer of static method Capco\\\\AppBundle\\\\Security\\\\StepVoter\\:\\:view\\(\\) expects Capco\\\\UserBundle\\\\Entity\\\\User\\|null, Symfony\\\\Component\\\\Security\\\\Core\\\\User\\\\UserInterface\\|null given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$viewer of static method Capco\\\\AppBundle\\\\Security\\\\StepVoter\\:\\:view\\(\\) expects Capco\\\\UserBundle\\\\Entity\\\\User\\|null, Symfony\\\\Component\\\\Security\\\\Core\\\\User\\\\UserInterface\\|null given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Security/StepVoter.php
 
@@ -29980,7 +29980,7 @@ parameters:
 			path: src/Capco/AppBundle/Service/OpenIDBackchannel.php
 
 		-
-			message: "#^Parameter \\#1 \\$separator of function explode expects non\\-empty\\-string, string given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$separator of function explode expects non\\-empty\\-string, string given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Service/SocialNetworksUrlSanitizer.php
 
@@ -30050,7 +30050,7 @@ parameters:
 			path: src/Capco/AppBundle/Slack/AbstractSlackMessager.php
 
 		-
-			message: "#^Parameter \\#3 \\$value of function curl_setopt expects array\\|string, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#3 )?\\$value of function curl_setopt expects array\\|string, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Slack/AbstractSlackMessager.php
 
@@ -30120,12 +30120,12 @@ parameters:
 			path: src/Capco/AppBundle/Sluggable/SluggableListener.php
 
 		-
-			message: "#^Parameter \\#1 \\$ea of method Capco\\\\AppBundle\\\\Sluggable\\\\SluggableListener\\:\\:generateSlug\\(\\) expects Gedmo\\\\Sluggable\\\\Mapping\\\\Event\\\\SluggableAdapter, Gedmo\\\\Mapping\\\\Event\\\\AdapterInterface given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$ea of method Capco\\\\AppBundle\\\\Sluggable\\\\SluggableListener\\:\\:generateSlug\\(\\) expects Gedmo\\\\Sluggable\\\\Mapping\\\\Event\\\\SluggableAdapter, Gedmo\\\\Mapping\\\\Event\\\\AdapterInterface given\\.$#"
 			count: 2
 			path: src/Capco/AppBundle/Sluggable/SluggableListener.php
 
 		-
-			message: "#^Parameter \\#1 \\$string of function strlen expects string, \\(float\\|int\\) given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$string of function strlen expects string, \\(float\\|int\\) given\\.$#"
 			count: 2
 			path: src/Capco/AppBundle/Sluggable/SluggableListener.php
 
@@ -30260,7 +30260,7 @@ parameters:
 			path: src/Capco/AppBundle/Translator/NoTranslator.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\BrowserLanguageRuntime', 'getBrowserLanguage'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\BrowserLanguageRuntime', 'getBrowserLanguage'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/BrowserLanguageExtension.php
 
@@ -30270,7 +30270,7 @@ parameters:
 			path: src/Capco/AppBundle/Twig/BrowserLanguageRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ChooseLanguageMessageRuntime', 'getLocaleChoiceTran…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ChooseLanguageMessageRuntime', 'getLocaleChoiceTran…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/ChooseLanguageMessageExtension.php
 
@@ -30295,32 +30295,32 @@ parameters:
 			path: src/Capco/AppBundle/Twig/ChooseLanguageMessageRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\CommentRuntime', 'canAddCommentOnObje…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\CommentRuntime', 'canAddCommentOnObje…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/CommentExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\CommentRuntime', 'canShowCommentOnObj…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\CommentRuntime', 'canShowCommentOnObj…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/CommentExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\CommentRuntime', 'getProposalComments…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\CommentRuntime', 'getProposalComments…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/CommentExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\CommentRuntime', 'getRelatedObject'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\CommentRuntime', 'getRelatedObject'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/CommentExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\CommentRuntime', 'getRelatedObjectAdm…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\CommentRuntime', 'getRelatedObjectAdm…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/CommentExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\CommentRuntime', 'getRelatedObjectUrl'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\CommentRuntime', 'getRelatedObjectUrl'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/CommentExtension.php
 
@@ -30400,7 +30400,7 @@ parameters:
 			path: src/Capco/AppBundle/Twig/DateExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\DefaultAvatarRuntime', 'getDefaultAvatarIfN…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\DefaultAvatarRuntime', 'getDefaultAvatarIfN…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/DefaultAvatarExtension.php
 
@@ -30410,7 +30410,7 @@ parameters:
 			path: src/Capco/AppBundle/Twig/DefaultAvatarRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\DefaultLanguageRuntime', 'getDefaultLocale'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\DefaultLanguageRuntime', 'getDefaultLocale'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/DefaultLanguageExtension.php
 
@@ -30445,17 +30445,17 @@ parameters:
 			path: src/Capco/AppBundle/Twig/EventExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FontRuntime', 'getAllFonts'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FontRuntime', 'getAllFonts'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/FontExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FontRuntime', 'getCurrentFont'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FontRuntime', 'getCurrentFont'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/FontExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FontRuntime', 'getCustomActiveFonts'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FontRuntime', 'getCustomActiveFonts'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/FontExtension.php
 
@@ -30475,22 +30475,22 @@ parameters:
 			path: src/Capco/AppBundle/Twig/FontRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FooterRuntime', 'getFooterLinks'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FooterRuntime', 'getFooterLinks'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/FooterExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FooterRuntime', 'getFooterSocialNetw…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FooterRuntime', 'getFooterSocialNetw…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/FooterExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FooterRuntime', 'getLegalsPages'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FooterRuntime', 'getLegalsPages'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/FooterExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FooterRuntime', 'isNextLinkEnabled'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\FooterRuntime', 'isNextLinkEnabled'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/FooterExtension.php
 
@@ -30550,27 +30550,27 @@ parameters:
 			path: src/Capco/AppBundle/Twig/FooterRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\GraphQLRuntime', 'getCollectSteps'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\GraphQLRuntime', 'getCollectSteps'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/GraphQLExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\GraphQLRuntime', 'getConsultations'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\GraphQLRuntime', 'getConsultations'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/GraphQLExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\GraphQLRuntime', 'getOffsetToCursor'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\GraphQLRuntime', 'getOffsetToCursor'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/GraphQLExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\GraphQLRuntime', 'getProjects'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\GraphQLRuntime', 'getProjects'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/GraphQLExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\GraphQLRuntime', 'getQuestionnaires'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\GraphQLRuntime', 'getQuestionnaires'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/GraphQLExtension.php
 
@@ -30605,12 +30605,12 @@ parameters:
 			path: src/Capco/AppBundle/Twig/GraphQLRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HighlightedContentRuntime', 'isFirstHighlightedC…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HighlightedContentRuntime', 'isFirstHighlightedC…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/HighlightedContentExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HighlightedContentRuntime', 'isLastHighlightedCo…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HighlightedContentRuntime', 'isLastHighlightedCo…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/HighlightedContentExtension.php
 
@@ -30630,52 +30630,52 @@ parameters:
 			path: src/Capco/AppBundle/Twig/HighlightedContentRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getCustomProjects'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getCustomProjects'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/HomepageSectionExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getHighlightedConte…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getHighlightedConte…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/HomepageSectionExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getLastPosts'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getLastPosts'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/HomepageSectionExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getLastProjects'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getLastProjects'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/HomepageSectionExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getLastProposals'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getLastProposals'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/HomepageSectionExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getLastThemes'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getLastThemes'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/HomepageSectionExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getLastVideos'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getLastVideos'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/HomepageSectionExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getMetricsSection'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getMetricsSection'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/HomepageSectionExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getProjectsMap'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getProjectsMap'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/HomepageSectionExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getSocialNetworks'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\HomepageSectionRuntime', 'getSocialNetworks'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/HomepageSectionExtension.php
 
@@ -30690,7 +30690,7 @@ parameters:
 			path: src/Capco/AppBundle/Twig/InstanceOfExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\LocaleLanguageRuntime', 'getLocaleMap'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\LocaleLanguageRuntime', 'getLocaleMap'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/LocaleLanguageExtension.php
 
@@ -30705,7 +30705,7 @@ parameters:
 			path: src/Capco/AppBundle/Twig/LocaleLanguageRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\MenuLinkRuntime', 'getMenuUrl'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\MenuLinkRuntime', 'getMenuUrl'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/MenuLinkExtension.php
 
@@ -30720,7 +30720,7 @@ parameters:
 			path: src/Capco/AppBundle/Twig/MenuLinkRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\NavigationRuntime', 'getHeaders'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\NavigationRuntime', 'getHeaders'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/NavigationExtension.php
 
@@ -30740,32 +30740,32 @@ parameters:
 			path: src/Capco/AppBundle/Twig/NavigationRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ParametersRuntime', 'getAvailableLocales'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ParametersRuntime', 'getAvailableLocales'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/ParametersExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ParametersRuntime', 'getFeatures'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ParametersRuntime', 'getFeatures'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/ParametersExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ParametersRuntime', 'getFeaturesFlagsFor…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ParametersRuntime', 'getFeaturesFlagsFor…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/ParametersExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ParametersRuntime', 'getHasFeatureEnabled'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ParametersRuntime', 'getHasFeatureEnabled'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/ParametersExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ParametersRuntime', 'getIsFeatureEnabled'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ParametersRuntime', 'getIsFeatureEnabled'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/ParametersExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ParametersRuntime', 'getSiteParameters'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ParametersRuntime', 'getSiteParameters'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/ParametersExtension.php
 
@@ -30810,22 +30810,22 @@ parameters:
 			path: src/Capco/AppBundle/Twig/ParametersRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ProjectLabelMetaRuntime', 'getProjectTypeMetaL…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ProjectLabelMetaRuntime', 'getProjectTypeMetaL…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/ProjectLabelMetaExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ReactIntlRuntime', 'getLocale'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ReactIntlRuntime', 'getLocale'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/ReactIntlExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ReactIntlRuntime', 'getTimeZone'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ReactIntlRuntime', 'getTimeZone'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/ReactIntlExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ReactRenderRuntime', 'reactRenderIntlComp…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ReactRenderRuntime', 'reactRenderIntlComp…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/ReactRenderExtension.php
 
@@ -30840,7 +30840,7 @@ parameters:
 			path: src/Capco/AppBundle/Twig/ReactRenderRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\RegistrationFormRuntime', 'serializeFields'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\RegistrationFormRuntime', 'serializeFields'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/RegistrationFormExtension.php
 
@@ -30865,12 +30865,12 @@ parameters:
 			path: src/Capco/AppBundle/Twig/RegistrationFormRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\RequestLocaleRuntime', 'getRequestLocale'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\RequestLocaleRuntime', 'getRequestLocale'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/RequestLocaleResolver.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SSORuntime', 'getSSOList'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SSORuntime', 'getSSOList'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/SSOExtension.php
 
@@ -30890,12 +30890,12 @@ parameters:
 			path: src/Capco/AppBundle/Twig/SSORuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SectionRuntime', 'isFirstSection'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SectionRuntime', 'isFirstSection'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/SectionExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SectionRuntime', 'isLastSection'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SectionRuntime', 'isLastSection'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/SectionExtension.php
 
@@ -30915,7 +30915,7 @@ parameters:
 			path: src/Capco/AppBundle/Twig/SectionRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SiteColorRuntime', 'getSiteColorValue'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SiteColorRuntime', 'getSiteColorValue'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/SiteColorExtension.php
 
@@ -30935,7 +30935,7 @@ parameters:
 			path: src/Capco/AppBundle/Twig/SiteColorRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SiteFaviconRuntime', 'getSiteFavicons'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SiteFaviconRuntime', 'getSiteFavicons'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/SiteFaviconExtension.php
 
@@ -30945,12 +30945,12 @@ parameters:
 			path: src/Capco/AppBundle/Twig/SiteFaviconRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SiteImageRuntime', 'getAppLogoUrl'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SiteImageRuntime', 'getAppLogoUrl'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/SiteImageExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SiteImageRuntime', 'getSiteImageMedia'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SiteImageRuntime', 'getSiteImageMedia'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/SiteImageExtension.php
 
@@ -30960,17 +30960,17 @@ parameters:
 			path: src/Capco/AppBundle/Twig/SiteImageRuntime.php
 
 		-
-			message: "#^Parameter \\#1 \\$search of function str_replace expects array\\|string, array\\|bool\\|float\\|int\\|string\\|null given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$search of function str_replace expects array\\|string, array\\|bool\\|float\\|int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/SiteImageRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$replace of function str_replace expects array\\|string, array\\|float\\|int\\<min, \\-1\\>\\|int\\<1, max\\>\\|string\\|true given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$replace of function str_replace expects array\\|string, array\\|float\\|int\\<min, \\-1\\>\\|int\\<1, max\\>\\|string\\|true given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/SiteImageRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SiteParameterRuntime', 'getSiteParameterVal…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\SiteParameterRuntime', 'getSiteParameterVal…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/SiteParameterExtension.php
 
@@ -30985,7 +30985,7 @@ parameters:
 			path: src/Capco/AppBundle/Twig/SiteParameterRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\StatsRuntime', 'hasStats'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\StatsRuntime', 'hasStats'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/StatsExtension.php
 
@@ -30995,12 +30995,12 @@ parameters:
 			path: src/Capco/AppBundle/Twig/StatsRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\StepsRuntime', 'getFirstStepLink'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\StepsRuntime', 'getFirstStepLink'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/StepsExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ThemeRuntime', 'listThemes'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\ThemeRuntime', 'listThemes'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/ThemeExtension.php
 
@@ -31055,27 +31055,27 @@ parameters:
 			path: src/Capco/AppBundle/Twig/ThemeRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\UrlRuntime', 'formatDescription'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\UrlRuntime', 'formatDescription'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/UrlExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\UrlRuntime', 'getAdminObjectUrl'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\UrlRuntime', 'getAdminObjectUrl'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/UrlExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\UrlRuntime', 'getDeveloperTypeUrl'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\UrlRuntime', 'getDeveloperTypeUrl'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/UrlExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\UrlRuntime', 'getObjectUrl'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\UrlRuntime', 'getObjectUrl'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/UrlExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\UrlRuntime', 'getUsort'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFilter constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\UrlRuntime', 'getUsort'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/UrlExtension.php
 
@@ -31125,7 +31125,7 @@ parameters:
 			path: src/Capco/AppBundle/Twig/UrlRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\UserTypeRuntime', 'getUserTypes'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\UserTypeRuntime', 'getUserTypes'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/UserTypeExtension.php
 
@@ -31135,22 +31135,22 @@ parameters:
 			path: src/Capco/AppBundle/Twig/UserTypeRuntime.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\VoteRuntime', 'getRelatedObject'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\VoteRuntime', 'getRelatedObject'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/VoteExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\VoteRuntime', 'getRelatedObjectAdm…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\VoteRuntime', 'getRelatedObjectAdm…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/VoteExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\VoteRuntime', 'getRelatedObjectUrl'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\VoteRuntime', 'getRelatedObjectUrl'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/VoteExtension.php
 
 		-
-			message: "#^Parameter \\#2 \\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\VoteRuntime', 'hasVotableStepNotFu…'\\} given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$callable of class Twig\\\\TwigFunction constructor expects \\(callable\\(\\)\\: mixed\\)\\|null, array\\{'Capco\\\\\\\\AppBundle\\\\\\\\Twig\\\\\\\\VoteRuntime', 'hasVotableStepNotFu…'\\} given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Twig/VoteExtension.php
 
@@ -31195,7 +31195,7 @@ parameters:
 			path: src/Capco/AppBundle/Utils/Arr.php
 
 		-
-			message: "#^Parameter \\#2 \\$encodings of function mb_detect_encoding expects array\\|string\\|null, array\\<int, string\\>\\|bool given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$encodings of function mb_detect_encoding expects array\\|string\\|null, array\\<int, string\\>\\|bool given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Utils/Canonicalizer.php
 
@@ -31635,7 +31635,7 @@ parameters:
 			path: src/Capco/AppBundle/Validator/Constraints/HasAddressIfMandatoryValidator.php
 
 		-
-			message: "#^Parameter \\#3 \\$constraint of method Capco\\\\AppBundle\\\\Validator\\\\Constraints\\\\HasAddressIfMandatoryValidator\\:\\:checkAddressInZone\\(\\) expects Capco\\\\AppBundle\\\\Validator\\\\Constraints\\\\HasAddressIfMandatory, Symfony\\\\Component\\\\Validator\\\\Constraint given\\.$#"
+			message: "#^Parameter (?:\\#3 )?\\$constraint of method Capco\\\\AppBundle\\\\Validator\\\\Constraints\\\\HasAddressIfMandatoryValidator\\:\\:checkAddressInZone\\(\\) expects Capco\\\\AppBundle\\\\Validator\\\\Constraints\\\\HasAddressIfMandatory, Symfony\\\\Component\\\\Validator\\\\Constraint given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Validator/Constraints/HasAddressIfMandatoryValidator.php
 
@@ -31790,12 +31790,12 @@ parameters:
 			path: src/Capco/AppBundle/Validator/Constraints/HasResponsesToRequiredQuestionsValidator.php
 
 		-
-			message: "#^Parameter \\#1 \\$array of function array_slice expects array, iterable given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$array of function array_slice expects array, iterable given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Validator/Constraints/HasResponsesToRequiredQuestionsValidator.php
 
 		-
-			message: "#^Parameter \\#1 \\$value of function count expects array\\|Countable, iterable given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$value of function count expects array\\|Countable, iterable given\\.$#"
 			count: 1
 			path: src/Capco/AppBundle/Validator/Constraints/HasResponsesToRequiredQuestionsValidator.php
 
@@ -32040,7 +32040,7 @@ parameters:
 			path: src/Capco/UserBundle/Controller/ConfirmationController.php
 
 		-
-			message: "#^Parameter \\#1 \\$step of method Capco\\\\UserBundle\\\\Controller\\\\ConfirmationController\\:\\:addConfirmationMessageToFlashbag\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep\\|null, object\\|null given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$step of method Capco\\\\UserBundle\\\\Controller\\\\ConfirmationController\\:\\:addConfirmationMessageToFlashbag\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\Steps\\\\AbstractStep\\|null, object\\|null given\\.$#"
 			count: 1
 			path: src/Capco/UserBundle/Controller/ConfirmationController.php
 
@@ -32150,7 +32150,7 @@ parameters:
 			path: src/Capco/UserBundle/Controller/ProfileController.php
 
 		-
-			message: "#^Parameter \\#2 \\$userNotificationsConfiguration of method Capco\\\\UserBundle\\\\Controller\\\\ProfileController\\:\\:loginWithToken\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\UserNotificationsConfiguration, object given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$userNotificationsConfiguration of method Capco\\\\UserBundle\\\\Controller\\\\ProfileController\\:\\:loginWithToken\\(\\) expects Capco\\\\AppBundle\\\\Entity\\\\UserNotificationsConfiguration, object given\\.$#"
 			count: 3
 			path: src/Capco/UserBundle/Controller/ProfileController.php
 
@@ -32355,7 +32355,7 @@ parameters:
 			path: src/Capco/UserBundle/Facebook/FacebookResourceOwner.php
 
 		-
-			message: "#^Parameter \\#1 \\$httpClient of method HWI\\\\Bundle\\\\OAuthBundle\\\\OAuth\\\\ResourceOwner\\\\AbstractResourceOwner\\:\\:__construct\\(\\) expects Http\\\\Client\\\\Common\\\\HttpMethodsClient, Http\\\\Client\\\\Common\\\\HttpMethodsClientInterface given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$httpClient of method HWI\\\\Bundle\\\\OAuthBundle\\\\OAuth\\\\ResourceOwner\\\\AbstractResourceOwner\\:\\:__construct\\(\\) expects Http\\\\Client\\\\Common\\\\HttpMethodsClient, Http\\\\Client\\\\Common\\\\HttpMethodsClientInterface given\\.$#"
 			count: 1
 			path: src/Capco/UserBundle/Facebook/FacebookResourceOwner.php
 
@@ -32735,7 +32735,7 @@ parameters:
 			path: src/Capco/UserBundle/OpenID/OpenIDResourceOwner.php
 
 		-
-			message: "#^Parameter \\#1 \\$httpClient of method HWI\\\\Bundle\\\\OAuthBundle\\\\OAuth\\\\ResourceOwner\\\\AbstractResourceOwner\\:\\:__construct\\(\\) expects Http\\\\Client\\\\Common\\\\HttpMethodsClient, Http\\\\Client\\\\Common\\\\HttpMethodsClientInterface given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$httpClient of method HWI\\\\Bundle\\\\OAuthBundle\\\\OAuth\\\\ResourceOwner\\\\AbstractResourceOwner\\:\\:__construct\\(\\) expects Http\\\\Client\\\\Common\\\\HttpMethodsClient, Http\\\\Client\\\\Common\\\\HttpMethodsClientInterface given\\.$#"
 			count: 1
 			path: src/Capco/UserBundle/OpenID/OpenIDResourceOwner.php
 
@@ -33230,7 +33230,7 @@ parameters:
 			path: src/Capco/UserBundle/Security/Core/User/OauthUserProvider.php
 
 		-
-			message: "#^Parameter \\#2 \\$viewer of method Capco\\\\UserBundle\\\\Security\\\\Core\\\\User\\\\OauthUserProvider\\:\\:getUser\\(\\) expects Capco\\\\UserBundle\\\\Entity\\\\User\\|null, Symfony\\\\Component\\\\Security\\\\Core\\\\User\\\\UserInterface\\|null given\\.$#"
+			message: "#^Parameter (?:\\#2 )?\\$viewer of method Capco\\\\UserBundle\\\\Security\\\\Core\\\\User\\\\OauthUserProvider\\:\\:getUser\\(\\) expects Capco\\\\UserBundle\\\\Entity\\\\User\\|null, Symfony\\\\Component\\\\Security\\\\Core\\\\User\\\\UserInterface\\|null given\\.$#"
 			count: 1
 			path: src/Capco/UserBundle/Security/Core/User/OauthUserProvider.php
 
@@ -33365,7 +33365,7 @@ parameters:
 			path: src/Capco/UserBundle/Security/JWT.php
 
 		-
-			message: "#^Parameter \\#1 \\$json of function json_decode expects string, string\\|false given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$json of function json_decode expects string, string\\|false given\\.$#"
 			count: 1
 			path: src/Capco/UserBundle/Security/Service/CapebUserFilter.php
 
@@ -33795,7 +33795,7 @@ parameters:
 			path: src/DoctrineMigrations/Version20151125103922.php
 
 		-
-			message: "#^Parameter \\#1 \\$prefix of function uniqid expects string, int\\<0, max\\> given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$prefix of function uniqid expects string, int\\<0, max\\> given\\.$#"
 			count: 1
 			path: src/DoctrineMigrations/Version20151204111931.php
 
@@ -34925,7 +34925,7 @@ parameters:
 			path: src/DoctrineMigrations/Version20230920133435.php
 
 		-
-			message: "#^Parameter \\#1 \\$url of function parse_url expects string, array\\|string given\\.$#"
+			message: "#^Parameter (?:\\#1 )?\\$url of function parse_url expects string, array\\|string given\\.$#"
 			count: 1
 			path: tests/Controller/Site/SSOControllerTest.php
 

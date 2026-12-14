@@ -65,7 +65,7 @@ class ProjectAuthor implements EntityInterface, Authorable, Author
     {
         $this->project = $project;
 
-        $project->addAuthor($this);
+        $project->addAuthor(projectAuthor: $this);
 
         return $this;
     }

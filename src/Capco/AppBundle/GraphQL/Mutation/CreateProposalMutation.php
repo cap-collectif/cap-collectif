@@ -72,24 +72,24 @@ class CreateProposalMutation implements MutationInterface
      */
     public function __invoke(Argument $input, ?User $user = null): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
 
         $participantToken = $values['participantToken'] ?? null;
-        $contributor = $user ?: $this->participantHelper->getOrCreateParticipant($participantToken);
+        $contributor = $user ?: $this->participantHelper->getOrCreateParticipant(token: $participantToken);
 
-        $proposalForm = $this->getProposalForm($values, $contributor);
+        $proposalForm = $this->getProposalForm(values: $values, contributor: $contributor);
         $stepId = $proposalForm->getStep()?->getId();
-        $argsRequirements = new Argument(['stepId' => GlobalId::toGlobalId('AbstractStep', $stepId)]);
+        $argsRequirements = new Argument(rawArguments: ['stepId' => GlobalId::toGlobalId(type: 'AbstractStep', id: $stepId)]);
         if ($contributor instanceof User) {
             $isViewerMeetingRequirementsOrIsParticipantMeetingRequirements = $this->viewerIsMeetingRequirementsResolver->__invoke(
-                $argsRequirements,
-                $contributor
+                args: $argsRequirements,
+                viewer: $contributor
             );
         } else {
             $isViewerMeetingRequirementsOrIsParticipantMeetingRequirements = $this->participantIsMeetingRequirementsResolver->__invoke(
-                $contributor,
-                $argsRequirements
+                participant: $contributor,
+                args: $argsRequirements
             );
         }
 
@@ -106,14 +106,14 @@ class CreateProposalMutation implements MutationInterface
 
         if (
             \count(
-                $this->proposalRepository->findCreatedSinceIntervalByAuthor(
-                    $contributor,
-                    'PT1M',
-                    $contributor instanceof User ? 'author' : 'participant'
+                value: $this->proposalRepository->findCreatedSinceIntervalByAuthor(
+                    author: $contributor,
+                    interval: 'PT1M',
+                    authorField: $contributor instanceof User ? 'author' : 'participant'
                 )
             ) >= 2
         ) {
-            $this->logger->error('You contributed too many times.');
+            $this->logger->error(message: 'You contributed too many times.');
             $error = ['message' => 'You contributed too many times.'];
 
             return ['argument' => null, 'argumentEdge' => null, 'userErrors' => [$error], 'shouldTriggerWorkflow' => false];
@@ -185,18 +185,18 @@ class CreateProposalMutation implements MutationInterface
         }
 
         if (null === $shouldTriggerWorkflow) {
-            $shouldTriggerWorkflow = $this->getShouldTriggerWorkflow($proposalForm, $contributor);
+            $shouldTriggerWorkflow = $this->getShouldTriggerWorkflow(proposalForm: $proposalForm, contributor: $contributor);
         }
 
-        $messageBody = json_encode(['proposalId' => $proposal->getId()]);
+        $messageBody = json_encode(value: ['proposalId' => $proposal->getId()]);
         if (false === $messageBody) {
-            throw new UserError('Could not encode proposalId.');
+            throw new UserError(message: 'Could not encode proposalId.');
         }
 
         if (!$draft && false === $shouldTriggerWorkflow && !$proposal->isAwaitingEmailConfirmationForPriorModeration()) {
             $this->publisher->publish(
-                CapcoAppBundleMessagesTypes::PROPOSAL_CREATE,
-                new Message($messageBody)
+                messageType: CapcoAppBundleMessagesTypes::PROPOSAL_CREATE,
+                message: new Message(body: $messageBody)
             );
         }
 
@@ -208,17 +208,17 @@ class CreateProposalMutation implements MutationInterface
     protected function getProposalForm(array $values, ?ContributorInterface $contributor = null): ProposalForm
     {
         /** @var null|ProposalForm $proposalForm */
-        $proposalForm = $this->proposalFormRepository->find($values['proposalFormId']);
+        $proposalForm = $this->proposalFormRepository->find(id: $values['proposalFormId']);
         if (null === $proposalForm) {
             $error = sprintf('Unknown proposalForm with id "%s"', $values['proposalFormId']);
-            $this->logger->error($error);
+            $this->logger->error(message: $error);
 
-            throw new UserError($error);
+            throw new UserError(message: $error);
         }
 
         /** @var ContributorInterface $contributor */
-        if (!$this->canContributeToStep($contributor, $proposalForm)) {
-            throw new UserError('You can no longer contribute to this collect step.');
+        if (!$this->canContributeToStep(contributor: $contributor, proposalForm: $proposalForm)) {
+            throw new UserError(message: 'You can no longer contribute to this collect step.');
         }
 
         return $proposalForm;
@@ -231,14 +231,14 @@ class CreateProposalMutation implements MutationInterface
         string $formType,
         ContributorInterface $contributor
     ): Proposal {
-        $values = $this->fixValues($values, $proposalForm);
+        $values = $this->fixValues(values: $values, proposalForm: $proposalForm);
         $proposal = new Proposal();
         $follower = null;
         if ($contributor instanceof User) {
             $follower = new Follower();
-            $follower->setUser($contributor);
-            $follower->setProposal($proposal);
-            $follower->setNotifiedOf(FollowerNotifiedOfInterface::ALL);
+            $follower->setUser(user: $contributor);
+            $follower->setProposal(proposal: $proposal);
+            $follower->setNotifiedOf(notifiedOf: FollowerNotifiedOfInterface::ALL);
         }
 
         if ($contributor instanceof Participant) {
@@ -246,10 +246,10 @@ class CreateProposalMutation implements MutationInterface
         }
 
         $proposal
-            ->setDraft($draft)
-            ->setAuthor($contributor)
-            ->setEmailToken($this->tokenGenerator->generateToken())
-            ->setProposalForm($proposalForm)
+            ->setDraft(draft: $draft)
+            ->setAuthor(author: $contributor)
+            ->setEmailToken(emailToken: $this->tokenGenerator->generateToken())
+            ->setProposalForm(proposalForm: $proposalForm)
             ->setRequiresPriorModeration(
                 requiresPriorModeration: $proposal->getStep()
                 && $proposal->getStep()->isProposalModerationEnabled()
@@ -257,7 +257,7 @@ class CreateProposalMutation implements MutationInterface
         ;
 
         if ($contributor instanceof User) {
-            $proposal->addFollower($follower);
+            $proposal->addFollower(follower: $follower);
         }
 
         if (
@@ -267,9 +267,9 @@ class CreateProposalMutation implements MutationInterface
             $publishedAt
                 = $values['publishedAt'] instanceof \DateTime
                     ? $values['publishedAt']
-                    : new \DateTime($values['publishedAt']);
+                    : new \DateTime(datetime: $values['publishedAt']);
             unset($values['publishedAt']);
-            $proposal->setPublishedAt($publishedAt);
+            $proposal->setPublishedAt(publishedAt: $publishedAt);
         } elseif (isset($values['publishedAt'])) {
             unset($values['publishedAt']);
         }
@@ -278,31 +278,31 @@ class CreateProposalMutation implements MutationInterface
             $proposalForm->getStep()
             && ($defaultStatus = $proposalForm->getStep()->getDefaultStatus())
         ) {
-            $proposal->setStatus($defaultStatus);
+            $proposal->setStatus(status: $defaultStatus);
         }
 
-        $values = ProposalMutation::hydrateSocialNetworks($values, $proposal, $proposalForm, true);
+        $values = ProposalMutation::hydrateSocialNetworks(values: $values, proposal: $proposal, proposalForm: $proposalForm, create: true);
         if ($contributor instanceof Author) {
-            $this->linkProposalAuthorToResponses($contributor, $values);
+            $this->linkProposalAuthorToResponses(author: $contributor, values: $values);
         }
 
-        $form = $this->formFactory->create($formType, $proposal, [
+        $form = $this->formFactory->create(type: $formType, data: $proposal, options: [
             'proposalForm' => $proposalForm,
             'validation_groups' => [$draft ? 'ProposalDraft' : 'Default'],
         ]);
 
-        $this->logger->info(__METHOD__ . json_encode($values, \JSON_THROW_ON_ERROR));
-        $form->submit($values);
+        $this->logger->info(message: __METHOD__ . json_encode(value: $values, flags: \JSON_THROW_ON_ERROR));
+        $form->submit(submittedData: $values);
 
         if (!$form->isValid()) {
-            $this->handleErrors($form);
+            $this->handleErrors(form: $form);
         }
         if ($contributor instanceof User) {
             $this->em->persist($follower);
         }
         $this->em->persist($proposal);
         if ($contributor instanceof User) {
-            $this->redisStorageHelper->recomputeUserCounters($contributor);
+            $this->redisStorageHelper->recomputeUserCounters(user: $contributor);
         }
 
         return $proposal;
@@ -310,16 +310,16 @@ class CreateProposalMutation implements MutationInterface
 
     protected function indexProposal(Proposal $proposal, ProposalForm $proposalForm): void
     {
-        $this->indexer->index(ClassUtils::getClass($proposal), $proposal->getId());
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $proposal), identifier: $proposal->getId());
         $this->indexer->finishBulk();
-        $this->proposalFormProposalsDataLoader->invalidate($proposalForm);
+        $this->proposalFormProposalsDataLoader->invalidate(form: $proposalForm);
     }
 
     protected function fixValues(array $values, ProposalForm $proposalForm): array
     {
         if (
             isset($values['theme'])
-            && (!$this->toggleManager->isActive('themes') || !$proposalForm->isUsingThemes())
+            && (!$this->toggleManager->isActive(name: 'themes') || !$proposalForm->isUsingThemes())
         ) {
             unset($values['theme']);
         }
@@ -330,7 +330,7 @@ class CreateProposalMutation implements MutationInterface
 
         if (
             isset($values['districts'])
-            && (!$this->toggleManager->isActive('districts') || !$proposalForm->isUsingDistrict())
+            && (!$this->toggleManager->isActive(name: 'districts') || !$proposalForm->isUsingDistrict())
         ) {
             unset($values['district']);
         }
@@ -340,7 +340,7 @@ class CreateProposalMutation implements MutationInterface
         }
 
         if (isset($values['responses'])) {
-            $values['responses'] = $this->responsesFormatter->format($values['responses']);
+            $values['responses'] = $this->responsesFormatter->format(responses: $values['responses']);
         }
 
         return $values;
@@ -354,20 +354,20 @@ class CreateProposalMutation implements MutationInterface
     protected function handleErrors(FormInterface $form): void
     {
         $errors = [];
-        foreach ($form->getErrors(true) as $error) {
-            $this->logger->error(__METHOD__ . ' : ' . $error->getMessage());
+        foreach ($form->getErrors(deep: true) as $error) {
+            $this->logger->error(message: __METHOD__ . ' : ' . $error->getMessage());
             $this->logger->error(
-                sprintf(
+                message: sprintf(
                     '%s : %s Extra data: %s',
                     __METHOD__,
                     $form->getName(),
-                    implode('', $form->getExtraData())
+                    implode(separator: '', array: $form->getExtraData())
                 )
             );
             $errors[] = (string) $error->getMessage();
         }
         if (!empty($errors)) {
-            throw new UserErrors($errors);
+            throw new UserErrors(errors: $errors);
         }
     }
 
@@ -389,7 +389,7 @@ class CreateProposalMutation implements MutationInterface
     {
         return match (true) {
             $contributor instanceof Participant => $proposalForm->getStep()?->isOpen() ?? false,
-            $contributor instanceof User => $proposalForm->canContribute($contributor) || $contributor->isAdmin(),
+            $contributor instanceof User => $proposalForm->canContribute(user: $contributor) || $contributor->isAdmin(),
             default => false,
         };
     }
@@ -398,7 +398,7 @@ class CreateProposalMutation implements MutationInterface
     {
         $consentInternalCommunication = $contributor->isConsentInternalCommunication();
         $username = $contributor->getUsername();
-        $proposalCount = $this->proposalRepository->getProposalCountByStepAndContributor($proposalForm->getStep(), $contributor);
+        $proposalCount = $this->proposalRepository->getProposalCountByStepAndContributor(step: $proposalForm->getStep(), contributor: $contributor);
 
         return (!$consentInternalCommunication || !$username) && 1 === $proposalCount;
     }

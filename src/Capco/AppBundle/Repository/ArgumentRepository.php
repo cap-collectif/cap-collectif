@@ -37,19 +37,19 @@ class ArgumentRepository extends EntityRepository
         int $offset = 0,
         int $limit = 50
     ): array {
-        $qb = $this->createQueryBuilder('arg')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+        $qb = $this->createQueryBuilder(alias: 'arg')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
         if (ArgumentOrderField::CREATED_AT === $field) {
-            $qb->addOrderBy('arg.createdAt', $direction);
+            $qb->addOrderBy(sort: 'arg.createdAt', order: $direction);
         }
         if (ArgumentOrderField::UPDATED_AT === $field) {
-            $qb->addOrderBy('arg.updatedAt', $direction);
+            $qb->addOrderBy(sort: 'arg.updatedAt', order: $direction);
         }
         if ($search) {
             $alias = $qb->getRootAliases()[0];
-            $this->searchByBodyOrAuthorUsername($qb, $search, $alias);
+            $this->searchByBodyOrAuthorUsername(qb: $qb, search: $search, alias: $alias);
         }
 
         return $qb->getQuery()->getResult();
@@ -62,11 +62,11 @@ class ArgumentRepository extends EntityRepository
     public function getTotalArgumentsBySearchQuery(
         ?string $search = null
     ): int {
-        $qb = $this->createQueryBuilder('arg');
+        $qb = $this->createQueryBuilder(alias: 'arg');
         if ($search) {
-            $this->searchByBodyOrAuthorUsername($qb, $search, 'arg');
+            $this->searchByBodyOrAuthorUsername(qb: $qb, search: $search, alias: 'arg');
         }
-        $qb->select('COUNT(arg.id)');
+        $qb->select(select: 'COUNT(arg.id)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
@@ -131,15 +131,15 @@ class ArgumentRepository extends EntityRepository
             ->setParameter('ids', $ids)
         ;
 
-        $qb = $this->handleArgumentVisibility($qb, $viewer);
+        $qb = $this->handleArgumentVisibility(qb: $qb, viewer: $viewer);
 
         return $qb->getQuery()->getArrayResult();
     }
 
     public function getRecentOrdered(?string $locale = null)
     {
-        $locale = $this->getLocale($locale);
-        $qb = $this->createQueryBuilder('a')
+        $locale = $this->getLocale(locale: $locale);
+        $qb = $this->createQueryBuilder(alias: 'a')
             ->select(
                 'a.id',
                 'a.createdAt',
@@ -150,16 +150,16 @@ class ArgumentRepository extends EntityRepository
                 'a.trashedAt as trashed',
                 'c.title as project'
             )
-            ->leftJoin('a.author', 'aut')
-            ->leftJoin('aut.userType', 'ut')
-            ->leftJoin('a.opinion', 'o')
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('oc.step', 's')
-            ->leftJoin('s.projectAbstractStep', 'cas')
-            ->leftJoin('cas.project', 'c')
-            ->leftJoin('ut.translations', 'utt')
-            ->where('utt.locale = :locale')
-            ->setParameter('locale', $locale)
+            ->leftJoin(join: 'a.author', alias: 'aut')
+            ->leftJoin(join: 'aut.userType', alias: 'ut')
+            ->leftJoin(join: 'a.opinion', alias: 'o')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 's')
+            ->leftJoin(join: 's.projectAbstractStep', alias: 'cas')
+            ->leftJoin(join: 'cas.project', alias: 'c')
+            ->leftJoin(join: 'ut.translations', alias: 'utt')
+            ->where(predicates: 'utt.locale = :locale')
+            ->setParameter(key: 'locale', value: $locale)
         ;
 
         return $qb->getQuery()->getArrayResult();
@@ -167,7 +167,7 @@ class ArgumentRepository extends EntityRepository
 
     public function getArrayById(string $id)
     {
-        $qb = $this->createQueryBuilder('a')
+        $qb = $this->createQueryBuilder(alias: 'a')
             ->select(
                 'a.id',
                 'a.createdAt',
@@ -178,17 +178,17 @@ class ArgumentRepository extends EntityRepository
                 'a.body as body',
                 'c.title as project'
             )
-            ->leftJoin('a.author', 'aut')
-            ->leftJoin('a.opinion', 'o')
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('oc.step', 's')
-            ->leftJoin('s.projectAbstractStep', 'cas')
-            ->leftJoin('cas.project', 'c')
-            ->where('a.id = :id')
-            ->setParameter('id', $id)
+            ->leftJoin(join: 'a.author', alias: 'aut')
+            ->leftJoin(join: 'a.opinion', alias: 'o')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'oc.step', alias: 's')
+            ->leftJoin(join: 's.projectAbstractStep', alias: 'cas')
+            ->leftJoin(join: 'cas.project', alias: 'c')
+            ->where(predicates: 'a.id = :id')
+            ->setParameter(key: 'id', value: $id)
         ;
 
-        return $qb->getQuery()->getOneOrNullResult(Query::HYDRATE_ARRAY);
+        return $qb->getQuery()->getOneOrNullResult(hydrationMode: Query::HYDRATE_ARRAY);
     }
 
     public function getUnpublishedByContributionAndTypeAndAuthor(
@@ -196,21 +196,21 @@ class ArgumentRepository extends EntityRepository
         ?int $type,
         User $author
     ): array {
-        $qb = $this->createQueryBuilder('a')
+        $qb = $this->createQueryBuilder(alias: 'a')
             ->andWhere('a.published = false')
             ->andWhere('a.author = :author')
-            ->setParameter('author', $author)
+            ->setParameter(key: 'author', value: $author)
         ;
         if (null !== $type) {
-            $qb->andWhere('a.type = :type')->setParameter('type', $type);
+            $qb->andWhere('a.type = :type')->setParameter(key: 'type', value: $type);
         }
         if ($contribution instanceof Opinion) {
-            $qb->andWhere('a.opinion = :opinion')->setParameter('opinion', $contribution);
+            $qb->andWhere('a.opinion = :opinion')->setParameter(key: 'opinion', value: $contribution);
         }
         if ($contribution instanceof OpinionVersion) {
             $qb->andWhere('a.opinionVersion = :opinionVersion')->setParameter(
-                'opinionVersion',
-                $contribution
+                key: 'opinionVersion',
+                value: $contribution
             );
         }
 
@@ -226,7 +226,7 @@ class ArgumentRepository extends EntityRepository
         string $direction,
         bool $includeTrashed = false
     ): Paginator {
-        $qb = $this->getByContributionQB($contribution, $includeTrashed);
+        $qb = $this->getByContributionQB(contribution: $contribution, includeTrashed: $includeTrashed);
 
         if (null !== $type) {
             $qb->andWhere('a.type = :type')->setParameter('type', $type);
@@ -248,7 +248,7 @@ class ArgumentRepository extends EntityRepository
             $qb->setMaxResults($limit);
         }
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countByContributionAndType(
@@ -256,7 +256,7 @@ class ArgumentRepository extends EntityRepository
         ?int $type = null,
         bool $includeTrashed = false
     ): int {
-        $qb = $this->getByContributionQB($contribution, $includeTrashed);
+        $qb = $this->getByContributionQB(contribution: $contribution, includeTrashed: $includeTrashed);
         $qb->select('COUNT(a.id)');
 
         if (null !== $type) {
@@ -271,24 +271,24 @@ class ArgumentRepository extends EntityRepository
      */
     public function getTrashedByProject(Project $project)
     {
-        return $this->createQueryBuilder('a')
+        return $this->createQueryBuilder(alias: 'a')
             ->addSelect('o', 'ov', 'v', 'aut', 'm', 'ovoc', 'ovo')
-            ->leftJoin('a.votes', 'v')
-            ->leftJoin('a.author', 'aut')
-            ->leftJoin('aut.media', 'm')
-            ->leftJoin('a.opinion', 'o')
-            ->leftJoin('o.consultation', 'oc')
-            ->leftJoin('a.opinionVersion', 'ov')
-            ->leftJoin('ov.parent', 'ovo')
-            ->leftJoin('ovo.consultation', 'ovoc')
-            ->leftJoin('oc.step', 'os')
-            ->leftJoin('ovoc.step', 'ovos')
-            ->leftJoin('ovos.projectAbstractStep', 'ovopas')
-            ->leftJoin('os.projectAbstractStep', 'opas')
+            ->leftJoin(join: 'a.votes', alias: 'v')
+            ->leftJoin(join: 'a.author', alias: 'aut')
+            ->leftJoin(join: 'aut.media', alias: 'm')
+            ->leftJoin(join: 'a.opinion', alias: 'o')
+            ->leftJoin(join: 'o.consultation', alias: 'oc')
+            ->leftJoin(join: 'a.opinionVersion', alias: 'ov')
+            ->leftJoin(join: 'ov.parent', alias: 'ovo')
+            ->leftJoin(join: 'ovo.consultation', alias: 'ovoc')
+            ->leftJoin(join: 'oc.step', alias: 'os')
+            ->leftJoin(join: 'ovoc.step', alias: 'ovos')
+            ->leftJoin(join: 'ovos.projectAbstractStep', alias: 'ovopas')
+            ->leftJoin(join: 'os.projectAbstractStep', alias: 'opas')
             ->andWhere('opas.project = :project OR ovopas.project = :project')
             ->andWhere('a.trashedAt IS NOT NULL')
-            ->setParameter('project', $project)
-            ->orderBy('a.trashedAt', 'DESC')
+            ->setParameter(key: 'project', value: $project)
+            ->orderBy(sort: 'a.trashedAt', order: 'DESC')
             ->getQuery()
             ->getResult()
         ;
@@ -296,10 +296,10 @@ class ArgumentRepository extends EntityRepository
 
     public function countAllByAuthor(User $user): int
     {
-        $qb = $this->createQueryBuilder('version');
-        $qb->select('count(DISTINCT version)')
+        $qb = $this->createQueryBuilder(alias: 'version');
+        $qb->select(select: 'count(DISTINCT version)')
             ->andWhere('version.author = :author')
-            ->setParameter('author', $user)
+            ->setParameter(key: 'author', value: $user)
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -307,8 +307,8 @@ class ArgumentRepository extends EntityRepository
 
     public function findAllByAuthor(User $user): array
     {
-        $qb = $this->createQueryBuilder('version');
-        $qb->andWhere('version.author = :author')->setParameter('author', $user);
+        $qb = $this->createQueryBuilder(alias: 'version');
+        $qb->andWhere('version.author = :author')->setParameter(key: 'author', value: $user);
 
         return $qb->getQuery()->getResult();
     }
@@ -335,7 +335,7 @@ class ArgumentRepository extends EntityRepository
             ->setParameter('author', $user)
         ;
 
-        $qb = $this->handleArgumentVisibility($qb, $viewer);
+        $qb = $this->handleArgumentVisibility(qb: $qb, viewer: $viewer);
 
         return $qb->getQuery()->getSingleScalarResult();
     }
@@ -393,7 +393,7 @@ class ArgumentRepository extends EntityRepository
             ->andWhere('oc.step IN (:steps) OR ovoc.step IN (:steps)')
             ->setParameter(
                 'steps',
-                array_filter($project->getRealSteps(), fn ($step) => $step->isConsultationStep())
+                array_filter(array: $project->getRealSteps(), callback: fn ($step) => $step->isConsultationStep())
             )
             ->setParameter('author', $author)
             ->getQuery()
@@ -461,7 +461,7 @@ class ArgumentRepository extends EntityRepository
             ->setFirstResult($first)
         ;
 
-        $qb = $this->handleArgumentVisibility($qb, $viewer);
+        $qb = $this->handleArgumentVisibility(qb: $qb, viewer: $viewer);
 
         return $qb->getQuery()->getResult();
     }
@@ -472,10 +472,10 @@ class ArgumentRepository extends EntityRepository
         string $opinionId
     ): int {
         return $this->countPublishedBetweenByOpinion(
-            $from,
-            $to,
-            $opinionId,
-            Argument::TYPE_AGAINST
+            from: $from,
+            to: $to,
+            opinionId: $opinionId,
+            type: Argument::TYPE_AGAINST
         );
     }
 
@@ -484,7 +484,7 @@ class ArgumentRepository extends EntityRepository
         \DateTime $to,
         string $opinionId
     ): int {
-        return $this->countPublishedBetweenByOpinion($from, $to, $opinionId, Argument::TYPE_FOR);
+        return $this->countPublishedBetweenByOpinion(from: $from, to: $to, opinionId: $opinionId, type: Argument::TYPE_FOR);
     }
 
     public function countPublishedArgumentsByStep(ConsultationStep $cs): int
@@ -591,13 +591,13 @@ class ArgumentRepository extends EntityRepository
     {
         if (!$viewer) {
             $qb->andWhere(
-                $qb->expr()->eq('pro.visibility', ProjectVisibilityMode::VISIBILITY_PUBLIC)
+                $qb->expr()->eq(x: 'pro.visibility', y: ProjectVisibilityMode::VISIBILITY_PUBLIC)
             );
         } elseif (!$viewer->isSuperAdmin()) {
-            $qb->setParameter('viewer', $viewer);
+            $qb->setParameter(key: 'viewer', value: $viewer);
             // The call of the function below filters the contributions according to the visibility
             // of the project containing it, as well as the privileges of the connected user.
-            $qb = $this->getContributionsViewerCanSee($qb, $viewer);
+            $qb = $this->getContributionsViewerCanSee(qb: $qb, viewer: $viewer);
         }
 
         return $qb;
@@ -605,15 +605,15 @@ class ArgumentRepository extends EntityRepository
 
     public function hydrateFromIds(array $ids): array
     {
-        $qb = $this->createQueryBuilder('a');
-        $qb->where('a.id IN (:ids)')->setParameter('ids', $ids);
+        $qb = $this->createQueryBuilder(alias: 'a');
+        $qb->where(predicates: 'a.id IN (:ids)')->setParameter(key: 'ids', value: $ids);
 
         return $qb->getQuery()->getResult();
     }
 
     protected function getIsEnabledQueryBuilder()
     {
-        return $this->createQueryBuilder('a')->andWhere('a.published = true');
+        return $this->createQueryBuilder(alias: 'a')->andWhere('a.published = true');
     }
 
     protected function countPublishedBetweenByOpinion(

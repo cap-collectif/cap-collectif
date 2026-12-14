@@ -25,21 +25,21 @@ class UpdateNewsletterSubscriptionMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $newsletterSubscription = $this->newsletterSubscriptionRepository->find($input->offsetGet('id'));
+        $newsletterSubscription = $this->newsletterSubscriptionRepository->find(id: $input->offsetGet(offset: 'id'));
         if (!$newsletterSubscription instanceof NewsletterSubscription) {
             return ['newsletterSubscription' => null, 'errorCode' => NewsletterSubscriptionErrorCode::NOT_FOUND];
         }
 
-        $email = trim((string) $input->offsetGet('email'));
-        if ($errorCode = $this->emailValidator->getErrorCode($email, $newsletterSubscription)) {
+        $email = trim(string: (string) $input->offsetGet(offset: 'email'));
+        if ($errorCode = $this->emailValidator->getErrorCode(email: $email, current: $newsletterSubscription)) {
             return ['newsletterSubscription' => null, 'errorCode' => $errorCode];
         }
 
         $newsletterSubscription
-            ->setEmail($email)
-            ->setIsEnabled((bool) $input->offsetGet('isEnabled'))
+            ->setEmail(email: $email)
+            ->setIsEnabled(isEnabled: (bool) $input->offsetGet(offset: 'isEnabled'))
         ;
 
         $this->entityManager->flush();

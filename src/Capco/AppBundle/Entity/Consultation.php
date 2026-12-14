@@ -147,7 +147,7 @@ class Consultation implements EntityInterface, IndexableInterface, Ownerable, Cr
             $this->opinionTypes = new ArrayCollection();
             foreach ($originalOpinionTypes as $opinionType) {
                 $clonedOpinionType = clone $opinionType;
-                $this->addOpinionType($clonedOpinionType);
+                $this->addOpinionType(opinionType: $clonedOpinionType);
                 $clonedOpinionType->setConsultation($this);
             }
         }
@@ -184,7 +184,7 @@ class Consultation implements EntityInterface, IndexableInterface, Ownerable, Cr
 
     public function addOpinion(Opinion $opinion): self
     {
-        if (!$this->opinions->contains($opinion)) {
+        if (!$this->opinions->contains(element: $opinion)) {
             $this->opinions->add($opinion);
         }
 
@@ -193,8 +193,8 @@ class Consultation implements EntityInterface, IndexableInterface, Ownerable, Cr
 
     public function removeOpinion(Opinion $opinion): self
     {
-        if (!$this->opinions->contains($opinion)) {
-            $this->opinions->removeElement($opinion);
+        if (!$this->opinions->contains(element: $opinion)) {
+            $this->opinions->removeElement(element: $opinion);
         }
 
         return $this;
@@ -239,7 +239,7 @@ class Consultation implements EntityInterface, IndexableInterface, Ownerable, Cr
     // TODO: using step values before we definitely move those values in Consultation entity
     public function canContribute(?User $user): bool
     {
-        return $this->getStep() ? $this->getStep()->canContribute($user) : false;
+        return $this->getStep() ? $this->getStep()->canContribute(user: $user) : false;
     }
 
     public function clearStep(): self
@@ -365,7 +365,7 @@ class Consultation implements EntityInterface, IndexableInterface, Ownerable, Cr
      */
     public function addOpinionType(mixed $opinionType)
     {
-        if (!$this->opinionTypes->contains($opinionType)) {
+        if (!$this->opinionTypes->contains(element: $opinionType)) {
             $this->opinionTypes[] = $opinionType;
 
             $opinionType->setConsultation($this);
@@ -379,7 +379,7 @@ class Consultation implements EntityInterface, IndexableInterface, Ownerable, Cr
      */
     public function removeOpinionType(mixed $opinionType)
     {
-        $this->opinionTypes->removeElement($opinionType);
+        $this->opinionTypes->removeElement(element: $opinionType);
 
         return $this;
     }

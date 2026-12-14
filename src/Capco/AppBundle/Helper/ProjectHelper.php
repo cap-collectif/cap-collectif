@@ -31,7 +31,7 @@ class ProjectHelper
     {
         $position = $step->getPosition();
         $previousSteps = [];
-        $projectSteps = $this->getAbstractSteps($step->getProject());
+        $projectSteps = $this->getAbstractSteps(project: $step->getProject());
         foreach ($projectSteps as $projectStep) {
             if ($projectStep->getPosition() < $position) {
                 $previousSteps[] = $projectStep;
@@ -43,7 +43,7 @@ class ProjectHelper
 
     public function hasStepWithVotes(Project $project)
     {
-        $steps = $this->getAbstractSteps($project);
+        $steps = $this->getAbstractSteps(project: $project);
         foreach ($steps as $step) {
             if (
                 $step instanceof ConsultationStep

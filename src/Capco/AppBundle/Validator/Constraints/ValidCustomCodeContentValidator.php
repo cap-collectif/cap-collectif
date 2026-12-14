@@ -11,37 +11,37 @@ class ValidCustomCodeContentValidator extends ConstraintValidator
 
     public function validate($content, Constraint $constraint): void
     {
-        if (null === $content || '' === trim((string) $content)) {
+        if (null === $content || '' === trim(string: (string) $content)) {
             return;
         }
 
-        $previous = libxml_use_internal_errors(true);
+        $previous = libxml_use_internal_errors(use_errors: true);
         $document = new \DOMDocument();
         $loaded = $document->loadHTML(
-            '<!DOCTYPE html><html><body>' . $content . '</body></html>',
-            \LIBXML_HTML_NOIMPLIED | \LIBXML_HTML_NODEFDTD
+            source: '<!DOCTYPE html><html><body>' . $content . '</body></html>',
+            options: \LIBXML_HTML_NOIMPLIED | \LIBXML_HTML_NODEFDTD
         );
         libxml_clear_errors();
-        libxml_use_internal_errors($previous);
+        libxml_use_internal_errors(use_errors: $previous);
 
         if (!$loaded) {
-            $this->addViolation($constraint);
+            $this->addViolation(constraint: $constraint);
 
             return;
         }
 
         $html = $document->documentElement;
-        $bodies = $document->getElementsByTagName('body');
-        $body = $bodies->item(0);
+        $bodies = $document->getElementsByTagName(qualifiedName: 'body');
+        $body = $bodies->item(index: 0);
         if (
             !$html instanceof \DOMElement
             || 'html' !== $html->tagName
-            || 1 !== $document->getElementsByTagName('html')->length
+            || 1 !== $document->getElementsByTagName(qualifiedName: 'html')->length
             || 1 !== $bodies->length
             || !$body instanceof \DOMElement
             || $body->parentNode !== $html
         ) {
-            $this->addViolation($constraint);
+            $this->addViolation(constraint: $constraint);
 
             return;
         }
@@ -53,19 +53,19 @@ class ValidCustomCodeContentValidator extends ConstraintValidator
                     $node === $html || $node === $body
                     || $node instanceof \DOMDocumentType
                     || $node instanceof \DOMComment
-                    || ($node instanceof \DOMText && '' === trim($node->textContent))
+                    || ($node instanceof \DOMText && '' === trim(string: $node->textContent))
                 ) {
                     continue;
                 }
 
-                $this->addViolation($constraint);
+                $this->addViolation(constraint: $constraint);
 
                 return;
             }
         }
 
         foreach ($body->childNodes as $node) {
-            if ($node instanceof \DOMText && '' === trim($node->textContent)) {
+            if ($node instanceof \DOMText && '' === trim(string: $node->textContent)) {
                 continue;
             }
 
@@ -74,13 +74,13 @@ class ValidCustomCodeContentValidator extends ConstraintValidator
             }
 
             if (!$node instanceof \DOMElement) {
-                $this->addViolation($constraint);
+                $this->addViolation(constraint: $constraint);
 
                 return;
             }
 
-            if (!\in_array(strtolower($node->tagName), self::ROOT_TAGS_ALLOWED, true)) {
-                $this->addViolation($constraint);
+            if (!\in_array(needle: strtolower(string: $node->tagName), haystack: self::ROOT_TAGS_ALLOWED, strict: true)) {
+                $this->addViolation(constraint: $constraint);
 
                 return;
             }
@@ -89,6 +89,6 @@ class ValidCustomCodeContentValidator extends ConstraintValidator
 
     private function addViolation(Constraint $constraint): void
     {
-        $this->context->buildViolation($constraint->message)->addViolation();
+        $this->context->buildViolation(message: $constraint->message)->addViolation();
     }
 }

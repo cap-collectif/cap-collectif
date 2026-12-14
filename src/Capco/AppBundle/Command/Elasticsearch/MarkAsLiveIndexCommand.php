@@ -29,12 +29,12 @@ class MarkAsLiveIndexCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setDescription('Set the Elasticsearch Index LIVE.')
+            ->setDescription(description: 'Set the Elasticsearch Index LIVE.')
             ->setDefinition(
-                new InputDefinition(
-                    [
-                        new InputArgument('index', InputArgument::REQUIRED, 'Index to mark as LIVE'),
-                        new InputOption('isJustCreated', null, InputOption::VALUE_NONE),
+                definition: new InputDefinition(
+                    definition: [
+                        new InputArgument(name: 'index', mode: InputArgument::REQUIRED, description: 'Index to mark as LIVE'),
+                        new InputOption(name: 'isJustCreated', shortcut: null, mode: InputOption::VALUE_NONE),
                     ]
                 )
             )
@@ -43,17 +43,17 @@ class MarkAsLiveIndexCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $indexNameToMarkAsLive = $input->getArgument('index');
+        $indexNameToMarkAsLive = $input->getArgument(name: 'index');
 
-        if (!\in_array($indexNameToMarkAsLive, $this->cluster->getIndexNames()) && !$input->getOption('isJustCreated')) {
+        if (!\in_array(needle: $indexNameToMarkAsLive, haystack: $this->cluster->getIndexNames()) && !$input->getOption(name: 'isJustCreated')) {
             throw new \RuntimeException(
-                sprintf('Index Name %s does not exist.', $indexNameToMarkAsLive)
+                message: sprintf('Index Name %s does not exist.', $indexNameToMarkAsLive)
             );
         }
 
-        $indexToMarkAsLive = $this->client->getIndex($indexNameToMarkAsLive);
-        $this->indexManager->markAsLive($indexToMarkAsLive);
-        $output->writeln(["<info>Index {$indexToMarkAsLive->getName()} mark as LIVE!</info>"]);
+        $indexToMarkAsLive = $this->client->getIndex(name: $indexNameToMarkAsLive);
+        $this->indexManager->markAsLive(index: $indexToMarkAsLive);
+        $output->writeln(messages: ["<info>Index {$indexToMarkAsLive->getName()} mark as LIVE!</info>"]);
 
         return 0;
     }

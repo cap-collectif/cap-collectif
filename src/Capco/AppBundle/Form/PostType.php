@@ -22,7 +22,7 @@ class PostType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('translations', TranslationCollectionType::class, [
+            ->add(child: 'translations', type: TranslationCollectionType::class, options: [
                 'fields' => ['title', 'abstract', 'body', 'metaDescription', 'locale'],
                 'fields_options' => [
                     'body' => [
@@ -41,48 +41,48 @@ class PostType extends AbstractType
                     ],
                 ],
             ])
-            ->add('bodyUsingJoditWysiwyg')
-            ->add('displayedOnBlog', CheckboxType::class, [
+            ->add(child: 'bodyUsingJoditWysiwyg')
+            ->add(child: 'displayedOnBlog', type: CheckboxType::class, options: [
                 'required' => true,
             ])
-            ->add('isPublished', CheckboxType::class, [
+            ->add(child: 'isPublished', type: CheckboxType::class, options: [
                 'required' => true,
             ])
-            ->add('publishedAt', DateTimeType::class, [
+            ->add(child: 'publishedAt', type: DateTimeType::class, options: [
                 'required' => true,
                 'widget' => 'single_text',
             ])
-            ->add('commentable', CheckboxType::class, [
+            ->add(child: 'commentable', type: CheckboxType::class, options: [
                 'required' => true,
             ])
-            ->add('customCode', TextareaType::class, [
+            ->add(child: 'customCode', type: TextareaType::class, options: [
                 'required' => false,
             ])
-            ->add('media', RelayNodeType::class, [
+            ->add(child: 'media', type: RelayNodeType::class, options: [
                 'class' => Media::class,
             ])
-            ->add('projects', CollectionType::class, [
+            ->add(child: 'projects', type: CollectionType::class, options: [
                 'entry_type' => RelayNodeType::class,
                 'entry_options' => ['class' => Project::class],
                 'allow_add' => true,
                 'allow_delete' => true,
                 'by_reference' => false,
             ])
-            ->add('proposals', CollectionType::class, [
+            ->add(child: 'proposals', type: CollectionType::class, options: [
                 'entry_type' => RelayNodeType::class,
                 'entry_options' => ['class' => Proposal::class],
                 'allow_add' => true,
                 'allow_delete' => true,
                 'by_reference' => false,
             ])
-            ->add('authors', CollectionType::class, [
+            ->add(child: 'authors', type: CollectionType::class, options: [
                 'entry_type' => RelayNodeType::class,
                 'entry_options' => ['class' => PostAuthor::class],
                 'allow_add' => true,
                 'allow_delete' => true,
                 'by_reference' => false,
             ])
-            ->add('themes', CollectionType::class, [
+            ->add(child: 'themes', type: CollectionType::class, options: [
                 'entry_type' => RelayNodeType::class,
                 'entry_options' => ['class' => Theme::class],
                 'allow_add' => true,
@@ -94,7 +94,7 @@ class PostType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Post::class,
             'csrf_protection' => false,
         ]);

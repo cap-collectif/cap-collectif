@@ -9,7 +9,7 @@ class DateTimeType
 {
     public static function serialize(\DateTime $value): string
     {
-        return $value->format('Y-m-d H:i:s');
+        return $value->format(format: 'Y-m-d H:i:s');
     }
 
     public static function parseValue(?string $value = null)
@@ -25,6 +25,6 @@ class DateTimeType
 
     public static function parseLiteral($valueNode): \DateTime
     {
-        return \DateTime::createFromFormat('Y-m-d H:i:s', $valueNode->value);
+        return \DateTime::createFromFormat(format: 'Y-m-d H:i:s', datetime: $valueNode->value);
     }
 }

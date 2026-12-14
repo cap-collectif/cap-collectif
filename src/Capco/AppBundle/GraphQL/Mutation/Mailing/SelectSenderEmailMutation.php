@@ -24,14 +24,14 @@ class SelectSenderEmailMutation implements MutationInterface
 
     public function __invoke(Argument $input)
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $senderEmail = $this->getSenderEmail($input);
+            $senderEmail = $this->getSenderEmail(input: $input);
             if (!$senderEmail->isDefault()) {
                 $previousDefault = $this->getDefaultSenderEmail();
-                $previousDefault->setIsDefault(false);
-                $senderEmail->setIsDefault(true);
+                $previousDefault->setIsDefault(isDefault: false);
+                $senderEmail->setIsDefault(isDefault: true);
                 $this->em->flush();
             }
         } catch (UserError $error) {
@@ -43,19 +43,19 @@ class SelectSenderEmailMutation implements MutationInterface
 
     private function getSenderEmail(Argument $input): SenderEmail
     {
-        $id = GlobalId::fromGlobalId($input->offsetGet('senderEmail'))['id'];
+        $id = GlobalId::fromGlobalId(globalId: $input->offsetGet(offset: 'senderEmail'))['id'];
         if ($id) {
-            $senderEmail = $this->repository->find($id);
+            $senderEmail = $this->repository->find(id: $id);
             if ($senderEmail) {
                 return $senderEmail;
             }
         }
 
-        throw new UserError(self::UNKNOWN_SENDER_EMAIL);
+        throw new UserError(message: self::UNKNOWN_SENDER_EMAIL);
     }
 
     private function getDefaultSenderEmail(): SenderEmail
     {
-        return $this->repository->findOneBy(['isDefault' => true]);
+        return $this->repository->findOneBy(criteria: ['isDefault' => true]);
     }
 }

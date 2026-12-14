@@ -20,14 +20,14 @@ class ViewerFollowProposalResolver implements QueryInterface
 
     public function __invoke(Proposal $proposal, $viewer): Promise
     {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
 
         try {
-            return $this->proposalviewerFollowDataLoader->load(compact('proposal', 'viewer'));
+            return $this->proposalviewerFollowDataLoader->load(key: compact('proposal', 'viewer'));
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException('Find following proposal by user failed');
+            throw new \RuntimeException(message: 'Find following proposal by user failed');
         }
     }
 }

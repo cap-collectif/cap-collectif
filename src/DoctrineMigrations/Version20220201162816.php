@@ -17,21 +17,21 @@ final class Version20220201162816 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->addSql(
-            'ALTER TABLE step CHANGE main_view main_view VARCHAR(255) DEFAULT \'GRID\''
+            sql: 'ALTER TABLE step CHANGE main_view main_view VARCHAR(255) DEFAULT \'GRID\''
         );
     }
 
     public function down(Schema $schema): void
     {
         $this->addSql(
-            'ALTER TABLE step CHANGE main_view main_view VARCHAR(255) CHARACTER SET utf8 DEFAULT \'grid\' COLLATE `utf8_unicode_ci`'
+            sql: 'ALTER TABLE step CHANGE main_view main_view VARCHAR(255) CHARACTER SET utf8 DEFAULT \'grid\' COLLATE `utf8_unicode_ci`'
         );
     }
 
     public function postUp(Schema $schema): void
     {
-        $this->connection->update('step', ['main_view' => 'GRID'], ['main_view' => 'grid']);
-        $this->connection->update('step', ['main_view' => 'LIST'], ['main_view' => 'list']);
-        $this->connection->update('step', ['main_view' => 'MAP'], ['main_view' => 'map']);
+        $this->connection->update(table: 'step', data: ['main_view' => 'GRID'], criteria: ['main_view' => 'grid']);
+        $this->connection->update(table: 'step', data: ['main_view' => 'LIST'], criteria: ['main_view' => 'list']);
+        $this->connection->update(table: 'step', data: ['main_view' => 'MAP'], criteria: ['main_view' => 'map']);
     }
 }

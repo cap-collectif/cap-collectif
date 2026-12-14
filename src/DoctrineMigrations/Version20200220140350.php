@@ -19,11 +19,11 @@ final class Version20200220140350 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->connection->update('locale', ['code' => 'sv-SE'], ['traduction_key' => 'swedish']);
+        $this->connection->update(table: 'locale', data: ['code' => 'sv-SE'], criteria: ['traduction_key' => 'swedish']);
     }
 
     public function down(Schema $schema): void
     {
-        $this->connection->update('locale', ['code' => 'sv-SV'], ['traduction_key' => 'swedish']);
+        $this->connection->update(table: 'locale', data: ['code' => 'sv-SV'], criteria: ['traduction_key' => 'swedish']);
     }
 }

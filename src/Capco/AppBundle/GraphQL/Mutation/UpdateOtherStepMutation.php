@@ -42,38 +42,38 @@ class UpdateOtherStepMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $data = $input->getArrayCopy();
 
-        $step = $this->getStep($data['stepId'], $viewer);
+        $step = $this->getStep(stepId: $data['stepId'], viewer: $viewer);
         $previousHubMetadata = $step->getHubMetadata();
         $previousHubMetadataEnabled = $previousHubMetadata?->isEnabled();
         $previousAiotCode = $previousHubMetadata?->getAiotCode();
         $previousFolderNumber = $previousHubMetadata?->getFolderNumber();
         $previousContactEmail = $previousHubMetadata?->getContactEmail();
-        if ($this->hubDocumentsStepGuard->isProtectedDocumentsStep($step)) {
+        if ($this->hubDocumentsStepGuard->isProtectedDocumentsStep(step: $step)) {
             unset($data['body']);
         }
-        $step->setTitle('');
+        $step->setTitle(title: '');
 
         $operationType = $data['operationType'];
 
         unset($data['stepId'], $data['operationType']);
 
         $hubMetadataRequired = (bool) ($data['hubMetadata']['enabled'] ?? false);
-        $form = $this->formFactory->create(OtherStepFormType::class, $step, [
+        $form = $this->formFactory->create(type: OtherStepFormType::class, data: $step, options: [
             'hub_metadata_required' => $hubMetadataRequired,
         ]);
-        $form->submit($data, false);
+        $form->submit(submittedData: $data, clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         if ($step->getHubMetadata()?->isEnabled() && !$step->getHubMetadata()->isComplete()) {
-            throw GraphQLException::fromString('Hub API Green metadata is required when the association is enabled.');
+            throw GraphQLException::fromString(message: 'Hub API Green metadata is required when the association is enabled.');
         }
 
         $hubMetadata = $step->getHubMetadata();
@@ -83,17 +83,17 @@ class UpdateOtherStepMutation implements MutationInterface
             || $previousContactEmail !== $hubMetadata?->getContactEmail();
         $project = $step->getProject();
         if (
-            $this->toggleManager->isActive(Manager::hub_api_green)
+            $this->toggleManager->isActive(name: Manager::hub_api_green)
             && $hubMetadata?->isEnabled()
             && $hubMetadata->isComplete()
             && $hubMetadataChanged
             && $project
-            && $this->hubDocumentsStepGuard->isProtectedDocumentsProject($project)
+            && $this->hubDocumentsStepGuard->isProtectedDocumentsProject(project: $project)
         ) {
             try {
-                $this->hubApiGreenClient->associateFolder($step, $hubMetadata, $this->projectUrlResolver->__invoke($project));
+                $this->hubApiGreenClient->associateFolder(step: $step, metadata: $hubMetadata, consultationUrl: $this->projectUrlResolver->__invoke(project: $project));
             } catch (\RuntimeException $exception) {
-                $this->logger->error('Hub API Green folder association failed while updating an other step.', [
+                $this->logger->error(message: 'Hub API Green folder association failed while updating an other step.', context: [
                     'stepId' => $step->getId(),
                     'exception' => $exception,
                 ]);
@@ -102,18 +102,18 @@ class UpdateOtherStepMutation implements MutationInterface
                     ? $exception->getMessage()
                     : 'L’association du dossier au registre a échoué. Vérifiez le numéro de dossier, le code AIOT et l’adresse e-mail de contact, puis réessayez.';
 
-                throw GraphQLException::fromString($message);
+                throw GraphQLException::fromString(message: $message);
             }
         }
 
         $this->em->flush();
 
         $this->actionLogger->logGraphQLMutation(
-            $viewer,
-            LogActionType::CREATE === $operationType ? LogActionType::CREATE : LogActionType::EDIT,
-            sprintf('l\'étape %s du projet %s', $step->getTitle(), $step->getProject()->getTitle()),
-            $step::class,
-            $step->getId()
+            user: $viewer,
+            actionType: LogActionType::CREATE === $operationType ? LogActionType::CREATE : LogActionType::EDIT,
+            description: sprintf('l\'étape %s du projet %s', $step->getTitle(), $step->getProject()->getTitle()),
+            entityType: $step::class,
+            entityId: $step->getId()
         );
 
         return ['step' => $step];
@@ -124,16 +124,16 @@ class UpdateOtherStepMutation implements MutationInterface
         if (!$viewer) {
             return false;
         }
-        $step = $this->getStep($stepId, $viewer);
+        $step = $this->getStep(stepId: $stepId, viewer: $viewer);
 
-        return $this->stepAccessResolver->canEdit($step, $viewer);
+        return $this->stepAccessResolver->canEdit(step: $step, viewer: $viewer);
     }
 
     private function getStep(string $stepId, User $viewer): OtherStep
     {
-        $step = $this->globalIdResolver->resolve($stepId, $viewer);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $viewer);
         if (!$step instanceof OtherStep) {
-            throw new UserError('Given step is not of type OtherStep');
+            throw new UserError(message: 'Given step is not of type OtherStep');
         }
 
         return $step;

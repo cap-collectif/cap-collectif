@@ -20,10 +20,10 @@ class OpinionTypeAppendixTypeAdmin extends CapcoAdmin
     protected function configureFormFields(FormMapper $form): void
     {
         $form
-            ->add('position', null, [
+            ->add(name: 'position', type: null, options: [
                 'label' => 'global.position',
             ])
-            ->add('appendixType', ModelType::class, [
+            ->add(name: 'appendixType', type: ModelType::class, options: [
                 'label' => 'admin.fields.opiniontype_appendixtype.appendix_type',
                 'required' => true,
             ])
@@ -32,6 +32,6 @@ class OpinionTypeAppendixTypeAdmin extends CapcoAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['create', 'edit', 'delete', 'show']);
+        $collection->clearExcept(routeList: ['create', 'edit', 'delete', 'show']);
     }
 }

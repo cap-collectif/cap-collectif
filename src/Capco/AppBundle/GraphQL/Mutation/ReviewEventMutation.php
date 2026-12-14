@@ -36,11 +36,11 @@ class ReviewEventMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $reviewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
 
         /** @var Event $event */
-        $event = $this->globalIdResolver->resolve($values['id'], $reviewer);
+        $event = $this->globalIdResolver->resolve(uuidOrGlobalId: $values['id'], userOrAnon: $reviewer);
         if (!$event) {
             return [
                 'event' => null,
@@ -57,24 +57,24 @@ class ReviewEventMutation implements MutationInterface
         unset($values['id']);
         $values['reviewer'] = $reviewer->getId();
 
-        $form = $this->formFactory->create(EventReviewType::class, $review);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: EventReviewType::class, data: $review);
+        $form->submit(submittedData: $values, clearMissing: false);
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . (string) $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->flush();
 
-        $this->indexer->index(ClassUtils::getClass($event), $event->getId());
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $event), identifier: $event->getId());
         $this->indexer->finishBulk();
 
         if (!$event->getAuthor()->isAdmin() && $reviewer->isAdmin()) {
             $this->publisher->publish(
-                'event.review',
-                new Message(
-                    json_encode([
+                messageType: 'event.review',
+                message: new Message(
+                    body: json_encode(value: [
                         'eventId' => $event->getId(),
                     ])
                 )

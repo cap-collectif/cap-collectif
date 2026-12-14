@@ -29,22 +29,22 @@ class PostNormalizer implements NormalizerInterface, SerializerAwareInterface, C
     public function normalize($object, $format = null, array $context = [])
     {
         $groups
-            = isset($context['groups']) && \is_array($context['groups']) ? $context['groups'] : [];
-        $data = $this->normalizer->normalize($object, $format, $context);
+            = isset($context['groups']) && \is_array(value: $context['groups']) ? $context['groups'] : [];
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
 
-        if (\in_array('Elasticsearch', $groups)) {
+        if (\in_array(needle: 'Elasticsearch', haystack: $groups)) {
             return $data;
         }
 
         $data['_links']['show'] = $this->router->generate(
-            'app_blog_show',
-            ['slug' => $object->translate()->getSlug()],
-            true
+            name: 'app_blog_show',
+            parameters: ['slug' => $object->translate()->getSlug()],
+            referenceType: true
         );
 
         $data['media']['url'] = $this->mediaExtension->getMediaUrl(
-            $object->getMedia(),
-            'default_slider'
+            media: $object->getMedia(),
+            format: 'default_slider'
         );
 
         return $data;

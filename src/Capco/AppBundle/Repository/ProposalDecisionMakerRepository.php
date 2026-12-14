@@ -13,9 +13,9 @@ class ProposalDecisionMakerRepository extends EntityRepository
 {
     public function findByProposalIds(array $proposalIds = []): array
     {
-        return $this->createQueryBuilder('pdm')
+        return $this->createQueryBuilder(alias: 'pdm')
             ->andWhere('pdm.proposal IN (:proposals)')
-            ->setParameter('proposals', $proposalIds)
+            ->setParameter(key: 'proposals', value: $proposalIds)
             ->getQuery()
             ->getResult()
         ;
@@ -23,10 +23,10 @@ class ProposalDecisionMakerRepository extends EntityRepository
 
     public function deleteByProposals(array $proposals)
     {
-        return $this->createQueryBuilder('pdm')
-            ->delete(ProposalDecisionMaker::class, 'proposalDecisionMaker')
+        return $this->createQueryBuilder(alias: 'pdm')
+            ->delete(delete: ProposalDecisionMaker::class, alias: 'proposalDecisionMaker')
             ->andWhere('proposalDecisionMaker.proposal IN (:proposals)')
-            ->setParameter(':proposals', $proposals)
+            ->setParameter(key: ':proposals', value: $proposals)
             ->getQuery()
             ->getResult()
         ;

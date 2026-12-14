@@ -45,7 +45,7 @@ class VerifyUserPhoneNumberMutation implements MutationInterface
     public function __invoke(Argument $input, User $viewer): array
     {
         $env = $this->kernel->getEnvironment();
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         if ($viewer->isPhoneConfirmed()) {
             return [
                 'errorCode' => self::PHONE_ALREADY_CONFIRMED,
@@ -53,11 +53,11 @@ class VerifyUserPhoneNumberMutation implements MutationInterface
             ];
         }
 
-        $code = $input->offsetGet('code');
+        $code = $input->offsetGet(offset: 'code');
         $phone = $viewer->getPhone();
 
         if ('test' !== $env) {
-            $verifyErrorCode = $this->smsProvider->verifySms($phone, $code);
+            $verifyErrorCode = $this->smsProvider->verifySms(phone: $phone, code: $code);
             if ($verifyErrorCode) {
                 return [
                     'errorCode' => $verifyErrorCode,
@@ -66,14 +66,14 @@ class VerifyUserPhoneNumberMutation implements MutationInterface
             }
         }
 
-        $viewer->setPhoneConfirmed(true);
+        $viewer->setPhoneConfirmed(phoneConfirmed: true);
 
         if ('test' !== $env) {
-            $userPhoneVerif = $this->userPhoneVerificationSmsRepository->findMostRecentSms($viewer);
+            $userPhoneVerif = $this->userPhoneVerificationSmsRepository->findMostRecentSms(entity: $viewer);
             $userPhoneVerif->setApproved();
         }
 
-        $matchingUser = $this->phoneContributorResolver->findConfirmedUserByPhone($viewer);
+        $matchingUser = $this->phoneContributorResolver->findConfirmedUserByPhone(contributor: $viewer);
         if ($matchingUser instanceof User) {
             return [
                 'errorCode' => VerifySMSErrorCode::PHONE_ALREADY_USED_BY_ANOTHER_USER,
@@ -82,13 +82,13 @@ class VerifyUserPhoneNumberMutation implements MutationInterface
         }
 
         $reconciliationMode = PhoneReconciliationMode::NONE;
-        $matchingParticipant = $this->phoneContributorResolver->findConfirmedParticipantByPhone($viewer);
+        $matchingParticipant = $this->phoneContributorResolver->findConfirmedParticipantByPhone(contributor: $viewer);
         if ($matchingParticipant instanceof Participant) {
-            $this->replyReconcilier->reconcile($matchingParticipant, $viewer);
-            $this->proposalReconcillier->reconcile($matchingParticipant, $viewer);
-            $this->votesReconcilier->reconcile($matchingParticipant, $viewer);
-            $this->vocalContributionReconcilier->reconcile($matchingParticipant, $viewer);
-            SkippedOptionalRequirementsHelper::flush($this->em, $viewer, $matchingParticipant, removeSource: true);
+            $this->replyReconcilier->reconcile(participant: $matchingParticipant, contributorTarget: $viewer);
+            $this->proposalReconcillier->reconcile(participant: $matchingParticipant, contributorTarget: $viewer);
+            $this->votesReconcilier->reconcile(participant: $matchingParticipant, contributorTarget: $viewer);
+            $this->vocalContributionReconcilier->reconcile(participant: $matchingParticipant, contributorTarget: $viewer);
+            SkippedOptionalRequirementsHelper::flush(em: $this->em, contributor: $viewer, source: $matchingParticipant, removeSource: true);
             $reconciliationMode = PhoneReconciliationMode::PARTICIPANT_MERGED;
         }
 

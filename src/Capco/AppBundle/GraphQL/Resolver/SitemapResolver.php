@@ -31,34 +31,34 @@ class SitemapResolver implements QueryInterface
     /** @return array<string, mixed> */
     public function __invoke(?User $viewer): array
     {
-        if ($this->manager->isActive(Manager::shield_mode) && (
+        if ($this->manager->isActive(name: Manager::shield_mode) && (
             !$viewer || (
-                $this->manager->isActive(Manager::shield_authorization_controls)
-                && $this->manager->isActive(Manager::shield_authorized_users_only)
-                && !\in_array(UserRole::ROLE_SHIELD_AUTHORIZED_USER, $this->hierarchy->getReachableRoleNames($viewer->getRoles()), true)
+                $this->manager->isActive(name: Manager::shield_authorization_controls)
+                && $this->manager->isActive(name: Manager::shield_authorized_users_only)
+                && !\in_array(needle: UserRole::ROLE_SHIELD_AUTHORIZED_USER, haystack: $this->hierarchy->getReachableRoleNames(roles: $viewer->getRoles()), strict: true)
             )
         )) {
             throw new AccessDeniedHttpException();
         }
 
         $locale = $this->requests->getCurrentRequest()->getLocale();
-        $homeUrl = $this->router->generate('app_homepage', ['_locale' => $locale]);
-        $sitemapUrl = $this->router->generate('app_sitemap_html', ['_locale' => $locale]);
+        $homeUrl = $this->router->generate(name: 'app_homepage', parameters: ['_locale' => $locale]);
+        $sitemapUrl = $this->router->generate(name: 'app_sitemap_html', parameters: ['_locale' => $locale]);
 
         return [
-            'projects' => $this->projects->getProjects($locale),
-            'headerItems' => $this->navigation->getHeaders($sitemapUrl, false),
+            'projects' => $this->projects->getProjects(locale: $locale),
+            'headerItems' => $this->navigation->getHeaders(currentUrl: $sitemapUrl, useCache: false),
             'footerLinks' => $this->footer->getFooterLinks(),
-            'footerLegals' => $this->footer->getLegalsPages(false),
+            'footerLegals' => $this->footer->getLegalsPages(useCache: false),
             'homeUrl' => $homeUrl,
             'sitemapUrl' => $sitemapUrl,
             'legalUrls' => [
-                'cookies' => $this->router->generate('app_cookies', ['_locale' => $locale]),
-                'privacy' => $this->router->generate('app_privacy', ['_locale' => $locale]),
-                'legal' => $this->router->generate('app_legal', ['_locale' => $locale]),
+                'cookies' => $this->router->generate(name: 'app_cookies', parameters: ['_locale' => $locale]),
+                'privacy' => $this->router->generate(name: 'app_privacy', parameters: ['_locale' => $locale]),
+                'legal' => $this->router->generate(name: 'app_legal', parameters: ['_locale' => $locale]),
             ],
-            'linkColor' => $this->colors->getSiteColorValue('color.link.default'),
-            'linkHoverColor' => $this->colors->getSiteColorValue('color.link.hover'),
+            'linkColor' => $this->colors->getSiteColorValue(key: 'color.link.default'),
+            'linkHoverColor' => $this->colors->getSiteColorValue(key: 'color.link.hover'),
         ];
     }
 }

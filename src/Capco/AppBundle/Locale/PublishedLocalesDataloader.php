@@ -18,7 +18,7 @@ class PublishedLocalesDataloader
             return $this->publishedLocales;
         }
         $isSuperAdmin = $viewer ? $viewer->isSuperAdmin() : false;
-        $this->publishedLocales = $this->localeRepository->findPublishedLocales($isSuperAdmin);
+        $this->publishedLocales = $this->localeRepository->findPublishedLocales(isSuperAdmin: $isSuperAdmin);
 
         return $this->publishedLocales;
     }

@@ -10,10 +10,10 @@ class Canonicalizer
             return null;
         }
 
-        $encoding = mb_detect_encoding($string, mb_detect_order(), true);
+        $encoding = mb_detect_encoding(string: $string, encodings: mb_detect_order(), strict: true);
 
         return $encoding
-            ? mb_convert_case($string, \MB_CASE_LOWER, $encoding)
-            : mb_convert_case($string, \MB_CASE_LOWER);
+            ? mb_convert_case(string: $string, mode: \MB_CASE_LOWER, encoding: $encoding)
+            : mb_convert_case(string: $string, mode: \MB_CASE_LOWER);
     }
 }

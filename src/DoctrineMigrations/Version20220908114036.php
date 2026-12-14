@@ -18,7 +18,7 @@ final class Version20220908114036 extends AbstractMigration implements Container
 
     public function setContainer(?ContainerInterface $container = null)
     {
-        $this->em = $container->get('doctrine')->getManager();
+        $this->em = $container->get(id: 'doctrine')->getManager();
         $this->generator = new UuidGenerator();
     }
 
@@ -34,11 +34,11 @@ final class Version20220908114036 extends AbstractMigration implements Container
     public function postUp(Schema $schema): void
     {
         if (null === $this->getProjectsMapSectionId()) {
-            $date = (new \DateTime())->format('Y-m-d H:i:s');
-            $id = $this->generator->generate($this->em, null);
+            $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
+            $id = $this->generator->generate(em: $this->em, entity: null);
             $this->connection->insert(
-                'section',
-                [
+                table: 'section',
+                data: [
                     'id' => $id,
                     'type' => 'projectsMap',
                     'position' => 14,
@@ -49,10 +49,10 @@ final class Version20220908114036 extends AbstractMigration implements Container
                 ]
             );
 
-            $frId = $this->generator->generate($this->em, null);
+            $frId = $this->generator->generate(em: $this->em, entity: null);
             $this->connection->insert(
-                'section_translation',
-                [
+                table: 'section_translation',
+                data: [
                     'id' => $frId,
                     'translatable_id' => $id,
                     'title' => 'Carte des projets participatifs',
@@ -60,10 +60,10 @@ final class Version20220908114036 extends AbstractMigration implements Container
                 ]
             );
 
-            $enId = $this->generator->generate($this->em, null);
+            $enId = $this->generator->generate(em: $this->em, entity: null);
             $this->connection->insert(
-                'section_translation',
-                [
+                table: 'section_translation',
+                data: [
                     'id' => $enId,
                     'translatable_id' => $id,
                     'title' => 'Participatory projects map',
@@ -77,14 +77,14 @@ final class Version20220908114036 extends AbstractMigration implements Container
     {
         $id = $this->getProjectsMapSectionId();
         if (null !== $id) {
-            $this->connection->delete('section_translation', ['translatable_id' => $id]);
-            $this->connection->delete('section', ['id' => $id]);
+            $this->connection->delete(table: 'section_translation', criteria: ['translatable_id' => $id]);
+            $this->connection->delete(table: 'section', criteria: ['id' => $id]);
         }
     }
 
     private function getProjectsMapSectionId(): ?string
     {
-        $id = $this->connection->fetchOne('SELECT id FROM section WHERE type="projectsMap"');
+        $id = $this->connection->fetchOne(query: 'SELECT id FROM section WHERE type="projectsMap"');
         if (false === $id) {
             return null;
         }

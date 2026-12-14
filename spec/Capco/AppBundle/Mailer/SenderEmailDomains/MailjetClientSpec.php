@@ -52,11 +52,11 @@ class MailjetClientSpec extends ObjectBehavior
         $body = new \stdClass();
         $body->Data = [$domainData];
 
-        $stream->__toString()->willReturn(json_encode($body));
+        $stream->__toString()->willReturn(json_encode(value: $body));
         $response->getBody()->willReturn($stream);
         $this->client = $client;
         $client
-            ->get('https://api.mailjet.com/v3/REST/dns/cap-collectif.com', [
+            ->get(uri: 'https://api.mailjet.com/v3/REST/dns/cap-collectif.com', options: [
                 'auth' => ['publicKey', 'privateKey'],
                 'headers' => [
                     'content-type' => 'application/json',
@@ -78,10 +78,10 @@ class MailjetClientSpec extends ObjectBehavior
 
     public function it_get_non_existing_domain(Client $client): void
     {
-        $exception = new \Exception('', 404);
+        $exception = new \Exception(message: '', code: 404);
         $this->client = $client;
         $client
-            ->get('https://api.mailjet.com/v3/REST/dns/cap-collectif-test.com', [
+            ->get(uri: 'https://api.mailjet.com/v3/REST/dns/cap-collectif-test.com', options: [
                 'auth' => ['publicKey', 'privateKey'],
                 'headers' => [
                     'content-type' => 'application/json',
@@ -109,11 +109,11 @@ class MailjetClientSpec extends ObjectBehavior
         $beta->OwnerShipTokenRecordName = 'mailjetTokenV2';
         $body = new \stdClass();
         $body->Data = [$alpha, $beta];
-        $stream->__toString()->willReturn(json_encode($body));
+        $stream->__toString()->willReturn(json_encode(value: $body));
         $response->getBody()->willReturn($stream);
         $this->client = $client;
         $client
-            ->get('https://api.mailjet.com/v3/REST/dns', [
+            ->get(uri: 'https://api.mailjet.com/v3/REST/dns', options: [
                 'auth' => ['publicKey', 'privateKey'],
                 'headers' => [
                     'content-type' => 'application/json',
@@ -150,10 +150,10 @@ class MailjetClientSpec extends ObjectBehavior
 
     public function it_creates_domain(Client $client): void
     {
-        $exception = new \Exception('', 404);
+        $exception = new \Exception(message: '', code: 404);
         $this->client = $client;
         $client
-            ->get('https://api.mailjet.com/v3/REST/dns/cap-collectif.com', [
+            ->get(uri: 'https://api.mailjet.com/v3/REST/dns/cap-collectif.com', options: [
                 'auth' => ['publicKey', 'privateKey'],
                 'headers' => [
                     'content-type' => 'application/json',
@@ -163,19 +163,19 @@ class MailjetClientSpec extends ObjectBehavior
             ->shouldBeCalled()
         ;
         $client
-            ->post('https://api.mailjet.com/v3/REST/sender', [
+            ->post(uri: 'https://api.mailjet.com/v3/REST/sender', options: [
                 'auth' => ['publicKey', 'privateKey'],
                 'headers' => [
                     'content-type' => 'application/json',
                 ],
-                'body' => json_encode(['Email' => '*@cap-collectif.com']),
+                'body' => json_encode(value: ['Email' => '*@cap-collectif.com']),
             ])
-            ->willReturn(new Response('201'))
+            ->willReturn(new Response(status: '201'))
             ->shouldBeCalled()
         ;
         $domain = new SenderEmailDomain();
-        $domain->setValue('cap-collectif.com');
-        $domain->setService('mailjet');
+        $domain->setValue(value: 'cap-collectif.com');
+        $domain->setService(service: 'mailjet');
 
         $result = $this->createSenderDomain($domain);
 
@@ -195,11 +195,11 @@ class MailjetClientSpec extends ObjectBehavior
         $domainData->OwnerShipTokenRecordName = 'mailjetToken';
         $body = new \stdClass();
         $body->Data = [$domainData];
-        $stream->__toString()->willReturn(json_encode($body));
+        $stream->__toString()->willReturn(json_encode(value: $body));
         $response->getBody()->willReturn($stream);
         $this->client = $client;
         $client
-            ->get('https://api.mailjet.com/v3/REST/dns/cap-collectif.com', [
+            ->get(uri: 'https://api.mailjet.com/v3/REST/dns/cap-collectif.com', options: [
                 'auth' => ['publicKey', 'privateKey'],
                 'headers' => [
                     'content-type' => 'application/json',
@@ -209,8 +209,8 @@ class MailjetClientSpec extends ObjectBehavior
             ->shouldBeCalled()
         ;
         $domain = new SenderEmailDomain();
-        $domain->setValue('cap-collectif.com');
-        $domain->setService('mailjet');
+        $domain->setValue(value: 'cap-collectif.com');
+        $domain->setService(service: 'mailjet');
 
         $result = $this->createSenderDomain($domain);
 

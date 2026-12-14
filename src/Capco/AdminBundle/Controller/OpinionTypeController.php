@@ -17,7 +17,7 @@ class OpinionTypeController extends Controller
         Pool $pool,
         private readonly OpinionTypeRepository $opinionTypeRepository
     ) {
-        parent::__construct($breadcrumbsBuilder, $pool);
+        parent::__construct(breadcrumbsBuilder: $breadcrumbsBuilder, pool: $pool);
     }
 
     public function createAction(Request $request): Response
@@ -27,26 +27,26 @@ class OpinionTypeController extends Controller
             throw $this->createAccessDeniedException();
         }
 
-        return parent::createAction($request);
+        return parent::createAction(request: $request);
     }
 
     public function editAction(Request $request): Response
     {
-        $opinionTypeId = $request->get('id');
-        $opinionType = $this->opinionTypeRepository->find($opinionTypeId);
+        $opinionTypeId = $request->get(key: 'id');
+        $opinionType = $this->opinionTypeRepository->find(id: $opinionTypeId);
         $consultation = $opinionType->getConsultation();
 
         $organization = $this->getUser()->getOrganization();
 
         if (!$organization) {
-            return parent::editAction($request);
+            return parent::editAction(request: $request);
         }
 
         if ($consultation->getOwner() !== $organization) {
             throw $this->createAccessDeniedException();
         }
 
-        return parent::editAction($request);
+        return parent::editAction(request: $request);
     }
 
     protected function redirectTo(Request $request, object $object): RedirectResponse
@@ -56,41 +56,41 @@ class OpinionTypeController extends Controller
 
         $consultationId = $object->getConsultation()
             ? $object->getConsultation()->getId()
-            : $request->get('consultation_id');
+            : $request->get(key: 'consultation_id');
 
-        if (null !== $request->get('btn_update_and_list')) {
-            $url = $this->generateUrl('admin_capco_app_consultation_edit', [
+        if (null !== $request->get(key: 'btn_update_and_list')) {
+            $url = $this->generateUrl(route: 'admin_capco_app_consultation_edit', parameters: [
                 'id' => $consultationId,
                 '_locale' => $locale,
             ]);
         }
-        if (null !== $request->get('btn_create_and_list')) {
-            $url = $this->generateUrl('admin_capco_app_consultation_edit', [
+        if (null !== $request->get(key: 'btn_create_and_list')) {
+            $url = $this->generateUrl(route: 'admin_capco_app_consultation_edit', parameters: [
                 'id' => $consultationId,
                 '_locale' => $locale,
             ]);
         }
 
-        if (null !== $request->get('btn_create_and_create')) {
+        if (null !== $request->get(key: 'btn_create_and_create')) {
             $params = [];
             if ($this->admin->hasActiveSubClass()) {
-                $params['subclass'] = $request->get('subclass');
+                $params['subclass'] = $request->get(key: 'subclass');
             }
-            $url = $this->admin->generateUrl('create', $params);
+            $url = $this->admin->generateUrl(name: 'create', parameters: $params);
         }
 
         if ('DELETE' === $request->getMethod()) {
-            $consultationId = $request->get('consultation_id');
-            $url = $this->generateUrl('admin_capco_app_consultation_edit', [
+            $consultationId = $request->get(key: 'consultation_id');
+            $url = $this->generateUrl(route: 'admin_capco_app_consultation_edit', parameters: [
                 'id' => $consultationId,
                 '_locale' => $locale,
             ]);
         }
 
         if (!$url) {
-            $url = $this->admin->generateObjectUrl('edit', $object);
+            $url = $this->admin->generateObjectUrl(name: 'edit', object: $object);
         }
 
-        return new RedirectResponse($url);
+        return new RedirectResponse(url: $url);
     }
 }

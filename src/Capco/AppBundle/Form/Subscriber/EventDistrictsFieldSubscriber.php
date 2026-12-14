@@ -32,7 +32,7 @@ class EventDistrictsFieldSubscriber implements EventSubscriberInterface
         $event = $event->getData();
 
         $districts = $form
-            ->get('districts')
+            ->get(name: 'districts')
             ->getNormData()
         ;
 
@@ -44,6 +44,6 @@ class EventDistrictsFieldSubscriber implements EventSubscriberInterface
             ->map(static fn (GlobalDistrict $district) => $district->getId())
             ->toArray()
         ;
-        $this->persister->persist($districtIds, $event);
+        $this->persister->persist(districtsIds: $districtIds, event: $event);
     }
 }

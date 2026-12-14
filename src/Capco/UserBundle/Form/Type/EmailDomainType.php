@@ -11,11 +11,11 @@ class EmailDomainType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('value', null, ['required' => true]);
+        $builder->add(child: 'value', type: null, options: ['required' => true]);
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults(['csrf_protection' => false, 'data_class' => EmailDomain::class]);
+        $resolver->setDefaults(defaults: ['csrf_protection' => false, 'data_class' => EmailDomain::class]);
     }
 }

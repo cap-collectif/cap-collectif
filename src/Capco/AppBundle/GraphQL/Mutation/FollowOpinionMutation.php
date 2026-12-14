@@ -30,37 +30,37 @@ class FollowOpinionMutation implements MutationInterface
     public function __invoke(string $opinionId, string $notifiedOf, User $user): array
     {
         /** @var Opinion $opinion */
-        $opinion = $this->globalIdResolver->resolve($opinionId, $user);
+        $opinion = $this->globalIdResolver->resolve(uuidOrGlobalId: $opinionId, userOrAnon: $user);
         $opinionVersion = null;
         if (null === $opinion) {
             /** @var OpinionVersion $opinionVersion */
-            $opinionVersion = $this->globalIdResolver->resolve($opinionId, $user);
+            $opinionVersion = $this->globalIdResolver->resolve(uuidOrGlobalId: $opinionId, userOrAnon: $user);
         }
 
         if (!$opinion && !$opinionVersion) {
-            throw new UserError('Can\’t find this opinion or version.');
+            throw new UserError(message: 'Can\’t find this opinion or version.');
         }
 
-        if ($opinion && !$this->canBeFollowed($opinion)) {
-            throw new UserError('Can\'t subscribe to this opinion.');
+        if ($opinion && !$this->canBeFollowed(opinion: $opinion)) {
+            throw new UserError(message: 'Can\'t subscribe to this opinion.');
         }
 
-        if ($opinionVersion && !$this->versionCanBeFollowed($opinionVersion)) {
-            throw new UserError('Can\'t subscribe to this version.');
+        if ($opinionVersion && !$this->versionCanBeFollowed(opinionVersion: $opinionVersion)) {
+            throw new UserError(message: 'Can\'t subscribe to this version.');
         }
 
         $follower = new Follower();
-        $follower->setUser($user);
-        $opinion ? $follower->setOpinion($opinion) : $follower->setOpinionVersion($opinionVersion);
-        $follower->setNotifiedOf($notifiedOf);
+        $follower->setUser(user: $user);
+        $opinion ? $follower->setOpinion(opinion: $opinion) : $follower->setOpinionVersion(opinionVersion: $opinionVersion);
+        $follower->setNotifiedOf(notifiedOf: $notifiedOf);
 
         $this->em->flush();
 
         $totalCount = $opinion
-            ? $this->followerRepository->countFollowersOfOpinion($opinion)
-            : $this->followerRepository->countFollowersOfOpinionVersion($opinionVersion);
+            ? $this->followerRepository->countFollowersOfOpinion(opinion: $opinion)
+            : $this->followerRepository->countFollowersOfOpinionVersion(version: $opinionVersion);
 
-        $edge = new Edge(ConnectionBuilder::offsetToCursor($totalCount), $user);
+        $edge = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: $totalCount), node: $user);
 
         return [
             'opinion' => $opinion ?: $opinionVersion,

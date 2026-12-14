@@ -14,31 +14,31 @@ class Version20161026155546 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'CREATE TABLE proposal_relation (proposal_source INT NOT NULL, proposal_target INT NOT NULL, INDEX IDX_83D27B61FE9C1BC4 (proposal_source), INDEX IDX_83D27B61E7794B4B (proposal_target), PRIMARY KEY(proposal_source, proposal_target)) DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci ENGINE = InnoDB'
+            sql: 'CREATE TABLE proposal_relation (proposal_source INT NOT NULL, proposal_target INT NOT NULL, INDEX IDX_83D27B61FE9C1BC4 (proposal_source), INDEX IDX_83D27B61E7794B4B (proposal_target), PRIMARY KEY(proposal_source, proposal_target)) DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci ENGINE = InnoDB'
         );
         $this->addSql(
-            'ALTER TABLE proposal_relation ADD CONSTRAINT FK_83D27B61FE9C1BC4 FOREIGN KEY (proposal_source) REFERENCES proposal (id) ON DELETE CASCADE'
+            sql: 'ALTER TABLE proposal_relation ADD CONSTRAINT FK_83D27B61FE9C1BC4 FOREIGN KEY (proposal_source) REFERENCES proposal (id) ON DELETE CASCADE'
         );
         $this->addSql(
-            'ALTER TABLE proposal_relation ADD CONSTRAINT FK_83D27B61E7794B4B FOREIGN KEY (proposal_target) REFERENCES proposal (id) ON DELETE CASCADE'
+            sql: 'ALTER TABLE proposal_relation ADD CONSTRAINT FK_83D27B61E7794B4B FOREIGN KEY (proposal_target) REFERENCES proposal (id) ON DELETE CASCADE'
         );
-        $this->addSql('ALTER TABLE proposal ADD connections_count INT NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE proposal ADD connections_count INT NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP TABLE proposal_relation');
-        $this->addSql('ALTER TABLE proposal DROP connections_count');
+        $this->addSql(sql: 'DROP TABLE proposal_relation');
+        $this->addSql(sql: 'ALTER TABLE proposal DROP connections_count');
     }
 }

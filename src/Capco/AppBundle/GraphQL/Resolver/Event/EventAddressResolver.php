@@ -11,7 +11,7 @@ class EventAddressResolver implements QueryInterface
     public function __invoke(Event $event): ?GoogleMapsAddress
     {
         if ($addressJson = $event->getAddressJson()) {
-            return GoogleMapsAddress::fromApi($addressJson);
+            return GoogleMapsAddress::fromApi(response: $addressJson);
         }
 
         return null;

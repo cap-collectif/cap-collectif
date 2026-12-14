@@ -14,6 +14,6 @@ class BlogSettingsImageQueryResolver implements QueryInterface
      */
     public function __invoke(): array
     {
-        return $this->repository->findBy(['category' => 'pages.blog'], ['position' => 'ASC']);
+        return $this->repository->findBy(criteria: ['category' => 'pages.blog'], orderBy: ['position' => 'ASC']);
     }
 }

@@ -39,71 +39,71 @@ class ImportConsultationFromCsvCommand extends Command
 
     protected function configure(): void
     {
-        $this->setName('capco:import:consultation-from-csv')
+        $this->setName(name: 'capco:import:consultation-from-csv')
             ->setDescription(
-                'Import consultation from CSV file with specified author and consultation step'
+                description: 'Import consultation from CSV file with specified author and consultation step'
             )
             ->addArgument(
-                'filePath',
-                InputArgument::REQUIRED,
-                'Please provide the path of the file you want to use.'
+                name: 'filePath',
+                mode: InputArgument::REQUIRED,
+                description: 'Please provide the path of the file you want to use.'
             )
             ->addArgument(
-                'user',
-                InputArgument::REQUIRED,
-                'Please provide the email of the author you want to use.'
+                name: 'user',
+                mode: InputArgument::REQUIRED,
+                description: 'Please provide the email of the author you want to use.'
             )
             ->addArgument(
-                'step',
-                InputArgument::OPTIONAL,
-                'Please provide the slug of the consultation step you want to use (optional - if not provided, consultation will not be tied to any step)'
+                name: 'step',
+                mode: InputArgument::OPTIONAL,
+                description: 'Please provide the slug of the consultation step you want to use (optional - if not provided, consultation will not be tied to any step)'
             )
             ->addOption(
-                'force',
-                'f',
-                InputOption::VALUE_NONE,
-                'Set this option to force data import even if opinion with same title are found.'
+                name: 'force',
+                shortcut: 'f',
+                mode: InputOption::VALUE_NONE,
+                description: 'Set this option to force data import even if opinion with same title are found.'
             )
             ->addOption(
-                'delimiter',
-                'd',
-                InputOption::VALUE_OPTIONAL,
-                'Delimiter used in csv',
-                ';'
+                name: 'delimiter',
+                shortcut: 'd',
+                mode: InputOption::VALUE_OPTIONAL,
+                description: 'Delimiter used in csv',
+                default: ';'
             )
             ->addOption(
-                'pinned',
-                'p',
-                InputOption::VALUE_NONE,
-                'Set this option to pin all imported opinions.'
+                name: 'pinned',
+                shortcut: 'p',
+                mode: InputOption::VALUE_NONE,
+                description: 'Set this option to pin all imported opinions.'
             )
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        return $this->import($input, $output);
+        return $this->import(input: $input, output: $output);
     }
 
     protected function import(InputInterface $input, OutputInterface $output): int
     {
-        $user = $this->validateAndGetUser($input->getArgument('user'), $output);
+        $user = $this->validateAndGetUser(userEmail: $input->getArgument(name: 'user'), output: $output);
         if (!$user) {
             return Command::FAILURE;
         }
 
-        $consultationStep = $this->validateAndGetConsultationStep($input->getArgument('step'), $output);
+        $consultationStep = $this->validateAndGetConsultationStep(stepSlug: $input->getArgument(name: 'step'), output: $output);
 
-        $filePath = $input->getArgument('filePath');
-        $delimiter = $input->getOption('delimiter') ?? ';';
+        $filePath = $input->getArgument(name: 'filePath');
+        $delimiter = $input->getOption(name: 'delimiter') ?? ';';
 
-        if (!file_exists($filePath)) {
-            throw new \RuntimeException("File not found: {$filePath}");
+        if (!file_exists(filename: $filePath)) {
+            throw new \RuntimeException(message: "File not found: {$filePath}");
         }
 
-        $rows = $this->getOpinions($filePath, $delimiter);
+        $rows = $this->getOpinions(filePath: $filePath, delimiter: $delimiter);
 
-        return $this->processOpinions($rows, $consultationStep, $user, $input, $output);
+        return $this->processOpinions(rows: $rows, consultationStep: $consultationStep, user: $user, input: $input, output: $output);
     }
 
     /**
@@ -111,16 +111,16 @@ class ImportConsultationFromCsvCommand extends Command
      */
     protected function getOpinions(string $filePath, string $delimiter): \Generator
     {
-        $file = new \SplFileObject($filePath, 'r');
+        $file = new \SplFileObject(filename: $filePath, mode: 'r');
         $file->setFlags(
-            \SplFileObject::READ_CSV
+            flags: \SplFileObject::READ_CSV
             | \SplFileObject::SKIP_EMPTY
             | \SplFileObject::READ_AHEAD
         );
-        $file->setCsvControl($delimiter);
+        $file->setCsvControl(separator: $delimiter);
 
         foreach ($file as $row) {
-            if (\is_array($row) && array_is_list($row) && array_reduce($row, fn ($carry, $v) => $carry && \is_string($v), initial: true)) {
+            if (\is_array(value: $row) && array_is_list(array: $row) && array_reduce(array: $row, callback: fn ($carry, $v) => $carry && \is_string(value: $v), initial: true)) {
                 yield $row;
             }
         }
@@ -128,10 +128,10 @@ class ImportConsultationFromCsvCommand extends Command
 
     private function validateAndGetUser(string $userEmail, OutputInterface $output): ?User
     {
-        $user = $this->userRepository->findOneByCanonicalEmail($userEmail);
+        $user = $this->userRepository->findOneByCanonicalEmail(email: $userEmail);
 
         if (!$user) {
-            $this->displayError($output, "Unknown user {$userEmail}. Please provide an existing user email.");
+            $this->displayError(output: $output, message: "Unknown user {$userEmail}. Please provide an existing user email.");
         }
 
         return $user;
@@ -140,15 +140,15 @@ class ImportConsultationFromCsvCommand extends Command
     private function validateAndGetConsultationStep(?string $stepSlug, OutputInterface $output): ?ConsultationStep
     {
         if (!$stepSlug) {
-            $output->writeln('<comment>No consultation step provided. Consultations will be created without being tied to a step.</comment>');
+            $output->writeln(messages: '<comment>No consultation step provided. Consultations will be created without being tied to a step.</comment>');
 
             return null;
         }
 
-        $consultationStep = $this->consultationStepRepository->findOneBy(['slug' => $stepSlug]);
+        $consultationStep = $this->consultationStepRepository->findOneBy(criteria: ['slug' => $stepSlug]);
 
         if (!$consultationStep) {
-            $this->displayError($output, "Unknown consultation step {$stepSlug}. Please provide an existing consultation step slug.");
+            $this->displayError(output: $output, message: "Unknown consultation step {$stepSlug}. Please provide an existing consultation step slug.");
         }
 
         return $consultationStep;
@@ -164,7 +164,7 @@ class ImportConsultationFromCsvCommand extends Command
         InputInterface $input,
         OutputInterface $output
     ): int {
-        $rowsArray = iterator_to_array($rows);
+        $rowsArray = iterator_to_array(iterator: $rows);
 
         if (empty($rowsArray)) {
             return Command::SUCCESS;
@@ -174,11 +174,11 @@ class ImportConsultationFromCsvCommand extends Command
         unset($rowsArray[0]);
 
         // Pre-load all data to avoid N+1 queries
-        $caches = $this->preloadData($rowsArray, $consultationStep, $output);
+        $caches = $this->preloadData(rows: $rowsArray, consultationStep: $consultationStep, output: $output);
 
         $defaultConsultation = $consultationStep?->getFirstConsultation();
 
-        $progress = new ProgressBar($output, \count($rowsArray));
+        $progress = new ProgressBar(output: $output, max: \count(value: $rowsArray));
         $progress->start();
 
         $position = 1;
@@ -186,36 +186,36 @@ class ImportConsultationFromCsvCommand extends Command
         $processedCount = 0;
 
         foreach ($rowsArray as $index => $rowData) {
-            if (\count($rowData) !== \count($headers)) {
-                throw new \RuntimeException("Row {$index} does not match number of columns.");
+            if (\count(value: $rowData) !== \count(value: $headers)) {
+                throw new \RuntimeException(message: "Row {$index} does not match number of columns.");
             }
 
-            $projectTitle = $this->extractProjectTitle($rowData);
-            $stepTitle = $this->extractStepTitle($rowData);
+            $projectTitle = $this->extractProjectTitle(rowData: $rowData);
+            $stepTitle = $this->extractStepTitle(rowData: $rowData);
 
             $rowConsultationStep = $consultationStep; // Default to command argument
             if ($projectTitle && $stepTitle) {
                 $cacheKey = $projectTitle . '|' . $stepTitle;
                 if (!isset($caches['steps'][$cacheKey])) {
-                    $project = $this->getOrCreateProjectCached($projectTitle, $user, $caches['projects'], $output);
-                    $caches['steps'][$cacheKey] = $this->getOrCreateConsultationStepForProjectCached($stepTitle, $project, $output);
+                    $project = $this->getOrCreateProjectCached(title: $projectTitle, user: $user, projectsCache: $caches['projects'], output: $output);
+                    $caches['steps'][$cacheKey] = $this->getOrCreateConsultationStepForProjectCached(title: $stepTitle, project: $project, output: $output);
                 }
                 $rowConsultationStep = $caches['steps'][$cacheKey];
             }
 
-            $consultation = $this->determineConsultationCached($rowData, $rowConsultationStep, $defaultConsultation, $caches['consultations'], $output);
-            $sectionDescription = $this->extractSectionDescription($rowData);
-            $opinionType = $this->getOrCreateOpinionTypeCached($rowData[1], $consultation, $sectionDescription, $caches['opinionTypes'], $output);
+            $consultation = $this->determineConsultationCached(rowData: $rowData, consultationStep: $rowConsultationStep, defaultConsultation: $defaultConsultation, consultationsCache: $caches['consultations'], output: $output);
+            $sectionDescription = $this->extractSectionDescription(rowData: $rowData);
+            $opinionType = $this->getOrCreateOpinionTypeCached(path: $rowData[1], consultation: $consultation, sectionDescription: $sectionDescription, opinionTypesCache: $caches['opinionTypes'], output: $output);
 
             $opinion = $this->createOrUpdateOpinionCached(
-                $rowData,
-                $consultation,
-                $opinionType,
-                $user,
-                $position,
-                $input,
-                $caches['existingOpinions'],
-                $output
+                rowData: $rowData,
+                consultation: $consultation,
+                opinionType: $opinionType,
+                user: $user,
+                position: $position,
+                input: $input,
+                existingOpinionsCache: $caches['existingOpinions'],
+                output: $output
             );
 
             if (Command::FAILURE === $opinion) {
@@ -234,7 +234,7 @@ class ImportConsultationFromCsvCommand extends Command
         $this->em->flush();
         $progress->finish();
 
-        $this->displaySuccess($output, \count($rowsArray));
+        $this->displaySuccess(output: $output, count: \count(value: $rowsArray));
 
         return Command::SUCCESS;
     }
@@ -251,17 +251,17 @@ class ImportConsultationFromCsvCommand extends Command
         ?ConsultationStep $consultationStep,
         OutputInterface $output
     ): array {
-        $output->writeln('<info>Pre-loading data to optimize performance...</info>');
+        $output->writeln(messages: '<info>Pre-loading data to optimize performance...</info>');
 
         $projectTitles = [];
         $consultationTitles = [];
         $opinionTitles = [];
 
         foreach ($rows as $rowData) {
-            if ($projectTitle = $this->extractProjectTitle($rowData)) {
+            if ($projectTitle = $this->extractProjectTitle(rowData: $rowData)) {
                 $projectTitles[$projectTitle] = true;
             }
-            if ($consultationTitle = $this->extractConsultationTitle($rowData)) {
+            if ($consultationTitle = $this->extractConsultationTitle(rowData: $rowData)) {
                 $consultationTitles[$consultationTitle] = true;
             }
             if (isset($rowData[0])) {
@@ -271,11 +271,11 @@ class ImportConsultationFromCsvCommand extends Command
 
         $projects = [];
         if (!empty($projectTitles)) {
-            $loadedProjects = $this->projectRepository->findBy(['title' => array_keys($projectTitles)]);
+            $loadedProjects = $this->projectRepository->findBy(criteria: ['title' => array_keys(array: $projectTitles)]);
             foreach ($loadedProjects as $project) {
-                \assert($project instanceof Project);
+                \assert(assertion: $project instanceof Project);
                 $title = $project->getTitle();
-                \assert(\is_string($title));
+                \assert(assertion: \is_string(value: $title));
                 $projects[$title] = $project;
             }
         }
@@ -283,13 +283,13 @@ class ImportConsultationFromCsvCommand extends Command
         /** @var array<string, Consultation> $consultations */
         $consultations = [];
         if (!empty($consultationTitles)) {
-            $criteria = ['title' => array_keys($consultationTitles)];
+            $criteria = ['title' => array_keys(array: $consultationTitles)];
             if ($consultationStep) {
                 $criteria['step'] = $consultationStep;
             }
-            $loadedConsultations = $this->consultationRepository->findBy($criteria);
+            $loadedConsultations = $this->consultationRepository->findBy(criteria: $criteria);
             foreach ($loadedConsultations as $consultation) {
-                \assert($consultation instanceof Consultation);
+                \assert(assertion: $consultation instanceof Consultation);
                 $key = $consultation->getTitle() . '|' . ($consultation->getStep()?->getId() ?? 'null');
                 $consultations[$key] = $consultation;
             }
@@ -300,10 +300,10 @@ class ImportConsultationFromCsvCommand extends Command
         if ($consultationStep) {
             $allConsultations = $consultationStep->getConsultations();
             foreach ($allConsultations as $consultation) {
-                $types = $this->opinionTypeRepository->findBy(['consultation' => $consultation]);
+                $types = $this->opinionTypeRepository->findBy(criteria: ['consultation' => $consultation]);
                 foreach ($types as $type) {
-                    \assert($type instanceof OpinionType);
-                    $key = $this->getOpinionTypeCacheKey($type->getTitle(), $consultation, $type->getParent());
+                    \assert(assertion: $type instanceof OpinionType);
+                    $key = $this->getOpinionTypeCacheKey(title: $type->getTitle(), consultation: $consultation, parent: $type->getParent());
                     $opinionTypes[$key] = $type;
                 }
             }
@@ -313,23 +313,23 @@ class ImportConsultationFromCsvCommand extends Command
         $existingOpinions = [];
         if ($consultationStep && !empty($opinionTitles)) {
             $allConsultations = $consultationStep->getConsultations()->toArray();
-            $opinions = $this->opinionRepository->findBy([
+            $opinions = $this->opinionRepository->findBy(criteria: [
                 'consultation' => $allConsultations,
-                'title' => array_keys($opinionTitles),
+                'title' => array_keys(array: $opinionTitles),
             ]);
             foreach ($opinions as $opinion) {
-                \assert($opinion instanceof Opinion);
+                \assert(assertion: $opinion instanceof Opinion);
                 $key = $opinion->getTitle() . '|' . $opinion->getConsultation()->getId();
                 $existingOpinions[$key] = $opinion;
             }
         }
 
-        $output->writeln(sprintf(
+        $output->writeln(messages: sprintf(
             '<info>Loaded: %d projects, %d consultations, %d opinion types, %d existing opinions</info>',
-            \count($projects),
-            \count($consultations),
-            \count($opinionTypes),
-            \count($existingOpinions)
+            \count(value: $projects),
+            \count(value: $consultations),
+            \count(value: $opinionTypes),
+            \count(value: $existingOpinions)
         ));
 
         return [
@@ -358,10 +358,10 @@ class ImportConsultationFromCsvCommand extends Command
             return $projectsCache[$title];
         }
 
-        $output->writeln("<info>Creating new project: {$title}</info>");
+        $output->writeln(messages: "<info>Creating new project: {$title}</info>");
         $project = new Project();
-        $project->setTitle($title);
-        $project->setOwner($user);
+        $project->setTitle(title: $title);
+        $project->setOwner(owner: $user);
 
         $this->em->persist($project);
 
@@ -383,7 +383,7 @@ class ImportConsultationFromCsvCommand extends Command
             }
         }
 
-        $output->writeln("<info>Creating new consultation step: {$title} for project: {$project->getTitle()}</info>");
+        $output->writeln(messages: "<info>Creating new consultation step: {$title} for project: {$project->getTitle()}</info>");
 
         // Calculate position: get the max position + 1
         $maxPosition = 0;
@@ -395,15 +395,15 @@ class ImportConsultationFromCsvCommand extends Command
         }
 
         $consultationStep = new ConsultationStep();
-        $consultationStep->setTitle($title);
-        $consultationStep->setLabel($title);
-        $consultationStep->setIsEnabled(true);
-        $consultationStep->setTimeless(true);
+        $consultationStep->setTitle(title: $title);
+        $consultationStep->setLabel(label: $title);
+        $consultationStep->setIsEnabled(isEnabled: true);
+        $consultationStep->setTimeless(timeless: true);
 
         $projectAbstractStep = new ProjectAbstractStep();
-        $projectAbstractStep->setProject($project);
-        $projectAbstractStep->setStep($consultationStep);
-        $projectAbstractStep->setPosition($maxPosition + 1);
+        $projectAbstractStep->setProject(project: $project);
+        $projectAbstractStep->setStep(step: $consultationStep);
+        $projectAbstractStep->setPosition(position: $maxPosition + 1);
 
         $this->em->persist($consultationStep);
         $this->em->persist($projectAbstractStep);
@@ -422,10 +422,10 @@ class ImportConsultationFromCsvCommand extends Command
         array &$consultationsCache,
         OutputInterface $output
     ): Consultation {
-        $consultationTitle = $this->extractConsultationTitle($rowData);
+        $consultationTitle = $this->extractConsultationTitle(rowData: $rowData);
 
         if ($consultationTitle) {
-            return $this->getOrCreateConsultationCached($consultationTitle, $consultationStep, $consultationsCache, $output);
+            return $this->getOrCreateConsultationCached(title: $consultationTitle, consultationStep: $consultationStep, consultationsCache: $consultationsCache, output: $output);
         }
 
         if ($defaultConsultation) {
@@ -436,9 +436,9 @@ class ImportConsultationFromCsvCommand extends Command
             ? "Default Consultation for {$consultationStep->getTitle()}"
             : 'Default Consultation';
 
-        $output->writeln("<comment>No consultation specified. Creating: {$defaultTitle}</comment>");
+        $output->writeln(messages: "<comment>No consultation specified. Creating: {$defaultTitle}</comment>");
 
-        return $this->getOrCreateConsultationCached($defaultTitle, $consultationStep, $consultationsCache, $output);
+        return $this->getOrCreateConsultationCached(title: $defaultTitle, consultationStep: $consultationStep, consultationsCache: $consultationsCache, output: $output);
     }
 
     /**
@@ -457,12 +457,12 @@ class ImportConsultationFromCsvCommand extends Command
         }
 
         $stepInfo = $consultationStep ? " (tied to step: {$consultationStep->getTitle()})" : ' (not tied to any step)';
-        $output->writeln("<info>Creating new consultation: {$title}{$stepInfo}</info>");
+        $output->writeln(messages: "<info>Creating new consultation: {$title}{$stepInfo}</info>");
 
         $consultation = new Consultation();
-        $consultation->setTitle($title);
+        $consultation->setTitle(title: $title);
         if ($consultationStep) {
-            $consultation->setStep($consultationStep);
+            $consultation->setStep(step: $consultationStep);
         }
 
         $this->em->persist($consultation);
@@ -482,30 +482,34 @@ class ImportConsultationFromCsvCommand extends Command
         array &$opinionTypesCache,
         OutputInterface $output
     ): OpinionType {
-        $pathParts = array_map('trim', explode('|', $path));
+        $pathParts = [];
+
+        foreach (explode(separator: '|', string: $path) as $key => $value) {
+            $pathParts[$key] = \trim(string: $value);
+        }
         $parentOpinionType = null;
 
         foreach ($pathParts as $index => $title) {
             $isRootLevel = 0 === $index;
-            $cacheKey = $this->getOpinionTypeCacheKey($title, $consultation, $parentOpinionType);
+            $cacheKey = $this->getOpinionTypeCacheKey(title: $title, consultation: $consultation, parent: $parentOpinionType);
 
             $opinionType = $opinionTypesCache[$cacheKey] ?? null;
 
             if (!$opinionType) {
-                $opinionType = $this->findOpinionType($title, $consultation, $parentOpinionType, $isRootLevel);
+                $opinionType = $this->findOpinionType(title: $title, consultation: $consultation, parent: $parentOpinionType, isRootLevel: $isRootLevel);
             }
 
             if (!$opinionType) {
-                $opinionType = $this->createOpinionTypeCached($title, $consultation, $parentOpinionType, $index + 1, $output);
+                $opinionType = $this->createOpinionTypeCached(title: $title, consultation: $consultation, parent: $parentOpinionType, position: $index + 1, output: $output);
                 $opinionTypesCache[$cacheKey] = $opinionType;
-            } elseif ($this->shouldDisableAsParent($opinionType, $parentOpinionType)) {
-                $this->disableOpinionTypeCached($opinionType, $output);
+            } elseif ($this->shouldDisableAsParent(opinionType: $opinionType, parent: $parentOpinionType)) {
+                $this->disableOpinionTypeCached(opinionType: $opinionType, output: $output);
             }
 
             // Set description on the first (root) opinion type if provided
             if (0 === $index && null !== $sectionDescription && $opinionType->getDescription() !== $sectionDescription) {
-                $output->writeln("<info>Setting description for section: {$title}</info>");
-                $opinionType->setDescription($sectionDescription);
+                $output->writeln(messages: "<info>Setting description for section: {$title}</info>");
+                $opinionType->setDescription(description: $sectionDescription);
                 $this->em->persist($opinionType);
             }
 
@@ -523,19 +527,19 @@ class ImportConsultationFromCsvCommand extends Command
         OutputInterface $output
     ): OpinionType {
         $parentInfo = $parent ? " (child of {$parent->getTitle()})" : '';
-        $output->writeln("<info>Creating opinion type: {$title}{$parentInfo}</info>");
+        $output->writeln(messages: "<info>Creating opinion type: {$title}{$parentInfo}</info>");
 
         $opinionType = new OpinionType();
-        $opinionType->setTitle($title);
-        $opinionType->setConsultation($consultation);
-        $opinionType->setPosition($position);
-        $opinionType->setColor('blue');
-        $opinionType->setDefaultFilter('votes');
-        $opinionType->setIsEnabled(true);
+        $opinionType->setTitle(title: $title);
+        $opinionType->setConsultation(consultation: $consultation);
+        $opinionType->setPosition(position: $position);
+        $opinionType->setColor(color: 'blue');
+        $opinionType->setDefaultFilter(defaultFilter: 'votes');
+        $opinionType->setIsEnabled(isEnabled: true);
 
         if ($parent) {
-            $opinionType->setParent($parent);
-            $this->disableParentIfEnabledCached($parent, $output);
+            $opinionType->setParent(parent: $parent);
+            $this->disableParentIfEnabledCached(parent: $parent, output: $output);
         }
 
         $this->em->persist($opinionType);
@@ -546,14 +550,14 @@ class ImportConsultationFromCsvCommand extends Command
     private function disableParentIfEnabledCached(OpinionType $parent, OutputInterface $output): void
     {
         if ($parent->getIsEnabled()) {
-            $this->disableOpinionTypeCached($parent, $output);
+            $this->disableOpinionTypeCached(opinionType: $parent, output: $output);
         }
     }
 
     private function disableOpinionTypeCached(OpinionType $opinionType, OutputInterface $output): void
     {
-        $output->writeln("<comment>Disabling: {$opinionType->getTitle()} (has children)</comment>");
-        $opinionType->setIsEnabled(false);
+        $output->writeln(messages: "<comment>Disabling: {$opinionType->getTitle()} (has children)</comment>");
+        $opinionType->setIsEnabled(isEnabled: false);
         $this->em->persist($opinionType);
         // Don't flush here - batch flush will handle it
     }
@@ -578,26 +582,26 @@ class ImportConsultationFromCsvCommand extends Command
         $cacheKey = $opinionTitle . '|' . $consultation->getId();
         $existingOpinion = $existingOpinionsCache[$cacheKey] ?? null;
 
-        if ($existingOpinion instanceof Opinion && !$input->getOption('force')) {
+        if ($existingOpinion instanceof Opinion && !$input->getOption(name: 'force')) {
             $this->displayError(
-                $output,
-                "Opinion \"{$opinionTitle}\" already exists. Use --force to overwrite."
+                output: $output,
+                message: "Opinion \"{$opinionTitle}\" already exists. Use --force to overwrite."
             );
 
             return Command::FAILURE;
         }
 
         $opinion = $existingOpinion instanceof Opinion ? $existingOpinion : new Opinion();
-        $opinion->setTitle($opinionTitle);
-        $opinion->setBody($opinionBody);
-        $opinion->setConsultation($consultation);
-        $opinion->setOpinionType($opinionType);
-        $opinion->setAuthor($user);
-        $opinion->setPosition($position);
-        $opinion->setPublishedAt(new \DateTime());
+        $opinion->setTitle(title: $opinionTitle);
+        $opinion->setBody(body: $opinionBody);
+        $opinion->setConsultation(consultation: $consultation);
+        $opinion->setOpinionType(OpinionType: $opinionType);
+        $opinion->setAuthor(author: $user);
+        $opinion->setPosition(position: $position);
+        $opinion->setPublishedAt(publishedAt: new \DateTime());
 
-        if ($input->getOption('pinned')) {
-            $opinion->setPinned(true);
+        if ($input->getOption(name: 'pinned')) {
+            $opinion->setPinned(pinned: true);
         }
 
         $this->em->persist($opinion);
@@ -617,7 +621,7 @@ class ImportConsultationFromCsvCommand extends Command
             return null;
         }
 
-        $title = trim((string) $rowData[3]);
+        $title = trim(string: (string) $rowData[3]);
 
         return '' !== $title ? $title : null;
     }
@@ -631,7 +635,7 @@ class ImportConsultationFromCsvCommand extends Command
             return null;
         }
 
-        $description = trim((string) $rowData[4]);
+        $description = trim(string: (string) $rowData[4]);
 
         return '' !== $description ? $description : null;
     }
@@ -645,7 +649,7 @@ class ImportConsultationFromCsvCommand extends Command
             return null;
         }
 
-        $title = trim((string) $rowData[5]);
+        $title = trim(string: (string) $rowData[5]);
 
         return '' !== $title ? $title : null;
     }
@@ -659,21 +663,21 @@ class ImportConsultationFromCsvCommand extends Command
             return null;
         }
 
-        $title = trim((string) $rowData[6]);
+        $title = trim(string: (string) $rowData[6]);
 
         return '' !== $title ? $title : null;
     }
 
     private function displayError(OutputInterface $output, string $message): void
     {
-        $output->writeln("<error>{$message}</error>");
-        $output->writeln('<error>Import cancelled. No opinion created.</error>');
+        $output->writeln(messages: "<error>{$message}</error>");
+        $output->writeln(messages: '<error>Import cancelled. No opinion created.</error>');
     }
 
     private function displaySuccess(OutputInterface $output, int $count): void
     {
-        $output->writeln('');
-        $output->writeln("<info>{$count} opinions successfully created.</info>");
+        $output->writeln(messages: '');
+        $output->writeln(messages: "<info>{$count} opinions successfully created.</info>");
     }
 
     private function findOpinionType(
@@ -683,12 +687,12 @@ class ImportConsultationFromCsvCommand extends Command
         bool $isRootLevel
     ): ?OpinionType {
         return match ($isRootLevel) {
-            true => $this->opinionTypeRepository->findOneBy([
+            true => $this->opinionTypeRepository->findOneBy(criteria: [
                 'title' => $title,
                 'parent' => null,
                 'consultation' => $consultation,
             ]),
-            false => $this->opinionTypeRepository->findOneBy([
+            false => $this->opinionTypeRepository->findOneBy(criteria: [
                 'title' => $title,
                 'parent' => $parent,
             ]),

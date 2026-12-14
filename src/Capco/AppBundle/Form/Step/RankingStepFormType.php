@@ -10,13 +10,13 @@ class RankingStepFormType extends AbstractStepFormType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        parent::buildForm($builder, $options);
-        $builder->add('nbOpinionsToDisplay')->add('nbVersionsToDisplay');
+        parent::buildForm(builder: $builder, options: $options);
+        $builder->add(child: 'nbOpinionsToDisplay')->add(child: 'nbVersionsToDisplay');
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => RankingStep::class,
         ]);

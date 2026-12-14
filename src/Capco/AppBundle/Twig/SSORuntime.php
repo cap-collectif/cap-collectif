@@ -25,9 +25,9 @@ class SSORuntime implements RuntimeExtensionInterface
         if (!$ssoList->isHit()) {
             $newSsoList = $this->repository->getPublicList();
 
-            $ssoList->set(json_encode($newSsoList))->expiresAfter($this->cache::ONE_MINUTE);
+            $ssoList->set(json_encode(value: $newSsoList))->expiresAfter($this->cache::ONE_MINUTE);
         }
 
-        return json_decode((string) $ssoList->get(), true);
+        return json_decode(json: (string) $ssoList->get(), associative: true);
     }
 }

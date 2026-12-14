@@ -13,7 +13,7 @@ trait ReportableTrait
 
     public function addReport(Reporting $report): self
     {
-        if (!$this->reports->contains($report)) {
+        if (!$this->reports->contains(element: $report)) {
             $this->reports->add($report);
         }
 
@@ -22,7 +22,7 @@ trait ReportableTrait
 
     public function removeReport(Reporting $report): self
     {
-        $this->reports->removeElement($report);
+        $this->reports->removeElement(element: $report);
 
         return $this;
     }

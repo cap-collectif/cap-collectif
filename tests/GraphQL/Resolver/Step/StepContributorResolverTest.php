@@ -30,12 +30,12 @@ class StepContributorResolverTest extends KernelTestCase
 
         $container = static::getContainer();
 
-        $resolver = $container->get(StepContributorResolver::class);
-        \assert($resolver instanceof StepContributorResolver);
+        $resolver = $container->get(id: StepContributorResolver::class);
+        \assert(assertion: $resolver instanceof StepContributorResolver);
         $this->resolver = $resolver;
 
-        $selectionStepRepository = $container->get(SelectionStepRepository::class);
-        \assert($selectionStepRepository instanceof SelectionStepRepository);
+        $selectionStepRepository = $container->get(id: SelectionStepRepository::class);
+        \assert(assertion: $selectionStepRepository instanceof SelectionStepRepository);
         $this->selectionStepRepository = $selectionStepRepository;
     }
 
@@ -45,13 +45,13 @@ class StepContributorResolverTest extends KernelTestCase
          * @var null|SelectionStep $selectionStep
          *                         This selectionstep1 in fixtures has 47 users followed by 2 participants
          */
-        $selectionStep = $this->selectionStepRepository->find('selectionstep1');
+        $selectionStep = $this->selectionStepRepository->find(id: 'selectionstep1');
 
         $this->assertInstanceOf(SelectionStep::class, $selectionStep);
 
         $firstPage = ($this->resolver)(
-            $selectionStep,
-            new Argument(['first' => 30])
+            step: $selectionStep,
+            args: new Argument(rawArguments: ['first' => 30])
         );
 
         $this->assertCount(30, $firstPage->getEdges());
@@ -60,8 +60,8 @@ class StepContributorResolverTest extends KernelTestCase
         $this->assertInstanceOf(User::class, $firstPage->getEdges()[29]->getNode());
 
         $secondPage = ($this->resolver)(
-            $selectionStep,
-            new Argument([
+            step: $selectionStep,
+            args: new Argument(rawArguments: [
                 'first' => 18,
                 'after' => $firstPage->getPageInfo()->getEndCursor(),
             ])
@@ -76,8 +76,8 @@ class StepContributorResolverTest extends KernelTestCase
         $this->assertInstanceOf(Participant::class, $secondPage->getEdges()[17]->getNode());
 
         $thirdPage = ($this->resolver)(
-            $selectionStep,
-            new Argument([
+            step: $selectionStep,
+            args: new Argument(rawArguments: [
                 'first' => 1,
                 'after' => $secondPage->getPageInfo()->getEndCursor(),
             ])

@@ -20,12 +20,12 @@ final class Version20240718103822 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE step DROP is_proposal_sms_vote_enabled');
+        $this->addSql(sql: 'ALTER TABLE step DROP is_proposal_sms_vote_enabled');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE step ADD is_proposal_sms_vote_enabled TINYINT(1) DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE step ADD is_proposal_sms_vote_enabled TINYINT(1) DEFAULT NULL');
     }
 }

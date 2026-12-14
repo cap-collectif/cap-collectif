@@ -31,32 +31,32 @@ class RemoveSourceVoteMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $id = GlobalId::fromGlobalId($input->offsetGet('sourceId'))['id'];
-        $source = $this->sourceRepo->find($id);
+        $this->formatInput(input: $input);
+        $id = GlobalId::fromGlobalId(globalId: $input->offsetGet(offset: 'sourceId'))['id'];
+        $source = $this->sourceRepo->find(id: $id);
 
-        $vote = $this->sourceVoteRepo->findOneBy(['user' => $viewer, 'source' => $source]);
+        $vote = $this->sourceVoteRepo->findOneBy(criteria: ['user' => $viewer, 'source' => $source]);
 
         if (!$vote) {
-            throw new UserError('You have not voted for this source.');
+            throw new UserError(message: 'You have not voted for this source.');
         }
 
         $step = $source->getStep();
 
         if (
             $step
-            && !$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver($viewer, $step)
+            && !$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver(user: $viewer, step: $step)
         ) {
-            throw new UserError('You dont meets all the requirements.');
+            throw new UserError(message: 'You dont meets all the requirements.');
         }
 
         $deletedVoteId = $vote->getId();
-        $this->indexer->remove(ClassUtils::getClass($vote), $deletedVoteId);
+        $this->indexer->remove(entityFQN: ClassUtils::getClass(object: $vote), identifier: $deletedVoteId);
         $this->em->remove($vote);
         $this->em->flush();
         $this->indexer->finishBulk();
 
-        $this->redisStorageHelper->recomputeUserCounters($viewer);
+        $this->redisStorageHelper->recomputeUserCounters(user: $viewer);
 
         return [
             'deletedVoteId' => $deletedVoteId,

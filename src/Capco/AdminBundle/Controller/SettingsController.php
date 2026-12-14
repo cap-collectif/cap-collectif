@@ -65,28 +65,28 @@ class SettingsController extends Controller
      */
     public function listAction(Request $request, mixed $category)
     {
-        if (!$this->isGranted(SettingsVoter::VIEW, $category)) {
+        if (!$this->isGranted(attribute: SettingsVoter::VIEW, subject: $category)) {
             throw $this->createAccessDeniedException();
         }
 
-        if (!$this->featuresCategoryResolver->isCategoryEnabled($category)) {
+        if (!$this->featuresCategoryResolver->isCategoryEnabled(category: $category)) {
             throw $this->createNotFoundException();
         }
-        $parameters = $this->getFeaturedParameters($category);
+        $parameters = $this->getFeaturedParameters(category: $category);
         $images = $this->siteImageRepository->findBy(
-            [
+            criteria: [
                 'category' => $category,
             ],
-            ['position' => 'ASC']
+            orderBy: ['position' => 'ASC']
         );
         $colors = $this->siteColorRepository->findBy(
-            [
+            criteria: [
                 'category' => $category,
             ],
-            ['position' => 'ASC']
+            orderBy: ['position' => 'ASC']
         );
-        $toggles = $this->featuresCategoryResolver->getTogglesByCategory($category);
-        $group = $this->featuresCategoryResolver->getGroupNameForCategory($category);
+        $toggles = $this->featuresCategoryResolver->getTogglesByCategory(category: $category);
+        $group = $this->featuresCategoryResolver->getGroupNameForCategory(category: $category);
 
         return [
             'breadcrumbs_builder' => $this->breadcrumbsBuilder,
@@ -111,7 +111,7 @@ class SettingsController extends Controller
      */
     public function switchToggleAction(string $toggle): RedirectResponse
     {
-        if (!$this->get('security.authorization_checker')->isGranted('ROLE_ADMIN')) {
+        if (!$this->get(id: 'security.authorization_checker')->isGranted('ROLE_ADMIN')) {
             throw $this->createAccessDeniedException();
         }
 
@@ -119,20 +119,20 @@ class SettingsController extends Controller
             Manager::allow_users_to_propose_events,
         ]);
         if (
-            !\in_array($toggle, $adminAllowedFeatures)
-            && !$this->get('security.authorization_checker')->isGranted('ROLE_SUPER_ADMIN')
+            !\in_array(needle: $toggle, haystack: $adminAllowedFeatures)
+            && !$this->get(id: 'security.authorization_checker')->isGranted('ROLE_SUPER_ADMIN')
         ) {
             throw $this->createAccessDeniedException();
         }
 
-        $value = $this->manager->switchValue($toggle);
+        $value = $this->manager->switchValue(name: $toggle);
         if ('developer_documentation' === $toggle) {
             /** Create a service that handle the `isEnabled` value of
              * the associated entities which is trigger when value is switched.
              */
             /** @var MenuItem $developerDocumentation */
-            $developerDocumentation = $this->menuItemRepository->findOneByLink('developer');
-            $developerDocumentation->setIsEnabled($value);
+            $developerDocumentation = $this->menuItemRepository->findOneByLink(link: 'developer');
+            $developerDocumentation->setIsEnabled(isEnabled: $value);
             $this->getDoctrine()
                 ->getManager()
                 ->flush()
@@ -145,28 +145,28 @@ class SettingsController extends Controller
         if (
             false === $value
             && 'login_franceconnect' === $toggle
-            && ($franceConnectConfiguration = $this->SSOConfigurationRepository->find('franceConnect'))
+            && ($franceConnectConfiguration = $this->SSOConfigurationRepository->find(id: 'franceConnect'))
         ) {
             // @var $franceConnectConfiguration FranceConnectSSOConfiguration
-            $franceConnectConfiguration->setEnabled($value);
+            $franceConnectConfiguration->setEnabled(enabled: $value);
             $this->getDoctrine()
                 ->getManager()
                 ->flush()
             ;
         }
         if ($value) {
-            $message = $this->translator->trans('features.switch.enabled', [], 'CapcoAppBundle');
+            $message = $this->translator->trans(id: 'features.switch.enabled', parameters: [], domain: 'CapcoAppBundle');
         } else {
-            $message = $this->translator->trans('features.switch.disabled', [], 'CapcoAppBundle');
+            $message = $this->translator->trans(id: 'features.switch.disabled', parameters: [], domain: 'CapcoAppBundle');
         }
-        $this->get('session')
+        $this->get(id: 'session')
             ->getFlashBag()
             ->add('success', $message)
         ;
-        $category = $this->featuresCategoryResolver->findCategoryForToggle($toggle);
+        $category = $this->featuresCategoryResolver->findCategoryForToggle(toggle: $toggle);
 
         return $this->redirect(
-            $this->generateUrl('capco_admin_settings', [
+            url: $this->generateUrl(route: 'capco_admin_settings', parameters: [
                 'category' => $category ?? 'settings.modules',
             ])
         );
@@ -175,15 +175,15 @@ class SettingsController extends Controller
     private function getFeaturedParameters(string $category): array
     {
         $parameters = $this->siteParameterRepository->findBy(
-            [
+            criteria: [
                 'category' => $category,
             ],
-            ['position' => 'ASC']
+            orderBy: ['position' => 'ASC']
         );
 
         $parameters = array_filter(
-            $parameters,
-            static fn (SiteParameter $parameter) => !\in_array($parameter->getKeyname(), self::EXCLUDED_SETTINGS_KEYNAME, true)
+            array: $parameters,
+            callback: static fn (SiteParameter $parameter) => !\in_array(needle: $parameter->getKeyname(), haystack: self::EXCLUDED_SETTINGS_KEYNAME, strict: true)
         );
 
         return $parameters;

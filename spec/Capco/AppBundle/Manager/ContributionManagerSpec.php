@@ -55,33 +55,33 @@ class ContributionManagerSpec extends ObjectBehavior
         $user->getId()->willReturn('user1');
         $vote->getId()->willReturn(null);
         $vote->getStep()->willReturn(null);
-        $vote->setPublishedAt(Arg::any())->shouldBeCalled()->willReturn($vote);
+        $vote->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($vote);
         $proposal->getStep()->willReturn(null);
         $proposal->getId()->willReturn('proposal1');
         $proposal->requiresPriorModeration()->willReturn(false);
         $proposal->isPendingPriorModerationDecision()->willReturn(false);
-        $proposal->setPublishedAt(Arg::any())->shouldBeCalled()->willReturn($proposal);
+        $proposal->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($proposal);
         $opinion->getStep()->willReturn(null);
         $opinion->getId()->willReturn('opinion1');
-        $opinion->setPublishedAt(Arg::any())->shouldBeCalled()->willReturn($opinion);
+        $opinion->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($opinion);
         $version->getStep()->willReturn(null);
         $version->getId()->willReturn('version1');
-        $version->setPublishedAt(Arg::any())->shouldBeCalled()->willReturn($version);
+        $version->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($version);
         $comment->getStep()->willReturn(null);
         $comment->getId()->willReturn('opinion1');
-        $comment->setPublishedAt(Arg::any())->shouldBeCalled()->willReturn($comment);
+        $comment->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($comment);
         $argument->getStep()->willReturn(null);
         $argument->getId()->willReturn('argument1');
-        $argument->setPublishedAt(Arg::any())->shouldBeCalled()->willReturn($argument);
+        $argument->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($argument);
         $debateArgument->getStep()->willReturn(null);
         $debateArgument->getId()->willReturn('debateArgument1');
-        $debateArgument->setPublishedAt(Arg::any())->shouldBeCalled()->willReturn($debateArgument);
+        $debateArgument->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($debateArgument);
         $source->getStep()->willReturn(null);
         $source->getId()->willReturn('source1');
-        $source->setPublishedAt(Arg::any())->shouldBeCalled()->willReturn($source);
+        $source->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($source);
         $reply->getStep()->willReturn(null);
         $reply->getId()->willReturn('reply1');
-        $reply->setPublishedAt(Arg::any())->shouldBeCalled()->willReturn($reply);
+        $reply->setPublishedAt(publishedAt: Arg::any())->shouldBeCalled()->willReturn($reply);
 
         $user
             ->getContributions()

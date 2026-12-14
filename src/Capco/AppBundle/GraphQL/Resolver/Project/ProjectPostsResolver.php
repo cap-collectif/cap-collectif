@@ -18,15 +18,15 @@ class ProjectPostsResolver implements QueryInterface
     public function __invoke(Project $project, ?Argument $args = null): ConnectionInterface
     {
         if (!$args) {
-            $args = new Argument(['first' => 2]);
+            $args = new Argument(rawArguments: ['first' => 2]);
         }
 
-        $paginator = new Paginator(fn (?int $offset, ?int $limit) => $this->repository->getLastPublishedByProject(
-            $project->getSlug(),
-            $limit,
-            $offset
+        $paginator = new Paginator(fetcher: fn (?int $offset, ?int $limit) => $this->repository->getLastPublishedByProject(
+            projectSlug: $project->getSlug(),
+            limit: $limit,
+            offset: $offset
         ));
 
-        return $paginator->auto($args, $this->repository->countPublishedByProject($project));
+        return $paginator->auto(args: $args, total: $this->repository->countPublishedByProject(project: $project));
     }
 }

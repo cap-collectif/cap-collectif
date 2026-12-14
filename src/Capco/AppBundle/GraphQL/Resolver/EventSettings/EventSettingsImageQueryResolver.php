@@ -14,6 +14,6 @@ class EventSettingsImageQueryResolver implements QueryInterface
      */
     public function __invoke(): array
     {
-        return $this->repository->findBy(['category' => 'pages.events'], ['position' => 'ASC']);
+        return $this->repository->findBy(criteria: ['category' => 'pages.events'], orderBy: ['position' => 'ASC']);
     }
 }

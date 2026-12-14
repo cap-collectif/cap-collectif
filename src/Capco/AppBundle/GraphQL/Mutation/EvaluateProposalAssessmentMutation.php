@@ -36,21 +36,21 @@ class EvaluateProposalAssessmentMutation implements MutationInterface
 
     public function __invoke(Argument $args, $viewer): array
     {
-        $this->formatInput($args);
-        $this->preventNullableViewer($viewer);
+        $this->formatInput(input: $args);
+        $this->preventNullableViewer(viewer: $viewer);
 
         [$proposalId, $decision, $body, $cost, $officialResponse] = [
-            $args->offsetGet('proposalId'),
-            $args->offsetGet('decision'),
-            $args->offsetGet('body'),
-            $args->offsetGet('estimatedCost'),
-            $args->offsetGet('officialResponse'),
+            $args->offsetGet(offset: 'proposalId'),
+            $args->offsetGet(offset: 'decision'),
+            $args->offsetGet(offset: 'body'),
+            $args->offsetGet(offset: 'estimatedCost'),
+            $args->offsetGet(offset: 'officialResponse'),
         ];
 
-        $proposalId = GlobalId::fromGlobalId($proposalId)['id'];
+        $proposalId = GlobalId::fromGlobalId(globalId: $proposalId)['id'];
 
         /** @var Proposal $proposal */
-        $proposal = $this->proposalRepository->find($proposalId);
+        $proposal = $this->proposalRepository->find(id: $proposalId);
         if (!$proposal) {
             return [
                 'assessment' => null,
@@ -71,30 +71,30 @@ class EvaluateProposalAssessmentMutation implements MutationInterface
         }
 
         if (!($proposalAssessment = $proposal->getAssessment())) {
-            $proposalAssessment = new ProposalAssessment($proposal);
+            $proposalAssessment = new ProposalAssessment(proposal: $proposal);
         }
         $oldState = $proposalAssessment->getState();
 
         $proposalAssessment
-            ->setEstimatedCost($cost)
-            ->setBody($body)
-            ->setOfficialResponse($officialResponse)
-            ->setState($decision)
-            ->setUpdatedBy($viewer)
+            ->setEstimatedCost(estimatedCost: $cost)
+            ->setBody(body: $body)
+            ->setOfficialResponse(officialResponse: $officialResponse)
+            ->setState(state: $decision)
+            ->setUpdatedBy(updatedBy: $viewer)
         ;
 
         if (
             null !== $proposal->getAnalyses()
             && \in_array(
-                $proposalAssessment->getState(),
-                ProposalStatementState::getDecisionalTypes(),
-                true
+                needle: $proposalAssessment->getState(),
+                haystack: ProposalStatementState::getDecisionalTypes(),
+                strict: true
             )
         ) {
             /** @var ProposalAnalysis $analysis */
             foreach ($proposal->getAnalyses() as $analysis) {
                 if (ProposalStatementState::IN_PROGRESS === $analysis->getState()) {
-                    $analysis->setState(ProposalStatementState::TOO_LATE);
+                    $analysis->setState(state: ProposalStatementState::TOO_LATE);
                 }
             }
         }
@@ -102,10 +102,10 @@ class EvaluateProposalAssessmentMutation implements MutationInterface
         try {
             $this->entityManager->persist($proposalAssessment);
             $this->entityManager->flush();
-            $this->notifyIfDecision($oldState, $proposalAssessment);
+            $this->notifyIfDecision(oldState: $oldState, proposalAssessment: $proposalAssessment);
         } catch (\Exception $exception) {
             $this->logger->alert(
-                'An error occurred when evaluating ProposalAssessment with proposal id :'
+                message: 'An error occurred when evaluating ProposalAssessment with proposal id :'
                     . $proposalId
                     . '.'
                     . $exception->getMessage()
@@ -135,15 +135,15 @@ class EvaluateProposalAssessmentMutation implements MutationInterface
         $message = [
             'type' => 'assessment',
             'proposalId' => $proposalAssessment->getProposal()->getId(),
-            'date' => $updateDate->format('Y-m-d H:i:s'),
+            'date' => $updateDate->format(format: 'Y-m-d H:i:s'),
         ];
         if (
             $proposalAssessment->getState() != $oldState
-            && \in_array($proposalAssessment->getState(), ProposalStatementState::getDecisionalTypes())
+            && \in_array(needle: $proposalAssessment->getState(), haystack: ProposalStatementState::getDecisionalTypes())
         ) {
             $this->publisher->publish(
-                CapcoAppBundleMessagesTypes::PROPOSAL_ANALYSE,
-                new Message(json_encode($message))
+                messageType: CapcoAppBundleMessagesTypes::PROPOSAL_ANALYSE,
+                message: new Message(body: json_encode(value: $message))
             );
         }
     }

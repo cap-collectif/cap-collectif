@@ -50,7 +50,7 @@ class ProjectAbstractStep implements EntityInterface, \Stringable
 
             /** @var AbstractStep $clonedStep */
             $clonedStep = clone $this->step;
-            $clonedStep->setProjectAbstractStep($this);
+            $clonedStep->setProjectAbstractStep(projectAbstractStep: $this);
             $this->step = $clonedStep;
         }
     }

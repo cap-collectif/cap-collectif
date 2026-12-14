@@ -14,8 +14,8 @@ class ExampleFakeMutation extends AbstractFakeResolver implements MutationInterf
 
     public function __invoke(Argument $arg): User
     {
-        $this->formatInput($arg);
+        $this->formatInput(input: $arg);
 
-        return $this->getFromClass(User::class, 10)[0];
+        return $this->getFromClass(class: User::class, limit: 10)[0];
     }
 }

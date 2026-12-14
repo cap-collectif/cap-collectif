@@ -25,7 +25,7 @@ class ProposalAuthorEmailResolverTest extends TestCase
     public function testReturnsEmailForProposalEditorsWhenRevisionsAreDisabled(): void
     {
         $proposal = $this->createMock(Proposal::class);
-        $author = (new User())->setEmail('author@example.test');
+        $author = (new User())->setEmail(email: 'author@example.test');
         $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authorizationChecker
             ->expects(self::once())
@@ -36,7 +36,7 @@ class ProposalAuthorEmailResolverTest extends TestCase
         $manager = $this->createMock(Manager::class);
         $manager->expects(self::never())->method('isActive');
         $proposal->expects(self::once())->method('getAuthor')->willReturn($author);
-        self::assertSame('author@example.test', (new ProposalAuthorEmailResolver($authorizationChecker, $manager))($proposal));
+        self::assertSame('author@example.test', (new ProposalAuthorEmailResolver(authorizationChecker: $authorizationChecker, manager: $manager))(proposal: $proposal));
     }
 
     public function testDoesNotReadEmailForRevisionRequestersWhenRevisionsAreDisabled(): void
@@ -58,13 +58,13 @@ class ProposalAuthorEmailResolverTest extends TestCase
         ;
         $proposal->expects(self::never())->method('getAuthor');
 
-        self::assertNull((new ProposalAuthorEmailResolver($authorizationChecker, $manager))($proposal));
+        self::assertNull((new ProposalAuthorEmailResolver(authorizationChecker: $authorizationChecker, manager: $manager))(proposal: $proposal));
     }
 
     public function testReturnsEmailForRevisionRequestersWhenRevisionsAreEnabled(): void
     {
         $proposal = $this->createMock(Proposal::class);
-        $author = (new User())->setEmail('author@example.test');
+        $author = (new User())->setEmail(email: 'author@example.test');
         $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authorizationChecker
             ->expects(self::exactly(2))
@@ -78,6 +78,6 @@ class ProposalAuthorEmailResolverTest extends TestCase
         $manager->method('isActive')->with(Manager::proposal_revisions)->willReturn(true);
         $proposal->expects(self::once())->method('getAuthor')->willReturn($author);
 
-        self::assertSame('author@example.test', (new ProposalAuthorEmailResolver($authorizationChecker, $manager))($proposal));
+        self::assertSame('author@example.test', (new ProposalAuthorEmailResolver(authorizationChecker: $authorizationChecker, manager: $manager))(proposal: $proposal));
     }
 }

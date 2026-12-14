@@ -21,11 +21,11 @@ final class Version20260729120000 extends AbstractMigration implements Container
 
     public function up(Schema $schema): void
     {
-        if (!$this->container->get(Manager::class)->isActive(Manager::sso_by_pass_auth)) {
+        if (!$this->container->get(id: Manager::class)->isActive(Manager::sso_by_pass_auth)) {
             return;
         }
 
-        $this->addSql(<<<'SQL'
+        $this->addSql(sql: <<<'SQL'
             UPDATE requirement r
             INNER JOIN step s ON s.id = r.step_id
             SET r.type = 'SSO'

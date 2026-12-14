@@ -36,17 +36,17 @@ final class IndexableTypesRegistryTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->cacheDirectory = sys_get_temp_dir() . '/indexable_types_' . bin2hex(random_bytes(8));
+        $this->cacheDirectory = sys_get_temp_dir() . '/indexable_types_' . bin2hex(string: random_bytes(length: 8));
     }
 
     protected function tearDown(): void
     {
-        (new Filesystem())->remove($this->cacheDirectory);
+        (new Filesystem())->remove(files: $this->cacheDirectory);
     }
 
     public function testSharedTypesResolveToRootClasses(): void
     {
-        $types = $this->registry([Proposal::class, ProposalComment::class, ValueResponse::class, OpinionVersionVote::class, GlobalDistrict::class])->getClasses();
+        $types = $this->registry(classes: [Proposal::class, ProposalComment::class, ValueResponse::class, OpinionVersionVote::class, GlobalDistrict::class])->getClasses();
 
         self::assertSame(Proposal::class, $types['proposal']);
         self::assertSame(Comment::class, $types['comment']);
@@ -57,29 +57,29 @@ final class IndexableTypesRegistryTest extends TestCase
 
     public function testWarmMapCanBeReadByANewInstanceWithoutDoctrine(): void
     {
-        $registry = $this->registry([Proposal::class]);
-        $registry->warmUp($this->cacheDirectory);
+        $registry = $this->registry(classes: [Proposal::class]);
+        $registry->warmUp(cacheDir: $this->cacheDirectory);
         $expected = $registry->getClasses();
         unset($registry);
         $unavailableDoctrine = $this->createStub(ManagerRegistry::class);
-        $unavailableDoctrine->method('getManager')->willThrowException(new \RuntimeException('Doctrine discovery is unavailable.'));
-        $reader = new IndexableTypesRegistry($unavailableDoctrine, new FilesystemAdapter('types', 0, $this->cacheDirectory));
+        $unavailableDoctrine->method('getManager')->willThrowException(new \RuntimeException(message: 'Doctrine discovery is unavailable.'));
+        $reader = new IndexableTypesRegistry(registry: $unavailableDoctrine, cache: new FilesystemAdapter(namespace: 'types', defaultLifetime: 0, directory: $this->cacheDirectory));
 
         self::assertSame($expected, $reader->getClasses());
     }
 
     public function testWarmupRebuildsTheMapAfterEntityChanges(): void
     {
-        $original = $this->registry([Proposal::class]);
-        $original->warmUp($this->cacheDirectory);
-        $changed = $this->registry([User::class]);
+        $original = $this->registry(classes: [Proposal::class]);
+        $original->warmUp(cacheDir: $this->cacheDirectory);
+        $changed = $this->registry(classes: [User::class]);
         self::assertArrayHasKey('proposal', $changed->getClasses());
 
-        $changed->warmUp($this->cacheDirectory);
+        $changed->warmUp(cacheDir: $this->cacheDirectory);
 
         self::assertArrayNotHasKey('proposal', $changed->getClasses());
         self::assertSame(User::class, $changed->getClasses()['user']);
-        self::assertSame($changed->getClasses(), $this->registry([])->getClasses());
+        self::assertSame($changed->getClasses(), $this->registry(classes: [])->getClasses());
     }
 
     /**
@@ -87,7 +87,11 @@ final class IndexableTypesRegistryTest extends TestCase
      */
     private function registry(array $classes): IndexableTypesRegistry
     {
-        $metadata = array_map(static fn (string $class): ClassMetadata => new ClassMetadata($class), $classes);
+        $metadata = [];
+
+        foreach ($classes as $class) {
+            $metadata[] = new ClassMetadata(entityName: $class);
+        }
         $factory = $this->createStub(ClassMetadataFactory::class);
         $factory->method('getAllMetadata')->willReturn($metadata);
         $manager = $this->createStub(EntityManagerInterface::class);
@@ -95,6 +99,6 @@ final class IndexableTypesRegistryTest extends TestCase
         $doctrine = $this->createStub(ManagerRegistry::class);
         $doctrine->method('getManager')->willReturn($manager);
 
-        return new IndexableTypesRegistry($doctrine, new FilesystemAdapter('types', 0, $this->cacheDirectory));
+        return new IndexableTypesRegistry(registry: $doctrine, cache: new FilesystemAdapter(namespace: 'types', defaultLifetime: 0, directory: $this->cacheDirectory));
     }
 }

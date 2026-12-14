@@ -261,25 +261,25 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
     {
         $themes = $this->themes->toArray();
 
-        usort($themes, fn ($a, $b) => $a->getPosition() <=> $b->getPosition());
+        usort(array: $themes, callback: fn ($a, $b) => $a->getPosition() <=> $b->getPosition());
 
         return $themes;
     }
 
     public function addTheme(Theme $theme): self
     {
-        if (!$this->themes->contains($theme)) {
+        if (!$this->themes->contains(element: $theme)) {
             $this->themes->add($theme);
         }
-        $theme->addEvent($this);
+        $theme->addEvent(event: $this);
 
         return $this;
     }
 
     public function removeTheme(Theme $theme): self
     {
-        $this->themes->removeElement($theme);
-        $theme->removeEvent($this);
+        $this->themes->removeElement(element: $theme);
+        $theme->removeEvent(event: $this);
 
         return $this;
     }
@@ -291,18 +291,18 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
 
     public function addStep(AbstractStep $step): self
     {
-        if (!$this->steps->contains($step)) {
+        if (!$this->steps->contains(element: $step)) {
             $this->steps->add($step);
         }
-        $step->addEvent($this);
+        $step->addEvent(event: $this);
 
         return $this;
     }
 
     public function removeStep(AbstractStep $step): self
     {
-        $this->steps->removeElement($step);
-        $step->removeEvent($this);
+        $this->steps->removeElement(element: $step);
+        $step->removeEvent(event: $this);
 
         return $this;
     }
@@ -314,18 +314,18 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
 
     public function addProject(Project $project): self
     {
-        if (!$this->projects->contains($project)) {
+        if (!$this->projects->contains(element: $project)) {
             $this->projects->add($project);
         }
-        $project->addEvent($this);
+        $project->addEvent(event: $this);
 
         return $this;
     }
 
     public function removeProject(Project $project): self
     {
-        $this->projects->removeElement($project);
-        $project->removeEvent($this);
+        $this->projects->removeElement(element: $project);
+        $project->removeEvent(event: $this);
 
         return $this;
     }
@@ -381,7 +381,7 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
     public function getLat(?bool $fromJson = true): ?float
     {
         if ($this->addressJson && $fromJson) {
-            return json_decode($this->addressJson, true)[0]['geometry']['location']['lat'];
+            return json_decode(json: $this->addressJson, associative: true)[0]['geometry']['location']['lat'];
         }
 
         return $this->lat;
@@ -392,8 +392,8 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
      */
     public function setLat($lat): self
     {
-        if (\is_string($lat)) {
-            $lat = str_replace(',', '.', $lat);
+        if (\is_string(value: $lat)) {
+            $lat = str_replace(search: ',', replace: '.', subject: $lat);
             $lat = (float) $lat;
         }
 
@@ -405,7 +405,7 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
     public function getLng(?bool $fromJson = true): ?float
     {
         if ($this->addressJson && $fromJson) {
-            return json_decode($this->addressJson, true)[0]['geometry']['location']['lng'];
+            return json_decode(json: $this->addressJson, associative: true)[0]['geometry']['location']['lng'];
         }
 
         return $this->lng;
@@ -413,8 +413,8 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
 
     public function setLng($lng): self
     {
-        if (\is_string($lng)) {
-            $lng = str_replace(',', '.', $lng);
+        if (\is_string(value: $lng)) {
+            $lng = str_replace(search: ',', replace: '.', subject: $lng);
             $lng = (float) $lng;
         }
         $this->lng = $lng;
@@ -453,7 +453,7 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
 
     public function removeRegistration(EventRegistration $registration): self
     {
-        $this->registrations->removeElement($registration);
+        $this->registrations->removeElement(element: $registration);
 
         return $this;
     }
@@ -488,12 +488,12 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
 
     public function getStartYear()
     {
-        return $this->getYear($this->startAt);
+        return $this->getYear(datetime: $this->startAt);
     }
 
     public function getStartMonth()
     {
-        return $this->getMonth($this->startAt);
+        return $this->getMonth(datetime: $this->startAt);
     }
 
     // ************************** Lifecycle **************************************
@@ -524,16 +524,16 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
     public function getFullAddress(?bool $fromJson = false): ?string
     {
         if ($fromJson && $this->addressJson) {
-            return json_decode($this->addressJson, true)[0]['formatted_address'];
+            return json_decode(json: $this->addressJson, associative: true)[0]['formatted_address'];
         }
 
         $address = !empty($this->getAddress()) ? $this->getAddress() . ', ' : '';
         $address .= !empty($this->getZipCode()) ? $this->getZipCode() . ' ' : '';
         $address .= !empty($this->getCity()) ? $this->getCity() : '';
 
-        $address = rtrim($address, ', ');
+        $address = rtrim(string: $address, characters: ', ');
 
-        return ltrim(trim($address), ' ,');
+        return ltrim(string: trim(string: $address), characters: ' ,');
     }
 
     public function getIsRegistrable(): bool
@@ -630,23 +630,23 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
     {
         if ($this->comments) {
             foreach ($this->comments as $comment) {
-                $this->removeComment($comment);
+                $this->removeComment(comment: $comment);
             }
         }
 
         if ($this->themes) {
             foreach ($this->themes as $theme) {
-                $this->removeTheme($theme);
+                $this->removeTheme(theme: $theme);
             }
         }
 
         if ($this->projects) {
             foreach ($this->projects as $project) {
-                $this->removeProject($project);
+                $this->removeProject(project: $project);
             }
         }
 
-        $this->setBody('');
+        $this->setBody(body: '');
         $this->deletedAt = new \DateTime();
         $dontShouldBeNull = [
             'id',
@@ -674,7 +674,7 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
         ];
 
         foreach ($this as $key => $value) {
-            if (!\in_array($key, $dontShouldBeNull)) {
+            if (!\in_array(needle: $key, haystack: $dontShouldBeNull)) {
                 $this->{$key} = null; // set to null instead of unsetting
             }
         }
@@ -721,7 +721,7 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
         ?bool $fallbackToDefault = true,
         ?bool $fallbackToAny = true
     ): ?string {
-        $title = $this->translate($locale, $fallbackToDefault)->getTitle();
+        $title = $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getTitle();
         if (!$title && $fallbackToAny) {
             foreach ($this->getTranslations() as $translation) {
                 return $translation->getTitle();
@@ -733,43 +733,43 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
 
     public function setTitle(string $title): self
     {
-        $this->translate(null, false)->setTitle($title);
+        $this->translate(locale: null, fallbackToDefault: false)->setTitle($title);
 
         return $this;
     }
 
     public function getSlug(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getSlug();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getSlug();
     }
 
     public function setSlug(?string $slug = null): self
     {
-        $this->translate(null, false)->setSlug($slug);
+        $this->translate(locale: null, fallbackToDefault: false)->setSlug($slug);
 
         return $this;
     }
 
     public function getBody(?string $locale = null, ?bool $fallbackToDefault = false): string
     {
-        return (string) $this->translate($locale, $fallbackToDefault)->getBody();
+        return (string) $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getBody();
     }
 
     public function setBody(?string $body = null): self
     {
-        $this->translate(null, false)->setBody($body);
+        $this->translate(locale: null, fallbackToDefault: false)->setBody($body);
 
         return $this;
     }
 
     public function getLink(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getLink();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getLink();
     }
 
     public function setLink(?string $link = null): self
     {
-        $this->translate(null, false)->setLink($link);
+        $this->translate(locale: null, fallbackToDefault: false)->setLink($link);
 
         return $this;
     }
@@ -778,12 +778,12 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
         ?string $locale = null,
         ?bool $fallbackToDefault = false
     ): ?string {
-        return $this->translate($locale, $fallbackToDefault)->getMetaDescription();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getMetaDescription();
     }
 
     public function setMetaDescription(?string $metaDescription = null): self
     {
-        $this->translate(null, false)->setMetaDescription($metaDescription);
+        $this->translate(locale: null, fallbackToDefault: false)->setMetaDescription($metaDescription);
 
         return $this;
     }
@@ -865,6 +865,6 @@ class Event implements EntityInterface, CommentableInterface, IndexableInterface
             return [];
         }
 
-        return $this->eventDistrictPositioners->map(fn ($eventDistrictPositioner) => $eventDistrictPositioner->getDistrict())->toArray();
+        return $this->eventDistrictPositioners->map(func: fn ($eventDistrictPositioner) => $eventDistrictPositioner->getDistrict())->toArray();
     }
 }

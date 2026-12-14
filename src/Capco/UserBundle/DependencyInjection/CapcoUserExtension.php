@@ -17,16 +17,16 @@ class CapcoUserExtension extends Extension
     public function load(array $configs, ContainerBuilder $container)
     {
         $configuration = new Configuration();
-        $config = $this->processConfiguration($configuration, $configs);
+        $config = $this->processConfiguration(configuration: $configuration, configs: $configs);
 
         $loader = new Loader\YamlFileLoader(
-            $container,
-            new FileLocator(__DIR__ . '/../Resources/config')
+            container: $container,
+            locator: new FileLocator(paths: __DIR__ . '/../Resources/config')
         );
-        $loader->load('services.yml');
+        $loader->load(resource: 'services.yml');
 
         // Used to tell sonata that we inject class after loading these services
-        $container->getDefinition('sonata.user.admin.group')->setSynthetic(true);
-        $container->getDefinition('sonata.user.orm.group_manager')->setSynthetic(true);
+        $container->getDefinition(id: 'sonata.user.admin.group')->setSynthetic(boolean: true);
+        $container->getDefinition(id: 'sonata.user.orm.group_manager')->setSynthetic(boolean: true);
     }
 }

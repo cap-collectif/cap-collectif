@@ -16,12 +16,12 @@ final class Version20190108134847 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'CREATE INDEX collectstep_published_idx ON votes (collect_step_id, published, voteType)'
+            sql: 'CREATE INDEX collectstep_published_idx ON votes (collect_step_id, published, voteType)'
         );
     }
 
@@ -29,10 +29,10 @@ final class Version20190108134847 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP INDEX collectstep_published_idx ON votes');
+        $this->addSql(sql: 'DROP INDEX collectstep_published_idx ON votes');
     }
 }

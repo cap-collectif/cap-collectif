@@ -27,7 +27,7 @@ class ParticipantPhoneVerificationSmsRepository extends EntityRepository
      */
     public function add(ParticipantPhoneVerificationSms $entity, bool $flush = true): void
     {
-        $this->_em->persist($entity);
+        $this->_em->persist(entity: $entity);
         if ($flush) {
             $this->_em->flush();
         }
@@ -39,7 +39,7 @@ class ParticipantPhoneVerificationSmsRepository extends EntityRepository
      */
     public function remove(ParticipantPhoneVerificationSms $entity, bool $flush = true): void
     {
-        $this->_em->remove($entity);
+        $this->_em->remove(entity: $entity);
         if ($flush) {
             $this->_em->flush();
         }
@@ -47,11 +47,11 @@ class ParticipantPhoneVerificationSmsRepository extends EntityRepository
 
     public function findLastByCreatedAtAndParticipant(Participant $participant): ?ParticipantPhoneVerificationSms
     {
-        return $this->createQueryBuilder('p')
-            ->orderBy('p.createdAt', 'DESC')
-            ->where('p.participant = :participant')
-            ->setParameter('participant', $participant)
-            ->setMaxResults(1)
+        return $this->createQueryBuilder(alias: 'p')
+            ->orderBy(sort: 'p.createdAt', order: 'DESC')
+            ->where(predicates: 'p.participant = :participant')
+            ->setParameter(key: 'participant', value: $participant)
+            ->setMaxResults(maxResults: 1)
             ->getQuery()
             ->getOneOrNullResult()
         ;

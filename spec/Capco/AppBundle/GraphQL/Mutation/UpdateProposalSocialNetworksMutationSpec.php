@@ -36,9 +36,9 @@ class UpdateProposalSocialNetworksMutationSpec extends ObjectBehavior
         Arg $arguments,
         User $viewer
     ) {
-        $this->getMockedGraphQLArgumentFormatted($arguments);
-        $arguments->offsetGet('proposalId')->willReturn('123456');
-        $globalIdResolver->resolve('123456', $viewer)->willReturn(null);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments->offsetGet(offset: 'proposalId')->willReturn('123456');
+        $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn(null);
 
         $this->__invoke($arguments, $viewer)->shouldBe([
             'errorCode' => 'PROPOSAL_NOT_FOUND',
@@ -53,9 +53,9 @@ class UpdateProposalSocialNetworksMutationSpec extends ObjectBehavior
         ProposalForm $proposalForm
     ) {
         $proposalForm->isUsingAnySocialNetworks()->willReturn(false);
-        $this->getMockedGraphQLArgumentFormatted($arguments);
-        $arguments->offsetGet('proposalId')->willReturn('123456');
-        $globalIdResolver->resolve('123456', $viewer)->willReturn($proposal);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments->offsetGet(offset: 'proposalId')->willReturn('123456');
+        $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn($proposal);
         $proposal->getProposalForm()->willReturn($proposalForm);
 
         $this->__invoke($arguments, $viewer)->shouldBe([
@@ -72,12 +72,12 @@ class UpdateProposalSocialNetworksMutationSpec extends ObjectBehavior
         ProposalForm $proposalForm
     ) {
         $proposalForm->isUsingAnySocialNetworks()->willReturn(true);
-        $this->getMockedGraphQLArgumentFormatted($arguments);
-        $arguments->offsetGet('proposalId')->willReturn('123456');
-        $globalIdResolver->resolve('123456', $viewer)->willReturn($proposal);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments->offsetGet(offset: 'proposalId')->willReturn('123456');
+        $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn($proposal);
         $proposal->getProposalForm()->willReturn($proposalForm);
         $proposal->getAuthor()->willReturn($author);
-        $proposal->isUserAuthor($viewer)->willReturn(false);
+        $proposal->isUserAuthor(user: $viewer)->willReturn(false);
         $viewer->isAdmin()->willReturn(false);
 
         $this->__invoke($arguments, $viewer)->shouldBe([
@@ -100,17 +100,17 @@ class UpdateProposalSocialNetworksMutationSpec extends ObjectBehavior
         $proposalForm->isUsingTwitter()->willReturn(false);
         $proposalForm->isUsingYoutube()->willReturn(false);
         $proposalForm->isUsingLinkedIn()->willReturn(false);
-        $this->getMockedGraphQLArgumentFormatted($arguments);
-        $arguments->offsetGet('proposalId')->willReturn('123456');
-        $globalIdResolver->resolve('123456', $viewer)->willReturn($proposal);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments->offsetGet(offset: 'proposalId')->willReturn('123456');
+        $globalIdResolver->resolve(uuidOrGlobalId: '123456', userOrAnon: $viewer)->willReturn($proposal);
         $proposal->getProposalForm()->willReturn($proposalForm);
         $proposal->getAuthor()->willReturn($viewer);
-        $proposal->isUserAuthor($viewer)->willReturn(true);
+        $proposal->isUserAuthor(user: $viewer)->willReturn(true);
         $proposal->getProposalSocialNetworks()->willReturn($proposalSocialNetworks);
-        $proposal->setProposalSocialNetworks($proposalSocialNetworks->getWrappedObject())->shouldBeCalled();
+        $proposal->setProposalSocialNetworks(proposalSocialNetworks: $proposalSocialNetworks->getWrappedObject())->shouldBeCalled();
         $viewer->isAdmin()->willReturn(false);
         $arguments->getArrayCopy()->willReturn(['proposalId' => '123456', 'facebookUrl' => 'https://facebook.com/user']);
-        $proposalSocialNetworks->setFacebookUrl('https://facebook.com/user')->shouldBeCalled();
+        $proposalSocialNetworks->setFacebookUrl(facebookUrl: 'https://facebook.com/user')->shouldBeCalled();
 
         $this->__invoke($arguments, $viewer)->shouldBe(['proposal' => $proposal, 'errorCode' => null]);
     }

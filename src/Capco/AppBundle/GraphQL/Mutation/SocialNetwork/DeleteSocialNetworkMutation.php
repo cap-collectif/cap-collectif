@@ -24,12 +24,12 @@ class DeleteSocialNetworkMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $globalId = (string) $input->offsetGet('id');
-        $decodedId = GlobalId::fromGlobalId($globalId)['id'] ?? $globalId;
+        $globalId = (string) $input->offsetGet(offset: 'id');
+        $decodedId = GlobalId::fromGlobalId(globalId: $globalId)['id'] ?? $globalId;
 
-        $socialNetwork = $this->socialNetworkRepository->find($decodedId);
+        $socialNetwork = $this->socialNetworkRepository->find(id: $decodedId);
         if (!$socialNetwork) {
             return ['deletedSocialNetworkId' => null, 'errorCode' => SocialNetworkErrorCode::NOT_FOUND];
         }

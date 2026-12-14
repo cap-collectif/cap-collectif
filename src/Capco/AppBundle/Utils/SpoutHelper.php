@@ -27,7 +27,7 @@ class SpoutHelper
     ) {
         $this->flushHeaders();
 
-        $this->getFormattedHeaders($sheet); // Since this also calls the getRawHeaders, we will have both the arrays set at once
+        $this->getFormattedHeaders(sheet: $sheet); // Since this also calls the getRawHeaders, we will have both the arrays set at once
     }
 
     /**
@@ -59,19 +59,19 @@ class SpoutHelper
     public function getFormattedHeaders(SheetInterface $sheet, bool $formatted = false): array
     {
         if (empty($this->formattedHeadersArray)) {
-            $this->formattedHeadersArray = $this->getRawHeaders($sheet);
+            $this->formattedHeadersArray = $this->getRawHeaders(sheet: $sheet);
 
             // Now format them
             foreach ($this->formattedHeadersArray as $key => $value) {
-                if (is_a($value, 'DateTime')) {
+                if (is_a(object_or_class: $value, class: 'DateTime')) {
                     // Somehow instanceOf does not work well with DateTime, hence using is_a -- ?
-                    $this->formattedHeadersArray[$key] = $value->format('Y-m-d'); // Since the dates in headers are avilable as DateTime Objects
+                    $this->formattedHeadersArray[$key] = $value->format(format: 'Y-m-d'); // Since the dates in headers are avilable as DateTime Objects
                 } elseif ($formatted) {
                     $this->formattedHeadersArray[$key] = strtolower(
-                        str_replace(' ', '_', trim((string) $value))
+                        string: str_replace(search: ' ', replace: '_', subject: trim(string: (string) $value))
                     );
                 } else {
-                    $this->formattedHeadersArray[$key] = trim((string) $value);
+                    $this->formattedHeadersArray[$key] = trim(string: (string) $value);
                 }
                 // Add more rules here as needed
             }
@@ -86,7 +86,7 @@ class SpoutHelper
      */
     public function rowWithRawHeaders(array $rowArray): array
     {
-        return $this->returnRowWithHeaderAsKeys($this->rawHeadersArray, $rowArray);
+        return $this->returnRowWithHeaderAsKeys(headers: $this->rawHeadersArray, rowArray: $rowArray);
     }
 
     /**
@@ -94,7 +94,7 @@ class SpoutHelper
      */
     public function rowWithFormattedHeaders(array $rowArray): array
     {
-        return $this->returnRowWithHeaderAsKeys($this->formattedHeadersArray, $rowArray);
+        return $this->returnRowWithHeaderAsKeys(headers: $this->formattedHeadersArray, rowArray: $rowArray);
     }
 
     /**
@@ -111,15 +111,15 @@ class SpoutHelper
      */
     private function returnRowWithHeaderAsKeys(array $headers, array $rowArray): array
     {
-        $headerColCount = \count($headers);
-        $rowColCount = \count($rowArray);
+        $headerColCount = \count(value: $headers);
+        $rowColCount = \count(value: $rowArray);
         $colCountDiff = $headerColCount - $rowColCount;
 
         if ($colCountDiff > 0) {
             // Pad the rowArray with empty values
-            $rowArray = array_pad($rowArray, $headerColCount, '');
+            $rowArray = array_pad(array: $rowArray, length: $headerColCount, value: '');
         }
 
-        return array_combine($headers, $rowArray);
+        return array_combine(keys: $headers, values: $rowArray);
     }
 }

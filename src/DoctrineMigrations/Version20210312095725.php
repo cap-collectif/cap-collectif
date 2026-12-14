@@ -21,12 +21,12 @@ final class Version20210312095725 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE step ADD debate_type ENUM(\'WYSIWYG\', \'FACE_TO_FACE\')  DEFAULT \'FACE_TO_FACE\', ADD debate_content LONGTEXT DEFAULT NULL'
+            sql: 'ALTER TABLE step ADD debate_type ENUM(\'WYSIWYG\', \'FACE_TO_FACE\')  DEFAULT \'FACE_TO_FACE\', ADD debate_content LONGTEXT DEFAULT NULL'
         );
     }
 
@@ -34,10 +34,10 @@ final class Version20210312095725 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE step DROP debate_type, DROP debate_content');
+        $this->addSql(sql: 'ALTER TABLE step DROP debate_type, DROP debate_content');
     }
 }

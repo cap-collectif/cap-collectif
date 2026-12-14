@@ -17,21 +17,21 @@ class ParticipantsResolver implements QueryInterface
 
     public function __invoke(Argument $args): ConnectionInterface
     {
-        $consentInternalCommunication = $args->offsetGet('consentInternalCommunication');
-        $emailConfirmed = $args->offsetGet('emailConfirmed');
+        $consentInternalCommunication = $args->offsetGet(offset: 'consentInternalCommunication');
+        $emailConfirmed = $args->offsetGet(offset: 'emailConfirmed');
 
         $paginator = new Paginator(
-            fn (int $offset, int $limit) => $this->participantRepository->findPaginated(
-                $limit,
-                $offset,
-                $consentInternalCommunication,
-                $emailConfirmed
+            fetcher: fn (int $offset, int $limit) => $this->participantRepository->findPaginated(
+                limit: $limit,
+                offset: $offset,
+                consentInternalCommunication: $consentInternalCommunication,
+                emailConfirmed: $emailConfirmed
             )
         );
 
-        $totalCount = $this->participantRepository->countWithFilters($consentInternalCommunication, $emailConfirmed);
+        $totalCount = $this->participantRepository->countWithFilters(consentInternalCommunication: $consentInternalCommunication, emailConfirmed: $emailConfirmed);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 
     public function isGranted(?User $viewer = null): bool

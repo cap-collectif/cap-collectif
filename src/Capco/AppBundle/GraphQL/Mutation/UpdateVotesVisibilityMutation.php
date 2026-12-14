@@ -30,35 +30,35 @@ class UpdateVotesVisibilityMutation implements MutationInterface
      */
     public function __invoke(Argument $input, ?User $viewer = null): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $stepId = $input->offsetGet('stepId');
-        $anonymous = $input->offsetGet('anonymous');
-        $participantToken = $input->offsetGet('participantToken');
+        $stepId = $input->offsetGet(offset: 'stepId');
+        $anonymous = $input->offsetGet(offset: 'anonymous');
+        $participantToken = $input->offsetGet(offset: 'participantToken');
 
-        $step = $this->getStep($stepId);
+        $step = $this->getStep(stepId: $stepId);
 
         if ($step->isClosed()) {
-            throw new UserError('Can not update votes because given step is closed');
+            throw new UserError(message: 'Can not update votes because given step is closed');
         }
 
         if (!$viewer && !$participantToken) {
-            throw new UserError('Must be logged in or given a participant token');
+            throw new UserError(message: 'Must be logged in or given a participant token');
         }
 
         $participant = null;
         if (!$viewer && $participantToken) {
             try {
-                $participant = $this->participantHelper->getParticipantByToken($participantToken);
+                $participant = $this->participantHelper->getParticipantByToken(token: $participantToken);
             } catch (\Exception $e) {
-                throw new UserError($e->getMessage());
+                throw new UserError(message: $e->getMessage());
             }
         }
 
         $params = $viewer ? ['user' => $viewer] : ['participant' => $participant];
 
         /** * @var ProposalSelectionVote[] $votes  */
-        $votes = $this->proposalSelectionVoteRepository->findBy([...$params, 'selectionStep' => $step]);
+        $votes = $this->proposalSelectionVoteRepository->findBy(criteria: [...$params, 'selectionStep' => $step]);
 
         if (empty($votes)) {
             return ['votes' => $votes];
@@ -75,10 +75,10 @@ class UpdateVotesVisibilityMutation implements MutationInterface
 
     private function getStep(string $stepId): SelectionStep
     {
-        $step = $this->globalIdResolver->resolve($stepId);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId);
 
         if (!$step instanceof SelectionStep) {
-            throw new UserError('Given step must be of type SelectionStep');
+            throw new UserError(message: 'Given step must be of type SelectionStep');
         }
 
         return $step;

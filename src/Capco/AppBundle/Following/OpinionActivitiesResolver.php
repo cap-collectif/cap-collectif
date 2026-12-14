@@ -79,7 +79,7 @@ class OpinionActivitiesResolver extends ActivitiesResolver
             }
 
             // Check if the email is valid.
-            if (!$this->isUserEmailValid($user)) {
+            if (!$this->isUserEmailValid(user: $user)) {
                 $this->logger->warning(
                     sprintf(
                         '%s doesn\'t have a valid email %s',
@@ -100,21 +100,21 @@ class OpinionActivitiesResolver extends ActivitiesResolver
 
                 // Create a new Activity for the User.
                 $userActivity = new UserActivity();
-                $userActivity->setId($userId);
-                $userActivity->setEmail($user->getEmailCanonical());
-                $userActivity->setUsername($user->getUsername());
-                $userActivity->setFirstname($user->getFirstname());
-                $userActivity->setLastname($user->getLastname());
-                $userActivity->setLocale($user->getLocale());
-                $userActivity->addUserOpinion($opinionId, $follower->getNotifiedOf());
-                $userActivity->setUrlManagingFollowings($unfollowingPage);
+                $userActivity->setId(id: $userId);
+                $userActivity->setEmail(email: $user->getEmailCanonical());
+                $userActivity->setUsername(username: $user->getUsername());
+                $userActivity->setFirstname(firstname: $user->getFirstname());
+                $userActivity->setLastname(lastname: $user->getLastname());
+                $userActivity->setLocale(locale: $user->getLocale());
+                $userActivity->addUserOpinion(opinionId: $opinionId, notifiedOf: $follower->getNotifiedOf());
+                $userActivity->setUrlManagingFollowings(urlManagingFollowings: $unfollowingPage);
 
                 // Add the activity to the user.
                 $followersWithActivities[$userId] = $userActivity;
             } else {
                 $followersWithActivities[$userId]->addUserOpinion(
-                    $opinionId,
-                    $follower->getNotifiedOf()
+                    opinionId: $opinionId,
+                    notifiedOf: $follower->getNotifiedOf()
                 );
             }
         }
@@ -124,9 +124,9 @@ class OpinionActivitiesResolver extends ActivitiesResolver
 
     public function getActivitiesByRelativeTime(string $relativeTime = 'yesterday'): array
     {
-        $yesterdayMidnight = new \DateTime($relativeTime . ' midnight');
-        $yesterdayLasTime = new \DateTime($relativeTime . ' 23:59');
-        $twentyFourHoursInterval = new \DateInterval('PT24H');
+        $yesterdayMidnight = new \DateTime(datetime: $relativeTime . ' midnight');
+        $yesterdayLasTime = new \DateTime(datetime: $relativeTime . ' 23:59');
+        $twentyFourHoursInterval = new \DateInterval(duration: 'PT24H');
 
         $opinionActivities = [];
 
@@ -191,7 +191,7 @@ class OpinionActivitiesResolver extends ActivitiesResolver
                 ? $opinion->getProject()->getId()
                 : null;
 
-            $currentOpinion['countActivities'] = $this->countActivities($currentOpinion);
+            $currentOpinion['countActivities'] = $this->countActivities(activities: $currentOpinion);
 
             // If there is 0 activity, don't add it to array.
             if (0 === $currentOpinion['countActivities']) {
@@ -240,7 +240,7 @@ class OpinionActivitiesResolver extends ActivitiesResolver
                 }
 
                 if (
-                    \in_array($notifiedOf, [
+                    \in_array(needle: $notifiedOf, haystack: [
                         FollowerNotifiedOfInterface::ESSENTIAL,
                         FollowerNotifiedOfInterface::MINIMAL,
                     ])
@@ -250,7 +250,7 @@ class OpinionActivitiesResolver extends ActivitiesResolver
                     $opinion['voteMitige'] = self::NOT_FOLLOWED;
                 }
 
-                $opinion['countActivities'] = $this->countActivities($opinion);
+                $opinion['countActivities'] = $this->countActivities(activities: $opinion);
                 if (0 === $opinion['countActivities']) {
                     continue;
                 }

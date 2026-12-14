@@ -13,7 +13,7 @@ class ProposalHelper
 
     public function isAuthor(string $proposalId, User $user): bool
     {
-        $proposal = $this->globalIdResolver->resolve($proposalId, $user);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $user);
 
         return $proposal && $proposal->getAuthor() === $user;
     }

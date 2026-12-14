@@ -26,33 +26,33 @@ final class FollowerNotifier extends BaseNotifier
         LocaleResolver $localeResolver,
         private readonly SiteColorResolver $siteColorResolver
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
         $this->siteParams = $siteParams;
     }
 
     public function setSendAt(string $relativeTime)
     {
-        $this->sendAt = (new \DateTime($relativeTime))->setTimezone(
-            new \DateTimeZone('Europe/Paris')
+        $this->sendAt = (new \DateTime(datetime: $relativeTime))->setTimezone(
+            timezone: new \DateTimeZone(timezone: 'Europe/Paris')
         );
     }
 
     public function onReportActivities(UserActivity $userActivity)
     {
         $recipient = new User();
-        $recipient->setUsername($userActivity->getUsername());
-        $recipient->setEmail($userActivity->getEmail());
-        $recipient->setLocale($userActivity->getLocale());
+        $recipient->setUsername(username: $userActivity->getUsername());
+        $recipient->setEmail(email: $userActivity->getEmail());
+        $recipient->setLocale(locale: $userActivity->getLocale());
 
         $this->mailer->createAndSendMessage(
-            FollowerActivitiesMessage::class,
-            $userActivity,
-            [
+            type: FollowerActivitiesMessage::class,
+            element: $userActivity,
+            params: [
                 'sendAt' => $this->sendAt,
-                'primaryColor' => $this->siteColorResolver->getValue('color.btn.primary.bg'),
-                'primaryTextColor' => $this->siteColorResolver->getValue('color.btn.primary.text'),
+                'primaryColor' => $this->siteColorResolver->getValue(key: 'color.btn.primary.bg'),
+                'primaryTextColor' => $this->siteColorResolver->getValue(key: 'color.btn.primary.text'),
             ],
-            $recipient
+            recipient: $recipient
         );
     }
 }

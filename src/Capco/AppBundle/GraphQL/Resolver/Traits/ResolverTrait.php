@@ -11,14 +11,14 @@ trait ResolverTrait
 {
     private function protectArguments(Argument $args): void
     {
-        if ($args->offsetExists('first')) {
-            if ($args->offsetGet('first') > 100) {
-                $args->offsetSet('first', 100);
+        if ($args->offsetExists(offset: 'first')) {
+            if ($args->offsetGet(offset: 'first') > 100) {
+                $args->offsetSet(offset: 'first', value: 100);
             }
         }
-        if ($args->offsetExists('last')) {
-            if ($args->offsetGet('last') > 100) {
-                $args->offsetSet('last', 100);
+        if ($args->offsetExists(offset: 'last')) {
+            if ($args->offsetGet(offset: 'last') > 100) {
+                $args->offsetSet(offset: 'last', value: 100);
             }
         }
     }
@@ -26,11 +26,11 @@ trait ResolverTrait
     private function preventNullableViewer(mixed $viewer): ContributorInterface
     {
         if (!$viewer) {
-            throw new UserWarning('Cannot call this resolver with a nullable viewer.');
+            throw new UserWarning(message: 'Cannot call this resolver with a nullable viewer.');
         }
 
-        if (\is_string($viewer)) {
-            throw new UserWarning('Cannot call this resolver with anonymous user.');
+        if (\is_string(value: $viewer)) {
+            throw new UserWarning(message: 'Cannot call this resolver with anonymous user.');
         }
 
         return $viewer;
@@ -40,8 +40,8 @@ trait ResolverTrait
     {
         $skipVerification
             = $context
-            && $context->offsetExists('disable_acl')
-            && true === $context->offsetGet('disable_acl');
+            && $context->offsetExists(key: 'disable_acl')
+            && true === $context->offsetGet(key: 'disable_acl');
 
         if ($skipVerification) {
             return true;
@@ -54,7 +54,7 @@ trait ResolverTrait
     {
         return ($viewer instanceof User && $viewer->isAdmin())
             || ($context
-                && $context->offsetExists('disable_acl')
-                && true === $context->offsetGet('disable_acl'));
+                && $context->offsetExists(key: 'disable_acl')
+                && true === $context->offsetGet(key: 'disable_acl'));
     }
 }

@@ -29,9 +29,9 @@ class Version20151022093708 extends AbstractMigration implements ContainerAwareI
     {
         foreach ($this->parameters as $oldKey => $newKey) {
             $this->connection->update(
-                'site_parameter',
-                ['keyname' => $newKey],
-                ['keyname' => $oldKey]
+                table: 'site_parameter',
+                data: ['keyname' => $newKey],
+                criteria: ['keyname' => $oldKey]
             );
         }
         $manager = $this->container->get(Manager::class);
@@ -54,9 +54,9 @@ class Version20151022093708 extends AbstractMigration implements ContainerAwareI
             : $manager->deactivate('consultation_trash');
         foreach ($this->parameters as $newKey => $oldKey) {
             $this->connection->update(
-                'site_parameter',
-                ['keyname' => $newKey],
-                ['keyname' => $oldKey]
+                table: 'site_parameter',
+                data: ['keyname' => $newKey],
+                criteria: ['keyname' => $oldKey]
             );
         }
     }

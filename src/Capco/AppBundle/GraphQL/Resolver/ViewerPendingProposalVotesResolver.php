@@ -32,22 +32,22 @@ class ViewerPendingProposalVotesResolver implements QueryInterface
     {
         $contributor = $viewer;
         if (null === $contributor) {
-            $token = $this->requestStack->getCurrentRequest()?->cookies->get(ParticipationCookieManager::PARTICIPANT_COOKIE);
+            $token = $this->requestStack->getCurrentRequest()?->cookies->get(key: ParticipationCookieManager::PARTICIPANT_COOKIE);
             if (!$token) {
                 return [];
             }
 
             try {
-                $contributor = $this->participantHelper->getParticipantByToken($token);
+                $contributor = $this->participantHelper->getParticipantByToken(token: $token);
             } catch (ParticipantNotFoundException) {
                 return [];
             }
         }
 
         $filters = $this->entityManager->getFilters();
-        $completionFilterWasEnabled = $filters->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME);
+        $completionFilterWasEnabled = $filters->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME);
         if ($completionFilterWasEnabled) {
-            $filters->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+            $filters->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
         }
 
         try {
@@ -68,7 +68,7 @@ class ViewerPendingProposalVotesResolver implements QueryInterface
             );
         } finally {
             if ($completionFilterWasEnabled) {
-                $filters->enable(ContributionCompletionStatusFilter::FILTER_NAME);
+                $filters->enable(name: ContributionCompletionStatusFilter::FILTER_NAME);
             }
         }
     }

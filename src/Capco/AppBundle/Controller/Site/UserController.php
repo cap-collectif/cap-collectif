@@ -43,14 +43,14 @@ class UserController extends AbstractController
     public function invitation(Request $request)
     {
         try {
-            $token = $request->get('token') ?? '';
-            $invitation = $this->getInvitation($token);
-            if ($this->accountAlreadyCreated($invitation)) {
-                return $this->redirectFollowingInvitation($invitation);
+            $token = $request->get(key: 'token') ?? '';
+            $invitation = $this->getInvitation(token: $token);
+            if ($this->accountAlreadyCreated(invitation: $invitation)) {
+                return $this->redirectFollowingInvitation(invitation: $invitation);
             }
-            $this->checkInvitation($invitation);
+            $this->checkInvitation(invitation: $invitation);
         } catch (UserError $error) {
-            $this->logger->info($error->getMessage());
+            $this->logger->info(message: $error->getMessage());
 
             return $this->redirectToHomepage();
         }
@@ -60,87 +60,95 @@ class UserController extends AbstractController
         return [
             'token' => $token,
             'email' => $invitation->getEmail(),
-            'baseUrl' => $this->getInvitationUrl($token),
+            'baseUrl' => $this->getInvitationUrl(token: $token),
             'loginFacebook' => $this->isFacebookEnabled(),
             'loginFranceConnect' => $this->isFranceConnectEnabled(),
-            'ssoList' => array_values($ssoList),
-            'hasEnabledSSO' => $this->hasAnyEnabledSSO($ssoList),
-            'isRegistrationAllowed' => $this->toggleManager->isActive('registration'),
+            'ssoList' => array_values(array: $ssoList),
+            'hasEnabledSSO' => $this->hasAnyEnabledSSO(ssoList: $ssoList),
+            'isRegistrationAllowed' => $this->toggleManager->isActive(name: 'registration'),
         ];
     }
 
     private function redirectToHomepage(): RedirectResponse
     {
-        return $this->redirectToRoute('app_homepage');
+        return $this->redirectToRoute(route: 'app_homepage');
     }
 
     private function redirectFollowingInvitation(UserInvite $invitation): RedirectResponse
     {
         if ($invitation->getRedirectionUrl()) {
-            return $this->redirect($invitation->getRedirectionUrl());
+            return $this->redirect(url: $invitation->getRedirectionUrl());
         }
 
         return (null === $invitation->getOrganization())
             ? $this->redirectToHomepage()
-            : $this->redirect('/admin-next/projects');
+            : $this->redirect(url: '/admin-next/projects');
     }
 
     private function getInvitationUrl(string $token): string
     {
-        return $this->router->generate('capco_app_user_invitation', ['token' => $token]);
+        return $this->router->generate(name: 'capco_app_user_invitation', parameters: ['token' => $token]);
     }
 
     private function getInvitation(string $token): UserInvite
     {
-        $invitation = $this->userInviteRepository->findOneByToken($token);
+        $invitation = $this->userInviteRepository->findOneByToken(token: $token);
         if ($invitation) {
             return $invitation;
         }
 
-        $this->logger->error("Invitation matching token : {$token} not found.");
-        $this->addFlash('danger', $this->translator->trans('invalid-token', [], 'CapcoAppBundle'));
+        $this->logger->error(message: "Invitation matching token : {$token} not found.");
+        $this->addFlash(type: 'danger', message: $this->translator->trans(id: 'invalid-token', parameters: [], domain: 'CapcoAppBundle'));
 
-        throw new UserError('invitation not found : ' . $token);
+        throw new UserError(message: 'invitation not found : ' . $token);
     }
 
     private function checkInvitation(UserInvite $invitation): void
     {
         if ($invitation->hasExpired()) {
-            $this->addFlash('danger', 'user-invitation-expired');
+            $this->addFlash(type: 'danger', message: 'user-invitation-expired');
             $this->em->remove($invitation);
             $this->em->flush();
 
-            throw new UserError('invitation expired for token : ' . $invitation->getToken());
+            throw new UserError(message: 'invitation expired for token : ' . $invitation->getToken());
         }
     }
 
     private function accountAlreadyCreated(UserInvite $invitation): bool
     {
-        return null !== $this->userRepository->findOneByEmail($invitation->getEmail());
+        return null !== $this->userRepository->findOneByEmail(email: $invitation->getEmail());
     }
 
     private function getSSOList(): array
     {
-        $ssoList = $this->ssoConfigurationRepository->findBy(['enabled' => true]);
-        $ssoList = array_values(
-            array_map(function ($sso) {
-                if ($sso instanceof Oauth2SSOConfiguration) {
-                    return [
-                        'type' => 'oauth2',
-                        'name' => $sso->getName(),
-                    ];
-                }
-                if ($sso instanceof CASSSOConfiguration && $this->isCASEnabled()) {
-                    return [
-                        'type' => 'cas',
-                        'name' => $sso->getName(),
-                    ];
-                }
+        $ssoList = $this->ssoConfigurationRepository->findBy(criteria: ['enabled' => true]);
+        $transform = function ($sso) {
+            if ($sso instanceof Oauth2SSOConfiguration) {
+                return [
+                    'type' => 'oauth2',
+                    'name' => $sso->getName(),
+                ];
+            }
+            if ($sso instanceof CASSSOConfiguration && $this->isCASEnabled()) {
+                return [
+                    'type' => 'cas',
+                    'name' => $sso->getName(),
+                ];
+            }
 
-                return null;
-            }, $ssoList)
+            return null;
+        };
+
+        $mappedSsoList = [];
+
+        foreach ($ssoList as $key => $sso2) {
+            $mappedSsoList[$key] = $transform(sso: $sso2);
+        }
+
+        $ssoList = array_values(
+            array: $mappedSsoList
         );
-        $ssoList = array_filter($ssoList, fn ($sso) => null !== $sso);
+        $ssoList = array_filter(array: $ssoList, callback: fn ($sso) => null !== $sso);
         if ($this->isSAMLEnabled()) {
             $ssoList[] = ['type' => 'saml', 'name' => 'Saml'];
         }
@@ -152,27 +160,27 @@ class UserController extends AbstractController
     {
         return $this->isFacebookEnabled()
             || $this->isFranceConnectEnabled()
-            || \count($ssoList) > 0;
+            || \count(value: $ssoList) > 0;
     }
 
     private function isFacebookEnabled(): bool
     {
-        return null !== $this->ssoConfigurationRepository->findOneByType(SSOType::FACEBOOK, true);
+        return null !== $this->ssoConfigurationRepository->findOneByType(type: SSOType::FACEBOOK, isEnabled: true);
     }
 
     private function isFranceConnectEnabled(): bool
     {
-        return $this->toggleManager->isActive('login_franceconnect')
-            && $this->ssoConfigurationRepository->findOneByType(SSOType::FRANCE_CONNECT, true);
+        return $this->toggleManager->isActive(name: 'login_franceconnect')
+            && $this->ssoConfigurationRepository->findOneByType(type: SSOType::FRANCE_CONNECT, isEnabled: true);
     }
 
     private function isSAMLEnabled(): bool
     {
-        return $this->toggleManager->isActive('login_saml');
+        return $this->toggleManager->isActive(name: 'login_saml');
     }
 
     private function isCASEnabled(): bool
     {
-        return $this->toggleManager->isActive('login_cas');
+        return $this->toggleManager->isActive(name: 'login_cas');
     }
 }

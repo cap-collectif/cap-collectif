@@ -20,20 +20,20 @@ class SearchType extends AbstractType
         $choices = $this->generateChoices();
 
         $builder
-            ->add('term', TextType::class, [
+            ->add(child: 'term', type: TextType::class, options: [
                 'required' => false,
                 'label' => 'search.form.label.term',
                 'translation_domain' => 'CapcoAppBundle',
                 'attr' => ['placeholder' => 'search.form.placeholder.term'],
             ])
-            ->add('type', ChoiceType::class, [
+            ->add(child: 'type', type: ChoiceType::class, options: [
                 'required' => false,
                 'translation_domain' => 'CapcoAppBundle',
                 'placeholder' => false,
                 'expanded' => true,
                 'choices' => $choices,
             ])
-            ->add('sort', ChoiceType::class, [
+            ->add(child: 'sort', type: ChoiceType::class, options: [
                 'required' => false,
                 'translation_domain' => 'CapcoAppBundle',
                 'placeholder' => false,
@@ -48,7 +48,7 @@ class SearchType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'translation_domain' => 'CapcoAppBundle',
         ]);
@@ -66,16 +66,16 @@ class SearchType extends AbstractType
             'global.sources.label' => 'source',
         ];
 
-        if ($this->toggleManager->isActive('versions')) {
+        if ($this->toggleManager->isActive(name: 'versions')) {
             $choices['global.amendements.label'] = 'opinionVersion';
         }
-        if ($this->toggleManager->isActive('blog')) {
+        if ($this->toggleManager->isActive(name: 'blog')) {
             $choices['global.articles'] = 'post';
         }
-        if ($this->toggleManager->isActive('calendar')) {
+        if ($this->toggleManager->isActive(name: 'calendar')) {
             $choices['global.events'] = 'event';
         }
-        if ($this->toggleManager->isActive('themes')) {
+        if ($this->toggleManager->isActive(name: 'themes')) {
             $choices['global.themes'] = 'theme';
         }
 

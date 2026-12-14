@@ -16,6 +16,6 @@ class ProposalFormMessagesSentResolver implements QueryInterface
 
     public function __invoke(ProposalForm $form): int
     {
-        return $this->repository->getNumberOfMessagesSent($form);
+        return $this->repository->getNumberOfMessagesSent(form: $form);
     }
 }

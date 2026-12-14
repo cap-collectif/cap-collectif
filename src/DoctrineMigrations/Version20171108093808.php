@@ -13,7 +13,7 @@ class Version20171108093808 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $date = new \DateTime();
-        $created = $date->format('Y-m-d H:i:s');
+        $created = $date->format(format: 'Y-m-d H:i:s');
 
         $values = [
             'keyname' => 'global.site.organization_name',
@@ -26,29 +26,29 @@ class Version20171108093808 extends AbstractMigration
             'category' => 'settings.global',
         ];
 
-        $this->connection->insert('site_parameter', $values);
+        $this->connection->insert(table: 'site_parameter', data: $values);
         $this->connection->update(
-            'site_parameter',
-            ['position' => 3],
-            ['keyname' => 'global.site.embed_js']
+            table: 'site_parameter',
+            data: ['position' => 3],
+            criteria: ['keyname' => 'global.site.embed_js']
         );
 
         // Add consent external communication to the table user
         $this->addSql(
-            'ALTER TABLE fos_user ADD consent_external_communication TINYINT(1) NOT NULL'
+            sql: 'ALTER TABLE fos_user ADD consent_external_communication TINYINT(1) NOT NULL'
         );
     }
 
     public function down(Schema $schema): void
     {
-        $this->connection->delete('site_parameter', ['keyname' => 'global.site.organization_name']);
+        $this->connection->delete(table: 'site_parameter', criteria: ['keyname' => 'global.site.organization_name']);
         $this->connection->update(
-            'site_parameter',
-            ['position' => 2],
-            ['keyname' => 'global.site.embed_js']
+            table: 'site_parameter',
+            data: ['position' => 2],
+            criteria: ['keyname' => 'global.site.embed_js']
         );
 
         // Remove consent external communication to the table user
-        $this->addSql('ALTER TABLE fos_user DROP consent_external_communication');
+        $this->addSql(sql: 'ALTER TABLE fos_user DROP consent_external_communication');
     }
 }

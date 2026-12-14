@@ -33,7 +33,7 @@ abstract class AbstractEmailingCampaignMutation implements MutationInterface
 
     protected function findCampaignFromGlobalId(string $globalId, User $viewer): ?EmailingCampaign
     {
-        $campaign = $this->resolver->resolve($globalId, $viewer);
+        $campaign = $this->resolver->resolve(uuidOrGlobalId: $globalId, userOrAnon: $viewer);
         if ($this->authorizationChecker->isGranted(EmailingCampaignVoter::VIEW, $campaign)) {
             return $campaign;
         }
@@ -43,8 +43,8 @@ abstract class AbstractEmailingCampaignMutation implements MutationInterface
 
     protected function getPlannedCampaign(Argument $input, User $viewer): EmailingCampaign
     {
-        $this->formatInput($input);
-        $emailingCampaign = $this->findCampaignFromGlobalId($input->offsetGet('id'), $viewer);
+        $this->formatInput(input: $input);
+        $emailingCampaign = $this->findCampaignFromGlobalId(globalId: $input->offsetGet(offset: 'id'), viewer: $viewer);
         if (
             null === $emailingCampaign
             || !$this->authorizationChecker->isGranted(
@@ -52,11 +52,11 @@ abstract class AbstractEmailingCampaignMutation implements MutationInterface
                 $emailingCampaign
             )
         ) {
-            throw new UserError(SendEmailingCampaignErrorCode::ID_NOT_FOUND);
+            throw new UserError(message: SendEmailingCampaignErrorCode::ID_NOT_FOUND);
         }
 
         if (EmailingCampaignStatus::PLANNED !== $emailingCampaign->getStatus()) {
-            throw new UserError(SendEmailingCampaignErrorCode::CANNOT_BE_CANCELED);
+            throw new UserError(message: SendEmailingCampaignErrorCode::CANNOT_BE_CANCELED);
         }
 
         return $emailingCampaign;
@@ -64,8 +64,8 @@ abstract class AbstractEmailingCampaignMutation implements MutationInterface
 
     protected function getSendableCampaign(Argument $input, User $viewer): EmailingCampaign
     {
-        $this->formatInput($input);
-        $emailingCampaign = $this->findCampaignFromGlobalId($input->offsetGet('id'), $viewer);
+        $this->formatInput(input: $input);
+        $emailingCampaign = $this->findCampaignFromGlobalId(globalId: $input->offsetGet(offset: 'id'), viewer: $viewer);
         if (
             null === $emailingCampaign
             || !$this->authorizationChecker->isGranted(
@@ -73,11 +73,11 @@ abstract class AbstractEmailingCampaignMutation implements MutationInterface
                 $emailingCampaign
             )
         ) {
-            throw new UserError(SendEmailingCampaignErrorCode::ID_NOT_FOUND);
+            throw new UserError(message: SendEmailingCampaignErrorCode::ID_NOT_FOUND);
         }
 
         if (!$emailingCampaign->canBeSent()) {
-            throw new UserError(SendEmailingCampaignErrorCode::CANNOT_BE_SENT);
+            throw new UserError(message: SendEmailingCampaignErrorCode::CANNOT_BE_SENT);
         }
 
         return $emailingCampaign;
@@ -85,13 +85,13 @@ abstract class AbstractEmailingCampaignMutation implements MutationInterface
 
     protected function findMailingList(string $globalId, User $viewer): MailingList
     {
-        $mailingList = $this->resolver->resolve($globalId, $viewer);
+        $mailingList = $this->resolver->resolve(uuidOrGlobalId: $globalId, userOrAnon: $viewer);
         $canViewMailingList = $this->authorizationChecker->isGranted(
             MailingListVoter::VIEW,
             $mailingList
         );
         if (!$canViewMailingList) {
-            throw new UserError(CreateEmailingCampaignErrorCode::ID_NOT_FOUND_MAILING_LIST);
+            throw new UserError(message: CreateEmailingCampaignErrorCode::ID_NOT_FOUND_MAILING_LIST);
         }
 
         return $mailingList;
@@ -99,41 +99,41 @@ abstract class AbstractEmailingCampaignMutation implements MutationInterface
 
     protected function findGroup(string $globalId, User $viewer): Group
     {
-        $group = $this->resolver->resolve($globalId, $viewer);
+        $group = $this->resolver->resolve(uuidOrGlobalId: $globalId, userOrAnon: $viewer);
         if ($group && $viewer->isAdmin()) {
             return $group;
         }
 
-        throw new UserError(CreateEmailingCampaignErrorCode::ID_NOT_FOUND_GROUP);
+        throw new UserError(message: CreateEmailingCampaignErrorCode::ID_NOT_FOUND_GROUP);
     }
 
     protected function findProject(string $globalId, User $viewer): Project
     {
-        $project = $this->resolver->resolve($globalId, $viewer);
+        $project = $this->resolver->resolve(uuidOrGlobalId: $globalId, userOrAnon: $viewer);
         if ($project && $this->authorizationChecker->isGranted(ProjectVoter::VIEW, $project)) {
             return $project;
         }
 
-        throw new UserError(CreateEmailingCampaignErrorCode::ID_NOT_FOUND_PROJECT);
+        throw new UserError(message: CreateEmailingCampaignErrorCode::ID_NOT_FOUND_PROJECT);
     }
 
     protected function checkSingleInput(Argument $input): void
     {
         $count = 0;
-        if ($input->offsetGet('mailingList')) {
+        if ($input->offsetGet(offset: 'mailingList')) {
             ++$count;
         }
-        if ($input->offsetGet('mailingInternal')) {
+        if ($input->offsetGet(offset: 'mailingInternal')) {
             ++$count;
         }
-        if ($input->offsetGet('emailingGroup')) {
+        if ($input->offsetGet(offset: 'emailingGroup')) {
             ++$count;
         }
-        if ($input->offsetGet('project')) {
+        if ($input->offsetGet(offset: 'project')) {
             ++$count;
         }
         if ($count > 1) {
-            throw new UserError(CreateEmailingCampaignErrorCode::DOUBLE_LIST);
+            throw new UserError(message: CreateEmailingCampaignErrorCode::DOUBLE_LIST);
         }
     }
 }

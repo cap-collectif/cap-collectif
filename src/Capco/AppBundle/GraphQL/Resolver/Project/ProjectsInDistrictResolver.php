@@ -20,12 +20,12 @@ class ProjectsInDistrictResolver implements QueryInterface
         Argument $args,
         $viewer
     ): ConnectionInterface {
-        $totalCount = $this->projectRepository->countByDistrict($district, $viewer);
-        $paginator = new Paginator(fn (int $offset, int $limit) => $this->projectRepository
-            ->findByDistrict($district, $viewer, $offset, $limit)
+        $totalCount = $this->projectRepository->countByDistrict(district: $district, user: $viewer);
+        $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $this->projectRepository
+            ->findByDistrict(district: $district, user: $viewer, offset: $offset, limit: $limit)
             ->getIterator()
             ->getArrayCopy());
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

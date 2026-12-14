@@ -22,8 +22,8 @@ class ProjectVoter extends AbstractOwnerableVoter
     {
         if ($subject instanceof Project) {
             return \in_array(
-                $attribute,
-                [
+                needle: $attribute,
+                haystack: [
                     self::VIEW,
                     self::EDIT,
                     self::CHANGE_PRIOR_MODERATION,
@@ -33,7 +33,7 @@ class ProjectVoter extends AbstractOwnerableVoter
                     self::CREATE_PROPOSAL_FROM_BO,
                     self::DUPLICATE,
                 ],
-                true
+                strict: true
             );
         }
 
@@ -49,32 +49,32 @@ class ProjectVoter extends AbstractOwnerableVoter
         }
 
         return match ($attribute) {
-            self::VIEW => self::canView($subject, $viewer),
-            self::EDIT => self::canEdit($subject, $viewer),
+            self::VIEW => self::canView(ownerable: $subject, viewer: $viewer),
+            self::EDIT => self::canEdit(ownerable: $subject, viewer: $viewer),
             self::CHANGE_PRIOR_MODERATION => $viewer->isAdmin()
                 || ($viewer->isProjectAdmin() && $subject->getOwner() === $viewer)
                 || ($subject->getOwner() instanceof Organization && $subject->getOwner()->isUserAdmin(user: $viewer)),
-            self::CREATE => self::canCreate($viewer),
-            self::DELETE => self::canDelete($subject, $viewer),
-            self::EXPORT => self::canDownloadExport($subject, $viewer),
-            self::CREATE_PROPOSAL_FROM_BO => self::canCreateProposalFromBo($subject, $viewer),
-            self::DUPLICATE => self::canDuplicate($subject, $viewer),
+            self::CREATE => self::canCreate(viewer: $viewer),
+            self::DELETE => self::canDelete(ownerable: $subject, viewer: $viewer),
+            self::EXPORT => self::canDownloadExport(project: $subject, viewer: $viewer),
+            self::CREATE_PROPOSAL_FROM_BO => self::canCreateProposalFromBo(project: $subject, viewer: $viewer),
+            self::DUPLICATE => self::canDuplicate(project: $subject, viewer: $viewer),
             default => false,
         };
     }
 
     private static function canDownloadExport(Project $project, User $viewer): bool
     {
-        return self::isAdminOrOwnerOrMember($project, $viewer);
+        return self::isAdminOrOwnerOrMember(ownerable: $project, viewer: $viewer);
     }
 
     private static function canCreateProposalFromBo(Project $project, User $viewer): bool
     {
-        return self::isAdminOrOwnerOrMember($project, $viewer);
+        return self::isAdminOrOwnerOrMember(ownerable: $project, viewer: $viewer);
     }
 
     private static function canDuplicate(Project $project, User $viewer): bool
     {
-        return self::isAdminOrOwnerOrMember($project, $viewer);
+        return self::isAdminOrOwnerOrMember(ownerable: $project, viewer: $viewer);
     }
 }

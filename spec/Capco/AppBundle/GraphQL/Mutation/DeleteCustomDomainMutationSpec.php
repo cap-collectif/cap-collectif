@@ -48,13 +48,13 @@ class DeleteCustomDomainMutationSpec extends ObjectBehavior
             ->willReturn($capcoDomain)
         ;
 
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
 
         $statusCode = '400';
-        $deployerClient->updateCurrentDomain($capcoDomain)->willReturn($statusCode);
+        $deployerClient->updateCurrentDomain(customDomain: $capcoDomain)->willReturn($statusCode);
 
-        $siteSettings->setCustomDomain(null)->shouldNotBeCalled();
-        $siteSettings->setStatus(SiteSettingsStatus::IDLE)->shouldNotBeCalled();
+        $siteSettings->setCustomDomain(customDomain: null)->shouldNotBeCalled();
+        $siteSettings->setStatus(status: SiteSettingsStatus::IDLE)->shouldNotBeCalled();
         $em->flush()->shouldNotBeCalled();
 
         $payload = $this->__invoke($input);
@@ -82,13 +82,13 @@ class DeleteCustomDomainMutationSpec extends ObjectBehavior
             ->willReturn($capcoDomain)
         ;
 
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
 
         $statusCode = '201';
-        $deployerClient->updateCurrentDomain($capcoDomain)->willReturn($statusCode);
+        $deployerClient->updateCurrentDomain(customDomain: $capcoDomain)->willReturn($statusCode);
 
-        $siteSettings->setCustomDomain(null)->shouldBeCalledOnce();
-        $siteSettings->setStatus(SiteSettingsStatus::IDLE)->shouldBeCalledOnce();
+        $siteSettings->setCustomDomain(customDomain: null)->shouldBeCalledOnce();
+        $siteSettings->setStatus(status: SiteSettingsStatus::IDLE)->shouldBeCalledOnce();
         $em->flush()->shouldBeCalledOnce();
 
         $payload = $this->__invoke($input);

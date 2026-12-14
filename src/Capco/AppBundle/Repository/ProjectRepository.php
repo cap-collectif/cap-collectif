@@ -29,22 +29,22 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
      */
     public function findPublicNonArchivedWithSteps(?string $locale = null): array
     {
-        $qb = $this->createQueryBuilder('p')
+        $qb = $this->createQueryBuilder(alias: 'p')
             ->addSelect('pas', 'step')
-            ->innerJoin('p.steps', 'pas')
-            ->innerJoin('pas.step', 'step')
+            ->innerJoin(join: 'p.steps', alias: 'pas')
+            ->innerJoin(join: 'pas.step', alias: 'step')
             ->andWhere('p.visibility = :visibility')
             ->andWhere('p.archived = :archived')
-            ->setParameter('visibility', ProjectVisibilityMode::VISIBILITY_PUBLIC)
-            ->setParameter('archived', false)
-            ->orderBy('p.publishedAt', 'DESC')
-            ->addOrderBy('pas.position', 'ASC')
+            ->setParameter(key: 'visibility', value: ProjectVisibilityMode::VISIBILITY_PUBLIC)
+            ->setParameter(key: 'archived', value: false)
+            ->orderBy(sort: 'p.publishedAt', order: 'DESC')
+            ->addOrderBy(sort: 'pas.position', order: 'ASC')
         ;
 
         if (null !== $locale) {
-            $qb->leftJoin('p.locale', 'locale')
+            $qb->leftJoin(join: 'p.locale', alias: 'locale')
                 ->andWhere('p.locale IS NULL OR locale.code = :locale')
-                ->setParameter('locale', $locale)
+                ->setParameter(key: 'locale', value: $locale)
             ;
         }
 
@@ -53,7 +53,7 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
 
     public function findAllIdsWithSlugs(): array
     {
-        $qb = $this->createQueryBuilder('p');
+        $qb = $this->createQueryBuilder(alias: 'p');
 
         return $qb
             ->select('p.id', 'p.slug')
@@ -64,14 +64,14 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
 
     public function findAllWithSteps()
     {
-        $qb = $this->createQueryBuilder('p');
+        $qb = $this->createQueryBuilder(alias: 'p');
 
         return $qb
             ->addSelect('pas', 'step', 'status', 'theme')
-            ->leftJoin('p.steps', 'pas')
-            ->leftJoin('pas.step', 'step')
-            ->leftJoin('step.statuses', 'status')
-            ->leftJoin('p.themes', 'theme')
+            ->leftJoin(join: 'p.steps', alias: 'pas')
+            ->leftJoin(join: 'pas.step', alias: 'step')
+            ->leftJoin(join: 'step.statuses', alias: 'status')
+            ->leftJoin(join: 'p.themes', alias: 'theme')
             ->getQuery()
             ->getResult()
         ;
@@ -79,17 +79,17 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
 
     public function hydrateFromIds(array $ids): array
     {
-        $qb = $this->createQueryBuilder('p');
+        $qb = $this->createQueryBuilder(alias: 'p');
         $qb->addSelect('theme', 'cover', 'authors', 'positioner', 'pas', 'step', 'district')
-            ->leftJoin('p.themes', 'theme', 'WITH', 'theme.isEnabled = true')
-            ->leftJoin('p.projectDistrictPositioners', 'positioner')
-            ->leftJoin('positioner.district', 'district')
-            ->leftJoin('p.cover', 'cover')
-            ->leftJoin('p.authors', 'authors')
-            ->leftJoin('p.steps', 'pas')
-            ->leftJoin('pas.step', 'step')
-            ->where('p.id IN (:ids)')
-            ->setParameter('ids', $ids)
+            ->leftJoin(join: 'p.themes', alias: 'theme', conditionType: 'WITH', condition: 'theme.isEnabled = true')
+            ->leftJoin(join: 'p.projectDistrictPositioners', alias: 'positioner')
+            ->leftJoin(join: 'positioner.district', alias: 'district')
+            ->leftJoin(join: 'p.cover', alias: 'cover')
+            ->leftJoin(join: 'p.authors', alias: 'authors')
+            ->leftJoin(join: 'p.steps', alias: 'pas')
+            ->leftJoin(join: 'pas.step', alias: 'step')
+            ->where(predicates: 'p.id IN (:ids)')
+            ->setParameter(key: 'ids', value: $ids)
         ;
 
         return $qb->getQuery()->getResult();
@@ -105,42 +105,42 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
      */
     public function getOneWithoutVisibility(string $slug): ?Project
     {
-        $qb = $this->createQueryBuilder('p')
+        $qb = $this->createQueryBuilder(alias: 'p')
             ->addSelect('theme', 'cover', 'authors', 'positioner', 'pas', 'step', 'district')
-            ->leftJoin('p.themes', 'theme', 'WITH', 'theme.isEnabled = true')
-            ->leftJoin('p.projectDistrictPositioners', 'positioner')
-            ->leftJoin('positioner.district', 'district')
-            ->leftJoin('p.cover', 'cover')
-            ->leftJoin('p.authors', 'authors')
-            ->leftJoin('p.steps', 'pas')
-            ->leftJoin('pas.step', 'step')
+            ->leftJoin(join: 'p.themes', alias: 'theme', conditionType: 'WITH', condition: 'theme.isEnabled = true')
+            ->leftJoin(join: 'p.projectDistrictPositioners', alias: 'positioner')
+            ->leftJoin(join: 'positioner.district', alias: 'district')
+            ->leftJoin(join: 'p.cover', alias: 'cover')
+            ->leftJoin(join: 'p.authors', alias: 'authors')
+            ->leftJoin(join: 'p.steps', alias: 'pas')
+            ->leftJoin(join: 'pas.step', alias: 'step')
             ->andWhere('p.slug = :slug')
-            ->setParameter('slug', $slug)
+            ->setParameter(key: 'slug', value: $slug)
         ;
 
         return $qb
             ->getQuery()
-            ->useQueryCache(true)
-            ->enableResultCache(60, self::getOneWithoutVisibilityCacheKey($slug))
+            ->useQueryCache(bool: true)
+            ->enableResultCache(lifetime: 60, resultCacheId: self::getOneWithoutVisibilityCacheKey(slug: $slug))
             ->getOneOrNullResult()
         ;
     }
 
     public function getBySlug(string $slug): ?Project
     {
-        return $this->getOneWithoutVisibility($slug);
+        return $this->getOneWithoutVisibility(slug: $slug);
     }
 
     public function getByUser(User $user, $viewer = null)
     {
-        $qb = $this->getProjectsViewerCanSeeQueryBuilder($viewer)
+        $qb = $this->getProjectsViewerCanSeeQueryBuilder(viewer: $viewer)
             ->addSelect('a', 'u', 't')
-            ->leftJoin('p.projectType', 't')
-            ->leftJoin('p.authors', 'a')
-            ->leftJoin('a.user', 'u')
+            ->leftJoin(join: 'p.projectType', alias: 't')
+            ->leftJoin(join: 'p.authors', alias: 'a')
+            ->leftJoin(join: 'a.user', alias: 'u')
             ->andWhere('u = :user')
-            ->setParameter('user', $user)
-            ->orderBy('p.updatedAt', 'DESC')
+            ->setParameter(key: 'user', value: $user)
+            ->orderBy(sort: 'p.updatedAt', order: 'DESC')
         ;
 
         return $qb->getQuery()->execute();
@@ -160,22 +160,22 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
         ?int $status = null,
         ?string $term = null
     ): array {
-        $qb = $this->getByOwnerQueryBuilder($owner, $viewer)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
-            ->orderBy("p.{$orderBy['field']}", $orderBy['direction'])
+        $qb = $this->getByOwnerQueryBuilder(owner: $owner, viewer: $viewer)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
+            ->orderBy(sort: "p.{$orderBy['field']}", order: $orderBy['direction'])
         ;
 
         if (!empty($term)) {
             $qb->andWhere('p.title LIKE :term')
-                ->setParameter('term', '%' . $term . '%')
+                ->setParameter(key: 'term', value: '%' . $term . '%')
             ;
         }
 
         $projects = $qb->getQuery()->getResult();
 
         if (null !== $status) {
-            $projects = array_filter($projects, fn (Project $project) => $project->getCurrentStepState() === $status);
+            $projects = array_filter(array: $projects, callback: fn (Project $project) => $project->getCurrentStepState() === $status);
         }
 
         return $projects;
@@ -183,8 +183,8 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
 
     public function countByOwner(ProjectOwner $owner, ?User $viewer = null): int
     {
-        return $this->getByOwnerQueryBuilder($owner, $viewer)
-            ->select('count(p.id)')
+        return $this->getByOwnerQueryBuilder(owner: $owner, viewer: $viewer)
+            ->select(select: 'count(p.id)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -192,14 +192,14 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
 
     public function getByOwnerQueryBuilder(ProjectOwner $owner, ?User $viewer = null): QueryBuilder
     {
-        $qb = $this->getProjectsViewerCanSeeQueryBuilder($viewer)
-            ->leftJoin($owner instanceof User ? 'p.owner' : 'p.organizationOwner', 'o')
+        $qb = $this->getProjectsViewerCanSeeQueryBuilder(viewer: $viewer)
+            ->leftJoin(join: $owner instanceof User ? 'p.owner' : 'p.organizationOwner', alias: 'o')
             ->andWhere('o.id = :ownerId')
-            ->setParameter('ownerId', $owner->getId())
-            ->orderBy('p.updatedAt', 'DESC')
+            ->setParameter(key: 'ownerId', value: $owner->getId())
+            ->orderBy(sort: 'p.updatedAt', order: 'DESC')
         ;
 
-        if ($owner instanceof Organization && $viewer && $viewer->isMemberOfOrganization($owner)) {
+        if ($owner instanceof Organization && $viewer && $viewer->isMemberOfOrganization(organization: $owner)) {
             $qb->orWhere('authors.organization = :ownerId');
         }
 
@@ -208,14 +208,14 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
 
     public function getProjectsViewerCanSeeQueryBuilder($viewer = null): QueryBuilder
     {
-        $visibility = $this->getVisibilityForViewer($viewer);
+        $visibility = $this->getVisibilityForViewer(viewer: $viewer);
 
-        $qb = $this->createQueryBuilder('p')
-            ->addSelect('authors')
-            ->leftJoin('p.authors', 'authors')
-            ->leftJoin('p.restrictedViewerGroups', 'pvg')
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->addSelect(select: 'authors')
+            ->leftJoin(join: 'p.authors', alias: 'authors')
+            ->leftJoin(join: 'p.restrictedViewerGroups', alias: 'pvg')
             ->orWhere('p.visibility IN (:visibility)')
-            ->setParameter('visibility', $visibility)
+            ->setParameter(key: 'visibility', value: $visibility)
         ;
 
         $viewerGroups = $viewer instanceof User ? $viewer->getUserGroupIds() : [];
@@ -226,23 +226,23 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
                     $qb
                         ->expr()
                         ->andX(
-                            $qb->expr()->eq('p.visibility', ':custom'),
-                            $qb->expr()->in('pvg.id', ':pvgId')
+                            $qb->expr()->eq(x: 'p.visibility', y: ':custom'),
+                            $qb->expr()->in(x: 'pvg.id', y: ':pvgId')
                         )
                 );
-                $qb->setParameter('custom', ProjectVisibilityMode::VISIBILITY_CUSTOM);
-                $qb->setParameter('pvgId', $viewerGroups);
+                $qb->setParameter(key: 'custom', value: ProjectVisibilityMode::VISIBILITY_CUSTOM);
+                $qb->setParameter(key: 'pvgId', value: $viewerGroups);
             }
             $qb->orWhere(
                 $qb
                     ->expr()
                     ->andX(
-                        $qb->expr()->eq('p.visibility', ':me'),
-                        $qb->expr()->eq('authors.user', ':viewer')
+                        $qb->expr()->eq(x: 'p.visibility', y: ':me'),
+                        $qb->expr()->eq(x: 'authors.user', y: ':viewer')
                     )
             );
-            $qb->setParameter('me', ProjectVisibilityMode::VISIBILITY_ME);
-            $qb->setParameter('viewer', $viewer);
+            $qb->setParameter(key: 'me', value: ProjectVisibilityMode::VISIBILITY_ME);
+            $qb->setParameter(key: 'viewer', value: $viewer);
         }
 
         return $qb;
@@ -250,32 +250,32 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
 
     public function getByUserPublicPaginated(User $user, int $offset, int $limit): Paginator
     {
-        $query = $this->getUserProjectPublicQueryBuilder($user);
-        $query->addSelect('u');
-        $query->setFirstResult($offset)->setMaxResults($limit);
+        $query = $this->getUserProjectPublicQueryBuilder(user: $user);
+        $query->addSelect(select: 'u');
+        $query->setFirstResult(firstResult: $offset)->setMaxResults(maxResults: $limit);
 
-        return new Paginator($query);
+        return new Paginator(query: $query);
     }
 
     public function countPublicPublished(User $user): int
     {
-        $query = $this->getUserProjectPublicQueryBuilder($user);
+        $query = $this->getUserProjectPublicQueryBuilder(user: $user);
 
-        $query->select('COUNT(DISTINCT(p.id))');
+        $query->select(select: 'COUNT(DISTINCT(p.id))');
 
         return $query->getQuery()->getSingleScalarResult();
     }
 
     public function getProjectAuthorsId($viewer = null, $order = 'DESC')
     {
-        $qb = $this->getProjectsViewerCanSeeQueryBuilder($viewer)
-            ->select('organization.id as oid, u.id as uid')
-            ->leftJoin('p.authors', 'pa')
-            ->leftJoin('pa.organization', 'organization')
-            ->leftJoin('pa.user', 'u')
+        $qb = $this->getProjectsViewerCanSeeQueryBuilder(viewer: $viewer)
+            ->select(select: 'organization.id as oid, u.id as uid')
+            ->leftJoin(join: 'p.authors', alias: 'pa')
+            ->leftJoin(join: 'pa.organization', alias: 'organization')
+            ->leftJoin(join: 'pa.user', alias: 'u')
             ->andWhere('u.id IS NOT NULL OR organization.id IS NOT NULL')
-            ->orderBy('pa.createdAt', $order)
-            ->addOrderBy('pa.id', $order)
+            ->orderBy(sort: 'pa.createdAt', order: $order)
+            ->addOrderBy(sort: 'pa.id', order: $order)
         ;
 
         return $qb->getQuery()->execute();
@@ -291,72 +291,72 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
         $viewer = null
     ): Paginator {
         if ($page < 1) {
-            throw new \InvalidArgumentException(sprintf('The argument "page" cannot be lower than 1 (current value: "%s")', $page));
+            throw new \InvalidArgumentException(message: sprintf('The argument "page" cannot be lower than 1 (current value: "%s")', $page));
         }
 
-        $qb = $this->getProjectsViewerCanSeeQueryBuilder($viewer);
+        $qb = $this->getProjectsViewerCanSeeQueryBuilder(viewer: $viewer);
 
         $qb->addSelect('t', 'pas', 's', 'pov')
-            ->leftJoin('p.themes', 't')
-            ->leftJoin('t.translations', 'translation')
-            ->leftJoin('p.steps', 'pas')
-            ->leftJoin('pas.step', 's')
-            ->leftJoin('p.cover', 'pov')
-            ->leftJoin('p.projectType', 'projectType')
-            ->addOrderBy('p.publishedAt', 'DESC')
+            ->leftJoin(join: 'p.themes', alias: 't')
+            ->leftJoin(join: 't.translations', alias: 'translation')
+            ->leftJoin(join: 'p.steps', alias: 'pas')
+            ->leftJoin(join: 'pas.step', alias: 's')
+            ->leftJoin(join: 'p.cover', alias: 'pov')
+            ->leftJoin(join: 'p.projectType', alias: 'projectType')
+            ->addOrderBy(sort: 'p.publishedAt', order: 'DESC')
         ;
 
         if (null !== $theme && Theme::FILTER_ALL !== $theme) {
-            $qb->andWhere('translations.slug = :theme')->setParameter('theme', $theme);
+            $qb->andWhere('translations.slug = :theme')->setParameter(key: 'theme', value: $theme);
         }
 
         if (null !== $term) {
-            $qb->andWhere('p.title LIKE :term')->setParameter('term', '%' . $term . '%');
+            $qb->andWhere('p.title LIKE :term')->setParameter(key: 'term', value: '%' . $term . '%');
         }
 
         if (null !== $type) {
-            $qb->andWhere('projectType.slug = :type')->setParameter('type', $type);
+            $qb->andWhere('projectType.slug = :type')->setParameter(key: 'type', value: $type);
         }
 
         if (
             isset(Project::$sortOrder[$sort])
             && Project::SORT_ORDER_CONTRIBUTIONS_COUNT === Project::$sortOrder[$sort]
         ) {
-            $qb->orderBy('p.contributionsCount', 'DESC');
+            $qb->orderBy(sort: 'p.contributionsCount', order: 'DESC');
         } else {
-            $qb->orderBy('p.publishedAt', 'DESC');
+            $qb->orderBy(sort: 'p.publishedAt', order: 'DESC');
         }
 
         $query = $qb->getQuery();
 
         if ($nbByPage > 0) {
-            $query->setFirstResult(($page - 1) * $nbByPage)->setMaxResults($nbByPage);
+            $query->setFirstResult(firstResult: ($page - 1) * $nbByPage)->setMaxResults(maxResults: $nbByPage);
         }
 
-        return new Paginator($query);
+        return new Paginator(query: $query);
     }
 
     public function getLastPublished($limit = 1, $offset = 0, $viewer = null): array
     {
-        $qb = $this->getProjectsViewerCanSeeQueryBuilder($viewer)
+        $qb = $this->getProjectsViewerCanSeeQueryBuilder(viewer: $viewer)
             ->addSelect('t', 'pas', 's', 'pov', 'pvg')
-            ->leftJoin('p.themes', 't')
-            ->leftJoin('p.steps', 'pas')
-            ->leftJoin('pas.step', 's')
-            ->leftJoin('p.cover', 'pov')
-            ->leftJoin('p.projectType', 'type')
-            ->addOrderBy('p.publishedAt', 'DESC')
+            ->leftJoin(join: 'p.themes', alias: 't')
+            ->leftJoin(join: 'p.steps', alias: 'pas')
+            ->leftJoin(join: 'pas.step', alias: 's')
+            ->leftJoin(join: 'p.cover', alias: 'pov')
+            ->leftJoin(join: 'p.projectType', alias: 'type')
+            ->addOrderBy(sort: 'p.publishedAt', order: 'DESC')
         ;
 
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         if ($offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
 
-        $results = new Paginator($qb, $fetchJoin = true);
+        $results = new Paginator(query: $qb, fetchJoinCollection: $fetchJoin = true);
         $projects = [];
         foreach ($results as $project) {
             $projects[] = $project;
@@ -367,16 +367,16 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
 
     public function getProjectsByTheme(Theme $theme, $viewer = null): array
     {
-        $query = $this->getProjectsViewerCanSeeQueryBuilder($viewer)
+        $query = $this->getProjectsViewerCanSeeQueryBuilder(viewer: $viewer)
             ->addSelect('t', 'pas', 's', 'pov')
-            ->leftJoin('p.themes', 't')
-            ->leftJoin('p.steps', 'pas')
-            ->leftJoin('pas.step', 's')
-            ->leftJoin('p.cover', 'pov')
-            ->leftJoin('p.projectType', 'type')
+            ->leftJoin(join: 'p.themes', alias: 't')
+            ->leftJoin(join: 'p.steps', alias: 'pas')
+            ->leftJoin(join: 'pas.step', alias: 's')
+            ->leftJoin(join: 'p.cover', alias: 'pov')
+            ->leftJoin(join: 'p.projectType', alias: 'type')
             ->andWhere('t = :theme')
-            ->setParameter('theme', $theme)
-            ->addOrderBy('p.publishedAt', 'DESC')
+            ->setParameter(key: 'theme', value: $theme)
+            ->addOrderBy(sort: 'p.publishedAt', order: 'DESC')
         ;
 
         return $query->getQuery()->getResult();
@@ -384,29 +384,29 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
 
     public function countPublished($viewer = null): int
     {
-        $qb = $this->getProjectsViewerCanSeeQueryBuilder($viewer)->select('COUNT(p.id)');
+        $qb = $this->getProjectsViewerCanSeeQueryBuilder(viewer: $viewer)->select(select: 'COUNT(p.id)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     public function getDistinctProjectTypesUsedByProjects($viewer = null): array
     {
-        $projects = $this->getProjectsViewerCanSeeQueryBuilder($viewer)
+        $projects = $this->getProjectsViewerCanSeeQueryBuilder(viewer: $viewer)
             ->getQuery()
             ->getResult()
         ;
 
-        return $this->createQueryBuilder('p')
-            ->select('DISTINCT(p.projectType) as id')
-            ->addSelect('pt.title, pt.slug, pt.color')
-            ->leftJoin('p.projectType', 'pt')
-            ->where('p IN (:projects)')
+        return $this->createQueryBuilder(alias: 'p')
+            ->select(select: 'DISTINCT(p.projectType) as id')
+            ->addSelect(select: 'pt.title, pt.slug, pt.color')
+            ->leftJoin(join: 'p.projectType', alias: 'pt')
+            ->where(predicates: 'p IN (:projects)')
             ->andWhere('p.projectType IS NOT NULL')
-            ->orderBy('p.projectType', 'ASC')
-            ->setParameter('projects', $projects)
+            ->orderBy(sort: 'p.projectType', order: 'ASC')
+            ->setParameter(key: 'projects', value: $projects)
             ->getQuery()
-            ->useQueryCache(true)
-            ->useResultCache(true, 60)
+            ->useQueryCache(bool: true)
+            ->useResultCache(useCache: true, lifetime: 60)
             ->getArrayResult()
         ;
     }
@@ -431,11 +431,11 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
          */
 
         $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('id', 'id');
+        $rsm->addScalarResult(columnName: 'id', alias: 'id');
 
         $query = $this->getEntityManager()
             ->createNativeQuery(
-                'SELECT DISTINCT(project.id) as id
+                sql: 'SELECT DISTINCT(project.id) as id
                    FROM project
                    LEFT JOIN  project_abstractstep pa ON pa.project_id = project.id
                    LEFT JOIN  step ON step.id = pa.step_id
@@ -447,15 +447,15 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
                    WHERE supervisor.supervisor_id = :userId
                    OR  analyst.analyst_id = :userId
                    OR  decision_maker.decision_maker_id = :userId',
-                $rsm
+                rsm: $rsm
             )
-            ->setParameter('userId', $user->getId())
+            ->setParameter(key: 'userId', value: $user->getId())
         ;
         $projectIds = $query->getResult();
 
-        return $this->createQueryBuilder('p')
+        return $this->createQueryBuilder(alias: 'p')
             ->andWhere('p.id IN (:projectIds)')
-            ->setParameter('projectIds', $projectIds)
+            ->setParameter(key: 'projectIds', value: $projectIds)
             ->getQuery()
             ->getResult()
         ;
@@ -467,30 +467,30 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
         int $offset,
         int $limit
     ): Paginator {
-        $qb = $this->getProjectsViewerCanSeeQueryBuilder($user);
+        $qb = $this->getProjectsViewerCanSeeQueryBuilder(viewer: $user);
 
-        $qb->leftJoin('p.projectDistrictPositioners', 'pd')
+        $qb->leftJoin(join: 'p.projectDistrictPositioners', alias: 'pd')
             ->andWhere('pd.district = :district')
-            ->setParameter('district', $district)
+            ->setParameter(key: 'district', value: $district)
         ;
 
         $query = $qb
             ->getQuery()
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
-        return new Paginator($query);
+        return new Paginator(query: $query);
     }
 
     public function countByDistrict(GlobalDistrict $district, $user): int
     {
-        $qb = $this->getProjectsViewerCanSeeQueryBuilder($user);
+        $qb = $this->getProjectsViewerCanSeeQueryBuilder(viewer: $user);
 
-        $qb->select('COUNT(p.id)')
-            ->leftJoin('p.projectDistrictPositioners', 'pd')
+        $qb->select(select: 'COUNT(p.id)')
+            ->leftJoin(join: 'p.projectDistrictPositioners', alias: 'pd')
             ->andWhere('pd.district = :district')
-            ->setParameter('district', $district)
+            ->setParameter(key: 'district', value: $district)
         ;
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -498,12 +498,12 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
 
     public function findMediatorProjectsByUser(User $user): array
     {
-        $qb = $this->createQueryBuilder('p')
-            ->join('p.steps', 'pas')
-            ->join('pas.step', 's')
-            ->join('s.mediators', 'm')
-            ->where('m.user = :user')
-            ->setParameter('user', $user)
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->join(join: 'p.steps', alias: 'pas')
+            ->join(join: 'pas.step', alias: 's')
+            ->join(join: 's.mediators', alias: 'm')
+            ->where(predicates: 'm.user = :user')
+            ->setParameter(key: 'user', value: $user)
         ;
 
         return $qb->getQuery()->getResult();
@@ -511,11 +511,11 @@ class ProjectRepository extends EntityRepository implements SluggableRepositoryI
 
     private function getUserProjectPublicQueryBuilder(User $user): QueryBuilder
     {
-        return $this->getProjectsViewerCanSeeQueryBuilder($user)
-            ->innerJoin('authors.user', 'u', Expr\Join::WITH, 'u = :user')
+        return $this->getProjectsViewerCanSeeQueryBuilder(viewer: $user)
+            ->innerJoin(join: 'authors.user', alias: 'u', conditionType: Expr\Join::WITH, condition: 'u = :user')
             ->andWhere('p.visibility = :visibility')
-            ->setParameter('user', $user)
-            ->setParameter('visibility', ProjectVisibilityMode::VISIBILITY_PUBLIC)
+            ->setParameter(key: 'user', value: $user)
+            ->setParameter(key: 'visibility', value: ProjectVisibilityMode::VISIBILITY_PUBLIC)
         ;
     }
 }

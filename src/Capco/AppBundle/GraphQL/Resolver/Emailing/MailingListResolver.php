@@ -16,22 +16,22 @@ class MailingListResolver implements QueryInterface
     public function __invoke(Argument $argument)
     {
         $totalCount = 0;
-        $paginator = new Paginator(function (int $offset, int $limit) use (
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
             &$totalCount,
             $argument
         ) {
             $results = $this->repository->findPaginated(
-                $limit,
-                $offset,
-                $argument->offsetGet('term')
+                limit: $limit,
+                offset: $offset,
+                search: $argument->offsetGet(offset: 'term')
             );
-            $totalCount = \count($results);
+            $totalCount = \count(value: $results);
 
             return $results;
         });
 
-        $connection = $paginator->auto($argument, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $argument, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

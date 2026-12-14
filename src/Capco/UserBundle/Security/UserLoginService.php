@@ -28,22 +28,22 @@ class UserLoginService
      */
     public function loginUser(string $firewallName, UserInterface $user): void
     {
-        $this->userChecker->checkPreAuth($user);
+        $this->userChecker->checkPreAuth(user: $user);
 
         $token = new UsernamePasswordToken(
-            $user,
-            $firewallName,
-            $user->getRoles()
+            user: $user,
+            firewallName: $firewallName,
+            roles: $user->getRoles()
         );
 
         $request = $this->requestStack->getCurrentRequest();
         if (null !== $request) {
-            $this->sessionStrategy->onAuthentication($request, $token);
+            $this->sessionStrategy->onAuthentication(request: $request, token: $token);
         }
 
-        $this->tokenStorage->setToken($token);
+        $this->tokenStorage->setToken(token: $token);
 
         $sessionKey = '_security_' . $firewallName;
-        $this->requestStack->getSession()->set($sessionKey, serialize($token));
+        $this->requestStack->getSession()->set(name: $sessionKey, value: serialize(value: $token));
     }
 }

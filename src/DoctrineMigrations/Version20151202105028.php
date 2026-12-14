@@ -22,9 +22,9 @@ class Version20151202105028 extends AbstractMigration
 
         foreach ($params as $param) {
             $this->connection->update(
-                'site_parameter',
-                ['category' => 'pages.members'],
-                ['keyname' => $param]
+                table: 'site_parameter',
+                data: ['category' => 'pages.members'],
+                criteria: ['keyname' => $param]
             );
         }
     }

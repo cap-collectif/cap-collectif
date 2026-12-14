@@ -444,7 +444,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function hasBeenMerged(): bool
     {
-        return \count($this->getParentConnections()) > 0;
+        return \count(value: $this->getParentConnections()) > 0;
     }
 
     public function getSupervisor(): ?User
@@ -461,7 +461,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function changeSupervisor(User $supervisor, User $viewer): self
     {
-        $this->supervisor->setSupervisor($supervisor)->setAssignedBy($viewer);
+        $this->supervisor->setSupervisor(supervisor: $supervisor)->setAssignedBy(assignedBy: $viewer);
 
         return $this;
     }
@@ -545,7 +545,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
         if (!empty($this->proposalAnalysts)) {
             /** @var ProposalAnalyst $proposalAnalyst */
             foreach ($this->proposalAnalysts as $proposalAnalyst) {
-                $analysts->add($proposalAnalyst->getAnalyst());
+                $analysts->add(element: $proposalAnalyst->getAnalyst());
             }
         }
 
@@ -563,7 +563,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
             /** @var ProposalAnalyst $proposalAnalyst */
             foreach ($this->proposalAnalysts as $proposalAnalyst) {
                 if ($analyst === $proposalAnalyst->getAnalyst()) {
-                    $this->getProposalAnalysts()->removeElement($proposalAnalyst);
+                    $this->getProposalAnalysts()->removeElement(element: $proposalAnalyst);
                 }
             }
         }
@@ -584,7 +584,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
     public function addAnalysts(array $analysts): self
     {
         foreach ($analysts as $analyst) {
-            $this->addAnalyst($analyst);
+            $this->addAnalyst(analyst: $analyst);
         }
 
         return $this;
@@ -592,8 +592,8 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function addAnalyst(User $analyst): self
     {
-        if (!$this->getAnalysts()->contains($analyst)) {
-            $this->addProposalAnalyst(new ProposalAnalyst($this, $analyst));
+        if (!$this->getAnalysts()->contains(element: $analyst)) {
+            $this->addProposalAnalyst(proposalAnalyst: new ProposalAnalyst(proposal: $this, analyst: $analyst));
         }
 
         return $this;
@@ -601,8 +601,8 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function addProposalAnalyst(ProposalAnalyst $proposalAnalyst): self
     {
-        if (!$this->proposalAnalysts->contains($proposalAnalyst)) {
-            $proposalAnalyst->setProposal($this);
+        if (!$this->proposalAnalysts->contains(element: $proposalAnalyst)) {
+            $proposalAnalyst->setProposal(proposal: $this);
             $this->proposalAnalysts[] = $proposalAnalyst;
         }
 
@@ -611,8 +611,8 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function removeProposalAnalyst(ProposalAnalyst $proposalAnalyst): self
     {
-        if ($this->proposalAnalysts->contains($proposalAnalyst)) {
-            $this->proposalAnalysts->removeElement($proposalAnalyst);
+        if ($this->proposalAnalysts->contains(element: $proposalAnalyst)) {
+            $this->proposalAnalysts->removeElement(element: $proposalAnalyst);
         }
 
         return $this;
@@ -646,7 +646,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
     {
         if (!$this->analyses->contains($proposalAnalysis)) {
             $this->analyses[] = $proposalAnalysis;
-            $proposalAnalysis->setProposal($this);
+            $proposalAnalysis->setProposal(proposal: $this);
         }
 
         return $this;
@@ -684,7 +684,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
     public function changeDecisionMaker(User $decisionMaker): self
     {
         if ($this->decisionMaker) {
-            $this->decisionMaker->setDecisionMaker($decisionMaker);
+            $this->decisionMaker->setDecisionMaker(decisionMaker: $decisionMaker);
         }
 
         return $this;
@@ -747,7 +747,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
     {
         $this->theme = $theme;
         if ($theme) {
-            $theme->addProposal($this);
+            $theme->addProposal(proposal: $this);
         }
 
         return $this;
@@ -762,7 +762,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
     {
         $this->district = $district;
         if ($district && $add) {
-            $district->addProposal($this);
+            $district->addProposal(proposal: $this);
         }
 
         return $this;
@@ -885,7 +885,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function setResponseOn(AbstractResponse $response): self
     {
-        $response->setProposal($this);
+        $response->setProposal(proposal: $this);
 
         return $this;
     }
@@ -897,7 +897,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function addReport(Reporting $report): self
     {
-        if (!$this->reports->contains($report)) {
+        if (!$this->reports->contains(element: $report)) {
             $this->reports->add($report);
         }
 
@@ -906,16 +906,16 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function removeReport(Reporting $report): self
     {
-        $this->reports->removeElement($report);
+        $this->reports->removeElement(element: $report);
 
         return $this;
     }
 
     public function addSelection(Selection $selection): self
     {
-        if (!$this->selections->contains($selection)) {
+        if (!$this->selections->contains(element: $selection)) {
             $this->selections[] = $selection;
-            $selection->setProposal($this);
+            $selection->setProposal(proposal: $this);
         }
 
         return $this;
@@ -923,7 +923,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function removeSelection(Selection $selection): self
     {
-        $this->selections->removeElement($selection);
+        $this->selections->removeElement(element: $selection);
 
         return $this;
     }
@@ -951,7 +951,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
     public function canDisplay($user = null): bool
     {
         if ($this->isPublished()) {
-            return $this->getStep() ? $this->getStep()->canDisplay($user) : false;
+            return $this->getStep() ? $this->getStep()->canDisplay(user: $user) : false;
         }
 
         return $this->getAuthor() === $user;
@@ -975,22 +975,22 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function viewerCanSeeInBo($user = null): bool
     {
-        return $this->viewerIsAdminOrOwner($user) || $this->viewerIsOfSameOrganization($user);
+        return $this->viewerIsAdminOrOwner(viewer: $user) || $this->viewerIsOfSameOrganization(viewer: $user);
     }
 
     public function viewerCanUpdate(?User $viewer = null): bool
     {
-        return $viewer && ($this->getAuthor() === $viewer || $this->viewerIsAdminOrOwner($viewer));
+        return $viewer && ($this->getAuthor() === $viewer || $this->viewerIsAdminOrOwner(viewer: $viewer));
     }
 
     public function viewerCanSee(?User $viewer = null): bool
     {
         // Owner, Admin and SuperAdmin can always access
-        if ($this->viewerIsAdminOrOwner($viewer) || $viewer && $viewer->isOrganizationMember()) {
+        if ($this->viewerIsAdminOrOwner(viewer: $viewer) || $viewer && $viewer->isOrganizationMember()) {
             return true;
         }
 
-        if ($this->isPrivate() && $this->viewerIsOfSameOrganization($viewer)) {
+        if ($this->isPrivate() && $this->viewerIsOfSameOrganization(viewer: $viewer)) {
             return true;
         }
 
@@ -999,7 +999,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
         }
 
         if ($this->isPrivate() && $viewer && empty($this->getSelectionSteps())) {
-            if (\in_array($viewer, $this->getAnalystsArray())) {
+            if (\in_array(needle: $viewer, haystack: $this->getAnalystsArray())) {
                 return true;
             }
             if (
@@ -1034,7 +1034,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
         if ($this->isPublished()) {
             if (!$this->isDeleted()) {
-                return $this->getStep() ? $this->getStep()->canDisplay($viewer) : false;
+                return $this->getStep() ? $this->getStep()->canDisplay(user: $viewer) : false;
             }
 
             return false;
@@ -1065,7 +1065,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
     public function isInRevision(): bool
     {
         $revisions = $this->getRevisions()->filter(
-            fn (ProposalRevision $revision) => ProposalRevisionStateType::PENDING
+            p: fn (ProposalRevision $revision) => ProposalRevisionStateType::PENDING
                 === $revision->getState()
         );
 
@@ -1078,7 +1078,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
             = ($this->isPublished() || $this->isDraft())
             && !$this->isTrashed()
             && $this->getStep()
-            && $this->getStep()->canContribute($viewer);
+            && $this->getStep()->canContribute(user: $viewer);
 
         return $canContribute || ($viewer === $this->getAuthor() && $this->isInRevision());
     }
@@ -1111,7 +1111,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function addLiker(User $liker): self
     {
-        if (!$this->likers->contains($liker)) {
+        if (!$this->likers->contains(element: $liker)) {
             $this->likers[] = $liker;
         }
 
@@ -1120,7 +1120,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function removeLiker(User $liker): self
     {
-        $this->likers->removeElement($liker);
+        $this->likers->removeElement(element: $liker);
 
         return $this;
     }
@@ -1180,12 +1180,15 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function getSelectionStepsIds(): array
     {
+        $mappedValues = [];
+
+        foreach ($this->getSelections()->getValues() as $key => $value2) {
+            $mappedValues[$key] = $value2->getSelectionStep() ? $value2->getSelectionStep()->getId() : null;
+        }
+
         return array_filter(
-            array_map(
-                fn ($value) => $value->getSelectionStep() ? $value->getSelectionStep()->getId() : null,
-                $this->getSelections()->getValues()
-            ),
-            fn ($value) => null !== $value
+            array: $mappedValues,
+            callback: fn ($value) => null !== $value
         );
     }
 
@@ -1220,17 +1223,17 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function getCollectAnonymousVotes(): Collection
     {
-        return $this->collectVotes->filter(fn ($vote) => null !== $vote->getParticipant());
+        return $this->collectVotes->filter(p: fn ($vote) => null !== $vote->getParticipant());
     }
 
     public function getSelectionAnonymousVotes(): Collection
     {
-        return $this->selectionVotes->filter(fn ($vote) => null !== $vote->getParticipant());
+        return $this->selectionVotes->filter(p: fn ($vote) => null !== $vote->getParticipant());
     }
 
     public function addSelectionVote(ProposalSelectionVote $selectionVote): self
     {
-        if (!$this->selectionVotes->contains($selectionVote)) {
+        if (!$this->selectionVotes->contains(element: $selectionVote)) {
             $this->selectionVotes->add($selectionVote);
         }
 
@@ -1239,8 +1242,8 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function removeSelectionVote(ProposalSelectionVote $vote): self
     {
-        if ($this->selectionVotes->contains($vote)) {
-            $this->selectionVotes->removeElement($vote);
+        if ($this->selectionVotes->contains(element: $vote)) {
+            $this->selectionVotes->removeElement(element: $vote);
         }
 
         return $this;
@@ -1248,7 +1251,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function addCollectVote(ProposalCollectVote $vote): self
     {
-        if (!$this->collectVotes->contains($vote)) {
+        if (!$this->collectVotes->contains(element: $vote)) {
             $this->collectVotes->add($vote);
         }
 
@@ -1257,9 +1260,9 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function addProgressStep(ProgressStep $progressStep): self
     {
-        if (!$this->progressSteps->contains($progressStep)) {
+        if (!$this->progressSteps->contains(element: $progressStep)) {
             $this->progressSteps->add($progressStep);
-            $progressStep->setProposal($this);
+            $progressStep->setProposal(proposal: $this);
         }
 
         return $this;
@@ -1267,8 +1270,8 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function removeCollectVote(ProposalCollectVote $vote): self
     {
-        if ($this->collectVotes->contains($vote)) {
-            $this->collectVotes->removeElement($vote);
+        if ($this->collectVotes->contains(element: $vote)) {
+            $this->collectVotes->removeElement(element: $vote);
         }
 
         return $this;
@@ -1276,8 +1279,8 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function removeProgressStep(ProgressStep $progressStep): self
     {
-        if ($this->progressSteps->contains($progressStep)) {
-            $this->progressSteps->removeElement($progressStep);
+        if ($this->progressSteps->contains(element: $progressStep)) {
+            $this->progressSteps->removeElement(element: $progressStep);
         }
 
         return $this;
@@ -1299,7 +1302,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
                 ->getStep()
                 ->getProject()
                 ->getSteps()
-                ->exists(fn ($key, $step) => $step->getStep()->isSelectionStep()
+                ->exists(p: fn ($key, $step) => $step->getStep()->isSelectionStep()
                     && $step->getStep()->isAllowingProgressSteps())
         ;
     }
@@ -1511,12 +1514,12 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
         /** @var Selection[] $projectSteps */
         $selections = $this->getSelections()->toArray();
 
-        usort($selections, fn ($step, $nextStep) => $nextStep->getStep()->getPosition() <=> $step->getStep()->getPosition());
+        usort(array: $selections, callback: fn ($step, $nextStep) => $nextStep->getStep()->getPosition() <=> $step->getStep()->getPosition());
 
         $findStatus = null;
         $loop = 0;
 
-        while (null === $findStatus && $loop < \count($selections)) {
+        while (null === $findStatus && $loop < \count(value: $selections)) {
             /** @var Selection $selection */
             $selection = $selections[$loop];
 
@@ -1575,7 +1578,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
      */
     public function addEvaluer(Group $group): self
     {
-        if (!$this->evaluers->contains($group)) {
+        if (!$this->evaluers->contains(element: $group)) {
             $this->evaluers->add($group);
         }
 
@@ -1587,7 +1590,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
      */
     public function removeEvaluer(Group $group): self
     {
-        $this->evaluers->removeElement($group);
+        $this->evaluers->removeElement(element: $group);
 
         return $this;
     }
@@ -1660,9 +1663,9 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function addRevision(ProposalRevision $revision): self
     {
-        if (!$this->revisions->contains($revision)) {
+        if (!$this->revisions->contains(element: $revision)) {
             $this->revisions->add($revision);
-            $revision->setProposal($this);
+            $revision->setProposal(proposal: $this);
         }
 
         return $this;
@@ -1670,10 +1673,10 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function removeRevision(ProposalRevision $revision): self
     {
-        if ($this->revisions->contains($revision)) {
-            $this->revisions->removeElement($revision);
+        if ($this->revisions->contains(element: $revision)) {
+            $this->revisions->removeElement(element: $revision);
             if ($revision->getProposal() === $this) {
-                $revision->setProposal(null);
+                $revision->setProposal(proposal: null);
             }
         }
 
@@ -1691,7 +1694,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
         // set the owning side of the relation if necessary
         if ($officialResponse->getProposal() !== $this) {
-            $officialResponse->setProposal($this);
+            $officialResponse->setProposal(proposal: $this);
         }
 
         return $this;
@@ -1708,7 +1711,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
         // set the owning side of the relation if necessary
         if ($statistics->getProposal() !== $this) {
-            $statistics->setProposal($this);
+            $statistics->setProposal(proposal: $this);
         }
 
         return $this;
@@ -1717,7 +1720,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
     public function isProposalAuthorAllowedToAddNews(): bool
     {
         $steps = $this->getProject() ? $this->getProject()->getSteps() : [];
-        $selectionSteps = new ArrayCollection($this->getSelectionSteps());
+        $selectionSteps = new ArrayCollection(elements: $this->getSelectionSteps());
         if (empty($steps)) {
             return false;
         }
@@ -1734,7 +1737,7 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
             }
             if (
                 $step instanceof SelectionStep
-                && $selectionSteps->contains($step)
+                && $selectionSteps->contains(element: $step)
                 && $step->isAllowAuthorsToAddNews()
                 && $step->isOpen()
             ) {
@@ -1764,11 +1767,11 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function addPaperVote(ProposalStepPaperVoteCounter $paperVote): self
     {
-        if (!$this->paperVotes->contains($paperVote)) {
+        if (!$this->paperVotes->contains(element: $paperVote)) {
             $this->paperVotes->add($paperVote);
 
             // set the owning side of the relation if necessary
-            $paperVote->setProposal($this);
+            $paperVote->setProposal(proposal: $this);
         }
 
         return $this;
@@ -1776,10 +1779,10 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
 
     public function removePaperVote(ProposalStepPaperVoteCounter $paperVote): self
     {
-        if ($this->paperVotes->removeElement($paperVote)) {
+        if ($this->paperVotes->removeElement(element: $paperVote)) {
             // set the owning side to null (unless already changed)
             if ($paperVote->getProposal() === $this) {
-                $paperVote->setProposal(null);
+                $paperVote->setProposal(proposal: null);
             }
         }
 
@@ -1830,10 +1833,10 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
     public function setIsArchived(bool $isArchived): self
     {
         if ($isArchived) {
-            $this->setDraft(false);
-            $this->setDeletedAt(null);
-            $this->setTrashedStatus(null);
-            $this->setTrashedReason(null);
+            $this->setDraft(draft: false);
+            $this->setDeletedAt(deletedAt: null);
+            $this->setTrashedStatus(status: null);
+            $this->setTrashedReason(trashedReason: null);
             $this->setTrashedAt();
         }
 
@@ -1919,14 +1922,14 @@ class Proposal implements EntityInterface, Publishable, Contribution, Commentabl
     public function setContributor(ContributorInterface $contributor): self
     {
         if ($contributor instanceof User) {
-            $this->setParticipant(null);
-            $this->setAuthor($contributor);
+            $this->setParticipant(participant: null);
+            $this->setAuthor(author: $contributor);
 
             return $this;
         }
         if ($contributor instanceof Participant) {
-            $this->setParticipant($contributor);
-            $this->setAuthor(null);
+            $this->setParticipant(participant: $contributor);
+            $this->setAuthor(author: null);
 
             return $this;
         }

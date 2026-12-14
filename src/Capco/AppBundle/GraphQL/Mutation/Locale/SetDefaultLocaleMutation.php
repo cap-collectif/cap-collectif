@@ -21,19 +21,19 @@ class SetDefaultLocaleMutation implements MutationInterface
 
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
-        $localeId = $args->offsetGet('id');
-        $locale = $this->localeRepository->find($localeId);
+        $this->formatInput(input: $args);
+        $localeId = $args->offsetGet(offset: 'id');
+        $locale = $this->localeRepository->find(id: $localeId);
         if (!$locale instanceof Locale) {
-            throw new UserError("unknown locale : {$localeId}");
+            throw new UserError(message: "unknown locale : {$localeId}");
         }
         if (!$locale->isPublished()) {
-            throw new UserError("The locale {$localeId} is not published");
+            throw new UserError(message: "The locale {$localeId} is not published");
         }
 
-        $locale = $this->changeDefaultLocale($locale);
+        $locale = $this->changeDefaultLocale(newDefault: $locale);
 
-        return compact('locale');
+        return compact(var_name: 'locale');
     }
 
     private function changeDefaultLocale(Locale $newDefault): Locale

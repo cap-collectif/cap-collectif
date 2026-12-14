@@ -19,24 +19,24 @@ class SourceVotesResolver implements QueryInterface
     public function __invoke(Source $source, ?Arg $args = null): ConnectionInterface
     {
         if (!$args) {
-            $args = new Argument([
+            $args = new Argument(rawArguments: [
                 'first' => 0,
             ]);
         }
 
         $totalCount = 0;
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $source,
             &$totalCount
         ) {
-            $response = $this->voteSearch->searchSourceVotes($source, $limit, $cursor);
+            $response = $this->voteSearch->searchSourceVotes(source: $source, limit: $limit, cursor: $cursor);
             $totalCount = $response->getTotalCount();
 
             return $response;
         });
 
-        $connection = $paginator->auto($args);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

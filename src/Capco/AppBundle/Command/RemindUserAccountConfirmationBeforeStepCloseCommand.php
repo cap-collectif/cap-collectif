@@ -31,27 +31,27 @@ class RemindUserAccountConfirmationBeforeStepCloseCommand extends Command
         private readonly Publisher $publisher,
         ?string $name = null
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function configure()
     {
-        $this->setName('capco:remind-user-account-confirmation-before-step-close')
-            ->setDescription('Remind users by email to confirm their account before step close')
-            ->addOption('date', null, InputOption::VALUE_OPTIONAL)
+        $this->setName(name: 'capco:remind-user-account-confirmation-before-step-close')
+            ->setDescription(description: 'Remind users by email to confirm their account before step close')
+            ->addOption(name: 'date', shortcut: null, mode: InputOption::VALUE_OPTIONAL)
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $output->writeln('Reminding users to confirm their email before steps ending :');
+        $output->writeln(messages: 'Reminding users to confirm their email before steps ending :');
 
-        $steps = $this->getSteps($output, $input);
-        $users = $this->getUsersToConfirm($steps, $output);
-        $this->addAnonymousArguments($steps, $users);
+        $steps = $this->getSteps(output: $output, input: $input);
+        $users = $this->getUsersToConfirm(steps: $steps, output: $output);
+        $this->addAnonymousArguments(steps: $steps, users: $users);
 
-        $this->sendMessages($users, $output);
-        $output->writeln(\count($users) . ' reminders sent !');
+        $this->sendMessages(users: $users, output: $output);
+        $output->writeln(messages: \count(value: $users) . ' reminders sent !');
 
         return 0;
     }
@@ -59,9 +59,9 @@ class RemindUserAccountConfirmationBeforeStepCloseCommand extends Command
     private function sendMessages(array $users, OutputInterface $output): void
     {
         foreach ($users as $user) {
-            $message = new Message(json_encode($user));
-            $this->publisher->publish(CapcoAppBundleMessagesTypes::USER_STEP_REMINDER, $message);
-            $output->writeln('send reminder to ' . $user['email']);
+            $message = new Message(body: json_encode(value: $user));
+            $this->publisher->publish(messageType: CapcoAppBundleMessagesTypes::USER_STEP_REMINDER, message: $message);
+            $output->writeln(messages: 'send reminder to ' . $user['email']);
         }
     }
 
@@ -72,18 +72,18 @@ class RemindUserAccountConfirmationBeforeStepCloseCommand extends Command
                 foreach ($step->getDebate()->getAnonymousArguments() as $argument) {
                     if (
                         !$argument->isPublished()
-                        && !\array_key_exists($argument->getEmail(), $users)
+                        && !\array_key_exists(key: $argument->getEmail(), array: $users)
                     ) {
                         $users[$argument->getEmail()] = [
                             'username' => $argument->getUsername() ?? '',
                             'email' => $argument->getEmail(),
                             'confirmationUrl' => $this->router->generate(
-                                'capco_app_debate_publish_argument',
-                                [
+                                name: 'capco_app_debate_publish_argument',
+                                parameters: [
                                     'token' => $argument->getToken(),
                                     'stepId' => $step->getId(),
                                 ],
-                                UrlGeneratorInterface::ABSOLUTE_URL
+                                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
                             ),
                             'projectTitle' => $step->getProject()->getTitle(),
                         ];
@@ -95,18 +95,18 @@ class RemindUserAccountConfirmationBeforeStepCloseCommand extends Command
 
     private function getSteps(OutputInterface $output, InputInterface $input): array
     {
-        $date = self::getDate($input);
+        $date = self::getDate(input: $input);
         $steps = $this->stepRepository->getStepEndingBetween(
-            self::getBeforeDate($date),
-            self::getAfterDate($date)
+            before: self::getBeforeDate(date: $date),
+            after: self::getAfterDate(date: $date)
         );
         foreach ($steps as $step) {
             $output->writeln(
-                $step->getTitle() . ' will end at ' . $step->getEndAt()->format('Y-m-d H:i:s')
+                messages: $step->getTitle() . ' will end at ' . $step->getEndAt()->format('Y-m-d H:i:s')
             );
         }
         if (empty($steps)) {
-            $output->writeln('No step ending between 49 and 48h.');
+            $output->writeln(messages: 'No step ending between 49 and 48h.');
         }
 
         return $steps;
@@ -118,13 +118,13 @@ class RemindUserAccountConfirmationBeforeStepCloseCommand extends Command
             return [];
         }
 
-        $users = $this->getUnconfirmedUsers($output);
+        $users = $this->getUnconfirmedUsers(output: $output);
         if (empty($users)) {
             return [];
         }
 
-        $usersToConfirm = self::filterUsersWithUnpublishedContributions($users, $steps);
-        $output->writeln(\count($usersToConfirm) . ' have unpublished contribution in ending step');
+        $usersToConfirm = self::filterUsersWithUnpublishedContributions(users: $users, steps: $steps);
+        $output->writeln(messages: \count(value: $usersToConfirm) . ' have unpublished contribution in ending step');
 
         return $usersToConfirm;
     }
@@ -132,7 +132,7 @@ class RemindUserAccountConfirmationBeforeStepCloseCommand extends Command
     private function getUnconfirmedUsers(OutputInterface $output): array
     {
         $users = $this->userRepository->getUnconfirmedUsers();
-        $output->writeln(\count($users) . ' unconfirmed users');
+        $output->writeln(messages: \count(value: $users) . ' unconfirmed users');
 
         return $users;
     }
@@ -143,22 +143,22 @@ class RemindUserAccountConfirmationBeforeStepCloseCommand extends Command
         $filteredOut = [];
         foreach ($users as $user) {
             if (
-                \array_key_exists($user->getUsername(), $filteredUsers)
-                || \array_key_exists($user->getUsername(), $filteredOut)
+                \array_key_exists(key: $user->getUsername(), array: $filteredUsers)
+                || \array_key_exists(key: $user->getUsername(), array: $filteredOut)
             ) {
                 break;
             }
-            if ($step = $this->hasUserUnpublishedContributionsInAnyStep($user, $steps)) {
+            if ($step = $this->hasUserUnpublishedContributionsInAnyStep(user: $user, steps: $steps)) {
                 $filteredUsers[$user->getEmail()] = [
                     'username' => $user->getUsername() ?? '',
                     'email' => $user->getEmail(),
                     'confirmationUrl' => $this->router->generate(
-                        'account_confirm_email_step',
-                        [
+                        name: 'account_confirm_email_step',
+                        parameters: [
                             'token' => $user->getConfirmationToken(),
                             'stepId' => $step->getId(),
                         ],
-                        UrlGeneratorInterface::ABSOLUTE_URL
+                        referenceType: UrlGeneratorInterface::ABSOLUTE_URL
                     ),
                     'projectTitle' => $step->getProject()->getTitle(),
                 ];
@@ -181,7 +181,7 @@ class RemindUserAccountConfirmationBeforeStepCloseCommand extends Command
                         $contribution instanceof Publishable
                         && !$contribution->isPublished()
                         && $contribution->getStep() === $step
-                        && !$this->isVoteMissingMinimalNumber($contribution, $step, $user)
+                        && !$this->isVoteMissingMinimalNumber(contribution: $contribution, step: $step, user: $user)
                     ) {
                         return $step;
                     }
@@ -200,26 +200,26 @@ class RemindUserAccountConfirmationBeforeStepCloseCommand extends Command
         return $contribution instanceof AbstractVote
             && $step instanceof SelectionStep
             && $step->getVotesMin()
-            && $this->proposalSelectionVoteRepository->getByAuthorAndStep($user, $step)
+            && $this->proposalSelectionVoteRepository->getByAuthorAndStep(author: $user, step: $step)
                 < $step->getVotesMin();
     }
 
     private static function getDate(InputInterface $input): \DateTimeImmutable
     {
         try {
-            return new \DateTimeImmutable($input->getOption('date'));
+            return new \DateTimeImmutable(datetime: $input->getOption(name: 'date'));
         } catch (\Exception) {
-            throw new \RuntimeException('invalid date : ' . $input->getOption('date'));
+            throw new \RuntimeException(message: 'invalid date : ' . $input->getOption(name: 'date'));
         }
     }
 
     private static function getBeforeDate(\DateTimeImmutable $date): \DateTimeImmutable
     {
-        return $date->modify('+48 hours');
+        return $date->modify(modifier: '+48 hours');
     }
 
     private static function getAfterDate(\DateTimeImmutable $date): \DateTimeImmutable
     {
-        return $date->modify('+49 hours');
+        return $date->modify(modifier: '+49 hours');
     }
 }

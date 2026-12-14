@@ -17,6 +17,6 @@ class ProjectTypeTitleResolver implements QueryInterface
     {
         $title = $projectType instanceof ProjectType ? $projectType->getTitle() : $projectType['title'];
 
-        return $this->translator->trans($title, [], 'CapcoAppBundle');
+        return $this->translator->trans(id: $title, parameters: [], domain: 'CapcoAppBundle');
     }
 }

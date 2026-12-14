@@ -13,11 +13,11 @@ class SiteImageRepository extends EntityRepository
 {
     public function getSiteFavicon(): ?SiteImage
     {
-        $qb = $this->createQueryBuilder('si');
+        $qb = $this->createQueryBuilder(alias: 'si');
 
         return $qb
-            ->andWhere($qb->expr()->eq('si.keyname', ':keyname'))
-            ->setParameter('keyname', 'favicon')
+            ->andWhere($qb->expr()->eq(x: 'si.keyname', y: ':keyname'))
+            ->setParameter(key: 'keyname', value: 'favicon')
             ->getQuery()
             ->getOneOrNullResult()
         ;
@@ -25,11 +25,11 @@ class SiteImageRepository extends EntityRepository
 
     public function getAppLogo(): ?SiteImage
     {
-        $qb = $this->createQueryBuilder('si');
+        $qb = $this->createQueryBuilder(alias: 'si');
 
         return $qb
-            ->andWhere($qb->expr()->eq('si.keyname', ':keyname'))
-            ->setParameter('keyname', 'image.logo')
+            ->andWhere($qb->expr()->eq(x: 'si.keyname', y: ':keyname'))
+            ->setParameter(key: 'keyname', value: 'image.logo')
             ->getQuery()
             ->getOneOrNullResult()
         ;
@@ -45,13 +45,13 @@ class SiteImageRepository extends EntityRepository
         return $this->getEntityManager()
             ->createQueryBuilder()
             ->select('p', 'm')
-            ->from($this->getClassName(), 'p', 'p.keyname')
-            ->leftJoin('p.media', 'm')
+            ->from(from: $this->getClassName(), alias: 'p', indexBy: 'p.keyname')
+            ->leftJoin(join: 'p.media', alias: 'm')
             ->andWhere('p.isEnabled = 1')
-            ->groupBy('p.keyname')
+            ->groupBy(groupBy: 'p.keyname')
             ->getQuery()
-            ->useQueryCache(true)
-            ->enableResultCache(60, self::getValuesIfEnabledCacheKey())
+            ->useQueryCache(bool: true)
+            ->enableResultCache(lifetime: 60, resultCacheId: self::getValuesIfEnabledCacheKey())
             ->getResult()
         ;
     }

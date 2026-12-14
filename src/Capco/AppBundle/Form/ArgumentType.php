@@ -14,12 +14,12 @@ class ArgumentType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('body', TextType::class, [
+            ->add(child: 'body', type: TextType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('type', IntegerType::class, [
+            ->add(child: 'type', type: IntegerType::class, options: [
                 'required' => true,
             ])
         ;
@@ -27,7 +27,7 @@ class ArgumentType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Argument::class,
             'csrf_protection' => false,
         ]);

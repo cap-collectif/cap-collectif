@@ -15,8 +15,8 @@ class SmsCreditType extends AbstractStepFormType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('amount', IntegerType::class)
-            ->add('smsOrder', RelayNodeType::class, [
+            ->add(child: 'amount', type: IntegerType::class)
+            ->add(child: 'smsOrder', type: RelayNodeType::class, options: [
                 'class' => SmsOrder::class,
             ])
         ;
@@ -24,7 +24,7 @@ class SmsCreditType extends AbstractStepFormType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => SmsCredit::class,
         ]);

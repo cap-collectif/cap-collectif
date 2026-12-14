@@ -35,15 +35,15 @@ class BlogController extends Controller
      */
     public function indexAction(Request $request, mixed $page, $theme = null, $project = null)
     {
-        if ('GET' === $request->getMethod() && preg_match('#^/(?:(?:en|fr|es|de|nl|sv|eu|oc|ur)/)?blog/?$#', $request->getPathInfo())) {
+        if ('GET' === $request->getMethod() && preg_match(pattern: '#^/(?:(?:en|fr|es|de|nl|sv|eu|oc|ur)/)?blog/?$#', subject: $request->getPathInfo())) {
             // The blog landing page is rendered by Next.js. Symfony keeps the
             // route only to preserve URL generation before handing off.
-            return new Response('', Response::HTTP_I_AM_A_TEAPOT);
+            return new Response(content: '', status: Response::HTTP_I_AM_A_TEAPOT);
         }
 
-        $currentUrl = $this->generateUrl('app_blog');
+        $currentUrl = $this->generateUrl(route: 'app_blog');
 
-        $form = $this->createForm(PostSearchType::class, null, [
+        $form = $this->createForm(type: PostSearchType::class, data: null, options: [
             'action' => $currentUrl,
             'method' => 'POST',
         ]);
@@ -52,11 +52,11 @@ class BlogController extends Controller
         $projectObject = null;
 
         if ('POST' === $request->getMethod()) {
-            $form->handleRequest($request);
+            $form->handleRequest(request: $request);
 
             if (!$form->isSubmitted()) {
                 // POST verb but form not submitted is not suitable case. Might be a hack attempt.
-                throw new BadRequestHttpException('Bad Request');
+                throw new BadRequestHttpException(message: 'Bad Request');
             }
 
             if ($form->isValid()) {
@@ -64,7 +64,7 @@ class BlogController extends Controller
                 $data = $form->getData();
 
                 return $this->redirect(
-                    $this->generateUrl('app_blog_search_project', [
+                    url: $this->generateUrl(route: 'app_blog_search_project', parameters: [
                         'theme' => isset($data['theme'])
                             ? $data['theme']->translate()->getSlug()
                             : Theme::FILTER_ALL,
@@ -76,18 +76,18 @@ class BlogController extends Controller
             }
         } else {
             $themeObject = $theme
-                ? $this->get(ThemeTranslationRepository::class)->findOneBySlug($theme)?->getTranslatable()
+                ? $this->get(id: ThemeTranslationRepository::class)->findOneBySlug($theme)?->getTranslatable()
                 : null;
-            $projectObject = $this->get(ProjectRepository::class)->findOneBySlug($project);
-            $form->setData([
+            $projectObject = $this->get(id: ProjectRepository::class)->findOneBySlug($project);
+            $form->setData(modelData: [
                 'theme' => $theme ? $themeObject : null,
                 'project' => $projectObject,
             ]);
         }
 
-        $pagination = $this->get(SiteParameterResolver::class)->getValue('blog.pagination.size');
+        $pagination = $this->get(id: SiteParameterResolver::class)->getValue('blog.pagination.size');
 
-        $posts = $this->get(PostRepository::class)->getSearchResults(
+        $posts = $this->get(id: PostRepository::class)->getSearchResults(
             $pagination,
             $page,
             $themeObject ? $themeObject->getSlug() : Theme::FILTER_ALL,
@@ -99,7 +99,7 @@ class BlogController extends Controller
         // Avoid division by 0 in nbPage calculation
         $nbPage = 1;
         if (null !== $pagination && 0 !== $pagination) {
-            $nbPage = ceil(\count($posts) / $pagination);
+            $nbPage = ceil(num: \count(value: $posts) / $pagination);
         }
 
         return [
@@ -120,14 +120,14 @@ class BlogController extends Controller
     public function showAction(Request $request, string $slug)
     {
         /** @var Post $post */
-        $post = $this->get(PostRepository::class)->getPublishedBySlug($slug);
+        $post = $this->get(id: PostRepository::class)->getPublishedBySlug($slug);
 
         if (!$post) {
-            throw new NotFoundHttpException('Could not find a published article for this slug.');
+            throw new NotFoundHttpException(message: 'Could not find a published article for this slug.');
         }
 
         $viewer = $this->getUser();
 
-        return ['post' => $post, 'viewerDidAuthor' => $viewer && $post->isAuthor($viewer)];
+        return ['post' => $post, 'viewerDidAuthor' => $viewer && $post->isAuthor(author: $viewer)];
     }
 }

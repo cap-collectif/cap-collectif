@@ -21,7 +21,7 @@ final class Version20221025100901 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE organization_translation CHANGE body body LONGTEXT DEFAULT NULL'
+            sql: 'ALTER TABLE organization_translation CHANGE body body LONGTEXT DEFAULT NULL'
         );
     }
 
@@ -29,7 +29,7 @@ final class Version20221025100901 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE organization_translation CHANGE body body LONGTEXT CHARACTER SET utf8 NOT NULL COLLATE `utf8_unicode_ci`'
+            sql: 'ALTER TABLE organization_translation CHANGE body body LONGTEXT CHARACTER SET utf8 NOT NULL COLLATE `utf8_unicode_ci`'
         );
     }
 }

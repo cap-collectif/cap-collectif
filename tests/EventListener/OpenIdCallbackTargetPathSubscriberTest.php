@@ -29,70 +29,70 @@ class OpenIdCallbackTargetPathSubscriberTest extends TestCase
     protected function setUp(): void
     {
         $this->kernel = $this->createMock(HttpKernelInterface::class);
-        $this->subscriber = new OpenIdCallbackTargetPathSubscriber(new NullLogger());
+        $this->subscriber = new OpenIdCallbackTargetPathSubscriber(logger: new NullLogger());
     }
 
     public function testItSavesTargetPathFromProjectReferer(): void
     {
         $request = $this->createCallbackRequest(
-            'https://capco.dev/project/bp7/selection/laureats'
+            referer: 'https://capco.dev/project/bp7/selection/laureats'
         );
-        $event = new RequestEvent($this->kernel, $request, HttpKernelInterface::MAIN_REQUEST);
+        $event = new RequestEvent(kernel: $this->kernel, request: $request, requestType: HttpKernelInterface::MAIN_REQUEST);
 
-        $this->subscriber->onKernelRequest($event);
+        $this->subscriber->onKernelRequest(event: $event);
 
         self::assertSame(
             'https://capco.dev/project/bp7/selection/laureats',
-            $request->getSession()->get('_security.main.target_path')
+            $request->getSession()->get(name: '_security.main.target_path')
         );
     }
 
     public function testItExtractsDestinationFromOpenIdReferer(): void
     {
         $request = $this->createCallbackRequest(
-            'https://capco.dev/login/openid?_destination='
-            . rawurlencode('https://capco.dev/project/bp7/selection/laureats')
+            referer: 'https://capco.dev/login/openid?_destination='
+            . rawurlencode(string: 'https://capco.dev/project/bp7/selection/laureats')
         );
-        $event = new RequestEvent($this->kernel, $request, HttpKernelInterface::MAIN_REQUEST);
+        $event = new RequestEvent(kernel: $this->kernel, request: $request, requestType: HttpKernelInterface::MAIN_REQUEST);
 
-        $this->subscriber->onKernelRequest($event);
+        $this->subscriber->onKernelRequest(event: $event);
 
         self::assertSame(
             'https://capco.dev/project/bp7/selection/laureats',
-            $request->getSession()->get('_security.main.target_path')
+            $request->getSession()->get(name: '_security.main.target_path')
         );
     }
 
     public function testItIgnoresCrossHostReferer(): void
     {
-        $request = $this->createCallbackRequest('https://budgetparticipatifecologique.smartidf.services/');
-        $event = new RequestEvent($this->kernel, $request, HttpKernelInterface::MAIN_REQUEST);
+        $request = $this->createCallbackRequest(referer: 'https://budgetparticipatifecologique.smartidf.services/');
+        $event = new RequestEvent(kernel: $this->kernel, request: $request, requestType: HttpKernelInterface::MAIN_REQUEST);
 
-        $this->subscriber->onKernelRequest($event);
+        $this->subscriber->onKernelRequest(event: $event);
 
-        self::assertNull($request->getSession()->get('_security.main.target_path'));
+        self::assertNull($request->getSession()->get(name: '_security.main.target_path'));
     }
 
     public function testItIgnoresOpenIdProviderRefererOnSameHost(): void
     {
         $request = $this->createCallbackRequest(
-            'https://capco.dev/realms/master/protocol/openid-connect/auth?client_id=platform'
+            referer: 'https://capco.dev/realms/master/protocol/openid-connect/auth?client_id=platform'
         );
-        $event = new RequestEvent($this->kernel, $request, HttpKernelInterface::MAIN_REQUEST);
+        $event = new RequestEvent(kernel: $this->kernel, request: $request, requestType: HttpKernelInterface::MAIN_REQUEST);
 
-        $this->subscriber->onKernelRequest($event);
+        $this->subscriber->onKernelRequest(event: $event);
 
-        self::assertNull($request->getSession()->get('_security.main.target_path'));
+        self::assertNull($request->getSession()->get(name: '_security.main.target_path'));
     }
 
     private function createCallbackRequest(string $referer): Request
     {
         $request = Request::create(
-            'https://capco.dev/login/check-openid?code=abc&session_state=xyz',
-            Request::METHOD_GET,
+            uri: 'https://capco.dev/login/check-openid?code=abc&session_state=xyz',
+            method: Request::METHOD_GET,
             server: ['HTTP_REFERER' => $referer]
         );
-        $request->setSession(new Session(new MockArraySessionStorage()));
+        $request->setSession(session: new Session(storage: new MockArraySessionStorage()));
 
         return $request;
     }

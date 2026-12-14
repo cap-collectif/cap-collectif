@@ -62,15 +62,15 @@ class UserNormalizer implements NormalizerInterface, SerializerAwareInterface, C
     public function normalize($object, $format = null, array $context = [])
     {
         if (!$this->_capcoProfileEdit) {
-            $this->_capcoProfileEdit = $this->router->generate('capco_profile_edit', [], true);
+            $this->_capcoProfileEdit = $this->router->generate(name: 'capco_profile_edit', parameters: [], referenceType: true);
         }
 
         $groups
-            = isset($context['groups']) && \is_array($context['groups']) ? $context['groups'] : [];
+            = isset($context['groups']) && \is_array(value: $context['groups']) ? $context['groups'] : [];
 
         // We only need Author mapping
         foreach (self::RELATED_GROUPS as $relatedGroup) {
-            if (\in_array($relatedGroup, $groups, true)) {
+            if (\in_array(needle: $relatedGroup, haystack: $groups, strict: true)) {
                 return [
                     'id' => $object->getId(),
                     'username' => $object->getUsername(),
@@ -87,23 +87,23 @@ class UserNormalizer implements NormalizerInterface, SerializerAwareInterface, C
         }
 
         // We need fullmapping
-        $data = $this->normalizer->normalize($object, $format, $context);
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
 
-        if (\in_array('Elasticsearch', $groups)) {
-            $this->addAggregateCounter('participations', $data, $object);
-            $this->addAggregateCounter('contributions', $data, $object);
-            $this->addAggregateCounter('votes', $data, $object);
+        if (\in_array(needle: 'Elasticsearch', haystack: $groups)) {
+            $this->addAggregateCounter(aggregatePrefix: 'participations', data: $data, object: $object);
+            $this->addAggregateCounter(aggregatePrefix: 'contributions', data: $data, object: $object);
+            $this->addAggregateCounter(aggregatePrefix: 'votes', data: $data, object: $object);
         }
 
         $links = [
             'settings' => $this->_capcoProfileEdit,
         ];
 
-        if ($this->manager->isActive('profiles') && !$object->isAnonymized()) {
+        if ($this->manager->isActive(name: 'profiles') && !$object->isAnonymized()) {
             $links['profile'] = $this->router->generate(
-                'capco_user_profile_show_all',
-                ['slug' => $object->getSlug()],
-                RouterInterface::ABSOLUTE_URL
+                name: 'capco_user_profile_show_all',
+                parameters: ['slug' => $object->getSlug()],
+                referenceType: RouterInterface::ABSOLUTE_URL
             );
         }
 
@@ -124,11 +124,11 @@ class UserNormalizer implements NormalizerInterface, SerializerAwareInterface, C
         $resultsCountByStep = [];
         $resultsCountByConsultation = [];
 
-        $results = $this->contributionSearch->getSubmissionsByAuthor($object, $aggregatePrefix);
-        $data['total' . ucfirst($aggregatePrefix) . 'Count'] = $results->getTotalHits();
+        $results = $this->contributionSearch->getSubmissionsByAuthor(user: $object, resultType: $aggregatePrefix);
+        $data['total' . ucfirst(string: $aggregatePrefix) . 'Count'] = $results->getTotalHits();
 
         foreach (
-            $results->getAggregation($aggregatePrefix . 'ByProject')['buckets'] as $projectResults
+            $results->getAggregation(name: $aggregatePrefix . 'ByProject')['buckets'] as $projectResults
         ) {
             $resultsCountByProject[] = [
                 'count' => $projectResults['doc_count'],

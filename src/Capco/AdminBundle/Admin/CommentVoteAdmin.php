@@ -16,9 +16,9 @@ class CommentVoteAdmin extends AbstractAdmin
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('createdAt', null, ['label' => 'global.creation'])
-            ->add('comment', null, ['label' => 'global.comment'])
-            ->add('user', ModelAutocompleteFilter::class, [
+            ->add(name: 'createdAt', type: null, filterOptions: ['label' => 'global.creation'])
+            ->add(name: 'comment', type: null, filterOptions: ['label' => 'global.comment'])
+            ->add(name: 'user', type: ModelAutocompleteFilter::class, filterOptions: [
                 'field_options' => [
                     'label' => 'admin.fields.comment_vote.voter',
                     'property' => 'email,username',
@@ -31,26 +31,26 @@ class CommentVoteAdmin extends AbstractAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->add('comment', ModelType::class, ['label' => 'global.comment'])
-            ->add('user', ModelType::class, ['label' => 'admin.fields.comment_vote.voter'])
-            ->add('createdAt', null, ['label' => 'global.creation'])
-            ->add('_action', 'actions', ['actions' => ['show' => []]])
+            ->add(name: 'comment', type: ModelType::class, fieldDescriptionOptions: ['label' => 'global.comment'])
+            ->add(name: 'user', type: ModelType::class, fieldDescriptionOptions: ['label' => 'admin.fields.comment_vote.voter'])
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: ['label' => 'global.creation'])
+            ->add(name: '_action', type: 'actions', fieldDescriptionOptions: ['actions' => ['show' => []]])
         ;
     }
 
     protected function configureShowFields(ShowMapper $show): void
     {
         $show
-            ->add('comment', ModelType::class, ['label' => 'global.comment'])
-            ->add('user', ModelType::class, ['label' => 'admin.fields.comment_vote.voter'])
-            ->add('createdAt', null, ['label' => 'global.creation'])
+            ->add(name: 'comment', type: ModelType::class, fieldDescriptionOptions: ['label' => 'global.comment'])
+            ->add(name: 'user', type: ModelType::class, fieldDescriptionOptions: ['label' => 'admin.fields.comment_vote.voter'])
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: ['label' => 'global.creation'])
         ;
     }
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->remove('delete');
-        $collection->remove('create');
-        $collection->remove('edit');
+        $collection->remove(name: 'delete');
+        $collection->remove(name: 'create');
+        $collection->remove(name: 'edit');
     }
 }

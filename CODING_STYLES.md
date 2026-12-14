@@ -8,8 +8,6 @@ La CI contrôle les arguments nommés et l’usage de `foreach` pendant l’anal
 docker exec -w /var/www capco_application_1 php -d memory_limit=-1 bin/phpstan analyse -c phpstan.neon
 ```
 
-Le [fichier de référence](phpstan-style-baseline.neon) recense les écarts présents lors de l’activation. Retire les occurrences correspondantes à mesure que tu les corriges.
-
 ## Conditions et flux
 
 ### Sortir tôt
@@ -99,7 +97,7 @@ function resolveLocale(?string $requestedLocale, string $defaultLocale): string
 
 ### Nommer les arguments à l’appel
 
-Utilise des arguments nommés dans les fonctions, les méthodes et les constructeurs. Vérifie les noms dans la signature appelée et tiens compte des appels existants si tu renommes un paramètre. Le contrôle automatique s’applique quand PHPStan peut identifier les noms des paramètres fournis et que la signature accepte les arguments nommés. Les arguments dépliés avec `...` et les valeurs positionnelles d’un paramètre variadique suivent la signature d’origine.
+Utilise des arguments nommés dans les fonctions, les méthodes et les constructeurs. Vérifie les noms dans la signature appelée et tiens compte des appels existants si tu renommes un paramètre. Le contrôle automatique s’applique quand PHPStan identifie les noms des paramètres dans une signature déclarée qui accepte les arguments nommés. Garde les arguments positionnels pour les appels transmis à une méthode magique ou quand les noms diffèrent entre une interface et son implémentation. Les arguments dépliés avec `...` et les valeurs positionnelles d’un paramètre variadique suivent la signature d’origine.
 
 Utilise des arguments positionnels pour `ObjectManager::persist`, `remove`, `detach`, `refresh`, `contains` et `getRepository`, ainsi que pour `Collection::add` : les implémentations Doctrine ne conservent pas toujours les noms de paramètres de leurs interfaces.
 

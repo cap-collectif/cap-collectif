@@ -11,15 +11,15 @@ final class ConnectionBuilder implements ConnectionBuilderInterface
     public static function empty(array $extraFields = []): ConnectionInterface
     {
         $connectionBuilder = new ParentBuilder();
-        $emptyConnection = $connectionBuilder->connectionFromArray([], new Argument([]));
+        $emptyConnection = $connectionBuilder->connectionFromArray(data: [], args: new Argument(rawArguments: []));
         if ($extraFields) {
             $edges = $emptyConnection->getEdges();
             $emptyConnection = new ExtraFieldsConnection(
-                \is_array($edges) ? $edges : iterator_to_array($edges, false),
-                $emptyConnection->getPageInfo()
+                edges: \is_array(value: $edges) ? $edges : iterator_to_array(iterator: $edges, preserve_keys: false),
+                pageInfo: $emptyConnection->getPageInfo()
             );
         }
-        $emptyConnection->setTotalCount(0);
+        $emptyConnection->setTotalCount(totalCount: 0);
 
         foreach ($extraFields as $key => $value) {
             $emptyConnection->{$key} = $value;
@@ -32,11 +32,11 @@ final class ConnectionBuilder implements ConnectionBuilderInterface
     {
         $connectionBuilder = new ParentBuilder();
 
-        return $connectionBuilder->connectionFromArray($array, $args ?: []);
+        return $connectionBuilder->connectionFromArray(data: $array, args: $args ?: []);
     }
 
     public static function offsetToCursor(int $offset): string
     {
-        return base64_encode(ParentBuilder::PREFIX . $offset);
+        return base64_encode(string: ParentBuilder::PREFIX . $offset);
     }
 }

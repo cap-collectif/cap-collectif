@@ -42,87 +42,87 @@ final class RetrieveAutocompleteItemsAction
     public function __invoke(Request $request)
     {
         $admin = $this->pool->getInstance(
-            $request->get('admin_code') ?? $request->get('_sonata_admin')
+            code: $request->get(key: 'admin_code') ?? $request->get(key: '_sonata_admin')
         );
-        $admin->setRequest($request);
-        $context = $request->get('_context', '');
+        $admin->setRequest(request: $request);
+        $context = $request->get(key: '_context', default: '');
 
         if ('filter' === $context) {
-            $admin->checkAccess('list');
-        } elseif (!$admin->hasAccess('create') && !$admin->hasAccess('edit')) {
+            $admin->checkAccess(action: 'list');
+        } elseif (!$admin->hasAccess(action: 'create') && !$admin->hasAccess(action: 'edit')) {
             throw new AccessDeniedException();
         }
 
         // subject will be empty to avoid unnecessary database requests and keep autocomplete function fast
-        $admin->setSubject($admin->getNewInstance());
+        $admin->setSubject(subject: $admin->getNewInstance());
 
         if ('filter' === $context) {
             // filter
             $fieldDescription = $this->retrieveFilterFieldDescription(
-                $admin,
-                $request->get('field')
+                admin: $admin,
+                field: $request->get(key: 'field')
             );
-            $filterAutocomplete = $admin->getDatagrid()->getFilter($fieldDescription->getName());
-            $entity = $filterAutocomplete->getOption('field_options')['class'];
+            $filterAutocomplete = $admin->getDatagrid()->getFilter(name: $fieldDescription->getName());
+            $entity = $filterAutocomplete->getOption(name: 'field_options')['class'];
 
-            $property = $filterAutocomplete->getFieldOption('property');
-            $callback = $filterAutocomplete->getFieldOption('callback');
-            $minimumInputLength = $filterAutocomplete->getFieldOption('minimum_input_length', 3);
-            $itemsPerPage = $filterAutocomplete->getFieldOption('items_per_page', 10);
+            $property = $filterAutocomplete->getFieldOption(name: 'property');
+            $callback = $filterAutocomplete->getFieldOption(name: 'callback');
+            $minimumInputLength = $filterAutocomplete->getFieldOption(name: 'minimum_input_length', default: 3);
+            $itemsPerPage = $filterAutocomplete->getFieldOption(name: 'items_per_page', default: 10);
             $reqParamPageNumber = $filterAutocomplete->getFieldOption(
-                'req_param_name_page_number',
-                '_page'
+                name: 'req_param_name_page_number',
+                default: '_page'
             );
-            $toStringCallback = $filterAutocomplete->getFieldOption('to_string_callback');
+            $toStringCallback = $filterAutocomplete->getFieldOption(name: 'to_string_callback');
             $targetAdminAccessAction = $filterAutocomplete->getFieldOption(
-                'target_admin_access_action',
-                'list'
+                name: 'target_admin_access_action',
+                default: 'list'
             );
         } else {
             // create/edit form
-            $fieldDescription = $this->retrieveFormFieldDescription($admin, $request->get('field'));
-            $formAutocomplete = $admin->getForm()->get($fieldDescription->getName());
+            $fieldDescription = $this->retrieveFormFieldDescription(admin: $admin, field: $request->get(key: 'field'));
+            $formAutocomplete = $admin->getForm()->get(name: $fieldDescription->getName());
             $formAutocompleteConfig = $formAutocomplete->getConfig();
-            $entity = $formAutocompleteConfig->getOption('class');
+            $entity = $formAutocompleteConfig->getOption(name: 'class');
 
-            if ($formAutocompleteConfig->getAttribute('disabled')) {
-                throw new AccessDeniedException('Autocomplete list can`t be retrieved because the form element is disabled or read_only.');
+            if ($formAutocompleteConfig->getAttribute(name: 'disabled')) {
+                throw new AccessDeniedException(message: 'Autocomplete list can`t be retrieved because the form element is disabled or read_only.');
             }
 
-            $property = $formAutocompleteConfig->getAttribute('property');
-            $callback = $formAutocompleteConfig->getAttribute('callback');
-            $minimumInputLength = $formAutocompleteConfig->getAttribute('minimum_input_length');
-            $itemsPerPage = $formAutocompleteConfig->getAttribute('items_per_page');
+            $property = $formAutocompleteConfig->getAttribute(name: 'property');
+            $callback = $formAutocompleteConfig->getAttribute(name: 'callback');
+            $minimumInputLength = $formAutocompleteConfig->getAttribute(name: 'minimum_input_length');
+            $itemsPerPage = $formAutocompleteConfig->getAttribute(name: 'items_per_page');
             $reqParamPageNumber = $formAutocompleteConfig->getAttribute(
-                'req_param_name_page_number'
+                name: 'req_param_name_page_number'
             );
-            $toStringCallback = $formAutocompleteConfig->getAttribute('to_string_callback');
+            $toStringCallback = $formAutocompleteConfig->getAttribute(name: 'to_string_callback');
             $targetAdminAccessAction = $formAutocompleteConfig->getAttribute(
-                'target_admin_access_action'
+                name: 'target_admin_access_action'
             );
         }
 
-        $searchText = $request->get('q');
+        $searchText = $request->get(key: 'q');
 
         // START CUSTOM CAPCO CODE
         if (User::class === $entity) {
             $items = [];
 
-            $properties = explode(',', (string) $property);
-            $users = $this->userSearch->searchUsers($searchText, $properties);
+            $properties = explode(separator: ',', string: (string) $property);
+            $users = $this->userSearch->searchUsers(terms: $searchText, fields: $properties);
             if ($users['count'] > 0) {
                 foreach ($users['users'] as $user) {
                     $label = '';
 
                     foreach ($properties as $property) {
-                        $getter = 'get' . ucfirst($property);
+                        $getter = 'get' . ucfirst(string: $property);
                         $label .= $user->{$getter}() . ' - ';
                     }
 
-                    $items[] = ['id' => $user->getId(), 'label' => rtrim($label, ' - ')];
+                    $items[] = ['id' => $user->getId(), 'label' => rtrim(string: $label, characters: ' - ')];
                 }
 
-                return new JsonResponse([
+                return new JsonResponse(data: [
                     'status' => 'OK',
                     'more' => false,
                     'items' => $items,
@@ -138,10 +138,10 @@ final class RetrieveAutocompleteItemsAction
         // check user permission
         $targetAdmin->checkAccess($targetAdminAccessAction);
 
-        if (mb_strlen((string) $searchText, 'UTF-8') < $minimumInputLength) {
+        if (mb_strlen(string: (string) $searchText, encoding: 'UTF-8') < $minimumInputLength) {
             return new JsonResponse(
-                ['status' => 'KO', 'message' => 'Too short search string.'],
-                403
+                data: ['status' => 'KO', 'message' => 'Too short search string.'],
+                status: 403
             );
         }
 
@@ -149,17 +149,17 @@ final class RetrieveAutocompleteItemsAction
         $datagrid = $targetAdmin->getDatagrid();
 
         if (null !== $callback) {
-            if (!\is_callable($callback)) {
-                throw new \RuntimeException('Callback does not contain callable function.');
+            if (!\is_callable(value: $callback)) {
+                throw new \RuntimeException(message: 'Callback does not contain callable function.');
             }
 
             \call_user_func($callback, $targetAdmin, $property, $searchText);
         } else {
-            if (\is_array($property)) {
+            if (\is_array(value: $property)) {
                 // multiple properties
                 foreach ($property as $prop) {
                     if (!$datagrid->hasFilter($prop)) {
-                        throw new \RuntimeException(sprintf('To retrieve autocomplete items, you should add filter "%s" to "%s" in configureDatagridFilters() method.', $prop, $targetAdmin::class));
+                        throw new \RuntimeException(message: sprintf('To retrieve autocomplete items, you should add filter "%s" to "%s" in configureDatagridFilters() method.', $prop, $targetAdmin::class));
                     }
 
                     $filter = $datagrid->getFilter($prop);
@@ -169,7 +169,7 @@ final class RetrieveAutocompleteItemsAction
                 }
             } else {
                 if (!$datagrid->hasFilter($property)) {
-                    throw new \RuntimeException(sprintf('To retrieve autocomplete items, you should add filter "%s" to "%s" in configureDatagridFilters() method.', $property, $targetAdmin::class));
+                    throw new \RuntimeException(message: sprintf('To retrieve autocomplete items, you should add filter "%s" to "%s" in configureDatagridFilters() method.', $property, $targetAdmin::class));
                 }
 
                 $datagrid->setValue(
@@ -181,7 +181,7 @@ final class RetrieveAutocompleteItemsAction
         }
 
         $datagrid->setValue('_per_page', null, $itemsPerPage);
-        $datagrid->setValue('_page', null, $request->query->get($reqParamPageNumber, 1));
+        $datagrid->setValue('_page', null, $request->query->get(key: $reqParamPageNumber, default: 1));
         $datagrid->buildPager();
 
         /** @var Pager $pager */
@@ -192,8 +192,8 @@ final class RetrieveAutocompleteItemsAction
 
         foreach ($results as $entity) {
             if (null !== $toStringCallback) {
-                if (!\is_callable($toStringCallback)) {
-                    throw new \RuntimeException('Option "to_string_callback" does not contain callable function.');
+                if (!\is_callable(value: $toStringCallback)) {
+                    throw new \RuntimeException(message: 'Option "to_string_callback" does not contain callable function.');
                 }
 
                 $label = \call_user_func($toStringCallback, $entity, $property);
@@ -203,12 +203,12 @@ final class RetrieveAutocompleteItemsAction
             }
 
             $items[] = [
-                'id' => $admin->id($entity),
+                'id' => $admin->id(model: $entity),
                 'label' => $label,
             ];
         }
 
-        return new JsonResponse([
+        return new JsonResponse(data: [
             'status' => 'OK',
             'more' => !$pager->isLastPage(),
             'items' => $items,
@@ -228,14 +228,14 @@ final class RetrieveAutocompleteItemsAction
     {
         $admin->getFilterFieldDescriptions();
 
-        $fieldDescription = $admin->getFilterFieldDescription($field);
+        $fieldDescription = $admin->getFilterFieldDescription(name: $field);
 
         if (!$fieldDescription) {
-            throw new \RuntimeException(sprintf('The field "%s" does not exist.', $field));
+            throw new \RuntimeException(message: sprintf('The field "%s" does not exist.', $field));
         }
 
         if (null === $fieldDescription->getTargetModel()) {
-            throw new \RuntimeException(sprintf('No associated entity with field "%s".', $field));
+            throw new \RuntimeException(message: sprintf('No associated entity with field "%s".', $field));
         }
 
         return $fieldDescription;
@@ -254,14 +254,14 @@ final class RetrieveAutocompleteItemsAction
     {
         $admin->getFormFieldDescriptions();
 
-        $fieldDescription = $admin->getFormFieldDescription($field);
+        $fieldDescription = $admin->getFormFieldDescription(name: $field);
 
         if (!$fieldDescription) {
-            throw new \RuntimeException(sprintf('The field "%s" does not exist.', $field));
+            throw new \RuntimeException(message: sprintf('The field "%s" does not exist.', $field));
         }
 
         if (null === $fieldDescription->getTargetModel()) {
-            throw new \RuntimeException(sprintf('No associated entity with field "%s".', $field));
+            throw new \RuntimeException(message: sprintf('No associated entity with field "%s".', $field));
         }
 
         return $fieldDescription;

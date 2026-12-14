@@ -45,11 +45,11 @@ class ExportConsultationParticipantsCommandTest extends KernelTestCase
     {
         $this->emptyOutputDirectory();
 
-        $actualOutputs = $this->executeCommand(self::CAPCO_EXPORT_CONSULTATION_PARTICIPANTS);
+        $actualOutputs = $this->executeCommand(name: self::CAPCO_EXPORT_CONSULTATION_PARTICIPANTS);
 
-        $completedFileNames = self::getCompletedFileNames(self::FULL_SUFFIX);
-        $simplifiedFileNames = self::getCompletedFileNames(self::SIMPLIFIED_SUFFIX);
+        $completedFileNames = self::getCompletedFileNames(suffix: self::FULL_SUFFIX);
+        $simplifiedFileNames = self::getCompletedFileNames(suffix: self::SIMPLIFIED_SUFFIX);
 
-        $this->assertOutputs($actualOutputs, array_merge($simplifiedFileNames, $completedFileNames));
+        $this->assertOutputs(actualOutputs: $actualOutputs, expectedFiles: array_merge($simplifiedFileNames, $completedFileNames));
     }
 }

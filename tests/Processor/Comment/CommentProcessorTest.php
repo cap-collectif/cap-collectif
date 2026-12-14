@@ -44,7 +44,7 @@ class CommentProcessorTest extends MailerSnapshotCommandTestCase
 
         $processor = new $processorClass($repository, $notifier);
 
-        self::assertTrue($processor->process($this->message(['commentId' => $commentId]), []));
+        self::assertTrue($processor->process($this->message(payload: ['commentId' => $commentId]), []));
     }
 
     /** @return iterable<string, array{class-string, string, string}> */
@@ -72,7 +72,7 @@ class CommentProcessorTest extends MailerSnapshotCommandTestCase
         $notifier->expects(self::once())->method('onDelete')->with($payload);
 
         self::assertTrue(
-            (new CommentDeleteProcessor($notifier))->process($this->message($payload), [])
+            (new CommentDeleteProcessor(notifier: $notifier))->process(message: $this->message(payload: $payload), options: [])
         );
     }
 
@@ -134,12 +134,12 @@ class CommentProcessorTest extends MailerSnapshotCommandTestCase
         string $body
     ): void {
         $emails = $this->captureEmails();
-        $this->processor($processorClass)->process(
-            $this->message(['commentId' => $commentId]),
+        $this->processor(class: $processorClass)->process(
+            $this->message(payload: ['commentId' => $commentId]),
             []
         );
 
-        $message = $this->getMessageWithSubject($emails, $subject);
+        $message = $this->getMessageWithSubject(emails: $emails, subject: $subject);
         if ('' !== $body) {
             self::assertStringContainsString($body, (string) $message->getHtmlBody());
         }
@@ -196,11 +196,11 @@ class CommentProcessorTest extends MailerSnapshotCommandTestCase
         ?string $recipient
     ): void {
         $emails = $this->captureEmails();
-        $this->processor(CommentDeleteProcessor::class)->process($this->message($payload), []);
+        $this->processor(class: CommentDeleteProcessor::class)->process($this->message(payload: $payload), []);
 
         $message = null !== $recipient
-            ? $emails->getMessageForRecipient($recipient)
-            : $this->getMessageWithSubject($emails, $subject);
+            ? $emails->getMessageForRecipient(recipient: $recipient)
+            : $this->getMessageWithSubject(emails: $emails, subject: $subject);
         self::assertStringContainsString($subject, (string) $message->getSubject());
         self::assertStringContainsString($body, (string) $message->getHtmlBody());
     }
@@ -257,7 +257,7 @@ class CommentProcessorTest extends MailerSnapshotCommandTestCase
      */
     private function processor(string $class): object
     {
-        $processor = self::getContainer()->get($class);
+        $processor = self::getContainer()->get(id: $class);
         self::assertIsObject($processor);
 
         return $processor;
@@ -266,17 +266,17 @@ class CommentProcessorTest extends MailerSnapshotCommandTestCase
     private function getMessageWithSubject(EmailCaptureListener $emails, string $subject): Email
     {
         foreach ($emails->messages as $message) {
-            if (str_contains((string) $message->getSubject(), $subject)) {
+            if (str_contains(haystack: (string) $message->getSubject(), needle: $subject)) {
                 return $message;
             }
         }
 
-        throw new \RuntimeException(sprintf('No email was captured with subject %s.', $subject));
+        throw new \RuntimeException(message: sprintf('No email was captured with subject %s.', $subject));
     }
 
     /** @param array<string, mixed> $payload */
     private function message(array $payload): Message
     {
-        return new Message(json_encode($payload, \JSON_THROW_ON_ERROR));
+        return new Message(body: json_encode(value: $payload, flags: \JSON_THROW_ON_ERROR));
     }
 }

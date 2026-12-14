@@ -12,6 +12,6 @@ class FooterColorsQueryResolver implements QueryInterface
     /** @return array<int, object> */
     public function __invoke(): array
     {
-        return $this->repository->findBy(['category' => 'pages.footer'], ['position' => 'ASC', 'id' => 'ASC']);
+        return $this->repository->findBy(criteria: ['category' => 'pages.footer'], orderBy: ['position' => 'ASC', 'id' => 'ASC']);
     }
 }

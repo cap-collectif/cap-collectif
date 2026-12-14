@@ -20,14 +20,14 @@ class ProposalAnalysisCommentsResolver implements QueryInterface
         ?Argument $args = null
     ): ConnectionInterface {
         if (!$args) {
-            $args = new Argument(['first' => 0]);
+            $args = new Argument(rawArguments: ['first' => 0]);
         }
 
-        $comments = $this->proposalAnalysisCommentRepository->findBy(['proposalAnalysis' => $proposalAnalysis], ['createdAt' => 'DESC']);
-        $paginator = new Paginator(fn () => $comments);
+        $comments = $this->proposalAnalysisCommentRepository->findBy(criteria: ['proposalAnalysis' => $proposalAnalysis], orderBy: ['createdAt' => 'DESC']);
+        $paginator = new Paginator(fetcher: fn () => $comments);
 
-        $totalCount = $this->proposalAnalysisCommentRepository->countByProposalAnalysis($proposalAnalysis);
+        $totalCount = $this->proposalAnalysisCommentRepository->countByProposalAnalysis(proposalAnalysis: $proposalAnalysis);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

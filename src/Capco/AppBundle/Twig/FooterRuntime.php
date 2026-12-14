@@ -43,7 +43,7 @@ class FooterRuntime implements RuntimeExtensionInterface
             return [];
         }
 
-        return $this->footerLinksProvider->getLinks($request, $this->resolveLocale($request));
+        return $this->footerLinksProvider->getLinks(request: $request, locale: $this->resolveLocale(request: $request));
     }
 
     public function isNextLinkEnabled(array $links, int $index): bool
@@ -64,7 +64,7 @@ class FooterRuntime implements RuntimeExtensionInterface
         $request = $this->requestStack->getCurrentRequest();
 
         $cachedItem = $useCache ? $this->cache->getItem(
-            self::generateFooterLegalCacheKey($request ? $request->getLocale() : '')
+            self::generateFooterLegalCacheKey(locale: $request ? $request->getLocale() : '')
         ) : null;
 
         if (!$cachedItem || !$cachedItem->isHit()) {
@@ -97,7 +97,7 @@ class FooterRuntime implements RuntimeExtensionInterface
     {
         $request = $this->requestStack->getCurrentRequest();
         $cachedItem = $useCache ? $this->cache->getItem(
-            self::generateFooterSocialNetworksCacheKey($request ? $request->getLocale() : '')
+            self::generateFooterSocialNetworksCacheKey(locale: $request ? $request->getLocale() : '')
         ) : null;
 
         if (!$cachedItem || !$cachedItem->isHit()) {
@@ -115,13 +115,13 @@ class FooterRuntime implements RuntimeExtensionInterface
 
     private function resolveLocale(Request $request): string
     {
-        $queryLocale = $request->query->get('tl');
-        if (\is_string($queryLocale) && TranslationLocale::isValid($queryLocale)) {
+        $queryLocale = $request->query->get(key: 'tl');
+        if (\is_string(value: $queryLocale) && TranslationLocale::isValid(value: $queryLocale)) {
             return $queryLocale;
         }
 
-        $cookieLocale = $request->cookies->get('locale');
-        if (\is_string($cookieLocale) && TranslationLocale::isValid($cookieLocale)) {
+        $cookieLocale = $request->cookies->get(key: 'locale');
+        if (\is_string(value: $cookieLocale) && TranslationLocale::isValid(value: $cookieLocale)) {
             return $cookieLocale;
         }
 

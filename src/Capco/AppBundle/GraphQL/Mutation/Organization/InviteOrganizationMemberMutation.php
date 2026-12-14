@@ -50,51 +50,51 @@ class InviteOrganizationMemberMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        [$organizationId, $email, $role] = $this->getData($input);
-        $organization = $this->globalIdResolver->resolve($organizationId, $viewer);
+        $this->formatInput(input: $input);
+        [$organizationId, $email, $role] = $this->getData(input: $input);
+        $organization = $this->globalIdResolver->resolve(uuidOrGlobalId: $organizationId, userOrAnon: $viewer);
         if (!$organization instanceof Organization) {
             return ['errorCode' => self::ORGANIZATION_NOT_FOUND];
         }
 
-        $user = $this->userRepository->findOneByCanonicalEmail($email);
+        $user = $this->userRepository->findOneByCanonicalEmail(email: $email);
 
         // we can only invite user with ROLE_USER
         if ($user instanceof User && $user->isProjectAdmin()) {
             return ['errorCode' => self::USER_NOT_ONLY_ROLE_USER];
         }
 
-        if ($user instanceof User && $organization->isUserMember($user)) {
+        if ($user instanceof User && $organization->isUserMember(user: $user)) {
             return ['errorCode' => self::USER_ALREADY_MEMBER];
         }
 
         if ($user instanceof User && $user->isOrganizationMember()) {
             return ['errorCode' => self::USER_ALREADY_MEMBER_OF_ANOTHER_ORGANIZATION];
         }
-        if ($this->isUserAlreadyInvited($organization, $user, $email)) {
+        if ($this->isUserAlreadyInvited(organization: $organization, user: $user, email: $email)) {
             return ['errorCode' => self::USER_ALREADY_INVITED];
         }
 
-        $invitation = $this->invite($user, $email, $organization, $role, $viewer);
+        $invitation = $this->invite(user: $user, email: $email, organization: $organization, role: $role, viewer: $viewer);
 
         // user not exist, send an invitation for registration
         if (!$invitation->getUser()) {
-            $this->inviteUserToRegister($invitation);
+            $this->inviteUserToRegister(invitation: $invitation);
 
             return ['invitation' => $invitation];
         }
 
         try {
             $this->publisher->publish(
-                CapcoAppBundleMessagesTypes::ORGANIZATION_MEMBER_INVITATION,
-                new Message(
-                    json_encode([
+                messageType: CapcoAppBundleMessagesTypes::ORGANIZATION_MEMBER_INVITATION,
+                message: new Message(
+                    body: json_encode(value: [
                         'id' => $invitation->getId(),
                     ])
                 )
             );
         } catch (\RuntimeException) {
-            $this->logger->error(self::class . ': could not publish to rabbitmq.');
+            $this->logger->error(message: self::class . ': could not publish to rabbitmq.');
         }
 
         return ['invitation' => $invitation];
@@ -106,7 +106,7 @@ class InviteOrganizationMemberMutation implements MutationInterface
             return false;
         }
 
-        $organization = $this->globalIdResolver->resolve($organizationId, $viewer);
+        $organization = $this->globalIdResolver->resolve(uuidOrGlobalId: $organizationId, userOrAnon: $viewer);
 
         return $organization instanceof Organization
             && $this->authorizationChecker->isGranted(OrganizationVoter::EDIT, $organization);
@@ -118,17 +118,17 @@ class InviteOrganizationMemberMutation implements MutationInterface
         ?string $email = null
     ): bool {
         return (bool) $this->pendingOrganizationInvitationRepository->findOneByEmailOrUserAndOrganization(
-            $organization,
-            $user,
-            $email
+            organization: $organization,
+            user: $user,
+            email: $email
         );
     }
 
     private function getData(Argument $input): array
     {
-        $organizationId = $input->offsetGet('organizationId');
-        $email = $input->offsetGet('email');
-        $role = $input->offsetGet('role');
+        $organizationId = $input->offsetGet(offset: 'organizationId');
+        $email = $input->offsetGet(offset: 'email');
+        $role = $input->offsetGet(offset: 'role');
 
         return [$organizationId, $email, $role];
     }
@@ -142,12 +142,12 @@ class InviteOrganizationMemberMutation implements MutationInterface
     ): PendingOrganizationInvitation {
         $token = $this->tokenGenerator->generateToken();
         $invitation = PendingOrganizationInvitation::makeInvitation(
-            $organization,
-            $role,
-            $token,
-            $viewer,
-            $user,
-            $email
+            organization: $organization,
+            role: $role,
+            token: $token,
+            creator: $viewer,
+            user: $user,
+            email: $email
         );
         $this->em->persist($invitation);
         $this->em->flush();
@@ -158,26 +158,26 @@ class InviteOrganizationMemberMutation implements MutationInterface
     private function inviteUserToRegister(PendingOrganizationInvitation $invitation): void
     {
         $message = $this->translator->trans(
-            'organization_invitation.content',
-            [
+            id: 'organization_invitation.content',
+            parameters: [
                 'plateformName' => AbstractMessage::escape(
-                    $this->siteParameter->getValue('global.site.fullname')
+                    string: $this->siteParameter->getValue(key: 'global.site.fullname')
                 ),
             ],
-            'CapcoAppBundle'
+            domain: 'CapcoAppBundle'
         );
 
         $userInvite = UserInvite::invite(
-            $invitation->getEmail(),
-            false,
-            false,
-            $invitation->getToken(),
-            $message,
-        )->setOrganization($invitation->getOrganization());
-        $emailMessage = new UserInviteEmailMessage($userInvite);
-        $emailMessage->setMessageType(CapcoAppBundleMessagesTypes::USER_INVITE_INVITATION_BY_ORGANIZATION);
+            email: $invitation->getEmail(),
+            isAdmin: false,
+            isProjectAdmin: false,
+            token: $invitation->getToken(),
+            message: $message,
+        )->setOrganization(organization: $invitation->getOrganization());
+        $emailMessage = new UserInviteEmailMessage(invitation: $userInvite);
+        $emailMessage->setMessageType(messageType: CapcoAppBundleMessagesTypes::USER_INVITE_INVITATION_BY_ORGANIZATION);
         // on UserInviteEmailMessageListener postPersist send email to invite user
-        $userInvite->addEmailMessage($emailMessage);
+        $userInvite->addEmailMessage(emailMessage: $emailMessage);
 
         $this->em->persist($userInvite);
         $this->em->flush();

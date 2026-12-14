@@ -27,7 +27,7 @@ class TypeResolverSpec extends ObjectBehavior
         Type $type
     ) {
         $typeResolver
-            ->resolve('InternalCASSSOConfiguration')
+            ->resolve(alias: 'InternalCASSSOConfiguration')
             ->shouldBeCalled()
             ->willReturn($type)
         ;

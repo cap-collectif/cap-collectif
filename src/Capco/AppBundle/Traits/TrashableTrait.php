@@ -42,8 +42,8 @@ trait TrashableTrait
             return $this;
         }
 
-        if (!\in_array($status, [Trashable::STATUS_VISIBLE, Trashable::STATUS_INVISIBLE], true)) {
-            throw new \InvalidArgumentException('Invalid status');
+        if (!\in_array(needle: $status, haystack: [Trashable::STATUS_VISIBLE, Trashable::STATUS_INVISIBLE], strict: true)) {
+            throw new \InvalidArgumentException(message: 'Invalid status');
         }
 
         $this->trashedStatus = $status;

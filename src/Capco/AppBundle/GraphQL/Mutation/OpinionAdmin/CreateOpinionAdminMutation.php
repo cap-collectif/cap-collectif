@@ -30,18 +30,18 @@ class CreateOpinionAdminMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $opinionType = $this->opinionTypeRepository->find((string) $input->offsetGet('opinionTypeId'));
+        $opinionType = $this->opinionTypeRepository->find(id: (string) $input->offsetGet(offset: 'opinionTypeId'));
         if (!$opinionType instanceof OpinionType || !$opinionType->getConsultation()) {
             return ['opinion' => null, 'errorCode' => OpinionAdminErrorCode::OPINION_TYPE_NOT_FOUND];
         }
 
         // Like OpinionAdmin::getNewInstance(): the opinion is created in the consultation of its opinion type.
         // It is not published, as with Sonata.
-        $opinion = (new Opinion())->setOpinionType($opinionType)->setConsultation($opinionType->getConsultation());
+        $opinion = (new Opinion())->setOpinionType(OpinionType: $opinionType)->setConsultation(consultation: $opinionType->getConsultation());
 
-        $errorCode = $this->applyInput($opinion, $input, $this->userRepository, $this->validator);
+        $errorCode = $this->applyInput(opinion: $opinion, input: $input, userRepository: $this->userRepository, validator: $this->validator);
         if (null !== $errorCode) {
             return ['opinion' => null, 'errorCode' => $errorCode];
         }

@@ -21,12 +21,12 @@ final class Version20210203164702 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE notifications_configuration ADD on_proposal_news_create TINYINT(1) DEFAULT \'0\', ADD on_proposal_news_update TINYINT(1) DEFAULT \'0\', ADD on_proposal_news_delete TINYINT(1) DEFAULT \'0\''
+            sql: 'ALTER TABLE notifications_configuration ADD on_proposal_news_create TINYINT(1) DEFAULT \'0\', ADD on_proposal_news_update TINYINT(1) DEFAULT \'0\', ADD on_proposal_news_delete TINYINT(1) DEFAULT \'0\''
         );
     }
 
@@ -34,12 +34,12 @@ final class Version20210203164702 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE notifications_configuration DROP on_proposal_news_create, DROP on_proposal_news_update, DROP on_proposal_news_delete'
+            sql: 'ALTER TABLE notifications_configuration DROP on_proposal_news_create, DROP on_proposal_news_update, DROP on_proposal_news_delete'
         );
     }
 }

@@ -18,10 +18,10 @@ final class NewArgumentModeratorMessage extends AbstractModeratorMessage
                 ['_locale' => $params['locale']],
                 'CapcoAppBundle'
             ),
-            '{body}' => self::escape($moderable->getBody()),
+            '{body}' => self::escape(string: $moderable->getBody()),
             '{createdDate}' => $moderable->getCreatedAt()->format('d/m/Y'),
             '{createdTime}' => $moderable->getCreatedAt()->format('H:i:s'),
-            '{authorName}' => self::escape($moderable->getAuthor()->getUsername()),
+            '{authorName}' => self::escape(string: $moderable->getAuthor()->getUsername()),
             '{authorLink}' => $params['authorURL'],
             '{argumentLink}' => $params['moderableURL'],
         ];
@@ -30,8 +30,8 @@ final class NewArgumentModeratorMessage extends AbstractModeratorMessage
     public static function getMySubjectVars(ModerableInterface $moderable, array $params): array
     {
         return [
-            '{proposalTitle}' => self::escape($moderable->getRelated()->getTitle()),
-            '{authorName}' => self::escape($moderable->getAuthor()->getUsername()),
+            '{proposalTitle}' => self::escape(string: $moderable->getRelated()->getTitle()),
+            '{authorName}' => self::escape(string: $moderable->getAuthor()->getUsername()),
         ];
     }
 }

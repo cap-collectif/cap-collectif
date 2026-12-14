@@ -46,16 +46,16 @@ class ProjectContributorResolver implements QueryInterface
 
     public function __invoke(Project $project, ?ResolveInfo $info = null, ?Arg $args = null, ?User $viewer = null, ?\ArrayObject $context = null): ConnectionInterface
     {
-        if (true !== ($context['disable_acl'] ?? false) && !$project->canDisplay($viewer)) {
-            return ConnectionBuilder::empty(['anonymousCount' => 0]);
+        if (true !== ($context['disable_acl'] ?? false) && !$project->canDisplay(user: $viewer)) {
+            return ConnectionBuilder::empty(extraFields: ['anonymousCount' => 0]);
         }
-        $canViewResults = $this->resultsAccess->canViewProjectResults($project, $context);
+        $canViewResults = $this->resultsAccess->canViewProjectResults(project: $project, context: $context);
         $hideQuestionnaireResults = !$canViewResults && null !== $project->getFirstQuestionnaireStep();
-        $isOnlyFetchingTotalCount = $info ? $this->graphQLRequestedFields->isOnlyFetchingTotalCount($info) : false;
+        $isOnlyFetchingTotalCount = $info ? $this->graphQLRequestedFields->isOnlyFetchingTotalCount(info: $info) : false;
 
         $totalCount = 0;
         if (!$args) {
-            $args = new Arg([
+            $args = new Arg(rawArguments: [
                 'first' => 0,
                 'orderBy' => [
                     'field' => 'CREATED_AT',
@@ -74,13 +74,13 @@ class ProjectContributorResolver implements QueryInterface
                 $providedFilters['consentInternalCommunication'],
                 $orderBy,
             ] = [
-                GlobalId::fromGlobalId($args->offsetGet('step'))['id'],
-                $args->offsetGet('vip'),
-                GlobalId::fromGlobalId($args->offsetGet('userType'))['id'],
-                $args->offsetGet('term'),
-                $args->offsetGet('emailConfirmed'),
-                $args->offsetGet('consentInternalCommunication'),
-                $args->offsetGet('orderBy') ?: [],
+                GlobalId::fromGlobalId(globalId: $args->offsetGet(offset: 'step'))['id'],
+                $args->offsetGet(offset: 'vip'),
+                GlobalId::fromGlobalId(globalId: $args->offsetGet(offset: 'userType'))['id'],
+                $args->offsetGet(offset: 'term'),
+                $args->offsetGet(offset: 'emailConfirmed'),
+                $args->offsetGet(offset: 'consentInternalCommunication'),
+                $args->offsetGet(offset: 'orderBy') ?: [],
             ];
 
             $hasContributorFilters = isset($providedFilters['step'])
@@ -103,7 +103,7 @@ class ProjectContributorResolver implements QueryInterface
                 }
             }
 
-            $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+            $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
                 $project,
                 $orderBy,
                 $providedFilters,
@@ -117,16 +117,16 @@ class ProjectContributorResolver implements QueryInterface
                 try {
                     if ($countFilteredContributors) {
                         $response = $this->projectContributorSearch->findContributors(
-                            $project,
-                            $providedFilters,
-                            $orderBy,
-                            $isOnlyFetchingTotalCount ? 0 : $limit,
-                            $isOnlyFetchingTotalCount ? null : $cursor,
-                            $canViewResults
+                            project: $project,
+                            providedFilters: $providedFilters,
+                            orderBy: $orderBy,
+                            limit: $isOnlyFetchingTotalCount ? 0 : $limit,
+                            cursor: $isOnlyFetchingTotalCount ? null : $cursor,
+                            includeQuestionnaireReplies: $canViewResults
                         );
                         $totalCount = $response->getTotalCount();
                         if (!$hasContributorFilters) {
-                            $totalCount += $this->debateAnonymousVoteRepository->countAnonymousContributorsByProject($project);
+                            $totalCount += $this->debateAnonymousVoteRepository->countAnonymousContributorsByProject(project: $project);
                         }
 
                         return $response;
@@ -135,24 +135,24 @@ class ProjectContributorResolver implements QueryInterface
                     $countFilters = $hideQuestionnaireResults ? [] : $providedFilters;
                     if ($isOnlyFetchingTotalCount || $hideQuestionnaireResults) {
                         $response = $this->userSearch->getContributorByProject(
-                            $project,
-                            $orderBy,
-                            $countFilters,
-                            0,
-                            null
+                            project: $project,
+                            orderBy: $orderBy,
+                            providedFilters: $countFilters,
+                            limit: 0,
+                            cursor: null
                         );
 
                         $participantsCount = $this->getParticipantsCount(
-                            $project,
-                            $countFilters['step'] ?? null,
-                            $countFilters['term'] ?? null
+                            project: $project,
+                            stepId: $countFilters['step'] ?? null,
+                            term: $countFilters['term'] ?? null
                         );
                         $debateAnonymousCount = $this->debateAnonymousVoteRepository->countAnonymousContributorsByProject(
-                            $project
+                            project: $project
                         );
 
                         $totalCount = $response->getTotalCount() + $participantsCount + $debateAnonymousCount;
-                        $response->setTotalCount($totalCount);
+                        $response->setTotalCount(totalCount: $totalCount);
 
                         if ($isOnlyFetchingTotalCount) {
                             return $response;
@@ -160,49 +160,49 @@ class ProjectContributorResolver implements QueryInterface
                     }
 
                     $response = $this->projectContributorSearch->findContributors(
-                        $project,
-                        $providedFilters,
-                        $orderBy,
-                        $limit,
-                        $cursor,
-                        $canViewResults
+                        project: $project,
+                        providedFilters: $providedFilters,
+                        orderBy: $orderBy,
+                        limit: $limit,
+                        cursor: $cursor,
+                        includeQuestionnaireReplies: $canViewResults
                     );
 
                     return $response;
                 } catch (\RuntimeException $exception) {
-                    $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                    $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                    throw new \RuntimeException('Find contributors failed.');
+                    throw new \RuntimeException(message: 'Find contributors failed.');
                 }
             });
+            $connection = $paginator->auto(args: $args);
         } else {
-            $paginator = new Paginator(static function () use (&$totalCount, $project) {
+            $paginator = new Paginator(fetcher: static function () use (&$totalCount, $project) {
                 $totalCount = $project->getExternalParticipantsCount() ?? 0;
 
                 return [];
             });
+            $connection = $paginator->auto(args: $args, total: $totalCount);
         }
-
-        $connection = $paginator->auto($args, $totalCount);
-        $connection->{'anonymousCount'} = $this->getAnonymousCount($project);
-        $connection->setTotalCount($totalCount);
+        $connection->{'anonymousCount'} = $this->getAnonymousCount(project: $project);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }
 
     private function getParticipantsCount(Project $project, ?string $stepId = null, ?string $term = null): int
     {
-        $step = $stepId ? $this->globalIdResolver->resolve($stepId) : null;
+        $step = $stepId ? $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId) : null;
 
         if (!$stepId && !$term) {
             return $this->projectParticipantsTotalCountCacheHandler->updateTotalCount(
-                updateCallable: fn () => $this->participantRepository->countWithContributionsByProject($project),
+                updateCallable: fn () => $this->participantRepository->countWithContributionsByProject(project: $project),
                 project: $project,
                 conditionCallBack: static fn ($cachedItem): bool => !$cachedItem->isHit()
             );
         }
 
-        return $this->participantRepository->countWithContributionsByProject($project, $step, $term);
+        return $this->participantRepository->countWithContributionsByProject(project: $project, step: $step, term: $term);
     }
 
     private function getAnonymousCount(Project $project): int
@@ -215,7 +215,7 @@ class ProjectContributorResolver implements QueryInterface
         foreach ($project->getRealSteps() as $step) {
             if ($step instanceof CollectStep) {
                 $anonymousCount += $this->proposalCollectVoteRepository->getAnonymousVotesCountByStep(
-                    $step
+                    step: $step
                 );
 
                 continue;
@@ -223,12 +223,12 @@ class ProjectContributorResolver implements QueryInterface
 
             if ($step instanceof SelectionStep) {
                 $anonymousCount += $this->proposalSelectionVoteRepository->getAnonymousVotesCountByStep(
-                    $step
+                    selectionStep: $step
                 );
             }
         }
 
-        $anonymousCount += $this->debateAnonymousVoteRepository->countAnonymousContributorsByProject($project);
+        $anonymousCount += $this->debateAnonymousVoteRepository->countAnonymousContributorsByProject(project: $project);
 
         return $anonymousCount;
     }

@@ -134,15 +134,15 @@ final class Version20200120121351 extends AbstractMigration implements Container
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'CREATE TABLE font (id CHAR(36) NOT NULL COMMENT \'(DC2Type:guid)\', file_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\', weight INT DEFAULT NULL, is_custom TINYINT(1) DEFAULT \'1\' NOT NULL, format VARCHAR(255) DEFAULT NULL, use_as_heading TINYINT(1) NOT NULL, use_as_body TINYINT(1) NOT NULL, name VARCHAR(255) NOT NULL, family_name VARCHAR(255) NOT NULL, style VARCHAR(255) DEFAULT NULL, fullname VARCHAR(255) DEFAULT NULL, created_at DATETIME NOT NULL, INDEX IDX_D09408D293CB796C (file_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB'
+            sql: 'CREATE TABLE font (id CHAR(36) NOT NULL COMMENT \'(DC2Type:guid)\', file_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\', weight INT DEFAULT NULL, is_custom TINYINT(1) DEFAULT \'1\' NOT NULL, format VARCHAR(255) DEFAULT NULL, use_as_heading TINYINT(1) NOT NULL, use_as_body TINYINT(1) NOT NULL, name VARCHAR(255) NOT NULL, family_name VARCHAR(255) NOT NULL, style VARCHAR(255) DEFAULT NULL, fullname VARCHAR(255) DEFAULT NULL, created_at DATETIME NOT NULL, INDEX IDX_D09408D293CB796C (file_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET UTF8 COLLATE `UTF8_unicode_ci` ENGINE = InnoDB'
         );
         $this->addSql(
-            'ALTER TABLE font ADD CONSTRAINT FK_D09408D293CB796C FOREIGN KEY (file_id) REFERENCES media__media (id)'
+            sql: 'ALTER TABLE font ADD CONSTRAINT FK_D09408D293CB796C FOREIGN KEY (file_id) REFERENCES media__media (id)'
         );
     }
 
@@ -150,11 +150,11 @@ final class Version20200120121351 extends AbstractMigration implements Container
     {
         foreach (self::DEFAULT_FONTS as $font) {
             $this->connection->insert(
-                'font',
-                array_merge(
+                table: 'font',
+                data: array_merge(
                     [
                         'id' => $this->generator->generate($this->em, null),
-                        'created_at' => (new \DateTime())->format('Y-m-d H:i:s'),
+                        'created_at' => (new \DateTime())->format(format: 'Y-m-d H:i:s'),
                     ],
                     $font
                 )
@@ -166,16 +166,16 @@ final class Version20200120121351 extends AbstractMigration implements Container
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP TABLE font');
+        $this->addSql(sql: 'DROP TABLE font');
     }
 
     public function setContainer(?ContainerInterface $container = null)
     {
-        $this->em = $container->get('doctrine')->getManager();
+        $this->em = $container->get(id: 'doctrine')->getManager();
         $this->generator = new UuidGenerator();
     }
 }

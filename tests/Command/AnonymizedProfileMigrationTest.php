@@ -31,22 +31,22 @@ final class AnonymizedProfileMigrationTest extends DatabaseCommandTestCase
         $connection = $this->entityManager->getConnection();
         // Reuse a persisted account; the provider defines its relevant identity and anonymization state.
         $userId = 'user190';
-        $connection->update('fos_user', [
+        $connection->update(table: 'fos_user', data: [
             'username' => $username,
             'username_canonical' => $canonicalUsername,
             'deleted_account_at' => $deletedAt,
             'anonymized_at' => $anonymizedAt,
-        ], ['id' => $userId]);
+        ], criteria: ['id' => $userId]);
 
         $unchangedFieldsQuery = 'SELECT email, slug, updated_at, deleted_account_at, anonymized_at FROM fos_user WHERE id = ?';
-        $unchangedFields = $connection->fetchAssociative($unchangedFieldsQuery, [$userId]);
+        $unchangedFields = $connection->fetchAssociative(query: $unchangedFieldsQuery, params: [$userId]);
 
         for ($run = 0; $run < 2; ++$run) {
             $this->migrate();
 
-            $row = $connection->fetchAssociative('SELECT username, username_canonical FROM fos_user WHERE id = ?', [$userId]);
+            $row = $connection->fetchAssociative(query: 'SELECT username, username_canonical FROM fos_user WHERE id = ?', params: [$userId]);
             self::assertSame(['username' => $expectedUsername, 'username_canonical' => $expectedCanonicalUsername], $row);
-            self::assertSame($unchangedFields, $connection->fetchAssociative($unchangedFieldsQuery, [$userId]));
+            self::assertSame($unchangedFields, $connection->fetchAssociative(query: $unchangedFieldsQuery, params: [$userId]));
         }
     }
 
@@ -91,21 +91,21 @@ final class AnonymizedProfileMigrationTest extends DatabaseCommandTestCase
     /** @dataProvider participantMigrationCases */
     public function testMigratesOnlyAnonymizedParticipants(?string $username, bool $anonymized, ?string $expectedUsername): void
     {
-        $participant = (new Participant())->setToken('20526-migration-participant')->setUsername($username);
+        $participant = (new Participant())->setToken(token: '20526-migration-participant')->setUsername(username: $username);
         if ($anonymized) {
-            $participant->setAnonymizedAt(new \DateTime('2020-01-01'));
+            $participant->setAnonymizedAt(anonymizedAt: new \DateTime(datetime: '2020-01-01'));
         }
         $this->entityManager->persist($participant);
         $this->entityManager->flush();
         $connection = $this->entityManager->getConnection();
         $unchangedFieldsQuery = 'SELECT email, token, updated_at, anonymized_at FROM participant WHERE id = ?';
-        $unchangedFields = $connection->fetchAssociative($unchangedFieldsQuery, [$participant->getId()]);
+        $unchangedFields = $connection->fetchAssociative(query: $unchangedFieldsQuery, params: [$participant->getId()]);
 
         for ($run = 0; $run < 2; ++$run) {
             $this->migrate();
 
-            self::assertSame($expectedUsername, $connection->fetchOne('SELECT username FROM participant WHERE id = ?', [$participant->getId()]));
-            self::assertSame($unchangedFields, $connection->fetchAssociative($unchangedFieldsQuery, [$participant->getId()]));
+            self::assertSame($expectedUsername, $connection->fetchOne(query: 'SELECT username FROM participant WHERE id = ?', params: [$participant->getId()]));
+            self::assertSame($unchangedFields, $connection->fetchAssociative(query: $unchangedFieldsQuery, params: [$participant->getId()]));
         }
     }
 
@@ -138,19 +138,19 @@ final class AnonymizedProfileMigrationTest extends DatabaseCommandTestCase
     /** @dataProvider debateArgumentMigrationCases */
     public function testMigratesOnlyTheExactDebatePurgeSignature(?string $username, string $email, ?string $expectedUsername): void
     {
-        $argument = $this->entityManager->find(DebateAnonymousArgument::class, 'DebateAnonymousArgumentFor1');
+        $argument = $this->entityManager->find(className: DebateAnonymousArgument::class, id: 'DebateAnonymousArgumentFor1');
         self::assertInstanceOf(DebateAnonymousArgument::class, $argument);
-        $argument->setUsername($username)->setEmail($email);
+        $argument->setUsername(username: $username)->setEmail(email: $email);
         $this->entityManager->flush();
         $connection = $this->entityManager->getConnection();
         $unchangedFieldsQuery = 'SELECT email, body, debate_id, created_at, updated_at FROM debate_anonymous_argument WHERE id = ?';
-        $unchangedFields = $connection->fetchAssociative($unchangedFieldsQuery, [$argument->getId()]);
+        $unchangedFields = $connection->fetchAssociative(query: $unchangedFieldsQuery, params: [$argument->getId()]);
 
         for ($run = 0; $run < 2; ++$run) {
             $this->migrate();
 
-            self::assertSame($expectedUsername, $connection->fetchOne('SELECT username FROM debate_anonymous_argument WHERE id = ?', [$argument->getId()]));
-            self::assertSame($unchangedFields, $connection->fetchAssociative($unchangedFieldsQuery, [$argument->getId()]));
+            self::assertSame($expectedUsername, $connection->fetchOne(query: 'SELECT username FROM debate_anonymous_argument WHERE id = ?', params: [$argument->getId()]));
+            self::assertSame($unchangedFields, $connection->fetchAssociative(query: $unchangedFieldsQuery, params: [$argument->getId()]));
         }
     }
 
@@ -190,10 +190,10 @@ final class AnonymizedProfileMigrationTest extends DatabaseCommandTestCase
     {
         require_once __DIR__ . '/../../src/DoctrineMigrations/Version20261020120000.php';
         $connection = $this->entityManager->getConnection();
-        $migration = new Version20261020120000($connection, new NullLogger());
-        $migration->up(new Schema());
+        $migration = new Version20261020120000(connection: $connection, logger: new NullLogger());
+        $migration->up(schema: new Schema());
         foreach ($migration->getSql() as $query) {
-            $connection->executeStatement($query->getStatement(), $query->getParameters(), $query->getTypes());
+            $connection->executeStatement(sql: $query->getStatement(), params: $query->getParameters(), types: $query->getTypes());
         }
     }
 }

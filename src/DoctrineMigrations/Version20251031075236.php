@@ -19,12 +19,12 @@ final class Version20251031075236 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE fos_user ADD anonymized_at DATETIME DEFAULT NULL');
-        $this->addSql('UPDATE fos_user SET anonymized_at = updated_at WHERE username = "Utilisateur supprimé" OR username = "deleted-user"');
+        $this->addSql(sql: 'ALTER TABLE fos_user ADD anonymized_at DATETIME DEFAULT NULL');
+        $this->addSql(sql: 'UPDATE fos_user SET anonymized_at = updated_at WHERE username = "Utilisateur supprimé" OR username = "deleted-user"');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE fos_user DROP anonymized_at');
+        $this->addSql(sql: 'ALTER TABLE fos_user DROP anonymized_at');
     }
 }

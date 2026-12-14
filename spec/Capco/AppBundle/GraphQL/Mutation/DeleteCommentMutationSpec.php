@@ -50,9 +50,9 @@ class DeleteCommentMutationSpec extends ObjectBehavior
         User $viewer
     ) {
         $commentId = 'commentId';
-        $arguments->offsetGet('id')->willReturn($commentId);
-        $globalIdResolver->resolve($commentId, $viewer)->willReturn(null);
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $arguments->offsetGet(offset: 'id')->willReturn($commentId);
+        $globalIdResolver->resolve(uuidOrGlobalId: $commentId, userOrAnon: $viewer)->willReturn(null);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
         $this->__invoke($arguments, $viewer)->shouldBe([
             'userErrors' => [
@@ -74,9 +74,9 @@ class DeleteCommentMutationSpec extends ObjectBehavior
         GlobalIdResolver $globalIdResolver
     ) {
         $commentId = 'commentId';
-        $arguments->offsetGet('id')->willReturn($commentId);
-        $globalIdResolver->resolve($commentId, $viewer)->willReturn($comment);
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $arguments->offsetGet(offset: 'id')->willReturn($commentId);
+        $globalIdResolver->resolve(uuidOrGlobalId: $commentId, userOrAnon: $viewer)->willReturn($comment);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
         $proposal->getId()->willReturn('012234');
         $comment->getAuthor()->willReturn($viewer);

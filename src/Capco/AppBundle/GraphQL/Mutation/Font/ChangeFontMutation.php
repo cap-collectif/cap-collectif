@@ -21,35 +21,35 @@ class ChangeFontMutation implements MutationInterface
 
     public function __invoke(Argument $args): iterable
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
         [$headingFontId, $bodyFontId] = [
-            GlobalId::fromGlobalId($args->offsetGet('heading'))['id'],
-            GlobalId::fromGlobalId($args->offsetGet('body'))['id'],
+            GlobalId::fromGlobalId(globalId: $args->offsetGet(offset: 'heading'))['id'],
+            GlobalId::fromGlobalId(globalId: $args->offsetGet(offset: 'body'))['id'],
         ];
 
         if (!$headingFontId) {
-            throw new UserError(sprintf('Unknown heading font id "%d"', $headingFontId));
+            throw new UserError(message: sprintf('Unknown heading font id "%d"', $headingFontId));
         }
 
         if (!$bodyFontId) {
-            throw new UserError(sprintf('Unknown body font id "%d"', $bodyFontId));
+            throw new UserError(message: sprintf('Unknown body font id "%d"', $bodyFontId));
         }
 
         [$headingFont, $bodyFont] = [
-            $this->repository->find($headingFontId),
-            $this->repository->find($bodyFontId),
+            $this->repository->find(id: $headingFontId),
+            $this->repository->find(id: $bodyFontId),
         ];
 
         if (!$headingFont) {
-            throw new UserError('Could not find heading font');
+            throw new UserError(message: 'Could not find heading font');
         }
 
         if (!$bodyFont) {
-            throw new UserError('Could not find body font');
+            throw new UserError(message: 'Could not find body font');
         }
 
-        $this->manager->changeHeadingFont($headingFont);
-        $this->manager->changeBodyFont($bodyFont);
+        $this->manager->changeHeadingFont(newFont: $headingFont);
+        $this->manager->changeBodyFont(newFont: $bodyFont);
 
         return [
             'fonts' => $this->repository->findAllGroupedByName(),

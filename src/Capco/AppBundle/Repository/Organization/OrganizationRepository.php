@@ -21,15 +21,15 @@ class OrganizationRepository extends EntityRepository implements SluggableReposi
 {
     public function findOneBySlug(string $slug): ?Organization
     {
-        $qb = $this->createQueryBuilder('o');
+        $qb = $this->createQueryBuilder(alias: 'o');
         $qb->innerJoin(
-            OrganizationTranslation::class,
-            'ot',
-            Expr\Join::WITH,
-            'o.id = ot.translatable'
+            join: OrganizationTranslation::class,
+            alias: 'ot',
+            conditionType: Expr\Join::WITH,
+            condition: 'o.id = ot.translatable'
         )
             ->andWhere('ot.slug = :slug')
-            ->setParameter('slug', $slug)
+            ->setParameter(key: 'slug', value: $slug)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -37,11 +37,11 @@ class OrganizationRepository extends EntityRepository implements SluggableReposi
 
     public function findAuthorsByProjectId(string $projectId): array
     {
-        $qb = $this->createQueryBuilder('o')
-            ->innerJoin(ProjectAuthor::class, 'pa', Expr\Join::WITH, 'o.id = pa.organization')
-            ->where('pa.project = :id')
-            ->setParameter('id', $projectId)
-            ->orderBy('o.createdAt')
+        $qb = $this->createQueryBuilder(alias: 'o')
+            ->innerJoin(join: ProjectAuthor::class, alias: 'pa', conditionType: Expr\Join::WITH, condition: 'o.id = pa.organization')
+            ->where(predicates: 'pa.project = :id')
+            ->setParameter(key: 'id', value: $projectId)
+            ->orderBy(sort: 'o.createdAt')
             ->getQuery()
         ;
 
@@ -50,11 +50,11 @@ class OrganizationRepository extends EntityRepository implements SluggableReposi
 
     public function hydrateFromIds(array $ids): array
     {
-        $qb = $this->createQueryBuilder('o');
-        $qb->addSelect('media')
-            ->leftJoin('o.logo', 'media')
-            ->where('o.id IN (:ids)')
-            ->setParameter('ids', $ids)
+        $qb = $this->createQueryBuilder(alias: 'o');
+        $qb->addSelect(select: 'media')
+            ->leftJoin(join: 'o.logo', alias: 'media')
+            ->where(predicates: 'o.id IN (:ids)')
+            ->setParameter(key: 'ids', value: $ids)
         ;
 
         return $qb->getQuery()->getResult();
@@ -67,36 +67,36 @@ class OrganizationRepository extends EntityRepository implements SluggableReposi
         array $affiliations = [],
         ?User $viewer = null
     ): array {
-        $qb = $this->createQueryBuilder('o')
-            ->setFirstResult($offset ?? 0)
-            ->setMaxResults($limit ?? 50)
-            ->addOrderBy('o.createdAt', 'DESC')
+        $qb = $this->createQueryBuilder(alias: 'o')
+            ->setFirstResult(firstResult: $offset ?? 0)
+            ->setMaxResults(maxResults: $limit ?? 50)
+            ->addOrderBy(sort: 'o.createdAt', order: 'DESC')
         ;
         if ($search) {
             $qb->innerJoin(
-                OrganizationTranslation::class,
-                'ot',
-                Expr\Join::WITH,
-                'o.id = ot.translatable'
+                join: OrganizationTranslation::class,
+                alias: 'ot',
+                conditionType: Expr\Join::WITH,
+                condition: 'o.id = ot.translatable'
             );
 
-            $qb->leftJoin('o.members', 'm')->leftJoin('m.user', 'u');
+            $qb->leftJoin(join: 'o.members', alias: 'm')->leftJoin(join: 'm.user', alias: 'u');
 
             $qb->andWhere('ot.title LIKE :title')
                 ->orWhere('u.email LIKE :title')
-                ->setParameter('title', "%{$search}%")
+                ->setParameter(key: 'title', value: "%{$search}%")
             ;
         }
         if ($affiliations && $viewer) {
-            if (\in_array(OrganizationAffiliation::USER, $affiliations)) {
-                $qb->join('o.members', 'm');
+            if (\in_array(needle: OrganizationAffiliation::USER, haystack: $affiliations)) {
+                $qb->join(join: 'o.members', alias: 'm');
                 $qb->andWhere('m.user = :viewer');
-                $qb->setParameter('viewer', $viewer);
-            } elseif (\in_array(OrganizationAffiliation::ADMIN, $affiliations)) {
-                $qb->join('o.members', 'm');
+                $qb->setParameter(key: 'viewer', value: $viewer);
+            } elseif (\in_array(needle: OrganizationAffiliation::ADMIN, haystack: $affiliations)) {
+                $qb->join(join: 'o.members', alias: 'm');
                 $qb->andWhere('m.user = :viewer');
                 $qb->andWhere('m.role = "admin"');
-                $qb->setParameter('viewer', $viewer);
+                $qb->setParameter(key: 'viewer', value: $viewer);
             }
         }
 
@@ -105,9 +105,9 @@ class OrganizationRepository extends EntityRepository implements SluggableReposi
 
     public function countDeletedOrganization(): int
     {
-        $qb = $this->createQueryBuilder('o')
-            ->select('COUNT(o.id)')
-            ->where('o.deletedAt IS NOT NULL')
+        $qb = $this->createQueryBuilder(alias: 'o')
+            ->select(select: 'COUNT(o.id)')
+            ->where(predicates: 'o.deletedAt IS NOT NULL')
         ;
 
         return (int) $qb->getQuery()->getSingleScalarResult() ?? 0;
@@ -115,10 +115,10 @@ class OrganizationRepository extends EntityRepository implements SluggableReposi
 
     public function getBySlug(string $slug): ?Organization
     {
-        $qb = $this->createQueryBuilder('o')
-            ->leftJoin('o.translations', 'ot')
+        $qb = $this->createQueryBuilder(alias: 'o')
+            ->leftJoin(join: 'o.translations', alias: 'ot')
             ->andWhere('ot.slug = :slug')
-            ->setParameter('slug', $slug)
+            ->setParameter(key: 'slug', value: $slug)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();

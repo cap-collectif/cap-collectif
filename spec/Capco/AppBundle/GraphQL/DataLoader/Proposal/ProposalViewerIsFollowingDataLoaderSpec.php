@@ -70,13 +70,13 @@ class ProposalViewerIsFollowingDataLoaderSpec extends ObjectBehavior
         $follower2->getProposal()->willReturn($proposal2);
 
         $followerRepository
-            ->getByProposalIdsAndUser(['proposal1', 'proposal2'], $viewer)
+            ->getByProposalIdsAndUser(ids: ['proposal1', 'proposal2'], user: $viewer)
             ->willReturn([$follower1, $follower2])
         ;
 
-        $promise = new Promise(null, new SyncPromiseAdapter());
+        $promise = new Promise(adoptedPromise: null, adapter: new SyncPromiseAdapter());
         $promiseFactory
-            ->createAll([true, true])
+            ->createAll(promisesOrValues: [true, true])
             ->shouldBeCalled()
             ->willReturn($promise)
         ;

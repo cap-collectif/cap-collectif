@@ -36,47 +36,47 @@ class CollectStepContributorCountTest extends KernelTestCase
         self::bootKernel();
         $container = self::getContainer();
         $search = $this->createMock(UserSearch::class);
-        $search->expects(self::once())->method('getContributorByStep')->willReturn(new ElasticsearchPaginatedResult([], [], 37));
-        $adapter = $container->get(PromiseAdapterInterface::class);
+        $search->expects(self::once())->method('getContributorByStep')->willReturn(new ElasticsearchPaginatedResult(entities: [], cursors: [], totalCount: 37));
+        $adapter = $container->get(id: PromiseAdapterInterface::class);
         self::assertInstanceOf(PromiseAdapterInterface::class, $adapter);
-        $tokenStorage = $container->get('security.token_storage');
+        $tokenStorage = $container->get(id: 'security.token_storage');
         self::assertInstanceOf(TokenStorageInterface::class, $tokenStorage);
-        $cache = $container->get(RedisTagCache::class);
+        $cache = $container->get(id: RedisTagCache::class);
         self::assertInstanceOf(RedisTagCache::class, $cache);
         $loader = new CollectStepContributorCountDataLoader(
-            $adapter,
-            $cache,
-            new NullLogger(),
-            $search,
-            'CollectStepContributorCountTest-' . bin2hex(random_bytes(8)),
-            120,
-            true,
-            new GraphQLCollector(),
-            new Stopwatch(),
-            true
+            promiseFactory: $adapter,
+            cache: $cache,
+            logger: new NullLogger(),
+            userSearch: $search,
+            cachePrefix: 'CollectStepContributorCountTest-' . bin2hex(string: random_bytes(length: 8)),
+            cacheTtl: 120,
+            debug: true,
+            collector: new GraphQLCollector(),
+            stopwatch: new Stopwatch(),
+            enableCache: true
         );
-        $resolver = new CollectStepContributorCountResolver(new NullLogger(), $loader, $tokenStorage, $adapter);
-        $project = (new Project())->setVisibility(ProjectVisibilityMode::VISIBILITY_ADMIN);
-        $step = (new CollectStep())->setId('restricted-count-test');
-        $step->setProjectAbstractStep((new ProjectAbstractStep())->setProject($project)->setStep($step));
-        $admin = (new User())->setRoles(['ROLE_ADMIN']);
+        $resolver = new CollectStepContributorCountResolver(logger: new NullLogger(), collectStepCountContributorDataLoader: $loader, tokenStorage: $tokenStorage, adapter: $adapter);
+        $project = (new Project())->setVisibility(visibility: ProjectVisibilityMode::VISIBILITY_ADMIN);
+        $step = (new CollectStep())->setId(id: 'restricted-count-test');
+        $step->setProjectAbstractStep(projectAbstractStep: (new ProjectAbstractStep())->setProject(project: $project)->setStep(step: $step));
+        $admin = (new User())->setRoles(roles: ['ROLE_ADMIN']);
 
         try {
-            $tokenStorage->setToken(null);
-            self::assertSame(0, $adapter->await($resolver($step)));
-            $tokenStorage->setToken(new UsernamePasswordToken($admin, 'main', $admin->getRoles()));
-            self::assertSame(37, $adapter->await($resolver($step)));
+            $tokenStorage->setToken(token: null);
+            self::assertSame(0, $adapter->await(promise: $resolver(collectStep: $step)));
+            $tokenStorage->setToken(token: new UsernamePasswordToken(user: $admin, firewallName: 'main', roles: $admin->getRoles()));
+            self::assertSame(37, $adapter->await(promise: $resolver(collectStep: $step)));
             $loader->clearAll();
-            $tokenStorage->setToken(new UsernamePasswordToken(new User(), 'main', ['ROLE_USER']));
-            self::assertSame(0, $adapter->await($resolver($step)));
-            $tokenStorage->setToken(new UsernamePasswordToken($admin, 'main', $admin->getRoles()));
-            self::assertSame(37, $adapter->await($resolver($step)));
-            $project->setVisibility(ProjectVisibilityMode::VISIBILITY_PUBLIC);
-            $tokenStorage->setToken(null);
-            self::assertSame(37, $adapter->await($resolver($step)));
+            $tokenStorage->setToken(token: new UsernamePasswordToken(user: new User(), firewallName: 'main', roles: ['ROLE_USER']));
+            self::assertSame(0, $adapter->await(promise: $resolver(collectStep: $step)));
+            $tokenStorage->setToken(token: new UsernamePasswordToken(user: $admin, firewallName: 'main', roles: $admin->getRoles()));
+            self::assertSame(37, $adapter->await(promise: $resolver(collectStep: $step)));
+            $project->setVisibility(visibility: ProjectVisibilityMode::VISIBILITY_PUBLIC);
+            $tokenStorage->setToken(token: null);
+            self::assertSame(37, $adapter->await(promise: $resolver(collectStep: $step)));
         } finally {
             $loader->invalidateAll();
-            $tokenStorage->setToken(null);
+            $tokenStorage->setToken(token: null);
         }
     }
 }

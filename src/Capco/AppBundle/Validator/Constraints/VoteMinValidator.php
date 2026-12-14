@@ -15,20 +15,20 @@ class VoteMinValidator extends ConstraintValidator
     public function validate($form, Constraint $constraint)
     {
         $max = $form->getVotesLimit();
-        if ($this->toggleManager->isActive('votes_min')) {
+        if ($this->toggleManager->isActive(name: 'votes_min')) {
             $min = $form->getVotesMin();
             if (null !== $min) {
                 if ($min < 1) {
                     $this->context
-                        ->buildViolation($constraint->messageMin1)
-                        ->atPath('votesMin')
+                        ->buildViolation(message: $constraint->messageMin1)
+                        ->atPath(path: 'votesMin')
                         ->addViolation()
                     ;
                 }
                 if (null !== $max && $max < $min) {
                     $this->context
-                        ->buildViolation($constraint->message)
-                        ->atPath('votesLimit')
+                        ->buildViolation(message: $constraint->message)
+                        ->atPath(path: 'votesLimit')
                         ->addViolation()
                     ;
                 }
@@ -36,8 +36,8 @@ class VoteMinValidator extends ConstraintValidator
         }
         if (null !== $max && $max < 1) {
             $this->context
-                ->buildViolation($constraint->messageMax1)
-                ->atPath('votesLimit')
+                ->buildViolation(message: $constraint->messageMax1)
+                ->atPath(path: 'votesLimit')
                 ->addViolation()
             ;
         }

@@ -27,7 +27,7 @@ final class AnonymousReplyReminderTest extends AccountWebTestCase
     /** @dataProvider replyEdits */
     public function testOnlyAnEffectiveReplyEditRestartsTheReminderCycle(string $original, string $submitted, bool $restarted): void
     {
-        $reply = $this->em->find(Reply::class, 'replyAnonymous1');
+        $reply = $this->em->find(className: Reply::class, id: 'replyAnonymous1');
         self::assertInstanceOf(Reply::class, $reply);
         $participant = $reply->getParticipant();
         self::assertInstanceOf(Participant::class, $participant);
@@ -38,25 +38,25 @@ final class AnonymousReplyReminderTest extends AccountWebTestCase
 
         $response = $reply->getResponses()->first();
         self::assertInstanceOf(ValueResponse::class, $response);
-        $response->setValue($original);
-        $activity = new \DateTime('2020-01-01 12:00:00');
-        $reminder = new \DateTime('2021-01-01 12:00:00');
-        $participant->setLastContributedAt($activity);
-        $participant->setAnonymizationReminderEmailSentAt($reminder);
+        $response->setValue(value: $original);
+        $activity = new \DateTime(datetime: '2020-01-01 12:00:00');
+        $reminder = new \DateTime(datetime: '2021-01-01 12:00:00');
+        $participant->setLastContributedAt(lastContributedAt: $activity);
+        $participant->setAnonymizationReminderEmailSentAt(anonymizationReminderEmailSentAt: $reminder);
         $this->em->flush();
 
-        $this->browser->getCookieJar()->set(new Cookie('CapcoParticipant', base64_encode($participant->getToken()), null, '/', 'capco.test', true));
+        $this->browser->getCookieJar()->set(cookie: new Cookie(name: 'CapcoParticipant', value: base64_encode(string: $participant->getToken()), expires: null, path: '/', domain: 'capco.test', secure: true));
         $data = $this->graphql(
-            'mutation($input: UpdateAnonymousReplyInput!) { updateAnonymousReply(input: $input) { reply { id } } }',
-            ['input' => [
-                'replyId' => GlobalId::toGlobalId('Reply', $reply->getId()),
-                'responses' => [['question' => GlobalId::toGlobalId('Question', '1403'), 'value' => $submitted]],
+            query: 'mutation($input: UpdateAnonymousReplyInput!) { updateAnonymousReply(input: $input) { reply { id } } }',
+            variables: ['input' => [
+                'replyId' => GlobalId::toGlobalId(type: 'Reply', id: $reply->getId()),
+                'responses' => [['question' => GlobalId::toGlobalId(type: 'Question', id: '1403'), 'value' => $submitted]],
             ]]
         );
         self::assertNotNull($data['updateAnonymousReply']['reply']);
 
         $this->em->clear();
-        $participant = $this->em->find(Participant::class, $participantId);
+        $participant = $this->em->find(className: Participant::class, id: $participantId);
         self::assertInstanceOf(Participant::class, $participant);
         if ($restarted) {
             self::assertNotNull($participant->getLastContributedAt());

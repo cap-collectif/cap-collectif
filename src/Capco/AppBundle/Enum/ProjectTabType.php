@@ -11,11 +11,11 @@ class ProjectTabType implements EnumType
 
     public static function isValid(mixed $value): bool
     {
-        if (!\is_string($value)) {
+        if (!\is_string(value: $value)) {
             return false;
         }
 
-        return \in_array($value, self::getAvailableTypes(), true);
+        return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
     /**
@@ -33,6 +33,6 @@ class ProjectTabType implements EnumType
 
     public static function getAvailableTypesToString(): string
     {
-        return implode(' | ', self::getAvailableTypes());
+        return implode(separator: ' | ', array: self::getAvailableTypes());
     }
 }

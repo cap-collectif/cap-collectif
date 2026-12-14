@@ -44,16 +44,16 @@ class CommentableCommentsDataLoader extends BatchDataLoader
         bool $enableCache
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -66,17 +66,23 @@ class CommentableCommentsDataLoader extends BatchDataLoader
     {
         $results = [];
         if ($this->debug) {
+            $mappedKeys = [];
+
+            foreach ($keys as $index => $key2) {
+                $mappedKeys[$index] = $this->serializeKey(key: $key2);
+            }
+
             $this->logger->info(
-                __METHOD__
+                message: __METHOD__
                     . 'called for keys : '
                     . var_export(
-                        array_map(fn ($key) => $this->serializeKey($key), $keys),
-                        true
+                        value: $mappedKeys,
+                        return: true
                     )
             );
         }
 
-        $entityIdMaps = $this->getEntitiesMapping($keys);
+        $entityIdMaps = $this->getEntitiesMapping(keys: $keys);
         // For the global query with all ids
         $viewer = $keys[0]['viewer'];
         $field = $keys[0]['orderBy']['field'] ?? 'PUBLISHED_AT';
@@ -97,7 +103,11 @@ class CommentableCommentsDataLoader extends BatchDataLoader
         foreach ($entityIdMaps as $entityLinker) {
             $type = $entityLinker->getType();
             $entityKeys = $entityLinker->getEntities();
-            $batchCommentableIds = array_map(fn ($key) => $key['commentable']->getId(), $entityKeys);
+            $batchCommentableIds = [];
+
+            foreach ($entityKeys as $index => $key2) {
+                $batchCommentableIds[$index] = $key2['commentable']->getId();
+            }
 
             $totalCounts[$type] = $entityLinker
                 ->getRepository()
@@ -125,28 +135,28 @@ class CommentableCommentsDataLoader extends BatchDataLoader
 
         // We loop over $keys as we want to keep the same order for the answer as the user requested
         foreach ($keys as $key) {
-            $type = $this->getRealClass($key['commentable']);
+            $type = $this->getRealClass(object: $key['commentable']);
             // Thank to our mapping we search immediately our entity in an array containing only entities
             // of the same type.
             // We have to do it for the entities...
             $entitiesForKey = array_values(
-                array_filter($commentables[$type], fn ($commentable) => $this->getIdAccordingToType($type, $commentable)
+                array: array_filter(array: $commentables[$type], callback: fn ($commentable) => $this->getIdAccordingToType(type: $type, commentable: $commentable)
                     === $key['commentable']->getId())
             );
-            DataLoaderUtils::getAfterOffset($entitiesForKey, $key);
-            DataLoaderUtils::getBeforeOffset($entitiesForKey, $key);
-            $paginator = new Paginator(fn (int $offset, int $limit) => $entitiesForKey ?: []);
+            DataLoaderUtils::getAfterOffset(results: $entitiesForKey, key: $key);
+            DataLoaderUtils::getBeforeOffset(results: $entitiesForKey, key: $key);
+            $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $entitiesForKey ?: []);
             // ... for the totalCount...
             $totalCountKey = array_search(
-                $key['commentable']->getId(),
-                array_column($totalCounts[$type], 'commentable_id'),
-                true
+                needle: $key['commentable']->getId(),
+                haystack: array_column(array: $totalCounts[$type], column_key: 'commentable_id'),
+                strict: true
             );
             // ... and for the totalCountWithAnswer
             $totalCountWithAnswersKey = array_search(
-                $key['commentable']->getId(),
-                array_column($totalCountWithAnswersArray[$type], 'commentable_id'),
-                true
+                needle: $key['commentable']->getId(),
+                haystack: array_column(array: $totalCountWithAnswersArray[$type], column_key: 'commentable_id'),
+                strict: true
             );
 
             $totalCount
@@ -160,7 +170,7 @@ class CommentableCommentsDataLoader extends BatchDataLoader
                     ]
                     : 0;
 
-            $connection = $paginator->auto($key['args'], $totalCount);
+            $connection = $paginator->auto(args: $key['args'], total: $totalCount);
             $connection->{'totalCountWithAnswers'} = $totalCountWithAnswers;
             $results[] = $connection;
         }
@@ -172,15 +182,15 @@ class CommentableCommentsDataLoader extends BatchDataLoader
     {
         $entityIdMaps = [];
         foreach ($keys as $key) {
-            $className = $this->getRealClass($key['commentable']);
+            $className = $this->getRealClass(object: $key['commentable']);
             if (!isset($entityIdMaps[$className])) {
                 $entityIdMaps[$className] = new EntityRepositoryLinker(
-                    $className,
-                    $this->getCommentableRepositoryWithType($className),
-                    []
+                    type: $className,
+                    repository: $this->getCommentableRepositoryWithType(type: $className),
+                    entities: []
                 );
             }
-            $entityIdMaps[$className]->addEntity($key);
+            $entityIdMaps[$className]->addEntity(entity: $key);
         }
 
         return $entityIdMaps;
@@ -189,10 +199,10 @@ class CommentableCommentsDataLoader extends BatchDataLoader
     public function resolve(CommentableInterface $commentable, Argument $args, $viewer): Connection
     {
         /** @var ProposalCommentRepository $repository */
-        $repository = $this->getCommentableRepository($commentable);
+        $repository = $this->getCommentableRepository(commentable: $commentable);
         $viewer = $viewer instanceof User ? $viewer : null;
 
-        $paginator = new Paginator(function (?int $offset, ?int $limit) use (
+        $paginator = new Paginator(fetcher: function (?int $offset, ?int $limit) use (
             $repository,
             $commentable,
             $viewer,
@@ -202,25 +212,25 @@ class CommentableCommentsDataLoader extends BatchDataLoader
                 return [];
             }
             [$field, $direction] = [
-                $args->offsetGet('orderBy')['field'],
-                $args->offsetGet('orderBy')['direction'],
+                $args->offsetGet(offset: 'orderBy')['field'],
+                $args->offsetGet(offset: 'orderBy')['direction'],
             ];
 
             return $repository
-                ->getByCommentable($commentable, $offset, $limit, $field, $direction, $viewer)
+                ->getByCommentable(commentable: $commentable, offset: $offset, limit: $limit, field: $field, direction: $direction, viewer: $viewer)
                 ->getIterator()
                 ->getArrayCopy()
             ;
         });
 
-        $totalCount = $repository->countCommentsByCommentable($commentable, $viewer);
+        $totalCount = $repository->countCommentsByCommentable(commentable: $commentable, viewer: $viewer);
 
         $totalCountWithAnswers = $repository->countCommentsAndAnswersByCommentable(
-            $commentable,
-            $viewer
+            commentable: $commentable,
+            viewer: $viewer
         );
 
-        $connection = $paginator->auto($args, $totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
 
         $connection->{'totalCountWithAnswers'} = $totalCountWithAnswers;
 
@@ -300,7 +310,7 @@ class CommentableCommentsDataLoader extends BatchDataLoader
     private function getRealClass($object): string
     {
         if ($object instanceof Proxy) {
-            $reflect = new \ReflectionClass($object);
+            $reflect = new \ReflectionClass(objectOrClass: $object);
 
             // This gets the real object, the one that the Proxy extends
             return $reflect->getParentClass()->name;

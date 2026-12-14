@@ -82,10 +82,10 @@ class StepController extends Controller
         };
 
         if (!$route) {
-            throw $this->createNotFoundException('Route not found');
+            throw $this->createNotFoundException(message: 'Route not found');
         }
 
-        return $this->redirectToRoute($route, ['projectSlug' => $project->getSlug(), 'stepSlug' => $step->getSlug()]);
+        return $this->redirectToRoute(route: $route, parameters: ['projectSlug' => $project->getSlug(), 'stepSlug' => $step->getSlug()]);
     }
 
     /**
@@ -125,26 +125,26 @@ class StepController extends Controller
     {
         $viewer = $this->getUser();
         $projectSlug = $project->getSlug();
-        $posts = $this->get(PostRepository::class)->getLastPublishedByProject($projectSlug, 2);
-        $nbPosts = $this->get(PostRepository::class)->countSearchResults(null, $projectSlug);
-        $showVotes = $this->get(ProjectHelper::class)->hasStepWithVotes($project);
+        $posts = $this->get(id: PostRepository::class)->getLastPublishedByProject($projectSlug, 2);
+        $nbPosts = $this->get(id: PostRepository::class)->countSearchResults(null, $projectSlug);
+        $showVotes = $this->get(id: ProjectHelper::class)->hasStepWithVotes($project);
 
         // after presentation steps migration to other steps the url is now /step/{slug} but we still want to support /presentation/{slug} for old url that have been already shared
         // so we redirect to /step/{slug} if the slug matches other step
-        $otherStep = $otherStepRepository->getBySlug($stepSlug, $projectSlug);
+        $otherStep = $otherStepRepository->getBySlug(slug: $stepSlug, projectSlug: $projectSlug);
 
         if ($otherStep) {
             if (!$this->authorizationChecker->isGranted(StepVoter::VIEW, $otherStep)) {
                 return $this->redirect403();
             }
 
-            return $this->redirectToRoute('app_project_show_step', [
+            return $this->redirectToRoute(route: 'app_project_show_step', parameters: [
                 'projectSlug' => $projectSlug,
                 'stepSlug' => $stepSlug,
             ]);
         }
 
-        $presentationStep = $presentationStepRepository->getBySlug($stepSlug, $projectSlug);
+        $presentationStep = $presentationStepRepository->getBySlug(slug: $stepSlug, projectSlug: $projectSlug);
 
         if (null === $presentationStep) {
             throw $this->createNotFoundException();
@@ -171,8 +171,8 @@ class StepController extends Controller
         string $stepSlug
     ): RedirectResponse {
         return $this->redirectToRoute(
-            'app_project_show_presentation',
-            compact('projectSlug', 'stepSlug')
+            route: 'app_project_show_presentation',
+            parameters: compact('projectSlug', 'stepSlug')
         );
     }
 
@@ -229,11 +229,11 @@ class StepController extends Controller
 
         $opinions = $this->opinionSearch
             ->getByCriteriaOrdered(
-                [
+                filters: [
                     'project.id' => $project->getId(),
                 ],
-                'popular',
-                500
+                order: 'popular',
+                limit: 500
             )
             ->getEntities()
         ;
@@ -243,11 +243,11 @@ class StepController extends Controller
 
         $versions = $this->versionSearch
             ->getByCriteriaOrdered(
-                [
+                filters: [
                     'project.id' => $project->getId(),
                 ],
-                'popular',
-                500
+                order: 'popular',
+                limit: 500
             )
             ->getEntities()
         ;
@@ -286,7 +286,7 @@ class StepController extends Controller
             ? $project->getFirstAuthor()->getId()
             : null;
 
-        $opinions = $this->get(OpinionRepository::class)->getEnabledByProject(
+        $opinions = $this->get(id: OpinionRepository::class)->getEnabledByProject(
             $project,
             $excludedAuthor,
             true,
@@ -299,7 +299,7 @@ class StepController extends Controller
             'currentStep' => $step,
             'opinions' => $opinions,
             'page' => $page,
-            'nbPage' => ceil(\count($opinions) / 10),
+            'nbPage' => ceil(num: \count(value: $opinions) / 10),
         ];
     }
 
@@ -327,7 +327,7 @@ class StepController extends Controller
             ? $project->getFirstAuthor()->getId()
             : null;
 
-        $versions = $this->get(OpinionVersionRepository::class)->getEnabledByProject(
+        $versions = $this->get(id: OpinionVersionRepository::class)->getEnabledByProject(
             $project,
             $excludedAuthor,
             true,
@@ -340,7 +340,7 @@ class StepController extends Controller
             'currentStep' => $step,
             'versions' => $versions,
             'page' => $page,
-            'nbPage' => ceil(\count($versions) / 10),
+            'nbPage' => ceil(num: \count(value: $versions) / 10),
         ];
     }
 
@@ -369,9 +369,9 @@ class StepController extends Controller
             throw $this->createNotFoundException();
         }
 
-        if ($this->toggleManager->isActive(Manager::new_new_vote_step)) {
+        if ($this->toggleManager->isActive(name: Manager::new_new_vote_step)) {
             // Nginx serves the Next.js view at the original URL.
-            return new Response('', Response::HTTP_I_AM_A_TEAPOT);
+            return new Response(content: '', status: Response::HTTP_I_AM_A_TEAPOT);
         }
 
         return [
@@ -400,8 +400,8 @@ class StepController extends Controller
         QuestionnaireStep $step,
         ?string $replyId = null
     ) {
-        if (null !== $request->query->get('workflow') && $replyId) {
-            return $this->redirectToRoute('requirements', [
+        if (null !== $request->query->get(key: 'workflow') && $replyId) {
+            return $this->redirectToRoute(route: 'requirements', parameters: [
                 'stepId' => $step->getId(),
                 'contributionId' => $replyId,
             ]);
@@ -413,29 +413,29 @@ class StepController extends Controller
         }
 
         if ($replyId) {
-            if ($this->em->getFilters()->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)) {
-                $this->em->getFilters()->disable(ContributionCompletionStatusFilter::FILTER_NAME);
+            if ($this->em->getFilters()->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)) {
+                $this->em->getFilters()->disable(name: ContributionCompletionStatusFilter::FILTER_NAME);
             }
 
-            $decodedId = GlobalId::fromGlobalId($replyId)['id'];
-            $reply = $this->get(ReplyRepository::class)->find($decodedId);
+            $decodedId = GlobalId::fromGlobalId(globalId: $replyId)['id'];
+            $reply = $this->get(id: ReplyRepository::class)->find($decodedId);
 
             if (!$reply) {
-                return $this->redirectToRoute('app_project_show_questionnaire', [
+                return $this->redirectToRoute(route: 'app_project_show_questionnaire', parameters: [
                     'projectSlug' => $project->getSlug(),
                     'stepSlug' => $step->getSlug(),
                 ]);
             }
 
             try {
-                $this->participantAuthentication->authenticate($request);
-                $hasAccess = $this->questionnaireResultsAccessResolver->canViewReply($reply, $viewer);
+                $this->participantAuthentication->authenticate(request: $request);
+                $hasAccess = $this->questionnaireResultsAccessResolver->canViewReply(reply: $reply, viewer: $viewer);
             } catch (ParticipantNotFoundException) {
                 $hasAccess = false;
             }
 
             if (!$hasAccess) {
-                return $this->redirectToRoute('app_project_show_questionnaire', [
+                return $this->redirectToRoute(route: 'app_project_show_questionnaire', parameters: [
                     'projectSlug' => $project->getSlug(),
                     'stepSlug' => $step->getSlug(),
                 ]);
@@ -443,18 +443,18 @@ class StepController extends Controller
         }
 
         $props = $this->serializer->serialize(
-            [
+            data: [
                 'step' => $step,
                 'questionnaireId' => $step->getQuestionnaire()
-                    ? GlobalId::toGlobalId('Questionnaire', $step->getQuestionnaire()->getId())
+                    ? GlobalId::toGlobalId(type: 'Questionnaire', id: $step->getQuestionnaire()->getId())
                     : null,
-                'stepId' => GlobalId::toGlobalId('QuestionnaireStep', $step->getId()),
+                'stepId' => GlobalId::toGlobalId(type: 'QuestionnaireStep', id: $step->getId()),
                 'projectSlug' => $project->getSlug(),
-                'projectId' => GlobalId::toGlobalId('Project', $project->getId()),
+                'projectId' => GlobalId::toGlobalId(type: 'Project', id: $project->getId()),
                 'platformLocale' => $this->localeRepo->getDefaultCode(),
             ],
-            'json',
-            [
+            format: 'json',
+            context: [
                 'groups' => ['Questionnaires', 'Questions', 'QuestionnaireSteps', 'Steps'],
             ]
         );
@@ -485,9 +485,9 @@ class StepController extends Controller
             return $this->redirect403();
         }
 
-        if ($this->toggleManager->isActive(Manager::new_new_vote_step)) {
+        if ($this->toggleManager->isActive(name: Manager::new_new_vote_step)) {
             // Nginx serves the Next.js view at the original URL.
-            return new Response('', Response::HTTP_I_AM_A_TEAPOT);
+            return new Response(content: '', status: Response::HTTP_I_AM_A_TEAPOT);
         }
 
         return [
@@ -551,16 +551,16 @@ class StepController extends Controller
         ConsultationStep $step,
         ?Consultation $consultation = null
     ) {
-        if (!$step->canDisplay($this->getUser())) {
-            $error = $this->translator->trans('project.error.not_found', [], 'CapcoAppBundle');
+        if (!$step->canDisplay(user: $this->getUser())) {
+            $error = $this->translator->trans(id: 'project.error.not_found', parameters: [], domain: 'CapcoAppBundle');
 
-            throw new ProjectAccessDeniedException($error);
+            throw new ProjectAccessDeniedException(message: $error);
         }
 
         $isMultiConsultation = $step->isMultiConsultation();
 
         if (!$consultation && $isMultiConsultation) {
-            return $this->redirectToRoute('app_project_show_consultations', [
+            return $this->redirectToRoute(route: 'app_project_show_consultations', parameters: [
                 'stepSlug' => $step->getSlug(),
                 'projectSlug' => $project->getSlug(),
             ]);
@@ -576,7 +576,7 @@ class StepController extends Controller
             $consultationSlug = $consultation ? $consultation->getSlug() : null;
         }
 
-        $cstepGlobalId = GlobalId::toGlobalId('ConsultationStep', $step->getId());
+        $cstepGlobalId = GlobalId::toGlobalId(type: 'ConsultationStep', id: $step->getId());
 
         return [
             'project' => $project,
@@ -612,14 +612,14 @@ class StepController extends Controller
      */
     public function showConsultationsAction(Project $project, ConsultationStep $step)
     {
-        if (!$step->canDisplay($this->getUser())) {
-            $error = $this->translator->trans('project.error.not_found', [], 'CapcoAppBundle');
+        if (!$step->canDisplay(user: $this->getUser())) {
+            $error = $this->translator->trans(id: 'project.error.not_found', parameters: [], domain: 'CapcoAppBundle');
 
-            throw new ProjectAccessDeniedException($error);
+            throw new ProjectAccessDeniedException(message: $error);
         }
 
         if (!$step->isMultiConsultation()) {
-            return $this->redirectToRoute('app_project_show_consultation', [
+            return $this->redirectToRoute(route: 'app_project_show_consultation', parameters: [
                 'stepSlug' => $step->getSlug(),
                 'projectSlug' => $project->getSlug(),
             ]);
@@ -629,7 +629,7 @@ class StepController extends Controller
             'project' => $project,
             'currentStep' => $step,
             'stepProps' => [
-                'id' => GlobalId::toGlobalId('ConsultationStep', $step->getId()),
+                'id' => GlobalId::toGlobalId(type: 'ConsultationStep', id: $step->getId()),
             ],
         ];
     }
@@ -638,7 +638,7 @@ class StepController extends Controller
     {
         $viewer = $this->getUser();
         if (!$viewer) {
-            return $this->render('@CapcoApp/Project/403_auth.html.twig', [], new Response('', Response::HTTP_FORBIDDEN));
+            return $this->render(view: '@CapcoApp/Project/403_auth.html.twig', parameters: [], response: new Response(content: '', status: Response::HTTP_FORBIDDEN));
         }
 
         throw new ProjectAccessDeniedException();

@@ -21,26 +21,26 @@ final class FranceConnectLogoutHandlerTest extends OAuthLogoutWebTestCase
     /** @dataProvider logoutModes */
     public function testFranceConnectLogoutForwardsItsIdentityTokenOnlyWhenEnabled(bool $enabled, bool $stored): void
     {
-        $this->setFeature('login_franceconnect', $enabled);
-        $session = $this->providerSession('franceconnect');
+        $this->setFeature(feature: 'login_franceconnect', enabled: $enabled);
+        $session = $this->providerSession(provider: 'franceconnect');
         if ($stored) {
             $user = $this->account();
-            $this->browser->loginUser($user);
-            $session = self::getContainer()->get('session');
+            $this->browser->loginUser(user: $user);
+            $session = self::getContainer()->get(id: 'session');
             $session->set(FranceConnectLogoutHandler::SESSION_LOGOUT_REQUIRED_KEY, true);
             $session->set(FranceConnectLogoutHandler::SESSION_ID_TOKEN_KEY, 'stored-token');
             $session->save();
         }
-        $this->browser->request('GET', '/logout', [], [], ['HTTP_REFERER' => '/']);
+        $this->browser->request(method: 'GET', uri: '/logout', parameters: [], files: [], server: ['HTTP_REFERER' => '/']);
         if ($enabled) {
             $parameters = $this->logoutParameters();
             self::assertSame($stored ? 'stored-token' : 'identity-token', $parameters['id_token_hint']);
             self::assertSame('https://capco.test/', $parameters['post_logout_redirect_uri']);
             self::assertNotEmpty($parameters['state']);
         } else {
-            self::assertSame('/', $this->browser->getResponse()->headers->get('Location'));
+            self::assertSame('/', $this->browser->getResponse()->headers->get(key: 'Location'));
         }
-        $this->assertViewer(false);
+        $this->assertViewer(authenticated: false);
     }
 
     /** @return iterable<string, array{bool, bool}> */

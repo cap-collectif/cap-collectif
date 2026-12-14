@@ -34,9 +34,9 @@ class UpdateOrganizationMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $organizationId = $input->offsetGet('organizationId');
-        $organization = $this->globalIdResolver->resolve($organizationId, $viewer);
+        $this->formatInput(input: $input);
+        $organizationId = $input->offsetGet(offset: 'organizationId');
+        $organization = $this->globalIdResolver->resolve(uuidOrGlobalId: $organizationId, userOrAnon: $viewer);
 
         if (!$organization) {
             return ['organization' => null, 'errorCode' => self::ORGANIZATION_NOT_FOUND];
@@ -45,18 +45,18 @@ class UpdateOrganizationMutation implements MutationInterface
         $data = $input->getArrayCopy();
         unset($data['organizationId']);
 
-        LocaleUtils::indexTranslations($data);
-        $this->handleSocialNetworks($organization, $data);
+        LocaleUtils::indexTranslations(values: $data);
+        $this->handleSocialNetworks(organization: $organization, data: $data);
 
         if (isset($data['translations'])) {
-            $this->updateSlug($organization, $data['translations']);
+            $this->updateSlug(organization: $organization, translations: $data['translations']);
         }
 
-        $form = $this->formFactory->create(OrganizationType::class, $organization);
-        $form->submit($data, false);
+        $form = $this->formFactory->create(type: OrganizationType::class, data: $organization);
+        $form->submit(submittedData: $data, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
         $this->em->flush();
 
@@ -68,7 +68,7 @@ class UpdateOrganizationMutation implements MutationInterface
         $socialNetworks = $organization->getOrganizationSocialNetworks();
 
         if (!$socialNetworks) {
-            $socialNetworks = (new OrganizationSocialNetworks())->setOrganization($organization);
+            $socialNetworks = (new OrganizationSocialNetworks())->setOrganization(organization: $organization);
         }
 
         $socialNetworksEnum = [
@@ -88,7 +88,7 @@ class UpdateOrganizationMutation implements MutationInterface
             unset($data[$name]);
         }
 
-        $organization->setOrganizationSocialNetworks($socialNetworks);
+        $organization->setOrganizationSocialNetworks(organizationSocialNetworks: $socialNetworks);
     }
 
     public function isGranted(string $organizationId, ?User $viewer): bool
@@ -97,7 +97,7 @@ class UpdateOrganizationMutation implements MutationInterface
             return false;
         }
 
-        $organization = $this->globalIdResolver->resolve($organizationId, $viewer);
+        $organization = $this->globalIdResolver->resolve(uuidOrGlobalId: $organizationId, userOrAnon: $viewer);
 
         if (!$organization) {
             return false;
@@ -110,8 +110,8 @@ class UpdateOrganizationMutation implements MutationInterface
     {
         foreach ($translations as $translation) {
             if ($translation['title']) {
-                $slug = strtolower($this->slugger->slug($translation['title'])->toString());
-                $organization->setSlug($slug);
+                $slug = strtolower(string: $this->slugger->slug(string: $translation['title'])->toString());
+                $organization->setSlug(slug: $slug);
 
                 return;
             }

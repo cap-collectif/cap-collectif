@@ -15,7 +15,7 @@ class UserEmailResolver implements QueryInterface
             return null;
         }
 
-        if (str_starts_with((string) $email, 'twitter_')) {
+        if (str_starts_with(haystack: (string) $email, needle: 'twitter_')) {
             return null;
         }
 

@@ -24,10 +24,10 @@ class DeleteVideoMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $id = $input->offsetGet('id');
-        $video = $this->videoRepository->find($id);
+        $id = $input->offsetGet(offset: 'id');
+        $video = $this->videoRepository->find(id: $id);
         if (!$video instanceof Video) {
             return ['deletedVideoId' => null, 'errorCode' => VideoErrorCode::NOT_FOUND];
         }

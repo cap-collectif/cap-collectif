@@ -48,7 +48,7 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
         $this->backchannelServer = $_SERVER['SYMFONY_OPENID_BACKCHANNEL_SECRET'] ?? null;
         $_ENV['SYMFONY_OPENID_BACKCHANNEL_SECRET'] ??= 'account-contract-tests';
         $_SERVER['SYMFONY_OPENID_BACKCHANNEL_SECRET'] ??= 'account-contract-tests';
-        $this->browser = self::createClient([], [
+        $this->browser = self::createClient(options: [], server: [
             'HTTP_HOST' => 'capco.test',
             'HTTPS' => 'on',
             'HTTP_USER_AGENT' => 'Account characterization tests',
@@ -56,17 +56,17 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
         $this->browser->disableReboot();
         $container = self::getContainer();
         self::assertSame('test', self::$kernel->getEnvironment(), 'Account tests require the test environment.');
-        $this->em = $container->get('doctrine')->getManager();
+        $this->em = $container->get(id: 'doctrine')->getManager();
         $this->em->getConnection()->beginTransaction();
-        $listener = $container->get(ElasticsearchDoctrineListener::class);
+        $listener = $container->get(id: ElasticsearchDoctrineListener::class);
         $this->em->getEventManager()->removeEventListener($listener->getSubscribedEvents(), $listener);
-        $container->set(Indexer::class, $this->createIndexer());
+        $container->set(id: Indexer::class, service: $this->createIndexer());
         $this->configureMailer();
         $publisher = $this->createStub(Publisher::class);
         $publisher->method('publish')->willReturnCallback(function (string $type, Message $message): void {
-            $this->messages[] = ['type' => $type, 'body' => json_decode((string) $message->getBody(), true, 512, \JSON_THROW_ON_ERROR)];
+            $this->messages[] = ['type' => $type, 'body' => json_decode(json: (string) $message->getBody(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR)];
         });
-        $container->set('swarrot.publisher', $publisher);
+        $container->set(id: 'swarrot.publisher', service: $publisher);
     }
 
     protected function tearDown(): void
@@ -84,18 +84,18 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
         } finally {
             try {
                 if ($this->sessionIds) {
-                    $session = self::getContainer()->get('session');
+                    $session = self::getContainer()->get(id: 'session');
                     if ($session->isStarted()) {
                         $session->save();
                     }
-                    $handler = self::getContainer()->get(SessionWithJsonHandler::class);
-                    foreach (array_keys($this->sessionIds) as $id) {
+                    $handler = self::getContainer()->get(id: SessionWithJsonHandler::class);
+                    foreach (array_keys(array: $this->sessionIds) as $id) {
                         $handler->destroy($id);
                     }
                 }
             } finally {
                 if ($this->createdAccountIds) {
-                    self::getContainer()->get('snc_redis.default')->srem('recalculate_user_counters', $this->createdAccountIds);
+                    self::getContainer()->get(id: 'snc_redis.default')->srem('recalculate_user_counters', $this->createdAccountIds);
                 }
                 if (null === $this->backchannelEnv) {
                     unset($_ENV['SYMFONY_OPENID_BACKCHANNEL_SECRET']);
@@ -120,7 +120,7 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
     protected function configureMailer(): void
     {
         $this->mailer = $this->createMock(MailerService::class);
-        self::getContainer()->set(MailerService::class, $this->mailer);
+        self::getContainer()->set(id: MailerService::class, service: $this->mailer);
     }
 
     protected function createIndexer(): Indexer
@@ -136,7 +136,7 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
     protected function request(string $method, string $uri, array $parameters = [], array $files = [], array $server = [], ?string $content = null): void
     {
         try {
-            $this->browser->request($method, $uri, $parameters, $files, $server, $content);
+            $this->browser->request(method: $method, uri: $uri, parameters: $parameters, files: $files, server: $server, content: $content);
             self::assertSame(1, $this->em->getConnection()->getTransactionNestingLevel(), 'Every request must remain inside the test transaction.');
         } finally {
             $request = $this->browser->getRequest();
@@ -148,12 +148,12 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
 
     protected function setFeature(string $feature, bool $enabled): void
     {
-        $this->setFeatureFlags([$feature => $enabled]);
+        $this->setFeatureFlags(overrides: [$feature => $enabled]);
     }
 
     protected function allowRegistrationWithoutCustomResponses(): void
     {
-        $form = self::getContainer()->get(RegistrationFormRepository::class)->findCurrent();
+        $form = self::getContainer()->get(id: RegistrationFormRepository::class)->findCurrent();
         self::assertNotNull($form);
         foreach ($form->getQuestionsArray() as $association) {
             $association->getQuestion()->setRequired(false);
@@ -163,17 +163,17 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
 
     protected function uniqueEmail(): string
     {
-        return 'account-' . bin2hex(random_bytes(8)) . '@gmail.com';
+        return 'account-' . bin2hex(string: random_bytes(length: 8)) . '@gmail.com';
     }
 
     protected function account(?string $email = null): User
     {
         $user = new User();
-        $user->setEmail($email ?? $this->uniqueEmail());
-        $user->setUsername('Account ' . bin2hex(random_bytes(8)));
-        $user->setPlainPassword(self::PASSWORD);
-        $user->setEnabled(true);
-        $user->setConfirmationToken(null);
+        $user->setEmail(email: $email ?? $this->uniqueEmail());
+        $user->setUsername(username: 'Account ' . bin2hex(string: random_bytes(length: 8)));
+        $user->setPlainPassword(plainPassword: self::PASSWORD);
+        $user->setEnabled(enabled: true);
+        $user->setConfirmationToken(confirmationToken: null);
         $this->em->persist($user);
         $this->em->flush();
         $this->createdAccountIds[] = $user->getId();
@@ -184,7 +184,7 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
     protected function reload(string $id): User
     {
         $this->em->clear();
-        $user = $this->em->find(User::class, $id);
+        $user = $this->em->find(className: User::class, id: $id);
         self::assertInstanceOf(User::class, $user);
 
         return $user;
@@ -197,13 +197,13 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
      */
     protected function graphResponse(string $query, array $variables = []): array
     {
-        $this->request('POST', '/graphql/internal', [], [], [
+        $this->request(method: 'POST', uri: '/graphql/internal', parameters: [], files: [], server: [
             'CONTENT_TYPE' => 'application/json',
             'HTTP_ACCEPT' => 'application/json',
-        ], json_encode(['query' => $query, 'variables' => $variables], \JSON_THROW_ON_ERROR));
+        ], content: json_encode(value: ['query' => $query, 'variables' => $variables], flags: \JSON_THROW_ON_ERROR));
         self::assertSame(200, $this->browser->getResponse()->getStatusCode(), (string) $this->browser->getResponse()->getContent());
 
-        return json_decode((string) $this->browser->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        return json_decode(json: (string) $this->browser->getResponse()->getContent(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -213,39 +213,39 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
      */
     protected function graphql(string $query, array $variables = []): array
     {
-        $response = $this->graphResponse($query, $variables);
-        self::assertArrayNotHasKey('errors', $response, json_encode($response, \JSON_THROW_ON_ERROR));
+        $response = $this->graphResponse(query: $query, variables: $variables);
+        self::assertArrayNotHasKey('errors', $response, json_encode(value: $response, flags: \JSON_THROW_ON_ERROR));
 
-        self::assertArrayHasKey('data', $response, json_encode($response, \JSON_THROW_ON_ERROR));
+        self::assertArrayHasKey('data', $response, json_encode(value: $response, flags: \JSON_THROW_ON_ERROR));
 
         return $response['data'];
     }
 
     protected function login(string $email, string $password = self::PASSWORD, bool $accepted = true, ?int $status = null, ?bool $sessionAccess = null): void
     {
-        $account = $this->em->getRepository(User::class)->findOneBy(['email' => $email]);
-        $this->request('POST', '/login_check', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
+        $account = $this->em->getRepository(User::class)->findOneBy(criteria: ['email' => $email]);
+        $this->request(method: 'POST', uri: '/login_check', parameters: [], files: [], server: ['CONTENT_TYPE' => 'application/json'], content: json_encode(value: [
             'username' => $email, 'password' => $password,
-        ], \JSON_THROW_ON_ERROR));
+        ], flags: \JSON_THROW_ON_ERROR));
         self::assertSame($status ?? ($accepted ? 200 : 401), $this->browser->getResponse()->getStatusCode(), (string) $this->browser->getResponse()->getContent());
-        $payload = json_decode((string) $this->browser->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        $payload = json_decode(json: (string) $this->browser->getResponse()->getContent(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
         if (200 === $this->browser->getResponse()->getStatusCode()) {
             self::assertSame($accepted, $payload['success']);
         } else {
             self::assertSame('Bad credentials.', $payload['reason']);
         }
-        $this->assertViewer($sessionAccess ?? $accepted, $account ? $account->getId() : null);
+        $this->assertViewer(authenticated: $sessionAccess ?? $accepted, accountId: $account ? $account->getId() : null);
     }
 
     protected function assertViewer(bool $authenticated, ?string $accountId = null): void
     {
-        $response = $this->graphResponse('{ viewer { id } }');
+        $response = $this->graphResponse(query: '{ viewer { id } }');
         self::assertArrayNotHasKey('errors', $response);
         if ($authenticated) {
-            self::assertArrayHasKey('data', $response, json_encode($response, \JSON_THROW_ON_ERROR));
+            self::assertArrayHasKey('data', $response, json_encode(value: $response, flags: \JSON_THROW_ON_ERROR));
             self::assertNotNull($response['data']['viewer']);
             if (null !== $accountId) {
-                self::assertSame(base64_encode('User:' . $accountId), $response['data']['viewer']['id']);
+                self::assertSame(base64_encode(string: 'User:' . $accountId), $response['data']['viewer']['id']);
             }
         } else {
             self::assertArrayNotHasKey('data', $response);
@@ -257,8 +257,8 @@ abstract class AccountWebTestCase extends WebTestCase implements FeatureFlagsAwa
 
     protected function logout(): void
     {
-        $this->request('GET', '/logout');
+        $this->request(method: 'GET', uri: '/logout');
         self::assertTrue($this->browser->getResponse()->isRedirection());
-        $this->assertViewer(false);
+        $this->assertViewer(authenticated: false);
     }
 }

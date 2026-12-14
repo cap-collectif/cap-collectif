@@ -25,18 +25,18 @@ class UpdateFranceConnectSSOConfigurationMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
 
-        $fcConfiguration = $this->repository->findASsoByType(SSOType::FRANCE_CONNECT);
+        $fcConfiguration = $this->repository->findASsoByType(type: SSOType::FRANCE_CONNECT);
 
         if (!$fcConfiguration) {
-            throw new UserError('France Connect configuration is not activated.');
+            throw new UserError(message: 'France Connect configuration is not activated.');
         }
 
         $form = $this->formFactory->create(
-            FranceConnectSSOConfigurationFormType::class,
-            $fcConfiguration
+            type: FranceConnectSSOConfigurationFormType::class,
+            data: $fcConfiguration
         );
         $values['allowedData'] = [
             'given_name' => $values['given_name'],
@@ -58,14 +58,14 @@ class UpdateFranceConnectSSOConfigurationMutation implements MutationInterface
             $values['preferred_username'],
             $values['birthplace']
         );
-        $form->submit($values, false);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->flush();
 
-        return compact('fcConfiguration');
+        return compact(var_name: 'fcConfiguration');
     }
 }

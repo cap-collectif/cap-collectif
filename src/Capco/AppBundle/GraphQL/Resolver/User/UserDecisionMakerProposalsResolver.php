@@ -24,14 +24,14 @@ class UserDecisionMakerProposalsResolver implements QueryInterface
     public function __invoke($viewer, Argument $args): ConnectionInterface
     {
         if (!$args) {
-            $args = new Argument([
+            $args = new Argument(rawArguments: [
                 'first' => 0,
             ]);
         }
 
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
 
-        $paginator = new Paginator(function (int $offset, int $limit) use ($viewer) {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($viewer) {
             $decisionMakerProposals = [];
 
             try {
@@ -45,16 +45,16 @@ class UserDecisionMakerProposalsResolver implements QueryInterface
                     }
                 }
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new UserError('Error during fetching supervised proposals of ' . $viewer->getLastname());
+                throw new UserError(message: 'Error during fetching supervised proposals of ' . $viewer->getLastname());
             }
 
             return $decisionMakerProposals;
         });
 
-        $totalCount = $this->proposalDecisionMakerRepository->count(['decisionMaker' => $viewer]);
+        $totalCount = $this->proposalDecisionMakerRepository->count(criteria: ['decisionMaker' => $viewer]);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

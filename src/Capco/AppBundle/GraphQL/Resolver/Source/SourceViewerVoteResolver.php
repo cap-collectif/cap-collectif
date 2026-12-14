@@ -18,8 +18,8 @@ class SourceViewerVoteResolver implements QueryInterface
 
     public function __invoke(Source $source, $viewer): ?SourceVote
     {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
 
-        return $this->sourceVoteRepository->getBySourceAndUser($source, $viewer);
+        return $this->sourceVoteRepository->getBySourceAndUser(source: $source, author: $viewer);
     }
 }

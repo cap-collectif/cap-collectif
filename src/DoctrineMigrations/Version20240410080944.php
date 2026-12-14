@@ -20,12 +20,12 @@ final class Version20240410080944 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE reply ADD completion_status VARCHAR(255) DEFAULT \'COMPLETED\' NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE reply ADD completion_status VARCHAR(255) DEFAULT \'COMPLETED\' NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE reply DROP completion_status');
+        $this->addSql(sql: 'ALTER TABLE reply DROP completion_status');
     }
 }

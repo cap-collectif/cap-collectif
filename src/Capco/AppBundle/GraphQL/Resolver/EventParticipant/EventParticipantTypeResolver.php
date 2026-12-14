@@ -18,12 +18,12 @@ class EventParticipantTypeResolver implements QueryInterface
     public function __invoke($node): ?Type
     {
         if ($node instanceof EventRegistration) {
-            return $this->typeResolver->resolve('NotRegistered');
+            return $this->typeResolver->resolve(alias: 'NotRegistered');
         }
         if ($node instanceof User) {
-            return $this->typeResolver->resolve('InternalUser');
+            return $this->typeResolver->resolve(alias: 'InternalUser');
         }
 
-        throw new UserError('Could not resolve type of Participant.');
+        throw new UserError(message: 'Could not resolve type of Participant.');
     }
 }

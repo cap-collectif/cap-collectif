@@ -22,26 +22,26 @@ class QuestionTagCloudResolver implements QueryInterface
 
     public function __invoke(AbstractQuestion $question, Argument $args, ?User $viewer = null, ?\ArrayObject $context = null): array
     {
-        if (!$this->resultsAccess->canViewQuestionResults($question, $context)) {
+        if (!$this->resultsAccess->canViewQuestionResults(question: $question, context: $context)) {
             return [];
         }
 
-        $size = $args->offsetGet('size');
+        $size = $args->offsetGet(offset: 'size');
         $cachedQuestionTagCloudData = $this->cache->getItem(
-            self::CACHE_KEY . '-' . $question->getId() . '-' . $size
+            key: self::CACHE_KEY . '-' . $question->getId() . '-' . $size
         );
         if (!$cachedQuestionTagCloudData->isHit()) {
             $tagCloud = [];
-            $resultSet = $this->responseSearch->getTagCloud($question, $size);
-            $tagCloudData = $resultSet->getAggregation('tagCloud')['buckets'];
+            $resultSet = $this->responseSearch->getTagCloud(question: $question, size: $size);
+            $tagCloudData = $resultSet->getAggregation(name: 'tagCloud')['buckets'];
             foreach ($tagCloudData as $tagCloudDatum) {
                 $tagCloud[] = [
                     'value' => $tagCloudDatum['key'],
                     'occurrencesCount' => $tagCloudDatum['doc_count'],
                 ];
             }
-            $cachedQuestionTagCloudData->set($tagCloud)->expiresAfter(RedisCache::ONE_HOUR);
-            $this->cache->save($cachedQuestionTagCloudData);
+            $cachedQuestionTagCloudData->set(value: $tagCloud)->expiresAfter(time: RedisCache::ONE_HOUR);
+            $this->cache->save(item: $cachedQuestionTagCloudData);
 
             return $tagCloud;
         }

@@ -28,7 +28,7 @@ class DeleteProjectMutationSpec extends ObjectBehavior
         Indexer $indexer,
         ActionLogger $actionLogger
     ) {
-        $actionLogger->logGraphQLMutation(Argument::any(), Argument::any(), Argument::any(), Argument::any(), Argument::any())->willReturn(true);
+        $actionLogger->logGraphQLMutation(user: Argument::any(), actionType: Argument::any(), description: Argument::any(), entityType: Argument::any(), entityId: Argument::any())->willReturn(true);
 
         $this->beConstructedWith($em, $globalIdResolver, $authorizationChecker, $indexer, $actionLogger);
     }
@@ -46,11 +46,11 @@ class DeleteProjectMutationSpec extends ObjectBehavior
         Project $project
     ) {
         $id = 'abc';
-        $this->getMockedGraphQLArgumentFormatted($arguments);
-        $arguments->offsetGet('id')->willReturn($id);
-        $globalIdResolver->resolve($id, $viewer)->willReturn($project);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
+        $arguments->offsetGet(offset: 'id')->willReturn($id);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($project);
 
-        $em->remove(Argument::type(Project::class))->shouldBeCalled();
+        $em->remove(Argument::type(type: Project::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
 
         $this->__invoke($arguments, $viewer, new RequestStack())->shouldReturn([
@@ -63,7 +63,7 @@ class DeleteProjectMutationSpec extends ObjectBehavior
         GlobalIdResolver $globalIdResolver
     ) {
         $projectId = 'abc';
-        $globalIdResolver->resolve($projectId, $viewer)->willReturn(null);
+        $globalIdResolver->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer)->willReturn(null);
 
         $this->isGranted($projectId, $viewer)->shouldReturn(false);
     }
@@ -75,7 +75,7 @@ class DeleteProjectMutationSpec extends ObjectBehavior
         AuthorizationCheckerInterface $authorizationChecker
     ) {
         $projectId = 'abc';
-        $globalIdResolver->resolve($projectId, $viewer)->willReturn($project);
+        $globalIdResolver->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer)->willReturn($project);
         $authorizationChecker->isGranted(ProjectVoter::DELETE, $project)->shouldBeCalled()->willReturn(true);
 
         $this->isGranted($projectId, $viewer);

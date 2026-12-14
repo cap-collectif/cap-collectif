@@ -12,6 +12,6 @@ class ProposalFormSummaryHelpTextResolver implements QueryInterface
     {
         $text = $proposalForm->getSummaryHelpText();
 
-        return $text ? Text::htmlToString($text) : null;
+        return $text ? Text::htmlToString(str: $text) : null;
     }
 }

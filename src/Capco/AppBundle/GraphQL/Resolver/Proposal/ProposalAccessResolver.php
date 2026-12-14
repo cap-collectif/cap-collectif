@@ -45,7 +45,7 @@ class ProposalAccessResolver implements QueryInterface
 
             // Author access with step restrictions
             if ($proposal->getAuthor() === $viewer) {
-                return $this->resolveAuthorRestrictions($proposal);
+                return $this->resolveAuthorRestrictions(proposal: $proposal);
             }
         }
 
@@ -58,7 +58,7 @@ class ProposalAccessResolver implements QueryInterface
         $participant = null;
         if ($participantTokenInput) {
             try {
-                $participant = $this->participantHelper->getParticipantByToken($participantTokenInput);
+                $participant = $this->participantHelper->getParticipantByToken(token: $participantTokenInput);
             } catch (ParticipantNotFoundException) {
             }
         }
@@ -69,7 +69,7 @@ class ProposalAccessResolver implements QueryInterface
         $hasWriteAccess = $participantIsAuthor || $isValidEmailToken;
 
         return $hasWriteAccess
-            ? $this->resolveAuthorRestrictions($proposal)
+            ? $this->resolveAuthorRestrictions(proposal: $proposal)
             : ['canEdit' => false, 'canDelete' => false];
     }
 

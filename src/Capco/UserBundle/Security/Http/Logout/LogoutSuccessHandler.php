@@ -29,20 +29,20 @@ class LogoutSuccessHandler implements LogoutSuccessHandlerInterface
     public function onLogoutSuccess(Request $request): RedirectResponse
     {
         $currentToken = $this->tokenStorage->getToken();
-        $theToken = $request->getSession()->get('theToken');
+        $theToken = $request->getSession()->get(name: 'theToken');
 
-        $url = $request->headers->get('referer') ?? $this->router->generate('app_homepage');
-        if ('dev' === $this->kernel->getEnvironment() && str_contains((string) $request->headers->get('referer'), 'https://capco.dev/admin-next/')) {
-            $url = $this->router->generate('app_homepage');
+        $url = $request->headers->get(key: 'referer') ?? $this->router->generate(name: 'app_homepage');
+        if ('dev' === $this->kernel->getEnvironment() && str_contains(haystack: (string) $request->headers->get(key: 'referer'), needle: 'https://capco.dev/admin-next/')) {
+            $url = $this->router->generate(name: 'app_homepage');
         }
-        self::setOauthTokenFromSession($currentToken, $theToken);
+        self::setOauthTokenFromSession(currentToken: $currentToken, theToken: $theToken);
         $responseWithRequest = new RedirectResponseWithRequest(
-            $request,
-            new RedirectResponse($url)
+            request: $request,
+            response: new RedirectResponse(url: $url)
         );
 
         foreach ($this->handlers as $handler) {
-            $handler->handle($responseWithRequest);
+            $handler->handle(responseWithRequest: $responseWithRequest);
         }
 
         return $responseWithRequest->getResponse();
@@ -59,12 +59,12 @@ class LogoutSuccessHandler implements LogoutSuccessHandlerInterface
             && $theToken
         ) {
             try {
-                $data = unserialize($theToken, ['allowed_classes' => false]);
+                $data = unserialize(data: $theToken, options: ['allowed_classes' => false]);
             } catch (\Exception) {
                 throw new UnserializableException();
             }
-            $currentToken->setResourceOwnerName($data[5]);
-            $currentToken->setRawToken($data[1]);
+            $currentToken->setResourceOwnerName(resourceOwnerName: $data[5]);
+            $currentToken->setRawToken(token: $data[1]);
         }
 
         return $currentToken;

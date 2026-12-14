@@ -37,7 +37,7 @@ final class Version20260708170000 extends AbstractMigration
                 )
             SQL;
 
-        $this->addSql($sql);
+        $this->addSql(sql: $sql);
     }
 
     public function down(Schema $schema): void {}

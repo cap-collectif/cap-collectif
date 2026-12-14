@@ -85,11 +85,11 @@ class UpdateQuestionnaireConfigurationMutationSpec extends ObjectBehavior
             'title' => 'abc',
         ];
 
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input->getArrayCopy()->willReturn($arguments);
 
         $globalIdResolver
-            ->resolve($arguments['questionnaireId'], $viewer)
+            ->resolve(uuidOrGlobalId: $arguments['questionnaireId'], userOrAnon: $viewer)
             ->willReturn($questionnaire)
         ;
         $questionnaire->getId()->willReturn('abc');
@@ -100,18 +100,18 @@ class UpdateQuestionnaireConfigurationMutationSpec extends ObjectBehavior
         $questionnaire->getStep()->willReturn($step);
         $arguments = ['title' => 'abc'];
 
-        $questionnaire->setUpdatedAt(Argument::type(\DateTime::class))->shouldBeCalled();
+        $questionnaire->setUpdatedAt(updatedAt: Argument::type(type: \DateTime::class))->shouldBeCalled();
 
         $formFactory
-            ->create(QuestionnaireConfigurationUpdateType::class, $questionnaire)
+            ->create(type: QuestionnaireConfigurationUpdateType::class, data: $questionnaire)
             ->willReturn($form)
         ;
-        $form->submit($arguments, false)->shouldBeCalled();
+        $form->submit(submittedData: $arguments, clearMissing: false)->shouldBeCalled();
         $form->isValid()->willReturn(true);
 
         $em->flush()->shouldBeCalled();
 
-        $actionLogger->logGraphQLMutation(Argument::any(), Argument::any(), Argument::any(), Argument::any(), Argument::any())->willReturn(true);
+        $actionLogger->logGraphQLMutation(user: Argument::any(), actionType: Argument::any(), description: Argument::any(), entityType: Argument::any(), entityId: Argument::any())->willReturn(true);
 
         $this->__invoke($input, $viewer)->shouldReturn([
             'questionnaire' => $questionnaire,
@@ -134,38 +134,38 @@ class UpdateQuestionnaireConfigurationMutationSpec extends ObjectBehavior
             'title' => 'abc',
         ];
 
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input->getArrayCopy()->willReturn($arguments);
         $globalIdResolver
-            ->resolve($arguments['questionnaireId'], $viewer)
+            ->resolve(uuidOrGlobalId: $arguments['questionnaireId'], userOrAnon: $viewer)
             ->willReturn($questionnaire)
         ;
 
         $arguments = ['title' => 'abc'];
         $questionnaire->getId()->willReturn('abc');
         $questionnaire
-            ->setUpdatedAt(Argument::type(\DateTime::class))
+            ->setUpdatedAt(updatedAt: Argument::type(type: \DateTime::class))
             ->shouldBeCalled()
             ->willReturn($questionnaire)
         ;
 
         $formFactory
-            ->create(QuestionnaireConfigurationUpdateType::class, $questionnaire)
+            ->create(type: QuestionnaireConfigurationUpdateType::class, data: $questionnaire)
             ->willReturn($form)
         ;
-        $form->submit($arguments, false)->shouldBeCalled();
+        $form->submit(submittedData: $arguments, clearMissing: false)->shouldBeCalled();
         $form->isValid()->willReturn(false);
 
-        $form->getErrors(true, false)->willReturn($formErrorIterator);
+        $form->getErrors(deep: true, flatten: false)->willReturn($formErrorIterator);
         $formErrorIterator->__toString()->willReturn('abc');
-        $logger->error(Argument::any())->shouldBeCalled();
+        $logger->error(message: Argument::any())->shouldBeCalled();
 
         $form->all()->willReturn([]);
         $form->getErrors()->willReturn([]);
 
         $em->flush()->shouldNotBeCalled();
 
-        $this->shouldThrow(GraphQLException::class)->during('__invoke', [$input, $viewer]);
+        $this->shouldThrow(GraphQLException::class)->during(method: '__invoke', arguments: [$input, $viewer]);
     }
 
     public function it_should_return_false_if_questionnaire_is_not_found(
@@ -175,7 +175,7 @@ class UpdateQuestionnaireConfigurationMutationSpec extends ObjectBehavior
     ) {
         $id = 'abc';
         $questionnaire = null;
-        $globalIdResolver->resolve($id, $viewer)->willReturn($questionnaire);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($questionnaire);
         $authorizationChecker
             ->isGranted(QuestionnaireVoter::EDIT, $questionnaire)
             ->shouldNotBeCalled()
@@ -191,7 +191,7 @@ class UpdateQuestionnaireConfigurationMutationSpec extends ObjectBehavior
         Questionnaire $questionnaire
     ) {
         $id = 'abc';
-        $globalIdResolver->resolve($id, $viewer)->willReturn($questionnaire);
+        $globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer)->willReturn($questionnaire);
         $authorizationChecker
             ->isGranted(QuestionnaireVoter::EDIT, $questionnaire)
             ->willReturn(true)

@@ -17,8 +17,8 @@ class DebateViewerHasVoteResolver implements QueryInterface
 
     public function __invoke(Debate $debate, $viewer): bool
     {
-        $this->preventNullableViewer($viewer);
+        $this->preventNullableViewer(viewer: $viewer);
 
-        return null !== $this->repository->getOneByDebateAndUser($debate, $viewer);
+        return null !== $this->repository->getOneByDebateAndUser(debate: $debate, user: $viewer);
     }
 }

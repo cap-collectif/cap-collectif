@@ -19,10 +19,10 @@ class AddAnalysisStepMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         /** @var SelectionStep $step */
-        ['step' => $step] = $this->addStepService->addStep($input, $viewer, 'ANALYSIS');
+        ['step' => $step] = $this->addStepService->addStep(input: $input, viewer: $viewer, stepType: 'ANALYSIS');
 
         return ['step' => $step];
     }

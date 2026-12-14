@@ -13,7 +13,7 @@ class AssignationMultiMessage extends AbstractExternalMessage
     public static function getMySubjectVars(array $proposals, array $params): array
     {
         return [
-            'count' => \count($proposals),
+            'count' => \count(value: $proposals),
             'role' => $params['role'],
         ];
     }
@@ -23,7 +23,7 @@ class AssignationMultiMessage extends AbstractExternalMessage
         return [
             'siteName' => $params['siteName'],
             'projectName' => $params['projectName'],
-            'count' => \count($proposals),
+            'count' => \count(value: $proposals),
             'proposals' => $proposals,
             'evaluationsUrl' => $params['evaluationsUrl'],
             'role' => $params['role'],

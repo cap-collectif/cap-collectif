@@ -30,22 +30,22 @@ class UpdateUserTypeMutation implements MutationInterface
      */
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $id = $input->offsetGet('id');
-        $userType = $this->globalIdResolver->resolve($id, $viewer);
+        $id = $input->offsetGet(offset: 'id');
+        $userType = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
         if (null === $userType) {
-            throw new UserError(sprintf('UserType with id: %s not found.', $id));
+            throw new UserError(message: sprintf('UserType with id: %s not found.', $id));
         }
 
         $data = $input->getArrayCopy();
-        LocaleUtils::indexTranslations($data);
+        LocaleUtils::indexTranslations(values: $data);
         unset($data['id']);
 
-        $form = $this->formFactory->create(UserTypeType::class, $userType);
-        $form->submit($data, false);
+        $form = $this->formFactory->create(type: UserTypeType::class, data: $userType);
+        $form->submit(submittedData: $data, clearMissing: false);
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->flush();

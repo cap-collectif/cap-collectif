@@ -16,16 +16,16 @@ class ReportingListResolver implements QueryInterface
 
     public function __invoke(Argument $args): Connection
     {
-        $totalCount = $this->reportingRepository->count([]);
+        $totalCount = $this->reportingRepository->count(criteria: []);
         $paginator = new Paginator(
-            fn (int $offset, int $limit) => $this->reportingRepository->getRecentPaginated($offset, $limit)
+            fetcher: fn (int $offset, int $limit) => $this->reportingRepository->getRecentPaginated(offset: $offset, limit: $limit)
         );
 
-        $connection = $paginator->auto($args, $totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
         if (!$connection instanceof Connection) {
-            throw new \RuntimeException('Unexpected Promise result while resolving reportings.');
+            throw new \RuntimeException(message: 'Unexpected Promise result while resolving reportings.');
         }
-        $connection->setTotalCount($totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

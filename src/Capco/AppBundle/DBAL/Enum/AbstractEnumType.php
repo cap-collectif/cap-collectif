@@ -18,13 +18,13 @@ abstract class AbstractEnumType extends Type
         }
         $values = $array_map;
 
-        return sprintf('ENUM(%s) COMMENT \'(DC2Type:%s)\'', implode(', ', $values), $this->name);
+        return sprintf('ENUM(%s) COMMENT \'(DC2Type:%s)\'', implode(separator: ', ', array: $values), $this->name);
     }
 
     public function convertToDatabaseValue($value, AbstractPlatform $platform)
     {
-        if (!\in_array($value, $this->values, true)) {
-            throw new \InvalidArgumentException(sprintf("Invalid '%s' value.", $this->name));
+        if (!\in_array(needle: $value, haystack: $this->values, strict: true)) {
+            throw new \InvalidArgumentException(message: sprintf("Invalid '%s' value.", $this->name));
         }
 
         return $value;

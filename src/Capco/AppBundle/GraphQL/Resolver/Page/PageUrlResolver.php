@@ -20,9 +20,9 @@ class PageUrlResolver implements QueryInterface
         $locale = $this->localeResolver->resolve();
 
         return $this->router->generate(
-            'app_page_show',
-            ['slug' => $page->getSlug($locale, true), '_locale' => $locale],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            name: 'app_page_show',
+            parameters: ['slug' => $page->getSlug(locale: $locale, fallbackToDefault: true), '_locale' => $locale],
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

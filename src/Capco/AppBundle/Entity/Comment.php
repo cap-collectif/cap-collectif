@@ -143,12 +143,12 @@ abstract class Comment implements EntityInterface, Publishable, Trashable, Contr
         $this->answers = new ArrayCollection();
         $this->Reports = new ArrayCollection();
         $this->updatedAt = new \DateTime();
-        $this->moderationToken = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        $this->moderationToken = rtrim(string: strtr(base64_encode(string: random_bytes(length: 32)), '+/', '-_'), characters: '=');
     }
 
     public function __toString(): string
     {
-        return $this->getId() ? $this->getBodyTextExcerpt(50) : 'New comment';
+        return $this->getId() ? $this->getBodyTextExcerpt(nb: 50) : 'New comment';
     }
 
     public function getKind(): string
@@ -215,7 +215,7 @@ abstract class Comment implements EntityInterface, Publishable, Trashable, Contr
     {
         if ($author instanceof User) {
             $this->author = $author;
-            $this->setPinned($author && $author->isVip() && !$this->parent);
+            $this->setPinned(pinned: $author && $author->isVip() && !$this->parent);
         }
 
         return $this;
@@ -229,7 +229,7 @@ abstract class Comment implements EntityInterface, Publishable, Trashable, Contr
     public function setParent(?self $parent): self
     {
         $this->parent = $parent;
-        $this->setPinned($this->pinned && !$parent);
+        $this->setPinned(pinned: $this->pinned && !$parent);
 
         return $this;
     }
@@ -332,14 +332,14 @@ abstract class Comment implements EntityInterface, Publishable, Trashable, Contr
 
     public function canDisplay($user = null): bool
     {
-        return $this->isPublished() && $this->canDisplayRelatedObject($user);
+        return $this->isPublished() && $this->canDisplayRelatedObject(user: $user);
     }
 
     public function canContribute($user = null): bool
     {
         return $this->isPublished()
             && !$this->isTrashed()
-            && $this->canContributeToRelatedObject($user);
+            && $this->canContributeToRelatedObject(user: $user);
     }
 
     public function canVote(): bool
@@ -357,7 +357,7 @@ abstract class Comment implements EntityInterface, Publishable, Trashable, Contr
     public function canDisplayRelatedObject(?User $user = null): bool
     {
         if ($this->getRelatedObject() instanceof ProposalComment) {
-            return $this->getRelatedObject()->canDisplay($user);
+            return $this->getRelatedObject()->canDisplay(user: $user);
         }
 
         return $this->getRelatedObject() ? $this->getRelatedObject()->canDisplay($user) : false;
@@ -430,7 +430,7 @@ abstract class Comment implements EntityInterface, Publishable, Trashable, Contr
         if ($this instanceof ProposalComment) {
             $project = $this->getProject();
 
-            return $project && $project->isAuthor($viewer);
+            return $project && $project->isAuthor(author: $viewer);
         }
         if ($this instanceof EventComment) {
             return $this->getEvent()->getAuthor() === $viewer;
@@ -438,7 +438,7 @@ abstract class Comment implements EntityInterface, Publishable, Trashable, Contr
         if ($this instanceof PostComment) {
             $post = $this->getPost();
 
-            return $post && $post->isAuthor($viewer);
+            return $post && $post->isAuthor(author: $viewer);
         }
 
         return false;
@@ -446,15 +446,15 @@ abstract class Comment implements EntityInterface, Publishable, Trashable, Contr
 
     public function trash(): self
     {
-        $this->setTrashedAt(new \DateTime());
-        $this->setTrashedStatus(Trashable::STATUS_VISIBLE);
+        $this->setTrashedAt(trashedAt: new \DateTime());
+        $this->setTrashedStatus(status: Trashable::STATUS_VISIBLE);
 
         return $this;
     }
 
     public function publish(): self
     {
-        $this->setPublishedAt(new \DateTime());
+        $this->setPublishedAt(publishedAt: new \DateTime());
 
         return $this;
     }

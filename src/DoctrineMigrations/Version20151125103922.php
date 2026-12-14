@@ -23,7 +23,7 @@ class Version20151125103922 extends AbstractMigration implements ContainerAwareI
     {
         // Find opinions in which opinion type is not correctly set
         $opinions = $this->connection->fetchAllAssociative(
-            '
+            query: '
           SELECT o.id as o_id,
             o.step_id as o_step_id,
             o.opinion_type_id as ot_id,
@@ -45,15 +45,15 @@ class Version20151125103922 extends AbstractMigration implements ContainerAwareI
         foreach ($opinions as $opinion) {
             // Get correct opinion type
             $ot = $this->connection->fetchAllAssociative(
-                '
+                query: '
                 SELECT ot.id
                 FROM opinion_type ot
                 WHERE ot.consultation_step_type_id = ?
                 AND ot.slug = ?
             ',
-                [$opinion['o_cst_id'], $opinion['ot_slug']]
+                params: [$opinion['o_cst_id'], $opinion['ot_slug']]
             );
-            if (\count($ot) < 1) {
+            if (\count(value: $ot) < 1) {
                 echo 'Error, opinion type for opinion '
                     . $opinion['o_id']
                     . " can not be resolved. Please check it.\n";
@@ -64,16 +64,16 @@ class Version20151125103922 extends AbstractMigration implements ContainerAwareI
                     . $ot[0]['id']
                     . ".\n";
                 $this->connection->update(
-                    'opinion',
-                    ['opinion_type_id' => $ot[0]['id']],
-                    ['id' => $opinion['o_id']]
+                    table: 'opinion',
+                    data: ['opinion_type_id' => $ot[0]['id']],
+                    criteria: ['id' => $opinion['o_id']]
                 );
             }
         }
 
         // Then fix opinion types with non unique slug
         $opinionTypesSlugs = $this->connection->fetchAllAssociative(
-            '
+            query: '
             SELECT ot.slug as slug, count(ot.id) as count
             FROM opinion_type ot
             GROUP BY ot.slug

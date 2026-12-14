@@ -81,13 +81,13 @@ class ContributionManager
                 // We only publish comments (no step)
                 // or contributions in an open step
                 if (!$step || $step->isOpen()) {
-                    $contribution->setPublishedAt(new \DateTime());
+                    $contribution->setPublishedAt(publishedAt: new \DateTime());
                 }
                 ++$republishedCount;
                 if ($contribution instanceof IndexableInterface) {
                     $this->indexer->index(
-                        ClassUtils::getClass($contribution),
-                        $contribution->getId()
+                        entityFQN: ClassUtils::getClass(object: $contribution),
+                        identifier: $contribution->getId()
                     );
                 }
             }

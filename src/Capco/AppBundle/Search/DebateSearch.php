@@ -13,7 +13,6 @@ use Elastica\Index;
 use Elastica\Query;
 use Elastica\Query\BoolQuery;
 use Elastica\Query\Term;
-use Elastica\Result;
 use Elastica\ResultSet;
 
 class DebateSearch extends Search
@@ -23,7 +22,7 @@ class DebateSearch extends Search
         private readonly DebateArgumentRepository $debateArgumentRepository,
         private readonly DebateAnonymousArgumentRepository $debateAnonymousArgumentRepository
     ) {
-        parent::__construct($index);
+        parent::__construct(index: $index);
     }
 
     public function searchDebateArguments(
@@ -33,19 +32,19 @@ class DebateSearch extends Search
         ?array $filters,
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
-        $boolQuery = self::createDebateArgumentsFilteredQuery($debate, $filters);
+        $boolQuery = self::createDebateArgumentsFilteredQuery(debate: $debate, filters: $filters);
 
-        $query = new Query($boolQuery);
-        $query = $this->sortQuery($query, $orderBy);
+        $query = new Query(query: $boolQuery);
+        $query = $this->sortQuery(query: $query, orderBy: $orderBy);
         if ($limit) {
-            $query->setSize($limit);
+            $query->setSize(size: $limit);
         }
-        $this->applyCursor($query, $cursor);
-        $query->setTrackTotalHits(true);
-        $response = $this->index->search($query);
-        $cursors = $this->getCursors($response);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $response = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $response);
 
-        return $this->getData($cursors, $response);
+        return $this->getData(cursors: $cursors, response: $response);
     }
 
     public function searchUserArguments(
@@ -54,19 +53,19 @@ class DebateSearch extends Search
         ?array $orderBy,
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
-        $boolQuery = self::createUserArgumentsFilteredQuery($user);
+        $boolQuery = self::createUserArgumentsFilteredQuery(author: $user);
 
-        $query = new Query($boolQuery);
-        $query = $this->sortQuery($query, $orderBy);
+        $query = new Query(query: $boolQuery);
+        $query = $this->sortQuery(query: $query, orderBy: $orderBy);
         if ($limit) {
-            $query->setSize($limit + 1);
+            $query->setSize(size: $limit + 1);
         }
-        $this->applyCursor($query, $cursor);
+        $this->applyCursor(query: $query, cursor: $cursor);
 
-        $response = $this->index->search($query);
-        $cursors = $this->getCursors($response);
+        $response = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $response);
 
-        return $this->getData($cursors, $response);
+        return $this->getData(cursors: $cursors, response: $response);
     }
 
     private function sortQuery(Query $query, ?array $orderBy): Query
@@ -77,7 +76,7 @@ class DebateSearch extends Search
                 'CREATED_AT' => 'createdAt',
                 default => 'publishedAt',
             };
-            $this->setSortWithId($query, [
+            $this->setSortWithId(query: $query, sortArgs: [
                 $field => ['order' => $orderBy['direction']],
             ]);
         }
@@ -88,29 +87,30 @@ class DebateSearch extends Search
     private function getData(array $cursors, ResultSet $response): ElasticsearchPaginatedResult
     {
         $hydratedResults = $this->getHydratedResultsFromRepositories(
-            [
+            repositories: [
                 DebateArgument::getElasticsearchTypeName() => $this->debateArgumentRepository,
                 DebateAnonymousArgument::getElasticsearchTypeName() => $this->debateAnonymousArgumentRepository,
             ],
-            $response
+            set: $response
         );
 
-        $informations = array_map(
-            static fn (Result $result) => [
-                'id' => $result->getDocument()->get('id'),
-                'objectType' => $result->getDocument()->get('objectType'),
-                'geoip' => $result->getDocument()->has('geoip')
-                    ? $result->getDocument()->get('geoip')
+        $informations = [];
+
+        foreach ($response->getResults() as $key => $result) {
+            $informations[$key] = [
+                'id' => $result->getDocument()->get(key: 'id'),
+                'objectType' => $result->getDocument()->get(key: 'objectType'),
+                'geoip' => $result->getDocument()->has(key: 'geoip')
+                    ? $result->getDocument()->get(key: 'geoip')
                     : null,
-            ],
-            $response->getResults()
-        );
-        $this->addGeoIpData($hydratedResults, $informations);
+            ];
+        }
+        $this->addGeoIpData(results: $hydratedResults, informations: $informations);
 
         return new ElasticsearchPaginatedResult(
-            $hydratedResults,
-            $cursors,
-            $response->getTotalHits()
+            entities: $hydratedResults,
+            cursors: $cursors,
+            totalCount: $response->getTotalHits()
         );
     }
 
@@ -120,18 +120,18 @@ class DebateSearch extends Search
     ): BoolQuery {
         $boolQuery = new BoolQuery();
         $boolQuery->addFilter(
-            new Query\Terms('objectType', ['debateArgument', 'debateAnonymousArgument'])
+            filter: new Query\Terms(field: 'objectType', terms: ['debateArgument', 'debateAnonymousArgument'])
         );
-        $boolQuery->addFilter(new Term(['debate.id' => $debate->getId()]));
+        $boolQuery->addFilter(filter: new Term(term: ['debate.id' => $debate->getId()]));
         if ($filters) {
             if (isset($filters['isPublished'])) {
-                $boolQuery->addFilter(new Term(['published' => $filters['isPublished']]));
+                $boolQuery->addFilter(filter: new Term(term: ['published' => $filters['isPublished']]));
             }
             if (isset($filters['isTrashed'])) {
-                $boolQuery->addFilter(new Term(['trashed' => $filters['isTrashed']]));
+                $boolQuery->addFilter(filter: new Term(term: ['trashed' => $filters['isTrashed']]));
             }
             if (isset($filters['value'])) {
-                $boolQuery->addFilter(new Term(['voteType' => $filters['value']]));
+                $boolQuery->addFilter(filter: new Term(term: ['voteType' => $filters['value']]));
             }
         }
 
@@ -141,10 +141,10 @@ class DebateSearch extends Search
     private static function createUserArgumentsFilteredQuery(User $author): BoolQuery
     {
         $boolQuery = new BoolQuery();
-        $boolQuery->addFilter(new Term(['objectType' => 'debateArgument']));
-        $boolQuery->addFilter(new Term(['author.id' => $author->getId()]));
-        $boolQuery->addFilter(new Term(['published' => true]));
-        $boolQuery->addFilter(new Term(['trashed' => false]));
+        $boolQuery->addFilter(filter: new Term(term: ['objectType' => 'debateArgument']));
+        $boolQuery->addFilter(filter: new Term(term: ['author.id' => $author->getId()]));
+        $boolQuery->addFilter(filter: new Term(term: ['published' => true]));
+        $boolQuery->addFilter(filter: new Term(term: ['trashed' => false]));
 
         return $boolQuery;
     }

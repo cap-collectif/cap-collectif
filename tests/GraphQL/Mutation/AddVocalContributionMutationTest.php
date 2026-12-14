@@ -33,12 +33,12 @@ class AddVocalContributionMutationTest extends TestCase
         $repository->expects(self::once())->method('find')->with('vocal-id')->willReturn($vocal);
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::once())->method('flush');
-        $mutation = $this->mutation($repository, $entityManager);
+        $mutation = $this->mutation(repository: $repository, entityManager: $entityManager);
         $user = new User();
 
-        $result = $mutation(new Argument(['input' => ['vocalId' => GlobalId::toGlobalId('VocalContribution', 'vocal-id')]]), $user);
+        $result = $mutation(input: new Argument(rawArguments: ['input' => ['vocalId' => GlobalId::toGlobalId(type: 'VocalContribution', id: 'vocal-id')]]), viewer: $user);
 
-        self::assertSame(GlobalId::toGlobalId('VocalContribution', 'vocal-id'), $result['contributionId']);
+        self::assertSame(GlobalId::toGlobalId(type: 'VocalContribution', id: 'vocal-id'), $result['contributionId']);
         self::assertFalse($result['shouldTriggerParticipationWorkflow']);
         self::assertTrue($result['shouldTriggerConsentInternalCommunication']);
         self::assertSame('COMPLETED', $result['completionStatus']);
@@ -49,7 +49,7 @@ class AddVocalContributionMutationTest extends TestCase
     public function testAttachesVocalToAnonymousParticipant(): void
     {
         $vocal = $this->vocal();
-        $participant = (new Participant())->setToken('token');
+        $participant = (new Participant())->setToken(token: 'token');
         $repository = $this->createMock(VocalContributionRepository::class);
         $repository->method('find')->willReturn($vocal);
         $helper = $this->createMock(ParticipantHelper::class);
@@ -58,10 +58,10 @@ class AddVocalContributionMutationTest extends TestCase
         $entityManager->expects(self::once())->method('flush');
         $requirementsResolver = $this->createStub(ParticipantIsMeetingRequirementsResolver::class);
         $requirementsResolver->method('__invoke')->willReturn(false);
-        $mutation = $this->mutation($repository, $entityManager, $helper, $requirementsResolver);
+        $mutation = $this->mutation(repository: $repository, entityManager: $entityManager, participantHelper: $helper, participantIsMeetingRequirementsResolver: $requirementsResolver);
 
-        $result = $mutation(new Argument(['input' => [
-            'vocalId' => GlobalId::toGlobalId('VocalContribution', 'vocal-id'),
+        $result = $mutation(input: new Argument(rawArguments: ['input' => [
+            'vocalId' => GlobalId::toGlobalId(type: 'VocalContribution', id: 'vocal-id'),
             'participantToken' => 'token',
         ]]));
 
@@ -80,39 +80,39 @@ class AddVocalContributionMutationTest extends TestCase
         $repository->method('find')->willReturn($vocal);
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::never())->method('flush');
-        $mutation = $this->mutation($repository, $entityManager);
+        $mutation = $this->mutation(repository: $repository, entityManager: $entityManager);
 
         $this->expectException(UserError::class);
-        $mutation(new Argument(['input' => ['vocalId' => GlobalId::toGlobalId('VocalContribution', 'vocal-id')]]), new User());
+        $mutation(input: new Argument(rawArguments: ['input' => ['vocalId' => GlobalId::toGlobalId(type: 'VocalContribution', id: 'vocal-id')]]), viewer: new User());
     }
 
     public function testRejectsAnonymousAccessWithoutParticipantToken(): void
     {
         $participant = new Participant();
-        $vocal = $this->vocal()->setParticipant($participant);
+        $vocal = $this->vocal()->setParticipant(participant: $participant);
         $repository = $this->createMock(VocalContributionRepository::class);
         $repository->method('find')->willReturn($vocal);
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::never())->method('flush');
-        $mutation = $this->mutation($repository, $entityManager);
+        $mutation = $this->mutation(repository: $repository, entityManager: $entityManager);
 
         $this->expectException(UserError::class);
-        $mutation(new Argument(['input' => ['vocalId' => GlobalId::toGlobalId('VocalContribution', 'vocal-id')]]));
+        $mutation(input: new Argument(rawArguments: ['input' => ['vocalId' => GlobalId::toGlobalId(type: 'VocalContribution', id: 'vocal-id')]]));
     }
 
     public function testReturnsParticipantTokenForNewAnonymousParticipant(): void
     {
         $vocal = $this->vocal();
-        $participant = (new Participant())->setToken('participant-token');
+        $participant = (new Participant())->setToken(token: 'participant-token');
         $repository = $this->createMock(VocalContributionRepository::class);
         $repository->method('find')->willReturn($vocal);
         $helper = $this->createMock(ParticipantHelper::class);
         $helper->expects(self::once())->method('getOrCreateParticipant')->willReturn($participant);
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::once())->method('flush');
-        $mutation = $this->mutation($repository, $entityManager, $helper);
+        $mutation = $this->mutation(repository: $repository, entityManager: $entityManager, participantHelper: $helper);
 
-        $result = $mutation(new Argument(['input' => ['vocalId' => GlobalId::toGlobalId('VocalContribution', 'vocal-id')]]));
+        $result = $mutation(input: new Argument(rawArguments: ['input' => ['vocalId' => GlobalId::toGlobalId(type: 'VocalContribution', id: 'vocal-id')]]));
 
         self::assertSame('participant-token', $result['participantToken']);
         self::assertNotNull($participant->getLastContributedAt());
@@ -120,21 +120,21 @@ class AddVocalContributionMutationTest extends TestCase
 
     public function testTransfersAnonymousVocalToAuthenticatedUserWithParticipantToken(): void
     {
-        $participant = (new Participant())->setToken('participant-token');
-        $vocal = $this->vocal()->setParticipant($participant);
+        $participant = (new Participant())->setToken(token: 'participant-token');
+        $vocal = $this->vocal()->setParticipant(participant: $participant);
         $repository = $this->createMock(VocalContributionRepository::class);
         $repository->method('find')->willReturn($vocal);
         $helper = $this->createMock(ParticipantHelper::class);
         $helper->expects(self::once())->method('getParticipantByToken')->with('participant-token')->willReturn($participant);
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::once())->method('flush');
-        $mutation = $this->mutation($repository, $entityManager, $helper);
+        $mutation = $this->mutation(repository: $repository, entityManager: $entityManager, participantHelper: $helper);
         $user = new User();
 
-        $mutation(new Argument(['input' => [
-            'vocalId' => GlobalId::toGlobalId('VocalContribution', 'vocal-id'),
+        $mutation(input: new Argument(rawArguments: ['input' => [
+            'vocalId' => GlobalId::toGlobalId(type: 'VocalContribution', id: 'vocal-id'),
             'participantToken' => 'participant-token',
-        ]]), $user);
+        ]]), viewer: $user);
 
         self::assertSame($user, $vocal->getUser());
         self::assertNull($vocal->getParticipant());
@@ -154,19 +154,19 @@ class AddVocalContributionMutationTest extends TestCase
         $viewerIsMeetingRequirementsResolver->method('__invoke')->willReturn(true);
 
         return new AddVocalContributionMutation(
-            $repository,
-            $participantHelper ?? $this->createStub(ParticipantHelper::class),
-            $entityManager,
-            $stepRepository,
-            $participantIsMeetingRequirementsResolver,
-            $viewerIsMeetingRequirementsResolver
+            vocalContributionRepository: $repository,
+            participantHelper: $participantHelper ?? $this->createStub(ParticipantHelper::class),
+            entityManager: $entityManager,
+            collectStepRepository: $stepRepository,
+            participantIsMeetingRequirementsResolver: $participantIsMeetingRequirementsResolver,
+            viewerIsMeetingRequirementsResolver: $viewerIsMeetingRequirementsResolver
         );
     }
 
     private function step(): CollectStep
     {
         $step = new CollectStep();
-        $step->setId('step-id');
+        $step->setId(id: 'step-id');
 
         return $step;
     }
@@ -174,8 +174,8 @@ class AddVocalContributionMutationTest extends TestCase
     private function vocal(): VocalContribution
     {
         return (new VocalContribution())
-            ->setId('vocal-id')
-            ->setMedia((new Media())->setContext(Media::VOCAL_CONTRIBUTION_CONTEXT))
+            ->setId(id: 'vocal-id')
+            ->setMedia(media: (new Media())->setContext(context: Media::VOCAL_CONTRIBUTION_CONTEXT))
         ;
     }
 }

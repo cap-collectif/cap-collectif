@@ -20,12 +20,12 @@ class ProposalFormRepository extends EntityRepository
      */
     public function getOne(mixed $id)
     {
-        $qb = $this->createQueryBuilder('pf')
+        $qb = $this->createQueryBuilder(alias: 'pf')
             ->addSelect('pf', 'p', 'q')
-            ->leftJoin('pf.proposals', 'p')
-            ->leftJoin('pf.questions', 'q')
+            ->leftJoin(join: 'pf.proposals', alias: 'p')
+            ->leftJoin(join: 'pf.questions', alias: 'q')
             ->andWhere('pf.id = :id')
-            ->setParameter('id', $id)
+            ->setParameter(key: 'id', value: $id)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -40,17 +40,17 @@ class ProposalFormRepository extends EntityRepository
     {
         $qbAbstractQuestion = $this->_em->createQueryBuilder();
         $qbAbstractQuestion
-            ->from('CapcoAppBundle:Questions\AbstractQuestion', 'aq')
-            ->select('q.id, q.title')
-            ->leftJoin('aq.questionnaireAbstractQuestion', 'qaq')
-            ->leftJoin('qaq.question', 'q')
-            ->leftJoin('q.responses', 'r')
-            ->leftJoin('qaq.proposalForm', 'pf')
-            ->leftJoin('pf.proposals', 'p')
-            ->where('p.id IN (:proposalsIds)')
-            ->setParameter('proposalsIds', $proposalsIds)
+            ->from(from: 'CapcoAppBundle:Questions\AbstractQuestion', alias: 'aq')
+            ->select(select: 'q.id, q.title')
+            ->leftJoin(join: 'aq.questionnaireAbstractQuestion', alias: 'qaq')
+            ->leftJoin(join: 'qaq.question', alias: 'q')
+            ->leftJoin(join: 'q.responses', alias: 'r')
+            ->leftJoin(join: 'qaq.proposalForm', alias: 'pf')
+            ->leftJoin(join: 'pf.proposals', alias: 'p')
+            ->where(predicates: 'p.id IN (:proposalsIds)')
+            ->setParameter(key: 'proposalsIds', value: $proposalsIds)
             ->andWhere('q NOT INSTANCE OF :sectionQuestion')
-            ->setParameter('sectionQuestion', $this->_em->getClassMetadata(SectionQuestion::class))
+            ->setParameter(key: 'sectionQuestion', value: $this->_em->getClassMetadata(className: SectionQuestion::class))
         ;
 
         $questions = $qbAbstractQuestion->getQuery()->getResult();
@@ -59,37 +59,37 @@ class ProposalFormRepository extends EntityRepository
             $questionTitles[$question['id']] = $question['title'];
         }
 
-        $questionIds = array_keys($questionTitles);
+        $questionIds = array_keys(array: $questionTitles);
 
         $qbMediaResponse = $this->_em->createQueryBuilder();
         $qbMediaResponse
-            ->from('CapcoAppBundle:Responses\MediaResponse', 'mr')
+            ->from(from: 'CapcoAppBundle:Responses\MediaResponse', alias: 'mr')
             ->select('q.id as question_id', 'q.title', 'mr as responses')
-            ->leftJoin('mr.question', 'q')
-            ->where('q.id IN (:questions)')
+            ->leftJoin(join: 'mr.question', alias: 'q')
+            ->where(predicates: 'q.id IN (:questions)')
             ->andWhere('mr.user IS NOT NULL')
-            ->setParameter('questions', $questionIds)
+            ->setParameter(key: 'questions', value: $questionIds)
         ;
         $mediaResponses = $qbMediaResponse->getQuery()->getResult();
 
         $qbAbstractResponse = $this->_em->createQueryBuilder();
         $qbAbstractResponse
-            ->from('CapcoAppBundle:Responses\ValueResponse', 'vr')
+            ->from(from: 'CapcoAppBundle:Responses\ValueResponse', alias: 'vr')
             ->select('q.id as question_id', 'q.title', 'vr as responses')
-            ->leftJoin('vr.question', 'q')
-            ->where('q.id IN (:questions)')
+            ->leftJoin(join: 'vr.question', alias: 'q')
+            ->where(predicates: 'q.id IN (:questions)')
             ->andWhere('vr.user IS NOT NULL')
-            ->setParameter('questions', $questionIds)
+            ->setParameter(key: 'questions', value: $questionIds)
         ;
         $valueResponses = $qbAbstractResponse->getQuery()->getResult();
 
         $results = array_merge($valueResponses, $mediaResponses);
 
         usort(
-            $results,
-            static fn ($a, $b) => strcmp(
-                $a['responses']->getQuestion()?->getTemporaryId() ?? '',
-                $b['responses']->getQuestion()?->getTemporaryId() ?? ''
+            array: $results,
+            callback: static fn ($a, $b) => strcmp(
+                string1: $a['responses']->getQuestion()?->getTemporaryId() ?? '',
+                string2: $b['responses']->getQuestion()?->getTemporaryId() ?? ''
             )
         );
         $mappedResults = [];
@@ -106,12 +106,12 @@ class ProposalFormRepository extends EntityRepository
 
     public function searchByTerm(string $term): array
     {
-        $qb = $this->createQueryBuilder('f');
+        $qb = $this->createQueryBuilder(alias: 'f');
         $qb->andWhere(
             $qb
                 ->expr()
                 ->andX(
-                    $qb->expr()->like('f.title', $qb->expr()->literal('%' . $term . '%')),
+                    x: $qb->expr()->like(x: 'f.title', y: $qb->expr()->literal(literal: '%' . $term . '%')),
                 )
         );
 
@@ -122,8 +122,8 @@ class ProposalFormRepository extends EntityRepository
     {
         $connection = $this->_em->getConnection();
         $updatedRows = $connection->executeStatement(
-            'UPDATE proposal_form SET last_proposal_reference = LAST_INSERT_ID(last_proposal_reference + 1) WHERE id = :form_id',
-            ['form_id' => $formId]
+            sql: 'UPDATE proposal_form SET last_proposal_reference = LAST_INSERT_ID(last_proposal_reference + 1) WHERE id = :form_id',
+            params: ['form_id' => $formId]
         );
 
         if (0 === $updatedRows) {
@@ -136,8 +136,8 @@ class ProposalFormRepository extends EntityRepository
     public function synchronizeLastProposalReference(string $formId, int $reference): void
     {
         $this->_em->getConnection()->executeStatement(
-            'UPDATE proposal_form SET last_proposal_reference = GREATEST(last_proposal_reference, :reference) WHERE id = :form_id',
-            ['form_id' => $formId, 'reference' => $reference]
+            sql: 'UPDATE proposal_form SET last_proposal_reference = GREATEST(last_proposal_reference, :reference) WHERE id = :form_id',
+            params: ['form_id' => $formId, 'reference' => $reference]
         );
     }
 
@@ -151,16 +151,16 @@ class ProposalFormRepository extends EntityRepository
         ?string $orderByDirection,
         bool $availableOnly = false
     ) {
-        $qb = $this->allQueryBuilder($affiliations, $user, $query, $availableOnly);
+        $qb = $this->allQueryBuilder(affiliations: $affiliations, user: $user, query: $query, availableOnly: $availableOnly);
 
         if ($orderByField) {
-            $qb->orderBy("pf.{$orderByField}", $orderByDirection);
+            $qb->orderBy(sort: "pf.{$orderByField}", order: $orderByDirection);
         }
         if ($offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         return $qb->getQuery()->execute();
@@ -172,27 +172,27 @@ class ProposalFormRepository extends EntityRepository
         ?string $query,
         bool $availableOnly = false
     ): int {
-        $qb = $this->allQueryBuilder($affiliations, $user, $query, $availableOnly);
+        $qb = $this->allQueryBuilder(affiliations: $affiliations, user: $user, query: $query, availableOnly: $availableOnly);
 
-        $qb->select('count(pf.id)');
+        $qb->select(select: 'count(pf.id)');
 
         return $qb->getQuery()->getSingleScalarResult();
     }
 
     public function getByOwner(Owner $owner, int $offset, int $limit, array $options): array
     {
-        $qb = $this->getByOwnerQueryBuilder($owner);
+        $qb = $this->getByOwnerQueryBuilder(owner: $owner);
         if ($query = $options['query']) {
             $qb->andWhere('p.title LIKE :query');
-            $qb->setParameter('query', "%{$query}%");
+            $qb->setParameter(key: 'query', value: "%{$query}%");
         }
         if ($options['availableOnly']) {
             $qb->andWhere('p.step IS NULL');
         }
 
         return $qb
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
             ->getQuery()
             ->getResult()
         ;
@@ -200,8 +200,8 @@ class ProposalFormRepository extends EntityRepository
 
     public function countByOwner(Owner $owner): int
     {
-        return $this->getByOwnerQueryBuilder($owner)
-            ->select('count(p.id)')
+        return $this->getByOwnerQueryBuilder(owner: $owner)
+            ->select(select: 'count(p.id)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -209,12 +209,12 @@ class ProposalFormRepository extends EntityRepository
 
     public function getNumberOfMessagesSent(ProposalForm $form): int
     {
-        $result = $this->createQueryBuilder('pf')
-            ->select('SUM(ps.nbrOfMessagesSentToAuthor)')
-            ->leftJoin('pf.proposals', 'p')
-            ->leftJoin('p.statistics', 'ps')
+        $result = $this->createQueryBuilder(alias: 'pf')
+            ->select(select: 'SUM(ps.nbrOfMessagesSentToAuthor)')
+            ->leftJoin(join: 'pf.proposals', alias: 'p')
+            ->leftJoin(join: 'p.statistics', alias: 'ps')
             ->andWhere('pf.id = :form_id')
-            ->setParameter('form_id', $form->getId())
+            ->setParameter(key: 'form_id', value: $form->getId())
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -228,20 +228,20 @@ class ProposalFormRepository extends EntityRepository
         ?string $query,
         bool $availableOnly = false
     ): QueryBuilder {
-        $qb = $this->createQueryBuilder('pf');
+        $qb = $this->createQueryBuilder(alias: 'pf');
 
         if ($query) {
-            $qb->where('pf.title LIKE :query');
-            $qb->setParameter('query', "%{$query}%");
+            $qb->where(predicates: 'pf.title LIKE :query');
+            $qb->setParameter(key: 'query', value: "%{$query}%");
         }
         if ($availableOnly) {
             $qb->andWhere('pf.step IS NULL');
         }
 
-        if ($affiliations && \in_array(ProposalFormAffiliation::OWNER, $affiliations) && $user) {
-            $qb->join('pf.owner', 'o');
+        if ($affiliations && \in_array(needle: ProposalFormAffiliation::OWNER, haystack: $affiliations) && $user) {
+            $qb->join(join: 'pf.owner', alias: 'o');
             $qb->andWhere('pf.owner = :user');
-            $qb->setParameter('user', $user);
+            $qb->setParameter(key: 'user', value: $user);
         }
 
         return $qb;
@@ -251,9 +251,9 @@ class ProposalFormRepository extends EntityRepository
     {
         $ownerField = $owner instanceof User ? 'p.owner' : 'p.organizationOwner';
 
-        return $this->createQueryBuilder('p')
-            ->where("{$ownerField} = :owner")
-            ->setParameter('owner', $owner)
+        return $this->createQueryBuilder(alias: 'p')
+            ->where(predicates: "{$ownerField} = :owner")
+            ->setParameter(key: 'owner', value: $owner)
         ;
     }
 }

@@ -18,24 +18,24 @@ class GroupUsersResolver implements QueryInterface
     public function __invoke(Group $group, Argument $args): Connection
     {
         if (!$args) {
-            $args = new Argument(['first' => 100]);
+            $args = new Argument(rawArguments: ['first' => 100]);
         }
         $consentInternalCommunication = $args['consentInternalCommunication'];
         $emailConfirmed = $args['emailConfirmed'];
-        $paginator = new Paginator(fn (?int $offset, ?int $limit) => $this->userRepository->getUsersInGroup(
-            $group,
-            $offset,
-            $limit,
-            $consentInternalCommunication,
-            $emailConfirmed
+        $paginator = new Paginator(fetcher: fn (?int $offset, ?int $limit) => $this->userRepository->getUsersInGroup(
+            group: $group,
+            offset: $offset,
+            limit: $limit,
+            consentInternalCommunication: $consentInternalCommunication,
+            emailConfirmed: $emailConfirmed
         ));
 
         $totalCount = $this->userRepository->countUsersInGroup(
-            $group,
-            $consentInternalCommunication,
-            $emailConfirmed
+            group: $group,
+            consentInternalCommunication: $consentInternalCommunication,
+            emailConfirmed: $emailConfirmed
         );
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

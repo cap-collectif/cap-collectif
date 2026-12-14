@@ -30,24 +30,24 @@ class UpdateRequirementMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $user): array
     {
-        $this->formatInput($input);
-        $values = $input->offsetGet('values');
+        $this->formatInput(input: $input);
+        $values = $input->offsetGet(offset: 'values');
 
-        $requirements = SkippedOptionalRequirementsHelper::flush($this->em, $user, beforeFlush: function () use ($values, $user): array {
+        $requirements = SkippedOptionalRequirementsHelper::flush(em: $this->em, contributor: $user, beforeFlush: function () use ($values, $user): array {
             $requirements = [];
             $answers = [];
             foreach ($values as $valueInput) {
                 $value = $valueInput['value'];
                 $requirementId = $valueInput['requirementId'];
 
-                $requirementId = GlobalId::fromGlobalId($requirementId)['id'];
-                $requirement = $this->requirementRepository->find($requirementId);
+                $requirementId = GlobalId::fromGlobalId(globalId: $requirementId)['id'];
+                $requirement = $this->requirementRepository->find(id: $requirementId);
 
                 if (!$requirement instanceof Requirement) {
                     $error = sprintf('Unknown requirement with id "%s"', $requirementId);
-                    $this->logger->error($error);
+                    $this->logger->error(message: $error);
 
-                    throw new UserError($error);
+                    throw new UserError(message: $error);
                 }
 
                 $requirements[] = $requirement;
@@ -59,17 +59,17 @@ class UpdateRequirementMutation implements MutationInterface
                 );
 
                 if (!$userRequirement) {
-                    $userRequirement = new UserRequirement($user, $requirement, $value);
+                    $userRequirement = new UserRequirement(user: $user, requirement: $requirement, value: $value);
                     $this->em->persist($userRequirement);
                 } else {
-                    $userRequirement->setValue($value);
+                    $userRequirement->setValue(value: $value);
                 }
                 $answers[$requirement->getId()] = $userRequirement;
 
                 if ($requirement->isOptional() && !$value) {
-                    $currentValue = $this->valueResolver->__invoke($requirement, $user);
+                    $currentValue = $this->valueResolver->__invoke(requirement: $requirement, contributor: $user);
                     if (null === $currentValue || false === $currentValue || '' === $currentValue) {
-                        $user->skipOptionalRequirement($requirement->getOptionalSkipKey());
+                        $user->skipOptionalRequirement(key: $requirement->getOptionalSkipKey());
                     }
                 }
             }

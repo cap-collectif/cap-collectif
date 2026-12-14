@@ -22,9 +22,9 @@ class Version20180529161750 extends AbstractMigration
 
     public function postUp(Schema $schema): void
     {
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
 
-        $this->connection->insert('site_color', [
+        $this->connection->insert(table: 'site_color', data: [
             'keyname' => 'color.bg.primary',
             'category' => 'settings.appearance',
             'created_at' => $date,
@@ -37,6 +37,6 @@ class Version20180529161750 extends AbstractMigration
 
     public function postDown(Schema $schema): void
     {
-        $this->connection->delete('site_color', ['keyname' => 'color.bg.primary']);
+        $this->connection->delete(table: 'site_color', criteria: ['keyname' => 'color.bg.primary']);
     }
 }

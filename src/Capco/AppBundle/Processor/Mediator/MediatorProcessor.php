@@ -18,7 +18,7 @@ class MediatorProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
 
         if (!$json['canBeProcessed']) {
             return false;
@@ -26,17 +26,17 @@ class MediatorProcessor implements ProcessorInterface
 
         $mediatorId = $json['mediatorId'];
         $participantId = $json['participantId'];
-        $mediator = $this->mediatorRepository->find($mediatorId);
+        $mediator = $this->mediatorRepository->find(id: $mediatorId);
         if (!$mediator) {
-            throw new \RuntimeException('Unable to find mediator with id : ' . $mediatorId);
+            throw new \RuntimeException(message: 'Unable to find mediator with id : ' . $mediatorId);
         }
 
-        $participant = $this->participantRepository->find($participantId);
+        $participant = $this->participantRepository->find(id: $participantId);
         if (!$participant) {
-            throw new \RuntimeException('Unable to find participant with id : ' . $participantId);
+            throw new \RuntimeException(message: 'Unable to find participant with id : ' . $participantId);
         }
 
-        $this->notifier->onMediatorAddNewParticipant($mediator, $participant);
+        $this->notifier->onMediatorAddNewParticipant(mediator: $mediator, participant: $participant);
 
         return true;
     }

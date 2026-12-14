@@ -47,51 +47,51 @@ class PreConfigureProjectMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $questionnairesInput = $input->offsetGet('questionnaires') ?? [];
-        $proposalFormsInput = $input->offsetGet('proposalForms') ?? [];
-        $projectInput = $input->offsetGet('project');
-        $analysisFormInput = $input->offsetGet('analysisForm') ?? [];
+        $this->formatInput(input: $input);
+        $questionnairesInput = $input->offsetGet(offset: 'questionnaires') ?? [];
+        $proposalFormsInput = $input->offsetGet(offset: 'proposalForms') ?? [];
+        $projectInput = $input->offsetGet(offset: 'project');
+        $analysisFormInput = $input->offsetGet(offset: 'analysisForm') ?? [];
 
         $questionnaireTitleToIdMap = [];
         $proposalFormTitleToIdMap = [];
-        [$ownerId, $owner] = $this->getOwner($viewer);
-        $project = $this->createProject($projectInput['title'], $owner);
+        [$ownerId, $owner] = $this->getOwner(viewer: $viewer);
+        $project = $this->createProject(title: $projectInput['title'], owner: $owner);
 
         if ($projectInput['projectType'] ?? null) {
             $projectInput['projectType'] = $this->projectTypeRepository
-                ->findOneBy(['slug' => $projectInput['projectType']])
+                ->findOneBy(criteria: ['slug' => $projectInput['projectType']])
                 ->getId()
             ;
         }
 
         try {
             $questionnaireTitleToIdMap = $this->preConfigureProjectQuestionnairePersister->addQuestionnaire(
-                $questionnairesInput,
-                $ownerId,
-                $viewer,
-                false
+                questionnairesInput: $questionnairesInput,
+                ownerId: $ownerId,
+                viewer: $viewer,
+                toLogUserAction: false
             );
             $proposalFormTitleToIdMap = $this->preConfigureProjectProposalFormPersister->addProposalForm(
-                $proposalFormsInput,
-                $ownerId,
-                $viewer,
-                false
+                proposalFormsInput: $proposalFormsInput,
+                ownerId: $ownerId,
+                viewer: $viewer,
+                toLogUserAction: false
             );
 
             $this->preConfigureProjectProjectPersister->updateProject(
-                $projectInput,
-                $viewer,
-                $project,
-                $proposalFormTitleToIdMap,
-                $questionnaireTitleToIdMap
+                projectInput: $projectInput,
+                viewer: $viewer,
+                project: $project,
+                proposalFormTitleToIdMap: $proposalFormTitleToIdMap,
+                questionnaireTitleToIdMap: $questionnaireTitleToIdMap
             );
             $this->preConfigureProjectAnalysisFormPersister->configureAnalysisForm(
-                $analysisFormInput,
-                $viewer,
-                $project,
-                $proposalFormTitleToIdMap,
-                $questionnaireTitleToIdMap
+                input: $analysisFormInput,
+                viewer: $viewer,
+                project: $project,
+                proposalFormTitleToIdMap: $proposalFormTitleToIdMap,
+                questionnaireTitleToIdMap: $questionnaireTitleToIdMap
             );
 
             $this->em->flush();
@@ -99,13 +99,13 @@ class PreConfigureProjectMutation implements MutationInterface
             return ['project' => $project];
         } catch (\Exception $exception) {
             $this->rollback(
-                $questionnaireTitleToIdMap,
-                $proposalFormTitleToIdMap,
-                $project,
-                $viewer
+                questionnaireTitleToIdMap: $questionnaireTitleToIdMap,
+                proposalFormTitleToIdMap: $proposalFormTitleToIdMap,
+                project: $project,
+                viewer: $viewer
             );
 
-            throw new UserError($exception->getMessage());
+            throw new UserError(message: $exception->getMessage());
         }
     }
 
@@ -116,19 +116,19 @@ class PreConfigureProjectMutation implements MutationInterface
 
     private function createProject(string $title, Owner $owner): Project
     {
-        $project = (new Project())->setTitle($title)->setOwner($owner);
+        $project = (new Project())->setTitle(title: $title)->setOwner(owner: $owner);
         $this->em->persist($project);
         $this->em->flush();
 
-        $this->indexer->index(ClassUtils::getClass($project), $project->getId());
+        $this->indexer->index(entityFQN: ClassUtils::getClass(object: $project), identifier: $project->getId());
         $this->indexer->finishBulk();
 
         $this->actionLogger->logGraphQLMutation(
-            $project->getCreator(),
-            LogActionType::CREATE,
-            sprintf('le projet %s', $title),
-            Project::class,
-            $project->getId()
+            user: $project->getCreator(),
+            actionType: LogActionType::CREATE,
+            description: sprintf('le projet %s', $title),
+            entityType: Project::class,
+            entityId: $project->getId()
         );
 
         return $project;
@@ -136,11 +136,11 @@ class PreConfigureProjectMutation implements MutationInterface
 
     private function getOwner(User $viewer): array
     {
-        $ownerId = GlobalId::toGlobalId('User', $viewer->getId());
+        $ownerId = GlobalId::toGlobalId(type: 'User', id: $viewer->getId());
         if ($viewer->getOrganizationId()) {
             $ownerId = $viewer->getOrganizationId();
         }
-        $owner = $this->globalIdResolver->resolve($ownerId, $viewer);
+        $owner = $this->globalIdResolver->resolve(uuidOrGlobalId: $ownerId, userOrAnon: $viewer);
 
         return [$ownerId, $owner];
     }
@@ -154,21 +154,21 @@ class PreConfigureProjectMutation implements MutationInterface
         $this->em->clear();
         foreach ($proposalFormTitleToIdMap as $proposalFormId) {
             $this->deleteProposalFormMutation->__invoke(
-                new Argument(['id' => $proposalFormId]),
-                $viewer
+                input: new Argument(rawArguments: ['id' => $proposalFormId]),
+                viewer: $viewer
             );
         }
 
         $this->em->clear();
         foreach ($questionnaireTitleToIdMap as $questionnaireId) {
-            $questionnaireGlobalId = GlobalId::toGlobalId('Questionnaire', $questionnaireId);
+            $questionnaireGlobalId = GlobalId::toGlobalId(type: 'Questionnaire', id: $questionnaireId);
             $this->deleteQuestionnaireMutation->__invoke(
-                new Argument(['id' => $questionnaireGlobalId]),
-                $viewer
+                input: new Argument(rawArguments: ['id' => $questionnaireGlobalId]),
+                viewer: $viewer
             );
         }
 
-        $projectGlobalId = GlobalId::toGlobalId('Project', $project->getId());
-        $this->deleteProjectMutation->__invoke(new Argument(['id' => $projectGlobalId]), $viewer);
+        $projectGlobalId = GlobalId::toGlobalId(type: 'Project', id: $project->getId());
+        $this->deleteProjectMutation->__invoke(input: new Argument(rawArguments: ['id' => $projectGlobalId]), viewer: $viewer);
     }
 }

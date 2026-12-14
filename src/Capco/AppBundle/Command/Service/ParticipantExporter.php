@@ -44,10 +44,10 @@ class ParticipantExporter
      */
     protected function getOldestUpdateDate(array $paths): \DateTime
     {
-        $simplifiedFileDate = filemtime($paths[ExportVariantsEnum::SIMPLIFIED->value]);
-        $fullFileDate = filemtime($paths[ExportVariantsEnum::FULL->value]);
+        $simplifiedFileDate = filemtime(filename: $paths[ExportVariantsEnum::SIMPLIFIED->value]);
+        $fullFileDate = filemtime(filename: $paths[ExportVariantsEnum::FULL->value]);
 
-        return (new \DateTime())->setTimestamp(min($simplifiedFileDate, $fullFileDate));
+        return (new \DateTime())->setTimestamp(timestamp: min($simplifiedFileDate, $fullFileDate));
     }
 
     /**
@@ -60,7 +60,7 @@ class ParticipantExporter
             return;
         }
         $this->hasParticipants = true;
-        $this->writeFiles($participants, $paths, $withHeaders);
+        $this->writeFiles(participants: $participants, paths: $paths, withHeaders: $withHeaders);
     }
 
     /**
@@ -69,8 +69,8 @@ class ParticipantExporter
      */
     protected function writeFiles(array $participants, array $paths, bool $withHeaders, bool $append = false): void
     {
-        $this->write($paths[ExportVariantsEnum::SIMPLIFIED->value], $participants, $withHeaders, ExportVariantsEnum::SIMPLIFIED, $append);
-        $this->write($paths[ExportVariantsEnum::FULL->value], $participants, $withHeaders, ExportVariantsEnum::FULL, $append);
+        $this->write(path: $paths[ExportVariantsEnum::SIMPLIFIED->value], data: $participants, withHeader: $withHeaders, variant: ExportVariantsEnum::SIMPLIFIED, append: $append);
+        $this->write(path: $paths[ExportVariantsEnum::FULL->value], data: $participants, withHeader: $withHeaders, variant: ExportVariantsEnum::FULL, append: $append);
     }
 
     protected function setDelimiter(?string $delimiter): void
@@ -95,17 +95,17 @@ class ParticipantExporter
         }
 
         $content = $this->serializer->serialize(
-            $data,
-            CsvEncoder::FORMAT,
-            $context
+            data: $data,
+            format: CsvEncoder::FORMAT,
+            context: $context
         );
 
         if ($withHeader && !$append) {
-            $this->fileSystem->dumpFile($path, $content);
+            $this->fileSystem->dumpFile(filename: $path, content: $content);
 
-            $this->style->writeln("\n<info>Exported the CSV files : {$path}</info>");
+            $this->style->writeln(messages: "\n<info>Exported the CSV files : {$path}</info>");
         } else {
-            $this->fileSystem->appendToFile($path, $content);
+            $this->fileSystem->appendToFile(filename: $path, content: $content);
         }
 
         unset($content);

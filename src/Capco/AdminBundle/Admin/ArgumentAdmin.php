@@ -27,7 +27,7 @@ class ArgumentAdmin extends AbstractAdmin
         string $baseControllerName,
         private readonly TokenStorageInterface $tokenStorage
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     /**
@@ -68,19 +68,19 @@ class ArgumentAdmin extends AbstractAdmin
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('type', null, ['label' => 'admin.fields.argument.type'])
-            ->add('opinion', null, ['label' => 'global.proposal'])
-            ->add('author', ModelAutocompleteFilter::class, [
+            ->add(name: 'type', type: null, filterOptions: ['label' => 'admin.fields.argument.type'])
+            ->add(name: 'opinion', type: null, filterOptions: ['label' => 'global.proposal'])
+            ->add(name: 'author', type: ModelAutocompleteFilter::class, filterOptions: [
                 'field_options' => [
                     'label' => 'global.author',
                     'property' => 'username,email',
                     'to_string_callback' => fn ($entity) => $entity->getEmail() . ' - ' . $entity->getUsername(),
                 ],
             ])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
-            ->add('published', null, ['label' => 'global.published'])
-            ->add('trashedStatus', null, ['label' => 'global.is_trashed'])
-            ->add('opinion.consultation.step.projectAbstractStep.project', null, [
+            ->add(name: 'updatedAt', type: null, filterOptions: ['label' => 'global.maj'])
+            ->add(name: 'published', type: null, filterOptions: ['label' => 'global.published'])
+            ->add(name: 'trashedStatus', type: null, filterOptions: ['label' => 'global.is_trashed'])
+            ->add(name: 'opinion.consultation.step.projectAbstractStep.project', type: null, filterOptions: [
                 'label' => 'global.participative.project.label',
             ])
         ;
@@ -89,41 +89,41 @@ class ArgumentAdmin extends AbstractAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->addIdentifier('body', null, [
+            ->addIdentifier(name: 'body', type: null, fieldDescriptionOptions: [
                 'label' => 'global.contenu',
                 'template' => '@CapcoAdmin/common/body_list_field.html.twig',
                 'route' => [
                     'name' => 'edit',
                 ],
             ])
-            ->add('type', null, [
+            ->add(name: 'type', type: null, fieldDescriptionOptions: [
                 'label' => 'admin.fields.argument.type',
                 'template' => '@CapcoAdmin/Argument/type_list_field.html.twig',
                 'typesLabels' => Argument::$argumentTypesLabels,
             ])
-            ->add('opinion', ModelType::class, [
+            ->add(name: 'opinion', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'global.proposal',
                 'template' => '@CapcoAdmin/common/opinion_list_field.html.twig',
             ])
-            ->add('author', ModelType::class, [
+            ->add(name: 'author', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'global.author',
                 'template' => '@CapcoAdmin/common/author_list_field.html.twig',
             ])
-            ->add('project', ModelType::class, [
+            ->add(name: 'project', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'global.participative.project.label',
                 'template' => '@CapcoAdmin/Proposal/project_list_field.html.twig',
             ])
-            ->add('votesCount', null, ['label' => 'global.vote.count.label'])
-            ->add('published', null, [
+            ->add(name: 'votesCount', type: null, fieldDescriptionOptions: ['label' => 'global.vote.count.label'])
+            ->add(name: 'published', type: null, fieldDescriptionOptions: [
                 'editable' => false,
                 'label' => 'global.published',
             ])
-            ->add('trashedStatus', null, [
+            ->add(name: 'trashedStatus', type: null, fieldDescriptionOptions: [
                 'label' => 'global.is_trashed',
                 'template' => '@CapcoAdmin/Trashable/trashable_status.html.twig',
             ])
-            ->add('updatedAt', 'datetime', ['label' => 'global.maj'])
-            ->add('_action', 'actions', [
+            ->add(name: 'updatedAt', type: 'datetime', fieldDescriptionOptions: ['label' => 'global.maj'])
+            ->add(name: '_action', type: 'actions', fieldDescriptionOptions: [
                 'label' => 'link_actions',
                 'actions' => ['show' => [], 'edit' => [], 'delete' => []],
             ])
@@ -133,30 +133,30 @@ class ArgumentAdmin extends AbstractAdmin
     protected function configureFormFields(FormMapper $form): void
     {
         $form
-            ->add('type', ChoiceType::class, [
+            ->add(name: 'type', type: ChoiceType::class, options: [
                 'label' => 'admin.fields.argument.type',
-                'choices' => array_flip(Argument::$argumentTypesLabels),
+                'choices' => array_flip(array: Argument::$argumentTypesLabels),
                 'translation_domain' => 'CapcoAppBundle',
             ])
-            ->add('published', null, [
+            ->add(name: 'published', type: null, options: [
                 'label' => 'global.published',
                 'disabled' => true,
                 'attr' => ['readonly' => true],
             ])
-            ->add('opinion', ModelAutocompleteType::class, [
+            ->add(name: 'opinion', type: ModelAutocompleteType::class, options: [
                 'label' => 'global.proposal',
                 'property' => 'title',
             ])
-            ->add('author', ModelAutocompleteType::class, [
+            ->add(name: 'author', type: ModelAutocompleteType::class, options: [
                 'label' => 'global.author',
                 'property' => 'username,email',
                 'to_string_callback' => fn ($entity) => $entity->getEmail() . ' - ' . $entity->getUsername(),
             ])
-            ->add('body', null, ['label' => 'global.contenu', 'attr' => ['rows' => 10]])
-            ->add('trashedStatus', TrashedStatusType::class, [
+            ->add(name: 'body', type: null, options: ['label' => 'global.contenu', 'attr' => ['rows' => 10]])
+            ->add(name: 'trashedStatus', type: TrashedStatusType::class, options: [
                 'label' => 'global.is_trashed',
             ])
-            ->add('trashedReason', null, [
+            ->add(name: 'trashedReason', type: null, options: [
                 'label' => 'global.trashed_reason',
                 'required' => false,
             ])

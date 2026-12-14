@@ -20,7 +20,7 @@ class LegalSettingsQueryResolver implements QueryInterface
      */
     public function __invoke(): array
     {
-        $parameters = $this->repository->findBy(['category' => 'pages.legal'], ['position' => 'ASC']);
+        $parameters = $this->repository->findBy(criteria: ['category' => 'pages.legal'], orderBy: ['position' => 'ASC']);
         $translationRepository = $this->entityManager->getRepository(SiteParameterTranslation::class);
 
         foreach ($parameters as $parameter) {
@@ -28,8 +28,8 @@ class LegalSettingsQueryResolver implements QueryInterface
                 continue;
             }
 
-            foreach ($translationRepository->findBy(['translatable' => $parameter]) as $translation) {
-                $parameter->addTranslation($translation);
+            foreach ($translationRepository->findBy(criteria: ['translatable' => $parameter]) as $translation) {
+                $parameter->addTranslation(translation: $translation);
             }
         }
 

@@ -62,26 +62,26 @@ class AddProposalsFromCsvMutationSpec extends ObjectBehavior
         ConnectionBuilderInterface $connectionBuilder,
         User $viewer
     ) {
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
 
         $viewer->isOnlyProjectAdmin()->willReturn(false);
-        $input->offsetGet('csvToImport')->willReturn('MediaUUID');
+        $input->offsetGet(offset: 'csvToImport')->willReturn('MediaUUID');
         $media->getProviderReference()->willReturn('filename.csv');
-        $mediaRepository->find('MediaUUID')->willReturn($media);
+        $mediaRepository->find(id: 'MediaUUID')->willReturn($media);
         $importProposalsFromCsv
-            ->setFilePath('/public/media/default/0001/01/filename.csv')
+            ->setFilePath(filePath: '/public/media/default/0001/01/filename.csv')
             ->shouldBeCalled()
         ;
 
-        $input->offsetGet('delimiter')->willReturn(';');
-        $importProposalsFromCsv->setDelimiter(';')->shouldBeCalled();
+        $input->offsetGet(offset: 'delimiter')->willReturn(';');
+        $importProposalsFromCsv->setDelimiter(delimiter: ';')->shouldBeCalled();
 
-        $input->offsetGet('proposalFormId')->willReturn('badUUID');
-        $proposalFormRepository->find('badUUID')->willReturn(null);
-        $connection->setTotalCount(0)->shouldBeCalled();
+        $input->offsetGet(offset: 'proposalFormId')->willReturn('badUUID');
+        $proposalFormRepository->find(id: 'badUUID')->willReturn(null);
+        $connection->setTotalCount(totalCount: 0)->shouldBeCalled();
 
         $connectionBuilder
-            ->connectionFromArray([], Argument::type(Arg::class))
+            ->connectionFromArray(array: [], args: Argument::type(type: Arg::class))
             ->willReturn($connection)
             ->shouldBeCalled()
         ;
@@ -111,35 +111,35 @@ class AddProposalsFromCsvMutationSpec extends ObjectBehavior
         ConnectionBuilderInterface $connectionBuilder,
         User $viewer
     ) {
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
 
         $viewer->isOnlyProjectAdmin()->willReturn(false);
 
-        $input->offsetGet('csvToImport')->willReturn('MediaUUID');
+        $input->offsetGet(offset: 'csvToImport')->willReturn('MediaUUID');
         $media->getProviderReference()->willReturn('filename.csv');
-        $mediaRepository->find('MediaUUID')->willReturn($media);
+        $mediaRepository->find(id: 'MediaUUID')->willReturn($media);
         $importProposalsFromCsv
-            ->setFilePath('/public/media/default/0001/01/filename.csv')
+            ->setFilePath(filePath: '/public/media/default/0001/01/filename.csv')
             ->shouldBeCalled()
         ;
 
-        $input->offsetGet('delimiter')->willReturn(';');
-        $input->offsetGet('dryRun')->willReturn(false);
-        $importProposalsFromCsv->setDelimiter(';')->shouldBeCalled();
+        $input->offsetGet(offset: 'delimiter')->willReturn(';');
+        $input->offsetGet(offset: 'dryRun')->willReturn(false);
+        $importProposalsFromCsv->setDelimiter(delimiter: ';')->shouldBeCalled();
 
-        $input->offsetGet('proposalFormId')->willReturn('badUUID');
-        $proposalFormRepository->find('badUUID')->willReturn($proposalForm);
+        $input->offsetGet(offset: 'proposalFormId')->willReturn('badUUID');
+        $proposalFormRepository->find(id: 'badUUID')->willReturn($proposalForm);
 
-        $importProposalsFromCsv->setProposalForm($proposalForm)->shouldBeCalled();
+        $importProposalsFromCsv->setProposalForm(proposalForm: $proposalForm)->shouldBeCalled();
         $proposalForm->getStep()->willReturn($step);
         $importProposalsFromCsv
-            ->import(false, true, false)
-            ->willThrow(new \RuntimeException('EMPTY_FILE'))
+            ->import(dryRun: false, skipDuplicateLines: true, isCli: false)
+            ->willThrow(new \RuntimeException(message: 'EMPTY_FILE'))
         ;
-        $connection->setTotalCount(0)->shouldBeCalled();
+        $connection->setTotalCount(totalCount: 0)->shouldBeCalled();
 
         $connectionBuilder
-            ->connectionFromArray([], Argument::type(Arg::class))
+            ->connectionFromArray(array: [], args: Argument::type(type: Arg::class))
             ->willReturn($connection)
             ->shouldBeCalled()
         ;
@@ -170,36 +170,36 @@ class AddProposalsFromCsvMutationSpec extends ObjectBehavior
         ConnectionBuilderInterface $connectionBuilder,
         User $viewer
     ) {
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
 
         $viewer->isOnlyProjectAdmin()->willReturn(false);
 
-        $input->offsetGet('csvToImport')->willReturn('MediaUUID');
+        $input->offsetGet(offset: 'csvToImport')->willReturn('MediaUUID');
         $media->getProviderReference()->willReturn('filename.csv');
-        $mediaRepository->find('MediaUUID')->willReturn($media);
+        $mediaRepository->find(id: 'MediaUUID')->willReturn($media);
         $importProposalsFromCsv
-            ->setFilePath('/public/media/default/0001/01/filename.csv')
+            ->setFilePath(filePath: '/public/media/default/0001/01/filename.csv')
             ->shouldBeCalled()
         ;
 
-        $input->offsetGet('delimiter')->willReturn(';');
-        $input->offsetGet('dryRun')->willReturn(false);
-        $importProposalsFromCsv->setDelimiter(';')->shouldBeCalled();
+        $input->offsetGet(offset: 'delimiter')->willReturn(';');
+        $input->offsetGet(offset: 'dryRun')->willReturn(false);
+        $importProposalsFromCsv->setDelimiter(delimiter: ';')->shouldBeCalled();
 
-        $input->offsetGet('proposalFormId')->willReturn('badUUID');
-        $proposalFormRepository->find('badUUID')->willReturn($proposalForm);
+        $input->offsetGet(offset: 'proposalFormId')->willReturn('badUUID');
+        $proposalFormRepository->find(id: 'badUUID')->willReturn($proposalForm);
 
-        $importProposalsFromCsv->setProposalForm($proposalForm)->shouldBeCalled();
+        $importProposalsFromCsv->setProposalForm(proposalForm: $proposalForm)->shouldBeCalled();
         $proposalForm->getStep()->willReturn($step);
         $importProposalsFromCsv
-            ->import(false, true, false)
-            ->willThrow(new \RuntimeException('BAD_DATA_MODEL'))
+            ->import(dryRun: false, skipDuplicateLines: true, isCli: false)
+            ->willThrow(new \RuntimeException(message: 'BAD_DATA_MODEL'))
         ;
 
-        $connection->setTotalCount(0)->shouldBeCalled();
+        $connection->setTotalCount(totalCount: 0)->shouldBeCalled();
 
         $connectionBuilder
-            ->connectionFromArray([], Argument::type(Arg::class))
+            ->connectionFromArray(array: [], args: Argument::type(type: Arg::class))
             ->willReturn($connection)
             ->shouldBeCalled()
         ;
@@ -228,33 +228,33 @@ class AddProposalsFromCsvMutationSpec extends ObjectBehavior
         CollectStep $step,
         User $viewer
     ) {
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
 
         $viewer->isOnlyProjectAdmin()->willReturn(false);
 
-        $input->offsetGet('csvToImport')->willReturn('MediaUUID');
+        $input->offsetGet(offset: 'csvToImport')->willReturn('MediaUUID');
         $media->getProviderReference()->willReturn('filename.csv');
-        $mediaRepository->find('MediaUUID')->willReturn($media);
+        $mediaRepository->find(id: 'MediaUUID')->willReturn($media);
         $importProposalsFromCsv
-            ->setFilePath('/public/media/default/0001/01/filename.csv')
+            ->setFilePath(filePath: '/public/media/default/0001/01/filename.csv')
             ->shouldBeCalled()
         ;
 
-        $input->offsetGet('delimiter')->willReturn(';');
-        $input->offsetGet('dryRun')->willReturn(false);
-        $importProposalsFromCsv->setDelimiter(';')->shouldBeCalled();
+        $input->offsetGet(offset: 'delimiter')->willReturn(';');
+        $input->offsetGet(offset: 'dryRun')->willReturn(false);
+        $importProposalsFromCsv->setDelimiter(delimiter: ';')->shouldBeCalled();
 
-        $input->offsetGet('proposalFormId')->willReturn('badUUID');
-        $proposalFormRepository->find('badUUID')->willReturn($proposalForm);
+        $input->offsetGet(offset: 'proposalFormId')->willReturn('badUUID');
+        $proposalFormRepository->find(id: 'badUUID')->willReturn($proposalForm);
 
-        $importProposalsFromCsv->setProposalForm($proposalForm)->shouldBeCalled();
+        $importProposalsFromCsv->setProposalForm(proposalForm: $proposalForm)->shouldBeCalled();
         $proposalForm->getStep()->willReturn($step);
         $importProposalsFromCsv
-            ->import(false, true, false)
-            ->willThrow(new \RuntimeException('STEP_NOT_FOUND'))
+            ->import(dryRun: false, skipDuplicateLines: true, isCli: false)
+            ->willThrow(new \RuntimeException(message: 'STEP_NOT_FOUND'))
         ;
 
-        $this->shouldThrow(new \RuntimeException('STEP_NOT_FOUND'))->during('__invoke', [
+        $this->shouldThrow(new \RuntimeException(message: 'STEP_NOT_FOUND'))->during(method: '__invoke', arguments: [
             $input,
             $viewer,
         ]);

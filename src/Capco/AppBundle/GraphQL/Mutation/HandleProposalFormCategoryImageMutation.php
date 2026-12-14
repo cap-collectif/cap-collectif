@@ -31,22 +31,22 @@ class HandleProposalFormCategoryImageMutation implements MutationInterface
      */
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $mediaId = $input->offsetGet('mediaId');
-        $action = $input->offsetGet('action');
+        $mediaId = $input->offsetGet(offset: 'mediaId');
+        $action = $input->offsetGet(offset: 'action');
 
-        $media = $this->mediaRepository->find($mediaId);
+        $media = $this->mediaRepository->find(id: $mediaId);
 
         if (self::ADD === $action) {
-            $categoryImage = (new CategoryImage())->setImage($media)->setIsDefault(false);
+            $categoryImage = (new CategoryImage())->setImage(image: $media)->setIsDefault(isDefault: false);
             $this->em->persist($categoryImage);
             $this->em->flush();
 
             return ['categoryImage' => $categoryImage, 'deletedCategoryImageId' => null];
         }
         if (self::DELETE === $action) {
-            $categoryImage = $this->categoryImageRepository->findOneBy(['image' => $media]);
+            $categoryImage = $this->categoryImageRepository->findOneBy(criteria: ['image' => $media]);
             $id = $categoryImage->getId();
             $this->em->remove($categoryImage);
             $this->em->flush();
@@ -54,6 +54,6 @@ class HandleProposalFormCategoryImageMutation implements MutationInterface
             return ['categoryImage' => null, 'deletedCategoryImageId' => $id];
         }
 
-        throw new \Exception('Action not supported');
+        throw new \Exception(message: 'Action not supported');
     }
 }

@@ -20,33 +20,33 @@ class OpinionVoteAdmin extends AbstractAdmin
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('opinion', null, ['label' => 'global.proposal'])
-            ->add('user', ModelAutocompleteFilter::class, [
+            ->add(name: 'opinion', type: null, filterOptions: ['label' => 'global.proposal'])
+            ->add(name: 'user', type: ModelAutocompleteFilter::class, filterOptions: [
                 'field_options' => [
                     'label' => 'global.author',
                     'property' => 'email,username',
                     'to_string_callback' => fn ($entity) => $entity->getEmail() . ' - ' . $entity->getUsername(),
                 ],
             ])
-            ->add('value', null, ['label' => 'global.value'])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
-            ->add('createdAt', null, ['label' => 'global.creation'])
+            ->add(name: 'value', type: null, filterOptions: ['label' => 'global.value'])
+            ->add(name: 'updatedAt', type: null, filterOptions: ['label' => 'global.maj'])
+            ->add(name: 'createdAt', type: null, filterOptions: ['label' => 'global.creation'])
         ;
     }
 
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->add('opinion', ModelType::class, ['label' => 'global.proposal'])
-            ->add('user', ModelType::class, ['label' => 'global.author'])
-            ->add('value', null, [
+            ->add(name: 'opinion', type: ModelType::class, fieldDescriptionOptions: ['label' => 'global.proposal'])
+            ->add(name: 'user', type: ModelType::class, fieldDescriptionOptions: ['label' => 'global.author'])
+            ->add(name: 'value', type: null, fieldDescriptionOptions: [
                 'label' => 'global.value',
                 'template' => '@CapcoAdmin/OpinionVote/value_list_field.html.twig',
                 'labels' => OpinionVote::$voteTypesLabels,
                 'styles' => OpinionVote::$voteTypesStyles,
             ])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
-            ->add('_action', 'actions', [
+            ->add(name: 'updatedAt', type: null, fieldDescriptionOptions: ['label' => 'global.maj'])
+            ->add(name: '_action', type: 'actions', fieldDescriptionOptions: [
                 'actions' => ['show' => [], 'edit' => [], 'delete' => []],
             ])
         ;
@@ -55,29 +55,29 @@ class OpinionVoteAdmin extends AbstractAdmin
     protected function configureShowFields(ShowMapper $show): void
     {
         $show
-            ->add('opinion', ModelType::class, ['label' => 'global.proposal'])
-            ->add('user', ModelType::class, ['label' => 'global.author'])
-            ->add('value', null, [
+            ->add(name: 'opinion', type: ModelType::class, fieldDescriptionOptions: ['label' => 'global.proposal'])
+            ->add(name: 'user', type: ModelType::class, fieldDescriptionOptions: ['label' => 'global.author'])
+            ->add(name: 'value', type: null, fieldDescriptionOptions: [
                 'label' => 'global.value',
                 'template' => '@CapcoAdmin/OpinionVote/value_show_field.html.twig',
                 'labels' => OpinionVote::$voteTypesLabels,
                 'styles' => OpinionVote::$voteTypesStyles,
             ])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
-            ->add('createdAt', null, ['label' => 'global.creation'])
+            ->add(name: 'updatedAt', type: null, fieldDescriptionOptions: ['label' => 'global.maj'])
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: ['label' => 'global.creation'])
         ;
     }
 
     protected function configureFormFields(FormMapper $form): void
     {
         $form
-            ->add('opinion', ModelType::class, ['label' => 'global.proposal'])
-            ->add('user', ModelAutocompleteType::class, [
+            ->add(name: 'opinion', type: ModelType::class, options: ['label' => 'global.proposal'])
+            ->add(name: 'user', type: ModelAutocompleteType::class, options: [
                 'label' => 'global.author',
                 'property' => 'username,email',
                 'to_string_callback' => fn ($entity) => $entity->getEmail() . ' - ' . $entity->getUsername(),
             ])
-            ->add('value', ChoiceType::class, [
+            ->add(name: 'value', type: ChoiceType::class, options: [
                 'label' => 'global.value',
                 'choices' => OpinionVote::$voteTypesLabels,
                 'translation_domain' => 'CapcoAppBundle',
@@ -87,6 +87,6 @@ class OpinionVoteAdmin extends AbstractAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->remove('create');
+        $collection->remove(name: 'create');
     }
 }

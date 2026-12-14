@@ -29,25 +29,25 @@ class MakeProcessor extends AbstractMaker
 
     protected function configure()
     {
-        $this->setName('capco:make:processor')
-            ->setDescription('Generate a processor')
+        $this->setName(name: 'capco:make:processor')
+            ->setDescription(description: 'Generate a processor')
             ->addArgument(
-                'name',
-                InputArgument::REQUIRED,
-                "The name of your processor. You don't need to put the suffix Processor, it will be automatically added."
+                name: 'name',
+                mode: InputArgument::REQUIRED,
+                description: "The name of your processor. You don't need to put the suffix Processor, it will be automatically added."
             )
         ;
     }
 
     protected function interact(InputInterface $input, OutputInterface $output)
     {
-        if (!$input->getArgument('name')) {
+        if (!$input->getArgument(name: 'name')) {
             $input->setArgument(
-                'name',
-                $this->askSimpleQuestion(
-                    $input,
-                    $output,
-                    'Please specify the name of your processor. Note that Processor suffix will be automatically added. <info>(e.g ProposalCreate)</info>'
+                name: 'name',
+                value: $this->askSimpleQuestion(
+                    input: $input,
+                    output: $output,
+                    questionLabel: 'Please specify the name of your processor. Note that Processor suffix will be automatically added. <info>(e.g ProposalCreate)</info>'
                 )
             );
         }
@@ -55,19 +55,19 @@ class MakeProcessor extends AbstractMaker
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $this->className = $input->getArgument('name');
-        $this->className = str_replace('Processor', '', (string) $this->className);
+        $this->className = $input->getArgument(name: 'name');
+        $this->className = str_replace(search: 'Processor', replace: '', subject: (string) $this->className);
         $this->className .= 'Processor';
 
         $this->entity = $this->askEntity(
-            $input,
-            $output,
-            'Please type the related entity of your message <info>(e.g Proposal)</info>'
+            input: $input,
+            output: $output,
+            questionLabel: 'Please type the related entity of your message <info>(e.g Proposal)</info>'
         );
 
         $path = $this->makeFile();
 
-        $output->writeln('<info>File successfully written at ' . realpath($path) . '</info>');
+        $output->writeln(messages: '<info>File successfully written at ' . realpath(path: $path) . '</info>');
 
         return 0;
     }

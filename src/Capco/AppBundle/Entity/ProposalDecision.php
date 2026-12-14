@@ -154,7 +154,7 @@ class ProposalDecision implements EntityInterface, Timestampable
         // set (or unset) the owning side of the relation if necessary
         $newDecision = null === $proposal ? null : $this;
         if ($proposal->getDecision() !== $newDecision) {
-            $proposal->setDecision($newDecision);
+            $proposal->setDecision(decision: $newDecision);
         }
 
         return $this;

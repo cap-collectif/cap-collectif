@@ -20,7 +20,7 @@ final class ProposalAknowledgeUpdateMessage extends AbstractExternalMessage
     {
         return [
             'projectTitle' => self::escape(
-                $proposal
+                string: $proposal
                     ->getStep()
                     ->getProject()
                     ->getTitle()

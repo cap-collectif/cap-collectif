@@ -17,19 +17,19 @@ class DebateArticlesResolver implements QueryInterface
 
     public function __invoke(Debate $debate, Argument $args): ConnectionInterface
     {
-        $paginator = new Paginator(function (int $offset, int $limit) use ($debate) {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($debate) {
             if (0 === $offset && 0 === $limit) {
                 return [];
             }
 
             return $this->repository
-                ->getByDebate($debate, $limit, $offset)
+                ->getByDebate(debate: $debate, limit: $limit, offset: $offset)
                 ->getIterator()
                 ->getArrayCopy()
             ;
         });
-        $totalCount = $this->repository->countByDebate($debate);
+        $totalCount = $this->repository->countByDebate(debate: $debate);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

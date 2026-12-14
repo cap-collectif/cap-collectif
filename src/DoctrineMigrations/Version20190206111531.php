@@ -16,12 +16,12 @@ final class Version20190206111531 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'CREATE INDEX idx_questionnaire_published ON reply (questionnaire_id, published)'
+            sql: 'CREATE INDEX idx_questionnaire_published ON reply (questionnaire_id, published)'
         );
     }
 
@@ -29,10 +29,10 @@ final class Version20190206111531 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP INDEX idx_questionnaire_published ON reply');
+        $this->addSql(sql: 'DROP INDEX idx_questionnaire_published ON reply');
     }
 }

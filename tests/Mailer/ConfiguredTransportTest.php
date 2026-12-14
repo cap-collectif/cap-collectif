@@ -41,7 +41,7 @@ class ConfiguredTransportTest extends TestCase
         $repository = $this->createStub(ExternalServiceConfigurationRepository::class);
         $repository->method('findOneBy')
             ->with(['type' => ExternalServiceConfiguration::TYPE_MAILER])
-            ->willReturn(null === $provider ? null : (new ExternalServiceConfiguration())->setValue($provider))
+            ->willReturn(null === $provider ? null : (new ExternalServiceConfiguration())->setValue(value: $provider))
         ;
         $smtpTransport = $this->createMock(TransportInterface::class);
         $smtpTransport->expects('smtp' === $expectedTransport ? self::once() : self::never())->method('send');
@@ -61,12 +61,12 @@ class ConfiguredTransportTest extends TestCase
         $logger = new TestLogger();
 
         $this->configuredTransport(
-            $smtpOnly,
-            $repository,
-            $factory,
-            $smtpTransport,
-            $logger
-        )->send($this->email());
+            smtpOnly: $smtpOnly,
+            repository: $repository,
+            factory: $factory,
+            smtpTransport: $smtpTransport,
+            logger: $logger
+        )->send(message: $this->email());
 
         if (null === $expectedError) {
             self::assertFalse($logger->hasErrorRecords());
@@ -93,8 +93,8 @@ class ConfiguredTransportTest extends TestCase
     {
         $repository = $this->createStub(ExternalServiceConfigurationRepository::class);
         $repository->method('findOneBy')->willReturnOnConsecutiveCalls(
-            (new ExternalServiceConfiguration())->setValue('mailjet'),
-            (new ExternalServiceConfiguration())->setValue('mandrill')
+            (new ExternalServiceConfiguration())->setValue(value: 'mailjet'),
+            (new ExternalServiceConfiguration())->setValue(value: 'mandrill')
         );
         $sentThrough = [];
         $factory = $this->createStub(TransportFactoryInterface::class);
@@ -107,9 +107,9 @@ class ConfiguredTransportTest extends TestCase
 
             return $transport;
         });
-        $transport = $this->configuredTransport(false, $repository, $factory);
-        $transport->send($this->email());
-        $transport->send($this->email());
+        $transport = $this->configuredTransport(smtpOnly: false, repository: $repository, factory: $factory);
+        $transport->send(message: $this->email());
+        $transport->send(message: $this->email());
 
         self::assertSame(['mailjet', 'mandrill'], $sentThrough);
     }
@@ -117,37 +117,37 @@ class ConfiguredTransportTest extends TestCase
     public function testProviderFailureDoesNotSwitchToAnotherProvider(): void
     {
         $repository = $this->createStub(ExternalServiceConfigurationRepository::class);
-        $repository->method('findOneBy')->willReturn((new ExternalServiceConfiguration())->setValue('mailjet'));
+        $repository->method('findOneBy')->willReturn((new ExternalServiceConfiguration())->setValue(value: 'mailjet'));
         $factory = $this->createStub(TransportFactoryInterface::class);
         $factory->method('supports')->willReturn(true);
         $factory->method('create')->willReturnCallback(function (Dsn $dsn): TransportInterface {
             $transport = $this->createMock(TransportInterface::class);
             if ('mailjet' === $dsn->getHost()) {
-                $transport->expects(self::once())->method('send')->willThrowException(new TransportException('Provider unavailable'));
+                $transport->expects(self::once())->method('send')->willThrowException(new TransportException(message: 'Provider unavailable'));
             } else {
                 $transport->expects(self::never())->method('send');
             }
 
             return $transport;
         });
-        $transport = $this->configuredTransport(false, $repository, $factory);
+        $transport = $this->configuredTransport(smtpOnly: false, repository: $repository, factory: $factory);
         $this->expectException(TransportException::class);
         $this->expectExceptionMessage('Provider unavailable');
 
-        $transport->send($this->email());
+        $transport->send(message: $this->email());
     }
 
     public function testRecordsTheSelectedProviderMessageId(): void
     {
         $repository = $this->createStub(ExternalServiceConfigurationRepository::class);
-        $repository->method('findOneBy')->willReturn((new ExternalServiceConfiguration())->setValue('mailjet'));
+        $repository->method('findOneBy')->willReturn((new ExternalServiceConfiguration())->setValue(value: 'mailjet'));
         $factory = $this->createStub(TransportFactoryInterface::class);
         $factory->method('supports')->willReturn(true);
         $factory->method('create')->willReturnCallback(function (): TransportInterface {
             $transport = $this->createMock(TransportInterface::class);
             $transport->method('send')->willReturnCallback(static function (RawMessage $message, ?Envelope $envelope): SentMessage {
-                $sentMessage = new SentMessage($message, $envelope ?? Envelope::create($message));
-                $sentMessage->setMessageId('provider-message-id');
+                $sentMessage = new SentMessage(message: $message, envelope: $envelope ?? Envelope::create(message: $message));
+                $sentMessage->setMessageId(id: 'provider-message-id');
 
                 return $sentMessage;
             });
@@ -156,11 +156,11 @@ class ConfiguredTransportTest extends TestCase
         });
         $deliveryDetails = new LastMailerDeliveryDetails();
         $this->configuredTransport(
-            false,
-            $repository,
-            $factory,
+            smtpOnly: false,
+            repository: $repository,
+            factory: $factory,
             deliveryDetails: $deliveryDetails
-        )->send($this->email());
+        )->send(message: $this->email());
 
         self::assertSame('mailjet', $deliveryDetails->getMailerType());
         self::assertSame('provider-message-id', $deliveryDetails->getMessageId());
@@ -175,13 +175,13 @@ class ConfiguredTransportTest extends TestCase
         ?LastMailerDeliveryDetails $deliveryDetails = null
     ): ConfiguredTransport {
         return new ConfiguredTransport(
-            $smtpTransport ?? $this->createMock(TransportInterface::class),
-            new Transport([$factory]),
-            $repository,
-            $logger ?? new NullLogger(),
-            $deliveryDetails ?? new LastMailerDeliveryDetails(),
-            $smtpOnly,
-            [
+            smtpTransport: $smtpTransport ?? $this->createMock(TransportInterface::class),
+            transportFactory: new Transport(factories: [$factory]),
+            externalServiceConfigurationRepository: $repository,
+            logger: $logger ?? new NullLogger(),
+            deliveryDetails: $deliveryDetails ?? new LastMailerDeliveryDetails(),
+            productionSmtpMailer: $smtpOnly,
+            apiDsns: [
                 'mandrill' => 'recording://mandrill',
                 'mailjet' => 'recording://mailjet',
             ]
@@ -190,6 +190,6 @@ class ConfiguredTransportTest extends TestCase
 
     private function email(): Email
     {
-        return (new Email())->from('sender@example.com')->to('recipient@example.com')->text('Test');
+        return (new Email())->from('sender@example.com')->to('recipient@example.com')->text(body: 'Test');
     }
 }

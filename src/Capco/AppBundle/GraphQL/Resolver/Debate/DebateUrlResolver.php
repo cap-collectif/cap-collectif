@@ -14,6 +14,6 @@ class DebateUrlResolver implements QueryInterface
 
     public function __invoke(Debate $debate): string
     {
-        return $this->urlResolver->getObjectUrl($debate->getStep(), true);
+        return $this->urlResolver->getObjectUrl(object: $debate->getStep(), absolute: true);
     }
 }

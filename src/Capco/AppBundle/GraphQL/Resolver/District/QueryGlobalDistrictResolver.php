@@ -21,21 +21,21 @@ class QueryGlobalDistrictResolver implements QueryInterface
         $name = $args['name'] ?? null;
 
         try {
-            $paginator = new Paginator(function (int $offset, int $limit) use ($name) {
+            $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($name) {
                 $results = $this->globalDistrictRepository->getWithPagination(
-                    $offset,
-                    $limit,
-                    $name
+                    offset: $offset,
+                    limit: $limit,
+                    name: $name
                 );
 
                 return $results->getIterator()->getArrayCopy();
             });
 
-            return $paginator->auto($args, $this->globalDistrictRepository->countAll($name));
+            return $paginator->auto(args: $args, total: $this->globalDistrictRepository->countAll(name: $name));
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException('Could not find events');
+            throw new \RuntimeException(message: 'Could not find events');
         }
     }
 }

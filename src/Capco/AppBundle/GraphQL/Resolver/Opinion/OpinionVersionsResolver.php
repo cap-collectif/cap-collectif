@@ -30,7 +30,7 @@ class OpinionVersionsResolver implements QueryInterface
         ?\ArrayObject $context = null
     ): Connection {
         if (!$args) {
-            $args = new Argument([
+            $args = new Argument(rawArguments: [
                 'first' => 0,
                 'orderBy' => [
                     'field' => VersionOrderField::PUBLISHED_AT,
@@ -38,35 +38,35 @@ class OpinionVersionsResolver implements QueryInterface
                 ],
             ]);
         }
-        $this->protectArguments($args);
+        $this->protectArguments(args: $args);
 
-        $isACLDisabled = $this->isACLDisabled($context);
-        $field = $args->offsetGet('orderBy')['field'];
-        $direction = $args->offsetGet('orderBy')['direction'];
-        $order = VersionSearch::findOrderFromFieldAndDirection($field, $direction);
+        $isACLDisabled = $this->isACLDisabled(context: $context);
+        $field = $args->offsetGet(offset: 'orderBy')['field'];
+        $direction = $args->offsetGet(offset: 'orderBy')['direction'];
+        $order = VersionSearch::findOrderFromFieldAndDirection(field: $field, direction: $direction);
 
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $opinion,
             $viewer,
             $request,
             $isACLDisabled,
             $order
         ) {
-            $seed = Search::generateSeed($request, $viewer);
+            $seed = Search::generateSeed(requestStack: $request, viewer: $viewer);
 
             return $this->versionSearch->getByCriteriaOrdered(
-                [
+                filters: [
                     'opinion.id' => $opinion->getId(),
                 ],
-                $order,
-                $limit,
-                $cursor,
-                $viewer,
-                $seed,
-                $isACLDisabled
+                order: $order,
+                limit: $limit,
+                cursor: $cursor,
+                viewer: $viewer,
+                seed: $seed,
+                isACLDisabled: $isACLDisabled
             );
         });
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 }

@@ -20,18 +20,18 @@ class IsLoggedResolver implements QueryInterface
      */
     public function __invoke(EntityInterface $entity, Argument $argument, User $user): array
     {
-        $description = $argument->offsetGet('description');
-        $actionType = $argument->offsetGet('actionType');
+        $description = $argument->offsetGet(offset: 'description');
+        $actionType = $argument->offsetGet(offset: 'actionType');
 
         /*
          * Allow to customize description with entity getter
          * @regex https://regex101.com/r/zieEcH/1
          */
-        preg_match('/:(\w+)/', (string) $description, $matches);
+        preg_match(pattern: '/:(\w+)/', subject: (string) $description, matches: $matches);
 
         $key = $entity->{$matches[1]}();
 
-        $description = str_replace($matches[0], $key, $description);
+        $description = str_replace(search: $matches[0], replace: $key, subject: $description);
 
         $this->actionLogger->log(
             user: $user,

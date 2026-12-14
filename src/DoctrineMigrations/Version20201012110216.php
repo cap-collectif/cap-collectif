@@ -17,51 +17,51 @@ final class Version20201012110216 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE proposal ADD undraft_at DATETIME DEFAULT NULL');
-        $this->addSql('ALTER TABLE reply ADD undraft_at DATETIME DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE proposal ADD undraft_at DATETIME DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE reply ADD undraft_at DATETIME DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE proposal DROP undraft_at');
-        $this->addSql('ALTER TABLE reply DROP undraft_at');
+        $this->addSql(sql: 'ALTER TABLE proposal DROP undraft_at');
+        $this->addSql(sql: 'ALTER TABLE reply DROP undraft_at');
     }
 
     public function postUp(Schema $schema): void
     {
-        $this->setUndraftAtForUndraftedEntities('proposal');
-        $this->setUndraftAtForUndraftedEntities('reply');
+        $this->setUndraftAtForUndraftedEntities(type: 'proposal');
+        $this->setUndraftAtForUndraftedEntities(type: 'reply');
     }
 
     private function setUndraftAtForUndraftedEntities(string $type): void
     {
-        foreach ($this->getUndraftedEntities($type) as $data) {
-            $this->setUndraftAt($type, $data);
+        foreach ($this->getUndraftedEntities(type: $type) as $data) {
+            $this->setUndraftAt(type: $type, data: $data);
         }
     }
 
     private function getUndraftedEntities(string $type): array
     {
         return $this->connection->fetchAllAssociative(
-            "SELECT id, publishedAt, created_at FROM {$type} WHERE is_draft = false"
+            query: "SELECT id, publishedAt, created_at FROM {$type} WHERE is_draft = false"
         );
     }
 
     private function setUndraftAt(string $type, array $data): void
     {
         $this->connection->update(
-            $type,
-            ['undraft_at' => $data['publishedAt'] ?? $data['created_at']],
-            ['id' => $data['id']]
+            table: $type,
+            data: ['undraft_at' => $data['publishedAt'] ?? $data['created_at']],
+            criteria: ['id' => $data['id']]
         );
     }
 }

@@ -27,22 +27,22 @@ class OpenIDOptionsModifier implements OptionsModifierInterface
     public function modifyOptions(array $options, ResourceOwnerInterface $resourceOwner): array
     {
         $ssoConfigurationCachedItem = $this->redisCache->getItem(
-            self::getCacheKey($this->env, $resourceOwner->getName())
+            key: self::getCacheKey(environment: $this->env, resourceOwnerName: $resourceOwner->getName())
         );
 
         if (!$ssoConfigurationCachedItem->isHit()) {
-            $newSsoConfiguration = $this->oauthSsoConfigurationRepository->findOneBy([
+            $newSsoConfiguration = $this->oauthSsoConfigurationRepository->findOneBy(criteria: [
                 'enabled' => true,
             ]);
 
             if (!$newSsoConfiguration) {
                 $ssoConfigurationCachedItem
-                    ->set($options)
-                    ->expiresAfter($this->redisCache::ONE_MINUTE)
+                    ->set(value: $options)
+                    ->expiresAfter(time: $this->redisCache::ONE_MINUTE)
                 ;
             } else {
                 $ssoConfigurationCachedItem
-                    ->set([
+                    ->set(value: [
                         'client_id' => $newSsoConfiguration->getClientId(),
                         'client_secret' => $newSsoConfiguration->getSecret(),
                         'access_token_url' => $newSsoConfiguration->getAccessTokenUrl(),
@@ -50,11 +50,11 @@ class OpenIDOptionsModifier implements OptionsModifierInterface
                         'infos_url' => $newSsoConfiguration->getUserInfoUrl(),
                         'logout_url' => $newSsoConfiguration->getLogoutUrl(),
                     ])
-                    ->expiresAfter($this->redisCache::ONE_DAY)
+                    ->expiresAfter(time: $this->redisCache::ONE_DAY)
                 ;
             }
 
-            $this->redisCache->save($ssoConfigurationCachedItem);
+            $this->redisCache->save(item: $ssoConfigurationCachedItem);
         }
 
         return array_merge($options, $ssoConfigurationCachedItem->get());

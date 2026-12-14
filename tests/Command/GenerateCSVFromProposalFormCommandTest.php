@@ -24,11 +24,11 @@ class GenerateCSVFromProposalFormCommandTest extends DatabaseCommandTestCase
         $generatedPath = sys_get_temp_dir() . '/' . $expectedFilename;
         $snapshotPath = __DIR__ . '/../../__snapshots__/imports/' . $expectedFilename;
         $commandTester = $this->createCommandTester(
-            'capco:import-proposals:generate-header-csv'
+            commandName: 'capco:import-proposals:generate-header-csv'
         );
 
         try {
-            $commandTester->execute([
+            $commandTester->execute(input: [
                 'proposal-form' => $proposalFormId,
                 '--delimiter' => ',',
             ]);
@@ -37,8 +37,8 @@ class GenerateCSVFromProposalFormCommandTest extends DatabaseCommandTestCase
             self::assertFileExists($generatedPath);
             self::assertFileEquals($snapshotPath, $generatedPath);
         } finally {
-            if (file_exists($generatedPath)) {
-                unlink($generatedPath);
+            if (file_exists(filename: $generatedPath)) {
+                unlink(filename: $generatedPath);
             }
         }
     }

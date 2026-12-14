@@ -13,8 +13,8 @@ class SiteParameterController extends Controller
      */
     protected function redirectTo(Request $request, object $object): RedirectResponse
     {
-        $url = $this->generateUrl('capco_admin_settings', ['category' => $object->getCategory()]);
+        $url = $this->generateUrl(route: 'capco_admin_settings', parameters: ['category' => $object->getCategory()]);
 
-        return new RedirectResponse($url);
+        return new RedirectResponse(url: $url);
     }
 }

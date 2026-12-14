@@ -18,25 +18,25 @@ class OrganizationsResolver implements QueryInterface
     public function __invoke(User $viewer, Argument $input): ConnectionInterface
     {
         $totalCount = 0;
-        $paginator = new Paginator(function (int $offset, int $limit) use (
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
             &$totalCount,
             $viewer,
             $input
         ) {
             $results = $this->repository->findPaginated(
-                $limit,
-                $offset,
-                $input->offsetGet('search'),
-                $input->offsetGet('affiliations') ?? [],
-                $viewer
+                limit: $limit,
+                offset: $offset,
+                search: $input->offsetGet(offset: 'search'),
+                affiliations: $input->offsetGet(offset: 'affiliations') ?? [],
+                viewer: $viewer
             );
-            $totalCount = \count($results);
+            $totalCount = \count(value: $results);
 
             return $results;
         });
 
-        $connection = $paginator->auto($input, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $input, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

@@ -24,11 +24,11 @@ class UpdateCASSSOConfigurationMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $configuration = $this->getConfiguration($input, $viewer);
-            self::updateConfiguration($input, $configuration);
+            $configuration = $this->getConfiguration(input: $input, viewer: $viewer);
+            self::updateConfiguration(input: $input, configuration: $configuration);
         } catch (UserError $error) {
             return ['errorCode' => $error->getMessage()];
         }
@@ -42,21 +42,21 @@ class UpdateCASSSOConfigurationMutation implements MutationInterface
         Argument $input,
         CASSSOConfiguration $configuration
     ): void {
-        $configuration->setName($input->offsetGet('name'));
-        $configuration->setCasServerUrl($input->offsetGet('casServerUrl'));
-        $configuration->setCasVersion($input->offsetGet('casVersion'));
+        $configuration->setName(name: $input->offsetGet(offset: 'name'));
+        $configuration->setCasServerUrl(casServerUrl: $input->offsetGet(offset: 'casServerUrl'));
+        $configuration->setCasVersion(casVersion: $input->offsetGet(offset: 'casVersion'));
 
         file_put_contents(
-            $configuration->getCasCertificateFile(),
-            $input->offsetGet('casCertificate')
+            filename: $configuration->getCasCertificateFile(),
+            data: $input->offsetGet(offset: 'casCertificate')
         );
     }
 
     private function getConfiguration(Argument $input, User $viewer): CASSSOConfiguration
     {
-        $configuration = $this->resolver->resolve($input->offsetGet('id'), $viewer);
+        $configuration = $this->resolver->resolve(uuidOrGlobalId: $input->offsetGet(offset: 'id'), userOrAnon: $viewer);
         if (!$configuration instanceof CASSSOConfiguration) {
-            throw new UserError(self::CONFIGURATION_NOT_FOUND);
+            throw new UserError(message: self::CONFIGURATION_NOT_FOUND);
         }
 
         return $configuration;

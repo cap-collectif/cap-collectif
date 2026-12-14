@@ -42,18 +42,18 @@ class AppLogExporter
     {
         $path = $this->appLogFilePathResolver->getExportPath();
 
-        $this->shouldExport($path)
-            ? $this->exportAppLogByBatch($path, $delimiter, $style)
-            : $style->note('No new logs to export');
+        $this->shouldExport(path: $path)
+            ? $this->exportAppLogByBatch(path: $path, delimiter: $delimiter, style: $style)
+            : $style->note(message: 'No new logs to export');
     }
 
     private function initializeSerializer(): SerializerInterface
     {
         return new Serializer(
-            [
+            normalizers: [
                 $this->appLogNormalizer,
             ],
-            [new CsvEncoder()],
+            encoders: [new CsvEncoder()],
         );
     }
 
@@ -71,15 +71,15 @@ class AppLogExporter
         ];
 
         $content = $this->serializer->serialize(
-            $logs,
-            CsvEncoder::FORMAT,
-            $context
+            data: $logs,
+            format: CsvEncoder::FORMAT,
+            context: $context
         );
 
         if ($withHeader) {
-            $this->fileSystem->dumpFile($path, $content);
+            $this->fileSystem->dumpFile(filename: $path, content: $content);
         } else {
-            $this->fileSystem->appendToFile($path, $content);
+            $this->fileSystem->appendToFile(filename: $path, content: $content);
         }
 
         unset($content);
@@ -87,16 +87,16 @@ class AppLogExporter
 
     private function shouldExport(string $path): bool
     {
-        if (!file_exists($path)) {
+        if (!file_exists(filename: $path)) {
             return true;
         }
 
-        $oldestCreateDate = $this->getOldestCreateDate($path);
+        $oldestCreateDate = $this->getOldestCreateDate(path: $path);
 
         try {
-            return $this->appLogRepository->hasNewLogs($oldestCreateDate);
+            return $this->appLogRepository->hasNewLogs(oldestCreateDate: $oldestCreateDate);
         } catch (\Exception $e) {
-            $this->logger->error($e->getMessage());
+            $this->logger->error(message: $e->getMessage());
 
             return false;
         }
@@ -104,9 +104,9 @@ class AppLogExporter
 
     private function getOldestCreateDate(string $path): \DateTime
     {
-        $fileDate = filemtime($path);
+        $fileDate = filemtime(filename: $path);
 
-        return (new \DateTime())->setTimestamp($fileDate);
+        return (new \DateTime())->setTimestamp(timestamp: $fileDate);
     }
 
     /**
@@ -118,19 +118,19 @@ class AppLogExporter
         $countLogs = 0;
         $withHeaders = true;
         do {
-            $logs = $this->appLogRepository->findAllLogsPaginated($this->localeRepository->getDefaultCode(), $offset, self::BATCH_SIZE);
+            $logs = $this->appLogRepository->findAllLogsPaginated(locale: $this->localeRepository->getDefaultCode(), offset: $offset, limit: self::BATCH_SIZE);
 
             if ([] === $logs) {
                 continue;
             }
 
-            $this->write($logs, $withHeaders, $path, $delimiter);
+            $this->write(logs: $logs, withHeader: $withHeaders, path: $path, delimiter: $delimiter);
             $withHeaders = false;
             $this->entityManager->clear();
             $offset += self::BATCH_SIZE;
-            $countLogs += \count($logs);
-        } while (\count($logs) > 0);
+            $countLogs += \count(value: $logs);
+        } while (\count(value: $logs) > 0);
 
-        $style->writeln(sprintf('%d logs has been exported', $countLogs));
+        $style->writeln(messages: sprintf('%d logs has been exported', $countLogs));
     }
 }

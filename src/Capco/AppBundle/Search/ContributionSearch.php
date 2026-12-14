@@ -49,45 +49,45 @@ class ContributionSearch extends Search
         private readonly EntityManagerInterface $entityManager,
         private readonly QuestionnaireResultsAccessResolver $resultsAccess
     ) {
-        parent::__construct($index);
+        parent::__construct(index: $index);
     }
 
     public function getSubmissionsByAuthor(Author $user, string $resultType): ResultSet
     {
         $boolQuery = (new BoolQuery())->addFilter(
-            new Term(['author.id' => ['value' => $user->getId()]])
+            filter: new Term(term: ['author.id' => ['value' => $user->getId()]])
         );
 
         $this->applyContributionsFilters(
-            $boolQuery,
-            $this->getTypesFilterByResultType($resultType),
-            false,
-            true
+            query: $boolQuery,
+            contributionTypes: $this->getTypesFilterByResultType(resultType: $resultType),
+            inConsultation: false,
+            includeTrashed: true
         );
 
-        $query = new Query($boolQuery);
-        $query->setSize(0);
+        $query = new Query(query: $boolQuery);
+        $query->setSize(size: 0);
         $query->addAggregation(
-            (new Terms($resultType . 'ByProject'))
-                ->setField('project.id')
-                ->setSize(Search::BIG_INT_VALUE)
+            agg: (new Terms(name: $resultType . 'ByProject'))
+                ->setField(field: 'project.id')
+                ->setSize(size: Search::BIG_INT_VALUE)
                 ->addAggregation(
-                    $stepAggregation = (new Terms($resultType . 'ByStep'))
-                        ->setField('step.id')
-                        ->setSize(Search::BIG_INT_VALUE)
+                    aggregation: $stepAggregation = (new Terms(name: $resultType . 'ByStep'))
+                        ->setField(field: 'step.id')
+                        ->setSize(size: Search::BIG_INT_VALUE)
                 )
         );
 
         if ('participations' === $resultType) {
             $stepAggregation->addAggregation(
-                (new Terms($resultType . 'ByConsultation'))
-                    ->setField('consultation.id')
-                    ->setSize(Search::BIG_INT_VALUE)
+                aggregation: (new Terms(name: $resultType . 'ByConsultation'))
+                    ->setField(field: 'consultation.id')
+                    ->setSize(size: Search::BIG_INT_VALUE)
             );
         }
-        $query->setTrackTotalHits(true);
+        $query->setTrackTotalHits(trackTotalHits: true);
 
-        return $this->index->search($query);
+        return $this->index->search(query: $query);
     }
 
     public function getUserContributions(
@@ -108,21 +108,21 @@ class ContributionSearch extends Search
         $contributionTypes = null;
         $boolQuery = new BoolQuery();
         [$contribuableDecodedId, $contribuableType] = [
-            GlobalId::fromGlobalId($contribuableId)['id'],
-            GlobalId::fromGlobalId($contribuableId)['type'],
+            GlobalId::fromGlobalId(globalId: $contribuableId)['id'],
+            GlobalId::fromGlobalId(globalId: $contribuableId)['type'],
         ];
-        $boolQuery->addFilter(new Term(['author.id' => ['value' => $user->getId()]]));
+        $boolQuery->addFilter(filter: new Term(term: ['author.id' => ['value' => $user->getId()]]));
 
         if ($contribuableType) {
             switch ($contribuableType) {
                 case 'Consultation':
                     $boolQuery
                         ->addFilter(
-                            new Term([
+                            filter: new Term(term: [
                                 'consultation.id' => ['value' => $contribuableDecodedId],
                             ])
                         )
-                        ->addFilter(new Query\Exists('consultation'))
+                        ->addFilter(filter: new Query\Exists(field: 'consultation'))
                     ;
                     $inConsultation = true;
 
@@ -131,59 +131,59 @@ class ContributionSearch extends Search
                 case 'Project':
                     $boolQuery
                         ->addFilter(
-                            new Term(['project.id' => ['value' => $contribuableDecodedId]])
+                            filter: new Term(term: ['project.id' => ['value' => $contribuableDecodedId]])
                         )
-                        ->addFilter(new Query\Exists('project'))
+                        ->addFilter(filter: new Query\Exists(field: 'project'))
                     ;
 
                     break;
 
-                case str_contains((string) $contribuableType, 'Step'):
+                case str_contains(haystack: (string) $contribuableType, needle: 'Step'):
                     $boolQuery
                         ->addFilter(
-                            new Term(['step.id' => ['value' => $contribuableDecodedId]])
+                            filter: new Term(term: ['step.id' => ['value' => $contribuableDecodedId]])
                         )
-                        ->addFilter(new Query\Exists('step'))
+                        ->addFilter(filter: new Query\Exists(field: 'step'))
                     ;
 
                     break;
 
                 default:
-                    throw new UserError('The contribuableId "' . $contribuableId . '" does not match any Project, Step or Consultation');
+                    throw new UserError(message: 'The contribuableId "' . $contribuableId . '" does not match any Project, Step or Consultation');
             }
         }
 
         if (!empty($filters)) {
             foreach ($filters as $filter) {
-                $boolQuery->addFilter(new Term($filter));
+                $boolQuery->addFilter(filter: new Term(term: $filter));
             }
         }
 
         if (
             $type
-            && ($contributionClassName = self::CONTRIBUTION_TYPE_CLASS_MAPPING[strtoupper($type)])
+            && ($contributionClassName = self::CONTRIBUTION_TYPE_CLASS_MAPPING[strtoupper(string: $type)])
         ) {
             $contributionTypes = [$contributionClassName::getElasticsearchTypeName()];
         }
 
         $this->applyContributionsFilters(
-            $boolQuery,
-            $contributionTypes,
-            $inConsultation,
-            $includeTrashed
+            query: $boolQuery,
+            contributionTypes: $contributionTypes,
+            inConsultation: $inConsultation,
+            includeTrashed: $includeTrashed
         );
-        $this->resultsAccess->restrictContributionQuery($boolQuery, $viewer, $context);
-        $query = $this->createSortedQuery($order, $boolQuery, $seed);
-        $this->applyCursor($query, $cursor);
-        $query->setSize($limit);
-        $query->setSource(['id', 'objectType']);
-        $query->setTrackTotalHits(true);
-        $response = $this->index->search($query);
+        $this->resultsAccess->restrictContributionQuery(query: $boolQuery, viewer: $viewer, context: $context);
+        $query = $this->createSortedQuery(order: $order, boolQuery: $boolQuery, seed: $seed);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSize(size: $limit);
+        $query->setSource(params: ['id', 'objectType']);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $response = $this->index->search(query: $query);
         if (0 === $limit && null === $cursor) {
-            return new ElasticsearchPaginatedResult([], [], $response->getTotalHits());
+            return new ElasticsearchPaginatedResult(entities: [], cursors: [], totalCount: $response->getTotalHits());
         }
 
-        return $this->getQueryOrderedResults($response);
+        return $this->getQueryOrderedResults(response: $response);
     }
 
     public function getContributionsByConsultation(
@@ -196,21 +196,21 @@ class ContributionSearch extends Search
     ): ElasticsearchPaginatedResult {
         $boolQuery = new BoolQuery();
         $boolQuery
-            ->addFilter(new Term(['consultation.id' => $consultationId]))
-            ->addFilter(new Query\Exists('consultation'))
+            ->addFilter(filter: new Term(term: ['consultation.id' => $consultationId]))
+            ->addFilter(filter: new Query\Exists(field: 'consultation'))
         ;
 
-        $this->applyContributionsFilters($boolQuery, null, true, $includeTrashed);
-        $query = $this->createSortedQuery($order, $boolQuery, $seed);
-        $this->applyCursor($query, $cursor);
-        $query->setSource(['id', 'objectType'])->setSize($limit);
-        $query->setTrackTotalHits(true);
-        $response = $this->index->search($query);
+        $this->applyContributionsFilters(query: $boolQuery, contributionTypes: null, inConsultation: true, includeTrashed: $includeTrashed);
+        $query = $this->createSortedQuery(order: $order, boolQuery: $boolQuery, seed: $seed);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSource(params: ['id', 'objectType'])->setSize(size: $limit);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $response = $this->index->search(query: $query);
         if (0 === $limit && null === $cursor) {
-            return new ElasticsearchPaginatedResult([], [], $response->getTotalHits());
+            return new ElasticsearchPaginatedResult(entities: [], cursors: [], totalCount: $response->getTotalHits());
         }
 
-        return $this->getQueryOrderedResults($response);
+        return $this->getQueryOrderedResults(response: $response);
     }
 
     public function getContributionsByProject(
@@ -224,49 +224,49 @@ class ContributionSearch extends Search
         bool $countAll = false
     ): ElasticsearchPaginatedResult {
         $boolQuery = new BoolQuery();
-        $boolQuery->addFilter(new Term(['project.id' => $projectId]));
-        $this->applyContributionsFilters($boolQuery, $filters['_type'], true, true);
+        $boolQuery->addFilter(filter: new Term(term: ['project.id' => $projectId]));
+        $this->applyContributionsFilters(query: $boolQuery, contributionTypes: $filters['_type'], inConsultation: true, includeTrashed: true);
         unset($filters['_type']);
 
         if (!empty($filters)) {
             foreach ($filters as $key => $filter) {
-                $boolQuery->addFilter(new Term([$key => ['value' => $filter]]));
+                $boolQuery->addFilter(filter: new Term(term: [$key => ['value' => $filter]]));
             }
         }
         $boolQuery->addFilter(
-            (new BoolQuery())
+            filter: (new BoolQuery())
                 ->addShould(
-                    (new BoolQuery())
-                        ->addFilter(new Query\Exists('opinionVersion'))
-                        ->addFilter(new Term(['opinionVersion.published' => ['value' => true]]))
+                    args: (new BoolQuery())
+                        ->addFilter(filter: new Query\Exists(field: 'opinionVersion'))
+                        ->addFilter(filter: new Term(term: ['opinionVersion.published' => ['value' => true]]))
                 )
                 ->addShould(
-                    (new BoolQuery())
-                        ->addFilter(new Query\Exists('opinion'))
-                        ->addFilter(new Term(['opinion.published' => ['value' => true]]))
+                    args: (new BoolQuery())
+                        ->addFilter(filter: new Query\Exists(field: 'opinion'))
+                        ->addFilter(filter: new Term(term: ['opinion.published' => ['value' => true]]))
                 )
-                ->addShould(new Query\MatchAll())
+                ->addShould(args: new Query\MatchAll())
         );
 
         if (!$countAll) {
-            $this->resultsAccess->restrictContributionQuery($boolQuery, $viewer, $context);
+            $this->resultsAccess->restrictContributionQuery(query: $boolQuery, viewer: $viewer, context: $context);
         }
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
         if ($order) {
-            $query->setSort([$this->getSort($order), ['id' => new \stdClass()]]);
+            $query->setSort(sortArgs: [$this->getSort(order: $order), ['id' => new \stdClass()]]);
         }
-        $this->applyCursor($query, $cursor);
-        $query->setSize($limit);
-        $query->setTrackTotalHits(true);
-        $query->setSource(['id', 'objectType']);
-        $response = $this->index->search($query);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSize(size: $limit);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $query->setSource(params: ['id', 'objectType']);
+        $response = $this->index->search(query: $query);
 
         if (0 === $limit && null === $cursor) {
-            return new ElasticsearchPaginatedResult([], [], $response->getTotalHits());
+            return new ElasticsearchPaginatedResult(entities: [], cursors: [], totalCount: $response->getTotalHits());
         }
 
-        return $this->getQueryOrderedResults($response);
+        return $this->getQueryOrderedResults(response: $response);
     }
 
     public function getContributionsCountsByProject(
@@ -274,31 +274,31 @@ class ContributionSearch extends Search
         array $objectTypes
     ): ResultSet {
         $boolQuery = new BoolQuery();
-        $boolQuery->addFilter(new Term(['project.id' => $projectId]));
-        $this->applyContributionsFilters($boolQuery, $objectTypes, true, true);
+        $boolQuery->addFilter(filter: new Term(term: ['project.id' => $projectId]));
+        $this->applyContributionsFilters(query: $boolQuery, contributionTypes: $objectTypes, inConsultation: true, includeTrashed: true);
 
         $boolQuery->addFilter(
-            (new BoolQuery())->addShould([
+            filter: (new BoolQuery())->addShould(args: [
                 (new BoolQuery())
-                    ->addFilter(new Query\Exists('opinion'))
-                    ->addFilter(new Term(['opinion.published' => ['value' => true]])),
+                    ->addFilter(filter: new Query\Exists(field: 'opinion'))
+                    ->addFilter(filter: new Term(term: ['opinion.published' => ['value' => true]])),
                 (new BoolQuery())
-                    ->addFilter(new Query\Exists('opinionVersion'))
-                    ->addFilter(new Term(['opinionVersion.published' => ['value' => true]])),
+                    ->addFilter(filter: new Query\Exists(field: 'opinionVersion'))
+                    ->addFilter(filter: new Term(term: ['opinionVersion.published' => ['value' => true]])),
                 new Query\MatchAll(),
             ])
         );
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
         $query->addAggregation(
-            (new Terms('contributionsCountsByType'))
-                ->setField('objectType')
-                ->setSize(Search::BIG_INT_VALUE)
+            agg: (new Terms(name: 'contributionsCountsByType'))
+                ->setField(field: 'objectType')
+                ->setSize(size: Search::BIG_INT_VALUE)
         );
-        $query->setSize(0);
-        $query->setTrackTotalHits(true);
+        $query->setSize(size: 0);
+        $query->setTrackTotalHits(trackTotalHits: true);
 
-        return $this->index->search($query);
+        return $this->index->search(query: $query);
     }
 
     public static function findOrderFromFieldAndDirection(string $field, string $direction): string
@@ -364,62 +364,62 @@ class ContributionSearch extends Search
     public function addIsAccountedFilter(BoolQuery $query): void
     {
         $voteIsAccountedBoolQuery = (new BoolQuery())
-            ->addFilter(new Term(['objectType' => ['value' => 'vote']]))
-            ->addFilter(new Term(['isCreatedBeforeWorkflow' => ['value' => false]]))
-            ->addFilter(new Term(['isAccounted' => ['value' => true]]))
+            ->addFilter(filter: new Term(term: ['objectType' => ['value' => 'vote']]))
+            ->addFilter(filter: new Term(term: ['isCreatedBeforeWorkflow' => ['value' => false]]))
+            ->addFilter(filter: new Term(term: ['isAccounted' => ['value' => true]]))
         ;
 
         $voteNotAccountedBoolQuery = (new BoolQuery())
-            ->addFilter(new Term(['objectType' => ['value' => 'vote']]))
-            ->addFilter(new Term(['isCreatedBeforeWorkflow' => ['value' => true]]))
+            ->addFilter(filter: new Term(term: ['objectType' => ['value' => 'vote']]))
+            ->addFilter(filter: new Term(term: ['isCreatedBeforeWorkflow' => ['value' => true]]))
         ;
 
-        $otherContributionsBoolQuery = (new BoolQuery())->addMustNot(new Term(['objectType' => ['value' => 'vote']]));
+        $otherContributionsBoolQuery = (new BoolQuery())->addMustNot(args: new Term(term: ['objectType' => ['value' => 'vote']]));
 
-        $query->addShould($voteIsAccountedBoolQuery);
-        $query->addShould($voteNotAccountedBoolQuery);
-        $query->addShould($otherContributionsBoolQuery);
+        $query->addShould(args: $voteIsAccountedBoolQuery);
+        $query->addShould(args: $voteNotAccountedBoolQuery);
+        $query->addShould(args: $otherContributionsBoolQuery);
 
-        $query->setMinimumShouldMatch(1);
+        $query->setMinimumShouldMatch(minimum: 1);
     }
 
     private function getQueryOrderedResults(ResultSet $response): ElasticsearchPaginatedResult
     {
         // Re-order results back in the order given by doctrine
         $contributions = ['results' => []];
-        $cursors = $this->getCursors($response);
+        $cursors = $this->getCursors(resultSet: $response);
         foreach ($response->getResults() as $result) {
             $document = $result->getDocument();
-            $contributions['types'][$document->get('objectType')][] = $document->get('id');
-            $contributions['ids'][] = $document->get('id');
+            $contributions['types'][$document->get(key: 'objectType')][] = $document->get(key: 'id');
+            $contributions['ids'][] = $document->get(key: 'id');
         }
         $count = $response->getResponse()->getData()['hits']['total']['value'];
         if (!empty($contributions['types'])) {
             foreach ($contributions['types'] as $type => $contributionsData) {
-                if (ContributionType::isValid(strtoupper($type))) {
+                if (ContributionType::isValid(value: strtoupper(string: $type))) {
                     $contributions['results'] = array_merge(
                         $contributions['results'],
                         $this->entityManager
                             ->getRepository(
-                                self::CONTRIBUTION_TYPE_CLASS_MAPPING[strtoupper($type)]
+                                self::CONTRIBUTION_TYPE_CLASS_MAPPING[strtoupper(string: $type)]
                             )
-                            ->findBy(['id' => $contributionsData])
+                            ->findBy(criteria: ['id' => $contributionsData])
                     );
                 }
             }
             unset($contributions['types']);
         } else {
-            return new ElasticsearchPaginatedResult([], [], $count);
+            return new ElasticsearchPaginatedResult(entities: [], cursors: [], totalCount: $count);
         }
 
         $ids = $contributions['ids'];
         $results = $contributions['results'];
         usort(
-            $results,
-            static fn ($a, $b) => array_search($a->getId(), $ids, false) <=> array_search($b->getId(), $ids, false)
+            array: $results,
+            callback: static fn ($a, $b) => array_search(needle: $a->getId(), haystack: $ids, strict: false) <=> array_search(needle: $b->getId(), haystack: $ids, strict: false)
         );
 
-        return new ElasticsearchPaginatedResult($results, $cursors, $count);
+        return new ElasticsearchPaginatedResult(entities: $results, cursors: $cursors, totalCount: $count);
     }
 
     private function applyContributionsFilters(
@@ -428,31 +428,31 @@ class ContributionSearch extends Search
         bool $inConsultation = false,
         bool $includeTrashed = false
     ): void {
-        if ($contributionTypes && \in_array('replyAnonymous', $contributionTypes)) {
+        if ($contributionTypes && \in_array(needle: 'replyAnonymous', haystack: $contributionTypes)) {
             $query
-                ->addFilter(new Query\Terms('objectType', ['reply']))
-                ->addFilter(new Term(['replyType' => ['value' => 'replyAnonymous']]))
+                ->addFilter(filter: new Query\Terms(field: 'objectType', terms: ['reply']))
+                ->addFilter(filter: new Term(term: ['replyType' => ['value' => 'replyAnonymous']]))
             ;
         } else {
             $query->addFilter(
-                new Query\Terms(
-                    'objectType',
-                    $contributionTypes ?: $this->getContributionElasticsearchTypes($inConsultation)
+                filter: new Query\Terms(
+                    field: 'objectType',
+                    terms: $contributionTypes ?: $this->getContributionElasticsearchTypes(inConsultation: $inConsultation)
                 )
             );
         }
 
         $query
-            ->addMustNot(new Term(['published' => ['value' => false]]))
-            ->addMustNot(new Query\Exists('comment'))
-            ->addMustNot(new Term(['draft' => ['value' => true]]))
-            ->addMustNot(new Term(['completionStatus' => ['value' => ContributionCompletionStatus::MISSING_REQUIREMENTS]]))
+            ->addMustNot(args: new Term(term: ['published' => ['value' => false]]))
+            ->addMustNot(args: new Query\Exists(field: 'comment'))
+            ->addMustNot(args: new Term(term: ['draft' => ['value' => true]]))
+            ->addMustNot(args: new Term(term: ['completionStatus' => ['value' => ContributionCompletionStatus::MISSING_REQUIREMENTS]]))
         ;
 
-        $this->addIsAccountedFilter($query);
+        $this->addIsAccountedFilter(query: $query);
 
         if (!$includeTrashed) {
-            $query->addMustNot(new Query\Exists('trashedAt'));
+            $query->addMustNot(args: new Query\Exists(field: 'trashedAt'));
         }
     }
 
@@ -481,13 +481,13 @@ class ContributionSearch extends Search
         BoolQuery $boolQuery,
         string $seed
     ): Query {
-        if (ContributionOrderField::RANDOM === strtoupper($order)) {
-            $query = $this->getRandomSortedQuery($boolQuery, $seed);
-            $query->setSort(['_score' => new \stdClass(), 'id' => new \stdClass()]);
+        if (ContributionOrderField::RANDOM === strtoupper(string: $order)) {
+            $query = $this->getRandomSortedQuery(query: $boolQuery, seed: $seed);
+            $query->setSort(sortArgs: ['_score' => new \stdClass(), 'id' => new \stdClass()]);
         } else {
-            $query = new Query($boolQuery);
+            $query = new Query(query: $boolQuery);
             if ($order) {
-                $query->setSort([$this->getSort($order), ['id' => new \stdClass()]]);
+                $query->setSort(sortArgs: [$this->getSort(order: $order), ['id' => new \stdClass()]]);
             }
         }
 
@@ -527,6 +527,6 @@ class ContributionSearch extends Search
             return [AbstractVote::getElasticsearchTypeName()];
         }
 
-        throw new \RuntimeException('The provided result type did not match any conditions.');
+        throw new \RuntimeException(message: 'The provided result type did not match any conditions.');
     }
 }

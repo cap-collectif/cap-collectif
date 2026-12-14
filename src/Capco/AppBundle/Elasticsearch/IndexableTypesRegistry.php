@@ -28,11 +28,11 @@ class IndexableTypesRegistry implements CacheWarmerInterface
      */
     public function getClasses(): array
     {
-        return $this->classes ??= $this->cache->get(self::CACHE_KEY, function (): array {
+        return $this->classes ??= $this->cache->get(key: self::CACHE_KEY, callback: function (): array {
             $classes = [];
             foreach ($this->registry->getManager()->getMetadataFactory()->getAllMetadata() as $metadata) {
                 $class = $metadata->getName();
-                if (is_a($class, IndexableInterface::class, true)) {
+                if (is_a(object_or_class: $class, class: IndexableInterface::class, allow_string: true)) {
                     $classes[$class::getElasticsearchTypeName()] = $class;
                 }
             }
@@ -60,7 +60,7 @@ class IndexableTypesRegistry implements CacheWarmerInterface
     {
         // An explicit warmup also refreshes the map after entities are added or changed.
         $this->classes = null;
-        $this->cache->delete(self::CACHE_KEY);
+        $this->cache->delete(key: self::CACHE_KEY);
         $this->getClasses();
 
         return [];

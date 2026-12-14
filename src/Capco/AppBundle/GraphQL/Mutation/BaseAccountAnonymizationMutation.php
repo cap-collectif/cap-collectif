@@ -59,45 +59,45 @@ abstract class BaseAccountAnonymizationMutation extends BaseDeleteMutation
         protected UserAnonymizer $userAnonymizer,
         private readonly SendInBluePublisher $sendInBluePublisher
     ) {
-        parent::__construct($em, $mediaProvider);
+        parent::__construct(em: $em, mediaProvider: $mediaProvider);
     }
 
     public function eraseRemainingAssociatedContent(User $user): void
     {
         $contributions = $user->getContributions();
-        $reports = $this->reportingRepository->findBy(['Reporter' => $user]);
-        $events = $this->eventRepository->findBy(['author' => $user]);
+        $reports = $this->reportingRepository->findBy(criteria: ['Reporter' => $user]);
+        $events = $this->eventRepository->findBy(criteria: ['author' => $user]);
         $highlightedContents = $this->highlightedContentRepository->findAll();
 
         foreach ($contributions as $contribution) {
-            if (method_exists($contribution, 'setTitle')) {
-                $contribution->setTitle($this->translator->trans('deleted-title'));
+            if (method_exists(object_or_class: $contribution, method: 'setTitle')) {
+                $contribution->setTitle($this->translator->trans(id: 'deleted-title'));
             }
-            if (method_exists($contribution, 'setBody')) {
-                $contribution->setBody($this->translator->trans('deleted-content-by-author'));
+            if (method_exists(object_or_class: $contribution, method: 'setBody')) {
+                $contribution->setBody($this->translator->trans(id: 'deleted-content-by-author'));
             }
-            if (method_exists($contribution, 'setSummary')) {
+            if (method_exists(object_or_class: $contribution, method: 'setSummary')) {
                 $contribution->setSummary(null);
             }
-            if (method_exists($contribution, 'getMedia') && $contribution->getMedia()) {
+            if (method_exists(object_or_class: $contribution, method: 'getMedia') && $contribution->getMedia()) {
                 try {
-                    $this->removeObjectMedia($contribution);
+                    $this->removeObjectMedia(object: $contribution);
                 } catch (\Exception $e) {
-                    $this->logger->error(__METHOD__ . ' : ' . $e->getMessage());
+                    $this->logger->error(message: __METHOD__ . ' : ' . $e->getMessage());
                 }
             }
             if ($contribution instanceof Proposal) {
-                $this->deleteResponsesContent($contribution, $this->translator->trans('deleted-content-by-author'));
-                $contribution->setAddress(null);
-                $contribution->setEstimation(null);
-                $contribution->setCategory(null);
-                $contribution->setTheme(null);
-                $contribution->setDistrict(null);
+                $this->deleteResponsesContent(proposal: $contribution, deletedBodyText: $this->translator->trans(id: 'deleted-content-by-author'));
+                $contribution->setAddress(address: null);
+                $contribution->setEstimation(estimation: null);
+                $contribution->setCategory(category: null);
+                $contribution->setTheme(theme: null);
+                $contribution->setDistrict(district: null);
             }
         }
 
         foreach ($reports as $report) {
-            $report->setBody($this->translator->trans('deleted-content-by-author'));
+            $report->setBody($this->translator->trans(id: 'deleted-content-by-author'));
         }
 
         foreach ($events as $event) {
@@ -113,33 +113,33 @@ abstract class BaseAccountAnonymizationMutation extends BaseDeleteMutation
         }
 
         $this->em->flush();
-        $this->redisStorageHelper->recomputeUserCounters($user);
+        $this->redisStorageHelper->recomputeUserCounters(user: $user);
     }
 
     public function deleteRemovableContributions(User $user): void
     {
         // Disable the built-in softdelete
         $filters = $this->em->getFilters();
-        if ($filters->isEnabled('softdeleted')) {
-            $filters->disable('softdeleted');
+        if ($filters->isEnabled(name: 'softdeleted')) {
+            $filters->disable(name: 'softdeleted');
         }
         $this->disableListeners();
 
         $contributions = $user->getContributions();
         $toDeleteList = [];
         foreach ($contributions as $contribution) {
-            if ($this->shouldContributionBeDeleted($user, $contribution)) {
+            if ($this->shouldContributionBeDeleted(user: $user, contribution: $contribution)) {
                 $toDeleteList[] = $contribution;
-                $this->deleteResponsesAndEvaluationsFromProposal($user, $contribution);
-            } elseif ($this->shouldContributionBeHidden($contribution)) {
-                $contribution->setBody($this->translator->trans('deleted-content-by-author'));
+                $this->deleteResponsesAndEvaluationsFromProposal(user: $user, proposal: $contribution);
+            } elseif ($this->shouldContributionBeHidden(contribution: $contribution)) {
+                $contribution->setBody($this->translator->trans(id: 'deleted-content-by-author'));
             }
 
-            if (method_exists($contribution, 'getMedia') && $contribution->getMedia()) {
+            if (method_exists(object_or_class: $contribution, method: 'getMedia') && $contribution->getMedia()) {
                 try {
-                    $this->removeObjectMedia($contribution);
+                    $this->removeObjectMedia(object: $contribution);
                 } catch (\Exception $e) {
-                    $this->logger->error(__METHOD__ . ' : ' . $e->getMessage());
+                    $this->logger->error(message: __METHOD__ . ' : ' . $e->getMessage());
                 }
             }
         }
@@ -150,14 +150,14 @@ abstract class BaseAccountAnonymizationMutation extends BaseDeleteMutation
 
         $this->em->flush();
         $this->enableListeners();
-        $this->redisStorageHelper->recomputeUserCounters($user);
+        $this->redisStorageHelper->recomputeUserCounters(user: $user);
     }
 
     protected function anonymizeAccount(User $user): void
     {
         $email = $user->getEmail();
-        $this->userAnonymizer->anonymize($user);
-        $this->sendInBluePublisher->pushToSendinblue('deleteUserFromSendInBlue', ['email' => $email]);
+        $this->userAnonymizer->anonymize(user: $user);
+        $this->sendInBluePublisher->pushToSendinblue(method: 'deleteUserFromSendInBlue', args: ['email' => $email]);
     }
 
     private function deleteResponsesAndEvaluationsFromProposal(User $user, $proposal): void
@@ -171,13 +171,13 @@ abstract class BaseAccountAnonymizationMutation extends BaseDeleteMutation
             && $proposal->getStep()->canContribute($user)
         ) {
             foreach (
-                $this->proposalEvaluationRepository->findBy(['proposal' => $proposal->getId()]) as $evaluation
+                $this->proposalEvaluationRepository->findBy(criteria: ['proposal' => $proposal->getId()]) as $evaluation
             ) {
                 $this->em->remove($evaluation);
             }
 
             foreach (
-                $this->abstractResponseRepository->findBy(['proposal' => $proposal->getId()]) as $response
+                $this->abstractResponseRepository->findBy(criteria: ['proposal' => $proposal->getId()]) as $response
             ) {
                 $this->em->remove($response);
             }
@@ -189,14 +189,14 @@ abstract class BaseAccountAnonymizationMutation extends BaseDeleteMutation
         if (
             null !== $contribution->getRelated()
             && $contribution instanceof AbstractVote
-            && method_exists($contribution->getRelated(), 'getStep')
+            && method_exists(object_or_class: $contribution->getRelated(), method: 'getStep')
             && $contribution->getRelated()->getStep()
             && $contribution->getRelated()->getStep()->canContribute($user)
         ) {
             return true;
         }
         if ($contribution instanceof Comment) {
-            if (!$this->commentRepository->findOneBy(['parent' => $contribution->getId()])) {
+            if (!$this->commentRepository->findOneBy(criteria: ['parent' => $contribution->getId()])) {
                 return true;
             }
         } elseif (
@@ -216,25 +216,25 @@ abstract class BaseAccountAnonymizationMutation extends BaseDeleteMutation
     private function shouldContributionBeHidden($contribution): bool
     {
         return $contribution instanceof Comment
-            && $this->commentRepository->findOneBy(['parent' => $contribution->getId()]);
+            && $this->commentRepository->findOneBy(criteria: ['parent' => $contribution->getId()]);
     }
 
     private function enableListeners(): void
     {
         foreach ($this->originalEventListeners as $eventName => $listener) {
-            $this->em->getEventManager()->addEventListener($eventName, $listener);
+            $this->em->getEventManager()->addEventListener(events: $eventName, listener: $listener);
         }
     }
 
     private function removeObjectMedia($object): void
     {
-        $this->userAnonymizer->removeObjectMedia($object);
+        $this->userAnonymizer->removeObjectMedia(object: $object);
     }
 
     private function deleteResponsesContent(Proposal $proposal, string $deletedBodyText): void
     {
-        $valueResponses = $this->valueResponseRepository->findBy(['proposal' => $proposal]);
-        $mediaResponses = $this->mediaResponseRepository->findBy(['proposal' => $proposal]);
+        $valueResponses = $this->valueResponseRepository->findBy(criteria: ['proposal' => $proposal]);
+        $mediaResponses = $this->mediaResponseRepository->findBy(criteria: ['proposal' => $proposal]);
 
         /** @var Reply $reply */
         foreach ($valueResponses as $reply) {
@@ -246,7 +246,7 @@ abstract class BaseAccountAnonymizationMutation extends BaseDeleteMutation
         foreach ($mediaResponses as $response) {
             $medias = $response->getMedias();
             foreach ($medias as $media) {
-                $this->removeMedia($media);
+                $this->removeMedia(media: $media);
             }
         }
     }
@@ -260,7 +260,7 @@ abstract class BaseAccountAnonymizationMutation extends BaseDeleteMutation
                     $this->originalEventListeners[$eventName] = $listener;
 
                     // remove the SoftDeletableSubscriber event listener
-                    $this->em->getEventManager()->removeEventListener($eventName, $listener);
+                    $this->em->getEventManager()->removeEventListener(events: $eventName, listener: $listener);
                 }
             }
         }

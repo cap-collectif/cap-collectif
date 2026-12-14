@@ -26,20 +26,20 @@ class RequestUserArchiveMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $archive = new UserArchive();
-        $viewer->addArchive($archive);
+        $viewer->addArchive(archive: $archive);
         $this->em->flush();
 
         $this->publisher->publish(
             CapcoAppBundleMessagesTypes::USER_ARCHIVE_REQUEST,
             new Message(
-                json_encode([
+                body: json_encode(value: [
                     'userArchiveId' => $archive->getId(),
                 ])
             )
         );
 
-        return compact('viewer');
+        return compact(var_name: 'viewer');
     }
 }

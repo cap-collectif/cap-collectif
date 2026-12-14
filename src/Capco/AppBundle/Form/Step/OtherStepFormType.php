@@ -13,13 +13,13 @@ class OtherStepFormType extends AbstractStepFormType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        parent::buildForm($builder, $options);
+        parent::buildForm(builder: $builder, options: $options);
         $hubMetadataConstraints = [new Valid()];
         if ($options['hub_metadata_required']) {
             array_unshift($hubMetadataConstraints, new NotNull());
         }
 
-        $builder->add('hubMetadata', HubMetadataType::class, [
+        $builder->add(child: 'hubMetadata', type: HubMetadataType::class, options: [
             'required' => $options['hub_metadata_required'],
             'hub_metadata_required' => $options['hub_metadata_required'],
             'constraints' => $hubMetadataConstraints,
@@ -28,11 +28,11 @@ class OtherStepFormType extends AbstractStepFormType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => OtherStep::class,
             'hub_metadata_required' => false,
         ]);
-        $resolver->setAllowedTypes('hub_metadata_required', 'bool');
+        $resolver->setAllowedTypes(option: 'hub_metadata_required', allowedTypes: 'bool');
     }
 }

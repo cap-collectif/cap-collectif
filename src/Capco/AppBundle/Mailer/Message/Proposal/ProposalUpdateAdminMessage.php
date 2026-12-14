@@ -14,19 +14,19 @@ final class ProposalUpdateAdminMessage extends AbstractAdminMessage
     {
         return [
             'userUrl' => $params['authorURL'],
-            'username' => self::escape($proposal->getAuthor()->getDisplayName()),
-            'proposal' => self::escape($proposal->getTitle()),
+            'username' => self::escape(string: $proposal->getAuthor()->getDisplayName()),
+            'proposal' => self::escape(string: $proposal->getTitle()),
             'date' => null === $proposal->getUpdatedAt()
-                    ? $proposal->getCreatedAt()->format('d/m/Y')
-                    : $proposal->getUpdatedAt()->format('d/m/Y'),
+                    ? $proposal->getCreatedAt()->format(format: 'd/m/Y')
+                    : $proposal->getUpdatedAt()->format(format: 'd/m/Y'),
             'time' => null === $proposal->getUpdatedAt()
-                    ? $proposal->getCreatedAt()->format('H:i:s')
-                    : $proposal->getUpdatedAt()->format('H:i:s'),
-            'proposalExcerpt' => self::escape($proposal->getBodyTextExcerpt()),
+                    ? $proposal->getCreatedAt()->format(format: 'H:i:s')
+                    : $proposal->getUpdatedAt()->format(format: 'H:i:s'),
+            'proposalExcerpt' => self::escape(string: $proposal->getBodyTextExcerpt()),
             'proposalUrl' => $params['proposalURL'],
             'proposalUrlBack' => $params['adminURL'],
             'project' => self::escape(
-                $proposal
+                string: $proposal
                     ->getProposalForm()
                     ->getStep()
                     ->getProject()
@@ -38,9 +38,9 @@ final class ProposalUpdateAdminMessage extends AbstractAdminMessage
     public static function getMySubjectVars(Proposal $proposal, array $params): array
     {
         return [
-            'username' => self::escape($proposal->getAuthor()->getDisplayName()),
+            'username' => self::escape(string: $proposal->getAuthor()->getDisplayName()),
             'project' => self::escape(
-                $proposal
+                string: $proposal
                     ->getProposalForm()
                     ->getStep()
                     ->getProject()

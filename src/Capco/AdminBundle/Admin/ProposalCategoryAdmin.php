@@ -13,7 +13,7 @@ class ProposalCategoryAdmin extends CapcoAdmin
     // Fields to be shown on create/edit forms
     protected function configureFormFields(FormMapper $form): void
     {
-        $form->add('name', null, [
+        $form->add(name: 'name', type: null, options: [
             'label' => 'global.name',
             'required' => true,
         ]);

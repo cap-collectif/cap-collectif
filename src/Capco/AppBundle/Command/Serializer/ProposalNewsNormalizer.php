@@ -17,7 +17,7 @@ class ProposalNewsNormalizer extends BaseNormalizer implements NormalizerInterfa
     public function __construct(
         TranslatorInterface $translator
     ) {
-        parent::__construct($translator);
+        parent::__construct(translator: $translator);
     }
 
     /**
@@ -36,8 +36,8 @@ class ProposalNewsNormalizer extends BaseNormalizer implements NormalizerInterfa
     {
         $fullExportData = [];
 
-        $variant = BaseNormalizer::getVariantFromContext($context);
-        $isFullExport = ExportVariantsEnum::isFull($variant);
+        $variant = BaseNormalizer::getVariantFromContext(context: $context);
+        $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
         $proposalId = $context['proposalId'];
 
         /** @var Post $object */
@@ -53,8 +53,8 @@ class ProposalNewsNormalizer extends BaseNormalizer implements NormalizerInterfa
             }
 
             $authorsValues['id'][] = $postAuthor->getId();
-            $authorsValues['username'][] = $this->contributorNameResolver->resolveUsername($author);
-            $authorsValues['isEmailConfirmed'][] = $this->getReadableBoolean($author->isEmailConfirmed());
+            $authorsValues['username'][] = $this->contributorNameResolver->resolveUsername(contributor: $author);
+            $authorsValues['isEmailConfirmed'][] = $this->getReadableBoolean(value: $author->isEmailConfirmed());
             $authorsValues['userTypeId'][] = $author->getUserType()?->getId();
             $authorsValues['userTypeName'][] = $author->getUserType()?->getName();
         }
@@ -62,14 +62,14 @@ class ProposalNewsNormalizer extends BaseNormalizer implements NormalizerInterfa
         if ([] !== $authorsValues) {
             $postAuthors = null;
             foreach ($authorsValues as $key => $value) {
-                $postAuthors[$key] = implode(', ', $value);
+                $postAuthors[$key] = implode(separator: ', ', array: $value);
             }
         }
 
         /** @var Proposal $proposal */
         $proposal = $object
             ->getProposals()
-            ->filter(fn ($proposal) => $proposal->getId() === $proposalId)
+            ->filter(p: fn ($proposal) => $proposal->getId() === $proposalId)
             ->first()
         ;
 
@@ -82,12 +82,12 @@ class ProposalNewsNormalizer extends BaseNormalizer implements NormalizerInterfa
                 self::EXPORT_PROPOSAL_NEWS_THEMES => $proposal->getTheme(),
                 self::EXPORT_PROPOSAL_NEWS_LINKED_PROJECTS => $proposalProject?->getTitle(),
                 self::EXPORT_PROPOSAL_NEWS_LINKED_PROPOSAL => $proposal->getTitle(),
-                self::EXPORT_PROPOSAL_NEWS_CREATED_AT => $this->getNullableDatetime($object->getCreatedAt()),
-                self::EXPORT_PROPOSAL_NEWS_UPDATED_AT => $this->getNullableDatetime($object->getUpdatedAt()),
-                self::EXPORT_PROPOSAL_NEWS_PUBLISHED_AT => $this->getNullableDatetime($object->getPublishedAt()),
+                self::EXPORT_PROPOSAL_NEWS_CREATED_AT => $this->getNullableDatetime(dateTime: $object->getCreatedAt()),
+                self::EXPORT_PROPOSAL_NEWS_UPDATED_AT => $this->getNullableDatetime(dateTime: $object->getUpdatedAt()),
+                self::EXPORT_PROPOSAL_NEWS_PUBLISHED_AT => $this->getNullableDatetime(dateTime: $object->getPublishedAt()),
                 self::EXPORT_PROPOSAL_NEWS_PUBLICATION_STATUS => $object->getIsPublished() ? 'Publié' : 'Non publié',
-                self::EXPORT_PROPOSAL_NEWS_COMMENTABLE => $this->getReadableBoolean($object->isCommentable()),
-                self::EXPORT_PROPOSAL_NEWS_DISPLAYED_ON_BLOG => $this->getReadableBoolean($object->isDisplayedOnBlog()),
+                self::EXPORT_PROPOSAL_NEWS_COMMENTABLE => $this->getReadableBoolean(value: $object->isCommentable()),
+                self::EXPORT_PROPOSAL_NEWS_DISPLAYED_ON_BLOG => $this->getReadableBoolean(value: $object->isDisplayedOnBlog()),
                 self::EXPORT_PROPOSAL_NEWS_AUTHORS_ID => $postAuthors['id'],
                 self::EXPORT_PROPOSAL_NEWS_AUTHORS_USERNAME => $postAuthors['username'],
                 self::EXPORT_PROPOSAL_NEWS_AUTHORS_IS_EMAIL_CONFIRMED => $postAuthors['isEmailConfirmed'],
@@ -96,8 +96,8 @@ class ProposalNewsNormalizer extends BaseNormalizer implements NormalizerInterfa
             ];
         }
 
-        $fullExportData[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(self::EXPORT_CONTRIBUTION_TYPE_NAME);
+        $fullExportData[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(id: self::EXPORT_CONTRIBUTION_TYPE_NAME);
 
-        return $this->translateHeaders(array_merge($fullExportData, array_keys($context['questionsResponses'])));
+        return $this->translateHeaders(array: array_merge($fullExportData, array_keys(array: $context['questionsResponses'])));
     }
 }

@@ -27,7 +27,7 @@ class TranslationTypeSubscriber implements EventSubscriberInterface
 
         foreach ($fields as $fieldName) {
             $options = $fieldOptions[$fieldName] ?? [];
-            $event->getForm()->add($fieldName, TextType::class, $options);
+            $event->getForm()->add(child: $fieldName, type: TextType::class, options: $options);
         }
     }
 }

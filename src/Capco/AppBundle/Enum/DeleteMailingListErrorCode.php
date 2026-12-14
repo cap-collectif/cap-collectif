@@ -10,7 +10,7 @@ class DeleteMailingListErrorCode implements EnumType
 
     public static function isValid($value): bool
     {
-        return \in_array($value, self::getAvailableTypes(), true);
+        return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
     public static function getAvailableTypes(): array
@@ -20,6 +20,6 @@ class DeleteMailingListErrorCode implements EnumType
 
     public static function getAvailableTypesToString(): string
     {
-        return implode(' | ', self::getAvailableTypes());
+        return implode(separator: ' | ', array: self::getAvailableTypes());
     }
 }

@@ -15,7 +15,7 @@ class OpinionVersionVoteNormalizer extends BaseNormalizer implements NormalizerI
         TranslatorInterface $translator,
         private readonly OpinionNormalizer $opinionNormalizer
     ) {
-        parent::__construct($translator);
+        parent::__construct(translator: $translator);
     }
 
     /**
@@ -32,8 +32,8 @@ class OpinionVersionVoteNormalizer extends BaseNormalizer implements NormalizerI
 
     public function normalize($object, $format = null, array $context = [])
     {
-        $variant = BaseNormalizer::getVariantFromContext($context);
-        $isFullExport = ExportVariantsEnum::isFull($variant);
+        $variant = BaseNormalizer::getVariantFromContext(context: $context);
+        $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
         $author = $object->getAuthor();
         $voteValue = OpinionVersionVote::$voteTypesLabels[$object->getValue()];
 
@@ -41,22 +41,22 @@ class OpinionVersionVoteNormalizer extends BaseNormalizer implements NormalizerI
             self::EXPORT_CONTRIBUTION_VOTES_ID => $object->getId(),
             self::EXPORT_CONTRIBUTION_VOTES_RELATED_ID => $object->getRelated()->getId(),
             self::EXPORT_CONTRIBUTION_VOTES_AUTHOR_ID => $author?->getId(),
-            self::EXPORT_CONTRIBUTION_VOTES_VALUE => $this->translator->trans($voteValue),
+            self::EXPORT_CONTRIBUTION_VOTES_VALUE => $this->translator->trans(id: $voteValue),
         ];
 
         if ($isFullExport) {
             $opinionVersionVoteArray = [
                 self::EXPORT_CONTRIBUTION_VOTES_ID => $object->getId(),
                 self::EXPORT_CONTRIBUTION_VOTES_AUTHOR_ID => $author?->getId(),
-                self::EXPORT_CONTRIBUTION_VOTES_VALUE => $this->translator->trans($voteValue),
+                self::EXPORT_CONTRIBUTION_VOTES_VALUE => $this->translator->trans(id: $voteValue),
                 self::EXPORT_CONTRIBUTION_VOTES_RELATED_ID => $object->getRelated()->getId(),
-                self::EXPORT_CONTRIBUTION_VOTES_CREATED_AT => $this->getNullableDatetime($object->getCreatedAt()),
+                self::EXPORT_CONTRIBUTION_VOTES_CREATED_AT => $this->getNullableDatetime(dateTime: $object->getCreatedAt()),
             ];
         }
 
-        $opinionArray = $this->opinionNormalizer->normalize($object->getOpinionVersion()->getParent(), null, [BaseNormalizer::EXPORT_VARIANT => $variant, 'skip' => true]);
-        $opinionVersionVoteArray[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(self::EXPORT_CONTRIBUTION_TYPE_NAME);
+        $opinionArray = $this->opinionNormalizer->normalize(object: $object->getOpinionVersion()->getParent(), format: null, context: [BaseNormalizer::EXPORT_VARIANT => $variant, 'skip' => true]);
+        $opinionVersionVoteArray[self::EXPORT_CONTRIBUTION_TYPE] = $this->translator->trans(id: self::EXPORT_CONTRIBUTION_TYPE_NAME);
 
-        return $this->translateHeaders(array_merge((array) $opinionArray, $opinionVersionVoteArray));
+        return $this->translateHeaders(array: array_merge((array) $opinionArray, $opinionVersionVoteArray));
     }
 }

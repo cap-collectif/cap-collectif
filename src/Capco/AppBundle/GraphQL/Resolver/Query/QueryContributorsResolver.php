@@ -20,11 +20,11 @@ class QueryContributorsResolver implements QueryInterface
     {
         $totalCount = 0;
         if (!$args) {
-            $args = new Arg(['first' => 0]);
+            $args = new Arg(rawArguments: ['first' => 0]);
         }
 
-        $paginator = new Paginator(function (int $offset, int $limit) use (&$totalCount) {
-            $value = $this->userSearch->getAllContributors($offset, $limit);
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (&$totalCount) {
+            $value = $this->userSearch->getAllContributors(offset: $offset, limit: $limit);
             $totalCount = (int) $value['totalCount'];
 
             return $value['results'];
@@ -33,9 +33,9 @@ class QueryContributorsResolver implements QueryInterface
         // TODO: This resolver uses the old ES pagination method
         // Please use the Elasticsearch Paginator and implement cursor management in the getAllContributors function.
 
-        $connection = $paginator->auto($args, $totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
 
-        $connection->setTotalCount($totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
         $connection->{'anonymousCount'} = 0;
 
         return $connection;

@@ -19,46 +19,46 @@ class SelectionStepFormType extends AbstractStepFormType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        parent::buildForm($builder, $options);
+        parent::buildForm(builder: $builder, options: $options);
         $builder
-            ->add('votesHelpText')
-            ->add('voteType')
-            ->add('budget')
-            ->add('allowingProgressSteps')
-            ->add('votesMin')
-            ->add('votesLimit')
-            ->add('votesRanking')
-            ->add('sendVoteConfirmationEmail')
-            ->add('voteThreshold')
-            ->add('statuses', OrderedCollectionType::class, [
+            ->add(child: 'votesHelpText')
+            ->add(child: 'voteType')
+            ->add(child: 'budget')
+            ->add(child: 'allowingProgressSteps')
+            ->add(child: 'votesMin')
+            ->add(child: 'votesLimit')
+            ->add(child: 'votesRanking')
+            ->add(child: 'sendVoteConfirmationEmail')
+            ->add(child: 'voteThreshold')
+            ->add(child: 'statuses', type: OrderedCollectionType::class, options: [
                 'entry_type' => StatusFormType::class,
                 'on_update' => static function (Status $itemFromDb, Status $itemFromUser) {
                     $itemFromDb
-                        ->setName($itemFromUser->getName())
-                        ->setColor($itemFromUser->getColor())
+                        ->setName(name: $itemFromUser->getName())
+                        ->setColor(color: $itemFromUser->getColor())
                     ;
                 },
             ])
-            ->add('secretBallot')
-            ->add('publishedVoteDate', DateTimeType::class, [
+            ->add(child: 'secretBallot')
+            ->add(child: 'publishedVoteDate', type: DateTimeType::class, options: [
                 'widget' => 'single_text',
             ])
-            ->add('defaultStatus')
-            ->add('defaultSort')
-            ->add('allowAuthorsToAddNews')
-            ->add('mainView', ChoiceType::class, [
+            ->add(child: 'defaultStatus')
+            ->add(child: 'defaultSort')
+            ->add(child: 'allowAuthorsToAddNews')
+            ->add(child: 'mainView', type: ChoiceType::class, options: [
                 'choices' => ViewConfiguration::ALL,
             ])
-            ->add('proposalArchivedTime')
-            ->add('proposalArchivedUnitTime')
-            ->add('actionButtonLabel', TextType::class, ['data' => ActionButtonLabel::VOTE])
-            ->add('voteButtonIcon', TextType::class, ['data' => VoteButtonIcon::THUMB_UP])
+            ->add(child: 'proposalArchivedTime')
+            ->add(child: 'proposalArchivedUnitTime')
+            ->add(child: 'actionButtonLabel', type: TextType::class, options: ['data' => ActionButtonLabel::VOTE])
+            ->add(child: 'voteButtonIcon', type: TextType::class, options: ['data' => VoteButtonIcon::THUMB_UP])
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => SelectionStep::class,
         ]);

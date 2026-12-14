@@ -19,7 +19,7 @@ final class Version20221205145831 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->connection->insert('locale', [
+        $this->connection->insert(table: 'locale', data: [
             'id' => 'locale-ur-IN',
             'traduction_key' => 'recette',
             'code' => 'ur-IN',

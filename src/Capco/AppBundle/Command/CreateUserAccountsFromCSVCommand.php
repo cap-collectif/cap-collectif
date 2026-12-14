@@ -45,88 +45,88 @@ class CreateUserAccountsFromCSVCommand extends Command
 
     protected function configure()
     {
-        $this->setName('capco:create-users-account-from-csv')
+        $this->setName(name: 'capco:create-users-account-from-csv')
             ->addArgument(
-                'input',
-                InputArgument::REQUIRED,
-                'Please provide the path of the file you want to use.'
+                name: 'input',
+                mode: InputArgument::REQUIRED,
+                description: 'Please provide the path of the file you want to use.'
             )
             ->addArgument(
-                'output',
-                InputArgument::REQUIRED,
-                'Please provide the path of the export.'
+                name: 'output',
+                mode: InputArgument::REQUIRED,
+                description: 'Please provide the path of the export.'
             )
             ->addOption(
-                'with-custom-fields',
-                false,
-                InputOption::VALUE_NONE,
-                'set this option to import custom fields for an user.'
+                name: 'with-custom-fields',
+                shortcut: false,
+                mode: InputOption::VALUE_NONE,
+                description: 'set this option to import custom fields for an user.'
             )
             ->addOption(
-                'with-password',
-                false,
-                InputOption::VALUE_NONE,
-                'set this option to generate a CSV with users password.'
+                name: 'with-password',
+                shortcut: false,
+                mode: InputOption::VALUE_NONE,
+                description: 'set this option to generate a CSV with users password.'
             )
             ->addOption(
-                'force-enabled',
-                false,
-                InputOption::VALUE_NONE,
-                'set this option to force enable imported users.'
+                name: 'force-enabled',
+                shortcut: false,
+                mode: InputOption::VALUE_NONE,
+                description: 'set this option to force enable imported users.'
             )
             ->addOption(
-                'force-confirmed-email',
-                false,
-                InputOption::VALUE_NONE,
-                'set this option to consider confirmed email for imported users.'
+                name: 'force-confirmed-email',
+                shortcut: false,
+                mode: InputOption::VALUE_NONE,
+                description: 'set this option to consider confirmed email for imported users.'
             )
             ->addOption(
-                'generate-email',
-                false,
-                InputOption::VALUE_OPTIONAL,
-                'set this option to generate email for imported users.'
+                name: 'generate-email',
+                shortcut: false,
+                mode: InputOption::VALUE_OPTIONAL,
+                description: 'set this option to generate email for imported users.'
             )
             ->addOption(
-                'delimiter',
-                'd',
-                InputOption::VALUE_OPTIONAL,
-                'Delimiter used in csv',
-                ';'
+                name: 'delimiter',
+                shortcut: 'd',
+                mode: InputOption::VALUE_OPTIONAL,
+                description: 'Delimiter used in csv',
+                default: ';'
             )
-            ->addUsage('--with-password --delimiter="," --force-enabled --force-confirmed-email /path/to/accounts-to-create.csv /path/to/created-accounts.csv')
+            ->addUsage(usage: '--with-password --delimiter="," --force-enabled --force-confirmed-email /path/to/accounts-to-create.csv /path/to/created-accounts.csv')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        $io = new SymfonyStyle($input, $output);
+        $io = new SymfonyStyle(input: $input, output: $output);
         $sendEmail = false; // Not used for now
-        $inputFilePath = $input->getArgument('input');
-        $outputFilePath = $input->getArgument('output');
-        $delimiter = $input->getOption('delimiter');
-        $withPassword = $input->getOption('with-password');
-        $forceEnabled = $input->getOption('force-enabled');
-        $forceConfirmedEmail = $input->getOption('force-confirmed-email');
-        $withQuestions = $input->getOption('with-custom-fields');
-        $generateEmail = $input->getOption('generate-email');
+        $inputFilePath = $input->getArgument(name: 'input');
+        $outputFilePath = $input->getArgument(name: 'output');
+        $delimiter = $input->getOption(name: 'delimiter');
+        $withPassword = $input->getOption(name: 'with-password');
+        $forceEnabled = $input->getOption(name: 'force-enabled');
+        $forceConfirmedEmail = $input->getOption(name: 'force-confirmed-email');
+        $withQuestions = $input->getOption(name: 'with-custom-fields');
+        $generateEmail = $input->getOption(name: 'generate-email');
 
-        if (!is_file($inputFilePath)) {
-            $io->error('File "' . $inputFilePath . '" does not exist.');
-
-            return Command::FAILURE;
-        }
-        if (!str_ends_with((string) $inputFilePath, '.csv')) {
-            $io->error('Only csv files are allowed');
+        if (!is_file(filename: $inputFilePath)) {
+            $io->error(message: 'File "' . $inputFilePath . '" does not exist.');
 
             return Command::FAILURE;
         }
+        if (!str_ends_with(haystack: (string) $inputFilePath, needle: '.csv')) {
+            $io->error(message: 'Only csv files are allowed');
 
-        $rows = $this->csvReader->convert($inputFilePath, $delimiter);
+            return Command::FAILURE;
+        }
+
+        $rows = $this->csvReader->convert(filename: $inputFilePath, delimiter: $delimiter);
 
         // We ask for a domain when this option is passed without a value.
         if (true === $generateEmail) {
             $emailDomain = $io->ask(
-                'What is the email\'s domain do you want to use? (e.g: cap-collectif.com)'
+                question: 'What is the email\'s domain do you want to use? (e.g: cap-collectif.com)'
             );
         } else {
             $emailDomain = $generateEmail;
@@ -139,53 +139,53 @@ class CreateUserAccountsFromCSVCommand extends Command
 
         try {
             /** @var Writer $writer */
-            $writer = WriterFactory::create(Type::CSV, $delimiter);
-            $writer->setShouldAddBOM(false);
-            $writer->openToFile($outputFilePath);
-            $writer->addRow(WriterEntityFactory::createRowFromArray($outputHeadersRow));
+            $writer = WriterFactory::create(writerType: Type::CSV, delimiter: $delimiter);
+            $writer->setShouldAddBOM(shouldAddBOM: false);
+            $writer->openToFile(outputFilePath: $outputFilePath);
+            $writer->addRow(row: WriterEntityFactory::createRowFromArray(cellValues: $outputHeadersRow));
         } catch (SpoutException $spoutException) {
-            throw new \RuntimeException(__METHOD__ . $spoutException->getMessage());
+            throw new \RuntimeException(message: __METHOD__ . $spoutException->getMessage());
         }
 
         // We deduplicate rows by email
-        $deduplicatedRows = !$generateEmail ? $this->deduplicateEmail($rows, $io) : $rows;
+        $deduplicatedRows = !$generateEmail ? $this->deduplicateEmail(rows: $rows, output: $io) : $rows;
 
-        $progressBar = new ProgressBar($output, \count($deduplicatedRows));
+        $progressBar = new ProgressBar(output: $output, max: \count(value: $deduplicatedRows));
         $progressBar->start();
 
         foreach ($deduplicatedRows as $row) {
             $progressBar->advance();
             $email = filter_var(
-                !$generateEmail ? $row['email'] : $this->generateEmail($row, $emailDomain),
-                \FILTER_SANITIZE_EMAIL
+                value: !$generateEmail ? $row['email'] : $this->generateEmail(row: $row, domain: $emailDomain),
+                filter: \FILTER_SANITIZE_EMAIL
             );
 
             try {
-                $previousUser = $this->userRepository->findOneByEmail($email);
+                $previousUser = $this->userRepository->findOneByEmail(email: $email);
                 if ($previousUser) {
-                    $io->warning('Skipping existing user: ' . $email);
+                    $io->warning(message: 'Skipping existing user: ' . $email);
 
                     continue;
                 }
 
                 /** @var User $user */
                 $user = new User();
-                $user->setEmail($email);
+                $user->setEmail(email: $email);
 
-                $generatedPassword = $row['password'] ?? bin2hex(random_bytes(4));
+                $generatedPassword = $row['password'] ?? bin2hex(string: random_bytes(length: 4));
 
                 if (!$generateEmail && !$forceConfirmedEmail) {
-                    $user->setUsername($row['username']);
-                    $user->setConfirmationToken($this->tokenGenerator->generateToken());
-                    $user->setResetPasswordToken($this->tokenGenerator->generateToken());
+                    $user->setUsername(username: $row['username']);
+                    $user->setConfirmationToken(confirmationToken: $this->tokenGenerator->generateToken());
+                    $user->setResetPasswordToken(token: $this->tokenGenerator->generateToken());
                 } else {
-                    $user->setUsername($row['first_name'] . ' ' . $row['last_name']);
-                    $user->setFirstname($row['first_name']);
-                    $user->setLastname($row['last_name']);
-                    $user->setPlainPassword($generatedPassword);
+                    $user->setUsername(username: $row['first_name'] . ' ' . $row['last_name']);
+                    $user->setFirstname(firstname: $row['first_name']);
+                    $user->setLastname(lastname: $row['last_name']);
+                    $user->setPlainPassword(plainPassword: $generatedPassword);
                 }
 
-                $user->setEnabled($generateEmail || $forceEnabled);
+                $user->setEnabled(enabled: $generateEmail || $forceEnabled);
 
                 // Handle custom questions
                 if ($withQuestions) {
@@ -197,9 +197,9 @@ class CreateUserAccountsFromCSVCommand extends Command
                             if (isset($row[$question->getTitle()])) {
                                 $value = $row[$question->getTitle()];
                                 $response = new ValueResponse();
-                                $response->setValue($value);
-                                $response->setQuestion($question);
-                                $user->addResponse($response);
+                                $response->setValue(value: $value);
+                                $response->setQuestion(question: $question);
+                                $user->addResponse(response: $response);
                             }
                         }
                     }
@@ -210,24 +210,24 @@ class CreateUserAccountsFromCSVCommand extends Command
 
                 if (!$generateEmail && !$forceConfirmedEmail) {
                     $confirmationUrl = $this->router->generate(
-                        'account_confirm_email',
-                        [
+                        name: 'account_confirm_email',
+                        parameters: [
                             'token' => $user->getConfirmationToken(),
                         ],
-                        true
+                        referenceType: true
                     );
                     if ($sendEmail) {
-                        $this->userNotifier->emailConfirmation($user);
+                        $this->userNotifier->emailConfirmation(user: $user);
                     }
                     $writer->addRow(
-                        WriterEntityFactory::createRowFromArray([
+                        row: WriterEntityFactory::createRowFromArray(cellValues: [
                             $user->getEmail(),
                             $confirmationUrl,
                         ])
                     );
                 } else {
                     $writer->addRow(
-                        WriterEntityFactory::createRowFromArray([
+                        row: WriterEntityFactory::createRowFromArray(cellValues: [
                             $user->getFirstname(),
                             $user->getLastname(),
                             $user->getEmail(),
@@ -237,15 +237,15 @@ class CreateUserAccountsFromCSVCommand extends Command
                 }
                 ++$createdCount;
             } catch (\Exception $e) {
-                $io->error($e->getMessage());
-                $io->error('Failed to create user : ' . $email);
+                $io->error(message: $e->getMessage());
+                $io->error(message: 'Failed to create user : ' . $email);
             }
         }
         if ($writer instanceof WriterInterface) {
             $writer->close();
         }
         $progressBar->finish();
-        $io->success($createdCount . ' users created.');
+        $io->success(message: $createdCount . ' users created.');
 
         return Command::SUCCESS;
     }
@@ -264,9 +264,9 @@ class CreateUserAccountsFromCSVCommand extends Command
             }
             $deduplicatedRows[$niddle] = $row;
         }
-        if (\count($rows) > \count($deduplicatedRows)) {
+        if (\count(value: $rows) > \count(value: $deduplicatedRows)) {
             $output->warning(
-                'Skipping ' . (\count($rows) - \count($deduplicatedRows)) . ' duplicated email(s).'
+                message: 'Skipping ' . (\count(value: $rows) - \count(value: $deduplicatedRows)) . ' duplicated email(s).'
             );
         }
 
@@ -277,7 +277,7 @@ class CreateUserAccountsFromCSVCommand extends Command
     {
         return sprintf(
             '%s@%s',
-            Slugify::create()->slugify($row['first_name'] . '-' . $row['last_name']),
+            Slugify::create()->slugify(string: $row['first_name'] . '-' . $row['last_name']),
             $domain
         );
     }

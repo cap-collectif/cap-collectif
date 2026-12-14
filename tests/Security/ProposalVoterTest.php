@@ -23,8 +23,8 @@ class ProposalVoterTest extends AuthorizationTestCase
     {
         $token = $this->createStub(TokenInterface::class);
         $voter = new ProposalVoter();
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new Proposal(), ['wrongAttribute']));
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new ProposalForm(), [ProposalVoter::CHANGE_CONTENT]));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new Proposal(), attributes: ['wrongAttribute']));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new ProposalForm(), attributes: [ProposalVoter::CHANGE_CONTENT]));
     }
 
     public function testAnonymousCannotChangeContentOrStatus(): void
@@ -33,8 +33,8 @@ class ProposalVoterTest extends AuthorizationTestCase
         $token->method('getUser')->willReturn('anon.');
         $proposal = (new Proposal());
         $voter = new ProposalVoter();
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $proposal, [ProposalVoter::CHANGE_CONTENT]));
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $proposal, [ProposalVoter::CHANGE_STATUS]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_CONTENT]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_STATUS]));
     }
 
     /** @dataProvider projectManagers */
@@ -43,17 +43,17 @@ class ProposalVoterTest extends AuthorizationTestCase
         $viewer = new User();
         $project = new Project();
         if ($administrator) {
-            $viewer->addRole('ROLE_ADMIN');
+            $viewer->addRole(role: 'ROLE_ADMIN');
         } else {
-            $project->setOwner($viewer);
+            $project->setOwner(owner: $viewer);
         }
         $proposal = (new Proposal());
-        $this->attachProposalToProject($proposal, $project);
+        $this->attachProposalToProject(proposal: $proposal, project: $project);
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($viewer);
         $voter = new ProposalVoter();
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $proposal, [ProposalVoter::CHANGE_CONTENT]));
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $proposal, [ProposalVoter::CHANGE_STATUS]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_CONTENT]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_STATUS]));
     }
 
     /** @return iterable<string, array{bool}> */
@@ -69,16 +69,16 @@ class ProposalVoterTest extends AuthorizationTestCase
         $author = (new User());
 
         $project = (new Project());
-        $project->setOwner(null);
+        $project->setOwner(owner: null);
         $proposal = (new Proposal());
-        $this->attachProposalToProject($proposal, $project);
-        $proposal->setAuthor($author);
-        $proposal->setDraft(true);
+        $this->attachProposalToProject(proposal: $proposal, project: $project);
+        $proposal->setAuthor(author: $author);
+        $proposal->setDraft(draft: true);
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($author);
         $voter = new ProposalVoter();
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $proposal, [ProposalVoter::CHANGE_CONTENT]));
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $proposal, [ProposalVoter::CHANGE_STATUS]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_CONTENT]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_STATUS]));
     }
 
     public function testOtherUsersCannotChangeContentOrStatus(): void
@@ -86,15 +86,15 @@ class ProposalVoterTest extends AuthorizationTestCase
         $viewer = (new User());
 
         $project = (new Project());
-        $project->setOwner(null);
+        $project->setOwner(owner: null);
         $proposal = (new Proposal());
-        $this->attachProposalToProject($proposal, $project);
-        $proposal->setAuthor(new User());
+        $this->attachProposalToProject(proposal: $proposal, project: $project);
+        $proposal->setAuthor(author: new User());
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($viewer);
         $voter = new ProposalVoter();
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $proposal, [ProposalVoter::CHANGE_CONTENT]));
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $proposal, [ProposalVoter::CHANGE_STATUS]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_CONTENT]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $proposal, attributes: [ProposalVoter::CHANGE_STATUS]));
     }
 
     /** @dataProvider projectManagers */

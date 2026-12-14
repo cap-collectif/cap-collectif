@@ -184,7 +184,7 @@ class Group implements EntityInterface, \Stringable, ViewerPermissionInterface
     {
         if (!$this->userInvites->contains($userInvite)) {
             $this->userInvites[] = $userInvite;
-            $userInvite->addGroup($this);
+            $userInvite->addGroup(group: $this);
         }
 
         return $this;
@@ -193,7 +193,7 @@ class Group implements EntityInterface, \Stringable, ViewerPermissionInterface
     public function removeUserInvite(UserInvite $userInvite): self
     {
         if ($this->userInvites->removeElement($userInvite)) {
-            $userInvite->removeGroup($this);
+            $userInvite->removeGroup(group: $this);
         }
 
         return $this;

@@ -17,7 +17,7 @@ class LocaleSwitcherBlockService extends AbstractBlockService
 {
     public function configureSettings(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'admin' => null,
             'object' => null,
             'template' => '@CapcoAdmin/partials/sonata_locale_switcher.html.twig',
@@ -32,12 +32,12 @@ class LocaleSwitcherBlockService extends AbstractBlockService
         ?Response $response = null
     ): Response {
         return $this->renderPrivateResponse(
-            $blockContext->getTemplate(),
-            [
+            view: $blockContext->getTemplate(),
+            parameters: [
                 'block_context' => $blockContext,
                 'block' => $blockContext->getBlock(),
             ],
-            $response
+            response: $response
         );
     }
 }

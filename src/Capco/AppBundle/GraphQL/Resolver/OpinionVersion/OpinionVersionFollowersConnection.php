@@ -22,34 +22,34 @@ class OpinionVersionFollowersConnection implements QueryInterface
 
     public function __invoke(OpinionVersion $opinion, Arg $args): ?ConnectionInterface
     {
-        $paginator = new Paginator(function ($offset, $limit) use ($opinion, $args) {
-            $field = $args->offsetGet('orderBy')['field'];
-            $direction = $args->offsetGet('orderBy')['direction'];
+        $paginator = new Paginator(fetcher: function ($offset, $limit) use ($opinion, $args) {
+            $field = $args->offsetGet(offset: 'orderBy')['field'];
+            $direction = $args->offsetGet(offset: 'orderBy')['direction'];
             $orderBy = [$field => $direction];
             $criteria = ['opinionVersion' => $opinion];
 
             // prevent useless queries.
-            if (!$this->versionCanBeFollowed($opinion)) {
+            if (!$this->versionCanBeFollowed(opinionVersion: $opinion)) {
                 return null;
             }
 
             try {
                 $followers = $this->userRepository
-                    ->getByCriteriaOrdered($criteria, $orderBy, $limit, $offset)
+                    ->getByCriteriaOrdered(criteria: $criteria, orderBy: $orderBy, limit: $limit, offset: $offset)
                     ->getIterator()
                     ->getArrayCopy()
                 ;
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException('Find following opinion version by user failed');
+                throw new \RuntimeException(message: 'Find following opinion version by user failed');
             }
 
             return $followers;
         });
 
-        $totalCount = $this->userRepository->countFollowerForOpinionVersion($opinion);
+        $totalCount = $this->userRepository->countFollowerForOpinionVersion(opinionVersion: $opinion);
 
-        return $this->versionCanBeFollowed($opinion) ? $paginator->auto($args, $totalCount) : null;
+        return $this->versionCanBeFollowed(opinionVersion: $opinion) ? $paginator->auto(args: $args, total: $totalCount) : null;
     }
 }

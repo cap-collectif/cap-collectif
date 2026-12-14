@@ -21,21 +21,21 @@ class ProjectTabTypeResolver implements QueryInterface
     public function __invoke(ProjectTab $projectTab): Type
     {
         if ($projectTab instanceof ProjectTabPresentation) {
-            return $this->typeResolver->resolve('InternalProjectTabPresentation');
+            return $this->typeResolver->resolve(alias: 'InternalProjectTabPresentation');
         }
 
         if ($projectTab instanceof ProjectTabNews) {
-            return $this->typeResolver->resolve('InternalProjectTabNews');
+            return $this->typeResolver->resolve(alias: 'InternalProjectTabNews');
         }
 
         if ($projectTab instanceof ProjectTabEvents) {
-            return $this->typeResolver->resolve('InternalProjectTabEvents');
+            return $this->typeResolver->resolve(alias: 'InternalProjectTabEvents');
         }
 
         if ($projectTab instanceof ProjectTabCustom) {
-            return $this->typeResolver->resolve('InternalProjectTabCustom');
+            return $this->typeResolver->resolve(alias: 'InternalProjectTabCustom');
         }
 
-        throw new UserError('Could not resolve type of ProjectTab.');
+        throw new UserError(message: 'Could not resolve type of ProjectTab.');
     }
 }

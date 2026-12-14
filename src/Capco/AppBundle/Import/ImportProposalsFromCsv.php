@@ -116,9 +116,9 @@ class ImportProposalsFromCsv
         bool $isCli = true,
         ?OutputInterface $output = null
     ): array {
-        $this->setCustomFields($this->proposalForm->getCustomFields($isCli));
+        $this->setCustomFields(customFields: $this->proposalForm->getCustomFields(isCliModel: $isCli));
         $this->headers = array_flip(
-            array_merge($this->proposalForm->getFieldsUsed($isCli), $this->customFields)
+            array: array_merge($this->proposalForm->getFieldsUsed(isCliModel: $isCli), $this->customFields)
         );
         $reader = $this->getRecords();
 
@@ -129,20 +129,20 @@ class ImportProposalsFromCsv
             ->getRowIterator()
         ;
         $rows->rewind();
-        $countRows = iterator_count($rows);
+        $countRows = iterator_count(iterator: $rows);
         if (!$isCli && $countRows > AddProposalsFromCsvMutation::MAX_LINES) {
-            throw new \RuntimeException(AddProposalsFromCsvMutation::TOO_MUCH_LINES);
+            throw new \RuntimeException(message: AddProposalsFromCsvMutation::TOO_MUCH_LINES);
         }
 
         if ($countRows < 2) {
-            throw new \RuntimeException(AddProposalsFromCsvMutation::EMPTY_FILE);
+            throw new \RuntimeException(message: AddProposalsFromCsvMutation::EMPTY_FILE);
         }
         $rows->rewind();
 
-        if (!$this->isValidHeaders($rows->current()->toArray())) {
+        if (!$this->isValidHeaders(fileHeader: $rows->current()->toArray())) {
             if ($isCli) {
-                $missing = $this->getMissingHeaders($rows->current()->toArray());
-                $headersJoined = implode(',', $rows->current()->toArray());
+                $missing = $this->getMissingHeaders(fileHeaders: $rows->current()->toArray());
+                $headersJoined = implode(separator: ',', array: $rows->current()->toArray());
 
                 $exceptionMessage = sprintf(
                     \PHP_EOL . 'file %s '
@@ -151,42 +151,42 @@ class ImportProposalsFromCsv
                     . \PHP_EOL . 'Filled headers: %s '
                     . \PHP_EOL . 'Total rows: %s ',
                     $this->filePath,
-                    \count($missing),
-                    implode(', ', $missing),
-                    implode(',', array_keys($this->headers)),
+                    \count(value: $missing),
+                    implode(separator: ', ', array: $missing),
+                    implode(separator: ',', array: array_keys(array: $this->headers)),
                     $headersJoined,
                     $countRows
                 );
 
-                throw new \RuntimeException($exceptionMessage);
+                throw new \RuntimeException(message: $exceptionMessage);
             }
 
-            throw new \RuntimeException(AddProposalsFromCsvMutation::BAD_DATA_MODEL);
+            throw new \RuntimeException(message: AddProposalsFromCsvMutation::BAD_DATA_MODEL);
         }
 
-        $associativeRowsWithHeaderLine = $this->getAssociativeRowsColumns($reader);
+        $associativeRowsWithHeaderLine = $this->getAssociativeRowsColumns(reader: $reader);
         if (empty($this->proposalForm->getStep())) {
-            throw new \RuntimeException('STEP_NOT_FOUND');
+            throw new \RuntimeException(message: 'STEP_NOT_FOUND');
         }
         $duplicateLinesToBeSkipped = $skipDuplicateLines
-            ? $this->getDuplicates($associativeRowsWithHeaderLine)
+            ? $this->getDuplicates(rows: $associativeRowsWithHeaderLine)
             : [];
         foreach ($duplicateLinesToBeSkipped as $line) {
-            $this->addLineError($line, 'DUPLICATE', 'title', 'unique', null, $this->duplicateOfLines[$line] ?? null);
+            $this->addLineError(line: $line, reason: 'DUPLICATE', field: 'title', expected: 'unique', actual: null, duplicateOfLine: $this->duplicateOfLines[$line] ?? null);
         }
 
         $progress = null;
         if ($output) {
-            $progress = new ProgressBar($output, $countRows - 1);
+            $progress = new ProgressBar(output: $output, max: $countRows - 1);
             $progress->start();
         }
         $this->importableProposals = 0;
         $this->loopRows(
-            $associativeRowsWithHeaderLine,
-            $duplicateLinesToBeSkipped,
-            $dryRun,
-            $isCli,
-            $progress
+            rows: $associativeRowsWithHeaderLine,
+            duplicateLinesToBeSkipped: $duplicateLinesToBeSkipped,
+            dryRun: $dryRun,
+            isCli: $isCli,
+            progressBar: $progress
         );
 
         if (!$dryRun && !empty($this->createdProposals)) {
@@ -197,7 +197,7 @@ class ImportProposalsFromCsv
                 $this->om->flush();
 
                 foreach ($this->createdProposals as $proposal) {
-                    $this->indexer->index(Proposal::class, $proposal->getId());
+                    $this->indexer->index(entityFQN: Proposal::class, identifier: $proposal->getId());
                 }
                 $this->indexer->finishBulk();
 
@@ -205,7 +205,7 @@ class ImportProposalsFromCsv
                     $progress->finish();
                 }
             } catch (\RuntimeException $e) {
-                $this->logger->error('Error when flushing proposals : ' . $e->getMessage());
+                $this->logger->error(message: 'Error when flushing proposals : ' . $e->getMessage());
 
                 throw $e;
             }
@@ -216,7 +216,7 @@ class ImportProposalsFromCsv
             'importableProposals' => $this->importableProposals,
             'badLines' => $this->badData,
             'lineErrors' => $this->lineErrors,
-            'duplicates' => array_values($duplicateLinesToBeSkipped),
+            'duplicates' => array_values(array: $duplicateLinesToBeSkipped),
             'mandatoryMissing' => $this->mandatoryMissing,
             'errorCode' => null,
         ];
@@ -226,7 +226,7 @@ class ImportProposalsFromCsv
     public function checkIfCustomQuestionResponseIsValid(array $row, int $key): bool
     {
         foreach ($this->customFields as $questionTitle) {
-            $question = $this->proposalForm->getQuestionByTitle($questionTitle);
+            $question = $this->proposalForm->getQuestionByTitle(title: $questionTitle);
 
             switch ($question->getType()) {
                 case AbstractQuestion::QUESTION_TYPE_SELECT:
@@ -235,14 +235,14 @@ class ImportProposalsFromCsv
                     if (
                         $question instanceof MultipleChoiceQuestion
                         && (($question->isRequired() || !empty($row[$questionTitle]))
-                            && !$question->isChoiceValid(trim((string) $row[$questionTitle]))
+                            && !$question->isChoiceValid(choiceToFind: trim(string: (string) $row[$questionTitle]))
                             && !$question->isOtherAllowed())
                     ) {
-                        $this->addBadDataError($key, 'INVALID_CUSTOM_FIELD', $questionTitle, 'valid choice');
+                        $this->addBadDataError(line: $key, reason: 'INVALID_CUSTOM_FIELD', field: $questionTitle, expected: 'valid choice');
                         $this->logger->error(
-                            sprintf(
+                            message: sprintf(
                                 'bad data for question %s in line %d with value %s',
-                                trim((string) $questionTitle),
+                                trim(string: (string) $questionTitle),
                                 $key,
                                 $row[$questionTitle]
                             )
@@ -254,12 +254,12 @@ class ImportProposalsFromCsv
                     break;
 
                 case AbstractQuestion::QUESTION_TYPE_NUMBER:
-                    if (!empty($row[$questionTitle]) && !is_numeric($row[$questionTitle])) {
-                        $this->addBadDataError($key, 'INVALID_CUSTOM_FIELD', $questionTitle, 'number', $row[$questionTitle]);
+                    if (!empty($row[$questionTitle]) && !is_numeric(value: $row[$questionTitle])) {
+                        $this->addBadDataError(line: $key, reason: 'INVALID_CUSTOM_FIELD', field: $questionTitle, expected: 'number', actual: $row[$questionTitle]);
                         $this->logger->error(
-                            sprintf(
+                            message: sprintf(
                                 'bad data for question %s in line %d with value %s',
-                                trim((string) $questionTitle),
+                                trim(string: (string) $questionTitle),
                                 $key,
                                 $row[$questionTitle]
                             )
@@ -273,18 +273,18 @@ class ImportProposalsFromCsv
                 case AbstractQuestion::QUESTION_TYPE_MAJORITY_DECISION:
                     if (!empty($row[$questionTitle])) {
                         $majorityJudgementKeys = MajorityVoteTypeEnum::getI18nKeys();
-                        $csvValue = ucfirst(strtolower((string) $row[$questionTitle]));
-                        $translationExist = $this->doesTranslationExist($csvValue);
-                        $translationsFlipped = array_flip($this->getAllTranslationKey());
+                        $csvValue = ucfirst(string: strtolower(string: (string) $row[$questionTitle]));
+                        $translationExist = $this->doesTranslationExist(translation: $csvValue);
+                        $translationsFlipped = array_flip(array: $this->getAllTranslationKey());
                         if (
                             !$translationExist
-                            || !\in_array($translationsFlipped[$csvValue], $majorityJudgementKeys)
+                            || !\in_array(needle: $translationsFlipped[$csvValue], haystack: $majorityJudgementKeys)
                         ) {
-                            $this->addBadDataError($key, 'INVALID_CUSTOM_FIELD', $questionTitle, 'valid choice');
+                            $this->addBadDataError(line: $key, reason: 'INVALID_CUSTOM_FIELD', field: $questionTitle, expected: 'valid choice');
                             $this->logger->error(
-                                sprintf(
+                                message: sprintf(
                                     'bad data for question %s in line %d with value %s',
-                                    trim((string) $questionTitle),
+                                    trim(string: (string) $questionTitle),
                                     $key,
                                     $row[$questionTitle]
                                 )
@@ -303,8 +303,8 @@ class ImportProposalsFromCsv
     {
         /** @var Reader $reader */
         $reader = ReaderEntityFactory::createCSVReader();
-        $reader->setFieldDelimiter($this->delimiter ?? ';');
-        $reader->open($this->projectDir . $this->filePath);
+        $reader->setFieldDelimiter(fieldDelimiter: $this->delimiter ?? ';');
+        $reader->open(filePath: $this->projectDir . $this->filePath);
 
         return $reader;
     }
@@ -314,11 +314,11 @@ class ImportProposalsFromCsv
         $rowWithHeaderKeys = [];
         foreach ($reader->getSheetIterator() as $sheet) {
             // Initialize SpoutHelper with the current Sheet and       the row number which contains the header
-            $spoutHelper = new SpoutHelper($sheet, 1);
+            $spoutHelper = new SpoutHelper(sheet: $sheet, headerRowNumber: 1);
 
             foreach ($sheet->getRowIterator() as $key => $row) {
                 // Get the indexed array with col name as key and col val as value`
-                $rowWithHeaderKeys[] = $spoutHelper->rowWithFormattedHeaders($row->toArray());
+                $rowWithHeaderKeys[] = $spoutHelper->rowWithFormattedHeaders(rowArray: $row->toArray());
             }
         }
 
@@ -330,8 +330,8 @@ class ImportProposalsFromCsv
         $fields = $this->proposalForm->getMandatoryFieldsUsed();
         foreach ($fields as $field => $mandatory) {
             if ($mandatory && empty($row[$field])) {
-                $mandatoryMissing = $this->incrementBadData($mandatoryMissing, $key);
-                $this->addLineError($key, 'MISSING_MANDATORY_FIELD', $field, 'required');
+                $mandatoryMissing = $this->incrementBadData(badData: $mandatoryMissing, line: $key);
+                $this->addLineError(line: $key, reason: 'MISSING_MANDATORY_FIELD', field: $field, expected: 'required');
             }
         }
 
@@ -340,15 +340,15 @@ class ImportProposalsFromCsv
 
     private function isValidHeaders(array $fileHeader): bool
     {
-        return array_flip($fileHeader) === $this->headers;
+        return array_flip(array: $fileHeader) === $this->headers;
     }
 
     private function getMissingHeaders(array $fileHeaders): array
     {
-        $fileHeaders = array_flip($fileHeaders);
+        $fileHeaders = array_flip(array: $fileHeaders);
         $missingHeaders = [];
         foreach ($this->headers as $requestedHeader) {
-            if (!\in_array($requestedHeader, $fileHeaders)) {
+            if (!\in_array(needle: $requestedHeader, haystack: $fileHeaders)) {
                 $missingHeaders[] = $requestedHeader;
             }
         }
@@ -360,9 +360,9 @@ class ImportProposalsFromCsv
     {
         /** @var ProposalFormRepository $proposalFormRepository */
         $proposalFormRepository = $this->om->getRepository(ProposalForm::class);
-        $proposal->setReference($proposalFormRepository->allocateNextProposalReference($proposal->getProposalForm()->getId()));
+        $proposal->setReference(reference: $proposalFormRepository->allocateNextProposalReference(formId: $proposal->getProposalForm()->getId()));
         $token = $this->tokenGenerator->generateToken();
-        $proposal->setModerationToken($token);
+        $proposal->setModerationToken(token: $token);
     }
 
     private function getDuplicates(array $rows): array
@@ -377,14 +377,14 @@ class ImportProposalsFromCsv
                 continue;
             }
             $current = [$row['title'], $row['author']];
-            if (\in_array($current, $proposals)) {
+            if (\in_array(needle: $current, haystack: $proposals)) {
                 $duplicateLinesToBeSkipped[] = $key;
-                $this->duplicateOfLines[$key] = array_search($current, $proposals, true) + 2;
+                $this->duplicateOfLines[$key] = array_search(needle: $current, haystack: $proposals, strict: true) + 2;
             } elseif (
                 $this->proposalRepository->getProposalByEmailAndTitleOnProposalForm(
-                    trim((string) $row['title']),
-                    trim((string) $row['author']),
-                    $this->proposalForm
+                    title: trim(string: (string) $row['title']),
+                    authorEmail: trim(string: (string) $row['author']),
+                    proposalForm: $this->proposalForm
                 ) > 0
             ) {
                 $duplicateLinesToBeSkipped[] = $key;
@@ -413,15 +413,15 @@ class ImportProposalsFromCsv
             if (1 === $key) {
                 continue;
             }
-            if (\in_array($key, $duplicateLinesToBeSkipped)) {
+            if (\in_array(needle: $key, haystack: $duplicateLinesToBeSkipped)) {
                 continue;
             }
 
             // if row is not valid
-            $this->mandatoryMissing = $this->isValidRow($row, $this->mandatoryMissing, $key);
+            $this->mandatoryMissing = $this->isValidRow(row: $row, mandatoryMissing: $this->mandatoryMissing, key: $key);
             if (!empty($this->mandatoryMissing[$key])) {
                 $this->logger->error(
-                    sprintf(
+                    message: sprintf(
                         '%d fields mandatory are missing in line %d',
                         $this->mandatoryMissing[$key],
                         $key
@@ -432,16 +432,16 @@ class ImportProposalsFromCsv
             }
 
             if ($this->permissiveSocialNetworksUrl) {
-                $row = $this->socialNetworksUrlSanitizer->sanitize($row);
+                $row = $this->socialNetworksUrlSanitizer->sanitize(row: $row);
             }
 
             try {
                 foreach ($row as &$column) {
-                    if (Detector::containsEmoji($column)) {
-                        $column = Detector::removeEmoji($column);
+                    if (Detector::containsEmoji(string: $column)) {
+                        $column = Detector::removeEmoji(string: $column);
                     }
                 }
-                if (!$this->hasValidTextLengths($row, $key)) {
+                if (!$this->hasValidTextLengths(row: $row, key: $key)) {
                     $isCurrentLineFail = true;
                 }
                 [
@@ -453,22 +453,22 @@ class ImportProposalsFromCsv
                     'media' => $media,
                     'status' => $status,
                     'address' => $address,
-                ] = $this->verifyData($row, $dryRun, $isCli, $isCurrentLineFail, $key);
+                ] = $this->verifyData(row: $row, dryRun: $dryRun, isCli: $isCli, isCurrentLineFail: $isCurrentLineFail, key: $key);
             } catch (\Exception $exception) {
-                $this->logger->error($exception->getMessage());
+                $this->logger->error(message: $exception->getMessage());
 
                 throw $exception;
             }
             if (!$dryRun && !$isCurrentLineFail && $author) {
                 $this->createdProposals[$key] = $this->createProposal(
-                    $row,
-                    $author,
-                    $district,
-                    $status,
-                    $theme,
-                    $category,
-                    $media,
-                    $address
+                    row: $row,
+                    author: $author,
+                    district: $district,
+                    status: $status,
+                    theme: $theme,
+                    category: $category,
+                    media: $media,
+                    address: $address
                 );
             } elseif ($dryRun && $author && !$isCurrentLineFail) {
                 ++$this->importableProposals;
@@ -487,103 +487,103 @@ class ImportProposalsFromCsv
         $status = $this->proposalForm->getStep()->getDefaultStatus();
 
         if ($this->proposalForm->getUsingAddress() && !empty($row['address'])) {
-            if (Text::isJSON($row['address'])) {
-                $address = json_decode((string) $row['address'], true);
+            if (Text::isJSON(value: $row['address'])) {
+                $address = json_decode(json: (string) $row['address'], associative: true);
                 if (!isset($address[0]['address_components'])) {
                     $isCurrentLineFail = true;
-                    $this->addBadDataError($key, 'INVALID_ADDRESS', 'address', 'valid address');
-                    $this->logger->error('bad data address in line ' . $key);
+                    $this->addBadDataError(line: $key, reason: 'INVALID_ADDRESS', field: 'address', expected: 'valid address');
+                    $this->logger->error(message: 'bad data address in line ' . $key);
                 }
                 $address = $row['address'];
             } else {
-                $address = $this->map->getFormattedAddress($row['address']);
+                $address = $this->map->getFormattedAddress(address: $row['address']);
                 if (!$address) {
                     $isCurrentLineFail = true;
-                    $this->addBadDataError($key, 'INVALID_ADDRESS', 'address', 'valid address');
-                    $this->logger->error(sprintf('bad data address in line %s: "%s"', $key, $row['address']));
+                    $this->addBadDataError(line: $key, reason: 'INVALID_ADDRESS', field: 'address', expected: 'valid address');
+                    $this->logger->error(message: sprintf('bad data address in line %s: "%s"', $key, $row['address']));
                 }
             }
         }
         if ($this->proposalForm->isUsingDistrict() && !empty($row['district'])) {
             if (
                 !($district = $this->districtRepository->findDistrictByName(
-                    trim((string) $row['district']),
-                    $this->proposalForm
+                    name: trim(string: (string) $row['district']),
+                    form: $this->proposalForm
                 ))
             ) {
                 $isCurrentLineFail = true;
-                $this->addBadDataError($key, 'INVALID_DISTRICT', 'district', 'existing district', $row['district']);
-                $this->logger->error('bad data district in line ' . $key);
+                $this->addBadDataError(line: $key, reason: 'INVALID_DISTRICT', field: 'district', expected: 'existing district', actual: $row['district']);
+                $this->logger->error(message: 'bad data district in line ' . $key);
             }
         }
         if (isset($row['status']) && !empty($row['status'])) {
             if (
-                !($status = $this->statusRepository->findOneBy([
-                    'name' => trim((string) $row['status']),
+                !($status = $this->statusRepository->findOneBy(criteria: [
+                    'name' => trim(string: (string) $row['status']),
                     'step' => $this->proposalForm->getStep(),
                 ]))
             ) {
                 $isCurrentLineFail = true;
-                $this->addBadDataError($key, 'INVALID_STATUS', 'status', 'existing status', $row['status']);
-                $this->logger->error('bad data statute in line ' . $key);
+                $this->addBadDataError(line: $key, reason: 'INVALID_STATUS', field: 'status', expected: 'existing status', actual: $row['status']);
+                $this->logger->error(message: 'bad data statute in line ' . $key);
             }
         }
         if ($this->proposalForm->isUsingThemes() && !empty($row['theme'])) {
-            $theme = str_replace('’', "'", trim((string) $row['theme']));
-            if (!($theme = $this->themeRepository->findOneWithTitle($theme))) {
-                $this->addBadDataError($key, 'INVALID_THEME', 'theme', 'existing theme', $row['theme']);
+            $theme = str_replace(search: '’', replace: "'", subject: trim(string: (string) $row['theme']));
+            if (!($theme = $this->themeRepository->findOneWithTitle(term: $theme))) {
+                $this->addBadDataError(line: $key, reason: 'INVALID_THEME', field: 'theme', expected: 'existing theme', actual: $row['theme']);
                 $isCurrentLineFail = true;
-                $this->logger->error('bad data theme in line ' . $key . ' : ' . $theme);
+                $this->logger->error(message: 'bad data theme in line ' . $key . ' : ' . $theme);
             }
         }
         if ($this->proposalForm->isUsingCategories() && !empty($row['category'])) {
             if (
-                !($category = $this->proposalCategoryRepository->findOneBy([
-                    'name' => trim((string) $row['category']),
+                !($category = $this->proposalCategoryRepository->findOneBy(criteria: [
+                    'name' => trim(string: (string) $row['category']),
                     'form' => $this->proposalForm,
                 ]))
             ) {
-                $this->addBadDataError($key, 'INVALID_CATEGORY', 'category', 'existing category', $row['category']);
+                $this->addBadDataError(line: $key, reason: 'INVALID_CATEGORY', field: 'category', expected: 'existing category', actual: $row['category']);
                 $isCurrentLineFail = true;
                 $this->logger->error(
-                    sprintf(
+                    message: sprintf(
                         'bad data category in line %d, for category %s',
                         $key,
-                        trim((string) $row['category'])
+                        trim(string: (string) $row['category'])
                     )
                 );
             }
         }
-        if (!($author = $this->userRepository->findOneByEmail(trim((string) $row['author'])))) {
-            $this->addBadDataError($key, 'INVALID_AUTHOR', 'author', 'existing user', $row['author']);
+        if (!($author = $this->userRepository->findOneByEmail(email: trim(string: (string) $row['author'])))) {
+            $this->addBadDataError(line: $key, reason: 'INVALID_AUTHOR', field: 'author', expected: 'existing user', actual: $row['author']);
             $isCurrentLineFail = true;
-            $this->logger->error('bad data author in line ' . $key);
+            $this->logger->error(message: 'bad data author in line ' . $key);
         }
         if ($this->proposalForm->isUsingIllustration() && !empty($row['media_url']) && $isCli) {
-            if (!($media = $this->getMedia($row['media_url'], $dryRun))) {
-                $this->addBadDataError($key, 'INVALID_MEDIA_URL', 'media_url', 'valid URL');
+            if (!($media = $this->getMedia(url: $row['media_url'], dryRun: $dryRun))) {
+                $this->addBadDataError(line: $key, reason: 'INVALID_MEDIA_URL', field: 'media_url', expected: 'valid URL');
                 $isCurrentLineFail = true;
-                $this->logger->error('bad data media_url in line ' . $key);
+                $this->logger->error(message: 'bad data media_url in line ' . $key);
             }
         }
         if (
             $this->proposalForm->isUsingAnySocialNetworks()
-            && !$this->proposalForm->checkIfSocialNetworksAreGood($row, $this->validator)
+            && !$this->proposalForm->checkIfSocialNetworksAreGood(row: $row, validator: $this->validator)
         ) {
-            $this->addBadDataError($key, 'INVALID_SOCIAL_NETWORK_URL', 'social_networks', 'valid URL');
+            $this->addBadDataError(line: $key, reason: 'INVALID_SOCIAL_NETWORK_URL', field: 'social_networks', expected: 'valid URL');
             $isCurrentLineFail = true;
-            $this->logger->error('bad data social_networks_url in line ' . $key);
+            $this->logger->error(message: 'bad data social_networks_url in line ' . $key);
         }
         if (
-            \count($this->customFields) > 0
-            && !$this->checkIfCustomQuestionResponseIsValid($row, $key)
+            \count(value: $this->customFields) > 0
+            && !$this->checkIfCustomQuestionResponseIsValid(row: $row, key: $key)
         ) {
             $isCurrentLineFail = true;
         }
-        if (!empty($row['cost']) && !is_numeric($row['cost'])) {
-            $this->addBadDataError($key, 'INVALID_COST', 'cost', 'number', $row['cost']);
+        if (!empty($row['cost']) && !is_numeric(value: $row['cost'])) {
+            $this->addBadDataError(line: $key, reason: 'INVALID_COST', field: 'cost', expected: 'number', actual: $row['cost']);
             $isCurrentLineFail = true;
-            $this->logger->error('bad data cost in line ' . $key);
+            $this->logger->error(message: 'bad data cost in line ' . $key);
         }
 
         return compact(
@@ -616,13 +616,13 @@ class ImportProposalsFromCsv
     {
         $isValid = true;
 
-        if (!$this->hasLengthBetween($row['title'], self::MIN_TITLE_LENGTH, self::MAX_TITLE_LENGTH)) {
+        if (!$this->hasLengthBetween(value: $row['title'], minimum: self::MIN_TITLE_LENGTH, maximum: self::MAX_TITLE_LENGTH)) {
             $this->addBadDataError(
-                $key,
-                mb_strlen((string) $row['title']) < self::MIN_TITLE_LENGTH ? 'TITLE_TOO_SHORT' : 'TITLE_TOO_LONG',
-                'title',
-                sprintf('%d..%d characters', self::MIN_TITLE_LENGTH, self::MAX_TITLE_LENGTH),
-                (string) mb_strlen((string) $row['title'])
+                line: $key,
+                reason: mb_strlen(string: (string) $row['title']) < self::MIN_TITLE_LENGTH ? 'TITLE_TOO_SHORT' : 'TITLE_TOO_LONG',
+                field: 'title',
+                expected: sprintf('%d..%d characters', self::MIN_TITLE_LENGTH, self::MAX_TITLE_LENGTH),
+                actual: (string) mb_strlen(string: (string) $row['title'])
             );
             $isValid = false;
         }
@@ -631,17 +631,17 @@ class ImportProposalsFromCsv
             $this->proposalForm->getUsingSummary()
             && !empty($row['summary'])
             && !$this->hasLengthBetween(
-                $row['summary'],
-                self::MIN_SUMMARY_LENGTH,
-                self::MAX_SUMMARY_LENGTH
+                value: $row['summary'],
+                minimum: self::MIN_SUMMARY_LENGTH,
+                maximum: self::MAX_SUMMARY_LENGTH
             )
         ) {
             $this->addBadDataError(
-                $key,
-                mb_strlen((string) $row['summary']) < self::MIN_SUMMARY_LENGTH ? 'SUMMARY_TOO_SHORT' : 'SUMMARY_TOO_LONG',
-                'summary',
-                sprintf('%d..%d characters', self::MIN_SUMMARY_LENGTH, self::MAX_SUMMARY_LENGTH),
-                (string) mb_strlen((string) $row['summary'])
+                line: $key,
+                reason: mb_strlen(string: (string) $row['summary']) < self::MIN_SUMMARY_LENGTH ? 'SUMMARY_TOO_SHORT' : 'SUMMARY_TOO_LONG',
+                field: 'summary',
+                expected: sprintf('%d..%d characters', self::MIN_SUMMARY_LENGTH, self::MAX_SUMMARY_LENGTH),
+                actual: (string) mb_strlen(string: (string) $row['summary'])
             );
             $isValid = false;
         }
@@ -649,20 +649,20 @@ class ImportProposalsFromCsv
         if (
             $this->proposalForm->getUsingDescription()
             && $this->proposalForm->getDescriptionMandatory()
-            && !$this->hasLengthBetween($row['body'], self::MIN_DESCRIPTION_LENGTH)
+            && !$this->hasLengthBetween(value: $row['body'], minimum: self::MIN_DESCRIPTION_LENGTH)
         ) {
             $this->addBadDataError(
-                $key,
-                'DESCRIPTION_TOO_SHORT',
-                'body',
-                sprintf('%d characters minimum', self::MIN_DESCRIPTION_LENGTH),
-                (string) mb_strlen((string) $row['body'])
+                line: $key,
+                reason: 'DESCRIPTION_TOO_SHORT',
+                field: 'body',
+                expected: sprintf('%d characters minimum', self::MIN_DESCRIPTION_LENGTH),
+                actual: (string) mb_strlen(string: (string) $row['body'])
             );
             $isValid = false;
         }
 
         if (!$isValid) {
-            $this->logger->error('invalid text length in line ' . $key);
+            $this->logger->error(message: 'invalid text length in line ' . $key);
         }
 
         return $isValid;
@@ -675,8 +675,8 @@ class ImportProposalsFromCsv
         ?string $expected = null,
         ?string $actual = null
     ): void {
-        $this->badData = $this->incrementBadData($this->badData, $line);
-        $this->addLineError($line, $reason, $field, $expected, $actual);
+        $this->badData = $this->incrementBadData(badData: $this->badData, line: $line);
+        $this->addLineError(line: $line, reason: $reason, field: $field, expected: $expected, actual: $actual);
     }
 
     private function addLineError(
@@ -692,14 +692,14 @@ class ImportProposalsFromCsv
 
     private function hasLengthBetween(string $value, int $minimum, ?int $maximum = null): bool
     {
-        $length = mb_strlen($value);
+        $length = mb_strlen(string: $value);
 
         return $length >= $minimum && (null === $maximum || $length <= $maximum);
     }
 
     private function getMedia(?string $url, $dryRun = false): ?Media
     {
-        if ($url && filter_var($url, \FILTER_VALIDATE_URL)) {
+        if ($url && filter_var(value: $url, filter: \FILTER_VALIDATE_URL)) {
             $arrContextOptions = [
                 'ssl' => [
                     'verify_peer' => false,
@@ -708,23 +708,23 @@ class ImportProposalsFromCsv
             ];
 
             $mediaBinaryFile = @file_get_contents(
-                $url,
-                false,
-                stream_context_create($arrContextOptions)
+                filename: $url,
+                use_include_path: false,
+                context: stream_context_create(options: $arrContextOptions)
             );
             if (!$mediaBinaryFile) {
-                $this->logger->error('Error on get file ' . $url);
+                $this->logger->error(message: 'Error on get file ' . $url);
 
                 return null;
             }
-            $fileUrl = explode('/', $url);
-            $mediaName = end($fileUrl);
+            $fileUrl = explode(separator: '/', string: $url);
+            $mediaName = end(array: $fileUrl);
             $filePath = '/tmp/' . $mediaName;
-            if (!file_put_contents($filePath, $mediaBinaryFile)) {
-                $this->logger->error('Error on create file ' . $filePath);
+            if (!file_put_contents(filename: $filePath, data: $mediaBinaryFile)) {
+                $this->logger->error(message: 'Error on create file ' . $filePath);
             }
 
-            return $this->mediaManager->createImageFromPath($filePath, $mediaName, $dryRun);
+            return $this->mediaManager->createImageFromPath(path: $filePath, mediaName: $mediaName, dryRun: $dryRun);
         }
 
         return null;
@@ -741,103 +741,103 @@ class ImportProposalsFromCsv
         ?string $address
     ): Proposal {
         $proposal = (new Proposal())
-            ->setTitle($row['title'])
-            ->setAuthor($author)
-            ->setProposalForm($this->proposalForm)
-            ->setDistrict($district)
-            ->setStatus($status)
-            ->setTheme($theme)
-            ->setMedia($media)
-            ->setPublishedAt(new \DateTime())
+            ->setTitle(title: $row['title'])
+            ->setAuthor(author: $author)
+            ->setProposalForm(proposalForm: $this->proposalForm)
+            ->setDistrict(district: $district)
+            ->setStatus(status: $status)
+            ->setTheme(theme: $theme)
+            ->setMedia(media: $media)
+            ->setPublishedAt(publishedAt: new \DateTime())
         ;
-        if (isset($row['cost']) && is_numeric($row['cost'])) {
-            $proposal->setEstimation($row['cost']);
+        if (isset($row['cost']) && is_numeric(value: $row['cost'])) {
+            $proposal->setEstimation(estimation: $row['cost']);
         }
         if ($this->proposalForm->getUsingAddress() && $address) {
-            $proposal->setAddress($address);
+            $proposal->setAddress(address: $address);
         }
         if (
             $this->proposalForm->isUsingEstimation()
             && !empty($row['estimation'])
-            && is_numeric($row['estimation'])
+            && is_numeric(value: $row['estimation'])
         ) {
-            $proposal->setEstimation((float) $row['estimation']);
+            $proposal->setEstimation(estimation: (float) $row['estimation']);
         }
 
         if ($this->proposalForm->isUsingCategories()) {
-            $proposal->setCategory($category);
+            $proposal->setCategory(category: $category);
         }
 
         if ($this->proposalForm->getUsingSummary() && !empty($row['summary'])) {
-            $proposal->setSummary($row['summary']);
+            $proposal->setSummary(summary: $row['summary']);
         }
         if ($this->proposalForm->getUsingDescription() && !empty($row['body'])) {
-            $paragraphs = explode("\n\n", (string) $row['body']);
-            $lastParagraphKey = array_key_last($paragraphs);
+            $paragraphs = explode(separator: "\n\n", string: (string) $row['body']);
+            $lastParagraphKey = array_key_last(array: $paragraphs);
             $body = '';
             foreach ($paragraphs as $key => $paragraph) {
-                $body .= '<p>' . nl2br(trim($paragraph)) . '</p>';
+                $body .= '<p>' . nl2br(string: trim(string: $paragraph)) . '</p>';
 
                 if ($key !== $lastParagraphKey) {
                     $body .= '<br> ';
                 }
             }
 
-            $proposal->setBody($body);
+            $proposal->setBody(body: $body);
         }
 
         if ($this->proposalForm->isUsingAnySocialNetworks()) {
             ProposalMutation::hydrateSocialNetworks(
-                $row,
-                $proposal,
-                $this->proposalForm,
-                true,
-                false
+                values: $row,
+                proposal: $proposal,
+                proposalForm: $this->proposalForm,
+                create: true,
+                unsetValue: false
             );
         }
-        $this->setProposalReferenceAndModerationToken($proposal);
+        $this->setProposalReferenceAndModerationToken(proposal: $proposal);
 
-        if (\count($this->customFields) > 0) {
+        if (\count(value: $this->customFields) > 0) {
             foreach ($this->customFields as $questionTitle) {
-                $question = $this->proposalForm->getQuestionByTitle($questionTitle);
+                $question = $this->proposalForm->getQuestionByTitle(title: $questionTitle);
                 $response = new ValueResponse();
-                $value = trim((string) $row[$questionTitle]) ?? '';
+                $value = trim(string: (string) $row[$questionTitle]) ?? '';
                 if (
                     $question instanceof MultipleChoiceQuestion
-                    && \in_array($question->getType(), [
+                    && \in_array(needle: $question->getType(), haystack: [
                         AbstractQuestion::QUESTION_TYPE_RADIO,
                         AbstractQuestion::QUESTION_TYPE_BUTTON,
                     ])
                 ) {
                     $value = sprintf(
                         '{"labels":["%s"], "other": null}',
-                        trim((string) $row[$questionTitle]) ?? ''
+                        trim(string: (string) $row[$questionTitle]) ?? ''
                     );
-                    if (!$question->isChoiceValid($value)) {
+                    if (!$question->isChoiceValid(choiceToFind: $value)) {
                         if ($question->isOtherAllowed()) {
                             $value = sprintf(
                                 '{"labels":[], "other": "%s"}',
-                                trim((string) $row[$questionTitle]) ?? ''
+                                trim(string: (string) $row[$questionTitle]) ?? ''
                             );
                         }
                     }
                 } elseif ($question instanceof SimpleQuestion) {
                     if ('number' === $question->getInputType()) {
-                        $value = (float) trim((string) $row[$questionTitle]);
+                        $value = (float) trim(string: (string) $row[$questionTitle]);
                     } elseif (
                         AbstractQuestion::QUESTION_TYPE_MAJORITY_DECISION
                             === $question->getType()
                         && !empty($row[$questionTitle])
                     ) {
-                        $csvValue = ucfirst(strtolower((string) $row[$questionTitle]));
-                        $translationsFlipped = array_flip($this->getAllTranslationKey());
+                        $csvValue = ucfirst(string: strtolower(string: (string) $row[$questionTitle]));
+                        $translationsFlipped = array_flip(array: $this->getAllTranslationKey());
                         $csvKeyFromValue = $translationsFlipped[$csvValue];
-                        $value = MajorityVoteTypeEnum::getCodeFromTranslationKey($csvKeyFromValue);
+                        $value = MajorityVoteTypeEnum::getCodeFromTranslationKey(translationKey: $csvKeyFromValue);
                     }
                 }
 
-                $response = $response->setQuestion($question)->setValue($value);
-                $proposal->addResponse($response);
+                $response = $response->setQuestion(question: $question)->setValue($value);
+                $proposal->addResponse(response: $response);
             }
         }
 

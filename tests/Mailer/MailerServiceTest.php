@@ -171,36 +171,36 @@ class MailerServiceTest extends TestCase
                 ?string $locale = null
             ): string => $id . '-' . $locale)
         ;
-        $message = new class('alice@example.com', 'fr-FR', 'Alice', 'subject.key', [], 'body.key', [], 'sender@example.com', 'Cap Collectif', 'reply@example.com') extends AbstractMessage {};
-        $message->addRecipient('bob@example.com', 'en-GB', 'Bob');
-        $message->setCC(['cc@example.com']);
-        $message->setBcc(['bcc@example.com']);
+        $message = new class(recipientEmail: 'alice@example.com', locale: 'fr-FR', recipientName: 'Alice', subject: 'subject.key', subjectVars: [], template: 'body.key', templateVars: [], senderEmail: 'sender@example.com', senderName: 'Cap Collectif', replyTo: 'reply@example.com') extends AbstractMessage {};
+        $message->addRecipient(recipientEmail: 'bob@example.com', locale: 'en-GB', recipientName: 'Bob');
+        $message->setCC(cc: ['cc@example.com']);
+        $message->setBcc(bcc: ['bcc@example.com']);
 
         $mailerService = new MailerService(
-            $mailer,
-            $this->createStub(Environment::class),
-            $translator,
-            $this->createStub(SiteParameterResolver::class),
-            $this->createStub(RouterInterface::class),
-            $this->createStub(SenderEmailResolver::class),
-            $this->createStub(TokenManager::class)
+            mailer: $mailer,
+            templating: $this->createStub(Environment::class),
+            translator: $translator,
+            siteParams: $this->createStub(SiteParameterResolver::class),
+            router: $this->createStub(RouterInterface::class),
+            senderEmailResolver: $this->createStub(SenderEmailResolver::class),
+            tokenManager: $this->createStub(TokenManager::class)
         );
 
-        self::assertTrue($mailerService->sendMessage($message));
+        self::assertTrue($mailerService->sendMessage(message: $message));
         self::assertCount(2, $sentEmails);
         $this->assertEmail(
-            $sentEmails[0],
-            'alice@example.com',
-            'Alice',
-            'subject.key-fr-FR',
-            'body.key-fr-FR'
+            email: $sentEmails[0],
+            recipientAddress: 'alice@example.com',
+            recipientName: 'Alice',
+            subject: 'subject.key-fr-FR',
+            body: 'body.key-fr-FR'
         );
         $this->assertEmail(
-            $sentEmails[1],
-            'bob@example.com',
-            'Bob',
-            'subject.key-en-GB',
-            'body.key-en-GB'
+            email: $sentEmails[1],
+            recipientAddress: 'bob@example.com',
+            recipientName: 'Bob',
+            subject: 'subject.key-en-GB',
+            body: 'body.key-en-GB'
         );
     }
 
@@ -211,13 +211,13 @@ class MailerServiceTest extends TestCase
         string $subject,
         string $body
     ): void {
-        self::assertSame(['sender@example.com'], self::addresses($email->getFrom()));
+        self::assertSame(['sender@example.com'], self::addresses(addresses: $email->getFrom()));
         self::assertSame('Cap Collectif', $email->getFrom()[0]->getName());
-        self::assertSame([$recipientAddress], self::addresses($email->getTo()));
+        self::assertSame([$recipientAddress], self::addresses(addresses: $email->getTo()));
         self::assertSame($recipientName, $email->getTo()[0]->getName());
-        self::assertSame(['cc@example.com'], self::addresses($email->getCc()));
-        self::assertSame(['bcc@example.com'], self::addresses($email->getBcc()));
-        self::assertSame(['reply@example.com'], self::addresses($email->getReplyTo()));
+        self::assertSame(['cc@example.com'], self::addresses(addresses: $email->getCc()));
+        self::assertSame(['bcc@example.com'], self::addresses(addresses: $email->getBcc()));
+        self::assertSame(['reply@example.com'], self::addresses(addresses: $email->getReplyTo()));
         self::assertSame($subject, $email->getSubject());
         self::assertSame($body, $email->getHtmlBody());
     }
@@ -229,6 +229,14 @@ class MailerServiceTest extends TestCase
      */
     private static function addresses(array $addresses): array
     {
-        return array_map(static fn (Address $address): string => $address->getAddress(), $addresses);
+        $transform = static fn (Address $address): string => $address->getAddress();
+
+        $mappedAddresses = [];
+
+        foreach ($addresses as $key => $address) {
+            $mappedAddresses[$key] = $transform(address: $address);
+        }
+
+        return $mappedAddresses;
     }
 }

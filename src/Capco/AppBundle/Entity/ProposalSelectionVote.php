@@ -63,7 +63,7 @@ class ProposalSelectionVote extends AbstractProposalVote implements ExportableCo
     public function setProposal(Proposal $proposal): self
     {
         $this->proposal = $proposal;
-        $proposal->addSelectionVote($this);
+        $proposal->addSelectionVote(selectionVote: $this);
 
         return $this;
     }
@@ -96,7 +96,7 @@ class ProposalSelectionVote extends AbstractProposalVote implements ExportableCo
     public function deleteVote()
     {
         if ($this->getProposal()) {
-            $this->getProposal()->removeSelectionVote($this);
+            $this->getProposal()->removeSelectionVote(vote: $this);
         }
     }
 

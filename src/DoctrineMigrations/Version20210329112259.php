@@ -21,18 +21,18 @@ final class Version20210329112259 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
         $allowedData
             = 'a:8:{s:10:"given_name";b:1;s:11:"family_name";b:1;s:9:"birthdate";b:0;s:6:"gender";b:0;s:10:"birthplace";b:0;s:12:"birthcountry";b:0;s:5:"email";b:1;s:18:"preferred_username";b:0;}';
         $fc = $this->connection->fetchAssociative(
-            'SELECT id, allowed_data FROM sso_configuration WHERE ssoType = "franceconnect"'
+            query: 'SELECT id, allowed_data FROM sso_configuration WHERE ssoType = "franceconnect"'
         );
         if (empty($fc['allowed_data'])) {
             $this->connection->executeQuery(
-                "UPDATE sso_configuration SET allowed_data = ? WHERE ssoType = 'franceconnect'",
-                ["{$allowedData}"]
+                sql: "UPDATE sso_configuration SET allowed_data = ? WHERE ssoType = 'franceconnect'",
+                params: ["{$allowedData}"]
             );
         }
     }

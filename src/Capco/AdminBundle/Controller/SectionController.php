@@ -22,7 +22,7 @@ class SectionController extends PositionableController
         Pool $pool,
         private readonly SectionResolver $sectionResolver
     ) {
-        parent::__construct(SectionResolver::class, $breadcrumbsBuilder, $pool);
+        parent::__construct(resolverName: SectionResolver::class, breadcrumbsBuilder: $breadcrumbsBuilder, pool: $pool);
     }
 
     /**
@@ -48,14 +48,14 @@ class SectionController extends PositionableController
      */
     public function deleteAction(Request $request): Response
     {
-        $id = $request->get($this->admin->getIdParameter());
-        $object = $this->admin->getObject($id);
+        $id = $request->get(key: $this->admin->getIdParameter());
+        $object = $this->admin->getObject(id: $id);
 
         if (!$object->isCustom()) {
             throw $this->createAccessDeniedException();
         }
 
-        return parent::deleteAction($request);
+        return parent::deleteAction(request: $request);
     }
 
     /**
@@ -69,34 +69,34 @@ class SectionController extends PositionableController
         // NEXT_MAJOR: Remove the unused $id parameter
         if (isset(\func_get_args()[0])) {
             @trigger_error(
-                sprintf(
+                message: sprintf(
                     'Support for the "id" route param as argument 1 at `%s()` is deprecated since'
                         . ' sonata-project/admin-bundle 3.62 and will be removed in 4.0,'
                         . ' use `AdminInterface::getIdParameter()` instead.',
                     __METHOD__
                 ),
-                \E_USER_DEPRECATED
+                error_level: \E_USER_DEPRECATED
             );
         }
 
         // the key used to lookup the template
         $templateKey = 'edit';
 
-        $id = $request->get($this->admin->getIdParameter());
+        $id = $request->get(key: $this->admin->getIdParameter());
 
         /**
          * @var Section $existingObject
          */
-        $existingObject = $this->admin->getObject($id);
+        $existingObject = $this->admin->getObject(id: $id);
 
         if (!$existingObject) {
-            throw $this->createNotFoundException(sprintf('unable to find the object with id: %s', $id));
+            throw $this->createNotFoundException(message: sprintf('unable to find the object with id: %s', $id));
         }
 
         if ('projects' === $existingObject->getType()) {
             return $this->renderWithExtraParams(
-                '@CapcoAdmin/Section/edit_projects.html.twig',
-                [
+                view: '@CapcoAdmin/Section/edit_projects.html.twig',
+                parameters: [
                     'action' => 'edit',
                     'object' => $existingObject,
                 ]
@@ -104,8 +104,8 @@ class SectionController extends PositionableController
         }
         if ('projectsMap' === $existingObject->getType()) {
             return $this->renderWithExtraParams(
-                '@CapcoAdmin/Section/edit_projects_map.html.twig',
-                [
+                view: '@CapcoAdmin/Section/edit_projects_map.html.twig',
+                parameters: [
                     'action' => 'edit',
                     'object' => $existingObject,
                 ]
@@ -113,35 +113,35 @@ class SectionController extends PositionableController
         }
         if ('carrousel' === $existingObject->getType()) {
             return $this->redirect(
-                '/admin-next/section/carrousel/' . GlobalId::toGlobalId('Section', $existingObject->getId()),
-                301
+                url: '/admin-next/section/carrousel/' . GlobalId::toGlobalId(type: 'Section', id: $existingObject->getId()),
+                status: 301
             );
         }
 
         if ('carrouselHighlighted' === $existingObject->getType()) {
             return $this->redirect(
-                '/admin-next/section/carrousel-highlighted/' . GlobalId::toGlobalId('Section', $existingObject->getId()),
-                301
+                url: '/admin-next/section/carrousel-highlighted/' . GlobalId::toGlobalId(type: 'Section', id: $existingObject->getId()),
+                status: 301
             );
         }
 
-        $this->checkParentChildAssociation($request, $existingObject);
+        $this->checkParentChildAssociation(request: $request, object: $existingObject);
 
-        $this->admin->checkAccess('edit', $existingObject);
+        $this->admin->checkAccess(action: 'edit', object: $existingObject);
 
-        $preResponse = $this->preEdit($request, $existingObject);
+        $preResponse = $this->preEdit(request: $request, object: $existingObject);
         if (null !== $preResponse) {
             return $preResponse;
         }
 
-        $this->admin->setSubject($existingObject);
-        $objectId = $this->admin->getNormalizedIdentifier($existingObject);
+        $this->admin->setSubject(subject: $existingObject);
+        $objectId = $this->admin->getNormalizedIdentifier(model: $existingObject);
 
         $form = $this->admin->getForm();
         $form->getName();
 
-        $form->setData($existingObject);
-        $form->handleRequest($request);
+        $form->setData(modelData: $existingObject);
+        $form->handleRequest(request: $request);
 
         if ($form->isSubmitted()) {
             $isFormValid = $form->isValid();
@@ -149,57 +149,57 @@ class SectionController extends PositionableController
             // persist if the form was valid and if in preview mode the preview was approved
             if (
                 $isFormValid
-                && (!$this->isInPreviewMode($request) || $this->isPreviewApproved($request))
+                && (!$this->isInPreviewMode(request: $request) || $this->isPreviewApproved(request: $request))
             ) {
                 /** @phpstan-var T $submittedObject */
                 $submittedObject = $form->getData();
-                $this->admin->setSubject($submittedObject);
+                $this->admin->setSubject(subject: $submittedObject);
 
                 try {
-                    $existingObject = $this->admin->update($submittedObject);
+                    $existingObject = $this->admin->update(object: $submittedObject);
 
-                    if ($this->isXmlHttpRequest($request)) {
+                    if ($this->isXmlHttpRequest(request: $request)) {
                         return $this->handleXmlHttpRequestSuccessResponse(
-                            $request,
-                            $existingObject
+                            request: $request,
+                            object: $existingObject
                         );
                     }
 
                     $this->addFlash(
-                        'sonata_flash_success',
-                        $this->trans(
-                            'flash_edit_success',
-                            [
+                        type: 'sonata_flash_success',
+                        message: $this->trans(
+                            id: 'flash_edit_success',
+                            parameters: [
                                 '%name%' => $this->escapeHtml(
-                                    $this->admin->toString($existingObject)
+                                    s: $this->admin->toString(object: $existingObject)
                                 ),
                             ],
-                            'SonataAdminBundle'
+                            domain: 'SonataAdminBundle'
                         )
                     );
 
                     // redirect to edit mode
-                    return $this->redirectTo($request, $existingObject);
+                    return $this->redirectTo(request: $request, object: $existingObject);
                 } catch (ModelManagerException $e) {
-                    $this->handleModelManagerException($e);
+                    $this->handleModelManagerException(exception: $e);
 
                     $isFormValid = false;
                 } catch (LockException) {
                     $this->addFlash(
-                        'sonata_flash_error',
-                        $this->trans(
-                            'flash_lock_error',
-                            [
+                        type: 'sonata_flash_error',
+                        message: $this->trans(
+                            id: 'flash_lock_error',
+                            parameters: [
                                 '%name%' => $this->escapeHtml(
-                                    $this->admin->toString($existingObject)
+                                    s: $this->admin->toString(object: $existingObject)
                                 ),
                                 '%link_start%' => sprintf(
                                     '<a href="%s">',
-                                    $this->admin->generateObjectUrl('edit', $existingObject)
+                                    $this->admin->generateObjectUrl(name: 'edit', object: $existingObject)
                                 ),
                                 '%link_end%' => '</a>',
                             ],
-                            'SonataAdminBundle'
+                            domain: 'SonataAdminBundle'
                         )
                     );
                 }
@@ -208,21 +208,21 @@ class SectionController extends PositionableController
             // show an error message if the form failed validation
             if (!$isFormValid) {
                 if (
-                    $this->isXmlHttpRequest($request)
-                    && null !== ($response = $this->handleXmlHttpRequestErrorResponse($request, $form))
+                    $this->isXmlHttpRequest(request: $request)
+                    && null !== ($response = $this->handleXmlHttpRequestErrorResponse(request: $request, form: $form))
                 ) {
                     return $response;
                 }
 
                 $this->addFlash(
-                    'sonata_flash_error',
-                    $this->trans(
-                        'flash_edit_error',
-                        ['%name%' => $this->escapeHtml($this->admin->toString($existingObject))],
-                        'SonataAdminBundle'
+                    type: 'sonata_flash_error',
+                    message: $this->trans(
+                        id: 'flash_edit_error',
+                        parameters: ['%name%' => $this->escapeHtml(s: $this->admin->toString(object: $existingObject))],
+                        domain: 'SonataAdminBundle'
                     )
                 );
-            } elseif ($this->isPreviewRequested($request)) {
+            } elseif ($this->isPreviewRequested(request: $request)) {
                 // enable the preview template if the form was valid and preview was requested
                 $templateKey = 'preview';
                 $this->admin->getShow();
@@ -231,24 +231,24 @@ class SectionController extends PositionableController
 
         $formView = $form->createView();
         // set the theme for the current Admin Form
-        $this->setFormTheme($formView, $this->admin->getFormTheme());
+        $this->setFormTheme(formView: $formView, theme: $this->admin->getFormTheme());
 
-        $template = $this->admin->getTemplateRegistry()->getTemplate($templateKey);
+        $template = $this->admin->getTemplateRegistry()->getTemplate(name: $templateKey);
 
         return $this->renderWithExtraParams(
-            $template,
-            [
+            view: $template,
+            parameters: [
                 'action' => 'edit',
                 'form' => $formView,
                 'object' => $existingObject,
                 'objectId' => $objectId,
             ],
-            null
+            response: null
         );
     }
 
     protected function move($object, $relativePosition, $resolver = null)
     {
-        parent::move($object, $relativePosition, $this->sectionResolver);
+        parent::move(object: $object, relativePosition: $relativePosition, resolver: $this->sectionResolver);
     }
 }

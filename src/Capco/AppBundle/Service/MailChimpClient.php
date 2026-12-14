@@ -40,12 +40,12 @@ class MailChimpClient
                 throw $response;
             }
         }
-        $message = \is_array($response) ? ($response[0] ?? null) : null;
+        $message = \is_array(value: $response) ? ($response[0] ?? null) : null;
         $id = $message->_id ?? null;
 
         return match ($message->status ?? null) {
             'sent' => true,
-            'queued', 'scheduled' => \is_string($id) && '' !== $id ? $id : false,
+            'queued', 'scheduled' => \is_string(value: $id) && '' !== $id ? $id : false,
             'invalid' => self::REJECTED,
             'rejected', 'bounced' => 'hard-bounce' === ($message->reject_reason ?? null) ? self::REJECTED : false,
             default => false,
@@ -71,7 +71,7 @@ class MailChimpClient
 
     protected function createClient(): ApiClient
     {
-        $client = (new ApiClient())->setApiKey($this->mandrillApiKey);
+        $client = (new ApiClient())->setApiKey(apiKey: $this->mandrillApiKey);
         $client->setTimeout(10);
 
         return $client;

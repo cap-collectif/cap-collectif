@@ -19,17 +19,17 @@ class MediatorParticipantsResolver implements QueryInterface
 
     public function __invoke(Mediator $mediator, Argument $args): ConnectionInterface
     {
-        $fullname = $args->offsetGet('fullname');
-        $orderBy = $args->offsetGet('orderBy');
+        $fullname = $args->offsetGet(offset: 'fullname');
+        $orderBy = $args->offsetGet(offset: 'orderBy');
 
         $orderByField = $orderBy['field'] ? ParticipantOrderField::DATABASE_FIELD[$orderBy['field']] : ParticipantOrderField::DATABASE_FIELD[ParticipantOrderField::CREATED_AT];
         $orderByDirection = $orderBy['direction'] ?? 'DESC';
 
-        $participants = $this->participantRepository->findByMediator($mediator, $fullname, $orderByField, $orderByDirection);
-        $totalCount = $this->participantRepository->countByMediator($mediator, $fullname);
+        $participants = $this->participantRepository->findByMediator(mediator: $mediator, fullname: $fullname, orderByField: $orderByField, orderByDirection: $orderByDirection);
+        $totalCount = $this->participantRepository->countByMediator(mediator: $mediator, fullname: $fullname);
 
-        $connection = $this->connectionBuilder->connectionFromArray($participants, $args);
-        $connection->setTotalCount($totalCount);
+        $connection = $this->connectionBuilder->connectionFromArray(array: $participants, args: $args);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

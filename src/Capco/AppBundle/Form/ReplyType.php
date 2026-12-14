@@ -14,7 +14,7 @@ class ReplyType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('responses', PolyCollectionType::class, [
+        $builder->add(child: 'responses', type: PolyCollectionType::class, options: [
             'allow_add' => true,
             'allow_delete' => true,
             'by_reference' => false,
@@ -23,18 +23,18 @@ class ReplyType extends AbstractType
             'type_name' => AbstractResponse::TYPE_FIELD_NAME,
         ]);
         if ($options['anonymousAllowed']) {
-            $builder->add('private', null, [
+            $builder->add(child: 'private', type: null, options: [
                 'required' => false,
             ]);
         }
-        $builder->add('draft', null, [
+        $builder->add(child: 'draft', type: null, options: [
             'required' => false,
         ]);
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Reply::class,
             'csrf_protection' => false,
             'constraints' => new Valid(),

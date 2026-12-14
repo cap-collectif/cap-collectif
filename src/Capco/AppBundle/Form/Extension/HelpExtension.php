@@ -18,7 +18,7 @@ class HelpExtension extends AbstractTypeExtension
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'help' => null,
             'help_attr' => [
                 'id' => null,

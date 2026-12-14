@@ -33,30 +33,30 @@ class QuestionnaireResultsAccessResolverTest extends TestCase
         $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
         $authorizationChecker->method('isGranted')->willReturn(false);
         $access = new QuestionnaireResultsAccessResolver(
-            $authorizationChecker,
-            $this->createMock(ParticipantAccessResolver::class),
-            new RequestStack(),
-            $this->createMock(QuestionnaireRepository::class),
-            $this->createMock(ReplyRepository::class),
-            new CapcoAnonReplyDecoder(),
-            $this->createMock(ParticipantAuthentication::class),
-            $this->createMock(ProposalViewerIsAnEvaluerResolver::class)
+            authorizationChecker: $authorizationChecker,
+            participantAccessResolver: $this->createMock(ParticipantAccessResolver::class),
+            requestStack: new RequestStack(),
+            questionnaireRepository: $this->createMock(QuestionnaireRepository::class),
+            replyRepository: $this->createMock(ReplyRepository::class),
+            cookieDecoder: new CapcoAnonReplyDecoder(),
+            participantAuthentication: $this->createMock(ParticipantAuthentication::class),
+            legacyAnalystAccess: $this->createMock(ProposalViewerIsAnEvaluerResolver::class)
         );
         $orphan = new Reply();
-        self::assertFalse($access->canViewReply($orphan));
+        self::assertFalse($access->canViewReply(reply: $orphan));
         $questionnaire = new Questionnaire();
-        $reply = (new Reply())->setId('created')->setQuestionnaire($questionnaire);
-        $other = (new Reply())->setId('other')->setQuestionnaire($questionnaire);
-        self::assertFalse($access->canViewReply($reply));
-        self::assertFalse($access->canViewReply($reply, new User()));
-        $response = (new ValueResponse())->setReply($reply);
-        self::assertFalse($access->canViewResponse($response));
+        $reply = (new Reply())->setId(id: 'created')->setQuestionnaire(questionnaire: $questionnaire);
+        $other = (new Reply())->setId(id: 'other')->setQuestionnaire(questionnaire: $questionnaire);
+        self::assertFalse($access->canViewReply(reply: $reply));
+        self::assertFalse($access->canViewReply(reply: $reply, viewer: new User()));
+        $response = (new ValueResponse())->setReply(reply: $reply);
+        self::assertFalse($access->canViewResponse(response: $response));
 
         $context = new \ArrayObject();
-        self::assertFalse($access->canViewReply($reply, null, $context));
-        self::assertFalse($access->canViewReply($other, null, $context));
-        self::assertFalse($access->canViewReply($reply, null, new \ArrayObject()));
-        self::assertTrue($access->canViewReply($other, null, new \ArrayObject(['disable_acl' => true])));
-        self::assertFalse($access->canViewResponse(new ValueResponse()));
+        self::assertFalse($access->canViewReply(reply: $reply, viewer: null, context: $context));
+        self::assertFalse($access->canViewReply(reply: $other, viewer: null, context: $context));
+        self::assertFalse($access->canViewReply(reply: $reply, viewer: null, context: new \ArrayObject()));
+        self::assertTrue($access->canViewReply(reply: $other, viewer: null, context: new \ArrayObject(array: ['disable_acl' => true])));
+        self::assertFalse($access->canViewResponse(response: new ValueResponse()));
     }
 }

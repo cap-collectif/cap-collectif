@@ -20,14 +20,14 @@ class ReplyReconcilier extends ContributionsReconcilier
         private readonly ReplyRepository $replyRepository,
         private readonly QuestionnaireRepository $questionnaireRepository
     ) {
-        parent::__construct($em);
+        parent::__construct(em: $em);
     }
 
     public function reconcile(Participant $participant, ContributorInterface $contributorTarget): void
     {
         $this->disableCompletionStatusFilter();
 
-        $questionnaires = $this->questionnaireRepository->getWithRepliesByParticipant($participant);
+        $questionnaires = $this->questionnaireRepository->getWithRepliesByParticipant(participant: $participant);
 
         foreach ($questionnaires as $questionnaire) {
             $step = $questionnaire->getStep();
@@ -36,54 +36,54 @@ class ReplyReconcilier extends ContributionsReconcilier
                 continue;
             }
 
-            if (!$this->canReconcileForStep($step, $participant, $contributorTarget)) {
+            if (!$this->canReconcileForStep(step: $step, participant: $participant, contributorTarget: $contributorTarget)) {
                 continue;
             }
 
-            $this->reconcileRepliesByQuestionnaire($questionnaire, $participant, $contributorTarget);
+            $this->reconcileRepliesByQuestionnaire(questionnaire: $questionnaire, participant: $participant, contributorTarget: $contributorTarget);
         }
 
-        SkippedOptionalRequirementsHelper::flush($this->em, $contributorTarget, $participant);
+        SkippedOptionalRequirementsHelper::flush(em: $this->em, contributor: $contributorTarget, source: $participant);
     }
 
     public function getJSONReplies(Participant $participant): string
     {
         $this->disableCompletionStatusFilter();
 
-        $questionnaires = $this->questionnaireRepository->getWithRepliesByParticipant($participant);
+        $questionnaires = $this->questionnaireRepository->getWithRepliesByParticipant(participant: $participant);
 
         $questionnairesJSON = [];
 
         foreach ($questionnaires as $questionnaire) {
-            $questionnaireGlobalId = GlobalId::toGlobalId('Questionnaire', $questionnaire->getId());
-            $replies = $this->replyRepository->findBy(['questionnaire' => $questionnaire, 'participant' => $participant]);
+            $questionnaireGlobalId = GlobalId::toGlobalId(type: 'Questionnaire', id: $questionnaire->getId());
+            $replies = $this->replyRepository->findBy(criteria: ['questionnaire' => $questionnaire, 'participant' => $participant]);
 
             $formattedReplies = [];
             foreach ($replies as $reply) {
-                $formattedReplies[] = ['replyId' => GlobalId::toGlobalId('Reply', $reply->getId()), 'token' => $participant->getToken()];
+                $formattedReplies[] = ['replyId' => GlobalId::toGlobalId(type: 'Reply', id: $reply->getId()), 'token' => $participant->getToken()];
             }
 
             $questionnairesJSON[$questionnaireGlobalId] = $formattedReplies;
         }
 
-        return json_encode($questionnairesJSON) ?: '';
+        return json_encode(value: $questionnairesJSON) ?: '';
     }
 
     private function reconcileRepliesByQuestionnaire(Questionnaire $questionnaire, Participant $participant, ContributorInterface $contributorTarget): void
     {
-        $participantReplies = $this->replyRepository->findBy(['questionnaire' => $questionnaire, 'participant' => $participant]);
+        $participantReplies = $this->replyRepository->findBy(criteria: ['questionnaire' => $questionnaire, 'participant' => $participant]);
 
         $targetKey = $contributorTarget instanceof User ? 'author' : 'participant';
-        $targetReplies = $this->replyRepository->findBy(['questionnaire' => $questionnaire, $targetKey => $contributorTarget, 'completionStatus' => ContributionCompletionStatus::COMPLETED]);
+        $targetReplies = $this->replyRepository->findBy(criteria: ['questionnaire' => $questionnaire, $targetKey => $contributorTarget, 'completionStatus' => ContributionCompletionStatus::COMPLETED]);
 
-        $canAddMoreReplies = $questionnaire->isMultipleRepliesAllowed() || 0 === \count($targetReplies);
+        $canAddMoreReplies = $questionnaire->isMultipleRepliesAllowed() || 0 === \count(value: $targetReplies);
 
         if (!$canAddMoreReplies) {
             return;
         }
 
         foreach ($participantReplies as $reply) {
-            $this->reconcileContributor($reply, $contributorTarget);
+            $this->reconcileContributor(contribution: $reply, contributorTarget: $contributorTarget);
         }
     }
 }

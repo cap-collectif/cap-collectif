@@ -26,23 +26,23 @@ final class ReplyResponsesResolverTest extends ResponseVisibilityWebTestCase
     public function testPrivateAndHiddenResponsesRespectTheViewer(string $kind, array $expected): void
     {
         $author = $this->account();
-        $contribution = $this->contribution('Reply', $author);
+        $contribution = $this->contribution(type: 'Reply', author: $author);
         if ('author' === $kind) {
-            $this->login($author->getEmail());
+            $this->login(email: $author->getEmail());
         } elseif ('admin' === $kind) {
-            $admin = $this->account()->addRole('ROLE_ADMIN');
+            $admin = $this->account()->addRole(role: 'ROLE_ADMIN');
             $this->em->flush();
-            $this->login($admin->getEmail());
+            $this->login(email: $admin->getEmail());
         } elseif ('other' === $kind) {
-            $this->login($this->account()->getEmail());
+            $this->login(email: $this->account()->getEmail());
         }
-        if (\in_array($kind, ['anonymous', 'other'], true)) {
-            $result = $this->graphql('query($id: ID!) { node(id: $id) { id } }', ['id' => GlobalId::toGlobalId('Reply', $contribution->getId())]);
+        if (\in_array(needle: $kind, haystack: ['anonymous', 'other'], strict: true)) {
+            $result = $this->graphql(query: 'query($id: ID!) { node(id: $id) { id } }', variables: ['id' => GlobalId::toGlobalId(type: 'Reply', id: $contribution->getId())]);
             self::assertNull($result['node']);
 
             return;
         }
-        $this->assertVisibleResponses('Reply', $contribution->getId(), $expected);
+        $this->assertVisibleResponses(type: 'Reply', id: $contribution->getId(), expected: $expected);
     }
 
     /** @return iterable<string, array{string, list<string>}> */

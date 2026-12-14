@@ -31,15 +31,15 @@ class Version20180202163622 extends AbstractMigration
 
     public function postUp(Schema $schema): void
     {
-        $this->connection->delete('site_parameter', ['keyname' => 'homepage.meta_description']);
+        $this->connection->delete(table: 'site_parameter', criteria: ['keyname' => 'homepage.meta_description']);
         $this->write(
-            '-> Removed old "homepage.meta_description". Now using "homepage.metadescription"'
+            message: '-> Removed old "homepage.meta_description". Now using "homepage.metadescription"'
         );
     }
 
     public function postDown(Schema $schema): void
     {
-        $this->connection->insert('site_parameter', $this->siteParamer);
-        $this->write('-> Re-added old "homepage.meta_description"');
+        $this->connection->insert(table: 'site_parameter', data: $this->siteParamer);
+        $this->write(message: '-> Re-added old "homepage.meta_description"');
     }
 }

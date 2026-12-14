@@ -75,18 +75,18 @@ class ElasticsearchDoctrineListenerSpec extends ObjectBehavior
     ): void {
         $event->getId()->willReturn('event1');
         $event->getAuthor()->willReturn($author);
-        $event->getProjects()->willReturn(new ArrayCollection([]));
+        $event->getProjects()->willReturn(new ArrayCollection(elements: []));
 
         $args->getObject()->willReturn($event);
         $this->handleEvent($args);
 
         $message = new Message(
-            json_encode([
+            body: json_encode(value: [
                 'class' => $event->getWrappedObject()::class,
                 'id' => 'event1',
             ])
         );
-        $listener->addToMessageStack($message, 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $message, priority: 1)->shouldBeCalledOnce();
     }
 
     public function it_index_a_reply(
@@ -108,53 +108,53 @@ class ElasticsearchDoctrineListenerSpec extends ObjectBehavior
         $reply->getId()->willReturn('reply1');
         $reply->getAuthor()->willReturn($author);
         $reply->getParticipant()->willReturn($participant);
-        $responseRepository->getByReply($reply)->willReturn([$response]);
+        $responseRepository->getByReply(reply: $reply)->willReturn([$response]);
         $args->getObject()->willReturn($reply);
         $this->handleEvent($args);
 
         $replyMessage = new Message(
-            json_encode(
-                [
+            body: json_encode(
+                value: [
                     'class' => $reply->getWrappedObject()::class,
                     'id' => 'reply1',
                 ],
-                \JSON_THROW_ON_ERROR
+                flags: \JSON_THROW_ON_ERROR
             )
         );
 
         $userMessage = new Message(
-            json_encode(
-                [
+            body: json_encode(
+                value: [
                     'class' => $author->getWrappedObject()::class,
                     'id' => 'user1',
                 ],
-                \JSON_THROW_ON_ERROR
+                flags: \JSON_THROW_ON_ERROR
             )
         );
 
         $responseMessage = new Message(
-            json_encode(
-                [
+            body: json_encode(
+                value: [
                     'class' => $response->getWrappedObject()::class,
                     'id' => '10',
                 ],
-                \JSON_THROW_ON_ERROR
+                flags: \JSON_THROW_ON_ERROR
             )
         );
         $participantMessage = new Message(
-            json_encode(
-                [
+            body: json_encode(
+                value: [
                     'class' => $participant->getWrappedObject()::class,
                     'id' => 'participant1',
                 ],
-                \JSON_THROW_ON_ERROR
+                flags: \JSON_THROW_ON_ERROR
             )
         );
 
-        $listener->addToMessageStack($replyMessage, 1)->shouldBeCalledOnce();
-        $listener->addToMessageStack($userMessage, 1)->shouldBeCalledOnce();
-        $listener->addToMessageStack($responseMessage, 1)->shouldBeCalledOnce();
-        $listener->addToMessageStack($participantMessage, 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $replyMessage, priority: 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $userMessage, priority: 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $responseMessage, priority: 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $participantMessage, priority: 1)->shouldBeCalledOnce();
     }
 
     public function it_index_a_project(
@@ -186,49 +186,49 @@ class ElasticsearchDoctrineListenerSpec extends ObjectBehavior
             ],
         ];
 
-        $changeSetResolver->getEntityChangeSet($project)->willReturn($entityChangeSet);
+        $changeSetResolver->getEntityChangeSet(entity: $project)->willReturn($entityChangeSet);
 
-        $proposalRepository->getProposalsByProject('project1', 200, 0)->willReturn([$proposal]);
-        $proposalRepository->getProposalsByProject('project1', 200, 200)->willReturn([])->shouldBeCalledOnce();
-        $proposalSelectionVoteRepository->getVotesForProposal($proposal, 200, 0)->willReturn([])->shouldBeCalledOnce();
-        $proposalCollectVoteRepository->getVotesForProposal($proposal, 200, 0)->willReturn([])->shouldBeCalledOnce();
-        $opinionRepository->getOpinionsByProject('project1', 200, 0)->willReturn([$opinion]);
-        $opinionRepository->getOpinionsByProject('project1', 200, 200)->willReturn([])->shouldBeCalledOnce();
+        $proposalRepository->getProposalsByProject(projectId: 'project1', limit: 200, offset: 0)->willReturn([$proposal]);
+        $proposalRepository->getProposalsByProject(projectId: 'project1', limit: 200, offset: 200)->willReturn([])->shouldBeCalledOnce();
+        $proposalSelectionVoteRepository->getVotesForProposal(proposal: $proposal, limit: 200, offset: 0)->willReturn([])->shouldBeCalledOnce();
+        $proposalCollectVoteRepository->getVotesForProposal(proposal: $proposal, limit: 200, offset: 0)->willReturn([])->shouldBeCalledOnce();
+        $opinionRepository->getOpinionsByProject(projectId: 'project1', limit: 200, offset: 0)->willReturn([$opinion]);
+        $opinionRepository->getOpinionsByProject(projectId: 'project1', limit: 200, offset: 200)->willReturn([])->shouldBeCalledOnce();
         $args->getObject()->willReturn($project);
 
         $this->handleEvent($args);
 
         $projectMessage = new Message(
-            json_encode(
-                [
+            body: json_encode(
+                value: [
                     'class' => $project->getWrappedObject()::class,
                     'id' => 'project1',
                 ],
-                \JSON_THROW_ON_ERROR
+                flags: \JSON_THROW_ON_ERROR
             )
         );
         $proposalMessage = new Message(
-            json_encode(
-                [
+            body: json_encode(
+                value: [
                     'class' => $proposal->getWrappedObject()::class,
                     'id' => 'proposal1',
                 ],
-                \JSON_THROW_ON_ERROR
+                flags: \JSON_THROW_ON_ERROR
             )
         );
         $opinionMessage = new Message(
-            json_encode(
-                [
+            body: json_encode(
+                value: [
                     'class' => $opinion->getWrappedObject()::class,
                     'id' => 'opinion1',
                 ],
-                \JSON_THROW_ON_ERROR
+                flags: \JSON_THROW_ON_ERROR
             )
         );
 
-        $listener->addToMessageStack($projectMessage, 1)->shouldBeCalledOnce();
-        $listener->addToMessageStack($proposalMessage, 1)->shouldBeCalledOnce();
-        $listener->addToMessageStack($opinionMessage, 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $projectMessage, priority: 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $proposalMessage, priority: 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $opinionMessage, priority: 1)->shouldBeCalledOnce();
     }
 
     public function it_index_a_project_with_no_changes(
@@ -256,30 +256,30 @@ class ElasticsearchDoctrineListenerSpec extends ObjectBehavior
             ],
         ];
 
-        $changeSetResolver->getEntityChangeSet($project)->willReturn($entityChangeSet);
+        $changeSetResolver->getEntityChangeSet(entity: $project)->willReturn($entityChangeSet);
         $args->getObject()->willReturn($project);
         $this->handleEvent($args);
         $projectMessage = new Message(
-            json_encode(
-                [
+            body: json_encode(
+                value: [
                     'class' => $project->getWrappedObject()::class,
                     'id' => 'project1',
                 ],
-                \JSON_THROW_ON_ERROR
+                flags: \JSON_THROW_ON_ERROR
             )
         );
         $proposalMessage = new Message(
-            json_encode(
-                [
+            body: json_encode(
+                value: [
                     'class' => $proposal->getWrappedObject()::class,
                     'id' => 'proposal1',
                 ],
-                \JSON_THROW_ON_ERROR
+                flags: \JSON_THROW_ON_ERROR
             )
         );
 
-        $listener->addToMessageStack($projectMessage, 1)->shouldBeCalledOnce();
-        $listener->addToMessageStack($proposalMessage, 1)->shouldNotBeCalled();
+        $listener->addToMessageStack(message: $projectMessage, priority: 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $proposalMessage, priority: 1)->shouldNotBeCalled();
     }
 
     public function it_index_a_proposal(
@@ -293,10 +293,10 @@ class ElasticsearchDoctrineListenerSpec extends ObjectBehavior
         $proposal->getId()->willReturn('proposal1');
         $proposal->getAuthor()->willReturn($author);
         $proposal->getComments()->willReturn(new ArrayCollection());
-        $proposalSelectionVoteRepository->getVotesForProposal($proposal, 200, 0)
+        $proposalSelectionVoteRepository->getVotesForProposal(proposal: $proposal, limit: 200, offset: 0)
             ->willReturn([])->shouldBeCalledOnce()
         ;
-        $proposalCollectVoteRepository->getVotesForProposal($proposal, 200, 0)
+        $proposalCollectVoteRepository->getVotesForProposal(proposal: $proposal, limit: 200, offset: 0)
             ->willReturn([])->shouldBeCalledOnce()
         ;
 
@@ -306,17 +306,17 @@ class ElasticsearchDoctrineListenerSpec extends ObjectBehavior
         $this->handleEvent($args);
 
         $proposalMessage = new Message(
-            json_encode([
+            body: json_encode(value: [
                 'class' => $proposal->getWrappedObject()::class,
                 'id' => 'proposal1',
             ])
         );
         $authorMessage = new Message(
-            json_encode(['class' => $author->getWrappedObject()::class, 'id' => 'user1'])
+            body: json_encode(value: ['class' => $author->getWrappedObject()::class, 'id' => 'user1'])
         );
 
-        $listener->addToMessageStack($proposalMessage, 1)->shouldBeCalledOnce();
-        $listener->addToMessageStack($authorMessage, 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $proposalMessage, priority: 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $authorMessage, priority: 1)->shouldBeCalledOnce();
     }
 
     public function it_index_a_proposal_vote(
@@ -341,33 +341,33 @@ class ElasticsearchDoctrineListenerSpec extends ObjectBehavior
         $this->handleEvent($args);
 
         $proposalCollectVoteMessage = new Message(
-            (string) json_encode([
+            body: (string) json_encode(value: [
                 'class' => $vote->getWrappedObject()::class,
                 'id' => 'proposalCollectVote1',
             ])
         );
         $proposalMessage = new Message(
-            (string) json_encode([
+            body: (string) json_encode(value: [
                 'class' => $proposal->getWrappedObject()::class,
                 'id' => 'proposal1',
             ])
         );
         $voteAuthorMessage = new Message(
-            (string) json_encode([
+            body: (string) json_encode(value: [
                 'class' => $voteAuthor->getWrappedObject()::class,
                 'id' => 'user1',
             ])
         );
         $participantMessage = new Message(
-            (string) json_encode([
+            body: (string) json_encode(value: [
                 'class' => $participant->getWrappedObject()::class,
                 'id' => 'participant1',
             ])
         );
-        $listener->addToMessageStack($proposalMessage, 1)->shouldBeCalledOnce();
-        $listener->addToMessageStack($voteAuthorMessage, 1)->shouldBeCalledOnce();
-        $listener->addToMessageStack($participantMessage, 1)->shouldBeCalledOnce();
-        $listener->addToMessageStack($proposalCollectVoteMessage, 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $proposalMessage, priority: 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $voteAuthorMessage, priority: 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $participantMessage, priority: 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $proposalCollectVoteMessage, priority: 1)->shouldBeCalledOnce();
     }
 
     public function it_index_a_comment(
@@ -378,27 +378,27 @@ class ElasticsearchDoctrineListenerSpec extends ObjectBehavior
         User $commentAuthor
     ): void {
         $commentMessage = new Message(
-            (string) json_encode([
+            body: (string) json_encode(value: [
                 'class' => $comment->getWrappedObject()::class,
                 'id' => 'comment1',
             ])
         );
         $commentProposalMessage = new Message(
-            (string) json_encode([
+            body: (string) json_encode(value: [
                 'class' => $commentProposal->getWrappedObject()::class,
                 'id' => 'proposal1',
             ])
         );
         $commentAuthorMessage = new Message(
-            (string) json_encode([
+            body: (string) json_encode(value: [
                 'class' => $commentAuthor->getWrappedObject()::class,
                 'id' => 'user1',
             ])
         );
 
-        $listener->addToMessageStack($commentMessage, 1)->shouldBeCalledOnce();
-        $listener->addToMessageStack($commentProposalMessage, 1)->shouldBeCalledOnce();
-        $listener->addToMessageStack($commentAuthorMessage, 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $commentMessage, priority: 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $commentProposalMessage, priority: 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $commentAuthorMessage, priority: 1)->shouldBeCalledOnce();
 
         $comment->getId()->willReturn('comment1');
         $commentProposal->getId()->willReturn('proposal1');
@@ -423,12 +423,12 @@ class ElasticsearchDoctrineListenerSpec extends ObjectBehavior
         $this->handleEvent($args);
 
         $message = new Message(
-            (string) json_encode([
+            body: (string) json_encode(value: [
                 'class' => $projectDistrict->getWrappedObject()::class,
                 'id' => 'projectDistrict1',
             ])
         );
-        $listener->addToMessageStack($message, 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $message, priority: 1)->shouldBeCalledOnce();
     }
 
     public function it_index_proposal_district(
@@ -442,11 +442,11 @@ class ElasticsearchDoctrineListenerSpec extends ObjectBehavior
         $this->handleEvent($args);
 
         $message = new Message(
-            (string) json_encode([
+            body: (string) json_encode(value: [
                 'class' => $proposalDistrict->getWrappedObject()::class,
                 'id' => 'proposalDistrict1',
             ])
         );
-        $listener->addToMessageStack($message, 1)->shouldBeCalledOnce();
+        $listener->addToMessageStack(message: $message, priority: 1)->shouldBeCalledOnce();
     }
 }

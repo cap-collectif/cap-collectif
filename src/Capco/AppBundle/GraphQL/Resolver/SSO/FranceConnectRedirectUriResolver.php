@@ -13,6 +13,6 @@ class FranceConnectRedirectUriResolver implements QueryInterface
 
     public function __invoke(): string
     {
-        return $this->router->generate('franceconnect_login', [], RouterInterface::ABSOLUTE_URL);
+        return $this->router->generate(name: 'franceconnect_login', parameters: [], referenceType: RouterInterface::ABSOLUTE_URL);
     }
 }

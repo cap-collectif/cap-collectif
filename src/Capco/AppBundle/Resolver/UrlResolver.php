@@ -51,15 +51,15 @@ class UrlResolver
         $referenceType = $absolute ? RouterInterface::ABSOLUTE_URL : RouterInterface::RELATIVE_PATH;
         if ($object instanceof Opinion && $object->getProject() && $object->getOpinionType()) {
             return $this->router->generate(
-                'app_project_show_opinion',
-                [
+                name: 'app_project_show_opinion',
+                parameters: [
                     'projectSlug' => $object->getProject()->getSlug(),
                     'stepSlug' => $object->getStep()->getSlug(),
                     'opinionTypeSlug' => $object->getOpinionType()->getSlug(),
                     'opinionSlug' => $object->getSlug(),
                     '_locale' => $locale,
                 ],
-                $referenceType
+                referenceType: $referenceType
             );
         }
 
@@ -68,8 +68,8 @@ class UrlResolver
             $opinion = $object->getParent();
             if ($opinion->getProject() && $opinion->getOpinionType()) {
                 return $this->router->generate(
-                    'app_project_show_opinion_version',
-                    [
+                    name: 'app_project_show_opinion_version',
+                    parameters: [
                         'projectSlug' => $opinion->getProject()->getSlug(),
                         'stepSlug' => $opinion->getStep()->getSlug(),
                         'opinionTypeSlug' => $opinion->getOpinionType()->getSlug(),
@@ -77,7 +77,7 @@ class UrlResolver
                         'versionSlug' => $object->getSlug(),
                         '_locale' => $locale,
                     ],
-                    $referenceType
+                    referenceType: $referenceType
                 );
             }
         }
@@ -85,16 +85,16 @@ class UrlResolver
         if ($object instanceof Proposal && $object->getProject()) {
             return $object->getProject()
                 ? $this->router->generate(
-                    'app_project_show_proposal',
-                    [
+                    name: 'app_project_show_proposal',
+                    parameters: [
                         'projectSlug' => $object->getProject()->getSlug(),
                         'stepSlug' => $object->getStep()->getSlug(),
                         'proposalSlug' => $object->getSlug(),
                         '_locale' => $locale,
                     ],
-                    $referenceType
+                    referenceType: $referenceType
                 )
-                : $this->router->generate('app_homepage', ['_locale' => $locale]);
+                : $this->router->generate(name: 'app_homepage', parameters: ['_locale' => $locale]);
         }
 
         return '';
@@ -102,7 +102,7 @@ class UrlResolver
 
     public function getStepUrl(?AbstractStep $step = null, bool $absolute = false): string
     {
-        return $this->stepUrlResolver->__invoke($step);
+        return $this->stepUrlResolver->__invoke(step: $step);
     }
 
     public function getHomeUrl(bool $absolute = false): string
@@ -114,9 +114,9 @@ class UrlResolver
         }
 
         return $this->router->generate(
-            'app_homepage',
-            ['_locale' => $locale],
-            $absolute ? RouterInterface::ABSOLUTE_URL : RouterInterface::RELATIVE_PATH
+            name: 'app_homepage',
+            parameters: ['_locale' => $locale],
+            referenceType: $absolute ? RouterInterface::ABSOLUTE_URL : RouterInterface::RELATIVE_PATH
         );
     }
 
@@ -131,94 +131,94 @@ class UrlResolver
         $referenceType = $absolute ? RouterInterface::ABSOLUTE_URL : RouterInterface::RELATIVE_PATH;
         if ($object instanceof Post && $object->getSlug()) {
             return $this->router->generate(
-                'app_blog_show',
-                ['slug' => $object->getSlug(), '_locale' => $locale],
-                $referenceType
+                name: 'app_blog_show',
+                parameters: ['slug' => $object->getSlug(), '_locale' => $locale],
+                referenceType: $referenceType
             );
         }
 
         if ($object instanceof DebateArgument && $object->getProject() && $object->getStep()) {
             return $this->router->generate(
-                'app_project_show_debate',
-                [
+                name: 'app_project_show_debate',
+                parameters: [
                     'projectSlug' => $object->getProject()->getSlug(),
                     'stepSlug' => $object->getStep()->getSlug(),
                     '_locale' => $locale,
                 ],
-                $referenceType
+                referenceType: $referenceType
             );
         }
 
         if ($object instanceof Argument && $object->getParent() && $object->getId()) {
-            return $this->generateOpinionOrProposalRoute($object->getParent(), $absolute)
+            return $this->generateOpinionOrProposalRoute(object: $object->getParent(), absolute: $absolute)
                 . '#arg-'
                 . $object->getId();
         }
 
         if ($object instanceof Source && $object->getParent() && $object->getId()) {
-            return $this->generateOpinionOrProposalRoute($object->getParent(), $absolute)
+            return $this->generateOpinionOrProposalRoute(object: $object->getParent(), absolute: $absolute)
                 . '#source-'
                 . $object->getId();
         }
 
         if ($object instanceof AbstractStep) {
-            return $this->getStepUrl($object, $absolute);
+            return $this->getStepUrl(step: $object, absolute: $absolute);
         }
 
         if ($object instanceof Event && $object->getSlug()) {
             return $this->router->generate(
-                'app_event_show',
-                ['slug' => $object->getSlug(), '_locale' => $locale],
-                $referenceType
+                name: 'app_event_show',
+                parameters: ['slug' => $object->getSlug(), '_locale' => $locale],
+                referenceType: $referenceType
             );
         }
 
         if ($object instanceof Comment && $object->getRelatedObject()) {
-            return $this->getObjectUrl($object->getRelatedObject(), $absolute)
+            return $this->getObjectUrl(object: $object->getRelatedObject(), absolute: $absolute)
                 . '#comment_'
                 . $object->getId();
         }
 
         if ($object instanceof Reporting && $object->getRelated()) {
-            return $this->getObjectUrl($object->getRelated(), $absolute);
+            return $this->getObjectUrl(object: $object->getRelated(), absolute: $absolute);
         }
 
         if ($object instanceof Theme && $object->getSlug()) {
             return $this->router->generate(
-                'app_theme_show',
-                ['slug' => $object->getSlug(), '_locale' => $locale],
-                $referenceType
+                name: 'app_theme_show',
+                parameters: ['slug' => $object->getSlug(), '_locale' => $locale],
+                referenceType: $referenceType
             );
         }
 
         if ($object instanceof User && $object->getSlug()) {
-            return $this->manager->isActive('profiles')
+            return $this->manager->isActive(name: 'profiles')
                 ? $this->router->generate(
-                    'capco_user_profile_show_all',
-                    ['slug' => $object->getSlug(), '_locale' => $locale],
-                    $referenceType
+                    name: 'capco_user_profile_show_all',
+                    parameters: ['slug' => $object->getSlug(), '_locale' => $locale],
+                    referenceType: $referenceType
                 )
                 : '';
         }
 
         if ($object instanceof Organization && $object->getSlug()) {
-            return $this->manager->isActive('profiles')
+            return $this->manager->isActive(name: 'profiles')
                 ? $this->router->generate(
-                    'capco_organization_profile_show_all',
-                    ['slug' => $object->getSlug(), '_locale' => $locale],
-                    $referenceType
+                    name: 'capco_organization_profile_show_all',
+                    parameters: ['slug' => $object->getSlug(), '_locale' => $locale],
+                    referenceType: $referenceType
                 )
                 : '';
         }
         if ($object instanceof PendingOrganizationInvitation && $object->getToken()) {
             return $this->router->generate(
-                'capco_app_organization_invitation',
-                ['token' => $object->getToken(), '_locale' => $locale],
-                $referenceType
+                name: 'capco_app_organization_invitation',
+                parameters: ['token' => $object->getToken(), '_locale' => $locale],
+                referenceType: $referenceType
             );
         }
 
-        if (false !== ($url = $this->generateOpinionOrProposalRoute($object, $absolute))) {
+        if (false !== ($url = $this->generateOpinionOrProposalRoute(object: $object, absolute: $absolute))) {
             return $url;
         }
 
@@ -234,45 +234,45 @@ class UrlResolver
         $referenceType = $absolute ? RouterInterface::ABSOLUTE_URL : RouterInterface::RELATIVE_PATH;
         if ($object instanceof Source) {
             return $this->router->generate(
-                'admin_capco_app_source_show',
-                ['id' => $object->getId()],
-                $referenceType
+                name: 'admin_capco_app_source_show',
+                parameters: ['id' => $object->getId()],
+                referenceType: $referenceType
             );
         }
 
         if ($object instanceof Argument) {
             return $this->router->generate(
-                'admin_capco_app_argument_show',
-                ['id' => $object->getId()],
-                $referenceType
+                name: 'admin_capco_app_argument_show',
+                parameters: ['id' => $object->getId()],
+                referenceType: $referenceType
             );
         }
 
         if ($object instanceof Comment) {
-            return $this->getAdminObjectUrl($object->getRelatedObject(), $absolute);
+            return $this->getAdminObjectUrl(object: $object->getRelatedObject(), absolute: $absolute);
         }
 
         if ($object instanceof Opinion) {
             return $this->router->generate(
-                'admin_capco_app_opinion_edit',
-                ['id' => $object->getId()],
-                $referenceType
+                name: 'admin_capco_app_opinion_edit',
+                parameters: ['id' => $object->getId()],
+                referenceType: $referenceType
             );
         }
 
         if ($object instanceof OpinionVersion) {
             return $this->router->generate(
-                'admin_capco_app_opinionversion_show',
-                ['id' => $object->getId()],
-                $referenceType
+                name: 'admin_capco_app_opinionversion_show',
+                parameters: ['id' => $object->getId()],
+                referenceType: $referenceType
             );
         }
 
         if ($object instanceof Proposal) {
             return $this->router->generate(
-                'admin_capco_app_proposal_edit',
-                ['id' => $object->getId()],
-                $referenceType
+                name: 'admin_capco_app_proposal_edit',
+                parameters: ['id' => $object->getId()],
+                referenceType: $referenceType
             );
         }
 
@@ -286,9 +286,9 @@ class UrlResolver
         $referenceType = $absolute ? RouterInterface::ABSOLUTE_URL : RouterInterface::RELATIVE_PATH;
 
         return $this->router->generate(
-            'admin_capco_app_reporting_show',
-            ['id' => $reporting->getId()],
-            $referenceType
+            name: 'admin_capco_app_reporting_show',
+            parameters: ['id' => $reporting->getId()],
+            referenceType: $referenceType
         );
     }
 }

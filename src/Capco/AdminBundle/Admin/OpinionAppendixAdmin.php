@@ -20,7 +20,7 @@ class OpinionAppendixAdmin extends AbstractAdmin
         $subject = $this->getSubject();
 
         $form
-            ->add('type', TextType::class, [
+            ->add(name: 'type', type: TextType::class, options: [
                 'label' => 'global.type',
                 'mapped' => false,
                 'data' => $subject->getAppendixType(),
@@ -29,10 +29,10 @@ class OpinionAppendixAdmin extends AbstractAdmin
                     'disabled' => true,
                 ],
             ])
-            ->add('appendixType', HiddenType::class, [
+            ->add(name: 'appendixType', type: HiddenType::class, options: [
                 'property_path' => 'appendixType.id',
             ])
-            ->add('body', CKEditorType::class, [
+            ->add(name: 'body', type: CKEditorType::class, options: [
                 'label' => 'global.contenu',
                 'config_name' => 'admin_editor',
                 'required' => false,
@@ -42,6 +42,6 @@ class OpinionAppendixAdmin extends AbstractAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['create', 'delete', 'edit', 'show']);
+        $collection->clearExcept(routeList: ['create', 'delete', 'edit', 'show']);
     }
 }

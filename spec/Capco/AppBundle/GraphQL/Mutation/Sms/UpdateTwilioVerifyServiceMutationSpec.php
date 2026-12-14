@@ -36,22 +36,22 @@ class UpdateTwilioVerifyServiceMutationSpec extends ObjectBehavior
         ExternalServiceConfiguration $externalServiceConfiguration
     ) {
         $serviceName = 'udpatedServiceName';
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('serviceName')->willReturn($serviceName);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'serviceName')->willReturn($serviceName);
 
         $response = ['statusCode' => 200, 'data' => ['friendly_name' => 'udpatedServiceName']];
 
-        $twilioClient->updateVerifyService($serviceName)->willReturn($response);
+        $twilioClient->updateVerifyService(serviceName: $serviceName)->willReturn($response);
 
         $externalServiceConfigurationRepository
-            ->findOneBy([
+            ->findOneBy(criteria: [
                 'type' => 'twilio_verify_service_name',
             ])
             ->shouldBeCalledOnce()
             ->willReturn($externalServiceConfiguration)
         ;
 
-        $externalServiceConfiguration->setValue('udpatedServiceName')->shouldBeCalledOnce();
+        $externalServiceConfiguration->setValue(value: 'udpatedServiceName')->shouldBeCalledOnce();
 
         $em->flush()->shouldBeCalledOnce();
 
@@ -69,12 +69,12 @@ class UpdateTwilioVerifyServiceMutationSpec extends ObjectBehavior
         ExternalServiceConfiguration $externalServiceConfiguration
     ) {
         $serviceName = 'udpatedServiceName';
-        $this->getMockedGraphQLArgumentFormatted($input);
-        $input->offsetGet('serviceName')->willReturn($serviceName);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
+        $input->offsetGet(offset: 'serviceName')->willReturn($serviceName);
 
         $response = ['statusCode' => 400, 'data' => []];
 
-        $twilioClient->updateVerifyService($serviceName)->willReturn($response);
+        $twilioClient->updateVerifyService(serviceName: $serviceName)->willReturn($response);
 
         $this->__invoke($input)->shouldBe([
             'errorCode' => 'TWILIO_API_ERROR',

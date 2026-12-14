@@ -37,7 +37,7 @@ class ToggleSubscriber implements EventSubscriberInterface
             } elseif (Toggle::INACTIVE === $status) {
                 $maxProjects = 8;
             }
-            $section = $this->sectionRepository->findOneBy(['type' => 'projects']);
+            $section = $this->sectionRepository->findOneBy(criteria: ['type' => 'projects']);
             if ($section->getNbObjects() > $maxProjects) {
                 $section->setNbObjects($maxProjects);
                 $this->em->persist($section);
@@ -50,13 +50,13 @@ class ToggleSubscriber implements EventSubscriberInterface
                 return;
             }
 
-            $openIdConfig = $this->SSOConfigurationRepository->findOneByType(SSOType::OAUTH2);
+            $openIdConfig = $this->SSOConfigurationRepository->findOneByType(type: SSOType::OAUTH2);
 
             if (!$openIdConfig) {
                 return;
             }
 
-            $openIdConfig->setDisconnectSsoOnLogout(true);
+            $openIdConfig->setDisconnectSsoOnLogout(disconnectSsoOnLogout: true);
             $this->em->flush();
         }
     }

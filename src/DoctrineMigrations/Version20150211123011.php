@@ -36,7 +36,7 @@ class Version20150211123011 extends AbstractMigration implements ContainerAwareI
     {
         $em = $this->container->get('doctrine.orm.entity_manager');
 
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
         $newParameters = [
             [
                 'login.text.top',
@@ -87,7 +87,7 @@ class Version20150211123011 extends AbstractMigration implements ContainerAwareI
             $query->setParameter('keyname', $values[0]);
             $param = $query->getOneOrNullResult();
             if (null == $param) {
-                $this->connection->insert('site_parameter', [
+                $this->connection->insert(table: 'site_parameter', data: [
                     'keyname' => $values[0],
                     'title' => $values[1],
                     'value' => $values[2],
@@ -124,7 +124,7 @@ class Version20150211123011 extends AbstractMigration implements ContainerAwareI
             $query->setParameter('keyname', $key);
             $param = $query->getOneOrNullResult();
             if (null != $param) {
-                $this->connection->delete('site_parameter', ['id' => $param['id']]);
+                $this->connection->delete(table: 'site_parameter', criteria: ['id' => $param['id']]);
             }
         }
     }

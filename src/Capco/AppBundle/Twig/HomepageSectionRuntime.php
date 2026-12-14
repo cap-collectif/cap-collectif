@@ -2,7 +2,6 @@
 
 namespace Capco\AppBundle\Twig;
 
-use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\Section\Section;
 use Capco\AppBundle\Repository\HighlightedContentRepository;
 use Capco\AppBundle\Repository\PostRepository;
@@ -33,8 +32,8 @@ class HomepageSectionRuntime implements RuntimeExtensionInterface
 
     public function getHighlightedContent(?Section $section = null): string
     {
-        $highlighteds = $this->highlightedContentRepository->getAllOrderedByPosition(4);
-        $props = $this->serializer->serialize(['highlighteds' => $highlighteds], 'json', [
+        $highlighteds = $this->highlightedContentRepository->getAllOrderedByPosition(limit: 4);
+        $props = $this->serializer->serialize(data: ['highlighteds' => $highlighteds], format: 'json', context: [
             'groups' => [
                 'HighlightedContent',
                 'Posts',
@@ -48,8 +47,8 @@ class HomepageSectionRuntime implements RuntimeExtensionInterface
         ]);
 
         return $this->twig->render(
-            '@CapcoApp/Homepage/highlighted.html.twig',
-            compact('props', 'section')
+            name: '@CapcoApp/Homepage/highlighted.html.twig',
+            context: compact('props', 'section')
         );
     }
 
@@ -60,11 +59,11 @@ class HomepageSectionRuntime implements RuntimeExtensionInterface
     ): string {
         $max ??= 4;
         $offset ??= 0;
-        $videos = $this->videoRepository->getLast($max, $offset);
+        $videos = $this->videoRepository->getLast(limit: $max, offset: $offset);
 
         return $this->twig->render(
-            '@CapcoApp/Homepage/videos.html.twig',
-            compact('videos', 'section')
+            name: '@CapcoApp/Homepage/videos.html.twig',
+            context: compact('videos', 'section')
         );
     }
 
@@ -75,23 +74,23 @@ class HomepageSectionRuntime implements RuntimeExtensionInterface
     ): string {
         $max ??= 3;
         $user = ($token = $this->tokenStorage->getToken()) ? $token->getUser() : null;
-        $count = $this->projectRepository->countPublished($user);
+        $count = $this->projectRepository->countPublished(viewer: $user);
 
         return $this->twig->render(
-            '@CapcoApp/Homepage/lastProjects.html.twig',
-            compact('max', 'count', 'section')
+            name: '@CapcoApp/Homepage/lastProjects.html.twig',
+            context: compact('max', 'count', 'section')
         );
     }
 
     public function getCustomProjects(?Section $section = null): string
     {
         $user = ($token = $this->tokenStorage->getToken()) ? $token->getUser() : null;
-        $count = $this->projectRepository->countPublished($user);
+        $count = $this->projectRepository->countPublished(viewer: $user);
         $projectsCount = $section->getSectionProjects()->count();
 
         return $this->twig->render(
-            '@CapcoApp/Homepage/listCustomProjects.html.twig',
-            compact('count', 'section', 'projectsCount')
+            name: '@CapcoApp/Homepage/listCustomProjects.html.twig',
+            context: compact('count', 'section', 'projectsCount')
         );
     }
 
@@ -102,11 +101,11 @@ class HomepageSectionRuntime implements RuntimeExtensionInterface
     ): string {
         $max ??= 4;
         $offset ??= 0;
-        $topics = $this->themeRepository->getLast($max, $offset);
+        $topics = $this->themeRepository->getLast(limit: $max, offset: $offset);
 
         return $this->twig->render(
-            '@CapcoApp/Homepage/lastThemes.html.twig',
-            compact('topics', 'section')
+            name: '@CapcoApp/Homepage/lastThemes.html.twig',
+            context: compact('topics', 'section')
         );
     }
 
@@ -117,11 +116,11 @@ class HomepageSectionRuntime implements RuntimeExtensionInterface
     ): string {
         $max ??= 4;
         $offset ??= 0;
-        $posts = $this->postRepository->getLast($max, $offset);
+        $posts = $this->postRepository->getLast(limit: $max, offset: $offset);
 
         return $this->twig->render(
-            '@CapcoApp/Homepage/lastPosts.html.twig',
-            compact('posts', 'section')
+            name: '@CapcoApp/Homepage/lastPosts.html.twig',
+            context: compact('posts', 'section')
         );
     }
 
@@ -130,8 +129,8 @@ class HomepageSectionRuntime implements RuntimeExtensionInterface
         $socialNetworks = $this->networkRepository->getEnabled();
 
         return $this->twig->render(
-            '@CapcoApp/Homepage/socialNetworks.html.twig',
-            compact('socialNetworks', 'section')
+            name: '@CapcoApp/Homepage/socialNetworks.html.twig',
+            context: compact('socialNetworks', 'section')
         );
     }
 
@@ -141,33 +140,37 @@ class HomepageSectionRuntime implements RuntimeExtensionInterface
         ?Section $section = null
     ): string {
         if ($section && $section->getStep() && $section->getStep()->isCollectStep()) {
-            $results = $this->proposalRepository->getLastByStep($max, $offset, $section->getStep());
+            $results = $this->proposalRepository->getLastByStep(limit: $max, offset: $offset, step: $section->getStep());
         } else {
-            $results = $this->proposalRepository->getLast($max, $offset);
+            $results = $this->proposalRepository->getLast(limit: $max, offset: $offset);
         }
 
-        $proposals = array_map(static fn (Proposal $proposal) => $proposal->getId(), $results);
+        $proposals = [];
+
+        foreach ($results as $key => $proposal) {
+            $proposals[$key] = $proposal->getId();
+        }
 
         return $this->twig->render(
-            '@CapcoApp/Homepage/lastProposals.html.twig',
-            compact('proposals', 'section')
+            name: '@CapcoApp/Homepage/lastProposals.html.twig',
+            context: compact('proposals', 'section')
         );
     }
 
     public function getMetricsSection(?Section $section): string
     {
-        $props = $this->serializer->serialize($section, 'json', [
+        $props = $this->serializer->serialize(data: $section, format: 'json', context: [
             'groups' => ['Section'],
         ]);
 
-        return $this->twig->render('@CapcoApp/Homepage/metrics.html.twig', compact('props'));
+        return $this->twig->render(name: '@CapcoApp/Homepage/metrics.html.twig', context: compact(var_name: 'props'));
     }
 
     public function getProjectsMap(?Section $section): string
     {
         $user = ($token = $this->tokenStorage->getToken()) ? $token->getUser() : null;
-        $count = $this->projectRepository->countPublished($user);
+        $count = $this->projectRepository->countPublished(viewer: $user);
 
-        return $this->twig->render('@CapcoApp/Homepage/projectsMap.html.twig', compact('count'));
+        return $this->twig->render(name: '@CapcoApp/Homepage/projectsMap.html.twig', context: compact(var_name: 'count'));
     }
 }

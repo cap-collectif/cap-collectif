@@ -14,13 +14,13 @@ class Version20150402144907 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE blog_post_authors DROP FOREIGN KEY FK_E93872E54B89032C');
+        $this->addSql(sql: 'ALTER TABLE blog_post_authors DROP FOREIGN KEY FK_E93872E54B89032C');
         $this->addSql(
-            'ALTER TABLE blog_post_authors ADD CONSTRAINT FK_E93872E54B89032C FOREIGN KEY (post_id) REFERENCES blog_post (id) ON DELETE CASCADE'
+            sql: 'ALTER TABLE blog_post_authors ADD CONSTRAINT FK_E93872E54B89032C FOREIGN KEY (post_id) REFERENCES blog_post (id) ON DELETE CASCADE'
         );
     }
 
@@ -28,13 +28,13 @@ class Version20150402144907 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE blog_post_authors DROP FOREIGN KEY FK_E93872E54B89032C');
+        $this->addSql(sql: 'ALTER TABLE blog_post_authors DROP FOREIGN KEY FK_E93872E54B89032C');
         $this->addSql(
-            'ALTER TABLE blog_post_authors ADD CONSTRAINT FK_E93872E54B89032C FOREIGN KEY (post_id) REFERENCES blog_post (id)'
+            sql: 'ALTER TABLE blog_post_authors ADD CONSTRAINT FK_E93872E54B89032C FOREIGN KEY (post_id) REFERENCES blog_post (id)'
         );
     }
 }

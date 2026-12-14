@@ -38,13 +38,13 @@ class ContactProposalAuthorMutationSpec extends ObjectBehavior
     ): void {
         $ip = '0.0.0.1';
         $requestGuesser->getClientIp()->willReturn($ip);
-        $captchaChecker->__invoke('fake-captcha', $ip)->willReturn(true);
+        $captchaChecker->__invoke(captcha: 'fake-captcha', ip: $ip)->willReturn(true);
         $proposal->getForm()->willReturn($form);
         $proposal->getAuthor()->willReturn($user);
         $form->canContact()->willReturn(true);
         $user->getEmail()->willReturn('fake-email');
-        $proposalRepository->find(GlobalId::fromGlobalId('fake-id')['id'])->willReturn($proposal);
-        $emailValidator->isValid('fake-email', new RFCValidation())->willReturn(true);
+        $proposalRepository->find(id: GlobalId::fromGlobalId(globalId: 'fake-id')['id'])->willReturn($proposal);
+        $emailValidator->isValid(email: 'fake-email', emailValidation: new RFCValidation())->willReturn(true);
 
         $this->beConstructedWith(
             $proposalRepository,
@@ -64,10 +64,10 @@ class ContactProposalAuthorMutationSpec extends ObjectBehavior
         ProposalRepository $proposalRepository,
         Argument $argument
     ): void {
-        $this->getMockedGraphQLArgumentFormatted($argument);
+        $this->getMockedGraphQLArgumentFormatted(argument: $argument);
 
-        $argument = $this->mockArguments($argument);
-        $proposalRepository->find(GlobalId::fromGlobalId('fake-id')['id'])->willReturn(null);
+        $argument = $this->mockArguments(argument: $argument);
+        $proposalRepository->find(id: GlobalId::fromGlobalId(globalId: 'fake-id')['id'])->willReturn(null);
 
         $this->__invoke($argument)->shouldReturn(['error' => ContactProposalAuthorErrorCode::NON_EXISTING_PROPOSAL]);
     }
@@ -76,10 +76,10 @@ class ContactProposalAuthorMutationSpec extends ObjectBehavior
         Argument $argument,
         CaptchaChecker $captchaChecker
     ): void {
-        $this->getMockedGraphQLArgumentFormatted($argument);
+        $this->getMockedGraphQLArgumentFormatted(argument: $argument);
 
-        $argument = $this->mockArguments($argument);
-        $captchaChecker->__invoke('fake-captcha', '0.0.0.1')->willReturn(false);
+        $argument = $this->mockArguments(argument: $argument);
+        $captchaChecker->__invoke(captcha: 'fake-captcha', ip: '0.0.0.1')->willReturn(false);
 
         $this->__invoke($argument)->shouldReturn(['error' => ContactProposalAuthorErrorCode::INVALID_CAPTCHA]);
     }
@@ -89,9 +89,9 @@ class ContactProposalAuthorMutationSpec extends ObjectBehavior
         Proposal $proposal,
         ProposalForm $form
     ): void {
-        $this->getMockedGraphQLArgumentFormatted($argument);
+        $this->getMockedGraphQLArgumentFormatted(argument: $argument);
 
-        $argument = $this->mockArguments($argument);
+        $argument = $this->mockArguments(argument: $argument);
         $proposal->getForm()->willReturn($form);
         $form->canContact()->willReturn(false);
 
@@ -102,11 +102,11 @@ class ContactProposalAuthorMutationSpec extends ObjectBehavior
         Argument $argument,
         EmailValidator $emailValidator
     ): void {
-        $this->getMockedGraphQLArgumentFormatted($argument);
+        $this->getMockedGraphQLArgumentFormatted(argument: $argument);
 
-        $argument = $this->mockArguments($argument);
+        $argument = $this->mockArguments(argument: $argument);
 
-        $emailValidator->isValid('fake-email', new RFCValidation())->willReturn(false);
+        $emailValidator->isValid(email: 'fake-email', emailValidation: new RFCValidation())->willReturn(false);
 
         $this->__invoke($argument)->shouldReturn(['error' => ContactProposalAuthorErrorCode::INVALID_EMAIL_AUTHOR]);
     }
@@ -117,17 +117,17 @@ class ContactProposalAuthorMutationSpec extends ObjectBehavior
         User $user,
         MailerService $mailerService
     ): void {
-        $this->getMockedGraphQLArgumentFormatted($argument);
+        $this->getMockedGraphQLArgumentFormatted(argument: $argument);
 
-        $argument = $this->mockArguments($argument);
+        $argument = $this->mockArguments(argument: $argument);
 
-        $mailerService->createAndSendMessage(ContactProposalAuthorMessage::class, $proposal, [
+        $mailerService->createAndSendMessage(type: ContactProposalAuthorMessage::class, element: $proposal, params: [
             'sender' => [
                 'name' => 'fake-sender-name',
                 'email' => 'fake-email',
             ],
             'senderMessage' => 'fake-message',
-        ], $user)->willThrow(new MailerExternalServiceException());
+        ], recipient: $user)->willThrow(new MailerExternalServiceException());
 
         $this->__invoke($argument)->shouldReturn(['error' => ContactProposalAuthorErrorCode::SENDING_FAILED]);
     }
@@ -139,19 +139,19 @@ class ContactProposalAuthorMutationSpec extends ObjectBehavior
         User $user,
         MailerService $mailerService
     ): void {
-        $this->getMockedGraphQLArgumentFormatted($argument);
+        $this->getMockedGraphQLArgumentFormatted(argument: $argument);
 
-        $argument = $this->mockArguments($argument);
+        $argument = $this->mockArguments(argument: $argument);
         $proposal->getStatistics()->willReturn(null);
-        $proposal->setStatistics(new ProposalStatistics(1))->shouldBeCalled();
-        $proposalRepository->save($proposal)->shouldBeCalled()->willReturn(true);
-        $mailerService->createAndSendMessage(ContactProposalAuthorMessage::class, $proposal, [
+        $proposal->setStatistics(statistics: new ProposalStatistics(nbrOfMessagesSentToAuthor: 1))->shouldBeCalled();
+        $proposalRepository->save(proposal: $proposal)->shouldBeCalled()->willReturn(true);
+        $mailerService->createAndSendMessage(type: ContactProposalAuthorMessage::class, element: $proposal, params: [
             'sender' => [
                 'name' => 'fake-sender-name',
                 'email' => 'fake-email',
             ],
             'senderMessage' => 'fake-message',
-        ], $user)->willReturn(true);
+        ], recipient: $user)->willReturn(true);
 
         $this->__invoke($argument)->shouldReturn(['error' => null]);
     }
@@ -164,19 +164,19 @@ class ContactProposalAuthorMutationSpec extends ObjectBehavior
         MailerService $mailerService,
         ProposalStatistics $statistics
     ): void {
-        $this->getMockedGraphQLArgumentFormatted($argument);
+        $this->getMockedGraphQLArgumentFormatted(argument: $argument);
 
-        $argument = $this->mockArguments($argument);
+        $argument = $this->mockArguments(argument: $argument);
         $proposal->getStatistics()->willReturn($statistics);
         $statistics->incrementNbrOfMessagesSentToAuthor()->shouldBeCalled();
-        $proposalRepository->save($proposal)->shouldBeCalled()->willReturn(true);
-        $mailerService->createAndSendMessage(ContactProposalAuthorMessage::class, $proposal, [
+        $proposalRepository->save(proposal: $proposal)->shouldBeCalled()->willReturn(true);
+        $mailerService->createAndSendMessage(type: ContactProposalAuthorMessage::class, element: $proposal, params: [
             'sender' => [
                 'name' => 'fake-sender-name',
                 'email' => 'fake-email',
             ],
             'senderMessage' => 'fake-message',
-        ], $user)->willReturn(true);
+        ], recipient: $user)->willReturn(true);
 
         $this->__invoke($argument)->shouldReturn(['error' => null]);
     }
@@ -186,11 +186,11 @@ class ContactProposalAuthorMutationSpec extends ObjectBehavior
      */
     private function mockArguments(Argument $argument)
     {
-        $argument->offsetGet('proposalId')->willReturn('fake-id');
-        $argument->offsetGet('captcha')->willReturn('fake-captcha');
-        $argument->offsetGet('senderName')->willReturn('fake-sender-name');
-        $argument->offsetGet('replyEmail')->willReturn('fake-email');
-        $argument->offsetGet('message')->willReturn('fake-message');
+        $argument->offsetGet(offset: 'proposalId')->willReturn('fake-id');
+        $argument->offsetGet(offset: 'captcha')->willReturn('fake-captcha');
+        $argument->offsetGet(offset: 'senderName')->willReturn('fake-sender-name');
+        $argument->offsetGet(offset: 'replyEmail')->willReturn('fake-email');
+        $argument->offsetGet(offset: 'message')->willReturn('fake-message');
 
         return $argument;
     }

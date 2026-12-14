@@ -16,25 +16,25 @@ final class Version20190302013426 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'CREATE INDEX comment_idx_published_id_id ON comment (id, author_id, published)'
+            sql: 'CREATE INDEX comment_idx_published_id_id ON comment (id, author_id, published)'
         );
-        $this->addSql('ALTER TABLE fos_user DROP event_comments_count');
+        $this->addSql(sql: 'ALTER TABLE fos_user DROP event_comments_count');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP INDEX comment_idx_published_id_id ON comment');
-        $this->addSql('ALTER TABLE fos_user ADD event_comments_count INT NOT NULL');
+        $this->addSql(sql: 'DROP INDEX comment_idx_published_id_id ON comment');
+        $this->addSql(sql: 'ALTER TABLE fos_user ADD event_comments_count INT NOT NULL');
     }
 }

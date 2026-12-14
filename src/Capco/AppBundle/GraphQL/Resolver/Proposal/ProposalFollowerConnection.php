@@ -19,9 +19,9 @@ class ProposalFollowerConnection implements QueryInterface
 
     public function __invoke(Proposal $proposal, Arg $args): Connection
     {
-        $paginator = new Paginator(function ($offset, $limit) use ($proposal, $args) {
-            $field = $args->offsetGet('orderBy')['field'];
-            $direction = $args->offsetGet('orderBy')['direction'];
+        $paginator = new Paginator(fetcher: function ($offset, $limit) use ($proposal, $args) {
+            $field = $args->offsetGet(offset: 'orderBy')['field'];
+            $direction = $args->offsetGet(offset: 'orderBy')['direction'];
             $orderBy = [$field => $direction];
             $criteria = [
                 'proposal' => $proposal,
@@ -29,21 +29,21 @@ class ProposalFollowerConnection implements QueryInterface
 
             try {
                 $followers = $this->userRepository
-                    ->getByCriteriaOrdered($criteria, $orderBy, $limit, $offset)
+                    ->getByCriteriaOrdered(criteria: $criteria, orderBy: $orderBy, limit: $limit, offset: $offset)
                     ->getIterator()
                     ->getArrayCopy()
                 ;
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException('Find following proposal by user failed');
+                throw new \RuntimeException(message: 'Find following proposal by user failed');
             }
 
             return $followers;
         });
 
-        $totalCount = $this->userRepository->countFollowerForProposal($proposal);
+        $totalCount = $this->userRepository->countFollowerForProposal(proposal: $proposal);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

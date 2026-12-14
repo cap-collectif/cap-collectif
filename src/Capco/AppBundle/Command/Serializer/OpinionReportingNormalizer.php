@@ -18,7 +18,7 @@ class OpinionReportingNormalizer extends BaseNormalizer implements NormalizerInt
         TranslatorInterface $translator,
         private readonly OpinionNormalizer $opinionNormalizer
     ) {
-        parent::__construct($translator);
+        parent::__construct(translator: $translator);
     }
 
     /**
@@ -36,8 +36,8 @@ class OpinionReportingNormalizer extends BaseNormalizer implements NormalizerInt
 
     public function normalize($object, $format = null, array $context = [])
     {
-        $variant = BaseNormalizer::getVariantFromContext($context);
-        $isFullExport = ExportVariantsEnum::isFull($variant);
+        $variant = BaseNormalizer::getVariantFromContext(context: $context);
+        $isFullExport = ExportVariantsEnum::isFull(variant: $variant);
 
         $related = $object->getRelated();
         $reporter = $object->getReporter();
@@ -48,16 +48,16 @@ class OpinionReportingNormalizer extends BaseNormalizer implements NormalizerInt
                 self::EXPORT_CONTRIBUTION_REPORTINGS_RELATED_KIND => $related?->getKind(),
                 self::EXPORT_CONTRIBUTION_REPORTINGS_ID => $object->getId(),
                 self::EXPORT_CONTRIBUTION_REPORTINGS_AUTHOR_ID => $reporter?->getId(),
-                self::EXPORT_CONTRIBUTION_REPORTINGS_TYPE => $this->getReportingType($object),
+                self::EXPORT_CONTRIBUTION_REPORTINGS_TYPE => $this->getReportingType(object: $object),
                 self::EXPORT_CONTRIBUTION_REPORTINGS_BODY => $object->getBody(),
-                self::EXPORT_CONTRIBUTION_REPORTINGS_CREATED_AT => $this->getNullableDatetime($object->getCreatedAt()),
+                self::EXPORT_CONTRIBUTION_REPORTINGS_CREATED_AT => $this->getNullableDatetime(dateTime: $object->getCreatedAt()),
             ];
         }
 
-        $opinionArray = $this->opinionNormalizer->normalize($object->getRelated(), null, [BaseNormalizer::EXPORT_VARIANT => $variant, 'skip' => true]);
-        $reportingArray[self::EXPORT_CONTRIBUTION_TYPE] = $this->getTranslatedRelatedContribution($object);
+        $opinionArray = $this->opinionNormalizer->normalize(object: $object->getRelated(), format: null, context: [BaseNormalizer::EXPORT_VARIANT => $variant, 'skip' => true]);
+        $reportingArray[self::EXPORT_CONTRIBUTION_TYPE] = $this->getTranslatedRelatedContribution(report: $object);
 
-        return $this->translateHeaders(array_merge((array) $opinionArray, $reportingArray));
+        return $this->translateHeaders(array: array_merge((array) $opinionArray, $reportingArray));
     }
 
     private function getReportingType(Reporting $object): ?string
@@ -78,10 +78,10 @@ class OpinionReportingNormalizer extends BaseNormalizer implements NormalizerInt
         $related = $report->getRelated();
 
         return match (true) {
-            $related instanceof Opinion => $this->translator->trans('export_contribution_type_opinion_report'),
-            $related instanceof Argument => $this->translator->trans('export_contribution_type_opinion_argument_report'),
-            $related instanceof OpinionVersion => $this->translator->trans('export_contribution_type_opinion_version_report'),
-            $related instanceof Source => $this->translator->trans('export_contribution_type_opinion_source_report'),
+            $related instanceof Opinion => $this->translator->trans(id: 'export_contribution_type_opinion_report'),
+            $related instanceof Argument => $this->translator->trans(id: 'export_contribution_type_opinion_argument_report'),
+            $related instanceof OpinionVersion => $this->translator->trans(id: 'export_contribution_type_opinion_version_report'),
+            $related instanceof Source => $this->translator->trans(id: 'export_contribution_type_opinion_source_report'),
             default => null,
         };
     }

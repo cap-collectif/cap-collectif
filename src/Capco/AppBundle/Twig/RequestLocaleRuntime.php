@@ -14,6 +14,6 @@ class RequestLocaleRuntime implements RuntimeExtensionInterface
 
     public function getRequestLocale(?Request $request = null): ?string
     {
-        return $this->localeResolver->getDefaultLocaleCodeForRequest($request);
+        return $this->localeResolver->getDefaultLocaleCodeForRequest(request: $request);
     }
 }

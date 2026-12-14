@@ -29,17 +29,17 @@ final class AuthenticationListenerTest extends TestCase
         $entityManager->expects(self::never())->method('flush');
 
         $token = $this->createMock(TokenInterface::class);
-        $token->method('getUser')->willReturn(new User('dev', null, ['ROLE_INTERNAL_HUB']));
+        $token->method('getUser')->willReturn(new User(username: 'dev', password: null, roles: ['ROLE_INTERNAL_HUB']));
 
         $listener = new AuthenticationListener(
-            $entityManager,
-            $this->createMock(RequestGuesserInterface::class),
-            $this->createMock(OpenIDBackchannel::class),
-            new NullLogger()
+            em: $entityManager,
+            requestGuesser: $this->createMock(RequestGuesserInterface::class),
+            openIDBackchannel: $this->createMock(OpenIDBackchannel::class),
+            logger: new NullLogger()
         );
 
         $listener->onAuthenticationSuccess(
-            new InteractiveLoginEvent(Request::create('/graphql/internal'), $token)
+            event: new InteractiveLoginEvent(request: Request::create(uri: '/graphql/internal'), authenticationToken: $token)
         );
     }
 }

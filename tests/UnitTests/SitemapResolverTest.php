@@ -36,12 +36,12 @@ final class SitemapResolverTest extends TestCase
         $router->method('generate')->willReturnCallback(static fn (string $name) => 'app_sitemap_html' === $name ? '/en/sitemap' : '/en/');
         $manager = $this->createMock(Manager::class);
         $manager->method('isActive')->with('shield_mode')->willReturn(false);
-        $request = Request::create('/graphql/internal');
-        $request->setLocale('en-GB');
+        $request = Request::create(uri: '/graphql/internal');
+        $request->setLocale(locale: 'en-GB');
         $requests = new RequestStack();
-        $requests->push($request);
+        $requests->push(request: $request);
 
-        $result = (new SitemapResolver($projects, $navigation, $footer, $colors, $requests, $router, $manager, new RoleHierarchy([])))(null);
+        $result = (new SitemapResolver(projects: $projects, navigation: $navigation, footer: $footer, colors: $colors, requests: $requests, router: $router, manager: $manager, hierarchy: new RoleHierarchy(hierarchy: [])))(viewer: null);
 
         self::assertSame('/en/', $result['homeUrl']);
         self::assertSame('/en/sitemap', $result['sitemapUrl']);
@@ -53,18 +53,18 @@ final class SitemapResolverTest extends TestCase
         $manager = $this->createMock(Manager::class);
         $manager->method('isActive')->with('shield_mode')->willReturn(true);
         $resolver = new SitemapResolver(
-            $this->createMock(HtmlSitemapProjectsProvider::class),
-            $this->createMock(NavigationRuntime::class),
-            $this->createMock(FooterRuntime::class),
-            $this->createMock(SiteColorRuntime::class),
-            new RequestStack(),
-            $this->createMock(RouterInterface::class),
-            $manager,
-            new RoleHierarchy([]),
+            projects: $this->createMock(HtmlSitemapProjectsProvider::class),
+            navigation: $this->createMock(NavigationRuntime::class),
+            footer: $this->createMock(FooterRuntime::class),
+            colors: $this->createMock(SiteColorRuntime::class),
+            requests: new RequestStack(),
+            router: $this->createMock(RouterInterface::class),
+            manager: $manager,
+            hierarchy: new RoleHierarchy(hierarchy: []),
         );
 
         $this->expectException(AccessDeniedHttpException::class);
-        $resolver(null);
+        $resolver(viewer: null);
     }
 
     public function testUnauthorizedUserCannotAccessSitemapInRestrictedShieldMode(): void
@@ -72,18 +72,18 @@ final class SitemapResolverTest extends TestCase
         $manager = $this->createMock(Manager::class);
         $manager->method('isActive')->willReturn(true);
         $resolver = new SitemapResolver(
-            $this->createMock(HtmlSitemapProjectsProvider::class),
-            $this->createMock(NavigationRuntime::class),
-            $this->createMock(FooterRuntime::class),
-            $this->createMock(SiteColorRuntime::class),
-            new RequestStack(),
-            $this->createMock(RouterInterface::class),
-            $manager,
-            new RoleHierarchy([]),
+            projects: $this->createMock(HtmlSitemapProjectsProvider::class),
+            navigation: $this->createMock(NavigationRuntime::class),
+            footer: $this->createMock(FooterRuntime::class),
+            colors: $this->createMock(SiteColorRuntime::class),
+            requests: new RequestStack(),
+            router: $this->createMock(RouterInterface::class),
+            manager: $manager,
+            hierarchy: new RoleHierarchy(hierarchy: []),
         );
 
         $this->expectException(AccessDeniedHttpException::class);
-        $resolver(new User());
+        $resolver(viewer: new User());
     }
 
     /**
@@ -100,28 +100,28 @@ final class SitemapResolverTest extends TestCase
             Manager::shield_authorized_users_only => $authorizedOnly,
             default => false,
         });
-        $request = Request::create('/graphql/internal');
-        $request->setLocale('fr-FR');
+        $request = Request::create(uri: '/graphql/internal');
+        $request->setLocale(locale: 'fr-FR');
         $requests = new RequestStack();
-        $requests->push($request);
+        $requests->push(request: $request);
         $router = $this->createStub(RouterInterface::class);
         $router->method('generate')->willReturn('/');
         $footer = $this->createStub(FooterRuntime::class);
         $footer->method('getFooterLinks')->willReturn([]);
         $resolver = new SitemapResolver(
-            $this->createStub(HtmlSitemapProjectsProvider::class),
-            $this->createStub(NavigationRuntime::class),
-            $footer,
-            $this->createStub(SiteColorRuntime::class),
-            $requests,
-            $router,
-            $manager,
-            new RoleHierarchy(['ROLE_ADMIN' => [UserRole::ROLE_SHIELD_AUTHORIZED_USER]]),
+            projects: $this->createStub(HtmlSitemapProjectsProvider::class),
+            navigation: $this->createStub(NavigationRuntime::class),
+            footer: $footer,
+            colors: $this->createStub(SiteColorRuntime::class),
+            requests: $requests,
+            router: $router,
+            manager: $manager,
+            hierarchy: new RoleHierarchy(hierarchy: ['ROLE_ADMIN' => [UserRole::ROLE_SHIELD_AUTHORIZED_USER]]),
         );
         $user = new User();
-        $user->setRoles($roles);
+        $user->setRoles(roles: $roles);
 
-        self::assertSame('/', $resolver($user)['homeUrl']);
+        self::assertSame('/', $resolver(viewer: $user)['homeUrl']);
     }
 
     /** @return array<string, array{bool, bool, list<string>}> */

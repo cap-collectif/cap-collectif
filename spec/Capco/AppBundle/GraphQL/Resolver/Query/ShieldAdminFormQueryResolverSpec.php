@@ -47,23 +47,23 @@ class ShieldAdminFormQueryResolverSpec extends ObjectBehavior
         Media $siteImageMedia
     ): void {
         $siteParameterRepository
-            ->findOneBy(['keyname' => 'shield.introduction'])
+            ->findOneBy(criteria: ['keyname' => 'shield.introduction'])
             ->willReturn($siteParameter)
         ;
 
         $siteParameterTranslationRepository
-            ->findBy(['translatable' => $siteParameter])
+            ->findBy(criteria: ['translatable' => $siteParameter])
             ->willReturn([$siteParameterTranslation])
         ;
 
         $siteParameter
-            ->addTranslation(Argument::any())
+            ->addTranslation(translation: Argument::any())
             ->shouldBeCalled()
         ;
 
         $siteParameter
             ->getTranslations()
-            ->willReturn(new ArrayCollection([$siteParameterTranslation->getWrappedObject()]))
+            ->willReturn(new ArrayCollection(elements: [$siteParameterTranslation->getWrappedObject()]))
         ;
 
         $siteParameterTranslation
@@ -82,12 +82,12 @@ class ShieldAdminFormQueryResolverSpec extends ObjectBehavior
         ;
 
         $siteImageRepository
-            ->findOneBy(['keyname' => 'image.shield'])
+            ->findOneBy(criteria: ['keyname' => 'image.shield'])
             ->willReturn($siteImage)
         ;
 
         $toggleManager
-            ->isActive('shield_mode')
+            ->isActive(name: 'shield_mode')
             ->willReturn(true)
         ;
 
@@ -119,23 +119,23 @@ class ShieldAdminFormQueryResolverSpec extends ObjectBehavior
         ObjectRepository $siteParameterTranslationRepository,
     ): void {
         $siteParameterRepository
-            ->findOneBy(['keyname' => 'shield.introduction'])
+            ->findOneBy(criteria: ['keyname' => 'shield.introduction'])
             ->willReturn($siteParameter)
         ;
 
         $siteParameterTranslationRepository
-            ->findBy(['translatable' => $siteParameter])
+            ->findBy(criteria: ['translatable' => $siteParameter])
             ->willReturn([$siteParameterTranslation])
         ;
 
         $siteParameter
-            ->addTranslation(Argument::any())
+            ->addTranslation(translation: Argument::any())
             ->shouldBeCalled()
         ;
 
         $siteParameter
             ->getTranslations()
-            ->willReturn(new ArrayCollection([$siteParameterTranslation->getWrappedObject()]))
+            ->willReturn(new ArrayCollection(elements: [$siteParameterTranslation->getWrappedObject()]))
         ;
 
         $siteParameterTranslation
@@ -154,12 +154,12 @@ class ShieldAdminFormQueryResolverSpec extends ObjectBehavior
         ;
 
         $siteImageRepository
-            ->findOneBy(['keyname' => 'image.shield'])
+            ->findOneBy(criteria: ['keyname' => 'image.shield'])
             ->willReturn($siteImage)
         ;
 
         $toggleManager
-            ->isActive('shield_mode')
+            ->isActive(name: 'shield_mode')
             ->willReturn(true)
         ;
 

@@ -16,7 +16,7 @@ class JpecGhost extends AbstractSlackMessager
     public function generateAndSendMessage(AnalysisConfigurationProcess $process)
     {
         if ('test' !== $this->env && $this->hook) {
-            return $this->send($this->generateSlackMessage($process));
+            return $this->send(message: $this->generateSlackMessage(process: $process));
         }
     }
 
@@ -29,7 +29,7 @@ class JpecGhost extends AbstractSlackMessager
     {
         return $this->prefixIfNotProd()
             . " l'analyse de l'étape du projet "
-            . $this->getProjectUrlAndName($process)
+            . $this->getProjectUrlAndName(process: $process)
             . ' vient de passer avec '
             . $process->getDecisions()->count()
             . ' décisions appliquées';
@@ -40,7 +40,7 @@ class JpecGhost extends AbstractSlackMessager
         $step = $process->getAnalysisConfiguration()->getAnalysisStep();
 
         return '[<'
-            . $this->projectAdminAlphaUrlResolver->__invoke($step->getProject())
+            . $this->projectAdminAlphaUrlResolver->__invoke(project: $step->getProject())
             . '|'
             . $step->getProject()->getTitle()
             . '>]';

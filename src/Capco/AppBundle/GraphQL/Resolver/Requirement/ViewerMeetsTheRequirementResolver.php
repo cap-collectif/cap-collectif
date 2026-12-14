@@ -18,12 +18,12 @@ class ViewerMeetsTheRequirementResolver implements QueryInterface
 
     public function __invoke(Requirement $requirement, ?ContributorInterface $contributor = null): bool
     {
-        $contributor = $this->preventNullableViewer($contributor);
+        $contributor = $this->preventNullableViewer(viewer: $contributor);
         if ($requirement->isOptional()) {
             return true;
         }
 
-        $value = $this->resolver->__invoke($requirement, $contributor);
+        $value = $this->resolver->__invoke(requirement: $requirement, contributor: $contributor);
 
         if (null === $value) {
             return false;
@@ -38,10 +38,10 @@ class ViewerMeetsTheRequirementResolver implements QueryInterface
         ) {
             return true;
         }
-        if (\in_array($requirement->getType(), [Requirement::FIRSTNAME, Requirement::LASTNAME], true)) {
-            return \is_string($value) && '' !== trim($value);
+        if (\in_array(needle: $requirement->getType(), haystack: [Requirement::FIRSTNAME, Requirement::LASTNAME], strict: true)) {
+            return \is_string(value: $value) && '' !== trim(string: $value);
         }
-        if (\is_string($value)) {
+        if (\is_string(value: $value)) {
             return true;
         }
 

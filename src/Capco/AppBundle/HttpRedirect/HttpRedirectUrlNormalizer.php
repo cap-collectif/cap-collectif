@@ -16,57 +16,65 @@ class HttpRedirectUrlNormalizer
 
     public function normalizeSourceUrl(string $sourceUrl): string
     {
-        $sourceUrl = trim($sourceUrl);
+        $sourceUrl = trim(string: $sourceUrl);
 
         if ('' === $sourceUrl) {
             return $sourceUrl;
         }
 
-        if (!preg_match('#^https?://#i', $sourceUrl)) {
+        if (!preg_match(pattern: '#^https?://#i', subject: $sourceUrl)) {
             return '';
         }
 
-        $parts = parse_url($sourceUrl);
+        $parts = parse_url(url: $sourceUrl);
         if (false === $parts || empty($parts['host'])) {
             return '';
         }
-        $host = strtolower((string) $parts['host']);
-        if (!\in_array($host, $this->getAllowedSourceHosts(), true)) {
+        $host = strtolower(string: (string) $parts['host']);
+        if (!\in_array(needle: $host, haystack: $this->getAllowedSourceHosts(), strict: true)) {
             return '';
         }
-        $path = $this->normalizePath($parts['path'] ?? '/');
-        $query = isset($parts['query']) ? '?' . $this->normalizeQuery($parts['query']) : '';
+        $path = $this->normalizePath(path: $parts['path'] ?? '/');
+        $query = isset($parts['query']) ? '?' . $this->normalizeQuery(query: $parts['query']) : '';
 
         return $path . $query;
     }
 
     private function normalizePath(string $path): string
     {
-        $segments = explode('/', $path);
-        $normalizedSegments = array_map(
-            fn (string $segment): string => $this->normalizeUrlComponent($segment, true),
-            $segments
-        );
+        $segments = explode(separator: '/', string: $path);
+        $transform = fn (string $segment): string => $this->normalizeUrlComponent(value: $segment, isPathSegment: true);
 
-        return implode('/', $normalizedSegments);
+        $normalizedSegments = [];
+
+        foreach ($segments as $key => $segment) {
+            $normalizedSegments[$key] = $transform(segment: $segment);
+        }
+
+        return implode(separator: '/', array: $normalizedSegments);
     }
 
     private function normalizeQuery(string $query): string
     {
-        return implode(
-            '&',
-            array_map(
-                function (string $part): string {
-                    $pair = explode('=', $part, 2);
-                    $key = $this->normalizeUrlComponent($pair[0], false);
-                    if (1 === \count($pair)) {
-                        return $key;
-                    }
+        $transform = function (string $part): string {
+            $pair = explode(separator: '=', string: $part, limit: 2);
+            $key = $this->normalizeUrlComponent(value: $pair[0], isPathSegment: false);
+            if (1 === \count(value: $pair)) {
+                return $key;
+            }
 
-                    return $key . '=' . $this->normalizeUrlComponent($pair[1], false);
-                },
-                explode('&', $query)
-            )
+            return $key . '=' . $this->normalizeUrlComponent(value: $pair[1], isPathSegment: false);
+        };
+
+        $mappedValues = [];
+
+        foreach (explode(separator: '&', string: $query) as $key2 => $part) {
+            $mappedValues[$key2] = $transform(part: $part);
+        }
+
+        return implode(
+            separator: '&',
+            array: $mappedValues
         );
     }
 
@@ -77,28 +85,28 @@ class HttpRedirectUrlNormalizer
             ? '/^[A-Za-z0-9\-._~!$&\'()*+,;=:@]$/'
             : '/^[A-Za-z0-9\-._~!$\'()*+,;=:@\/?]$/';
 
-        $parts = preg_split('/(%[0-9A-Fa-f]{2})/', $value, -1, \PREG_SPLIT_DELIM_CAPTURE | \PREG_SPLIT_NO_EMPTY);
+        $parts = preg_split(pattern: '/(%[0-9A-Fa-f]{2})/', subject: $value, limit: -1, flags: \PREG_SPLIT_DELIM_CAPTURE | \PREG_SPLIT_NO_EMPTY);
         if (false === $parts) {
             return $normalized;
         }
 
         foreach ($parts as $part) {
-            if (preg_match('/^%[0-9A-Fa-f]{2}$/', $part)) {
-                $normalized .= strtoupper($part);
+            if (preg_match(pattern: '/^%[0-9A-Fa-f]{2}$/', subject: $part)) {
+                $normalized .= strtoupper(string: $part);
 
                 continue;
             }
 
-            $chars = preg_split('//u', $part, -1, \PREG_SPLIT_NO_EMPTY);
+            $chars = preg_split(pattern: '//u', subject: $part, limit: -1, flags: \PREG_SPLIT_NO_EMPTY);
             if (false === $chars) {
                 continue;
             }
 
             foreach ($chars as $char) {
-                if (1 === \strlen($char) && preg_match($allowedAsciiPattern, $char)) {
+                if (1 === \strlen(string: $char) && preg_match(pattern: $allowedAsciiPattern, subject: $char)) {
                     $normalized .= $char;
                 } else {
-                    $normalized .= rawurlencode($char);
+                    $normalized .= rawurlencode(string: $char);
                 }
             }
         }
@@ -114,18 +122,18 @@ class HttpRedirectUrlNormalizer
         $siteSettings = $this->siteSettingsRepository->findSiteSetting() ?? new SiteSettings();
 
         $hosts = [
-            strtolower($this->routerRequestContextHost),
-            strtolower($siteSettings->getCapcoDomain()),
+            strtolower(string: $this->routerRequestContextHost),
+            strtolower(string: $siteSettings->getCapcoDomain()),
         ];
         $requestHost = $this->requestStack->getCurrentRequest()?->getHost();
-        if (\is_string($requestHost) && '' !== trim($requestHost)) {
-            $hosts[] = strtolower(trim($requestHost));
+        if (\is_string(value: $requestHost) && '' !== trim(string: $requestHost)) {
+            $hosts[] = strtolower(string: trim(string: $requestHost));
         }
         $customDomain = $siteSettings->getCustomDomain();
-        if (\is_string($customDomain) && '' !== trim($customDomain)) {
-            $hosts[] = strtolower(trim($customDomain));
+        if (\is_string(value: $customDomain) && '' !== trim(string: $customDomain)) {
+            $hosts[] = strtolower(string: trim(string: $customDomain));
         }
 
-        return array_values(array_unique($hosts));
+        return array_values(array: array_unique(array: $hosts));
     }
 }

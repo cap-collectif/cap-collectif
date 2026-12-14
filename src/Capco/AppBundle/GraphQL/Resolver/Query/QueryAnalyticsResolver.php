@@ -16,16 +16,16 @@ class QueryAnalyticsResolver implements QueryInterface
 
     public function __invoke(Argument $args, ResolveInfo $resolveInfo): Promise
     {
-        $filter = $args->offsetGet('filter');
+        $filter = $args->offsetGet(offset: 'filter');
         $requestedFields = [];
         $queryPlan = $resolveInfo->lookAhead();
         foreach ($queryPlan->getReferencedTypes() as $type) {
-            foreach ($queryPlan->subFields($type) as $field) {
+            foreach ($queryPlan->subFields(typename: $type) as $field) {
                 $requestedFields[] = $field;
             }
         }
 
-        return $this->loader->load([
+        return $this->loader->load(key: [
             'startAt' => $filter['startAt'],
             'endAt' => $filter['endAt'],
             'projectId' => $filter['projectId'],

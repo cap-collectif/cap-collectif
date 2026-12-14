@@ -37,7 +37,7 @@ class ExportQuestionnaireContributionsCommand extends BaseExportCommand
     ) {
         $this->projectRootDir = $projectRootDir;
 
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
     }
 
     /** TODO Remove this method after all export questionnaire has been merged */
@@ -57,16 +57,16 @@ class ExportQuestionnaireContributionsCommand extends BaseExportCommand
             $fileName = $questionnaire->getSlug();
         }
 
-        return self::getShortenedFilename($fileName, $extension, $projectAdmin, $variant);
+        return self::getShortenedFilename(filename: $fileName, extension: $extension, projectAdmin: $projectAdmin, variant: $variant);
     }
 
     protected function configure(): void
     {
         parent::configure();
         $this->configureSnapshot();
-        $this->setName(self::CAPCO_EXPORT_QUESTIONNAIRE_CONTRIBUTIONS)
+        $this->setName(name: self::CAPCO_EXPORT_QUESTIONNAIRE_CONTRIBUTIONS)
             ->setDescription(
-                'Export Contributions from Questionnaire. Exports contain only contributions from users with validated accounts and published responses.'
+                description: 'Export Contributions from Questionnaire. Exports contain only contributions from users with validated accounts and published responses.'
             )
         ;
         $this->addOption(name: 'stepId', mode: InputOption::VALUE_REQUIRED, description: 'Only generate this step.');
@@ -74,34 +74,34 @@ class ExportQuestionnaireContributionsCommand extends BaseExportCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $style = new SymfonyStyle($input, $output);
+        $style = new SymfonyStyle(input: $input, output: $output);
 
-        if (!$input->getOption('force') && !$this->toggleManager->isActive('export')) {
-            $style->error('Please enable "export" feature to run this command');
+        if (!$input->getOption(name: 'force') && !$this->toggleManager->isActive(name: 'export')) {
+            $style->error(message: 'Please enable "export" feature to run this command');
 
             return 1;
         }
 
-        $this->stopwatch->start(self::STOP_WATCH_MARKER, 'Memory usage - Execution time');
+        $this->stopwatch->start(name: self::STOP_WATCH_MARKER, category: 'Memory usage - Execution time');
 
-        $questionnaireStepCount = $this->questionnaireStepRepository->count([]);
+        $questionnaireStepCount = $this->questionnaireStepRepository->count(criteria: []);
 
-        $style->writeln(sprintf('Found %d questionnaire steps', $questionnaireStepCount));
+        $style->writeln(messages: sprintf('Found %d questionnaire steps', $questionnaireStepCount));
 
         if (0 === $questionnaireStepCount) {
-            $style->error('No questionnaire steps to export found');
+            $style->error(message: 'No questionnaire steps to export found');
 
             return 0;
         }
 
-        if ($input->getOption('stepId')) {
-            $questionnaireStep = $this->questionnaireStepRepository->find($input->getOption('stepId'));
+        if ($input->getOption(name: 'stepId')) {
+            $questionnaireStep = $this->questionnaireStepRepository->find(id: $input->getOption(name: 'stepId'));
             $questionnaireSteps = $questionnaireStep ? [$questionnaireStep] : [];
         } else {
             $questionnaireSteps = $this->questionnaireStepRepository->findAllNotEmpty();
         }
 
-        $style->note('Starting the export.');
+        $style->note(message: 'Starting the export.');
 
         foreach ($questionnaireSteps as $questionnaireStep) {
             $questionnaire = $questionnaireStep->getQuestionnaire();
@@ -109,35 +109,35 @@ class ExportQuestionnaireContributionsCommand extends BaseExportCommand
                 continue;
             }
 
-            $this->questionnaireContributionExporter->initializeStyle($style);
+            $this->questionnaireContributionExporter->initializeStyle(style: $style);
 
-            $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->contributionsFilePathResolver->getSimplifiedExportPath($questionnaireStep);
-            $paths[ExportVariantsEnum::FULL->value] = $this->contributionsFilePathResolver->getFullExportPath($questionnaireStep);
-            $paths[ExportVariantsEnum::GROUPED->value] = $this->contributionsFilePathResolver->getGroupedExportPath($questionnaireStep);
-            $this->ensureExportDirectories($paths);
+            $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->contributionsFilePathResolver->getSimplifiedExportPath(step: $questionnaireStep);
+            $paths[ExportVariantsEnum::FULL->value] = $this->contributionsFilePathResolver->getFullExportPath(step: $questionnaireStep);
+            $paths[ExportVariantsEnum::GROUPED->value] = $this->contributionsFilePathResolver->getGroupedExportPath(step: $questionnaireStep);
+            $this->ensureExportDirectories(filePaths: $paths);
 
             $this->questionnaireContributionExporter->exportQuestionnaireContributions(
-                $questionnaireStep,
-                $input->getOption('delimiter'),
-                $paths
+                questionnaireStep: $questionnaireStep,
+                delimiter: $input->getOption(name: 'delimiter'),
+                paths: $paths
             );
 
-            $style->writeln("\n<info>Exported the CSV files full : {$paths[ExportVariantsEnum::FULL->value]}</info>");
-            $style->writeln("\n<info>Exported the CSV files simplified : {$paths[ExportVariantsEnum::SIMPLIFIED->value]}</info>\n");
-            $style->writeln("\n<info>Exported the CSV files grouped : {$paths[ExportVariantsEnum::GROUPED->value]}</info>\n");
+            $style->writeln(messages: "\n<info>Exported the CSV files full : {$paths[ExportVariantsEnum::FULL->value]}</info>");
+            $style->writeln(messages: "\n<info>Exported the CSV files simplified : {$paths[ExportVariantsEnum::SIMPLIFIED->value]}</info>\n");
+            $style->writeln(messages: "\n<info>Exported the CSV files grouped : {$paths[ExportVariantsEnum::GROUPED->value]}</info>\n");
 
-            $this->executeSnapshot($input, $output, self::STEP_FOLDER . $this->contributionsFilePathResolver->getFileName($questionnaireStep, ExportVariantsEnum::FULL));
-            $this->executeSnapshot($input, $output, self::STEP_FOLDER . $this->contributionsFilePathResolver->getFileName($questionnaireStep, ExportVariantsEnum::SIMPLIFIED));
-            $this->executeSnapshot($input, $output, self::STEP_FOLDER . $this->contributionsFilePathResolver->getFileName($questionnaireStep, ExportVariantsEnum::GROUPED));
+            $this->executeSnapshot(input: $input, output: $output, id: self::STEP_FOLDER . $this->contributionsFilePathResolver->getFileName(step: $questionnaireStep, variant: ExportVariantsEnum::FULL));
+            $this->executeSnapshot(input: $input, output: $output, id: self::STEP_FOLDER . $this->contributionsFilePathResolver->getFileName(step: $questionnaireStep, variant: ExportVariantsEnum::SIMPLIFIED));
+            $this->executeSnapshot(input: $input, output: $output, id: self::STEP_FOLDER . $this->contributionsFilePathResolver->getFileName(step: $questionnaireStep, variant: ExportVariantsEnum::GROUPED));
         }
 
-        $this->stopwatch->stop(self::STOP_WATCH_MARKER);
+        $this->stopwatch->stop(name: self::STOP_WATCH_MARKER);
         $monitorMemoryAndTime = $this->stopwatch
-            ->getEvent(self::STOP_WATCH_MARKER)
+            ->getEvent(name: self::STOP_WATCH_MARKER)
             ->__toString()
         ;
 
-        $style->success(sprintf(
+        $style->success(message: sprintf(
             "Command '%s' ended successfully. %s",
             self::CAPCO_EXPORT_QUESTIONNAIRE_CONTRIBUTIONS,
             $monitorMemoryAndTime

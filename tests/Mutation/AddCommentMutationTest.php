@@ -25,24 +25,24 @@ final class AddCommentMutationTest extends IdentityWebTestCase
     /** @dataProvider commentStates */
     public function testAnonymousCommentsArePersistedOnlyWhenTheTargetAcceptsThem(string $kind, ?string $error): void
     {
-        $form = $this->em->getRepository(ProposalForm::class)->findOneBy([]);
+        $form = $this->em->getRepository(ProposalForm::class)->findOneBy(criteria: []);
         $form->setCommentable('closed' !== $kind);
-        $proposal = (new Proposal())->setProposalForm($form)->setAuthor($this->account())->setTitle('Comment target')->setBody('Public content')->setDraft(false)->setPublishedAt(new \DateTime('2020-01-01'))->setCommentable('disabled' !== $kind);
+        $proposal = (new Proposal())->setProposalForm(proposalForm: $form)->setAuthor(author: $this->account())->setTitle(title: 'Comment target')->setBody(body: 'Public content')->setDraft(draft: false)->setPublishedAt(publishedAt: new \DateTime(datetime: '2020-01-01'))->setCommentable(commentable: 'disabled' !== $kind);
         $this->em->persist($proposal);
         $this->em->flush();
         $id = $proposal->getId();
-        $this->setFeature('moderation_comment', true);
-        $targetId = GlobalId::toGlobalId('Proposal', 'missing' === $kind ? 'missing' : $id);
-        $result = $this->graphql('mutation($input: AddCommentInput!) { addComment(input: $input) { userErrors { message } commentEdge { node { id } } } }', ['input' => ['commentableId' => $targetId, 'body' => 'An anonymous comment', 'authorName' => 'Anonymous author', 'authorEmail' => 'author@gmail.com']])['addComment'];
+        $this->setFeature(feature: 'moderation_comment', enabled: true);
+        $targetId = GlobalId::toGlobalId(type: 'Proposal', id: 'missing' === $kind ? 'missing' : $id);
+        $result = $this->graphql(query: 'mutation($input: AddCommentInput!) { addComment(input: $input) { userErrors { message } commentEdge { node { id } } } }', variables: ['input' => ['commentableId' => $targetId, 'body' => 'An anonymous comment', 'authorName' => 'Anonymous author', 'authorEmail' => 'author@gmail.com']])['addComment'];
         self::assertSame(null === $error ? [] : [['message' => $error]], $result['userErrors']);
         $this->em->clear();
-        $comments = $this->em->getRepository(ProposalComment::class)->findBy(['proposal' => $id]);
+        $comments = $this->em->getRepository(ProposalComment::class)->findBy(criteria: ['proposal' => $id]);
         self::assertCount(null === $error ? 1 : 0, $comments);
         if (null === $error) {
             self::assertSame('An anonymous comment', $comments[0]->getBody());
             self::assertNull($comments[0]->getAuthor());
             self::assertNotEmpty($comments[0]->getConfirmationToken());
-            self::assertSame(GlobalId::toGlobalId('Comment', $comments[0]->getId()), $result['commentEdge']['node']['id']);
+            self::assertSame(GlobalId::toGlobalId(type: 'Comment', id: $comments[0]->getId()), $result['commentEdge']['node']['id']);
         } else {
             self::assertNull($result['commentEdge']);
             self::assertSame([], $this->messages);
@@ -105,28 +105,28 @@ final class AddCommentMutationTest extends IdentityWebTestCase
     /** @dataProvider authenticatedCommenters */
     public function testAuthenticatedCommentsKeepTheirAuthorAndModerationStatus(string $role, bool $moderated, string $status): void
     {
-        $viewer = $this->account()->addRole($role);
+        $viewer = $this->account()->addRole(role: $role);
         $viewerId = $viewer->getId();
-        $form = $this->em->getRepository(ProposalForm::class)->findOneBy([]);
+        $form = $this->em->getRepository(ProposalForm::class)->findOneBy(criteria: []);
         $form->setCommentable(true);
-        $proposal = (new Proposal())->setProposalForm($form)->setAuthor($this->account())->setTitle('Authenticated comment target')->setBody('Public content')->setDraft(false)->setPublishedAt(new \DateTime('2020-01-01'))->setCommentable(true);
+        $proposal = (new Proposal())->setProposalForm(proposalForm: $form)->setAuthor(author: $this->account())->setTitle(title: 'Authenticated comment target')->setBody(body: 'Public content')->setDraft(draft: false)->setPublishedAt(publishedAt: new \DateTime(datetime: '2020-01-01'))->setCommentable(commentable: true);
         $this->em->persist($proposal);
         $this->em->flush();
         $proposalId = $proposal->getId();
-        $this->setFeature('moderation_comment', $moderated);
-        $this->login($viewer->getEmail());
+        $this->setFeature(feature: 'moderation_comment', enabled: $moderated);
+        $this->login(email: $viewer->getEmail());
 
-        $result = $this->graphql('mutation($input: AddCommentInput!) { addComment(input: $input) { userErrors { message } commentEdge { node { id } } } }', ['input' => ['commentableId' => GlobalId::toGlobalId('Proposal', $proposalId), 'body' => 'An authenticated comment']])['addComment'];
+        $result = $this->graphql(query: 'mutation($input: AddCommentInput!) { addComment(input: $input) { userErrors { message } commentEdge { node { id } } } }', variables: ['input' => ['commentableId' => GlobalId::toGlobalId(type: 'Proposal', id: $proposalId), 'body' => 'An authenticated comment']])['addComment'];
 
         self::assertSame([], $result['userErrors']);
         $this->em->clear();
-        $comments = $this->em->getRepository(ProposalComment::class)->findBy(['proposal' => $proposalId]);
+        $comments = $this->em->getRepository(ProposalComment::class)->findBy(criteria: ['proposal' => $proposalId]);
         self::assertCount(1, $comments);
         self::assertSame('An authenticated comment', $comments[0]->getBody());
         self::assertSame($viewerId, $comments[0]->getAuthor()->getId());
         self::assertSame($status, $comments[0]->getModerationStatus());
         self::assertNull($comments[0]->getConfirmationToken());
-        self::assertSame(GlobalId::toGlobalId('Comment', $comments[0]->getId()), $result['commentEdge']['node']['id']);
+        self::assertSame(GlobalId::toGlobalId(type: 'Comment', id: $comments[0]->getId()), $result['commentEdge']['node']['id']);
     }
 
     /** @return iterable<string, array{string, bool, string}> */

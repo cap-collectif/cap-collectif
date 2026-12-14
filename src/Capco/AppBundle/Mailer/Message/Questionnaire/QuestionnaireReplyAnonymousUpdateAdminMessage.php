@@ -16,12 +16,12 @@ final class QuestionnaireReplyAnonymousUpdateAdminMessage extends AbstractAdminM
     {
         return [
             'projectTitle' => self::escape(
-                $reply
+                string: $reply
                     ->getStep()
                     ->getProject()
                     ->getTitle()
             ),
-            'siteName' => self::escape($params['siteName']),
+            'siteName' => self::escape(string: $params['siteName']),
             'date' => $params['date'],
             'time' => $params['time'],
             'questionnaireStepTitle' => $reply->getStep() ? $reply->getStep()->getTitle() : '',
@@ -36,7 +36,7 @@ final class QuestionnaireReplyAnonymousUpdateAdminMessage extends AbstractAdminM
     public static function getMySubjectVars(Reply $reply, array $params): array
     {
         return [
-            '{questionnaireStepTitle}' => self::escape($reply->getStep()->getTitle()),
+            '{questionnaireStepTitle}' => self::escape(string: $reply->getStep()->getTitle()),
         ];
     }
 }

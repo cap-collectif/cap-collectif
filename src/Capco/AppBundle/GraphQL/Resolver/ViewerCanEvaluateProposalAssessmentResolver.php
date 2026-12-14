@@ -18,16 +18,16 @@ class ViewerCanEvaluateProposalAssessmentResolver implements QueryInterface
 
     public function __invoke($viewer, Proposal $proposal, ?\ArrayObject $context = null): bool
     {
-        if ($this->isACLDisabled($context)) {
+        if ($this->isACLDisabled(context: $context)) {
             return true;
         }
 
-        return $this->isGranted($viewer, $proposal);
+        return $this->isGranted(viewer: $viewer, proposal: $proposal);
     }
 
     public function isGranted($viewer, Proposal $proposal): bool
     {
-        $this->preventNullableViewer($viewer);
+        $this->preventNullableViewer(viewer: $viewer);
 
         return $this->authorizationChecker->isGranted(
             ProposalAnalysisRelatedVoter::EVALUATE,

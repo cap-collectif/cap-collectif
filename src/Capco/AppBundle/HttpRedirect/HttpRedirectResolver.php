@@ -22,39 +22,39 @@ class HttpRedirectResolver
     public function resolve(Request $request): ?ResolvedHttpRedirection
     {
         return $this->resolveRequestUri(
-            (string) ($request->getRequestUri() ?? '/'),
-            (string) ($request->getBaseUrl() ?? '')
+            requestUri: (string) ($request->getRequestUri() ?? '/'),
+            baseUrl: (string) ($request->getBaseUrl() ?? '')
         );
     }
 
     public function resolveRequestUri(string $requestUri, string $baseUrl = ''): ?ResolvedHttpRedirection
     {
-        $fullPath = $this->normalizeRequestUri($requestUri, $baseUrl);
+        $fullPath = $this->normalizeRequestUri(requestUri: $requestUri, baseUrl: $baseUrl);
 
         $pathWithoutQuery = strtok($fullPath, '?') ?: $fullPath;
-        $baseKey = $this->buildBaseCacheKey($pathWithoutQuery);
-        $exactKey = $fullPath !== $pathWithoutQuery ? $this->buildExactCacheKey($fullPath) : null;
+        $baseKey = $this->buildBaseCacheKey(pathWithoutQuery: $pathWithoutQuery);
+        $exactKey = $fullPath !== $pathWithoutQuery ? $this->buildExactCacheKey(fullPath: $fullPath) : null;
 
-        $cacheLookup = $this->resolveFromCache($baseKey, $exactKey);
+        $cacheLookup = $this->resolveFromCache(baseKey: $baseKey, exactKey: $exactKey);
         if ($cacheLookup['hit']) {
             return $cacheLookup['redirect'];
         }
 
-        $redirect = $this->httpRedirectRepository->findMatching($pathWithoutQuery, $fullPath);
+        $redirect = $this->httpRedirectRepository->findMatching(pathWithoutQuery: $pathWithoutQuery, pathWithQuery: $fullPath);
 
         if (!$redirect) {
-            $this->storeMisses($baseKey, $exactKey);
+            $this->storeMisses(baseKey: $baseKey, exactKey: $exactKey);
 
             return null;
         }
 
         $resolvedRedirect = new ResolvedHttpRedirection(
-            $redirect->getDestinationUrl(),
-            $redirect->getDuration(),
-            $redirect->getRedirectType()
+            destinationUrl: $redirect->getDestinationUrl(),
+            duration: $redirect->getDuration(),
+            redirectType: $redirect->getRedirectType()
         );
 
-        $this->storeResolvedResult($baseKey, $exactKey, $fullPath, $resolvedRedirect, $redirect->getSourceUrl());
+        $this->storeResolvedResult(baseKey: $baseKey, exactKey: $exactKey, fullPath: $fullPath, resolvedRedirect: $resolvedRedirect, sourceUrl: $redirect->getSourceUrl());
 
         return $resolvedRedirect;
     }
@@ -65,16 +65,16 @@ class HttpRedirectResolver
     private function resolveFromCache(string $baseKey, ?string $exactKey): array
     {
         if (null === $exactKey) {
-            return $this->lookup($baseKey);
+            return $this->lookup(key: $baseKey);
         }
 
-        $exactLookup = $this->lookup($exactKey);
+        $exactLookup = $this->lookup(key: $exactKey);
         if (null !== $exactLookup['redirect']) {
             return $exactLookup;
         }
 
         if ($exactLookup['hit']) {
-            $baseLookup = $this->lookup($baseKey);
+            $baseLookup = $this->lookup(key: $baseKey);
             if ($baseLookup['hit']) {
                 return $baseLookup;
             }
@@ -99,7 +99,7 @@ class HttpRedirectResolver
             return $requestUri;
         }
 
-        $pathInfo = substr($requestUri, \strlen($baseUrl));
+        $pathInfo = substr(string: $requestUri, offset: \strlen(string: $baseUrl));
 
         if ('' === $pathInfo) {
             return '/';
@@ -110,12 +110,12 @@ class HttpRedirectResolver
 
     private function buildBaseCacheKey(string $pathWithoutQuery): string
     {
-        return 'http_redirect_resolve_base_' . sha1($pathWithoutQuery);
+        return 'http_redirect_resolve_base_' . sha1(string: $pathWithoutQuery);
     }
 
     private function buildExactCacheKey(string $fullPath): string
     {
-        return 'http_redirect_resolve_exact_' . sha1($fullPath);
+        return 'http_redirect_resolve_exact_' . sha1(string: $fullPath);
     }
 
     /**
@@ -123,14 +123,14 @@ class HttpRedirectResolver
      */
     private function lookup(string $key): array
     {
-        $sameRequestLookup = $this->lookupInCache($this->sameRequestCache, $key);
+        $sameRequestLookup = $this->lookupInCache(cache: $this->sameRequestCache, key: $key);
         if ($sameRequestLookup['hit']) {
             return $sameRequestLookup;
         }
 
-        $redisLookup = $this->lookupInCache($this->httpRedirectCache, $key);
+        $redisLookup = $this->lookupInCache(cache: $this->httpRedirectCache, key: $key);
         if ($redisLookup['hit']) {
-            $this->storeInCache($this->sameRequestCache, $key, $redisLookup['value']);
+            $this->storeInCache(cache: $this->sameRequestCache, key: $key, value: $redisLookup['value']);
 
             return [
                 'hit' => true,
@@ -147,8 +147,8 @@ class HttpRedirectResolver
     private function storeResolvedRedirect(string $key, ResolvedHttpRedirection $resolvedRedirect): void
     {
         $payload = $resolvedRedirect->toCachePayload();
-        $this->storeInCache($this->sameRequestCache, $key, $payload);
-        $this->storeInCache($this->httpRedirectCache, $key, $payload);
+        $this->storeInCache(cache: $this->sameRequestCache, key: $key, value: $payload);
+        $this->storeInCache(cache: $this->httpRedirectCache, key: $key, value: $payload);
     }
 
     private function storeResolvedResult(
@@ -159,29 +159,29 @@ class HttpRedirectResolver
         string $sourceUrl
     ): void {
         if (null !== $exactKey && $sourceUrl === $fullPath) {
-            $this->storeResolvedRedirect($exactKey, $resolvedRedirect);
+            $this->storeResolvedRedirect(key: $exactKey, resolvedRedirect: $resolvedRedirect);
 
             return;
         }
 
-        $this->storeResolvedRedirect($baseKey, $resolvedRedirect);
+        $this->storeResolvedRedirect(key: $baseKey, resolvedRedirect: $resolvedRedirect);
         if (null !== $exactKey) {
-            $this->storeMiss($exactKey);
+            $this->storeMiss(key: $exactKey);
         }
     }
 
     private function storeMisses(string $baseKey, ?string $exactKey): void
     {
-        $this->storeMiss($baseKey);
+        $this->storeMiss(key: $baseKey);
         if (null !== $exactKey) {
-            $this->storeMiss($exactKey);
+            $this->storeMiss(key: $exactKey);
         }
     }
 
     private function storeMiss(string $key): void
     {
-        $this->storeInCache($this->sameRequestCache, $key, self::MISS_SENTINEL, self::NEGATIVE_CACHE_TTL);
-        $this->storeInCache($this->httpRedirectCache, $key, self::MISS_SENTINEL, self::NEGATIVE_CACHE_TTL);
+        $this->storeInCache(cache: $this->sameRequestCache, key: $key, value: self::MISS_SENTINEL, ttl: self::NEGATIVE_CACHE_TTL);
+        $this->storeInCache(cache: $this->httpRedirectCache, key: $key, value: self::MISS_SENTINEL, ttl: self::NEGATIVE_CACHE_TTL);
     }
 
     /**
@@ -190,7 +190,7 @@ class HttpRedirectResolver
     private function lookupInCache(CacheItemPoolInterface $cache, string $key): array
     {
         try {
-            $cachedItem = $cache->getItem($key);
+            $cachedItem = $cache->getItem(key: $key);
             if (!$cachedItem->isHit()) {
                 return ['hit' => false, 'redirect' => null];
             }
@@ -200,11 +200,11 @@ class HttpRedirectResolver
                 return ['hit' => true, 'redirect' => null, 'value' => $value];
             }
 
-            if (!\is_array($value)) {
+            if (!\is_array(value: $value)) {
                 return ['hit' => false, 'redirect' => null];
             }
 
-            $resolvedRedirect = ResolvedHttpRedirection::fromCachePayload($value);
+            $resolvedRedirect = ResolvedHttpRedirection::fromCachePayload(payload: $value);
             if (!$resolvedRedirect) {
                 return ['hit' => false, 'redirect' => null];
             }
@@ -222,12 +222,12 @@ class HttpRedirectResolver
     private function storeInCache(CacheItemPoolInterface $cache, string $key, mixed $value, ?int $ttl = null): void
     {
         try {
-            $cacheItem = $cache->getItem($key);
-            $cacheItem->set($value);
+            $cacheItem = $cache->getItem(key: $key);
+            $cacheItem->set(value: $value);
             if (null !== $ttl) {
-                $cacheItem->expiresAfter($ttl);
+                $cacheItem->expiresAfter(time: $ttl);
             }
-            $cache->save($cacheItem);
+            $cache->save(item: $cacheItem);
         } catch (\Throwable) {
             // Fail open: redirect resolution should still work even if cache storage fails.
         }

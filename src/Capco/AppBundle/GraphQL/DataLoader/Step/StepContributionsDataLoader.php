@@ -62,16 +62,16 @@ class StepContributionsDataLoader extends BatchDataLoader
         $this->proposalCollectVoteRepository = $proposalCollectVoteRepository;
         $this->replyRepository = $replyRepository;
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -85,7 +85,7 @@ class StepContributionsDataLoader extends BatchDataLoader
         $results = [];
 
         foreach ($keys as $key) {
-            $results[] = $this->resolveWithoutBatch($key['step'], $key['args']);
+            $results[] = $this->resolveWithoutBatch(step: $key['step'], args: $key['args']);
         }
 
         return $this->getPromiseAdapter()->createAll($results);
@@ -124,13 +124,13 @@ class StepContributionsDataLoader extends BatchDataLoader
         // );
         } elseif ($step instanceof QuestionnaireStep && $step->getQuestionnaire()?->canDisplay()) {
             $totalCount += $this->replySearch
-                ->getRepliesByStep($step->getId(), ['published' => true, 'draft' => false], 0, null)
+                ->getRepliesByStep(stepId: $step->getId(), filters: ['published' => true, 'draft' => false], limit: 0, cursor: null)
                 ->getTotalCount()
             ;
         }
 
-        $paginator = new Paginator(fn (int $offset, int $limit) => []);
+        $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => []);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

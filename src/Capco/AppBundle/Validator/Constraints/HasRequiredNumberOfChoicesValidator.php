@@ -16,17 +16,17 @@ class HasRequiredNumberOfChoicesValidator extends ConstraintValidator
         }
         $rule = $question->getValidationRule();
         $value = $object->getValue();
-        if ($rule && \is_array($value)) {
-            $valueLength = isset($value['labels']) ? \count($value['labels']) : 0;
+        if ($rule && \is_array(value: $value)) {
+            $valueLength = isset($value['labels']) ? \count(value: $value['labels']) : 0;
             $valueLength += isset($value['other']) ? 1 : 0;
             if (0 === $valueLength && !$question->isRequired()) {
                 return;
             }
             if ('min' === $rule->getType() && $valueLength < $rule->getNumber()) {
                 $this->context
-                    ->buildViolation('error.answer.count.min')
-                    ->atPath('value')
-                    ->setParameter('nb', $rule->getNumber())
+                    ->buildViolation(message: 'error.answer.count.min')
+                    ->atPath(path: 'value')
+                    ->setParameter(key: 'nb', value: $rule->getNumber())
                     ->addViolation()
                 ;
 
@@ -34,9 +34,9 @@ class HasRequiredNumberOfChoicesValidator extends ConstraintValidator
             }
             if ('max' === $rule->getType() && $valueLength > $rule->getNumber()) {
                 $this->context
-                    ->buildViolation('error.answer.count.max')
-                    ->atPath('value')
-                    ->setParameter('nb', $rule->getNumber())
+                    ->buildViolation(message: 'error.answer.count.max')
+                    ->atPath(path: 'value')
+                    ->setParameter(key: 'nb', value: $rule->getNumber())
                     ->addViolation()
                 ;
 
@@ -44,9 +44,9 @@ class HasRequiredNumberOfChoicesValidator extends ConstraintValidator
             }
             if ('equal' === $rule->getType() && $valueLength !== $rule->getNumber()) {
                 $this->context
-                    ->buildViolation('error.answer.count.equal')
-                    ->atPath('value')
-                    ->setParameter('nb', $rule->getNumber())
+                    ->buildViolation(message: 'error.answer.count.equal')
+                    ->atPath(path: 'value')
+                    ->setParameter(key: 'nb', value: $rule->getNumber())
                     ->addViolation()
                 ;
 

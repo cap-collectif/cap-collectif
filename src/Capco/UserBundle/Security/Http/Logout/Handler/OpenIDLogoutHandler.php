@@ -36,19 +36,19 @@ class OpenIDLogoutHandler implements LogoutHandlerInterface
             ->getId()
         ;
         if ($token instanceof OAuthToken && 'openid' === $token->getResourceOwnerName()) {
-            $oauth2 = $this->repository->findOneByType('oauth2', true);
+            $oauth2 = $this->repository->findOneByType(type: 'oauth2', isEnabled: true);
 
             if ($oauth2 instanceof Oauth2SSOConfiguration && $oauth2->isDisconnectSsoOnLogout()) {
-                $logoutURL = $this->resourceOwner->getOption('logout_url');
+                $logoutURL = $this->resourceOwner->getOption(name: 'logout_url');
                 $homepageUrl = $this->router->generate(
-                    'app_homepage',
-                    [],
-                    RouterInterface::ABSOLUTE_URL
+                    name: 'app_homepage',
+                    parameters: [],
+                    referenceType: RouterInterface::ABSOLUTE_URL
                 );
 
-                if ($responseWithRequest->getRequest()->query->get('ssoSwitchUser')) {
+                if ($responseWithRequest->getRequest()->query->get(key: 'ssoSwitchUser')) {
                     $parameters = [
-                        $this->refererResolver->getRefererParameterForLogout() => rtrim($homepageUrl, '/') . '/login/openid?_destination=' . $homepageUrl,
+                        $this->refererResolver->getRefererParameterForLogout() => rtrim(string: $homepageUrl, characters: '/') . '/login/openid?_destination=' . $homepageUrl,
                     ];
                 } else {
                     $postLogoutRedirectUri = $oauth2->getPostLogoutRedirectUri() ?: $homepageUrl;
@@ -56,7 +56,7 @@ class OpenIDLogoutHandler implements LogoutHandlerInterface
                         $this->refererResolver->getRefererParameterForLogout() => $postLogoutRedirectUri,
                     ];
                     if ($user instanceof User && $sessionId) {
-                        $user->removeOpenIdSessionFromUserSession($sessionId);
+                        $user->removeOpenIdSessionFromUserSession(session: $sessionId);
                         $this->em->flush();
                     }
                 }
@@ -64,22 +64,22 @@ class OpenIDLogoutHandler implements LogoutHandlerInterface
                 $parameters['client_id'] = $oauth2->getClientId();
 
                 $idToken = $token->getRawToken()['id_token'] ?? null;
-                if (str_contains($this->instanceName, 'occitanie') && $idToken) {
+                if (str_contains(haystack: $this->instanceName, needle: 'occitanie') && $idToken) {
                     $parameters['id_token_hint'] = $idToken;
                 }
 
                 $session = $responseWithRequest->getRequest()->getSession();
                 $sessionName = $session->getName();
-                $session->remove('theToken');
+                $session->remove(name: 'theToken');
                 $session->invalidate();
 
                 $response = new RedirectResponse(
-                    $logoutURL . '?' . http_build_query($parameters, '', '&') ?? '/'
+                    url: $logoutURL . '?' . http_build_query(data: $parameters, numeric_prefix: '', arg_separator: '&') ?? '/'
                 );
-                $response->headers->clearCookie($sessionName, '/');
-                $response->headers->clearCookie('REMEMBERME', '/');
+                $response->headers->clearCookie(name: $sessionName, path: '/');
+                $response->headers->clearCookie(name: 'REMEMBERME', path: '/');
 
-                $responseWithRequest->setResponse($response);
+                $responseWithRequest->setResponse(response: $response);
             }
         }
 

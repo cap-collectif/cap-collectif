@@ -18,12 +18,12 @@ class AccountConfirmationSender
         $emailConfirmationSentAt = $user->getEmailConfirmationSentAt();
         if (
             $emailConfirmationSentAt
-            && $emailConfirmationSentAt > (new \DateTime())->modify('-1 minutes')
+            && $emailConfirmationSentAt > (new \DateTime())->modify(modifier: '-1 minutes')
         ) {
             return;
         }
 
-        $this->notifier->sendConfirmationEmailMessage($user);
-        $user->setEmailConfirmationSentAt(new \DateTime());
+        $this->notifier->sendConfirmationEmailMessage(user: $user);
+        $user->setEmailConfirmationSentAt(date: new \DateTime());
     }
 }

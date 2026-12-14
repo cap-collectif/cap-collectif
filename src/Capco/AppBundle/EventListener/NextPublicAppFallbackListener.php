@@ -18,10 +18,10 @@ class NextPublicAppFallbackListener
             return;
         }
 
-        if ($event->getRequest()->attributes->has('_route')) {
+        if ($event->getRequest()->attributes->has(key: '_route')) {
             return;
         }
 
-        $event->setResponse(new Response('', Response::HTTP_I_AM_A_TEAPOT));
+        $event->setResponse(response: new Response(content: '', status: Response::HTTP_I_AM_A_TEAPOT));
     }
 }

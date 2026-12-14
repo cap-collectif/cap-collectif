@@ -22,23 +22,23 @@ class CreateIDFUsersFromCsvCommand extends CreateUsersFromCsvCommand
         ConvertCsvToArray $csvReader,
         private readonly UserTypeRepository $userTypeRepository
     ) {
-        parent::__construct($name, $userRepository, $entityManager, $csvReader);
+        parent::__construct(name: $name, userRepository: $userRepository, entityManager: $entityManager, csvReader: $csvReader);
     }
 
     protected function getRowErrors(array &$row): array
     {
         $errors = [];
-        $this->checkEmail($errors, $row[self::HEADER_EMAIL]);
+        $this->checkEmail(errors: $errors, email: $row[self::HEADER_EMAIL]);
 
         if (empty($row[self::HEADER_OPENID])) {
             $errors[] = 'missing openId id';
-        } elseif ($this->isOpenIdAlreadyUsed($row[self::HEADER_OPENID])) {
+        } elseif ($this->isOpenIdAlreadyUsed(openId: $row[self::HEADER_OPENID])) {
             $errors[] = 'opendId id ' . $row[self::HEADER_OPENID] . ' is already used';
         }
 
         if (isset($row[self::HEADER_USER_TYPE])) {
-            $userType = trim((string) $row[self::HEADER_USER_TYPE]);
-            if ($userType && !\in_array($userType, $this->getUserTypes())) {
+            $userType = trim(string: (string) $row[self::HEADER_USER_TYPE]);
+            if ($userType && !\in_array(needle: $userType, haystack: $this->getUserTypes())) {
                 $errors[] = "userType {$userType} not found.";
             }
         }
@@ -48,10 +48,10 @@ class CreateIDFUsersFromCsvCommand extends CreateUsersFromCsvCommand
 
     protected function importRow(array $row): void
     {
-        $user = $this->generateUser(trim((string) $row[self::HEADER_USERNAME]), $row[self::HEADER_EMAIL]);
-        $user->setOpenId($row[self::HEADER_OPENID]);
+        $user = $this->generateUser(username: trim(string: (string) $row[self::HEADER_USERNAME]), email: $row[self::HEADER_EMAIL]);
+        $user->setOpenId(openId: $row[self::HEADER_OPENID]);
         if (isset($row[self::HEADER_USER_TYPE]) && !empty($row[self::HEADER_USER_TYPE])) {
-            $user->setUserType($this->getUserTypes()[trim((string) $row[self::HEADER_USER_TYPE])]);
+            $user->setUserType(userType: $this->getUserTypes()[trim(string: (string) $row[self::HEADER_USER_TYPE])]);
         }
         $this->createdOpenIds[] = $user->getOpenId();
 
@@ -63,10 +63,10 @@ class CreateIDFUsersFromCsvCommand extends CreateUsersFromCsvCommand
 
     private function isOpenIdAlreadyUsed(string $openId): bool
     {
-        if (\array_key_exists($openId, $this->createdOpenIds)) {
+        if (\array_key_exists(key: $openId, array: $this->createdOpenIds)) {
             return true;
         }
-        if ($this->userRepository->findOneBy(['openId' => $openId])) {
+        if ($this->userRepository->findOneBy(criteria: ['openId' => $openId])) {
             return true;
         }
 
@@ -80,7 +80,7 @@ class CreateIDFUsersFromCsvCommand extends CreateUsersFromCsvCommand
     {
         if (empty($this->userTypes)) {
             foreach ($this->userTypeRepository->findAll() as $userType) {
-                $this->userTypes[trim($userType->getName() ?? '')] = $userType;
+                $this->userTypes[trim(string: $userType->getName() ?? '')] = $userType;
             }
         }
 

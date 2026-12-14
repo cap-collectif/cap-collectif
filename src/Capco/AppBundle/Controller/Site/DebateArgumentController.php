@@ -34,24 +34,24 @@ class DebateArgumentController extends AbstractController
         SessionInterface $session,
         TranslatorInterface $translator
     ): RedirectResponse {
-        $token = $request->get('token') ?? '';
+        $token = $request->get(key: 'token') ?? '';
 
         /** @var DebateAnonymousArgument $argument */
         $argument = $repository->findOneByToken($token);
         if (null === $argument) {
-            $logger->info("invalid token {$token} used to publish argument");
-            $this->addFlash('danger', $translator->trans('invalid-token', [], 'CapcoAppBundle'));
+            $logger->info(message: "invalid token {$token} used to publish argument");
+            $this->addFlash(type: 'danger', message: $translator->trans(id: 'invalid-token', parameters: [], domain: 'CapcoAppBundle'));
 
-            return $this->redirectToRoute('app_homepage');
+            return $this->redirectToRoute(route: 'app_homepage');
         }
 
         if ($argument->isPublished()) {
             $this->addFlash(
-                'danger',
-                $translator->trans('argument.published.already', [], 'CapcoAppBundle')
+                type: 'danger',
+                message: $translator->trans(id: 'argument.published.already', parameters: [], domain: 'CapcoAppBundle')
             );
 
-            return $this->redirectToDebate($argument);
+            return $this->redirectToDebate(argument: $argument);
         }
 
         if (
@@ -60,28 +60,28 @@ class DebateArgumentController extends AbstractController
                 ->getStep()
                 ->isOpen()
         ) {
-            $this->addFlash('danger', $translator->trans('closed', [], 'CapcoAppBundle'));
+            $this->addFlash(type: 'danger', message: $translator->trans(id: 'closed', parameters: [], domain: 'CapcoAppBundle'));
 
-            return $this->redirectToDebate($argument);
+            return $this->redirectToDebate(argument: $argument);
         }
 
-        $argument->setPublishedAt(new \DateTime());
+        $argument->setPublishedAt(publishedAt: new \DateTime());
         $entityManager->flush();
-        $indexer->index(ClassUtils::getclass($argument), $argument->getId());
+        $indexer->index(entityFQN: ClassUtils::getclass(object: $argument), identifier: $argument->getId());
         $indexer->finishBulk();
         $this->addFlash(
-            'success',
-            $translator->trans('argument.published.confirmation', [], 'CapcoAppBundle')
+            type: 'success',
+            message: $translator->trans(id: 'argument.published.confirmation', parameters: [], domain: 'CapcoAppBundle')
         );
 
         // we check an attribute in session to create it, to avoid cache on queries after the redirect.
-        $session->get('nothing');
+        $session->get(name: 'nothing');
 
-        return $this->redirectToDebate($argument);
+        return $this->redirectToDebate(argument: $argument);
     }
 
     private function redirectToDebate(DebateAnonymousArgument $argument): RedirectResponse
     {
-        return $this->redirect($this->debateUrlResolver->__invoke($argument->getDebate()));
+        return $this->redirect(url: $this->debateUrlResolver->__invoke(debate: $argument->getDebate()));
     }
 }

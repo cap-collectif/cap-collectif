@@ -22,22 +22,22 @@ class ProjectAllowedGroupsResolver implements QueryInterface
     public function __invoke(Project $project, Argument $args): Connection
     {
         try {
-            $paginator = new Paginator(fn (?int $offset, ?int $limit) => $this->groupRepository
-                ->getAllowedUserGroupForProject($project, $offset, $limit)
+            $paginator = new Paginator(fetcher: fn (?int $offset, ?int $limit) => $this->groupRepository
+                ->getAllowedUserGroupForProject(project: $project, offset: $offset, limit: $limit)
                 ->getIterator()
                 ->getArrayCopy());
 
-            $totalUsersInGroups = $this->userRepository->countAllowedViewersForProject($project);
-            $totalCount = $this->groupRepository->countGroupsAllowedForProject($project);
+            $totalUsersInGroups = $this->userRepository->countAllowedViewersForProject(project: $project);
+            $totalCount = $this->groupRepository->countGroupsAllowedForProject(project: $project);
 
-            $connection = $paginator->auto($args, $totalCount);
+            $connection = $paginator->auto(args: $args, total: $totalCount);
             $connection->totalUserCount = $totalUsersInGroups;
 
             return $connection;
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException('Could not find allowed user groups for this project');
+            throw new \RuntimeException(message: 'Could not find allowed user groups for this project');
         }
     }
 }

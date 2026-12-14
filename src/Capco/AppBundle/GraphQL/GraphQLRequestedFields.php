@@ -20,7 +20,7 @@ class GraphQLRequestedFields
             }
 
             foreach ($fieldNode->selectionSet->selections as $selection) {
-                if (property_exists($selection, 'name')) {
+                if (property_exists(object_or_class: $selection, property: 'name')) {
                     $fields[] = $selection->name->value;
                 }
             }
@@ -31,8 +31,8 @@ class GraphQLRequestedFields
 
     public function isOnlyFetchingTotalCount(ResolveInfo $info): bool
     {
-        $fields = $this->getRequestedFields($info);
+        $fields = $this->getRequestedFields(info: $info);
 
-        return 1 === \count($fields) && 'totalCount' === $fields[0];
+        return 1 === \count(value: $fields) && 'totalCount' === $fields[0];
     }
 }

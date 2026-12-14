@@ -33,42 +33,42 @@ class MigrateProjectAdminToOrganization extends Command
 
     protected function configure()
     {
-        $this->setName('capco:migrate_project_admin_to_organization')
-            ->setDescription('A command to migrate existing user with ROLE_PROJECT_ADMIN to an organization.')
+        $this->setName(name: 'capco:migrate_project_admin_to_organization')
+            ->setDescription(description: 'A command to migrate existing user with ROLE_PROJECT_ADMIN to an organization.')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $users = $this->userRepository->findByRole(UserRole::ROLE_PROJECT_ADMIN);
-        $countUsers = \count($users);
+        $users = $this->userRepository->findByRole(role: UserRole::ROLE_PROJECT_ADMIN);
+        $countUsers = \count(value: $users);
 
         /** * @var User $user */
         foreach ($users as $index => $user) {
             $countIndex = $index + 1;
-            $output->writeln("migrating user => {$user->getUsername()} ({$countIndex}/{$countUsers})");
+            $output->writeln(messages: "migrating user => {$user->getUsername()} ({$countIndex}/{$countUsers})");
 
             $user->removeRole(UserRole::ROLE_PROJECT_ADMIN);
-            $organization = $this->createOrganization($user);
-            $this->migrateUserInfos($user, $organization);
-            $this->addOrganizationMember($organization, $user);
+            $organization = $this->createOrganization(user: $user);
+            $this->migrateUserInfos(user: $user, organization: $organization);
+            $this->addOrganizationMember(organization: $organization, user: $user);
 
             try {
-                $this->updateProjects($user->getId(), $organization->getId());
-                $this->updateQuestionnaires($user->getId(), $organization->getId());
-                $this->updateEvents($user->getId(), $organization->getId());
-                $this->updateMailingList($user->getId(), $organization->getId());
-                $this->updateEmailingCampaign($user->getId(), $organization->getId());
-                $this->updateProposalForms($user->getId(), $organization->getId());
-                $this->updatePosts($user->getId(), $organization->getId());
+                $this->updateProjects(ownerId: $user->getId(), organizationId: $organization->getId());
+                $this->updateQuestionnaires(ownerId: $user->getId(), organizationId: $organization->getId());
+                $this->updateEvents(ownerId: $user->getId(), organizationId: $organization->getId());
+                $this->updateMailingList(ownerId: $user->getId(), organizationId: $organization->getId());
+                $this->updateEmailingCampaign(ownerId: $user->getId(), organizationId: $organization->getId());
+                $this->updateProposalForms(ownerId: $user->getId(), organizationId: $organization->getId());
+                $this->updatePosts(ownerId: $user->getId(), organizationId: $organization->getId());
             } catch (\Exception $exception) {
-                $this->logger->error($exception->getMessage());
+                $this->logger->error(message: $exception->getMessage());
 
                 return 1;
             }
         }
 
-        $output->writeln("Successfully migrated {$countUsers} users");
+        $output->writeln(messages: "Successfully migrated {$countUsers} users");
 
         return 0;
     }
@@ -79,9 +79,9 @@ class MigrateProjectAdminToOrganization extends Command
         $twitterUrl = $user->getTwitterUrl();
         $facebookUrl = $user->getFacebookUrl();
 
-        $organizationSocialNetworks = (new OrganizationSocialNetworks())->setFacebookUrl($facebookUrl)->setTwitterUrl($twitterUrl)->setOrganization($organization);
-        $organization->setOrganizationSocialNetworks($organizationSocialNetworks);
-        $organization->setBody($biography);
+        $organizationSocialNetworks = (new OrganizationSocialNetworks())->setFacebookUrl(facebookUrl: $facebookUrl)->setTwitterUrl(twitterUrl: $twitterUrl)->setOrganization($organization);
+        $organization->setOrganizationSocialNetworks(organizationSocialNetworks: $organizationSocialNetworks);
+        $organization->setBody(body: $biography);
     }
 
     private function createOrganization(User $user): Organization
@@ -94,8 +94,8 @@ class MigrateProjectAdminToOrganization extends Command
             ],
         ];
 
-        $input = new Arg(['translations' => $translations]);
-        $organization = $this->addOrganizationMutation->__invoke($input)['organization'];
+        $input = new Arg(rawArguments: ['translations' => $translations]);
+        $organization = $this->addOrganizationMutation->__invoke(input: $input)['organization'];
         $userProfilePicture = $user->getMedia();
         $organization->setLogo($userProfilePicture);
 
@@ -104,62 +104,62 @@ class MigrateProjectAdminToOrganization extends Command
 
     private function addOrganizationMember(Organization $organization, User $user)
     {
-        $organizationMember = (new OrganizationMember())->setOrganization($organization)->setUser($user)->setRole('admin');
-        $organization->addMember($organizationMember);
+        $organizationMember = (new OrganizationMember())->setOrganization(organization: $organization)->setUser(user: $user)->setRole(role: 'admin');
+        $organization->addMember(member: $organizationMember);
         $this->em->persist($organizationMember);
         $this->em->flush();
     }
 
     private function updateProjects(string $ownerId, string $organizationId): void
     {
-        $this->updateOwnerToOrga('project', $ownerId, $organizationId);
-        $this->updateAuthorToOrga('project_author', $ownerId, $organizationId);
+        $this->updateOwnerToOrga(table: 'project', ownerId: $ownerId, organizationId: $organizationId);
+        $this->updateAuthorToOrga(table: 'project_author', userId: $ownerId, organizationId: $organizationId);
     }
 
     private function updateQuestionnaires(string $ownerId, string $organizationId): void
     {
-        $this->updateOwnerToOrga('questionnaire', $ownerId, $organizationId);
+        $this->updateOwnerToOrga(table: 'questionnaire', ownerId: $ownerId, organizationId: $organizationId);
     }
 
     private function updateProposalForms(string $ownerId, string $organizationId): void
     {
-        $this->updateOwnerToOrga('proposal_form', $ownerId, $organizationId);
+        $this->updateOwnerToOrga(table: 'proposal_form', ownerId: $ownerId, organizationId: $organizationId);
     }
 
     private function updateEvents(string $ownerId, string $organizationId): void
     {
-        $this->updateOwnerToOrga('event', $ownerId, $organizationId);
+        $this->updateOwnerToOrga(table: 'event', ownerId: $ownerId, organizationId: $organizationId);
     }
 
     private function updateMailingList(string $ownerId, string $organizationId): void
     {
-        $this->updateOwnerToOrga('mailing_list', $ownerId, $organizationId);
+        $this->updateOwnerToOrga(table: 'mailing_list', ownerId: $ownerId, organizationId: $organizationId);
     }
 
     private function updateEmailingCampaign(string $ownerId, string $organizationId): void
     {
-        $this->updateOwnerToOrga('emailing_campaign', $ownerId, $organizationId);
+        $this->updateOwnerToOrga(table: 'emailing_campaign', ownerId: $ownerId, organizationId: $organizationId);
     }
 
     private function updatePosts(string $ownerId, string $organizationId): void
     {
-        $this->updateOwnerToOrga('blog_post', $ownerId, $organizationId);
-        $this->updateAuthorToOrga('blog_post_authors', $ownerId, $organizationId);
+        $this->updateOwnerToOrga(table: 'blog_post', ownerId: $ownerId, organizationId: $organizationId);
+        $this->updateAuthorToOrga(table: 'blog_post_authors', userId: $ownerId, organizationId: $organizationId);
     }
 
     private function updateOwnerToOrga(string $table, string $ownerId, string $organizationId): void
     {
         $authorizedTables = ['project', 'questionnaire', 'proposal_form', 'blog_post', 'event', 'mailing_list', 'emailing_campaign'];
 
-        if (!\in_array($table, $authorizedTables)) {
-            $authorizedTablesString = implode('/', $authorizedTables);
+        if (!\in_array(needle: $table, haystack: $authorizedTables)) {
+            $authorizedTablesString = implode(separator: '/', array: $authorizedTables);
 
-            throw new \Exception("table {$table} does not belong to authorized tables {$authorizedTablesString}");
+            throw new \Exception(message: "table {$table} does not belong to authorized tables {$authorizedTablesString}");
         }
 
         $sql = "UPDATE {$table} SET owner_id = null, organizationOwner_id = :organizationId WHERE owner_id = :ownerId";
-        $stmt = $this->connection->prepare($sql);
-        $stmt->executeStatement([
+        $stmt = $this->connection->prepare(sql: $sql);
+        $stmt->executeStatement(params: [
             'ownerId' => $ownerId,
             'organizationId' => $organizationId,
         ]);
@@ -169,15 +169,15 @@ class MigrateProjectAdminToOrganization extends Command
     {
         $authorizedTables = ['blog_post_authors', 'project_author'];
 
-        if (!\in_array($table, $authorizedTables)) {
-            $authorizedTablesString = implode('/', $authorizedTables);
+        if (!\in_array(needle: $table, haystack: $authorizedTables)) {
+            $authorizedTablesString = implode(separator: '/', array: $authorizedTables);
 
-            throw new \Exception("table {$table} does not belong to authorized tables {$authorizedTablesString}");
+            throw new \Exception(message: "table {$table} does not belong to authorized tables {$authorizedTablesString}");
         }
 
         $sql = "UPDATE {$table} SET user_id = null, organization_id = :organizationId WHERE user_id = :userId";
-        $stmt1 = $this->connection->prepare($sql);
-        $stmt1->executeStatement([
+        $stmt1 = $this->connection->prepare(sql: $sql);
+        $stmt1->executeStatement(params: [
             'userId' => $userId,
             'organizationId' => $organizationId,
         ]);

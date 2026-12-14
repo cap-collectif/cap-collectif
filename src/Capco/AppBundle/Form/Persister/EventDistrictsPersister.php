@@ -20,30 +20,33 @@ class EventDistrictsPersister
 
     public function persist(array $districtsIds, Event $event)
     {
-        $districtsIds = array_map(
-            fn ($districtGlobalId) => GlobalIdResolver::getDecodedId($districtGlobalId, true),
-            $districtsIds
-        );
-        $districtEntities = $this->globalDistrictRepository->findByIds($districtsIds);
+        $mappedDistrictsIds = [];
 
-        $oldPositioners = $this->districtPositionerRepository->findBy([
+        foreach ($districtsIds as $key2 => $districtGlobalId) {
+            $mappedDistrictsIds[$key2] = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $districtGlobalId, returnId: true);
+        }
+
+        $districtsIds = $mappedDistrictsIds;
+        $districtEntities = $this->globalDistrictRepository->findByIds(ids: $districtsIds);
+
+        $oldPositioners = $this->districtPositionerRepository->findBy(criteria: [
             'event' => $event,
         ]);
 
         foreach ($oldPositioners as $key => $oldPositioner) {
-            if (!\in_array($oldPositioner->getDistrict()->getId(), $districtsIds, true)) {
+            if (!\in_array(needle: $oldPositioner->getDistrict()->getId(), haystack: $districtsIds, strict: true)) {
                 $this->em->remove($oldPositioner);
                 unset($oldPositioners[$key]);
             }
         }
-        $event->setEventDistrictPositioners(new ArrayCollection($oldPositioners));
-        $this->recomputePositions($oldPositioners);
+        $event->setEventDistrictPositioners(eventDistrictPositioners: new ArrayCollection(elements: $oldPositioners));
+        $this->recomputePositions(oldPositioners: $oldPositioners);
 
-        $nextPosition = $this->districtPositionerRepository->getNextAvailablePosition($event);
+        $nextPosition = $this->districtPositionerRepository->getNextAvailablePosition(event: $event);
         foreach ($districtEntities as $district) {
             $hasPosition = array_filter(
-                $oldPositioners,
-                fn (EventDistrictPositioner $positioner) => $positioner->getDistrict()->getId() === $district->getId()
+                array: $oldPositioners,
+                callback: fn (EventDistrictPositioner $positioner) => $positioner->getDistrict()->getId() === $district->getId()
             );
 
             if ($hasPosition) {
@@ -52,9 +55,9 @@ class EventDistrictsPersister
 
             $positioner = new EventDistrictPositioner();
             $positioner
-                ->setEvent($event)
-                ->setDistrict($district)
-                ->setPosition($nextPosition++)
+                ->setEvent(event: $event)
+                ->setDistrict(district: $district)
+                ->setPosition(position: $nextPosition++)
             ;
 
             $this->em->persist($positioner);

@@ -29,23 +29,23 @@ class UpdateQuestionnaireNotificationConfiguration implements MutationInterface
 
     public function __invoke(Argument $arguments, User $viewer): array
     {
-        $this->formatInput($arguments);
+        $this->formatInput(input: $arguments);
         $data = $arguments->getArrayCopy();
-        $questionnaireId = $arguments->offsetGet('questionnaireId');
-        $questionnaire = $this->globalIdResolver->resolve($questionnaireId, $viewer);
+        $questionnaireId = $arguments->offsetGet(offset: 'questionnaireId');
+        $questionnaire = $this->globalIdResolver->resolve(uuidOrGlobalId: $questionnaireId, userOrAnon: $viewer);
 
         unset($data['questionnaireId']);
 
         $form = $this->formFactory->create(
-            QuestionnaireNotificationConfigurationType::class,
-            $questionnaire->getNotificationsConfiguration()
+            type: QuestionnaireNotificationConfigurationType::class,
+            data: $questionnaire->getNotificationsConfiguration()
         );
-        $form->submit($data, false);
+        $form->submit(submittedData: $data, clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . $form->getErrors(true, false)->__toString());
+            $this->logger->error(message: __METHOD__ . $form->getErrors(deep: true, flatten: false)->__toString());
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->flush();
@@ -55,7 +55,7 @@ class UpdateQuestionnaireNotificationConfiguration implements MutationInterface
 
     public function isGranted(string $id, User $viewer): bool
     {
-        $questionnaire = $this->globalIdResolver->resolve($id, $viewer);
+        $questionnaire = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
 
         if ($questionnaire) {
             return $this->authorizationChecker->isGranted(QuestionnaireVoter::EDIT, $questionnaire);

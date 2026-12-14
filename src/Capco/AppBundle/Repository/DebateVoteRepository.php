@@ -34,18 +34,18 @@ class DebateVoteRepository extends EntityRepository
     public function getOneByDebateAndUser(Debate $debate, User $user): ?DebateVote
     {
         try {
-            $qb = $this->createQueryBuilder('v')
+            $qb = $this->createQueryBuilder(alias: 'v')
                 ->andWhere('v.debate = :debate')
                 ->andWhere('v.user = :user')
-                ->setParameter('debate', $debate)
-                ->setParameter('user', $user)
+                ->setParameter(key: 'debate', value: $debate)
+                ->setParameter(key: 'user', value: $user)
             ;
 
             return $qb->getQuery()->getOneOrNullResult();
         } catch (NonUniqueResultException) {
             $this->logger->critical(
-                'A user has multiple votes on a debate. This should not happen.',
-                ['debate' => $debate, 'user' => $user]
+                message: 'A user has multiple votes on a debate. This should not happen.',
+                context: ['debate' => $debate, 'user' => $user]
             );
 
             return null;
@@ -58,17 +58,17 @@ class DebateVoteRepository extends EntityRepository
         int $limit,
         int $offset
     ): Paginator {
-        $qb = $this->getUnpublishedByDebateAndUserQB($debate, $user)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+        $qb = $this->getUnpublishedByDebateAndUserQB(debate: $debate, user: $user)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countUnpublishedByDebateAndUser(Debate $debate, User $user): int
     {
-        $qb = $this->getUnpublishedByDebateAndUserQB($debate, $user)->select('COUNT(v)');
+        $qb = $this->getUnpublishedByDebateAndUserQB(debate: $debate, user: $user)->select(select: 'COUNT(v)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
@@ -80,43 +80,43 @@ class DebateVoteRepository extends EntityRepository
         array $orderBy,
         ?array $filters = []
     ): Paginator {
-        $qb = $this->getByDebateAndFilters($debate, $filters);
+        $qb = $this->getByDebateAndFilters(debate: $debate, filters: $filters);
 
         if (VoteOrderField::PUBLISHED_AT === $orderBy['field']) {
-            $qb->addOrderBy('v.publishedAt', $orderBy['direction']);
+            $qb->addOrderBy(sort: 'v.publishedAt', order: $orderBy['direction']);
         }
 
         if (VoteOrderField::CREATED_AT === $orderBy['field']) {
-            $qb->addOrderBy('v.createdAt', $orderBy['direction']);
+            $qb->addOrderBy(sort: 'v.createdAt', order: $orderBy['direction']);
         }
 
-        $qb->setFirstResult($offset);
-        $qb->setMaxResults($limit);
+        $qb->setFirstResult(firstResult: $offset);
+        $qb->setMaxResults(maxResults: $limit);
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function getPublishedByAuthor(User $author, int $limit, int $offset): Paginator
     {
-        $qb = $this->getPublishedByAuthorQB($author)
-            ->addOrderBy('v.publishedAt', 'DESC')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+        $qb = $this->getPublishedByAuthorQB(author: $author)
+            ->addOrderBy(sort: 'v.publishedAt', order: 'DESC')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countByDebate(Debate $debate, ?array $filters = []): int
     {
-        $qb = $this->getByDebateAndFilters($debate, $filters)->select('COUNT(v)');
+        $qb = $this->getByDebateAndFilters(debate: $debate, filters: $filters)->select(select: 'COUNT(v)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     public function countPublishedByAuthor(User $author): int
     {
-        $qb = $this->getPublishedByAuthorQB($author)->select('COUNT(v)');
+        $qb = $this->getPublishedByAuthorQB(author: $author)->select(select: 'COUNT(v)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
@@ -127,12 +127,12 @@ class DebateVoteRepository extends EntityRepository
      */
     public function hasNewVotes(Debate $debate, \DateTime $oldestUpdateDate): int
     {
-        return $this->createQueryBuilder('dv')
-            ->select('COUNT(dv.id)')
-            ->where('dv.debate = :debate')
+        return $this->createQueryBuilder(alias: 'dv')
+            ->select(select: 'COUNT(dv.id)')
+            ->where(predicates: 'dv.debate = :debate')
             ->andWhere('dv.publishedAt > :oldestUpdateDate')
-            ->setParameter('debate', $debate)
-            ->setParameter('oldestUpdateDate', $oldestUpdateDate)
+            ->setParameter(key: 'debate', value: $debate)
+            ->setParameter(key: 'oldestUpdateDate', value: $oldestUpdateDate)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -144,8 +144,8 @@ class DebateVoteRepository extends EntityRepository
     public function getDebateVotes(Debate $debate, int $offset, int $limit): array
     {
         $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('id', 'id');
-        $rsm->addScalarResult('vote_type', 'vote_type');
+        $rsm->addScalarResult(columnName: 'id', alias: 'id');
+        $rsm->addScalarResult(columnName: 'vote_type', alias: 'vote_type');
 
         $sql = <<<'SQL'
                     (SELECT id, 'debate_anonymous_vote' AS vote_type FROM debate_anonymous_vote WHERE debate_id = :debateId)
@@ -156,13 +156,13 @@ class DebateVoteRepository extends EntityRepository
             SQL;
 
         $query = $this->getEntityManager()
-            ->createNativeQuery($sql, $rsm)
+            ->createNativeQuery(sql: $sql, rsm: $rsm)
         ;
 
         $results = $query
-            ->setParameter('debateId', $debate->getId())
-            ->setParameter('limit', $limit)
-            ->setParameter('offset', $offset)
+            ->setParameter(key: 'debateId', value: $debate->getId())
+            ->setParameter(key: 'limit', value: $limit)
+            ->setParameter(key: 'offset', value: $offset)
             ->getScalarResult()
         ;
 
@@ -177,22 +177,22 @@ class DebateVoteRepository extends EntityRepository
         }
 
         $debateAnonymousVotes = $this->getEntityManager()
-            ->getRepository(DebateAnonymousVote::class)
-            ->findBy(['id' => $debateAnonymousVoteIds])
+            ->getRepository(entityName: DebateAnonymousVote::class)
+            ->findBy(criteria: ['id' => $debateAnonymousVoteIds])
         ;
 
-        $debateVotes = $this->findBy(['id' => $debateVoteIds]);
+        $debateVotes = $this->findBy(criteria: ['id' => $debateVoteIds]);
 
         return array_merge($debateAnonymousVotes, $debateVotes);
     }
 
     public function getDebateVoteByUser(User $user, Debate $debate): ?DebateVote
     {
-        return $this->createQueryBuilder('v')
-            ->where('v.debate = :debate')
+        return $this->createQueryBuilder(alias: 'v')
+            ->where(predicates: 'v.debate = :debate')
             ->andWhere('v.user = :user')
-            ->setParameter('debate', $debate)
-            ->setParameter('user', $user)
+            ->setParameter(key: 'debate', value: $debate)
+            ->setParameter(key: 'user', value: $user)
             ->getQuery()
             ->getOneOrNullResult()
         ;
@@ -200,27 +200,27 @@ class DebateVoteRepository extends EntityRepository
 
     private function getUnpublishedByDebateAndUserQB(Debate $debate, User $user): QueryBuilder
     {
-        return $this->createQueryBuilder('v')
+        return $this->createQueryBuilder(alias: 'v')
             ->andWhere('v.published = false')
             ->andWhere('v.debate = :debate')
             ->andWhere('v.user = :user')
-            ->setParameter('debate', $debate)
-            ->setParameter('user', $user)
+            ->setParameter(key: 'debate', value: $debate)
+            ->setParameter(key: 'user', value: $user)
         ;
     }
 
     private function getByDebateAndFilters(Debate $debate, ?array $filters = []): QueryBuilder
     {
-        $qb = $this->getByDebateQB($debate);
+        $qb = $this->getByDebateQB(debate: $debate);
 
-        if (isset($filters['type']) && ForOrAgainstType::isValid($filters['type'])) {
-            $qb->andWhere('v.type = :type')->setParameter('type', $filters['type']);
+        if (isset($filters['type']) && ForOrAgainstType::isValid(value: $filters['type'])) {
+            $qb->andWhere('v.type = :type')->setParameter(key: 'type', value: $filters['type']);
         }
 
-        if (isset($filters['isPublished']) && \is_bool($filters['isPublished'])) {
+        if (isset($filters['isPublished']) && \is_bool(value: $filters['isPublished'])) {
             $qb->andWhere('v.published = :published')->setParameter(
-                'published',
-                $filters['isPublished']
+                key: 'published',
+                value: $filters['isPublished']
             );
         }
 
@@ -229,18 +229,18 @@ class DebateVoteRepository extends EntityRepository
 
     private function getByDebateQB(Debate $debate): QueryBuilder
     {
-        return $this->createQueryBuilder('v')
+        return $this->createQueryBuilder(alias: 'v')
             ->andWhere('v.debate = :debate')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
         ;
     }
 
     private function getPublishedByAuthorQB(User $author): QueryBuilder
     {
-        return $this->createQueryBuilder('v')
+        return $this->createQueryBuilder(alias: 'v')
             ->andWhere('v.user = :author')
             ->andWhere('v.published = true')
-            ->setParameter('author', $author)
+            ->setParameter(key: 'author', value: $author)
         ;
     }
 }

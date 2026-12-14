@@ -20,10 +20,10 @@ class ViewerCanAskAProposalRevisionResolver implements QueryInterface
 
     public function isGranted($viewer, $proposalId): bool
     {
-        if (!$this->manager->isActive(Manager::proposal_revisions)) {
+        if (!$this->manager->isActive(name: Manager::proposal_revisions)) {
             return false;
         }
-        $proposal = $this->globalIdResolver->resolve($proposalId, $viewer);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $viewer);
 
         return $this->authorizationChecker->isGranted(
             ProposalAnalysisRelatedVoter::REVISE,

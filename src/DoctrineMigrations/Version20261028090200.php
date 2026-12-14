@@ -16,11 +16,11 @@ final class Version20261028090200 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE fos_user ADD france_connect_data LONGTEXT DEFAULT NULL COMMENT \'(DC2Type:json)\'');
+        $this->addSql(sql: 'ALTER TABLE fos_user ADD france_connect_data LONGTEXT DEFAULT NULL COMMENT \'(DC2Type:json)\'');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE fos_user DROP france_connect_data');
+        $this->addSql(sql: 'ALTER TABLE fos_user DROP france_connect_data');
     }
 }

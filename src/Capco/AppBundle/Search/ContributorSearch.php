@@ -26,7 +26,7 @@ class ContributorSearch extends Search
         private readonly ParticipantRepository $participantRepository,
         private readonly AuthorizationCheckerInterface $authorizationChecker
     ) {
-        parent::__construct($index);
+        parent::__construct(index: $index);
     }
 
     /**
@@ -47,33 +47,33 @@ class ContributorSearch extends Search
         // For users: require enabled=true
         // For participants: no such requirement (they don't have enabled field)
         $userCondition = (new BoolQuery())
-            ->addFilter(new Term(['objectType' => 'user']))
-            ->addFilter(new Term(['enabled' => true]))
+            ->addFilter(filter: new Term(term: ['objectType' => 'user']))
+            ->addFilter(filter: new Term(term: ['enabled' => true]))
         ;
 
         $participantCondition = (new BoolQuery())
-            ->addFilter(new Term(['objectType' => 'participant']))
+            ->addFilter(filter: new Term(term: ['objectType' => 'participant']))
         ;
 
         $typeConditions = (new BoolQuery())
-            ->addShould($userCondition)
-            ->addShould($participantCondition)
-            ->setMinimumShouldMatch(1)
+            ->addShould(args: $userCondition)
+            ->addShould(args: $participantCondition)
+            ->setMinimumShouldMatch(minimum: 1)
         ;
 
-        $boolQuery->addFilter($typeConditions);
+        $boolQuery->addFilter(filter: $typeConditions);
 
         if (isset($providedFilters['step'])) {
             $nestedQueryStep = new Query\Nested();
-            $nestedQueryStep->setPath('participationsCountByStep');
+            $nestedQueryStep->setPath(path: 'participationsCountByStep');
             $nestedQueryStep->setQuery(
-                (new BoolQuery())
+                query: (new BoolQuery())
                     ->addFilter(
-                        new Term(['participationsCountByStep.step.id' => $providedFilters['step']])
+                        filter: new Term(term: ['participationsCountByStep.step.id' => $providedFilters['step']])
                     )
-                    ->addFilter(new Range('participationsCountByStep.count', ['gt' => 0]))
+                    ->addFilter(filter: new Range(fieldName: 'participationsCountByStep.count', args: ['gt' => 0]))
             );
-            $boolQuery->addFilter($nestedQueryStep);
+            $boolQuery->addFilter(filter: $nestedQueryStep);
             if (
                 !empty($orderBy)
                 && $orderBy['direction']
@@ -81,7 +81,7 @@ class ContributorSearch extends Search
             ) {
                 $sort = [
                     'participationsCountByStep.count' => [
-                        'order' => strtolower((string) $orderBy['direction']),
+                        'order' => strtolower(string: (string) $orderBy['direction']),
                         'nested' => [
                             'path' => 'participationsCountByStep',
                             'filter' => [
@@ -96,18 +96,18 @@ class ContributorSearch extends Search
             }
         } else {
             $nestedQueryProject = new Query\Nested();
-            $nestedQueryProject->setPath('participationsCountByProject');
+            $nestedQueryProject->setPath(path: 'participationsCountByProject');
             $nestedQueryProject->setQuery(
-                (new BoolQuery())
+                query: (new BoolQuery())
                     ->addFilter(
-                        new Term([
+                        filter: new Term(term: [
                             'participationsCountByProject.project.id' => $project->getId(),
                         ])
                     )
-                    ->addFilter(new Range('participationsCountByProject.count', ['gt' => 0]))
+                    ->addFilter(filter: new Range(fieldName: 'participationsCountByProject.count', args: ['gt' => 0]))
             );
 
-            $boolQuery->addFilter($nestedQueryProject);
+            $boolQuery->addFilter(filter: $nestedQueryProject);
         }
 
         // Add search query that matches provided term with selected fields.
@@ -117,10 +117,10 @@ class ContributorSearch extends Search
                 $multiMatchQueryFields[] = 'email';
             }
             $boolQuery->addMust(
-                (new Query\MultiMatch())
-                    ->setQuery($providedFilters['term'])
-                    ->setType('phrase_prefix')
-                    ->setFields($multiMatchQueryFields)
+                args: (new Query\MultiMatch())
+                    ->setQuery(query: $providedFilters['term'])
+                    ->setType(type: 'phrase_prefix')
+                    ->setFields(fields: $multiMatchQueryFields)
             );
             $sort = [
                 '_score' => [
@@ -134,41 +134,41 @@ class ContributorSearch extends Search
         if (isset($providedFilters['vip'])) {
             $vipCondition = (new BoolQuery())
                 ->addShould(
-                    (new BoolQuery())
-                        ->addFilter(new Term(['objectType' => 'user']))
-                        ->addFilter(new Term(['vip' => $providedFilters['vip']]))
+                    args: (new BoolQuery())
+                        ->addFilter(filter: new Term(term: ['objectType' => 'user']))
+                        ->addFilter(filter: new Term(term: ['vip' => $providedFilters['vip']]))
                 )
-                ->addShould(new Term(['objectType' => 'participant']))
-                ->setMinimumShouldMatch(1)
+                ->addShould(args: new Term(term: ['objectType' => 'participant']))
+                ->setMinimumShouldMatch(minimum: 1)
             ;
-            $boolQuery->addFilter($vipCondition);
+            $boolQuery->addFilter(filter: $vipCondition);
         }
 
         if (isset($providedFilters['userType'])) {
             $userTypeCondition = (new BoolQuery())
                 ->addShould(
-                    (new BoolQuery())
-                        ->addFilter(new Term(['objectType' => 'user']))
-                        ->addFilter(new Term(['userType.id' => $providedFilters['userType']]))
+                    args: (new BoolQuery())
+                        ->addFilter(filter: new Term(term: ['objectType' => 'user']))
+                        ->addFilter(filter: new Term(term: ['userType.id' => $providedFilters['userType']]))
                 )
-                ->addShould(new Term(['objectType' => 'participant']))
-                ->setMinimumShouldMatch(1)
+                ->addShould(args: new Term(term: ['objectType' => 'participant']))
+                ->setMinimumShouldMatch(minimum: 1)
             ;
-            $boolQuery->addFilter($userTypeCondition);
+            $boolQuery->addFilter(filter: $userTypeCondition);
         }
 
         // Common filters (emailConfirmed, consentInternalCommunication) - apply to both
         if (isset($providedFilters['emailConfirmed']) && $providedFilters['emailConfirmed']) {
-            $boolQuery->addFilter(new Term(['isEmailConfirmed' => true]));
+            $boolQuery->addFilter(filter: new Term(term: ['isEmailConfirmed' => true]));
         }
         if (
             isset($providedFilters['consentInternalCommunication'])
             && $providedFilters['consentInternalCommunication']
         ) {
-            $boolQuery->addFilter(new Term(['isConsentInternalCommunication' => true]));
+            $boolQuery->addFilter(filter: new Term(term: ['isConsentInternalCommunication' => true]));
         }
 
-        $query = new Query($boolQuery);
+        $query = new Query(query: $boolQuery);
         if (
             empty($sort)
             && !empty($orderBy)
@@ -177,7 +177,7 @@ class ContributorSearch extends Search
         ) {
             $sort = [
                 'participationsCountByProject.count' => [
-                    'order' => strtolower((string) $orderBy['direction']),
+                    'order' => strtolower(string: (string) $orderBy['direction']),
                     'nested' => [
                         'path' => 'participationsCountByProject',
                         'filter' => [
@@ -192,7 +192,7 @@ class ContributorSearch extends Search
         }
 
         $query->setSort(
-            empty($sort)
+            sortArgs: empty($sort)
                 ? [
                     !empty($orderBy) && $orderBy['field']
                         ? SortField::SORT_FIELD[$orderBy['field']]
@@ -205,13 +205,13 @@ class ContributorSearch extends Search
                 ]
                 : $sort
         );
-        $this->applyCursor($query, $cursor);
-        $query->setSource(['id', 'objectType'])->setSize($limit);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
-        $cursors = $this->getCursors($resultSet);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSource(params: ['id', 'objectType'])->setSize(size: $limit);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $resultSet);
 
-        return $this->hydrateContributorResults($cursors, $resultSet);
+        return $this->hydrateContributorResults(cursors: $cursors, resultSet: $resultSet);
     }
 
     /**
@@ -225,9 +225,9 @@ class ContributorSearch extends Search
         ];
 
         return new ElasticsearchPaginatedResult(
-            $this->getHydratedResultsFromRepositories($repositories, $resultSet),
-            $cursors,
-            $resultSet->getTotalHits()
+            entities: $this->getHydratedResultsFromRepositories(repositories: $repositories, set: $resultSet),
+            cursors: $cursors,
+            totalCount: $resultSet->getTotalHits()
         );
     }
 }

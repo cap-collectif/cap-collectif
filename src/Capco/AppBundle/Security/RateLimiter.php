@@ -44,35 +44,35 @@ class RateLimiter
             $cacheKey = self::USER_CACHE_KEY . '-' . $action . '-' . $identifier;
 
             // Remove Redis cache reserved characters
-            $cacheKey = str_replace(['{', '}', '(', ')', '/', '\\', '@', ':'], '', $cacheKey);
+            $cacheKey = str_replace(search: ['{', '}', '(', ')', '/', '\\', '@', ':'], replace: '', subject: $cacheKey);
 
-            $cachedItem = $this->cache->getItem($cacheKey);
+            $cachedItem = $this->cache->getItem(key: $cacheKey);
         } catch (InvalidArgumentException $e) {
-            $this->logger->warning('Rate limiter cache exception: ' . $e->getMessage());
+            $this->logger->warning(message: 'Rate limiter cache exception: ' . $e->getMessage());
 
             // In case of problem with cache system, we do not block the underlying functionality.
             return true;
         }
         // first try
         if (!$cachedItem->isHit()) {
-            $cachedItem->set(1)->expiresAfter($windowInSeconds);
-            $this->cache->save($cachedItem);
+            $cachedItem->set(value: 1)->expiresAfter(time: $windowInSeconds);
+            $this->cache->save(item: $cachedItem);
 
             return true;
         }
 
         try {
-            $remainingTtl = $this->cache->getItemTtl($cacheKey);
+            $remainingTtl = $this->cache->getItemTtl(key: $cacheKey);
         } catch (\Throwable $exception) {
-            $this->logger->warning('Rate limiter cache exception: ' . $exception->getMessage());
+            $this->logger->warning(message: 'Rate limiter cache exception: ' . $exception->getMessage());
 
             return true;
         }
 
         $valueItem = $cachedItem->get();
         if ($remainingTtl <= 0) {
-            $cachedItem->set(1)->expiresAfter($windowInSeconds);
-            $this->cache->save($cachedItem);
+            $cachedItem->set(value: 1)->expiresAfter(time: $windowInSeconds);
+            $this->cache->save(item: $cachedItem);
 
             return true;
         }
@@ -80,14 +80,14 @@ class RateLimiter
             return false;
         }
         if ($valueItem < $this->limit) {
-            $cachedItem->set($valueItem + 1)->expiresAfter($remainingTtl);
-            $this->cache->save($cachedItem);
+            $cachedItem->set(value: $valueItem + 1)->expiresAfter(time: $remainingTtl);
+            $this->cache->save(item: $cachedItem);
 
             return true;
         }
 
-        $cachedItem->set(self::LIMIT_REACHED)->expiresAfter($blockDurationInSeconds);
-        $this->cache->save($cachedItem);
+        $cachedItem->set(value: self::LIMIT_REACHED)->expiresAfter(time: $blockDurationInSeconds);
+        $this->cache->save(item: $cachedItem);
 
         return false;
     }

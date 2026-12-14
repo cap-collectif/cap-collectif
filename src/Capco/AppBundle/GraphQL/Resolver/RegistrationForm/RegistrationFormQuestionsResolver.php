@@ -11,8 +11,8 @@ class RegistrationFormQuestionsResolver implements QueryInterface
     {
         $questions = $form->getRealQuestions()->toArray();
         usort(
-            $questions,
-            fn ($a, $b) => $a->getQuestionnaireAbstractQuestion()->getPosition()
+            array: $questions,
+            callback: fn ($a, $b) => $a->getQuestionnaireAbstractQuestion()->getPosition()
             <=> $b->getQuestionnaireAbstractQuestion()->getPosition()
         );
 

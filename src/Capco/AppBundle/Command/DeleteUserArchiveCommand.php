@@ -20,39 +20,39 @@ class DeleteUserArchiveCommand extends Command
         private readonly Filesystem $filesystem,
         private readonly string $projectRootDir
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function configure()
     {
-        $this->setName('capco:user_archives:delete')->setDescription(
-            'Delete the archive datas requested by a user'
+        $this->setName(name: 'capco:user_archives:delete')->setDescription(
+            description: 'Delete the archive datas requested by a user'
         );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
         $currDate = new \DateTime();
-        $dateToDelete = $currDate->modify('-7 days');
+        $dateToDelete = $currDate->modify(modifier: '-7 days');
 
-        $output->writeln('Retrieving archives ...');
-        $archives = $this->userArchiveRepository->getArchivesToDelete($dateToDelete);
+        $output->writeln(messages: 'Retrieving archives ...');
+        $archives = $this->userArchiveRepository->getArchivesToDelete(date: $dateToDelete);
 
-        $output->writeln(\count($archives) . ' archives to delete.');
-        $progress = new ProgressBar($output, \count($archives));
+        $output->writeln(messages: \count(value: $archives) . ' archives to delete.');
+        $progress = new ProgressBar(output: $output, max: \count(value: $archives));
 
         $deleteDate = new \DateTime();
 
         foreach ($archives as $archive) {
             $archive->setDeletedAt($deleteDate);
 
-            $this->removeArchiveFile($archive);
+            $this->removeArchiveFile(archive: $archive);
             $progress->advance();
         }
 
         $this->em->flush();
 
-        $output->writeln('Old users archives are deleted !');
+        $output->writeln(messages: 'Old users archives are deleted !');
 
         return 0;
     }
@@ -60,8 +60,8 @@ class DeleteUserArchiveCommand extends Command
     protected function removeArchiveFile(UserArchive $archive)
     {
         $zipFile = $this->projectRootDir . '/public/export/' . $archive->getPath();
-        if ($this->filesystem->exists($zipFile)) {
-            $this->filesystem->remove($zipFile);
+        if ($this->filesystem->exists(files: $zipFile)) {
+            $this->filesystem->remove(files: $zipFile);
         }
     }
 }

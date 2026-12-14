@@ -21,21 +21,21 @@ final class Version20210311120105 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP INDEX UNIQ_957A64794F3CD9E6 ON fos_user');
+        $this->addSql(sql: 'DROP INDEX UNIQ_957A64794F3CD9E6 ON fos_user');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('CREATE UNIQUE INDEX UNIQ_957A64794F3CD9E6 ON fos_user (birth_place)');
+        $this->addSql(sql: 'CREATE UNIQUE INDEX UNIQ_957A64794F3CD9E6 ON fos_user (birth_place)');
     }
 }

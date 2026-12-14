@@ -18,51 +18,51 @@ class UpdateUserAccountMutation extends BaseUpdateProfile
 
     public function __invoke(Argument $input, User $viewer, bool $shieldAuthorizationControls = false): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
         $user = $viewer;
 
         if ($viewer->isAdmin() && isset($arguments[self::USER_ID])) {
-            $userId = GlobalId::fromGlobalId($arguments[self::USER_ID])['id'];
+            $userId = GlobalId::fromGlobalId(globalId: $arguments[self::USER_ID])['id'];
 
             /** @var User $user */
-            $user = $this->userRepository->find($userId);
+            $user = $this->userRepository->find(id: $userId);
         }
         unset($arguments[self::USER_ID]);
 
         if (!$user) {
-            throw new UserError('User not found.');
+            throw new UserError(message: 'User not found.');
         }
 
         if (
-            !$viewer->hasRole(self::ROLE_SUPER_ADMIN)
-            && \in_array(self::ROLE_SUPER_ADMIN, $arguments['roles'] ?? [], true)
-            && !$user->hasRole(self::ROLE_SUPER_ADMIN)
+            !$viewer->hasRole(role: self::ROLE_SUPER_ADMIN)
+            && \in_array(needle: self::ROLE_SUPER_ADMIN, haystack: $arguments['roles'] ?? [], strict: true)
+            && !$user->hasRole(role: self::ROLE_SUPER_ADMIN)
         ) {
-            throw new UserError('You are not able to add super_admin role to a user.');
+            throw new UserError(message: 'You are not able to add super_admin role to a user.');
         }
 
-        $this->checkShieldRoleChange($user, $arguments, $shieldAuthorizationControls);
+        $this->checkShieldRoleChange(user: $user, input: $arguments, controlsEnabled: $shieldAuthorizationControls);
 
         // If the viewer is ROLE_ADMIN but update a user with ROLE_SUPER_ADMIN
         // we have to make sure the user doesn't lose his ROLE_SUPER_ADMIN
         if (
-            !$viewer->hasRole(self::ROLE_SUPER_ADMIN)
-            && \array_key_exists('roles', $arguments)
-            && !\in_array(self::ROLE_SUPER_ADMIN, $arguments['roles'] ?? [], true)
-            && $user->hasRole(self::ROLE_SUPER_ADMIN)
+            !$viewer->hasRole(role: self::ROLE_SUPER_ADMIN)
+            && \array_key_exists(key: 'roles', array: $arguments)
+            && !\in_array(needle: self::ROLE_SUPER_ADMIN, haystack: $arguments['roles'] ?? [], strict: true)
+            && $user->hasRole(role: self::ROLE_SUPER_ADMIN)
         ) {
             $arguments['roles'][] = self::ROLE_SUPER_ADMIN;
         }
 
-        $form = $this->formFactory->create(UserAccountFormType::class, $user, [
+        $form = $this->formFactory->create(type: UserAccountFormType::class, data: $user, options: [
             'csrf_protection' => false,
             'isAdmin' => $user->isAdmin(),
         ]);
-        $form->submit($arguments, false);
+        $form->submit(submittedData: $arguments, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw new GraphQLException($form);
+            throw new GraphQLException(errors: $form);
         }
 
         $this->em->flush();

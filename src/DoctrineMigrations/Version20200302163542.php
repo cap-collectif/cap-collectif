@@ -27,10 +27,10 @@ final class Version20200302163542 extends AbstractMigration implements Container
     {
         // this up() migration is auto-generated, please modify it to your needs
         // Delete all sessions because the format changed with sf4
-        $redis_host = $this->container->getParameter('redis_dsn');
+        $redis_host = $this->container->getParameter(name: 'redis_dsn');
 
         $job = Process::fromShellCommandline(
-            'redis-cli -h '
+            command: 'redis-cli -h '
                 . $redis_host
                 . ' keys session* | xargs redis-cli -h '
                 . $redis_host

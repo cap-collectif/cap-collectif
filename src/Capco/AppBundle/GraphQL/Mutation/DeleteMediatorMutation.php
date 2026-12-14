@@ -30,17 +30,17 @@ class DeleteMediatorMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $mediatorId = $input->offsetGet('mediatorId');
-        $mediator = $this->getMediator($mediatorId, $viewer);
+        $this->formatInput(input: $input);
+        $mediatorId = $input->offsetGet(offset: 'mediatorId');
+        $mediator = $this->getMediator(mediatorId: $mediatorId, viewer: $viewer);
 
         $user = $mediator->getUser();
-        $user->removeRole(UserRole::ROLE_MEDIATOR);
+        $user->removeRole(role: UserRole::ROLE_MEDIATOR);
 
         $this->em->remove($mediator);
         $this->em->flush();
 
-        $this->indexer->index(User::class, $user->getId());
+        $this->indexer->index(entityFQN: User::class, identifier: $user->getId());
         $this->indexer->finishBulk();
 
         return [
@@ -50,17 +50,17 @@ class DeleteMediatorMutation implements MutationInterface
 
     public function isGranted(string $mediatorId, ?User $viewer = null): bool
     {
-        $isFeatureFlagEnabled = $this->manager->isActive('mediator');
+        $isFeatureFlagEnabled = $this->manager->isActive(name: 'mediator');
 
         if (!$isFeatureFlagEnabled) {
-            throw new UserError('Feature flag mediator must be enabled');
+            throw new UserError(message: 'Feature flag mediator must be enabled');
         }
 
         if (!$viewer) {
             return false;
         }
 
-        $mediator = $this->getMediator($mediatorId, $viewer);
+        $mediator = $this->getMediator(mediatorId: $mediatorId, viewer: $viewer);
         $step = $mediator->getStep();
         $project = $step->getProject();
 
@@ -72,10 +72,10 @@ class DeleteMediatorMutation implements MutationInterface
 
     private function getMediator(string $mediatorId, User $viewer): Mediator
     {
-        $mediator = $this->globalIdResolver->resolve($mediatorId, $viewer);
+        $mediator = $this->globalIdResolver->resolve(uuidOrGlobalId: $mediatorId, userOrAnon: $viewer);
 
         if (false === $mediator instanceof Mediator) {
-            throw new \Exception("Mediator not found for id : {$mediatorId}");
+            throw new \Exception(message: "Mediator not found for id : {$mediatorId}");
         }
 
         return $mediator;

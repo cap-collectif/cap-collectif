@@ -59,7 +59,7 @@ class UpdateProjectSlugMutationTest extends TestCase
             hubMetadataRepository: $hubMetadataRepository
         );
 
-        $payload = $mutation($this->argument(), $this->createMock(User::class));
+        $payload = $mutation(input: $this->argument(), viewer: $this->createMock(User::class));
 
         self::assertSame($project, $payload['project']);
         self::assertNull($payload['errorCode']);
@@ -79,7 +79,7 @@ class UpdateProjectSlugMutationTest extends TestCase
         $hubApiGreenClient
             ->expects($this->once())
             ->method('updateConsultationUrl')
-            ->willThrowException(new \RuntimeException('Hub refused the update.'))
+            ->willThrowException(new \RuntimeException(message: 'Hub refused the update.'))
         ;
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
@@ -93,7 +93,7 @@ class UpdateProjectSlugMutationTest extends TestCase
         );
 
         try {
-            $mutation($this->argument(), $this->createMock(User::class));
+            $mutation(input: $this->argument(), viewer: $this->createMock(User::class));
             self::fail('Expected a GraphQL exception.');
         } catch (GraphQLException $exception) {
             self::assertSame(
@@ -114,7 +114,7 @@ class UpdateProjectSlugMutationTest extends TestCase
 
     private function argument(): Argument
     {
-        return new Argument([
+        return new Argument(rawArguments: [
             'input' => [
                 'projectId' => 'project-id',
                 'slug' => 'new slug',

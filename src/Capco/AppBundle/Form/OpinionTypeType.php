@@ -15,29 +15,29 @@ class OpinionTypeType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('title', TextType::class, [
+            ->add(child: 'title', type: TextType::class, options: [
                 'empty_data' => '',
             ])
-            ->add('description', TextType::class, [
+            ->add(child: 'description', type: TextType::class, options: [
                 'empty_data' => '',
             ])
-            ->add('subtitle', TextType::class, [
+            ->add(child: 'subtitle', type: TextType::class, options: [
                 'empty_data' => '',
             ])
-            ->add('position')
-            ->add('isEnabled')
-            ->add('sourceable')
-            ->add('versionable')
-            ->add('defaultFilter')
-            ->add('votesHelpText')
-            ->add('color')
-            ->add('consultation', EntityType::class, ['class' => Consultation::class])
+            ->add(child: 'position')
+            ->add(child: 'isEnabled')
+            ->add(child: 'sourceable')
+            ->add(child: 'versionable')
+            ->add(child: 'defaultFilter')
+            ->add(child: 'votesHelpText')
+            ->add(child: 'color')
+            ->add(child: 'consultation', type: EntityType::class, options: ['class' => Consultation::class])
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => OpinionType::class,
         ]);

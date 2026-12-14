@@ -24,8 +24,8 @@ class DebateStepContributorsResolver implements QueryInterface
         return [
             'key' => 'contributors',
             'totalCount' => $debate
-                ? $this->userRepository->countDebateParticipants($debate)
-                    + $this->debateAnonymousVoteRepository->countByDebate($debate)
+                ? $this->userRepository->countDebateParticipants(debate: $debate)
+                    + $this->debateAnonymousVoteRepository->countByDebate(debate: $debate)
                 : 0,
         ];
     }

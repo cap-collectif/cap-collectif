@@ -16,11 +16,11 @@ class GroupListResolver implements QueryInterface
 
     public function __invoke(Argument $args): Connection
     {
-        $term = $args->offsetGet('term');
-        $paginator = new Paginator(fn (?int $offset = null, ?int $limit = null) => $this->groupRepository->getByTerm($offset, $limit, $term));
+        $term = $args->offsetGet(offset: 'term');
+        $paginator = new Paginator(fetcher: fn (?int $offset = null, ?int $limit = null) => $this->groupRepository->getByTerm(offset: $offset, limit: $limit, term: $term));
 
         $totalCount = $this->groupRepository->countAll();
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

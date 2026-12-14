@@ -29,17 +29,17 @@ class HasValidAddressValidator extends ConstraintValidator
         $address .= !empty($object->getCity()) ? $object->getCity() . ', ' : '';
         $address .= !empty($object->getCountry()) ? $object->getCountry() : '';
 
-        $address = rtrim($address, ', ');
-        $address = trim($address);
+        $address = rtrim(string: $address, characters: ', ');
+        $address = trim(string: $address);
 
         try {
             $coordinates = $this->geocoder
-                ->geocodeQuery(GeocodeQuery::create($address))
+                ->geocodeQuery(query: GeocodeQuery::create(text: $address))
                 ->first()
                 ->getCoordinates()
             ;
         } catch (\Exception $e) {
-            $this->logger->error($e->getMessage());
+            $this->logger->error(message: $e->getMessage());
             $coordinates = false;
         }
 
@@ -48,23 +48,23 @@ class HasValidAddressValidator extends ConstraintValidator
             $object->setLng($coordinates->getLongitude());
         } else {
             $this->context
-                ->buildViolation($constraint->message)
-                ->atPath('address')
+                ->buildViolation(message: $constraint->message)
+                ->atPath(path: 'address')
                 ->addViolation()
             ;
             $this->context
-                ->buildViolation('')
-                ->atPath('zipCode')
+                ->buildViolation(message: '')
+                ->atPath(path: 'zipCode')
                 ->addViolation()
             ;
             $this->context
-                ->buildViolation('')
-                ->atPath('city')
+                ->buildViolation(message: '')
+                ->atPath(path: 'city')
                 ->addViolation()
             ;
             $this->context
-                ->buildViolation('')
-                ->atPath('country')
+                ->buildViolation(message: '')
+                ->atPath(path: 'country')
                 ->addViolation()
             ;
 

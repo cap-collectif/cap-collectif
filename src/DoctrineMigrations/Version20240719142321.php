@@ -20,12 +20,12 @@ final class Version20240719142321 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE votes CHANGE completion_status completion_status VARCHAR(255) DEFAULT \'COMPLETED\' NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE votes CHANGE completion_status completion_status VARCHAR(255) DEFAULT \'COMPLETED\' NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE votes CHANGE completion_status completion_status VARCHAR(255) CHARACTER SET utf8 DEFAULT \'COMPLETED\' COLLATE `utf8_unicode_ci`');
+        $this->addSql(sql: 'ALTER TABLE votes CHANGE completion_status completion_status VARCHAR(255) CHARACTER SET utf8 DEFAULT \'COMPLETED\' COLLATE `utf8_unicode_ci`');
     }
 }

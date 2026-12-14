@@ -14,6 +14,6 @@ class CommentShowUrlResolver implements QueryInterface
 
     public function __invoke(Comment $comment): string
     {
-        return $this->urlResolver->getObjectUrl($comment, true);
+        return $this->urlResolver->getObjectUrl(object: $comment, absolute: true);
     }
 }

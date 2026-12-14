@@ -32,7 +32,7 @@ trait ForAgainstTrait
 
     public function setType(string $type): self
     {
-        ForOrAgainstType::checkIsValid($type);
+        ForOrAgainstType::checkIsValid(value: $type);
         $this->type = $type;
 
         return $this;

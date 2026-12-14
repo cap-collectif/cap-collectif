@@ -22,24 +22,24 @@ class ImportConsultationModalsCommand extends Command
 
     protected function configure()
     {
-        $this->setName('capco:import:consultation-modals-from-csv')
-            ->setDescription('Import consultation modals from CSV file for consultation step')
+        $this->setName(name: 'capco:import:consultation-modals-from-csv')
+            ->setDescription(description: 'Import consultation modals from CSV file for consultation step')
             ->addArgument(
-                'filePath',
-                InputArgument::REQUIRED,
-                'Please provide the path of the file you want to use.'
+                name: 'filePath',
+                mode: InputArgument::REQUIRED,
+                description: 'Please provide the path of the file you want to use.'
             )
             ->addArgument(
-                'step',
-                InputArgument::REQUIRED,
-                'Please provide the slug of the consultation step you want to use'
+                name: 'step',
+                mode: InputArgument::REQUIRED,
+                description: 'Please provide the slug of the consultation step you want to use'
             )
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        $this->import($input, $output);
+        $this->import(input: $input, output: $output);
 
         return 0;
     }
@@ -52,13 +52,13 @@ class ImportConsultationModalsCommand extends Command
         ;
         $step = $this->getContainer()
             ->get(ConsultationStepRepository::class)
-            ->findOneBySlug($input->getArgument('step'))
+            ->findOneBySlug($input->getArgument(name: 'step'))
         ;
-        if (!\is_object($step)) {
-            throw new \InvalidArgumentException('Unknown step with slug ' . $input->getArgument('step'), 1);
+        if (!\is_object(value: $step)) {
+            throw new \InvalidArgumentException(message: 'Unknown step with slug ' . $input->getArgument(name: 'step'), code: 1);
         }
 
-        $modals = $this->getModals($input->getArgument('filePath'));
+        $modals = $this->getModals(filePath: $input->getArgument(name: 'filePath'));
         foreach ($modals as $row) {
             $opinion = $this->getContainer()
                 ->get(OpinionRepository::class)
@@ -68,16 +68,16 @@ class ImportConsultationModalsCommand extends Command
                 ])
             ;
 
-            if (!\is_object($opinion)) {
-                throw new \InvalidArgumentException('Unknown title: ' . $row['opinion'], 1);
+            if (!\is_object(value: $opinion)) {
+                throw new \InvalidArgumentException(message: 'Unknown title: ' . $row['opinion'], code: 1);
             }
 
             $modal = new OpinionModal();
-            $modal->setOpinion($opinion);
-            $modal->setTitle($row['title']);
-            $modal->setKey($row['key']);
-            $modal->setBefore($row['before']);
-            $modal->setAfter($row['after']);
+            $modal->setOpinion(opinion: $opinion);
+            $modal->setTitle(title: $row['title']);
+            $modal->setKey(key: $row['key']);
+            $modal->setBefore(before: $row['before']);
+            $modal->setAfter(after: $row['after']);
 
             $em->persist($modal);
             $em->flush();

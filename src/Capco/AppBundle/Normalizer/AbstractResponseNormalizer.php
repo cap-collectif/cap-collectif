@@ -30,18 +30,24 @@ class AbstractResponseNormalizer implements NormalizerInterface, SerializerAware
      */
     public function normalize($object, $format = null, array $context = [])
     {
-        $data = $this->normalizer->normalize($object, $format, $context);
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
         if (!$object instanceof MediaResponse) {
-            if (\is_string($responseValue = $object->getValue())) {
+            if (\is_string(value: $responseValue = $object->getValue())) {
                 // We do not need HTML tags in ES.
-                $data['textValue'] = strip_tags($responseValue);
+                $data['textValue'] = strip_tags(string: $responseValue);
             } else {
                 $data['objectValue'] = $responseValue;
             }
         } else {
             /** @var PersistentCollection $medias */
             $medias = $object->getMedias();
-            $data['medias'] = array_map(static fn ($media) => $media->getId(), $medias->toArray());
+            $mappedValues = [];
+
+            foreach ($medias->toArray() as $key => $media) {
+                $mappedValues[$key] = $media->getId();
+            }
+
+            $data['medias'] = $mappedValues;
         }
 
         return $data;

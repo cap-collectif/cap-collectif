@@ -33,42 +33,42 @@ class RemoveOpinionVoteMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $id = $input->offsetGet('opinionId');
-        $opinion = $this->opinionRepo->find(GlobalId::fromGlobalId($id)['id']);
-        $version = $this->versionRepo->find($id);
+        $this->formatInput(input: $input);
+        $id = $input->offsetGet(offset: 'opinionId');
+        $opinion = $this->opinionRepo->find(id: GlobalId::fromGlobalId(globalId: $id)['id']);
+        $version = $this->versionRepo->find(id: $id);
 
         $contribution = $opinion ?? $version;
 
         if (!$contribution->canContribute($viewer)) {
-            throw new UserError('Uncontribuable opinion.');
+            throw new UserError(message: 'Uncontribuable opinion.');
         }
 
-        $vote = $this->opinionVoteRepo->findOneBy(['user' => $viewer, 'opinion' => $contribution]);
+        $vote = $this->opinionVoteRepo->findOneBy(criteria: ['user' => $viewer, 'opinion' => $contribution]);
 
         if (!$vote) {
-            $vote = $this->versionVoteRepo->findOneBy([
+            $vote = $this->versionVoteRepo->findOneBy(criteria: [
                 'user' => $viewer,
                 'opinionVersion' => $contribution,
             ]);
         }
 
         if (!$vote) {
-            throw new UserError('You have not voted for this opinion.');
+            throw new UserError(message: 'You have not voted for this opinion.');
         }
 
         $step = $contribution->getStep();
-        if (!$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver($viewer, $step)) {
-            throw new UserError('You dont meets all the requirements.');
+        if (!$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver(user: $viewer, step: $step)) {
+            throw new UserError(message: 'You dont meets all the requirements.');
         }
 
         $typeName = $contribution instanceof Opinion ? 'OpinionVote' : 'VersionVote';
-        $deletedVoteId = GlobalId::toGlobalId($typeName, $vote->getId());
+        $deletedVoteId = GlobalId::toGlobalId(type: $typeName, id: $vote->getId());
 
         $this->em->remove($vote);
         $this->em->flush();
 
-        $this->redisStorageHelper->recomputeUserCounters($viewer);
+        $this->redisStorageHelper->recomputeUserCounters(user: $viewer);
 
         return [
             'deletedVoteId' => $deletedVoteId,

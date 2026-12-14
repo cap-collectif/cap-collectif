@@ -14,8 +14,8 @@ class QueryCategoryImagesResolver implements QueryInterface
 
     public function __invoke(Arg $args): array
     {
-        if ($args->offsetExists('isDefault')) {
-            return $this->repository->findByisDefault($args->offsetGet('isDefault'));
+        if ($args->offsetExists(offset: 'isDefault')) {
+            return $this->repository->findByisDefault($args->offsetGet(offset: 'isDefault'));
         }
 
         return $this->repository->findAll();

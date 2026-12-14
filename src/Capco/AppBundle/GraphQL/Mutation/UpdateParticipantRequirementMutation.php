@@ -31,18 +31,18 @@ class UpdateParticipantRequirementMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $values = $input->offsetGet('values');
-        $participantToken = $input->offsetGet('participantToken');
+        $values = $input->offsetGet(offset: 'values');
+        $participantToken = $input->offsetGet(offset: 'participantToken');
 
         try {
-            $participant = $this->participantHelper->getParticipantByToken($participantToken);
+            $participant = $this->participantHelper->getParticipantByToken(token: $participantToken);
         } catch (ParticipantNotFoundException $e) {
-            throw new UserError($e->getMessage());
+            throw new UserError(message: $e->getMessage());
         }
 
-        $requirements = SkippedOptionalRequirementsHelper::flush($this->em, $participant, beforeFlush: function () use ($values, $participant): array {
+        $requirements = SkippedOptionalRequirementsHelper::flush(em: $this->em, contributor: $participant, beforeFlush: function () use ($values, $participant): array {
             $requirements = [];
             $answers = [];
 
@@ -50,13 +50,13 @@ class UpdateParticipantRequirementMutation implements MutationInterface
                 $value = $valueInput['value'];
                 $requirementId = $valueInput['requirementId'];
 
-                $requirement = $this->globalIdResolver->resolve($requirementId);
+                $requirement = $this->globalIdResolver->resolve(uuidOrGlobalId: $requirementId);
 
                 if (!$requirement instanceof Requirement) {
                     $error = sprintf('Unknown requirement with id "%s"', $requirementId);
-                    $this->logger->error($error);
+                    $this->logger->error(message: $error);
 
-                    throw new UserError($error);
+                    throw new UserError(message: $error);
                 }
 
                 $requirements[] = $requirement;
@@ -68,17 +68,17 @@ class UpdateParticipantRequirementMutation implements MutationInterface
                 );
 
                 if (!$participantRequirement) {
-                    $participantRequirement = new ParticipantRequirement($participant, $requirement, $value);
+                    $participantRequirement = new ParticipantRequirement(participant: $participant, requirement: $requirement, value: $value);
                     $this->em->persist($participantRequirement);
                 } else {
-                    $participantRequirement->setValue($value);
+                    $participantRequirement->setValue(value: $value);
                 }
                 $answers[$requirement->getId()] = $participantRequirement;
 
                 if ($requirement->isOptional() && !$value) {
-                    $currentValue = $this->valueResolver->__invoke($requirement, $participant);
+                    $currentValue = $this->valueResolver->__invoke(requirement: $requirement, contributor: $participant);
                     if (null === $currentValue || false === $currentValue || '' === $currentValue) {
-                        $participant->skipOptionalRequirement($requirement->getOptionalSkipKey());
+                        $participant->skipOptionalRequirement(key: $requirement->getOptionalSkipKey());
                     }
                 }
             }

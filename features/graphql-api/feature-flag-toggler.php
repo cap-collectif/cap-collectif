@@ -25,7 +25,7 @@ if ($argc < 3) {
 $action = $argv[1];
 $featureFlagName = $argv[2];
 
-if (!in_array($featureFlagName, Manager::$toggles, true)) {
+if (!in_array(needle: $featureFlagName, haystack: Manager::$toggles, strict: true)) {
     echo sprintf("Error: Feature flag '%s' does not exist.\n", $featureFlagName);
     echo sprintf("Available feature flags are defined in %s\n", Manager::class);
 
@@ -34,12 +34,12 @@ if (!in_array($featureFlagName, Manager::$toggles, true)) {
 
 $redisHost = getenv('SYMFONY_REDIS_HOST') ?: '127.0.0.1';
 $redisPort = getenv('SYMFONY_REDIS_PORT') ?: '6379';
-$redis = new Client(sprintf('tcp://%s:%s', $redisHost, $redisPort));
+$redis = new Client(parameters: sprintf('tcp://%s:%s', $redisHost, $redisPort));
 
-$featureFlag = new Toggle($featureFlagName, []);
+$featureFlag = new Toggle(name: $featureFlagName, conditions: []);
 
 if (ENABLE_ACTION === $action) {
-    $featureFlag->activate(Toggle::ALWAYS_ACTIVE);
+    $featureFlag->activate(status: Toggle::ALWAYS_ACTIVE);
 } elseif (DISABLE_ACTION === $action) {
     $featureFlag->deactivate();
 } else {
@@ -48,7 +48,7 @@ if (ENABLE_ACTION === $action) {
     exit(1);
 }
 
-$collection = new PredisCollection('testfeature_toggle', $redis);
-$collection->set($featureFlagName, $featureFlag);
+$collection = new PredisCollection(namespace: 'testfeature_toggle', client: $redis);
+$collection->set(name: $featureFlagName, toggle: $featureFlag);
 
 echo "Success\n";

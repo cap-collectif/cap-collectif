@@ -29,12 +29,12 @@ class DeleteCommentMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $commentGlobalId = $input->offsetGet('id');
-        $comment = $this->globalIdResolver->resolve($commentGlobalId, $viewer);
+        $this->formatInput(input: $input);
+        $commentGlobalId = $input->offsetGet(offset: 'id');
+        $comment = $this->globalIdResolver->resolve(uuidOrGlobalId: $commentGlobalId, userOrAnon: $viewer);
 
         if (!$comment) {
-            $this->logger->error('Unknown comment with id: ' . $commentGlobalId);
+            $this->logger->error(message: 'Unknown comment with id: ' . $commentGlobalId);
 
             return [
                 'userErrors' => [
@@ -48,16 +48,16 @@ class DeleteCommentMutation implements MutationInterface
         $this->em->remove($comment);
         $this->em->flush();
         if ($comment->getRelatedObject()) {
-            $this->commentableCommentsDataLoader->invalidate($comment->getRelatedObject()->getId());
+            $this->commentableCommentsDataLoader->invalidate(commentableId: $comment->getRelatedObject()->getId());
         }
-        $this->redisStorage->recomputeUserCounters($viewer);
+        $this->redisStorage->recomputeUserCounters(user: $viewer);
 
         return ['deletedCommentId' => $commentGlobalId, 'userErrors' => []];
     }
 
     public function isGranted(string $commentId, ?User $viewer = null): bool
     {
-        $comment = $this->globalIdResolver->resolve($commentId, $viewer);
+        $comment = $this->globalIdResolver->resolve(uuidOrGlobalId: $commentId, userOrAnon: $viewer);
 
         if (!$viewer || !$comment) {
             return false;

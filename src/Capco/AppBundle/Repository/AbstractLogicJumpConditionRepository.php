@@ -16,6 +16,6 @@ class AbstractLogicJumpConditionRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, AbstractLogicJumpCondition::class);
+        parent::__construct(registry: $registry, entityClass: AbstractLogicJumpCondition::class);
     }
 }

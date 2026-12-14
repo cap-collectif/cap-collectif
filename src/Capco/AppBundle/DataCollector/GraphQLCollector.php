@@ -20,9 +20,9 @@ class GraphQLCollector extends DataCollector
         \Exception|\Throwable|null $exception = null
     ): void {
         $graphqlQuery
-            = 'graphql_multiple_endpoint' === $request->attributes->get('_route')
+            = 'graphql_multiple_endpoint' === $request->attributes->get(key: '_route')
             || 'graphql_endpoint'
-                ? json_decode($request->getContent(), true)
+                ? json_decode(json: $request->getContent(), associative: true)
                 : null;
         $this->data['graphql_query'] = $graphqlQuery;
         $this->data['cache'] = $this->cache;
@@ -39,7 +39,7 @@ class GraphQLCollector extends DataCollector
         mixed $value,
         string $cacheKey
     ): void {
-        $this->addCacheEntry(true, $key, $subtype, $duration, $value, $cacheKey);
+        $this->addCacheEntry(isHit: true, key: $key, subtype: $subtype, duration: $duration, value: $value, cacheKey: $cacheKey);
     }
 
     /**
@@ -48,7 +48,7 @@ class GraphQLCollector extends DataCollector
      */
     public function addCacheMiss(mixed $key, string $subtype, float $duration, mixed $value): void
     {
-        $this->addCacheEntry(false, $key, $subtype, $duration, $value);
+        $this->addCacheEntry(isHit: false, key: $key, subtype: $subtype, duration: $duration, value: $value);
     }
 
     public function addBatchFunction($arguments, callable $function): void
@@ -68,7 +68,7 @@ class GraphQLCollector extends DataCollector
 
     public function hasBatchFunctions(): bool
     {
-        return \count($this->batchFns) > 0;
+        return \count(value: $this->batchFns) > 0;
     }
 
     public function getCacheHitsMisses(): array
@@ -88,12 +88,12 @@ class GraphQLCollector extends DataCollector
 
     public function getCacheHitsCount(): int
     {
-        return \count($this->data['cache']['HITS']);
+        return \count(value: $this->data['cache']['HITS']);
     }
 
     public function getCacheHitsReadsPercentage(): float
     {
-        return round(($this->getCacheHitsCount() / $this->getCacheTotalReads()) * 100, 2);
+        return round(num: ($this->getCacheHitsCount() / $this->getCacheTotalReads()) * 100, precision: 2);
     }
 
     public function getCacheMisses(): array
@@ -103,7 +103,7 @@ class GraphQLCollector extends DataCollector
 
     public function getCacheMissesCount(): int
     {
-        return \count($this->data['cache']['MISSES']);
+        return \count(value: $this->data['cache']['MISSES']);
     }
 
     public function getCacheTotalReads(): int

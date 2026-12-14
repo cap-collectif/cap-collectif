@@ -27,25 +27,25 @@ class SendParticipantEmailWorkflowMutation implements MutationInterface
      */
     public function __invoke(Argument $argument): array
     {
-        $this->formatInput($argument);
+        $this->formatInput(input: $argument);
 
-        $participantToken = $argument->offsetGet('participantToken');
-        $email = $argument->offsetGet('email');
-        $redirectUrl = $argument->offsetGet('redirectUrl');
-        $emailType = $argument->offsetGet('emailType');
+        $participantToken = $argument->offsetGet(offset: 'participantToken');
+        $email = $argument->offsetGet(offset: 'email');
+        $redirectUrl = $argument->offsetGet(offset: 'redirectUrl');
+        $emailType = $argument->offsetGet(offset: 'emailType');
 
-        $user = $this->userRepository->findOneBy(['email' => $email, 'confirmationToken' => null]);
+        $user = $this->userRepository->findOneBy(criteria: ['email' => $email, 'confirmationToken' => null]);
         $participantAlreadyHasAnAccount = $user && $user->getEmail() === $email;
 
         if ($participantAlreadyHasAnAccount) {
-            return $this->sendMagicLink($emailType, $email, $redirectUrl);
+            return $this->sendMagicLink(emailType: $emailType, email: $email, redirectUrl: $redirectUrl);
         }
 
         if (ParticipationWorkflowParticipantEmailType::MAGIC_LINK === $emailType) {
             return ['errorCode' => null];
         }
 
-        return $this->sendParticipantConfirmationEmail($email, $participantToken, $redirectUrl);
+        return $this->sendParticipantConfirmationEmail(email: $email, participantToken: $participantToken, redirectUrl: $redirectUrl);
     }
 
     /**
@@ -54,7 +54,7 @@ class SendParticipantEmailWorkflowMutation implements MutationInterface
     private function sendMagicLink(string $emailType, string $email, string $redirectUrl): array
     {
         $magicLinkTemplateVariant = ParticipationWorkflowParticipantEmailType::MAGIC_LINK === $emailType ? MagicLinkEmailSender::DEFAULT : MagicLinkEmailSender::ACCOUNT_DETECTED;
-        $response = $this->magicLinkEmailSender->send($email, $redirectUrl, $magicLinkTemplateVariant);
+        $response = $this->magicLinkEmailSender->send(email: $email, redirectUrl: $redirectUrl, variant: $magicLinkTemplateVariant);
 
         return ['errorCode' => $response['errorCode'], 'redirectUrl' => $response['confirmationUrl']];
     }
@@ -64,7 +64,7 @@ class SendParticipantEmailWorkflowMutation implements MutationInterface
      */
     private function sendParticipantConfirmationEmail(string $email, string $participantToken, string $redirectUrl): array
     {
-        $response = $this->confirmationParticipationParticipantEmailSender->send($participantToken, $email, $redirectUrl);
+        $response = $this->confirmationParticipationParticipantEmailSender->send(token: $participantToken, email: $email, redirectUrl: $redirectUrl);
 
         return ['errorCode' => $response['errorCode'], 'redirectUrl' => $response['confirmationUrl']];
     }

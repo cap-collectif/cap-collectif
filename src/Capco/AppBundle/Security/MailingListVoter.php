@@ -16,7 +16,7 @@ class MailingListVoter extends AbstractOwnerableVoter
     protected function supports($attribute, $subject): bool
     {
         return $subject instanceof MailingList
-            && \in_array($attribute, [self::CREATE, self::VIEW, self::DELETE]);
+            && \in_array(needle: $attribute, haystack: [self::CREATE, self::VIEW, self::DELETE]);
     }
 
     protected function voteOnAttribute($attribute, $subject, TokenInterface $token): bool
@@ -28,15 +28,15 @@ class MailingListVoter extends AbstractOwnerableVoter
         }
 
         return match ($attribute) {
-            self::CREATE => self::canCreate($viewer),
-            self::VIEW => self::canView($subject, $viewer),
-            self::DELETE => self::canDelete($subject, $viewer),
-            default => throw new \LogicException(self::class . ' : unknown attribute ' . $attribute),
+            self::CREATE => self::canCreate(viewer: $viewer),
+            self::VIEW => self::canView(ownerable: $subject, viewer: $viewer),
+            self::DELETE => self::canDelete(mailingList: $subject, viewer: $viewer),
+            default => throw new \LogicException(message: self::class . ' : unknown attribute ' . $attribute),
         };
     }
 
     protected static function canDelete(Ownerable $mailingList, User $viewer): bool
     {
-        return parent::canDelete($mailingList, $viewer) && $mailingList->isDeletable();
+        return parent::canDelete(ownerable: $mailingList, viewer: $viewer) && $mailingList->isDeletable();
     }
 }

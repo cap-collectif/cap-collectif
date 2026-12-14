@@ -18,7 +18,7 @@ class PostAdminUrlResolver implements QueryInterface
 
     public function __invoke(Post $post): string
     {
-        $postGlobalId = GlobalId::toGlobalId('Post', $post->getId());
+        $postGlobalId = GlobalId::toGlobalId(type: 'Post', id: $post->getId());
         $baseUrl = '';
         $request = $this->requestStack->getCurrentRequest();
         if ($request) {

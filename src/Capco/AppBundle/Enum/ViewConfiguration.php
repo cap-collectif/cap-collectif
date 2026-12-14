@@ -23,14 +23,14 @@ class ViewConfiguration implements EnumType
             && !$proposalForm->isListViewEnabled()
             && !$proposalForm->isMapViewEnabled()
         ) {
-            throw new ViewConfigurationException(ViewConfigurationException::NO_VIEW_ACTIVE);
+            throw new ViewConfigurationException(message: ViewConfigurationException::NO_VIEW_ACTIVE);
         }
     }
 
     public static function updateStepsFromProposal(ProposalForm $proposalForm): void
     {
         if ($proposalForm->getStep()) {
-            self::updateOneStepFromItsProposal($proposalForm, $proposalForm->getStep());
+            self::updateOneStepFromItsProposal(proposalForm: $proposalForm, step: $proposalForm->getStep());
         }
         if ($proposalForm->getProject()) {
             foreach ($proposalForm->getProject()->getSteps() as $projectStep) {
@@ -38,7 +38,7 @@ class ViewConfiguration implements EnumType
                     $projectStep->getStep() instanceof CollectStep
                     || $projectStep->getStep() instanceof SelectionStep
                 ) {
-                    self::updateOneStepFromItsProposal($proposalForm, $projectStep->getStep());
+                    self::updateOneStepFromItsProposal(proposalForm: $proposalForm, step: $projectStep->getStep());
                 }
             }
         }
@@ -46,7 +46,7 @@ class ViewConfiguration implements EnumType
 
     public static function isValid($value): bool
     {
-        return \in_array($value, self::getAvailableTypes(), true);
+        return \in_array(needle: $value, haystack: self::getAvailableTypes(), strict: true);
     }
 
     public static function getAvailableTypes(): array
@@ -56,7 +56,7 @@ class ViewConfiguration implements EnumType
 
     public static function getAvailableTypesToString(): string
     {
-        return implode(' | ', self::getAvailableTypes());
+        return implode(separator: ' | ', array: self::getAvailableTypes());
     }
 
     private static function updateOneStepFromItsProposal(
@@ -69,11 +69,11 @@ class ViewConfiguration implements EnumType
             || (self::MAP === $step->getMainView() && !$proposalForm->isMapViewEnabled())
         ) {
             if ($proposalForm->isGridViewEnabled()) {
-                $step->setMainView(self::GRID);
+                $step->setMainView(mainView: self::GRID);
             } elseif ($proposalForm->isListViewEnabled()) {
-                $step->setMainView(self::LIST);
+                $step->setMainView(mainView: self::LIST);
             } elseif ($proposalForm->isMapViewEnabled()) {
-                $step->setMainView(self::MAP);
+                $step->setMainView(mainView: self::MAP);
             }
         }
     }

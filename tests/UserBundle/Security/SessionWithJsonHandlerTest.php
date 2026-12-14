@@ -25,11 +25,11 @@ class SessionWithJsonHandlerTest extends TestCase
         $handler = $this->createHandler();
         $session = '_sf2_attributes|serialized-session';
         $viewer = new User();
-        $viewer->setId('user-id');
-        $viewer->setUsername('user');
-        $viewer->setEmail('user@example.com');
+        $viewer->setId(id: 'user-id');
+        $viewer->setUsername(username: 'user');
+        $viewer->setEmail(email: 'user@example.com');
 
-        self::assertSame($session, $handler->decode($handler->encode($session, $viewer)));
+        self::assertSame($session, $handler->decode(encodedSession: $handler->encode(rawPhpSession: $session, viewer: $viewer)));
     }
 
     /**
@@ -41,20 +41,20 @@ class SessionWithJsonHandlerTest extends TestCase
     public function testEncodedSessionContainsSeparatorAndViewerData(array $roles, ?string $organizationRole, array $expected): void
     {
         $viewer = new User();
-        $viewer->setId('user-id');
-        $viewer->setUsername('user');
-        $viewer->setEmail('user@example.com');
-        $viewer->setRoles($roles);
+        $viewer->setId(id: 'user-id');
+        $viewer->setUsername(username: 'user');
+        $viewer->setEmail(email: 'user@example.com');
+        $viewer->setRoles(roles: $roles);
         if (null !== $organizationRole) {
-            $organization = (new Organization())->setId('organization-id');
-            $membership = (new OrganizationMember())->setUser($viewer)->setOrganization($organization)->setRole($organizationRole);
-            $viewer->addMemberOfOrganization($membership);
-            $organization->addMember($membership);
+            $organization = (new Organization())->setId(id: 'organization-id');
+            $membership = (new OrganizationMember())->setUser(user: $viewer)->setOrganization(organization: $organization)->setRole(role: $organizationRole);
+            $viewer->addMemberOfOrganization(organizationMember: $membership);
+            $organization->addMember(member: $membership);
         }
         $before = time();
-        $encoded = $this->createHandler()->encode('serialized-session', $viewer);
-        [$rawSession, $json] = explode(SessionWithJsonHandler::SEPARATOR, $encoded, 2);
-        $data = json_decode($json, true, 512, \JSON_THROW_ON_ERROR);
+        $encoded = $this->createHandler()->encode(rawPhpSession: 'serialized-session', viewer: $viewer);
+        [$rawSession, $json] = explode(separator: SessionWithJsonHandler::SEPARATOR, string: $encoded, limit: 2);
+        $data = json_decode(json: $json, associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR);
 
         self::assertSame('serialized-session', $rawSession);
         self::assertSame('user@example.com', $data['viewer']['email']);
@@ -117,7 +117,7 @@ class SessionWithJsonHandlerTest extends TestCase
     {
         $session = '_sf2_attributes|legacy-session';
 
-        self::assertSame($session, $this->createHandler()->decode($session));
+        self::assertSame($session, $this->createHandler()->decode(encodedSession: $session));
     }
 
     /** @dataProvider storedSessions */
@@ -126,9 +126,9 @@ class SessionWithJsonHandlerTest extends TestCase
         $redis = $this->createStub(\Redis::class);
         $redis->method('set')->willReturn(true);
         $redis->method('get')->willReturn($stored);
-        $handler = $this->createHandler($redis);
+        $handler = $this->createHandler(redis: $redis);
 
-        self::assertSame($expected, $handler->read('session-id'));
+        self::assertSame($expected, $handler->read(sessionId: 'session-id'));
     }
 
     /** @return iterable<string, array{string, string}> */
@@ -145,21 +145,21 @@ class SessionWithJsonHandlerTest extends TestCase
     {
         $redis = $this->createStub(\Redis::class);
         $redis->method('set')->willReturn(true);
-        $redis->method('get')->willReturn('serialized-session' . SessionWithJsonHandler::SEPARATOR . json_encode(['last_user_activity' => time()], \JSON_THROW_ON_ERROR));
+        $redis->method('get')->willReturn('serialized-session' . SessionWithJsonHandler::SEPARATOR . json_encode(value: ['last_user_activity' => time()], flags: \JSON_THROW_ON_ERROR));
 
-        self::assertSame('serialized-session', $this->createHandler($redis)->read('session-id'));
+        self::assertSame('serialized-session', $this->createHandler(redis: $redis)->read(sessionId: 'session-id'));
     }
 
     private function createHandler(?\Redis $redis = null): SessionWithJsonHandler
     {
         return new SessionWithJsonHandler(
-            $redis ?? $this->createStub(\Redis::class),
-            $this->createStub(Security::class),
-            new RequestStack(),
-            '',
-            $this->createStub(LoggerInterface::class),
-            7200,
-            7200
+            redis: $redis ?? $this->createStub(\Redis::class),
+            security: $this->createStub(Security::class),
+            requestStack: new RequestStack(),
+            prefix: '',
+            logger: $this->createStub(LoggerInterface::class),
+            sessionLifetime: 7200,
+            sessionTimeout: 7200
         );
     }
 }

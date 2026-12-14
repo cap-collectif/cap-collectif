@@ -16,24 +16,24 @@ final class Version20250818134922 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE section_carrousel_element ADD start_at DATETIME DEFAULT NULL, ADD end_at DATETIME DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE section_carrousel_element ADD start_at DATETIME DEFAULT NULL, ADD end_at DATETIME DEFAULT NULL');
 
         $this->addSql(
-            "UPDATE section_carrousel_element
+            sql: "UPDATE section_carrousel_element
             SET start_at = STR_TO_DATE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(extra_data, '$.startAt')), 'null'), '%Y-%m-%d %H:%i:%s'),
             end_at   = STR_TO_DATE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(extra_data, '$.endAt')), 'null'), '%Y-%m-%d %H:%i:%s')
             WHERE extra_data IS NOT NULL"
         );
 
-        $this->addSql('ALTER TABLE section_carrousel_element DROP extra_data');
+        $this->addSql(sql: 'ALTER TABLE section_carrousel_element DROP extra_data');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql("ALTER TABLE section_carrousel_element
+        $this->addSql(sql: "ALTER TABLE section_carrousel_element
             ADD extra_data LONGTEXT CHARACTER SET utf8mb4 DEFAULT NULL COLLATE `utf8mb4_unicode_ci` COMMENT '(DC2Type:json)'");
 
-        $this->addSql("UPDATE section_carrousel_element
+        $this->addSql(sql: "UPDATE section_carrousel_element
             SET extra_data = CASE
                 WHEN start_at IS NULL AND end_at IS NULL THEN NULL
                 ELSE JSON_OBJECT(
@@ -42,6 +42,6 @@ final class Version20250818134922 extends AbstractMigration
                 )
             END");
 
-        $this->addSql('ALTER TABLE section_carrousel_element DROP start_at, DROP end_at');
+        $this->addSql(sql: 'ALTER TABLE section_carrousel_element DROP start_at, DROP end_at');
     }
 }

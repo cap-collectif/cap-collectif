@@ -35,30 +35,30 @@ class FooterSocialNetworkGlobalIdMutationTest extends TestCase
         $this->footerSocialNetworkRepository = $this->createMock(FooterSocialNetworkRepository::class);
 
         $configuration = new Configuration();
-        $configuration->setResultCacheImpl(new ArrayCache());
+        $configuration->setResultCacheImpl(cacheImpl: new ArrayCache());
         $this->entityManager->method('getConfiguration')->willReturn($configuration);
     }
 
     public function testUpdateDecodesGlobalIdBeforeLookingUpFooterSocialNetwork(): void
     {
-        $footerSocialNetwork = (new FooterSocialNetwork())->setId(42);
-        $globalId = GlobalId::toGlobalId('FooterSocialNetwork', '42');
-        $mutation = new UpdateFooterSocialNetworkMutation($this->footerSocialNetworkRepository, $this->entityManager);
+        $footerSocialNetwork = (new FooterSocialNetwork())->setId(id: 42);
+        $globalId = GlobalId::toGlobalId(type: 'FooterSocialNetwork', id: '42');
+        $mutation = new UpdateFooterSocialNetworkMutation(footerSocialNetworkRepository: $this->footerSocialNetworkRepository, entityManager: $this->entityManager);
 
         $this->footerSocialNetworkRepository->expects(self::once())->method('find')->with('42')->willReturn($footerSocialNetwork);
         $this->entityManager->expects(self::once())->method('flush');
 
         self::assertSame(
             ['footerSocialNetwork' => $footerSocialNetwork, 'errorCode' => null],
-            $mutation(new Argument(['input' => ['id' => $globalId]]))
+            $mutation(input: new Argument(rawArguments: ['input' => ['id' => $globalId]]))
         );
     }
 
     public function testDeleteReturnsGlobalIdForRelayEdgeDeletion(): void
     {
-        $footerSocialNetwork = (new FooterSocialNetwork())->setId(42);
-        $globalId = GlobalId::toGlobalId('FooterSocialNetwork', '42');
-        $mutation = new DeleteFooterSocialNetworkMutation($this->footerSocialNetworkRepository, $this->entityManager);
+        $footerSocialNetwork = (new FooterSocialNetwork())->setId(id: 42);
+        $globalId = GlobalId::toGlobalId(type: 'FooterSocialNetwork', id: '42');
+        $mutation = new DeleteFooterSocialNetworkMutation(footerSocialNetworkRepository: $this->footerSocialNetworkRepository, entityManager: $this->entityManager);
 
         $this->footerSocialNetworkRepository->expects(self::once())->method('find')->with('42')->willReturn($footerSocialNetwork);
         $this->entityManager->expects(self::once())->method('remove')->with($footerSocialNetwork);
@@ -66,7 +66,7 @@ class FooterSocialNetworkGlobalIdMutationTest extends TestCase
 
         self::assertSame(
             ['deletedFooterSocialNetworkId' => $globalId],
-            $mutation(new Argument(['input' => ['id' => $globalId]]))
+            $mutation(input: new Argument(rawArguments: ['input' => ['id' => $globalId]]))
         );
     }
 }

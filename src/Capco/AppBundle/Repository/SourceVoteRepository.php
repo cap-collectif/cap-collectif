@@ -26,7 +26,7 @@ class SourceVoteRepository extends EntityRepository
             ->andWhere('oc.step IN (:steps) OR ovoc.step IN (:steps)')
             ->setParameter(
                 'steps',
-                array_filter($project->getRealSteps(), fn ($step) => $step->isConsultationStep())
+                array_filter(array: $project->getRealSteps(), callback: fn ($step) => $step->isConsultationStep())
             )
             ->andWhere('v.user = :author')
             ->setParameter('author', $author)
@@ -95,7 +95,7 @@ class SourceVoteRepository extends EntityRepository
 
         $qb->setFirstResult($offset)->setMaxResults($limit);
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countByContribution(Source $source): int
@@ -111,11 +111,11 @@ class SourceVoteRepository extends EntityRepository
 
     public function getBySourceAndUser(Source $source, User $author): ?SourceVote
     {
-        $qb = $this->createQueryBuilder('v')
+        $qb = $this->createQueryBuilder(alias: 'v')
             ->andWhere('v.source = :source')
             ->andWhere('v.user = :author')
-            ->setParameter('source', $source)
-            ->setParameter('author', $author)
+            ->setParameter(key: 'source', value: $source)
+            ->setParameter(key: 'author', value: $author)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -123,6 +123,6 @@ class SourceVoteRepository extends EntityRepository
 
     protected function getPublishedQueryBuilder()
     {
-        return $this->createQueryBuilder('v')->andWhere('v.published = true');
+        return $this->createQueryBuilder(alias: 'v')->andWhere('v.published = true');
     }
 }

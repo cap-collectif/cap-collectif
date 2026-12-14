@@ -33,18 +33,18 @@ class DefaultPatternGenerationStrategy implements PatternGenerationStrategyInter
     // Method to authorize having a locale different from prefix in url
     public static function getLocalePrefix(string $locale)
     {
-        return substr($locale, 0, strpos($locale, '-'));
+        return substr(string: $locale, offset: 0, length: strpos(haystack: $locale, needle: '-'));
     }
 
     public function generateI18nPatterns($routeName, Route $route): array
     {
         $patterns = [];
-        foreach ($route->getOption('i18n_locales') ?: $this->locales as $locale) {
+        foreach ($route->getOption(name: 'i18n_locales') ?: $this->locales as $locale) {
             $i18nPattern = $this->translator->trans(
-                $routeName,
-                [],
-                $this->translationDomain,
-                $locale
+                id: $routeName,
+                parameters: [],
+                domain: $this->translationDomain,
+                locale: $locale
             );
 
             // prefix with locale if requested
@@ -53,9 +53,9 @@ class DefaultPatternGenerationStrategy implements PatternGenerationStrategyInter
                 || (self::STRATEGY_PREFIX_EXCEPT_DEFAULT === $this->strategy
                     && $this->defaultLocale !== $locale)
             ) {
-                $i18nPattern = '/' . self::getLocalePrefix($locale) . $i18nPattern;
-                if (null !== $route->getOption('i18n_prefix')) {
-                    $i18nPattern = $route->getOption('i18n_prefix') . $i18nPattern;
+                $i18nPattern = '/' . self::getLocalePrefix(locale: $locale) . $i18nPattern;
+                if (null !== $route->getOption(name: 'i18n_prefix')) {
+                    $i18nPattern = $route->getOption(name: 'i18n_prefix') . $i18nPattern;
                 }
             }
 
@@ -70,16 +70,16 @@ class DefaultPatternGenerationStrategy implements PatternGenerationStrategyInter
         foreach ($this->locales as $locale) {
             if (
                 file_exists(
-                    $metadata = $this->cacheDir . '/translations/catalogue.' . $locale . '.php.meta'
+                    filename: $metadata = $this->cacheDir . '/translations/catalogue.' . $locale . '.php.meta'
                 )
             ) {
                 try {
-                    $resources = unserialize(file_get_contents($metadata), ['allowed_classes' => false]);
+                    $resources = unserialize(data: file_get_contents(filename: $metadata), options: ['allowed_classes' => false]);
                 } catch (\Exception) {
                     throw new UnserializableException();
                 }
                 foreach ($resources as $resource) {
-                    $i18nCollection->addResource($resource);
+                    $i18nCollection->addResource(resource: $resource);
                 }
             }
         }

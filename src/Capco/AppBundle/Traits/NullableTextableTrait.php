@@ -19,7 +19,7 @@ trait NullableTextableTrait
 
     public function getBodyText(): string
     {
-        return strip_tags($this->body ?? '');
+        return strip_tags(string: $this->body ?? '');
     }
 
     public function setBody(?string $body = null): self
@@ -31,7 +31,7 @@ trait NullableTextableTrait
 
     public function getBodyExcerpt(int $nb = 100): string
     {
-        $excerpt = substr($this->body, 0, $nb);
+        $excerpt = substr(string: $this->body, offset: 0, length: $nb);
         $excerpt .= '…';
 
         return $excerpt;
@@ -39,13 +39,13 @@ trait NullableTextableTrait
 
     public function getBodyTextExcerpt(int $nb = 100): string
     {
-        $text = Text::htmlToString($this->body);
+        $text = Text::htmlToString(str: $this->body);
 
-        if (\strlen($text) > $nb) {
-            $text = substr($text, 0, $nb);
+        if (\strlen(string: $text) > $nb) {
+            $text = substr(string: $text, offset: 0, length: $nb);
             $text .= '[…]';
         }
 
-        return Text::htmlToString($text);
+        return Text::htmlToString(str: $text);
     }
 }

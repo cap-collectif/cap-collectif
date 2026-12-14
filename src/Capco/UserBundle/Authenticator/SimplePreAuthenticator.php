@@ -32,7 +32,7 @@ class SimplePreAuthenticator extends AbstractGuardAuthenticator
         private ?SamlUserProvider $samlUserProvider = null,
         private ?CasUserProvider $casUserProvider = null
     ) {
-        $this->casConfiguration = $CASSSOConfigurationRepository->findOneBy([]);
+        $this->casConfiguration = $CASSSOConfigurationRepository->findOneBy(criteria: []);
 
         $authenticatorAndProvider = $this->getCurrentAuthenticatorAndProvider();
 
@@ -46,37 +46,37 @@ class SimplePreAuthenticator extends AbstractGuardAuthenticator
             return false;
         }
 
-        return $this->currentAuthenticator->supports($request);
+        return $this->currentAuthenticator->supports(request: $request);
     }
 
     public function getCredentials(Request $request)
     {
-        return $this->currentAuthenticator->getCredentials($request);
+        return $this->currentAuthenticator->getCredentials(request: $request);
     }
 
     public function getUser($credentials, UserProviderInterface $userProvider): ?UserInterface
     {
-        return $this->currentAuthenticator->getUser($credentials, $this->currentProvider);
+        return $this->currentAuthenticator->getUser(credentials: $credentials, userProvider: $this->currentProvider);
     }
 
     public function checkCredentials($credentials, UserInterface $user): bool
     {
-        return $this->currentAuthenticator->checkCredentials($credentials, $user);
+        return $this->currentAuthenticator->checkCredentials(credentials: $credentials, user: $user);
     }
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response
     {
-        return $this->currentAuthenticator->onAuthenticationFailure($request, $exception);
+        return $this->currentAuthenticator->onAuthenticationFailure(request: $request, exception: $exception);
     }
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, $providerKey): ?Response
     {
-        return $this->currentAuthenticator->onAuthenticationSuccess($request, $token, $providerKey);
+        return $this->currentAuthenticator->onAuthenticationSuccess(request: $request, token: $token, providerKey: $providerKey);
     }
 
     public function start(Request $request, ?AuthenticationException $authException = null): Response
     {
-        return $this->currentAuthenticator->start($request, $authException);
+        return $this->currentAuthenticator->start(request: $request, authException: $authException);
     }
 
     public function supportsRememberMe(): bool
@@ -89,7 +89,7 @@ class SimplePreAuthenticator extends AbstractGuardAuthenticator
      */
     private function getCurrentAuthenticatorAndProvider(): ?array
     {
-        if ($this->toggleManager->isActive('login_saml')) {
+        if ($this->toggleManager->isActive(name: 'login_saml')) {
             return [
                 'authenticator' => $this->samlAuthenticator,
                 'provider' => $this->samlUserProvider,
@@ -97,7 +97,7 @@ class SimplePreAuthenticator extends AbstractGuardAuthenticator
         }
         if (
             $this->casConfiguration
-            && $this->toggleManager->isActive('login_cas')
+            && $this->toggleManager->isActive(name: 'login_cas')
             && $this->casConfiguration->isEnabled()
         ) {
             return [

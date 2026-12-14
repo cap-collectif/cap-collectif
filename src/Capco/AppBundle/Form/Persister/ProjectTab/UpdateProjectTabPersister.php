@@ -17,7 +17,7 @@ class UpdateProjectTabPersister extends AbstractProjectTabPersister
      */
     public function persist(string $projectTabClass, Argument $input, User $viewer): array
     {
-        $projectTab = $this->getProjectTab((string) $input->offsetGet('tabId'), $viewer);
+        $projectTab = $this->getProjectTab(tabId: (string) $input->offsetGet(offset: 'tabId'), viewer: $viewer);
         if (!$projectTab) {
             return ['projectTab' => null, 'errorCode' => self::PROJECT_TAB_NOT_FOUND];
         }
@@ -26,12 +26,12 @@ class UpdateProjectTabPersister extends AbstractProjectTabPersister
             return ['projectTab' => null, 'errorCode' => self::INVALID_TAB_TYPE];
         }
 
-        $errorCode = $this->validateCommonFields($projectTab, $input, $projectTab);
+        $errorCode = $this->validateCommonFields(projectTab: $projectTab, input: $input, excludedTab: $projectTab);
         if ($errorCode) {
             return ['projectTab' => null, 'errorCode' => $errorCode];
         }
 
-        $errorCode = $this->validateTypeSpecificFields($projectTab, $input, $viewer);
+        $errorCode = $this->validateTypeSpecificFields(projectTab: $projectTab, input: $input, viewer: $viewer);
         if ($errorCode) {
             return ['projectTab' => null, 'errorCode' => $errorCode];
         }
@@ -44,13 +44,13 @@ class UpdateProjectTabPersister extends AbstractProjectTabPersister
     private function validateTypeSpecificFields(ProjectTab $projectTab, Argument $input, User $viewer): ?string
     {
         if ($projectTab instanceof ProjectTabNews) {
-            return $this->replaceNewsItems($projectTab, $input, $viewer);
+            return $this->replaceNewsItems(projectTab: $projectTab, input: $input, viewer: $viewer);
         }
 
         if ($projectTab instanceof ProjectTabEvents) {
-            return $this->replaceEventItems($projectTab, $input, $viewer);
+            return $this->replaceEventItems(projectTab: $projectTab, input: $input, viewer: $viewer);
         }
 
-        return $this->validateBody($projectTab, $input);
+        return $this->validateBody(projectTab: $projectTab, input: $input);
     }
 }

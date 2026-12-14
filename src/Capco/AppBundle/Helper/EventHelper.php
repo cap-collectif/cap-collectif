@@ -18,7 +18,7 @@ class EventHelper
 
     public function isCompleteAndRegistrationPossibleResolver(Event $event): bool
     {
-        return $this->isRegistrationPossible($event) && $event->isRegistrationComplete();
+        return $this->isRegistrationPossible(event: $event) && $event->isRegistrationComplete();
     }
 
     public function findUserRegistrationOrCreate(
@@ -26,7 +26,7 @@ class EventHelper
         ?User $user = null
     ): EventRegistration {
         if (null === $user) {
-            return new EventRegistration($event);
+            return new EventRegistration(event: $event);
         }
 
         foreach ($event->getRegistrations() as $registration) {
@@ -35,6 +35,6 @@ class EventHelper
             }
         }
 
-        return new EventRegistration($event);
+        return new EventRegistration(event: $event);
     }
 }

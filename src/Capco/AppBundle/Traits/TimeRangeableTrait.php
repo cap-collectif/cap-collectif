@@ -35,7 +35,7 @@ trait TimeRangeableTrait
         }
 
         if (null === $now) {
-            $now = new \DateTime('now');
+            $now = new \DateTime(datetime: 'now');
         }
 
         if (null !== $this->startAt) {
@@ -52,7 +52,7 @@ trait TimeRangeableTrait
         }
 
         if (null === $now) {
-            $now = new \DateTime('now');
+            $now = new \DateTime(datetime: 'now');
         }
 
         return $this->endAt ? $now >= $this->endAt : false;
@@ -63,17 +63,17 @@ trait TimeRangeableTrait
         if (null === $now) {
             $now = new \DateTime();
         }
-        if ($this->isOpen($now)) {
+        if ($this->isOpen(now: $now)) {
             if ($this->endAt) {
-                $time = $this->endAt->diff($now);
+                $time = $this->endAt->diff(targetObject: $now);
             } else {
-                $time = $this->startAt ? $this->startAt->diff($now) : null;
+                $time = $this->startAt ? $this->startAt->diff(targetObject: $now) : null;
             }
 
             if ($time) {
                 return [
-                    'days' => (int) $time->format('%a'),
-                    'hours' => (int) $time->format('%h'),
+                    'days' => (int) $time->format(format: '%a'),
+                    'hours' => (int) $time->format(format: '%h'),
                 ];
             }
         }
@@ -84,7 +84,7 @@ trait TimeRangeableTrait
     public function lastOneDay(): bool
     {
         if ($this->endAt && $this->startAt) {
-            return $this->isSameDate($this->startAt, $this->endAt);
+            return $this->isSameDate(dt1: $this->startAt, dt2: $this->endAt);
         }
 
         return false;
@@ -157,7 +157,7 @@ trait TimeRangeableTrait
 
     public function isTimeless(): bool
     {
-        if (!property_exists($this, 'timeless')) {
+        if (!property_exists(object_or_class: $this, property: 'timeless')) {
             return false;
         }
 

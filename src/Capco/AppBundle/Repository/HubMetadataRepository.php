@@ -10,7 +10,7 @@ class HubMetadataRepository extends EntityRepository
 {
     public function findOneByProject(Project $project): ?HubMetadata
     {
-        return $this->findOneBy(['project' => $project]);
+        return $this->findOneBy(criteria: ['project' => $project]);
         // @var null|HubMetadata $hubMetadata
     }
 }

@@ -11,9 +11,9 @@ class SiteColorExtension extends AbstractExtension
     {
         return [
             new TwigFunction(
-                'capco_site_color_value',
-                [SiteColorRuntime::class, 'getSiteColorValue'],
-                ['is_safe' => ['html']]
+                name: 'capco_site_color_value',
+                callable: [SiteColorRuntime::class, 'getSiteColorValue'],
+                options: ['is_safe' => ['html']]
             ),
         ];
     }

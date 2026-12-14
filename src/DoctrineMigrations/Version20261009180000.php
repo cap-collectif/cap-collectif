@@ -16,7 +16,7 @@ final class Version20261009180000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql(<<<'SQL'
+        $this->addSql(sql: <<<'SQL'
             UPDATE media__media m
             INNER JOIN responses_medias rm ON rm.media_id = m.id
             INNER JOIN response r ON r.id = rm.response_id
@@ -28,6 +28,6 @@ final class Version20261009180000 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        $this->throwIrreversibleMigrationException('Removing confidentiality markers could publish orphaned attachments.');
+        $this->throwIrreversibleMigrationException(message: 'Removing confidentiality markers could publish orphaned attachments.');
     }
 }

@@ -46,25 +46,25 @@ class AddArgumentMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $author): array
     {
-        $this->formatInput($input);
-        $argumentableId = GlobalId::fromGlobalId($input->offsetGet('argumentableId'))['id'];
-        $argumentable = $this->versionRepo->find($argumentableId);
+        $this->formatInput(input: $input);
+        $argumentableId = GlobalId::fromGlobalId(globalId: $input->offsetGet(offset: 'argumentableId'))['id'];
+        $argumentable = $this->versionRepo->find(id: $argumentableId);
 
         if (!$argumentable) {
             /** @var Opinion $argumentable */
-            $argumentable = $this->opinionRepo->find($argumentableId);
+            $argumentable = $this->opinionRepo->find(id: $argumentableId);
         }
 
         if (!$argumentable || !$argumentable instanceof Argumentable) {
-            $this->logger->error('Unknown argumentable with id: ' . $argumentableId);
+            $this->logger->error(message: 'Unknown argumentable with id: ' . $argumentableId);
             $error = ['message' => 'Unknown argumentable.'];
 
             return ['argument' => null, 'argumentEdge' => null, 'userErrors' => [$error]];
         }
 
-        if (!$argumentable->canContribute($author)) {
+        if (!$argumentable->canContribute(user: $author)) {
             $this->logger->error(
-                'Can\'t add an argument to an uncontribuable argumentable with id: '
+                message: 'Can\'t add an argument to an uncontribuable argumentable with id: '
                     . $argumentableId
             );
             $error = ['message' => 'Can\'t add an argument to an uncontribuable argumentable.'];
@@ -73,7 +73,7 @@ class AddArgumentMutation implements MutationInterface
         }
 
         if (0 === $argumentable->getOpinionType()->getCommentSystem()) {
-            $this->logger->error('Can\'t add argument to this opinion type.');
+            $this->logger->error(message: 'Can\'t add argument to this opinion type.');
             $error = ['message' => "Can't add argument to this opinion type."];
 
             return ['argument' => null, 'argumentEdge' => null, 'userErrors' => [$error]];
@@ -83,61 +83,61 @@ class AddArgumentMutation implements MutationInterface
 
         if (
             $step
-            && !$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver($author, $step)
+            && !$this->stepRequirementsResolver->viewerMeetsTheRequirementsResolver(user: $author, step: $step)
         ) {
-            $this->logger->error('You dont meets all the requirements.');
+            $this->logger->error(message: 'You dont meets all the requirements.');
             $error = ['message' => 'You dont meets all the requirements.'];
 
             return ['argument' => null, 'argumentEdge' => null, 'userErrors' => [$error]];
         }
 
-        if (\count($this->argumentRepo->findCreatedSinceIntervalByAuthor($author, 'PT1M')) >= 2) {
-            $this->logger->error('You contributed too many times.');
+        if (\count(value: $this->argumentRepo->findCreatedSinceIntervalByAuthor(author: $author, interval: 'PT1M')) >= 2) {
+            $this->logger->error(message: 'You contributed too many times.');
             $error = ['message' => 'You contributed too many times.'];
 
             return ['argument' => null, 'argumentEdge' => null, 'userErrors' => [$error]];
         }
 
-        $argument = (new Argument())->setAuthor($author);
+        $argument = (new Argument())->setAuthor(author: $author);
         if ($argumentable instanceof Opinion) {
-            $argument->setOpinion($argumentable);
+            $argument->setOpinion(opinion: $argumentable);
         }
         if ($argumentable instanceof OpinionVersion) {
-            $argument->setOpinionVersion($argumentable);
+            $argument->setOpinionVersion(opinionVersion: $argumentable);
         }
 
         $values = $input->getArrayCopy();
         unset($values['argumentableId']);
-        $form = $this->formFactory->create(ArgumentType::class, $argument);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: ArgumentType::class, data: $argument);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
-        $argument->setBody($this->removeEmojis($argument->getBody()));
+        $argument->setBody(body: $this->removeEmojis(body: $argument->getBody()));
 
         $this->em->persist($argument);
         $this->em->flush();
 
-        $this->redisStorage->recomputeUserCounters($author);
+        $this->redisStorage->recomputeUserCounters(user: $author);
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::ARGUMENT_CREATE,
-            new Message(json_encode(['argumentId' => $argument->getId()]))
+            messageType: CapcoAppBundleMessagesTypes::ARGUMENT_CREATE,
+            message: new Message(body: json_encode(value: ['argumentId' => $argument->getId()]))
         );
 
         $totalCount = 0;
-        $edge = new Edge(ConnectionBuilder::offsetToCursor($totalCount), $argument);
+        $edge = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: $totalCount), node: $argument);
 
         return ['argument' => $argument, 'argumentEdge' => $edge, 'userErrors' => []];
     }
 
     private function removeEmojis(string $body): string
     {
-        if (!Detector::containsEmoji($body)) {
+        if (!Detector::containsEmoji(string: $body)) {
             return $body;
         }
 
-        return Detector::removeEmoji($body);
+        return Detector::removeEmoji(string: $body);
     }
 }

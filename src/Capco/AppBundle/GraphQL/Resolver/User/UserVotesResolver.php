@@ -23,18 +23,18 @@ class UserVotesResolver implements QueryInterface
         ?\ArrayObject $context = null
     ): ConnectionInterface {
         if (!$args) {
-            $args = new Argument(['first' => 0]);
+            $args = new Argument(rawArguments: ['first' => 0]);
         }
 
-        $onlyAccounted = true === $args->offsetGet('onlyAccounted');
-        $contribuableId = $args->offsetGet('contribuableId');
+        $onlyAccounted = true === $args->offsetGet(offset: 'onlyAccounted');
+        $contribuableId = $args->offsetGet(offset: 'contribuableId');
         $aclDisabled
             = $context
-            && $context->offsetExists('disable_acl')
-            && true === $context->offsetGet('disable_acl');
+            && $context->offsetExists(key: 'disable_acl')
+            && true === $context->offsetGet(key: 'disable_acl');
         $validViewer = $viewer instanceof UserInterface;
 
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $contribuableId,
             $aclDisabled,
             $user,
@@ -43,28 +43,28 @@ class UserVotesResolver implements QueryInterface
             $viewer
         ) {
             if ($aclDisabled) {
-                return $this->voteSearch->getVotesByUser($user, $limit, $cursor, $onlyAccounted);
+                return $this->voteSearch->getVotesByUser(user: $user, limit: $limit, cursor: $cursor, onlyAccounted: $onlyAccounted);
             }
             if ($validViewer && $viewer) {
                 return $this->voteSearch->getVotesByAuthorViewerCanSee(
-                    $user,
-                    $viewer,
-                    $contribuableId,
-                    $limit,
-                    $cursor,
-                    $onlyAccounted
+                    author: $user,
+                    viewer: $viewer,
+                    contribuableId: $contribuableId,
+                    limit: $limit,
+                    cursor: $cursor,
+                    onlyAccounted: $onlyAccounted
                 );
             }
 
             return $this->voteSearch->getPublicVotesByAuthor(
-                $user,
-                $limit,
-                $cursor,
-                $onlyAccounted
+                author: $user,
+                limit: $limit,
+                cursor: $cursor,
+                onlyAccounted: $onlyAccounted
             );
         });
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 
     /**
@@ -74,9 +74,9 @@ class UserVotesResolver implements QueryInterface
     public function getAccountedVotes(mixed $viewer, User $user)
     {
         return $this->__invoke(
-            $viewer,
-            $user,
-            new Argument(['first' => 0, 'onlyAccounted' => true])
+            viewer: $viewer,
+            user: $user,
+            args: new Argument(rawArguments: ['first' => 0, 'onlyAccounted' => true])
         );
     }
 }

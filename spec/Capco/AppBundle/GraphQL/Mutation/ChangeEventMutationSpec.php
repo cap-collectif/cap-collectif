@@ -65,21 +65,21 @@ class ChangeEventMutationSpec extends ObjectBehavior
         AuthorizationCheckerInterface $authorizationChecker
     ) {
         $this->prepareTestData(
-            $viewer,
-            $arguments,
-            $globalIdResolver,
-            $event,
-            $formFactory,
-            $form,
-            $em,
-            $authorizationChecker
+            viewer: $viewer,
+            arguments: $arguments,
+            globalIdResolver: $globalIdResolver,
+            event: $event,
+            formFactory: $formFactory,
+            form: $form,
+            em: $em,
+            authorizationChecker: $authorizationChecker
         );
 
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
         $viewer->isProjectAdmin()->willReturn(false);
         $viewer->isOrganizationMember()->willReturn(false);
-        $publisher->publish('event.update', Argument::type(Message::class))->shouldBeCalled();
+        $publisher->publish(messageType: 'event.update', message: Argument::type(type: Message::class))->shouldBeCalled();
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -99,20 +99,20 @@ class ChangeEventMutationSpec extends ObjectBehavior
         AuthorizationCheckerInterface $authorizationChecker
     ) {
         $this->prepareTestData(
-            $viewer,
-            $arguments,
-            $globalIdResolver,
-            $event,
-            $formFactory,
-            $form,
-            $em,
-            $authorizationChecker
+            viewer: $viewer,
+            arguments: $arguments,
+            globalIdResolver: $globalIdResolver,
+            event: $event,
+            formFactory: $formFactory,
+            form: $form,
+            em: $em,
+            authorizationChecker: $authorizationChecker
         );
 
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
         $viewer->isProjectAdmin()->willReturn(true);
-        $publisher->publish('event.update', Argument::type(Message::class))->shouldNotBeCalled();
+        $publisher->publish(messageType: 'event.update', message: Argument::type(type: Message::class))->shouldNotBeCalled();
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -132,21 +132,21 @@ class ChangeEventMutationSpec extends ObjectBehavior
         AuthorizationCheckerInterface $authorizationChecker
     ) {
         $this->prepareTestData(
-            $viewer,
-            $arguments,
-            $globalIdResolver,
-            $event,
-            $formFactory,
-            $form,
-            $em,
-            $authorizationChecker
+            viewer: $viewer,
+            arguments: $arguments,
+            globalIdResolver: $globalIdResolver,
+            event: $event,
+            formFactory: $formFactory,
+            form: $form,
+            em: $em,
+            authorizationChecker: $authorizationChecker
         );
 
-        $this->getMockedGraphQLArgumentFormatted($arguments);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments);
 
         $viewer->isProjectAdmin()->willReturn(false);
         $viewer->isOrganizationMember()->willReturn(true);
-        $publisher->publish('event.update', Argument::type(Message::class))->shouldNotBeCalled();
+        $publisher->publish(messageType: 'event.update', message: Argument::type(type: Message::class))->shouldNotBeCalled();
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -182,34 +182,34 @@ class ChangeEventMutationSpec extends ObjectBehavior
 
         $rawInput['input'] = $values;
 
-        $this->getMockedGraphQLArgumentFormatted($arguments, $rawInput, $values);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments, rawInput: $rawInput, values: $values);
 
         $viewer->isAdmin()->willReturn(true);
         $viewer->isProjectAdmin()->willReturn(true);
         $arguments->getArrayCopy()->willReturn($values);
-        $globalIdResolver->resolve('base64id', $viewer)->willReturn($event);
+        $globalIdResolver->resolve(uuidOrGlobalId: 'base64id', userOrAnon: $viewer)->willReturn($event);
         $event->getId()->willReturn('event1');
-        $event->setStartAt(new \DateTime('2050-02-03 10:00:00'))->willReturn($event);
+        $event->setStartAt(startAt: new \DateTime(datetime: '2050-02-03 10:00:00'))->willReturn($event);
 
-        $globalIdResolver->resolve($values['author'], $viewer)->willReturn($newAuthor);
+        $globalIdResolver->resolve(uuidOrGlobalId: $values['author'], userOrAnon: $viewer)->willReturn($newAuthor);
         $event->getAuthor()->willReturn(null);
-        $event->setAuthor($newAuthor)->shouldBeCalled();
+        $event->setAuthor(author: $newAuthor)->shouldBeCalled();
 
-        $formFactory->create(EventType::class, $event)->willReturn($form);
+        $formFactory->create(type: EventType::class, data: $event)->willReturn($form);
         $form
             ->submit(
-                [
+                submittedData: [
                     'customCode' => 'abc',
                     'translations' => ['fr-FR' => ['locale' => 'fr-FR', 'body' => 'My body']],
                 ],
-                false
+                clearMissing: false
             )
             ->willReturn(null)
         ;
         $form->isValid()->willReturn(true);
         $em->flush()->shouldBeCalled();
-        $authorizationChecker->isGranted('edit', Argument::type(Event::class))->willReturn(true);
-        $publisher->publish('event.update', Argument::type(Message::class))->shouldNotBeCalled();
+        $authorizationChecker->isGranted('edit', Argument::type(type: Event::class))->willReturn(true);
+        $publisher->publish(messageType: 'event.update', message: Argument::type(type: Message::class))->shouldNotBeCalled();
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -224,7 +224,7 @@ class ChangeEventMutationSpec extends ObjectBehavior
         $values = ['body' => 'My body', 'customCode' => 'abc'];
         $rawInput['input'] = $values;
 
-        $this->getMockedGraphQLArgumentFormatted($arguments, $rawInput, $values);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments, rawInput: $rawInput, values: $values);
 
         $viewer->getId()->willReturn('iMTheAuthor');
         $viewer->getUsername()->willReturn('My username is toto');
@@ -264,7 +264,7 @@ class ChangeEventMutationSpec extends ObjectBehavior
 
         $rawInput['input'] = $values;
 
-        $this->getMockedGraphQLArgumentFormatted($arguments, $rawInput, $values);
+        $this->getMockedGraphQLArgumentFormatted(argument: $arguments, rawInput: $rawInput, values: $values);
 
         $viewer->isAdmin()->willReturn(false);
         $viewer->getOrganizationId()->willReturn(false);
@@ -281,27 +281,27 @@ class ChangeEventMutationSpec extends ObjectBehavior
         $event->getReview()->willReturn($eventReview);
         $event->getStatus()->willReturn(EventReviewStatusType::REFUSED);
 
-        $globalIdResolver->resolve('base64id', $viewer)->willReturn($event);
+        $globalIdResolver->resolve(uuidOrGlobalId: 'base64id', userOrAnon: $viewer)->willReturn($event);
         $event->getId()->willReturn('event1');
-        $event->setStartAt(new \DateTime('2050-02-03 10:00:00'))->willReturn($event);
+        $event->setStartAt(startAt: new \DateTime(datetime: '2050-02-03 10:00:00'))->willReturn($event);
         $event->getAuthor()->willReturn($viewer);
-        $event->setAuthor($viewer)->willReturn($event);
+        $event->setAuthor(author: $viewer)->willReturn($event);
 
-        $eventReview->setStatus(EventReviewStatusType::AWAITING)->shouldBeCalled();
+        $eventReview->setStatus(status: EventReviewStatusType::AWAITING)->shouldBeCalled();
 
-        $formFactory->create(EventType::class, $event)->willReturn($form);
+        $formFactory->create(type: EventType::class, data: $event)->willReturn($form);
         $form
             ->submit(
-                ['translations' => ['fr-FR' => ['locale' => 'fr-FR', 'body' => 'New body']]],
-                false
+                submittedData: ['translations' => ['fr-FR' => ['locale' => 'fr-FR', 'body' => 'New body']]],
+                clearMissing: false
             )
             ->willReturn(null)
         ;
         $form->isValid()->willReturn(true);
         $em->flush()->shouldBeCalled();
 
-        $authorizationChecker->isGranted('edit', Argument::type(Event::class))->willReturn(true);
-        $publisher->publish('event.update', Argument::type(Message::class))->shouldBeCalled();
+        $authorizationChecker->isGranted('edit', Argument::type(type: Event::class))->willReturn(true);
+        $publisher->publish(messageType: 'event.update', message: Argument::type(type: Message::class))->shouldBeCalled();
 
         $payload = $this->__invoke($arguments, $viewer);
         $payload->shouldHaveCount(2);
@@ -314,7 +314,7 @@ class ChangeEventMutationSpec extends ObjectBehavior
         User $viewer
     ) {
         $eventId = 'abc';
-        $globalIdResolver->resolve($eventId, $viewer)->willReturn(null);
+        $globalIdResolver->resolve(uuidOrGlobalId: $eventId, userOrAnon: $viewer)->willReturn(null);
         $this->isGranted($eventId, $viewer)->shouldReturn(false);
     }
 
@@ -325,7 +325,7 @@ class ChangeEventMutationSpec extends ObjectBehavior
         AuthorizationCheckerInterface $authorizationChecker
     ) {
         $eventId = 'abc';
-        $globalIdResolver->resolve($eventId, $viewer)->willReturn($event);
+        $globalIdResolver->resolve(uuidOrGlobalId: $eventId, userOrAnon: $viewer)->willReturn($event);
         $authorizationChecker
             ->isGranted(EventVoter::EDIT, $event)
             ->willReturn(true)
@@ -358,24 +358,24 @@ class ChangeEventMutationSpec extends ObjectBehavior
 
         $viewer->isAdmin()->willReturn(true);
         $arguments->getArrayCopy()->willReturn($values);
-        $globalIdResolver->resolve('base64id', $viewer)->willReturn($event);
+        $globalIdResolver->resolve(uuidOrGlobalId: 'base64id', userOrAnon: $viewer)->willReturn($event);
         $event->getId()->willReturn('event1');
-        $event->setStartAt(new \DateTime('2050-02-03 10:00:00'))->willReturn($event);
+        $event->setStartAt(startAt: new \DateTime(datetime: '2050-02-03 10:00:00'))->willReturn($event);
         $event->getAuthor()->willReturn($viewer);
-        $event->setAuthor($viewer)->willReturn($event);
-        $formFactory->create(EventType::class, $event)->willReturn($form);
+        $event->setAuthor(author: $viewer)->willReturn($event);
+        $formFactory->create(type: EventType::class, data: $event)->willReturn($form);
         $form
             ->submit(
-                [
+                submittedData: [
                     'customCode' => 'abc',
                     'translations' => ['fr-FR' => ['locale' => 'fr-FR', 'body' => 'My body']],
                 ],
-                false
+                clearMissing: false
             )
             ->willReturn(null)
         ;
         $form->isValid()->willReturn(true);
         $em->flush()->shouldBeCalled();
-        $authorizationChecker->isGranted('edit', Argument::type(Event::class))->willReturn(true);
+        $authorizationChecker->isGranted('edit', Argument::type(type: Event::class))->willReturn(true);
     }
 }

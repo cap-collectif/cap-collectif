@@ -35,10 +35,10 @@ abstract class MailerSnapshotCommandTestCase extends DatabaseCommandTestCase
             )
         ;
         $container = self::getContainer();
-        if (!$container->initialized('swarrot.publisher')) {
-            $container->set('swarrot.publisher', $publisher);
+        if (!$container->initialized(id: 'swarrot.publisher')) {
+            $container->set(id: 'swarrot.publisher', service: $publisher);
         }
-        $container->set(Publisher::class, $publisher);
+        $container->set(id: Publisher::class, service: $publisher);
         $capture->publisher = $publisher;
 
         return $capture;
@@ -52,10 +52,10 @@ abstract class MailerSnapshotCommandTestCase extends DatabaseCommandTestCase
         self::assertNotEmpty($message->getFrom());
         self::assertNotEmpty($message->getSubject());
         self::assertNotEmpty($message->getHtmlBody());
-        $snapshot = file_get_contents(static::EMAIL_SNAPSHOT_DIRECTORY . '/' . $snapshotFilename);
+        $snapshot = file_get_contents(filename: static::EMAIL_SNAPSHOT_DIRECTORY . '/' . $snapshotFilename);
 
         self::assertIsString($snapshot);
-        self::assertSame($this->normalizeSnapshotBody($snapshot), $this->getSnapshotBody($message));
+        self::assertSame($this->normalizeSnapshotBody(body: $snapshot), $this->getSnapshotBody(message: $message));
     }
 
     protected function updateEmailSnapshot(
@@ -63,8 +63,8 @@ abstract class MailerSnapshotCommandTestCase extends DatabaseCommandTestCase
         string $snapshotFilename
     ): void {
         $written = file_put_contents(
-            static::EMAIL_SNAPSHOT_DIRECTORY . '/' . $snapshotFilename,
-            $this->getSnapshotBody($message)
+            filename: static::EMAIL_SNAPSHOT_DIRECTORY . '/' . $snapshotFilename,
+            data: $this->getSnapshotBody(message: $message)
         );
 
         self::assertIsInt($written);
@@ -73,17 +73,17 @@ abstract class MailerSnapshotCommandTestCase extends DatabaseCommandTestCase
     protected function getSnapshotBody(Email $message): string
     {
         $body = preg_replace(
-            '#(?<=actionToken\?token=)[^&"\'<\s]+#',
-            'SNAPSHOT_TOKEN',
-            (string) $message->getHtmlBody()
+            pattern: '#(?<=actionToken\?token=)[^&"\'<\s]+#',
+            replacement: 'SNAPSHOT_TOKEN',
+            subject: (string) $message->getHtmlBody()
         );
         $body = preg_replace(
-            '#(?<=/profile/followings/)[^/?&"\'<\s]+#',
-            'SNAPSHOT_TOKEN',
-            (string) $body
+            pattern: '#(?<=/profile/followings/)[^/?&"\'<\s]+#',
+            replacement: 'SNAPSHOT_TOKEN',
+            subject: (string) $body
         );
 
-        return $this->normalizeSnapshotBody((string) $body);
+        return $this->normalizeSnapshotBody(body: (string) $body);
     }
 
     protected function assertEmailMetadata(
@@ -91,14 +91,30 @@ abstract class MailerSnapshotCommandTestCase extends DatabaseCommandTestCase
         string $recipient,
         string $subject
     ): void {
-        self::assertContains($recipient, array_map(static fn (Address $address): string => $address->getAddress(), $message->getTo()));
-        self::assertContains('assistance@cap-collectif.com', array_map(static fn (Address $address): string => $address->getAddress(), $message->getFrom()));
+        $transform = static fn (Address $address): string => $address->getAddress();
+
+        $mappedValues = [];
+
+        foreach ($message->getTo() as $key => $address2) {
+            $mappedValues[$key] = $transform(address: $address2);
+        }
+
+        self::assertContains($recipient, $mappedValues);
+        $transform = static fn (Address $address): string => $address->getAddress();
+
+        $mappedValues2 = [];
+
+        foreach ($message->getFrom() as $key => $address2) {
+            $mappedValues2[$key] = $transform(address: $address2);
+        }
+
+        self::assertContains('assistance@cap-collectif.com', $mappedValues2);
         self::assertStringContainsString($subject, $message->getSubject());
     }
 
     private function normalizeSnapshotBody(string $body): string
     {
-        return (string) preg_replace('/[ \t]+$/m', '', $body);
+        return (string) preg_replace(pattern: '/[ \t]+$/m', replacement: '', subject: $body);
     }
 }
 
@@ -112,9 +128,13 @@ final class PublishedMessageCapture
     /** @return list<array<string, mixed>> */
     public function payloadsForType(string $type): array
     {
-        return array_map(
-            static fn (array $message): array => json_decode($message['body'], true, 512, \JSON_THROW_ON_ERROR),
-            array_values(array_filter($this->messages, static fn (array $message): bool => $message['type'] === $type))
-        );
+        $payloads = [];
+        foreach ($this->messages as $message) {
+            if ($message['type'] === $type) {
+                $payloads[] = json_decode(json: $message['body'], associative: true, flags: \JSON_THROW_ON_ERROR);
+            }
+        }
+
+        return $payloads;
     }
 }

@@ -13,11 +13,11 @@ final class TrashedOpinionAuthorMessage extends AbstractExternalMessage
     public static function getMyTemplateVars(Opinion $opinion, array $params): array
     {
         return [
-            '{trashedReason}' => self::escape($opinion->getTrashedReason()),
-            '{title}' => self::escape($opinion->getTitle()),
-            '{body}' => self::escape(self::cleanHtml($opinion->getBody())),
-            '{trashedDate}' => $opinion->getTrashedAt()->format('d/m/Y'),
-            '{trashedTime}' => $opinion->getTrashedAt()->format('H:i:s'),
+            '{trashedReason}' => self::escape(string: $opinion->getTrashedReason()),
+            '{title}' => self::escape(string: $opinion->getTitle()),
+            '{body}' => self::escape(string: self::cleanHtml(string: $opinion->getBody())),
+            '{trashedDate}' => $opinion->getTrashedAt()->format(format: 'd/m/Y'),
+            '{trashedTime}' => $opinion->getTrashedAt()->format(format: 'H:i:s'),
             '{opinionLink}' => $params['elementURL'],
         ];
     }
@@ -25,7 +25,7 @@ final class TrashedOpinionAuthorMessage extends AbstractExternalMessage
     public static function getMySubjectVars(Opinion $opinion, array $params): array
     {
         return [
-            '{title}' => self::escape($opinion->getTitle()),
+            '{title}' => self::escape(string: $opinion->getTitle()),
         ];
     }
 }

@@ -12,6 +12,6 @@ class AppearanceImagesQueryResolver implements QueryInterface
     /** @return array<int, object> */
     public function __invoke(): array
     {
-        return $this->repository->findBy(['category' => 'settings.appearance'], ['position' => 'ASC']);
+        return $this->repository->findBy(criteria: ['category' => 'settings.appearance'], orderBy: ['position' => 'ASC']);
     }
 }

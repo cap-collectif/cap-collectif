@@ -92,8 +92,8 @@ class OfficialResponse implements EntityInterface, \Stringable
     public function addAuthor(OfficialResponseAuthor $officialResponseAuthor): self
     {
         if (
-            !$this->authors->contains($officialResponseAuthor)
-            && !$this->containAuthor($officialResponseAuthor->getAuthor())
+            !$this->authors->contains(element: $officialResponseAuthor)
+            && !$this->containAuthor(author: $officialResponseAuthor->getAuthor())
         ) {
             $this->authors->add($officialResponseAuthor);
         }
@@ -131,8 +131,8 @@ class OfficialResponse implements EntityInterface, \Stringable
 
     public function removeAuthor(OfficialResponseAuthor $author): self
     {
-        if ($this->authors->contains($author)) {
-            $this->authors->removeElement($author);
+        if ($this->authors->contains(element: $author)) {
+            $this->authors->removeElement(element: $author);
         }
 
         return $this;
@@ -140,7 +140,7 @@ class OfficialResponse implements EntityInterface, \Stringable
 
     public function setAuthors(?ArrayCollection $authors): self
     {
-        $this->authors = $authors ?? new ArrayCollection([]);
+        $this->authors = $authors ?? new ArrayCollection(elements: []);
 
         return $this;
     }
@@ -152,15 +152,15 @@ class OfficialResponse implements EntityInterface, \Stringable
 
     public function getAuthorsObject(): Collection
     {
-        return $this->authors->map(fn (OfficialResponseAuthor $author) => $author->getAuthor());
+        return $this->authors->map(func: fn (OfficialResponseAuthor $author) => $author->getAuthor());
     }
 
     public function setIsPublished(bool $isPublished): self
     {
         if (!$this->isPublished && $isPublished) {
-            $this->setPublishedAt(new \DateTime());
+            $this->setPublishedAt(publishedAt: new \DateTime());
         } elseif ($this->isPublished && !$isPublished) {
-            $this->setPublishedAt(null);
+            $this->setPublishedAt(publishedAt: null);
         }
 
         $this->isPublished = $isPublished;
@@ -216,7 +216,7 @@ class OfficialResponse implements EntityInterface, \Stringable
 
         // set the owning side of the relation if necessary
         if ($proposalDecision->getOfficialResponse() !== $this) {
-            $proposalDecision->setOfficialResponse($this);
+            $proposalDecision->setOfficialResponse(officialResponse: $this);
         }
 
         return $this;

@@ -29,7 +29,7 @@ class GenerateCSVFromProposalFormCommand extends BaseExportCommand
         string $projectRootDir,
         private readonly string $locale
     ) {
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
         $this->projectRootDir = $projectRootDir;
     }
 
@@ -37,64 +37,64 @@ class GenerateCSVFromProposalFormCommand extends BaseExportCommand
     {
         parent::configure();
         $this->configureSnapshot();
-        $this->setDescription('Import idf proposals from CSV file with specified proposal form id')
+        $this->setDescription(description: 'Import idf proposals from CSV file with specified proposal form id')
             ->addArgument(
-                'proposal-form',
-                InputArgument::REQUIRED,
-                'Please provide the proposal form id where you want to import proposals.'
+                name: 'proposal-form',
+                mode: InputArgument::REQUIRED,
+                description: 'Please provide the proposal form id where you want to import proposals.'
             )
             ->addOption(
-                'force',
-                false,
-                InputOption::VALUE_NONE,
-                'set this option to force export if feature toggle "export" is disabled'
+                name: 'force',
+                shortcut: false,
+                mode: InputOption::VALUE_NONE,
+                description: 'set this option to force export if feature toggle "export" is disabled'
             )
             ->addOption(
-                'isCliModel',
-                false,
-                InputOption::VALUE_NONE,
-                'if true, generate model for cli import'
+                name: 'isCliModel',
+                shortcut: false,
+                mode: InputOption::VALUE_NONE,
+                description: 'if true, generate model for cli import'
             )
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): ?int
     {
-        $proposalFormId = $input->getArgument('proposal-form');
-        $delimiter = $input->getOption('delimiter');
-        $isCliModel = filter_var($input->getOption('isCliModel'), \FILTER_VALIDATE_BOOLEAN);
+        $proposalFormId = $input->getArgument(name: 'proposal-form');
+        $delimiter = $input->getOption(name: 'delimiter');
+        $isCliModel = filter_var(value: $input->getOption(name: 'isCliModel'), filter: \FILTER_VALIDATE_BOOLEAN);
 
         // @var ProposalForm $proposalForm
-        $proposalForm = $this->proposalFormRepository->find($proposalFormId);
+        $proposalForm = $this->proposalFormRepository->find(id: $proposalFormId);
         if (null === $proposalForm) {
             $output->writeln(
-                '<error>Proposal Form with id '
+                messages: '<error>Proposal Form with id '
                     . $proposalFormId
                     . ' was not found in your database. Please create it or change the id.</error>'
             );
-            $output->writeln('<error>Import cancelled. No proposal was created.</error>');
+            $output->writeln(messages: '<error>Import cancelled. No proposal was created.</error>');
 
             return 1;
         }
 
         $filename
-            = Text::sanitizeFileName($proposalForm->getProject()->getTitle())
+            = Text::sanitizeFileName(dangerousFilename: $proposalForm->getProject()->getTitle())
             . '-'
-            . Text::sanitizeFileName($proposalForm->getStep()->getTitle())
+            . Text::sanitizeFileName(dangerousFilename: $proposalForm->getStep()->getTitle())
             . '_vierge.csv';
-        setlocale(\LC_CTYPE, str_replace('-', '_', $this->locale));
-        $filename = iconv('UTF-8', 'ASCII//TRANSLIT', $filename);
+        setlocale(category: \LC_CTYPE, locales: str_replace(search: '-', replace: '_', subject: $this->locale));
+        $filename = iconv(from_encoding: 'UTF-8', to_encoding: 'ASCII//TRANSLIT', string: $filename);
         $header = array_merge(
             $proposalForm->getFieldsUsed($isCliModel),
             $proposalForm->getCustomFields($isCliModel)
         );
-        $writer = WriterFactory::create('csv', $delimiter);
+        $writer = WriterFactory::create(writerType: 'csv', delimiter: $delimiter);
         $fileName = '/tmp/' . $filename;
-        $writer->openToFile($fileName);
-        $writer->addRow(WriterEntityFactory::createRowFromArray($header));
-        $this->addRowExample($writer, $header, $proposalForm, false, $isCliModel);
+        $writer->openToFile(outputFilePath: $fileName);
+        $writer->addRow(row: WriterEntityFactory::createRowFromArray(cellValues: $header));
+        $this->addRowExample(writer: $writer, initHeader: $header, proposalForm: $proposalForm, next: false, isCliModel: $isCliModel);
         $writer->close();
-        $this->executeSnapshot($input, $output, $filename, true, true);
+        $this->executeSnapshot(input: $input, output: $output, id: $filename, import: true, customPath: true);
 
         return 0;
     }
@@ -111,7 +111,7 @@ class GenerateCSVFromProposalFormCommand extends BaseExportCommand
         $example = ['texte brut', $email, 'nombre'];
         $categories = $proposalForm->getCategories();
         $category = $categories->first() ? $categories->first()->getName() : '';
-        $themes = $this->themeRepository->findBy([], ['createdAt' => 'ASC']);
+        $themes = $this->themeRepository->findBy(criteria: [], orderBy: ['createdAt' => 'ASC']);
         $theme = $themes ? $themes[0]->getTitle() : '';
         $districts = $proposalForm->getDistricts();
         $district = $districts->first() ? $districts->first()->getName() : '';
@@ -123,7 +123,7 @@ class GenerateCSVFromProposalFormCommand extends BaseExportCommand
             $district = $district ? $district->getName() : '';
         }
 
-        $header = array_flip($initHeader);
+        $header = array_flip(array: $initHeader);
         if (isset($header['address'])) {
             $address = !$next ? 'Format Geocoding' : 'Tour Eiffel, 75007 Paris';
             $example = array_merge($example, [$address]);
@@ -169,15 +169,15 @@ class GenerateCSVFromProposalFormCommand extends BaseExportCommand
             $example = array_merge($example, [$status->getName()]);
         }
         foreach (
-            $proposalForm->getFieldsType($proposalForm->getRealQuestions(), $next, $isCliModel) as $field => $type
+            $proposalForm->getFieldsType(questions: $proposalForm->getRealQuestions(), nextChoice: $next, isCliModel: $isCliModel) as $field => $type
         ) {
             $example = array_merge($example, [$type]);
         }
 
-        $writer->addRow(WriterEntityFactory::createRowFromArray($example));
+        $writer->addRow(row: WriterEntityFactory::createRowFromArray(cellValues: $example));
 
         if (!$next) {
-            $this->addRowExample($writer, $initHeader, $proposalForm, true, $isCliModel);
+            $this->addRowExample(writer: $writer, initHeader: $initHeader, proposalForm: $proposalForm, next: true, isCliModel: $isCliModel);
         }
     }
 }

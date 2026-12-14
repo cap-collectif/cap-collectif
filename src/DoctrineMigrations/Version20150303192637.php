@@ -42,8 +42,8 @@ class Version20150303192637 extends AbstractMigration implements ContainerAwareI
         $context = $query->getOneOrNullResult();
 
         if (null == $context) {
-            $date = (new \DateTime())->format('Y-m-d H:i:s');
-            $this->connection->insert('classification__context', [
+            $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
+            $this->connection->insert(table: 'classification__context', data: [
                 'id' => 'sources',
                 'name' => 'sources',
                 'enabled' => 1,
@@ -59,8 +59,8 @@ class Version20150303192637 extends AbstractMigration implements ContainerAwareI
         $category = $query->getOneOrNullResult();
 
         if (null == $category) {
-            $date = (new \DateTime())->format('Y-m-d H:i:s');
-            $this->connection->insert('classification__category', [
+            $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
+            $this->connection->insert(table: 'classification__category', data: [
                 'context' => 'sources',
                 'name' => 'sources',
                 'slug' => 'sources',
@@ -78,7 +78,7 @@ class Version20150303192637 extends AbstractMigration implements ContainerAwareI
 
     public function postDown(Schema $schema): void
     {
-        $this->connection->delete('classification__category', ['name' => 'sources']);
-        $this->connection->delete('classification__context', ['id' => 'sources']);
+        $this->connection->delete(table: 'classification__category', criteria: ['name' => 'sources']);
+        $this->connection->delete(table: 'classification__context', criteria: ['id' => 'sources']);
     }
 }

@@ -28,9 +28,9 @@ class DebateAlternateArgumentsResolverTest extends TestCase
         $debateSearch = $this->createMock(DebateSearch::class);
 
         $resolver = new DebateAlternateArgumentsResolver(
-            $debateSearch,
+            debateSearch: $debateSearch,
         );
 
-        $resolver::decodeCursor($maliciousContent);
+        $resolver::decodeCursor(cursor: $maliciousContent);
     }
 }

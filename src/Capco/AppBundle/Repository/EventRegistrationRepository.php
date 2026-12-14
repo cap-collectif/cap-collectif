@@ -13,13 +13,13 @@ class EventRegistrationRepository extends EntityRepository
 {
     public function countAllParticipantsInEvent(Event $event): int
     {
-        $qb = $this->createQueryBuilder('registration');
+        $qb = $this->createQueryBuilder(alias: 'registration');
 
         return $qb
-            ->select('COUNT(registration.id)')
+            ->select(select: 'COUNT(registration.id)')
             ->andWhere('registration.confirmed = true')
             ->andWhere('registration.event = :event')
-            ->setParameter('event', $event)
+            ->setParameter(key: 'event', value: $event)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -30,26 +30,26 @@ class EventRegistrationRepository extends EntityRepository
         int $limit = 50,
         int $offset = 0
     ): Paginator {
-        $qb = $this->createQueryBuilder('registration');
+        $qb = $this->createQueryBuilder(alias: 'registration');
 
         $qb->andWhere('registration.confirmed = true')
             ->andWhere('registration.event = :event')
-            ->setParameter('event', $event)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setParameter(key: 'event', value: $event)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function getAllParticipantsInEvent(Event $event)
     {
-        $qb = $this->createQueryBuilder('er');
+        $qb = $this->createQueryBuilder(alias: 'er');
 
         $qb->select('er.email, er.username', 'user.username as u_username', 'user.email as u_email')
-            ->leftJoin('er.user', 'user')
+            ->leftJoin(join: 'er.user', alias: 'user')
             ->andWhere('er.event = :event')
-            ->setParameter('event', $event)
+            ->setParameter(key: 'event', value: $event)
         ;
 
         return $qb->getQuery()->getArrayResult();
@@ -57,18 +57,18 @@ class EventRegistrationRepository extends EntityRepository
 
     public function getByEventQuery(Event $event): QueryBuilder
     {
-        $qb = $this->createQueryBuilder('registration');
+        $qb = $this->createQueryBuilder(alias: 'registration');
 
-        return $qb->andWhere('registration.event = :event')->setParameter('event', $event);
+        return $qb->andWhere('registration.event = :event')->setParameter(key: 'event', value: $event);
     }
 
     public function getOneByUserAndEvent(User $user, Event $event): ?EventRegistration
     {
-        $qb = $this->getByEventQuery($event);
+        $qb = $this->getByEventQuery(event: $event);
 
         return $qb
             ->andWhere('registration.user = :user')
-            ->setParameter('user', $user)
+            ->setParameter(key: 'user', value: $user)
             ->getQuery()
             ->getOneOrNullResult()
         ;
@@ -76,11 +76,11 @@ class EventRegistrationRepository extends EntityRepository
 
     public function getOneByUserEmailAndEvent(string $email, Event $event): ?EventRegistration
     {
-        $qb = $this->getByEventQuery($event);
+        $qb = $this->getByEventQuery(event: $event);
 
         return $qb
             ->andWhere('registration.email = :email')
-            ->setParameter('email', $email)
+            ->setParameter(key: 'email', value: $email)
             ->getQuery()
             ->getOneOrNullResult()
         ;
@@ -88,11 +88,11 @@ class EventRegistrationRepository extends EntityRepository
 
     public function getOneByUsernameAndEvent(string $username, Event $event): ?EventRegistration
     {
-        $qb = $this->getByEventQuery($event);
+        $qb = $this->getByEventQuery(event: $event);
 
         return $qb
             ->andWhere('registration.username = :username')
-            ->setParameter('username', $username)
+            ->setParameter(key: 'username', value: $username)
             ->getQuery()
             ->getOneOrNullResult()
         ;

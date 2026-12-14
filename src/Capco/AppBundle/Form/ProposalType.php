@@ -39,50 +39,50 @@ class ProposalType extends AbstractType
         /** @var ?ProposalForm $form */
         $form = $options['proposalForm'];
         if (!$form) {
-            throw new \Exception('A proposal form is needed to create or update a proposal.');
+            throw new \Exception(message: 'A proposal form is needed to create or update a proposal.');
         }
 
         $builder
-            ->add('title', TextType::class, [
+            ->add(child: 'title', type: TextType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('summary', TextareaType::class, [
+            ->add(child: 'summary', type: TextareaType::class, options: [
                 'required' => false,
                 'purify_html' => true,
                 'purify_html_profile' => 'user',
             ])
-            ->add('body', TextareaType::class, [
+            ->add(child: 'body', type: TextareaType::class, options: [
                 'required' => $isDraft,
                 'purify_html' => true,
                 'purify_html_profile' => 'user',
             ])
-            ->add('bodyUsingJoditWysiwyg')
-            ->add('participant', RelayNodeType::class, [
+            ->add(child: 'bodyUsingJoditWysiwyg')
+            ->add(child: 'participant', type: RelayNodeType::class, options: [
                 'class' => Participant::class,
             ])
         ;
 
-        if ($this->toggleManager->isActive(Manager::themes) && $form->isUsingThemes()) {
-            $builder->add('theme');
+        if ($this->toggleManager->isActive(name: Manager::themes) && $form->isUsingThemes()) {
+            $builder->add(child: 'theme');
         }
 
         if ($form->isUsingCategories()) {
-            $builder->add('category');
+            $builder->add(child: 'category');
         }
 
-        if ($this->toggleManager->isActive(Manager::districts) && $form->isUsingDistrict()) {
-            $builder->add('district', RelayNodeType::class, [
+        if ($this->toggleManager->isActive(name: Manager::districts) && $form->isUsingDistrict()) {
+            $builder->add(child: 'district', type: RelayNodeType::class, options: [
                 'class' => AbstractDistrict::class,
             ]);
         }
 
         if ($form->getUsingAddress()) {
-            $builder->add('address', TextType::class);
+            $builder->add(child: 'address', type: TextType::class);
         }
 
-        $builder->add('responses', PolyCollectionType::class, [
+        $builder->add(child: 'responses', type: PolyCollectionType::class, options: [
             'allow_add' => true,
             'allow_delete' => true,
             'by_reference' => false,
@@ -91,12 +91,12 @@ class ProposalType extends AbstractType
             'type_name' => AbstractResponse::TYPE_FIELD_NAME,
         ]);
 
-        $builder->add('media');
+        $builder->add(child: 'media');
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Proposal::class,
             'csrf_protection' => false,
             'translation_domain' => false,

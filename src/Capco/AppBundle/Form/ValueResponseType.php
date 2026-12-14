@@ -19,17 +19,17 @@ class ValueResponseType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('value', TextType::class)
-            ->add('question', EntityType::class, ['class' => AbstractQuestion::class])
-            ->add('user', EntityType::class, ['class' => User::class])
-            ->add('participant', EntityType::class, ['class' => Participant::class])
+            ->add(child: 'value', type: TextType::class)
+            ->add(child: 'question', type: EntityType::class, options: ['class' => AbstractQuestion::class])
+            ->add(child: 'user', type: EntityType::class, options: ['class' => User::class])
+            ->add(child: 'participant', type: EntityType::class, options: ['class' => Participant::class])
         ;
 
-        $builder->add('position', HiddenType::class, [
+        $builder->add(child: 'position', type: HiddenType::class, options: [
             'mapped' => false,
         ]);
 
-        $builder->add(AbstractResponse::TYPE_FIELD_NAME, HiddenType::class, [
+        $builder->add(child: AbstractResponse::TYPE_FIELD_NAME, type: HiddenType::class, options: [
             'data' => $this->getBlockPrefix(),
             'mapped' => false,
         ]);
@@ -37,7 +37,7 @@ class ValueResponseType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => ValueResponse::class,
             'model_class' => ValueResponse::class,
             'allow_extra_fields' => true,

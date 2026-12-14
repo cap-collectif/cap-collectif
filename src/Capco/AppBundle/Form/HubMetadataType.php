@@ -19,16 +19,16 @@ class HubMetadataType extends AbstractType
         $required = $options['hub_metadata_required'];
 
         $builder
-            ->add('enabled', CheckboxType::class)
-            ->add('aiotCode', TextType::class, [
+            ->add(child: 'enabled', type: CheckboxType::class)
+            ->add(child: 'aiotCode', type: TextType::class, options: [
                 'required' => $required,
                 'constraints' => $required ? [new NotBlank()] : [],
             ])
-            ->add('folderNumber', TextType::class, [
+            ->add(child: 'folderNumber', type: TextType::class, options: [
                 'required' => $required,
                 'constraints' => $required ? [new NotBlank()] : [],
             ])
-            ->add('contactEmail', EmailType::class, [
+            ->add(child: 'contactEmail', type: EmailType::class, options: [
                 'required' => $required,
                 'constraints' => $required ? [new NotBlank(), new Email()] : [],
             ])
@@ -37,11 +37,11 @@ class HubMetadataType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => HubMetadata::class,
             'csrf_protection' => false,
             'hub_metadata_required' => false,
         ]);
-        $resolver->setAllowedTypes('hub_metadata_required', 'bool');
+        $resolver->setAllowedTypes(option: 'hub_metadata_required', allowedTypes: 'bool');
     }
 }

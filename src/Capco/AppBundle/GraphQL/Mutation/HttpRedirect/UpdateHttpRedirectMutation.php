@@ -30,20 +30,20 @@ class UpdateHttpRedirectMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $id = (string) $input->offsetGet('id');
-        $decodedId = GlobalId::fromGlobalId($id)['id'] ?? $id;
+        $id = (string) $input->offsetGet(offset: 'id');
+        $decodedId = GlobalId::fromGlobalId(globalId: $id)['id'] ?? $id;
 
-        $redirect = $this->httpRedirectRepository->find($decodedId);
+        $redirect = $this->httpRedirectRepository->find(id: $decodedId);
         if (!$redirect instanceof HttpRedirect) {
             return ['redirect' => null, 'errorCode' => HttpRedirectErrorCode::NOT_FOUND];
         }
 
-        $sourceUrl = $this->urlNormalizer->normalizeSourceUrl((string) $input->offsetGet('sourceUrl'));
-        $destinationUrl = trim((string) $input->offsetGet('destinationUrl'));
-        $duration = (string) $input->offsetGet('duration');
-        $redirectType = (string) ($input->offsetGet('redirectType') ?? $redirect->getRedirectType());
+        $sourceUrl = $this->urlNormalizer->normalizeSourceUrl(sourceUrl: (string) $input->offsetGet(offset: 'sourceUrl'));
+        $destinationUrl = trim(string: (string) $input->offsetGet(offset: 'destinationUrl'));
+        $duration = (string) $input->offsetGet(offset: 'duration');
+        $redirectType = (string) ($input->offsetGet(offset: 'redirectType') ?? $redirect->getRedirectType());
 
         if ('' === $sourceUrl || '' === $destinationUrl) {
             return ['redirect' => null, 'errorCode' => HttpRedirectErrorCode::INVALID_URL];
@@ -53,15 +53,15 @@ class UpdateHttpRedirectMutation implements MutationInterface
             $redirectType = HttpRedirectType::REDIRECTION;
         }
 
-        if ($this->httpRedirectRepository->isSourceUrlUsed($sourceUrl, $redirect->getId())) {
+        if ($this->httpRedirectRepository->isSourceUrlUsed(sourceUrl: $sourceUrl, excludeId: $redirect->getId())) {
             return ['redirect' => null, 'errorCode' => HttpRedirectErrorCode::DUPLICATE_URL];
         }
 
         $redirect
-            ->setSourceUrl($sourceUrl)
-            ->setDestinationUrl($destinationUrl)
-            ->setDuration($duration)
-            ->setRedirectType($redirectType)
+            ->setSourceUrl(sourceUrl: $sourceUrl)
+            ->setDestinationUrl(destinationUrl: $destinationUrl)
+            ->setDuration(duration: $duration)
+            ->setRedirectType(redirectType: $redirectType)
         ;
 
         $this->entityManager->flush();

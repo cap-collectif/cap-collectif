@@ -14,16 +14,16 @@ class Version20150415150860 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
     }
 
     public function postUp(Schema $schema): void
     {
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
 
-        $this->connection->insert('site_parameter', [
+        $this->connection->insert(table: 'site_parameter', data: [
             'keyname' => 'contributors.pagination',
             'title' => "Nombre d'éléments pour la pagination des participants",
             'value' => 18,
@@ -39,13 +39,13 @@ class Version20150415150860 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
     }
 
     public function postDown(Schema $schema): void
     {
-        $this->connection->delete('site_parameter', ['keyname' => 'contributors.pagination']);
+        $this->connection->delete(table: 'site_parameter', criteria: ['keyname' => 'contributors.pagination']);
     }
 }

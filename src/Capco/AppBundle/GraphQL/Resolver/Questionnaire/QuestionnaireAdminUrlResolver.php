@@ -15,9 +15,9 @@ class QuestionnaireAdminUrlResolver implements QueryInterface
     public function __invoke(Questionnaire $questionnaire): string
     {
         return $this->router->generate(
-            'admin_capco_app_questionnaire_edit',
-            ['id' => $questionnaire->getId()],
-            RouterInterface::ABSOLUTE_URL
+            name: 'admin_capco_app_questionnaire_edit',
+            parameters: ['id' => $questionnaire->getId()],
+            referenceType: RouterInterface::ABSOLUTE_URL
         );
     }
 }

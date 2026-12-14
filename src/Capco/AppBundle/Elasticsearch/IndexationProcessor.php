@@ -15,15 +15,15 @@ class IndexationProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $this->logger->info('Asynchronous indexation of: {json}', ['json' => $message->getBody()]);
-        $json = json_decode((string) $message->getBody(), true);
+        $this->logger->info(message: 'Asynchronous indexation of: {json}', context: ['json' => $message->getBody()]);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         if (!isset($json['class'], $json['id'])) {
-            $this->logger->warning('Invalid message: ' . $message->getBody());
+            $this->logger->warning(message: 'Invalid message: ' . $message->getBody());
 
             return true;
         }
 
-        $this->indexer->index($json['class'], $json['id']);
+        $this->indexer->index(entityFQN: $json['class'], identifier: $json['id']);
         $this->indexer->finishBulk();
 
         return true;

@@ -18,13 +18,13 @@ class Version20151028153736 extends AbstractMigration
         ];
         foreach ($articlesPath as $ap) {
             $this->connection->executeStatement(
-                '
+                sql: '
                 UPDATE synthesis_element
                 SET published = 1, archived = 1
                 WHERE path LIKE ?
                 AND division_id IS NULL
             ',
-                [$ap . '%']
+                params: [$ap . '%']
             );
         }
     }

@@ -72,7 +72,7 @@ class MultipleChoiceQuestion extends AbstractQuestion implements EntityInterface
         foreach ($this->choices as $choice) {
             $clonedChoice = clone $choice;
             $clonedChoice->setQuestion($this);
-            $clonedChoices->add($clonedChoice);
+            $clonedChoices->add(element: $clonedChoice);
         }
         $this->choices = $clonedChoices;
     }
@@ -83,7 +83,7 @@ class MultipleChoiceQuestion extends AbstractQuestion implements EntityInterface
         // Symfony form doesn't call constructor.
         return $this->choices instanceof Collection
             ? $this->choices
-            : new ArrayCollection($this->choices);
+            : new ArrayCollection(elements: $this->choices);
     }
 
     public function isChoiceValid(string $choiceToFind): bool
@@ -103,7 +103,7 @@ class MultipleChoiceQuestion extends AbstractQuestion implements EntityInterface
     {
         /** @var QuestionChoice $qc */
         foreach ($choices as $qc) {
-            $qc->setQuestion($this);
+            $qc->setQuestion(question: $this);
         }
         $this->choices = $choices;
 
@@ -112,18 +112,18 @@ class MultipleChoiceQuestion extends AbstractQuestion implements EntityInterface
 
     public function addChoice(QuestionChoice $questionChoice): self
     {
-        if (!$this->getChoices()->contains($questionChoice)) {
+        if (!$this->getChoices()->contains(element: $questionChoice)) {
             $this->getChoices()->add($questionChoice);
         }
-        $questionChoice->setQuestion($this);
+        $questionChoice->setQuestion(question: $this);
 
         return $this;
     }
 
     public function removeChoice(QuestionChoice $questionChoice): self
     {
-        $this->getChoices()->removeElement($questionChoice);
-        $questionChoice->setQuestion(null);
+        $this->getChoices()->removeElement(element: $questionChoice);
+        $questionChoice->setQuestion(question: null);
 
         return $this;
     }

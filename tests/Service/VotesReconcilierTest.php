@@ -2,7 +2,6 @@
 
 namespace Capco\Tests\Service;
 
-use Capco\AppBundle\Entity\AbstractVote;
 use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\ProposalCollectVote;
@@ -36,42 +35,42 @@ final class VotesReconcilierTest extends ParticipantWebTestCase
      */
     public function testVoteMergeContracts(string $stepType, string $targetType, ?int $min, ?int $max, ?float $budget, bool $ranking, array $targetProposals, array $sourceProposals, array $expected, array $expectedPositions, bool $expectedAccounted): void
     {
-        $step = $this->em->find('collect' === $stepType ? CollectStep::class : SelectionStep::class, 'collect' === $stepType ? 'collectstep1' : 'selectionstep1');
+        $step = $this->em->find(className: 'collect' === $stepType ? CollectStep::class : SelectionStep::class, id: 'collect' === $stepType ? 'collectstep1' : 'selectionstep1');
         self::assertTrue($step instanceof CollectStep || $step instanceof SelectionStep);
-        $step->setTimeless(true);
+        $step->setTimeless(timeless: true);
         foreach ($step->getRequirements()->toArray() as $requirement) {
-            $step->removeRequirement($requirement);
+            $step->removeRequirement(requirement: $requirement);
         }
-        $step->addRequirement((new Requirement())->setType(Requirement::EMAIL_VERIFIED)->setPosition(0));
-        $step->setVotesMin($min)->setVotesLimit($max)->setBudget($budget);
-        $step->setVotesRanking($ranking);
+        $step->addRequirement(requirement: (new Requirement())->setType(type: Requirement::EMAIL_VERIFIED)->setPosition(position: 0));
+        $step->setVotesMin(votesMin: $min)->setVotesLimit(limit: $max)->setBudget(budget: $budget);
+        $step->setVotesRanking(value: $ranking);
         $email = $this->uniqueEmail();
-        $source = (new Participant())->setToken(bin2hex(random_bytes(24)))->setEmail($email)->setPhone('+33609988766');
-        $target = 'user' === $targetType ? $this->account($email) : (new Participant())->setToken(bin2hex(random_bytes(24)))->setEmail($email);
-        $target->setPhone('+33609988766')->setPhoneConfirmed(true);
+        $source = (new Participant())->setToken(token: bin2hex(string: random_bytes(length: 24)))->setEmail(email: $email)->setPhone(phone: '+33609988766');
+        $target = 'user' === $targetType ? $this->account(email: $email) : (new Participant())->setToken(token: bin2hex(string: random_bytes(length: 24)))->setEmail(email: $email);
+        $target->setPhone(phone: '+33609988766')->setPhoneConfirmed(phoneConfirmed: true);
         $this->em->persist($source);
         $this->em->persist($target);
-        $collect = $this->em->find(CollectStep::class, 'collectstep1');
+        $collect = $this->em->find(className: CollectStep::class, id: 'collectstep1');
         self::assertInstanceOf(CollectStep::class, $collect);
         $votes = [];
         $proposals = [];
         foreach (['target' => $targetProposals, 'source' => $sourceProposals] as $owner => $ids) {
             foreach ($ids as $position => $id) {
-                $proposal = $proposals[$id] ??= (new Proposal())->setProposalForm($collect->getProposalForm())->setTitle('Content ' . $id)->setEstimation('A' === $id ? 600 : 200);
-                $vote = 'collect' === $stepType ? (new ProposalCollectVote())->setCollectStep($step) : (new ProposalSelectionVote())->setSelectionStep($step);
-                $vote->setProposal($proposal)->setPosition($position);
-                $vote->setContributor('target' === $owner ? $target : $source);
-                $vote->setIsAccounted(null === $min || \count($ids) >= $min);
+                $proposal = $proposals[$id] ??= (new Proposal())->setProposalForm(proposalForm: $collect->getProposalForm())->setTitle(title: 'Content ' . $id)->setEstimation(estimation: 'A' === $id ? 600 : 200);
+                $vote = 'collect' === $stepType ? (new ProposalCollectVote())->setCollectStep(collectStep: $step) : (new ProposalSelectionVote())->setSelectionStep(selectionStep: $step);
+                $vote->setProposal(proposal: $proposal)->setPosition(position: $position);
+                $vote->setContributor(contributor: 'target' === $owner ? $target : $source);
+                $vote->setIsAccounted(isAccounted: null === $min || \count(value: $ids) >= $min);
                 $this->em->persist($proposal);
                 $this->em->persist($vote);
                 $votes[] = $vote;
             }
         }
-        $neighbor = (new Participant())->setToken(bin2hex(random_bytes(24)));
-        $neighborVote = 'collect' === $stepType ? (new ProposalCollectVote())->setCollectStep($step) : (new ProposalSelectionVote())->setSelectionStep($step);
-        $neighborProposal = reset($proposals);
+        $neighbor = (new Participant())->setToken(token: bin2hex(string: random_bytes(length: 24)));
+        $neighborVote = 'collect' === $stepType ? (new ProposalCollectVote())->setCollectStep(collectStep: $step) : (new ProposalSelectionVote())->setSelectionStep(selectionStep: $step);
+        $neighborProposal = reset(array: $proposals);
         self::assertInstanceOf(Proposal::class, $neighborProposal);
-        $neighborVote->setProposal($neighborProposal)->setParticipant($neighbor)->setPosition(0);
+        $neighborVote->setProposal(proposal: $neighborProposal)->setParticipant(participant: $neighbor)->setPosition(0);
         $this->em->persist($neighbor);
         $this->em->persist($neighborVote);
         $this->em->flush();
@@ -81,27 +80,35 @@ final class VotesReconcilierTest extends ParticipantWebTestCase
         foreach ($proposals as $label => $proposal) {
             $labels[$proposal->getId()] = $label;
         }
-        $voteIds = array_map(static fn (AbstractVote $vote) => $vote->getId(), $votes);
+        $voteIds = [];
+
+        foreach ($votes as $key => $vote2) {
+            $voteIds[$key] = $vote2->getId();
+        }
         $sourceId = $source->getId();
         $targetId = $target->getId();
         $voteClass = 'collect' === $stepType ? ProposalCollectVote::class : ProposalSelectionVote::class;
-        $this->participationCookies($source);
+        $this->participationCookies(participant: $source);
         $this->em->clear();
 
-        $result = $this->confirmPhone($source);
+        $result = $this->confirmPhone(participant: $source);
 
         self::assertNull($result['errorCode']);
         self::assertSame('user' === $targetType ? 'USER_AUTHENTICATED' : 'PARTICIPANT_MERGED', $result['reconciliationMode']);
         $this->em->clear();
-        $persistedSource = $this->em->find(Participant::class, $sourceId);
+        $persistedSource = $this->em->find(className: Participant::class, id: $sourceId);
         self::assertNull($persistedSource);
         $repository = $this->em->getRepository($voteClass);
 
         /** @var list<ProposalCollectVote|ProposalSelectionVote> $survivors */
-        $survivors = $repository->findBy(['id' => $voteIds]);
-        $actual = array_map(static fn (AbstractVote $vote) => $labels[$vote->getProposal()->getId()], $survivors);
-        sort($actual);
-        sort($expected);
+        $survivors = $repository->findBy(criteria: ['id' => $voteIds]);
+        $actual = [];
+
+        foreach ($survivors as $key => $vote2) {
+            $actual[$key] = $labels[$vote2->getProposal()->getId()];
+        }
+        sort(array: $actual);
+        sort(array: $expected);
         self::assertSame($expected, $actual);
         foreach ($survivors as $vote) {
             self::assertSame($expectedAccounted, $vote->getIsAccounted());
@@ -113,31 +120,39 @@ final class VotesReconcilierTest extends ParticipantWebTestCase
             foreach ($survivors as $vote) {
                 $actualPositions[$labels[$vote->getProposal()->getId()]] = $vote->getPosition();
             }
-            ksort($expectedPositions);
-            ksort($actualPositions);
+            ksort(array: $expectedPositions);
+            ksort(array: $actualPositions);
             self::assertSame($expectedPositions, $actualPositions);
         }
         foreach ($proposals as $id => $proposal) {
-            self::assertSame('Content ' . $id, $this->em->find(Proposal::class, $proposal->getId())->getTitle());
+            self::assertSame('Content ' . $id, $this->em->find(className: Proposal::class, id: $proposal->getId())->getTitle());
         }
-        $beforeReplay = array_map(static fn (AbstractVote $vote) => [$vote->getId(), $vote->getPosition()], $survivors);
+        $beforeReplay = [];
+
+        foreach ($survivors as $key => $vote2) {
+            $beforeReplay[$key] = [$vote2->getId(), $vote2->getPosition()];
+        }
         if ($target instanceof User) {
             $this->logout();
             // Login replays the same participation cookie without recreating the source.
-            $this->participationCookies($source);
-            $this->login($email);
+            $this->participationCookies(participant: $source);
+            $this->login(email: $email);
         } else {
-            self::assertSame('PHONE_ALREADY_CONFIRMED', $this->confirmPhone($source)['errorCode']);
+            self::assertSame('PHONE_ALREADY_CONFIRMED', $this->confirmPhone(participant: $source)['errorCode']);
         }
         $this->em->clear();
 
         /** @var list<ProposalCollectVote|ProposalSelectionVote> $replayedVotes */
-        $replayedVotes = $repository->findBy(['id' => $voteIds]);
-        $afterReplay = array_map(static fn (AbstractVote $vote) => [$vote->getId(), $vote->getPosition()], $replayedVotes);
-        sort($beforeReplay);
-        sort($afterReplay);
+        $replayedVotes = $repository->findBy(criteria: ['id' => $voteIds]);
+        $afterReplay = [];
+
+        foreach ($replayedVotes as $key => $vote2) {
+            $afterReplay[$key] = [$vote2->getId(), $vote2->getPosition()];
+        }
+        sort(array: $beforeReplay);
+        sort(array: $afterReplay);
         self::assertSame($beforeReplay, $afterReplay);
-        $retainedNeighborVote = $repository->find($neighborVoteId);
+        $retainedNeighborVote = $repository->find(id: $neighborVoteId);
         self::assertNotNull($retainedNeighborVote);
         self::assertSame($neighborId, $retainedNeighborVote->getParticipant()?->getId());
         self::assertNull($retainedNeighborVote->getUser());
@@ -183,32 +198,32 @@ final class VotesReconcilierTest extends ParticipantWebTestCase
     public function testLoginReconciliationOutcomeAndPersistedVotes(bool $closed, bool $matching): void
     {
         $email = $this->uniqueEmail();
-        $source = (new Participant())->setToken(bin2hex(random_bytes(24)))->setEmail($email);
-        $target = $this->account($matching ? $email : $this->uniqueEmail());
-        $step = $this->em->find(SelectionStep::class, 'selectionstep1');
+        $source = (new Participant())->setToken(token: bin2hex(string: random_bytes(length: 24)))->setEmail(email: $email);
+        $target = $this->account(email: $matching ? $email : $this->uniqueEmail());
+        $step = $this->em->find(className: SelectionStep::class, id: 'selectionstep1');
         self::assertInstanceOf(SelectionStep::class, $step);
-        $step->setTimeless(false)->setStartAt(new \DateTime('2020-01-01'))->setEndAt($closed ? new \DateTime('2020-01-02') : null);
+        $step->setTimeless(timeless: false)->setStartAt(startAt: new \DateTime(datetime: '2020-01-01'))->setEndAt(endAt: $closed ? new \DateTime(datetime: '2020-01-02') : null);
         foreach ($step->getRequirements()->toArray() as $requirement) {
-            $step->removeRequirement($requirement);
+            $step->removeRequirement(requirement: $requirement);
         }
-        $step->addRequirement((new Requirement())->setType(Requirement::EMAIL_VERIFIED)->setPosition(0));
-        $proposal = $this->em->find(Proposal::class, 'proposal1');
+        $step->addRequirement(requirement: (new Requirement())->setType(type: Requirement::EMAIL_VERIFIED)->setPosition(position: 0));
+        $proposal = $this->em->find(className: Proposal::class, id: 'proposal1');
         self::assertInstanceOf(Proposal::class, $proposal);
         $title = $proposal->getTitle();
-        $vote = (new ProposalSelectionVote())->setSelectionStep($step)->setProposal($proposal)->setParticipant($source);
+        $vote = (new ProposalSelectionVote())->setSelectionStep(selectionStep: $step)->setProposal(proposal: $proposal)->setParticipant(participant: $source);
         $this->em->persist($source);
         $this->em->persist($vote);
         $this->em->flush();
         $voteId = $vote->getId();
         $sourceId = $source->getId();
         $targetId = $target->getId();
-        $this->participationCookies($source);
+        $this->participationCookies(participant: $source);
         $targetEmail = $target->getEmail();
         $this->em->clear();
 
-        $this->login($targetEmail);
+        $this->login(email: $targetEmail);
         $this->em->clear();
-        $persisted = $this->em->find(ProposalSelectionVote::class, $voteId);
+        $persisted = $this->em->find(className: ProposalSelectionVote::class, id: $voteId);
         self::assertInstanceOf(ProposalSelectionVote::class, $persisted);
         $transferred = !$closed && $matching;
         self::assertSame($transferred ? $targetId : null, $persisted->getUser()?->getId());

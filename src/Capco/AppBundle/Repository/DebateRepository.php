@@ -19,23 +19,23 @@ class DebateRepository extends EntityRepository
     public function findAllIds(): array
     {
         return array_column(
-            $this->createQueryBuilder('debate')
-                ->select('debate.id')
+            array: $this->createQueryBuilder(alias: 'debate')
+                ->select(select: 'debate.id')
                 ->getQuery()
                 ->getArrayResult(),
-            'id'
+            column_key: 'id'
         );
     }
 
     public function hasNewParticipants(Debate $debate, $oldestUpdateDate): int
     {
-        return $this->createQueryBuilder('debate')
-            ->select('COUNT(participant.id)')
-            ->join('debate.participants', 'participant')
-            ->where('debate.id = :debateId')
+        return $this->createQueryBuilder(alias: 'debate')
+            ->select(select: 'COUNT(participant.id)')
+            ->join(join: 'debate.participants', alias: 'participant')
+            ->where(predicates: 'debate.id = :debateId')
             ->andWhere('participant.updatedAt > :oldestUpdateDate')
-            ->setParameter('debateId', $debate->getId())
-            ->setParameter('oldestUpdateDate', $oldestUpdateDate)
+            ->setParameter(key: 'debateId', value: $debate->getId())
+            ->setParameter(key: 'oldestUpdateDate', value: $oldestUpdateDate)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -46,25 +46,25 @@ class DebateRepository extends EntityRepository
      */
     public function findDebateByAllArgumentsWithConfirmedUser(int $debateOffset, int $maxResults): array
     {
-        $qb = $this->createQueryBuilder('debate');
+        $qb = $this->createQueryBuilder(alias: 'debate');
         $qb
-            ->leftJoin('debate.arguments', 'arguments')
-            ->leftJoin('arguments.author', 'argumentsAuthor')
-            ->leftJoin('debate.anonymousArguments', 'anonymousArguments')
+            ->leftJoin(join: 'debate.arguments', alias: 'arguments')
+            ->leftJoin(join: 'arguments.author', alias: 'argumentsAuthor')
+            ->leftJoin(join: 'debate.anonymousArguments', alias: 'anonymousArguments')
             ->where(
-                $qb->expr()->orX(
+                predicates: $qb->expr()->orX(
                     $qb->expr()->andX(
-                        $qb->expr()->isNotNull('arguments.id'),
-                        $qb->expr()->isNull('argumentsAuthor.confirmationToken')
+                        $qb->expr()->isNotNull(x: 'arguments.id'),
+                        $qb->expr()->isNull(x: 'argumentsAuthor.confirmationToken')
                     ),
                     $qb->expr()->andX(
-                        $qb->expr()->isNotNull('anonymousArguments.id'),
-                        $qb->expr()->isNotNull('anonymousArguments.publishedAt'),
+                        $qb->expr()->isNotNull(x: 'anonymousArguments.id'),
+                        $qb->expr()->isNotNull(x: 'anonymousArguments.publishedAt'),
                     )
                 )
             )
-            ->setFirstResult($debateOffset)
-            ->setMaxResults($maxResults)
+            ->setFirstResult(firstResult: $debateOffset)
+            ->setMaxResults(maxResults: $maxResults)
         ;
 
         return $qb->getQuery()->getResult();
@@ -76,30 +76,30 @@ class DebateRepository extends EntityRepository
     public function getDebateArgumentsAndDebateAnonymousArgumentsConfirmed(Debate $debate, int $anonymousArgumentsOffset, int $maxResults): array
     {
         $qbDebateArgument = $this->getEntityManager()->createQueryBuilder()
-            ->select('a')
-            ->from('CapcoAppBundle:Debate\DebateArgument', 'a')
-            ->leftJoin('a.author', 'au')
-            ->where('a.debate = :debate')
+            ->select(select: 'a')
+            ->from(from: 'CapcoAppBundle:Debate\DebateArgument', alias: 'a')
+            ->leftJoin(join: 'a.author', alias: 'au')
+            ->where(predicates: 'a.debate = :debate')
             ->andWhere('au.confirmationToken IS NULL')
-            ->setParameter('debate', $debate)
-            ->orderBy('a.id', 'ASC')
-            ->setFirstResult($anonymousArgumentsOffset)
-            ->setMaxResults($maxResults)
-            ->orderBy('au.id', 'ASC')
-            ->addOrderBy('a.id', 'ASC')
+            ->setParameter(key: 'debate', value: $debate)
+            ->orderBy(sort: 'a.id', order: 'ASC')
+            ->setFirstResult(firstResult: $anonymousArgumentsOffset)
+            ->setMaxResults(maxResults: $maxResults)
+            ->orderBy(sort: 'au.id', order: 'ASC')
+            ->addOrderBy(sort: 'a.id', order: 'ASC')
         ;
 
         $arguments = $qbDebateArgument->getQuery()->getResult();
         $qbDebateAnonymousArgument = $this->_em->createQueryBuilder()
-            ->select('daa')
-            ->from('CapcoAppBundle:Debate\DebateAnonymousArgument', 'daa')
-            ->where('daa.debate = :debate')
+            ->select(select: 'daa')
+            ->from(from: 'CapcoAppBundle:Debate\DebateAnonymousArgument', alias: 'daa')
+            ->where(predicates: 'daa.debate = :debate')
             ->andWhere('daa.publishedAt IS NOT NULL')
-            ->setParameter('debate', $debate)
-            ->orderBy('daa.id', 'ASC')
-            ->setFirstResult($anonymousArgumentsOffset)
-            ->setMaxResults($maxResults)
-            ->orderBy('daa.id', 'ASC')
+            ->setParameter(key: 'debate', value: $debate)
+            ->orderBy(sort: 'daa.id', order: 'ASC')
+            ->setFirstResult(firstResult: $anonymousArgumentsOffset)
+            ->setMaxResults(maxResults: $maxResults)
+            ->orderBy(sort: 'daa.id', order: 'ASC')
         ;
 
         $anonymousArguments = $qbDebateAnonymousArgument->getQuery()->getResult();
@@ -113,12 +113,12 @@ class DebateRepository extends EntityRepository
     public function getDebateArgumentsConfirmedToIterable(Debate $debate): iterable
     {
         $qbDebateArgument = $this->getEntityManager()->createQueryBuilder()
-            ->select('a')
-            ->from('CapcoAppBundle:Debate\DebateArgument', 'a')
-            ->join('a.author', 'au')
-            ->where('a.debate = :debate')
+            ->select(select: 'a')
+            ->from(from: 'CapcoAppBundle:Debate\DebateArgument', alias: 'a')
+            ->join(join: 'a.author', alias: 'au')
+            ->where(predicates: 'a.debate = :debate')
             ->andWhere('au.confirmationToken IS NULL')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
         ;
 
         return $qbDebateArgument->getQuery()->toIterable();
@@ -127,12 +127,12 @@ class DebateRepository extends EntityRepository
     public function getDebateArgumentsConfirmedCount(Debate $debate): int
     {
         $qbDebateArgument = $this->getEntityManager()->createQueryBuilder()
-            ->select('COUNT(a)')
-            ->from('CapcoAppBundle:Debate\DebateArgument', 'a')
-            ->leftJoin('a.author', 'au')
-            ->where('a.debate = :debate')
+            ->select(select: 'COUNT(a)')
+            ->from(from: 'CapcoAppBundle:Debate\DebateArgument', alias: 'a')
+            ->leftJoin(join: 'a.author', alias: 'au')
+            ->where(predicates: 'a.debate = :debate')
             ->andWhere('au.confirmationToken IS NULL')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
         ;
 
         return (int) $qbDebateArgument->getQuery()->getSingleScalarResult();
@@ -144,11 +144,11 @@ class DebateRepository extends EntityRepository
     public function getDebateAnonymousArgumentsConfirmedToIterable(Debate $debate): iterable
     {
         $qbDebateAnonymousArgument = $this->_em->createQueryBuilder()
-            ->select('daa')
-            ->from('CapcoAppBundle:Debate\DebateAnonymousArgument', 'daa')
-            ->where('daa.debate = :debate')
+            ->select(select: 'daa')
+            ->from(from: 'CapcoAppBundle:Debate\DebateAnonymousArgument', alias: 'daa')
+            ->where(predicates: 'daa.debate = :debate')
             ->andWhere('daa.publishedAt IS NOT NULL')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
         ;
 
         return $qbDebateAnonymousArgument->getQuery()->toIterable();
@@ -157,11 +157,11 @@ class DebateRepository extends EntityRepository
     public function getDebateAnonymousArgumentsConfirmedCount(Debate $debate): int
     {
         $qbDebateAnonymousArgument = $this->_em->createQueryBuilder()
-            ->select('COUNT(daa)')
-            ->from('CapcoAppBundle:Debate\DebateAnonymousArgument', 'daa')
-            ->where('daa.debate = :debate')
+            ->select(select: 'COUNT(daa)')
+            ->from(from: 'CapcoAppBundle:Debate\DebateAnonymousArgument', alias: 'daa')
+            ->where(predicates: 'daa.debate = :debate')
             ->andWhere('daa.publishedAt IS NOT NULL')
-            ->setParameter('debate', $debate)
+            ->setParameter(key: 'debate', value: $debate)
         ;
 
         return (int) $qbDebateAnonymousArgument->getQuery()->getSingleScalarResult();
@@ -169,20 +169,20 @@ class DebateRepository extends EntityRepository
 
     public function hasNewArgumentsForADebate(Debate $debate, \DateTime $mostRecentFileModificationDate): bool
     {
-        $qb = $this->createQueryBuilder('debate');
+        $qb = $this->createQueryBuilder(alias: 'debate');
         $qb
-            ->select('count(arguments.id) + count(anonymousArguments.id)')
-            ->leftJoin('debate.arguments', 'arguments')
-            ->leftJoin('debate.anonymousArguments', 'anonymousArguments')
-            ->where('debate.id = :debate')
+            ->select(select: 'count(arguments.id) + count(anonymousArguments.id)')
+            ->leftJoin(join: 'debate.arguments', alias: 'arguments')
+            ->leftJoin(join: 'debate.anonymousArguments', alias: 'anonymousArguments')
+            ->where(predicates: 'debate.id = :debate')
             ->andWhere(
                 $qb->expr()->orX(
-                    $qb->expr()->gt('arguments.updatedAt', ':lastCheck'),
-                    $qb->expr()->gt('anonymousArguments.updatedAt', ':lastCheck')
+                    $qb->expr()->gt(x: 'arguments.updatedAt', y: ':lastCheck'),
+                    $qb->expr()->gt(x: 'anonymousArguments.updatedAt', y: ':lastCheck')
                 )
             )
-            ->setParameter('debate', $debate)
-            ->setParameter('lastCheck', $mostRecentFileModificationDate)
+            ->setParameter(key: 'debate', value: $debate)
+            ->setParameter(key: 'lastCheck', value: $mostRecentFileModificationDate)
         ;
 
         if ($qb->getQuery()->getSingleScalarResult() > 0) {

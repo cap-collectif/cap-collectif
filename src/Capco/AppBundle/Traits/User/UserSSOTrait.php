@@ -36,40 +36,40 @@ trait UserSSOTrait
     public function setSamlAttributes(string $idp, array $attributes): void
     {
         if ('grandest' === $idp) {
-            $this->setUsername($attributes['prenom'][0]);
-            $this->setEmail($attributes['email'][0]);
-            $this->setEmailCanonical(Canonicalizer::canonicalizeString($attributes['email'][0]));
+            $this->setUsername(username: $attributes['prenom'][0]);
+            $this->setEmail(email: $attributes['email'][0]);
+            $this->setEmailCanonical(emailCanonical: Canonicalizer::canonicalizeString(string: $attributes['email'][0]));
         }
 
         if ('univ-lyon1' === $idp) {
             $this->setUsername(
-                $attributes['urn:oid:2.5.4.42'][0] . ' ' . $attributes['urn:oid:2.5.4.4'][0]
+                username: $attributes['urn:oid:2.5.4.42'][0] . ' ' . $attributes['urn:oid:2.5.4.4'][0]
             );
-            $this->setEmail($attributes['urn:oid:0.9.2342.19200300.100.1.3'][0]);
+            $this->setEmail(email: $attributes['urn:oid:0.9.2342.19200300.100.1.3'][0]);
             $this->setEmailCanonical(
-                Canonicalizer::canonicalizeString(
-                    $attributes['urn:oid:0.9.2342.19200300.100.1.3'][0]
+                emailCanonical: Canonicalizer::canonicalizeString(
+                    string: $attributes['urn:oid:0.9.2342.19200300.100.1.3'][0]
                 )
             );
         }
 
         if ('sorbonne' === $idp) {
-            $this->setUsername($attributes['givenName'][0] . ' ' . $attributes['sn'][0]);
-            $this->setEmail($attributes['mail'][0]);
-            $this->setEmailCanonical(Canonicalizer::canonicalizeString($attributes['mail'][0]));
+            $this->setUsername(username: $attributes['givenName'][0] . ' ' . $attributes['sn'][0]);
+            $this->setEmail(email: $attributes['mail'][0]);
+            $this->setEmailCanonical(emailCanonical: Canonicalizer::canonicalizeString(string: $attributes['mail'][0]));
         }
 
         if ('clermont' === $idp) {
             $this->setUsername(
-                sprintf(
+                username: sprintf(
                     '%s %s',
                     $attributes['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname'][0],
                     $attributes['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname'][0]
                 )
             );
-            $this->setEmail($attributes['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'][0]);
-            $this->setEmailCanonical(Canonicalizer::canonicalizeString(
-                $attributes['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'][0]
+            $this->setEmail(email: $attributes['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'][0]);
+            $this->setEmailCanonical(emailCanonical: Canonicalizer::canonicalizeString(
+                string: $attributes['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'][0]
             ));
         }
     }

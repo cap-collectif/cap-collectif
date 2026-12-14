@@ -16,18 +16,18 @@ class MagicLinkEmailProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         $email = $json['email'];
-        $user = $this->userRepository->findOneBy(['email' => $email]);
+        $user = $this->userRepository->findOneBy(criteria: ['email' => $email]);
         $variant = $json['variant'];
 
         if (!$user) {
-            throw new \RuntimeException('Unable to find user with email : ' . $email);
+            throw new \RuntimeException(message: 'Unable to find user with email : ' . $email);
         }
 
         $magicLinkUrl = $json['magicLinkUrl'];
 
-        $this->notifier->sendEmail($user, $magicLinkUrl, $variant);
+        $this->notifier->sendEmail(user: $user, magicLinkUrl: $magicLinkUrl, variant: $variant);
 
         return true;
     }

@@ -21,29 +21,29 @@ class ToggleFeatureMutation implements MutationInterface
 
     public function __invoke(Argument $args)
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
 
-        $feature = $args->offsetGet('type');
-        $enabled = $args->offsetGet('enabled');
+        $feature = $args->offsetGet(offset: 'type');
+        $enabled = $args->offsetGet(offset: 'enabled');
         unset($args['type']);
         $data = $args->getArrayCopy();
 
         // todo remove this check, it's useless https://github.com/cap-collectif/platform/issues/18474
-        if (!$this->toggleManager->exists($feature)) {
-            throw new NotFoundHttpException(sprintf('The feature "%s" doesn\'t exists.', $feature));
+        if (!$this->toggleManager->exists(name: $feature)) {
+            throw new NotFoundHttpException(message: sprintf('The feature "%s" doesn\'t exists.', $feature));
         }
 
-        $form = $this->formFactory->create(ApiToggleType::class);
-        $form->submit($data, false);
+        $form = $this->formFactory->create(type: ApiToggleType::class);
+        $form->submit(submittedData: $data, clearMissing: false);
 
         if (!$form->isValid()) {
             return $form;
         }
 
         if ($form->getData()['enabled']) {
-            $this->toggleManager->activate($feature);
+            $this->toggleManager->activate(name: $feature);
         } else {
-            $this->toggleManager->deactivate($feature);
+            $this->toggleManager->deactivate(name: $feature);
         }
 
         return [

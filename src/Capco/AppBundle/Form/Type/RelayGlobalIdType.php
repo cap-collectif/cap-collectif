@@ -14,10 +14,10 @@ class RelayGlobalIdType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $formEvent) {
+        $builder->addEventListener(eventName: FormEvents::PRE_SUBMIT, listener: function (FormEvent $formEvent) {
             $globalId = $formEvent->getData();
             if ($globalId) {
-                $formEvent->setData(GlobalId::fromGlobalId($globalId)['id']);
+                $formEvent->setData(data: GlobalId::fromGlobalId(globalId: $globalId)['id']);
             }
         });
     }
@@ -29,6 +29,6 @@ class RelayGlobalIdType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([]);
+        $resolver->setDefaults(defaults: []);
     }
 }

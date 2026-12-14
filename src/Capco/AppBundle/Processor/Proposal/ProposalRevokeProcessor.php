@@ -20,13 +20,13 @@ class ProposalRevokeProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $decoded = json_decode((string) $message->getBody(), true);
-        $assigned = $this->userRepository->find($decoded['assigned']);
-        $proposals = $this->proposalRepository->findByProposalIds($decoded['proposals']);
+        $decoded = json_decode(json: (string) $message->getBody(), associative: true);
+        $assigned = $this->userRepository->find(id: $decoded['assigned']);
+        $proposals = $this->proposalRepository->findByProposalIds(proposalIds: $decoded['proposals']);
 
         if (!$assigned) {
             $this->logger->error(
-                self::class . 'Unable to find user with id: ' . $decoded['assigned']
+                message: self::class . 'Unable to find user with id: ' . $decoded['assigned']
             );
 
             return false;
@@ -34,15 +34,15 @@ class ProposalRevokeProcessor implements ProcessorInterface
 
         if (empty($proposals)) {
             $this->logger->error(
-                self::class
+                message: self::class
                     . 'Unable to find any proposal with ids: '
-                    . implode(', ', $decoded['proposals'])
+                    . implode(separator: ', ', array: $decoded['proposals'])
             );
 
             return false;
         }
 
-        $this->notifier->onRevoke($assigned, $proposals);
+        $this->notifier->onRevoke(analyst: $assigned, proposals: $proposals);
 
         return true;
     }

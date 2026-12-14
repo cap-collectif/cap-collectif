@@ -20,17 +20,17 @@ class UpdateProfileAccountLocaleMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer, RequestStack $requestStack): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
         $request = $requestStack->getCurrentRequest();
 
         try {
             $viewer = $this->defaultLocaleMutation->setUserDefaultLocale(
-                $viewer,
-                $arguments['locale']
+                user: $viewer,
+                code: $arguments['locale']
             );
             if ($arguments['locale']) {
-                $request->setLocale($arguments['locale']);
+                $request->setLocale(locale: $arguments['locale']);
             }
         } catch (BadRequestHttpException $exception) {
             return ['error' => $exception->getMessage()];

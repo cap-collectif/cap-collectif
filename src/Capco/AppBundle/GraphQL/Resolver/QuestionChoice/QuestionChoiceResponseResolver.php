@@ -23,27 +23,27 @@ class QuestionChoiceResponseResolver implements QueryInterface
 
     public function __invoke(QuestionChoice $questionChoice, Arg $args, ?User $viewer = null, ?\ArrayObject $context = null): ConnectionInterface
     {
-        if (!$this->resultsAccess->canViewQuestionResults($questionChoice->getQuestion(), $context)) {
+        if (!$this->resultsAccess->canViewQuestionResults(question: $questionChoice->getQuestion(), context: $context)) {
             return ConnectionBuilder::empty();
         }
 
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $questionChoice
         ) {
             try {
                 return $this->responseSearch->getQuestionChoiceResponses(
-                    $questionChoice,
-                    false,
-                    $limit,
-                    $cursor
+                    questionChoice: $questionChoice,
+                    withNotConfirmedUser: false,
+                    limit: $limit,
+                    cursor: $cursor
                 );
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException('Find responses of question choice failed');
+                throw new \RuntimeException(message: 'Find responses of question choice failed');
             }
         });
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 }

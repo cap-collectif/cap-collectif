@@ -31,14 +31,14 @@ class ConsultationStepContributionsConnectionResolver implements QueryInterface
         $viewer,
         RequestStack $request
     ): ConnectionInterface {
-        $field = $args->offsetGet('orderBy')['field'];
-        $direction = $args->offsetGet('orderBy')['direction'];
-        $includeTrashed = $args->offsetGet('includeTrashed');
+        $field = $args->offsetGet(offset: 'orderBy')['field'];
+        $direction = $args->offsetGet(offset: 'orderBy')['direction'];
+        $includeTrashed = $args->offsetGet(offset: 'includeTrashed');
         $totalCount = $this->getConsultationStepContributionsTotalCount(
-            $consultationStep,
-            $includeTrashed
+            step: $consultationStep,
+            includeTrashed: $includeTrashed
         );
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, $limit) use (
             $includeTrashed,
             $direction,
             $field,
@@ -46,29 +46,29 @@ class ConsultationStepContributionsConnectionResolver implements QueryInterface
             $viewer,
             $request
         ) {
-            $order = OpinionSearch::findOrderFromFieldAndDirection($field, $direction);
+            $order = OpinionSearch::findOrderFromFieldAndDirection(field: $field, direction: $direction);
             $filters = [
                 'step.id' => $consultationStep->getId(),
                 'trashed' => false,
                 'published' => true,
             ];
-            $seed = Search::generateSeed($request, $viewer);
+            $seed = Search::generateSeed(requestStack: $request, viewer: $viewer);
 
             if ($includeTrashed) {
                 unset($filters['trashed']);
             }
 
             return $this->opinionSearch->getByCriteriaOrdered(
-                $filters,
-                $order,
-                $limit,
-                $cursor,
-                $viewer,
-                $seed
+                filters: $filters,
+                order: $order,
+                limit: $limit,
+                cursor: $cursor,
+                viewer: $viewer,
+                seed: $seed
             );
         });
-        $connection = $paginator->auto($args);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }
@@ -79,19 +79,19 @@ class ConsultationStepContributionsConnectionResolver implements QueryInterface
     ): int {
         $totalCount = 0;
 
-        $totalCount += $this->opinionRepository->countPublishedContributionsByStep($step);
+        $totalCount += $this->opinionRepository->countPublishedContributionsByStep(cs: $step);
 
-        $totalCount += $this->argumentRepository->countPublishedArgumentsByStep($step);
+        $totalCount += $this->argumentRepository->countPublishedArgumentsByStep(cs: $step);
 
-        $totalCount += $this->opinionVersionRepository->countPublishedOpinionVersionByStep($step);
+        $totalCount += $this->opinionVersionRepository->countPublishedOpinionVersionByStep(cs: $step);
 
-        $totalCount += $this->sourceRepository->countPublishedSourcesByStep($step);
+        $totalCount += $this->sourceRepository->countPublishedSourcesByStep(cs: $step);
 
         if ($includeTrashed) {
-            $totalCount += $this->opinionRepository->countTrashedContributionsByStep($step);
-            $totalCount += $this->argumentRepository->countTrashedArgumentsByStep($step);
-            $totalCount += $this->opinionVersionRepository->countTrashedOpinionVersionByStep($step);
-            $totalCount += $this->sourceRepository->countTrashedSourcesByStep($step);
+            $totalCount += $this->opinionRepository->countTrashedContributionsByStep(cs: $step);
+            $totalCount += $this->argumentRepository->countTrashedArgumentsByStep(cs: $step);
+            $totalCount += $this->opinionVersionRepository->countTrashedOpinionVersionByStep(cs: $step);
+            $totalCount += $this->sourceRepository->countTrashedSourcesByStep(cs: $step);
         }
 
         return $totalCount;

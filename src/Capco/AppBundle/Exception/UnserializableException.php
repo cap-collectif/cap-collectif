@@ -6,6 +6,6 @@ final class UnserializableException extends \Exception
 {
     public function __construct()
     {
-        parent::__construct('Given content is not unserializable.');
+        parent::__construct(message: 'Given content is not unserializable.');
     }
 }

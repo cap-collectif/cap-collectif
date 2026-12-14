@@ -20,14 +20,14 @@ class GlobalIdExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('toGlobalId', $this->toGlobalId(...)),
-            new TwigFilter('toStepGlobalId', $this->toStepGlobalId(...)),
+            new TwigFilter(name: 'toGlobalId', callable: $this->toGlobalId(...)),
+            new TwigFilter(name: 'toStepGlobalId', callable: $this->toStepGlobalId(...)),
         ];
     }
 
     public function toGlobalId(string $id, string $type): string
     {
-        return GlobalId::toGlobalId($type, $id);
+        return GlobalId::toGlobalId(type: $type, id: $id);
     }
 
     public function toStepGlobalId(AbstractStep $step): string
@@ -77,9 +77,9 @@ class GlobalIdExtension extends AbstractExtension
         }
 
         if (!$type) {
-            throw new \RuntimeException(__METHOD__ . 'Could not guess type for step ' . $step->getId());
+            throw new \RuntimeException(message: __METHOD__ . 'Could not guess type for step ' . $step->getId());
         }
 
-        return GlobalId::toGlobalId($type, $step->getId());
+        return GlobalId::toGlobalId(type: $type, id: $step->getId());
     }
 }

@@ -22,23 +22,23 @@ class ProposalRevisionsResolver implements QueryInterface
     {
         try {
             $totalCount = 0;
-            $paginator = new Paginator(function (int $offset, int $limit) use (
+            $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
                 $proposal,
                 $args,
                 &$totalCount
             ) {
                 $state = null;
                 $expiresAt = null;
-                $state = $args->offsetExists('state') ? $args->offsetGet('state') : null;
+                $state = $args->offsetExists(offset: 'state') ? $args->offsetGet(offset: 'state') : null;
                 $proposalRevisions = null;
                 if (!$state) {
-                    $totalCount = $this->proposalRevisionRepository->countByProposal($proposal);
+                    $totalCount = $this->proposalRevisionRepository->countByProposal(proposal: $proposal);
                     if (0 === $offset && 0 === $limit) {
                         return [];
                     }
 
                     return $this->proposalRevisionRepository
-                        ->getRevisionsByProposalPaginated($proposal, $offset, $limit)
+                        ->getRevisionsByProposalPaginated(proposal: $proposal, offset: $offset, limit: $limit)
                         ->getIterator()
                         ->getArrayCopy()
                     ;
@@ -46,50 +46,50 @@ class ProposalRevisionsResolver implements QueryInterface
 
                 if (ProposalRevisionStateType::PENDING === $state) {
                     $totalCount = $this->proposalRevisionRepository->countForProposalWithRevisionsInPendingNotExpired(
-                        $proposal
+                        proposal: $proposal
                     );
                     if (0 === $offset && 0 === $limit) {
                         return [];
                     }
 
                     return $this->proposalRevisionRepository
-                        ->findRevisionsPaginatedInPendingNotExpired($proposal, $offset, $limit)
+                        ->findRevisionsPaginatedInPendingNotExpired(proposal: $proposal, offset: $offset, limit: $limit)
                         ->getIterator()
                         ->getArrayCopy()
                     ;
                 }
                 if (ProposalRevisionStateType::EXPIRED === $state) {
                     $state = ProposalRevisionStateType::PENDING;
-                    $expiresAt = new \DateTime('now');
+                    $expiresAt = new \DateTime(datetime: 'now');
                 }
                 $totalCount = $this->proposalRevisionRepository->countForProposalByStateAndExpireBefore(
-                    $proposal,
-                    $state,
-                    $expiresAt
+                    proposal: $proposal,
+                    state: $state,
+                    expiresBefore: $expiresAt
                 );
                 if (0 === $offset && 0 === $limit) {
                     return [];
                 }
 
                 $proposalRevisions = $this->proposalRevisionRepository->findByStateAndExpireBefore(
-                    $proposal,
-                    $state,
-                    $expiresAt,
-                    $offset,
-                    $limit
+                    proposal: $proposal,
+                    state: $state,
+                    expiresBefore: $expiresAt,
+                    offset: $offset,
+                    limit: $limit
                 );
 
                 return $proposalRevisions->getIterator()->getArrayCopy();
             });
 
-            $connection = $paginator->auto($args, $totalCount);
-            $connection->setTotalCount($totalCount);
+            $connection = $paginator->auto(args: $args, total: $totalCount);
+            $connection->setTotalCount(totalCount: $totalCount);
 
             return $connection;
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException('Could not find proposal');
+            throw new \RuntimeException(message: 'Could not find proposal');
         }
     }
 }

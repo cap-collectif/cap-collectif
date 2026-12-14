@@ -17,18 +17,18 @@ class ApplyProposalStatusMutation extends AbstractProposalStepMutation implement
 
     public function __invoke(Argument $args, User $user): array
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
 
         try {
-            $status = $this->getStatus($args->offsetGet('statusId'), $user);
-            $proposals = $this->getProposals($args->offsetGet('proposalIds'), $user);
-            $this->applyStatusToSeveralProposals($proposals, $status);
+            $status = $this->getStatus(id: $args->offsetGet(offset: 'statusId'), user: $user);
+            $proposals = $this->getProposals(ids: $args->offsetGet(offset: 'proposalIds'), user: $user);
+            $this->applyStatusToSeveralProposals(proposals: $proposals, status: $status);
         } catch (UserError $userError) {
             return ['error' => $userError->getMessage()];
         }
 
         return [
-            'proposals' => $this->getConnection($proposals, $args),
+            'proposals' => $this->getConnection(proposals: $proposals, args: $args),
             'status' => $status,
         ];
     }
@@ -37,7 +37,7 @@ class ApplyProposalStatusMutation extends AbstractProposalStepMutation implement
     {
         $statusId = $input['statusId'];
         if ($statusId) {
-            $status = $this->entityManager->getRepository(Status::class)->find($statusId);
+            $status = $this->entityManager->getRepository(Status::class)->find(id: $statusId);
             if (
                 null === $status
                 || !$this->authorizationChecker->isGranted(
@@ -49,7 +49,7 @@ class ApplyProposalStatusMutation extends AbstractProposalStepMutation implement
             }
         }
 
-        return $this->isGrantedStatusCheckProposals($input['proposalIds'], $viewer, $accessType);
+        return $this->isGrantedStatusCheckProposals(proposalsId: $input['proposalIds'], viewer: $viewer, accessType: $accessType);
     }
 
     private function isGrantedStatusCheckProposals(
@@ -57,7 +57,7 @@ class ApplyProposalStatusMutation extends AbstractProposalStepMutation implement
         ?User $viewer,
         string $accessType
     ): bool {
-        foreach ($this->getProposals($proposalsId, $viewer) as $proposal) {
+        foreach ($this->getProposals(ids: $proposalsId, user: $viewer) as $proposal) {
             if (!$this->authorizationChecker->isGranted($accessType, $proposal)) {
                 return false;
             }
@@ -70,18 +70,18 @@ class ApplyProposalStatusMutation extends AbstractProposalStepMutation implement
     {
         $changedProposals = [];
         foreach ($proposals as $proposal) {
-            if ($this->applyStatusToOneProposal($proposal, $status)) {
+            if ($this->applyStatusToOneProposal(proposal: $proposal, status: $status)) {
                 $changedProposals[] = $proposal;
             }
         }
         $this->entityManager->flush();
-        $this->publish($changedProposals);
+        $this->publish(proposals: $changedProposals);
     }
 
     private function applyStatusToOneProposal(Proposal $proposal, ?Status $status): bool
     {
-        $hasChangedCollectStep = $this->applyStatusToCollectStep($proposal, $status);
-        $hasChangedSelectionStep = $this->applyStatusToSelectionSteps($proposal, $status);
+        $hasChangedCollectStep = $this->applyStatusToCollectStep(proposal: $proposal, status: $status);
+        $hasChangedSelectionStep = $this->applyStatusToSelectionSteps(proposal: $proposal, status: $status);
 
         return $hasChangedCollectStep || $hasChangedSelectionStep;
     }
@@ -89,7 +89,7 @@ class ApplyProposalStatusMutation extends AbstractProposalStepMutation implement
     private function applyStatusToCollectStep(Proposal $proposal, ?Status $status): bool
     {
         if (null === $status || $status->getStep()->isCollectStep()) {
-            $proposal->setStatus($status);
+            $proposal->setStatus(status: $status);
 
             return true;
         }
@@ -102,7 +102,7 @@ class ApplyProposalStatusMutation extends AbstractProposalStepMutation implement
         $hasChanged = false;
         if (null === $status || $status->getStep()->isSelectionStep()) {
             foreach ($proposal->getSelections() as $selection) {
-                $hasChanged = $this->applyStatusToSelection($selection, $status);
+                $hasChanged = $this->applyStatusToSelection(selection: $selection, status: $status);
             }
         }
 
@@ -115,7 +115,7 @@ class ApplyProposalStatusMutation extends AbstractProposalStepMutation implement
             (null === $status || $status->getStep() === $selection->getStep())
             && $selection->getStatus() !== $status
         ) {
-            $selection->setStatus($status);
+            $selection->setStatus(status: $status);
             $this->entityManager->persist($selection);
 
             return true;

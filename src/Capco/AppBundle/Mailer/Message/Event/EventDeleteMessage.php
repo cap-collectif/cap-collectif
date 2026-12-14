@@ -16,7 +16,7 @@ final class EventDeleteMessage extends AbstractExternalMessage
     public static function getMySubjectVars(Event $event, array $params): array
     {
         return [
-            '{eventTitle}' => self::escape($event->getTitle()),
+            '{eventTitle}' => self::escape(string: $event->getTitle()),
             '{PlateformName}' => $params['siteName'],
         ];
     }
@@ -24,7 +24,7 @@ final class EventDeleteMessage extends AbstractExternalMessage
     public static function getMyTemplateVars(Event $event, array $params): array
     {
         return [
-            'eventTitle' => self::escape($event->getTitle()),
+            'eventTitle' => self::escape(string: $event->getTitle()),
             'eventUrl' => $params['eventURL'],
             'baseUrl' => $params['baseURL'],
             'siteName' => $params['siteName'],

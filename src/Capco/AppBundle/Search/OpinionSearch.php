@@ -23,7 +23,7 @@ class OpinionSearch extends Search
         Index $index,
         private readonly OpinionRepository $opinionRepo
     ) {
-        parent::__construct($index);
+        parent::__construct(index: $index);
         $this->type = 'opinion';
     }
 
@@ -41,11 +41,11 @@ class OpinionSearch extends Search
 
         if ($viewer && !$viewer->isSuperAdmin()) {
             $subBoolQuery = new BoolQuery();
-            $visibilityFilters = $this->getFiltersForProjectViewerCanSee('project', $viewer);
+            $visibilityFilters = $this->getFiltersForProjectViewerCanSee(projectPath: 'project', viewer: $viewer);
 
             if ($viewer->getOrganization()) {
                 $organizationFilter = (new BoolQuery())->addShould(
-                    new Term([
+                    args: new Term(term: [
                         'consultation.owner.id' => [
                             'value' => $viewer->getOrganization()->getId(),
                         ],
@@ -55,55 +55,55 @@ class OpinionSearch extends Search
             }
 
             foreach ($visibilityFilters as $filter) {
-                $subBoolQuery->addShould($filter);
+                $subBoolQuery->addShould(args: $filter);
             }
 
             $conditions[] = $subBoolQuery;
         }
 
         if (!$viewer) {
-            $conditions[] = new Term([
+            $conditions[] = new Term(term: [
                 'project.visibility' => [
                     'value' => ProjectVisibilityMode::VISIBILITY_PUBLIC,
                 ],
             ]);
         }
 
-        $this->filterTrashed($filters, $boolQuery);
+        $this->filterTrashed(filters: $filters, boolQuery: $boolQuery);
         foreach ($filters as $key => $value) {
-            $conditions[] = new Term([$key => ['value' => $value]]);
+            $conditions[] = new Term(term: [$key => ['value' => $value]]);
         }
 
         foreach ($conditions as $condition) {
-            $boolQuery->addFilter($condition);
+            $boolQuery->addFilter(filter: $condition);
         }
         if (ContributionOrderField::RANDOM === $order) {
-            $query = $this->getRandomSortedQuery($boolQuery, $seed);
-            $query->setSort(['_score' => new \stdClass(), 'id' => new \stdClass()]);
+            $query = $this->getRandomSortedQuery(query: $boolQuery, seed: $seed);
+            $query->setSort(sortArgs: ['_score' => new \stdClass(), 'id' => new \stdClass()]);
         } elseif ('least-position' === $order) {
-            $query = $this->getOrderedThenRandomQuery($boolQuery, $seed);
-            $query->setSort(['_score' => new \stdClass(), 'id' => new \stdClass()]);
+            $query = $this->getOrderedThenRandomQuery(query: $boolQuery, seed: $seed);
+            $query->setSort(sortArgs: ['_score' => new \stdClass(), 'id' => new \stdClass()]);
         } else {
-            $query = new Query($boolQuery);
+            $query = new Query(query: $boolQuery);
             if ($order) {
                 $query
-                    ->addSort(['pinned' => ['order' => 'desc']])
-                    ->addSort($this->getSort($order))
-                    ->addSort(['id' => new \stdClass()])
+                    ->addSort(sort: ['pinned' => ['order' => 'desc']])
+                    ->addSort(sort: $this->getSort(order: $order))
+                    ->addSort(sort: ['id' => new \stdClass()])
                 ;
             }
         }
-        $this->applyCursor($query, $cursor);
-        $query->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $response = $this->index->search($query);
-        $cursors = $this->getCursors($response);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $response = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $response);
 
         return new ElasticsearchPaginatedResult(
-            $this->getHydratedResultsFromResultSet($this->opinionRepo, $response),
-            $cursors,
-            $response->getTotalHits()
+            entities: $this->getHydratedResultsFromResultSet(repository: $this->opinionRepo, resultSet: $response),
+            cursors: $cursors,
+            totalCount: $response->getTotalHits()
         );
     }
 
@@ -118,34 +118,34 @@ class OpinionSearch extends Search
         int $seed
     ): array {
         $boolQuery = new BoolQuery();
-        $filters = $this->getFilters(['type' => $sectionId]);
+        $filters = $this->getFilters(providedFilters: ['type' => $sectionId]);
 
         foreach ($filters as $key => $value) {
             if ($value) {
-                $boolQuery->addFilter(new Term([$key => ['value' => $value]]));
+                $boolQuery->addFilter(filter: new Term(term: [$key => ['value' => $value]]));
             }
         }
-        $boolQuery->addFilter(new Exists('id'));
+        $boolQuery->addFilter(filter: new Exists(field: 'id'));
 
         if ('random' === $order) {
-            $query = $this->getRandomSortedQuery($boolQuery, $seed);
+            $query = $this->getRandomSortedQuery(query: $boolQuery, seed: $seed);
         } else {
-            $query = new Query($boolQuery);
+            $query = new Query(query: $boolQuery);
             if ($order) {
-                $query->setSort($this->getSort($order));
+                $query->setSort(sortArgs: $this->getSort(order: $order));
             }
         }
         $query
-            ->setSource(['id'])
-            ->setFrom($offset)
-            ->setSize($limit)
+            ->setSource(params: ['id'])
+            ->setFrom(from: $offset)
+            ->setSize(size: $limit)
         ;
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $resultSet = $this->index->search($query);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $resultSet = $this->index->search(query: $query);
 
         return [
-            'opinions' => $this->getHydratedResultsFromResultSet($this->opinionRepo, $resultSet),
+            'opinions' => $this->getHydratedResultsFromResultSet(repository: $this->opinionRepo, resultSet: $resultSet),
             'count' => $resultSet->getTotalHits(),
         ];
     }
@@ -154,26 +154,26 @@ class OpinionSearch extends Search
     {
         $functionScore = new Query\FunctionScore();
         $functionScore
-            ->setBoostMode(Query\FunctionScore::BOOST_MODE_MAX)
-            ->setScoreMode(Query\FunctionScore::SCORE_MODE_SUM)
+            ->setBoostMode(mode: Query\FunctionScore::BOOST_MODE_MAX)
+            ->setScoreMode(mode: Query\FunctionScore::SCORE_MODE_SUM)
         ;
 
         $functionScore
             ->addFieldValueFactorFunction(
-                'position',
-                1,
-                Query\FunctionScore::FIELD_VALUE_FACTOR_MODIFIER_RECIPROCAL,
-                Search::BIG_INT_VALUE,
-                50,
-                new Term(['pinned' => true])
+                field: 'position',
+                factor: 1,
+                modifier: Query\FunctionScore::FIELD_VALUE_FACTOR_MODIFIER_RECIPROCAL,
+                missing: Search::BIG_INT_VALUE,
+                weight: 50,
+                filter: new Term(term: ['pinned' => true])
             )
-            ->addFunction('filter', [], new Term(['pinned' => true]), 35)
-            ->addRandomScoreFunction($seed, new Term(['pinned' => false]), 20)
+            ->addFunction(functionType: 'filter', functionParams: [], filter: new Term(term: ['pinned' => true]), weight: 35)
+            ->addRandomScoreFunction(seed: $seed, filter: new Term(term: ['pinned' => false]), weight: 20)
         ;
 
-        $functionScore->setQuery($query);
+        $functionScore->setQuery(query: $query);
 
-        return new Query($functionScore);
+        return new Query(query: $functionScore);
     }
 
     public static function findOrderFromFieldAndDirection(string $field, string $direction): string

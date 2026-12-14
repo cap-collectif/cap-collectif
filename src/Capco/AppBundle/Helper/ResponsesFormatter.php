@@ -2,7 +2,6 @@
 
 namespace Capco\AppBundle\Helper;
 
-use Capco\AppBundle\Entity\Media;
 use Capco\AppBundle\Entity\Questions\MediaQuestion;
 use Capco\AppBundle\Entity\Responses\AbstractResponse;
 use Capco\AppBundle\Entity\Responses\MediaResponse;
@@ -27,17 +26,14 @@ class ResponsesFormatter
         $contents = [];
         foreach ($responses as $response) {
             $value = match (true) {
-                $response instanceof ValueResponse => self::canonicalizeValue($response->getValue()),
-                $response instanceof MediaResponse => array_map(
-                    static fn (Media $media) => $media->getId(),
-                    [...$response->getMedias()]
-                ),
+                $response instanceof ValueResponse => self::canonicalizeValue(value: $response->getValue()),
+                $response instanceof MediaResponse => self::mediaIds(response: $response),
                 default => null,
             };
             $contents[$response->getQuestion()->getId()] = $value;
         }
 
-        ksort($contents);
+        ksort(array: $contents);
 
         return $contents;
     }
@@ -48,11 +44,11 @@ class ResponsesFormatter
         // and position for reordering
         foreach ($responses as &$response) {
             // decode GraphQL id to id
-            $response['question'] = GlobalId::fromGlobalId($response['question'])['id'];
+            $response['question'] = GlobalId::fromGlobalId(globalId: $response['question'])['id'];
             $questionId = (int) $response['question'];
-            $question = $this->questionRepo->find($questionId);
+            $question = $this->questionRepo->find(id: $questionId);
             if (!$question) {
-                throw new UserError(sprintf('Unknown question with id "%d"', $questionId));
+                throw new UserError(message: sprintf('Unknown question with id "%d"', $questionId));
             }
             $questions[] = $question;
             $response['question'] = $question->getId();
@@ -67,16 +63,33 @@ class ResponsesFormatter
         return $responses;
     }
 
+    /** @return array<int|string, null|string> */
+    private static function mediaIds(MediaResponse $response): array
+    {
+        $ids = [];
+        foreach ([...$response->getMedias()] as $key => $media) {
+            $ids[$key] = $media->getId();
+        }
+
+        return $ids;
+    }
+
     private static function canonicalizeValue(mixed $value): mixed
     {
-        if (!\is_array($value)) {
+        if (!\is_array(value: $value)) {
             return $value;
         }
 
-        if (!array_is_list($value)) {
-            ksort($value, SORT_STRING);
+        if (!array_is_list(array: $value)) {
+            ksort(array: $value, flags: SORT_STRING);
         }
 
-        return array_map(self::canonicalizeValue(...), $value);
+        $mappedValue = [];
+
+        foreach ($value as $key => $item) {
+            $mappedValue[$key] = self::canonicalizeValue(value: $item);
+        }
+
+        return $mappedValue;
     }
 }

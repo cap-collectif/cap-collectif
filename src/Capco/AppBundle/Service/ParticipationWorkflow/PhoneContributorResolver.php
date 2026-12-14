@@ -23,8 +23,8 @@ class PhoneContributorResolver
         }
 
         return $this->userRepository->findConfirmedByPhone(
-            $phone,
-            $contributor instanceof User ? $contributor : null
+            phone: $phone,
+            excludedUser: $contributor instanceof User ? $contributor : null
         );
     }
 
@@ -36,8 +36,8 @@ class PhoneContributorResolver
         }
 
         return $this->participantRepository->findConfirmedByPhone(
-            $phone,
-            $contributor instanceof Participant ? $contributor : null
+            phone: $phone,
+            excludedParticipant: $contributor instanceof Participant ? $contributor : null
         );
     }
 }

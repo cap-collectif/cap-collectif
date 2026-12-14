@@ -29,7 +29,7 @@ class RecentReportingController extends Controller
      */
     public function indexAction()
     {
-        $resolver = $this->get(RecentReportingResolver::class);
+        $resolver = $this->get(id: RecentReportingResolver::class);
         $reports = $resolver->getRecentReports();
 
         return [

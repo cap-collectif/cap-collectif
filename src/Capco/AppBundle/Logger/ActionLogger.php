@@ -49,7 +49,7 @@ class ActionLogger
     ): bool {
         if (
             null === $user
-            || !$args->offsetExists('isLogged')
+            || !$args->offsetExists(offset: 'isLogged')
         ) {
             return false;
         }
@@ -85,7 +85,7 @@ class ActionLogger
             $user = $user->getUserAdmin();
         }
 
-        $canLog = $this->canLog($user, $actionType);
+        $canLog = $this->canLog(user: $user, actionType: $actionType);
 
         if (!$canLog) {
             return false;
@@ -98,7 +98,7 @@ class ActionLogger
                 description: $description,
                 entityType: $entityType,
                 entityId: $entityId,
-                ip: $this->requestGuesser::getClientIpFromRequest($this->requestStack->getCurrentRequest())
+                ip: $this->requestGuesser::getClientIpFromRequest(request: $this->requestStack->getCurrentRequest())
             )
         );
 
@@ -112,13 +112,13 @@ class ActionLogger
             || null === $this->requestStack->getCurrentRequest()
             || !$user->canBeAppLoggedBy()
         ) {
-            $this->logger->error('You can not access to this action.');
+            $this->logger->error(message: 'You can not access to this action.');
 
             return false;
         }
 
-        if (!LogActionType::isValid($actionType)) {
-            throw new UserError('Invalid log action type.');
+        if (!LogActionType::isValid(value: $actionType)) {
+            throw new UserError(message: 'Invalid log action type.');
         }
 
         return true;

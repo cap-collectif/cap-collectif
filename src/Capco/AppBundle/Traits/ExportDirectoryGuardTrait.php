@@ -6,10 +6,10 @@ trait ExportDirectoryGuardTrait
 {
     protected function ensureExportDirectory(string $filePath): void
     {
-        $directory = \dirname($filePath);
+        $directory = \dirname(path: $filePath);
 
-        if (!is_dir($directory) && !@mkdir($directory, 0755, true) && !is_dir($directory)) {
-            throw new \RuntimeException(sprintf('Cannot create export directory: %s', $directory));
+        if (!is_dir(filename: $directory) && !@mkdir(directory: $directory, permissions: 0755, recursive: true) && !is_dir(filename: $directory)) {
+            throw new \RuntimeException(message: sprintf('Cannot create export directory: %s', $directory));
         }
     }
 
@@ -19,7 +19,7 @@ trait ExportDirectoryGuardTrait
     protected function ensureExportDirectories(array $filePaths): void
     {
         foreach ($filePaths as $filePath) {
-            $this->ensureExportDirectory($filePath);
+            $this->ensureExportDirectory(filePath: $filePath);
         }
     }
 }

@@ -30,7 +30,7 @@ class QuestionnaireContributionExporter extends ContributionExporter
     ) {
         $this->serializer = $this->initializeSerializer();
 
-        parent::__construct($this->entityManager, $this->serializer, $fileSystem, $this->contributionsFilePathResolver);
+        parent::__construct(entityManager: $this->entityManager, serializer: $this->serializer, fileSystem: $fileSystem, filePathResolverContributions: $this->contributionsFilePathResolver);
     }
 
     /**
@@ -46,9 +46,9 @@ class QuestionnaireContributionExporter extends ContributionExporter
             return;
         }
 
-        $this->setDelimiter($delimiter);
+        $this->setDelimiter(delimiter: $delimiter);
 
-        $this->exportQuestionnaireRepliesInBatches($questionnaire);
+        $this->exportQuestionnaireRepliesInBatches(questionnaire: $questionnaire);
     }
 
     /**
@@ -56,13 +56,17 @@ class QuestionnaireContributionExporter extends ContributionExporter
      */
     protected function getOldestUpdateDate(array $paths): \DateTime
     {
-        $filesDate = array_map(fn ($path) => filemtime($path), $paths);
+        $filesDate = [];
 
-        if (empty($filesDate)) {
-            throw new \Exception('Array cannot be empty');
+        foreach ($paths as $key => $path) {
+            $filesDate[$key] = filemtime(filename: $path);
         }
 
-        return (new \DateTime())->setTimestamp(min($filesDate));
+        if (empty($filesDate)) {
+            throw new \Exception(message: 'Array cannot be empty');
+        }
+
+        return (new \DateTime())->setTimestamp(timestamp: min($filesDate));
     }
 
     protected function setDelimiter(?string $delimiter): void
@@ -81,9 +85,9 @@ class QuestionnaireContributionExporter extends ContributionExporter
 
         do {
             $replies = $this->replyRepository->getBatchOfReplies(
-                $questionnaire->getId(),
-                $replyOffset,
-                self::BATCH_SIZE
+                questionnaireId: $questionnaire->getId(),
+                offset: $replyOffset,
+                limit: self::BATCH_SIZE
             );
 
             if ([] === $replies) {
@@ -91,24 +95,24 @@ class QuestionnaireContributionExporter extends ContributionExporter
             }
 
             $this->exportContributions(
-                $this->sortQuestionsByResponsesPosition($replies),
-                $questionnaire->getStep(),
-                0 === $replyOffset
+                opinionContributions: $this->sortQuestionsByResponsesPosition(replies: $replies),
+                step: $questionnaire->getStep(),
+                withHeaders: 0 === $replyOffset
             );
 
             $this->withHeaders = false;
             $replyOffset += self::BATCH_SIZE;
             $this->entityManager->clear();
-        } while (self::BATCH_SIZE === \count($replies));
+        } while (self::BATCH_SIZE === \count(value: $replies));
     }
 
     private function initializeSerializer(): Serializer
     {
         return new Serializer(
-            [
+            normalizers: [
                 $this->replyNormalizer,
             ],
-            [new CsvEncoder()],
+            encoders: [new CsvEncoder()],
         );
     }
 
@@ -133,7 +137,7 @@ class QuestionnaireContributionExporter extends ContributionExporter
             $sortedReplies[$position][] = $reply;
         }
 
-        ksort($sortedReplies);
+        ksort(array: $sortedReplies);
 
         $flattenedReplies = [];
         $seenIds = [];

@@ -16,14 +16,14 @@ class SmsCreditRefillOrderProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         $id = $json['smsOrderId'];
-        $smsOrder = $this->smsOrderRepository->find($id);
+        $smsOrder = $this->smsOrderRepository->find(id: $id);
         if (!$smsOrder) {
-            throw new \RuntimeException('Unable to find sms_order with id : ' . $id);
+            throw new \RuntimeException(message: 'Unable to find sms_order with id : ' . $id);
         }
 
-        $this->notifier->onRefillSmsOrder($smsOrder);
+        $this->notifier->onRefillSmsOrder(smsOrder: $smsOrder);
 
         return true;
     }

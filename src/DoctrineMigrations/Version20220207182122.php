@@ -21,13 +21,13 @@ final class Version20220207182122 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE sso_configuration ADD disconnect_sso_on_logout TINYINT(1) DEFAULT \'0\' NOT NULL'
+            sql: 'ALTER TABLE sso_configuration ADD disconnect_sso_on_logout TINYINT(1) DEFAULT \'0\' NOT NULL'
         );
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE sso_configuration DROP disconnect_sso_on_logout');
+        $this->addSql(sql: 'ALTER TABLE sso_configuration DROP disconnect_sso_on_logout');
     }
 }

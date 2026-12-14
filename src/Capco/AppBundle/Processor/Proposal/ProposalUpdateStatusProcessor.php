@@ -19,14 +19,14 @@ class ProposalUpdateStatusProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
 
         /** @var Proposal $proposal */
-        $proposal = $this->proposalRepository->find($json['proposalId']);
+        $proposal = $this->proposalRepository->find(id: $json['proposalId']);
 
         if (!$proposal) {
             $this->logger->error(
-                __METHOD__ . ' - Unable to find proposal with id: ' . $json['proposalId']
+                message: __METHOD__ . ' - Unable to find proposal with id: ' . $json['proposalId']
             );
 
             return false;
@@ -36,12 +36,12 @@ class ProposalUpdateStatusProcessor implements ProcessorInterface
         if (isset($json['date'])) {
             if ($json['date'] instanceof \DateTime) {
                 $date = $json['date'];
-            } elseif (\is_string($json['date'])) {
-                $date = new \DateTime($json['date']);
+            } elseif (\is_string(value: $json['date'])) {
+                $date = new \DateTime(datetime: $json['date']);
             }
         }
 
-        $this->notifier->onUpdateStatus($proposal, $date);
+        $this->notifier->onUpdateStatus(proposal: $proposal, date: $date);
 
         return true;
     }

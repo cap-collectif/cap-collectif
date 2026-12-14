@@ -70,15 +70,15 @@ final class OpenIDResourceOwnerTest extends TestCase
             ->willReturn($this->options)
         ;
 
-        $this->openIDResourceOwner = $this->createOpenIDResourceOwner('catp');
+        $this->openIDResourceOwner = $this->createOpenIDResourceOwner(instanceName: 'catp');
     }
 
     protected function tearDown(): void
     {
         if (false === $this->previousInstanceName) {
-            putenv('SYMFONY_INSTANCE_NAME');
+            putenv(assignment: 'SYMFONY_INSTANCE_NAME');
         } else {
-            putenv('SYMFONY_INSTANCE_NAME=' . $this->previousInstanceName);
+            putenv(assignment: 'SYMFONY_INSTANCE_NAME=' . $this->previousInstanceName);
         }
     }
 
@@ -86,12 +86,12 @@ final class OpenIDResourceOwnerTest extends TestCase
     {
         $this->httpClientMock->expects($this->never())->method('sendRequest');
 
-        $userInformation = $this->openIDResourceOwner->getUserInformation([
-            'access_token' => $this->generateJwt([
+        $userInformation = $this->openIDResourceOwner->getUserInformation(accessToken: [
+            'access_token' => $this->generateJwt(payload: [
                 'sub' => 'openid_id',
                 'given_name' => 'Jean',
             ]),
-            'id_token' => $this->generateJwt([
+            'id_token' => $this->generateJwt(payload: [
                 'sub' => 'openid_id',
                 'given_name' => 'Jeanne',
                 'family_name' => 'Michel',
@@ -108,16 +108,16 @@ final class OpenIDResourceOwnerTest extends TestCase
 
     public function testGetUserInformationCompletesMissingClaimsWithIdTokenOutsideCatp(): void
     {
-        $resourceOwner = $this->createOpenIDResourceOwner('capco');
+        $resourceOwner = $this->createOpenIDResourceOwner(instanceName: 'capco');
 
         $this->httpClientMock->expects($this->never())->method('sendRequest');
 
-        $userInformation = $resourceOwner->getUserInformation([
-            'access_token' => $this->generateJwt([
+        $userInformation = $resourceOwner->getUserInformation(accessToken: [
+            'access_token' => $this->generateJwt(payload: [
                 'sub' => 'openid_id',
                 'given_name' => 'Jean',
             ]),
-            'id_token' => $this->generateJwt([
+            'id_token' => $this->generateJwt(payload: [
                 'sub' => 'openid_id',
                 'given_name' => 'Jeanne',
                 'family_name' => 'Michel',
@@ -134,11 +134,11 @@ final class OpenIDResourceOwnerTest extends TestCase
     {
         $this->httpClientMock->expects($this->never())->method('sendRequest');
 
-        $idToken = $this->generateJwt([
+        $idToken = $this->generateJwt(payload: [
             'sub' => 'openid_id',
             'other email' => 'jean.michel+other@ca-ts.fr',
         ]);
-        $userInformation = $this->openIDResourceOwner->getUserInformation([
+        $userInformation = $this->openIDResourceOwner->getUserInformation(accessToken: [
             'access_token' => 'opaque-access-token',
             'id_token' => $idToken,
         ]);
@@ -152,12 +152,12 @@ final class OpenIDResourceOwnerTest extends TestCase
     {
         $this->httpClientMock->expects($this->never())->method('sendRequest');
 
-        $accessToken = $this->generateJwt([
+        $accessToken = $this->generateJwt(payload: [
             'sub' => 'openid_id',
             'given_name' => 'Jean',
             'family_name' => 'Michel',
         ]);
-        $userInformation = $this->openIDResourceOwner->getUserInformation([
+        $userInformation = $this->openIDResourceOwner->getUserInformation(accessToken: [
             'access_token' => $accessToken,
         ]);
 
@@ -169,7 +169,7 @@ final class OpenIDResourceOwnerTest extends TestCase
     public function testGetUserInformationFallsBackToUserInfoWhenNoTokenPayloadCanBeDecoded(): void
     {
         $responseMock = $this->createMock(ResponseInterface::class);
-        $responseMock->method('getBody')->willReturn(json_encode([
+        $responseMock->method('getBody')->willReturn(json_encode(value: [
             'sub' => 'openid_id',
             'email' => 'openid_user@test.com',
         ]));
@@ -179,7 +179,7 @@ final class OpenIDResourceOwnerTest extends TestCase
             ->willReturn($responseMock)
         ;
 
-        $userInformation = $this->openIDResourceOwner->getUserInformation([
+        $userInformation = $this->openIDResourceOwner->getUserInformation(accessToken: [
             'access_token' => 'opaque-access-token',
         ]);
 
@@ -189,19 +189,19 @@ final class OpenIDResourceOwnerTest extends TestCase
 
     private function createOpenIDResourceOwner(string $instanceName): OpenIDResourceOwner
     {
-        putenv('SYMFONY_INSTANCE_NAME=' . $instanceName);
+        putenv(assignment: 'SYMFONY_INSTANCE_NAME=' . $instanceName);
 
         $httpFactory = new HttpFactory();
 
         return new OpenIDResourceOwner(
-            new HttpMethodsClient($this->httpClientMock, $httpFactory, $httpFactory),
-            $this->httpUtilsMock,
-            $this->options,
-            'openid',
-            $this->storageMock,
-            $this->optionsModifierMock,
-            $this->featureCheckerMock,
-            $this->loggerMock
+            hwiHttpClient: new HttpMethodsClient(httpClient: $this->httpClientMock, requestFactory: $httpFactory, streamFactory: $httpFactory),
+            httpUtils: $this->httpUtilsMock,
+            options: $this->options,
+            name: 'openid',
+            hwiStorage: $this->storageMock,
+            optionsModifier: $this->optionsModifierMock,
+            featureChecker: $this->featureCheckerMock,
+            logger: $this->loggerMock
         );
     }
 
@@ -210,9 +210,9 @@ final class OpenIDResourceOwnerTest extends TestCase
      */
     private function generateJwt(array $payload): string
     {
-        return implode('.', [
-            base64_encode((string) json_encode(['alg' => 'HS256', 'typ' => 'JWT'])),
-            base64_encode((string) json_encode($payload)),
+        return implode(separator: '.', array: [
+            base64_encode(string: (string) json_encode(value: ['alg' => 'HS256', 'typ' => 'JWT'])),
+            base64_encode(string: (string) json_encode(value: $payload)),
             'signature',
         ]);
     }

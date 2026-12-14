@@ -21,25 +21,25 @@ class RestoreCustomCodeVersionMutation implements MutationInterface
      */
     public function __invoke(Argument $input, ?User $viewer = null): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
             $version = $this->customCodeVersioning->restore(
-                GlobalIdResolver::getDecodedId($input->offsetGet('versionId'), true),
-                $input->offsetGet('title'),
-                $input->offsetGet('authorName'),
-                $input->offsetGet('description'),
-                $input->offsetGet('referenceUrl'),
-                $input->offsetGet('baseContentHash'),
-                $viewer
+                versionId: GlobalIdResolver::getDecodedId(uuidOrGlobalId: $input->offsetGet(offset: 'versionId'), returnId: true),
+                title: $input->offsetGet(offset: 'title'),
+                authorName: $input->offsetGet(offset: 'authorName'),
+                description: $input->offsetGet(offset: 'description'),
+                referenceUrl: $input->offsetGet(offset: 'referenceUrl'),
+                baseContentHash: $input->offsetGet(offset: 'baseContentHash'),
+                createdByUser: $viewer
             );
         } catch (UserError $error) {
             return ['errorCode' => $error->getMessage()];
         }
 
         return [
-            'customCode' => $this->findCustomCode($version->getKeyname()),
-            'version' => CustomCodeVersioningService::normalizeVersion($version, true),
+            'customCode' => $this->findCustomCode(keyname: $version->getKeyname()),
+            'version' => CustomCodeVersioningService::normalizeVersion(version: $version, includeContent: true),
         ];
     }
 

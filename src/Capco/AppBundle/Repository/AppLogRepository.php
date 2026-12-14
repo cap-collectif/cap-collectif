@@ -33,22 +33,22 @@ class AppLogRepository extends EntityRepository
         int $limit = 100,
     ): array {
         $qb = $this
-            ->createQueryBuilder('l')
+            ->createQueryBuilder(alias: 'l')
             ->distinct()
             ->select('l', 'u')
-            ->join('l.user', 'u')
+            ->join(join: 'l.user', alias: 'u')
         ;
 
         if (null !== $term) {
             $orGroup = $qb->expr()->orX(
-                $qb->expr()->like('l.description', ':description'),
-                $qb->expr()->like('l.ip', ':ip'),
-                $qb->expr()->like('u.username', ':username'),
-                $qb->expr()->like('u.email', ':email')
+                $qb->expr()->like(x: 'l.description', y: ':description'),
+                $qb->expr()->like(x: 'l.ip', y: ':ip'),
+                $qb->expr()->like(x: 'u.username', y: ':username'),
+                $qb->expr()->like(x: 'u.email', y: ':email')
             );
 
             $qb->andWhere($orGroup)
-                ->setParameters([
+                ->setParameters(parameters: [
                     ':description' => '%' . $term . '%',
                     ':ip' => '%' . $term . '%',
                     ':username' => '%' . $term . '%',
@@ -60,48 +60,48 @@ class AppLogRepository extends EntityRepository
         if (null !== $actionType) {
             $qb
                 ->andWhere('l.actionType = :actionType')
-                ->setParameter(':actionType', $actionType)
+                ->setParameter(key: ':actionType', value: $actionType)
             ;
         }
 
         if (null !== $userRole) {
-            $qb->leftJoin(OrganizationMember::class, 'om', 'WITH', 'om.user = u');
+            $qb->leftJoin(join: OrganizationMember::class, alias: 'om', conditionType: 'WITH', condition: 'om.user = u');
 
             $qb->andWhere(
                 $qb->expr()->andX(
-                    $qb->expr()->orX(
-                        $qb->expr()->like('u.roles', ':userRole'),
+                    x: $qb->expr()->orX(
+                        $qb->expr()->like(x: 'u.roles', y: ':userRole'),
                         'om.role = :organizationRole'
                     )
                 )
             )
-                ->setParameter(':userRole', '%' . $userRole . '%')
-                ->setParameter(':organizationRole', $userRole)
+                ->setParameter(key: ':userRole', value: '%' . $userRole . '%')
+                ->setParameter(key: ':organizationRole', value: $userRole)
             ;
         }
 
         if (isset($dateRange['startedAt'])) {
             $qb
                 ->andWhere('l.createdAt >= :startedAt')
-                ->setParameter(':startedAt', $dateRange['startedAt'])
+                ->setParameter(key: ':startedAt', value: $dateRange['startedAt'])
             ;
         }
 
         if (isset($dateRange['endedAt'])) {
             $qb
                 ->andWhere('l.createdAt <= :endedAt')
-                ->setParameter(':endedAt', $dateRange['endedAt'])
+                ->setParameter(key: ':endedAt', value: $dateRange['endedAt'])
             ;
         }
 
         $directionField = $direction['field'];
 
-        $orderByField = \constant("Capco\\AppBundle\\Enum\\AppLogOrderField::{$directionField}");
+        $orderByField = \constant(name: "Capco\\AppBundle\\Enum\\AppLogOrderField::{$directionField}");
 
         return $qb
-            ->orderBy(sprintf('l.%s', $orderByField), $direction['direction'])
-            ->setFirstResult($first)
-            ->setMaxResults($limit)
+            ->orderBy(sort: sprintf('l.%s', $orderByField), order: $direction['direction'])
+            ->setFirstResult(firstResult: $first)
+            ->setMaxResults(maxResults: $limit)
             ->getQuery()
             ->getArrayResult()
         ;
@@ -110,8 +110,8 @@ class AppLogRepository extends EntityRepository
     public function getTotalCount(): int
     {
         return (int) $this
-            ->createQueryBuilder('l')
-            ->select('COUNT(l)')
+            ->createQueryBuilder(alias: 'l')
+            ->select(select: 'COUNT(l)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -123,10 +123,10 @@ class AppLogRepository extends EntityRepository
      */
     public function hasNewLogs(\DateTime $oldestCreateDate): bool
     {
-        $qbd = $this->createQueryBuilder('l')
-            ->select('COUNT(l.id)')
-            ->where('l.createdAt > :oldestCreateDate')
-            ->setParameter(':oldestCreateDate', $oldestCreateDate)
+        $qbd = $this->createQueryBuilder(alias: 'l')
+            ->select(select: 'COUNT(l.id)')
+            ->where(predicates: 'l.createdAt > :oldestCreateDate')
+            ->setParameter(key: ':oldestCreateDate', value: $oldestCreateDate)
             ->getQuery()
         ;
 
@@ -138,10 +138,10 @@ class AppLogRepository extends EntityRepository
      */
     public function findAllLogsPaginated(string $locale, int $offset = 0, int $limit = 100): array
     {
-        return $this->createQueryBuilder('l')
-            ->orderBy('l.createdAt', 'DESC')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+        return $this->createQueryBuilder(alias: 'l')
+            ->orderBy(sort: 'l.createdAt', order: 'DESC')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
             ->getQuery()
             ->getResult()
         ;
@@ -154,22 +154,22 @@ class AppLogRepository extends EntityRepository
 
     public function getNewestLogDate(): \DateTime
     {
-        return $this->getLogDateByOrder(OrderDirection::DESC);
+        return $this->getLogDateByOrder(direction: OrderDirection::DESC);
     }
 
     private function getLogDateByOrder(string $direction = OrderDirection::ASC): \DateTime
     {
-        $qb = $this->createQueryBuilder('l')
-            ->select('l.createdAt')
-            ->orderBy('l.createdAt', $direction)
-            ->setMaxResults(1)
+        $qb = $this->createQueryBuilder(alias: 'l')
+            ->select(select: 'l.createdAt')
+            ->orderBy(sort: 'l.createdAt', order: $direction)
+            ->setMaxResults(maxResults: 1)
         ;
 
         try {
             /** @var string $date */
             $date = $qb->getQuery()->getSingleScalarResult();
 
-            return new \DateTime($date);
+            return new \DateTime(datetime: $date);
         } catch (NoResultException) {
             return new \DateTime();
         }

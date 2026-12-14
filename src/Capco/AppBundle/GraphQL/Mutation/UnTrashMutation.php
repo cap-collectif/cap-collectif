@@ -25,12 +25,12 @@ class UnTrashMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $trashable = $this->getTrashable($input, $viewer);
-            self::checkIsTrashed($trashable);
-            self::unTrash($trashable);
+            $trashable = $this->getTrashable(input: $input, viewer: $viewer);
+            self::checkIsTrashed(trashable: $trashable);
+            self::unTrash(trashable: $trashable);
             $this->em->flush();
 
             return ['trashable' => $trashable];
@@ -41,9 +41,9 @@ class UnTrashMutation implements MutationInterface
 
     private function getTrashable(Arg $input, User $viewer): Trashable
     {
-        $trashable = $this->globalIdResolver->resolve($input->offsetGet('id'), $viewer);
+        $trashable = $this->globalIdResolver->resolve(uuidOrGlobalId: $input->offsetGet(offset: 'id'), userOrAnon: $viewer);
         if (!$trashable instanceof Trashable) {
-            throw new UserError(self::TRASHABLE_NOT_FOUND);
+            throw new UserError(message: self::TRASHABLE_NOT_FOUND);
         }
 
         return $trashable;
@@ -52,13 +52,13 @@ class UnTrashMutation implements MutationInterface
     private static function checkIsTrashed(Trashable $trashable): void
     {
         if (!$trashable->isTrashed()) {
-            throw new UserError(self::NOT_TRASHED);
+            throw new UserError(message: self::NOT_TRASHED);
         }
     }
 
     private static function unTrash(Trashable $trashable): Trashable
     {
-        $trashable->setTrashedStatus(null);
+        $trashable->setTrashedStatus(status: null);
 
         return $trashable;
     }

@@ -44,6 +44,6 @@ class PostRelatedContentTypeResolver implements QueryInterface
             return $this->typeResolver->resolve('InternalProject');
         }
 
-        throw new UserError('Could not resolve type of the related post content.');
+        throw new UserError(message: 'Could not resolve type of the related post content.');
     }
 }

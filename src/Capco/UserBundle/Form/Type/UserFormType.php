@@ -20,30 +20,30 @@ class UserFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('username', PurifiedTextType::class, [
+            ->add(child: 'username', type: PurifiedTextType::class, options: [
                 'required' => true,
                 'purify_html' => true,
                 'strip_tags' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('email', EmailType::class, ['required' => false])
-            ->add('plainPassword', PasswordType::class, [
+            ->add(child: 'email', type: EmailType::class, options: ['required' => false])
+            ->add(child: 'plainPassword', type: PasswordType::class, options: [
                 'constraints' => [new PasswordComplexity(), new NotBlank()],
             ])
-            ->add('roles', CollectionType::class, [
+            ->add(child: 'roles', type: CollectionType::class, options: [
                 'entry_type' => TextType::class,
                 'allow_add' => true,
                 'allow_delete' => true,
                 'by_reference' => false,
             ])
-            ->add('locked', CheckboxType::class)
-            ->add('vip', CheckboxType::class)
-            ->add('enabled', CheckboxType::class)
+            ->add(child: 'locked', type: CheckboxType::class)
+            ->add(child: 'vip', type: CheckboxType::class)
+            ->add(child: 'enabled', type: CheckboxType::class)
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults(['data_class' => User::class]);
+        $resolver->setDefaults(defaults: ['data_class' => User::class]);
     }
 }

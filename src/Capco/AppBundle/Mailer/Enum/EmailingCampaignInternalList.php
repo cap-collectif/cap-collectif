@@ -12,18 +12,18 @@ class EmailingCampaignInternalList
 
     public static function isValid(string $value): bool
     {
-        return \in_array($value, self::ALL, true);
+        return \in_array(needle: $value, haystack: self::ALL, strict: true);
     }
 
     public static function getAvailableTypesToString(): string
     {
-        return implode(' | ', self::ALL);
+        return implode(separator: ' | ', array: self::ALL);
     }
 
     public static function checkIsValid(string $value): void
     {
-        if (!self::isValid($value)) {
-            throw new MailerLogicException(sprintf('%s is not a valid emailing campaign internal list', $value));
+        if (!self::isValid(value: $value)) {
+            throw new MailerLogicException(message: sprintf('%s is not a valid emailing campaign internal list', $value));
         }
     }
 }

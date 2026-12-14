@@ -20,12 +20,12 @@ final class Version20220915123619 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE organization ADD deleted_at DATETIME DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE organization ADD deleted_at DATETIME DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE organization DROP deleted_at');
+        $this->addSql(sql: 'ALTER TABLE organization DROP deleted_at');
     }
 }

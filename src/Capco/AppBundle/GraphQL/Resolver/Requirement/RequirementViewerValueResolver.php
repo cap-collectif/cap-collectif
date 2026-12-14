@@ -27,7 +27,7 @@ class RequirementViewerValueResolver implements QueryInterface
      */
     public function __invoke(Requirement $requirement, ContributorInterface $contributor)
     {
-        $contributor = $this->preventNullableViewer($contributor);
+        $contributor = $this->preventNullableViewer(viewer: $contributor);
 
         if (Requirement::USAGE_FIRSTNAME === $requirement->getType()) {
             return $contributor->getUsageFirstname();
@@ -73,7 +73,7 @@ class RequirementViewerValueResolver implements QueryInterface
         }
         if (Requirement::CHECKBOX === $requirement->getType()) {
             if ($contributor instanceof User) {
-                $found = $this->userRequirementsRepo->findOneBy([
+                $found = $this->userRequirementsRepo->findOneBy(criteria: [
                     'requirement' => $requirement,
                     'user' => $contributor,
                 ]);
@@ -82,7 +82,7 @@ class RequirementViewerValueResolver implements QueryInterface
             }
 
             if ($contributor instanceof Participant) {
-                $found = $this->participantRequirementRepo->findOneBy([
+                $found = $this->participantRequirementRepo->findOneBy(criteria: [
                     'requirement' => $requirement,
                     'participant' => $contributor,
                 ]);

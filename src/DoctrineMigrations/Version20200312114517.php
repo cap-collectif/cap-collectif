@@ -21,15 +21,15 @@ final class Version20200312114517 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE event ADD admin_authorize_data_transfer TINYINT(1) NOT NULL, ADD author_agree_to_use_personal_data_for_event_only TINYINT(1) DEFAULT NULL'
+            sql: 'ALTER TABLE event ADD admin_authorize_data_transfer TINYINT(1) NOT NULL, ADD author_agree_to_use_personal_data_for_event_only TINYINT(1) DEFAULT NULL'
         );
         $this->addSql(
-            'ALTER TABLE event_registration ADD is_privacy_policy_accepted TINYINT(1) NOT NULL'
+            sql: 'ALTER TABLE event_registration ADD is_privacy_policy_accepted TINYINT(1) NOT NULL'
         );
     }
 
@@ -37,13 +37,13 @@ final class Version20200312114517 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE event DROP admin_authorize_data_transfer, DROP author_agree_to_use_personal_data_for_event_only'
+            sql: 'ALTER TABLE event DROP admin_authorize_data_transfer, DROP author_agree_to_use_personal_data_for_event_only'
         );
-        $this->addSql('ALTER TABLE event_registration DROP is_privacy_policy_accepted');
+        $this->addSql(sql: 'ALTER TABLE event_registration DROP is_privacy_policy_accepted');
     }
 }

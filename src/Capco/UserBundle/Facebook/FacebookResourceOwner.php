@@ -44,9 +44,9 @@ class FacebookResourceOwner extends GenericOAuth2ResourceOwner
         $this->name = $name;
         $this->storage = $hwiStorage;
 
-        $options = $optionsModifier->modifyOptions($options, $this);
+        $options = $optionsModifier->modifyOptions(options: $options, resourceOwner: $this);
         if (!empty($options['paths'])) {
-            $this->addPaths($options['paths']);
+            $this->addPaths(paths: $options['paths']);
         }
         unset($options['paths']);
 
@@ -58,24 +58,24 @@ class FacebookResourceOwner extends GenericOAuth2ResourceOwner
 
         // Resolve merged options
         $resolver = new OptionsResolver();
-        $this->configureOptions($resolver);
-        $this->options = $resolver->resolve($options);
+        $this->configureOptions(resolver: $resolver);
+        $this->options = $resolver->resolve(options: $options);
 
-        $this->state = new State($this->options['state'] ?: null);
+        $this->state = new State(parameters: $this->options['state'] ?: null);
 
         $this->configure();
-        parent::__construct($hwiHttpClient, $httpUtils, $options, $name, $hwiStorage);
+        parent::__construct(httpClient: $hwiHttpClient, httpUtils: $httpUtils, options: $options, name: $name, storage: $hwiStorage);
     }
 
     public function getUserInformation(array $accessToken, array $extraParameters = []): UserResponseInterface
     {
         if ($this->options['appsecret_proof']) {
-            $extraParameters['appsecret_proof'] = hash_hmac('sha256', (string) $accessToken['access_token'], (string) $this->options['client_secret']);
+            $extraParameters['appsecret_proof'] = hash_hmac(algo: 'sha256', data: (string) $accessToken['access_token'], key: (string) $this->options['client_secret']);
         }
 
-        $this->logger->debug('Get user information from Facebook.', ['extra_parameters' => $extraParameters]);
+        $this->logger->debug(message: 'Get user information from Facebook.', context: ['extra_parameters' => $extraParameters]);
 
-        return parent::getUserInformation($accessToken, $extraParameters);
+        return parent::getUserInformation(accessToken: $accessToken, extraParameters: $extraParameters);
     }
 
     /**
@@ -83,8 +83,8 @@ class FacebookResourceOwner extends GenericOAuth2ResourceOwner
      */
     public function getAuthorizationUrl($redirectUri, array $extraParameters = []): string
     {
-        if (!$this->featureChecker->isServiceEnabled('facebook')) {
-            throw new AuthenticationException('Facebook is not enabled');
+        if (!$this->featureChecker->isServiceEnabled(service: 'facebook')) {
+            throw new AuthenticationException(message: 'Facebook is not enabled');
         }
 
         $extraOptions = [];
@@ -96,9 +96,9 @@ class FacebookResourceOwner extends GenericOAuth2ResourceOwner
             $extraOptions['auth_type'] = $this->options['auth_type'];
         }
 
-        $this->logger->debug('Redirect user to Facebook authorization URL.', ['redirect_uri' => $redirectUri, 'extra_parameters' => $extraParameters]);
+        $this->logger->debug(message: 'Redirect user to Facebook authorization URL.', context: ['redirect_uri' => $redirectUri, 'extra_parameters' => $extraParameters]);
 
-        return parent::getAuthorizationUrl($redirectUri, array_merge($extraOptions, $extraParameters));
+        return parent::getAuthorizationUrl(redirectUri: $redirectUri, extraParameters: array_merge($extraOptions, $extraParameters));
     }
 
     /**
@@ -107,17 +107,17 @@ class FacebookResourceOwner extends GenericOAuth2ResourceOwner
     public function getAccessToken(Request $request, $redirectUri, array $extraParameters = []): array
     {
         $parameters = [];
-        if ($request->query->has('fb_source')) {
-            $parameters['fb_source'] = $request->query->get('fb_source');
+        if ($request->query->has(key: 'fb_source')) {
+            $parameters['fb_source'] = $request->query->get(key: 'fb_source');
         }
 
-        if ($request->query->has('fb_appcenter')) {
-            $parameters['fb_appcenter'] = $request->query->get('fb_appcenter');
+        if ($request->query->has(key: 'fb_appcenter')) {
+            $parameters['fb_appcenter'] = $request->query->get(key: 'fb_appcenter');
         }
 
-        $this->logger->debug('Get access token from Facebook.', ['redirect_uri' => $redirectUri, 'extra_parameters' => $extraParameters]);
+        $this->logger->debug(message: 'Get access token from Facebook.', context: ['redirect_uri' => $redirectUri, 'extra_parameters' => $extraParameters]);
 
-        return parent::getAccessToken($request, $this->normalizeUrl($redirectUri, $parameters), $extraParameters);
+        return parent::getAccessToken(request: $request, redirectUri: $this->normalizeUrl(url: $redirectUri, parameters: $parameters), extraParameters: $extraParameters);
     }
 
     /**
@@ -130,16 +130,16 @@ class FacebookResourceOwner extends GenericOAuth2ResourceOwner
             'client_secret' => $this->options['client_secret'],
         ];
 
-        $response = $this->httpRequest($this->normalizeUrl($this->options['revoke_token_url'], ['access_token' => $token]), $parameters, [], 'DELETE');
+        $response = $this->httpRequest(url: $this->normalizeUrl(url: $this->options['revoke_token_url'], parameters: ['access_token' => $token]), content: $parameters, headers: [], method: 'DELETE');
 
         return 200 === $response->getStatusCode();
     }
 
     protected function configureOptions(OptionsResolver $resolver): void
     {
-        parent::configureOptions($resolver);
+        parent::configureOptions(resolver: $resolver);
 
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'authorization_url' => 'https://www.facebook.com/v8.0/dialog/oauth',
             'access_token_url' => 'https://graph.facebook.com/v8.0/oauth/access_token',
             'revoke_token_url' => 'https://graph.facebook.com/v8.0/me/permissions',
@@ -151,9 +151,9 @@ class FacebookResourceOwner extends GenericOAuth2ResourceOwner
         ]);
 
         $resolver
-            ->setAllowedValues('display', ['page', 'popup', 'touch', null]) // @link https://developers.facebook.com/docs/reference/dialogs/#display
-            ->setAllowedValues('auth_type', ['rerequest', null]) // @link https://developers.facebook.com/docs/reference/javascript/FB.login/
-            ->setAllowedTypes('appsecret_proof', 'bool') // @link https://developers.facebook.com/docs/graph-api/securing-requests
+            ->setAllowedValues(option: 'display', allowedValues: ['page', 'popup', 'touch', null]) // @link https://developers.facebook.com/docs/reference/dialogs/#display
+            ->setAllowedValues(option: 'auth_type', allowedValues: ['rerequest', null]) // @link https://developers.facebook.com/docs/reference/javascript/FB.login/
+            ->setAllowedTypes(option: 'appsecret_proof', allowedTypes: 'bool') // @link https://developers.facebook.com/docs/graph-api/securing-requests
         ;
     }
 }

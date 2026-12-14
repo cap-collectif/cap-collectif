@@ -10,8 +10,8 @@ class CapcoAdminBundle extends Bundle
 {
     public function build(ContainerBuilder $container)
     {
-        parent::build($container);
+        parent::build(container: $container);
 
-        $container->addCompilerPass(new AdminExtensionCompilerPass());
+        $container->addCompilerPass(pass: new AdminExtensionCompilerPass());
     }
 }

@@ -129,17 +129,17 @@ class ContributionResolver
             $contributor['votes'] += $contributor['proposals_votes'] ?? 0;
         }
 
-        uasort($contributors, fn ($a, $b) => $b['contributions'] + $b['votes'] - $a['contributions'] - $a['votes']);
+        uasort(array: $contributors, callback: fn ($a, $b) => $b['contributions'] + $b['votes'] - $a['contributions'] - $a['votes']);
 
         if ($pagination && $page) {
             $contributorsPage = \array_slice(
-                $contributors,
-                $pagination * $page - $pagination,
-                $pagination,
-                true
+                array: $contributors,
+                offset: $pagination * $page - $pagination,
+                length: $pagination,
+                preserve_keys: true
             );
 
-            $users = $this->repository->findWithMediaByIds(array_keys($contributorsPage));
+            $users = $this->repository->findWithMediaByIds(array_keys(array: $contributorsPage));
 
             foreach ($users as $user) {
                 $contributors[$user->getId()]['user'] = $user;
@@ -151,7 +151,7 @@ class ContributionResolver
 
     public function countProjectContributors(Project $project): int
     {
-        return \count($this->getProjectContributorsOrdered($project));
+        return \count(value: $this->getProjectContributorsOrdered(project: $project));
     }
 
     // Code may looks ugly but in fact it's highly optimized !
@@ -246,14 +246,14 @@ class ContributionResolver
             $contributor['votes'] += $contributor['proposals_votes'] ?? 0;
         }
 
-        usort($contributors, fn ($a, $b) => $b['contributions'] + $b['votes'] - $a['contributions'] - $a['votes']);
+        usort(array: $contributors, callback: fn ($a, $b) => $b['contributions'] + $b['votes'] - $a['contributions'] - $a['votes']);
 
         return $contributors;
     }
 
     public function countStepContributors(AbstractStep $step): int
     {
-        return \count($this->getStepContributorsOrdered($step));
+        return \count(value: $this->getStepContributorsOrdered(step: $step));
     }
 
     public function countProjectContributions(Project $project): int
@@ -266,7 +266,7 @@ class ContributionResolver
         foreach ($project->getSteps() as $step) {
             if ($step->getStep()) {
                 $count += $this->stepContributionsResolver
-                    ->resolveSync($step->getStep(), new Argument(['first' => 0]))
+                    ->resolveSync($step->getStep(), new Argument(rawArguments: ['first' => 0]))
                     ->getTotalCount()
                 ;
             }

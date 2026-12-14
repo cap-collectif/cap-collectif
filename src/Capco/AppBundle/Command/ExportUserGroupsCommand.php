@@ -29,38 +29,38 @@ class ExportUserGroupsCommand extends BaseExportCommand
         string $projectRootDir
     ) {
         $this->projectRootDir = $projectRootDir;
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
     {
-        $style = new SymfonyStyle($input, $output);
+        $style = new SymfonyStyle(input: $input, output: $output);
 
-        if (!$input->getOption('force') && !$this->toggleManager->isActive('export')) {
-            $style->error('Please enable "export" feature to run this command');
+        if (!$input->getOption(name: 'force') && !$this->toggleManager->isActive(name: 'export')) {
+            $style->error(message: 'Please enable "export" feature to run this command');
 
             return 1;
         }
 
-        $style->note('Starting the export.');
-        $this->stopwatch->start('export_user_groups');
-        $this->userGroupsExporter->initializeStyle($style);
-        $this->userGroupsExporter->exportUserGroups($input->getOption('delimiter'));
+        $style->note(message: 'Starting the export.');
+        $this->stopwatch->start(name: 'export_user_groups');
+        $this->userGroupsExporter->initializeStyle(style: $style);
+        $this->userGroupsExporter->exportUserGroups(delimiter: $input->getOption(name: 'delimiter'));
 
         $this->executeSnapshot(
-            $input,
-            $output,
-            self::EXPORT_FOLDER . $this->userGroupsFilePathResolver->getFileName()
+            input: $input,
+            output: $output,
+            id: self::EXPORT_FOLDER . $this->userGroupsFilePathResolver->getFileName()
         );
 
-        $this->stopwatch->stop('export_user_groups');
+        $this->stopwatch->stop(name: 'export_user_groups');
 
         $monitoreMemoryAndTime = $this->stopwatch
-            ->getEvent('export_user_groups')
+            ->getEvent(name: 'export_user_groups')
             ->__toString()
         ;
 
-        $style->success(sprintf(
+        $style->success(message: sprintf(
             "Command '%s' ended successfully. %s",
             self::CAPCO_EXPORT_USER_GROUPS,
             $monitoreMemoryAndTime
@@ -74,8 +74,8 @@ class ExportUserGroupsCommand extends BaseExportCommand
         parent::configure();
         $this->configureSnapshot();
         $this
-            ->setName(self::CAPCO_EXPORT_USER_GROUPS)
-            ->setDescription('Export user groups')
+            ->setName(name: self::CAPCO_EXPORT_USER_GROUPS)
+            ->setDescription(description: 'Export user groups')
         ;
     }
 }

@@ -10,11 +10,11 @@ class CaptchaType extends AbstractType
 {
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'mapped' => false,
             'required' => true,
             'compound' => false,
-            'constraints' => [new CaptchaConstraint(['groups' => ['registration']])],
+            'constraints' => [new CaptchaConstraint(options: ['groups' => ['registration']])],
         ]);
     }
 }

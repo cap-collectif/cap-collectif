@@ -14,22 +14,22 @@ class ProposalFormNotificationsConfigurationType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('onCreate', CheckboxType::class, ['required' => false])
-            ->add('onUpdate', CheckboxType::class, ['required' => false])
-            ->add('onDelete', CheckboxType::class, ['required' => false])
-            ->add('onCommentCreate', CheckboxType::class, ['required' => false])
-            ->add('onCommentUpdate', CheckboxType::class, ['required' => false])
-            ->add('onCommentDelete', CheckboxType::class, ['required' => false])
-            ->add('onProposalNewsCreate', CheckboxType::class, ['required' => false])
-            ->add('onProposalNewsUpdate', CheckboxType::class, ['required' => false])
-            ->add('onProposalNewsDelete', CheckboxType::class, ['required' => false])
-            ->add('email', EmailType::class, ['required' => false])
+            ->add(child: 'onCreate', type: CheckboxType::class, options: ['required' => false])
+            ->add(child: 'onUpdate', type: CheckboxType::class, options: ['required' => false])
+            ->add(child: 'onDelete', type: CheckboxType::class, options: ['required' => false])
+            ->add(child: 'onCommentCreate', type: CheckboxType::class, options: ['required' => false])
+            ->add(child: 'onCommentUpdate', type: CheckboxType::class, options: ['required' => false])
+            ->add(child: 'onCommentDelete', type: CheckboxType::class, options: ['required' => false])
+            ->add(child: 'onProposalNewsCreate', type: CheckboxType::class, options: ['required' => false])
+            ->add(child: 'onProposalNewsUpdate', type: CheckboxType::class, options: ['required' => false])
+            ->add(child: 'onProposalNewsDelete', type: CheckboxType::class, options: ['required' => false])
+            ->add(child: 'email', type: EmailType::class, options: ['required' => false])
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => ProposalFormNotificationConfiguration::class,
             'csrf_protection' => false,
         ]);

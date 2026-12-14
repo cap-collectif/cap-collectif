@@ -36,10 +36,10 @@ class LogoutSuccessHandlerTest extends TestCase
         $kernel = $this->createMock(KernelInterface::class);
 
         $logoutHandler = new LogoutSuccessHandler(
-            $handlers,
-            $tokenStorage,
-            $router,
-            $kernel
+            handlers: $handlers,
+            tokenStorage: $tokenStorage,
+            router: $router,
+            kernel: $kernel
         );
 
         $currentToken = $this->createMock(OAuthToken::class);
@@ -47,6 +47,6 @@ class LogoutSuccessHandlerTest extends TestCase
 
         $currentToken->method('getUser')->willReturn($user);
 
-        $logoutHandler::setOauthTokenFromSession($currentToken, $maliciousContent);
+        $logoutHandler::setOauthTokenFromSession(currentToken: $currentToken, theToken: $maliciousContent);
     }
 }

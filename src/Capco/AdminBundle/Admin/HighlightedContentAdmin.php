@@ -25,13 +25,13 @@ class HighlightedContentAdmin extends AbstractAdmin
 
     protected function configure(): void
     {
-        $this->setTemplate('list', '@CapcoAdmin/HighlightedContent/list.html.twig');
+        $this->setTemplate(name: 'list', template: '@CapcoAdmin/HighlightedContent/list.html.twig');
     }
 
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->add('move_actions', 'actions', [
+            ->add(name: 'move_actions', type: 'actions', fieldDescriptionOptions: [
                 'label' => 'admin.action.highlighted_content.move_actions.label',
                 'template' => '@SonataAdmin/CRUD/list__action.html.twig',
                 'type' => 'action',
@@ -45,12 +45,12 @@ class HighlightedContentAdmin extends AbstractAdmin
                     ],
                 ],
             ])
-            ->add('currentObjectType', null, [
+            ->add(name: 'currentObjectType', type: null, fieldDescriptionOptions: [
                 'label' => 'global.contenu',
                 'mapped' => false,
                 'template' => '@CapcoAdmin/HighlightedContent/list__object.html.twig',
             ])
-            ->add('_action', 'actions', [
+            ->add(name: '_action', type: 'actions', fieldDescriptionOptions: [
                 'label' => 'link_actions',
                 'actions' => [
                     'edit' => [],
@@ -69,27 +69,27 @@ class HighlightedContentAdmin extends AbstractAdmin
             $filters->enable('softdeleted');
         }
 
-        $form->add('position', null, [
+        $form->add(name: 'position', type: null, options: [
             'label' => 'global.position',
         ]);
 
         if ($subject instanceof HighlightedPost) {
-            $form->add('post', ModelType::class, [
+            $form->add(name: 'post', type: ModelType::class, options: [
                 'label' => 'global.article',
                 'class' => Post::class,
             ]);
         } elseif ($subject instanceof HighlightedProject) {
-            $form->add('project', ModelType::class, [
+            $form->add(name: 'project', type: ModelType::class, options: [
                 'label' => 'global.project',
                 'class' => Project::class,
             ]);
         } elseif ($subject instanceof HighlightedEvent) {
-            $form->add('event', ModelType::class, [
+            $form->add(name: 'event', type: ModelType::class, options: [
                 'label' => 'admin.fields.highlighted_content.event',
                 'class' => Event::class,
             ]);
         } elseif ($subject instanceof HighlightedTheme) {
-            $form->add('theme', ModelType::class, [
+            $form->add(name: 'theme', type: ModelType::class, options: [
                 'label' => 'global.theme',
                 'class' => Theme::class,
             ]);
@@ -98,7 +98,7 @@ class HighlightedContentAdmin extends AbstractAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->add('down', $this->getRouterIdParameter() . '/down');
-        $collection->add('up', $this->getRouterIdParameter() . '/up');
+        $collection->add(name: 'down', pattern: $this->getRouterIdParameter() . '/down');
+        $collection->add(name: 'up', pattern: $this->getRouterIdParameter() . '/up');
     }
 }

@@ -10,15 +10,15 @@ class ProposalFormNotificationConfigurationAdmin extends AbstractAdmin
     protected function configureFormFields(FormMapper $form): void
     {
         $form
-            ->add('onCreate', CheckboxType::class, [
+            ->add(name: 'onCreate', type: CheckboxType::class, options: [
                 'label' => 'proposal_form.notifications.on_create',
                 'required' => false,
             ])
-            ->add('onUpdate', CheckboxType::class, [
+            ->add(name: 'onUpdate', type: CheckboxType::class, options: [
                 'label' => 'global.modified',
                 'required' => false,
             ])
-            ->add('onDelete', CheckboxType::class, [
+            ->add(name: 'onDelete', type: CheckboxType::class, options: [
                 'label' => 'global.deleted.feminine',
                 'required' => false,
             ])

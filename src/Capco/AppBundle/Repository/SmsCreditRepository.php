@@ -15,35 +15,35 @@ class SmsCreditRepository extends EntityRepository
 {
     public function findPaginated(int $offset, int $limit): array
     {
-        return $this->createQueryBuilder('s')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+        return $this->createQueryBuilder(alias: 's')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
             ->getQuery()->getResult()
         ;
     }
 
     public function countAll(): int
     {
-        return (int) $this->createQueryBuilder('s')
-            ->select('count(s.id)')
+        return (int) $this->createQueryBuilder(alias: 's')
+            ->select(select: 'count(s.id)')
             ->getQuery()->getSingleScalarResult()
         ;
     }
 
     public function sumAll(): int
     {
-        return (int) $this->createQueryBuilder('s')
-            ->select('sum(s.amount)')
+        return (int) $this->createQueryBuilder(alias: 's')
+            ->select(select: 'sum(s.amount)')
             ->getQuery()->getSingleScalarResult()
         ;
     }
 
     public function findMostRecent(): ?SmsCredit
     {
-        return $this->createQueryBuilder('s')
-            ->orderBy('s.createdAt', 'DESC')
+        return $this->createQueryBuilder(alias: 's')
+            ->orderBy(sort: 's.createdAt', order: 'DESC')
             ->getQuery()
-            ->setMaxResults(1)
+            ->setMaxResults(maxResults: 1)
             ->getOneOrNullResult()
         ;
     }

@@ -43,12 +43,12 @@ class CheckExternalLinkValidatorSpec extends ObjectBehavior
         $this->initialize($context);
         $builder->addViolation()->shouldBeCalled();
         $builder
-            ->atPath('externalLink')
+            ->atPath(path: 'externalLink')
             ->willReturn($builder)
             ->shouldBeCalled()
         ;
         $context
-            ->buildViolation($constraint->message)
+            ->buildViolation(message: $constraint->message)
             ->willReturn($builder)
             ->shouldBeCalled()
         ;

@@ -15,13 +15,13 @@ class NoTranslator implements TranslatorInterface, TranslatorBagInterface, Local
     public function trans($id, array $parameters = [], $domain = null, $locale = null)
     {
         if ('routes' === $domain) {
-            return $this->translator->trans($id, $parameters, $domain, $locale);
+            return $this->translator->trans(id: $id, parameters: $parameters, domain: $domain, locale: $locale);
         }
-        if (0 === \count($parameters)) {
+        if (0 === \count(value: $parameters)) {
             return $id;
         }
 
-        return $id . ' ' . json_encode($parameters);
+        return $id . ' ' . json_encode(value: $parameters);
     }
 
     public function transChoice(
@@ -31,16 +31,16 @@ class NoTranslator implements TranslatorInterface, TranslatorBagInterface, Local
         $domain = null,
         $locale = null
     ) {
-        return $this->trans($id, $parameters, $domain, $locale);
+        return $this->trans(id: $id, parameters: $parameters, domain: $domain, locale: $locale);
     }
 
     public function getCatalogue($locale = null)
     {
         if (!$this->translator instanceof TranslatorBagInterface) {
-            throw new \RuntimeException("Translator doesn't implement TranslatorBagInterface.");
+            throw new \RuntimeException(message: "Translator doesn't implement TranslatorBagInterface.");
         }
 
-        return $this->translator->getCatalogue($locale);
+        return $this->translator->getCatalogue(locale: $locale);
     }
 
     public function setLocale($locale)

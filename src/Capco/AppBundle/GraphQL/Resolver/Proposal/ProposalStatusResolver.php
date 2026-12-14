@@ -20,6 +20,6 @@ class ProposalStatusResolver implements QueryInterface
         $viewer,
         \ArrayObject $context
     ): Promise {
-        return $this->dataLoader->load(compact('proposal', 'args', 'viewer', 'context'));
+        return $this->dataLoader->load(key: compact('proposal', 'args', 'viewer', 'context'));
     }
 }

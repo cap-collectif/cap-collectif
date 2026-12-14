@@ -9,7 +9,7 @@ class EmailingCampaignMessage extends AbstractEmailingCampaignMessage
 {
     public function __construct(EmailingCampaign $emailingCampaign, array $params)
     {
-        parent::__construct('', $emailingCampaign, $params);
+        parent::__construct(recipientEmail: '', emailingCampaign: $emailingCampaign, params: $params);
         $this->recipients = [];
     }
 
@@ -17,7 +17,7 @@ class EmailingCampaignMessage extends AbstractEmailingCampaignMessage
     {
         $this->recipients = [];
         foreach ($users as $user) {
-            $this->addRecipient($user->getEmail());
+            $this->addRecipient(recipientEmail: $user->getEmail());
         }
 
         return $this;

@@ -42,21 +42,21 @@ class AddProposalNewsMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
             /** @var Proposal $proposal */
-            $proposal = $this->getProposal($input, $viewer);
-            $this->checkProjectAllowProposalNews($proposal);
-            $proposalPost = $this->createProposalPost($input, $proposal, $viewer);
+            $proposal = $this->getProposal(input: $input, viewer: $viewer);
+            $this->checkProjectAllowProposalNews(proposal: $proposal);
+            $proposalPost = $this->createProposalPost(input: $input, proposal: $proposal, viewer: $viewer);
 
             /** @var ProposalFormNotificationConfiguration $config */
             $config = $proposal->getProposalForm()->getNotificationsConfiguration();
 
             if ($config->isOnProposalNewsCreate()) {
                 $this->publisher->publish(
-                    'proposal_news.create',
-                    new Message(json_encode(['proposalNewsId' => $proposalPost->getId()]))
+                    messageType: 'proposal_news.create',
+                    message: new Message(body: json_encode(value: ['proposalNewsId' => $proposalPost->getId()]))
                 );
             }
 
@@ -64,7 +64,7 @@ class AddProposalNewsMutation implements MutationInterface
                 'proposalPost' => $proposalPost,
                 'proposal' => $proposal,
                 'errorCode' => null,
-                'postURL' => $this->urlResolver->__invoke($proposalPost),
+                'postURL' => $this->urlResolver->__invoke(post: $proposalPost),
             ];
         } catch (UserError $error) {
             return ['errorCode' => $error->getMessage()];
@@ -73,15 +73,15 @@ class AddProposalNewsMutation implements MutationInterface
 
     private function getProposal(Arg $input, User $viewer): Proposal
     {
-        $proposalGlobalId = $input->offsetGet('proposalId');
-        $proposal = $this->globalIdResolver->resolve($proposalGlobalId, $viewer);
+        $proposalGlobalId = $input->offsetGet(offset: 'proposalId');
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalGlobalId, userOrAnon: $viewer);
         if (!$proposal || !$proposal instanceof Proposal) {
-            $this->logger->error('Unknown proposal with id: ' . $proposalGlobalId);
+            $this->logger->error(message: 'Unknown proposal with id: ' . $proposalGlobalId);
 
-            throw new UserError(BaseProposalError::PROPOSAL_NOT_FOUND);
+            throw new UserError(message: BaseProposalError::PROPOSAL_NOT_FOUND);
         }
         if ($proposal->getAuthor() !== $viewer && !$viewer->isAdmin()) {
-            throw new UserError(BaseProposalError::ACCESS_DENIED);
+            throw new UserError(message: BaseProposalError::ACCESS_DENIED);
         }
 
         return $proposal;
@@ -90,53 +90,53 @@ class AddProposalNewsMutation implements MutationInterface
     private function checkProjectAllowProposalNews(Proposal $proposal): void
     {
         if (!$proposal->isProposalAuthorAllowedToAddNews()) {
-            throw new UserError(self::PROPOSAL_DOESNT_ALLOW_NEWS);
+            throw new UserError(message: self::PROPOSAL_DOESNT_ALLOW_NEWS);
         }
     }
 
     private function createProposalPost(Arg $input, Proposal $proposal, User $viewer): Post
     {
         $proposalPost = new Post();
-        $postAuthor = PostAuthor::create($proposalPost, $viewer);
-        $proposalPost->addProposal($proposal);
-        $proposalPost->addAuthor($postAuthor);
-        $proposalPost->setDisplayedOnBlog(false);
+        $postAuthor = PostAuthor::create(post: $proposalPost, author: $viewer);
+        $proposalPost->addProposal(proposal: $proposal);
+        $proposalPost->addAuthor(postAuthor: $postAuthor);
+        $proposalPost->setDisplayedOnBlog(displayedOnBlog: false);
         $proposalPost->publishNow();
 
         $values = $input->getArrayCopy();
         unset($values['proposalId']);
-        $form = $this->formFactory->create(ProposalPostType::class, $proposalPost);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: ProposalPostType::class, data: $proposalPost);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw new UserError(UpdateProposalNewsMutation::INVALID_DATA);
+            throw new UserError(message: UpdateProposalNewsMutation::INVALID_DATA);
         }
 
-        LocaleUtils::indexTranslations($values);
+        LocaleUtils::indexTranslations(values: $values);
 
         foreach ($this->localeRepository->findEnabledLocalesCodes() as $availableLocale) {
             if (isset($values['translations'][$availableLocale])) {
                 $translation = new PostTranslation();
-                $translation->setTranslatable($proposalPost);
-                $translation->setLocale($availableLocale);
+                $translation->setTranslatable(translatable: $proposalPost);
+                $translation->setLocale(locale: $availableLocale);
                 if (isset($values['translations'][$availableLocale]['title'])) {
-                    $translation->setTitle($values['translations'][$availableLocale]['title']);
+                    $translation->setTitle(title: $values['translations'][$availableLocale]['title']);
                 }
                 if (isset($values['translations'][$availableLocale]['body'])) {
                     $translation->setBody(
-                        htmlentities(
-                            (string) $values['translations'][$availableLocale]['body'],
-                            \ENT_QUOTES,
-                            'UTF-8'
+                        body: htmlentities(
+                            string: (string) $values['translations'][$availableLocale]['body'],
+                            flags: \ENT_QUOTES,
+                            encoding: 'UTF-8'
                         )
                     );
                 }
                 if (isset($values['translations'][$availableLocale]['abstract'])) {
                     $translation->setAbstract(
-                        $values['translations'][$availableLocale]['abstract']
+                        abstract: $values['translations'][$availableLocale]['abstract']
                     );
                 }
-                $proposalPost->addTranslation($translation);
+                $proposalPost->addTranslation(translation: $translation);
             }
         }
         $this->em->persist($proposalPost);

@@ -34,84 +34,84 @@ class QueryEventsResolver implements QueryInterface
         ResolveInfo $resolveInfo,
         RequestStack $requestStack
     ): ConnectionInterface {
-        $this->protectArguments($args);
-        $this->queryAnalyzer->analyseQuery($resolveInfo);
+        $this->protectArguments(args: $args);
+        $this->queryAnalyzer->analyseQuery(resolveInfo: $resolveInfo);
 
-        return $this->getEventsConnection($args);
+        return $this->getEventsConnection(args: $args);
     }
 
     public function getEventsConnection(Argument $args): ConnectionInterface
     {
         try {
-            $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+            $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
                 $args
             ) {
                 $filters = [];
                 $search = null;
-                $orderBy = $args->offsetExists('orderBy')
-                    ? $args->offsetGet('orderBy')
+                $orderBy = $args->offsetExists(offset: 'orderBy')
+                    ? $args->offsetGet(offset: 'orderBy')
                     : ['field' => EventOrderField::START_AT, 'direction' => OrderDirection::ASC];
 
-                if ($args->offsetExists('theme')) {
-                    $filters['themes'] = $args->offsetGet('theme');
+                if ($args->offsetExists(offset: 'theme')) {
+                    $filters['themes'] = $args->offsetGet(offset: 'theme');
                 }
 
-                if ($args->offsetExists('district')) {
-                    $filters['districts'] = $args->offsetGet('district');
+                if ($args->offsetExists(offset: 'district')) {
+                    $filters['districts'] = $args->offsetGet(offset: 'district');
                 }
-                if ($args->offsetExists('project')) {
-                    $filters['projects'] = GlobalId::fromGlobalId($args->offsetGet('project'))[
+                if ($args->offsetExists(offset: 'project')) {
+                    $filters['projects'] = GlobalId::fromGlobalId(globalId: $args->offsetGet(offset: 'project'))[
                         'id'
                     ];
                 }
-                if ($args->offsetExists('isFuture')) {
-                    $filters['isFuture'] = $args->offsetGet('isFuture');
+                if ($args->offsetExists(offset: 'isFuture')) {
+                    $filters['isFuture'] = $args->offsetGet(offset: 'isFuture');
                 }
-                if ($args->offsetExists('userType')) {
-                    $filters['userType'] = $args->offsetGet('userType');
+                if ($args->offsetExists(offset: 'userType')) {
+                    $filters['userType'] = $args->offsetGet(offset: 'userType');
                 }
-                if ($args->offsetExists('author')) {
-                    $filters['author'] = $args->offsetGet('author');
+                if ($args->offsetExists(offset: 'author')) {
+                    $filters['author'] = $args->offsetGet(offset: 'author');
                 }
-                if ($args->offsetExists('isRegistrable')) {
-                    $filters['isRegistrable'] = $args->offsetGet('isRegistrable');
+                if ($args->offsetExists(offset: 'isRegistrable')) {
+                    $filters['isRegistrable'] = $args->offsetGet(offset: 'isRegistrable');
                 }
 
                 if (
-                    $args->offsetExists('enabled')
+                    $args->offsetExists(offset: 'enabled')
                     && $this->authorizationChecker->isGranted(UserRole::ROLE_ADMIN)
                 ) {
-                    $filters['enabled'] = $args->offsetGet('enabled');
+                    $filters['enabled'] = $args->offsetGet(offset: 'enabled');
                 } else {
                     $filters['enabled'] = true;
                 }
-                if ($args->offsetExists('locale')) {
-                    $filters['locale'] = $args->offsetGet('locale');
+                if ($args->offsetExists(offset: 'locale')) {
+                    $filters['locale'] = $args->offsetGet(offset: 'locale');
                 }
-                if ($args->offsetExists('search')) {
-                    $search = $args->offsetGet('search');
+                if ($args->offsetExists(offset: 'search')) {
+                    $search = $args->offsetGet(offset: 'search');
                 }
 
                 return $this->eventSearch->searchEvents(
-                    $cursor,
-                    $limit,
-                    $search,
-                    $filters,
-                    $orderBy
+                    cursor: $cursor,
+                    limit: $limit,
+                    terms: $search,
+                    providedFilters: $filters,
+                    orderBy: $orderBy
                 );
             });
 
-            return $paginator->auto($args);
+            return $paginator->auto(args: $args);
         } catch (\RuntimeException $exception) {
             $this->logger->error(
-                __METHOD__
+                message: __METHOD__
                     . ' : '
                     . $exception->getMessage()
                     . ' -> '
-                    . var_export($args->getArrayCopy(), true)
+                    . var_export(value: $args->getArrayCopy(), return: true)
             );
 
-            throw new \RuntimeException('Could not find events');
+            throw new \RuntimeException(message: 'Could not find events');
         }
     }
 }

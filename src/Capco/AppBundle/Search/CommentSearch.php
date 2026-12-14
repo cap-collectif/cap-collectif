@@ -19,7 +19,7 @@ class CommentSearch extends Search
         Index $index,
         private readonly CommentRepository $commentRepository
     ) {
-        parent::__construct($index);
+        parent::__construct(index: $index);
         $this->type = 'comment';
         $this->index = $index;
     }
@@ -30,15 +30,15 @@ class CommentSearch extends Search
         int $limit = 100,
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
-        $query = $this->createCommentsByAuthorViewerCanSeeQuery($author, $viewer);
-        $this->applyCursor($query, $cursor);
-        $query->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $response = $this->index->search($query);
-        $cursors = $this->getCursors($response);
+        $query = $this->createCommentsByAuthorViewerCanSeeQuery(author: $author, viewer: $viewer);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $response = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $response);
 
-        return $this->getData($cursors, $response);
+        return $this->getData(cursors: $cursors, response: $response);
     }
 
     public function getPublicCommentsByAuthor(
@@ -46,15 +46,15 @@ class CommentSearch extends Search
         int $limit = 100,
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
-        $query = $this->createPublicCommentsByAuthorQuery($author);
-        $this->applyCursor($query, $cursor);
-        $query->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $response = $this->index->search($query);
-        $cursors = $this->getCursors($response);
+        $query = $this->createPublicCommentsByAuthorQuery(author: $author);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $response = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $response);
 
-        return $this->getData($cursors, $response);
+        return $this->getData(cursors: $cursors, response: $response);
     }
 
     public function getCommentsByUser(
@@ -62,23 +62,23 @@ class CommentSearch extends Search
         int $limit = 100,
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
-        $query = $this->createCommentsByUserQuery($user);
-        $this->applyCursor($query, $cursor);
-        $query->setSize($limit);
-        $this->addObjectTypeFilter($query, $this->type);
-        $query->setTrackTotalHits(true);
-        $response = $this->index->search($query);
-        $cursors = $this->getCursors($response);
+        $query = $this->createCommentsByUserQuery(user: $user);
+        $this->applyCursor(query: $query, cursor: $cursor);
+        $query->setSize(size: $limit);
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $response = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $response);
 
-        return $this->getData($cursors, $response);
+        return $this->getData(cursors: $cursors, response: $response);
     }
 
     private function getData(array $cursors, ResultSet $response): ElasticsearchPaginatedResult
     {
         return new ElasticsearchPaginatedResult(
-            $this->getHydratedResultsFromResultSet($this->commentRepository, $response),
-            $cursors,
-            $response->getTotalHits()
+            entities: $this->getHydratedResultsFromResultSet(repository: $this->commentRepository, resultSet: $response),
+            cursors: $cursors,
+            totalCount: $response->getTotalHits()
         );
     }
 
@@ -86,11 +86,11 @@ class CommentSearch extends Search
     {
         $boolQuery = new BoolQuery();
         $boolQuery
-            ->addFilter(new Term(['published' => ['value' => true]]))
-            ->addFilter(new Term(['author.id' => ['value' => $user->getId()]]))
+            ->addFilter(filter: new Term(term: ['published' => ['value' => true]]))
+            ->addFilter(filter: new Term(term: ['author.id' => ['value' => $user->getId()]]))
         ;
-        $query = new Query($boolQuery);
-        $query->addSort(['createdAt' => ['order' => 'DESC'], 'id' => new \stdClass()]);
+        $query = new Query(query: $boolQuery);
+        $query->addSort(sort: ['createdAt' => ['order' => 'DESC'], 'id' => new \stdClass()]);
 
         return $query;
     }
@@ -99,28 +99,28 @@ class CommentSearch extends Search
     {
         $boolQuery = new BoolQuery();
         $boolQuery->addFilter(
-            (new BoolQuery())
-                ->addShould((new BoolQuery())->addMustNot(new Exists('proposal')))
+            filter: (new BoolQuery())
+                ->addShould(args: (new BoolQuery())->addMustNot(args: new Exists(field: 'proposal')))
                 ->addShould(
-                    (new BoolQuery())
+                    args: (new BoolQuery())
                         ->addFilter(
-                            new Term([
+                            filter: new Term(term: [
                                 'proposal.project.visibility' => [
                                     'value' => ProjectVisibilityMode::VISIBILITY_PUBLIC,
                                 ],
                             ])
                         )
-                        ->addFilter(new Term(['proposal.visible' => ['value' => true]]))
+                        ->addFilter(filter: new Term(term: ['proposal.visible' => ['value' => true]]))
                 )
         );
         $boolQuery
-            ->addFilter(new Term(['published' => ['value' => true]]))
-            ->addFilter(new Term(['author.id' => ['value' => $author->getId()]]))
+            ->addFilter(filter: new Term(term: ['published' => ['value' => true]]))
+            ->addFilter(filter: new Term(term: ['author.id' => ['value' => $author->getId()]]))
         ;
 
-        $boolQuery->addMustNot(new Exists('trashedStatus'));
-        $query = new Query($boolQuery);
-        $query->addSort(['createdAt' => ['order' => 'DESC'], 'id' => new \stdClass()]);
+        $boolQuery->addMustNot(args: new Exists(field: 'trashedStatus'));
+        $query = new Query(query: $boolQuery);
+        $query->addSort(sort: ['createdAt' => ['order' => 'DESC'], 'id' => new \stdClass()]);
 
         return $query;
     }
@@ -129,36 +129,36 @@ class CommentSearch extends Search
     {
         $boolQuery = new BoolQuery();
         $conditions = [
-            new Term(['author.id' => ['value' => $author->getId()]]),
-            new Term(['published' => ['value' => true]]),
+            new Term(term: ['author.id' => ['value' => $author->getId()]]),
+            new Term(term: ['published' => ['value' => true]]),
         ];
 
         if ($viewer !== $author && !$viewer->isSuperAdmin()) {
             $superAdminSubConditions = $this->getFiltersForProjectViewerCanSee(
-                'proposal.project',
-                $viewer
+                projectPath: 'proposal.project',
+                viewer: $viewer
             );
             $subBoolQuery = new BoolQuery();
             $superAdminBoolQuery = new BoolQuery();
             foreach ($superAdminSubConditions as $superAdminSubCondition) {
-                $superAdminBoolQuery->addShould($superAdminSubCondition);
+                $superAdminBoolQuery->addShould(args: $superAdminSubCondition);
             }
-            $subBoolQuery->addMust($superAdminBoolQuery)->addMust($superAdminBoolQuery);
+            $subBoolQuery->addMust(args: $superAdminBoolQuery)->addMust(args: $superAdminBoolQuery);
             if (!$viewer->isAdmin()) {
-                $subBoolQuery->addMust(new Term(['proposal.visible' => ['value' => true]]));
+                $subBoolQuery->addMust(args: new Term(term: ['proposal.visible' => ['value' => true]]));
             }
             $conditions[] = (new BoolQuery())
-                ->addShould((new BoolQuery())->addMustNot(new Exists('proposal')))
-                ->addShould($subBoolQuery)
+                ->addShould(args: (new BoolQuery())->addMustNot(args: new Exists(field: 'proposal')))
+                ->addShould(args: $subBoolQuery)
             ;
         }
 
         foreach ($conditions as $condition) {
-            $boolQuery->addFilter($condition);
+            $boolQuery->addFilter(filter: $condition);
         }
-        $boolQuery->addMustNot(new Exists('trashedStatus'));
-        $query = new Query($boolQuery);
-        $query->addSort(['createdAt' => ['order' => 'DESC'], 'id' => new \stdClass()]);
+        $boolQuery->addMustNot(args: new Exists(field: 'trashedStatus'));
+        $query = new Query(query: $boolQuery);
+        $query->addSort(sort: ['createdAt' => ['order' => 'DESC'], 'id' => new \stdClass()]);
 
         return $query;
     }

@@ -15,13 +15,13 @@ class AbstractQuestionRepository extends EntityRepository
         ?array $sort = ['field' => 'position', 'direction' => 'ASC']
     ): iterable {
         [$field, $direction] = [$sort['field'], $sort['direction']];
-        $qb = $this->createQueryBuilder('aq');
+        $qb = $this->createQueryBuilder(alias: 'aq');
 
         return $qb
-            ->leftJoin('aq.questionnaireAbstractQuestion', 'qaq')
-            ->andWhere($qb->expr()->eq('qaq.proposalForm', ':proposalForm'))
-            ->setParameter('proposalForm', $form)
-            ->addOrderBy("qaq.{$field}", $direction)
+            ->leftJoin(join: 'aq.questionnaireAbstractQuestion', alias: 'qaq')
+            ->andWhere($qb->expr()->eq(x: 'qaq.proposalForm', y: ':proposalForm'))
+            ->setParameter(key: 'proposalForm', value: $form)
+            ->addOrderBy(sort: "qaq.{$field}", order: $direction)
             ->getQuery()
             ->getResult()
         ;
@@ -32,13 +32,13 @@ class AbstractQuestionRepository extends EntityRepository
         ?array $sort = ['field' => 'position', 'direction' => 'ASC']
     ): iterable {
         [$field, $direction] = [$sort['field'], $sort['direction']];
-        $qb = $this->createQueryBuilder('aq');
+        $qb = $this->createQueryBuilder(alias: 'aq');
 
         return $qb
-            ->leftJoin('aq.questionnaireAbstractQuestion', 'qaq')
-            ->andWhere($qb->expr()->eq('qaq.questionnaire', ':questionnaire'))
-            ->setParameter('questionnaire', $questionnaire)
-            ->addOrderBy("qaq.{$field}", $direction)
+            ->leftJoin(join: 'aq.questionnaireAbstractQuestion', alias: 'qaq')
+            ->andWhere($qb->expr()->eq(x: 'qaq.questionnaire', y: ':questionnaire'))
+            ->setParameter(key: 'questionnaire', value: $questionnaire)
+            ->addOrderBy(sort: "qaq.{$field}", order: $direction)
             ->getQuery()
             ->getResult()
         ;
@@ -46,12 +46,12 @@ class AbstractQuestionRepository extends EntityRepository
 
     public function findOneByQuestionnaireAndTitle(Questionnaire $questionnaire, string $questionTitle): AbstractQuestion
     {
-        $qb = $this->createQueryBuilder('aq')
-            ->join('aq.questionnaireAbstractQuestion', 'qaq')
-            ->where('qaq.questionnaire = :questionnaire')
+        $qb = $this->createQueryBuilder(alias: 'aq')
+            ->join(join: 'aq.questionnaireAbstractQuestion', alias: 'qaq')
+            ->where(predicates: 'qaq.questionnaire = :questionnaire')
             ->andWhere('aq.title = :title')
-            ->setParameter('questionnaire', $questionnaire)
-            ->setParameter('title', $questionTitle)
+            ->setParameter(key: 'questionnaire', value: $questionnaire)
+            ->setParameter(key: 'title', value: $questionTitle)
         ;
 
         return $qb->getQuery()->getSingleResult();
@@ -64,7 +64,7 @@ class AbstractQuestionRepository extends EntityRepository
     {
         $qb = $this->findWithJumpsOrWithAlwaysJumpDestinationQueryBuilder()
             ->andWhere('qaq.questionnaire = :questionnaire')
-            ->setParameter('questionnaire', $questionnaire)
+            ->setParameter(key: 'questionnaire', value: $questionnaire)
         ;
 
         return $qb->getQuery()->getResult();
@@ -77,7 +77,7 @@ class AbstractQuestionRepository extends EntityRepository
     {
         $qb = $this->findWithJumpsOrWithAlwaysJumpDestinationQueryBuilder()
             ->andWhere('qaq.proposalForm = :form')
-            ->setParameter('form', $form)
+            ->setParameter(key: 'form', value: $form)
         ;
 
         return $qb->getQuery()->getResult();
@@ -85,10 +85,10 @@ class AbstractQuestionRepository extends EntityRepository
 
     private function findWithJumpsOrWithAlwaysJumpDestinationQueryBuilder(): QueryBuilder
     {
-        return $this->createQueryBuilder('aq')
-            ->join('aq.questionnaireAbstractQuestion', 'qaq')
-            ->leftJoin('aq.jumps', 'j')
-            ->where('j.id IS NOT NULL OR aq.alwaysJumpDestinationQuestion IS NOT NULL')
+        return $this->createQueryBuilder(alias: 'aq')
+            ->join(join: 'aq.questionnaireAbstractQuestion', alias: 'qaq')
+            ->leftJoin(join: 'aq.jumps', alias: 'j')
+            ->where(predicates: 'j.id IS NOT NULL OR aq.alwaysJumpDestinationQuestion IS NOT NULL')
         ;
     }
 }

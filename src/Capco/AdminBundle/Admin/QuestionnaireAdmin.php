@@ -26,14 +26,14 @@ class QuestionnaireAdmin extends CapcoAdmin
         private readonly TokenStorageInterface $tokenStorage,
         private readonly QuestionnaireAbstractQuestionRepository $questionnaireAbstractQuestionRepository
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     public function preUpdate($object): void
     {
         // We must make sure a question position by questionnaire is unique
         $delta = $this->questionnaireAbstractQuestionRepository->getCurrentMaxPositionForQuestionnaire(
-            $object->getId()
+            id: $object->getId()
         );
 
         foreach ($object->getQuestions() as $question) {
@@ -78,7 +78,7 @@ class QuestionnaireAdmin extends CapcoAdmin
 
     protected function configure(): void
     {
-        $this->setTemplate('edit', '@CapcoAdmin/Questionnaire/edit.html.twig');
+        $this->setTemplate(name: 'edit', template: '@CapcoAdmin/Questionnaire/edit.html.twig');
     }
 
     // Fields to be shown on create/edit forms
@@ -88,8 +88,8 @@ class QuestionnaireAdmin extends CapcoAdmin
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('title', null, ['label' => 'global.title'])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
+            ->add(name: 'title', type: null, filterOptions: ['label' => 'global.title'])
+            ->add(name: 'updatedAt', type: null, filterOptions: ['label' => 'global.maj'])
         ;
     }
 
@@ -97,9 +97,9 @@ class QuestionnaireAdmin extends CapcoAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->addIdentifier('title', null, ['label' => 'global.title'])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
-            ->add('_action', 'actions', [
+            ->addIdentifier(name: 'title', type: null, fieldDescriptionOptions: ['label' => 'global.title'])
+            ->add(name: 'updatedAt', type: null, fieldDescriptionOptions: ['label' => 'global.maj'])
+            ->add(name: '_action', type: 'actions', fieldDescriptionOptions: [
                 'label' => 'link_actions',
                 'actions' => ['show' => [], 'edit' => [], 'delete' => []],
             ])
@@ -109,15 +109,15 @@ class QuestionnaireAdmin extends CapcoAdmin
     protected function configureShowFields(ShowMapper $show): void
     {
         $show
-            ->add('title', null, ['label' => 'global.title'])
-            ->add('enabled', null, ['label' => 'admin.fields.questionnaire.enabled'])
-            ->add('createdAt', null, ['label' => 'global.maj'])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
+            ->add(name: 'title', type: null, fieldDescriptionOptions: ['label' => 'global.title'])
+            ->add(name: 'enabled', type: null, fieldDescriptionOptions: ['label' => 'admin.fields.questionnaire.enabled'])
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: ['label' => 'global.maj'])
+            ->add(name: 'updatedAt', type: null, fieldDescriptionOptions: ['label' => 'global.maj'])
         ;
     }
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->remove('create');
+        $collection->remove(name: 'create');
     }
 }

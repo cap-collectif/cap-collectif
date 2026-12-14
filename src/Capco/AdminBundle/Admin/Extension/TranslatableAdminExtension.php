@@ -28,8 +28,8 @@ class TranslatableAdminExtension extends AbstractAdminExtension
 
     public function getEnabledTranslationLocales(): array
     {
-        $locales = $this->toggleManager->isActive('multilangue')
-            ? $this->localeRepository->findBy(['enabled' => true, 'published' => true])
+        $locales = $this->toggleManager->isActive(name: 'multilangue')
+            ? $this->localeRepository->findBy(criteria: ['enabled' => true, 'published' => true])
             : [$this->localeRepository->findDefaultLocale()];
 
         $localesAsArray = [];
@@ -46,29 +46,29 @@ class TranslatableAdminExtension extends AbstractAdminExtension
 
     public function alterNewInstance(AdminInterface $admin, object $object): void
     {
-        $this->setLocale($admin, $object);
+        $this->setLocale(admin: $admin, object: $object);
     }
 
     public function alterObject(AdminInterface $admin, object $object): void
     {
-        $this->setLocale($admin, $object);
+        $this->setLocale(admin: $admin, object: $object);
     }
 
     public function preUpdate(AdminInterface $admin, object $object): void
     {
-        self::mergeNewTranslations($object);
+        self::mergeNewTranslations(object: $object);
     }
 
     public function prePersist(AdminInterface $admin, object $object): void
     {
-        self::mergeNewTranslations($object);
+        self::mergeNewTranslations(object: $object);
     }
 
     public function getTranslatableLocale(AdminInterface $admin): string
     {
         if (null === $this->translatableLocale) {
             $this->translatableLocale
-                = $this->getLocaleFromRequest($admin) ?? $this->getDefaultTranslationLocale($admin);
+                = $this->getLocaleFromRequest(admin: $admin) ?? $this->getDefaultTranslationLocale(admin: $admin);
         }
 
         return $this->translatableLocale;
@@ -76,7 +76,7 @@ class TranslatableAdminExtension extends AbstractAdminExtension
 
     public function getPersistentParameters(AdminInterface $admin): array
     {
-        return [self::TRANSLATABLE_LOCALE_PARAMETER => $this->getTranslatableLocale($admin)];
+        return [self::TRANSLATABLE_LOCALE_PARAMETER => $this->getTranslatableLocale(admin: $admin)];
     }
 
     private function getDefaultTranslationLocale(AdminInterface $admin): string
@@ -91,34 +91,34 @@ class TranslatableAdminExtension extends AbstractAdminExtension
     private function getLocaleFromRequest(AdminInterface $admin): ?string
     {
         return $admin->hasRequest()
-            ? $admin->getRequest()->get(self::TRANSLATABLE_LOCALE_PARAMETER)
+            ? $admin->getRequest()->get(key: self::TRANSLATABLE_LOCALE_PARAMETER)
             : null;
     }
 
     private function setLocale(AdminInterface $admin, $object): void
     {
-        $locale = $this->getTranslatableLocale($admin);
+        $locale = $this->getTranslatableLocale(admin: $admin);
 
-        if (method_exists($object, 'setLocale')) {
+        if (method_exists(object_or_class: $object, method: 'setLocale')) {
             $object->setLocale($locale);
-        } elseif (method_exists($object, 'setCurrentLocale')) {
+        } elseif (method_exists(object_or_class: $object, method: 'setCurrentLocale')) {
             $object->setCurrentLocale($locale);
-        } elseif (method_exists($object, 'setTranslatableLocale')) {
+        } elseif (method_exists(object_or_class: $object, method: 'setTranslatableLocale')) {
             $object->setTranslatableLocale($locale);
         }
     }
 
     private static function mergeNewTranslations($object): void
     {
-        self::checkMethodMergeNewTranslation($object);
+        self::checkMethodMergeNewTranslation(object: $object);
 
         $object->mergeNewTranslations();
     }
 
     private static function checkMethodMergeNewTranslation($object): void
     {
-        if (!method_exists($object, 'mergeNewTranslations')) {
-            throw new \InvalidArgumentException(sprintf('The object passed to "%s()" method MUST be properly configured using "knplabs/doctrine-behaviors" in order to have a "mergeNewTranslations" method.', __METHOD__));
+        if (!method_exists(object_or_class: $object, method: 'mergeNewTranslations')) {
+            throw new \InvalidArgumentException(message: sprintf('The object passed to "%s()" method MUST be properly configured using "knplabs/doctrine-behaviors" in order to have a "mergeNewTranslations" method.', __METHOD__));
         }
     }
 }

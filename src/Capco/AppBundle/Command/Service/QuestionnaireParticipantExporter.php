@@ -28,7 +28,7 @@ class QuestionnaireParticipantExporter extends ParticipantExporter
     ) {
         $this->serializer = $this->initializeSerializer();
 
-        parent::__construct($entityManager, $this->serializer, $fileSystem);
+        parent::__construct(entityManager: $entityManager, serializer: $this->serializer, fileSystem: $fileSystem);
     }
 
     /**
@@ -41,13 +41,13 @@ class QuestionnaireParticipantExporter extends ParticipantExporter
             return;
         }
 
-        $this->setDelimiter($delimiter);
+        $this->setDelimiter(delimiter: $delimiter);
 
-        $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->filePathResolver->getSimplifiedExportPath($questionnaire->getStep());
-        $paths[ExportVariantsEnum::FULL->value] = $this->filePathResolver->getFullExportPath($questionnaire->getStep());
+        $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->filePathResolver->getSimplifiedExportPath(step: $questionnaire->getStep());
+        $paths[ExportVariantsEnum::FULL->value] = $this->filePathResolver->getFullExportPath(step: $questionnaire->getStep());
 
-        $this->exportUsersInBatches($questionnaire, $paths);
-        $this->exportParticipantsInBatches($questionnaire, $paths);
+        $this->exportUsersInBatches(questionnaire: $questionnaire, paths: $paths);
+        $this->exportParticipantsInBatches(questionnaire: $questionnaire, paths: $paths);
     }
 
     /**
@@ -61,9 +61,9 @@ class QuestionnaireParticipantExporter extends ParticipantExporter
 
         do {
             $participants = $this->userRepository->getQuestionnaireParticipants(
-                $questionnaire,
-                $participantOffset,
-                self::BATCH_SIZE
+                questionnaire: $questionnaire,
+                offset: $participantOffset,
+                limit: self::BATCH_SIZE
             );
 
             if ([] === $participants) {
@@ -71,14 +71,14 @@ class QuestionnaireParticipantExporter extends ParticipantExporter
             }
 
             $this->exportParticipants(
-                $participants,
-                $paths,
-                0 === $participantOffset
+                participants: $participants,
+                paths: $paths,
+                withHeaders: 0 === $participantOffset
             );
 
             $participantOffset += self::BATCH_SIZE;
             $this->entityManager->clear();
-        } while (self::BATCH_SIZE === \count($participants));
+        } while (self::BATCH_SIZE === \count(value: $participants));
     }
 
     /**
@@ -93,9 +93,9 @@ class QuestionnaireParticipantExporter extends ParticipantExporter
 
         do {
             $participants = $this->participantRepository->getQuestionnaireParticipants(
-                $questionnaire,
-                $offset,
-                self::BATCH_SIZE
+                questionnaire: $questionnaire,
+                offset: $offset,
+                limit: self::BATCH_SIZE
             );
 
             if ([] === $participants) {
@@ -103,21 +103,21 @@ class QuestionnaireParticipantExporter extends ParticipantExporter
             }
 
             $this->exportParticipants(
-                $participants,
-                $paths,
-                0 === $offset && !$this->hasParticipants
+                participants: $participants,
+                paths: $paths,
+                withHeaders: 0 === $offset && !$this->hasParticipants
             );
 
             $offset += self::BATCH_SIZE;
             $this->entityManager->clear();
-        } while (self::BATCH_SIZE === \count($participants));
+        } while (self::BATCH_SIZE === \count(value: $participants));
     }
 
     private function initializeSerializer(): Serializer
     {
         return new Serializer(
-            [$this->participantNormalizer],
-            [new CsvEncoder()]
+            normalizers: [$this->participantNormalizer],
+            encoders: [new CsvEncoder()]
         );
     }
 }

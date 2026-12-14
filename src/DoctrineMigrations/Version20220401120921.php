@@ -20,12 +20,12 @@ final class Version20220401120921 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE contact_form_translation CHANGE body body LONGTEXT DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE contact_form_translation CHANGE body body LONGTEXT DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE contact_form_translation CHANGE body body LONGTEXT CHARACTER SET utf8 NOT NULL COLLATE `utf8_unicode_ci`');
+        $this->addSql(sql: 'ALTER TABLE contact_form_translation CHANGE body body LONGTEXT CHARACTER SET utf8 NOT NULL COLLATE `utf8_unicode_ci`');
     }
 }

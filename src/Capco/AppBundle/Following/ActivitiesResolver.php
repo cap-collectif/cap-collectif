@@ -25,7 +25,7 @@ abstract class ActivitiesResolver implements ActivitiesResolverInterface
      */
     protected function countActivities(array $activities): int
     {
-        $nbActivities = \count($this::ACTIVITIES);
+        $nbActivities = \count(value: $this::ACTIVITIES);
         foreach ($this::ACTIVITIES as $activity) {
             if (!$activities[$activity]) {
                 --$nbActivities;
@@ -37,6 +37,6 @@ abstract class ActivitiesResolver implements ActivitiesResolverInterface
 
     protected function isUserEmailValid(User $user): bool
     {
-        return filter_var($user->getEmailCanonical(), \FILTER_VALIDATE_EMAIL);
+        return filter_var(value: $user->getEmailCanonical(), filter: \FILTER_VALIDATE_EMAIL);
     }
 }

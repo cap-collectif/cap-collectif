@@ -17,25 +17,25 @@ class EmailingCampaignResolver implements QueryInterface
     public function __invoke(Argument $argument): ConnectionInterface
     {
         $totalCount = 0;
-        $paginator = new Paginator(function (int $offset, int $limit) use (
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
             &$totalCount,
             $argument
         ) {
             $results = $this->repository->search(
-                $offset,
-                $limit,
-                $argument->offsetGet('status'),
-                $argument->offsetGet('orderBy')['field'],
-                $argument->offsetGet('orderBy')['direction'],
-                $argument->offsetGet('term')
+                offset: $offset,
+                limit: $limit,
+                status: $argument->offsetGet(offset: 'status'),
+                orderByField: $argument->offsetGet(offset: 'orderBy')['field'],
+                orderByDirection: $argument->offsetGet(offset: 'orderBy')['direction'],
+                search: $argument->offsetGet(offset: 'term')
             );
-            $totalCount = \count($results);
+            $totalCount = \count(value: $results);
 
             return $results;
         });
 
-        $connection = $paginator->auto($argument, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $argument, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

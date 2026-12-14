@@ -22,8 +22,8 @@ class ParticipantHelper
             throw new ParticipantNotFoundException();
         }
 
-        $base64Token = base64_decode($token);
-        $participant = $this->participantRepository->findByTokens($token, $base64Token);
+        $base64Token = base64_decode(string: $token);
+        $participant = $this->participantRepository->findByTokens(token: $token, base64Token: $base64Token);
 
         if (!$participant instanceof Participant) {
             throw new ParticipantNotFoundException();
@@ -39,7 +39,7 @@ class ParticipantHelper
         }
 
         try {
-            return $this->getParticipantByToken($token);
+            return $this->getParticipantByToken(token: $token);
         } catch (ParticipantNotFoundException) {
             return $this->createParticipant();
         }
@@ -49,7 +49,7 @@ class ParticipantHelper
     {
         $newToken = $this->tokenGenerator->generateToken();
         $participant = new Participant();
-        $participant->setToken($newToken);
+        $participant->setToken(token: $newToken);
         $this->em->persist($participant);
         $this->em->flush();
 

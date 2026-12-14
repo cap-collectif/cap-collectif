@@ -49,17 +49,17 @@ class SentryFactory
             ],
         ];
 
-        $clientBuilder = ClientBuilder::create($options);
+        $clientBuilder = ClientBuilder::create(options: $options);
 
         // Enable Sentry RequestIntegration
         $clientBuilder
             ->getOptions()
-            ->setIntegrations([new RequestIntegration(new RequestFetcher(), [])])
+            ->setIntegrations(integrations: [new RequestIntegration(requestFetcher: new RequestFetcher(), options: [])])
         ;
 
         $client = $clientBuilder->getClient();
 
         // A global HubInterface must be set otherwise some feature provided by the SDK does not work as they rely on this global state
-        return SentrySdk::setCurrentHub(new Hub($client));
+        return SentrySdk::setCurrentHub(hub: new Hub(client: $client));
     }
 }

@@ -15,33 +15,33 @@ class FixMalformedResponsesCommand extends Command
         private readonly EntityManagerInterface $manager,
         private readonly AbstractResponseRepository $abstractResponseRepository
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function configure()
     {
-        $this->setDescription('Fix malformed questionnaire responses.');
+        $this->setDescription(description: 'Fix malformed questionnaire responses.');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
         $responses = $this->abstractResponseRepository
-            ->createQueryBuilder('r')
+            ->createQueryBuilder(alias: 'r')
             ->getQuery()
             ->getArrayResult()
         ;
         $count = 0;
         foreach ($responses as $response) {
             $value = $response['value'];
-            if (!\is_array($value) && str_contains((string) $value, '\\\\')) {
+            if (!\is_array(value: $value) && str_contains(haystack: (string) $value, needle: '\\\\')) {
                 ++$count;
-                $value = str_replace('\\\\', '\\', (string) $value);
-                if (json_decode($value)) {
-                    $value = json_encode(json_decode($value));
+                $value = str_replace(search: '\\\\', replace: '\\', subject: (string) $value);
+                if (json_decode(json: $value)) {
+                    $value = json_encode(value: json_decode(json: $value));
                 }
                 $this->manager
                     ->getConnection()
-                    ->executeStatement('UPDATE response SET value = ? where id = ?', [
+                    ->executeStatement(sql: 'UPDATE response SET value = ? where id = ?', params: [
                         $value,
                         $response['id'],
                     ])
@@ -51,7 +51,7 @@ class FixMalformedResponsesCommand extends Command
 
         $this->manager->flush();
 
-        $output->writeln($count . ' responses successfully fixed.');
+        $output->writeln(messages: $count . ' responses successfully fixed.');
 
         return 0;
     }

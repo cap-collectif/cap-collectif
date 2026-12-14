@@ -31,21 +31,21 @@ class UpdateConsultationStepMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $data = $input->getArrayCopy();
 
         $stepId = $data['stepId'];
-        $step = $this->getStep($stepId, $viewer);
+        $step = $this->getStep(stepId: $stepId, viewer: $viewer);
 
         unset($data['stepId']);
 
-        $form = $this->formFactory->create(ConsultationStepFormType::class, $step);
-        $form->submit($data, false);
+        $form = $this->formFactory->create(type: ConsultationStepFormType::class, data: $step);
+        $form->submit(submittedData: $data, clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->flush();
@@ -59,7 +59,7 @@ class UpdateConsultationStepMutation implements MutationInterface
             return false;
         }
 
-        $step = $this->getStep($stepId, $viewer);
+        $step = $this->getStep(stepId: $stepId, viewer: $viewer);
         $project = $step->getProject();
 
         return $this->authorizationChecker->isGranted(
@@ -70,10 +70,10 @@ class UpdateConsultationStepMutation implements MutationInterface
 
     private function getStep(string $stepId, User $viewer): ConsultationStep
     {
-        $step = $this->globalIdResolver->resolve($stepId, $viewer);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $viewer);
 
         if (!$step instanceof ConsultationStep) {
-            throw new Error("Given step with id: {$stepId} should be instance of ConsultationStep");
+            throw new Error(message: "Given step with id: {$stepId} should be instance of ConsultationStep");
         }
 
         return $step;

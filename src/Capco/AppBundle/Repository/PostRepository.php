@@ -28,13 +28,13 @@ class PostRepository extends EntityRepository
 
     public function getPublishedPostsByProposal(Proposal $proposal): array
     {
-        return $this->createPublishedPostsByProposalQB($proposal)
+        return $this->createPublishedPostsByProposalQB(proposal: $proposal)
             ->addSelect('pa', 'm', 't')
-            ->leftJoin('p.authors', 'pa')
-            ->leftJoin('p.media', 'm')
-            ->leftJoin('p.themes', 't')
-            ->addOrderBy('p.publishedAt', 'DESC')
-            ->setParameter('id', $proposal->getId())
+            ->leftJoin(join: 'p.authors', alias: 'pa')
+            ->leftJoin(join: 'p.media', alias: 'm')
+            ->leftJoin(join: 'p.themes', alias: 't')
+            ->addOrderBy(sort: 'p.publishedAt', order: 'DESC')
+            ->setParameter(key: 'id', value: $proposal->getId())
             ->getQuery()
             ->getResult()
         ;
@@ -46,19 +46,19 @@ class PostRepository extends EntityRepository
         string $proposalId
     ): array {
         $query = $this->getIsPublishedQueryBuilder()
-            ->leftJoin('p.proposals', 'proposal')
+            ->leftJoin(join: 'p.proposals', alias: 'proposal')
             ->andWhere('proposal.id = :id')
-            ->setParameter('id', $proposalId)
+            ->setParameter(key: 'id', value: $proposalId)
             ->addSelect('pa', 'm', 't')
-            ->leftJoin('p.authors', 'pa')
-            ->leftJoin('p.media', 'm')
-            ->leftJoin('p.themes', 't')
+            ->leftJoin(join: 'p.authors', alias: 'pa')
+            ->leftJoin(join: 'p.media', alias: 'm')
+            ->leftJoin(join: 'p.themes', alias: 't')
         ;
 
         $query
-            ->andWhere($query->expr()->between('p.publishedAt', ':from', ':to'))
-            ->setParameter('from', $from)
-            ->setParameter('to', $to)
+            ->andWhere($query->expr()->between(val: 'p.publishedAt', x: ':from', y: ':to'))
+            ->setParameter(key: 'from', value: $from)
+            ->setParameter(key: 'to', value: $to)
         ;
 
         return $query->getQuery()->getResult();
@@ -71,38 +71,38 @@ class PostRepository extends EntityRepository
         int $offset = 0,
         string $direction = 'ASC'
     ): Paginator {
-        $query = $this->createPublishedPostsByProposalQB($proposal)
+        $query = $this->createPublishedPostsByProposalQB(proposal: $proposal)
             ->addSelect('pa', 'm', 't')
-            ->leftJoin('p.authors', 'pa')
-            ->leftJoin('p.media', 'm')
-            ->leftJoin('p.themes', 't')
-            ->setParameter('id', $proposal->getId())
+            ->leftJoin(join: 'p.authors', alias: 'pa')
+            ->leftJoin(join: 'p.media', alias: 'm')
+            ->leftJoin(join: 'p.themes', alias: 't')
+            ->setParameter(key: 'id', value: $proposal->getId())
         ;
 
         if ('CREATED_AT' === $field) {
-            $query->orderBy('p.createdAt', $direction);
+            $query->orderBy(sort: 'p.createdAt', order: $direction);
         }
 
         if ('UPDATED_AT' === $field) {
-            $query->orderBy('p.updatedAt', $direction);
+            $query->orderBy(sort: 'p.updatedAt', order: $direction);
         }
 
         if ('PUBLISHED_AT' === $field) {
-            $query->orderBy('p.publishedAt', $direction);
+            $query->orderBy(sort: 'p.publishedAt', order: $direction);
         }
 
         if ($limit) {
-            $query->setMaxResults($limit);
-            $query->setFirstResult($offset);
+            $query->setMaxResults(maxResults: $limit);
+            $query->setFirstResult(firstResult: $offset);
         }
 
-        return new Paginator($query);
+        return new Paginator(query: $query);
     }
 
     public function countPublishedPostsByProposal(Proposal $proposal): int
     {
-        return (int) $this->createPublishedPostsByProposalQB($proposal)
-            ->select('count(p.id)')
+        return (int) $this->createPublishedPostsByProposalQB(proposal: $proposal)
+            ->select(select: 'count(p.id)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -117,20 +117,20 @@ class PostRepository extends EntityRepository
         ?UserInterface $viewer = null
     ): Paginator {
         if ($page < 1) {
-            throw new \InvalidArgumentException(sprintf('The argument "page" cannot be lower than 1 (current value: "%s")', $page));
+            throw new \InvalidArgumentException(message: sprintf('The argument "page" cannot be lower than 1 (current value: "%s")', $page));
         }
 
-        $qb = $this->getIsPublishedQueryBuilder('p')
+        $qb = $this->getIsPublishedQueryBuilder(alias: 'p')
             ->addSelect('pa', 'm', 't', 'project', 'proposal', 'crvg')
-            ->leftJoin('p.authors', 'pa')
-            ->leftJoin('p.media', 'm')
-            ->leftJoin('p.themes', 't', 'WITH', 't.isEnabled = true')
-            ->leftJoin('t.translations', 'translation')
-            ->leftJoin('p.projects', 'project')
-            ->leftJoin('project.authors', 'projectAuthor')
-            ->leftJoin('p.proposals', 'proposal')
-            ->leftJoin('project.restrictedViewerGroups', 'crvg')
-            ->orderBy('p.publishedAt', 'DESC')
+            ->leftJoin(join: 'p.authors', alias: 'pa')
+            ->leftJoin(join: 'p.media', alias: 'm')
+            ->leftJoin(join: 'p.themes', alias: 't', conditionType: 'WITH', condition: 't.isEnabled = true')
+            ->leftJoin(join: 't.translations', alias: 'translation')
+            ->leftJoin(join: 'p.projects', alias: 'project')
+            ->leftJoin(join: 'project.authors', alias: 'projectAuthor')
+            ->leftJoin(join: 'p.proposals', alias: 'proposal')
+            ->leftJoin(join: 'project.restrictedViewerGroups', alias: 'crvg')
+            ->orderBy(sort: 'p.publishedAt', order: 'DESC')
         ;
 
         if (!$viewer) {
@@ -140,8 +140,8 @@ class PostRepository extends EntityRepository
                     ->orX(
                         $qb
                             ->expr()
-                            ->eq('project.visibility', ProjectVisibilityMode::VISIBILITY_PUBLIC),
-                        $qb->expr()->isNull('project')
+                            ->eq(x: 'project.visibility', y: ProjectVisibilityMode::VISIBILITY_PUBLIC),
+                        $qb->expr()->isNull(x: 'project')
                     )
             );
         }
@@ -151,29 +151,29 @@ class PostRepository extends EntityRepository
                 $qb
                     ->expr()
                     ->orX(
-                        $qb
+                        x: $qb
                             ->expr()
-                            ->eq('project.visibility', ProjectVisibilityMode::VISIBILITY_PUBLIC)
+                            ->eq(x: 'project.visibility', y: ProjectVisibilityMode::VISIBILITY_PUBLIC)
                     )
             );
             if (!empty($viewer->getUserGroupIds())) {
-                $qb->orWhere($qb->expr()->in('crvg.id', $viewer->getUserGroupIds()));
+                $qb->orWhere($qb->expr()->in(x: 'crvg.id', y: $viewer->getUserGroupIds()));
                 $qb->orWhere(
-                    $qb->expr()->eq('project.visibility', ProjectVisibilityMode::VISIBILITY_CUSTOM)
+                    $qb->expr()->eq(x: 'project.visibility', y: ProjectVisibilityMode::VISIBILITY_CUSTOM)
                 );
             }
             if ($viewer->isAdmin()) {
                 $qb->orWhere(
-                    $qb->expr()->eq('project.visibility', ProjectVisibilityMode::VISIBILITY_ADMIN)
+                    $qb->expr()->eq(x: 'project.visibility', y: ProjectVisibilityMode::VISIBILITY_ADMIN)
                 );
                 $qb->orWhere(
                     $qb
                         ->expr()
                         ->andX(
-                            $qb->expr()->in('projectAuthor.user', [$viewer->getId()]),
+                            $qb->expr()->in(x: 'projectAuthor.user', y: [$viewer->getId()]),
                             $qb
                                 ->expr()
-                                ->eq('project.visibility', ProjectVisibilityMode::VISIBILITY_ME)
+                                ->eq(x: 'project.visibility', y: ProjectVisibilityMode::VISIBILITY_ME)
                         )
                 );
             }
@@ -181,46 +181,46 @@ class PostRepository extends EntityRepository
 
         if (null !== $displayedOnBlog) {
             $qb->andWhere('p.displayedOnBlog = :displayedOnBlog')->setParameter(
-                ':displayedOnBlog',
-                $displayedOnBlog
+                key: ':displayedOnBlog',
+                value: $displayedOnBlog
             );
         }
 
         if (null !== $themeTranslationSlug && Theme::FILTER_ALL !== $themeTranslationSlug) {
             $qb->andWhere('translation.slug = :theme')->setParameter(
-                'theme',
-                $themeTranslationSlug
+                key: 'theme',
+                value: $themeTranslationSlug
             );
         }
 
         if (null !== $projectSlug && Project::FILTER_ALL !== $projectSlug) {
-            $qb->andWhere('project.slug = :project')->setParameter('project', $projectSlug);
+            $qb->andWhere('project.slug = :project')->setParameter(key: 'project', value: $projectSlug);
         }
 
         $query = $qb->getQuery();
 
         if ($nbByPage > 0) {
-            $query->setFirstResult(($page - 1) * $nbByPage)->setMaxResults($nbByPage);
+            $query->setFirstResult(firstResult: ($page - 1) * $nbByPage)->setMaxResults(maxResults: $nbByPage);
         }
 
-        return new Paginator($query);
+        return new Paginator(query: $query);
     }
 
     public function countSearchResults(?string $themeSlug = null, ?string $projectSlug = null): int
     {
-        $qb = $this->getIsPublishedQueryBuilder('p')->select('COUNT(p.id)');
+        $qb = $this->getIsPublishedQueryBuilder(alias: 'p')->select(select: 'COUNT(p.id)');
 
         if (null !== $themeSlug && Theme::FILTER_ALL !== $themeSlug) {
-            $qb->innerJoin('p.themes', 't', 'WITH', 't.isEnabled = true')
+            $qb->innerJoin(join: 'p.themes', alias: 't', conditionType: 'WITH', condition: 't.isEnabled = true')
                 ->andWhere('t.slug = :theme')
-                ->setParameter('theme', $themeSlug)
+                ->setParameter(key: 'theme', value: $themeSlug)
             ;
         }
 
         if (null !== $projectSlug && Project::FILTER_ALL !== $projectSlug) {
-            $qb->innerJoin('p.projects', 'c')
+            $qb->innerJoin(join: 'p.projects', alias: 'c')
                 ->andWhere('c.slug = :project')
-                ->setParameter('project', $projectSlug)
+                ->setParameter(key: 'project', value: $projectSlug)
             ;
         }
 
@@ -231,44 +231,44 @@ class PostRepository extends EntityRepository
     {
         $qb = $this->getIsPublishedQueryBuilder()
             ->addSelect('pa', 'm', 'c', 't')
-            ->leftJoin('p.authors', 'pa')
-            ->leftJoin('p.media', 'm')
-            ->leftJoin('p.projects', 'c')
-            ->leftJoin('p.themes', 't')
+            ->leftJoin(join: 'p.authors', alias: 'pa')
+            ->leftJoin(join: 'p.media', alias: 'm')
+            ->leftJoin(join: 'p.projects', alias: 'c')
+            ->leftJoin(join: 'p.themes', alias: 't')
             ->andWhere('p.displayedOnBlog = true')
-            ->addOrderBy('p.publishedAt', 'DESC')
+            ->addOrderBy(sort: 'p.publishedAt', order: 'DESC')
         ;
 
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         if ($offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
 
-        return new Paginator($qb->getQuery(), true);
+        return new Paginator(query: $qb->getQuery(), fetchJoinCollection: true);
     }
 
     public function getLastPublishedByProject(string $projectSlug, int $limit = 1, int $offset = 0)
     {
         $qb = $this->getIsPublishedQueryBuilder()
             ->addSelect('pa', 'm', 'c', 't')
-            ->leftJoin('p.authors', 'pa')
-            ->leftJoin('p.media', 'm')
-            ->leftJoin('p.projects', 'c')
-            ->leftJoin('p.themes', 't')
+            ->leftJoin(join: 'p.authors', alias: 'pa')
+            ->leftJoin(join: 'p.media', alias: 'm')
+            ->leftJoin(join: 'p.projects', alias: 'c')
+            ->leftJoin(join: 'p.themes', alias: 't')
             ->andWhere('c.slug = :project')
-            ->setParameter('project', $projectSlug)
-            ->addOrderBy('p.publishedAt', 'DESC')
+            ->setParameter(key: 'project', value: $projectSlug)
+            ->addOrderBy(sort: 'p.publishedAt', order: 'DESC')
         ;
 
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         if ($offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
 
         return $qb->getQuery()->execute();
@@ -277,9 +277,9 @@ class PostRepository extends EntityRepository
     public function countPublishedByProject(Project $project): int
     {
         $qb = $this->getIsPublishedQueryBuilder()
-            ->select('COUNT(p.id)')
+            ->select(select: 'COUNT(p.id)')
             ->andWhere(':project MEMBER OF p.projects')
-            ->setParameter('project', $project)
+            ->setParameter(key: 'project', value: $project)
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -287,19 +287,19 @@ class PostRepository extends EntityRepository
 
     public function getPublishedBySlug(string $slug): ?Post
     {
-        $qb = $this->getIsPublishedQueryBuilder('p')
+        $qb = $this->getIsPublishedQueryBuilder(alias: 'p')
             ->addSelect('pa', 'u', 'um', 'm', 'c', 't')
-            ->leftJoin('p.authors', 'pa')
-            ->leftJoin('pa.author', 'u')
-            ->leftJoin('u.media', 'um')
-            ->leftJoin('p.media', 'm')
-            ->leftJoin('p.themes', 't', 'WITH', 't.isEnabled = true')
-            ->leftJoin('p.projects', 'c', 'WITH', 'c.visibility = :visibility')
-            ->leftJoin('p.translations', 'translations')
+            ->leftJoin(join: 'p.authors', alias: 'pa')
+            ->leftJoin(join: 'pa.author', alias: 'u')
+            ->leftJoin(join: 'u.media', alias: 'um')
+            ->leftJoin(join: 'p.media', alias: 'm')
+            ->leftJoin(join: 'p.themes', alias: 't', conditionType: 'WITH', condition: 't.isEnabled = true')
+            ->leftJoin(join: 'p.projects', alias: 'c', conditionType: 'WITH', condition: 'c.visibility = :visibility')
+            ->leftJoin(join: 'p.translations', alias: 'translations')
             ->andWhere('translations.slug = :slug')
-            ->setParameter('slug', $slug)
-            ->setParameter('visibility', ProjectVisibilityMode::VISIBILITY_PUBLIC)
-            ->orderBy('p.publishedAt', 'DESC')
+            ->setParameter(key: 'slug', value: $slug)
+            ->setParameter(key: 'visibility', value: ProjectVisibilityMode::VISIBILITY_PUBLIC)
+            ->orderBy(sort: 'p.publishedAt', order: 'DESC')
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -307,15 +307,15 @@ class PostRepository extends EntityRepository
 
     public function getRecentPosts(int $count = 5): array
     {
-        $qb = $this->createQueryBuilder('p')
+        $qb = $this->createQueryBuilder(alias: 'p')
             ->addSelect('pa', 'm', 'c', 't')
-            ->leftJoin('p.authors', 'pa')
-            ->leftJoin('p.media', 'm')
-            ->leftJoin('p.themes', 't')
-            ->leftJoin('p.projects', 'c')
-            ->orderBy('p.createdAt', 'DESC')
-            ->addOrderBy('p.publishedAt', 'DESC')
-            ->setMaxResults($count)
+            ->leftJoin(join: 'p.authors', alias: 'pa')
+            ->leftJoin(join: 'p.media', alias: 'm')
+            ->leftJoin(join: 'p.themes', alias: 't')
+            ->leftJoin(join: 'p.projects', alias: 'c')
+            ->orderBy(sort: 'p.createdAt', order: 'DESC')
+            ->addOrderBy(sort: 'p.publishedAt', order: 'DESC')
+            ->setMaxResults(maxResults: $count)
         ;
 
         return $qb->getQuery()->getResult();
@@ -323,14 +323,14 @@ class PostRepository extends EntityRepository
 
     public function hydrateFromIds(array $ids): array
     {
-        $qb = $this->createQueryBuilder('p')
+        $qb = $this->createQueryBuilder(alias: 'p')
             ->addSelect('pa', 'm', 'projects', 't')
-            ->leftJoin('p.authors', 'pa')
-            ->leftJoin('p.media', 'm')
-            ->leftJoin('p.projects', 'projects')
-            ->leftJoin('p.themes', 't')
-            ->where('p.id IN (:ids)')
-            ->setParameter('ids', $ids)
+            ->leftJoin(join: 'p.authors', alias: 'pa')
+            ->leftJoin(join: 'p.media', alias: 'm')
+            ->leftJoin(join: 'p.projects', alias: 'projects')
+            ->leftJoin(join: 'p.themes', alias: 't')
+            ->where(predicates: 'p.id IN (:ids)')
+            ->setParameter(key: 'ids', value: $ids)
         ;
 
         return $qb->getQuery()->getResult();
@@ -338,9 +338,9 @@ class PostRepository extends EntityRepository
 
     public function getByOwner(Owner $owner, int $offset, int $limit, array $options): array
     {
-        return $this->getByOwnerQueryBuilder($owner, $options)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+        return $this->getByOwnerQueryBuilder(owner: $owner, options: $options)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
             ->getQuery()
             ->getResult()
         ;
@@ -348,8 +348,8 @@ class PostRepository extends EntityRepository
 
     public function countByOwner(Owner $owner, array $options): int
     {
-        return $this->getByOwnerQueryBuilder($owner, $options)
-            ->select('count(p.id)')
+        return $this->getByOwnerQueryBuilder(owner: $owner, options: $options)
+            ->select(select: 'count(p.id)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -363,9 +363,9 @@ class PostRepository extends EntityRepository
         ?string $themeId = null,
         ?string $projectId = null,
     ): int {
-        $qb = $this->getPublicPostsQueryBuilder($themeId, $projectId);
+        $qb = $this->getPublicPostsQueryBuilder(themeId: $themeId, projectId: $projectId);
 
-        return (int) $qb->select('count(p.id)')
+        return (int) $qb->select(select: 'count(p.id)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -383,23 +383,23 @@ class PostRepository extends EntityRepository
         int $limit = 50,
         array $orderBy = ['field' => 'publishedAt', 'direction' => 'DESC'],
     ): array {
-        $qb = $this->getPublicPostsQueryBuilder($themeId, $projectId);
+        $qb = $this->getPublicPostsQueryBuilder(themeId: $themeId, projectId: $projectId);
 
         if (
             [] !== $orderBy
-            && \array_key_exists('field', $orderBy)
-            && \array_key_exists('direction', $orderBy)
-            && \array_key_exists($orderBy['field'], PostOrderField::SORT_FIELD)
-            && \array_key_exists($orderBy['direction'], OrderDirection::SORT_DIRECTION)
+            && \array_key_exists(key: 'field', array: $orderBy)
+            && \array_key_exists(key: 'direction', array: $orderBy)
+            && \array_key_exists(key: $orderBy['field'], array: PostOrderField::SORT_FIELD)
+            && \array_key_exists(key: $orderBy['direction'], array: OrderDirection::SORT_DIRECTION)
         ) {
             $field = PostOrderField::SORT_FIELD[$orderBy['field']];
             $direction = OrderDirection::SORT_DIRECTION[$orderBy['direction']];
-            $qb->orderBy("p.{$field}", $direction);
+            $qb->orderBy(sort: "p.{$field}", order: $direction);
         }
 
         return $qb
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
             ->getQuery()
             ->getResult()
         ;
@@ -410,10 +410,10 @@ class PostRepository extends EntityRepository
      */
     public function findByProposal(Proposal $proposal): iterable
     {
-        $qb = $this->createQueryBuilder('p')
-            ->innerJoin('p.proposals', 'proposal')
-            ->where('proposal = :proposal')
-            ->setParameter('proposal', $proposal)
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->innerJoin(join: 'p.proposals', alias: 'proposal')
+            ->where(predicates: 'proposal = :proposal')
+            ->setParameter(key: 'proposal', value: $proposal)
         ;
 
         $posts = $qb->getQuery()->getResult();
@@ -425,11 +425,11 @@ class PostRepository extends EntityRepository
 
     public function countByTheme(Theme $theme): int
     {
-        return (int) $this->createQueryBuilder('p')
-            ->select('COUNT(p.id)')
-            ->innerJoin('p.themes', 't')
+        return (int) $this->createQueryBuilder(alias: 'p')
+            ->select(select: 'COUNT(p.id)')
+            ->innerJoin(join: 'p.themes', alias: 't')
             ->andWhere('t = :theme')
-            ->setParameter('theme', $theme)
+            ->setParameter(key: 'theme', value: $theme)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -437,10 +437,10 @@ class PostRepository extends EntityRepository
 
     protected function getIsPublishedQueryBuilder(string $alias = 'p'): QueryBuilder
     {
-        return $this->createQueryBuilder($alias)
+        return $this->createQueryBuilder(alias: $alias)
             ->andWhere($alias . '.isPublished = true')
             ->andWhere($alias . '.publishedAt <= :now')
-            ->setParameter('now', new \DateTime())
+            ->setParameter(key: 'now', value: new \DateTime())
         ;
     }
 
@@ -453,16 +453,16 @@ class PostRepository extends EntityRepository
         ;
 
         if (null !== $themeId) {
-            $qb->leftJoin('p.themes', 't')
+            $qb->leftJoin(join: 'p.themes', alias: 't')
                 ->andWhere('t.id = :themeId')
-                ->setParameter('themeId', $themeId)
+                ->setParameter(key: 'themeId', value: $themeId)
             ;
         }
 
         if (null !== $projectId) {
-            $qb->leftJoin('p.projects', 'c')
+            $qb->leftJoin(join: 'p.projects', alias: 'c')
                 ->andWhere('c.id = :projectId')
-                ->setParameter('projectId', $projectId)
+                ->setParameter(key: 'projectId', value: $projectId)
             ;
         }
 
@@ -472,9 +472,9 @@ class PostRepository extends EntityRepository
     private function createPublishedPostsByProposalQB(Proposal $proposal): QueryBuilder
     {
         return $this->getIsPublishedQueryBuilder()
-            ->leftJoin('p.proposals', 'proposal')
+            ->leftJoin(join: 'p.proposals', alias: 'proposal')
             ->andWhere('proposal.id = :id')
-            ->setParameter('id', $proposal->getId())
+            ->setParameter(key: 'id', value: $proposal->getId())
         ;
     }
 
@@ -482,15 +482,15 @@ class PostRepository extends EntityRepository
     {
         $ownerField = $owner instanceof User ? 'p.owner' : 'p.organizationOwner';
 
-        $qb = $this->createQueryBuilder('p')
-            ->where("{$ownerField} = :owner")
-            ->setParameter('owner', $owner)
+        $qb = $this->createQueryBuilder(alias: 'p')
+            ->where(predicates: "{$ownerField} = :owner")
+            ->setParameter(key: 'owner', value: $owner)
         ;
 
         if ($query = $options['query']) {
-            $qb->join('p.translations', 'pt');
+            $qb->join(join: 'p.translations', alias: 'pt');
             $qb->andWhere('pt.title LIKE :query');
-            $qb->setParameter('query', "%{$query}%");
+            $qb->setParameter(key: 'query', value: "%{$query}%");
         }
 
         if ($options['hideUnpublishedPosts']) {
@@ -501,7 +501,7 @@ class PostRepository extends EntityRepository
         $orderByDirection = $options['orderByDirection'];
 
         if ($orderByField && $orderByDirection) {
-            $qb->orderBy('p.' . self::ORDERS[$orderByField], $orderByDirection);
+            $qb->orderBy(sort: 'p.' . self::ORDERS[$orderByField], order: $orderByDirection);
         }
 
         return $qb;

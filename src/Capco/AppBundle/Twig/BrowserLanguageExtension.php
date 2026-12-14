@@ -10,7 +10,7 @@ class BrowserLanguageExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('get_browser_language', [
+            new TwigFunction(name: 'get_browser_language', callable: [
                 BrowserLanguageRuntime::class,
                 'getBrowserLanguage',
             ]),

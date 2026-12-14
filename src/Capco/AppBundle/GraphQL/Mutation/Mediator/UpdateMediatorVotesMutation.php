@@ -44,7 +44,7 @@ class UpdateMediatorVotesMutation extends MediatorVotesMutation implements Mutat
         private readonly TranslatorInterface $translator,
         private readonly MediatorParticipantStepRepository $mediatorParticipantStepRepository,
     ) {
-        parent::__construct($globalIdResolver, $manager, $proposalSelectionVoteRepository, $proposalCollectVoteRepository, $updateParticipantRequirementMutation, $this->entityManager);
+        parent::__construct(globalIdResolver: $globalIdResolver, manager: $manager, proposalSelectionVoteRepository: $proposalSelectionVoteRepository, proposalCollectVoteRepository: $proposalCollectVoteRepository, updateParticipantRequirementMutation: $updateParticipantRequirementMutation, entityManager: $this->entityManager);
         $this->globalIdResolver = $globalIdResolver;
     }
 
@@ -53,61 +53,61 @@ class UpdateMediatorVotesMutation extends MediatorVotesMutation implements Mutat
      */
     public function __invoke(Argument $argument, User $viewer): array
     {
-        $this->formatInput($argument);
-        $mediatorId = $argument->offsetGet('mediatorId');
-        $participantId = $argument->offsetGet('participantId');
-        $proposalsId = $argument->offsetGet('proposals');
-        $participantInfos = $argument->offsetGet('participantInfos');
+        $this->formatInput(input: $argument);
+        $mediatorId = $argument->offsetGet(offset: 'mediatorId');
+        $participantId = $argument->offsetGet(offset: 'participantId');
+        $proposalsId = $argument->offsetGet(offset: 'proposals');
+        $participantInfos = $argument->offsetGet(offset: 'participantInfos');
 
-        $mediator = $this->globalIdResolver->resolve($mediatorId, $viewer);
-        $participant = $this->globalIdResolver->resolve($participantId, $viewer);
+        $mediator = $this->globalIdResolver->resolve(uuidOrGlobalId: $mediatorId, userOrAnon: $viewer);
+        $participant = $this->globalIdResolver->resolve(uuidOrGlobalId: $participantId, userOrAnon: $viewer);
         if (
             !$mediator instanceof Mediator || $mediator->getUser() !== $viewer
             || !$participant instanceof Participant
-            || !$this->mediatorParticipantStepRepository->findOneBy(['mediator' => $mediator, 'participant' => $participant])
+            || !$this->mediatorParticipantStepRepository->findOneBy(criteria: ['mediator' => $mediator, 'participant' => $participant])
         ) {
-            throw new UserError('This participant is not assigned to this mediator.');
+            throw new UserError(message: 'This participant is not assigned to this mediator.');
         }
 
         $step = $mediator->getStep();
         if (!$step instanceof SelectionStep) {
-            throw new UserError('This mediator is not assigned to a selection step.');
+            throw new UserError(message: 'This mediator is not assigned to a selection step.');
         }
 
         $checkboxes = $participantInfos['checkboxes'] ?? null;
         unset($participantInfos['checkboxes']);
         if ($checkboxes) {
-            $this->handleCheckboxes($participant, $checkboxes);
+            $this->handleCheckboxes(participant: $participant, checkboxes: $checkboxes);
         }
 
-        $currentVotes = $this->proposalSelectionVoteRepository->findBy([
+        $currentVotes = $this->proposalSelectionVoteRepository->findBy(criteria: [
             'mediator' => $mediator,
             'participant' => $participant,
         ]);
 
-        $this->removeOldVotes($currentVotes, $proposalsId);
+        $this->removeOldVotes(currentVotes: $currentVotes, updatedProposalsId: $proposalsId);
 
         if ($participantInfos['phone'] ?? null) {
             try {
-                $this->canReusePhone($step, $participant, $participantInfos['phone']);
-                $participant->setPhoneConfirmed(true);
+                $this->canReusePhone(step: $step, contributor: $participant, phone: $participantInfos['phone']);
+                $participant->setPhoneConfirmed(phoneConfirmed: true);
             } catch (ContributorAlreadyUsedPhoneException) {
                 return [
                     'errors' => [
-                        ['field' => 'phone', 'message' => $this->translator->trans('PHONE_ALREADY_USED_BY_ANOTHER_USER')],
+                        ['field' => 'phone', 'message' => $this->translator->trans(id: 'PHONE_ALREADY_USED_BY_ANOTHER_USER')],
                     ],
                 ];
             }
         }
 
-        $this->updateParticipantInfos($participant, $participantInfos);
-        $hasNewVotes = $this->addNewVotes($currentVotes, $proposalsId, $viewer, $mediator, $step, $participant);
+        $this->updateParticipantInfos(participant: $participant, participantInfos: $participantInfos);
+        $hasNewVotes = $this->addNewVotes(currentVotes: $currentVotes, updatedProposalsId: $proposalsId, viewer: $viewer, mediator: $mediator, step: $step, participant: $participant);
         $this->proposalVoteAccountHandler->checkIfMediatorParticipantVotesAreStillAccounted(
-            $step,
-            $mediator,
-            $participant,
-            $viewer,
-            $hasNewVotes
+            step: $step,
+            mediator: $mediator,
+            participant: $participant,
+            viewer: $viewer,
+            hasNewVotes: $hasNewVotes
         );
 
         $this->entityManager->flush();
@@ -118,15 +118,15 @@ class UpdateMediatorVotesMutation extends MediatorVotesMutation implements Mutat
     public function updateParticipantInfos(Participant $participant, $participantInfos): void
     {
         $previousEmail = $participant->getEmail();
-        $form = $this->formFactory->create(ParticipantType::class, $participant);
-        $form->submit($participantInfos, false);
+        $form = $this->formFactory->create(type: ParticipantType::class, data: $participant);
+        $form->submit(submittedData: $participantInfos, clearMissing: false);
         if (!$form->isValid()) {
-            throw new UserError('Participant infos invalid');
+            throw new UserError(message: 'Participant infos invalid');
         }
         if ($participant->getEmail() && $participant->getEmail() !== $previousEmail) {
-            $participant->setConfirmationToken(null);
-            $participant->setNewEmailToConfirm(null);
-            $participant->setNewEmailConfirmationToken(null);
+            $participant->setConfirmationToken(confirmationToken: null);
+            $participant->setNewEmailToConfirm(newEmailToConfirm: null);
+            $participant->setNewEmailConfirmationToken(newEmailConfirmationToken: null);
         }
         $this->entityManager->flush();
     }
@@ -138,8 +138,8 @@ class UpdateMediatorVotesMutation extends MediatorVotesMutation implements Mutat
         Participant $participant
     ): void {
         $proposalSelectionVote = (new ProposalSelectionVote())
-            ->setProposal($proposal)
-            ->setMediator($mediator)
+            ->setProposal(proposal: $proposal)
+            ->setMediator(mediator: $mediator)
             ->setSelectionStep($step)
         ;
 
@@ -153,8 +153,8 @@ class UpdateMediatorVotesMutation extends MediatorVotesMutation implements Mutat
     {
         /** * @var ProposalSelectionVote $vote */
         foreach ($currentVotes as $vote) {
-            $currentVoteProposalId = GlobalId::toGlobalId('Proposal', $vote->getProposal()->getId());
-            $isOldVote = !\in_array($currentVoteProposalId, $updatedProposalsId);
+            $currentVoteProposalId = GlobalId::toGlobalId(type: 'Proposal', id: $vote->getProposal()->getId());
+            $isOldVote = !\in_array(needle: $currentVoteProposalId, haystack: $updatedProposalsId);
             if (!$isOldVote) {
                 continue;
             }
@@ -171,19 +171,20 @@ class UpdateMediatorVotesMutation extends MediatorVotesMutation implements Mutat
         ?AbstractStep $step,
         Participant $participant
     ): bool {
-        $currentProposalsId = array_map(
-            fn ($vote) => GlobalId::toGlobalId('Proposal', $vote->getProposal()->getId()),
-            $currentVotes
-        );
+        $currentProposalsId = [];
+
+        foreach ($currentVotes as $key => $vote) {
+            $currentProposalsId[$key] = GlobalId::toGlobalId(type: 'Proposal', id: $vote->getProposal()->getId());
+        }
 
         $hasNewVotes = false;
         foreach ($updatedProposalsId as $updatedProposalId) {
-            $isNewVote = !\in_array($updatedProposalId, $currentProposalsId);
+            $isNewVote = !\in_array(needle: $updatedProposalId, haystack: $currentProposalsId);
             if (!$isNewVote) {
                 continue;
             }
-            $proposal = $this->globalIdResolver->resolve($updatedProposalId, $viewer);
-            $this->addVote($proposal, $mediator, $step, $participant);
+            $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $updatedProposalId, userOrAnon: $viewer);
+            $this->addVote(proposal: $proposal, mediator: $mediator, step: $step, participant: $participant);
             $hasNewVotes = true;
         }
 

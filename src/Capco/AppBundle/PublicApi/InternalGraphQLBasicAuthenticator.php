@@ -24,7 +24,7 @@ final class InternalGraphQLBasicAuthenticator extends AbstractGuardAuthenticator
     public function supports(Request $request): bool
     {
         return '/graphql/internal' === $request->getPathInfo()
-            && 0 === stripos((string) $request->headers->get('Authorization', ''), 'Basic ');
+            && 0 === stripos(haystack: (string) $request->headers->get(key: 'Authorization', default: ''), needle: 'Basic ');
     }
 
     /**
@@ -32,17 +32,17 @@ final class InternalGraphQLBasicAuthenticator extends AbstractGuardAuthenticator
      */
     public function getCredentials(Request $request): array
     {
-        $authorization = (string) $request->headers->get('Authorization', '');
-        if (0 !== stripos($authorization, 'Basic ')) {
+        $authorization = (string) $request->headers->get(key: 'Authorization', default: '');
+        if (0 !== stripos(haystack: $authorization, needle: 'Basic ')) {
             return ['username' => '', 'password' => ''];
         }
 
-        $decoded = base64_decode(substr($authorization, 6), true);
-        if (false === $decoded || !str_contains($decoded, ':')) {
+        $decoded = base64_decode(string: substr(string: $authorization, offset: 6), strict: true);
+        if (false === $decoded || !str_contains(haystack: $decoded, needle: ':')) {
             return ['username' => '', 'password' => ''];
         }
 
-        [$username, $password] = explode(':', $decoded, 2);
+        [$username, $password] = explode(separator: ':', string: $decoded, limit: 2);
 
         return ['username' => $username, 'password' => $password];
     }
@@ -50,9 +50,9 @@ final class InternalGraphQLBasicAuthenticator extends AbstractGuardAuthenticator
     public function getUser($credentials, UserProviderInterface $userProvider): ?UserInterface
     {
         if (
-            !\is_array($credentials)
-            || !\is_string($credentials['username'] ?? null)
-            || !\is_string($credentials['password'] ?? null)
+            !\is_array(value: $credentials)
+            || !\is_string(value: $credentials['username'] ?? null)
+            || !\is_string(value: $credentials['password'] ?? null)
             || '' === $credentials['username']
             || '' === $credentials['password']
             || $credentials['username'] !== $this->instanceName
@@ -61,16 +61,16 @@ final class InternalGraphQLBasicAuthenticator extends AbstractGuardAuthenticator
         }
 
         try {
-            $expectedCredentials = $this->onePasswordClient->credentials($this->instanceName);
+            $expectedCredentials = $this->onePasswordClient->credentials(itemName: $this->instanceName);
         } catch (\Throwable $exception) {
-            throw new AuthenticationException('Unable to validate InternalHub credentials.', 0, $exception);
+            throw new AuthenticationException(message: 'Unable to validate InternalHub credentials.', code: 0, previous: $exception);
         }
 
-        if (!hash_equals($expectedCredentials['password'], $credentials['password'])) {
+        if (!hash_equals(known_string: $expectedCredentials['password'], user_string: $credentials['password'])) {
             return null;
         }
 
-        return new User($this->instanceName, null, [self::ROLE]);
+        return new User(username: $this->instanceName, password: null, roles: [self::ROLE]);
     }
 
     public function checkCredentials($credentials, UserInterface $user): bool
@@ -80,7 +80,7 @@ final class InternalGraphQLBasicAuthenticator extends AbstractGuardAuthenticator
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response
     {
-        return new Response('Invalid InternalHub credentials', Response::HTTP_UNAUTHORIZED, [
+        return new Response(content: 'Invalid InternalHub credentials', status: Response::HTTP_UNAUTHORIZED, headers: [
             'WWW-Authenticate' => 'Basic realm="graphql-internal"',
         ]);
     }
@@ -92,7 +92,7 @@ final class InternalGraphQLBasicAuthenticator extends AbstractGuardAuthenticator
 
     public function start(Request $request, ?AuthenticationException $authException = null): Response
     {
-        return new Response('Authentication Required', Response::HTTP_UNAUTHORIZED, [
+        return new Response(content: 'Authentication Required', status: Response::HTTP_UNAUTHORIZED, headers: [
             'WWW-Authenticate' => 'Basic realm="graphql-internal"',
         ]);
     }

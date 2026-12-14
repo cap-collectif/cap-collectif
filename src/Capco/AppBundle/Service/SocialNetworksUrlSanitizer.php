@@ -26,15 +26,15 @@ class SocialNetworksUrlSanitizer
             }
 
             foreach ($domains as $domain) {
-                if (!str_contains($value, $domain)) {
+                if (!str_contains(haystack: $value, needle: $domain)) {
                     continue;
                 }
 
-                $value = trim($value);
-                $value = $this->replaceAccents($value);
-                $value = $this->replaceTypos($value);
-                $value = $this->replaceQueryParams($value);
-                $urlPath = $this->getUrlPath($domain, $value);
+                $value = trim(string: $value);
+                $value = $this->replaceAccents(value: $value);
+                $value = $this->replaceTypos(value: $value);
+                $value = $this->replaceQueryParams(value: $value);
+                $urlPath = $this->getUrlPath(domain: $domain, value: $value);
 
                 $sanitizedUrl = "https://{$domain}{$urlPath}";
 
@@ -51,8 +51,8 @@ class SocialNetworksUrlSanitizer
 
     private function replaceAccents(string $value): string
     {
-        return \Transliterator::create('NFD; [:Nonspacing Mark:] Remove; NFC')
-            ->transliterate($value) ?: '';
+        return \Transliterator::create(id: 'NFD; [:Nonspacing Mark:] Remove; NFC')
+            ->transliterate(string: $value) ?: '';
     }
 
     private function replaceTypos(string $value): string
@@ -62,7 +62,7 @@ class SocialNetworksUrlSanitizer
         ];
 
         foreach ($typoReplacements as $search => $replace) {
-            $value = str_replace($search, $replace, $value);
+            $value = str_replace(search: $search, replace: $replace, subject: $value);
         }
 
         return $value;
@@ -72,17 +72,17 @@ class SocialNetworksUrlSanitizer
     {
         $queryParamRegex = '/(.*)(\?.*$)/';
 
-        return preg_replace($queryParamRegex, '$1', $value);
+        return preg_replace(pattern: $queryParamRegex, replacement: '$1', subject: $value);
     }
 
     private function getUrlPath(string $domain, string $value): string
     {
-        $path = explode($domain, $value);
+        $path = explode(separator: $domain, string: $value);
 
         if ($path) {
-            array_shift($path);
+            array_shift(array: $path);
 
-            return implode($domain, $path);
+            return implode(separator: $domain, array: $path);
         }
 
         return '';

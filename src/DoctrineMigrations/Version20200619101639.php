@@ -9,6 +9,6 @@ final class Version20200619101639 extends AbstractLocaleMigration
 {
     public function getLocales(): array
     {
-        return [new Locale('oc-OC', 'gascon'), new Locale('eu-EU', 'basque')];
+        return [new Locale(code: 'oc-OC', traductionKey: 'gascon'), new Locale(code: 'eu-EU', traductionKey: 'basque')];
     }
 }

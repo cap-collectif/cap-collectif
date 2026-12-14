@@ -96,7 +96,7 @@ final class PopulateProjectIndexCommand extends Command
             foreach ($queries as $query) {
                 $type = $query->getRootEntities()[0]::getElasticsearchTypeName();
                 if (!empty($detachedDocuments[$type])) {
-                    $ids = array_keys($detachedDocuments[$type]);
+                    $ids = array_keys(array: $detachedDocuments[$type]);
                     $class = $classes[$type];
                     if (Reply::class === $class) {
                         $this->synchronizeDetachedReplyResponses(replyIds: $ids);
@@ -214,7 +214,7 @@ final class PopulateProjectIndexCommand extends Command
             ;
             $responses = $this->findDocumentIdsByType(filter: $filter);
             if (!empty($responses[$type])) {
-                $this->synchronizeDetachedDocuments(class: AbstractResponse::class, ids: array_keys($responses[$type]));
+                $this->synchronizeDetachedDocuments(class: AbstractResponse::class, ids: array_keys(array: $responses[$type]));
             }
         }
     }

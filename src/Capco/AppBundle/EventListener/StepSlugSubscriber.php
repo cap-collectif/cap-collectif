@@ -35,7 +35,7 @@ class StepSlugSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $this->generateSlug($step);
+        $this->generateSlug(step: $step);
     }
 
     public function prePersist(LifecycleEventArgs $args): void
@@ -50,7 +50,7 @@ class StepSlugSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $this->generateSlug($step);
+        $this->generateSlug(step: $step);
     }
 
     /**
@@ -62,11 +62,11 @@ class StepSlugSubscriber implements EventSubscriberInterface
     {
         $sluggable = $step->getTitle() ?: $step->getLabel();
 
-        $slug = $this->slugger->slug($sluggable)->lower()->toString();
+        $slug = $this->slugger->slug(string: $sluggable)->lower()->toString();
         $project = $step->getProject();
 
         if (!$project) {
-            $step->setSlug($slug);
+            $step->setSlug(slug: $slug);
 
             return;
         }
@@ -76,18 +76,22 @@ class StepSlugSubscriber implements EventSubscriberInterface
         $allSteps = $project->getRealSteps();
 
         if ($step->getId()) {
-            $allSteps = array_filter($allSteps, fn ($existingStep) => $existingStep->getId() !== $step->getId());
+            $allSteps = array_filter(array: $allSteps, callback: fn ($existingStep) => $existingStep->getId() !== $step->getId());
         }
 
-        $existingStepSlugs = array_map(fn ($step) => $step->getSlug(), $allSteps);
+        $existingStepSlugs = [];
+
+        foreach ($allSteps as $key => $step2) {
+            $existingStepSlugs[$key] = $step2->getSlug();
+        }
 
         $counter = 1;
 
-        while (\in_array($uniqueSlug, $existingStepSlugs)) {
+        while (\in_array(needle: $uniqueSlug, haystack: $existingStepSlugs)) {
             $uniqueSlug = $slug . '-' . $counter;
             ++$counter;
         }
 
-        $step->setSlug($uniqueSlug);
+        $step->setSlug(slug: $uniqueSlug);
     }
 }

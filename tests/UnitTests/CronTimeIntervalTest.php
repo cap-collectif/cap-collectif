@@ -47,9 +47,9 @@ class CronTimeIntervalTest extends TestCase
             ;
         }
 
-        $cronTimeInterval = new CronTimeInterval($translator);
+        $cronTimeInterval = new CronTimeInterval(translator: $translator);
 
-        $this->assertEquals($expectedTimeRemaining, $cronTimeInterval->getRemainingCronExecutionTime($cronTriggerMinutes, $datetime));
+        $this->assertEquals($expectedTimeRemaining, $cronTimeInterval->getRemainingCronExecutionTime(cronTriggerMinute: $cronTriggerMinutes, datetime: $datetime));
     }
 
     /**

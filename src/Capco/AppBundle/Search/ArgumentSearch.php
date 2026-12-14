@@ -20,19 +20,19 @@ class ArgumentSearch extends Search
         Index $index,
         private readonly ArgumentRepository $argumentRepository
     ) {
-        parent::__construct($index);
+        parent::__construct(index: $index);
         $this->type = 'argument';
     }
 
     public function getArgumentsByUserIds(?User $viewer, array $keys): array
     {
         $client = $this->index->getClient();
-        $globalQuery = new \Elastica\Multi\Search($client);
+        $globalQuery = new \Elastica\Multi\Search(client: $client);
 
         foreach ($keys as $key) {
             $boolQuery = new BoolQuery();
             $boolQuery->addFilter(
-                new Term(['author.id' => ['value' => $key['user']->getId()]])
+                filter: new Term(term: ['author.id' => ['value' => $key['user']->getId()]])
             );
 
             [
@@ -54,44 +54,44 @@ class ArgumentSearch extends Search
             ];
 
             if (!$aclDisabled) {
-                $this->getFiltersForProjectViewerCanSee('project', $viewer);
+                $this->getFiltersForProjectViewerCanSee(projectPath: 'project', viewer: $viewer);
             }
 
             $boolQuery
-                ->addMustNot(new Term(['published' => ['value' => false]]))
-                ->addMustNot(new Query\Exists('comment'))
-                ->addMustNot(new Term(['draft' => ['value' => true]]))
+                ->addMustNot(args: new Term(term: ['published' => ['value' => false]]))
+                ->addMustNot(args: new Query\Exists(field: 'comment'))
+                ->addMustNot(args: new Term(term: ['draft' => ['value' => true]]))
             ;
 
             if (!$includeTrashed) {
-                $boolQuery->addMustNot(new Query\Exists('trashedAt'));
+                $boolQuery->addMustNot(args: new Query\Exists(field: 'trashedAt'));
             }
 
             if (!$includeUnpublished) {
-                $boolQuery->addFilter(new Term(['published' => ['value' => true]]));
+                $boolQuery->addFilter(filter: new Term(term: ['published' => ['value' => true]]));
             }
 
-            $query = new Query($boolQuery);
-            $query->setTrackTotalHits(true);
+            $query = new Query(query: $boolQuery);
+            $query->setTrackTotalHits(trackTotalHits: true);
 
             $order = [
-                self::getSortField($field) => ['order' => $direction],
+                self::getSortField(field: $field) => ['order' => $direction],
             ];
-            $this->setSortWithId($query, $order);
+            $this->setSortWithId(query: $query, sortArgs: $order);
 
-            self::applyLimit($query, $limit);
+            self::applyLimit(query: $query, limit: $limit);
 
-            $this->applyCursor($query, $cursor);
-            $this->addObjectTypeFilter($query, $this->type);
-            $searchQuery = $this->index->createSearch($query);
-            $globalQuery->addSearch($searchQuery);
+            $this->applyCursor(query: $query, cursor: $cursor);
+            $this->addObjectTypeFilter(query: $query, type: $this->type);
+            $searchQuery = $this->index->createSearch(query: $query);
+            $globalQuery->addSearch(search: $searchQuery);
         }
 
         $responses = $globalQuery->search();
         $results = [];
         $resultSets = $responses->getResultSets();
         foreach ($resultSets as $key => $resultSet) {
-            $results[] = $this->getData($this->getCursors($resultSet), $resultSet);
+            $results[] = $this->getData(cursors: $this->getCursors(resultSet: $resultSet), response: $resultSet);
         }
 
         return $results;
@@ -104,31 +104,31 @@ class ArgumentSearch extends Search
         ?array $filters,
         ?string $cursor = null
     ): ElasticsearchPaginatedResult {
-        $query = new Query(self::createFilteredQuery($argumentable, $filters));
-        $this->addObjectTypeFilter($query, $this->type);
-        $this->sortQuery($query, $orderBy);
-        self::applyLimit($query, $limit);
-        $this->applyCursor($query, $cursor);
+        $query = new Query(query: self::createFilteredQuery(argumentable: $argumentable, filters: $filters));
+        $this->addObjectTypeFilter(query: $query, type: $this->type);
+        $this->sortQuery(query: $query, orderBy: $orderBy);
+        self::applyLimit(query: $query, limit: $limit);
+        $this->applyCursor(query: $query, cursor: $cursor);
 
-        $response = $this->index->search($query);
-        $cursors = $this->getCursors($response);
+        $response = $this->index->search(query: $query);
+        $cursors = $this->getCursors(resultSet: $response);
 
-        return $this->getData($cursors, $response);
+        return $this->getData(cursors: $cursors, response: $response);
     }
 
     private function getData(array $cursors, ResultSet $response): ElasticsearchPaginatedResult
     {
         return new ElasticsearchPaginatedResult(
-            $this->getHydratedResultsFromResultSet($this->argumentRepository, $response),
-            $cursors,
-            $response->getTotalHits()
+            entities: $this->getHydratedResultsFromResultSet(repository: $this->argumentRepository, resultSet: $response),
+            cursors: $cursors,
+            totalCount: $response->getTotalHits()
         );
     }
 
     private function sortQuery(Query $query, ?array $orderBy): Query
     {
         if ($orderBy) {
-            $this->setSortWithId($query, [
+            $this->setSortWithId(query: $query, sortArgs: [
                 $orderBy['field'] => ['order' => $orderBy['direction']],
             ]);
         }
@@ -150,7 +150,7 @@ class ArgumentSearch extends Search
 
     private static function applyLimit(Query $query, int $limit): Query
     {
-        return $query->setSize($limit + 1);
+        return $query->setSize(size: $limit + 1);
     }
 
     private static function createFilteredQuery(
@@ -158,15 +158,15 @@ class ArgumentSearch extends Search
         ?array $filters
     ): BoolQuery {
         $boolQuery = new BoolQuery();
-        $boolQuery->addFilter(new Term(['objectType' => 'argument']));
-        $boolQuery->addFilter(self::getArgumentableFilter($argumentable));
+        $boolQuery->addFilter(filter: new Term(term: ['objectType' => 'argument']));
+        $boolQuery->addFilter(filter: self::getArgumentableFilter(argumentable: $argumentable));
 
         if ($filters) {
             if (isset($filters['isTrashed'])) {
-                $boolQuery->addFilter(new Term(['trashed' => $filters['isTrashed']]));
+                $boolQuery->addFilter(filter: new Term(term: ['trashed' => $filters['isTrashed']]));
             }
             if (isset($filters['voteType'])) {
-                $boolQuery->addFilter(new Term(['voteType' => $filters['voteType']]));
+                $boolQuery->addFilter(filter: new Term(term: ['voteType' => $filters['voteType']]));
             }
         }
 
@@ -175,8 +175,8 @@ class ArgumentSearch extends Search
 
     private static function getArgumentableFilter(Argumentable $argumentable): Term
     {
-        return new Term([
-            self::getArgumentableType($argumentable) . '.id' => $argumentable->getId(),
+        return new Term(term: [
+            self::getArgumentableType(argumentable: $argumentable) . '.id' => $argumentable->getId(),
         ]);
     }
 
@@ -189,6 +189,6 @@ class ArgumentSearch extends Search
             return 'opinionVersion';
         }
 
-        throw new \Exception('unknown argumentable type of entity ' . $argumentable->getId());
+        throw new \Exception(message: 'unknown argumentable type of entity ' . $argumentable->getId());
     }
 }

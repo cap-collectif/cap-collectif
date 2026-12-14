@@ -17,8 +17,8 @@ class OwnerProposalFormResolver implements QueryInterface
 
     public function __invoke(Owner $owner, Argument $args): ConnectionInterface
     {
-        $query = $args->offsetGet('query');
-        $availableOnly = $args->offsetGet('availableOnly');
+        $query = $args->offsetGet(offset: 'query');
+        $availableOnly = $args->offsetGet(offset: 'availableOnly');
 
         $options = [
             'query' => $query,
@@ -26,9 +26,9 @@ class OwnerProposalFormResolver implements QueryInterface
         ];
 
         $paginator = new Paginator(
-            fn (int $offset, int $limit) => $this->repository->getByOwner($owner, $offset, $limit, $options)
+            fetcher: fn (int $offset, int $limit) => $this->repository->getByOwner(owner: $owner, offset: $offset, limit: $limit, options: $options)
         );
 
-        return $paginator->auto($args, $this->repository->countByOwner($owner));
+        return $paginator->auto(args: $args, total: $this->repository->countByOwner(owner: $owner));
     }
 }

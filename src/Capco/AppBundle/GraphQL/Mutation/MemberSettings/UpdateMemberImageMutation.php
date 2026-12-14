@@ -28,24 +28,24 @@ class UpdateMemberImageMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $siteImage = $this->repository->find($input->offsetGet('id'));
+            $siteImage = $this->repository->find(id: $input->offsetGet(offset: 'id'));
             if (!$siteImage instanceof SiteImage || 'pages.members' !== $siteImage->getCategory()) {
-                throw new UserError(self::MEMBER_IMAGE_NOT_FOUND);
+                throw new UserError(message: self::MEMBER_IMAGE_NOT_FOUND);
             }
 
-            $mediaId = $input->offsetGet('mediaId');
-            $siteImage->setMedia($mediaId ? $this->mediaRepository->find($mediaId) : null);
-            $siteImage->setIsEnabled((bool) $input->offsetGet('isEnabled'));
+            $mediaId = $input->offsetGet(offset: 'mediaId');
+            $siteImage->setMedia(media: $mediaId ? $this->mediaRepository->find(id: $mediaId) : null);
+            $siteImage->setIsEnabled(isEnabled: (bool) $input->offsetGet(offset: 'isEnabled'));
             $this->entityManager->flush();
         } catch (UserError $error) {
             return ['errorCode' => $error->getMessage()];
         }
 
         $cacheDriver = $this->entityManager->getConfiguration()->getResultCacheImpl();
-        $cacheDriver->delete(SiteImageRepository::getValuesIfEnabledCacheKey());
+        $cacheDriver->delete(id: SiteImageRepository::getValuesIfEnabledCacheKey());
 
         return ['siteImage' => $siteImage];
     }

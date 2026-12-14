@@ -89,7 +89,7 @@ class ProposalFormSpec extends ObjectBehavior
         $simpleQuestion->getInputType()->willReturn('textarea');
 
         $prophet = new Prophet();
-        $multipleChoiceQuestionMultiResponses = $prophet->prophesize(MultipleChoiceQuestion::class);
+        $multipleChoiceQuestionMultiResponses = $prophet->prophesize(classOrInterface: MultipleChoiceQuestion::class);
         $multipleChoiceQuestionMultiResponses
             ->getTitle()
             ->willReturn('Question multiple à choix multiple')
@@ -111,7 +111,7 @@ class ProposalFormSpec extends ObjectBehavior
         $firstChoice->getTitle()->willReturn('choice 1');
         $secondChoice->getTitle()->willReturn('choice 2');
         $thirdChoice->getTitle()->willReturn('choice 3');
-        $choices = new ArrayCollection([
+        $choices = new ArrayCollection(elements: [
             $firstChoice->getWrappedObject(),
             $secondChoice->getWrappedObject(),
             $thirdChoice->getWrappedObject(),
@@ -143,7 +143,7 @@ class ProposalFormSpec extends ObjectBehavior
         $abstractQuestion7->getQuestion()->willReturn($buttonQuestion->getWrappedObject());
         $abstractQuestion8->getQuestion()->willReturn($majorityDecision->getWrappedObject());
 
-        $questions = new ArrayCollection([
+        $questions = new ArrayCollection(elements: [
             $mediaQuestion->getWrappedObject(),
             $simpleQuestion->getWrappedObject(),
             $multipleChoiceQuestionMultiResponses,

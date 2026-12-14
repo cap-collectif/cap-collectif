@@ -25,13 +25,13 @@ class RequirementIsCollectedByFranceConnectResolver implements QueryInterface
 
     public function __invoke(Requirement $requirement, ?User $viewer = null): bool
     {
-        if (!$this->manager->isActive(Manager::login_franceconnect)) {
+        if (!$this->manager->isActive(name: Manager::login_franceconnect)) {
             return false;
         }
 
         $requirementType = $requirement->getType();
 
-        if (!\in_array($requirementType, array_values(self::MAP))) {
+        if (!\in_array(needle: $requirementType, haystack: array_values(array: self::MAP))) {
             return false;
         }
 
@@ -44,15 +44,15 @@ class RequirementIsCollectedByFranceConnectResolver implements QueryInterface
             }
         }
 
-        $configured = \in_array($requirementType, $collectedDataFormatted, true);
+        $configured = \in_array(needle: $requirementType, haystack: $collectedDataFormatted, strict: true);
         if (!$viewer) {
             return $configured;
         }
 
-        $claim = strtolower((string) array_search($requirementType, self::MAP, true));
+        $claim = strtolower(string: (string) array_search(needle: $requirementType, haystack: self::MAP, strict: true));
 
         return $configured && null !== $viewer->getFranceConnectId()
-            && \in_array($claim, $viewer->getFranceConnectData(), true)
+            && \in_array(needle: $claim, haystack: $viewer->getFranceConnectData(), strict: true)
             && match ($requirementType) {
                 Requirement::FIRSTNAME => (bool) $viewer->getFirstname(),
                 Requirement::LASTNAME => (bool) $viewer->getLastname(),

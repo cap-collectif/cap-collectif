@@ -14,14 +14,14 @@ class BasicAuthLogoutHandler implements LogoutHandlerInterface
     public function handle(
         RedirectResponseWithRequestInterface $responseWithRequest
     ): RedirectResponseWithRequestInterface {
-        $deleteType = $responseWithRequest->getRequest()->get('deleteType');
+        $deleteType = $responseWithRequest->getRequest()->get(key: 'deleteType');
         if ($deleteType) {
             $returnTo
                 = DeleteAccountType::SOFT === $deleteType || DeleteAccountType::HARD === $deleteType
-                    ? $this->router->generate('app_homepage', ['deleteType' => $deleteType])
-                    : $responseWithRequest->getRequest()->headers->get('referer', '/');
+                    ? $this->router->generate(name: 'app_homepage', parameters: ['deleteType' => $deleteType])
+                    : $responseWithRequest->getRequest()->headers->get(key: 'referer', default: '/');
 
-            $responseWithRequest->getResponse()->setTargetUrl($returnTo);
+            $responseWithRequest->getResponse()->setTargetUrl(url: $returnTo);
             $responseWithRequest
                 ->getRequest()
                 ->getSession()

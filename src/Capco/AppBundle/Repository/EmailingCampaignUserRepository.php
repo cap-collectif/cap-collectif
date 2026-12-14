@@ -42,8 +42,8 @@ class EmailingCampaignUserRepository extends EntityRepository
             $statusParams['status_' . $i] = $recipient->getStatusToSave()->value;
         }
 
-        $sql .= implode(',', $valuesSQL);
-        $this->getEntityManager()->getConnection()->executeQuery($sql, [
+        $sql .= implode(separator: ',', array: $valuesSQL);
+        $this->getEntityManager()->getConnection()->executeQuery(sql: $sql, params: [
             'campaignId' => $emailingCampaign->getId(),
             ...$uuidParams,
             ...$userIdParams,

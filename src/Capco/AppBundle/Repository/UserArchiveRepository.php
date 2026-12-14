@@ -9,11 +9,11 @@ class UserArchiveRepository extends EntityRepository
 {
     public function getLastForUser(User $user)
     {
-        return $this->createQueryBuilder('ua')
+        return $this->createQueryBuilder(alias: 'ua')
             ->andWhere('ua.user = :user')
-            ->setParameter('user', $user)
-            ->addOrderBy('ua.requestedAt', 'DESC')
-            ->setMaxResults(1)
+            ->setParameter(key: 'user', value: $user)
+            ->addOrderBy(sort: 'ua.requestedAt', order: 'DESC')
+            ->setMaxResults(maxResults: 1)
             ->getQuery()
             ->getOneOrNullResult()
         ;
@@ -21,11 +21,11 @@ class UserArchiveRepository extends EntityRepository
 
     public function getArchivesToDelete(\DateTime $date): array
     {
-        return $this->createQueryBuilder('ua')
+        return $this->createQueryBuilder(alias: 'ua')
             ->andWhere('ua.requestedAt <= :date')
             ->andWhere('ua.ready = 1')
             ->andWhere('ua.deletedAt IS NULL')
-            ->setParameter('date', $date)
+            ->setParameter(key: 'date', value: $date)
             ->getQuery()
             ->execute()
         ;

@@ -35,6 +35,6 @@ class AbstractSonataCrudController extends CRUDController
     {
         $parameters['breadcrumbs_builder'] ??= $this->breadcrumbsBuilder;
 
-        return parent::addRenderExtraParams($parameters);
+        return parent::addRenderExtraParams(parameters: $parameters);
     }
 }

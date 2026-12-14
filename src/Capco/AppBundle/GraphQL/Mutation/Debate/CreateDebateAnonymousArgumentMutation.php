@@ -34,47 +34,47 @@ class CreateDebateAnonymousArgumentMutation extends CreateDebateArgumentMutation
         private readonly SendInBluePublisher $sendInBluePublisher
     ) {
         parent::__construct(
-            $em,
-            $globalIdResolver,
-            $repository,
-            $anonymousRepository,
-            $authorizationChecker,
-            $indexer,
-            $validator,
-            $tokenGenerator,
-            $debateNotifier,
-            $requestGuesser
+            em: $em,
+            globalIdResolver: $globalIdResolver,
+            repository: $repository,
+            anonymousRepository: $anonymousRepository,
+            authorizationChecker: $authorizationChecker,
+            indexer: $indexer,
+            validator: $validator,
+            tokenGenerator: $tokenGenerator,
+            debateNotifier: $debateNotifier,
+            requestGuesser: $requestGuesser
         );
     }
 
     public function __invoke(Arg $input, ?User $viewer = null): array
     {
         try {
-            $debate = $this->getDebateFromInput($input, null);
-            self::checkDebateIsOpen($debate);
-            $this->checkCreateRights($debate, null, $input);
+            $debate = $this->getDebateFromInput(input: $input, viewer: null);
+            self::checkDebateIsOpen(debate: $debate);
+            $this->checkCreateRights(debate: $debate, viewer: null, input: $input);
 
-            $debateArgument = (new DebateAnonymousArgument($debate))
-                ->setEmail($input->offsetGet('email'))
-                ->setUsername($input->offsetGet('username'))
-                ->setConsentInternalCommunication($input->offsetGet('consentInternalCommunication'))
-                ->setToken($this->tokenGenerator->generateToken())
+            $debateArgument = (new DebateAnonymousArgument(debate: $debate))
+                ->setEmail(email: $input->offsetGet(offset: 'email'))
+                ->setUsername(username: $input->offsetGet(offset: 'username'))
+                ->setConsentInternalCommunication(consentInternalCommunication: $input->offsetGet(offset: 'consentInternalCommunication'))
+                ->setToken(token: $this->tokenGenerator->generateToken())
             ;
-            if (true === $input->offsetGet('consentInternalCommunication')) {
+            if (true === $input->offsetGet(offset: 'consentInternalCommunication')) {
                 $this->sendInBluePublisher->pushToSendinblue(
-                    'addEmailToSendInBlue',
-                    [
-                        'email' => $input->offsetGet('email'),
+                    method: 'addEmailToSendInBlue',
+                    args: [
+                        'email' => $input->offsetGet(offset: 'email'),
                         'data' => ['DEBATS_PROJETS' => $debate->getProject()->getTitle()],
                     ]
                 );
             }
 
-            self::setDebateArgumentOrigin($debateArgument, $input);
-            self::setDebateArgumentContent($debateArgument, $input);
+            self::setDebateArgumentOrigin(argument: $debateArgument, input: $input);
+            self::setDebateArgumentContent(debateArgument: $debateArgument, input: $input);
 
-            $this->saveAndIndex($debateArgument);
-            $this->debateNotifier->sendArgumentConfirmation($debateArgument);
+            $this->saveAndIndex(debateArgument: $debateArgument);
+            $this->debateNotifier->sendArgumentConfirmation(argument: $debateArgument);
             $token = $debateArgument->getToken();
         } catch (UserError $error) {
             return ['errorCode' => $error->getMessage()];

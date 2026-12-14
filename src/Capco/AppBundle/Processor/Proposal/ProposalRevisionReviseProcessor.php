@@ -23,19 +23,19 @@ class ProposalRevisionReviseProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
 
-        $proposalRevisions = $this->getProposalRevisionsFromMessage($json);
+        $proposalRevisions = $this->getProposalRevisionsFromMessage(json: $json);
         if (!$proposalRevisions) {
             return false;
         }
 
-        $proposal = $this->getProposalFromMessage($json);
+        $proposal = $this->getProposalFromMessage(json: $json);
         if (!$proposal) {
             return false;
         }
 
-        $this->notifier->onUpdate($proposalRevisions, $proposal, $json['date']);
+        $this->notifier->onUpdate(revisions: $proposalRevisions, proposal: $proposal, revisedAt: $json['date']);
 
         return true;
     }
@@ -44,17 +44,17 @@ class ProposalRevisionReviseProcessor implements ProcessorInterface
     {
         $revisedAt
             = 'test' == $this->kernel->getEnvironment()
-                ? (new \DateTime($json['date']))->setTime(00, 00)
-                : new \DateTime($json['date']);
+                ? (new \DateTime(datetime: $json['date']))->setTime(hour: 00, minute: 00)
+                : new \DateTime(datetime: $json['date']);
 
-        $proposalRevisions = $this->proposalRevisionRepository->findBy([
+        $proposalRevisions = $this->proposalRevisionRepository->findBy(criteria: [
             'revisedAt' => $revisedAt,
             'proposal' => $json['proposalId'],
         ]);
 
         if (empty($proposalRevisions)) {
             $this->logger->error(
-                self::class
+                message: self::class
                     . ' - Unable to find revisions with for proposal id: '
                     . $json['proposalId']
             );
@@ -65,11 +65,11 @@ class ProposalRevisionReviseProcessor implements ProcessorInterface
 
     private function getProposalFromMessage(array $json): ?Proposal
     {
-        $proposal = $this->proposalRepository->find($json['proposalId']);
+        $proposal = $this->proposalRepository->find(id: $json['proposalId']);
 
         if (empty($proposal)) {
             $this->logger->error(
-                self::class . ' - Unable to find proposal with for id: ' . $json['proposalId']
+                message: self::class . ' - Unable to find proposal with for id: ' . $json['proposalId']
             );
         }
 

@@ -31,30 +31,30 @@ class UpdatePerformanceSettingMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $siteParameter = $this->getSiteParameter($input);
-            $value = (string) $input->offsetGet('value');
-            self::checkValue($siteParameter, $value);
-            $siteParameter->setValue($value);
-            $siteParameter->setIsEnabled((bool) $input->offsetGet('isEnabled'));
+            $siteParameter = $this->getSiteParameter(input: $input);
+            $value = (string) $input->offsetGet(offset: 'value');
+            self::checkValue(siteParameter: $siteParameter, value: $value);
+            $siteParameter->setValue(value: $value);
+            $siteParameter->setIsEnabled(isEnabled: (bool) $input->offsetGet(offset: 'isEnabled'));
             $this->entityManager->flush();
         } catch (UserError $error) {
             return ['errorCode' => $error->getMessage()];
         }
 
-        $this->updateSiteParameterMutation->invalidateCache($siteParameter);
+        $this->updateSiteParameterMutation->invalidateCache(siteParameter: $siteParameter);
 
         return ['siteParameter' => $siteParameter];
     }
 
     private function getSiteParameter(Argument $input): SiteParameter
     {
-        $siteParameter = $this->repository->find($input->offsetGet('id'));
+        $siteParameter = $this->repository->find(id: $input->offsetGet(offset: 'id'));
 
         if (!$siteParameter instanceof SiteParameter || self::CATEGORY !== $siteParameter->getCategory()) {
-            throw new UserError(self::SITE_PARAMETER_NOT_FOUND);
+            throw new UserError(message: self::SITE_PARAMETER_NOT_FOUND);
         }
 
         return $siteParameter;
@@ -62,8 +62,8 @@ class UpdatePerformanceSettingMutation implements MutationInterface
 
     private static function checkValue(SiteParameter $siteParameter, string $value): void
     {
-        if (SiteParameter::TYPE_INTEGER === (int) $siteParameter->getType() && (!ctype_digit($value) || (int) $value <= 0)) {
-            throw new UserError(self::INVALID_VALUE);
+        if (SiteParameter::TYPE_INTEGER === (int) $siteParameter->getType() && (!ctype_digit(text: $value) || (int) $value <= 0)) {
+            throw new UserError(message: self::INVALID_VALUE);
         }
     }
 }

@@ -35,20 +35,20 @@ class SendParticipantConsentInternalCommunicationEmailMutation implements Mutati
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $email = $input->offsetGet('email');
-        $token = $input->offsetGet('participantToken');
+        $email = $input->offsetGet(offset: 'email');
+        $token = $input->offsetGet(offset: 'participantToken');
 
-        $participant = $this->participantHelper->getParticipantByToken($token);
+        $participant = $this->participantHelper->getParticipantByToken(token: $token);
 
         try {
-            $this->rateLimit($email);
+            $this->rateLimit(email: $email);
         } catch (RecentlySentException) {
             return ['errorCode' => self::EMAIL_RECENTLY_SENT, 'participant' => $participant];
         }
 
-        $body = json_encode([
+        $body = json_encode(value: [
             'email' => $email,
             'token' => $token,
             'consent_internal_communication' => $participant->isConsentInternalCommunication(),
@@ -56,9 +56,9 @@ class SendParticipantConsentInternalCommunicationEmailMutation implements Mutati
         ]);
 
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::PARTICIPANT_CONSENT_INTERNAL_COMMUNICATION_EMAIL,
-            new Message(
-                $body ?: null
+            messageType: CapcoAppBundleMessagesTypes::PARTICIPANT_CONSENT_INTERNAL_COMMUNICATION_EMAIL,
+            message: new Message(
+                body: $body ?: null
             )
         );
 
@@ -67,8 +67,8 @@ class SendParticipantConsentInternalCommunicationEmailMutation implements Mutati
 
     private function rateLimit(string $email): void
     {
-        $encodedEmail = base64_encode($email);
+        $encodedEmail = base64_encode(string: $email);
         $cacheKey = "consent_internal_communication.email.{$encodedEmail}";
-        $this->emailRateLimiter->rateLimit($cacheKey);
+        $this->emailRateLimiter->rateLimit(cacheKey: $cacheKey);
     }
 }

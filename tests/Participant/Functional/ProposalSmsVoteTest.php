@@ -54,20 +54,20 @@ final class ProposalSmsVoteTest extends ParticipantWebTestCase
     {
         parent::setUp();
         $this->transport = new InMemoryTransport();
-        self::getContainer()->set('test.messenger.transport.async', $this->transport);
+        self::getContainer()->set(id: 'test.messenger.transport.async', service: $this->transport);
     }
 
     /** @dataProvider votingSteps */
     public function testPersistsAnAnonymousVoteAndQueuesItsConfirmation(bool $selection): void
     {
-        [$proposal, $step] = $this->openVotingStep($selection);
+        [$proposal, $step] = $this->openVotingStep(selection: $selection);
         $participant = $this->participant();
         $proposalId = $proposal->getId();
         $stepId = $step->getId();
         $participantId = $participant->getId();
         $token = $participant->getToken();
 
-        $data = $this->graphql(self::MUTATION, ['input' => $this->voteInput($proposal, $step, $participant)]);
+        $data = $this->graphql(query: self::MUTATION, variables: ['input' => $this->voteInput(proposal: $proposal, step: $step, participant: $participant)]);
         $payload = $data['addProposalSmsVote'];
 
         self::assertNull($payload['errorCode']);
@@ -76,10 +76,10 @@ final class ProposalSmsVoteTest extends ParticipantWebTestCase
         self::assertSame($payload['vote']['id'], $payload['voteEdge']['node']['id']);
         self::assertSame($token, $payload['participantToken']);
         self::assertTrue($payload['shouldTriggerConsentInternalCommunication']);
-        self::assertCount(1, $this->ballot($participantId));
+        self::assertCount(1, $this->ballot(participantId: $participantId));
 
         $this->em->clear();
-        $vote = $this->em->find(AbstractVote::class, $payload['vote']['id']);
+        $vote = $this->em->find(className: AbstractVote::class, id: $payload['vote']['id']);
         self::assertInstanceOf($selection ? ProposalSelectionVote::class : ProposalCollectVote::class, $vote);
         self::assertSame($proposalId, $vote->getProposal()->getId());
         self::assertSame($stepId, $vote->getStep()->getId());
@@ -100,39 +100,39 @@ final class ProposalSmsVoteTest extends ParticipantWebTestCase
     /** @dataProvider votingSteps */
     public function testRejectsAnUnpublishedProposalWithoutCreatingAVote(bool $selection): void
     {
-        [$proposal, $step] = $this->openVotingStep($selection);
+        [$proposal, $step] = $this->openVotingStep(selection: $selection);
         $participant = $this->participant();
         $proposal->unpublish();
         $this->em->flush();
 
-        $response = $this->graphResponse(self::MUTATION, ['input' => $this->voteInput($proposal, $step, $participant)]);
+        $response = $this->graphResponse(query: self::MUTATION, variables: ['input' => $this->voteInput(proposal: $proposal, step: $step, participant: $participant)]);
 
-        self::assertSame('Unknown proposal with id: ' . GlobalId::toGlobalId('Proposal', $proposal->getId()), $response['errors'][0]['message']);
+        self::assertSame('Unknown proposal with id: ' . GlobalId::toGlobalId(type: 'Proposal', id: $proposal->getId()), $response['errors'][0]['message']);
         self::assertNull($response['data']['addProposalSmsVote']);
-        self::assertSame([], $this->ballot($participant->getId()));
+        self::assertSame([], $this->ballot(participantId: $participant->getId()));
         self::assertCount(0, $this->transport->getSent());
     }
 
     /** @dataProvider invalidTargets */
     public function testRejectsAnInvalidTargetWithoutCreatingAVote(string $field, string $type, string $id, string $error): void
     {
-        [$proposal, $step] = $this->openVotingStep(false);
+        [$proposal, $step] = $this->openVotingStep(selection: false);
         $participant = $this->participant();
         if (QuestionnaireStep::class === $type) {
-            $questionnaireStep = $this->em->find(QuestionnaireStep::class, $id);
+            $questionnaireStep = $this->em->find(className: QuestionnaireStep::class, id: $id);
             self::assertInstanceOf(QuestionnaireStep::class, $questionnaireStep);
-            $questionnaireStep->setIsEnabled(true);
-            $questionnaireStep->getProject()->setVisibility(ProjectVisibilityMode::VISIBILITY_PUBLIC);
+            $questionnaireStep->setIsEnabled(isEnabled: true);
+            $questionnaireStep->getProject()->setVisibility(visibility: ProjectVisibilityMode::VISIBILITY_PUBLIC);
             $this->em->flush();
         }
-        $input = $this->voteInput($proposal, $step, $participant);
-        $input[$field] = GlobalId::toGlobalId('proposalId' === $field ? 'Proposal' : 'AbstractStep', $id);
+        $input = $this->voteInput(proposal: $proposal, step: $step, participant: $participant);
+        $input[$field] = GlobalId::toGlobalId(type: 'proposalId' === $field ? 'Proposal' : 'AbstractStep', id: $id);
 
-        $response = $this->graphResponse(self::MUTATION, ['input' => $input]);
+        $response = $this->graphResponse(query: self::MUTATION, variables: ['input' => $input]);
 
         self::assertSame($error . $input[$field], $response['errors'][0]['message']);
         self::assertNull($response['data']['addProposalSmsVote']);
-        self::assertSame([], $this->ballot($participant->getId()));
+        self::assertSame([], $this->ballot(participantId: $participant->getId()));
         self::assertCount(0, $this->transport->getSent());
     }
 
@@ -149,20 +149,20 @@ final class ProposalSmsVoteTest extends ParticipantWebTestCase
     /** @dataProvider unavailableVotingSteps */
     public function testRejectsAnUnavailableStepWithoutCreatingAVote(bool $selection, bool $closed, string $error): void
     {
-        [$proposal, $step] = $this->openVotingStep($selection);
+        [$proposal, $step] = $this->openVotingStep(selection: $selection);
         $participant = $this->participant();
         if ($closed) {
-            $step->setEndAt(new \DateTime('2001-01-01'));
+            $step->setEndAt(endAt: new \DateTime(datetime: '2001-01-01'));
         } else {
-            $step->setVoteType(VoteType::DISABLED);
+            $step->setVoteType(voteType: VoteType::DISABLED);
         }
         $this->em->flush();
 
-        $response = $this->graphResponse(self::MUTATION, ['input' => $this->voteInput($proposal, $step, $participant)]);
+        $response = $this->graphResponse(query: self::MUTATION, variables: ['input' => $this->voteInput(proposal: $proposal, step: $step, participant: $participant)]);
 
         self::assertSame($error, $response['errors'][0]['message']);
         self::assertNull($response['data']['addProposalSmsVote']);
-        self::assertSame([], $this->ballot($participant->getId()));
+        self::assertSame([], $this->ballot(participantId: $participant->getId()));
         self::assertCount(0, $this->transport->getSent());
     }
 
@@ -181,28 +181,28 @@ final class ProposalSmsVoteTest extends ParticipantWebTestCase
     /** @dataProvider votingSteps */
     public function testRejectsAVoteAtTheLimitAndPreservesTheExistingBallot(bool $selection): void
     {
-        [$proposal, $step] = $this->openVotingStep($selection);
-        $step->setVotesLimit(1);
+        [$proposal, $step] = $this->openVotingStep(selection: $selection);
+        $step->setVotesLimit(limit: 1);
         $participant = $this->participant();
-        $previousProposal = $this->em->find(Proposal::class, 'proposal1');
+        $previousProposal = $this->em->find(className: Proposal::class, id: 'proposal1');
         self::assertInstanceOf(Proposal::class, $previousProposal);
         $vote = $step instanceof SelectionStep
-            ? (new ProposalSelectionVote())->setSelectionStep($step)
-            : (new ProposalCollectVote())->setCollectStep($step);
-        $vote->setProposal($previousProposal)->setParticipant($participant)->setPrivate(true);
+            ? (new ProposalSelectionVote())->setSelectionStep(selectionStep: $step)
+            : (new ProposalCollectVote())->setCollectStep(collectStep: $step);
+        $vote->setProposal(proposal: $previousProposal)->setParticipant(participant: $participant)->setPrivate(true);
         $this->em->persist($vote);
         $this->em->flush();
-        $previousBallot = $this->ballot($participant->getId());
+        $previousBallot = $this->ballot(participantId: $participant->getId());
         self::assertCount(1, $previousBallot);
 
-        $data = $this->graphql(self::MUTATION, ['input' => $this->voteInput($proposal, $step, $participant)]);
+        $data = $this->graphql(query: self::MUTATION, variables: ['input' => $this->voteInput(proposal: $proposal, step: $step, participant: $participant)]);
         $payload = $data['addProposalSmsVote'];
 
         self::assertSame('VOTE_LIMIT_REACHED', $payload['errorCode']);
         self::assertNull($payload['vote']);
         self::assertSame(1, $payload['votes']['totalCount']);
         self::assertFalse($payload['shouldTriggerConsentInternalCommunication']);
-        self::assertSame($previousBallot, $this->ballot($participant->getId()));
+        self::assertSame($previousBallot, $this->ballot(participantId: $participant->getId()));
         self::assertCount(0, $this->transport->getSent());
     }
 
@@ -218,23 +218,23 @@ final class ProposalSmsVoteTest extends ParticipantWebTestCase
     private function openVotingStep(bool $selection): array
     {
         // This fixture proposal belongs to both its collect step and selectionstep1.
-        $proposal = $this->em->find(Proposal::class, 'proposal2');
+        $proposal = $this->em->find(className: Proposal::class, id: 'proposal2');
         self::assertInstanceOf(Proposal::class, $proposal);
-        $step = $selection ? $this->em->find(SelectionStep::class, 'selectionstep1') : $proposal->getStep();
+        $step = $selection ? $this->em->find(className: SelectionStep::class, id: 'selectionstep1') : $proposal->getStep();
         self::assertTrue($step instanceof CollectStep || $step instanceof SelectionStep);
-        $step->setIsEnabled(true);
-        $step->setStartAt(new \DateTime('2000-01-01'));
-        $step->setEndAt(new \DateTime('2099-12-31'));
-        $step->setVoteType(VoteType::SIMPLE);
-        $step->setVotesMin(null);
-        $step->setVotesLimit(null);
-        $step->setVotesRanking(false);
-        $step->setBudget(null);
-        $step->setVoteThreshold(null);
-        $step->setSecretBallot(false);
-        $step->setSendVoteConfirmationEmail(true);
+        $step->setIsEnabled(isEnabled: true);
+        $step->setStartAt(startAt: new \DateTime(datetime: '2000-01-01'));
+        $step->setEndAt(endAt: new \DateTime(datetime: '2099-12-31'));
+        $step->setVoteType(voteType: VoteType::SIMPLE);
+        $step->setVotesMin(votesMin: null);
+        $step->setVotesLimit(limit: null);
+        $step->setVotesRanking(value: false);
+        $step->setBudget(budget: null);
+        $step->setVoteThreshold(voteThreshold: null);
+        $step->setSecretBallot(secretBallot: false);
+        $step->setSendVoteConfirmationEmail(sendVoteConfirmationEmail: true);
         $step->getRequirements()->clear();
-        $step->getProject()->setVisibility(ProjectVisibilityMode::VISIBILITY_PUBLIC);
+        $step->getProject()->setVisibility(visibility: ProjectVisibilityMode::VISIBILITY_PUBLIC);
         $this->em->flush();
 
         return [$proposal, $step];
@@ -243,11 +243,11 @@ final class ProposalSmsVoteTest extends ParticipantWebTestCase
     private function participant(): Participant
     {
         $participant = (new Participant())
-            ->setEmail($this->uniqueEmail())
-            ->setUsername('Anonymous voter')
-            ->setToken(bin2hex(random_bytes(32)))
-            ->setConfirmationToken(null)
-            ->setConsentInternalCommunication(false)
+            ->setEmail(email: $this->uniqueEmail())
+            ->setUsername(username: 'Anonymous voter')
+            ->setToken(token: bin2hex(string: random_bytes(length: 32)))
+            ->setConfirmationToken(confirmationToken: null)
+            ->setConsentInternalCommunication(consentInternalCommunication: false)
         ;
         $this->em->persist($participant);
         $this->em->flush();
@@ -259,9 +259,9 @@ final class ProposalSmsVoteTest extends ParticipantWebTestCase
     private function voteInput(Proposal $proposal, CollectStep|SelectionStep $step, Participant $participant): array
     {
         return [
-            'proposalId' => GlobalId::toGlobalId('Proposal', $proposal->getId()),
-            'stepId' => GlobalId::toGlobalId('AbstractStep', $step->getId()),
-            'token' => base64_encode($participant->getToken()),
+            'proposalId' => GlobalId::toGlobalId(type: 'Proposal', id: $proposal->getId()),
+            'stepId' => GlobalId::toGlobalId(type: 'AbstractStep', id: $step->getId()),
+            'token' => base64_encode(string: $participant->getToken()),
             'anonymously' => true,
         ];
     }
@@ -270,8 +270,8 @@ final class ProposalSmsVoteTest extends ParticipantWebTestCase
     private function ballot(string $participantId): array
     {
         return $this->em->getConnection()->fetchAllAssociative(
-            'SELECT id, proposal_id, collect_step_id, selection_step_id, completion_status, is_accounted, private FROM votes WHERE participant_id = ? ORDER BY id',
-            [$participantId],
+            query: 'SELECT id, proposal_id, collect_step_id, selection_step_id, completion_status, is_accounted, private FROM votes WHERE participant_id = ? ORDER BY id',
+            params: [$participantId],
         );
     }
 }

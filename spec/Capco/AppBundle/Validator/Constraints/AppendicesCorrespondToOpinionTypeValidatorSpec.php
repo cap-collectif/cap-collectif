@@ -86,7 +86,7 @@ class AppendicesCorrespondToOpinionTypeValidatorSpec extends ObjectBehavior
         ExecutionContextInterface $context,
         ConstraintViolationBuilderInterface $builder
     ) {
-        $opinion->getAppendices()->willReturn(new ArrayCollection([]));
+        $opinion->getAppendices()->willReturn(new ArrayCollection(elements: []));
         $this->initialize($context);
         $context->addViolation('appendices', $constraint->message)->shouldNotBeCalled();
         $this->validate($opinion, $constraint);

@@ -17,35 +17,35 @@ class AlphaProjectAdmin extends CapcoAdmin
     protected function configureFormFields(FormMapper $form): void
     {
         // Hack: We need at least one field to display the edit page.
-        $form->add('id');
+        $form->add(name: 'id');
     }
 
     protected function configureDatagridFilters(DatagridMapper $filter): void {}
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->add('editAnalysis', $this->getRouterIdParameter() . '/analysis');
-        $collection->add('editContributors', $this->getRouterIdParameter() . '/contributors');
-        $collection->add('indexProposals', $this->getRouterIdParameter() . '/contributions');
+        $collection->add(name: 'editAnalysis', pattern: $this->getRouterIdParameter() . '/analysis');
+        $collection->add(name: 'editContributors', pattern: $this->getRouterIdParameter() . '/contributors');
+        $collection->add(name: 'indexProposals', pattern: $this->getRouterIdParameter() . '/contributions');
         $collection->add(
-            'editDebate',
-            $this->getRouterIdParameter() . '/contributions/debate/{slug}'
+            name: 'editDebate',
+            pattern: $this->getRouterIdParameter() . '/contributions/debate/{slug}'
         );
         $collection->add(
-            'editProposals',
-            $this->getRouterIdParameter() . '/contributions/proposals'
+            name: 'editProposals',
+            pattern: $this->getRouterIdParameter() . '/contributions/proposals'
         );
         $collection->add(
-            'editQuestionnaireReplies',
-            $this->getRouterIdParameter() . '/contributions/questionnaire/{slug}'
+            name: 'editQuestionnaireReplies',
+            pattern: $this->getRouterIdParameter() . '/contributions/questionnaire/{slug}'
         );
-        $collection->add('editParticipants', $this->getRouterIdParameter() . '/participants');
+        $collection->add(name: 'editParticipants', pattern: $this->getRouterIdParameter() . '/participants');
         $collection->add(
-            'createProposal',
-            $this->getRouterIdParameter() . '/contributions/proposals/{stepId}/create'
+            name: 'createProposal',
+            pattern: $this->getRouterIdParameter() . '/contributions/proposals/{stepId}/create'
         );
 
-        $collection->clearExcept([
+        $collection->clearExcept(routeList: [
             'create',
             'editAnalysis',
             'indexProposals',

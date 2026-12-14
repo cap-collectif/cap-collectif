@@ -30,9 +30,9 @@ class EventSpec extends ObjectBehavior
 
     public function it_event_ongoing()
     {
-        $now = new \DateTime(self::NOW);
-        $start = new \DateTime('2026-10-08 11:00:00');
-        $end = new \DateTime('2026-10-10 11:30:00');
+        $now = new \DateTime(datetime: self::NOW);
+        $start = new \DateTime(datetime: '2026-10-08 11:00:00');
+        $end = new \DateTime(datetime: '2026-10-10 11:30:00');
         $this->setStartAt($start);
         $this->setEndAt($end);
         $this->hasStarted($now)->shouldReturn(true);
@@ -46,9 +46,9 @@ class EventSpec extends ObjectBehavior
 
     public function it_event_not_started_yet()
     {
-        $now = new \DateTime(self::NOW);
-        $start = new \DateTime('2026-10-10 12:00:00');
-        $end = new \DateTime('2026-10-11 12:00:00');
+        $now = new \DateTime(datetime: self::NOW);
+        $start = new \DateTime(datetime: '2026-10-10 12:00:00');
+        $end = new \DateTime(datetime: '2026-10-11 12:00:00');
         $this->setStartAt($start);
         $this->setEndAt($end);
         $this->hasStarted($now)->shouldReturn(false);
@@ -62,9 +62,9 @@ class EventSpec extends ObjectBehavior
 
     public function it_event_closed()
     {
-        $now = new \DateTime(self::NOW);
-        $start = new \DateTime('2026-10-05 12:00:00');
-        $end = new \DateTime('2026-10-07 12:00:00');
+        $now = new \DateTime(datetime: self::NOW);
+        $start = new \DateTime(datetime: '2026-10-05 12:00:00');
+        $end = new \DateTime(datetime: '2026-10-07 12:00:00');
         $this->setStartAt($start);
         $this->setEndAt($end);
         $this->hasStarted($now)->shouldReturn(true);
@@ -78,9 +78,9 @@ class EventSpec extends ObjectBehavior
 
     public function it_event_last_one_day()
     {
-        $now = new \DateTime(self::NOW);
-        $start = new \DateTime('2026-10-08 12:00:00');
-        $end = new \DateTime('2026-10-08 13:10:00');
+        $now = new \DateTime(datetime: self::NOW);
+        $start = new \DateTime(datetime: '2026-10-08 12:00:00');
+        $end = new \DateTime(datetime: '2026-10-08 13:10:00');
         $this->setStartAt($start);
         $this->setEndAt($end);
 
@@ -97,9 +97,9 @@ class EventSpec extends ObjectBehavior
 
     public function it_event_occurs_in_future()
     {
-        $now = new \DateTime(self::NOW);
-        $start = new \DateTime('2026-10-09 12:00:00');
-        $end = new \DateTime('2026-10-12 12:00:00');
+        $now = new \DateTime(datetime: self::NOW);
+        $start = new \DateTime(datetime: '2026-10-09 12:00:00');
+        $end = new \DateTime(datetime: '2026-10-12 12:00:00');
         $this->setStartAt($start);
         $this->setEndAt($end);
 

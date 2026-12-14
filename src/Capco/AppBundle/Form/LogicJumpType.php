@@ -16,11 +16,11 @@ class LogicJumpType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('id')
-            ->add('position')
-            ->add('origin', RelayNodeType::class, ['class' => AbstractQuestion::class])
-            ->add('destination', RelayNodeType::class, ['class' => AbstractQuestion::class])
-            ->add('conditions', CollectionType::class, [
+            ->add(child: 'id')
+            ->add(child: 'position')
+            ->add(child: 'origin', type: RelayNodeType::class, options: ['class' => AbstractQuestion::class])
+            ->add(child: 'destination', type: RelayNodeType::class, options: ['class' => AbstractQuestion::class])
+            ->add(child: 'conditions', type: CollectionType::class, options: [
                 'allow_add' => true,
                 'allow_delete' => true,
                 'by_reference' => false,
@@ -33,6 +33,6 @@ class LogicJumpType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults(['csrf_protection' => false, 'data_class' => LogicJump::class]);
+        $resolver->setDefaults(defaults: ['csrf_protection' => false, 'data_class' => LogicJump::class]);
     }
 }

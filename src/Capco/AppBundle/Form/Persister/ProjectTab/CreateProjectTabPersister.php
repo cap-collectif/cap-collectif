@@ -17,33 +17,33 @@ class CreateProjectTabPersister extends AbstractProjectTabPersister
      */
     public function persist(string $projectTabClass, Argument $input, User $viewer): array
     {
-        $project = $this->getProject((string) $input->offsetGet('projectId'), $viewer);
+        $project = $this->getProject(projectId: (string) $input->offsetGet(offset: 'projectId'), viewer: $viewer);
         if (!$project) {
             return ['projectTab' => null, 'errorCode' => self::PROJECT_NOT_FOUND];
         }
 
-        if (\count($project->getTabs()) >= self::MAX_TABS) {
+        if (\count(value: $project->getTabs()) >= self::MAX_TABS) {
             return ['projectTab' => null, 'errorCode' => self::TAB_LIMIT_REACHED];
         }
 
         /** @var ProjectTab $projectTab */
         $projectTab = new $projectTabClass();
         $projectTab
-            ->setProject($project)
-            ->setPosition(\count($project->getTabs()) + 1)
+            ->setProject(project: $project)
+            ->setPosition(position: \count(value: $project->getTabs()) + 1)
         ;
 
-        $errorCode = $this->validateCommonFields($projectTab, $input);
+        $errorCode = $this->validateCommonFields(projectTab: $projectTab, input: $input);
         if ($errorCode) {
             return ['projectTab' => null, 'errorCode' => $errorCode];
         }
 
-        $errorCode = $this->validateTypeSpecificFields($projectTab, $input, $viewer);
+        $errorCode = $this->validateTypeSpecificFields(projectTab: $projectTab, input: $input, viewer: $viewer);
         if ($errorCode) {
             return ['projectTab' => null, 'errorCode' => $errorCode];
         }
 
-        $project->addTab($projectTab);
+        $project->addTab(tab: $projectTab);
         $this->em->persist($projectTab);
         $this->em->flush();
 
@@ -53,13 +53,13 @@ class CreateProjectTabPersister extends AbstractProjectTabPersister
     private function validateTypeSpecificFields(ProjectTab $projectTab, Argument $input, User $viewer): ?string
     {
         if ($projectTab instanceof ProjectTabNews) {
-            return $this->replaceNewsItems($projectTab, $input, $viewer);
+            return $this->replaceNewsItems(projectTab: $projectTab, input: $input, viewer: $viewer);
         }
 
         if ($projectTab instanceof ProjectTabEvents) {
-            return $this->replaceEventItems($projectTab, $input, $viewer);
+            return $this->replaceEventItems(projectTab: $projectTab, input: $input, viewer: $viewer);
         }
 
-        return $this->validateBody($projectTab, $input);
+        return $this->validateBody(projectTab: $projectTab, input: $input);
     }
 }

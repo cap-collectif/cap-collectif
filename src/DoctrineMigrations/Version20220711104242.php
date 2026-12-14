@@ -21,13 +21,13 @@ final class Version20220711104242 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE district_translation ADD title_on_map VARCHAR(255) DEFAULT NULL'
+            sql: 'ALTER TABLE district_translation ADD title_on_map VARCHAR(255) DEFAULT NULL'
         );
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE district_translation DROP title_on_map');
+        $this->addSql(sql: 'ALTER TABLE district_translation DROP title_on_map');
     }
 }

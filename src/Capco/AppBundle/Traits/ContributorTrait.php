@@ -165,6 +165,6 @@ trait ContributorTrait
 
     public function skipOptionalRequirement(string $key): void
     {
-        $this->skippedOptionalRequirements = array_values(array_unique([...$this->getSkippedOptionalRequirements(), $key]));
+        $this->skippedOptionalRequirements = array_values(array: array_unique(array: [...$this->getSkippedOptionalRequirements(), $key]));
     }
 }

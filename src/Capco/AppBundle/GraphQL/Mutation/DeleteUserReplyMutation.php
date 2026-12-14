@@ -24,21 +24,21 @@ class DeleteUserReplyMutation implements MutationInterface
 
     public function __invoke(string $id, User $viewer): array
     {
-        $reply = $this->globalIdResolver->resolve($id, $viewer);
+        $reply = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
 
         if (!$reply instanceof Reply) {
-            throw new UserError('Reply not found');
+            throw new UserError(message: 'Reply not found');
         }
 
         if ($viewer->getId() !== $reply->getAuthor()->getId()) {
-            throw new UserError('You are not the author of this reply');
+            throw new UserError(message: 'You are not the author of this reply');
         }
 
         $questionnaire = $reply->getQuestionnaire();
 
-        $this->indexer->remove(Reply::class, $reply->getId());
+        $this->indexer->remove(entityFQN: Reply::class, identifier: $reply->getId());
         $this->indexer->finishBulk();
-        $this->indexer->index(User::class, $viewer->getId());
+        $this->indexer->index(entityFQN: User::class, identifier: $viewer->getId());
         $this->indexer->finishBulk();
 
         $this->em->remove($reply);
@@ -46,12 +46,12 @@ class DeleteUserReplyMutation implements MutationInterface
 
         if ($questionnaire && $questionnaire->isNotifyResponseDelete()) {
             $this->publisher->publish(
-                'questionnaire.reply',
-                new Message(
-                    json_encode([
+                messageType: 'questionnaire.reply',
+                message: new Message(
+                    body: json_encode(value: [
                         'reply' => [
                             'author_slug' => $reply->getAuthor()->getSlug(),
-                            'deleted_at' => (new \DateTimeImmutable('now'))->format('Y-m-d H:i:s'),
+                            'deleted_at' => (new \DateTimeImmutable(datetime: 'now'))->format(format: 'Y-m-d H:i:s'),
                             'project_title' => $reply
                                 ->getStep()
                                 ->getProject()

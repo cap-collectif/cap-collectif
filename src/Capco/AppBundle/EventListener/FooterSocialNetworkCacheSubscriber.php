@@ -29,17 +29,17 @@ class FooterSocialNetworkCacheSubscriber implements EventSubscriber
 
     public function postPersist(LifecycleEventArgs $args): void
     {
-        $this->collectEntity($args->getEntity());
+        $this->collectEntity(entity: $args->getEntity());
     }
 
     public function postUpdate(LifecycleEventArgs $args): void
     {
-        $this->collectEntity($args->getEntity());
+        $this->collectEntity(entity: $args->getEntity());
     }
 
     public function postRemove(LifecycleEventArgs $args): void
     {
-        $this->collectEntity($args->getEntity());
+        $this->collectEntity(entity: $args->getEntity());
     }
 
     public function postFlush(PostFlushEventArgs $args): void
@@ -51,10 +51,10 @@ class FooterSocialNetworkCacheSubscriber implements EventSubscriber
         $this->shouldInvalidate = false;
 
         $resultCache = $this->entityManager->getConfiguration()->getResultCacheImpl();
-        $resultCache?->delete(FooterSocialNetworkRepository::getEnabledCacheKey());
+        $resultCache?->delete(id: FooterSocialNetworkRepository::getEnabledCacheKey());
 
         foreach ($this->getPublishedLocales() as $locale) {
-            $this->cache->deleteItem(FooterRuntime::generateFooterSocialNetworksCacheKey($locale));
+            $this->cache->deleteItem(key: FooterRuntime::generateFooterSocialNetworksCacheKey(locale: $locale));
         }
     }
 
@@ -75,6 +75,12 @@ class FooterSocialNetworkCacheSubscriber implements EventSubscriber
             ->findPublishedLocales()
         ;
 
-        return array_map(static fn (Locale $locale) => $locale->getCode(), $locales);
+        $mappedLocales = [];
+
+        foreach ($locales as $key => $locale) {
+            $mappedLocales[$key] = $locale->getCode();
+        }
+
+        return $mappedLocales;
     }
 }

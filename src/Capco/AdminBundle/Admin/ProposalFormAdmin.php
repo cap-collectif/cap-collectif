@@ -26,7 +26,7 @@ class ProposalFormAdmin extends CapcoAdmin
         string $baseControllerName,
         private readonly TokenStorageInterface $tokenStorage
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     /**
@@ -78,16 +78,16 @@ class ProposalFormAdmin extends CapcoAdmin
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('title', null, ['label' => 'global.title'])
+            ->add(name: 'title', type: null, filterOptions: ['label' => 'global.title'])
             ->add(
-                'step',
-                null,
-                ['label' => 'project'],
-                [
+                name: 'step',
+                type: null,
+                filterOptions: ['label' => 'project'],
+                fieldDescriptionOptions: [
                     'query_builder' => $this->filterByCollectStepQuery(),
                 ]
             )
-            ->add('updatedAt', null, ['label' => 'global.maj'])
+            ->add(name: 'updatedAt', type: null, filterOptions: ['label' => 'global.maj'])
         ;
     }
 
@@ -95,14 +95,14 @@ class ProposalFormAdmin extends CapcoAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->addIdentifier('title', null, ['label' => 'global.title'])
-            ->add('project', ModelType::class, [
+            ->addIdentifier(name: 'title', type: null, fieldDescriptionOptions: ['label' => 'global.title'])
+            ->add(name: 'project', type: ModelType::class, fieldDescriptionOptions: [
                 'label' => 'project',
                 'template' => '@CapcoAdmin/ProposalForm/project_show_field.html.twig',
             ])
-            ->add('createdAt', null, ['label' => 'global.creation'])
-            ->add('updatedAt', null, ['label' => 'global.maj'])
-            ->add('_action', 'actions', [
+            ->add(name: 'createdAt', type: null, fieldDescriptionOptions: ['label' => 'global.creation'])
+            ->add(name: 'updatedAt', type: null, fieldDescriptionOptions: ['label' => 'global.maj'])
+            ->add(name: '_action', type: 'actions', fieldDescriptionOptions: [
                 'label' => 'link_actions',
                 'actions' => [
                     'duplicate' => [
@@ -116,13 +116,13 @@ class ProposalFormAdmin extends CapcoAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->add('duplicate');
-        $collection->clearExcept(['batch', 'list', 'edit', 'delete', 'duplicate']);
+        $collection->add(name: 'duplicate');
+        $collection->clearExcept(routeList: ['batch', 'list', 'edit', 'delete', 'duplicate']);
     }
 
     protected function configure(): void
     {
-        $this->setTemplates([
+        $this->setTemplates(templates: [
             'edit' => '@CapcoAdmin/ProposalForm/edit.html.twig',
             'list' => '@CapcoAdmin/ProposalForm/list.html.twig',
         ]);

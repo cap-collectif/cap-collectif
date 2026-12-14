@@ -33,14 +33,14 @@ class DeleteProposalMutation implements MutationInterface
 
     public function __invoke(Argument $arguments, ?User $user = null): array
     {
-        $this->formatInput($arguments);
+        $this->formatInput(input: $arguments);
 
-        $proposalId = $arguments->offsetGet('proposalId');
-        $participantToken = $arguments->offsetGet('participantToken');
+        $proposalId = $arguments->offsetGet(offset: 'proposalId');
+        $participantToken = $arguments->offsetGet(offset: 'participantToken');
         $emailToken = $arguments->offsetGet(offset: 'emailToken');
-        $proposal = $this->globalIdResolver->resolve($proposalId, $user, new \ArrayObject(['disable_acl' => true]));
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $user, context: new \ArrayObject(array: ['disable_acl' => true]));
         if (!$proposal instanceof Proposal) {
-            throw new UserError(sprintf('Unknown proposal with id "%s"', $proposalId));
+            throw new UserError(message: sprintf('Unknown proposal with id "%s"', $proposalId));
         }
 
         ['canDelete' => $canDelete] = $this->proposalAccessResolver->__invoke(proposal: $proposal, args: new Argument(rawArguments: [
@@ -49,7 +49,7 @@ class DeleteProposalMutation implements MutationInterface
         ]), viewer: $user);
 
         if (!$canDelete) {
-            throw new UserError("Can't delete proposal");
+            throw new UserError(message: "Can't delete proposal");
         }
 
         $author = $proposal->getAuthor();
@@ -57,7 +57,7 @@ class DeleteProposalMutation implements MutationInterface
         $this->em->flush();
 
         if ($author instanceof User) {
-            $this->redisHelper->recomputeUserCounters($author);
+            $this->redisHelper->recomputeUserCounters(user: $author);
         }
 
         if (!$proposal->isWaitingForPriorModeration()) {
@@ -65,11 +65,11 @@ class DeleteProposalMutation implements MutationInterface
         }
 
         // Synchronous indexation
-        $this->indexer->remove($proposal::class, $proposal->getId());
+        $this->indexer->remove(entityFQN: $proposal::class, identifier: $proposal->getId());
         $this->indexer->finishBulk();
 
         $proposalForm = $proposal->getProposalForm();
-        $this->dataloader->invalidate($proposalForm);
+        $this->dataloader->invalidate(form: $proposalForm);
 
         return ['proposal' => $proposal, 'viewer' => $user, 'step' => $proposalForm->getStep()];
     }
@@ -88,6 +88,6 @@ class DeleteProposalMutation implements MutationInterface
             $message['decisionMakerId'] = $proposal->getDecisionMaker()->getId();
         }
 
-        $this->publisher->publish('proposal.delete', new Message(json_encode($message)));
+        $this->publisher->publish(messageType: 'proposal.delete', message: new Message(body: json_encode(value: $message)));
     }
 }

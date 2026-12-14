@@ -13,9 +13,9 @@ class ReportableViewerCanReportResolver implements QueryInterface
 
     public function __invoke(ReportableInterface $reportable, ?User $viewer = null): bool
     {
-        $viewer = $this->preventNullableViewer($viewer);
-        $viewerDidReport = $reportable->userDidReport($viewer);
-        $isViewerAuthor = $reportable->isUserAuthor($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
+        $viewerDidReport = $reportable->userDidReport(user: $viewer);
+        $isViewerAuthor = $reportable->isUserAuthor(user: $viewer);
 
         return !$viewer->isAdmin() && !$viewerDidReport && !$isViewerAuthor;
     }

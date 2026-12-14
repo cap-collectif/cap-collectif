@@ -19,22 +19,22 @@ class StepMediatorsResolver implements QueryInterface
 
     public function __invoke(AbstractStep $step, Arg $args, User $viewer): ConnectionInterface
     {
-        $username = $args->offsetGet('username');
+        $username = $args->offsetGet(offset: 'username');
 
         if ($viewer->isMediator()) {
-            $mediators = $this->mediatorRepository->findBy(['step' => $step, 'user' => $viewer]);
+            $mediators = $this->mediatorRepository->findBy(criteria: ['step' => $step, 'user' => $viewer]);
 
-            return $this->connectionBuilder->connectionFromArray($mediators, $args);
+            return $this->connectionBuilder->connectionFromArray(array: $mediators, args: $args);
         }
 
         if ($username) {
-            $mediators = $this->mediatorRepository->findByUsernameAndStep($username, $step);
+            $mediators = $this->mediatorRepository->findByUsernameAndStep(username: $username, step: $step);
 
-            return $this->connectionBuilder->connectionFromArray($mediators, $args);
+            return $this->connectionBuilder->connectionFromArray(array: $mediators, args: $args);
         }
 
         $mediators = $step->getmediators()->toArray();
 
-        return $this->connectionBuilder->connectionFromArray($mediators, $args);
+        return $this->connectionBuilder->connectionFromArray(array: $mediators, args: $args);
     }
 }

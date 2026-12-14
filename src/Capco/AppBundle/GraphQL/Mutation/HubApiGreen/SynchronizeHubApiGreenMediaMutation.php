@@ -43,14 +43,14 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
-        $stepId = $input->offsetGet('stepId');
-        $aiotCode = $input->offsetGet('aiotCode');
-        $folderNumber = $input->offsetGet('folderNumber');
-        $documents = $input->offsetGet('documents');
+        $this->formatInput(input: $input);
+        $stepId = $input->offsetGet(offset: 'stepId');
+        $aiotCode = $input->offsetGet(offset: 'aiotCode');
+        $folderNumber = $input->offsetGet(offset: 'folderNumber');
+        $documents = $input->offsetGet(offset: 'documents');
 
         return $this->entityManager->transactional(
-            fn (): array => $this->synchronize($stepId, $aiotCode, $folderNumber, $documents)
+            func: fn (): array => $this->synchronize(stepId: $stepId, aiotCode: $aiotCode, folderNumber: $folderNumber, documents: $documents)
         );
     }
 
@@ -62,14 +62,14 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
     private function synchronize(string $stepId, string $aiotCode, string $folderNumber, array $documents): array
     {
         $step = $this->globalIdResolver->resolve(
-            $stepId,
-            null,
-            new \ArrayObject(['disable_acl' => true])
+            uuidOrGlobalId: $stepId,
+            userOrAnon: null,
+            context: new \ArrayObject(array: ['disable_acl' => true])
         );
-        if (!$step instanceof OtherStep || !$this->hubDocumentsStepGuard->isProtectedDocumentsStep($step)) {
-            return $this->errorPayload($stepId, $aiotCode, $folderNumber, self::STEP_NOT_FOUND);
+        if (!$step instanceof OtherStep || !$this->hubDocumentsStepGuard->isProtectedDocumentsStep(step: $step)) {
+            return $this->errorPayload(stepId: $stepId, aiotCode: $aiotCode, folderNumber: $folderNumber, errorCode: self::STEP_NOT_FOUND);
         }
-        $this->entityManager->lock($step, LockMode::PESSIMISTIC_WRITE);
+        $this->entityManager->lock(entity: $step, lockMode: LockMode::PESSIMISTIC_WRITE);
 
         $data = [
             'stepId' => $stepId,
@@ -78,18 +78,18 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
         ];
         $providerReferences = [];
         foreach ($documents as $document) {
-            $errorCode = $this->getDocumentErrorCode($document);
+            $errorCode = $this->getDocumentErrorCode(document: $document);
             if (null !== $errorCode) {
-                return $this->errorPayload($stepId, $aiotCode, $folderNumber, $errorCode);
+                return $this->errorPayload(stepId: $stepId, aiotCode: $aiotCode, folderNumber: $folderNumber, errorCode: $errorCode);
             }
-            $providerReferences[$this->getProviderReference($stepId, (int) $document['documentId'])] = true;
+            $providerReferences[$this->getProviderReference(stepId: $stepId, documentId: (int) $document['documentId'])] = true;
         }
 
         $mediasByReference = [];
         foreach (
             $this->mediaRepository->findByProviderReferencePrefix(
-                self::PROVIDER_NAME,
-                $this->getProviderReferencePrefix($stepId)
+                providerName: self::PROVIDER_NAME,
+                providerReferencePrefix: $this->getProviderReferencePrefix(stepId: $stepId)
             ) as $media
         ) {
             if (isset($mediasByReference[$media->getProviderReference()])) {
@@ -101,7 +101,7 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
         }
 
         foreach ($documents as $document) {
-            $providerReference = $this->getProviderReference($stepId, (int) $document['documentId']);
+            $providerReference = $this->getProviderReference(stepId: $stepId, documentId: (int) $document['documentId']);
             $media = $mediasByReference[$providerReference] ?? null;
 
             if (null === $media) {
@@ -109,7 +109,7 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
                 $this->entityManager->persist($media);
             }
 
-            $this->updateMedia($media, $data, $document, $providerReference);
+            $this->updateMedia(media: $media, data: $data, document: $document, providerReference: $providerReference);
             $mediasByReference[$providerReference] = $media;
         }
 
@@ -119,7 +119,7 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
             }
         }
 
-        $step->setBody($this->buildBody($documents));
+        $step->setBody(body: $this->buildBody(documents: $documents));
 
         return [
             'stepId' => $stepId,
@@ -137,16 +137,16 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
     private function updateMedia(Media $media, array $data, array $document, string $providerReference): void
     {
         $media
-            ->setName($document['filename'])
-            ->setDescription($document['documentLabel'])
-            ->setEnabled(true)
-            ->setProviderName(self::PROVIDER_NAME)
-            ->setProviderStatus(1)
-            ->setProviderReference($providerReference)
-            ->setContentType($document['mimeType'])
-            ->setSize($document['sizeBytes'])
-            ->setContext('default')
-            ->setProviderMetadata([
+            ->setName(name: $document['filename'])
+            ->setDescription(description: $document['documentLabel'])
+            ->setEnabled(enabled: true)
+            ->setProviderName(providerName: self::PROVIDER_NAME)
+            ->setProviderStatus(providerStatus: 1)
+            ->setProviderReference(providerReference: $providerReference)
+            ->setContentType(contentType: $document['mimeType'])
+            ->setSize(size: $document['sizeBytes'])
+            ->setContext(context: 'default')
+            ->setProviderMetadata(providerMetadata: [
                 'source' => self::PROVIDER_NAME,
                 'storage' => self::STORAGE,
                 's3Path' => $document['s3Path'],
@@ -163,8 +163,8 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
                 'mimeType' => $document['mimeType'],
                 'sizeBytes' => $document['sizeBytes'],
                 'checksum' => $document['checksum'],
-                'creationDate' => $this->normalizeDate($document['creationDate']),
-                'lastUpdate' => $this->normalizeDate($document['lastUpdate']),
+                'creationDate' => $this->normalizeDate(date: $document['creationDate']),
+                'lastUpdate' => $this->normalizeDate(date: $document['lastUpdate']),
                 'classification' => $document['classification'],
             ])
         ;
@@ -179,16 +179,16 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
             return self::INVALID_SIZE;
         }
 
-        if (1 !== preg_match('/^\d{3}$/', (string) $document['classification']['fileType'])) {
+        if (1 !== preg_match(pattern: '/^\d{3}$/', subject: (string) $document['classification']['fileType'])) {
             return self::INVALID_FILE_TYPE;
         }
 
-        $s3Path = parse_url((string) $document['s3Path']);
+        $s3Path = parse_url(url: (string) $document['s3Path']);
         if (
             false === $s3Path
             || self::STORAGE !== ($s3Path['scheme'] ?? null)
             || $this->hubApiGreenS3Bucket !== ($s3Path['host'] ?? null)
-            || '' === ltrim((string) ($s3Path['path'] ?? ''), '/')
+            || '' === ltrim(string: (string) ($s3Path['path'] ?? ''), characters: '/')
             || isset($s3Path['user'])
             || isset($s3Path['pass'])
             || isset($s3Path['port'])
@@ -199,7 +199,7 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
         }
 
         foreach (['creationDate', 'lastUpdate'] as $dateField) {
-            $date = \DateTime::createFromFormat('!Y-m-d H:i:s', $this->normalizeDate($document[$dateField]));
+            $date = \DateTime::createFromFormat(format: '!Y-m-d H:i:s', datetime: $this->normalizeDate(date: $document[$dateField]));
             $errors = \DateTime::getLastErrors();
             if (false === $date || (false !== $errors && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))) {
                 return self::INVALID_DATE;
@@ -211,7 +211,7 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
 
     private function normalizeDate(\DateTimeInterface|string $date): string
     {
-        return $date instanceof \DateTimeInterface ? $date->format('Y-m-d H:i:s') : $date;
+        return $date instanceof \DateTimeInterface ? $date->format(format: 'Y-m-d H:i:s') : $date;
     }
 
     /**
@@ -225,7 +225,7 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
         $groups = [];
         foreach ($documents as $document) {
             $classification = $document['classification'];
-            $category = trim((string) $classification['category']);
+            $category = trim(string: (string) $classification['category']);
             $groupKey = '' !== $category ? $category : (string) $classification['fileType'];
             $fileType = (int) $classification['fileType'];
 
@@ -243,10 +243,10 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
             $groups[$groupKey]['documents'][] = $document;
         }
 
-        uasort($groups, static function (array $first, array $second): int {
+        uasort(array: $groups, callback: static function (array $first, array $second): int {
             $orderComparison = $first['order'] <=> $second['order'];
 
-            return 0 !== $orderComparison ? $orderComparison : strcmp($first['key'], $second['key']);
+            return 0 !== $orderComparison ? $orderComparison : strcmp(string1: $first['key'], string2: $second['key']);
         });
 
         $body = '<div><h3 style="margin-bottom:16px;"><strong>Documents utiles pour comprendre le projet</strong></h3>';
@@ -254,14 +254,14 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
         $body .= '<p><br /></p><p>Documents disponibles&nbsp;:</p>';
 
         foreach ($groups as $group) {
-            usort($group['documents'], [self::class, 'compareDocuments']);
-            $body .= sprintf('<p><strong>%s:</strong></p>', $this->escapeHtml($group['label']));
+            usort(array: $group['documents'], callback: [self::class, 'compareDocuments']);
+            $body .= sprintf('<p><strong>%s:</strong></p>', $this->escapeHtml(value: $group['label']));
 
             foreach ($group['documents'] as $document) {
                 $body .= sprintf(
                     '<p><a href="%s">%s</a></p>',
-                    $this->escapeHtml($this->getS3PublicUrl((string) $document['s3Path'])),
-                    $this->escapeHtml($document['filename'])
+                    $this->escapeHtml(value: $this->getS3PublicUrl(s3Path: (string) $document['s3Path'])),
+                    $this->escapeHtml(value: $document['filename'])
                 );
             }
         }
@@ -271,7 +271,7 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
 
     private function getS3PublicUrl(string $s3Path): string
     {
-        return rtrim($this->hubApiGreenS3PublicUrl, '/') . '/' . ltrim((string) parse_url($s3Path, \PHP_URL_PATH), '/');
+        return rtrim(string: $this->hubApiGreenS3PublicUrl, characters: '/') . '/' . ltrim(string: (string) parse_url(url: $s3Path, component: \PHP_URL_PATH), characters: '/');
     }
 
     /**
@@ -288,19 +288,19 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
         }
 
         $comparison = strcmp(
-            (string) $firstClassification['documentTypeCode'],
-            (string) $secondClassification['documentTypeCode']
+            string1: (string) $firstClassification['documentTypeCode'],
+            string2: (string) $secondClassification['documentTypeCode']
         );
         if (0 !== $comparison) {
             return $comparison;
         }
 
-        $comparison = strcmp((string) $first['documentLabel'], (string) $second['documentLabel']);
+        $comparison = strcmp(string1: (string) $first['documentLabel'], string2: (string) $second['documentLabel']);
         if (0 !== $comparison) {
             return $comparison;
         }
 
-        $comparison = strcmp((string) $first['filename'], (string) $second['filename']);
+        $comparison = strcmp(string1: (string) $first['filename'], string2: (string) $second['filename']);
         if (0 !== $comparison) {
             return $comparison;
         }
@@ -315,7 +315,7 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
 
     private function escapeHtml(string $value): string
     {
-        return htmlspecialchars($value, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
+        return htmlspecialchars(string: $value, flags: \ENT_QUOTES | \ENT_SUBSTITUTE, encoding: 'UTF-8');
     }
 
     /**
@@ -334,11 +334,11 @@ final class SynchronizeHubApiGreenMediaMutation implements MutationInterface
 
     private function getProviderReference(string $stepId, int $documentId): string
     {
-        return $this->getProviderReferencePrefix($stepId) . $documentId;
+        return $this->getProviderReferencePrefix(stepId: $stepId) . $documentId;
     }
 
     private function getProviderReferencePrefix(string $stepId): string
     {
-        return self::PROVIDER_NAME . '-' . hash('sha256', $stepId) . '-';
+        return self::PROVIDER_NAME . '-' . hash(algo: 'sha256', data: $stepId) . '-';
     }
 }

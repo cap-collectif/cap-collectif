@@ -20,10 +20,10 @@ class ArgumentUrlResolver implements QueryInterface
     {
         $parent = $argument->getParent();
         if ($parent instanceof Opinion) {
-            return $this->opinionUrlResolver->__invoke($parent) . '#arg-' . $argument->getId();
+            return $this->opinionUrlResolver->__invoke(contribution: $parent) . '#arg-' . $argument->getId();
         }
         if ($parent instanceof OpinionVersion) {
-            return $this->opinionVersionUrlResolver->__invoke($parent)
+            return $this->opinionVersionUrlResolver->__invoke(version: $parent)
                 . '#arg-'
                 . $argument->getId();
         }

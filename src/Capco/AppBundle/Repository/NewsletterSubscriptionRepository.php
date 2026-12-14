@@ -16,17 +16,17 @@ class NewsletterSubscriptionRepository extends EntityRepository
      */
     public function getPaginated(?string $search = null, ?int $offset = null, ?int $limit = null): array
     {
-        $qb = $this->getSearchQueryBuilder($search)
-            ->orderBy('ns.email', 'ASC')
-            ->addOrderBy('ns.id', 'ASC')
+        $qb = $this->getSearchQueryBuilder(search: $search)
+            ->orderBy(sort: 'ns.email', order: 'ASC')
+            ->addOrderBy(sort: 'ns.id', order: 'ASC')
         ;
 
         if (null !== $offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
 
         if (null !== $limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         return $qb->getQuery()->getResult();
@@ -34,8 +34,8 @@ class NewsletterSubscriptionRepository extends EntityRepository
 
     public function countAll(?string $search = null): int
     {
-        return (int) $this->getSearchQueryBuilder($search)
-            ->select('COUNT(ns.id)')
+        return (int) $this->getSearchQueryBuilder(search: $search)
+            ->select(select: 'COUNT(ns.id)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -46,8 +46,8 @@ class NewsletterSubscriptionRepository extends EntityRepository
      */
     public function iterateAllOrderedByEmail(): iterable
     {
-        return $this->createQueryBuilder('ns')
-            ->orderBy('ns.email', 'ASC')
+        return $this->createQueryBuilder(alias: 'ns')
+            ->orderBy(sort: 'ns.email', order: 'ASC')
             ->getQuery()
             ->toIterable()
         ;
@@ -55,10 +55,10 @@ class NewsletterSubscriptionRepository extends EntityRepository
 
     private function getSearchQueryBuilder(?string $search): QueryBuilder
     {
-        $qb = $this->createQueryBuilder('ns');
+        $qb = $this->createQueryBuilder(alias: 'ns');
 
-        if (null !== $search && '' !== trim($search)) {
-            $qb->andWhere('ns.email LIKE :search')->setParameter('search', '%' . addcslashes(trim($search), '%_') . '%');
+        if (null !== $search && '' !== trim(string: $search)) {
+            $qb->andWhere('ns.email LIKE :search')->setParameter(key: 'search', value: '%' . addcslashes(string: trim(string: $search), characters: '%_') . '%');
         }
 
         return $qb;

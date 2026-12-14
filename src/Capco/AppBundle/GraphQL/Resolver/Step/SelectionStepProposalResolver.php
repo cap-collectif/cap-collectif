@@ -44,78 +44,79 @@ class SelectionStepProposalResolver implements QueryInterface
             $filters['state'],
             $filters['reference'],
         ] = [
-            $args->offsetGet('term'),
-            $args->offsetGet('orderBy'),
-            $args->offsetGet('district'),
-            $args->offsetGet('theme'),
-            $args->offsetGet('userType'),
-            $args->offsetGet('category'),
-            $args->offsetGet('status'),
-            $args->offsetGet('trashedStatus'),
-            $args->offsetGet('progressStatus'),
+            $args->offsetGet(offset: 'term'),
+            $args->offsetGet(offset: 'orderBy'),
+            $args->offsetGet(offset: 'district'),
+            $args->offsetGet(offset: 'theme'),
+            $args->offsetGet(offset: 'userType'),
+            $args->offsetGet(offset: 'category'),
+            $args->offsetGet(offset: 'status'),
+            $args->offsetGet(offset: 'trashedStatus'),
+            $args->offsetGet(offset: 'progressStatus'),
             $selectionStep->getId(),
-            $args->offsetGet('excludeViewerVotes'),
-            $args->offsetGet('geoBoundingBox'),
-            $args->offsetGet('state'),
-            $args->offsetGet('reference'),
+            $args->offsetGet(offset: 'excludeViewerVotes'),
+            $args->offsetGet(offset: 'geoBoundingBox'),
+            $args->offsetGet(offset: 'state'),
+            $args->offsetGet(offset: 'reference'),
         ];
 
-        $emptyConnection = ConnectionBuilder::empty(['fusionCount' => 0]);
+        $emptyConnection = ConnectionBuilder::empty(extraFields: ['fusionCount' => 0]);
 
         // Viewer is asking for unpublished proposals
-        if (true === $args->offsetGet('includeUnpublishedOnly')) {
+        if (true === $args->offsetGet(offset: 'includeUnpublishedOnly')) {
             return $emptyConnection;
         }
 
-        if (null !== $args->offsetGet('analysts')) {
+        if (null !== $args->offsetGet(offset: 'analysts')) {
             $analysts = [];
-            foreach ($args->offsetGet('analysts') as $analyst) {
-                $analysts[] = GlobalIdResolver::getDecodedId($analyst)['id'];
+            foreach ($args->offsetGet(offset: 'analysts') as $analyst) {
+                $analysts[] = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $analyst)['id'];
             }
             $filters['analysts'] = $analysts;
         }
-        if (null !== $args->offsetGet('supervisor')) {
-            $filters['supervisor'] = GlobalIdResolver::getDecodedId($args->offsetGet('supervisor'))[
+        if (null !== $args->offsetGet(offset: 'supervisor')) {
+            $filters['supervisor'] = GlobalIdResolver::getDecodedId(uuidOrGlobalId: $args->offsetGet(offset: 'supervisor'))[
                 'id'
             ];
         }
-        if (null !== $args->offsetGet('decisionMaker')) {
+        if (null !== $args->offsetGet(offset: 'decisionMaker')) {
             $filters['decisionMaker'] = GlobalIdResolver::getDecodedId(
-                $args->offsetGet('decisionMaker')
+                uuidOrGlobalId: $args->offsetGet(offset: 'decisionMaker')
             )['id'];
         }
 
         try {
-            $orders = array_map(
-                fn ($order) => ProposalSearch::findOrderFromFieldAndDirection($order['field'], $order['direction']),
-                $ordersBy
-            );
+            $orders = [];
 
-            $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+            foreach ($ordersBy as $key => $order) {
+                $orders[$key] = ProposalSearch::findOrderFromFieldAndDirection(field: $order['field'], direction: $order['direction']);
+            }
+
+            $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
                 $filters,
                 $term,
                 $viewer,
                 $request,
                 $orders
             ) {
-                $seed = Search::generateSeed($request, $viewer);
+                $seed = Search::generateSeed(requestStack: $request, viewer: $viewer);
 
                 return $this->proposalSearch->searchProposals(
-                    $limit,
-                    $filters,
-                    $seed,
-                    $cursor,
-                    $term,
-                    $orders
+                    limit: $limit,
+                    providedFilters: $filters,
+                    seed: $seed,
+                    cursor: $cursor,
+                    term: $term,
+                    orders: $orders
                 );
             });
 
-            $connection = $paginator->auto($args);
+            $connection = $paginator->auto(args: $args);
             $connection->{'fusionCount'} = 0;
 
             return $connection;
         } catch (\RuntimeException $exception) {
-            $this->logger->critical(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->critical(message: __METHOD__ . ' : ' . $exception->getMessage());
 
             return $emptyConnection;
         }

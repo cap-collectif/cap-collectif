@@ -21,7 +21,7 @@ abstract class SamlWebTestCase extends IdentityWebTestCase
     {
         foreach (['SYMFONY_LOGIN_SAML_ALLOWED' => 'true', 'SYMFONY_SAML_SP' => 'dev'] as $key => $value) {
             $this->samlEnvironment[$key] = ['process' => getenv($key), 'env' => $_ENV[$key] ?? null, 'server' => $_SERVER[$key] ?? null];
-            putenv($key . '=' . $value);
+            putenv(assignment: $key . '=' . $value);
             $_ENV[$key] = $value;
             $_SERVER[$key] = $value;
         }
@@ -33,9 +33,9 @@ abstract class SamlWebTestCase extends IdentityWebTestCase
         try {
             // Accounts created by SSO are not registered by the account preparation helper.
             if (null !== $this->samlIdentifier) {
-                $account = $this->em->getRepository(User::class)->findOneBy(['samlId' => $this->samlIdentifier]);
+                $account = $this->em->getRepository(User::class)->findOneBy(criteria: ['samlId' => $this->samlIdentifier]);
                 if (null !== $account) {
-                    self::getContainer()->get('snc_redis.default')->srem('recalculate_user_counters', [$account->getId()]);
+                    self::getContainer()->get(id: 'snc_redis.default')->srem('recalculate_user_counters', [$account->getId()]);
                 }
             }
         } finally {
@@ -43,7 +43,7 @@ abstract class SamlWebTestCase extends IdentityWebTestCase
                 parent::tearDown();
             } finally {
                 foreach ($this->samlEnvironment as $key => $original) {
-                    putenv(false === $original['process'] ? $key : $key . '=' . $original['process']);
+                    putenv(assignment: false === $original['process'] ? $key : $key . '=' . $original['process']);
                     if (null === $original['env']) {
                         unset($_ENV[$key]);
                     } else {
@@ -64,7 +64,7 @@ abstract class SamlWebTestCase extends IdentityWebTestCase
     {
         $debug = (bool) ($options['debug'] ?? $_ENV['APP_DEBUG'] ?? $_SERVER['APP_DEBUG'] ?? true);
 
-        return new SamlTestKernel('test', $debug);
+        return new SamlTestKernel(environment: 'test', debug: $debug);
     }
 
     /** @param array<string, list<string>> $attributes */
@@ -73,19 +73,19 @@ abstract class SamlWebTestCase extends IdentityWebTestCase
         $client = $this->createStub(Simple::class);
         $client->method('isAuthenticated')->willReturn(true);
         $client->method('getAttributes')->willReturn($attributes);
-        $this->setSamlClient($client, $idp);
+        $this->setSamlClient(client: $client, idp: $idp);
     }
 
     protected function setSamlClient(Simple $client, string $idp = 'dev'): void
     {
         $container = self::getContainer();
-        $container->set(Simple::class, $client);
-        $logger = $container->get('logger');
+        $container->set(id: Simple::class, service: $client);
+        $logger = $container->get(id: 'logger');
         self::assertInstanceOf(LoggerInterface::class, $logger);
-        $provider = $container->get(SamlUserProvider::class);
+        $provider = $container->get(id: SamlUserProvider::class);
         self::assertInstanceOf(SamlUserProvider::class, $provider);
         // Configure the real authenticator with the scenario's IdP, without changing the shared kernel cache.
-        $container->set(SamlAuthenticator::class, new SamlAuthenticator($client, $idp, $logger, $provider));
-        $this->setFeature('login_saml', true);
+        $container->set(id: SamlAuthenticator::class, service: new SamlAuthenticator(samlAuth: $client, samlIdp: $idp, logger: $logger, samlUserProvider: $provider));
+        $this->setFeature(feature: 'login_saml', enabled: true);
     }
 }

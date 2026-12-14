@@ -16,12 +16,12 @@ class MediatorRepository extends EntityRepository
 {
     public function findByUsernameAndStep(string $username, AbstractStep $step): array
     {
-        $qb = $this->createQueryBuilder('m')
-            ->join('m.user', 'u')
-            ->where('u.username LIKE :username')
+        $qb = $this->createQueryBuilder(alias: 'm')
+            ->join(join: 'm.user', alias: 'u')
+            ->where(predicates: 'u.username LIKE :username')
             ->andWhere('m.step = :step')
-            ->setParameter('step', $step)
-            ->setParameter('username', "%{$username}%")
+            ->setParameter(key: 'step', value: $step)
+            ->setParameter(key: 'username', value: "%{$username}%")
         ;
 
         return $qb->getQuery()->getResult();

@@ -354,7 +354,7 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         $listener->disableAcl();
         $this->infoResolver = new InfoResolver();
         $this->projectRootDir = $projectRootDir;
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
     }
 
     /**
@@ -367,7 +367,7 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         OutputInterface $output,
         AbstractStepRepository $repository
     ): void {
-        $steps = $repository->getPaginator($limit, $offset);
+        $steps = $repository->getPaginator(limit: $limit, offset: $offset);
         $counter = $steps->count();
 
         while ($offset < $counter) {
@@ -375,12 +375,12 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
                 $project = $step ? $step->getProject() : null;
 
                 if ($project) {
-                    $this->proceedExport($project, $step, $input, $output);
+                    $this->proceedExport(project: $project, step: $step, input: $input, output: $output);
                 }
             }
 
             $offset += $limit;
-            $steps = $repository->getPaginator($limit, $offset);
+            $steps = $repository->getPaginator(limit: $limit, offset: $offset);
         }
     }
 
@@ -390,15 +390,15 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         $belongsToOrga = $project->getOwner() instanceof Organization;
         $ownerNotAdmin = $isProjectAdmin || $belongsToOrga;
 
-        $fileName = self::getFilename($step, '.csv', $ownerNotAdmin);
+        $fileName = self::getFilename(selectionStep: $step, extension: '.csv', ownerNotAdmin: $ownerNotAdmin);
         $this->currentStep = $step;
-        $this->generateSheet($this->currentStep, $input, $output, $fileName, $ownerNotAdmin);
-        $this->executeSnapshot($input, $output, $fileName);
-        $this->printMemoryUsage($output);
+        $this->generateSheet(step: $this->currentStep, input: $input, output: $output, fileName: $fileName, ownerNotAdmin: $ownerNotAdmin);
+        $this->executeSnapshot(input: $input, output: $output, id: $fileName);
+        $this->printMemoryUsage(output: $output);
 
         if ($ownerNotAdmin) {
-            $fileName = self::getFilename($step);
-            $this->generateSheet($this->currentStep, $input, $output, $fileName);
+            $fileName = self::getFilename(selectionStep: $step);
+            $this->generateSheet(step: $this->currentStep, input: $input, output: $output, fileName: $fileName);
         }
 
         return [$input, $output];
@@ -413,7 +413,7 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
                     unset($responses[$index]);
                 }
             }
-            $responses = array_values($responses);
+            $responses = array_values(array: $responses);
             $proposal['responses'] = $responses;
         }
     }
@@ -421,10 +421,10 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
     public function isSubdataBlocColumn(string $haystack, string $needle): bool
     {
         $i = 0;
-        if (\strlen($needle) > \strlen($haystack)) {
+        if (\strlen(string: $needle) > \strlen(string: $haystack)) {
             return false;
         }
-        while ($i < \strlen($needle)) {
+        while ($i < \strlen(string: $needle)) {
             if ($needle[$i] !== $haystack[$i]) {
                 return false;
             }
@@ -440,15 +440,15 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         bool $ownerNotAdmin = false
     ): string {
         return self::getShortenedFilename(
-            sprintf(
+            filename: sprintf(
                 '%s_%s',
                 $selectionStep->getProject()
                     ? $selectionStep->getProject()->getSlug()
                     : $selectionStep->getId(),
                 $selectionStep->getSlug()
             ),
-            $extension,
-            $ownerNotAdmin
+            extension: $extension,
+            projectAdmin: $ownerNotAdmin
         );
     }
 
@@ -456,33 +456,33 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
     {
         parent::configure();
         $this->configureSnapshot();
-        $this->setDescription('Create csv file from step which have proposals')->addArgument(
-            'projectId',
-            InputArgument::OPTIONAL,
-            'The ID of the project'
+        $this->setDescription(description: 'Create csv file from step which have proposals')->addArgument(
+            name: 'projectId',
+            mode: InputArgument::OPTIONAL,
+            description: 'The ID of the project'
         );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        if (!$this->toggleManager->isActive('export')) {
-            $output->writeln('Please enable "export" feature to run this command');
+        if (!$this->toggleManager->isActive(name: 'export')) {
+            $output->writeln(messages: 'Please enable "export" feature to run this command');
 
             return 1;
         }
 
-        $projectId = $input->getArgument('projectId');
+        $projectId = $input->getArgument(name: 'projectId');
 
         if ($projectId) {
-            $project = $this->getProject($projectId);
+            $project = $this->getProject(projectId: $projectId);
 
             if (!$project) {
-                $output->writeln(sprintf('Project can\'t be found. Please check if the projectId %s is correct. ', $projectId));
+                $output->writeln(messages: sprintf('Project can\'t be found. Please check if the projectId %s is correct. ', $projectId));
 
                 return 1;
             }
 
-            $steps = $project->getSteps()->map(function (ProjectAbstractStep $projectAbstractStep) {
+            $steps = $project->getSteps()->map(func: function (ProjectAbstractStep $projectAbstractStep) {
                 $step = $projectAbstractStep->getStep();
 
                 if ($step instanceof SelectionStep || $step instanceof CollectStep) {
@@ -493,15 +493,15 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
             });
 
             foreach ($steps as $step) {
-                $this->proceedExport($project, $step, $input, $output);
+                $this->proceedExport(project: $project, step: $step, input: $input, output: $output);
             }
         } else {
             $offset = 0;
             $limit = 5;
 
-            $this->loopOverSteps($limit, $offset, $input, $output, $this->collectStepRepository);
+            $this->loopOverSteps(limit: $limit, offset: $offset, input: $input, output: $output, repository: $this->collectStepRepository);
 
-            $this->loopOverSteps($limit, $offset, $input, $output, $this->selectionStepRepository);
+            $this->loopOverSteps(limit: $limit, offset: $offset, input: $input, output: $output, repository: $this->selectionStepRepository);
         }
 
         return 0;
@@ -515,53 +515,53 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         bool $ownerNotAdmin = false
     ): void {
         if (!isset($this->currentData['data']) && isset($this->currentData['error'])) {
-            $this->logger->error('GraphQL Query Error: ' . $this->currentData['error']);
-            $this->logger->info('GraphQL query: ' . json_encode($this->currentData));
+            $this->logger->error(message: 'GraphQL Query Error: ' . $this->currentData['error']);
+            $this->logger->info(message: 'GraphQL query: ' . json_encode(value: $this->currentData));
         }
 
         $proposalsQuery = $this->getContributionsGraphQLQueryByProposalStep(
-            $this->currentStep,
-            $ownerNotAdmin
+            proposalStep: $this->currentStep,
+            ownerNotAdmin: $ownerNotAdmin
         );
         $proposals = $this->executor
-            ->execute('internal', [
+            ->execute(schemaName: 'internal', request: [
                 'query' => $proposalsQuery,
                 'variables' => [],
             ])
             ->toArray()
         ;
 
-        $totalCount = Arr::path($proposals, 'data.node.proposals.totalCount');
+        $totalCount = Arr::path(array: $proposals, path: 'data.node.proposals.totalCount');
 
-        $this->writer = WriterFactory::create(Type::CSV, $input->getOption('delimiter'));
+        $this->writer = WriterFactory::create(writerType: Type::CSV, delimiter: $input->getOption(name: 'delimiter'));
 
         try {
             $this->writer->openToFile(
-                sprintf('%s/public/export/%s', $this->projectRootDir, $fileName)
+                outputFilePath: sprintf('%s/public/export/%s', $this->projectRootDir, $fileName)
             );
 
             if ($totalCount > 0) {
-                $output->writeln('<info>Importing ' . $totalCount . ' proposals...</info>');
+                $output->writeln(messages: '<info>Importing ' . $totalCount . ' proposals...</info>');
 
-                $this->headersMap = $this->createHeadersMap($proposals, $ownerNotAdmin);
+                $this->headersMap = $this->createHeadersMap(proposals: $proposals, ownerNotAdmin: $ownerNotAdmin);
                 $this->writer->addRow(
-                    WriterEntityFactory::createRowFromArray(
-                        array_merge(['contribution_type'], array_keys($this->headersMap))
+                    row: WriterEntityFactory::createRowFromArray(
+                        cellValues: array_merge(['contribution_type'], array_keys(array: $this->headersMap))
                     )
                 );
-                $progress = new ProgressBar($output, (int) $totalCount);
+                $progress = new ProgressBar(output: $output, max: (int) $totalCount);
                 $this->connectionTraversor->traverse(
-                    $proposals,
-                    'proposals',
-                    function ($edge) use ($step, $progress, $output) {
-                        $proposal = $edge['node'] && \is_array($edge['node']) ? $edge['node'] : [];
-                        $this->addProposalRow($proposal, $step, $output);
+                    data: $proposals,
+                    path: 'proposals',
+                    callback: function ($edge) use ($step, $progress, $output) {
+                        $proposal = $edge['node'] && \is_array(value: $edge['node']) ? $edge['node'] : [];
+                        $this->addProposalRow(proposal: $proposal, step: $step, output: $output);
                         $progress->advance();
                     },
-                    fn ($pageInfo) => $this->getContributionsGraphQLQueryByProposalStep(
-                        $this->currentStep,
-                        $ownerNotAdmin,
-                        $pageInfo['endCursor']
+                    renewalQuery: fn ($pageInfo) => $this->getContributionsGraphQLQueryByProposalStep(
+                        proposalStep: $this->currentStep,
+                        ownerNotAdmin: $ownerNotAdmin,
+                        proposalAfter: $pageInfo['endCursor']
                     )
                 );
 
@@ -569,19 +569,19 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
             } else {
                 // Add the header in CSV.
                 $this->writer->addRow(
-                    WriterEntityFactory::createRowFromArray(
-                        array_merge(
+                    row: WriterEntityFactory::createRowFromArray(
+                        cellValues: array_merge(
                             ['contribution_type'],
                             array_merge(
-                                array_keys(self::PROPOSAL_HEADER),
-                                array_keys(self::COLUMN_MAPPING_EXCEPT_PROPOSAL_HEADER)
+                                array_keys(array: self::PROPOSAL_HEADER),
+                                array_keys(array: self::COLUMN_MAPPING_EXCEPT_PROPOSAL_HEADER)
                             )
                         )
                     )
                 );
 
                 $output->writeln(
-                    "<info>No proposal found for step '"
+                    messages: "<info>No proposal found for step '"
                         . $step->getTitle()
                         . "' in project '"
                         . $step->getProject()->getTitle()
@@ -591,10 +591,10 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
 
             $this->writer->close();
         } catch (IOException $e) {
-            $this->logger->error($e);
+            $this->logger->error(message: $e);
         }
 
-        $output->writeln('The export file "' . $fileName . '" has been created.');
+        $output->writeln(messages: 'The export file "' . $fileName . '" has been created.');
     }
 
     protected function extractRowFromResponse(string $columnName, array $questions): ?string
@@ -602,12 +602,16 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         foreach ($questions as $question) {
             if (isset($question['question']) && $question['question']['title'] === $columnName) {
                 if (isset($question['formattedValue'])) {
-                    return Text::cleanNewline($question['formattedValue']);
+                    return Text::cleanNewline(value: $question['formattedValue']);
                 }
                 if (isset($question['medias'])) {
-                    $urls = array_map(fn ($media) => $media['url'], $question['medias']);
+                    $urls = [];
 
-                    return implode(', ', $urls);
+                    foreach ($question['medias'] as $key => $media) {
+                        $urls[$key] = $media['url'];
+                    }
+
+                    return implode(separator: ', ', array: $urls);
                 }
 
                 return '';
@@ -623,15 +627,15 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         string $path,
         array &$row
     ): void {
-        $arr = explode('.', $path);
+        $arr = explode(separator: '.', string: $path);
         if ('responses' === $arr[0]) {
             $val = isset($proposal['responses'])
-                ? $this->extractRowFromResponse($columnName, $proposal['responses'])
+                ? $this->extractRowFromResponse(columnName: $columnName, questions: $proposal['responses'])
                 : '';
             $row[] = $val;
         } elseif ('evaluation' === $arr[0] && 'responses' === $arr[1]) {
             $val = isset($proposal['evaluation']['responses'])
-                ? $this->extractRowFromResponse($columnName, $proposal['evaluation']['responses'])
+                ? $this->extractRowFromResponse(columnName: $columnName, questions: $proposal['evaluation']['responses'])
                 : '';
             $row[] = $val;
         } elseif ('reference' === $arr[0]) {
@@ -659,8 +663,8 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
                     break;
                 }
             }
-            if (\is_bool($val)) {
-                $val = BooleanCell::toString($val);
+            if (\is_bool(value: $val)) {
+                $val = BooleanCell::toString(value: $val);
             }
             $row[] = $val;
         }
@@ -670,24 +674,24 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
     {
         $totalCount = $proposal['reportings']['totalCount'];
         if ($totalCount > 0) {
-            $progress = new ProgressBar($output, (int) $totalCount);
+            $progress = new ProgressBar(output: $output, max: (int) $totalCount);
             $output->writeln(
-                "<info>Importing {$totalCount} reportings for proposal "
+                messages: "<info>Importing {$totalCount} reportings for proposal "
                     . $proposal['title']
                     . '</info>'
             );
 
             $this->connectionTraversor->traverse(
-                $proposal,
-                'reportings',
-                function ($edge) use ($proposal, $progress) {
-                    $report = $edge['node'] && \is_array($edge['node']) ? $edge['node'] : [];
-                    $this->addProposalReportRow($report, $proposal);
+                data: $proposal,
+                path: 'reportings',
+                callback: function ($edge) use ($proposal, $progress) {
+                    $report = $edge['node'] && \is_array(value: $edge['node']) ? $edge['node'] : [];
+                    $this->addProposalReportRow(report: $report, proposal: $proposal);
                     $progress->advance();
                 },
-                fn ($pageInfo) => $this->getProposalReportingsGraphQLQuery(
-                    $proposal['id'],
-                    $pageInfo['endCursor']
+                renewalQuery: fn ($pageInfo) => $this->getProposalReportingsGraphQLQuery(
+                    proposalId: $proposal['id'],
+                    reportingsAfter: $pageInfo['endCursor']
                 )
             );
             $progress->clear();
@@ -698,24 +702,24 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
     {
         $totalCount = $proposal['votes']['totalCount'];
         if ($totalCount > 0) {
-            $progress = new ProgressBar($output, (int) $totalCount);
+            $progress = new ProgressBar(output: $output, max: (int) $totalCount);
 
             $output->writeln(
-                "<info>Importing {$totalCount} votes for proposal " . $proposal['title'] . '</info>'
+                messages: "<info>Importing {$totalCount} votes for proposal " . $proposal['title'] . '</info>'
             );
 
             $this->connectionTraversor->traverse(
-                $proposal,
-                'votes',
-                function ($edge) use ($proposal, $progress) {
-                    $vote = $edge['node'] && \is_array($edge['node']) ? $edge['node'] : [];
-                    $this->addProposalVotesRow($vote, $proposal);
+                data: $proposal,
+                path: 'votes',
+                callback: function ($edge) use ($proposal, $progress) {
+                    $vote = $edge['node'] && \is_array(value: $edge['node']) ? $edge['node'] : [];
+                    $this->addProposalVotesRow(vote: $vote, proposal: $proposal);
                     $progress->advance();
                 },
-                fn ($pageInfo) => $this->getProposalVotesGraphQLQuery(
-                    $proposal['id'],
-                    $this->currentStep->getId(),
-                    $pageInfo['endCursor']
+                renewalQuery: fn ($pageInfo) => $this->getProposalVotesGraphQLQuery(
+                    proposalId: $proposal['id'],
+                    stepId: $this->currentStep->getId(),
+                    votesAfter: $pageInfo['endCursor']
                 )
             );
             $progress->clear();
@@ -727,29 +731,29 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         $totalCount = $proposal['comments']['totalCount'];
 
         if ($totalCount > 0) {
-            $progress = new ProgressBar($output, (int) $totalCount);
+            $progress = new ProgressBar(output: $output, max: (int) $totalCount);
 
             $output->writeln(
-                "<info>Importing {$totalCount} comments for proposal "
+                messages: "<info>Importing {$totalCount} comments for proposal "
                     . $proposal['title']
                     . '</info>'
             );
             $this->connectionTraversor->traverse(
-                $proposal,
-                'comments',
-                function ($edge) use ($proposal, $progress) {
-                    $comment = $edge['node'] && \is_array($edge['node']) ? $edge['node'] : [];
-                    $this->addProposalCommentRow($comment, $proposal);
+                data: $proposal,
+                path: 'comments',
+                callback: function ($edge) use ($proposal, $progress) {
+                    $comment = $edge['node'] && \is_array(value: $edge['node']) ? $edge['node'] : [];
+                    $this->addProposalCommentRow(comment: $comment, proposal: $proposal);
                     if (!empty($comment['answers'])) {
                         foreach ($comment['answers'] as $answer) {
-                            $this->addProposalCommentRow($answer, $proposal);
+                            $this->addProposalCommentRow(comment: $answer, proposal: $proposal);
                         }
                     }
                     $progress->advance();
                 },
-                fn ($pageInfo) => $this->getProposalCommentsGraphQLQuery(
-                    $proposal['id'],
-                    $pageInfo['endCursor']
+                renewalQuery: fn ($pageInfo) => $this->getProposalCommentsGraphQLQuery(
+                    proposalId: $proposal['id'],
+                    commentsAfter: $pageInfo['endCursor']
                 )
             );
             $progress->clear();
@@ -760,25 +764,25 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
     {
         $totalCount = $proposal['news']['totalCount'];
         if ($totalCount > 0) {
-            $progress = new ProgressBar($output, (int) $totalCount);
+            $progress = new ProgressBar(output: $output, max: (int) $totalCount);
 
             $output->writeln(
-                "<info>Importing {$totalCount} news for proposal " . $proposal['title'] . '</info>'
+                messages: "<info>Importing {$totalCount} news for proposal " . $proposal['title'] . '</info>'
             );
 
             $this->connectionTraversor->traverse(
-                $proposal,
-                'news',
-                function ($edge) use ($proposal, $progress) {
+                data: $proposal,
+                path: 'news',
+                callback: function ($edge) use ($proposal, $progress) {
                     if ($edge) {
-                        $news = $edge['node'] && \is_array($edge['node']) ? $edge['node'] : [];
-                        $this->addProposalNewsRow($news, $proposal, $edge['cursor']);
+                        $news = $edge['node'] && \is_array(value: $edge['node']) ? $edge['node'] : [];
+                        $this->addProposalNewsRow(news: $news, proposal: $proposal, proposalNewsCursor: $edge['cursor']);
                     }
                     $progress->advance();
                 },
-                fn ($pageInfo) => $this->getProposalNewsGraphQLQuery(
-                    $proposal['id'],
-                    $pageInfo['endCursor']
+                renewalQuery: fn ($pageInfo) => $this->getProposalNewsGraphQLQuery(
+                    proposalId: $proposal['id'],
+                    newsAfter: $pageInfo['endCursor']
                 )
             );
 
@@ -788,32 +792,32 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
 
     protected function addProposalRow(array $proposal, AbstractStep $step, OutputInterface $output): void
     {
-        $this->sanitizeResponses($proposal);
+        $this->sanitizeResponses(proposal: $proposal);
 
         // we need to count paperVotes by accessing repository directly, because we can not bypass the acess restriction in graphql field when exporting
         // see https://github.com/cap-collectif/platform/issues/16305#issuecomment-1766033783
-        $id = GlobalId::fromGlobalId($proposal['id'])['id'];
-        $proposal[self::PAPER_VOTES_TOTAL_COUNT_FROM_REPOSITORY] = $this->proposalRepository->countPaperVotes($id, $step->getId());
-        $proposal[self::PAPER_VOTES_POINTS_TOTAL_COUNT_FROM_REPOSITORY] = $this->proposalRepository->countPaperVotesPoints($id, $step->getId());
+        $id = GlobalId::fromGlobalId(globalId: $proposal['id'])['id'];
+        $proposal[self::PAPER_VOTES_TOTAL_COUNT_FROM_REPOSITORY] = $this->proposalRepository->countPaperVotes(proposalId: $id, stepId: $step->getId());
+        $proposal[self::PAPER_VOTES_POINTS_TOTAL_COUNT_FROM_REPOSITORY] = $this->proposalRepository->countPaperVotesPoints(proposalId: $id, stepId: $step->getId());
 
         $row = ['proposal'];
         foreach ($this->headersMap as $columnName => $path) {
-            $this->handleProposalValues($proposal, $columnName, $path, $row);
+            $this->handleProposalValues(proposal: $proposal, columnName: $columnName, path: $path, row: $row);
         }
-        $this->writer->addRow(WriterEntityFactory::createRowFromArray($row));
+        $this->writer->addRow(WriterEntityFactory::createRowFromArray(cellValues: $row));
 
-        $this->reportingQuery($proposal, $output);
+        $this->reportingQuery(proposal: $proposal, output: $output);
 
-        $this->voteQuery($proposal, $output);
+        $this->voteQuery(proposal: $proposal, output: $output);
 
-        $this->commentQuery($proposal, $output);
+        $this->commentQuery(proposal: $proposal, output: $output);
 
-        $this->newsQuery($proposal, $output);
+        $this->newsQuery(proposal: $proposal, output: $output);
     }
 
     protected function addProposalReportRow(array $report, array $proposal): void
     {
-        $this->addDataBlock('proposalReporting', 'reporting', $report, $proposal);
+        $this->addDataBlock(type: 'proposalReporting', submodulePath: 'reporting', entity: $report, proposal: $proposal);
     }
 
     protected function addDataBlock(
@@ -825,16 +829,16 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         $row = [$type];
         foreach ($this->headersMap as $columnName => $path) {
             if (isset($this->proposalHeaderMap[$columnName])) {
-                $this->handleProposalValues($proposal, $columnName, $path, $row);
+                $this->handleProposalValues(proposal: $proposal, columnName: $columnName, path: $path, row: $row);
 
                 continue;
             }
-            if (!$this->isSubdataBlocColumn($path, "{$submodulePath}.")) {
+            if (!$this->isSubdataBlocColumn(haystack: $path, needle: "{$submodulePath}.")) {
                 $row[] = '';
 
                 continue;
             }
-            $arr = explode('.', substr((string) $path, \strlen("{$submodulePath}.")));
+            $arr = explode(separator: '.', string: substr(string: (string) $path, offset: \strlen(string: "{$submodulePath}.")));
             $val = $entity;
             foreach ($arr as $a) {
                 if (isset($val[$a])) {
@@ -849,19 +853,19 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
                     break;
                 }
             }
-            if (\is_bool($val)) {
-                $val = BooleanCell::toString($val);
+            if (\is_bool(value: $val)) {
+                $val = BooleanCell::toString(value: $val);
             }
             $row[] = $val;
         }
-        $this->writer->addRow(WriterEntityFactory::createRowFromArray($row));
+        $this->writer->addRow(WriterEntityFactory::createRowFromArray(cellValues: $row));
     }
 
     protected function addProposalVotesRow(array $vote, array $proposal): void
     {
         $type
             = 'ProposalVote' === $vote['__typename'] ? 'proposalVote' : 'proposalAnonymousVote';
-        $this->addDataBlock($type, 'vote', $vote, $proposal);
+        $this->addDataBlock(type: $type, submodulePath: 'vote', entity: $vote, proposal: $proposal);
     }
 
     protected function addProposalNewsRow(
@@ -872,37 +876,37 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         $row = ['proposalNews'];
         foreach ($this->headersMap as $columnName => $path) {
             if (isset($this->proposalHeaderMap[$columnName])) {
-                $this->handleProposalValues($proposal, $columnName, $path, $row);
+                $this->handleProposalValues(proposal: $proposal, columnName: $columnName, path: $path, row: $row);
 
                 continue;
             }
-            if ($this->isSubdataBlocColumn($path, 'new.')) {
-                $path = substr((string) $path, \strlen('new.'));
-                $this->handleProposalNewsValues($news, $columnName, $path, $row);
+            if ($this->isSubdataBlocColumn(haystack: $path, needle: 'new.')) {
+                $path = substr(string: (string) $path, offset: \strlen(string: 'new.'));
+                $this->handleProposalNewsValues(news: $news, columnName: $columnName, columnPath: $path, row: $row);
             } else {
                 $row[] = '';
             }
         }
 
-        $this->writer->addRow(WriterEntityFactory::createRowFromArray($row));
+        $this->writer->addRow(WriterEntityFactory::createRowFromArray(cellValues: $row));
 
         $this->connectionTraversor->traverse(
-            $news,
-            'comments',
-            function ($edge) use ($proposal, $news, $proposalNewsCursor) {
-                $comment = $edge['node'] && \is_array($edge['node']) ? $edge['node'] : [];
+            data: $news,
+            path: 'comments',
+            callback: function ($edge) use ($proposal, $news, $proposalNewsCursor) {
+                $comment = $edge['node'] && \is_array(value: $edge['node']) ? $edge['node'] : [];
                 $this->addProposalNewsCommentRow(
-                    $comment,
-                    $proposal,
-                    $news,
-                    $proposalNewsCursor,
-                    $edge['cursor']
+                    comment: $comment,
+                    proposal: $proposal,
+                    news: $news,
+                    proposalNewsCursor: $proposalNewsCursor,
+                    proposalNewsCommentCursor: $edge['cursor']
                 );
             },
-            fn ($pageInfo) => $this->getProposalNewsGraphQLQuery(
-                $proposal['id'],
-                $proposalNewsCursor,
-                $pageInfo['endCursor']
+            renewalQuery: fn ($pageInfo) => $this->getProposalNewsGraphQLQuery(
+                proposalId: $proposal['id'],
+                newsAfter: $proposalNewsCursor,
+                commentsAfter: $pageInfo['endCursor']
             )
         );
     }
@@ -916,50 +920,50 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
     ): void {
         $row = ['proposalNewsComment'];
         foreach ($this->headersMap as $columnName => $path) {
-            if ($this->isSubdataBlocColumn($path, 'news_comment.')) {
-                $path = substr((string) $path, \strlen('news_comment.'));
-                $value = Arr::path($comment, $path);
-                $row[] = $this->exportUtils->parseCellValue($value);
+            if ($this->isSubdataBlocColumn(haystack: $path, needle: 'news_comment.')) {
+                $path = substr(string: (string) $path, offset: \strlen(string: 'news_comment.'));
+                $value = Arr::path(array: $comment, path: $path);
+                $row[] = $this->exportUtils->parseCellValue(value: $value);
             } elseif (isset($this->proposalHeaderMap[$path])) {
-                $this->handleProposalValues($proposal, $columnName, $path, $row);
-            } elseif ($this->isSubdataBlocColumn($path, 'new.')) {
-                $path = substr((string) $path, \strlen('new.'));
-                $this->handleProposalNewsValues($news, $columnName, $path, $row);
+                $this->handleProposalValues(proposal: $proposal, columnName: $columnName, path: $path, row: $row);
+            } elseif ($this->isSubdataBlocColumn(haystack: $path, needle: 'new.')) {
+                $path = substr(string: (string) $path, offset: \strlen(string: 'new.'));
+                $this->handleProposalNewsValues(news: $news, columnName: $columnName, columnPath: $path, row: $row);
             } else {
                 $row[] = '';
             }
         }
 
-        $this->writer->addRow(WriterEntityFactory::createRowFromArray($row));
+        $this->writer->addRow(WriterEntityFactory::createRowFromArray(cellValues: $row));
 
         $this->connectionTraversor->traverse(
-            $comment,
-            'votes',
-            function ($edge) use ($proposal, $news, $comment) {
-                $vote = $edge['node'] && \is_array($edge['node']) ? $edge['node'] : [];
-                $this->addProposalNewsCommentVoteRow($vote, $comment, $proposal, $news);
+            data: $comment,
+            path: 'votes',
+            callback: function ($edge) use ($proposal, $news, $comment) {
+                $vote = $edge['node'] && \is_array(value: $edge['node']) ? $edge['node'] : [];
+                $this->addProposalNewsCommentVoteRow(vote: $vote, comment: $comment, proposal: $proposal, news: $news);
             },
-            fn ($pageInfo) => $this->getProposalNewsGraphQLQuery(
-                $proposal['id'],
-                $proposalNewsCursor,
-                $proposalNewsCommentCursor,
-                $pageInfo['endCursor']
+            renewalQuery: fn ($pageInfo) => $this->getProposalNewsGraphQLQuery(
+                proposalId: $proposal['id'],
+                newsAfter: $proposalNewsCursor,
+                commentsAfter: $proposalNewsCommentCursor,
+                votesAfter: $pageInfo['endCursor']
             )
         );
 
         $this->connectionTraversor->traverse(
-            $comment,
-            'reportings',
-            function ($edge) use ($proposal, $news, $comment) {
-                $report = $edge['node'] && \is_array($edge['node']) ? $edge['node'] : [];
-                $this->addProposalNewsCommentReportingRow($report, $comment, $proposal, $news);
+            data: $comment,
+            path: 'reportings',
+            callback: function ($edge) use ($proposal, $news, $comment) {
+                $report = $edge['node'] && \is_array(value: $edge['node']) ? $edge['node'] : [];
+                $this->addProposalNewsCommentReportingRow(report: $report, comment: $comment, proposal: $proposal, news: $news);
             },
-            fn ($pageInfo) => $this->getProposalNewsGraphQLQuery(
-                $proposal['id'],
-                $proposalNewsCursor,
-                $proposalNewsCommentCursor,
-                null,
-                $pageInfo['endCursor']
+            renewalQuery: fn ($pageInfo) => $this->getProposalNewsGraphQLQuery(
+                proposalId: $proposal['id'],
+                newsAfter: $proposalNewsCursor,
+                commentsAfter: $proposalNewsCommentCursor,
+                votesAfter: null,
+                reportingsAfter: $pageInfo['endCursor']
             )
         );
     }
@@ -972,25 +976,25 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
     ): void {
         $row = ['proposalNewsCommentVote'];
         foreach ($this->headersMap as $path => $columnName) {
-            if ($this->isSubdataBlocColumn($path, 'news_comment_vote.')) {
-                $path = substr((string) $path, \strlen('news_comment_vote.'));
-                $value = Arr::path($vote, $path);
-                $row[] = $this->exportUtils->parseCellValue($value);
-            } elseif ($this->isSubdataBlocColumn($path, 'news_comment.')) {
-                $path = substr((string) $path, \strlen('news_comment.'));
-                $value = Arr::path($comment, $path);
-                $row[] = $this->exportUtils->parseCellValue($value);
+            if ($this->isSubdataBlocColumn(haystack: $path, needle: 'news_comment_vote.')) {
+                $path = substr(string: (string) $path, offset: \strlen(string: 'news_comment_vote.'));
+                $value = Arr::path(array: $vote, path: $path);
+                $row[] = $this->exportUtils->parseCellValue(value: $value);
+            } elseif ($this->isSubdataBlocColumn(haystack: $path, needle: 'news_comment.')) {
+                $path = substr(string: (string) $path, offset: \strlen(string: 'news_comment.'));
+                $value = Arr::path(array: $comment, path: $path);
+                $row[] = $this->exportUtils->parseCellValue(value: $value);
             } elseif (isset($this->proposalHeaderMap[$path])) {
-                $this->handleProposalValues($proposal, $columnName, $path, $row);
-            } elseif ($this->isSubdataBlocColumn($path, 'new.')) {
-                $path = substr((string) $path, \strlen('new.'));
-                $this->handleProposalNewsValues($news, $columnName, $path, $row);
+                $this->handleProposalValues(proposal: $proposal, columnName: $columnName, path: $path, row: $row);
+            } elseif ($this->isSubdataBlocColumn(haystack: $path, needle: 'new.')) {
+                $path = substr(string: (string) $path, offset: \strlen(string: 'new.'));
+                $this->handleProposalNewsValues(news: $news, columnName: $columnName, columnPath: $path, row: $row);
             } else {
                 $row[] = '';
             }
         }
 
-        $this->writer->addRow(WriterEntityFactory::createRowFromArray($row));
+        $this->writer->addRow(WriterEntityFactory::createRowFromArray(cellValues: $row));
     }
 
     protected function addProposalNewsCommentReportingRow(
@@ -1002,38 +1006,38 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         $row = ['proposalNewsCommentReporting'];
 
         foreach ($this->headersMap as $path => $columnName) {
-            if ($this->isSubdataBlocColumn($path, 'news_comment_reporting.')) {
-                $path = substr((string) $path, \strlen('news_comment_reporting.'));
-                $value = Arr::path($report, $path);
-                $row[] = $this->exportUtils->parseCellValue($value);
-            } elseif ($this->isSubdataBlocColumn($path, 'news_comment_vote.')) {
-                $path = substr((string) $path, \strlen('news_comment_vote.'));
-                $value = Arr::path($comment, $path);
-                $row[] = $this->exportUtils->parseCellValue($value);
-            } elseif ($this->isSubdataBlocColumn($path, 'news_comment.')) {
-                $path = substr((string) $path, \strlen('news_comment.'));
-                $value = Arr::path($comment, $path);
-                $row[] = $this->exportUtils->parseCellValue($value);
-            } elseif ($this->isSubdataBlocColumn($path, 'new.')) {
-                $path = substr((string) $path, \strlen('new.'));
-                $this->handleProposalNewsValues($news, $columnName, $path, $row);
+            if ($this->isSubdataBlocColumn(haystack: $path, needle: 'news_comment_reporting.')) {
+                $path = substr(string: (string) $path, offset: \strlen(string: 'news_comment_reporting.'));
+                $value = Arr::path(array: $report, path: $path);
+                $row[] = $this->exportUtils->parseCellValue(value: $value);
+            } elseif ($this->isSubdataBlocColumn(haystack: $path, needle: 'news_comment_vote.')) {
+                $path = substr(string: (string) $path, offset: \strlen(string: 'news_comment_vote.'));
+                $value = Arr::path(array: $comment, path: $path);
+                $row[] = $this->exportUtils->parseCellValue(value: $value);
+            } elseif ($this->isSubdataBlocColumn(haystack: $path, needle: 'news_comment.')) {
+                $path = substr(string: (string) $path, offset: \strlen(string: 'news_comment.'));
+                $value = Arr::path(array: $comment, path: $path);
+                $row[] = $this->exportUtils->parseCellValue(value: $value);
+            } elseif ($this->isSubdataBlocColumn(haystack: $path, needle: 'new.')) {
+                $path = substr(string: (string) $path, offset: \strlen(string: 'new.'));
+                $this->handleProposalNewsValues(news: $news, columnName: $columnName, columnPath: $path, row: $row);
             } elseif (isset($this->proposalHeaderMap[$path])) {
-                $this->handleProposalValues($proposal, $columnName, $path, $row);
+                $this->handleProposalValues(proposal: $proposal, columnName: $columnName, path: $path, row: $row);
             } else {
                 $row[] = '';
             }
         }
 
-        $this->writer->addRow(WriterEntityFactory::createRowFromArray($row));
+        $this->writer->addRow(WriterEntityFactory::createRowFromArray(cellValues: $row));
     }
 
     protected function addProposalCommentRow(array $comment, array $proposal): void
     {
-        $this->addDataBlock($comment['kind'] ?: '', 'comment', $comment, $proposal);
+        $this->addDataBlock(type: $comment['kind'] ?: '', submodulePath: 'comment', entity: $comment, proposal: $proposal);
 
-        $commentVotesQuery = $this->getProposalCommentVotesGraphQLQuery($comment['id']);
+        $commentVotesQuery = $this->getProposalCommentVotesGraphQLQuery(commentId: $comment['id']);
         $commentWithVotes = $this->executor
-            ->execute('internal', [
+            ->execute(schemaName: 'internal', request: [
                 'query' => $commentVotesQuery,
                 'variables' => [],
             ])
@@ -1042,29 +1046,29 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
 
         if ($comment['reportings']['totalCount'] > 0) {
             $this->connectionTraversor->traverse(
-                $comment,
-                'reportings',
-                function ($edge) use ($proposal, $comment) {
-                    $report = $edge['node'] && \is_array($edge['node']) ? $edge['node'] : [];
-                    $this->addProposalCommentReportRow($report, $proposal, $comment);
+                data: $comment,
+                path: 'reportings',
+                callback: function ($edge) use ($proposal, $comment) {
+                    $report = $edge['node'] && \is_array(value: $edge['node']) ? $edge['node'] : [];
+                    $this->addProposalCommentReportRow(report: $report, proposal: $proposal, comment: $comment);
                 },
-                fn ($pageInfo) => $this->getProposalCommentReportingsGraphQLQuery(
-                    $comment['id'],
-                    $pageInfo['endCursor']
+                renewalQuery: fn ($pageInfo) => $this->getProposalCommentReportingsGraphQLQuery(
+                    commentId: $comment['id'],
+                    reportsAfter: $pageInfo['endCursor']
                 )
             );
         }
         if ($comment['votes']['totalCount'] > 0) {
             $this->connectionTraversor->traverse(
-                $commentWithVotes,
-                'votes',
-                function ($edge) use ($proposal, $comment) {
-                    $vote = $edge['node'] && \is_array($edge['node']) ? $edge['node'] : [];
-                    $this->addProposalCommentVotesRow($vote, $proposal, $comment);
+                data: $commentWithVotes,
+                path: 'votes',
+                callback: function ($edge) use ($proposal, $comment) {
+                    $vote = $edge['node'] && \is_array(value: $edge['node']) ? $edge['node'] : [];
+                    $this->addProposalCommentVotesRow(vote: $vote, proposal: $proposal, comment: $comment);
                 },
-                fn ($pageInfo) => $this->getProposalCommentVotesGraphQLQuery(
-                    $comment['id'],
-                    $pageInfo['endCursor']
+                renewalQuery: fn ($pageInfo) => $this->getProposalCommentVotesGraphQLQuery(
+                    commentId: $comment['id'],
+                    votesAfter: $pageInfo['endCursor']
                 )
             );
         }
@@ -1078,22 +1082,22 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         $row = ['proposalCommentReporting'];
 
         foreach ($this->headersMap as $path => $columnName) {
-            if ($this->isSubdataBlocColumn($path, 'reporting.')) {
-                $path = substr((string) $path, \strlen('news_comment_reporting.'));
-                $value = Arr::path($report, $path);
-                $row[] = $this->exportUtils->parseCellValue($value);
-            } elseif ($this->isSubdataBlocColumn($path, 'news_comment.')) {
-                $path = substr((string) $path, \strlen('news_comment.'));
-                $value = Arr::path($comment, $path);
-                $row[] = $this->exportUtils->parseCellValue($value);
+            if ($this->isSubdataBlocColumn(haystack: $path, needle: 'reporting.')) {
+                $path = substr(string: (string) $path, offset: \strlen(string: 'news_comment_reporting.'));
+                $value = Arr::path(array: $report, path: $path);
+                $row[] = $this->exportUtils->parseCellValue(value: $value);
+            } elseif ($this->isSubdataBlocColumn(haystack: $path, needle: 'news_comment.')) {
+                $path = substr(string: (string) $path, offset: \strlen(string: 'news_comment.'));
+                $value = Arr::path(array: $comment, path: $path);
+                $row[] = $this->exportUtils->parseCellValue(value: $value);
             } elseif (isset($this->proposalHeaderMap[$path])) {
-                $this->handleProposalValues($proposal, $columnName, $path, $row);
+                $this->handleProposalValues(proposal: $proposal, columnName: $columnName, path: $path, row: $row);
             } else {
                 $row[] = '';
             }
         }
 
-        $this->writer->addRow(WriterEntityFactory::createRowFromArray($row));
+        $this->writer->addRow(WriterEntityFactory::createRowFromArray(cellValues: $row));
     }
 
     protected function addProposalCommentVotesRow(
@@ -1103,33 +1107,34 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
     ): void {
         $row = ['proposalCommentVote'];
         foreach ($this->headersMap as $path => $columnName) {
-            if ($this->isSubdataBlocColumn($path, 'comment_vote.')) {
-                $path = substr((string) $path, \strlen('comment_vote.'));
-                $value = Arr::path($vote, $path);
-                $row[] = $this->exportUtils->parseCellValue($value);
-            } elseif ($this->isSubdataBlocColumn($path, 'comment.')) {
-                $path = substr((string) $path, \strlen('comment.'));
-                $value = Arr::path($comment, $path);
-                $row[] = $this->exportUtils->parseCellValue($value);
+            if ($this->isSubdataBlocColumn(haystack: $path, needle: 'comment_vote.')) {
+                $path = substr(string: (string) $path, offset: \strlen(string: 'comment_vote.'));
+                $value = Arr::path(array: $vote, path: $path);
+                $row[] = $this->exportUtils->parseCellValue(value: $value);
+            } elseif ($this->isSubdataBlocColumn(haystack: $path, needle: 'comment.')) {
+                $path = substr(string: (string) $path, offset: \strlen(string: 'comment.'));
+                $value = Arr::path(array: $comment, path: $path);
+                $row[] = $this->exportUtils->parseCellValue(value: $value);
             } elseif (isset($this->proposalHeaderMap[$path])) {
-                $this->handleProposalValues($proposal, $columnName, $path, $row);
+                $this->handleProposalValues(proposal: $proposal, columnName: $columnName, path: $path, row: $row);
             } else {
                 $row[] = '';
             }
         }
 
-        $this->writer->addRow(WriterEntityFactory::createRowFromArray($row));
+        $this->writer->addRow(WriterEntityFactory::createRowFromArray(cellValues: $row));
     }
 
     protected function extractValueFromArray(string $name, array $news, $path)
     {
-        $related = Arr::path($news, $path);
-        $object = array_map(
-            fn ($node) => $node['title'],
-            array_filter($related, fn ($item) => $name === $item['__typename'])
-        );
+        $related = Arr::path(array: $news, path: $path);
+        $object = [];
 
-        return implode('', $object);
+        foreach (array_filter(array: $related, callback: fn ($item) => $name === $item['__typename']) as $key => $node) {
+            $object[$key] = $node['title'];
+        }
+
+        return implode(separator: '', array: $object);
     }
 
     protected function handleProposalNewsValues(
@@ -1138,24 +1143,24 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         string $columnPath,
         array &$row
     ): void {
-        if (str_contains((string) $columnName, 'authors')) {
-            $paths = explode('.', $columnPath);
-            array_shift($paths);
-            $path = implode('.', $paths);
+        if (str_contains(haystack: (string) $columnName, needle: 'authors')) {
+            $paths = explode(separator: '.', string: $columnPath);
+            array_shift(array: $paths);
+            $path = implode(separator: '.', array: $paths);
             $values = [];
-            foreach (Arr::path($news, 'authors') as $author) {
-                $values[] = Arr::path($author, $path);
+            foreach (Arr::path(array: $news, path: 'authors') as $author) {
+                $values[] = Arr::path(array: $author, path: $path);
             }
-            $row[] = $this->exportUtils->parseCellValue(implode(', ', $values));
+            $row[] = $this->exportUtils->parseCellValue(value: implode(separator: ', ', array: $values));
         } elseif ('proposal_news_linkedProposal' === $columnName) {
-            $row[] = $this->extractValueFromArray('Proposal', $news, $columnPath);
+            $row[] = $this->extractValueFromArray(name: 'Proposal', news: $news, path: $columnPath);
         } elseif ('proposal_news_linkedProjects' === $columnName) {
-            $row[] = $this->extractValueFromArray('Project', $news, $columnPath);
+            $row[] = $this->extractValueFromArray(name: 'Project', news: $news, path: $columnPath);
         } elseif ('proposal_news_themes' === $columnName) {
-            $row[] = $this->extractValueFromArray('Theme', $news, $columnPath);
+            $row[] = $this->extractValueFromArray(name: 'Theme', news: $news, path: $columnPath);
         } else {
-            $value = Arr::path($news, $columnPath);
-            $row[] = $this->exportUtils->parseCellValue($value);
+            $value = Arr::path(array: $news, path: $columnPath);
+            $row[] = $this->exportUtils->parseCellValue(value: $value);
         }
     }
 
@@ -1192,15 +1197,23 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
 
         $this->proposalHeaderMap = $headers;
 
-        $sample = Arr::path(Arr::path($proposals, 'data.node.proposals.edges')[0], 'node');
-        $questions = array_filter(
-            array_map(function ($item) {
-                if ('section' !== $item['question']['kind']) {
-                    return $item['question']['title'];
-                }
+        $sample = Arr::path(array: Arr::path(array: $proposals, path: 'data.node.proposals.edges')[0], path: 'node');
+        $transform = function ($item) {
+            if ('section' !== $item['question']['kind']) {
+                return $item['question']['title'];
+            }
 
-                return null;
-            }, $sample['responses'])
+            return null;
+        };
+
+        $mappedValues = [];
+
+        foreach ($sample['responses'] as $key => $item) {
+            $mappedValues[$key] = $transform(item: $item);
+        }
+
+        $questions = array_filter(
+            array: $mappedValues
         );
 
         foreach ($questions as $question) {
@@ -1215,7 +1228,7 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
         ) {
             $evaluationFormAsArray = $evaluationForm
                 ->getRealQuestions()
-                ->filter(fn (AbstractQuestion $question) => AbstractQuestion::QUESTION_TYPE_SECTION !== $question->getType())
+                ->filter(p: fn (AbstractQuestion $question) => AbstractQuestion::QUESTION_TYPE_SECTION !== $question->getType())
                 ->toArray()
             ;
 
@@ -1234,7 +1247,7 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
 
     protected function getProject(?string $projectId): ?Project
     {
-        return $this->projectRepository->find($projectId);
+        return $this->projectRepository->find(id: $projectId);
     }
 
     protected function getProposalVotesGraphQLQuery(
@@ -1861,12 +1874,12 @@ class CreateCsvFromProposalStepCommand extends BaseExportCommand
             return;
         }
 
-        $output->write("\n");
+        $output->write(messages: "\n");
         $output->writeln(
-            sprintf(
+            messages: sprintf(
                 'Memory usage (currently) %dKB/ (max) %dKB',
-                round(memory_get_usage(true) / 1024),
-                memory_get_peak_usage(true) / 1024
+                round(num: memory_get_usage(real_usage: true) / 1024),
+                memory_get_peak_usage(real_usage: true) / 1024
             )
         );
     }

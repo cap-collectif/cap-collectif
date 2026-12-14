@@ -34,31 +34,31 @@ class UpdateQuestionnaireStepMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $data = $input->getArrayCopy();
-        $questionnaireStepId = $input->offsetGet('stepId');
-        $questionnaireStep = $this->getQuestionnaireStep($questionnaireStepId, $viewer);
+        $questionnaireStepId = $input->offsetGet(offset: 'stepId');
+        $questionnaireStep = $this->getQuestionnaireStep(questionnaireStepId: $questionnaireStepId, viewer: $viewer);
         $operationType = $data['operationType'];
 
         unset($data['stepId'], $data['operationType']);
 
-        $form = $this->formFactory->create(QuestionnaireStepFormType::class, $questionnaireStep);
-        $form->submit($data, false);
+        $form = $this->formFactory->create(type: QuestionnaireStepFormType::class, data: $questionnaireStep);
+        $form->submit(submittedData: $data, clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->flush();
 
         $this->actionLogger->logGraphQLMutation(
-            $viewer,
-            LogActionType::CREATE === $operationType ? LogActionType::CREATE : LogActionType::EDIT,
-            sprintf('l\'étape de questionnaire %s du projet %s', $questionnaireStep->getTitle(), $questionnaireStep->getProject()->getTitle()),
-            QuestionnaireStep::class,
-            $questionnaireStep->getId()
+            user: $viewer,
+            actionType: LogActionType::CREATE === $operationType ? LogActionType::CREATE : LogActionType::EDIT,
+            description: sprintf('l\'étape de questionnaire %s du projet %s', $questionnaireStep->getTitle(), $questionnaireStep->getProject()->getTitle()),
+            entityType: QuestionnaireStep::class,
+            entityId: $questionnaireStep->getId()
         );
 
         return ['questionnaireStep' => $questionnaireStep];
@@ -70,7 +70,7 @@ class UpdateQuestionnaireStepMutation implements MutationInterface
             return false;
         }
 
-        $questionnaireStep = $this->getQuestionnaireStep($questionnaireStepId, $viewer);
+        $questionnaireStep = $this->getQuestionnaireStep(questionnaireStepId: $questionnaireStepId, viewer: $viewer);
         $project = $questionnaireStep->getProject();
 
         return $this->authorizationChecker->isGranted(
@@ -81,9 +81,9 @@ class UpdateQuestionnaireStepMutation implements MutationInterface
 
     public function getQuestionnaireStep(string $questionnaireStepId, User $viewer): QuestionnaireStep
     {
-        $questionnaireStep = $this->globalIdResolver->resolve($questionnaireStepId, $viewer);
+        $questionnaireStep = $this->globalIdResolver->resolve(uuidOrGlobalId: $questionnaireStepId, userOrAnon: $viewer);
         if (!$questionnaireStep instanceof QuestionnaireStep) {
-            throw new UserError("Given questionnaireStep id : {$questionnaireStepId} is not valid");
+            throw new UserError(message: "Given questionnaireStep id : {$questionnaireStepId} is not valid");
         }
 
         return $questionnaireStep;

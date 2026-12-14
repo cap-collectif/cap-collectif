@@ -16,21 +16,21 @@ final class Version20190128164832 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE event CHANGE zipCode zipCode VARCHAR(255) DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE event CHANGE zipCode zipCode VARCHAR(255) DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE event CHANGE zipCode zipCode INT DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE event CHANGE zipCode zipCode INT DEFAULT NULL');
     }
 }

@@ -30,24 +30,24 @@ class UpdateEmailingCampaignMutation extends AbstractEmailingCampaignMutation
         private readonly FormFactoryInterface $formFactory,
         private readonly GlobalIdResolver $globalIdResolver
     ) {
-        parent::__construct($resolver, $entityManager, $authorizationChecker);
+        parent::__construct(resolver: $resolver, entityManager: $entityManager, authorizationChecker: $authorizationChecker);
         $this->entityManager = $entityManager;
     }
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $error = null;
 
         try {
-            $emailingCampaign = $this->getCampaign($input, $viewer);
-            $this->preventListError($input, $emailingCampaign, $viewer);
-            self::handleSendAt($input, $emailingCampaign);
+            $emailingCampaign = $this->getCampaign(input: $input, viewer: $viewer);
+            $this->preventListError(input: $input, emailingCampaign: $emailingCampaign, viewer: $viewer);
+            self::handleSendAt(input: $input, emailingCampaign: $emailingCampaign);
 
-            $form = $this->formFactory->create(EmailingCampaignType::class, $emailingCampaign);
+            $form = $this->formFactory->create(type: EmailingCampaignType::class, data: $emailingCampaign);
             $data = $input->getArrayCopy();
             unset($data['id']);
-            $form->submit($data);
+            $form->submit(submittedData: $data);
 
             $this->entityManager->flush();
         } catch (UserError $exception) {
@@ -64,14 +64,14 @@ class UpdateEmailingCampaignMutation extends AbstractEmailingCampaignMutation
             return false;
         }
 
-        $emailCampaign = $this->globalIdResolver->resolve($emailCampaignId, $viewer);
+        $emailCampaign = $this->globalIdResolver->resolve(uuidOrGlobalId: $emailCampaignId, userOrAnon: $viewer);
 
         return $this->authorizationChecker->isGranted(EmailingCampaignVoter::EDIT, $emailCampaign);
     }
 
     private function getCampaign(Argument $input, User $viewer): EmailingCampaign
     {
-        $emailingCampaign = $this->findCampaignFromGlobalId($input->offsetGet('id'), $viewer);
+        $emailingCampaign = $this->findCampaignFromGlobalId(globalId: $input->offsetGet(offset: 'id'), viewer: $viewer);
         if (
             null === $emailingCampaign
             || !$this->authorizationChecker->isGranted(
@@ -79,11 +79,11 @@ class UpdateEmailingCampaignMutation extends AbstractEmailingCampaignMutation
                 $emailingCampaign
             )
         ) {
-            throw new UserError(UpdateEmailingCampaignErrorCode::ID_NOT_FOUND);
+            throw new UserError(message: UpdateEmailingCampaignErrorCode::ID_NOT_FOUND);
         }
 
         if (!$emailingCampaign->isEditable()) {
-            throw new UserError(UpdateEmailingCampaignErrorCode::NOT_EDITABLE);
+            throw new UserError(message: UpdateEmailingCampaignErrorCode::NOT_EDITABLE);
         }
 
         return $emailingCampaign;
@@ -91,21 +91,21 @@ class UpdateEmailingCampaignMutation extends AbstractEmailingCampaignMutation
 
     private static function handleSendAt(Argument $input, EmailingCampaign $emailingCampaign): void
     {
-        $sendAt = $input->offsetGet('sendAt');
+        $sendAt = $input->offsetGet(offset: 'sendAt');
         if ($sendAt) {
-            if (\is_string($sendAt)) {
-                $sendAt = new \DateTime($sendAt);
+            if (\is_string(value: $sendAt)) {
+                $sendAt = new \DateTime(datetime: $sendAt);
             }
-            self::checkSendAt($sendAt);
+            self::checkSendAt(sendAt: $sendAt);
         }
 
-        $emailingCampaign->setSendAt($sendAt);
+        $emailingCampaign->setSendAt(sendAt: $sendAt);
     }
 
     private static function checkSendAt(\DateTime $sendAt): void
     {
         if ($sendAt->getTimestamp() < time() + self::SEND_AT_SECURITY) {
-            throw new UserError(UpdateEmailingCampaignErrorCode::TOO_LATE);
+            throw new UserError(message: UpdateEmailingCampaignErrorCode::TOO_LATE);
         }
     }
 
@@ -114,28 +114,28 @@ class UpdateEmailingCampaignMutation extends AbstractEmailingCampaignMutation
         EmailingCampaign $emailingCampaign,
         User $viewer
     ): void {
-        $this->checkSingleInput($input);
-        $mailingListGlobalId = $input->offsetGet('mailingList');
-        $groupListGlobalId = $input->offsetGet('emailingGroup');
-        $mailingInternal = $input->offsetGet('mailingInternal');
-        $projectGlobalId = $input->offsetGet('project');
+        $this->checkSingleInput(input: $input);
+        $mailingListGlobalId = $input->offsetGet(offset: 'mailingList');
+        $groupListGlobalId = $input->offsetGet(offset: 'emailingGroup');
+        $mailingInternal = $input->offsetGet(offset: 'mailingInternal');
+        $projectGlobalId = $input->offsetGet(offset: 'project');
 
         if ($mailingListGlobalId) {
-            $this->findMailingList($mailingListGlobalId, $viewer)->addEmailingCampaign(
-                $emailingCampaign
+            $this->findMailingList(globalId: $mailingListGlobalId, viewer: $viewer)->addEmailingCampaign(
+                emailingCampaign: $emailingCampaign
             );
         }
         if ($groupListGlobalId) {
-            $this->findGroup($groupListGlobalId, $viewer);
+            $this->findGroup(globalId: $groupListGlobalId, viewer: $viewer);
         }
         if (
             $mailingInternal
-            && (!$viewer->isAdmin() || !EmailingCampaignInternalList::isValid($mailingInternal))
+            && (!$viewer->isAdmin() || !EmailingCampaignInternalList::isValid(value: $mailingInternal))
         ) {
-            throw new UserError(UpdateEmailingCampaignErrorCode::ID_NOT_FOUND_MAILING_LIST);
+            throw new UserError(message: UpdateEmailingCampaignErrorCode::ID_NOT_FOUND_MAILING_LIST);
         }
         if ($projectGlobalId) {
-            $this->findProject($projectGlobalId, $viewer);
+            $this->findProject(globalId: $projectGlobalId, viewer: $viewer);
         }
     }
 }

@@ -46,36 +46,36 @@ class AddAnonymousReplyMutation extends ReplyMutation implements MutationInterfa
         private readonly ReplyRepository $replyRepository,
         ValidatePhoneReusabilityMutation $validatePhoneReusabilityMutation
     ) {
-        parent::__construct($validatePhoneReusabilityMutation);
+        parent::__construct(validatePhoneReusabilityMutation: $validatePhoneReusabilityMutation);
     }
 
     public function __invoke(Argument $input, ?\ArrayObject $context = null): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
 
         /** @var Questionnaire $questionnaire */
-        $questionnaire = $this->globalIdResolver->resolve($values['questionnaireId'], null);
+        $questionnaire = $this->globalIdResolver->resolve(uuidOrGlobalId: $values['questionnaireId'], userOrAnon: null);
         unset($values['questionnaireId']);
 
         $step = $questionnaire->getStep();
 
         $replyAnonymous = (new Reply())
-            ->setQuestionnaire($questionnaire)
-            ->setNavigator($this->requestGuesser->getUserAgent())
-            ->setIpAddress($this->requestGuesser->getClientIp())
-            ->setPublishedAt(new \DateTime('now'))
+            ->setQuestionnaire(questionnaire: $questionnaire)
+            ->setNavigator(navigator: $this->requestGuesser->getUserAgent())
+            ->setIpAddress(ipAddress: $this->requestGuesser->getClientIp())
+            ->setPublishedAt(publishedAt: new \DateTime(datetime: 'now'))
         ;
 
-        $values['responses'] = $this->responsesFormatter->format($values['responses']);
+        $values['responses'] = $this->responsesFormatter->format(responses: $values['responses']);
 
-        $form = $this->formFactory->create(ReplyAnonymousType::class, $replyAnonymous);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: ReplyAnonymousType::class, data: $replyAnonymous);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         $participant = $this->participantAuthentication->getParticipant() ?? $this->participantHelper->getOrCreateParticipant();
         $participantToken = $participant->getToken();
 
-        $isParticipantMeetingRequirements = $this->participantIsMeetingRequirementsResolver->__invoke($participant, new Argument(['stepId' => GlobalId::toGlobalId('AbstractStep', $step->getId()),
+        $isParticipantMeetingRequirements = $this->participantIsMeetingRequirementsResolver->__invoke(participant: $participant, args: new Argument(rawArguments: ['stepId' => GlobalId::toGlobalId(type: 'AbstractStep', id: $step->getId()),
         ]));
         if (!$isParticipantMeetingRequirements) {
             $replyAnonymous->setMissingRequirementsStatus();
@@ -83,10 +83,10 @@ class AddAnonymousReplyMutation extends ReplyMutation implements MutationInterfa
             $replyAnonymous->setCompletedStatus();
         }
 
-        $participant->addReply($replyAnonymous);
+        $participant->addReply(reply: $replyAnonymous);
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . $form->getErrors(deep: true, flatten: false));
 
             return [
                 'questionnaire' => $questionnaire,
@@ -100,7 +100,7 @@ class AddAnonymousReplyMutation extends ReplyMutation implements MutationInterfa
         $this->em->persist($replyAnonymous);
         $this->em->flush();
 
-        if (!$this->canReusePhone($replyAnonymous, $participantToken)) {
+        if (!$this->canReusePhone(reply: $replyAnonymous, participantToken: $participantToken)) {
             return [
                 'errorCode' => ValidatePhoneReusabilityMutation::PHONE_ALREADY_USED,
                 'shouldTriggerConsentInternalCommunication' => false,
@@ -112,13 +112,13 @@ class AddAnonymousReplyMutation extends ReplyMutation implements MutationInterfa
             $this->em->flush();
         }
 
-        $this->replyCounterIndexer->syncIndex($replyAnonymous);
+        $this->replyCounterIndexer->syncIndex(reply: $replyAnonymous);
 
         if ($questionnaire->isNotifyResponseCreate() || $replyAnonymous->getParticipantEmail()) {
             $this->publisher->publish(
-                'questionnaire.reply',
-                new Message(
-                    json_encode([
+                messageType: 'questionnaire.reply',
+                message: new Message(
+                    body: json_encode(value: [
                         'replyId' => $replyAnonymous->getId(),
                         'state' => QuestionnaireReplyNotifier::QUESTIONNAIRE_REPLY_CREATE_STATE,
                     ])
@@ -126,7 +126,7 @@ class AddAnonymousReplyMutation extends ReplyMutation implements MutationInterfa
             );
         }
 
-        $shouldTriggerConsentInternalCommunication = $this->getShouldTriggerConsentInternalCommunication($questionnaire, $participant);
+        $shouldTriggerConsentInternalCommunication = $this->getShouldTriggerConsentInternalCommunication(questionnaire: $questionnaire, participant: $participant);
 
         return [
             'questionnaire' => $questionnaire,
@@ -139,7 +139,7 @@ class AddAnonymousReplyMutation extends ReplyMutation implements MutationInterfa
 
     private function getShouldTriggerConsentInternalCommunication(Questionnaire $questionnaire, Participant $participant): bool
     {
-        $repliesCount = $this->replyRepository->count(['questionnaire' => $questionnaire, 'participant' => $participant]);
+        $repliesCount = $this->replyRepository->count(criteria: ['questionnaire' => $questionnaire, 'participant' => $participant]);
         $consentInternalCommunication = $participant->isConsentInternalCommunication();
 
         return !$consentInternalCommunication && 1 === $repliesCount;

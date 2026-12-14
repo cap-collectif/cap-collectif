@@ -12,7 +12,7 @@ class Version20160211000145 extends AbstractMigration
 {
     public function up(Schema $schema): void
     {
-        $this->connection->update('menu_item', ['link' => 'projects'], ['link' => 'consultations']);
+        $this->connection->update(table: 'menu_item', data: ['link' => 'projects'], criteria: ['link' => 'consultations']);
     }
 
     public function down(Schema $schema): void

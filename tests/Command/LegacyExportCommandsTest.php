@@ -30,19 +30,19 @@ class LegacyExportCommandsTest extends DatabaseCommandTestCase
     {
         parent::setUp();
         self::assertSame('test', self::$kernel->getEnvironment());
-        $this->isolateExportDirectory(self::EXPORT_DIRECTORY);
+        $this->isolateExportDirectory(directory: self::EXPORT_DIRECTORY);
 
         // Legacy exports query administrative GraphQL fields, including disabled accounts.
-        $admin = $this->entityManager->getRepository(User::class)->find('userAdmin');
+        $admin = $this->entityManager->getRepository(User::class)->find(id: 'userAdmin');
         self::assertInstanceOf(User::class, $admin);
         self::assertTrue($admin->isAdmin());
-        $tokenStorage = self::getContainer()->get('security.token_storage');
+        $tokenStorage = self::getContainer()->get(id: 'security.token_storage');
         $this->previousToken = $tokenStorage->getToken();
-        $tokenStorage->setToken(new UsernamePasswordToken($admin, 'main', $admin->getRoles()));
+        $tokenStorage->setToken(new UsernamePasswordToken(user: $admin, firewallName: 'main', roles: $admin->getRoles()));
 
-        $snapshotUser = $this->entityManager->getRepository(User::class)->find('user5');
-        \assert($snapshotUser instanceof User);
-        $snapshotUser->setConsentInternalCommunication(true);
+        $snapshotUser = $this->entityManager->getRepository(User::class)->find(id: 'user5');
+        \assert(assertion: $snapshotUser instanceof User);
+        $snapshotUser->setConsentInternalCommunication(consentInternalCommunication: true);
         $this->entityManager->flush();
     }
 
@@ -52,7 +52,7 @@ class LegacyExportCommandsTest extends DatabaseCommandTestCase
             $this->restoreExportDirectory();
         } finally {
             try {
-                self::getContainer()->get('security.token_storage')->setToken($this->previousToken);
+                self::getContainer()->get(id: 'security.token_storage')->setToken($this->previousToken);
             } finally {
                 parent::tearDown();
             }
@@ -75,10 +75,10 @@ class LegacyExportCommandsTest extends DatabaseCommandTestCase
         array $arguments,
         array $expectedFiles
     ): void {
-        $commandTester = $this->executeCommand($commandName, $arguments);
+        $commandTester = $this->executeCommand(commandName: $commandName, arguments: $arguments);
 
         self::assertSame(0, $commandTester->getStatusCode(), $commandTester->getDisplay());
-        $this->assertExportedFilesMatchSnapshots($expectedFiles);
+        $this->assertExportedFilesMatchSnapshots(expectedFiles: $expectedFiles);
     }
 
     /**
@@ -169,8 +169,8 @@ class LegacyExportCommandsTest extends DatabaseCommandTestCase
      */
     private function executeCommand(string $commandName, array $arguments = []): CommandTester
     {
-        $commandTester = $this->createCommandTester($commandName);
-        $commandTester->execute($arguments);
+        $commandTester = $this->createCommandTester(commandName: $commandName);
+        $commandTester->execute(input: $arguments);
 
         return $commandTester;
     }

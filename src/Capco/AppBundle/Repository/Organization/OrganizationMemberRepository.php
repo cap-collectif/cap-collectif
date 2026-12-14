@@ -19,14 +19,14 @@ class OrganizationMemberRepository extends EntityRepository
         ?int $limit = null,
         ?int $offset = null
     ): array {
-        return $this->createQueryBuilder('o')
-            ->leftJoin('o.user', 'u')
-            ->where('o.organization = :organization')
-            ->orderBy('u.username', 'ASC')
-            ->addOrderBy('o.id', 'ASC')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
-            ->setParameter('organization', $organization)
+        return $this->createQueryBuilder(alias: 'o')
+            ->leftJoin(join: 'o.user', alias: 'u')
+            ->where(predicates: 'o.organization = :organization')
+            ->orderBy(sort: 'u.username', order: 'ASC')
+            ->addOrderBy(sort: 'o.id', order: 'ASC')
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
+            ->setParameter(key: 'organization', value: $organization)
             ->getQuery()
             ->getResult()
         ;
@@ -34,10 +34,10 @@ class OrganizationMemberRepository extends EntityRepository
 
     public function countByOrganization(Organization $organization): int
     {
-        return $this->createQueryBuilder('o')
-            ->select('COUNT(o.id)')
-            ->where('o.organization = :organization')
-            ->setParameter('organization', $organization)
+        return $this->createQueryBuilder(alias: 'o')
+            ->select(select: 'COUNT(o.id)')
+            ->where(predicates: 'o.organization = :organization')
+            ->setParameter(key: 'organization', value: $organization)
             ->getQuery()
             ->getSingleScalarResult() ?? 0
         ;

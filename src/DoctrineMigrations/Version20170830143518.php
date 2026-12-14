@@ -12,12 +12,12 @@ class Version20170830143518 extends AbstractMigration
 
     public function postUp(Schema $schema): void
     {
-        $proposals = $this->connection->fetchAllAssociative('SELECT * FROM proposal');
+        $proposals = $this->connection->fetchAllAssociative(query: 'SELECT * FROM proposal');
         $slugify = new Slugify();
         foreach ($proposals as $proposal) {
             if ($proposal['answer_id']) {
                 $answer = $this->connection->fetchAllAssociative(
-                    'SELECT * from answer where answer.id = ' . $proposal['answer_id']
+                    query: 'SELECT * from answer where answer.id = ' . $proposal['answer_id']
                 )[0];
                 if (!$answer['title']) {
                     $answer['title'] = 'Réponse officielle';
@@ -25,7 +25,7 @@ class Version20170830143518 extends AbstractMigration
                 $news = [
                     'title' => $answer['title'],
                     'body' => $answer['body'],
-                    'slug' => $slugify->slugify($answer['title']),
+                    'slug' => $slugify->slugify(string: $answer['title']),
                     'is_published' => 1,
                     'published_at' => $answer['created_at'],
                     'created_at' => $answer['created_at'],
@@ -33,17 +33,17 @@ class Version20170830143518 extends AbstractMigration
                     'is_commentable' => 1,
                     'dislayed_on_blog' => 0,
                 ];
-                $this->connection->insert('blog_post', $news);
+                $this->connection->insert(table: 'blog_post', data: $news);
                 $postId = $this->connection->lastInsertId();
-                $this->connection->insert('blog_post_authors', [
+                $this->connection->insert(table: 'blog_post_authors', data: [
                     'post_id' => $postId,
                     'user_id' => $answer['author_id'],
                 ]);
-                $this->connection->insert('proposal_post', [
+                $this->connection->insert(table: 'proposal_post', data: [
                     'post_id' => $postId,
                     'proposal_id' => $proposal['id'],
                 ]);
-                $this->connection->delete('answer', ['id' => $answer['id']]);
+                $this->connection->delete(table: 'answer', criteria: ['id' => $answer['id']]);
             }
         }
     }

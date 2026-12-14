@@ -66,25 +66,25 @@ class AnalyseProposalAnalysisMutationSpec extends ObjectBehavior
         Form $form
     ): void {
         self::fixtures(
-            $viewer,
-            $authorizationChecker,
-            $analysisRepository,
-            $proposalRepository,
-            $proposal,
-            $responsesFormatter,
-            $formFactory,
-            $form
+            viewer: $viewer,
+            authorizationChecker: $authorizationChecker,
+            analysisRepository: $analysisRepository,
+            proposalRepository: $proposalRepository,
+            proposal: $proposal,
+            responsesFormatter: $responsesFormatter,
+            formFactory: $formFactory,
+            form: $form
         );
 
-        $this->getMockedGraphQLArgumentFormatted($argument);
+        $this->getMockedGraphQLArgumentFormatted(argument: $argument);
 
-        $argument->offsetGet('proposalId')->willReturn('proposalId');
-        $argument->offsetGet('decision')->willReturn(ProposalStatementState::FAVOURABLE);
-        $argument->offsetGet('responses')->willReturn([]);
-        $argument->offsetGet('comment')->willReturn(null);
+        $argument->offsetGet(offset: 'proposalId')->willReturn('proposalId');
+        $argument->offsetGet(offset: 'decision')->willReturn(ProposalStatementState::FAVOURABLE);
+        $argument->offsetGet(offset: 'responses')->willReturn([]);
+        $argument->offsetGet(offset: 'comment')->willReturn(null);
 
         $publisher
-            ->publish(CapcoAppBundleMessagesTypes::PROPOSAL_ANALYSE, \Prophecy\Argument::any())
+            ->publish(messageType: CapcoAppBundleMessagesTypes::PROPOSAL_ANALYSE, message: \Prophecy\Argument::any())
             ->shouldBeCalled()
         ;
 
@@ -104,25 +104,25 @@ class AnalyseProposalAnalysisMutationSpec extends ObjectBehavior
         Form $form
     ): void {
         self::fixtures(
-            $viewer,
-            $authorizationChecker,
-            $analysisRepository,
-            $proposalRepository,
-            $proposal,
-            $responsesFormatter,
-            $formFactory,
-            $form
+            viewer: $viewer,
+            authorizationChecker: $authorizationChecker,
+            analysisRepository: $analysisRepository,
+            proposalRepository: $proposalRepository,
+            proposal: $proposal,
+            responsesFormatter: $responsesFormatter,
+            formFactory: $formFactory,
+            form: $form
         );
 
-        $this->getMockedGraphQLArgumentFormatted($argument);
+        $this->getMockedGraphQLArgumentFormatted(argument: $argument);
 
-        $argument->offsetGet('proposalId')->willReturn('proposalId');
-        $argument->offsetGet('decision')->willReturn(ProposalStatementState::IN_PROGRESS);
-        $argument->offsetGet('responses')->willReturn([]);
-        $argument->offsetGet('comment')->willReturn(null);
+        $argument->offsetGet(offset: 'proposalId')->willReturn('proposalId');
+        $argument->offsetGet(offset: 'decision')->willReturn(ProposalStatementState::IN_PROGRESS);
+        $argument->offsetGet(offset: 'responses')->willReturn([]);
+        $argument->offsetGet(offset: 'comment')->willReturn(null);
 
         $publisher
-            ->publish(CapcoAppBundleMessagesTypes::PROPOSAL_ANALYSE, \Prophecy\Argument::any())
+            ->publish(messageType: CapcoAppBundleMessagesTypes::PROPOSAL_ANALYSE, message: \Prophecy\Argument::any())
             ->shouldNotBeCalled()
         ;
 

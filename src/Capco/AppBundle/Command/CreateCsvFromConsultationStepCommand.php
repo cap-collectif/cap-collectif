@@ -312,16 +312,16 @@ class CreateCsvFromConsultationStepCommand extends BaseExportCommand
     ) {
         $listener->disableAcl();
         $this->projectRootDir = $projectRootDir;
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
     }
 
     public function isSubdataBlocColumn(string $haystack, string $needle): bool
     {
         $i = 0;
-        if (\strlen($needle) > \strlen($haystack)) {
+        if (\strlen(string: $needle) > \strlen(string: $haystack)) {
             return false;
         }
-        while ($i < \strlen($needle)) {
+        while ($i < \strlen(string: $needle)) {
             if ($needle[$i] !== $haystack[$i]) {
                 return false;
             }
@@ -358,20 +358,20 @@ class CreateCsvFromConsultationStepCommand extends BaseExportCommand
         }
         $filename .= $step->getSlug();
 
-        return self::getShortenedFilename($filename, $extension);
+        return self::getShortenedFilename(filename: $filename, extension: $extension);
     }
 
     protected function configure(): void
     {
         parent::configure();
         $this->configureSnapshot();
-        $this->setDescription('Create csv file from consultation step data');
+        $this->setDescription(description: 'Create csv file from consultation step data');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        if (!$this->toggleManager->isActive('export')) {
-            $output->writeln('Please enable "export" feature to run this command');
+        if (!$this->toggleManager->isActive(name: 'export')) {
+            $output->writeln(messages: 'Please enable "export" feature to run this command');
 
             return 1;
         }
@@ -379,14 +379,14 @@ class CreateCsvFromConsultationStepCommand extends BaseExportCommand
         $steps = $this->consultationStepRepository->getAllStepsWithAProject();
         foreach ($steps as $key => $step) {
             $output->writeln(
-                "\n<info>Exporting step " . ($key + 1) . '/' . \count($steps) . '</info>'
+                messages: "\n<info>Exporting step " . ($key + 1) . '/' . \count(value: $steps) . '</info>'
             );
             $this->currentStep = $step;
-            $filename = self::getFilename($step);
-            $this->generateSheet($input, $output, $filename);
-            $this->executeSnapshot($input, $output, $filename);
+            $filename = self::getFilename(step: $step);
+            $this->generateSheet(input: $input, output: $output, filename: $filename);
+            $this->executeSnapshot(input: $input, output: $output, id: $filename);
         }
-        $output->writeln('Done !');
+        $output->writeln(messages: 'Done !');
 
         return 0;
     }
@@ -396,38 +396,38 @@ class CreateCsvFromConsultationStepCommand extends BaseExportCommand
         OutputInterface $output,
         string $filename
     ): void {
-        $this->writer = WriterFactory::create(Type::CSV, $input->getOption('delimiter'));
-        $this->writer->openToFile(sprintf('%s/public/export/%s', $this->projectRootDir, $filename));
+        $this->writer = WriterFactory::create(writerType: Type::CSV, delimiter: $input->getOption(name: 'delimiter'));
+        $this->writer->openToFile(outputFilePath: sprintf('%s/public/export/%s', $this->projectRootDir, $filename));
         $this->writer->addRow(
-            WriterEntityFactory::createRowFromArray(array_keys(self::COLUMN_MAPPING), null)
+            row: WriterEntityFactory::createRowFromArray(cellValues: array_keys(array: self::COLUMN_MAPPING), rowStyle: null)
         );
 
         $contributionsQuery = $this->getContributionsGraphQLQueryByConsultationStep(
-            $this->currentStep
+            consultationStep: $this->currentStep
         );
 
         $contributions = $this->executor
-            ->execute('internal', [
+            ->execute(schemaName: 'internal', request: [
                 'query' => $contributionsQuery,
                 'variables' => [],
             ])
             ->toArray()
         ;
 
-        $totalCount = Arr::path($contributions, 'data.node.contributions.totalCount');
-        $progress = new ProgressBar($output, (int) $totalCount);
+        $totalCount = Arr::path(array: $contributions, path: 'data.node.contributions.totalCount');
+        $progress = new ProgressBar(output: $output, max: (int) $totalCount);
 
         $this->connectionTraversor->traverse(
-            $contributions,
-            'contributions',
-            function ($edge) use ($progress) {
+            data: $contributions,
+            path: 'contributions',
+            callback: function ($edge) use ($progress) {
                 $progress->advance();
                 $contribution = $edge['node'];
-                $this->addContributionOpinionRow($contribution);
+                $this->addContributionOpinionRow(contribution: $contribution);
             },
-            fn ($pageInfo) => $this->getContributionsGraphQLQueryByConsultationStep(
-                $this->currentStep,
-                $pageInfo['endCursor']
+            renewalQuery: fn ($pageInfo) => $this->getContributionsGraphQLQueryByConsultationStep(
+                consultationStep: $this->currentStep,
+                contributionAfter: $pageInfo['endCursor']
             )
         );
 
@@ -600,27 +600,27 @@ class CreateCsvFromConsultationStepCommand extends BaseExportCommand
 
     private function addContributionSourcesRow($source): void
     {
-        $this->addContributionRow('source', $source, 'source.');
+        $this->addContributionRow(type: 'source', node: $source, submodulePath: 'source.');
     }
 
     private function addContributionVotesRow($vote, $contribution): void
     {
-        $this->addContributionRow('vote', $vote, 'vote.', $contribution);
+        $this->addContributionRow(type: 'vote', node: $vote, submodulePath: 'vote.', contribution: $contribution);
     }
 
     private function addContributionVersionVotesRow($versionvote, $contribution): void
     {
-        $this->addContributionRow('versionvote', $versionvote, 'vote.', $contribution);
+        $this->addContributionRow(type: 'versionvote', node: $versionvote, submodulePath: 'vote.', contribution: $contribution);
     }
 
     private function addContributionReportingsRow($reporting): void
     {
-        $this->addContributionRow('reportings', $reporting, 'reporting.');
+        $this->addContributionRow(type: 'reportings', node: $reporting, submodulePath: 'reporting.');
     }
 
     private function addContributionArgumentRow($argument): void
     {
-        $this->addContributionRow('argument', $argument, 'argument.');
+        $this->addContributionRow(type: 'argument', node: $argument, submodulePath: 'argument.');
     }
 
     private function addContributionOpinionRow($contribution): void
@@ -629,7 +629,7 @@ class CreateCsvFromConsultationStepCommand extends BaseExportCommand
 
         // we add a row for 1 Opinion.
         foreach (self::COLUMN_MAPPING as $path => $columnName) {
-            $arr = explode('.', $columnName);
+            $arr = explode(separator: '.', string: $columnName);
             $val = $contribution;
             foreach ($arr as $a) {
                 if (isset($val[$a])) {
@@ -644,81 +644,81 @@ class CreateCsvFromConsultationStepCommand extends BaseExportCommand
                 $row[] = $val;
             }
         }
-        $this->writer->addRow(WriterEntityFactory::createRowFromArray($row));
+        $this->writer->addRow(row: WriterEntityFactory::createRowFromArray(cellValues: $row));
 
         // we add Opinion's votes rows.
         $this->connectionTraversor->traverse(
-            $contribution,
-            'votes',
-            function ($edge) use ($contribution) {
-                $this->addContributionVotesRow($edge['node'], $contribution);
+            data: $contribution,
+            path: 'votes',
+            callback: function ($edge) use ($contribution) {
+                $this->addContributionVotesRow(vote: $edge['node'], contribution: $contribution);
             },
-            fn ($pageInfos) => $this->getOpinionVotesGraphQLQuery(
-                $contribution['id'],
-                $pageInfos['endCursor']
+            renewalQuery: fn ($pageInfos) => $this->getOpinionVotesGraphQLQuery(
+                opinionId: $contribution['id'],
+                votesAfterCursor: $pageInfos['endCursor']
             )
         );
 
         foreach ($contribution['appendices'] as $appendix) {
             $row = ['context_element', $contribution['id']];
             foreach (self::COLUMN_MAPPING as $path => $columnName) {
-                if ($this->isSubdataBlocColumn($columnName, 'appendix.')) {
-                    $arr = explode('.', substr($columnName, \strlen('appendix.')));
-                    $this->recurviselySearchValue($arr, $appendix, $row);
+                if ($this->isSubdataBlocColumn(haystack: $columnName, needle: 'appendix.')) {
+                    $arr = explode(separator: '.', string: substr(string: $columnName, offset: \strlen(string: 'appendix.')));
+                    $this->recurviselySearchValue(arr: $arr, val: $appendix, row: $row);
                 } elseif ('type' !== $path && 'contributions_id' !== $path) {
                     $row[] = '';
                 }
             }
-            $this->writer->addRow(WriterEntityFactory::createRowFromArray($row));
+            $this->writer->addRow(row: WriterEntityFactory::createRowFromArray(cellValues: $row));
         }
 
         // we add Opinion's sources rows.
         $this->connectionTraversor->traverse(
-            $contribution,
-            'sources',
-            function ($edge) {
-                $this->addContributionSourcesRow($edge['node']);
+            data: $contribution,
+            path: 'sources',
+            callback: function ($edge) {
+                $this->addContributionSourcesRow(source: $edge['node']);
             },
-            fn ($pageInfos) => $this->getOpinionSourcesGraphQLQuery(
-                $contribution['id'],
-                $pageInfos['endCursor']
+            renewalQuery: fn ($pageInfos) => $this->getOpinionSourcesGraphQLQuery(
+                opinionId: $contribution['id'],
+                sourcesAfterCursor: $pageInfos['endCursor']
             )
         );
 
         // we add Opinion's reportings rows.
         $this->connectionTraversor->traverse(
-            $contribution,
-            'reportings',
-            function ($edge) {
-                $this->addContributionReportingsRow($edge['node']);
+            data: $contribution,
+            path: 'reportings',
+            callback: function ($edge) {
+                $this->addContributionReportingsRow(reporting: $edge['node']);
             },
-            fn ($pageInfos) => $this->getOpinionReportingsGraphQLQuery(
-                $contribution['id'],
-                $pageInfos['endCursor']
+            renewalQuery: fn ($pageInfos) => $this->getOpinionReportingsGraphQLQuery(
+                opinionId: $contribution['id'],
+                reportingsAfterCursor: $pageInfos['endCursor']
             )
         );
 
         // we add Opinion's arguments rows.
         $this->connectionTraversor->traverse(
-            $contribution,
-            'arguments',
-            function ($edge) {
-                $this->addContributionArgumentRow($edge['node']);
+            data: $contribution,
+            path: 'arguments',
+            callback: function ($edge) {
+                $this->addContributionArgumentRow(argument: $edge['node']);
             },
-            fn ($pageInfo) => $this->getContributionsArgumentsGraphQLQuery(
-                $contribution['id'],
-                $pageInfo['endCursor']
+            renewalQuery: fn ($pageInfo) => $this->getContributionsArgumentsGraphQLQuery(
+                contributionId: $contribution['id'],
+                argumentAfter: $pageInfo['endCursor']
             )
         );
 
         // We add Opinion's versions rows.
         $this->connectionTraversor->traverse(
-            $contribution,
-            'versions',
-            function ($edge) {
-                $this->addContributionVersionRow($edge['node']);
+            data: $contribution,
+            path: 'versions',
+            callback: function ($edge) {
+                $this->addContributionVersionRow(version: $edge['node']);
             },
-            fn ($pageInfo) => $this->getVersionsGraphQLQuery($contribution['id'], $pageInfo['endCursor'])
+            renewalQuery: fn ($pageInfo) => $this->getVersionsGraphQLQuery(opinionId: $contribution['id'], versionsAfterCursor: $pageInfo['endCursor'])
         );
     }
 
@@ -950,19 +950,19 @@ class CreateCsvFromConsultationStepCommand extends BaseExportCommand
 
     private function addContributionVersionRow($version): void
     {
-        $this->addContributionRow('version', $version, 'version.');
+        $this->addContributionRow(type: 'version', node: $version, submodulePath: 'version.');
 
         if ($version['votes']['totalCount'] > 0) {
             // we add Opinion's votes rows.
             $this->connectionTraversor->traverse(
-                $version,
-                'votes',
-                function ($edge) use ($version) {
-                    $this->addContributionVersionVotesRow($edge['node'], $version);
+                data: $version,
+                path: 'votes',
+                callback: function ($edge) use ($version) {
+                    $this->addContributionVersionVotesRow(versionvote: $edge['node'], contribution: $version);
                 },
-                fn ($pageInfo) => $this->getOpinionVotesGraphQLQuery(
-                    $version['id'],
-                    $pageInfo['endCursor']
+                renewalQuery: fn ($pageInfo) => $this->getOpinionVotesGraphQLQuery(
+                    opinionId: $version['id'],
+                    votesAfterCursor: $pageInfo['endCursor']
                 )
             );
         }
@@ -970,14 +970,14 @@ class CreateCsvFromConsultationStepCommand extends BaseExportCommand
         if ($version['sources']['totalCount'] > 0) {
             // we add Opinion's sources rows.
             $this->connectionTraversor->traverse(
-                $version,
-                'sources',
-                function ($edge) {
-                    $this->addContributionSourcesRow($edge['node']);
+                data: $version,
+                path: 'sources',
+                callback: function ($edge) {
+                    $this->addContributionSourcesRow(source: $edge['node']);
                 },
-                fn ($pageInfos) => $this->getOpinionSourcesGraphQLQuery(
-                    $version['id'],
-                    $pageInfos['endCursor']
+                renewalQuery: fn ($pageInfos) => $this->getOpinionSourcesGraphQLQuery(
+                    opinionId: $version['id'],
+                    sourcesAfterCursor: $pageInfos['endCursor']
                 )
             );
         }
@@ -985,14 +985,14 @@ class CreateCsvFromConsultationStepCommand extends BaseExportCommand
         if ($version['reportings']['totalCount'] > 0) {
             // we add Opinion's reportings rows.
             $this->connectionTraversor->traverse(
-                $version,
-                'reportings',
-                function ($edge) {
-                    $this->addContributionReportingsRow($edge['node']);
+                data: $version,
+                path: 'reportings',
+                callback: function ($edge) {
+                    $this->addContributionReportingsRow(reporting: $edge['node']);
                 },
-                fn ($pageInfos) => $this->getOpinionReportingsGraphQLQuery(
-                    $version['id'],
-                    $pageInfos['endCursor']
+                renewalQuery: fn ($pageInfos) => $this->getOpinionReportingsGraphQLQuery(
+                    opinionId: $version['id'],
+                    reportingsAfterCursor: $pageInfos['endCursor']
                 )
             );
         }
@@ -1000,14 +1000,14 @@ class CreateCsvFromConsultationStepCommand extends BaseExportCommand
         if ($version['arguments']['totalCount'] > 0) {
             // we add Opinion's arguments rows.
             $this->connectionTraversor->traverse(
-                $version,
-                'arguments',
-                function ($edge) {
-                    $this->addContributionArgumentRow($edge['node']);
+                data: $version,
+                path: 'arguments',
+                callback: function ($edge) {
+                    $this->addContributionArgumentRow(argument: $edge['node']);
                 },
-                fn ($pageInfo) => $this->getContributionsArgumentsGraphQLQuery(
-                    $version['id'],
-                    $pageInfo['endCursor']
+                renewalQuery: fn ($pageInfo) => $this->getContributionsArgumentsGraphQLQuery(
+                    contributionId: $version['id'],
+                    argumentAfter: $pageInfo['endCursor']
                 )
             );
         }
@@ -1028,14 +1028,14 @@ class CreateCsvFromConsultationStepCommand extends BaseExportCommand
             }
             // Check if is a "submodule" ie not an opinion but something deriving from it (sources, arguments...)
             if (null !== $submodulePath) {
-                if ($this->isSubdataBlocColumn($columnName, $submodulePath)) {
+                if ($this->isSubdataBlocColumn(haystack: $columnName, needle: $submodulePath)) {
                     // Get relative path for "module" using convention "${type}." but still customizable to prevent
                     // a contribution from having path beginning like this as well
-                    $arr = explode('.', substr($columnName, \strlen($submodulePath)));
+                    $arr = explode(separator: '.', string: substr(string: $columnName, offset: \strlen(string: $submodulePath)));
                 // In this case, we want to refer to the contribution link to the submodule
-                } elseif ($this->isSubdataBlocColumn($columnName, 'contribution.')) {
-                    $arr = explode('.', substr($columnName, \strlen('contribution.')));
-                    $this->recurviselySearchValue($arr, $contribution, $row);
+                } elseif ($this->isSubdataBlocColumn(haystack: $columnName, needle: 'contribution.')) {
+                    $arr = explode(separator: '.', string: substr(string: $columnName, offset: \strlen(string: 'contribution.')));
+                    $this->recurviselySearchValue(arr: $arr, val: $contribution, row: $row);
 
                     continue;
                 } else {
@@ -1044,10 +1044,10 @@ class CreateCsvFromConsultationStepCommand extends BaseExportCommand
                     continue;
                 }
             } else {
-                $arr = explode('.', $columnName);
+                $arr = explode(separator: '.', string: $columnName);
             }
-            $this->recurviselySearchValue($arr, $node, $row);
+            $this->recurviselySearchValue(arr: $arr, val: $node, row: $row);
         }
-        $this->writer->addRow(WriterEntityFactory::createRowFromArray($row));
+        $this->writer->addRow(row: WriterEntityFactory::createRowFromArray(cellValues: $row));
     }
 }

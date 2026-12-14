@@ -221,12 +221,12 @@ class Section implements EntityInterface, TranslatableInterface, \Stringable
 
     public function getTitle(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getTitle();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getTitle();
     }
 
     public function setTitle(?string $title = null): self
     {
-        $this->translate(null, false)->setTitle($title);
+        $this->translate(locale: null, fallbackToDefault: false)->setTitle($title);
 
         return $this;
     }
@@ -286,24 +286,24 @@ class Section implements EntityInterface, TranslatableInterface, \Stringable
 
     public function getTeaser(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getTeaser();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getTeaser();
     }
 
     public function setTeaser(?string $teaser = null): self
     {
-        $this->translate(null, false)->setTeaser($teaser);
+        $this->translate(locale: null, fallbackToDefault: false)->setTeaser($teaser);
 
         return $this;
     }
 
     public function getBody(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getBody();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getBody();
     }
 
     public function setBody(?string $body = null): self
     {
-        $this->translate(null, false)->setBody($body);
+        $this->translate(locale: null, fallbackToDefault: false)->setBody($body);
 
         return $this;
     }
@@ -419,9 +419,9 @@ class Section implements EntityInterface, TranslatableInterface, \Stringable
 
     public function addSectionProject(SectionProject $sectionProject): self
     {
-        if (!$this->sectionProjects->contains($sectionProject)) {
+        if (!$this->sectionProjects->contains(element: $sectionProject)) {
             $this->sectionProjects[] = $sectionProject;
-            $sectionProject->setSection($this);
+            $sectionProject->setSection(section: $this);
         }
 
         return $this;
@@ -429,10 +429,10 @@ class Section implements EntityInterface, TranslatableInterface, \Stringable
 
     public function removeSectionProject(SectionProject $sectionProject): self
     {
-        if ($this->sectionProjects->removeElement($sectionProject)) {
+        if ($this->sectionProjects->removeElement(element: $sectionProject)) {
             // set the owning side to null (unless already changed)
             if ($sectionProject->getSection() === $this) {
-                $sectionProject->setSection(null);
+                $sectionProject->setSection(section: null);
             }
         }
 
@@ -449,9 +449,9 @@ class Section implements EntityInterface, TranslatableInterface, \Stringable
 
     public function addSectionCarrouselElement(SectionCarrouselElement $sectionCarrouselElement): self
     {
-        if (!$this->sectionProjects->contains($sectionCarrouselElement)) {
+        if (!$this->sectionProjects->contains(element: $sectionCarrouselElement)) {
             $this->sectionCarrouselElements[] = $sectionCarrouselElement;
-            $sectionCarrouselElement->setSection($this);
+            $sectionCarrouselElement->setSection(section: $this);
         }
 
         return $this;
@@ -459,9 +459,9 @@ class Section implements EntityInterface, TranslatableInterface, \Stringable
 
     public function removeSectionCarrouselElement(SectionCarrouselElement $sectionCarrouselElement): self
     {
-        if ($this->sectionCarrouselElements->removeElement($sectionCarrouselElement)) {
+        if ($this->sectionCarrouselElements->removeElement(element: $sectionCarrouselElement)) {
             if ($sectionCarrouselElement->getSection() === $this) {
-                $sectionCarrouselElement->setSection(null);
+                $sectionCarrouselElement->setSection(section: null);
             }
         }
 

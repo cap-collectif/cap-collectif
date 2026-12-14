@@ -16,10 +16,10 @@ class QuestionnaireStepRepository extends AbstractStepRepository
      */
     public function findAllNotEmpty(): array
     {
-        $qb = $this->createQueryBuilder('qs')
+        $qb = $this->createQueryBuilder(alias: 'qs')
             ->select('qs', 'q', 'questions')
-            ->join('qs.questionnaire', 'q')
-            ->innerJoin('q.questions', 'questions')
+            ->join(join: 'qs.questionnaire', alias: 'q')
+            ->innerJoin(join: 'q.questions', alias: 'questions')
         ;
 
         return $qb->getQuery()->getResult();

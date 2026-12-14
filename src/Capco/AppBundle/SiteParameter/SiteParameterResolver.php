@@ -22,19 +22,19 @@ class SiteParameterResolver
 
     public function getValue(string $key, ?string $locale = null, ?string $defaultValue = null)
     {
-        if (null === $locale && !$this->toggleManager->isActive('multilangue')) {
+        if (null === $locale && !$this->toggleManager->isActive(name: 'multilangue')) {
             $locale = $this->getDefaultLocale();
         }
 
         if (null === $locale && null !== $this->requestStack->getCurrentRequest()) {
             $locale
-                = $this->requestStack->getCurrentRequest()->query->get('tl')
+                = $this->requestStack->getCurrentRequest()->query->get(key: 'tl')
                 ?: $this->requestStack->getCurrentRequest()->getLocale();
 
             // If request locale is not enabled, fallback to default locale
             if (!$this->entityManager
                 ->getRepository(Locale::class)
-                ->isCodePublished($locale)) {
+                ->isCodePublished(userLocaleCode: $locale)) {
                 $locale = $this->getDefaultLocale();
             }
         }
@@ -43,22 +43,22 @@ class SiteParameterResolver
         }
 
         $cacheKey = 'site_parameters_' . $locale;
-        $this->parameters = $this->cache->get($cacheKey, fn () => $this->entityManager
+        $this->parameters = $this->cache->get(key: $cacheKey, callback: fn () => $this->entityManager
             ->getRepository(SiteParameter::class)
-            ->getValues($locale));
+            ->getValues(locale: $locale));
 
         if (!isset($this->parameters[$key])) {
-            return html_entity_decode($defaultValue ?? '');
+            return html_entity_decode(string: $defaultValue ?? '');
         }
         $parameter = $this->parameters[$key];
 
         if (!$parameter->isTranslatable()) {
-            $value = \is_string($parameter->getValue())
-                ? html_entity_decode($parameter->getValue())
+            $value = \is_string(value: $parameter->getValue())
+                ? html_entity_decode(string: $parameter->getValue())
                 : $parameter->getValue();
 
             if ($parameter->getType() === SiteParameter::$types['integer']) {
-                $value = is_numeric($value) ? (int) $value : 0;
+                $value = is_numeric(value: $value) ? (int) $value : 0;
             }
 
             return $value;
@@ -66,8 +66,8 @@ class SiteParameterResolver
 
         $translatedValue = $parameter->getValue($locale);
 
-        return \is_string($translatedValue)
-            ? html_entity_decode($translatedValue)
+        return \is_string(value: $translatedValue)
+            ? html_entity_decode(string: $translatedValue)
             : $translatedValue;
     }
 

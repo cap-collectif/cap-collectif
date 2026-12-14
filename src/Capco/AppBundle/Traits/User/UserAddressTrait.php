@@ -22,7 +22,7 @@ trait UserAddressTrait
     public function getPostalAddress(): ?GoogleMapsAddress
     {
         if ($this->postalAddress) {
-            return GoogleMapsAddress::fromApi($this->postalAddress);
+            return GoogleMapsAddress::fromApi(response: $this->postalAddress);
         }
 
         return null;

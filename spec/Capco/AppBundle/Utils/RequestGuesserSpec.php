@@ -28,7 +28,7 @@ class RequestGuesserSpec extends ObjectBehavior
     public function it_should_return_cf_ip_if_header_1_present(RequestStack $requestStack): void
     {
         $request = new Request();
-        $request->initialize([], [], [], [], [], ['HTTP_TRUE_CLIENT_IP' => self::IP_TO_GUESS]);
+        $request->initialize(query: [], request: [], attributes: [], cookies: [], files: [], server: ['HTTP_TRUE_CLIENT_IP' => self::IP_TO_GUESS]);
         $requestStack->getCurrentRequest()->willReturn($request);
 
         $this->getClientIp($request)->shouldReturn(self::IP_TO_GUESS);
@@ -37,7 +37,7 @@ class RequestGuesserSpec extends ObjectBehavior
     public function it_should_return_cf_ip_if_header_2_present(RequestStack $requestStack): void
     {
         $request = new Request();
-        $request->initialize([], [], [], [], [], ['HTTP_CF_CONNECTING_IP' => self::IP_TO_GUESS]);
+        $request->initialize(query: [], request: [], attributes: [], cookies: [], files: [], server: ['HTTP_CF_CONNECTING_IP' => self::IP_TO_GUESS]);
         $requestStack->getCurrentRequest()->willReturn($request);
 
         $this->getClientIp($request)->shouldReturn(self::IP_TO_GUESS);
@@ -48,7 +48,7 @@ class RequestGuesserSpec extends ObjectBehavior
         $request = new Request();
         $server = ['REMOTE_ADDR' => self::IP_TO_GUESS];
 
-        $request->initialize([], [], [], [], [], $server);
+        $request->initialize(query: [], request: [], attributes: [], cookies: [], files: [], server: $server);
         $requestStack->getCurrentRequest()->willReturn($request);
 
         $this->getClientIp($request)->shouldReturn(self::IP_TO_GUESS);
@@ -58,7 +58,7 @@ class RequestGuesserSpec extends ObjectBehavior
         RequestStack $requestStack
     ): void {
         $request = new Request();
-        $request->initialize([], [], [], [], [], []);
+        $request->initialize(query: [], request: [], attributes: [], cookies: [], files: [], server: []);
         $requestStack->getCurrentRequest()->willReturn($request);
 
         $this->getClientIp($request)->shouldReturn(null);
@@ -91,7 +91,7 @@ class RequestGuesserSpec extends ObjectBehavior
     public function it_should_return_user_agent(RequestStack $requestStack): void
     {
         $request = new Request();
-        $request->initialize([], [], [], [], [], ['HTTP_USER_AGENT' => self::UA_TO_GUESS]);
+        $request->initialize(query: [], request: [], attributes: [], cookies: [], files: [], server: ['HTTP_USER_AGENT' => self::UA_TO_GUESS]);
         $requestStack->getCurrentRequest()->willReturn($request);
 
         $this->getUserAgent($request)->shouldReturn(self::UA_TO_GUESS);

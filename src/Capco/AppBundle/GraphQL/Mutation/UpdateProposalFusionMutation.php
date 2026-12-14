@@ -23,13 +23,13 @@ class UpdateProposalFusionMutation implements MutationInterface
 
     public function __invoke(Argument $input, $user): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $proposalIds = $input->getArrayCopy()['fromProposals'];
         $proposalId = $input->getArrayCopy()['proposalId'];
 
-        $proposal = $this->globalIdResolver->resolve($proposalId, $user);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $user);
         if (!$proposal) {
-            throw new UserError("Unknown proposal to merge with id: {$proposalId}");
+            throw new UserError(message: "Unknown proposal to merge with id: {$proposalId}");
         }
 
         $beforeChildProposalIds = $proposal->getChildConnections()->map(fn ($entity) => $entity->getId());
@@ -37,23 +37,23 @@ class UpdateProposalFusionMutation implements MutationInterface
         $proposalForm = $proposal->getProposalForm();
         $proposalUuids = [];
         foreach ($proposalIds as $key => $id) {
-            $child = $this->globalIdResolver->resolve($id, $user);
+            $child = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $user);
             if (!$child) {
-                throw new UserError("Unknown proposal to merge with globalId: {$id}");
+                throw new UserError(message: "Unknown proposal to merge with globalId: {$id}");
             }
             if ($child->getProposalForm() !== $proposalForm) {
-                throw new UserError('All proposals to merge should have the same proposalForm.');
+                throw new UserError(message: 'All proposals to merge should have the same proposalForm.');
             }
             $proposalUuids[] = $child->getId();
         }
 
-        $form = $this->formFactory->create(ProposalFusionType::class, $proposal, [
+        $form = $this->formFactory->create(type: ProposalFusionType::class, data: $proposal, options: [
             'proposalForm' => $proposalForm,
         ]);
-        $form->submit(['childConnections' => $proposalUuids], false);
+        $form->submit(submittedData: ['childConnections' => $proposalUuids], clearMissing: false);
 
         if (!$form->isValid()) {
-            throw new UserError('Invalid data.');
+            throw new UserError(message: 'Invalid data.');
         }
 
         $this->em->flush();
@@ -62,7 +62,7 @@ class UpdateProposalFusionMutation implements MutationInterface
         $removedMergedFromIds = $beforeChildProposalIds->filter(fn ($id) => !$afterChildProposalIds->contains($id));
         $removedMergedFrom = [];
         foreach ($removedMergedFromIds as $id) {
-            $removedMergedFrom[] = $this->globalIdResolver->resolve($id, $user);
+            $removedMergedFrom[] = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $user);
         }
 
         return ['proposal' => $proposal, 'removedMergedFrom' => $removedMergedFrom];

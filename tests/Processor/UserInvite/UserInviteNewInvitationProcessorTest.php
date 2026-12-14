@@ -23,19 +23,19 @@ class UserInviteNewInvitationProcessorTest extends MailerSnapshotCommandTestCase
     public function testProcessorEmailMatchesSnapshot(): void
     {
         $emails = $this->captureEmails();
-        $this->processor()->process($this->message(), []);
-        $message = $emails->getMessageWithSubject('email-user-invitation-subject');
+        $this->processor()->process(message: $this->message(), options: []);
+        $message = $emails->getMessageWithSubject(subject: 'email-user-invitation-subject');
 
         if ('1' === getenv('UPDATE_EMAIL_SNAPSHOTS')) {
-            $this->updateEmailSnapshot($message, 'userInvitation.html');
+            $this->updateEmailSnapshot(message: $message, snapshotFilename: 'userInvitation.html');
         }
 
-        $this->assertEmailMatchesSnapshot($message, 'userInvitation.html');
+        $this->assertEmailMatchesSnapshot(message: $message, snapshotFilename: 'userInvitation.html');
     }
 
     private function processor(): UserInviteNewInvitationProcessor
     {
-        $processor = self::getContainer()->get(UserInviteNewInvitationProcessor::class);
+        $processor = self::getContainer()->get(id: UserInviteNewInvitationProcessor::class);
         self::assertInstanceOf(UserInviteNewInvitationProcessor::class, $processor);
 
         return $processor;
@@ -43,6 +43,6 @@ class UserInviteNewInvitationProcessorTest extends MailerSnapshotCommandTestCase
 
     private function message(): Message
     {
-        return new Message(json_encode(['id' => 'remEmailMessage'], \JSON_THROW_ON_ERROR));
+        return new Message(body: json_encode(value: ['id' => 'remEmailMessage'], flags: \JSON_THROW_ON_ERROR));
     }
 }

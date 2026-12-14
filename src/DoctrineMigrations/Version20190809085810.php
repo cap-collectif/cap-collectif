@@ -41,8 +41,8 @@ final class Version20190809085810 extends AbstractMigration
                 $consultationByStep['contributors_count'],
             ];
             $this->connection->update(
-                'consultation',
-                compact(
+                table: 'consultation',
+                data: compact(
                     'opinion_count',
                     'trashed_opinion_count',
                     'opinion_versions_count',
@@ -54,7 +54,7 @@ final class Version20190809085810 extends AbstractMigration
                     'votes_count',
                     'contributors_count'
                 ),
-                [
+                criteria: [
                     'step_id' => $consultationByStep['step_id'],
                 ]
             );
@@ -65,11 +65,11 @@ final class Version20190809085810 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->consultationsByStep = $this->connection->fetchAllAssociative('
+        $this->consultationsByStep = $this->connection->fetchAllAssociative(query: '
             SELECT consultation.`id` AS consultation_id, step.id AS step_id,
             step.opinion_count, step.trashed_opinion_count, step.opinion_versions_count,
             step.trashed_opinion_versions_count, step.argument_count, step.trashed_argument_count,
@@ -80,26 +80,26 @@ final class Version20190809085810 extends AbstractMigration
         ');
 
         $this->addSql(
-            'ALTER TABLE consultation ADD illustration_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\', ADD description LONGTEXT DEFAULT NULL, ADD opinion_count INT NOT NULL, ADD trashed_opinion_count INT NOT NULL, ADD opinion_versions_count INT NOT NULL, ADD trashed_opinion_versions_count INT NOT NULL, ADD argument_count INT NOT NULL, ADD trashed_argument_count INT NOT NULL, ADD sources_count INT NOT NULL, ADD trashed_sources_count INT NOT NULL, ADD votes_count INT NOT NULL, ADD contributors_count INT NOT NULL'
+            sql: 'ALTER TABLE consultation ADD illustration_id CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\', ADD description LONGTEXT DEFAULT NULL, ADD opinion_count INT NOT NULL, ADD trashed_opinion_count INT NOT NULL, ADD opinion_versions_count INT NOT NULL, ADD trashed_opinion_versions_count INT NOT NULL, ADD argument_count INT NOT NULL, ADD trashed_argument_count INT NOT NULL, ADD sources_count INT NOT NULL, ADD trashed_sources_count INT NOT NULL, ADD votes_count INT NOT NULL, ADD contributors_count INT NOT NULL'
         );
         $this->addSql(
-            'ALTER TABLE consultation ADD CONSTRAINT FK_964685A65926566C FOREIGN KEY (illustration_id) REFERENCES media__media (id) ON DELETE SET NULL'
+            sql: 'ALTER TABLE consultation ADD CONSTRAINT FK_964685A65926566C FOREIGN KEY (illustration_id) REFERENCES media__media (id) ON DELETE SET NULL'
         );
-        $this->addSql('CREATE INDEX IDX_964685A65926566C ON consultation (illustration_id)');
+        $this->addSql(sql: 'CREATE INDEX IDX_964685A65926566C ON consultation (illustration_id)');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE consultation DROP FOREIGN KEY FK_964685A65926566C');
-        $this->addSql('DROP INDEX IDX_964685A65926566C ON consultation');
+        $this->addSql(sql: 'ALTER TABLE consultation DROP FOREIGN KEY FK_964685A65926566C');
+        $this->addSql(sql: 'DROP INDEX IDX_964685A65926566C ON consultation');
         $this->addSql(
-            'ALTER TABLE consultation DROP illustration_id, DROP description, DROP opinion_count, DROP trashed_opinion_count, DROP opinion_versions_count, DROP trashed_opinion_versions_count, DROP argument_count, DROP trashed_argument_count, DROP sources_count, DROP trashed_sources_count, DROP votes_count, DROP contributors_count'
+            sql: 'ALTER TABLE consultation DROP illustration_id, DROP description, DROP opinion_count, DROP trashed_opinion_count, DROP opinion_versions_count, DROP trashed_opinion_versions_count, DROP argument_count, DROP trashed_argument_count, DROP sources_count, DROP trashed_sources_count, DROP votes_count, DROP contributors_count'
         );
     }
 }

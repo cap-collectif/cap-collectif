@@ -17,7 +17,7 @@ class ParticipantConsentInternalCommunicationEmailNotifier extends BaseNotifier
         SiteParameterResolver $siteParams,
         LocaleResolver $localeResolver
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function sendConfirmConsentInternalCommunicationEmail(string $email, string $confirmationUrl): void
@@ -25,11 +25,11 @@ class ParticipantConsentInternalCommunicationEmailNotifier extends BaseNotifier
         $params = ['confirmationUrl' => $confirmationUrl];
 
         $this->mailer->createAndSendMessage(
-            ParticipantConsentInternalCommunicationEmailMessage::class,
-            null,
-            $params,
-            null,
-            $email
+            type: ParticipantConsentInternalCommunicationEmailMessage::class,
+            element: null,
+            params: $params,
+            recipient: null,
+            recipientEmail: $email
         );
     }
 
@@ -38,11 +38,11 @@ class ParticipantConsentInternalCommunicationEmailNotifier extends BaseNotifier
         $params = ['redirectUrl' => $redirectUrl];
 
         $this->mailer->createAndSendMessage(
-            ParticipantConsentInternalCommunicationRegisterEmailMessage::class,
-            null,
-            $params,
-            null,
-            $email
+            type: ParticipantConsentInternalCommunicationRegisterEmailMessage::class,
+            element: null,
+            params: $params,
+            recipient: null,
+            recipientEmail: $email
         );
     }
 }

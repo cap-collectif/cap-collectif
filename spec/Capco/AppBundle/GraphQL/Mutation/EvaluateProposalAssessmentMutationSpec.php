@@ -50,16 +50,16 @@ class EvaluateProposalAssessmentMutationSpec extends ObjectBehavior
         Publisher $publisher,
         User $viewer
     ): void {
-        $this->getMockedGraphQLArgumentFormatted($argument);
-        $argument->offsetGet('proposalId')->willReturn('proposalId');
-        $argument->offsetGet('decision')->willReturn(ProposalStatementState::FAVOURABLE);
-        $argument->offsetGet('body')->willReturn('body');
-        $argument->offsetGet('estimatedCost')->willReturn(0);
-        $argument->offsetGet('officialResponse')->willReturn('officialResponse');
+        $this->getMockedGraphQLArgumentFormatted(argument: $argument);
+        $argument->offsetGet(offset: 'proposalId')->willReturn('proposalId');
+        $argument->offsetGet(offset: 'decision')->willReturn(ProposalStatementState::FAVOURABLE);
+        $argument->offsetGet(offset: 'body')->willReturn('body');
+        $argument->offsetGet(offset: 'estimatedCost')->willReturn(0);
+        $argument->offsetGet(offset: 'officialResponse')->willReturn('officialResponse');
 
-        $this->fixtures($proposalRepository, $authorizationChecker, $proposal);
+        $this->fixtures(proposalRepository: $proposalRepository, authorizationChecker: $authorizationChecker, proposal: $proposal);
 
-        $publisher->publish(\Prophecy\Argument::any(), \Prophecy\Argument::any())->shouldBeCalled();
+        $publisher->publish(messageType: \Prophecy\Argument::any(), message: \Prophecy\Argument::any())->shouldBeCalled();
 
         $this->__invoke($argument, $viewer);
     }
@@ -72,17 +72,17 @@ class EvaluateProposalAssessmentMutationSpec extends ObjectBehavior
         Publisher $publisher,
         User $viewer
     ): void {
-        $this->getMockedGraphQLArgumentFormatted($argument);
-        $argument->offsetGet('proposalId')->willReturn('proposalId');
-        $argument->offsetGet('decision')->willReturn(ProposalStatementState::IN_PROGRESS);
-        $argument->offsetGet('body')->willReturn('body');
-        $argument->offsetGet('estimatedCost')->willReturn(0);
-        $argument->offsetGet('officialResponse')->willReturn('officialResponse');
+        $this->getMockedGraphQLArgumentFormatted(argument: $argument);
+        $argument->offsetGet(offset: 'proposalId')->willReturn('proposalId');
+        $argument->offsetGet(offset: 'decision')->willReturn(ProposalStatementState::IN_PROGRESS);
+        $argument->offsetGet(offset: 'body')->willReturn('body');
+        $argument->offsetGet(offset: 'estimatedCost')->willReturn(0);
+        $argument->offsetGet(offset: 'officialResponse')->willReturn('officialResponse');
 
-        $this->fixtures($proposalRepository, $authorizationChecker, $proposal);
+        $this->fixtures(proposalRepository: $proposalRepository, authorizationChecker: $authorizationChecker, proposal: $proposal);
 
         $publisher
-            ->publish(\Prophecy\Argument::any(), \Prophecy\Argument::any())
+            ->publish(messageType: \Prophecy\Argument::any(), message: \Prophecy\Argument::any())
             ->shouldNotBeCalled()
         ;
 
@@ -96,7 +96,7 @@ class EvaluateProposalAssessmentMutationSpec extends ObjectBehavior
             ->isGranted(ProposalAnalysisRelatedVoter::EVALUATE, $proposal)
             ->willReturn(true)
         ;
-        $proposal->getAnalyses()->willReturn(new ArrayCollection([]));
+        $proposal->getAnalyses()->willReturn(new ArrayCollection(elements: []));
         $proposal->getAssessment()->willReturn(null);
         $proposal->getDecision()->willReturn(null);
         $proposal->addAnalysis(\Prophecy\Argument::any())->willReturn($proposal);

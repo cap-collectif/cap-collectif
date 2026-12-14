@@ -12,12 +12,12 @@ class GroupCreateType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('title', TextType::class, [
+        $builder->add(child: 'title', type: TextType::class, options: [
             'required' => true,
             'purify_html' => true,
             'purify_html_profile' => 'admin',
         ]);
-        $builder->add('description', TextType::class, [
+        $builder->add(child: 'description', type: TextType::class, options: [
             'required' => false,
             'purify_html' => true,
             'purify_html_profile' => 'admin',
@@ -26,7 +26,7 @@ class GroupCreateType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => Group::class,
         ]);

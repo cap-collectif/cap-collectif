@@ -54,7 +54,7 @@ class SessionWithJsonHandler extends RedisSessionHandler
         //
         // TODO https://github.com/cap-collectif/platform/issues/12189
 
-        parent::__construct($redis, $options);
+        parent::__construct(redis: $redis, options: $options);
         $this->redis = $redis;
         $this->lockKeyPrefix = $prefix . 'session_lock_';
     }
@@ -63,8 +63,8 @@ class SessionWithJsonHandler extends RedisSessionHandler
     {
         $request = $this->requestStack->getCurrentRequest();
 
-        if ($request && str_starts_with($request->getPathInfo(), '/_profiler')) {
-            $this->logger->info('Skipping session write for WDT pages.');
+        if ($request && str_starts_with(haystack: $request->getPathInfo(), needle: '/_profiler')) {
+            $this->logger->info(message: 'Skipping session write for WDT pages.');
 
             return true;
         }
@@ -72,43 +72,43 @@ class SessionWithJsonHandler extends RedisSessionHandler
         $viewer = $this->getUser();
 
         if (null === $viewer) {
-            return parent::write($sessionId, $data);
+            return parent::write(sessionId: $sessionId, data: $data);
         }
 
-        $this->acquireLock($sessionId);
+        $this->acquireLock(sessionId: $sessionId);
 
         try {
-            $encodedData = $this->encode($data, $viewer);
+            $encodedData = $this->encode(rawPhpSession: $data, viewer: $viewer);
 
-            return parent::write($sessionId, $encodedData);
+            return parent::write(sessionId: $sessionId, data: $encodedData);
         } finally {
-            $this->releaseLock($sessionId);
+            $this->releaseLock(sessionId: $sessionId);
         }
     }
 
     public function read($sessionId): string
     {
-        $this->acquireLock($sessionId);
+        $this->acquireLock(sessionId: $sessionId);
 
         try {
-            $encodedSession = parent::read($sessionId);
+            $encodedSession = parent::read(sessionId: $sessionId);
 
             // @regex https://regex101.com/r/MCcyPm/1
             $pattern = '/"last_user_activity":(\d+)/';
 
-            if (preg_match($pattern, $encodedSession, $matches)) {
+            if (preg_match(pattern: $pattern, subject: $encodedSession, matches: $matches)) {
                 $currentTime = time();
 
                 if ($currentTime - (int) $matches[1] > $this->sessionTimeout) {
-                    $this->destroy($sessionId);
+                    $this->destroy(sessionId: $sessionId);
 
                     return '';
                 }
             }
 
-            return $this->decode($encodedSession);
+            return $this->decode(encodedSession: $encodedSession);
         } finally {
-            $this->releaseLock($sessionId);
+            $this->releaseLock(sessionId: $sessionId);
         }
     }
 
@@ -120,7 +120,7 @@ class SessionWithJsonHandler extends RedisSessionHandler
             $viewerData = [
                 'email' => $viewer->getEmail(),
                 'username' => $viewer->getUsername(),
-                'id' => GlobalId::toGlobalId('User', $viewer->getId()),
+                'id' => GlobalId::toGlobalId(type: 'User', id: $viewer->getId()),
                 'isAdmin' => $viewer->isAdmin(),
                 'isSuperAdmin' => $viewer->isSuperAdmin(),
                 'isShieldAuthorizedUser' => $viewer->isShieldAuthorizedUser(),
@@ -131,12 +131,12 @@ class SessionWithJsonHandler extends RedisSessionHandler
                 'organization' => $viewer->getMemberOfOrganizations()->isEmpty()
                     ? null
                     : GlobalId::toGlobalId(
-                        'Organization',
-                        $viewer->getMemberOfOrganizations()->first()->getOrganization()->getId()
+                        type: 'Organization',
+                        id: $viewer->getMemberOfOrganizations()->first()->getOrganization()->getId()
                     ),
             ];
 
-            $encodedSession .= json_encode(['viewer' => $viewerData, 'last_user_activity' => time()], \JSON_THROW_ON_ERROR);
+            $encodedSession .= json_encode(value: ['viewer' => $viewerData, 'last_user_activity' => time()], flags: \JSON_THROW_ON_ERROR);
         }
 
         return $encodedSession;
@@ -151,7 +151,7 @@ class SessionWithJsonHandler extends RedisSessionHandler
             return '';
         }
 
-        $decodedArray = explode(self::SEPARATOR, $encodedSession);
+        $decodedArray = explode(separator: self::SEPARATOR, string: $encodedSession);
 
         return $decodedArray[0] ?? '';
     }
@@ -180,22 +180,22 @@ class SessionWithJsonHandler extends RedisSessionHandler
      */
     private function acquireLock(string $sessionId): void
     {
-        $lockKey = $this->getLockKey($sessionId);
-        $lockToken = bin2hex(random_bytes(16));
+        $lockKey = $this->getLockKey(sessionId: $sessionId);
+        $lockToken = bin2hex(string: random_bytes(length: 16));
         $maxRetries = $this->getMaxRetries();
 
         for ($attempt = 0; $attempt <= $maxRetries; ++$attempt) {
-            if ($this->redis->set($lockKey, $lockToken, ['NX', 'EX' => $this->lockTimeout])) {
+            if ($this->redis->set(key: $lockKey, value: $lockToken, options: ['NX', 'EX' => $this->lockTimeout])) {
                 $this->lockTokens[$sessionId] = $lockToken;
 
                 return;
             }
 
             if ($attempt === $maxRetries) {
-                throw new \RuntimeException('Unable to acquire session lock after multiple retries.');
+                throw new \RuntimeException(message: 'Unable to acquire session lock after multiple retries.');
             }
 
-            usleep($this->retryDelay);
+            usleep(microseconds: $this->retryDelay);
         }
     }
 
@@ -207,7 +207,7 @@ class SessionWithJsonHandler extends RedisSessionHandler
         }
 
         try {
-            $this->redis->eval(self::RELEASE_LOCK_SCRIPT, [$this->getLockKey($sessionId), $lockToken], 1);
+            $this->redis->eval(script: self::RELEASE_LOCK_SCRIPT, args: [$this->getLockKey(sessionId: $sessionId), $lockToken], num_keys: 1);
         } finally {
             unset($this->lockTokens[$sessionId]);
         }
@@ -220,6 +220,6 @@ class SessionWithJsonHandler extends RedisSessionHandler
 
     private function getMaxRetries(): int
     {
-        return (int) ceil($this->lockTimeout * self::MICROSECONDS_PER_SECOND / $this->retryDelay);
+        return (int) ceil(num: $this->lockTimeout * self::MICROSECONDS_PER_SECOND / $this->retryDelay);
     }
 }

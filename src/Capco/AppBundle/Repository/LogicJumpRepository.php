@@ -16,10 +16,10 @@ class LogicJumpRepository extends EntityRepository
 {
     public function findDestinationJumps(AbstractQuestion $question): iterable
     {
-        return $this->createQueryBuilder('j')
-            ->join('j.destination', 'd')
-            ->where('j.destination = :question')
-            ->setParameter('question', $question)
+        return $this->createQueryBuilder(alias: 'j')
+            ->join(join: 'j.destination', alias: 'd')
+            ->where(predicates: 'j.destination = :question')
+            ->setParameter(key: 'question', value: $question)
             ->getQuery()
             ->getResult()
         ;

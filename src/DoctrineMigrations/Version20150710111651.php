@@ -14,32 +14,32 @@ class Version20150710111651 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE site_color DROP title');
-        $this->addSql('ALTER TABLE site_image DROP title');
-        $this->addSql('ALTER TABLE site_parameter DROP title');
+        $this->addSql(sql: 'ALTER TABLE site_color DROP title');
+        $this->addSql(sql: 'ALTER TABLE site_image DROP title');
+        $this->addSql(sql: 'ALTER TABLE site_parameter DROP title');
     }
 
     public function postUp(Schema $schema): void
     {
         // Change some keynames that cause troubles
         $this->connection->update(
-            'site_color',
-            ['keyname' => 'color.btn.bg'],
-            ['keyname' => 'color.btn']
+            table: 'site_color',
+            data: ['keyname' => 'color.btn.bg'],
+            criteria: ['keyname' => 'color.btn']
         );
         $this->connection->update(
-            'site_color',
-            ['keyname' => 'color.btn.primary.bg'],
-            ['keyname' => 'color.btn.primary']
+            table: 'site_color',
+            data: ['keyname' => 'color.btn.primary.bg'],
+            criteria: ['keyname' => 'color.btn.primary']
         );
         $this->connection->update(
-            'site_color',
-            ['keyname' => 'color.link.default'],
-            ['keyname' => 'color.link']
+            table: 'site_color',
+            data: ['keyname' => 'color.link.default'],
+            criteria: ['keyname' => 'color.link']
         );
 
         // Set new categories
@@ -82,18 +82,18 @@ class Version20150710111651 extends AbstractMigration
 
         foreach ($parametersCategories as $key => $category) {
             $this->connection->update(
-                'site_parameter',
-                ['category' => $category],
-                ['keyname' => $key]
+                table: 'site_parameter',
+                data: ['category' => $category],
+                criteria: ['keyname' => $key]
             );
         }
 
         foreach ($colorsCategories as $key => $category) {
-            $this->connection->update('site_color', ['category' => $category], ['keyname' => $key]);
+            $this->connection->update(table: 'site_color', data: ['category' => $category], criteria: ['keyname' => $key]);
         }
 
         foreach ($imagesCategories as $key => $category) {
-            $this->connection->update('site_image', ['category' => $category], ['keyname' => $key]);
+            $this->connection->update(table: 'site_image', data: ['category' => $category], criteria: ['keyname' => $key]);
         }
     }
 
@@ -101,18 +101,18 @@ class Version20150710111651 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE site_color ADD title VARCHAR(255) NOT NULL COLLATE utf8_unicode_ci'
+            sql: 'ALTER TABLE site_color ADD title VARCHAR(255) NOT NULL COLLATE utf8_unicode_ci'
         );
         $this->addSql(
-            'ALTER TABLE site_image ADD title VARCHAR(255) NOT NULL COLLATE utf8_unicode_ci'
+            sql: 'ALTER TABLE site_image ADD title VARCHAR(255) NOT NULL COLLATE utf8_unicode_ci'
         );
         $this->addSql(
-            'ALTER TABLE site_parameter ADD title VARCHAR(255) NOT NULL COLLATE utf8_unicode_ci'
+            sql: 'ALTER TABLE site_parameter ADD title VARCHAR(255) NOT NULL COLLATE utf8_unicode_ci'
         );
     }
 }

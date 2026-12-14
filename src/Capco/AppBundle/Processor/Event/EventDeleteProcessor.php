@@ -16,11 +16,11 @@ class EventDeleteProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $event = json_decode((string) $message->getBody(), true);
-        $messages = $this->notifier->onDelete($event);
-        $this->logger->info(__METHOD__ . ' : ' . var_export($messages, true));
+        $event = json_decode(json: (string) $message->getBody(), associative: true);
+        $messages = $this->notifier->onDelete(event: $event);
+        $this->logger->info(message: __METHOD__ . ' : ' . var_export(value: $messages, return: true));
         echo 'There are '
-            . \count($messages)
+            . \count(value: $messages)
             . ' messages sends to administrators and participants.';
 
         return true;

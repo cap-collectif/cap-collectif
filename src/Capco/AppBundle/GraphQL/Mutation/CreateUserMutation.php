@@ -28,22 +28,22 @@ class CreateUserMutation implements MutationInterface
 
     public function __invoke(Argument $input, bool $shieldAuthorizationControls): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
         $user = new User();
-        $this->checkShieldRoleChange($user, $arguments, $shieldAuthorizationControls);
+        $this->checkShieldRoleChange(user: $user, input: $arguments, controlsEnabled: $shieldAuthorizationControls);
         if (isset($arguments['roles']['ROLE_ADMIN'])) {
             $user->setSubscribedToActualitiesPosted(true);
         }
 
-        $form = $this->formFactory->create(UserFormType::class, $user, [
+        $form = $this->formFactory->create(type: UserFormType::class, data: $user, options: [
             'csrf_protection' => false,
         ]);
-        $form->submit($arguments, false);
+        $form->submit(submittedData: $arguments, clearMissing: false);
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . (string) $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         try {
@@ -51,10 +51,10 @@ class CreateUserMutation implements MutationInterface
             $this->em->flush();
         } catch (DriverException $e) {
             $this->logger->error(
-                __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
+                message: __METHOD__ . ' => ' . $e->getErrorCode() . ' : ' . $e->getMessage()
             );
 
-            throw new BadRequestHttpException('Sorry, please retry.');
+            throw new BadRequestHttpException(message: 'Sorry, please retry.');
         }
 
         return ['user' => $user];

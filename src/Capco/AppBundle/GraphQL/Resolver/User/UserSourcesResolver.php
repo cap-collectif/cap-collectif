@@ -26,24 +26,24 @@ class UserSourcesResolver implements QueryInterface
         ?\ArrayObject $context = null
     ): Connection {
         if (!$args) {
-            $args = new Argument(['first' => 0]);
+            $args = new Argument(rawArguments: ['first' => 0]);
         }
 
         $aclDisabled
             = $context
-            && $context->offsetExists('disable_acl')
-            && true === $context->offsetGet('disable_acl');
+            && $context->offsetExists(key: 'disable_acl')
+            && true === $context->offsetGet(key: 'disable_acl');
         $validViewer = $viewer instanceof UserInterface;
 
         if ($aclDisabled) {
             $paginator = new Paginator(
-                fn (int $offset, int $limit) => $this->sourceRepository->findAllByAuthor($user, $offset, $limit)
+                fetcher: fn (int $offset, int $limit) => $this->sourceRepository->findAllByAuthor($user, $offset, $limit)
             );
 
             $totalCount = $this->sourceRepository->countAllByAuthor($user);
         } elseif ($validViewer && $user) {
             /** @var User $viewer */
-            $paginator = new Paginator(fn (int $offset, int $limit) => $this->sourceRepository->getSourcesByAuthorViewerCanSee(
+            $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $this->sourceRepository->getSourcesByAuthorViewerCanSee(
                 $viewer,
                 $user,
                 $limit,
@@ -51,11 +51,11 @@ class UserSourcesResolver implements QueryInterface
             ));
             $totalCount = $this->sourceRepository->countSourcesByAuthorViewerCanSee($viewer, $user);
         } else {
-            $paginator = new Paginator(fn (int $offset, int $limit) => $this->sourceRepository->getPublicSourcesByAuthor($user, $offset, $limit));
+            $paginator = new Paginator(fetcher: fn (int $offset, int $limit) => $this->sourceRepository->getPublicSourcesByAuthor($user, $offset, $limit));
 
             $totalCount = $this->sourceRepository->countPublicSourcesByAuthor($user);
         }
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

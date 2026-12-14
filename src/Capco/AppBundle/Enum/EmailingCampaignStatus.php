@@ -16,18 +16,18 @@ class EmailingCampaignStatus
 
     public static function isValid(string $value): bool
     {
-        return \in_array($value, self::ALL, true);
+        return \in_array(needle: $value, haystack: self::ALL, strict: true);
     }
 
     public static function getAvailableTypesToString(): string
     {
-        return implode(' | ', self::ALL);
+        return implode(separator: ' | ', array: self::ALL);
     }
 
     public static function checkIsValid(string $value): void
     {
-        if (!self::isValid($value)) {
-            throw new \Exception("{$value} is not a valid emailing campaign status");
+        if (!self::isValid(value: $value)) {
+            throw new \Exception(message: "{$value} is not a valid emailing campaign status");
         }
     }
 }

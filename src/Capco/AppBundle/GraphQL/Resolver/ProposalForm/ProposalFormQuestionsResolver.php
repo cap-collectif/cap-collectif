@@ -16,11 +16,11 @@ class ProposalFormQuestionsResolver implements QueryInterface
 
     public function __invoke(ProposalForm $form, Argument $args): iterable
     {
-        $filter = $args->offsetGet('filter');
+        $filter = $args->offsetGet(offset: 'filter');
 
         return match ($filter) {
-            QuestionsFilterType::JUMPS_ONLY => $this->repository->findWithJumpsOrWithAlwaysJumpDestinationByForm($form),
-            default => $this->repository->findByProposalForm($form),
+            QuestionsFilterType::JUMPS_ONLY => $this->repository->findWithJumpsOrWithAlwaysJumpDestinationByForm(form: $form),
+            default => $this->repository->findByProposalForm(form: $form),
         };
     }
 }

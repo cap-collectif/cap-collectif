@@ -17,8 +17,8 @@ class UserIdentificationCodeListResolver implements QueryInterface
 
     public function __invoke(User $user, Argument $args): ConnectionInterface
     {
-        $paginator = new Paginator(fn () => $this->repo->findAll());
+        $paginator = new Paginator(fetcher: fn () => $this->repo->findAll());
 
-        return $paginator->auto($args, $this->repo->count([]));
+        return $paginator->auto(args: $args, total: $this->repo->count(criteria: []));
     }
 }

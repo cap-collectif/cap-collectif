@@ -6,6 +6,6 @@ class TokenGenerator
 {
     public function generateToken(): string
     {
-        return rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        return rtrim(string: strtr(base64_encode(string: random_bytes(length: 32)), '+/', '-_'), characters: '=');
     }
 }

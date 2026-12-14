@@ -15,7 +15,7 @@ class Client extends BaseClient
         ?LoggerInterface $logger = null,
         private readonly bool $debug = false
     ) {
-        parent::__construct($config, $callback, $logger);
+        parent::__construct(config: $config, callback: $callback, logger: $logger);
     }
 
     public function request(
@@ -26,31 +26,31 @@ class Client extends BaseClient
         $contentType = Request::DEFAULT_CONTENT_TYPE
     ): Response {
         // ES < 7 compatibility, always count real total
-        if (str_contains($path, '_search') && \is_array($query)) {
+        if (str_contains(haystack: $path, needle: '_search') && \is_array(value: $query)) {
             $query['track_total_hits'] = true;
         }
 
         if (!$this->debug) {
-            return parent::request($path, $method, $data, $query);
+            return parent::request(path: $path, method: $method, data: $data, query: $query);
         }
 
-        $start = microtime(true);
-        $response = parent::request($path, $method, $data, $query);
+        $start = microtime(as_float: true);
+        $response = parent::request(path: $path, method: $method, data: $data, query: $query);
         $responseData = $response->getData();
 
         if (isset($responseData['took'], $responseData['hits'])) {
             $this->logQuery(
-                $path,
-                $method,
-                $data,
-                $query,
-                $start,
-                $response->getEngineTime(),
-                $responseData['hits']['total']['value'],
-                $responseData
+                path: $path,
+                method: $method,
+                data: $data,
+                query: $query,
+                start: $start,
+                engineMS: $response->getEngineTime(),
+                itemCount: $responseData['hits']['total']['value'],
+                response: $responseData
             );
         } else {
-            $this->logQuery($path, $method, $data, $query, $start);
+            $this->logQuery(path: $path, method: $method, data: $data, query: $query, start: $start);
         }
 
         return $response;
@@ -67,27 +67,27 @@ class Client extends BaseClient
         ?array $response = null
     ): void {
         if ($this->_logger instanceof ElasticsearchLogger) {
-            $time = microtime(true) - $start;
+            $time = microtime(as_float: true) - $start;
             $connection = $this->getLastRequest()->getConnection();
 
             $connection_array = [
                 'host' => $connection->getHost(),
                 'port' => $connection->getPort(),
                 'transport' => $connection->getTransport(),
-                'headers' => $connection->hasConfig('headers')
-                    ? $connection->getConfig('headers')
+                'headers' => $connection->hasConfig(key: 'headers')
+                    ? $connection->getConfig(key: 'headers')
                     : [],
             ];
             $this->_logger->logQuery(
-                $path,
-                $method,
-                $data,
-                $time,
-                $connection_array,
-                $query,
-                $engineMS,
-                $itemCount,
-                $response
+                path: $path,
+                method: $method,
+                data: $data,
+                time: $time,
+                connection: $connection_array,
+                query: $query,
+                engineTime: $engineMS,
+                itemCount: $itemCount,
+                response: $response
             );
         }
     }

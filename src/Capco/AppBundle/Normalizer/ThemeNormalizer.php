@@ -29,21 +29,21 @@ class ThemeNormalizer implements NormalizerInterface, SerializerAwareInterface, 
     public function normalize($object, $format = null, array $context = [])
     {
         $groups
-            = isset($context['groups']) && \is_array($context['groups']) ? $context['groups'] : [];
-        $data = $this->normalizer->normalize($object, $format, $context);
+            = isset($context['groups']) && \is_array(value: $context['groups']) ? $context['groups'] : [];
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
 
         if (
-            \in_array('ElasticsearchEvent', $groups, true)
-            || \in_array('ElasticsearchProposalNestedTheme', $groups, true)
-            || \in_array('ElasticsearchProjectNestedTheme', $groups, true)
-            || \in_array('ElasticsearchEventNestedTheme', $groups, true)
+            \in_array(needle: 'ElasticsearchEvent', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchProposalNestedTheme', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchProjectNestedTheme', haystack: $groups, strict: true)
+            || \in_array(needle: 'ElasticsearchEventNestedTheme', haystack: $groups, strict: true)
         ) {
             return $data;
         }
 
         $data['media']['url'] = $this->mediaExtension->getMediaUrl(
-            $object->getMedia(),
-            'default_slider'
+            media: $object->getMedia(),
+            format: 'default_slider'
         );
 
         return $data;

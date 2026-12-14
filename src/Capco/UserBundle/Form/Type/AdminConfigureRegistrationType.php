@@ -14,26 +14,26 @@ class AdminConfigureRegistrationType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('translations', TranslationCollectionType::class, [
+            ->add(child: 'translations', type: TranslationCollectionType::class, options: [
                 'fields' => ['id', 'locale', 'topText', 'bottomText'],
             ])
-            ->add('domains', CollectionType::class, [
+            ->add(child: 'domains', type: CollectionType::class, options: [
                 'allow_add' => true,
                 'allow_delete' => true,
                 'entry_type' => EmailDomainType::class,
                 'by_reference' => false,
                 'required' => false,
             ])
-            ->add('bottomTextDisplayed', null, ['required' => false])
-            ->add('bottomText', null, ['required' => false])
-            ->add('topTextDisplayed', null, ['required' => false])
-            ->add('topText', null, ['required' => false])
+            ->add(child: 'bottomTextDisplayed', type: null, options: ['required' => false])
+            ->add(child: 'bottomText', type: null, options: ['required' => false])
+            ->add(child: 'topTextDisplayed', type: null, options: ['required' => false])
+            ->add(child: 'topText', type: null, options: ['required' => false])
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => RegistrationForm::class,
         ]);

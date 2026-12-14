@@ -14,12 +14,12 @@ class Version20160902154156 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE step CHANGE allowing_progess_steps allowing_progess_steps TINYINT(1) DEFAULT NULL'
+            sql: 'ALTER TABLE step CHANGE allowing_progess_steps allowing_progess_steps TINYINT(1) DEFAULT NULL'
         );
     }
 
@@ -27,12 +27,12 @@ class Version20160902154156 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE step CHANGE allowing_progess_steps allowing_progess_steps TINYINT(1) DEFAULT \'0\''
+            sql: 'ALTER TABLE step CHANGE allowing_progess_steps allowing_progess_steps TINYINT(1) DEFAULT \'0\''
         );
     }
 }

@@ -15,8 +15,8 @@ class Version20180627103700 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
     }
 
@@ -24,8 +24,8 @@ class Version20180627103700 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
     }
 
@@ -33,8 +33,8 @@ class Version20180627103700 extends AbstractMigration
     {
         $parameterTypes = SiteParameter::$types;
 
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
-        $this->connection->insert('site_parameter', [
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
+        $this->connection->insert(table: 'site_parameter', data: [
             'keyname' => 'global.timezone',
             'value' => 'Europe/Paris',
             'position' => 2,
@@ -48,6 +48,6 @@ class Version20180627103700 extends AbstractMigration
 
     public function postDown(Schema $schema): void
     {
-        $this->connection->delete('site_parameter', ['keyname' => 'global.timezone']);
+        $this->connection->delete(table: 'site_parameter', criteria: ['keyname' => 'global.timezone']);
     }
 }

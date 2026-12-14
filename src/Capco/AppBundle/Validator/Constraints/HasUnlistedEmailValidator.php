@@ -20,7 +20,7 @@ class HasUnlistedEmailValidator extends ConstraintValidator
 
         $registrations = $this->entityManager
             ->getRepository('CapcoAppBundle:EventRegistration')
-            ->findBy([
+            ->findBy(criteria: [
                 'event' => $value->getEvent(),
                 'email' => $value->getEmail(),
             ])
@@ -35,8 +35,8 @@ class HasUnlistedEmailValidator extends ConstraintValidator
 
         if ($present) {
             $this->context
-                ->buildViolation($constraint->message)
-                ->atPath('email')
+                ->buildViolation(message: $constraint->message)
+                ->atPath(path: 'email')
                 ->addViolation()
             ;
 

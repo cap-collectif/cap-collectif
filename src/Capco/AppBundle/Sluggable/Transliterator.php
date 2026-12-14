@@ -13,7 +13,7 @@ class Transliterator
      */
     public static function transliterate(string $text, string $separator = '-'): string
     {
-        $result = Urlizer::transliterate($text, $separator);
+        $result = Urlizer::transliterate(text: $text, separator: $separator);
 
         // If we could not find anything return a random id
         // To avoid empty slugs

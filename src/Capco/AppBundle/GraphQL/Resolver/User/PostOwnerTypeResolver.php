@@ -19,15 +19,15 @@ class PostOwnerTypeResolver implements QueryInterface
     {
         $currentSchemaName = $this->typeResolver->getCurrentSchemaName();
 
-        if (\in_array($currentSchemaName, ['dev', 'internal'])) {
+        if (\in_array(needle: $currentSchemaName, haystack: ['dev', 'internal'])) {
             if ($data instanceof User) {
-                return $this->typeResolver->resolve('InternalUser');
+                return $this->typeResolver->resolve(alias: 'InternalUser');
             }
             if ($data instanceof Organization) {
-                return $this->typeResolver->resolve('InternalOrganization');
+                return $this->typeResolver->resolve(alias: 'InternalOrganization');
             }
         }
 
-        throw new UserError('Could not resolve type of PostOwner.');
+        throw new UserError(message: 'Could not resolve type of PostOwner.');
     }
 }

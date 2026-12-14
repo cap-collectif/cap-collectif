@@ -23,12 +23,12 @@ final class UpdateProfilePasswordMutationTest extends IdentityWebTestCase
         $user = $this->account();
         $id = $user->getId();
         $hash = $user->getPassword();
-        $this->login($user->getEmail());
-        $result = $this->graphql('mutation($input: UpdateProfilePasswordInput!) { updateProfilePassword(input: $input) { user { id } error } }', ['input' => ['current_password' => $current, 'new_password' => $new]])['updateProfilePassword'];
-        $persisted = $this->reload($id);
+        $this->login(email: $user->getEmail());
+        $result = $this->graphql(query: 'mutation($input: UpdateProfilePasswordInput!) { updateProfilePassword(input: $input) { user { id } error } }', variables: ['input' => ['current_password' => $current, 'new_password' => $new]])['updateProfilePassword'];
+        $persisted = $this->reload(id: $id);
         if ($valid) {
             self::assertNull($result['error']);
-            self::assertTrue(password_verify($new, (string) $persisted->getPassword()));
+            self::assertTrue(password_verify(password: $new, hash: (string) $persisted->getPassword()));
             self::assertContains(['type' => 'user.password', 'body' => ['userId' => $id]], $this->messages);
         } else {
             self::assertSame('user.password.not_current', $result['error']);

@@ -46,7 +46,7 @@ class ContributionExporter
         bool $withHeaders,
         bool $append = false
     ): void {
-        $this->writeFiles($opinionContributions, $step, $withHeaders, $append);
+        $this->writeFiles(contributions: $opinionContributions, step: $step, withHeaders: $withHeaders, append: $append);
     }
 
     /**
@@ -54,11 +54,11 @@ class ContributionExporter
      */
     protected function writeFiles(array $contributions, AbstractStep $step, bool $withHeaders, bool $append = false): void
     {
-        $this->write($step, $contributions, $withHeaders, ExportVariantsEnum::FULL, $append);
-        $this->write($step, $contributions, $withHeaders, ExportVariantsEnum::SIMPLIFIED, $append);
+        $this->write(step: $step, contributions: $contributions, withHeader: $withHeaders, variant: ExportVariantsEnum::FULL, append: $append);
+        $this->write(step: $step, contributions: $contributions, withHeader: $withHeaders, variant: ExportVariantsEnum::SIMPLIFIED, append: $append);
 
         if ($step instanceof QuestionnaireStep) {
-            $this->write($step, $contributions, $withHeaders, ExportVariantsEnum::GROUPED, $append);
+            $this->write(step: $step, contributions: $contributions, withHeader: $withHeaders, variant: ExportVariantsEnum::GROUPED, append: $append);
         }
     }
 
@@ -75,9 +75,9 @@ class ContributionExporter
     protected function write(AbstractStep $step, array $contributions, bool $withHeader, ExportVariantsEnum $variant, bool $append): void
     {
         $path = match ($variant) {
-            ExportVariantsEnum::SIMPLIFIED => $this->filePathResolverContributions->getSimplifiedExportPath($step),
-            ExportVariantsEnum::FULL => $this->filePathResolverContributions->getFullExportPath($step),
-            ExportVariantsEnum::GROUPED => $this->filePathResolverContributions->getGroupedExportPath($step),
+            ExportVariantsEnum::SIMPLIFIED => $this->filePathResolverContributions->getSimplifiedExportPath(step: $step),
+            ExportVariantsEnum::FULL => $this->filePathResolverContributions->getFullExportPath(step: $step),
+            ExportVariantsEnum::GROUPED => $this->filePathResolverContributions->getGroupedExportPath(step: $step),
         };
 
         $this->context = [
@@ -93,15 +93,15 @@ class ContributionExporter
         }
 
         $content = $this->serializer->serialize(
-            $contributions,
-            CsvEncoder::FORMAT,
-            $this->context
+            data: $contributions,
+            format: CsvEncoder::FORMAT,
+            context: $this->context
         );
 
         if ($withHeader && !$append) {
-            $this->fileSystem->dumpFile($path, $content);
+            $this->fileSystem->dumpFile(filename: $path, content: $content);
         } else {
-            $this->fileSystem->appendToFile($path, $content);
+            $this->fileSystem->appendToFile(filename: $path, content: $content);
         }
 
         unset($content);

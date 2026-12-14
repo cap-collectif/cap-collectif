@@ -58,12 +58,12 @@ class ProjectController extends Controller
      */
     public function lastProjectsAction(int $max = 4, int $offset = 0)
     {
-        $props = $this->get('serializer')->serialize(
+        $props = $this->get(id: 'serializer')->serialize(
             [
                 'projects' => $this->projectRepository->getLastPublished(
-                    $max,
-                    $offset,
-                    $this->getUser()
+                    limit: $max,
+                    offset: $offset,
+                    viewer: $this->getUser()
                 ),
             ],
             'json',
@@ -83,7 +83,7 @@ class ProjectController extends Controller
     public function showUserVotesAction(Project $project, Manager $toggleManager)
     {
         // The new vote step (new_new_vote_step) replaces this page
-        if ($toggleManager->isActive(Manager::new_new_vote_step)) {
+        if ($toggleManager->isActive(name: Manager::new_new_vote_step)) {
             throw $this->createNotFoundException();
         }
 
@@ -100,15 +100,15 @@ class ProjectController extends Controller
      */
     public function showTrashedAction(Project $project)
     {
-        if (!$project->viewerCanSee($this->getUser())) {
-            throw $this->createNotFoundException($this->translator->trans('project.error.not_found', [], 'CapcoAppBundle'));
+        if (!$project->viewerCanSee(viewer: $this->getUser())) {
+            throw $this->createNotFoundException(message: $this->translator->trans(id: 'project.error.not_found', parameters: [], domain: 'CapcoAppBundle'));
         }
 
-        $opinions = $this->opinionRepository->getTrashedByProject($project);
-        $versions = $this->opinionVersionRepository->getTrashedByProject($project);
-        $arguments = $this->argumentRepository->getTrashedByProject($project);
-        $debateArguments = $this->debateArgumentRepository->getTrashedByProject($project);
-        $sources = $this->sourceRepository->getTrashedByProject($project);
+        $opinions = $this->opinionRepository->getTrashedByProject(project: $project);
+        $versions = $this->opinionVersionRepository->getTrashedByProject(project: $project);
+        $arguments = $this->argumentRepository->getTrashedByProject(project: $project);
+        $debateArguments = $this->debateArgumentRepository->getTrashedByProject(project: $project);
+        $sources = $this->sourceRepository->getTrashedByProject(project: $project);
 
         return [
             'project' => $project,
@@ -132,9 +132,9 @@ class ProjectController extends Controller
     public function showEventsAction(Project $project)
     {
         return new RedirectResponse(
-            $this->generateUrl('app_event')
+            url: $this->generateUrl(route: 'app_event')
                 . '?projectId='
-                . GlobalId::toGlobalId('Project', $project->getId())
+                . GlobalId::toGlobalId(type: 'Project', id: $project->getId())
         );
     }
 
@@ -148,21 +148,21 @@ class ProjectController extends Controller
      */
     public function showPostsAction(Project $project, mixed $page)
     {
-        $pagination = $this->siteParameterResolver->getValue('blog.pagination.size');
+        $pagination = $this->siteParameterResolver->getValue(key: 'blog.pagination.size');
 
         $posts = $this->postRepository->getSearchResults(
-            $pagination,
-            $page,
-            null,
-            $project->getSlug(),
-            null,
-            $this->getUser()
+            nbByPage: $pagination,
+            page: $page,
+            themeTranslationSlug: null,
+            projectSlug: $project->getSlug(),
+            displayedOnBlog: null,
+            viewer: $this->getUser()
         );
 
         // Avoid division by 0 in nbPage calculation
         $nbPage = 1;
         if (null !== $pagination && 0 !== $pagination) {
-            $nbPage = ceil(\count($posts) / $pagination);
+            $nbPage = ceil(num: \count(value: $posts) / $pagination);
         }
 
         return [
@@ -185,22 +185,22 @@ class ProjectController extends Controller
      */
     public function showContributorsAction(Project $project, mixed $page)
     {
-        $pagination = $this->siteParameterResolver->getValue('contributors.pagination');
+        $pagination = $this->siteParameterResolver->getValue(key: 'contributors.pagination');
 
         $contributors = $this->contributionResolver->getProjectContributorsOrdered(
-            $project,
-            true,
-            $pagination,
-            $page
+            project: $project,
+            excludePrivate: true,
+            pagination: $pagination,
+            page: $page
         );
 
         // Avoid division by 0 in nbPage calculation
         $nbPage = 1;
         if (null !== $pagination && 0 !== $pagination) {
-            $nbPage = ceil(\count($contributors) / $pagination);
+            $nbPage = ceil(num: \count(value: $contributors) / $pagination);
         }
 
-        $showVotes = $this->projectHelper->hasStepWithVotes($project);
+        $showVotes = $this->projectHelper->hasStepWithVotes(project: $project);
 
         return [
             'project' => $project,
@@ -222,7 +222,7 @@ class ProjectController extends Controller
     {
         // The projects index page is rendered by Next.js. Symfony keeps the
         // route only to preserve URL generation before handing off.
-        return new Response('', Response::HTTP_I_AM_A_TEAPOT);
+        return new Response(content: '', status: Response::HTTP_I_AM_A_TEAPOT);
     }
 
     /**
@@ -233,8 +233,8 @@ class ProjectController extends Controller
     public function indexArchivedAction(Request $request)
     {
         $parameters = [];
-        $form = $this->createForm(ProjectSearchType::class);
-        $form->submit($request->query->all());
+        $form = $this->createForm(type: ProjectSearchType::class);
+        $form->submit(submittedData: $request->query->all());
 
         if ($form->isValid()) {
             $parameters = $form->getData();
@@ -247,7 +247,7 @@ class ProjectController extends Controller
 
         $parameters['archived'] = 'archived';
 
-        $limit = (int) $this->siteParameterResolver->getValue('projects.pagination');
+        $limit = (int) $this->siteParameterResolver->getValue(key: 'projects.pagination');
 
         return ['params' => $parameters, 'limit' => $limit];
     }
@@ -259,7 +259,7 @@ class ProjectController extends Controller
      */
     public function previewAction(Request $request, Project $project): Response
     {
-        return new RedirectResponse($this->projectUrlResolver->__invoke($project));
+        return new RedirectResponse(url: $this->projectUrlResolver->__invoke(project: $project));
     }
 
     /**
@@ -270,37 +270,37 @@ class ProjectController extends Controller
     public function downloadProjectAnalysisAction(Request $request, Project $project)
     {
         if (!$this->authorizationChecker->isGranted(ProjectVoter::EXPORT, $project)) {
-            throw new ProjectAccessDeniedException($this->translator->trans('error.access_restricted', [], 'CapcoAppBundle'));
+            throw new ProjectAccessDeniedException(message: $this->translator->trans(id: 'error.access_restricted', parameters: [], domain: 'CapcoAppBundle'));
         }
 
         $isProjectAdmin = $this->getUser()->isOnlyProjectAdmin();
 
         $filename = ExportAnalysisCSVCommand::getFilename(
-            $project->getSlug(),
-            false,
-            $isProjectAdmin
+            projectSlug: $project->getSlug(),
+            isOnlyDecision: false,
+            projectAdmin: $isProjectAdmin
         );
         $contentType = 'text/csv';
         $fullPath = $this->exportDir . $filename;
 
         try {
-            $response = $this->file($fullPath, $filename);
-            $response->headers->set('Content-Type', $contentType . '; charset=utf-8');
+            $response = $this->file(file: $fullPath, fileName: $filename);
+            $response->headers->set(key: 'Content-Type', values: $contentType . '; charset=utf-8');
 
             return $response;
         } catch (FileNotFoundException) {
             // We create a session for flashBag
-            $flashBag = $this->get('session')->getFlashBag();
+            $flashBag = $this->get(id: 'session')->getFlashBag();
 
             $flashBag->add(
                 'danger',
-                $this->translator->trans('project.download.not_yet_generated')
+                $this->translator->trans(id: 'project.download.not_yet_generated')
             );
 
-            $referer = $request->headers->get('referer');
-            $homePageUrl = $this->router->generate('app_homepage');
+            $referer = $request->headers->get(key: 'referer');
+            $homePageUrl = $this->router->generate(name: 'app_homepage');
 
-            return $this->redirect($referer ?? $homePageUrl);
+            return $this->redirect(url: $referer ?? $homePageUrl);
         }
     }
 
@@ -312,36 +312,36 @@ class ProjectController extends Controller
     public function downloadProjectDecisionAction(Request $request, Project $project)
     {
         if (!$this->authorizationChecker->isGranted(ProjectVoter::EXPORT, $project)) {
-            throw new ProjectAccessDeniedException($this->translator->trans('error.access_restricted', [], 'CapcoAppBundle'));
+            throw new ProjectAccessDeniedException(message: $this->translator->trans(id: 'error.access_restricted', parameters: [], domain: 'CapcoAppBundle'));
         }
 
         $isProjectAdmin = $this->getUser()->isOnlyProjectAdmin();
 
         $filename = ExportAnalysisCSVCommand::getFilename(
-            $project->getSlug(),
-            true,
-            $isProjectAdmin
+            projectSlug: $project->getSlug(),
+            isOnlyDecision: true,
+            projectAdmin: $isProjectAdmin
         );
         $contentType = 'text/csv';
 
         try {
-            $response = $this->file($this->exportDir . $filename, $filename);
-            $response->headers->set('Content-Type', $contentType . '; charset=utf-8');
+            $response = $this->file(file: $this->exportDir . $filename, fileName: $filename);
+            $response->headers->set(key: 'Content-Type', values: $contentType . '; charset=utf-8');
 
             return $response;
         } catch (FileNotFoundException) {
             // We create a session for flashBag
-            $flashBag = $this->get('session')->getFlashBag();
+            $flashBag = $this->get(id: 'session')->getFlashBag();
 
             $flashBag->add(
                 'danger',
-                $this->translator->trans('project.download.not_yet_generated')
+                $this->translator->trans(id: 'project.download.not_yet_generated')
             );
 
-            $referer = $request->headers->get('referer');
-            $homePageUrl = $this->router->generate('app_homepage');
+            $referer = $request->headers->get(key: 'referer');
+            $homePageUrl = $this->router->generate(name: 'app_homepage');
 
-            return $this->redirect($referer ?? $homePageUrl);
+            return $this->redirect(url: $referer ?? $homePageUrl);
         }
     }
 }

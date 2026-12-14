@@ -53,7 +53,7 @@ class OfficialResponseAuthor implements EntityInterface, Authorable
     public function setOfficialResponse(OfficialResponse $officialResponse): self
     {
         $this->officialResponse = $officialResponse;
-        $officialResponse->addAuthor($this);
+        $officialResponse->addAuthor(officialResponseAuthor: $this);
 
         return $this;
     }
@@ -82,6 +82,6 @@ class OfficialResponseAuthor implements EntityInterface, Authorable
 
     public static function create(OfficialResponse $officialResponse, Author $author): self
     {
-        return (new self())->setOfficialResponse($officialResponse)->setAuthor($author);
+        return (new self())->setOfficialResponse(officialResponse: $officialResponse)->setAuthor(author: $author);
     }
 }

@@ -16,8 +16,8 @@ class QueryNodeResolver implements QueryInterface
 
     public function __invoke(string $id, $viewer, \ArrayObject $context, ResolveInfo $resolveInfo)
     {
-        $this->queryAnalyzer->analyseQuery($resolveInfo);
+        $this->queryAnalyzer->analyseQuery(resolveInfo: $resolveInfo);
 
-        return $this->globalIdResolver->resolve($id, $viewer, $context);
+        return $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer, context: $context);
     }
 }

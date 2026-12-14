@@ -20,29 +20,29 @@ class CRUDController extends AbstractSonataCrudController
         // the key used to lookup the template
         $templateKey = 'edit';
 
-        $id = $request->get($this->admin->getIdParameter());
-        $existingObject = $this->admin->getObject($id);
+        $id = $request->get(key: $this->admin->getIdParameter());
+        $existingObject = $this->admin->getObject(id: $id);
 
         if (!$existingObject) {
-            throw $this->createNotFoundException(sprintf('unable to find the object with id: %s', $id));
+            throw $this->createNotFoundException(message: sprintf('unable to find the object with id: %s', $id));
         }
 
-        $this->checkParentChildAssociation($request, $existingObject);
+        $this->checkParentChildAssociation(request: $request, object: $existingObject);
 
-        $this->admin->checkAccess('edit', $existingObject);
+        $this->admin->checkAccess(action: 'edit', object: $existingObject);
 
-        $preResponse = $this->preEdit($request, $existingObject);
+        $preResponse = $this->preEdit(request: $request, object: $existingObject);
         if (null !== $preResponse) {
             return $preResponse;
         }
 
-        $this->admin->setSubject($existingObject);
-        $objectId = $this->admin->getNormalizedIdentifier($existingObject);
+        $this->admin->setSubject(subject: $existingObject);
+        $objectId = $this->admin->getNormalizedIdentifier(model: $existingObject);
 
         /** @var Form $form */
         $form = $this->admin->getForm();
-        $form->setData($existingObject);
-        $form->handleRequest($request);
+        $form->setData(modelData: $existingObject);
+        $form->handleRequest(request: $request);
 
         if ($form->isSubmitted()) {
             $isFormValid = $form->isValid();
@@ -50,12 +50,12 @@ class CRUDController extends AbstractSonataCrudController
             // persist if the form was valid and if in preview mode the preview was approved
             if (
                 $isFormValid
-                && (!$this->isInPreviewMode($request) || $this->isPreviewApproved($request))
+                && (!$this->isInPreviewMode(request: $request) || $this->isPreviewApproved(request: $request))
             ) {
                 $submittedObject = $form->getData();
-                if ($form->has('districts')) {
-                    $submittedDistricts = $form->get('districts')
-                        ? $form->get('districts')->getData()
+                if ($form->has(name: 'districts')) {
+                    $submittedDistricts = $form->get(name: 'districts')
+                        ? $form->get(name: 'districts')->getData()
                         : null;
 
                     if (null !== $submittedDistricts) {
@@ -69,9 +69,9 @@ class CRUDController extends AbstractSonataCrudController
                         foreach ($submittedDistricts as $district) {
                             $positioner = new ProjectDistrictPositioner();
                             $positioner
-                                ->setDistrict($district)
-                                ->setProject($existingObject)
-                                ->setPosition($position++)
+                                ->setDistrict(district: $district)
+                                ->setProject(project: $existingObject)
+                                ->setPosition(position: $position++)
                             ;
 
                             $positioners[] = $positioner;
@@ -80,59 +80,59 @@ class CRUDController extends AbstractSonataCrudController
                     }
                 }
 
-                $this->admin->setSubject($submittedObject);
+                $this->admin->setSubject(subject: $submittedObject);
 
                 try {
-                    $existingObject = $this->admin->update($submittedObject);
+                    $existingObject = $this->admin->update(object: $submittedObject);
 
-                    if ($this->isXmlHttpRequest($request)) {
+                    if ($this->isXmlHttpRequest(request: $request)) {
                         return $this->renderJson(
-                            [
+                            data: [
                                 'result' => 'ok',
                                 'objectId' => $objectId,
                                 'objectName' => $this->escapeHtml(
-                                    $this->admin->toString($existingObject)
+                                    s: $this->admin->toString(object: $existingObject)
                                 ),
                             ],
-                            200,
-                            []
+                            status: 200,
+                            headers: []
                         );
                     }
 
                     $this->addFlash(
-                        'sonata_flash_success',
-                        $this->trans(
-                            'success.edition.flash',
-                            [
+                        type: 'sonata_flash_success',
+                        message: $this->trans(
+                            id: 'success.edition.flash',
+                            parameters: [
                                 'name' => $this->escapeHtml(
-                                    $this->admin->toString($existingObject)
+                                    s: $this->admin->toString(object: $existingObject)
                                 ),
                             ],
-                            'SonataAdminBundle'
+                            domain: 'SonataAdminBundle'
                         )
                     );
 
                     // redirect to edit mode
-                    return $this->redirectTo($request, $existingObject);
+                    return $this->redirectTo(request: $request, object: $existingObject);
                 } catch (ModelManagerException $e) {
-                    $this->handleModelManagerException($e);
+                    $this->handleModelManagerException(exception: $e);
 
                     $isFormValid = false;
                 } catch (LockException) {
                     $this->addFlash(
-                        'sonata_flash_error',
-                        $this->trans(
-                            'flash_lock_error',
-                            [
+                        type: 'sonata_flash_error',
+                        message: $this->trans(
+                            id: 'flash_lock_error',
+                            parameters: [
                                 'name' => $this->escapeHtml(
-                                    $this->admin->toString($existingObject)
+                                    s: $this->admin->toString(object: $existingObject)
                                 ),
                                 'link_start' => '<a href="'
-                                    . $this->admin->generateObjectUrl('edit', $existingObject)
+                                    . $this->admin->generateObjectUrl(name: 'edit', object: $existingObject)
                                     . '">',
                                 'link_end' => '</a>',
                             ],
-                            'SonataAdminBundle'
+                            domain: 'SonataAdminBundle'
                         )
                     );
                 }
@@ -140,21 +140,21 @@ class CRUDController extends AbstractSonataCrudController
 
             // show an error message if the form failed validation
             if (!$isFormValid) {
-                if (!$this->isXmlHttpRequest($request)) {
+                if (!$this->isXmlHttpRequest(request: $request)) {
                     $this->addFlash(
-                        'sonata_flash_error',
-                        $this->trans(
-                            'error.edition.flash',
-                            [
+                        type: 'sonata_flash_error',
+                        message: $this->trans(
+                            id: 'error.edition.flash',
+                            parameters: [
                                 'name' => $this->escapeHtml(
-                                    $this->admin->toString($existingObject)
+                                    s: $this->admin->toString(object: $existingObject)
                                 ),
                             ],
-                            'SonataAdminBundle'
+                            domain: 'SonataAdminBundle'
                         )
                     );
                 }
-            } elseif ($this->isPreviewRequested($request)) {
+            } elseif ($this->isPreviewRequested(request: $request)) {
                 // enable the preview template if the form was valid and preview was requested
                 $templateKey = 'preview';
                 $this->admin->getShow();
@@ -163,19 +163,19 @@ class CRUDController extends AbstractSonataCrudController
 
         $formView = $form->createView();
         // set the theme for the current Admin Form
-        $this->setFormTheme($formView, $this->admin->getFormTheme());
+        $this->setFormTheme(formView: $formView, theme: $this->admin->getFormTheme());
 
-        $template = $this->admin->getTemplateRegistry()->getTemplate($templateKey);
+        $template = $this->admin->getTemplateRegistry()->getTemplate(name: $templateKey);
 
         return $this->renderWithExtraParams(
-            $template,
-            [
+            view: $template,
+            parameters: [
                 'action' => 'edit',
                 'form' => $formView,
                 'object' => $existingObject,
                 'objectId' => $objectId,
             ],
-            null
+            response: null
         );
     }
 
@@ -184,39 +184,39 @@ class CRUDController extends AbstractSonataCrudController
         // the key used to lookup the template
         $templateKey = 'edit';
 
-        $this->admin->checkAccess('create');
+        $this->admin->checkAccess(action: 'create');
 
         $class = new \ReflectionClass(
-            $this->admin->hasActiveSubClass()
+            objectOrClass: $this->admin->hasActiveSubClass()
                 ? $this->admin->getActiveSubClass()
                 : $this->admin->getClass()
         );
 
         if ($class->isAbstract()) {
             return $this->renderWithExtraParams(
-                '@SonataAdmin/CRUD/select_subclass.html.twig',
-                [
+                view: '@SonataAdmin/CRUD/select_subclass.html.twig',
+                parameters: [
                     'base_template' => $this->getBaseTemplate(),
                     'admin' => $this->admin,
                     'action' => 'create',
                 ],
-                null
+                response: null
             );
         }
 
         $newObject = $this->admin->getNewInstance();
 
-        $preResponse = $this->preCreate($request, $newObject);
+        $preResponse = $this->preCreate(request: $request, object: $newObject);
         if (null !== $preResponse) {
             return $preResponse;
         }
 
-        $this->admin->setSubject($newObject);
+        $this->admin->setSubject(subject: $newObject);
 
         $form = $this->admin->getForm();
 
-        $form->setData($newObject);
-        $form->handleRequest($request);
+        $form->setData(modelData: $newObject);
+        $form->handleRequest(request: $request);
 
         if ($form->isSubmitted()) {
             $isFormValid = $form->isValid();
@@ -224,42 +224,42 @@ class CRUDController extends AbstractSonataCrudController
             // persist if the form was valid and if in preview mode the preview was approved
             if (
                 $isFormValid
-                && (!$this->isInPreviewMode($request) || $this->isPreviewApproved($request))
+                && (!$this->isInPreviewMode(request: $request) || $this->isPreviewApproved(request: $request))
             ) {
                 $submittedObject = $form->getData();
-                $this->admin->setSubject($submittedObject);
-                $this->admin->checkAccess('create', $submittedObject);
+                $this->admin->setSubject(subject: $submittedObject);
+                $this->admin->checkAccess(action: 'create', object: $submittedObject);
 
                 try {
-                    $newObject = $this->admin->create($submittedObject);
+                    $newObject = $this->admin->create(object: $submittedObject);
 
-                    if ($this->isXmlHttpRequest($request)) {
+                    if ($this->isXmlHttpRequest(request: $request)) {
                         return $this->renderJson(
-                            [
+                            data: [
                                 'result' => 'ok',
                                 'objectId' => $newObject->getId(),
                                 'objectName' => $this->escapeHtml(
-                                    $this->admin->toString($newObject)
+                                    s: $this->admin->toString(object: $newObject)
                                 ),
                             ],
-                            200,
-                            []
+                            status: 200,
+                            headers: []
                         );
                     }
 
                     $this->addFlash(
-                        'sonata_flash_success',
-                        $this->trans(
-                            'success.creation.flash',
-                            ['name' => $this->escapeHtml($this->admin->toString($newObject))],
-                            'SonataAdminBundle'
+                        type: 'sonata_flash_success',
+                        message: $this->trans(
+                            id: 'success.creation.flash',
+                            parameters: ['name' => $this->escapeHtml(s: $this->admin->toString(object: $newObject))],
+                            domain: 'SonataAdminBundle'
                         )
                     );
 
                     // redirect to edit mode
-                    return $this->redirectTo($request, $newObject);
+                    return $this->redirectTo(request: $request, object: $newObject);
                 } catch (ModelManagerException $e) {
-                    $this->handleModelManagerException($e);
+                    $this->handleModelManagerException(exception: $e);
 
                     $isFormValid = false;
                 }
@@ -268,14 +268,14 @@ class CRUDController extends AbstractSonataCrudController
             // show an error message if the form failed validation
             if (!$isFormValid) {
                 $this->addFlash(
-                    'sonata_flash_error',
-                    $this->trans(
-                        'error.creation.flash',
-                        ['name' => $this->escapeHtml($this->admin->toString($newObject))],
-                        'SonataAdminBundle'
+                    type: 'sonata_flash_error',
+                    message: $this->trans(
+                        id: 'error.creation.flash',
+                        parameters: ['name' => $this->escapeHtml(s: $this->admin->toString(object: $newObject))],
+                        domain: 'SonataAdminBundle'
                     )
                 );
-            } elseif ($this->isPreviewRequested($request)) {
+            } elseif ($this->isPreviewRequested(request: $request)) {
                 // pick the preview template if the form was valid and preview was requested
                 $templateKey = 'preview';
                 $this->admin->getShow();
@@ -284,74 +284,74 @@ class CRUDController extends AbstractSonataCrudController
 
         $formView = $form->createView();
         // set the theme for the current Admin Form
-        $this->setFormTheme($formView, $this->admin->getFormTheme());
-        $template = $this->admin->getTemplateRegistry()->getTemplate($templateKey);
+        $this->setFormTheme(formView: $formView, theme: $this->admin->getFormTheme());
+        $template = $this->admin->getTemplateRegistry()->getTemplate(name: $templateKey);
 
         return $this->renderWithExtraParams(
-            $template,
-            [
+            view: $template,
+            parameters: [
                 'action' => 'create',
                 'form' => $formView,
                 'object' => $newObject,
                 'objectId' => null,
             ],
-            null
+            response: null
         );
     }
 
     public function deleteAction(Request $request): Response
     {
         // NEXT_MAJOR: Remove the unused $id parameter
-        $id = $request->get($this->admin->getIdParameter());
-        $object = $this->admin->getObject($id);
+        $id = $request->get(key: $this->admin->getIdParameter());
+        $object = $this->admin->getObject(id: $id);
 
         if (!$object) {
-            throw $this->createNotFoundException(sprintf('unable to find the object with id: %s', $id));
+            throw $this->createNotFoundException(message: sprintf('unable to find the object with id: %s', $id));
         }
 
-        $this->checkParentChildAssociation($request, $object);
+        $this->checkParentChildAssociation(request: $request, object: $object);
 
-        $this->admin->checkAccess('delete', $object);
+        $this->admin->checkAccess(action: 'delete', object: $object);
 
-        $preResponse = $this->preDelete($request, $object);
+        $preResponse = $this->preDelete(request: $request, object: $object);
         if (null !== $preResponse) {
             return $preResponse;
         }
 
         if (Request::METHOD_DELETE === $request->getMethod()) {
             // check the csrf token
-            $this->validateCsrfToken($request, 'sonata.delete');
+            $this->validateCsrfToken(request: $request, intention: 'sonata.delete');
 
-            $objectName = $this->admin->toString($object);
+            $objectName = $this->admin->toString(object: $object);
 
             try {
-                $this->admin->delete($object);
+                $this->admin->delete(object: $object);
 
-                if ($this->isXmlHttpRequest($request)) {
-                    return $this->renderJson(['result' => 'ok'], Response::HTTP_OK, []);
+                if ($this->isXmlHttpRequest(request: $request)) {
+                    return $this->renderJson(data: ['result' => 'ok'], status: Response::HTTP_OK, headers: []);
                 }
 
                 $this->addFlash(
-                    'sonata_flash_success',
-                    $this->trans(
-                        'success.delete.flash',
-                        ['name' => $this->escapeHtml($objectName)],
-                        'SonataAdminBundle'
+                    type: 'sonata_flash_success',
+                    message: $this->trans(
+                        id: 'success.delete.flash',
+                        parameters: ['name' => $this->escapeHtml(s: $objectName)],
+                        domain: 'SonataAdminBundle'
                     )
                 );
             } catch (ModelManagerException $e) {
-                $this->handleModelManagerException($e);
+                $this->handleModelManagerException(exception: $e);
 
-                if ($this->isXmlHttpRequest($request)) {
-                    return $this->renderJson(['result' => 'error'], Response::HTTP_OK, []);
+                if ($this->isXmlHttpRequest(request: $request)) {
+                    return $this->renderJson(data: ['result' => 'error'], status: Response::HTTP_OK, headers: []);
                 }
 
                 $this->addFlash(
-                    'sonata_flash_error',
-                    $this->trans(
-                        'error.delete.flash',
-                        ['name' => $this->escapeHtml($objectName)],
-                        'SonataAdminBundle'
+                    type: 'sonata_flash_error',
+                    message: $this->trans(
+                        id: 'error.delete.flash',
+                        parameters: ['name' => $this->escapeHtml(s: $objectName)],
+                        domain: 'SonataAdminBundle'
                     )
                 );
             }
@@ -359,16 +359,16 @@ class CRUDController extends AbstractSonataCrudController
             return $this->redirectToList();
         }
 
-        $template = $this->admin->getTemplateRegistry()->getTemplate('delete');
+        $template = $this->admin->getTemplateRegistry()->getTemplate(name: 'delete');
 
         return $this->renderWithExtraParams(
-            $template,
-            [
+            view: $template,
+            parameters: [
                 'object' => $object,
                 'action' => 'delete',
-                'csrf_token' => $this->getCsrfToken('sonata.delete'),
+                'csrf_token' => $this->getCsrfToken(intention: 'sonata.delete'),
             ],
-            null
+            response: null
         );
     }
 
@@ -379,10 +379,10 @@ class CRUDController extends AbstractSonataCrudController
      */
     protected function retrieveAutocompleteItems(Request $request, mixed $conditions = [])
     {
-        $pool = $this->get('sonata.admin.pool');
-        $admin = $pool->getInstance($request->get('admin_code'));
+        $pool = $this->get(id: 'sonata.admin.pool');
+        $admin = $pool->getInstance($request->get(key: 'admin_code'));
         $admin->setRequest($request);
-        $context = $request->get('_context', '');
+        $context = $request->get(key: '_context', default: '');
 
         if ('filter' === $context && false === $admin->isGranted('LIST')) {
             throw $this->createAccessDeniedException();
@@ -403,7 +403,7 @@ class CRUDController extends AbstractSonataCrudController
             // filter
             $fieldDescription = $this->retrieveFilterFieldDescription(
                 $admin,
-                $request->get('field')
+                $request->get(key: 'field')
             );
             $filterAutocomplete = $admin->getDatagrid()->getFilter($fieldDescription->getName());
 
@@ -418,11 +418,11 @@ class CRUDController extends AbstractSonataCrudController
             $toStringCallback = $filterAutocomplete->getFieldOption('to_string_callback');
         } else {
             // create/edit form
-            $fieldDescription = $this->retrieveFormFieldDescription($admin, $request->get('field'));
+            $fieldDescription = $this->retrieveFormFieldDescription(admin: $admin, field: $request->get(key: 'field'));
             $formAutocomplete = $admin->getForm()->get($fieldDescription->getName());
 
             if ($formAutocomplete->getConfig()->getAttribute('disabled')) {
-                throw $this->createAccessDeniedException('Autocomplete list can`t be retrieved because the form element is disabled or read_only.');
+                throw $this->createAccessDeniedException(message: 'Autocomplete list can`t be retrieved because the form element is disabled or read_only.');
             }
 
             $property = $formAutocomplete->getConfig()->getAttribute('property');
@@ -439,7 +439,7 @@ class CRUDController extends AbstractSonataCrudController
             $toStringCallback = $formAutocomplete->getConfig()->getAttribute('to_string_callback');
         }
 
-        $searchText = $request->get('q');
+        $searchText = $request->get(key: 'q');
 
         $targetAdmin = $fieldDescription->getAssociationAdmin();
 
@@ -448,10 +448,10 @@ class CRUDController extends AbstractSonataCrudController
             throw $this->createAccessDeniedException();
         }
 
-        if (mb_strlen((string) $searchText, 'UTF-8') < $minimumInputLength) {
+        if (mb_strlen(string: (string) $searchText, encoding: 'UTF-8') < $minimumInputLength) {
             return new JsonResponse(
-                ['status' => 'KO', 'message' => 'Too short search string.'],
-                403
+                data: ['status' => 'KO', 'message' => 'Too short search string.'],
+                status: 403
             );
         }
 
@@ -459,17 +459,17 @@ class CRUDController extends AbstractSonataCrudController
         $datagrid = $targetAdmin->getDatagrid();
 
         if (null !== $callback) {
-            if (!\is_callable($callback)) {
-                throw new \RuntimeException('Callback does not contain callable function.');
+            if (!\is_callable(value: $callback)) {
+                throw new \RuntimeException(message: 'Callback does not contain callable function.');
             }
 
             $callback($targetAdmin, $property, $searchText);
         } else {
-            if (\is_array($property)) {
+            if (\is_array(value: $property)) {
                 // multiple properties
                 foreach ($property as $prop) {
                     if (!$datagrid->hasFilter($prop)) {
-                        throw new \RuntimeException(sprintf('To retrieve autocomplete items, you should add filter "%s" to "%s" in configureDatagridFilters() method.', $prop, $targetAdmin::class));
+                        throw new \RuntimeException(message: sprintf('To retrieve autocomplete items, you should add filter "%s" to "%s" in configureDatagridFilters() method.', $prop, $targetAdmin::class));
                     }
 
                     $filter = $datagrid->getFilter($prop);
@@ -479,7 +479,7 @@ class CRUDController extends AbstractSonataCrudController
                 }
             } else {
                 if (!$datagrid->hasFilter($property)) {
-                    throw new \RuntimeException(sprintf('To retrieve autocomplete items, you should add filter "%s" to "%s" in configureDatagridFilters() method.', $property, $targetAdmin::class));
+                    throw new \RuntimeException(message: sprintf('To retrieve autocomplete items, you should add filter "%s" to "%s" in configureDatagridFilters() method.', $property, $targetAdmin::class));
                 }
 
                 $datagrid->setValue($property, null, $searchText);
@@ -488,13 +488,13 @@ class CRUDController extends AbstractSonataCrudController
 
         foreach ($conditions as $field => $value) {
             if (!$datagrid->hasFilter($field)) {
-                throw new \RuntimeException(sprintf('To retrieve autocomplete items, you should add filter "%s" to "%s" in configureDatagridFilters() method.', $field, $targetAdmin::class));
+                throw new \RuntimeException(message: sprintf('To retrieve autocomplete items, you should add filter "%s" to "%s" in configureDatagridFilters() method.', $field, $targetAdmin::class));
             }
             $datagrid->setValue($field, null, $value);
         }
 
         $datagrid->setValue('_per_page', null, $itemsPerPage);
-        $datagrid->setValue('_page', null, $request->query->get($reqParamPageNumber, 1));
+        $datagrid->setValue('_page', null, $request->query->get(key: $reqParamPageNumber, default: 1));
 
         $datagrid->buildPager();
 
@@ -505,8 +505,8 @@ class CRUDController extends AbstractSonataCrudController
 
         foreach ($results as $entity) {
             if (null !== $toStringCallback) {
-                if (!\is_callable($toStringCallback)) {
-                    throw new \RuntimeException('Option "to_string_callback" does not contain callable function.');
+                if (!\is_callable(value: $toStringCallback)) {
+                    throw new \RuntimeException(message: 'Option "to_string_callback" does not contain callable function.');
                 }
 
                 $label = \call_user_func($toStringCallback, $entity, $property);
@@ -518,7 +518,7 @@ class CRUDController extends AbstractSonataCrudController
             $items[] = ['id' => $admin->id($entity), 'label' => $label];
         }
 
-        return new JsonResponse([
+        return new JsonResponse(data: [
             'status' => 'OK',
             'more' => !$pager->isLastPage(),
             'items' => $items,
@@ -534,18 +534,18 @@ class CRUDController extends AbstractSonataCrudController
     ): FieldDescriptionInterface {
         $admin->getFormFieldDescriptions();
 
-        $fieldDescription = $admin->getFormFieldDescription($field);
+        $fieldDescription = $admin->getFormFieldDescription(name: $field);
 
         if (!$fieldDescription) {
-            throw new \RuntimeException(sprintf('The field "%s" does not exist.', $field));
+            throw new \RuntimeException(message: sprintf('The field "%s" does not exist.', $field));
         }
 
         if ('sonata_type_model_autocomplete' !== $fieldDescription->getType()) {
-            throw new \RuntimeException(sprintf('Unsupported form type "%s" for field "%s".', $fieldDescription->getType(), $field));
+            throw new \RuntimeException(message: sprintf('Unsupported form type "%s" for field "%s".', $fieldDescription->getType(), $field));
         }
 
         if (null === $fieldDescription->getTargetModel()) {
-            throw new \RuntimeException(sprintf('No associated entity with field "%s".', $field));
+            throw new \RuntimeException(message: sprintf('No associated entity with field "%s".', $field));
         }
 
         return $fieldDescription;
@@ -556,7 +556,7 @@ class CRUDController extends AbstractSonataCrudController
      */
     protected function handleModelManagerException(\Throwable $exception): void
     {
-        if ($this->get('kernel')->isDebug()) {
+        if ($this->get(id: 'kernel')->isDebug()) {
             throw $exception;
         }
 
@@ -564,7 +564,7 @@ class CRUDController extends AbstractSonataCrudController
         if ($exception->getPrevious()) {
             $context['previous_exception_message'] = $exception->getPrevious()->getMessage();
         }
-        $this->getLogger()->error($exception->getMessage(), $context);
+        $this->getLogger()->error(message: $exception->getMessage(), context: $context);
     }
 
     /**
@@ -574,19 +574,19 @@ class CRUDController extends AbstractSonataCrudController
     {
         $url = false;
 
-        if (null !== $request->get('btn_update_and_list')) {
+        if (null !== $request->get(key: 'btn_update_and_list')) {
             return $this->redirectToList();
         }
-        if (null !== $request->get('btn_create_and_list')) {
+        if (null !== $request->get(key: 'btn_create_and_list')) {
             return $this->redirectToList();
         }
 
-        if (null !== $request->get('btn_create_and_create')) {
+        if (null !== $request->get(key: 'btn_create_and_create')) {
             $params = [];
             if ($this->admin->hasActiveSubClass()) {
-                $params['subclass'] = $request->get('subclass');
+                $params['subclass'] = $request->get(key: 'subclass');
             }
-            $url = $this->admin->generateUrl('create', $params);
+            $url = $this->admin->generateUrl(name: 'create', parameters: $params);
         }
 
         if ('DELETE' === $request->getMethod()) {
@@ -595,8 +595,8 @@ class CRUDController extends AbstractSonataCrudController
 
         if (!$url) {
             foreach (['edit', 'show'] as $route) {
-                if ($this->admin->hasRoute($route) && $this->admin->hasAccess($route, $object)) {
-                    $url = $this->admin->generateObjectUrl($route, $object);
+                if ($this->admin->hasRoute(name: $route) && $this->admin->hasAccess(action: $route, object: $object)) {
+                    $url = $this->admin->generateObjectUrl(name: $route, object: $object);
 
                     break;
                 }
@@ -607,6 +607,6 @@ class CRUDController extends AbstractSonataCrudController
             return $this->redirectToList();
         }
 
-        return new RedirectResponse($url);
+        return new RedirectResponse(url: $url);
     }
 }

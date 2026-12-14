@@ -25,7 +25,7 @@ class StepAccessResolver
 
     public function canDelete(AbstractStep $step, ?User $viewer = null): bool
     {
-        if (null === $viewer || $this->hubDocumentsStepGuard->isProtectedDocumentsStep($step)) {
+        if (null === $viewer || $this->hubDocumentsStepGuard->isProtectedDocumentsStep(step: $step)) {
             return false;
         }
 

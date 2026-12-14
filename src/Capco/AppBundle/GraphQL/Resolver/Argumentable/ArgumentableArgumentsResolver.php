@@ -17,30 +17,30 @@ class ArgumentableArgumentsResolver implements QueryInterface
 
     public function __invoke(Argumentable $argumentable, Argument $args): ConnectionInterface
     {
-        $filters = self::getFilters($args);
-        $orderBy = self::getOrderBy($args);
+        $filters = self::getFilters(args: $args);
+        $orderBy = self::getOrderBy(args: $args);
 
         $totalCount = 0;
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $argumentable,
             $filters,
             $orderBy,
             &$totalCount
         ) {
             $response = $this->argumentSearch->searchArguments(
-                $argumentable,
-                $limit,
-                $orderBy,
-                $filters,
-                $cursor
+                argumentable: $argumentable,
+                limit: $limit,
+                orderBy: $orderBy,
+                filters: $filters,
+                cursor: $cursor
             );
             $totalCount = $response->getTotalCount();
 
             return $response;
         });
 
-        $connection = $paginator->auto($args);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }
@@ -48,12 +48,12 @@ class ArgumentableArgumentsResolver implements QueryInterface
     public static function getFilters(Argument $args): array
     {
         $filters = [];
-        if ($args->offsetExists('type')) {
-            $filters['voteType'] = $args->offsetGet('type');
+        if ($args->offsetExists(offset: 'type')) {
+            $filters['voteType'] = $args->offsetGet(offset: 'type');
         }
 
         $filters['isTrashed'] = false;
-        if ($args->offsetExists('includeTrashed') && $args->offsetGet('includeTrashed')) {
+        if ($args->offsetExists(offset: 'includeTrashed') && $args->offsetGet(offset: 'includeTrashed')) {
             $filters['isTrashed'] = null;
         }
 
@@ -62,7 +62,7 @@ class ArgumentableArgumentsResolver implements QueryInterface
 
     public static function getOrderBy(Argument $args): ?array
     {
-        $orderBy = $args->offsetGet('orderBy');
+        $orderBy = $args->offsetGet(offset: 'orderBy');
         if (null === $orderBy) {
             $orderBy = [
                 'field' => 'PUBLISHED_AT',

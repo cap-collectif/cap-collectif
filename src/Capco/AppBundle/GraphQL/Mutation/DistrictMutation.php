@@ -23,20 +23,20 @@ class DistrictMutation implements MutationInterface
 
     public function __invoke(Argument $input, $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
-        $district = $this->globalIdResolver->resolve($values['districtId'], $viewer);
+        $district = $this->globalIdResolver->resolve(uuidOrGlobalId: $values['districtId'], userOrAnon: $viewer);
 
         if (!$district) {
-            throw new UserError(sprintf('Unknown district with id "%d"', $values['districtId']));
+            throw new UserError(message: sprintf('Unknown district with id "%d"', $values['districtId']));
         }
         unset($values['districtId']); // This only usefull to retrieve the district
 
-        $form = $this->formFactory->create(ProposalDistrictAdminType::class, $district);
-        $form->submit($values);
+        $form = $this->formFactory->create(type: ProposalDistrictAdminType::class, data: $district);
+        $form->submit(submittedData: $values);
 
         if (!$form->isValid()) {
-            throw new UserError('Input not valid.');
+            throw new UserError(message: 'Input not valid.');
         }
 
         $this->entityManager->flush();

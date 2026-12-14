@@ -33,7 +33,7 @@ class ExportDebateParticipantsCommandTest extends DatabaseCommandTestCase
     {
         parent::setUp();
         self::assertSame('test', self::$kernel->getEnvironment());
-        $this->isolateExportDirectory(self::OUTPUT_DIRECTORY);
+        $this->isolateExportDirectory(directory: self::OUTPUT_DIRECTORY);
     }
 
     protected function tearDown(): void
@@ -49,30 +49,30 @@ class ExportDebateParticipantsCommandTest extends DatabaseCommandTestCase
     {
         $this->emptyOutputDirectory();
 
-        $actualOutputs = $this->executeCommand(self::COMMAND);
+        $actualOutputs = $this->executeCommand(name: self::COMMAND);
 
-        $fullFileNames = $this->getCompletedFileNames(self::FULL_SUFFIX);
-        $simplifiedFileNames = $this->getCompletedFileNames(self::SIMPLIFIED_SUFFIX);
+        $fullFileNames = $this->getCompletedFileNames(suffix: self::FULL_SUFFIX);
+        $simplifiedFileNames = $this->getCompletedFileNames(suffix: self::SIMPLIFIED_SUFFIX);
 
         $expectedFiles = array_merge($simplifiedFileNames, $fullFileNames);
         foreach ($expectedFiles as $expectedFile) {
             self::assertArrayHasKey($expectedFile, $actualOutputs);
             self::assertFileExists(self::EXPECTED_DIRECTORY . '/' . $expectedFile);
         }
-        $this->assertOutputs($actualOutputs, $expectedFiles);
+        $this->assertOutputs(actualOutputs: $actualOutputs, expectedFiles: $expectedFiles);
     }
 
     public function testIfFileIsGeneratedIfUserWasUpdated(): void
     {
-        [$commandTester, $options] = $this->executeFirstCommand(self::COMMAND);
+        [$commandTester, $options] = $this->executeFirstCommand(name: self::COMMAND);
 
         // This fixture is the author participating in the project-admin debate.
         $this->entityManager->getConnection()->executeStatement(
-            'UPDATE fos_user SET updated_at = :updatedAt WHERE id = :id',
-            ['updatedAt' => '2099-01-01 00:00:00', 'id' => 'user42']
+            sql: 'UPDATE fos_user SET updated_at = :updatedAt WHERE id = :id',
+            params: ['updatedAt' => '2099-01-01 00:00:00', 'id' => 'user42']
         );
 
-        $code = $commandTester->execute($options);
+        $code = $commandTester->execute(input: $options);
 
         $this->assertStringContainsString('participants_projet-avec-administrateur-de-projet_debat-admin-projet_simplified.csv', $commandTester->getDisplay());
         $this->assertStringContainsString('participants_projet-avec-administrateur-de-projet_debat-admin-projet.csv', $commandTester->getDisplay());

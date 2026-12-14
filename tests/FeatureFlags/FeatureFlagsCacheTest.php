@@ -26,40 +26,40 @@ final class FeatureFlagsCacheTest extends KernelTestCase implements FeatureFlags
     public function testScenarioOverridesInvalidateTheExistingManagerCache(): void
     {
         self::bootKernel();
-        $manager = self::getContainer()->get(Manager::class);
+        $manager = self::getContainer()->get(id: Manager::class);
         self::assertInstanceOf(Manager::class, $manager);
-        self::assertFalse($manager->isActive(Manager::calendar));
+        self::assertFalse($manager->isActive(name: Manager::calendar));
 
-        $this->setFeatureFlags([Manager::calendar => true]);
-        self::assertSame($manager, self::getContainer()->get(Manager::class));
-        self::assertTrue($manager->isActive(Manager::calendar));
+        $this->setFeatureFlags(overrides: [Manager::calendar => true]);
+        self::assertSame($manager, self::getContainer()->get(id: Manager::class));
+        self::assertTrue($manager->isActive(name: Manager::calendar));
 
-        $this->setFeatureFlags([Manager::calendar => false]);
-        self::assertFalse($manager->isActive(Manager::calendar));
+        $this->setFeatureFlags(overrides: [Manager::calendar => false]);
+        self::assertFalse($manager->isActive(name: Manager::calendar));
     }
 
     public function testOverridesCanBePreparedBeforeKernelBoot(): void
     {
-        $this->setFeatureFlags([Manager::calendar => true]);
+        $this->setFeatureFlags(overrides: [Manager::calendar => true]);
         self::bootKernel();
-        $manager = self::getContainer()->get(Manager::class);
+        $manager = self::getContainer()->get(id: Manager::class);
         self::assertInstanceOf(Manager::class, $manager);
-        self::assertTrue($manager->isActive(Manager::calendar));
+        self::assertTrue($manager->isActive(name: Manager::calendar));
     }
 
     public function testRebootedKernelReadsTheScenarioOverrides(): void
     {
         self::bootKernel();
-        $manager = self::getContainer()->get(Manager::class);
+        $manager = self::getContainer()->get(id: Manager::class);
         self::assertInstanceOf(Manager::class, $manager);
-        self::assertFalse($manager->isActive(Manager::calendar));
-        $this->setFeatureFlags([Manager::calendar => true]);
+        self::assertFalse($manager->isActive(name: Manager::calendar));
+        $this->setFeatureFlags(overrides: [Manager::calendar => true]);
 
         self::ensureKernelShutdown();
         self::bootKernel();
-        $rebootedManager = self::getContainer()->get(Manager::class);
+        $rebootedManager = self::getContainer()->get(id: Manager::class);
         self::assertInstanceOf(Manager::class, $rebootedManager);
         self::assertNotSame($manager, $rebootedManager);
-        self::assertTrue($rebootedManager->isActive(Manager::calendar));
+        self::assertTrue($rebootedManager->isActive(name: Manager::calendar));
     }
 }

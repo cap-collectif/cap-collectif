@@ -26,35 +26,39 @@ class QuestionChoicesDataLoader extends BatchDataLoader
         private readonly QuestionChoiceSearch $questionChoiceSearch
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
     public function all(array $keys)
     {
-        $questionsDatas = array_map(static fn (array $key) => [
-            'id' => $key['question']->getId(),
-            'isRandomQuestionChoices' => $key['question']->isRandomQuestionChoices(),
-            'args' => $key['args'],
-            'seed' => $key['seed'],
-        ], $keys);
+        $questionsDatas = [];
 
-        $paginatedResults = $this->questionChoiceSearch->searchQuestionChoices($questionsDatas);
+        foreach ($keys as $index => $key2) {
+            $questionsDatas[$index] = [
+                'id' => $key2['question']->getId(),
+                'isRandomQuestionChoices' => $key2['question']->isRandomQuestionChoices(),
+                'args' => $key2['args'],
+                'seed' => $key2['seed'],
+            ];
+        }
+
+        $paginatedResults = $this->questionChoiceSearch->searchQuestionChoices(questionDatas: $questionsDatas);
 
         $results = [];
         if (!empty($paginatedResults)) {
             foreach ($keys as $i => $key) {
-                $paginator = new ElasticsearchPaginator(static fn (?string $cursor, int $limit) => $paginatedResults[$i]);
-                $results[] = $paginator->auto($key['args']);
+                $paginator = new ElasticsearchPaginator(fetcher: static fn (?string $cursor, int $limit) => $paginatedResults[$i]);
+                $results[] = $paginator->auto(args: $key['args']);
             }
         }
 

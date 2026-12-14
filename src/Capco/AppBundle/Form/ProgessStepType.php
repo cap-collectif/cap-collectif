@@ -15,15 +15,15 @@ class ProgessStepType extends AbstractType
     {
         // 'required' => true
         $builder
-            ->add('title', TextType::class, [
+            ->add(child: 'title', type: TextType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
                 'required' => true,
             ])
-            ->add('startAt', DateTimeType::class, [
+            ->add(child: 'startAt', type: DateTimeType::class, options: [
                 'widget' => 'single_text',
             ])
-            ->add('endAt', DateTimeType::class, [
+            ->add(child: 'endAt', type: DateTimeType::class, options: [
                 'widget' => 'single_text',
             ])
         ;
@@ -31,7 +31,7 @@ class ProgessStepType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => ProgressStep::class,
             'csrf_protection' => false,
         ]);

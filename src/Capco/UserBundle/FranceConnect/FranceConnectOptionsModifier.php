@@ -26,18 +26,18 @@ class FranceConnectOptionsModifier implements OptionsModifierInterface
 
     public function getAllowedData(): array
     {
-        if (!$this->toggleManager->isActive('login_franceconnect')) {
+        if (!$this->toggleManager->isActive(name: 'login_franceconnect')) {
             return [];
         }
 
-        $fc = $this->repository->find('franceConnect');
+        $fc = $this->repository->find(id: 'franceConnect');
 
-        return array_keys(array_filter($fc->getAllowedData()));
+        return array_keys(array: array_filter(array: $fc->getAllowedData()));
     }
 
     public function modifyOptions(array $options, ResourceOwnerInterface $resourceOwner): array
     {
-        if (!$this->toggleManager->isActive('login_franceconnect')) {
+        if (!$this->toggleManager->isActive(name: 'login_franceconnect')) {
             return $options;
         }
 
@@ -45,45 +45,45 @@ class FranceConnectOptionsModifier implements OptionsModifierInterface
             $this->session->start();
         }
 
-        $state = $this->session->get(self::SESSION_FRANCE_CONNECT_STATE_KEY);
+        $state = $this->session->get(name: self::SESSION_FRANCE_CONNECT_STATE_KEY);
 
         if (empty($state)) {
             $state = $this->generateRandomValue();
 
-            $this->session->set(self::SESSION_FRANCE_CONNECT_STATE_KEY, $state);
+            $this->session->set(name: self::SESSION_FRANCE_CONNECT_STATE_KEY, value: $state);
 
             /** * @var CacheItem $fcTokens  */
-            $fcTokens = $this->redisCache->getItem(self::REDIS_FRANCE_CONNECT_TOKENS_CACHE_KEY . '-' . $this->session->getId());
+            $fcTokens = $this->redisCache->getItem(key: self::REDIS_FRANCE_CONNECT_TOKENS_CACHE_KEY . '-' . $this->session->getId());
 
             if (!$fcTokens->isHit()) {
                 $nonce = $this->generateRandomValue();
 
                 $fcTokens
-                    ->set(['nonce' => $nonce, 'state' => $state])
-                    ->expiresAfter($this->redisCache::ONE_MINUTE * self::FRANCE_CONNECT_CONNECTION_MAX_TIME)
+                    ->set(value: ['nonce' => $nonce, 'state' => $state])
+                    ->expiresAfter(time: $this->redisCache::ONE_MINUTE * self::FRANCE_CONNECT_CONNECTION_MAX_TIME)
                 ;
-                $this->redisCache->save($fcTokens);
+                $this->redisCache->save(item: $fcTokens);
             }
         }
 
         /** * @var CacheItem $ssoConfigurationCachedItem  */
         $ssoConfigurationCachedItem = $this->redisCache->getItem(
-            self::REDIS_CACHE_KEY . '-' . $this->session->getId()
+            key: self::REDIS_CACHE_KEY . '-' . $this->session->getId()
         );
 
         if (!$ssoConfigurationCachedItem->isHit()) {
-            $newSsoConfiguration = $this->repository->findOneBy([
+            $newSsoConfiguration = $this->repository->findOneBy(criteria: [
                 'enabled' => true,
             ]);
 
             if (!$newSsoConfiguration) {
                 $ssoConfigurationCachedItem
-                    ->set($options)
-                    ->expiresAfter($this->redisCache::ONE_MINUTE)
+                    ->set(value: $options)
+                    ->expiresAfter(time: $this->redisCache::ONE_MINUTE)
                 ;
             } else {
                 $ssoConfigurationCachedItem
-                    ->set([
+                    ->set(value: [
                         'client_id' => $newSsoConfiguration->getClientId(),
                         'client_secret' => $newSsoConfiguration->getSecret(),
                         'access_token_url' => $newSsoConfiguration->getAccessTokenUrl(),
@@ -92,10 +92,10 @@ class FranceConnectOptionsModifier implements OptionsModifierInterface
                         'logout_url' => $newSsoConfiguration->getLogoutUrl(),
                         'use_authorization_to_get_token' => !$newSsoConfiguration->isUseV2(),
                     ])
-                    ->expiresAfter($this->redisCache::ONE_DAY)
+                    ->expiresAfter(time: $this->redisCache::ONE_DAY)
                 ;
             }
-            $this->redisCache->save($ssoConfigurationCachedItem);
+            $this->redisCache->save(item: $ssoConfigurationCachedItem);
         }
 
         return array_merge($options, $ssoConfigurationCachedItem->get());
@@ -103,6 +103,6 @@ class FranceConnectOptionsModifier implements OptionsModifierInterface
 
     protected function generateRandomValue(): string
     {
-        return md5(microtime(true) . uniqid('', true));
+        return md5(string: microtime(as_float: true) . uniqid(prefix: '', more_entropy: true));
     }
 }

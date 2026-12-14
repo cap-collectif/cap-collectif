@@ -17,10 +17,10 @@ class ViewerCanSeeProposalAssessmentResolver
 
     public function isGranted($viewer, Proposal $proposal, ?\ArrayObject $context = null): bool
     {
-        if ($this->isACLDisabled($context)) {
+        if ($this->isACLDisabled(context: $context)) {
             return true;
         }
-        $this->preventNullableViewer($viewer);
+        $this->preventNullableViewer(viewer: $viewer);
 
         return $this->authorizationChecker->isGranted(
             ProposalAnalysisRelatedVoter::VIEW,

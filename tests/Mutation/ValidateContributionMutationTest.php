@@ -44,16 +44,16 @@ final class ValidateContributionMutationTest extends ParticipantWebTestCase
     /** @dataProvider missingCredentials */
     public function testRejectsMissingCredentialsWithoutPublishingTheReply(?string $token, string $error): void
     {
-        [$reply] = $this->pendingReply($this->participant());
-        $before = $this->replyState($reply->getId());
+        [$reply] = $this->pendingReply(author: $this->participant());
+        $before = $this->replyState(id: $reply->getId());
 
-        $response = $this->graphResponse(self::MUTATION, ['input' => [
-            'contributionId' => GlobalId::toGlobalId('Reply', $reply->getId()),
+        $response = $this->graphResponse(query: self::MUTATION, variables: ['input' => [
+            'contributionId' => GlobalId::toGlobalId(type: 'Reply', id: $reply->getId()),
             'token' => $token,
         ]]);
 
-        $this->assertValidationError($response, $error);
-        self::assertSame($before, $this->replyState($reply->getId()));
+        $this->assertValidationError(response: $response, message: $error);
+        self::assertSame($before, $this->replyState(id: $reply->getId()));
     }
 
     /** @return iterable<string, array{?string, string}> */
@@ -61,59 +61,59 @@ final class ValidateContributionMutationTest extends ParticipantWebTestCase
     {
         yield 'no session or token' => [null, 'You must be logged in or send a participant token'];
 
-        yield 'unknown participant token' => [base64_encode('unknown-participant'), 'You must be logged in or send a valid participant token'];
+        yield 'unknown participant token' => [base64_encode(string: 'unknown-participant'), 'You must be logged in or send a valid participant token'];
     }
 
     /** @dataProvider replyScenarios */
     public function testValidatesOnlyAnAuthorsEligibleReply(bool $withAccount, string $condition, ?string $error): void
     {
         $author = $withAccount ? $this->account() : $this->participant();
-        $author->setFirstname('Camille');
-        [$reply, $step] = $this->pendingReply($author);
-        [$neighbour] = $this->pendingReply($this->participant());
-        $neighbourBefore = $this->replyState($neighbour->getId());
+        $author->setFirstname(firstname: 'Camille');
+        [$reply, $step] = $this->pendingReply(author: $author);
+        [$neighbour] = $this->pendingReply(author: $this->participant());
+        $neighbourBefore = $this->replyState(id: $neighbour->getId());
         $actor = $author;
 
         if ('other-author' === $condition) {
             $actor = $withAccount ? $this->account() : $this->participant();
             if ($actor instanceof User) {
                 // An administrator may read the reply, but cannot validate it on its author's behalf.
-                $actor->addRole('ROLE_ADMIN');
+                $actor->addRole(role: 'ROLE_ADMIN');
             }
         } elseif ('missing-firstname' === $condition) {
-            $author->setFirstname(null);
-            $step->addRequirement((new Requirement())->setType(Requirement::FIRSTNAME)->setPosition(0));
+            $author->setFirstname(firstname: null);
+            $step->addRequirement(requirement: (new Requirement())->setType(type: Requirement::FIRSTNAME)->setPosition(position: 0));
         } elseif ('closed' === $condition) {
-            $step->setEndAt(new \DateTime('2001-01-01'));
+            $step->setEndAt(endAt: new \DateTime(datetime: '2001-01-01'));
         }
         $this->em->flush();
-        $before = $this->replyState($reply->getId());
-        $input = $this->validationInput('Reply', $reply->getId(), $actor);
+        $before = $this->replyState(id: $reply->getId());
+        $input = $this->validationInput(type: 'Reply', id: $reply->getId(), actor: $actor);
         self::assertSame(ContributionCompletionStatus::MISSING_REQUIREMENTS, $before['completion_status']);
         self::assertSame(0, (int) $before['published']);
         self::assertNull($before['publishedAt']);
 
-        $response = $this->graphResponse(self::MUTATION, ['input' => $input]);
+        $response = $this->graphResponse(query: self::MUTATION, variables: ['input' => $input]);
 
         if (null !== $error) {
-            $this->assertValidationError($response, $error);
-            self::assertSame($before, $this->replyState($reply->getId()));
+            $this->assertValidationError(response: $response, message: $error);
+            self::assertSame($before, $this->replyState(id: $reply->getId()));
         } else {
             self::assertArrayNotHasKey('errors', $response);
-            $redirectPath = parse_url((string) $response['data']['validateContribution']['redirectUrl'], \PHP_URL_PATH);
+            $redirectPath = parse_url(url: (string) $response['data']['validateContribution']['redirectUrl'], component: \PHP_URL_PATH);
             self::assertIsString($redirectPath);
             self::assertStringEndsWith(
                 '/project/' . $step->getProject()->getSlug() . '/questionnaire/' . $step->getSlug(),
                 $redirectPath
             );
-            $after = $this->replyState($reply->getId());
+            $after = $this->replyState(id: $reply->getId());
             self::assertSame(ContributionCompletionStatus::COMPLETED, $after['completion_status']);
             self::assertNotNull($after['publishedAt']);
             self::assertSame(1, (int) $after['published']);
             self::assertSame($before['author_id'], $after['author_id']);
             self::assertSame($before['participant_id'], $after['participant_id']);
         }
-        self::assertSame($neighbourBefore, $this->replyState($neighbour->getId()));
+        self::assertSame($neighbourBefore, $this->replyState(id: $neighbour->getId()));
     }
 
     /** @return iterable<string, array{bool, string, ?string}> */
@@ -135,50 +135,50 @@ final class ValidateContributionMutationTest extends ParticipantWebTestCase
     public function testRejectsAnUnknownContributionWithoutChangingAnExistingReply(): void
     {
         $author = $this->account();
-        [$reply] = $this->pendingReply($author);
-        $before = $this->replyState($reply->getId());
-        $input = $this->validationInput('Reply', 'missing-contribution', $author);
+        [$reply] = $this->pendingReply(author: $author);
+        $before = $this->replyState(id: $reply->getId());
+        $input = $this->validationInput(type: 'Reply', id: 'missing-contribution', actor: $author);
 
-        $response = $this->graphResponse(self::MUTATION, ['input' => $input]);
+        $response = $this->graphResponse(query: self::MUTATION, variables: ['input' => $input]);
 
-        $this->assertValidationError($response, 'Contribution with ID ' . $input['contributionId'] . ' not found.');
-        self::assertSame($before, $this->replyState($reply->getId()));
+        $this->assertValidationError(response: $response, message: 'Contribution with ID ' . $input['contributionId'] . ' not found.');
+        self::assertSame($before, $this->replyState(id: $reply->getId()));
     }
 
     /** @dataProvider vocalScenarios */
     public function testValidatesVocalContributionsOnlyWhenEnabled(bool $withAccount, bool $enabled): void
     {
-        $this->setFeatureFlags(['vocal_contribution' => $enabled]);
+        $this->setFeatureFlags(overrides: ['vocal_contribution' => $enabled]);
         $author = $withAccount ? $this->account() : $this->participant();
-        $proposal = $this->em->find(Proposal::class, 'proposal2');
+        $proposal = $this->em->find(className: Proposal::class, id: 'proposal2');
         $step = $proposal->getStep();
-        foreach ($this->em->getRepository(CollectStep::class)->findBy(['isVocalContributionEnabled' => true]) as $vocalStep) {
+        foreach ($this->em->getRepository(CollectStep::class)->findBy(criteria: ['isVocalContributionEnabled' => true]) as $vocalStep) {
             $vocalStep->setIsVocalContributionEnabled(false);
         }
-        $step->setIsVocalContributionEnabled(true);
-        $step->setIsEnabled(true);
-        $step->setStartAt(new \DateTime('2000-01-01'));
-        $step->setEndAt(new \DateTime('2099-12-31'));
+        $step->setIsVocalContributionEnabled(isVocalContributionEnabled: true);
+        $step->setIsEnabled(isEnabled: true);
+        $step->setStartAt(startAt: new \DateTime(datetime: '2000-01-01'));
+        $step->setEndAt(endAt: new \DateTime(datetime: '2099-12-31'));
         $step->getRequirements()->clear();
-        $step->getProject()->setVisibility(ProjectVisibilityMode::VISIBILITY_PUBLIC);
+        $step->getProject()->setVisibility(visibility: ProjectVisibilityMode::VISIBILITY_PUBLIC);
         // Validation only needs persisted media metadata; no audio file is uploaded in this scenario.
-        $media = $this->em->find(Media::class, 'media12');
-        $media->setContext(Media::VOCAL_CONTRIBUTION_CONTEXT);
-        $vocal = (new VocalContribution())->setMedia($media)->setContributor($author);
+        $media = $this->em->find(className: Media::class, id: 'media12');
+        $media->setContext(context: Media::VOCAL_CONTRIBUTION_CONTEXT);
+        $vocal = (new VocalContribution())->setMedia(media: $media)->setContributor(contributor: $author);
         $this->em->persist($vocal);
         $this->em->flush();
-        $input = $this->validationInput('VocalContribution', $vocal->getId(), $author);
-        $before = $this->vocalState($vocal->getId());
+        $input = $this->validationInput(type: 'VocalContribution', id: $vocal->getId(), actor: $author);
+        $before = $this->vocalState(id: $vocal->getId());
 
-        $response = $this->graphResponse(self::MUTATION, ['input' => $input]);
+        $response = $this->graphResponse(query: self::MUTATION, variables: ['input' => $input]);
 
         if ($enabled) {
             self::assertArrayNotHasKey('errors', $response);
             self::assertSame('/', $response['data']['validateContribution']['redirectUrl']);
-            self::assertSame(array_replace($before, ['completion_status' => ContributionCompletionStatus::COMPLETED]), $this->vocalState($vocal->getId()));
+            self::assertSame(array_replace($before, ['completion_status' => ContributionCompletionStatus::COMPLETED]), $this->vocalState(id: $vocal->getId()));
         } else {
-            $this->assertValidationError($response, 'Vocal contributions feature is disabled.');
-            self::assertSame($before, $this->vocalState($vocal->getId()));
+            $this->assertValidationError(response: $response, message: 'Vocal contributions feature is disabled.');
+            self::assertSame($before, $this->vocalState(id: $vocal->getId()));
         }
     }
 
@@ -196,18 +196,18 @@ final class ValidateContributionMutationTest extends ParticipantWebTestCase
     private function pendingReply(Participant|User $author): array
     {
         // This questionnaire accepts both participants and accounts on a public project.
-        $questionnaire = $this->em->find(Questionnaire::class, 'questionnaireAnonymous');
+        $questionnaire = $this->em->find(className: Questionnaire::class, id: 'questionnaireAnonymous');
         $step = $questionnaire->getStep();
-        $step->setIsEnabled(true);
-        $step->setStartAt(new \DateTime('2000-01-01'));
-        $step->setEndAt(new \DateTime('2099-12-31'));
+        $step->setIsEnabled(isEnabled: true);
+        $step->setStartAt(startAt: new \DateTime(datetime: '2000-01-01'));
+        $step->setEndAt(endAt: new \DateTime(datetime: '2099-12-31'));
         $step->getRequirements()->clear();
-        $step->getProject()->setVisibility(ProjectVisibilityMode::VISIBILITY_PUBLIC);
-        $reply = (new Reply())->setQuestionnaire($questionnaire)->setMissingRequirementsStatus();
+        $step->getProject()->setVisibility(visibility: ProjectVisibilityMode::VISIBILITY_PUBLIC);
+        $reply = (new Reply())->setQuestionnaire(questionnaire: $questionnaire)->setMissingRequirementsStatus();
         if ($author instanceof User) {
-            $reply->setAuthor($author);
+            $reply->setAuthor(author: $author);
         } else {
-            $reply->setParticipant($author);
+            $reply->setParticipant(participant: $author);
         }
         $this->em->persist($reply);
         $this->em->flush();
@@ -217,7 +217,7 @@ final class ValidateContributionMutationTest extends ParticipantWebTestCase
 
     private function participant(): Participant
     {
-        $participant = (new Participant())->setToken(bin2hex(random_bytes(32)))->setEmail($this->uniqueEmail())->setConfirmationToken(null);
+        $participant = (new Participant())->setToken(token: bin2hex(string: random_bytes(length: 32)))->setEmail(email: $this->uniqueEmail())->setConfirmationToken(confirmationToken: null);
         $this->em->persist($participant);
         $this->em->flush();
 
@@ -227,11 +227,11 @@ final class ValidateContributionMutationTest extends ParticipantWebTestCase
     /** @return array{contributionId: string, token?: string} */
     private function validationInput(string $type, string $id, Participant|User $actor): array
     {
-        $input = ['contributionId' => GlobalId::toGlobalId($type, $id)];
+        $input = ['contributionId' => GlobalId::toGlobalId(type: $type, id: $id)];
         if ($actor instanceof User) {
-            $this->browser->loginUser($actor, 'main');
+            $this->browser->loginUser(user: $actor, firewallContext: 'main');
         } else {
-            $input['token'] = base64_encode($actor->getToken());
+            $input['token'] = base64_encode(string: $actor->getToken());
         }
 
         return $input;
@@ -249,7 +249,7 @@ final class ValidateContributionMutationTest extends ParticipantWebTestCase
     /** @return array<string, mixed> */
     private function replyState(string $id): array
     {
-        $state = $this->em->getConnection()->fetchAssociative('SELECT completion_status, published, publishedAt, author_id, participant_id FROM reply WHERE id = ?', [$id]);
+        $state = $this->em->getConnection()->fetchAssociative(query: 'SELECT completion_status, published, publishedAt, author_id, participant_id FROM reply WHERE id = ?', params: [$id]);
         self::assertIsArray($state);
 
         return $state;
@@ -258,7 +258,7 @@ final class ValidateContributionMutationTest extends ParticipantWebTestCase
     /** @return array<string, mixed> */
     private function vocalState(string $id): array
     {
-        $state = $this->em->getConnection()->fetchAssociative('SELECT completion_status, media_id, user_id, participant_id FROM vocal_contribution WHERE id = ?', [$id]);
+        $state = $this->em->getConnection()->fetchAssociative(query: 'SELECT completion_status, media_id, user_id, participant_id FROM vocal_contribution WHERE id = ?', params: [$id]);
         self::assertIsArray($state);
 
         return $state;

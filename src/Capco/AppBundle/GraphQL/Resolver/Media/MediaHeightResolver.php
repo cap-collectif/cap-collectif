@@ -20,13 +20,13 @@ class MediaHeightResolver implements QueryInterface
             return $media->getHeight();
         }
 
-        ['height' => $height] = $this->mediaSizeRetriever->getSize($media);
+        ['height' => $height] = $this->mediaSizeRetriever->getSize(media: $media);
 
         if (!$height) {
             return null;
         }
 
-        $media->setHeight($height);
+        $media->setHeight(height: $height);
         $this->em->flush();
 
         return $height;

@@ -37,15 +37,15 @@ class CreateSmsOrderMutationSpec extends ObjectBehavior
         Publisher $publisher
     ) {
         $amount = '1000';
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input
-            ->offsetGet('amount')
+            ->offsetGet(offset: 'amount')
             ->shouldBeCalledOnce()
             ->willReturn($amount)
         ;
 
         $smsOrder = new SmsOrder();
-        $smsOrder->setAmount($amount);
+        $smsOrder->setAmount(amount: $amount);
 
         $em->persist($smsOrder)->shouldBeCalledOnce();
         $em->flush()->shouldBeCalledOnce();
@@ -57,8 +57,8 @@ class CreateSmsOrderMutationSpec extends ObjectBehavior
         ;
 
         $publisher->publish(
-            'sms_credit.initial_order',
-            Argument::type(Message::class)
+            messageType: 'sms_credit.initial_order',
+            message: Argument::type(type: Message::class)
         )->shouldBeCalledOnce();
 
         $payload = $this->__invoke($input);
@@ -73,15 +73,15 @@ class CreateSmsOrderMutationSpec extends ObjectBehavior
         Publisher $publisher
     ) {
         $amount = '1000';
-        $this->getMockedGraphQLArgumentFormatted($input);
+        $this->getMockedGraphQLArgumentFormatted(argument: $input);
         $input
-            ->offsetGet('amount')
+            ->offsetGet(offset: 'amount')
             ->shouldBeCalledOnce()
             ->willReturn($amount)
         ;
 
         $smsOrder = new SmsOrder();
-        $smsOrder->setAmount($amount);
+        $smsOrder->setAmount(amount: $amount);
 
         $em->persist($smsOrder)->shouldBeCalledOnce();
         $em->flush()->shouldBeCalledOnce();
@@ -93,8 +93,8 @@ class CreateSmsOrderMutationSpec extends ObjectBehavior
         ;
 
         $publisher->publish(
-            'sms_credit.refill_order',
-            Argument::type(Message::class)
+            messageType: 'sms_credit.refill_order',
+            message: Argument::type(type: Message::class)
         )->shouldBeCalledOnce();
 
         $payload = $this->__invoke($input);

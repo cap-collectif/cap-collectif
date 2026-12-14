@@ -21,36 +21,36 @@ class SiteColorAdmin extends AbstractAdmin
         string $baseControllerName,
         private readonly EntityManagerInterface $entityManager
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     public function toString($object): string
     {
-        if (!\is_object($object)) {
+        if (!\is_object(value: $object)) {
             return '';
         }
 
-        if (method_exists($object, '__toString') && null !== $object->__toString()) {
-            return $this->getTranslator()->trans((string) $object, [], 'CapcoAppBundle');
+        if (method_exists(object_or_class: $object, method: '__toString') && null !== $object->__toString()) {
+            return $this->getTranslator()->trans(id: (string) $object, parameters: [], domain: 'CapcoAppBundle');
         }
 
-        return parent::toString($object);
+        return parent::toString(object: $object);
     }
 
     public function postUpdate($object): void
     {
         $cacheDriver = $this->entityManager->getConfiguration()->getResultCacheImpl();
-        $cacheDriver->delete(SiteColorRepository::getValuesIfEnabledCacheKey());
+        $cacheDriver->delete(id: SiteColorRepository::getValuesIfEnabledCacheKey());
     }
 
     protected function configureFormFields(FormMapper $form): void
     {
         $form
-            ->add('isEnabled', null, [
+            ->add(name: 'isEnabled', type: null, options: [
                 'label' => 'global.published',
                 'required' => false,
             ])
-            ->add('value', null, [
+            ->add(name: 'value', type: null, options: [
                 'label' => 'global.value',
                 'attr' => ['class' => 'minicolors-input'],
             ])
@@ -59,11 +59,11 @@ class SiteColorAdmin extends AbstractAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['edit']);
+        $collection->clearExcept(routeList: ['edit']);
     }
 
     protected function configure(): void
     {
-        $this->setTemplate('edit', '@CapcoAdmin/CRUD/edit.html.twig');
+        $this->setTemplate(name: 'edit', template: '@CapcoAdmin/CRUD/edit.html.twig');
     }
 }

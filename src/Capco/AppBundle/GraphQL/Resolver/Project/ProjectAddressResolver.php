@@ -23,7 +23,7 @@ class ProjectAddressResolver implements QueryInterface
     public function __invoke(Project $proposal): ?GoogleMapsAddress
     {
         if ($addressFromApi = $proposal->getAddress()) {
-            return GoogleMapsAddress::fromApi($addressFromApi);
+            return GoogleMapsAddress::fromApi(response: $addressFromApi);
         }
 
         return null;

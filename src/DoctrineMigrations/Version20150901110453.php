@@ -12,7 +12,7 @@ class Version20150901110453 extends AbstractMigration
 {
     public function up(Schema $schema): void
     {
-        $this->connection->executeQuery('UPDATE opinion_type SET vote_widget_type = ?', [2]);
+        $this->connection->executeQuery(sql: 'UPDATE opinion_type SET vote_widget_type = ?', params: [2]);
     }
 
     public function down(Schema $schema): void

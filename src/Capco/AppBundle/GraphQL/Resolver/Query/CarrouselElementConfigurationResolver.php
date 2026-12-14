@@ -23,25 +23,25 @@ class CarrouselElementConfigurationResolver implements QueryInterface
     {
         $totalCount = $section->getSectionCarrouselElements()->count();
 
-        $args = new Argument([
+        $args = new Argument(rawArguments: [
             'first' => $totalCount,
         ]);
 
-        $paginator = new Paginator(function () use ($section) {
+        $paginator = new Paginator(fetcher: function () use ($section) {
             try {
                 $arguments = $section
                     ->getSectionCarrouselElements()
                     ->toArray()
                 ;
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \Error('Error during fetching carrousel elements of section' . $section->getTitle());
+                throw new \Error(message: 'Error during fetching carrousel elements of section' . $section->getTitle());
             }
 
             return $arguments;
         });
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

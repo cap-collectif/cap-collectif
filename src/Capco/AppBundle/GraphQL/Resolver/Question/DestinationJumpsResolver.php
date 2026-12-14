@@ -15,6 +15,6 @@ class DestinationJumpsResolver implements QueryInterface
 
     public function __invoke(AbstractQuestion $question, Arg $args)
     {
-        return $this->logicJumpRepository->findDestinationJumps($question);
+        return $this->logicJumpRepository->findDestinationJumps(question: $question);
     }
 }

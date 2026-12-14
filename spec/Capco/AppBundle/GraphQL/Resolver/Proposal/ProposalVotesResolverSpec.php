@@ -34,16 +34,16 @@ class ProposalVotesResolverSpec extends ObjectBehavior
         AbstractStep $step
     ) {
         $viewer->isAdmin()->willReturn(false);
-        $args->offsetGet('includeNotAccounted')->willReturn(false);
-        $args->offsetGet('includeUnpublished')->willReturn(false);
-        $context->offsetExists('disable_acl')->willReturn(false);
-        $context->offsetGet('disable_acl')->willReturn(false);
-        $args->offsetExists('stepId')->willReturn(true);
-        $args->offsetGet('stepId')->willReturn('stepWithSecretBallot');
-        $args->offsetGet('includeSecretBallot')->willReturn(false);
+        $args->offsetGet(offset: 'includeNotAccounted')->willReturn(false);
+        $args->offsetGet(offset: 'includeUnpublished')->willReturn(false);
+        $context->offsetExists(key: 'disable_acl')->willReturn(false);
+        $context->offsetGet(key: 'disable_acl')->willReturn(false);
+        $args->offsetExists(offset: 'stepId')->willReturn(true);
+        $args->offsetGet(offset: 'stepId')->willReturn('stepWithSecretBallot');
+        $args->offsetGet(offset: 'includeSecretBallot')->willReturn(false);
 
-        $step->canResolverDisplayBallot($viewer)->willReturn(false);
-        $globalIdResolver->resolve('stepWithSecretBallot', $viewer, $context)->willReturn($step);
+        $step->canResolverDisplayBallot(viewer: $viewer)->willReturn(false);
+        $globalIdResolver->resolve(uuidOrGlobalId: 'stepWithSecretBallot', userOrAnon: $viewer, context: $context)->willReturn($step);
 
         $this->__invoke($proposal, $args, $context, $viewer)->shouldReturnEmptyConnection([
             'totalPointsCount' => 0,

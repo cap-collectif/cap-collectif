@@ -14,7 +14,7 @@ class OrganizationType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('translations', TranslationCollectionType::class, [
+            ->add(child: 'translations', type: TranslationCollectionType::class, options: [
                 'fields' => ['title', 'body', 'locale'],
                 'fields_options' => [
                     'body' => [
@@ -23,10 +23,10 @@ class OrganizationType extends AbstractType
                     ],
                 ],
             ])
-            ->add('logo', EntityType::class, [
+            ->add(child: 'logo', type: EntityType::class, options: [
                 'class' => Media::class,
             ])
-            ->add('banner', EntityType::class, [
+            ->add(child: 'banner', type: EntityType::class, options: [
                 'class' => Media::class,
             ])
         ;
@@ -34,7 +34,7 @@ class OrganizationType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Organization::class,
             'csrf_protection' => false,
         ]);

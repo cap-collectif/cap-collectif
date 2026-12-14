@@ -41,8 +41,8 @@ class ProjectRecipientsFetcher
         }
 
         return $this->em->getConnection()->fetchAllAssociative(
-            $sql,
-            [
+            query: $sql,
+            params: [
                 'projectId' => $project->getId(),
                 'consent' => 1,
                 'userType' => RecipientType::User->value,
@@ -69,8 +69,8 @@ class ProjectRecipientsFetcher
         }
 
         return $this->em->getConnection()->fetchAllAssociative(
-            $sql,
-            [
+            query: $sql,
+            params: [
                 'projectId' => $emailingCampaign->getProject()->getId(),
                 'consent' => 1,
                 'userType' => RecipientType::User->value,
@@ -86,7 +86,7 @@ class ProjectRecipientsFetcher
      */
     public function getTotalCountByProject(Project $project): int
     {
-        return $this->getCountByProject($project, true);
+        return $this->getCountByProject(project: $project, consent: true);
     }
 
     /**
@@ -95,7 +95,7 @@ class ProjectRecipientsFetcher
      */
     public function getRefusingCountByProject(Project $project): int
     {
-        return $this->getCountByProject($project, false);
+        return $this->getCountByProject(project: $project, consent: false);
     }
 
     /**
@@ -105,12 +105,12 @@ class ProjectRecipientsFetcher
     private function getCountByProject(Project $project, bool $consent): int
     {
         $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('count', 'count');
+        $rsm->addScalarResult(columnName: 'count', alias: 'count');
         $sql
             = 'SELECT COUNT(DISTINCT email) AS count FROM ' . $this->getUnionSQLForProject();
 
-        $query = $this->em->createNativeQuery($sql, $rsm)
-            ->setParameters([
+        $query = $this->em->createNativeQuery(sql: $sql, rsm: $rsm)
+            ->setParameters(parameters: [
                 'projectId' => $project->getId(),
                 'consent' => $consent ? 1 : 0,
                 'userType' => RecipientType::User->value,
@@ -128,22 +128,22 @@ class ProjectRecipientsFetcher
         $sql .= implode(
             separator: ' UNION ',
             array: [
-                $this->getUserReplySQL(false),
-                $this->getParticipantReplySQL(false),
-                $this->getOpinionSQL(false),
-                $this->getArgumentSQL(false),
-                $this->getSourceSQL(false),
-                $this->getProposalSQL(false),
-                $this->getCommentSQL(false),
-                $this->getDebateArgumentSQL(false),
-                $this->getDebateVoteSQL(false),
-                $this->getUserOpinionVoteSQL(false),
-                $this->getParticipantOpinionVoteSQL(false),
+                $this->getUserReplySQL(checkEmailingCampaignUser: false),
+                $this->getParticipantReplySQL(checkEmailingCampaignUser: false),
+                $this->getOpinionSQL(checkEmailingCampaignUser: false),
+                $this->getArgumentSQL(checkEmailingCampaignUser: false),
+                $this->getSourceSQL(checkEmailingCampaignUser: false),
+                $this->getProposalSQL(checkEmailingCampaignUser: false),
+                $this->getCommentSQL(checkEmailingCampaignUser: false),
+                $this->getDebateArgumentSQL(checkEmailingCampaignUser: false),
+                $this->getDebateVoteSQL(checkEmailingCampaignUser: false),
+                $this->getUserOpinionVoteSQL(checkEmailingCampaignUser: false),
+                $this->getParticipantOpinionVoteSQL(checkEmailingCampaignUser: false),
                 $this->getAnonymousDebateArgumentSQL(),
-                $this->getUserCollectStepVotesSQL(false),
-                $this->getParticipantCollectStepVotesSQL(false),
-                $this->getUserSelectionStepVotesSQL(false),
-                $this->getParticipantSelectionStepVotesSQL(false),
+                $this->getUserCollectStepVotesSQL(checkEmailingCampaignUser: false),
+                $this->getParticipantCollectStepVotesSQL(checkEmailingCampaignUser: false),
+                $this->getUserSelectionStepVotesSQL(checkEmailingCampaignUser: false),
+                $this->getParticipantSelectionStepVotesSQL(checkEmailingCampaignUser: false),
             ]
         );
 
@@ -167,22 +167,22 @@ class ProjectRecipientsFetcher
         $sql .= implode(
             separator: ' UNION ALL ',
             array: [
-                $this->getUserReplySQL(true),
-                $this->getParticipantReplySQL(true),
-                $this->getOpinionSQL(true),
-                $this->getArgumentSQL(true),
-                $this->getSourceSQL(true),
-                $this->getProposalSQL(true),
-                $this->getCommentSQL(true),
-                $this->getDebateArgumentSQL(true),
-                $this->getDebateVoteSQL(true),
-                $this->getUserOpinionVoteSQL(true),
-                $this->getParticipantOpinionVoteSQL(true),
+                $this->getUserReplySQL(checkEmailingCampaignUser: true),
+                $this->getParticipantReplySQL(checkEmailingCampaignUser: true),
+                $this->getOpinionSQL(checkEmailingCampaignUser: true),
+                $this->getArgumentSQL(checkEmailingCampaignUser: true),
+                $this->getSourceSQL(checkEmailingCampaignUser: true),
+                $this->getProposalSQL(checkEmailingCampaignUser: true),
+                $this->getCommentSQL(checkEmailingCampaignUser: true),
+                $this->getDebateArgumentSQL(checkEmailingCampaignUser: true),
+                $this->getDebateVoteSQL(checkEmailingCampaignUser: true),
+                $this->getUserOpinionVoteSQL(checkEmailingCampaignUser: true),
+                $this->getParticipantOpinionVoteSQL(checkEmailingCampaignUser: true),
                 $this->getAnonymousDebateArgumentSQL(),
-                $this->getUserCollectStepVotesSQL(true),
-                $this->getParticipantCollectStepVotesSQL(true),
-                $this->getUserSelectionStepVotesSQL(true),
-                $this->getParticipantSelectionStepVotesSQL(true),
+                $this->getUserCollectStepVotesSQL(checkEmailingCampaignUser: true),
+                $this->getParticipantCollectStepVotesSQL(checkEmailingCampaignUser: true),
+                $this->getUserSelectionStepVotesSQL(checkEmailingCampaignUser: true),
+                $this->getParticipantSelectionStepVotesSQL(checkEmailingCampaignUser: true),
             ]
         );
 

@@ -29,13 +29,13 @@ class StepController extends CRUDController
     public function retrieveProposalsAutocompleteItemsAction(Request $request, Project $project)
     {
         $titleQuery = new MatchQuery();
-        $titleQuery->setFieldQuery('title.autocomplete', $request->query->get('q'));
-        $titleQuery->setFieldParam('title.autocomplete', 'analyzer', 'standard');
+        $titleQuery->setFieldQuery(field: 'title.autocomplete', query: $request->query->get(key: 'q'));
+        $titleQuery->setFieldParam(field: 'title.autocomplete', key: 'analyzer', value: 'standard');
 
         $boolQuery = new BoolQuery();
-        $boolQuery->addMust($titleQuery);
+        $boolQuery->addMust(args: $titleQuery);
         $boolQuery->addMust(
-            new Term([
+            args: new Term(term: [
                 'proposalForm.id' => $project
                     ->getFirstStep()
                     ->getProposalForm()
@@ -43,19 +43,20 @@ class StepController extends CRUDController
             ])
         );
         $boolQuery->addFilter(
-            new Term(['objectType' => ['value' => Proposal::getElasticsearchTypeName()]])
+            filter: new Term(term: ['objectType' => ['value' => Proposal::getElasticsearchTypeName()]])
         );
-        $query = new Query($boolQuery);
-        $query->setTrackTotalHits(true);
-        $query->setSource(['id', 'title']);
-        $results = $this->get(Indexer::class)->search($query);
+        $query = new Query(query: $boolQuery);
+        $query->setTrackTotalHits(trackTotalHits: true);
+        $query->setSource(params: ['id', 'title']);
+        $results = $this->get(id: Indexer::class)->search($query);
 
-        $items = array_map(
-            fn ($result) => ['id' => $result->getData()['id'], 'label' => $result->getData()['title']],
-            $results->getResults()
-        );
+        $items = [];
 
-        return new JsonResponse([
+        foreach ($results->getResults() as $key => $result) {
+            $items[$key] = ['id' => $result->getData()['id'], 'label' => $result->getData()['title']];
+        }
+
+        return new JsonResponse(data: [
             'status' => 'OK',
             'more' => false,
             'items' => $items,

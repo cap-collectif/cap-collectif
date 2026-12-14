@@ -12,9 +12,9 @@ class ReplyViewerCanUpdateResolver implements QueryInterface
 
     public function __invoke(Reply $reply, $viewer): bool
     {
-        $viewer = $this->preventNullableViewer($viewer);
+        $viewer = $this->preventNullableViewer(viewer: $viewer);
 
         return $reply->getAuthor() === $viewer
-            && $reply->getQuestionnaire()->canContribute($viewer);
+            && $reply->getQuestionnaire()->canContribute(viewer: $viewer);
     }
 }

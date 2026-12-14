@@ -33,15 +33,15 @@ class HistoricalMediaSplit
             return $result;
         }
         $unsupported = null;
-        foreach ($this->documents->indexedCandidates($references) as $entity) {
-            foreach ($this->documents->references($entity) as $field => $medias) {
+        foreach ($this->documents->indexedCandidates(references: $references) as $entity) {
+            foreach ($this->documents->references(entity: $entity) as $field => $medias) {
                 foreach ($medias as $reference) {
                     if ($reference->getId() !== $media->getId()) {
                         continue;
                     }
-                    $public = $this->fieldVisibility($entity, $field);
-                    $transferable = ($entity instanceof MediaResponse || $entity instanceof ValueResponse && \is_string($entity->getValue()))
-                        && MediaAccessResolver::isPrivateResponse($entity);
+                    $public = $this->fieldVisibility(entity: $entity, field: $field);
+                    $transferable = ($entity instanceof MediaResponse || $entity instanceof ValueResponse && \is_string(value: $entity->getValue()))
+                        && MediaAccessResolver::isPrivateResponse(response: $entity);
                     if (null === $public || !$public && !$transferable) {
                         $unsupported = 'Unsupported confidential or ambiguous reference: ' . $entity::class . '.' . $field;
                         if ($entity instanceof AbstractResponse) {
@@ -59,25 +59,25 @@ class HistoricalMediaSplit
             }
         }
         // Historical editor uploads may have no privacy marker or attachment association.
-        if (!$this->access->isPrivate($media) && !$result['private']) {
+        if (!$this->access->isPrivate(media: $media) && !$result['private']) {
             return ['public' => 0, 'private' => [], 'classify' => false];
         }
         if (!$result['public']) {
             foreach ($result['private'] as [$entity]) {
-                if ($entity instanceof ValueResponse && ('1' !== $media->getMetadataValue('private_attachment')
-                    || !\in_array($entity->getId(), $media->getProviderMetadata()['private_html_responses'] ?? [], true))) {
+                if ($entity instanceof ValueResponse && ('1' !== $media->getMetadataValue(name: 'private_attachment')
+                    || !\in_array(needle: $entity->getId(), haystack: $media->getProviderMetadata()['private_html_responses'] ?? [], strict: true))) {
                     $result['classify'] = true;
                 }
             }
         }
-        if (1 !== $this->em->getRepository(Media::class)->count(['context' => $media->getContext(), 'providerReference' => $media->getProviderReference()])) {
-            throw new \RuntimeException('Ambiguous shared storage path.');
+        if (1 !== $this->em->getRepository(Media::class)->count(criteria: ['context' => $media->getContext(), 'providerReference' => $media->getProviderReference()])) {
+            throw new \RuntimeException(message: 'Ambiguous shared storage path.');
         }
         if (($result['public'] || $result['classify']) && $unsupported) {
-            throw new \RuntimeException($unsupported);
+            throw new \RuntimeException(message: $unsupported);
         }
-        if (($result['public'] || $result['classify']) && !$this->filesystem->has($this->path($media))) {
-            throw new \RuntimeException('Source file is missing.');
+        if (($result['public'] || $result['classify']) && !$this->filesystem->has(key: $this->path(media: $media))) {
+            throw new \RuntimeException(message: 'Source file is missing.');
         }
 
         return $result;
@@ -92,17 +92,17 @@ class HistoricalMediaSplit
         $createdFile = false;
 
         try {
-            $row = $connection->fetchAssociative('SELECT * FROM media__media WHERE id = ? FOR UPDATE', [$media->getId()]);
+            $row = $connection->fetchAssociative(query: 'SELECT * FROM media__media WHERE id = ? FOR UPDATE', params: [$media->getId()]);
             if (!$row) {
-                throw new \RuntimeException('Source media disappeared.');
+                throw new \RuntimeException(message: 'Source media disappeared.');
             }
-            $plan = $this->inspect($media, $references);
+            $plan = $this->inspect(media: $media, references: $references);
             if (!$plan['public'] && !$plan['classify']) {
                 $connection->commit();
 
                 return null;
             }
-            $metadata = json_decode((string) $row['provider_metadata'], true) ?: [];
+            $metadata = json_decode(json: (string) $row['provider_metadata'], associative: true) ?: [];
             $privateHtmlResponses = [];
             foreach ($plan['private'] as [$entity]) {
                 if ($entity instanceof ValueResponse) {
@@ -111,62 +111,62 @@ class HistoricalMediaSplit
             }
             if (!$plan['public']) {
                 $metadata['private_attachment'] = '1';
-                $metadata['private_html_responses'] = array_values(array_unique([...($metadata['private_html_responses'] ?? []), ...$privateHtmlResponses]));
-                $connection->update('media__media', ['provider_metadata' => json_encode($metadata, \JSON_THROW_ON_ERROR)], ['id' => $media->getId()]);
+                $metadata['private_html_responses'] = array_values(array: array_unique(array: [...($metadata['private_html_responses'] ?? []), ...$privateHtmlResponses]));
+                $connection->update(table: 'media__media', data: ['provider_metadata' => json_encode(value: $metadata, flags: \JSON_THROW_ON_ERROR)], criteria: ['id' => $media->getId()]);
                 $connection->commit();
 
                 return null;
             }
             $copyId = null;
             if ($plan['private']) {
-                $copyId = Uuid::uuid5(Uuid::NAMESPACE_URL, 'capco-private-copy:' . $media->getId())->toString();
-                $reference = 'private-' . $copyId . '.' . pathinfo($media->getProviderReference(), \PATHINFO_EXTENSION);
+                $copyId = Uuid::uuid5(ns: Uuid::NAMESPACE_URL, name: 'capco-private-copy:' . $media->getId())->toString();
+                $reference = 'private-' . $copyId . '.' . pathinfo(path: $media->getProviderReference(), flags: \PATHINFO_EXTENSION);
                 $copyPath = (string) $media->getContext() . '/0001/01/' . $reference;
-                $bytes = $this->filesystem->read($this->path($media));
-                if (!$this->filesystem->has($copyPath)) {
+                $bytes = $this->filesystem->read(key: $this->path(media: $media));
+                if (!$this->filesystem->has(key: $copyPath)) {
                     $createdFile = true;
-                    $this->filesystem->write($copyPath, $bytes, false);
+                    $this->filesystem->write(key: $copyPath, content: $bytes, overwrite: false);
                 }
-                if (hash('sha256', $bytes) !== hash('sha256', $this->filesystem->read($copyPath))) {
-                    throw new \RuntimeException('Copy verification failed.');
+                if (hash(algo: 'sha256', data: $bytes) !== hash(algo: 'sha256', data: $this->filesystem->read(key: $copyPath))) {
+                    throw new \RuntimeException(message: 'Copy verification failed.');
                 }
                 $copy = $row;
                 $copy['id'] = $copyId;
                 $copy['provider_reference'] = $reference;
-                $copy['provider_metadata'] = json_encode([
+                $copy['provider_metadata'] = json_encode(value: [
                     'private_attachment' => '1',
                     'historical_original_id' => $media->getId(),
-                    'private_html_responses' => array_values(array_unique($privateHtmlResponses)),
-                ], \JSON_THROW_ON_ERROR);
-                $connection->insert('media__media', $copy);
+                    'private_html_responses' => array_values(array: array_unique(array: $privateHtmlResponses)),
+                ], flags: \JSON_THROW_ON_ERROR);
+                $connection->insert(table: 'media__media', data: $copy);
                 foreach ($plan['private'] as [$entity, $field]) {
                     if ($entity instanceof MediaResponse) {
-                        $connection->executeStatement('UPDATE responses_medias SET media_id = ? WHERE response_id = ? AND media_id = ?', [$copyId, $entity->getId(), $media->getId()]);
+                        $connection->executeStatement(sql: 'UPDATE responses_medias SET media_id = ? WHERE response_id = ? AND media_id = ?', params: [$copyId, $entity->getId(), $media->getId()]);
                     } elseif ($entity instanceof ValueResponse && 'value' === $field) {
-                        $value = $this->html->replace((string) $entity->getValue(), $media, $reference);
-                        foreach ($this->html->references($value) as $remaining) {
+                        $value = $this->html->replace(html: (string) $entity->getValue(), original: $media, newReference: $reference);
+                        foreach ($this->html->references(html: $value) as $remaining) {
                             if ($remaining->getId() === $media->getId()) {
-                                throw new \RuntimeException('A private HTML reference could not be rewritten.');
+                                throw new \RuntimeException(message: 'A private HTML reference could not be rewritten.');
                             }
                         }
-                        $mapping = $this->em->getClassMetadata(ValueResponse::class);
-                        $connection->update($mapping->getTableName(), ['value' => json_encode($value, \JSON_THROW_ON_ERROR)], ['id' => $entity->getId()]);
+                        $mapping = $this->em->getClassMetadata(className: ValueResponse::class);
+                        $connection->update(table: $mapping->getTableName(), data: ['value' => json_encode(value: $value, flags: \JSON_THROW_ON_ERROR)], criteria: ['id' => $entity->getId()]);
                     } else {
-                        throw new \RuntimeException('Unsupported private field.');
+                        throw new \RuntimeException(message: 'Unsupported private field.');
                     }
                 }
                 $metadata['historical_private_copy'] = $copyId;
             }
             unset($metadata['private_attachment'], $metadata['published_publicly']);
             $metadata['historical_public_original'] = '1';
-            $connection->update('media__media', ['provider_metadata' => json_encode($metadata, \JSON_THROW_ON_ERROR)], ['id' => $media->getId()]);
+            $connection->update(table: 'media__media', data: ['provider_metadata' => json_encode(value: $metadata, flags: \JSON_THROW_ON_ERROR)], criteria: ['id' => $media->getId()]);
             $connection->commit();
 
             return $copyId;
         } catch (\Throwable $error) {
             $connection->rollBack();
-            if ($createdFile && $copyPath && $this->filesystem->has($copyPath)) {
-                $this->filesystem->delete($copyPath);
+            if ($createdFile && $copyPath && $this->filesystem->has(key: $copyPath)) {
+                $this->filesystem->delete(key: $copyPath);
             }
 
             throw $error;
@@ -183,18 +183,18 @@ class HistoricalMediaSplit
     private function fieldVisibility(object $entity, string $field): ?bool
     {
         $filters = $this->em->getFilters();
-        if ($entity instanceof AbstractResponse && !MediaAccessResolver::isPrivateResponse($entity)
-            && ($proposal = $entity->getProposal()) && $filters->isEnabled('softdeleted')) {
+        if ($entity instanceof AbstractResponse && !MediaAccessResolver::isPrivateResponse(response: $entity)
+            && ($proposal = $entity->getProposal()) && $filters->isEnabled(name: 'softdeleted')) {
             // Load the historical parent so the publication policy can check its deletion status.
-            $filters->disable('softdeleted');
+            $filters->disable(name: 'softdeleted');
 
             try {
-                $this->em->initializeObject($proposal);
+                $this->em->initializeObject(obj: $proposal);
             } finally {
-                $filters->enable('softdeleted');
+                $filters->enable(name: 'softdeleted');
             }
         }
 
-        return $this->policy->fieldVisibility($entity, $field);
+        return $this->policy->fieldVisibility(entity: $entity, field: $field);
     }
 }

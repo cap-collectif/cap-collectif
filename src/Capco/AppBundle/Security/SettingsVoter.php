@@ -12,11 +12,11 @@ class SettingsVoter extends Voter
 
     protected function supports($attribute, $subject)
     {
-        if (!\is_string($subject)) {
+        if (!\is_string(value: $subject)) {
             return false;
         }
 
-        if (!\in_array($attribute, [self::VIEW])) {
+        if (!\in_array(needle: $attribute, haystack: [self::VIEW])) {
             return false;
         }
 
@@ -32,8 +32,8 @@ class SettingsVoter extends Voter
         }
 
         return match ($attribute) {
-            self::VIEW => $this->canView($viewer),
-            default => throw new \LogicException('This code should not be reached!'),
+            self::VIEW => $this->canView(viewer: $viewer),
+            default => throw new \LogicException(message: 'This code should not be reached!'),
         };
     }
 

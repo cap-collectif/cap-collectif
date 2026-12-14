@@ -15,10 +15,10 @@ class UserAccountFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('locked', CheckboxType::class)
-            ->add('vip', CheckboxType::class)
-            ->add('enabled', CheckboxType::class)
-            ->add('roles', CollectionType::class, [
+            ->add(child: 'locked', type: CheckboxType::class)
+            ->add(child: 'vip', type: CheckboxType::class)
+            ->add(child: 'enabled', type: CheckboxType::class)
+            ->add(child: 'roles', type: CollectionType::class, options: [
                 'entry_type' => TextType::class,
                 'allow_add' => true,
                 'allow_delete' => true,
@@ -26,12 +26,12 @@ class UserAccountFormType extends AbstractType
             ])
         ;
         if ($options['isAdmin']) {
-            $builder->add('subscribedToProposalNews', CheckboxType::class);
+            $builder->add(child: 'subscribedToProposalNews', type: CheckboxType::class);
         }
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults(['data_class' => User::class, 'isAdmin' => false]);
+        $resolver->setDefaults(defaults: ['data_class' => User::class, 'isAdmin' => false]);
     }
 }

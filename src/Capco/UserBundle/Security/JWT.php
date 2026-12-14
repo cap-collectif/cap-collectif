@@ -10,7 +10,7 @@ class JWT
 
     public function __construct(string $jwt)
     {
-        self::constructFromJWT($jwt);
+        self::constructFromJWT(jwt: $jwt);
     }
 
     public function getHeader(): array
@@ -26,7 +26,7 @@ class JWT
     public static function getPayloadFromJWT(string $token): ?array
     {
         try {
-            return (new self($token))->getPayload();
+            return (new self(jwt: $token))->getPayload();
         } catch (\RuntimeException) {
             return null;
         }
@@ -39,29 +39,29 @@ class JWT
 
     private function constructFromJWT(string $jwt): void
     {
-        $split = self::split($jwt);
-        $header = self::decode($split['header']);
-        $payload = self::decode($split['payload']);
+        $split = self::split(jwt: $jwt);
+        $header = self::decode(encoded: $split['header']);
+        $payload = self::decode(encoded: $split['payload']);
         $signature = $split['signature'];
-        if (\is_array($header) && \is_array($payload)) {
+        if (\is_array(value: $header) && \is_array(value: $payload)) {
             $this->header = $header;
             $this->payload = $payload;
             $this->signature = $signature;
         } else {
-            self::throwError($jwt);
+            self::throwError(jwt: $jwt);
         }
     }
 
     private static function decode(string $encoded): ?array
     {
-        return json_decode(base64_decode($encoded), true);
+        return json_decode(json: base64_decode(string: $encoded), associative: true);
     }
 
     private static function split(string $jwt): array
     {
-        $data = explode('.', $jwt);
-        if (3 != \count($data)) {
-            self::throwError($jwt);
+        $data = explode(separator: '.', string: $jwt);
+        if (3 != \count(value: $data)) {
+            self::throwError(jwt: $jwt);
         }
 
         return [
@@ -73,6 +73,6 @@ class JWT
 
     private static function throwError(string $jwt): never
     {
-        throw new \RuntimeException('invalid JWT : ' . $jwt);
+        throw new \RuntimeException(message: 'invalid JWT : ' . $jwt);
     }
 }

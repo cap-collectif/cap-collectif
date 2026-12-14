@@ -39,22 +39,22 @@ class SendParticipantPhoneValidationCodeMutation implements MutationInterface
     public function __invoke(Argument $input): array
     {
         $env = $this->kernel->getEnvironment();
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $base64Token = $input->offsetGet('token');
-        $phone = $input->offsetGet('phone');
-        $phone = $this->parsePhone($phone);
-        $token = base64_decode((string) $base64Token);
+        $base64Token = $input->offsetGet(offset: 'token');
+        $phone = $input->offsetGet(offset: 'phone');
+        $phone = $this->parsePhone(phone: $phone);
+        $token = base64_decode(string: (string) $base64Token);
 
         /** @var Participant $participant */
-        $participant = $this->participantRepository->findOneBy(['token' => $token]);
-        $participant->setPhone($phone);
+        $participant = $this->participantRepository->findOneBy(criteria: ['token' => $token]);
+        $participant->setPhone(phone: $phone);
 
         if ($participant->isPhoneConfirmed()) {
             return ['errorCode' => self::PHONE_ALREADY_CONFIRMED];
         }
 
-        if (!$this->canRetry($participant)) {
+        if (!$this->canRetry(participant: $participant)) {
             return ['errorCode' => self::RETRY_LIMIT_REACHED];
         }
 
@@ -63,13 +63,13 @@ class SendParticipantPhoneValidationCodeMutation implements MutationInterface
             return ['errorCode' => null];
         }
 
-        $sendVerificationSmsErrorCode = $this->smsProvider->sendVerificationSms($phone);
+        $sendVerificationSmsErrorCode = $this->smsProvider->sendVerificationSms(phone: $phone);
         if ($sendVerificationSmsErrorCode) {
             return ['errorCode' => $sendVerificationSmsErrorCode];
         }
 
         $participantPhoneVerificationSms = (new ParticipantPhoneVerificationSms())
-            ->setParticipant($participant)
+            ->setParticipant(participant: $participant)
             ->setPending()
         ;
         $this->entityManager->persist($participantPhoneVerificationSms);
@@ -80,8 +80,8 @@ class SendParticipantPhoneValidationCodeMutation implements MutationInterface
 
     private function parsePhone(string $phone): string
     {
-        if (str_starts_with($phone, '0')) {
-            return '+33' . substr($phone, 1);
+        if (str_starts_with(haystack: $phone, needle: '0')) {
+            return '+33' . substr(string: $phone, offset: 1);
         }
 
         return $phone;
@@ -94,9 +94,9 @@ class SendParticipantPhoneValidationCodeMutation implements MutationInterface
     private function canRetry(Participant $participant): bool
     {
         $participantPhoneVerificationSmsList = $this->participantPhoneVerificationSmsRepository->findSmsWithinOneMinuteRange(
-            $participant
+            entity: $participant
         );
 
-        return \count($participantPhoneVerificationSmsList) < self::RETRY_PER_MINUTE;
+        return \count(value: $participantPhoneVerificationSmsList) < self::RETRY_PER_MINUTE;
     }
 }

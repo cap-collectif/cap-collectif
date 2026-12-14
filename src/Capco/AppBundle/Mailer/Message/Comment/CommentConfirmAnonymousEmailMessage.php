@@ -13,7 +13,7 @@ final class CommentConfirmAnonymousEmailMessage extends AbstractAdminMessage
     public static function getMyTemplateVars(Comment $comment, array $params): array
     {
         return [
-            'proposalName' => self::escape($comment->getRelatedObject()->getTitle()),
+            'proposalName' => self::escape(string: $comment->getRelatedObject()->getTitle()),
             'confirmAddressLink' => $params['confirmAddressLink'],
             'organizationName' => $params['organizationName'],
             'baseUrl' => $params['baseURL'],

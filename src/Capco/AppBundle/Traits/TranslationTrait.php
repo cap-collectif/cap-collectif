@@ -49,8 +49,8 @@ trait TranslationTrait
      */
     public function isEmpty(): bool
     {
-        foreach (get_object_vars($this) as $var => $value) {
-            if (\in_array($var, ['id', 'translatable', 'locale'])) {
+        foreach (get_object_vars(object: $this) as $var => $value) {
+            if (\in_array(needle: $var, haystack: ['id', 'translatable', 'locale'])) {
                 continue;
             }
             if (null !== $value) {
@@ -64,29 +64,29 @@ trait TranslationTrait
     // todo this method is used once and its behavior is weird, maybe rework this in the Translatable instead of the Translation
     public function setAsNewTranslation(TranslatableInterface $parent, TranslationInterface $translation): self
     {
-        $parent->getNewTranslations()->set((string) $translation->getLocale(), $translation);
-        $translation->setTranslatable($parent);
+        $parent->getNewTranslations()->set(key: (string) $translation->getLocale(), value: $translation);
+        $translation->setTranslatable(translatable: $parent);
 
         return $this;
     }
 
     public function doesTranslationExist(string $translation, string $domain = 'CapcoAppBundle'): bool
     {
-        $allTranslatableKeysFlipped = array_flip($this->getAllTranslationKey($domain));
+        $allTranslatableKeysFlipped = array_flip(array: $this->getAllTranslationKey(domain: $domain));
 
         return isset($allTranslatableKeysFlipped[$translation]);
     }
 
     public function doesTranslationKeyExist(string $translation, string $domain = 'CapcoAppBundle'): bool
     {
-        $allTranslatableKeys = $this->getAllTranslationKey($domain);
+        $allTranslatableKeys = $this->getAllTranslationKey(domain: $domain);
 
         return isset($allTranslatableKeys[$translation]);
     }
 
     public function getAllTranslationKey(string $domain = 'CapcoAppBundle'): array
     {
-        if (!property_exists($this, 'translator')) {
+        if (!property_exists(object_or_class: $this, property: 'translator')) {
             return [];
         }
 

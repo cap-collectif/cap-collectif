@@ -432,7 +432,7 @@ class OpinionType implements EntityInterface, \Stringable
     {
         if (!$this->appendixTypes->contains($appendixType)) {
             $this->appendixTypes->add($appendixType);
-            $appendixType->setOpinionType($this);
+            $appendixType->setOpinionType(opinionType: $this);
         }
 
         return $this;
@@ -609,7 +609,7 @@ class OpinionType implements EntityInterface, \Stringable
     {
         $types = new ArrayCollection();
         foreach ($this->appendixTypes as $otat) {
-            $types->add($otat->getAppendixType());
+            $types->add(element: $otat->getAppendixType());
         }
 
         return $types;

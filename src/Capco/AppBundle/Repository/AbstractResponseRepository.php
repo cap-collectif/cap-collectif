@@ -24,23 +24,23 @@ class AbstractResponseRepository extends EntityRepository
             return [];
         }
 
-        $queryBuilder = $this->createQueryBuilder('response')
+        $queryBuilder = $this->createQueryBuilder(alias: 'response')
             ->addSelect('question', 'proposal', 'proposalForm')
-            ->innerJoin('response.question', 'question')
-            ->innerJoin('response.proposal', 'proposal')
-            ->innerJoin('proposal.proposalForm', 'proposalForm')
+            ->innerJoin(join: 'response.question', alias: 'question')
+            ->innerJoin(join: 'response.proposal', alias: 'proposal')
+            ->innerJoin(join: 'proposal.proposalForm', alias: 'proposalForm')
             ->andWhere('proposal IN (:proposals)')
-            ->setParameter('proposals', $proposals)
+            ->setParameter(key: 'proposals', value: $proposals)
         ;
         $conditions = $queryBuilder->expr()->orX();
         foreach ($questionTitlesByFormReference as $formReference => $questionTitle) {
-            $conditions->add($queryBuilder->expr()->andX(
+            $conditions->add(arg: $queryBuilder->expr()->andX(
                 "proposalForm.reference = :formReference{$formReference}",
                 "question.title = :questionTitle{$formReference}"
             ));
             $queryBuilder
-                ->setParameter("formReference{$formReference}", $formReference)
-                ->setParameter("questionTitle{$formReference}", $questionTitle)
+                ->setParameter(key: "formReference{$formReference}", value: $formReference)
+                ->setParameter(key: "questionTitle{$formReference}", value: $questionTitle)
             ;
         }
 
@@ -70,23 +70,23 @@ class AbstractResponseRepository extends EntityRepository
             return [];
         }
 
-        $queryBuilder = $this->createQueryBuilder('response')
+        $queryBuilder = $this->createQueryBuilder(alias: 'response')
             ->addSelect('question', 'proposal', 'proposalForm')
-            ->innerJoin('response.question', 'question')
-            ->innerJoin('response.proposal', 'proposal')
-            ->innerJoin('proposal.proposalForm', 'proposalForm')
+            ->innerJoin(join: 'response.question', alias: 'question')
+            ->innerJoin(join: 'response.proposal', alias: 'proposal')
+            ->innerJoin(join: 'proposal.proposalForm', alias: 'proposalForm')
             ->andWhere('proposal IN (:proposals)')
-            ->setParameter('proposals', $proposals)
+            ->setParameter(key: 'proposals', value: $proposals)
         ;
         $conditions = $queryBuilder->expr()->orX();
         foreach ($questionTitlesByFormReference as $formReference => $questionTitles) {
-            $conditions->add($queryBuilder->expr()->andX(
+            $conditions->add(arg: $queryBuilder->expr()->andX(
                 "proposalForm.reference = :structureFormReference{$formReference}",
                 "question.title IN (:structureQuestionTitles{$formReference})"
             ));
             $queryBuilder
-                ->setParameter("structureFormReference{$formReference}", $formReference)
-                ->setParameter("structureQuestionTitles{$formReference}", $questionTitles)
+                ->setParameter(key: "structureFormReference{$formReference}", value: $formReference)
+                ->setParameter(key: "structureQuestionTitles{$formReference}", value: $questionTitles)
             ;
         }
 
@@ -106,11 +106,11 @@ class AbstractResponseRepository extends EntityRepository
 
     public function getByReplyAsArray($replyId): iterable
     {
-        $qb = $this->createQueryBuilder('r')
-            ->addSelect('question')
-            ->leftJoin('r.question', 'question')
+        $qb = $this->createQueryBuilder(alias: 'r')
+            ->addSelect(select: 'question')
+            ->leftJoin(join: 'r.question', alias: 'question')
             ->andWhere('r.reply = :reply')
-            ->setParameter('reply', $replyId)
+            ->setParameter(key: 'reply', value: $replyId)
         ;
 
         return $qb->getQuery()->getArrayResult();
@@ -118,13 +118,13 @@ class AbstractResponseRepository extends EntityRepository
 
     public function getByProposal(Proposal $proposal, bool $showPrivate = false): iterable
     {
-        $qb = $this->createQueryBuilder('r')
-            ->addSelect('question')
-            ->leftJoin('r.question', 'question')
-            ->leftJoin('question.questionnaireAbstractQuestion', 'questionnaire_abstract_question')
+        $qb = $this->createQueryBuilder(alias: 'r')
+            ->addSelect(select: 'question')
+            ->leftJoin(join: 'r.question', alias: 'question')
+            ->leftJoin(join: 'question.questionnaireAbstractQuestion', alias: 'questionnaire_abstract_question')
             ->andWhere('r.proposal = :proposal')
-            ->orderBy('questionnaire_abstract_question.position', 'ASC')
-            ->setParameter('proposal', $proposal->getId())
+            ->orderBy(sort: 'questionnaire_abstract_question.position', order: 'ASC')
+            ->setParameter(key: 'proposal', value: $proposal->getId())
         ;
         if (!$showPrivate) {
             $qb->andWhere('question.private = false');
@@ -135,13 +135,13 @@ class AbstractResponseRepository extends EntityRepository
 
     public function getByReply(Reply $reply, bool $showPrivate = false): iterable
     {
-        $qb = $this->createQueryBuilder('r')
-            ->addSelect('question')
-            ->leftJoin('r.question', 'question')
-            ->leftJoin('question.questionnaireAbstractQuestion', 'questionnaire_abstract_question')
+        $qb = $this->createQueryBuilder(alias: 'r')
+            ->addSelect(select: 'question')
+            ->leftJoin(join: 'r.question', alias: 'question')
+            ->leftJoin(join: 'question.questionnaireAbstractQuestion', alias: 'questionnaire_abstract_question')
             ->andWhere('r.reply = :reply')
-            ->orderBy('questionnaire_abstract_question.position', 'ASC')
-            ->setParameter('reply', $reply->getId())
+            ->orderBy(sort: 'questionnaire_abstract_question.position', order: 'ASC')
+            ->setParameter(key: 'reply', value: $reply->getId())
         ;
         if (!$showPrivate) {
             $qb->andWhere('question.private = false');
@@ -154,13 +154,13 @@ class AbstractResponseRepository extends EntityRepository
         ProposalEvaluation $evaluation,
         bool $showPrivate = false
     ): iterable {
-        $qb = $this->createQueryBuilder('r')
-            ->addSelect('question')
-            ->leftJoin('r.question', 'question')
-            ->leftJoin('question.questionnaireAbstractQuestion', 'questionnaire_abstract_question')
+        $qb = $this->createQueryBuilder(alias: 'r')
+            ->addSelect(select: 'question')
+            ->leftJoin(join: 'r.question', alias: 'question')
+            ->leftJoin(join: 'question.questionnaireAbstractQuestion', alias: 'questionnaire_abstract_question')
             ->andWhere('r.proposalEvaluation = :evaluation')
-            ->orderBy('questionnaire_abstract_question.position', 'ASC')
-            ->setParameter('evaluation', $evaluation->getId())
+            ->orderBy(sort: 'questionnaire_abstract_question.position', order: 'ASC')
+            ->setParameter(key: 'evaluation', value: $evaluation->getId())
         ;
         if (!$showPrivate) {
             $qb->andWhere('question.private = false');
@@ -171,8 +171,8 @@ class AbstractResponseRepository extends EntityRepository
 
     public function hydrateFromIds(array $ids): array
     {
-        $qb = $this->createQueryBuilder('r');
-        $qb->where('r.id IN (:ids)')->setParameter('ids', $ids);
+        $qb = $this->createQueryBuilder(alias: 'r');
+        $qb->where(predicates: 'r.id IN (:ids)')->setParameter(key: 'ids', value: $ids);
 
         return $qb->getQuery()->getResult();
     }

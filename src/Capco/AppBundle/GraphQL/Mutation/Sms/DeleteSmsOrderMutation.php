@@ -22,10 +22,10 @@ class DeleteSmsOrderMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $id = $input->offsetGet('id');
+        $this->formatInput(input: $input);
+        $id = $input->offsetGet(offset: 'id');
 
-        $smsOrder = $this->globalIdResolver->resolve($id, $viewer);
+        $smsOrder = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
 
         if (!$smsOrder) {
             return ['errorCode' => self::SMS_ORDER_NOT_FOUND, 'deletedSmsOrderId' => $id];

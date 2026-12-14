@@ -90,24 +90,24 @@ class GlobalDistrict extends AbstractDistrict implements EntityInterface, Slugga
 
     public function getDescription(?string $locale = null, ?bool $fallbackToDefault = true): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getDescription();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getDescription();
     }
 
     public function setDescription(?string $description = null): self
     {
-        $this->translate(null, false)->setDescription($description);
+        $this->translate(locale: null, fallbackToDefault: false)->setDescription($description);
 
         return $this;
     }
 
     public function getSlug(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getSlug();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getSlug();
     }
 
     public function setSlug(string $slug): self
     {
-        $this->translate(null, false)->setSlug($slug);
+        $this->translate(locale: null, fallbackToDefault: false)->setSlug($slug);
 
         return $this;
     }

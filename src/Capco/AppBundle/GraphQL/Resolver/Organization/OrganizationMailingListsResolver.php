@@ -20,24 +20,24 @@ class OrganizationMailingListsResolver implements QueryInterface
         ?Argument $args = null
     ): ConnectionInterface {
         $totalCount = 0;
-        $paginator = new Paginator(function (int $offset, int $limit) use (
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
             &$totalCount,
             $organization,
             $args
         ) {
             $results = $this->repository->findPaginatedByOwner(
-                $organization,
-                $limit,
-                $offset,
-                $args->offsetGet('term')
+                owner: $organization,
+                limit: $limit,
+                offset: $offset,
+                search: $args->offsetGet(offset: 'term')
             );
-            $totalCount = $this->repository->countByOwner($organization);
+            $totalCount = $this->repository->countByOwner(owner: $organization);
 
             return $results;
         });
 
-        $connection = $paginator->auto($args, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $args, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

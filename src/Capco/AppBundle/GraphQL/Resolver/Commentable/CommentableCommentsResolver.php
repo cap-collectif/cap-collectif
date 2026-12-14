@@ -15,6 +15,6 @@ class CommentableCommentsResolver implements QueryInterface
 
     public function __invoke(CommentableInterface $commentable, Argument $args, $viewer)
     {
-        return $this->commentableCommentsDataLoader->load(compact('commentable', 'args', 'viewer'));
+        return $this->commentableCommentsDataLoader->load(key: compact('commentable', 'args', 'viewer'));
     }
 }

@@ -22,12 +22,12 @@ class EmailingCampaignVoter extends AbstractOwnerableVoter
      */
     public static function viewerCanView(EmailingCampaign $emailingCampaign, ?User $viewer): bool
     {
-        return $viewer instanceof User && self::canView($emailingCampaign, $viewer);
+        return $viewer instanceof User && self::canView(ownerable: $emailingCampaign, viewer: $viewer);
     }
 
     protected function supports($attribute, $subject): bool
     {
-        return \in_array($attribute, [
+        return \in_array(needle: $attribute, haystack: [
             self::CREATE,
             self::VIEW,
             self::EDIT,
@@ -47,29 +47,29 @@ class EmailingCampaignVoter extends AbstractOwnerableVoter
         }
 
         return match ($attribute) {
-            self::CREATE => self::canCreate($viewer),
-            self::VIEW => self::canView($subject, $viewer),
-            self::EDIT => self::canEdit($subject, $viewer),
-            self::DELETE => self::canDelete($subject, $viewer),
-            self::SEND => self::canSend($subject, $viewer),
-            self::TEST => self::canTest($subject, $viewer),
-            self::CANCEL => self::canCancel($subject, $viewer),
+            self::CREATE => self::canCreate(viewer: $viewer),
+            self::VIEW => self::canView(ownerable: $subject, viewer: $viewer),
+            self::EDIT => self::canEdit(ownerable: $subject, viewer: $viewer),
+            self::DELETE => self::canDelete(ownerable: $subject, viewer: $viewer),
+            self::SEND => self::canSend(subject: $subject, viewer: $viewer),
+            self::TEST => self::canTest(subject: $subject, viewer: $viewer),
+            self::CANCEL => self::canCancel(subject: $subject, viewer: $viewer),
             default => false,
         };
     }
 
     private static function canSend($subject, $viewer): bool
     {
-        return self::canEdit($subject, $viewer);
+        return self::canEdit(ownerable: $subject, viewer: $viewer);
     }
 
     private static function canTest($subject, $viewer): bool
     {
-        return self::canEdit($subject, $viewer);
+        return self::canEdit(ownerable: $subject, viewer: $viewer);
     }
 
     private static function canCancel($subject, $viewer): bool
     {
-        return self::canEdit($subject, $viewer);
+        return self::canEdit(ownerable: $subject, viewer: $viewer);
     }
 }

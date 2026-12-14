@@ -25,9 +25,9 @@ final class UserSessionTest extends TestCase
     public function testRestoresAnExistingSecurityToken(string $fixture): void
     {
         // Synthetic FOS user data, in both PHP object and legacy Serializable formats.
-        $serialized = file_get_contents(__DIR__ . '/fixtures/' . $fixture);
+        $serialized = file_get_contents(filename: __DIR__ . '/fixtures/' . $fixture);
         self::assertIsString($serialized);
-        $token = unserialize($serialized);
+        $token = unserialize(data: $serialized);
         self::assertInstanceOf(UsernamePasswordToken::class, $token);
         self::assertSame('main', $token->getFirewallName());
         self::assertSame(['ROLE_USER', 'ROLE_ADMIN'], $token->getRoleNames());
@@ -42,14 +42,14 @@ final class UserSessionTest extends TestCase
         self::assertSame('legacy-salt', $user->getSalt());
         self::assertTrue($user->isEnabled());
 
-        $currentUser = (new User())->setId('legacy-account')->setEmail('Legacy@example.com');
-        $currentUser->setPassword('legacy-hash');
-        $currentUser->setSalt('legacy-salt');
+        $currentUser = (new User())->setId(id: 'legacy-account')->setEmail(email: 'Legacy@example.com');
+        $currentUser->setPassword(password: 'legacy-hash');
+        $currentUser->setSalt(salt: 'legacy-salt');
         $repository = $this->createStub(UserRepository::class);
         $repository->method('find')->willReturnMap([['legacy-account', null, null, $currentUser]]);
-        $refreshedUser = (new UserEmailProvider($repository))->refreshUser($user);
+        $refreshedUser = (new UserEmailProvider(userRepository: $repository))->refreshUser(user: $user);
         self::assertSame($currentUser, $refreshedUser);
-        self::assertTrue($user->isEqualTo($refreshedUser));
+        self::assertTrue($user->isEqualTo(user: $refreshedUser));
     }
 
     /** @return iterable<string, array{string}> */
@@ -74,23 +74,23 @@ final class UserSessionTest extends TestCase
     /** @dataProvider changedLegacyCredentials */
     public function testLegacySessionsAreRejectedWhenCredentialsChange(string $fixture, string $credential): void
     {
-        $serialized = file_get_contents(__DIR__ . '/fixtures/' . $fixture);
+        $serialized = file_get_contents(filename: __DIR__ . '/fixtures/' . $fixture);
         self::assertIsString($serialized);
-        $token = unserialize($serialized);
+        $token = unserialize(data: $serialized);
         self::assertInstanceOf(UsernamePasswordToken::class, $token);
         $sessionUser = $token->getUser();
         self::assertInstanceOf(User::class, $sessionUser);
-        $currentUser = (new User())->setId('legacy-account')->setEmail('Legacy@example.com');
-        $currentUser->setPassword('legacy-hash');
-        $currentUser->setSalt('legacy-salt');
+        $currentUser = (new User())->setId(id: 'legacy-account')->setEmail(email: 'Legacy@example.com');
+        $currentUser->setPassword(password: 'legacy-hash');
+        $currentUser->setSalt(salt: 'legacy-salt');
 
         if ('password' === $credential) {
-            $currentUser->setPassword('new-password-hash');
+            $currentUser->setPassword(password: 'new-password-hash');
         } else {
-            $currentUser->setSalt('new-salt');
+            $currentUser->setSalt(salt: 'new-salt');
         }
 
-        self::assertFalse($sessionUser->isEqualTo($currentUser));
+        self::assertFalse($sessionUser->isEqualTo(user: $currentUser));
     }
 
     /** @return iterable<string, array{string, string}> */
@@ -105,25 +105,25 @@ final class UserSessionTest extends TestCase
 
     public function testNewSessionsKeepSecurityIdentityWithoutSerializingTheEntityGraph(): void
     {
-        $user = (new User())->setId('account-one')->setEmail('user@example.com')->setUsername('User');
-        $user->setPassword('password-hash');
-        $user->setEnabled(true);
+        $user = (new User())->setId(id: 'account-one')->setEmail(email: 'user@example.com')->setUsername(username: 'User');
+        $user->setPassword(password: 'password-hash');
+        $user->setEnabled(enabled: true);
         $user->preUpdate();
-        $user->setPlainPassword('plain-password-secret');
-        $user->setBiography('private-biography');
-        $user->setResetPasswordToken('reset-token-secret');
-        $user->setOpinions(new ArrayCollection([(new Opinion())->setTitle('contribution-content')]));
-        $token = new UsernamePasswordToken($user, 'main', ['ROLE_USER']);
+        $user->setPlainPassword(plainPassword: 'plain-password-secret');
+        $user->setBiography(biography: 'private-biography');
+        $user->setResetPasswordToken(token: 'reset-token-secret');
+        $user->setOpinions(opinions: new ArrayCollection(elements: [(new Opinion())->setTitle(title: 'contribution-content')]));
+        $token = new UsernamePasswordToken(user: $user, firewallName: 'main', roles: ['ROLE_USER']);
 
-        $serialized = serialize($token);
+        $serialized = serialize(value: $token);
         foreach (['plain-password-secret', 'private-biography', 'reset-token-secret', 'contribution-content', 'ArrayCollection'] as $excluded) {
             self::assertStringNotContainsString($excluded, $serialized);
         }
-        $restoredToken = unserialize($serialized);
+        $restoredToken = unserialize(data: $serialized);
         self::assertInstanceOf(UsernamePasswordToken::class, $restoredToken);
         $restoredUser = $restoredToken->getUser();
         self::assertInstanceOf(User::class, $restoredUser);
-        self::assertTrue($user->isEqualTo($restoredUser));
+        self::assertTrue($user->isEqualTo(user: $restoredUser));
         self::assertSame('user@example.com', $restoredUser->getUserIdentifier());
         self::assertSame('password-hash', $restoredUser->getPassword());
         self::assertTrue($restoredUser->isEnabled());

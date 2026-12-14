@@ -43,7 +43,7 @@ class MenuItemResolver
                 . '-'
                 . $menu
                 . '-'
-                . preg_replace('/[^A-Za-z0-9\-]/', '', (string) $currentUrl)
+                . preg_replace(pattern: '/[^A-Za-z0-9\-]/', replacement: '', subject: (string) $currentUrl)
                 . ($request ? $request->getLocale() : '')
         ) : null;
 
@@ -57,7 +57,7 @@ class MenuItemResolver
                 if ($parent->getTitle()) {
                     foreach ($children as $child) {
                         if ($child->getParent()->getId() === $parent->getId()) {
-                            $link = $this->getMenuUrl($child, $request);
+                            $link = $this->getMenuUrl(item: $child, request: $request);
                             $navs[] = [
                                 'id' => $child->getId(),
                                 'title' => $child->getTitle(),
@@ -66,11 +66,11 @@ class MenuItemResolver
                                 'hasEnabledFeature' => $this->manager->containsEnabledFeature(
                                     $child->getAssociatedFeatures()
                                 ),
-                                'active' => $this->urlMatchCurrent($link, $currentUrl),
+                                'active' => $this->urlMatchCurrent(link: $link, current: $currentUrl),
                             ];
                         }
                     }
-                    $link = $this->getMenuUrl($parent, $request);
+                    $link = $this->getMenuUrl(item: $parent, request: $request);
                     $links[] = [
                         'id' => $parent->getId(),
                         'title' => $parent->getTitle(),
@@ -80,7 +80,7 @@ class MenuItemResolver
                             $parent->getAssociatedFeatures()
                         ),
                         'children' => $navs,
-                        'active' => $this->urlMatchCurrent($link, $currentUrl),
+                        'active' => $this->urlMatchCurrent(link: $link, current: $currentUrl),
                     ];
                 }
             }
@@ -101,7 +101,7 @@ class MenuItemResolver
      */
     public function getMenuUrl(MenuItem $item, Request $request): string
     {
-        return $this->urlGenerator->generate($item, $request->getLocale());
+        return $this->urlGenerator->generate(item: $item, locale: $request->getLocale());
     }
 
     private function urlMatchCurrent($link = null, $current = null)
@@ -111,6 +111,6 @@ class MenuItemResolver
         }
         $fixedLink = '/' . $link;
 
-        return $link === $current || str_ends_with((string) $current, $fixedLink);
+        return $link === $current || str_ends_with(haystack: (string) $current, needle: $fixedLink);
     }
 }

@@ -25,26 +25,26 @@ class EventVoterTest extends AuthorizationTestCase
 {
     public function testAnonymousCanOnlyViewPublicEvents(): void
     {
-        $token = $this->token('anon.');
+        $token = $this->token(user: 'anon.');
         $event = (new Event());
-        $event->setEnabled(true);
-        $voter = new EventVoter($this->createStub(Manager::class));
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $event, [EventVoter::VIEW_FRONT]));
+        $event->setEnabled(enabled: true);
+        $voter = new EventVoter(manager: $this->createStub(Manager::class));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $event, attributes: [EventVoter::VIEW_FRONT]));
         foreach ([EventVoter::CREATE, EventVoter::VIEW_ADMIN, EventVoter::EDIT, EventVoter::DELETE, EventVoter::EXPORT] as $attribute) {
-            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $event, [$attribute]));
+            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $event, attributes: [$attribute]));
         }
         $hiddenEvent = (new Event());
-        $hiddenEvent->setEnabled(false);
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $hiddenEvent, [EventVoter::VIEW_FRONT]));
+        $hiddenEvent->setEnabled(enabled: false);
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $hiddenEvent, attributes: [EventVoter::VIEW_FRONT]));
     }
 
     /** @dataProvider reviewVisibility */
     public function testAnonymousVisibilityFollowsTheEventReviewEvenWhenEnabled(string $status, int $expected): void
     {
-        $event = (new Event())->setEnabled(true)->setReview((new EventReview())->setStatus($status));
-        $voter = new EventVoter($this->createStub(Manager::class));
+        $event = (new Event())->setEnabled(enabled: true)->setReview(review: (new EventReview())->setStatus(status: $status));
+        $voter = new EventVoter(manager: $this->createStub(Manager::class));
 
-        self::assertSame($expected, $voter->vote($this->token('anon.'), $event, [EventVoter::VIEW_FRONT]));
+        self::assertSame($expected, $voter->vote(token: $this->token(user: 'anon.'), subject: $event, attributes: [EventVoter::VIEW_FRONT]));
     }
 
     /** @return iterable<string, array{string, int}> */
@@ -60,12 +60,12 @@ class EventVoterTest extends AuthorizationTestCase
     public function testAdministratorCanManageAnyEvent(): void
     {
         $admin = (new User());
-        $admin->addRole('ROLE_ADMIN');
+        $admin->addRole(role: 'ROLE_ADMIN');
         $event = (new Event());
-        $token = $this->token($admin);
-        $voter = new EventVoter($this->createStub(Manager::class));
+        $token = $this->token(user: $admin);
+        $voter = new EventVoter(manager: $this->createStub(Manager::class));
         foreach ([EventVoter::CREATE, EventVoter::VIEW_ADMIN, EventVoter::EDIT, EventVoter::DELETE, EventVoter::EXPORT] as $attribute) {
-            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $event, [$attribute]));
+            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $event, attributes: [$attribute]));
         }
     }
 
@@ -73,20 +73,20 @@ class EventVoterTest extends AuthorizationTestCase
     {
         $user = (new User());
 
-        $user->addRole('ROLE_PROJECT_ADMIN');
+        $user->addRole(role: 'ROLE_PROJECT_ADMIN');
         $event = (new Event());
-        $event->setOwner($user);
-        $event->setEnabled(false);
-        $token = $this->token($user);
-        $voter = new EventVoter($this->createStub(Manager::class));
+        $event->setOwner(owner: $user);
+        $event->setEnabled(enabled: false);
+        $token = $this->token(user: $user);
+        $voter = new EventVoter(manager: $this->createStub(Manager::class));
         foreach ([EventVoter::VIEW_FRONT, EventVoter::VIEW_ADMIN, EventVoter::EDIT, EventVoter::DELETE, EventVoter::EXPORT] as $attribute) {
-            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $event, [$attribute]));
+            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $event, attributes: [$attribute]));
         }
         $otherEvent = (new Event());
-        $otherEvent->setOwner(null);
-        $otherEvent->setEnabled(false);
+        $otherEvent->setOwner(owner: null);
+        $otherEvent->setEnabled(enabled: false);
         foreach ([EventVoter::VIEW_FRONT, EventVoter::VIEW_ADMIN, EventVoter::EDIT, EventVoter::DELETE, EventVoter::EXPORT] as $attribute) {
-            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $otherEvent, [$attribute]));
+            self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $otherEvent, attributes: [$attribute]));
         }
     }
 
@@ -96,9 +96,9 @@ class EventVoterTest extends AuthorizationTestCase
         $user = new User();
         $manager = $this->createStub(Manager::class);
         $manager->method('isActive')->willReturn($enabled);
-        $voter = new EventVoter($manager);
+        $voter = new EventVoter(manager: $manager);
 
-        self::assertSame($expected, $voter->vote($this->token($user), new Event(), [EventVoter::CREATE]));
+        self::assertSame($expected, $voter->vote(token: $this->token(user: $user), subject: new Event(), attributes: [EventVoter::CREATE]));
     }
 
     /** @return iterable<string, array{bool, int}> */
@@ -114,14 +114,14 @@ class EventVoterTest extends AuthorizationTestCase
         $user = (new User());
 
         $event = (new Event());
-        $event->setEnabled(false);
-        $event->setOwner($user);
-        $token = $this->token($user);
-        $voter = new EventVoter($this->createStub(Manager::class));
+        $event->setEnabled(enabled: false);
+        $event->setOwner(owner: $user);
+        $token = $this->token(user: $user);
+        $voter = new EventVoter(manager: $this->createStub(Manager::class));
         foreach ([EventVoter::VIEW_FRONT, EventVoter::EDIT, EventVoter::DELETE, EventVoter::EXPORT] as $attribute) {
-            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $event, [$attribute]));
+            self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $event, attributes: [$attribute]));
         }
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $event, [EventVoter::VIEW_ADMIN]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $event, attributes: [EventVoter::VIEW_ADMIN]));
     }
 
     public function testOrganizationMemberCanCreateViewAndEditButCannotDeleteEvent(): void
@@ -129,23 +129,23 @@ class EventVoterTest extends AuthorizationTestCase
         $user = (new User());
 
         $membership = (new OrganizationMember());
-        $membership->setRole(OrganizationMemberRoleType::USER);
-        $user->addMemberOfOrganization($membership);
+        $membership->setRole(role: OrganizationMemberRoleType::USER);
+        $user->addMemberOfOrganization(organizationMember: $membership);
         $organization = (new Organization());
-        $membership->setUser($user)->setOrganization($organization);
-        $organization->addMember($membership);
+        $membership->setUser(user: $user)->setOrganization(organization: $organization);
+        $organization->addMember(member: $membership);
         $event = (new Event());
-        $event->setEnabled(false);
-        $event->setOwner($organization);
+        $event->setEnabled(enabled: false);
+        $event->setOwner(owner: $organization);
 
-        $token = $this->token($user);
-        $voter = new EventVoter($this->createStub(Manager::class));
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $event, [EventVoter::CREATE]));
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $event, [EventVoter::VIEW_FRONT]));
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $event, [EventVoter::EDIT]));
-        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote($token, $event, [EventVoter::EXPORT]));
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $event, [EventVoter::VIEW_ADMIN]));
-        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $event, [EventVoter::DELETE]));
+        $token = $this->token(user: $user);
+        $voter = new EventVoter(manager: $this->createStub(Manager::class));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $event, attributes: [EventVoter::CREATE]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $event, attributes: [EventVoter::VIEW_FRONT]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $event, attributes: [EventVoter::EDIT]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, $voter->vote(token: $token, subject: $event, attributes: [EventVoter::EXPORT]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $event, attributes: [EventVoter::VIEW_ADMIN]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, $voter->vote(token: $token, subject: $event, attributes: [EventVoter::DELETE]));
     }
 
     /** @dataProvider organizationDeletionRoles */
@@ -154,24 +154,24 @@ class EventVoterTest extends AuthorizationTestCase
         $user = (new User());
 
         $membership = (new OrganizationMember());
-        $membership->setRole($role);
+        $membership->setRole(role: $role);
         $organization = (new Organization());
-        $membership->setUser($user)->setOrganization($organization);
-        $organization->addMember($membership);
+        $membership->setUser(user: $user)->setOrganization(organization: $organization);
+        $organization->addMember(member: $membership);
         $event = (new Event());
-        $event->setOwner($organization);
-        $event->setCreator(OrganizationMemberRoleType::USER === $role ? $user : new User());
-        $token = $this->token($user);
+        $event->setOwner(owner: $organization);
+        $event->setCreator(creator: OrganizationMemberRoleType::USER === $role ? $user : new User());
+        $token = $this->token(user: $user);
 
-        self::assertSame(VoterInterface::ACCESS_GRANTED, (new EventVoter($this->createStub(Manager::class)))->vote($token, $event, [EventVoter::DELETE]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, (new EventVoter(manager: $this->createStub(Manager::class)))->vote(token: $token, subject: $event, attributes: [EventVoter::DELETE]));
     }
 
     public function testItAbstainsForUnsupportedSubjectsAndAttributes(): void
     {
-        $voter = new EventVoter($this->createStub(Manager::class));
+        $voter = new EventVoter(manager: $this->createStub(Manager::class));
         $token = $this->createStub(TokenInterface::class);
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new User(), [EventVoter::CREATE]));
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new Event(), ['unknown']));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new User(), attributes: [EventVoter::CREATE]));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new Event(), attributes: ['unknown']));
     }
 
     private function token(mixed $user): TokenInterface

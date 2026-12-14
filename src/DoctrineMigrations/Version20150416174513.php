@@ -15,34 +15,34 @@ class Version20150416174513 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE user_type ADD slug VARCHAR(255) NOT NULL');
-        $this->addSql('CREATE UNIQUE INDEX UNIQ_F65F1BE05E237E06 ON user_type (name)');
+        $this->addSql(sql: 'ALTER TABLE user_type ADD slug VARCHAR(255) NOT NULL');
+        $this->addSql(sql: 'CREATE UNIQUE INDEX UNIQ_F65F1BE05E237E06 ON user_type (name)');
     }
 
     public function postUp(Schema $schema): void
     {
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
 
         // Force slug generation
-        $types = $this->connection->fetchAllAssociative('SELECT id, name FROM user_type ut');
+        $types = $this->connection->fetchAllAssociative(query: 'SELECT id, name FROM user_type ut');
         foreach ($types as $type) {
-            $slug = Urlizer::urlize($type['name'], '');
-            $this->connection->update('user_type', ['slug' => $slug], ['id' => $type['id']]);
+            $slug = Urlizer::urlize(text: $type['name'], separator: '');
+            $this->connection->update(table: 'user_type', data: ['slug' => $slug], criteria: ['id' => $type['id']]);
         }
 
         // Add menu item
-        $menuId = $this->connection->fetchOne('SELECT id FROM menu WHERE type = 2');
+        $menuId = $this->connection->fetchOne(query: 'SELECT id FROM menu WHERE type = 2');
 
         if (null == $menuId) {
-            $this->connection->insert('menu', ['type' => 2]);
+            $this->connection->insert(table: 'menu', data: ['type' => 2]);
             $menuId = $this->connection->lastInsertId();
         }
 
-        $this->connection->insert('menu_item', [
+        $this->connection->insert(table: 'menu_item', data: [
             'menu_id' => $menuId,
             'title' => 'Liste des inscrits',
             'position' => 2,
@@ -100,7 +100,7 @@ class Version20150416174513 extends AbstractMigration
         ];
 
         foreach ($newParameters as $values) {
-            $this->connection->insert('site_parameter', $values);
+            $this->connection->insert(table: 'site_parameter', data: $values);
         }
     }
 
@@ -108,18 +108,18 @@ class Version20150416174513 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('DROP INDEX UNIQ_F65F1BE05E237E06 ON user_type');
-        $this->addSql('ALTER TABLE user_type DROP slug');
+        $this->addSql(sql: 'DROP INDEX UNIQ_F65F1BE05E237E06 ON user_type');
+        $this->addSql(sql: 'ALTER TABLE user_type DROP slug');
     }
 
     public function postDown(Schema $schema): void
     {
         // Delete menu item
-        $this->connection->delete('menu_item', ['is_deletable' => 0, 'link' => 'members']);
+        $this->connection->delete(table: 'menu_item', criteria: ['is_deletable' => 0, 'link' => 'members']);
 
         // Delete site parameters
         $params = [
@@ -130,7 +130,7 @@ class Version20150416174513 extends AbstractMigration
         ];
 
         foreach ($params as $keyname) {
-            $this->connection->delete('site_parameter', ['keyname' => $keyname]);
+            $this->connection->delete(table: 'site_parameter', criteria: ['keyname' => $keyname]);
         }
     }
 }

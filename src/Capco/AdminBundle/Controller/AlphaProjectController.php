@@ -36,8 +36,8 @@ class AlphaProjectController extends CRUDController
         $this->throwIfNoAccess();
 
         return $this->renderWithExtraParams(
-            '@CapcoAdmin/AlphaProject/createProposal.html.twig',
-            [
+            view: '@CapcoAdmin/AlphaProject/createProposal.html.twig',
+            parameters: [
                 'object' => $this->admin->getSubject(),
                 'form' => $this->admin->getForm()->createView(),
                 'action' => 'create',
@@ -50,7 +50,7 @@ class AlphaProjectController extends CRUDController
     {
         $this->throwIfNoAccess();
 
-        return $this->renderWithExtraParams('@CapcoAdmin/AlphaProject/create.html.twig', [
+        return $this->renderWithExtraParams(view: '@CapcoAdmin/AlphaProject/create.html.twig', parameters: [
             'object' => $this->admin->getSubject(),
             'form' => $this->admin->getForm()->createView(),
             'action' => 'edit',
@@ -61,7 +61,7 @@ class AlphaProjectController extends CRUDController
     {
         $this->throwIfNoAccess();
 
-        return $this->renderWithExtraParams('@CapcoAdmin/AlphaProject/create.html.twig', [
+        return $this->renderWithExtraParams(view: '@CapcoAdmin/AlphaProject/create.html.twig', parameters: [
             'object' => $this->admin->getSubject(),
             'form' => $this->admin->getForm()->createView(),
             'action' => 'edit',
@@ -72,7 +72,7 @@ class AlphaProjectController extends CRUDController
     {
         $this->throwIfNoAccess();
 
-        return $this->renderWithExtraParams('@CapcoAdmin/AlphaProject/create.html.twig', [
+        return $this->renderWithExtraParams(view: '@CapcoAdmin/AlphaProject/create.html.twig', parameters: [
             'object' => $this->admin->getSubject(),
             'form' => $this->admin->getForm()->createView(),
             'action' => 'edit',
@@ -83,7 +83,7 @@ class AlphaProjectController extends CRUDController
     {
         $this->throwIfNoAccess();
 
-        return $this->renderWithExtraParams('@CapcoAdmin/AlphaProject/create.html.twig', [
+        return $this->renderWithExtraParams(view: '@CapcoAdmin/AlphaProject/create.html.twig', parameters: [
             'object' => $this->admin->getSubject(),
             'form' => $this->admin->getForm()->createView(),
             'action' => 'edit',
@@ -94,7 +94,7 @@ class AlphaProjectController extends CRUDController
     {
         $this->throwIfNoAccess();
 
-        return $this->renderWithExtraParams('@CapcoAdmin/AlphaProject/create.html.twig', [
+        return $this->renderWithExtraParams(view: '@CapcoAdmin/AlphaProject/create.html.twig', parameters: [
             'object' => $this->admin->getSubject(),
             'form' => $this->admin->getForm()->createView(),
             'action' => 'edit',
@@ -105,7 +105,7 @@ class AlphaProjectController extends CRUDController
     {
         $this->throwIfNoAccess();
 
-        return $this->renderWithExtraParams('@CapcoAdmin/AlphaProject/create.html.twig', [
+        return $this->renderWithExtraParams(view: '@CapcoAdmin/AlphaProject/create.html.twig', parameters: [
             'object' => $this->admin->getSubject(),
             'form' => $this->admin->getForm()->createView(),
             'action' => 'edit',
@@ -120,14 +120,14 @@ class AlphaProjectController extends CRUDController
         $project = $this->admin->getSubject();
         $matching = $project
             ->getSteps()
-            ->map(fn (ProjectAbstractStep $pas) => $pas->getStep())
-            ->matching(AbstractStepRepository::createSlugCriteria($slug))
+            ->map(func: fn (ProjectAbstractStep $pas) => $pas->getStep())
+            ->matching(criteria: AbstractStepRepository::createSlugCriteria(slug: $slug))
         ;
         if (0 === $matching->count()) {
             throw $this->createNotFoundException();
         }
 
-        return $this->renderWithExtraParams('@CapcoAdmin/AlphaProject/create.html.twig', [
+        return $this->renderWithExtraParams(view: '@CapcoAdmin/AlphaProject/create.html.twig', parameters: [
             'object' => $this->admin->getSubject(),
             'form' => $this->admin->getForm()->createView(),
             'action' => 'edit',
@@ -136,11 +136,11 @@ class AlphaProjectController extends CRUDController
 
     public function editAction(Request $request): Response
     {
-        if (!$this->isGranted(ProjectVoter::EDIT, $this->admin->getSubject())) {
+        if (!$this->isGranted(attribute: ProjectVoter::EDIT, subject: $this->admin->getSubject())) {
             throw $this->createAccessDeniedException();
         }
 
-        return $this->renderWithExtraParams('@CapcoAdmin/AlphaProject/create.html.twig', [
+        return $this->renderWithExtraParams(view: '@CapcoAdmin/AlphaProject/create.html.twig', parameters: [
             'object' => $this->admin->getSubject(),
             'form' => $this->admin->getForm()->createView(),
             'action' => 'edit',
@@ -149,7 +149,7 @@ class AlphaProjectController extends CRUDController
 
     private function throwIfNoAccess()
     {
-        if (!$this->isGranted(ProjectVoter::VIEW, $this->admin->getSubject())) {
+        if (!$this->isGranted(attribute: ProjectVoter::VIEW, subject: $this->admin->getSubject())) {
             throw $this->createAccessDeniedException();
         }
     }

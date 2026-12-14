@@ -12,16 +12,16 @@ class DebateAnonymousParticipationHashData
         string $type,
         private readonly string $token
     ) {
-        ForOrAgainstType::checkIsValid($type);
+        ForOrAgainstType::checkIsValid(value: $type);
         $this->type = $type;
     }
 
     public static function fromHash(string $hash): self
     {
-        $decoded = base64_decode($hash);
-        $data = explode(':', $decoded);
+        $decoded = base64_decode(string: $hash);
+        $data = explode(separator: ':', string: $decoded);
 
-        return new self($data[0], $data[1] ?? '');
+        return new self(type: $data[0], token: $data[1] ?? '');
     }
 
     public function getToken(): string

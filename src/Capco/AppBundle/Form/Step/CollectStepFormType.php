@@ -19,42 +19,42 @@ class CollectStepFormType extends AbstractStepFormType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        parent::buildForm($builder, $options);
+        parent::buildForm(builder: $builder, options: $options);
         $builder
-            ->add('votesHelpText')
-            ->add('private')
-            ->add('voteType')
-            ->add('budget')
-            ->add('votesMin')
-            ->add('votesLimit')
-            ->add('votesRanking')
-            ->add('sendVoteConfirmationEmail')
-            ->add('voteThreshold')
-            ->add('proposalForm')
-            ->add('statuses', OrderedCollectionType::class, [
+            ->add(child: 'votesHelpText')
+            ->add(child: 'private')
+            ->add(child: 'voteType')
+            ->add(child: 'budget')
+            ->add(child: 'votesMin')
+            ->add(child: 'votesLimit')
+            ->add(child: 'votesRanking')
+            ->add(child: 'sendVoteConfirmationEmail')
+            ->add(child: 'voteThreshold')
+            ->add(child: 'proposalForm')
+            ->add(child: 'statuses', type: OrderedCollectionType::class, options: [
                 'entry_type' => StatusFormType::class,
                 'on_update' => static function (Status $itemFromDb, Status $itemFromUser) {
                     $itemFromDb
-                        ->setName($itemFromUser->getName())
-                        ->setColor($itemFromUser->getColor())
+                        ->setName(name: $itemFromUser->getName())
+                        ->setColor(color: $itemFromUser->getColor())
                     ;
                 },
             ])
-            ->add('secretBallot')
-            ->add('publishedVoteDate', DateTimeType::class, [
+            ->add(child: 'secretBallot')
+            ->add(child: 'publishedVoteDate', type: DateTimeType::class, options: [
                 'widget' => 'single_text',
             ])
-            ->add('defaultSort')
-            ->add('defaultStatus')
-            ->add('allowAuthorsToAddNews')
-            ->add('mainView', ChoiceType::class, [
+            ->add(child: 'defaultSort')
+            ->add(child: 'defaultStatus')
+            ->add(child: 'allowAuthorsToAddNews')
+            ->add(child: 'mainView', type: ChoiceType::class, options: [
                 'choices' => ViewConfiguration::ALL,
             ])
-            ->add('mapShownByDefault')
-            ->add('proposalArchivedTime')
-            ->add('proposalArchivedUnitTime')
-            ->add('isCollectByEmailEnabled')
-            ->add('isVocalContributionEnabled')
+            ->add(child: 'mapShownByDefault')
+            ->add(child: 'proposalArchivedTime')
+            ->add(child: 'proposalArchivedUnitTime')
+            ->add(child: 'isCollectByEmailEnabled')
+            ->add(child: 'isVocalContributionEnabled')
             ->add(child: 'isProposalModerationEnabled')
             ->add(child: 'actionButtonLabel', type: TextType::class, options: ['data' => ActionButtonLabel::VOTE])
             ->add(child: 'voteButtonIcon', type: TextType::class, options: ['data' => VoteButtonIcon::THUMB_UP])
@@ -65,7 +65,7 @@ class CollectStepFormType extends AbstractStepFormType
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => CollectStep::class,
         ]);

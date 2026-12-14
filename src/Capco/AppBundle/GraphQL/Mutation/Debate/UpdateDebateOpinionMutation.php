@@ -33,38 +33,38 @@ class UpdateDebateOpinionMutation implements MutationInterface
 
     public function __invoke(Arg $input): array
     {
-        $this->formatInput($input);
-        $debateOpinionId = $input->offsetGet('debateOpinionId');
-        $debateOpinion = $this->globalIdResolver->resolve($debateOpinionId, null);
+        $this->formatInput(input: $input);
+        $debateOpinionId = $input->offsetGet(offset: 'debateOpinionId');
+        $debateOpinion = $this->globalIdResolver->resolve(uuidOrGlobalId: $debateOpinionId, userOrAnon: null);
 
         if (!$debateOpinion) {
-            $this->logger->error('Unknown argument `debateOpinionId`.', ['id' => $debateOpinionId]);
+            $this->logger->error(message: 'Unknown argument `debateOpinionId`.', context: ['id' => $debateOpinionId]);
 
-            return $this->generateErrorPayload(self::UNKNOWN_DEBATE_OPINION);
+            return $this->generateErrorPayload(errorCode: self::UNKNOWN_DEBATE_OPINION);
         }
 
         $values = $input->getArrayCopy();
         unset($values['debateOpinionId']);
 
-        $form = $this->formFactory->create(DebateOpinionType::class, $debateOpinion);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: DebateOpinionType::class, data: $debateOpinion);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->logger->error('Invalid `DebateOpinionType` form data.', [
-                'errors' => GraphQLException::getPlainErrors($form),
+            $this->logger->error(message: 'Invalid `DebateOpinionType` form data.', context: [
+                'errors' => GraphQLException::getPlainErrors(form: $form),
             ]);
 
-            return $this->generateErrorPayload(self::INVALID_FORM);
+            return $this->generateErrorPayload(errorCode: self::INVALID_FORM);
         }
 
         $this->em->flush();
 
-        return $this->generateSuccessFulPayload($debateOpinion);
+        return $this->generateSuccessFulPayload(debateOpinion: $debateOpinion);
     }
 
     public function isGranted(string $debateOpinionId, User $viewer): bool
     {
-        $debateOpinion = $this->globalIdResolver->resolve($debateOpinionId, $viewer);
+        $debateOpinion = $this->globalIdResolver->resolve(uuidOrGlobalId: $debateOpinionId, userOrAnon: $viewer);
         if (!$debateOpinion) {
             return false;
         }

@@ -21,7 +21,7 @@ class ExportOnDemandMessageHandler
 
     public function __invoke(ExportOnDemandMessage $message): void
     {
-        if (file_exists($message->getFilePath())) {
+        if (file_exists(filename: $message->getFilePath())) {
             $this->bus->dispatch(new ExportReadyEmailMessage(
                 userEmail: $message->getUserEmail(),
                 downloadUrl: $message->getDownloadUrl(),
@@ -34,16 +34,16 @@ class ExportOnDemandMessageHandler
         }
 
         $process = new Process(
-            $this->buildCommand($message->getCommandName(), $message->getCommandOptions()),
-            $this->kernel->getProjectDir()
+            command: $this->buildCommand(commandName: $message->getCommandName(), commandOptions: $message->getCommandOptions()),
+            cwd: $this->kernel->getProjectDir()
         );
-        $process->setTimeout(null);
+        $process->setTimeout(timeout: null);
 
         try {
-            $this->logger->info('RUNNING ' . $message->getCommandName());
+            $this->logger->info(message: 'RUNNING ' . $message->getCommandName());
             $process->run();
         } catch (\Throwable $exception) {
-            $this->logger->error('Export on-demand async process failed to start', [
+            $this->logger->error(message: 'Export on-demand async process failed to start', context: [
                 'command' => $message->getCommandName(),
                 'exception' => $exception->getMessage(),
             ]);
@@ -52,15 +52,15 @@ class ExportOnDemandMessageHandler
         }
 
         if ($process->isSuccessful()) {
-            $this->logger->info('EXPORTING SUCCESSFUL');
+            $this->logger->info(message: 'EXPORTING SUCCESSFUL');
         }
 
         if ($process->isTerminated()) {
-            $this->logger->info('EXPORTING TERMINATED');
+            $this->logger->info(message: 'EXPORTING TERMINATED');
         }
 
         if (!$process->isSuccessful()) {
-            $this->logger->error('Export on-demand async generation failed', [
+            $this->logger->error(message: 'Export on-demand async generation failed', context: [
                 'command' => $message->getCommandName(),
                 'exit_code' => $process->getExitCode(),
                 'output' => $process->getOutput(),
@@ -69,8 +69,8 @@ class ExportOnDemandMessageHandler
 
             return;
         }
-        if (!file_exists($message->getFilePath())) {
-            $this->logger->error('Export on-demand file missing after generation', [
+        if (!file_exists(filename: $message->getFilePath())) {
+            $this->logger->error(message: 'Export on-demand file missing after generation', context: [
                 'file_path' => $message->getFilePath(),
                 'command' => $message->getCommandName(),
             ]);

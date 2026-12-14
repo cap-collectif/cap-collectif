@@ -27,19 +27,19 @@ class SiteParameterQueryResolver implements QueryInterface
     public function __invoke(Argument $argument): ?SiteParameter
     {
         $siteParameter = $this->repository->findOneBy([
-            'keyname' => $argument->offsetGet('keyname'),
+            'keyname' => $argument->offsetGet(offset: 'keyname'),
         ]);
 
         if (!$siteParameter || !$siteParameter->getIsEnabled()) {
             return null;
         }
 
-        if (!$this->isGranted($siteParameter)) {
+        if (!$this->isGranted(siteParameter: $siteParameter)) {
             throw new AccessDeniedException();
         }
 
         if ($siteParameter->isTranslatable()) {
-            $this->loadTranslations($siteParameter);
+            $this->loadTranslations(siteParameter: $siteParameter);
         }
 
         return $siteParameter;
@@ -54,7 +54,7 @@ class SiteParameterQueryResolver implements QueryInterface
     {
         $translations = $this->translationRepository->findBy(['translatable' => $siteParameter]);
         foreach ($translations as $translation) {
-            $siteParameter->addTranslation($translation);
+            $siteParameter->addTranslation(translation: $translation);
         }
 
         return $siteParameter;

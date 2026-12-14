@@ -34,27 +34,27 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         $localId = $localAccount->getId();
         $email = $localAccount->getEmail();
         $password = $localAccount->getPassword();
-        $this->configureProvider('openid', $email);
+        $this->configureProvider(provider: 'openid', email: $email);
         $claims = ['sub' => $this->providerSubject, 'given_name' => 'Provider', 'family_name' => 'Person', $claim => $email];
         $this->providerResponses['/openid/userinfo'] = $claims;
 
-        $this->completeLogin('openid');
+        $this->completeLogin(provider: 'openid');
 
-        $account = $this->providerAccount('openId');
+        $account = $this->providerAccount(field: 'openId');
         if ($usesClaim) {
             self::assertSame($localId, $account->getId());
         }
         self::assertSame($usesClaim ? $email : null, $account->getEmail());
         self::assertSame($this->providerSubject, $account->getOpenId());
         self::assertSame('provider-access-token', $account->getOpenIdAccessToken());
-        self::assertSame(['SSO', 'SSO openid'], $this->groupTitles($account));
-        $this->assertViewer(true, $account->getId());
-        $localAccount = $this->reload($localId);
+        self::assertSame(['SSO', 'SSO openid'], $this->groupTitles(account: $account));
+        $this->assertViewer(authenticated: true, userId: $account->getId());
+        $localAccount = $this->reload(id: $localId);
         self::assertSame($email, $localAccount->getEmail());
         self::assertSame($password, $localAccount->getPassword());
         if (!$usesClaim) {
             self::assertSame('user:' . $account->getId(), $account->getUserIdentifier());
-            $reloadedAccount = self::getContainer()->get(UserEmailProvider::class)->loadUserByIdentifier($account->getUserIdentifier());
+            $reloadedAccount = self::getContainer()->get(id: UserEmailProvider::class)->loadUserByIdentifier($account->getUserIdentifier());
             self::assertInstanceOf(User::class, $reloadedAccount);
             self::assertSame($account->getId(), $reloadedAccount->getId());
             self::assertNotSame($localId, $account->getId());
@@ -82,15 +82,15 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         $alternative = $this->account();
         $primaryId = $primary->getId();
         $alternativeId = $alternative->getId();
-        $this->configureProvider('openid', $primary->getEmail());
+        $this->configureProvider(provider: 'openid', email: $primary->getEmail());
         $this->providerResponses['/openid/userinfo']['other email'] = $alternative->getEmail();
 
-        $this->completeLogin('openid');
+        $this->completeLogin(provider: 'openid');
 
-        $account = $this->providerAccount('openId');
+        $account = $this->providerAccount(field: 'openId');
         self::assertSame($primaryId, $account->getId());
-        $this->assertViewer(true, $primaryId);
-        $alternative = $this->reload($alternativeId);
+        $this->assertViewer(authenticated: true, userId: $primaryId);
+        $alternative = $this->reload(id: $alternativeId);
         self::assertNull($alternative->getOpenId());
         self::assertCount(0, $alternative->getUserGroups());
     }
@@ -105,16 +105,16 @@ final class OauthUserProviderTest extends OAuthWebTestCase
     public function testOpenidCallbackPersistsTheTokenSelectedForTheInstance(string $instance, string $expectedToken): void
     {
         $email = $this->uniqueEmail();
-        $this->configureProvider('openid', $email);
-        $idToken = $this->unsignedClaims(['sub' => $this->providerSubject, 'email' => $email, 'given_name' => 'Provider', 'family_name' => 'Person']);
+        $this->configureProvider(provider: 'openid', email: $email);
+        $idToken = $this->unsignedClaims(claims: ['sub' => $this->providerSubject, 'email' => $email, 'given_name' => 'Provider', 'family_name' => 'Person']);
         $this->providerResponses['/openid/token'] = ['id_token' => $idToken, 'access_token' => 'provider-access-token'];
 
-        $this->completeLogin('openid');
+        $this->completeLogin(provider: 'openid');
 
-        $account = $this->providerAccount('openId');
+        $account = $this->providerAccount(field: 'openId');
         self::assertSame($email, $account->getEmail());
         self::assertSame('id_token' === $expectedToken ? $idToken : 'provider-access-token', $account->getOpenIdAccessToken());
-        $this->assertViewer(true, $account->getId());
+        $this->assertViewer(authenticated: true, userId: $account->getId());
     }
 
     /** @return iterable<string, array{instance: string, expectedToken: string}> */
@@ -128,22 +128,22 @@ final class OauthUserProviderTest extends OAuthWebTestCase
     /** @dataProvider openidRefreshPolicies */
     public function testOpenidReconnectionRespectsTheProfileRefreshPolicy(string $instance, bool $refreshes): void
     {
-        $account = $this->account()->setOpenId($this->providerSubject)->setUsername('Local profile');
+        $account = $this->account()->setOpenId(openId: $this->providerSubject)->setUsername(username: 'Local profile');
         $id = $account->getId();
         $localEmail = $account->getEmail();
         $password = $account->getPassword();
         $this->em->flush();
         $providerEmail = $this->uniqueEmail();
-        $this->configureProvider('openid', $providerEmail);
+        $this->configureProvider(provider: 'openid', email: $providerEmail);
 
-        $this->completeLogin('openid');
+        $this->completeLogin(provider: 'openid');
 
-        $account = $this->reload($id);
+        $account = $this->reload(id: $id);
         self::assertSame($refreshes ? $providerEmail : $localEmail, $account->getEmail());
         self::assertSame('Local profile', $account->getUsername());
         self::assertSame($password, $account->getPassword());
         self::assertSame('provider-access-token', $account->getOpenIdAccessToken());
-        $this->assertViewer(true, $id);
+        $this->assertViewer(authenticated: true, userId: $id);
     }
 
     /** @return iterable<string, array{instance: string, refreshes: bool}> */
@@ -156,22 +156,22 @@ final class OauthUserProviderTest extends OAuthWebTestCase
 
     public function testFacebookCallbackCreatesAnAccountWithoutAnEmailClaim(): void
     {
-        $this->configureProvider('facebook', $this->uniqueEmail());
+        $this->configureProvider(provider: 'facebook', email: $this->uniqueEmail());
         unset($this->providerResponses['/v8.0/me']['email']);
 
-        $this->completeLogin('facebook');
+        $this->completeLogin(provider: 'facebook');
 
-        $account = $this->providerAccount('facebook_id');
+        $account = $this->providerAccount(field: 'facebook_id');
         self::assertNull($account->getEmail());
         self::assertSame('user:' . $account->getId(), $account->getUserIdentifier());
-        $reloadedAccount = self::getContainer()->get(UserEmailProvider::class)->loadUserByIdentifier($account->getUserIdentifier());
+        $reloadedAccount = self::getContainer()->get(id: UserEmailProvider::class)->loadUserByIdentifier($account->getUserIdentifier());
         self::assertInstanceOf(User::class, $reloadedAccount);
         self::assertSame($account->getId(), $reloadedAccount->getId());
         self::assertSame('Provider Person', $account->getUsername());
         self::assertSame('provider-access-token', $account->getFacebookAccessToken());
         self::assertTrue($account->isEnabled());
-        self::assertSame(['SSO', 'SSO facebook'], $this->groupTitles($account));
-        $this->assertViewer(true, $account->getId());
+        self::assertSame(['SSO', 'SSO facebook'], $this->groupTitles(account: $account));
+        $this->assertViewer(authenticated: true, userId: $account->getId());
     }
 
     /** @dataProvider openidAssociations */
@@ -187,36 +187,36 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         $currentPassword = $current->getPassword();
         // Without a matching identity, association must find the previous account by its provider email.
         if ('subject' === $claim) {
-            $previous->setOpenId($this->providerSubject)->setOpenIdAccessToken('previous-token');
+            $previous->setOpenId(openId: $this->providerSubject)->setOpenIdAccessToken(accessToken: 'previous-token');
         }
         $this->em->flush();
-        $this->configureProvider('openid', $previousEmail);
+        $this->configureProvider(provider: 'openid', email: $previousEmail);
         $claims = ['sub' => $this->providerSubject, 'given_name' => 'Provider', 'family_name' => 'Person'];
         $claims['subject' === $claim ? 'email' : $claim] = 'sub' === $claim ? $this->providerSubject : $previousEmail;
         if ('sub' === $claim) {
-            $previous->setEmail($this->providerSubject);
+            $previous->setEmail(email: $this->providerSubject);
             $previousEmail = $previous->getEmail();
             $this->em->flush();
         }
         $this->providerResponses['/openid/userinfo'] = $claims;
-        $idToken = $this->unsignedClaims($claims);
+        $idToken = $this->unsignedClaims(claims: $claims);
         if ($usesIdToken) {
             $this->providerResponses['/openid/token']['id_token'] = $idToken;
         }
 
-        $this->associateProvider('openid', $current);
+        $this->associateProvider(provider: 'openid', current: $current);
 
-        $current = $this->reload($currentId);
+        $current = $this->reload(id: $currentId);
         self::assertSame($this->providerSubject, $current->getOpenId());
         self::assertSame($usesIdToken ? $idToken : 'provider-access-token', $current->getOpenIdAccessToken());
         self::assertSame($currentEmail, $current->getEmail());
         self::assertSame($currentPassword, $current->getPassword());
-        $previous = $this->reload($previousId);
+        $previous = $this->reload(id: $previousId);
         self::assertNull($previous->getOpenId());
         self::assertNull($previous->getOpenIdAccessToken());
         self::assertSame($previousEmail, $previous->getEmail());
         self::assertSame($previousPassword, $previous->getPassword());
-        $this->assertViewer(true, $currentId);
+        $this->assertViewer(authenticated: true, userId: $currentId);
     }
 
     /** @return iterable<string, array{instance: string, claim: string, usesIdToken: bool}> */
@@ -236,31 +236,31 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         $existingId = null;
         $password = null;
         if ($existing) {
-            $account = $this->account($email)->setUsername('Local profile')->setDateOfBirth(new \DateTime('1990-10-10 00:00:00'));
+            $account = $this->account(email: $email)->setUsername(username: 'Local profile')->setDateOfBirth(dateOfBirth: new \DateTime(datetime: '1990-10-10 00:00:00'));
             $existingId = $account->getId();
             $password = $account->getPassword();
             $this->em->flush();
         }
-        $this->configureProvider('franceconnect', $email);
-        $configuration = $this->em->getRepository(FranceConnectSSOConfiguration::class)->find('franceConnect');
-        $configuration->setAllowedData(['given_name' => true, 'family_name' => true, 'birthdate' => !$existing, 'gender' => true, 'email' => true, 'preferred_username' => null !== $preferredUsername]);
+        $this->configureProvider(provider: 'franceconnect', email: $email);
+        $configuration = $this->em->getRepository(FranceConnectSSOConfiguration::class)->find(id: 'franceConnect');
+        $configuration->setAllowedData(allowedData: ['given_name' => true, 'family_name' => true, 'birthdate' => !$existing, 'gender' => true, 'email' => true, 'preferred_username' => null !== $preferredUsername]);
         $this->em->flush();
         $this->providerResponses['/franceconnect/userinfo'] = ['sub' => $this->providerSubject, 'given_name' => 'tOTO', 'family_name' => 'ala', 'email' => $email, 'birthdate' => '1992-12-12', 'gender' => 'male', 'preferred_username' => $preferredUsername];
 
-        $this->completeLogin('franceconnect');
+        $this->completeLogin(provider: 'franceconnect');
 
-        $account = $this->providerAccount('franceConnectId');
+        $account = $this->providerAccount(field: 'franceConnectId');
         self::assertSame('tOTO', $account->getFirstName());
         self::assertSame('ala', $account->getLastName());
         self::assertSame($existing ? 'Local profile' : ($preferredUsername ?? 'tOTO ala'), $account->getUsername());
         self::assertSame('m', $account->getGender());
         self::assertSame($email, $account->getEmail());
-        self::assertSame($existing ? '1990-10-10' : '1992-12-12', $account->getDateOfBirth()?->format('Y-m-d'));
+        self::assertSame($existing ? '1990-10-10' : '1992-12-12', $account->getDateOfBirth()?->format(format: 'Y-m-d'));
         if ($existing) {
             self::assertSame($existingId, $account->getId());
             self::assertSame($password, $account->getPassword());
         }
-        $this->assertViewer(true, $account->getId());
+        $this->assertViewer(authenticated: true, userId: $account->getId());
     }
 
     /** @return iterable<string, array{bool, ?string}> */
@@ -276,47 +276,47 @@ final class OauthUserProviderTest extends OAuthWebTestCase
     /** @dataProvider franceConnectAssociationEmails */
     public function testFranceConnectAssociationAcceptsTheSameEmailAndPreservesTheLocalAccount(bool $v2, bool $differentCasing): void
     {
-        $account = $this->account()->setUsername('Local profile');
+        $account = $this->account()->setUsername(username: 'Local profile');
         $id = $account->getId();
         $email = $account->getEmail();
         $password = $account->getPassword();
         $neighbor = $this->account();
         $neighborId = $neighbor->getId();
         $this->em->flush();
-        $this->configureProvider('franceconnect', $differentCasing ? strtoupper((string) $email) : $email, $v2);
-        $this->browser->loginUser($account);
+        $this->configureProvider(provider: 'franceconnect', email: $differentCasing ? strtoupper(string: (string) $email) : $email, v2: $v2);
+        $this->browser->loginUser(user: $account);
 
-        $this->browser->request('GET', '/profile/franceconnect/associate');
+        $this->browser->request(method: 'GET', uri: '/profile/franceconnect/associate');
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
         $this->browser->followRedirect();
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        $authorizationUrl = $this->browser->getResponse()->headers->get('Location');
-        parse_str((string) parse_url((string) $authorizationUrl, \PHP_URL_QUERY), $parameters);
+        $authorizationUrl = $this->browser->getResponse()->headers->get(key: 'Location');
+        parse_str(string: (string) parse_url(url: (string) $authorizationUrl, component: \PHP_URL_QUERY), result: $parameters);
         self::assertSame('https://capco.test/login/service/franceconnect', $parameters['redirect_uri']);
         self::assertIsString($parameters['nonce']);
         self::assertIsString($parameters['state']);
-        $this->setProviderNonce($parameters['nonce']);
-        $crawler = $this->browser->request('GET', '/login/service/franceconnect?' . http_build_query([
+        $this->setProviderNonce(nonce: $parameters['nonce']);
+        $crawler = $this->browser->request(method: 'GET', uri: '/login/service/franceconnect?' . http_build_query(data: [
             'code' => 'authorization-code',
             'state' => $parameters['state'],
         ]));
         self::assertSame(200, $this->browser->getResponse()->getStatusCode());
-        $this->browser->submit($crawler->filter('form')->form());
+        $this->browser->submit(form: $crawler->filter(selector: 'form')->form());
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertSame('https://capco.test/profile/franceconnect/association-return?_locale=fr-FR', $this->browser->getResponse()->headers->get('Location'));
+        self::assertSame('https://capco.test/profile/franceconnect/association-return?_locale=fr-FR', $this->browser->getResponse()->headers->get(key: 'Location'));
         self::assertSame([], $this->browser->getRequest()->getSession()->getFlashBag()->peek('danger'));
         $this->browser->followRedirect();
-        self::assertSame('https://capco.test/profile/edit-profile#account', $this->browser->getResponse()->headers->get('Location'));
+        self::assertSame('https://capco.test/profile/edit-profile#account', $this->browser->getResponse()->headers->get(key: 'Location'));
 
-        $account = $this->reload($id);
+        $account = $this->reload(id: $id);
         self::assertSame($this->providerSubject, $account->getFranceConnectId());
         self::assertSame('provider-access-token', $account->getFranceConnectAccessToken());
         self::assertSame($this->providerResponses[$v2 ? '/api/v2/token' : '/franceconnect/token']['id_token'], $account->getFranceConnectIdToken());
         self::assertSame($email, $account->getEmail());
         self::assertSame('Local profile', $account->getUsername());
         self::assertSame($password, $account->getPassword());
-        self::assertNull($this->reload($neighborId)->getFranceConnectId());
-        $this->assertViewer(true, $id);
+        self::assertNull($this->reload(id: $neighborId)->getFranceConnectId());
+        $this->assertViewer(authenticated: true, userId: $id);
     }
 
     /** @return iterable<string, array{bool, bool}> */
@@ -337,30 +337,30 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         $currentId = $current->getId();
         $currentEmail = $current->getEmail();
         $currentPassword = $current->getPassword();
-        $previous = $this->account()->setFranceConnectId($this->providerSubject)->setFranceConnectAccessToken('previous-token');
+        $previous = $this->account()->setFranceConnectId(franceConnectId: $this->providerSubject)->setFranceConnectAccessToken(accessToken: 'previous-token');
         $previousId = $previous->getId();
         $previousEmail = $previous->getEmail();
         $this->em->flush();
-        $this->configureProvider('franceconnect', $previousEmail);
+        $this->configureProvider(provider: 'franceconnect', email: $previousEmail);
 
-        $this->associateProvider('franceconnect', $current);
+        $this->associateProvider(provider: 'franceconnect', current: $current);
 
-        $current = $this->reload($currentId);
+        $current = $this->reload(id: $currentId);
         self::assertNull($current->getFranceConnectId());
         self::assertNull($current->getFranceConnectAccessToken());
         self::assertSame($currentEmail, $current->getEmail());
         self::assertSame($currentPassword, $current->getPassword());
-        $previous = $this->reload($previousId);
+        $previous = $this->reload(id: $previousId);
         self::assertSame($this->providerSubject, $previous->getFranceConnectId());
         self::assertSame('previous-token', $previous->getFranceConnectAccessToken());
         self::assertSame($previousEmail, $previous->getEmail());
-        $this->assertViewer(true, $currentId);
+        $this->assertViewer(authenticated: true, userId: $currentId);
         self::assertNotEmpty($this->browser->getRequest()->getSession()->getFlashBag()->peek('danger'));
-        $this->browser->request('GET', '/projects');
+        $this->browser->request(method: 'GET', uri: '/projects');
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        $location = (string) $this->browser->getResponse()->headers->get('Location');
+        $location = (string) $this->browser->getResponse()->headers->get(key: 'Location');
         self::assertSame('https://provider.test/franceconnect/logout', strtok($location, '?'));
-        parse_str((string) parse_url($location, \PHP_URL_QUERY), $parameters);
+        parse_str(string: (string) parse_url(url: $location, component: \PHP_URL_QUERY), result: $parameters);
         self::assertSame('https://capco.test/', $parameters['post_logout_redirect_uri']);
         self::assertSame($this->providerResponses['/franceconnect/token']['id_token'], $parameters['id_token_hint']);
     }
@@ -371,20 +371,20 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         $id = $account->getId();
         $email = $account->getEmail();
         $password = $account->getPassword();
-        $this->configureProvider('franceconnect', $email);
+        $this->configureProvider(provider: 'franceconnect', email: $email);
         $this->providerResponses['/franceconnect/userinfo']['status'] = 'fail';
         $this->providerResponses['/franceconnect/userinfo']['message'] = 'token_not_found_or_expired';
 
-        $this->associateProvider('franceconnect', $account);
+        $this->associateProvider(provider: 'franceconnect', current: $account);
 
-        $account = $this->reload($id);
+        $account = $this->reload(id: $id);
         self::assertNull($account->getFranceConnectId());
         self::assertNull($account->getFranceConnectAccessToken());
         self::assertSame($email, $account->getEmail());
         self::assertSame($password, $account->getPassword());
         self::assertCount(0, $account->getUserGroups());
         self::assertNotEmpty($this->browser->getRequest()->getSession()->getFlashBag()->peek('danger'));
-        $this->assertViewer(true, $id);
+        $this->assertViewer(authenticated: true, userId: $id);
     }
 
     /**
@@ -398,12 +398,12 @@ final class OauthUserProviderTest extends OAuthWebTestCase
     {
         $user = new User();
         if ($existing) {
-            $user->setEmail('local@example.test')->setUsername('Local profile')->setDateOfBirth(new \DateTime('1990-10-10 00:00:00'));
+            $user->setEmail(email: 'local@example.test')->setUsername(username: 'Local profile')->setDateOfBirth(dateOfBirth: new \DateTime(datetime: '1990-10-10 00:00:00'));
         }
         $response = $this->createStub(UserResponseInterface::class);
         $response->method('getData')->willReturn(['given_name' => 'tOTO', 'family_name' => 'ala', 'email' => 'provider@example.test', 'birthdate' => '1992-12-12', 'gender' => 'male', 'preferred_username' => 'provider_username']);
 
-        $mapped = self::getContainer()->get(OauthUserProvider::class)->mapFranceConnectData($user, $response, ['given_name' => true, 'family_name' => true, 'birthdate' => !$existing, 'gender' => true, 'email' => true, 'preferred_username' => $preferredUsername]);
+        $mapped = self::getContainer()->get(id: OauthUserProvider::class)->mapFranceConnectData($user, $response, ['given_name' => true, 'family_name' => true, 'birthdate' => !$existing, 'gender' => true, 'email' => true, 'preferred_username' => $preferredUsername]);
 
         self::assertSame($user, $mapped);
         self::assertSame('tOTO', $user->getFirstName());
@@ -418,7 +418,7 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         }, $user->getFranceConnectData());
         self::assertSame($existing ? 'local@example.test' : 'provider@example.test', $user->getEmail());
         self::assertSame('m', $user->getGender());
-        self::assertSame($existing ? '1990-10-10' : '1992-12-12', $user->getDateOfBirth()?->format('Y-m-d'));
+        self::assertSame($existing ? '1990-10-10' : '1992-12-12', $user->getDateOfBirth()?->format(format: 'Y-m-d'));
     }
 
     /** @return iterable<string, array{bool, bool}> */
@@ -439,12 +439,12 @@ final class OauthUserProviderTest extends OAuthWebTestCase
     public function testMalformedFranceConnectResponseWithoutTokenOrSubjectStillCreatesAnAccount(): void
     {
         $email = $this->uniqueEmail();
-        $this->configureProvider('franceconnect', $email);
-        $parameters = $this->beginLogin('franceconnect');
-        $this->setProviderNonce($parameters['nonce']);
-        $this->browser->getRequest()->query->set('state', $parameters['state']);
+        $this->configureProvider(provider: 'franceconnect', email: $email);
+        $parameters = $this->beginLogin(provider: 'franceconnect');
+        $this->setProviderNonce(nonce: $parameters['nonce']);
+        $this->browser->getRequest()->query->set(key: 'state', value: $parameters['state']);
         $response = $this->createStub(UserResponseInterface::class);
-        $response->method('getResourceOwner')->willReturn(self::getContainer()->get('hwi_oauth.resource_owner.franceconnect'));
+        $response->method('getResourceOwner')->willReturn(self::getContainer()->get(id: 'hwi_oauth.resource_owner.franceconnect'));
         $token = $this->createStub(OAuthToken::class);
         $token->method('getRawToken')->willReturn(['id_token' => $this->providerResponses['/franceconnect/token']['id_token']]);
         $response->method('getOAuthToken')->willReturn($token);
@@ -452,22 +452,22 @@ final class OauthUserProviderTest extends OAuthWebTestCase
         $response->method('getEmail')->willReturn($email);
         $response->method('getNickname')->willReturn('JJ');
 
-        $requests = self::getContainer()->get(RequestStack::class);
+        $requests = self::getContainer()->get(id: RequestStack::class);
         $requests->push($this->browser->getRequest());
-        $tokens = self::getContainer()->get(TokenStorageInterface::class);
+        $tokens = self::getContainer()->get(id: TokenStorageInterface::class);
         $originalToken = $tokens->getToken();
         $tokens->setToken(null);
         $this->unlinkedProviderEmails[] = $email;
 
         try {
-            $account = self::getContainer()->get(OauthUserProvider::class)->loadUserByOAuthUserResponse($response);
+            $account = self::getContainer()->get(id: OauthUserProvider::class)->loadUserByOAuthUserResponse($response);
         } finally {
             $tokens->setToken($originalToken);
             $requests->pop();
         }
 
         self::assertInstanceOf(User::class, $account);
-        $account = $this->reload($account->getId());
+        $account = $this->reload(id: $account->getId());
         self::assertSame($email, $account->getEmail());
         self::assertNull($account->getFranceConnectId());
         self::assertNull($account->getFranceConnectAccessToken());
@@ -477,30 +477,30 @@ final class OauthUserProviderTest extends OAuthWebTestCase
 
     private function completeLogin(string $provider): void
     {
-        $parameters = $this->beginLogin($provider);
-        $this->setProviderNonce($parameters['nonce']);
-        $this->browser->request('GET', '/login/check-' . $provider . '?' . http_build_query(['code' => 'authorization-code', 'state' => $parameters['state'], '_destination' => '/projects']));
+        $parameters = $this->beginLogin(provider: $provider);
+        $this->setProviderNonce(nonce: $parameters['nonce']);
+        $this->browser->request(method: 'GET', uri: '/login/check-' . $provider . '?' . http_build_query(data: ['code' => 'authorization-code', 'state' => $parameters['state'], '_destination' => '/projects']));
         self::assertSame(302, $this->browser->getResponse()->getStatusCode(), (string) $this->browser->getResponse()->getContent());
-        self::assertSame('https://capco.test/projects', $this->browser->getResponse()->headers->get('Location'));
+        self::assertSame('https://capco.test/projects', $this->browser->getResponse()->headers->get(key: 'Location'));
     }
 
     private function associateProvider(string $provider, User $current): void
     {
-        $this->browser->loginUser($current);
-        $parameters = $this->beginLogin($provider, true);
-        $this->setProviderNonce($parameters['nonce']);
-        $crawler = $this->browser->request('GET', '/login/service/' . $provider . '?' . http_build_query(['code' => 'authorization-code', 'state' => $parameters['state']]));
+        $this->browser->loginUser(user: $current);
+        $parameters = $this->beginLogin(provider: $provider, association: true);
+        $this->setProviderNonce(nonce: $parameters['nonce']);
+        $crawler = $this->browser->request(method: 'GET', uri: '/login/service/' . $provider . '?' . http_build_query(data: ['code' => 'authorization-code', 'state' => $parameters['state']]));
         self::assertSame(200, $this->browser->getResponse()->getStatusCode(), (string) $this->browser->getResponse()->getContent());
         // Submit the real confirmation form, including the CSRF token supplied over HTTP.
-        $this->browser->submit($crawler->filter('form')->form());
+        $this->browser->submit(form: $crawler->filter(selector: 'form')->form());
         self::assertSame(302, $this->browser->getResponse()->getStatusCode(), (string) $this->browser->getResponse()->getContent());
-        self::assertSame('/projects', $this->browser->getResponse()->headers->get('Location'));
+        self::assertSame('/projects', $this->browser->getResponse()->headers->get(key: 'Location'));
     }
 
     private function providerAccount(string $field): User
     {
         $this->em->clear();
-        $accounts = $this->em->getRepository(User::class)->findBy([$field => $this->providerSubject]);
+        $accounts = $this->em->getRepository(User::class)->findBy(criteria: [$field => $this->providerSubject]);
         self::assertCount(1, $accounts);
 
         return $accounts[0];
@@ -509,6 +509,6 @@ final class OauthUserProviderTest extends OAuthWebTestCase
     /** @param array<string, mixed> $claims */
     private function unsignedClaims(array $claims): string
     {
-        return base64_encode('{"alg":"none"}') . '.' . base64_encode(json_encode($claims, \JSON_THROW_ON_ERROR)) . '.fixture';
+        return base64_encode(string: '{"alg":"none"}') . '.' . base64_encode(string: json_encode(value: $claims, flags: \JSON_THROW_ON_ERROR)) . '.fixture';
     }
 }

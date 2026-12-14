@@ -17,29 +17,29 @@ class CheckDebateAnonymousParticipationHashValidator extends ConstraintValidator
     public function validate($value, Constraint $constraint)
     {
         if (!$constraint instanceof CheckDebateAnonymousParticipationHashConstraint) {
-            throw new UnexpectedTypeException($constraint, CheckDebateAnonymousParticipationHashConstraint::class);
+            throw new UnexpectedTypeException(value: $constraint, expectedType: CheckDebateAnonymousParticipationHashConstraint::class);
         }
 
-        if (!\is_string($value)) {
-            throw new UnexpectedValueException($value, 'string');
+        if (!\is_string(value: $value)) {
+            throw new UnexpectedValueException(value: $value, expectedType: 'string');
         }
 
         if (empty($value)) {
-            $this->buildViolation($constraint);
+            $this->buildViolation(constraint: $constraint);
         }
 
         try {
-            $decoded = $this->encoder->decode($value);
-            if (!\is_string($decoded->getToken()) || empty($decoded->getToken())) {
-                $this->buildViolation($constraint);
+            $decoded = $this->encoder->decode(hash: $value);
+            if (!\is_string(value: $decoded->getToken()) || empty($decoded->getToken())) {
+                $this->buildViolation(constraint: $constraint);
             }
         } catch (\Exception) {
-            $this->buildViolation($constraint);
+            $this->buildViolation(constraint: $constraint);
         }
     }
 
     private function buildViolation(Constraint $constraint)
     {
-        $this->context->buildViolation($constraint->message)->addViolation();
+        $this->context->buildViolation(message: $constraint->message)->addViolation();
     }
 }

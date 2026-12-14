@@ -58,18 +58,18 @@ class ExportControllerTest extends WebTestCase implements FeatureFlagsAwareTest
     ): void {
         $client = self::createClient();
         $client->disableReboot();
-        $client->setServerParameter('HTTP_ACCEPT_LANGUAGE', 'fr-FR');
+        $client->setServerParameter(key: 'HTTP_ACCEPT_LANGUAGE', value: 'fr-FR');
         $transport = new InMemoryTransport();
-        self::getContainer()->set('test.messenger.transport.async', $transport);
-        $em = self::getContainer()->get(EntityManagerInterface::class);
+        self::getContainer()->set(id: 'test.messenger.transport.async', service: $transport);
+        $em = self::getContainer()->get(id: EntityManagerInterface::class);
         $user = $em->getRepository(User::class)->findOneBy(['email' => $email]);
         self::assertInstanceOf(User::class, $user);
-        $client->loginUser($user);
+        $client->loginUser(user: $user);
         $event = $em->getRepository(Event::class)->find($eventId);
         self::assertInstanceOf(Event::class, $event);
-        $fileName = CreateCsvFromEventParticipantsCommand::getFilename($event->getSlug());
-        $filePath = self::getContainer()->getParameter('kernel.project_dir') . '/public/export/' . $fileName;
-        $previousContents = is_file($filePath) ? file_get_contents($filePath) : null;
+        $fileName = CreateCsvFromEventParticipantsCommand::getFilename(eventSlug: $event->getSlug());
+        $filePath = self::getContainer()->getParameter(name: 'kernel.project_dir') . '/public/export/' . $fileName;
+        $previousContents = is_file(filename: $filePath) ? file_get_contents(filename: $filePath) : null;
         if (null !== $previousContents) {
             self::assertIsString($previousContents);
         }
@@ -79,10 +79,10 @@ class ExportControllerTest extends WebTestCase implements FeatureFlagsAwareTest
         try {
             // The export subprocess must see the registration setting without changing the shared fixture permanently.
             $connection->update('event', ['guest_list_enabled' => 1], ['id' => $eventId]);
-            if (is_file($filePath)) {
-                unlink($filePath);
+            if (is_file(filename: $filePath)) {
+                unlink(filename: $filePath);
             }
-            $client->request(Request::METHOD_GET, '/export-my-event-participants/' . $eventId);
+            $client->request(method: Request::METHOD_GET, uri: '/export-my-event-participants/' . $eventId);
 
             self::assertResponseIsSuccessful();
             $response = $client->getResponse();
@@ -91,7 +91,7 @@ class ExportControllerTest extends WebTestCase implements FeatureFlagsAwareTest
                 self::assertIsString($content);
                 self::assertSame(
                     ['errorTranslationKey' => 'export.requested'],
-                    json_decode($content, true, 512, \JSON_THROW_ON_ERROR)
+                    json_decode(json: $content, associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR)
                 );
                 $envelopes = $transport->getSent();
                 self::assertCount(1, $envelopes);
@@ -100,29 +100,35 @@ class ExportControllerTest extends WebTestCase implements FeatureFlagsAwareTest
                 self::assertSame('capco:export:events:participants', $message->getCommandName());
                 self::assertSame(['eventId' => $eventId], $message->getCommandOptions());
                 self::assertSame($filePath, $message->getFilePath());
-                self::getContainer()->get(MessageBusInterface::class)->dispatch(
-                    $envelopes[0]->with(new ReceivedStamp('async'))
+                self::getContainer()->get(id: MessageBusInterface::class)->dispatch(
+                    $envelopes[0]->with(new ReceivedStamp(transportName: 'async'))
                 );
                 $sent = $transport->getSent();
                 self::assertCount(2, $sent);
                 self::assertInstanceOf(ExportReadyEmailMessage::class, $sent[1]->getMessage());
             } else {
                 self::assertInstanceOf(BinaryFileResponse::class, $response);
-                self::assertSame('text/csv; charset=utf-8', $response->headers->get('Content-Type'));
+                self::assertSame('text/csv; charset=utf-8', $response->headers->get(key: 'Content-Type'));
             }
             self::assertFileExists($filePath);
-            $csv = file($filePath, \FILE_IGNORE_NEW_LINES);
+            $csv = file(filename: $filePath, flags: \FILE_IGNORE_NEW_LINES);
             self::assertIsArray($csv);
             self::assertCount($participantCount + 1, $csv);
-            $rows = array_map(static fn (string $line): array => str_getcsv($line, ';'), $csv);
-            self::assertSame('user_email', ltrim((string) $rows[0][0], "\xEF\xBB\xBF"));
-            self::assertContains($expectedParticipantEmail, array_column(\array_slice($rows, 1), 0));
+            $transform = static fn (string $line): array => str_getcsv(string: $line, separator: ';');
+
+            $rows = [];
+
+            foreach ($csv as $key => $line) {
+                $rows[$key] = $transform(line: $line);
+            }
+            self::assertSame('user_email', ltrim(string: (string) $rows[0][0], characters: "\xEF\xBB\xBF"));
+            self::assertContains($expectedParticipantEmail, array_column(array: \array_slice(array: $rows, offset: 1), column_key: 0));
         } finally {
             $connection->update('event', ['guest_list_enabled' => (int) $previousGuestListEnabled], ['id' => $eventId]);
             if (null !== $previousContents) {
-                file_put_contents($filePath, $previousContents);
-            } elseif (is_file($filePath)) {
-                unlink($filePath);
+                file_put_contents(filename: $filePath, data: $previousContents);
+            } elseif (is_file(filename: $filePath)) {
+                unlink(filename: $filePath);
             }
         }
     }
@@ -249,9 +255,9 @@ class ExportControllerTest extends WebTestCase implements FeatureFlagsAwareTest
     public function testAdminCanDownloadProjectRelatedExports(): void
     {
         $client = $this->createAdminClient();
-        $router = self::getContainer()->get('router');
-        $contributionsFilePathResolver = self::getContainer()->get(ContributionsFilePathResolver::class);
-        $stepRepository = self::getContainer()->get(AbstractStepRepository::class);
+        $router = self::getContainer()->get(id: 'router');
+        $contributionsFilePathResolver = self::getContainer()->get(id: ContributionsFilePathResolver::class);
+        $stepRepository = self::getContainer()->get(id: AbstractStepRepository::class);
 
         foreach ([
             ['croissance-innovation-disruption', 'collecte-des-avis'],
@@ -262,33 +268,33 @@ class ExportControllerTest extends WebTestCase implements FeatureFlagsAwareTest
             self::assertNotNull($step);
 
             $this->assertDownload(
-                $client,
-                $router->generate('app_project_download', [
+                client: $client,
+                url: $router->generate('app_project_download', [
                     'projectSlug' => $projectSlug,
                     'stepSlug' => $stepSlug,
                     'fromEmail' => 'true',
                 ]),
-                $contributionsFilePathResolver->getFullExportPath($step)
+                filePath: $contributionsFilePathResolver->getFullExportPath($step)
             );
         }
 
-        $projectAnalysisFilePath = self::getContainer()->getParameter('kernel.project_dir') . '/public/export/' . ExportAnalysisCSVCommand::getFilename('project-analyse', false);
+        $projectAnalysisFilePath = self::getContainer()->getParameter(name: 'kernel.project_dir') . '/public/export/' . ExportAnalysisCSVCommand::getFilename(projectSlug: 'project-analyse', isOnlyDecision: false);
         $this->assertDownload(
-            $client,
-            $router->generate('app_project_analysis_download', ['projectSlug' => 'project-analyse']),
-            $projectAnalysisFilePath
+            client: $client,
+            url: $router->generate('app_project_analysis_download', ['projectSlug' => 'project-analyse']),
+            filePath: $projectAnalysisFilePath
         );
 
-        $projectDecisionFilePath = self::getContainer()->getParameter('kernel.project_dir') . '/public/export/' . ExportAnalysisCSVCommand::getFilename('project-analyse', true);
+        $projectDecisionFilePath = self::getContainer()->getParameter(name: 'kernel.project_dir') . '/public/export/' . ExportAnalysisCSVCommand::getFilename(projectSlug: 'project-analyse', isOnlyDecision: true);
         $this->assertDownload(
-            $client,
-            $router->generate('app_project_decisions_download', ['projectSlug' => 'project-analyse']),
-            $projectDecisionFilePath
+            client: $client,
+            url: $router->generate('app_project_decisions_download', ['projectSlug' => 'project-analyse']),
+            filePath: $projectDecisionFilePath
         );
 
         $this->assertExportRequestAccepted(
-            $client,
-            $router->generate('app_export_project_contributors', ['projectId' => 'externalProject'])
+            client: $client,
+            url: $router->generate('app_export_project_contributors', ['projectId' => 'externalProject'])
         );
     }
 
@@ -305,22 +311,22 @@ class ExportControllerTest extends WebTestCase implements FeatureFlagsAwareTest
     public function testAdminCanDownloadStepParticipantExportUsingRawAndGlobalIds(): void
     {
         $client = $this->createAdminClient();
-        $stepRepository = self::getContainer()->get(AbstractStepRepository::class);
+        $stepRepository = self::getContainer()->get(id: AbstractStepRepository::class);
         $step = $stepRepository->find('selectionStepIdfVote');
         self::assertNotNull($step);
 
-        $filePathResolver = self::getContainer()->get(ParticipantsFilePathResolver::class);
+        $filePathResolver = self::getContainer()->get(id: ParticipantsFilePathResolver::class);
         $filePath = $filePathResolver->getFullExportPath($step);
 
         $this->assertDownload(
-            $client,
-            '/export-step-contributors/selectionStepIdfVote?fromEmail=true',
-            $filePath
+            client: $client,
+            url: '/export-step-contributors/selectionStepIdfVote?fromEmail=true',
+            filePath: $filePath
         );
         $this->assertDownload(
-            $client,
-            '/export-step-contributors/' . GlobalId::toGlobalId('SelectionStep', 'selectionStepIdfVote') . '?fromEmail=true',
-            $filePath
+            client: $client,
+            url: '/export-step-contributors/' . GlobalId::toGlobalId(type: 'SelectionStep', id: 'selectionStepIdfVote') . '?fromEmail=true',
+            filePath: $filePath
         );
     }
 
@@ -338,60 +344,60 @@ class ExportControllerTest extends WebTestCase implements FeatureFlagsAwareTest
     {
         $client = self::createClient();
         $user = self::getContainer()
-            ->get(EntityManagerInterface::class)
+            ->get(id: EntityManagerInterface::class)
             ->getRepository(User::class)
             ->findOneBy(['email' => 'user@test.com'])
         ;
 
         self::assertInstanceOf(User::class, $user);
-        $client->loginUser($user);
-        $client->catchExceptions(false);
+        $client->loginUser(user: $user);
+        $client->catchExceptions(catchExceptions: false);
 
         self::expectException(AccessDeniedException::class);
-        $client->request('GET', '/export-step-contributors/selectionStepIdfVote?fromEmail=true');
+        $client->request(method: 'GET', uri: '/export-step-contributors/selectionStepIdfVote?fromEmail=true');
     }
 
     private function createAdminClient(): KernelBrowser
     {
         $client = self::createClient();
         $user = self::getContainer()
-            ->get(EntityManagerInterface::class)
+            ->get(id: EntityManagerInterface::class)
             ->getRepository(User::class)
             ->findOneBy(['email' => 'admin@test.com'])
         ;
 
         self::assertInstanceOf(User::class, $user);
-        $client->loginUser($user);
-        $client->catchExceptions(false);
+        $client->loginUser(user: $user);
+        $client->catchExceptions(catchExceptions: false);
 
         return $client;
     }
 
     private function assertDownload(KernelBrowser $client, string $url, string $filePath): void
     {
-        $directory = \dirname($filePath);
-        if (!is_dir($directory)) {
-            mkdir($directory, 0777, true);
+        $directory = \dirname(path: $filePath);
+        if (!is_dir(filename: $directory)) {
+            mkdir(directory: $directory, permissions: 0777, recursive: true);
         }
-        file_put_contents($filePath, '');
+        file_put_contents(filename: $filePath, data: '');
 
         try {
-            $client->request(Request::METHOD_GET, $url);
+            $client->request(method: Request::METHOD_GET, uri: $url);
             self::assertSame(200, $client->getResponse()->getStatusCode(), $url);
         } finally {
-            unlink($filePath);
+            unlink(filename: $filePath);
         }
     }
 
     private function assertExportRequestAccepted(KernelBrowser $client, string $url): void
     {
         $client->disableReboot();
-        $logger = self::getContainer()->get('monolog.logger');
+        $logger = self::getContainer()->get(id: 'monolog.logger');
         $handlers = $logger->getHandlers();
         $logger->setHandlers([]);
 
         try {
-            $client->request(Request::METHOD_GET, $url);
+            $client->request(method: Request::METHOD_GET, uri: $url);
         } finally {
             $logger->setHandlers($handlers);
         }

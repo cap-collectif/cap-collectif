@@ -27,31 +27,31 @@ class ProposalAnalyseProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $jsonDecoded = json_decode((string) $message->getBody(), true);
+        $jsonDecoded = json_decode(json: (string) $message->getBody(), associative: true);
 
-        if (!$this->isValid($jsonDecoded)) {
+        if (!$this->isValid(jsonDecoded: $jsonDecoded)) {
             return false;
         }
 
-        $proposal = $this->getProposal($jsonDecoded);
+        $proposal = $this->getProposal(jsonDecoded: $jsonDecoded);
         if (null === $proposal) {
             return false;
         }
 
-        $date = $this->getDate($jsonDecoded);
+        $date = $this->getDate(jsonDecoded: $jsonDecoded);
         if (null === $date) {
             return false;
         }
 
-        return $this->notify($proposal, $date, $jsonDecoded);
+        return $this->notify(proposal: $proposal, date: $date, jsonDecoded: $jsonDecoded);
     }
 
     private function notify(Proposal $proposal, \DateTime $date, array $jsonDecoded): bool
     {
         return match ($jsonDecoded['type']) {
-            self::TYPE_ANALYSIS => $this->notifyAnalysis($proposal, $date, $jsonDecoded),
-            self::TYPE_ASSESSMENT => $this->notifyAssessment($proposal, $date),
-            self::TYPE_DECISION => $this->notifyDecision($proposal, $date),
+            self::TYPE_ANALYSIS => $this->notifyAnalysis(proposal: $proposal, date: $date, jsonDecoded: $jsonDecoded),
+            self::TYPE_ASSESSMENT => $this->notifyAssessment(proposal: $proposal, date: $date),
+            self::TYPE_DECISION => $this->notifyDecision(proposal: $proposal, date: $date),
             default => true,
         };
     }
@@ -62,13 +62,13 @@ class ProposalAnalyseProcessor implements ProcessorInterface
             $proposal->getAnalyses()->count() >= $proposal->getAnalysts()->count()
             && $proposal->getAnalyses()->count() >= 2
         ) {
-            $this->notifier->onLastAnalysisPublication($proposal);
+            $this->notifier->onLastAnalysisPublication(proposal: $proposal);
         } else {
-            $analysis = $this->getAnalysis($jsonDecoded);
+            $analysis = $this->getAnalysis(jsonDecoded: $jsonDecoded);
             if (null === $analysis) {
                 return false;
             }
-            $this->notifier->onAnalysisPublication($proposal, $date, $analysis);
+            $this->notifier->onAnalysisPublication(proposal: $proposal, date: $date, analysis: $analysis);
         }
 
         return true;
@@ -76,14 +76,14 @@ class ProposalAnalyseProcessor implements ProcessorInterface
 
     private function notifyAssessment(Proposal $proposal, \DateTime $date): bool
     {
-        $this->notifier->onAssessmentPublication($proposal, $date);
+        $this->notifier->onAssessmentPublication(proposal: $proposal, date: $date);
 
         return true;
     }
 
     private function notifyDecision(Proposal $proposal, \DateTime $date): bool
     {
-        $this->notifier->onDecisionPublication($proposal, $date);
+        $this->notifier->onDecisionPublication(proposal: $proposal, date: $date);
 
         return true;
     }
@@ -91,27 +91,27 @@ class ProposalAnalyseProcessor implements ProcessorInterface
     private function isValid(array $jsonDecoded): bool
     {
         if (!isset($jsonDecoded['type'])) {
-            $this->logger->error(self::class . ' no type defined in message');
+            $this->logger->error(message: self::class . ' no type defined in message');
 
             return false;
         }
-        if (!\in_array($jsonDecoded['type'], self::VALID_TYPES)) {
-            $this->logger->error(self::class . ' unknown type of message : ' . $jsonDecoded['type']);
+        if (!\in_array(needle: $jsonDecoded['type'], haystack: self::VALID_TYPES)) {
+            $this->logger->error(message: self::class . ' unknown type of message : ' . $jsonDecoded['type']);
 
             return false;
         }
         if (!isset($jsonDecoded['proposalId'])) {
-            $this->logger->error(self::class . ' - no proposalId defined in message');
+            $this->logger->error(message: self::class . ' - no proposalId defined in message');
 
             return false;
         }
         if (!isset($jsonDecoded['date'])) {
-            $this->logger->error(self::class . ' - no date defined in message');
+            $this->logger->error(message: self::class . ' - no date defined in message');
 
             return false;
         }
         if (!isset($jsonDecoded['analysisId']) && self::TYPE_ANALYSIS === $jsonDecoded['type']) {
-            $this->logger->error(self::class . ' - no analysisId defined in message');
+            $this->logger->error(message: self::class . ' - no analysisId defined in message');
 
             return false;
         }
@@ -122,10 +122,10 @@ class ProposalAnalyseProcessor implements ProcessorInterface
     private function getProposal(array $jsonDecoded): ?Proposal
     {
         $proposal = null;
-        $proposal = $this->proposalRepository->find($jsonDecoded['proposalId']);
+        $proposal = $this->proposalRepository->find(id: $jsonDecoded['proposalId']);
         if (null === $proposal) {
             $this->logger->error(
-                self::class . ' - Unable to find proposal with id: ' . $jsonDecoded['proposalId']
+                message: self::class . ' - Unable to find proposal with id: ' . $jsonDecoded['proposalId']
             );
         }
 
@@ -135,10 +135,10 @@ class ProposalAnalyseProcessor implements ProcessorInterface
     private function getAnalysis(array $jsonDecoded): ?ProposalAnalysis
     {
         $analysis = null;
-        $analysis = $this->analysisRepository->find($jsonDecoded['analysisId']);
+        $analysis = $this->analysisRepository->find(id: $jsonDecoded['analysisId']);
         if (null === $analysis) {
             $this->logger->error(
-                self::class . ' - Unable to find analysis with id: ' . $jsonDecoded['analysisId']
+                message: self::class . ' - Unable to find analysis with id: ' . $jsonDecoded['analysisId']
             );
         }
 
@@ -150,9 +150,9 @@ class ProposalAnalyseProcessor implements ProcessorInterface
         $date = null;
 
         try {
-            $date = new \DateTime($jsonDecoded['date']);
+            $date = new \DateTime(datetime: $jsonDecoded['date']);
         } catch (\Exception) {
-            $this->logger->error(self::class . ' - invalid date : ' . $jsonDecoded['date']);
+            $this->logger->error(message: self::class . ' - invalid date : ' . $jsonDecoded['date']);
         }
 
         return $date;

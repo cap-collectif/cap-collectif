@@ -71,7 +71,7 @@ class HasResponsesToRequiredQuestionsValidatorSpec extends ObjectBehavior
         $reply->getQuestionnaire()->willReturn($questionnaire);
         $reply->getResponsesArray()->willReturn([$response1]);
 
-        $this->shouldErrorForQuestionId(1, $builder, $context);
+        $this->shouldErrorForQuestionId(questionId: 1, builder: $builder, context: $context);
         $context->getObject()->willReturn(null);
         $this->validate($reply, $constraint);
     }
@@ -83,9 +83,9 @@ class HasResponsesToRequiredQuestionsValidatorSpec extends ObjectBehavior
         HasResponsesToRequiredQuestions $constraint,
         LoggerInterface $logger
     ) {
-        $this->prepareFormWithLogicJumps($reply, AbstractQuestion::QUESTION_TYPE_SELECT, 'Choix 1');
-        $this->shouldErrorForQuestionId(2, $builder, $context);
-        $logger->debug('Validator found questions to validate: [1,2]')->shouldBeCalled();
+        $this->prepareFormWithLogicJumps(reply: $reply, firstQuestionType: AbstractQuestion::QUESTION_TYPE_SELECT, firstValue: 'Choix 1');
+        $this->shouldErrorForQuestionId(questionId: 2, builder: $builder, context: $context);
+        $logger->debug(message: 'Validator found questions to validate: [1,2]')->shouldBeCalled();
         $context->getObject()->willReturn(null);
         $this->validate($reply, $constraint);
     }
@@ -98,14 +98,14 @@ class HasResponsesToRequiredQuestionsValidatorSpec extends ObjectBehavior
         LoggerInterface $logger
     ) {
         $this->prepareFormWithLogicJumps(
-            $reply,
-            AbstractQuestion::QUESTION_TYPE_SELECT,
-            'Choix 1',
-            true,
-            "Choix 1 j'étais sûr."
+            reply: $reply,
+            firstQuestionType: AbstractQuestion::QUESTION_TYPE_SELECT,
+            firstValue: 'Choix 1',
+            isQuestion3Required: true,
+            secondValue: "Choix 1 j'étais sûr."
         );
-        $logger->debug('Validator found questions to validate: [1,2,4,5]')->shouldBeCalled();
-        $this->shouldErrorForQuestionId(4, $builder, $context);
+        $logger->debug(message: 'Validator found questions to validate: [1,2,4,5]')->shouldBeCalled();
+        $this->shouldErrorForQuestionId(questionId: 4, builder: $builder, context: $context);
         $context->getObject()->willReturn(null);
         $this->validate($reply, $constraint);
     }
@@ -117,9 +117,9 @@ class HasResponsesToRequiredQuestionsValidatorSpec extends ObjectBehavior
         HasResponsesToRequiredQuestions $constraint,
         LoggerInterface $logger
     ) {
-        $this->prepareFormWithLogicJumps($reply, AbstractQuestion::QUESTION_TYPE_SELECT, 'Choix 2');
-        $this->shouldErrorForQuestionId(3, $builder, $context);
-        $logger->debug('Validator found questions to validate: [1,3,5]')->shouldBeCalled();
+        $this->prepareFormWithLogicJumps(reply: $reply, firstQuestionType: AbstractQuestion::QUESTION_TYPE_SELECT, firstValue: 'Choix 2');
+        $this->shouldErrorForQuestionId(questionId: 3, builder: $builder, context: $context);
+        $logger->debug(message: 'Validator found questions to validate: [1,3,5]')->shouldBeCalled();
         $context->getObject()->willReturn(null);
         $this->validate($reply, $constraint);
     }
@@ -132,13 +132,13 @@ class HasResponsesToRequiredQuestionsValidatorSpec extends ObjectBehavior
         LoggerInterface $logger
     ) {
         $this->prepareFormWithLogicJumps(
-            $reply,
-            AbstractQuestion::QUESTION_TYPE_SELECT,
-            'Choix 2',
-            false
+            reply: $reply,
+            firstQuestionType: AbstractQuestion::QUESTION_TYPE_SELECT,
+            firstValue: 'Choix 2',
+            isQuestion3Required: false
         );
         $context->buildViolation()->shouldNotBeCalled();
-        $logger->debug('Validator found questions to validate: [1,3,5]')->shouldBeCalled();
+        $logger->debug(message: 'Validator found questions to validate: [1,3,5]')->shouldBeCalled();
         $context->getObject()->willReturn(null);
         $this->validate($reply, $constraint);
     }
@@ -151,13 +151,13 @@ class HasResponsesToRequiredQuestionsValidatorSpec extends ObjectBehavior
         LoggerInterface $logger
     ) {
         $this->prepareFormWithLogicJumps(
-            $reply,
-            AbstractQuestion::QUESTION_TYPE_RADIO,
-            ['labels' => ['Choix 2']],
-            false
+            reply: $reply,
+            firstQuestionType: AbstractQuestion::QUESTION_TYPE_RADIO,
+            firstValue: ['labels' => ['Choix 2']],
+            isQuestion3Required: false
         );
         $context->buildViolation()->shouldNotBeCalled();
-        $logger->debug('Validator found questions to validate: [1,3,5]')->shouldBeCalled();
+        $logger->debug(message: 'Validator found questions to validate: [1,3,5]')->shouldBeCalled();
         $context->getObject()->willReturn(null);
         $this->validate($reply, $constraint);
     }
@@ -170,13 +170,13 @@ class HasResponsesToRequiredQuestionsValidatorSpec extends ObjectBehavior
         LoggerInterface $logger
     ) {
         $this->prepareFormWithLogicJumps(
-            $reply,
-            AbstractQuestion::QUESTION_TYPE_CHECKBOX,
-            ['labels' => ['Choix 2']],
-            false
+            reply: $reply,
+            firstQuestionType: AbstractQuestion::QUESTION_TYPE_CHECKBOX,
+            firstValue: ['labels' => ['Choix 2']],
+            isQuestion3Required: false
         );
         $context->buildViolation()->shouldNotBeCalled();
-        $logger->debug('Validator found questions to validate: [1,3,5]')->shouldBeCalled();
+        $logger->debug(message: 'Validator found questions to validate: [1,3,5]')->shouldBeCalled();
         $context->getObject()->willReturn(null);
         $this->validate($reply, $constraint);
     }
@@ -189,13 +189,13 @@ class HasResponsesToRequiredQuestionsValidatorSpec extends ObjectBehavior
         LoggerInterface $logger
     ) {
         $this->prepareFormWithLogicJumps(
-            $reply,
-            AbstractQuestion::QUESTION_TYPE_BUTTON,
-            ['labels' => ['Choix 2']],
-            false
+            reply: $reply,
+            firstQuestionType: AbstractQuestion::QUESTION_TYPE_BUTTON,
+            firstValue: ['labels' => ['Choix 2']],
+            isQuestion3Required: false
         );
         $context->buildViolation()->shouldNotBeCalled();
-        $logger->debug('Validator found questions to validate: [1,3,5]')->shouldBeCalled();
+        $logger->debug(message: 'Validator found questions to validate: [1,3,5]')->shouldBeCalled();
         $context->getObject()->willReturn(null);
         $this->validate($reply, $constraint);
     }
@@ -216,39 +216,39 @@ class HasResponsesToRequiredQuestionsValidatorSpec extends ObjectBehavior
     ) {
         $prophet = new Prophet();
 
-        $question1 = $prophet->prophesize(MultipleChoiceQuestion::class);
-        $response1 = $prophet->prophesize(ValueResponse::class);
+        $question1 = $prophet->prophesize(classOrInterface: MultipleChoiceQuestion::class);
+        $response1 = $prophet->prophesize(classOrInterface: ValueResponse::class);
 
-        $response2 = $prophet->prophesize(ValueResponse::class);
+        $response2 = $prophet->prophesize(classOrInterface: ValueResponse::class);
 
-        $questionnaire = $prophet->prophesize(Questionnaire::class);
-        $choice1 = $prophet->prophesize(QuestionChoice::class);
-        $choice2 = $prophet->prophesize(QuestionChoice::class);
+        $questionnaire = $prophet->prophesize(classOrInterface: Questionnaire::class);
+        $choice1 = $prophet->prophesize(classOrInterface: QuestionChoice::class);
+        $choice2 = $prophet->prophesize(classOrInterface: QuestionChoice::class);
 
-        $q2choice1 = $prophet->prophesize(QuestionChoice::class);
-        $q2choice2 = $prophet->prophesize(QuestionChoice::class);
+        $q2choice1 = $prophet->prophesize(classOrInterface: QuestionChoice::class);
+        $q2choice2 = $prophet->prophesize(classOrInterface: QuestionChoice::class);
 
-        $jump1 = $prophet->prophesize(LogicJump::class);
-        $jump2 = $prophet->prophesize(LogicJump::class);
+        $jump1 = $prophet->prophesize(classOrInterface: LogicJump::class);
+        $jump2 = $prophet->prophesize(classOrInterface: LogicJump::class);
 
-        $q2jump1 = $prophet->prophesize(LogicJump::class);
-        $q2jump2 = $prophet->prophesize(LogicJump::class);
+        $q2jump1 = $prophet->prophesize(classOrInterface: LogicJump::class);
+        $q2jump2 = $prophet->prophesize(classOrInterface: LogicJump::class);
 
-        $question2 = $prophet->prophesize(MultipleChoiceQuestion::class);
-        $question3 = $prophet->prophesize(MultipleChoiceQuestion::class);
-        $question4 = $prophet->prophesize(MultipleChoiceQuestion::class);
-        $question5 = $prophet->prophesize(MultipleChoiceQuestion::class);
+        $question2 = $prophet->prophesize(classOrInterface: MultipleChoiceQuestion::class);
+        $question3 = $prophet->prophesize(classOrInterface: MultipleChoiceQuestion::class);
+        $question4 = $prophet->prophesize(classOrInterface: MultipleChoiceQuestion::class);
+        $question5 = $prophet->prophesize(classOrInterface: MultipleChoiceQuestion::class);
 
-        $aq1 = $prophet->prophesize(QuestionnaireAbstractQuestion::class);
-        $aq2 = $prophet->prophesize(QuestionnaireAbstractQuestion::class);
-        $aq3 = $prophet->prophesize(QuestionnaireAbstractQuestion::class);
-        $aq4 = $prophet->prophesize(QuestionnaireAbstractQuestion::class);
-        $aq5 = $prophet->prophesize(QuestionnaireAbstractQuestion::class);
+        $aq1 = $prophet->prophesize(classOrInterface: QuestionnaireAbstractQuestion::class);
+        $aq2 = $prophet->prophesize(classOrInterface: QuestionnaireAbstractQuestion::class);
+        $aq3 = $prophet->prophesize(classOrInterface: QuestionnaireAbstractQuestion::class);
+        $aq4 = $prophet->prophesize(classOrInterface: QuestionnaireAbstractQuestion::class);
+        $aq5 = $prophet->prophesize(classOrInterface: QuestionnaireAbstractQuestion::class);
 
-        $jump1Condition = $prophet->prophesize(MultipleChoiceQuestionLogicJumpCondition::class);
-        $jump2Condition = $prophet->prophesize(MultipleChoiceQuestionLogicJumpCondition::class);
-        $q2jump1Condition = $prophet->prophesize(MultipleChoiceQuestionLogicJumpCondition::class);
-        $q2jump2Condition = $prophet->prophesize(MultipleChoiceQuestionLogicJumpCondition::class);
+        $jump1Condition = $prophet->prophesize(classOrInterface: MultipleChoiceQuestionLogicJumpCondition::class);
+        $jump2Condition = $prophet->prophesize(classOrInterface: MultipleChoiceQuestionLogicJumpCondition::class);
+        $q2jump1Condition = $prophet->prophesize(classOrInterface: MultipleChoiceQuestionLogicJumpCondition::class);
+        $q2jump2Condition = $prophet->prophesize(classOrInterface: MultipleChoiceQuestionLogicJumpCondition::class);
 
         $response1->getQuestion()->willReturn($question1);
         $response1->getValue()->willReturn($firstValue);

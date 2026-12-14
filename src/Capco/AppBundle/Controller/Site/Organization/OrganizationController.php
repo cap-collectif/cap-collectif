@@ -30,35 +30,35 @@ class OrganizationController extends AbstractController
      */
     public function acceptInvitation(string $token): RedirectResponse
     {
-        $invitation = $this->pendingOrganizationInvitationRepository->findOneBy([
+        $invitation = $this->pendingOrganizationInvitationRepository->findOneBy(criteria: [
             'token' => $token,
         ]);
-        $response = new RedirectResponse('/admin-next/projects');
+        $response = new RedirectResponse(url: '/admin-next/projects');
         $viewerIsConnected = $this->getUser() instanceof User;
         if (
             null === $invitation
             || ($viewerIsConnected && $invitation->getUser() !== $this->getUser())
         ) {
             $this->addFlash(
-                'danger',
-                $this->translator->trans('invalid-token', [], 'CapcoAppBundle')
+                type: 'danger',
+                message: $this->translator->trans(id: 'invalid-token', parameters: [], domain: 'CapcoAppBundle')
             );
-            $this->logger->debug(__METHOD__ . ' : invalid token ' . $token);
-            $response->setTargetUrl('/');
+            $this->logger->debug(message: __METHOD__ . ' : invalid token ' . $token);
+            $response->setTargetUrl(url: '/');
 
             return $response;
         }
 
-        $this->validateInvitation($invitation);
+        $this->validateInvitation(invitation: $invitation);
         if (!$viewerIsConnected && $invitation->getUser()) {
-            $this->loginManager->loginUser($this->firewallName, $invitation->getUser());
+            $this->loginManager->loginUser(firewallName: $this->firewallName, user: $invitation->getUser());
         }
         $this->addFlash(
-            'success',
-            $this->translator->trans(
-                'notify-success-joint-organization',
-                ['organizationName' => $invitation->getOrganization()->getTitle()],
-                'CapcoAppBundle'
+            type: 'success',
+            message: $this->translator->trans(
+                id: 'notify-success-joint-organization',
+                parameters: ['organizationName' => $invitation->getOrganization()->getTitle()],
+                domain: 'CapcoAppBundle'
             )
         );
 
@@ -68,16 +68,16 @@ class OrganizationController extends AbstractController
     private function validateInvitation(PendingOrganizationInvitation $invitation): void
     {
         $memberShip = new OrganizationMember();
-        $memberShip->setOrganization($invitation->getOrganization());
-        $memberShip->setUser($invitation->getUser());
-        $memberShip->setRole($invitation->getRole());
+        $memberShip->setOrganization(organization: $invitation->getOrganization());
+        $memberShip->setUser(user: $invitation->getUser());
+        $memberShip->setRole(role: $invitation->getRole());
 
         $this->em->remove($invitation);
 
         $this->em->persist($memberShip);
         $this->em->flush();
         $this->logger->debug(
-            __METHOD__
+            message: __METHOD__
                 . ' : '
                 . $invitation->getUser()->getUsername()
                 . ' joins '

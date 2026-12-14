@@ -16,6 +16,6 @@ final class Version20220421120000 extends IdToUuidMigration
 
     public function postUp(Schema $schema): void
     {
-        $this->migrate('response');
+        $this->migrate(tableName: 'response');
     }
 }

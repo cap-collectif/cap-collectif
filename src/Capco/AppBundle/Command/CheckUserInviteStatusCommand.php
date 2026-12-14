@@ -26,40 +26,40 @@ class CheckUserInviteStatusCommand extends Command
         private readonly UserInviteRepository $inviteRepository,
         ?string $name
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function configure(): void
     {
-        $this->setName('capco:check:user-invite-status')
-            ->setDescription('Check status of already sent UserInvite.')
-            ->addOption('status', 's', InputOption::VALUE_OPTIONAL, 'Filter invitations by status')
+        $this->setName(name: 'capco:check:user-invite-status')
+            ->setDescription(description: 'Check status of already sent UserInvite.')
+            ->addOption(name: 'status', shortcut: 's', mode: InputOption::VALUE_OPTIONAL, description: 'Filter invitations by status')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if (
-            ($optionStatus = $input->getOption('status'))
+            ($optionStatus = $input->getOption(name: 'status'))
             && !\in_array(
-                $optionStatus,
-                [
+                needle: $optionStatus,
+                haystack: [
                     UserInviteEmailMessage::WAITING_SENDING,
                     UserInviteEmailMessage::SENT,
                     UserInviteEmailMessage::SEND_FAILURE,
                 ],
-                true
+                strict: true
             )
         ) {
-            throw new InvalidOptionException('The given status does not match anny existing UserInvite status.');
+            throw new InvalidOptionException(message: 'The given status does not match anny existing UserInvite status.');
         }
 
         /** @var UserInvite[] $invitations */
-        $invitations = $this->inviteRepository->getNotExpiredInvitationsByStatus($optionStatus);
-        $output->writeln('<info>' . \count($invitations) . ' invitations to re-publish.</info>');
+        $invitations = $this->inviteRepository->getNotExpiredInvitationsByStatus(status: $optionStatus);
+        $output->writeln(messages: '<info>' . \count(value: $invitations) . ' invitations to re-publish.</info>');
         foreach ($invitations as $invitation) {
             $output->writeln(
-                '<info>Re-publishing invitation with id : ' . $invitation->getId() . '</info>'
+                messages: '<info>Re-publishing invitation with id : ' . $invitation->getId() . '</info>'
             );
 
             /** @var UserInviteEmailMessage $lastEmailMessage */
@@ -68,16 +68,16 @@ class CheckUserInviteStatusCommand extends Command
                 ? MailjetApiTransport::class
                 : MandrillApiTransport::class;
             $this->publisher->publish(
-                CapcoAppBundleMessagesTypes::USER_INVITE_CHECK,
-                new Message(
-                    json_encode([
+                messageType: CapcoAppBundleMessagesTypes::USER_INVITE_CHECK,
+                message: new Message(
+                    body: json_encode(value: [
                         'id' => $lastEmailMessage->getId(),
                         'provider' => $usedProviderClass,
-                    ], \JSON_THROW_ON_ERROR)
+                    ], flags: \JSON_THROW_ON_ERROR)
                 )
             );
         }
-        $output->writeln('<info>Done re-publishing, bye !</info>');
+        $output->writeln(messages: '<info>Done re-publishing, bye !</info>');
 
         return true;
     }

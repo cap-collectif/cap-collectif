@@ -100,7 +100,7 @@ class UserNotificationsConfiguration implements EntityInterface
 
     public function setConsentExternalCommunication(bool $consentExternalCommunication): self
     {
-        $this->user->setConsentExternalCommunication($consentExternalCommunication);
+        $this->user->setConsentExternalCommunication(consentExternalCommunication: $consentExternalCommunication);
 
         return $this;
     }
@@ -112,7 +112,7 @@ class UserNotificationsConfiguration implements EntityInterface
 
     public function setConsentInternalCommunication(bool $consentInternalCommunication): self
     {
-        $this->user->setConsentInternalCommunication($consentInternalCommunication);
+        $this->user->setConsentInternalCommunication(consentInternalCommunication: $consentInternalCommunication);
 
         return $this;
     }

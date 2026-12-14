@@ -25,10 +25,10 @@ class DeletePageMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
-        $id = (string) $input->offsetGet('id');
-        $page = $this->pageRepository->find(GlobalIdResolver::getDecodedId($id, true));
+        $id = (string) $input->offsetGet(offset: 'id');
+        $page = $this->pageRepository->find(id: GlobalIdResolver::getDecodedId(uuidOrGlobalId: $id, returnId: true));
         if (!$page instanceof Page) {
             return ['deletedPageId' => null, 'errorCode' => PageErrorCode::NOT_FOUND];
         }

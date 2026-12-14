@@ -19,8 +19,8 @@ class QuestionMajorityCountResolver implements QueryInterface
 
     public function __invoke(SimpleQuestion $question, $viewer, ?\ArrayObject $context = null): int
     {
-        return $this->resultsAccess->canViewResults($question->getQuestionnaire(), $context)
-            ? $this->valueResponseRepository->countByQuestion($question)
+        return $this->resultsAccess->canViewResults(questionnaire: $question->getQuestionnaire(), context: $context)
+            ? $this->valueResponseRepository->countByQuestion(question: $question)
             : 0;
     }
 }

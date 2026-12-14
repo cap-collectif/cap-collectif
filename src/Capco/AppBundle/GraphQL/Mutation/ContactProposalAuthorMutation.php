@@ -32,21 +32,21 @@ class ContactProposalAuthorMutation implements MutationInterface
 
     public function __invoke(Argument $argument): array
     {
-        $this->formatInput($argument);
-        $proposal = $this->getProposal($argument);
+        $this->formatInput(input: $argument);
+        $proposal = $this->getProposal(argument: $argument);
         $errorLog = $this->getErrorLog(
-            $proposal,
-            $argument->offsetGet('captcha'),
-            $this->requestGuesser->getClientIp()
+            proposal: $proposal,
+            captcha: $argument->offsetGet(offset: 'captcha'),
+            ip: $this->requestGuesser->getClientIp()
         );
 
         if (null === $errorLog) {
             try {
                 $this->sendContactMail(
-                    $proposal,
-                    $argument->offsetGet('senderName'),
-                    $argument->offsetGet('replyEmail'),
-                    $argument->offsetGet('message')
+                    proposal: $proposal,
+                    senderName: $argument->offsetGet(offset: 'senderName'),
+                    senderEmail: $argument->offsetGet(offset: 'replyEmail'),
+                    message: $argument->offsetGet(offset: 'message')
                 );
             } catch (\Throwable) {
                 $errorLog = ContactProposalAuthorErrorCode::SENDING_FAILED;
@@ -58,7 +58,7 @@ class ContactProposalAuthorMutation implements MutationInterface
 
     private function getErrorLog(?Proposal $proposal, string $captcha, string $ip): ?string
     {
-        if (!$this->captchaChecker->__invoke($captcha, $ip)) {
+        if (!$this->captchaChecker->__invoke(captcha: $captcha, ip: $ip)) {
             return ContactProposalAuthorErrorCode::INVALID_CAPTCHA;
         }
         if (!$proposal) {
@@ -68,7 +68,7 @@ class ContactProposalAuthorMutation implements MutationInterface
             return ContactProposalAuthorErrorCode::NO_CONTACT_PROPOSAL;
         }
         if (
-            !$this->emailValidator->isValid($proposal->getAuthor()->getEmail(), new RFCValidation())
+            !$this->emailValidator->isValid(email: $proposal->getAuthor()->getEmail(), emailValidation: new RFCValidation())
         ) {
             return ContactProposalAuthorErrorCode::INVALID_EMAIL_AUTHOR;
         }
@@ -83,9 +83,9 @@ class ContactProposalAuthorMutation implements MutationInterface
         string $message
     ): void {
         $sent = $this->mailerService->createAndSendMessage(
-            ContactProposalAuthorMessage::class,
-            $proposal,
-            [
+            type: ContactProposalAuthorMessage::class,
+            element: $proposal,
+            params: [
                 'sender' => [
                     'name' => $senderName,
                     'email' => $senderEmail,
@@ -93,26 +93,26 @@ class ContactProposalAuthorMutation implements MutationInterface
                 'senderMessage' => $message,
                 // 'copyToAdmin' => true, @todo uncomment when viewer can consent to this copy.
             ],
-            $proposal->getAuthor()
+            recipient: $proposal->getAuthor()
         );
 
         if (!$sent) {
-            throw new MailerExternalServiceException('Le message n\'a pas pu être envoyé.');
+            throw new MailerExternalServiceException(message: 'Le message n\'a pas pu être envoyé.');
         }
 
         if (!$proposal->getStatistics()) {
-            $proposal->setStatistics(new ProposalStatistics(1));
+            $proposal->setStatistics(statistics: new ProposalStatistics(nbrOfMessagesSentToAuthor: 1));
         } else {
             $proposal->getStatistics()->incrementNbrOfMessagesSentToAuthor();
         }
 
-        $this->proposalRepository->save($proposal);
+        $this->proposalRepository->save(proposal: $proposal);
     }
 
     private function getProposal(Argument $argument): ?Proposal
     {
         return $this->proposalRepository->find(
-            GlobalId::fromGlobalId($argument->offsetGet('proposalId'))['id']
+            id: GlobalId::fromGlobalId(globalId: $argument->offsetGet(offset: 'proposalId'))['id']
         );
     }
 }

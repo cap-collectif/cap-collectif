@@ -24,19 +24,19 @@ final class UpdateUserReplyMutationTest extends IdentityWebTestCase
     public function testOnlySuccessfulPublicationDispatchesANotification(string $kind, bool $notified): void
     {
         $author = $this->account();
-        $questionnaire = $this->em->getRepository(Questionnaire::class)->findOneBy([]);
+        $questionnaire = $this->em->getRepository(Questionnaire::class)->findOneBy(criteria: []);
         $questionnaire->setAnonymousAllowed(true);
         $questionnaire->getNotificationsConfiguration()->setOnQuestionnaireReplyUpdate(true);
         $questionnaire->getStep()->setTimeless(true);
         foreach ($questionnaire->getQuestions() as $association) {
             $association->getQuestion()->setRequired('invalid' === $kind);
         }
-        $reply = (new Reply())->setAuthor($author)->setQuestionnaire($questionnaire)->setDraft(true);
+        $reply = (new Reply())->setAuthor(author: $author)->setQuestionnaire(questionnaire: $questionnaire)->setDraft(draft: true);
         $this->em->persist($reply);
         $this->em->flush();
         $id = $reply->getId();
-        $this->login('other' === $kind ? $this->account()->getEmail() : $author->getEmail());
-        $this->graphResponse('mutation($input: UpdateUserReplyInput!) { updateUserReply(input: $input) { reply { id } } }', ['input' => ['replyId' => GlobalId::toGlobalId('Reply', 'missing' === $kind ? 'missing' : $id), 'draft' => false, 'responses' => []]]);
+        $this->login(email: 'other' === $kind ? $this->account()->getEmail() : $author->getEmail());
+        $this->graphResponse(query: 'mutation($input: UpdateUserReplyInput!) { updateUserReply(input: $input) { reply { id } } }', variables: ['input' => ['replyId' => GlobalId::toGlobalId(type: 'Reply', id: 'missing' === $kind ? 'missing' : $id), 'draft' => false, 'responses' => []]]);
         self::assertSame($notified ? [['type' => 'questionnaire.reply', 'body' => ['replyId' => $id, 'state' => 'create']]] : [], $this->messages);
     }
 

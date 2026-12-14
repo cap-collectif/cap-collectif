@@ -15,7 +15,7 @@ final class EmailCaptureListener
     {
         $message = $event->getMessage();
         if (!$message instanceof Email) {
-            throw new \RuntimeException('Expected an email message.');
+            throw new \RuntimeException(message: 'Expected an email message.');
         }
 
         $this->messages[] = clone $message;
@@ -24,23 +24,29 @@ final class EmailCaptureListener
     public function getMessageForRecipient(string $recipient): Email
     {
         foreach ($this->messages as $message) {
-            $recipients = array_map(static fn (Address $address): string => $address->getAddress(), $message->getTo());
-            if (\in_array($recipient, $recipients, true)) {
+            $transform = static fn (Address $address): string => $address->getAddress();
+
+            $recipients = [];
+
+            foreach ($message->getTo() as $key => $address) {
+                $recipients[$key] = $transform(address: $address);
+            }
+            if (\in_array(needle: $recipient, haystack: $recipients, strict: true)) {
                 return $message;
             }
         }
 
-        throw new \RuntimeException(sprintf('No email was captured for %s.', $recipient));
+        throw new \RuntimeException(message: sprintf('No email was captured for %s.', $recipient));
     }
 
     public function getMessageWithSubject(string $subject): Email
     {
         foreach ($this->messages as $message) {
-            if (str_contains((string) $message->getSubject(), $subject)) {
+            if (str_contains(haystack: (string) $message->getSubject(), needle: $subject)) {
                 return $message;
             }
         }
 
-        throw new \RuntimeException(sprintf('No email was captured with subject %s.', $subject));
+        throw new \RuntimeException(message: sprintf('No email was captured with subject %s.', $subject));
     }
 }

@@ -23,28 +23,28 @@ class EventReviewVoterTest extends AuthorizationTestCase
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn('anon.');
 
-        self::assertSame(VoterInterface::ACCESS_DENIED, (new EventReviewVoter())->vote($token, new EventReview(), [EventReviewVoter::EDIT]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, (new EventReviewVoter())->vote(token: $token, subject: new EventReview(), attributes: [EventReviewVoter::EDIT]));
     }
 
     public function testSuperAdminCanEditAnyEventReview(): void
     {
         $user = (new User());
-        $user->addRole('ROLE_SUPER_ADMIN');
+        $user->addRole(role: 'ROLE_SUPER_ADMIN');
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($user);
 
-        self::assertSame(VoterInterface::ACCESS_GRANTED, (new EventReviewVoter())->vote($token, new EventReview(), [EventReviewVoter::EDIT]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, (new EventReviewVoter())->vote(token: $token, subject: new EventReview(), attributes: [EventReviewVoter::EDIT]));
     }
 
     /** @dataProvider reviewStatuses */
     public function testAdminCanEditOnlyAwaitingReviews(string $status, int $expected): void
     {
-        $user = (new User())->addRole('ROLE_ADMIN');
+        $user = (new User())->addRole(role: 'ROLE_ADMIN');
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($user);
-        $review = (new EventReview())->setStatus($status);
+        $review = (new EventReview())->setStatus(status: $status);
 
-        self::assertSame($expected, (new EventReviewVoter())->vote($token, $review, [EventReviewVoter::EDIT]));
+        self::assertSame($expected, (new EventReviewVoter())->vote(token: $token, subject: $review, attributes: [EventReviewVoter::EDIT]));
     }
 
     /** @return iterable<string, array{string, int}> */
@@ -63,7 +63,7 @@ class EventReviewVoterTest extends AuthorizationTestCase
     {
         $token = $this->createStub(TokenInterface::class);
         $voter = new EventReviewVoter();
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new User(), [EventReviewVoter::EDIT]));
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote($token, new EventReview(), ['unknown']));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new User(), attributes: [EventReviewVoter::EDIT]));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, $voter->vote(token: $token, subject: new EventReview(), attributes: ['unknown']));
     }
 }

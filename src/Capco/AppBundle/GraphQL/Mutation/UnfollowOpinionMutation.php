@@ -32,17 +32,17 @@ class UnfollowOpinionMutation implements MutationInterface
 
     public function __invoke(Argument $args, User $user): array
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
         $opinion = null;
         $version = null;
         if (isset($args['opinionId']) && !empty($args['opinionId'])) {
-            $opinionId = GlobalId::fromGlobalId($args['opinionId'])['id'];
-            if ($opinion = $this->opinionRepository->find($opinionId)) {
-                $this->unfollow($opinion, $user);
-            } elseif ($version = $this->versionRepository->find($opinionId)) {
-                $this->unfollow($version, $user);
+            $opinionId = GlobalId::fromGlobalId(globalId: $args['opinionId'])['id'];
+            if ($opinion = $this->opinionRepository->find(id: $opinionId)) {
+                $this->unfollow(opinion: $opinion, user: $user);
+            } elseif ($version = $this->versionRepository->find(id: $opinionId)) {
+                $this->unfollow(opinion: $version, user: $user);
             } else {
-                throw new UserError('Can\'t find the opinion or version.');
+                throw new UserError(message: 'Can\'t find the opinion or version.');
             }
         }
 
@@ -50,13 +50,13 @@ class UnfollowOpinionMutation implements MutationInterface
         if (isset($args['idsOpinion']) && !empty($args['idsOpinion'])) {
             $globalIdsOpinion = [];
             foreach ($args['idsOpinion'] as $idOpinion) {
-                $globalIdsOpinion[] = GlobalId::fromGlobalId($idOpinion)['id'];
+                $globalIdsOpinion[] = GlobalId::fromGlobalId(globalId: $idOpinion)['id'];
             }
-            $opinions = $this->opinionRepository->findBy(['id' => $globalIdsOpinion]);
-            $versions = $this->versionRepository->findBy(['id' => $globalIdsOpinion]);
+            $opinions = $this->opinionRepository->findBy(criteria: ['id' => $globalIdsOpinion]);
+            $versions = $this->versionRepository->findBy(criteria: ['id' => $globalIdsOpinion]);
             $allOpinions = array_merge($opinions, $versions);
             foreach ($allOpinions as $opinion) {
-                $this->unfollow($opinion, $user);
+                $this->unfollow(opinion: $opinion, user: $user);
             }
         }
 
@@ -64,7 +64,7 @@ class UnfollowOpinionMutation implements MutationInterface
 
         return [
             'opinion' => $opinion ?: $version,
-            'unfollowerId' => GlobalId::toGlobalId('User', $user->getId()),
+            'unfollowerId' => GlobalId::toGlobalId(type: 'User', id: $user->getId()),
         ];
     }
 
@@ -73,30 +73,30 @@ class UnfollowOpinionMutation implements MutationInterface
         $follower = null;
         if ($opinion instanceof Opinion) {
             /** @var Follower $follower */
-            $follower = $this->followerRepository->findOneBy([
+            $follower = $this->followerRepository->findOneBy(criteria: [
                 'user' => $user,
                 'opinion' => $opinion,
             ]);
             if (!$follower) {
-                throw new UserError('Can\'t find the opinion.');
+                throw new UserError(message: 'Can\'t find the opinion.');
             }
-            if (!$this->canBeFollowed($opinion)) {
-                throw new UserError('Can\'t unsubscribe from this opinion.');
+            if (!$this->canBeFollowed(opinion: $opinion)) {
+                throw new UserError(message: 'Can\'t unsubscribe from this opinion.');
             }
         }
 
         if ($opinion instanceof OpinionVersion) {
             /** @var Follower $follower */
-            $follower = $this->followerRepository->findOneBy([
+            $follower = $this->followerRepository->findOneBy(criteria: [
                 'user' => $user,
                 'opinionVersion' => $opinion,
             ]);
             if (!$follower) {
-                throw new UserError('Can\'t find the version.');
+                throw new UserError(message: 'Can\'t find the version.');
             }
 
-            if (!$this->versionCanBeFollowed($opinion)) {
-                throw new UserError('Can\'t unsubscribe from this version.');
+            if (!$this->versionCanBeFollowed(opinionVersion: $opinion)) {
+                throw new UserError(message: 'Can\'t unsubscribe from this version.');
             }
         }
 

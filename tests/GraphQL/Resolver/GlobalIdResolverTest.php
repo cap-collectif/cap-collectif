@@ -50,10 +50,10 @@ final class GlobalIdResolverTest extends TestCase
      */
     public function testResolvesThePrimaryNode(string $type, string $primaryRepository, string $fallbackRepository): void
     {
-        [$primary] = $this->nodes($type);
-        $resolver = $this->resolver([$primaryRepository => $primary, $fallbackRepository => null]);
+        [$primary] = $this->nodes(type: $type);
+        $resolver = $this->resolver(nodesByRepository: [$primaryRepository => $primary, $fallbackRepository => null]);
 
-        self::assertSame($primary, $resolver->resolve(GlobalId::toGlobalId($type, self::ID)));
+        self::assertSame($primary, $resolver->resolve(uuidOrGlobalId: GlobalId::toGlobalId(type: $type, id: self::ID)));
     }
 
     /**
@@ -64,10 +64,10 @@ final class GlobalIdResolverTest extends TestCase
      */
     public function testResolvesTheFallbackNodeWhenThePrimaryNodeIsMissing(string $type, string $primaryRepository, string $fallbackRepository): void
     {
-        [, $fallback] = $this->nodes($type);
-        $resolver = $this->resolver([$primaryRepository => null, $fallbackRepository => $fallback]);
+        [, $fallback] = $this->nodes(type: $type);
+        $resolver = $this->resolver(nodesByRepository: [$primaryRepository => null, $fallbackRepository => $fallback]);
 
-        self::assertSame($fallback, $resolver->resolve(GlobalId::toGlobalId($type, self::ID)));
+        self::assertSame($fallback, $resolver->resolve(uuidOrGlobalId: GlobalId::toGlobalId(type: $type, id: self::ID)));
     }
 
     /**
@@ -78,9 +78,9 @@ final class GlobalIdResolverTest extends TestCase
      */
     public function testReturnsNullWhenNeitherRepositoryContainsTheNode(string $type, string $primaryRepository, string $fallbackRepository): void
     {
-        $resolver = $this->resolver([$primaryRepository => null, $fallbackRepository => null]);
+        $resolver = $this->resolver(nodesByRepository: [$primaryRepository => null, $fallbackRepository => null]);
 
-        self::assertNull($resolver->resolve(GlobalId::toGlobalId($type, self::ID)));
+        self::assertNull($resolver->resolve(uuidOrGlobalId: GlobalId::toGlobalId(type: $type, id: self::ID)));
     }
 
     /**
@@ -91,10 +91,10 @@ final class GlobalIdResolverTest extends TestCase
      */
     public function testPrefersThePrimaryNodeWhenBothRepositoriesContainTheSameId(string $type, string $primaryRepository, string $fallbackRepository): void
     {
-        [$primary, $fallback] = $this->nodes($type);
-        $resolver = $this->resolver([$primaryRepository => $primary, $fallbackRepository => $fallback]);
+        [$primary, $fallback] = $this->nodes(type: $type);
+        $resolver = $this->resolver(nodesByRepository: [$primaryRepository => $primary, $fallbackRepository => $fallback]);
 
-        self::assertSame($primary, $resolver->resolve(GlobalId::toGlobalId($type, self::ID)));
+        self::assertSame($primary, $resolver->resolve(uuidOrGlobalId: GlobalId::toGlobalId(type: $type, id: self::ID)));
     }
 
     /**
@@ -105,10 +105,10 @@ final class GlobalIdResolverTest extends TestCase
      */
     public function testResolvesThePrimaryNodeForItsClass(string $type, string $primaryRepository, string $fallbackRepository): void
     {
-        [$primary] = $this->nodes($type);
-        $resolver = $this->resolver([$primaryRepository => $primary, $fallbackRepository => null]);
+        [$primary] = $this->nodes(type: $type);
+        $resolver = $this->resolver(nodesByRepository: [$primaryRepository => $primary, $fallbackRepository => null]);
 
-        self::assertSame($primary, $resolver->resolveGlobalIdForClass(['type' => $type, 'id' => self::ID], $primary::class));
+        self::assertSame($primary, $resolver->resolveGlobalIdForClass(decodedId: ['type' => $type, 'id' => self::ID], expectedClass: $primary::class));
     }
 
     /**
@@ -119,10 +119,10 @@ final class GlobalIdResolverTest extends TestCase
      */
     public function testResolvesTheFallbackNodeForItsClass(string $type, string $primaryRepository, string $fallbackRepository): void
     {
-        [, $fallback] = $this->nodes($type);
-        $resolver = $this->resolver([$primaryRepository => null, $fallbackRepository => $fallback]);
+        [, $fallback] = $this->nodes(type: $type);
+        $resolver = $this->resolver(nodesByRepository: [$primaryRepository => null, $fallbackRepository => $fallback]);
 
-        self::assertSame($fallback, $resolver->resolveGlobalIdForClass(['type' => $type, 'id' => self::ID], $fallback::class));
+        self::assertSame($fallback, $resolver->resolveGlobalIdForClass(decodedId: ['type' => $type, 'id' => self::ID], expectedClass: $fallback::class));
     }
 
     /**
@@ -133,12 +133,12 @@ final class GlobalIdResolverTest extends TestCase
      */
     public function testAcceptsEitherCompatibleClassWhenTheNodeNoLongerExists(string $type, string $primaryRepository, string $fallbackRepository): void
     {
-        [$primary, $fallback] = $this->nodes($type);
-        $resolver = $this->resolver([$primaryRepository => null, $fallbackRepository => null]);
+        [$primary, $fallback] = $this->nodes(type: $type);
+        $resolver = $this->resolver(nodesByRepository: [$primaryRepository => null, $fallbackRepository => null]);
         $decodedId = ['type' => $type, 'id' => self::ID];
 
-        self::assertNull($resolver->resolveGlobalIdForClass($decodedId, $primary::class));
-        self::assertNull($resolver->resolveGlobalIdForClass($decodedId, $fallback::class));
+        self::assertNull($resolver->resolveGlobalIdForClass(decodedId: $decodedId, expectedClass: $primary::class));
+        self::assertNull($resolver->resolveGlobalIdForClass(decodedId: $decodedId, expectedClass: $fallback::class));
     }
 
     /**
@@ -149,15 +149,15 @@ final class GlobalIdResolverTest extends TestCase
      */
     public function testRejectsTheFallbackTargetWhenTheGlobalIdResolvesToThePrimaryNode(string $type, string $primaryRepository, string $fallbackRepository): void
     {
-        [$primary, $fallback] = $this->nodes($type);
-        $resolver = $this->resolver([$primaryRepository => $primary, $fallbackRepository => $fallback]);
+        [$primary, $fallback] = $this->nodes(type: $type);
+        $resolver = $this->resolver(nodesByRepository: [$primaryRepository => $primary, $fallbackRepository => $fallback]);
         $decodedId = ['type' => $type, 'id' => self::ID];
-        $resolver->assertGlobalIdMatchesClass($decodedId, $primary::class);
+        $resolver->assertGlobalIdMatchesClass(decodedId: $decodedId, expectedClass: $primary::class);
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('does not match');
 
-        $resolver->assertGlobalIdMatchesClass($decodedId, $fallback::class);
+        $resolver->assertGlobalIdMatchesClass(decodedId: $decodedId, expectedClass: $fallback::class);
     }
 
     /**
@@ -168,12 +168,12 @@ final class GlobalIdResolverTest extends TestCase
      */
     public function testRejectsAnUnrelatedClassEvenWhenTheNodeNoLongerExists(string $type, string $primaryRepository, string $fallbackRepository): void
     {
-        $resolver = $this->resolver([$primaryRepository => null, $fallbackRepository => null]);
+        $resolver = $this->resolver(nodesByRepository: [$primaryRepository => null, $fallbackRepository => null]);
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('does not match');
 
-        $resolver->assertGlobalIdMatchesClass(['type' => $type, 'id' => self::ID], Proposal::class);
+        $resolver->assertGlobalIdMatchesClass(decodedId: ['type' => $type, 'id' => self::ID], expectedClass: Proposal::class);
     }
 
     /**
@@ -190,12 +190,12 @@ final class GlobalIdResolverTest extends TestCase
 
     public function testRejectsAnUnknownGlobalIdType(): void
     {
-        $resolver = $this->resolver([]);
+        $resolver = $this->resolver(nodesByRepository: []);
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('does not match');
 
-        $resolver->assertGlobalIdMatchesClass(['type' => 'UnknownType', 'id' => self::ID], User::class);
+        $resolver->assertGlobalIdMatchesClass(decodedId: ['type' => 'UnknownType', 'id' => self::ID], expectedClass: User::class);
     }
 
     /**
@@ -206,11 +206,11 @@ final class GlobalIdResolverTest extends TestCase
         $nodes = match ($type) {
             'Contributor' => [new User(), new Participant()],
             'District' => [new ProposalDistrict(), new GlobalDistrict()],
-            'DebateArgument' => [new DebateArgument(new Debate()), new DebateAnonymousArgument(new Debate())],
-            default => throw new \InvalidArgumentException('Unsupported test type: ' . $type),
+            'DebateArgument' => [new DebateArgument(debate: new Debate()), new DebateAnonymousArgument(debate: new Debate())],
+            default => throw new \InvalidArgumentException(message: 'Unsupported test type: ' . $type),
         };
         foreach ($nodes as $node) {
-            $node->setId(self::ID);
+            $node->setId(id: self::ID);
         }
 
         return $nodes;
@@ -235,7 +235,7 @@ final class GlobalIdResolverTest extends TestCase
             $repository = $this->createStub($class);
             $repository->method('find')->willReturnCallback(static fn ($id): ?object => self::ID === $id ? $node : null);
             $repository->method('getClassName')->willReturn($entityClasses[$class]);
-            $container->set($class, $repository);
+            $container->set(id: $class, service: $repository);
             $repositoriesByEntity[$entityClasses[$class]] = $repository;
         }
         $filters = $this->createStub(FilterCollection::class);
@@ -245,13 +245,13 @@ final class GlobalIdResolverTest extends TestCase
         $manager->method('getRepository')->willReturnCallback(static fn (string $class): EntityRepository => $repositoriesByEntity[$class]);
 
         return new GlobalIdResolver(
-            $container,
-            new NullLogger(),
-            $manager,
-            new RepositoryManager(),
-            new RequestStack(),
-            $this->createStub(ParticipantHelper::class),
-            $this->createStub(QuestionnaireResultsAccessResolver::class)
+            container: $container,
+            logger: new NullLogger(),
+            entityManager: $manager,
+            repositoryManager: new RepositoryManager(),
+            requestStack: new RequestStack(),
+            participantHelper: $this->createStub(ParticipantHelper::class),
+            resultsAccess: $this->createStub(QuestionnaireResultsAccessResolver::class)
         );
     }
 }

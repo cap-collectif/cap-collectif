@@ -23,22 +23,22 @@ class DeleteEmailingCampaignsMutation extends AbstractEmailingCampaignMutation
         AuthorizationCheckerInterface $authorizationChecker,
         private readonly GlobalIdResolver $globalIdResolver
     ) {
-        parent::__construct($resolver, $entityManager, $authorizationChecker);
+        parent::__construct(resolver: $resolver, entityManager: $entityManager, authorizationChecker: $authorizationChecker);
     }
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $error = null;
         $deletedIds = [];
         $archivedIds = [];
 
         try {
-            $campaigns = $this->getEmailingCampaigns($input, $viewer);
+            $campaigns = $this->getEmailingCampaigns(input: $input, viewer: $viewer);
 
             foreach ($campaigns as $globalId => $campaign) {
                 if ($campaign->isEditable()) {
-                    $this->freeMailingList($campaign);
+                    $this->freeMailingList(campaign: $campaign);
                     $this->entityManager->remove($campaign);
                     $deletedIds[] = $globalId;
                 } else {
@@ -61,7 +61,7 @@ class DeleteEmailingCampaignsMutation extends AbstractEmailingCampaignMutation
         }
 
         foreach ($emailCampaignIds as $emailCampaignId) {
-            $emailCampaign = $this->globalIdResolver->resolve($emailCampaignId, $viewer);
+            $emailCampaign = $this->globalIdResolver->resolve(uuidOrGlobalId: $emailCampaignId, userOrAnon: $viewer);
             $canDelete = $this->authorizationChecker->isGranted(
                 EmailingCampaignVoter::DELETE,
                 $emailCampaign
@@ -84,7 +84,7 @@ class DeleteEmailingCampaignsMutation extends AbstractEmailingCampaignMutation
                     ->getEmailingCampaigns()
                     ->count()
             ) {
-                $campaign->getMailingList()->setIsDeletable(true);
+                $campaign->getMailingList()->setIsDeletable(isDeletable: true);
             }
         }
     }
@@ -92,8 +92,8 @@ class DeleteEmailingCampaignsMutation extends AbstractEmailingCampaignMutation
     private function getEmailingCampaigns(Argument $input, User $viewer): array
     {
         $emailingCampaigns = [];
-        foreach ($input->offsetGet('ids') as $globalId) {
-            $emailingCampaign = $this->findCampaignFromGlobalId($globalId, $viewer);
+        foreach ($input->offsetGet(offset: 'ids') as $globalId) {
+            $emailingCampaign = $this->findCampaignFromGlobalId(globalId: $globalId, viewer: $viewer);
             if (
                 $emailingCampaign
                 && $this->authorizationChecker->isGranted(
@@ -103,12 +103,12 @@ class DeleteEmailingCampaignsMutation extends AbstractEmailingCampaignMutation
             ) {
                 $emailingCampaigns[$globalId] = $emailingCampaign;
             } else {
-                throw new UserError(DeleteEmailingCampaignsErrorCode::ID_NOT_FOUND);
+                throw new UserError(message: DeleteEmailingCampaignsErrorCode::ID_NOT_FOUND);
             }
         }
 
         if (empty($emailingCampaigns)) {
-            throw new UserError(DeleteEmailingCampaignsErrorCode::EMPTY);
+            throw new UserError(message: DeleteEmailingCampaignsErrorCode::EMPTY);
         }
 
         return $emailingCampaigns;

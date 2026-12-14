@@ -13,10 +13,10 @@ final class TrashedArgumentAuthorMessage extends AbstractExternalMessage
     public static function getMyTemplateVars(Argument $argument, array $params): array
     {
         return [
-            '{trashedReason}' => self::escape($argument->getTrashedReason()),
-            '{body}' => self::escape($argument->getBody()),
-            '{trashedDate}' => $argument->getTrashedAt()->format('d/m/Y'),
-            '{trashedTime}' => $argument->getTrashedAt()->format('H:i:s'),
+            '{trashedReason}' => self::escape(string: $argument->getTrashedReason()),
+            '{body}' => self::escape(string: $argument->getBody()),
+            '{trashedDate}' => $argument->getTrashedAt()->format(format: 'd/m/Y'),
+            '{trashedTime}' => $argument->getTrashedAt()->format(format: 'H:i:s'),
             '{argumentLink}' => $params['elementURL'],
         ];
     }
@@ -24,7 +24,7 @@ final class TrashedArgumentAuthorMessage extends AbstractExternalMessage
     public static function getMySubjectVars(Argument $argument, array $params): array
     {
         return [
-            '{proposalTitle}' => self::escape($argument->getRelated()->getTitle()),
+            '{proposalTitle}' => self::escape(string: $argument->getRelated()->getTitle()),
         ];
     }
 }

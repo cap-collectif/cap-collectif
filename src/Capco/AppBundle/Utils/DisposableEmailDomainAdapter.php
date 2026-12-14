@@ -41,20 +41,20 @@ final class DisposableEmailDomainAdapter implements AdapterInterface, CacheWarme
             return $this->domains;
         }
 
-        $file = @stat($this->filename);
+        $file = @stat(filename: $this->filename);
         if (false === $file) {
-            throw new \InvalidArgumentException(\sprintf('File "%s" not found.', $this->filename));
+            throw new \InvalidArgumentException(message: \sprintf('File "%s" not found.', $this->filename));
         }
 
         $key = \sprintf('domains.%d.%d.%d.%d', $file['ino'], $file['ctime'], $file['mtime'], $file['size']);
 
-        return $this->domains = $this->cache->get($key, function (): array {
-            $contents = file_get_contents($this->filename);
+        return $this->domains = $this->cache->get(key: $key, callback: function (): array {
+            $contents = file_get_contents(filename: $this->filename);
             if (false === $contents) {
-                throw new \RuntimeException(\sprintf('Unable to read disposable email domains from "%s".', $this->filename));
+                throw new \RuntimeException(message: \sprintf('Unable to read disposable email domains from "%s".', $this->filename));
             }
 
-            return array_fill_keys(Utilities::parseLines($contents), true);
+            return array_fill_keys(keys: Utilities::parseLines(content: $contents), value: true);
         });
     }
 }

@@ -16,7 +16,7 @@ class DiffSpec extends ObjectBehavior
 
     public function it_should_return_an_empty_array_when_no_difference_with_simple_array_collections(): void
     {
-        $a = new ArrayCollection([
+        $a = new ArrayCollection(elements: [
             [
                 'id' => 1,
                 'title' => 'le beau titre 1',
@@ -27,7 +27,7 @@ class DiffSpec extends ObjectBehavior
             ],
         ]);
 
-        $b = new ArrayCollection([
+        $b = new ArrayCollection(elements: [
             [
                 'id' => 1,
                 'title' => 'le beau titre 1',
@@ -46,7 +46,7 @@ class DiffSpec extends ObjectBehavior
 
     public function it_should_return_an_array_when_differences_with_simple_array_collections(): void
     {
-        $a = new ArrayCollection([
+        $a = new ArrayCollection(elements: [
             [
                 'id' => 1,
                 'title' => 'le beau titre 1',
@@ -57,7 +57,7 @@ class DiffSpec extends ObjectBehavior
             ],
         ]);
 
-        $b = new ArrayCollection([
+        $b = new ArrayCollection(elements: [
             [
                 'id' => 2,
                 'title' => 'le beau titre 2',
@@ -77,7 +77,7 @@ class DiffSpec extends ObjectBehavior
 
     public function it_should_return_an_empty_array_when_no_differences_with_complex_array_collections(): void
     {
-        $a = new ArrayCollection([
+        $a = new ArrayCollection(elements: [
             [
                 'id' => 1,
                 'title' => 'le beau titre 1',
@@ -108,7 +108,7 @@ class DiffSpec extends ObjectBehavior
             ],
         ]);
 
-        $b = new ArrayCollection([
+        $b = new ArrayCollection(elements: [
             [
                 'id' => 1,
                 'title' => 'le beau titre 1',
@@ -147,7 +147,7 @@ class DiffSpec extends ObjectBehavior
 
     public function it_should_return_an_array_when_differences_with_complex_array_collections(): void
     {
-        $a = new ArrayCollection([
+        $a = new ArrayCollection(elements: [
             [
                 'id' => 1,
                 'title' => 'le beau titre 1',
@@ -178,7 +178,7 @@ class DiffSpec extends ObjectBehavior
             ],
         ]);
 
-        $b = new ArrayCollection([
+        $b = new ArrayCollection(elements: [
             [
                 'id' => 1,
                 'title' => 'le beau titre 1',
@@ -230,12 +230,12 @@ class DiffSpec extends ObjectBehavior
         $stepBSecond->getId()->willReturn('step2');
         $stepBSecond->getTitle()->willReturn('le beau titre 2');
 
-        $a = new ArrayCollection([
+        $a = new ArrayCollection(elements: [
             $stepAFirst->getWrappedObject(),
             $stepASecond->getWrappedObject(),
         ]);
 
-        $b = new ArrayCollection([
+        $b = new ArrayCollection(elements: [
             $stepBFirst->getWrappedObject(),
             $stepBSecond->getWrappedObject(),
         ]);
@@ -260,12 +260,12 @@ class DiffSpec extends ObjectBehavior
         $stepBSecond->getId()->willReturn('step2');
         $stepBSecond->getTitle()->willReturn('le beau titre 2');
 
-        $a = new ArrayCollection([
+        $a = new ArrayCollection(elements: [
             $stepAFirst->getWrappedObject(),
             $stepASecond->getWrappedObject(),
         ]);
 
-        $b = new ArrayCollection([
+        $b = new ArrayCollection(elements: [
             $stepBFirst->getWrappedObject(),
             $stepBSecond->getWrappedObject(),
         ]);
@@ -310,7 +310,7 @@ class DiffSpec extends ObjectBehavior
         $stepBFifth->getId()->willReturn('step5');
         $stepBFifth->getTitle()->willReturn('le beau titre 5');
 
-        $a = new ArrayCollection([
+        $a = new ArrayCollection(elements: [
             $stepAFirst->getWrappedObject(),
             $stepASecond->getWrappedObject(),
             $stepAThird->getWrappedObject(),
@@ -318,7 +318,7 @@ class DiffSpec extends ObjectBehavior
             $stepAFifth->getWrappedObject(),
         ]);
 
-        $b = new ArrayCollection([
+        $b = new ArrayCollection(elements: [
             $stepBFirst->getWrappedObject(),
             $stepBSecond->getWrappedObject(),
             $stepBThird->getWrappedObject(),
@@ -360,7 +360,7 @@ class DiffSpec extends ObjectBehavior
         $stepBFifth->getId()->willReturn('step5');
         $stepBFifth->getTitle()->willReturn('le beau titre 5');
 
-        $a = new ArrayCollection([
+        $a = new ArrayCollection(elements: [
             $stepAFirst->getWrappedObject(),
             $stepASecond->getWrappedObject(),
             $stepAThird->getWrappedObject(),
@@ -368,7 +368,7 @@ class DiffSpec extends ObjectBehavior
             $stepAFifth->getWrappedObject(),
         ]);
 
-        $b = new ArrayCollection([
+        $b = new ArrayCollection(elements: [
             $stepBFirst->getWrappedObject(),
             $stepBThird->getWrappedObject(),
             $stepBFifth->getWrappedObject(),

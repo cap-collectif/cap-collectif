@@ -38,7 +38,7 @@ class QueryEventsResolverTest extends TestCase
                 ['enabled' => true],
                 ['field' => EventOrderField::START_AT, 'direction' => OrderDirection::ASC]
             )
-            ->willReturn(new ElasticsearchPaginatedResult([], [], 0))
+            ->willReturn(new ElasticsearchPaginatedResult(entities: [], cursors: [], totalCount: 0))
         ;
 
         $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
@@ -50,12 +50,12 @@ class QueryEventsResolverTest extends TestCase
         ;
 
         $resolver = new QueryEventsResolver(
-            $eventSearch,
-            $this->createMock(LoggerInterface::class),
-            $this->createMock(QueryAnalyzer::class),
-            $authorizationChecker
+            eventSearch: $eventSearch,
+            logger: $this->createMock(LoggerInterface::class),
+            queryAnalyzer: $this->createMock(QueryAnalyzer::class),
+            authorizationChecker: $authorizationChecker
         );
 
-        $resolver->getEventsConnection(new Argument(['first' => 1, 'enabled' => false]));
+        $resolver->getEventsConnection(args: new Argument(rawArguments: ['first' => 1, 'enabled' => false]));
     }
 }

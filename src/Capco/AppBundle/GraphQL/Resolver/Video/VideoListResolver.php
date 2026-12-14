@@ -19,15 +19,15 @@ class VideoListResolver implements QueryInterface
         $search = $args['search'] ?? null;
 
         $paginator = new Paginator(
-            fn (?int $offset = null, ?int $limit = null) => $this->videoRepository
-                ->getPaginated($search, $offset, $limit)
+            fetcher: fn (?int $offset = null, ?int $limit = null) => $this->videoRepository
+                ->getPaginated(search: $search, offset: $offset, limit: $limit)
                 ->getIterator()
                 ->getArrayCopy()
         );
 
-        $connection = $paginator->auto($args, $this->videoRepository->countAll($search));
+        $connection = $paginator->auto(args: $args, total: $this->videoRepository->countAll(search: $search));
         if (!$connection instanceof Connection) {
-            throw new \RuntimeException('Unexpected Promise result while resolving videos.');
+            throw new \RuntimeException(message: 'Unexpected Promise result while resolving videos.');
         }
 
         return $connection;

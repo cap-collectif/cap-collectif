@@ -19,13 +19,13 @@ class EventRepository extends EntityRepository
 {
     public function hydrateFromIds(array $ids): array
     {
-        $qb = $this->createQueryBuilder('e');
+        $qb = $this->createQueryBuilder(alias: 'e');
         $qb->addSelect('a', 'm', 't')
-            ->leftJoin('e.author', 'a')
-            ->leftJoin('a.media', 'm')
-            ->leftJoin('e.themes', 't')
-            ->where('e.id IN (:ids)')
-            ->setParameter('ids', $ids)
+            ->leftJoin(join: 'e.author', alias: 'a')
+            ->leftJoin(join: 'a.media', alias: 'm')
+            ->leftJoin(join: 'e.themes', alias: 't')
+            ->where(predicates: 'e.id IN (:ids)')
+            ->setParameter(key: 'ids', value: $ids)
         ;
 
         return $qb->getQuery()->getResult();
@@ -38,12 +38,12 @@ class EventRepository extends EntityRepository
      */
     public function getByStep(AbstractStep $step, array $options): array
     {
-        $qb = $this->createQueryBuilder('e');
-        $qb->join('e.steps', 's')
-            ->where('s = :step')
-            ->setParameter('step', $step)
+        $qb = $this->createQueryBuilder(alias: 'e');
+        $qb->join(join: 'e.steps', alias: 's')
+            ->where(predicates: 's = :step')
+            ->setParameter(key: 'step', value: $step)
         ;
-        $this->applyEventStatus($qb, $options);
+        $this->applyEventStatus(qb: $qb, options: $options);
 
         return $qb->getQuery()->getResult();
     }
@@ -53,10 +53,10 @@ class EventRepository extends EntityRepository
      */
     public function countAllByUser(User $user): int
     {
-        $qb = $this->createAvailableOrApprovedEventsQueryBuilder('e');
-        $qb->select('count(DISTINCT e)')
+        $qb = $this->createAvailableOrApprovedEventsQueryBuilder(alias: 'e');
+        $qb->select(select: 'count(DISTINCT e)')
             ->andWhere('e.author = :user')
-            ->setParameter('user', $user)
+            ->setParameter(key: 'user', value: $user)
         ;
 
         return $qb->getQuery()->getSingleScalarResult();
@@ -71,13 +71,13 @@ class EventRepository extends EntityRepository
         ?string $field = null,
         ?string $direction = null
     ): array {
-        $qb = $this->createAvailableOrApprovedEventsQueryBuilder('e')
+        $qb = $this->createAvailableOrApprovedEventsQueryBuilder(alias: 'e')
             ->andWhere('e.author = :user')
-            ->setParameter('user', $user)
+            ->setParameter(key: 'user', value: $user)
         ;
 
         if ($field && $direction && 'START_AT' === $field) {
-            $qb->addOrderBy('e.startAt', $direction);
+            $qb->addOrderBy(sort: 'e.startAt', order: $direction);
         }
 
         return $qb->getQuery()->getResult();
@@ -88,17 +88,17 @@ class EventRepository extends EntityRepository
      */
     public function getOneBySlug(string $slug): ?Event
     {
-        $qb = $this->createQueryBuilder('e')
+        $qb = $this->createQueryBuilder(alias: 'e')
             ->addSelect('a', 't', 'media', 'registration', 'c')
-            ->leftJoin('e.author', 'a')
-            ->leftJoin('e.media', 'media')
-            ->leftJoin('e.themes', 't', 'WITH', 't.isEnabled = true')
-            ->leftJoin('e.projects', 'c', 'WITH', 'c.visibility = :visibility')
-            ->leftJoin('e.registrations', 'registration', 'WITH', 'registration.confirmed = true')
-            ->leftJoin('e.translations', 'translation')
+            ->leftJoin(join: 'e.author', alias: 'a')
+            ->leftJoin(join: 'e.media', alias: 'media')
+            ->leftJoin(join: 'e.themes', alias: 't', conditionType: 'WITH', condition: 't.isEnabled = true')
+            ->leftJoin(join: 'e.projects', alias: 'c', conditionType: 'WITH', condition: 'c.visibility = :visibility')
+            ->leftJoin(join: 'e.registrations', alias: 'registration', conditionType: 'WITH', condition: 'registration.confirmed = true')
+            ->leftJoin(join: 'e.translations', alias: 'translation')
             ->andWhere('translation.slug = :slug')
-            ->setParameter('visibility', ProjectVisibilityMode::VISIBILITY_PUBLIC)
-            ->setParameter('slug', $slug)
+            ->setParameter(key: 'visibility', value: ProjectVisibilityMode::VISIBILITY_PUBLIC)
+            ->setParameter(key: 'slug', value: $slug)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -109,12 +109,12 @@ class EventRepository extends EntityRepository
      */
     public function countByProject(string $projectId): int
     {
-        $query = $this->createQueryBuilder('e')->select('COUNT(e.id)');
+        $query = $this->createQueryBuilder(alias: 'e')->select(select: 'COUNT(e.id)');
 
         return (int) $query
-            ->leftJoin('e.projects', 'p')
-            ->where('p.id = :project')
-            ->setParameter('project', $projectId)
+            ->leftJoin(join: 'e.projects', alias: 'p')
+            ->where(predicates: 'p.id = :project')
+            ->setParameter(key: 'project', value: $projectId)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -125,12 +125,12 @@ class EventRepository extends EntityRepository
      */
     public function getEventsWithAddress(mixed $offset = 0, mixed $limit = 1): array
     {
-        $qb = $this->createQueryBuilder('e')
+        $qb = $this->createQueryBuilder(alias: 'e')
             ->addSelect('e.id', 'e.address', 'e.zipCode', 'e.country', 'e.city', 'e.lat', 'e.lng')
-            ->orderBy('e.createdAt', 'ASC')
+            ->orderBy(sort: 'e.createdAt', order: 'ASC')
             ->andWhere('e.addressJson IS NULL')
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         return $qb->getQuery()->getArrayResult();
@@ -141,8 +141,8 @@ class EventRepository extends EntityRepository
      */
     public function countAllWithoutJsonAddress(): int
     {
-        return $this->createQueryBuilder('e')
-            ->select('count(e.id)')
+        return $this->createQueryBuilder(alias: 'e')
+            ->select(select: 'count(e.id)')
             ->andWhere('e.addressJson IS NULL')
             ->getQuery()
             ->getSingleScalarResult()
@@ -159,16 +159,16 @@ class EventRepository extends EntityRepository
         if ($viewer) {
             $user = $viewer;
         }
-        $qb = $this->createQueryBuilder('e')
-            ->addSelect('r')
-            ->orderBy('e.createdAt', 'ASC')
-            ->leftJoin('e.review', 'r')
+        $qb = $this->createQueryBuilder(alias: 'e')
+            ->addSelect(select: 'r')
+            ->orderBy(sort: 'e.createdAt', order: 'ASC')
+            ->leftJoin(join: 'e.review', alias: 'r')
             ->andWhere('e.author = :author')
             ->andWhere('r.status IN (:status)')
-            ->setParameter('status', $status)
-            ->setParameter('author', $user)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setParameter(key: 'status', value: $status)
+            ->setParameter(key: 'author', value: $user)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
         return $qb->getQuery()->getResult();
@@ -179,16 +179,16 @@ class EventRepository extends EntityRepository
         if ($viewer) {
             $user = $viewer;
         }
-        $qb = $this->createQueryBuilder('e')
-            ->select('COUNT(e)')
-            ->orderBy('e.createdAt', 'ASC')
-            ->leftJoin('e.review', 'r')
+        $qb = $this->createQueryBuilder(alias: 'e')
+            ->select(select: 'COUNT(e)')
+            ->orderBy(sort: 'e.createdAt', order: 'ASC')
+            ->leftJoin(join: 'e.review', alias: 'r')
             ->andWhere('r.status IN (:status)')
-            ->setParameter('status', $status)
+            ->setParameter(key: 'status', value: $status)
         ;
 
         if ($user) {
-            $qb->andWhere('e.author = :author')->setParameter('author', $user);
+            $qb->andWhere('e.author = :author')->setParameter(key: 'author', value: $user);
         }
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -196,17 +196,17 @@ class EventRepository extends EntityRepository
 
     public function findAllWithRegistration(?string $eventId = null)
     {
-        $qb = $this->createQueryBuilder('e')
-            ->leftJoin('e.translations', 'translation')
-            ->leftJoin('e.review', 'r')
-            ->addSelect('translation.slug, e.id')
+        $qb = $this->createQueryBuilder(alias: 'e')
+            ->leftJoin(join: 'e.translations', alias: 'translation')
+            ->leftJoin(join: 'e.review', alias: 'r')
+            ->addSelect(select: 'translation.slug, e.id')
             ->andWhere('e.guestListEnabled = true')
             ->andWhere('e.enabled = true OR r.status = :status')
-            ->setParameter('status', EventReviewStatusType::APPROVED)
+            ->setParameter(key: 'status', value: EventReviewStatusType::APPROVED)
         ;
 
         if (null !== $eventId) {
-            $qb->andWhere('e.id = :eventId')->setParameter('eventId', $eventId);
+            $qb->andWhere('e.id = :eventId')->setParameter(key: 'eventId', value: $eventId);
         }
 
         return $qb->getQuery()->getArrayResult();
@@ -214,9 +214,9 @@ class EventRepository extends EntityRepository
 
     public function getByOwnerPaginated(Owner $owner, int $offset, int $limit, array $options): array
     {
-        return $this->getByOwnerQueryBuilder($owner, $options)
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+        return $this->getByOwnerQueryBuilder(owner: $owner, options: $options)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
             ->getQuery()
             ->getResult()
         ;
@@ -224,8 +224,8 @@ class EventRepository extends EntityRepository
 
     public function countByOwner(Owner $owner, $options): int
     {
-        return $this->getByOwnerQueryBuilder($owner, $options)
-            ->select('count(e.id)')
+        return $this->getByOwnerQueryBuilder(owner: $owner, options: $options)
+            ->select(select: 'count(e.id)')
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -233,17 +233,17 @@ class EventRepository extends EntityRepository
 
     public function getByOwnerQueryBuilder(Owner $owner, $options): QueryBuilder
     {
-        $qb = $this->createQueryBuilder('e')
-            ->leftJoin($owner instanceof User ? 'e.owner' : 'e.organizationOwner', 'o')
+        $qb = $this->createQueryBuilder(alias: 'e')
+            ->leftJoin(join: $owner instanceof User ? 'e.owner' : 'e.organizationOwner', alias: 'o')
             ->andWhere('o.id = :ownerId')
-            ->setParameter('ownerId', $owner->getId())
-            ->orderBy('e.startAt', 'DESC')
+            ->setParameter(key: 'ownerId', value: $owner->getId())
+            ->orderBy(sort: 'e.startAt', order: 'DESC')
         ;
 
         if ($options['query'] ?? false) {
-            $qb->join('e.translations', 'et');
+            $qb->join(join: 'e.translations', alias: 'et');
             $qb->andWhere('et.title LIKE :query');
-            $qb->setParameter('query', "%{$options['query']}%");
+            $qb->setParameter(key: 'query', value: "%{$options['query']}%");
         }
 
         if ($options['hideUnpublishedEvents'] ?? false) {
@@ -253,12 +253,12 @@ class EventRepository extends EntityRepository
             $field = match ($options['orderBy']['field']) {
                 EventOrderField::START_AT => 'startAt',
                 EventOrderField::END_AT => 'endAt',
-                default => throw new \RuntimeException("Unknown order: {$options['orderBy']['field']}"),
+                default => throw new \RuntimeException(message: "Unknown order: {$options['orderBy']['field']}"),
             };
-            $qb->orderBy('e.' . $field, $options['orderBy']['direction']);
+            $qb->orderBy(sort: 'e.' . $field, order: $options['orderBy']['direction']);
         }
 
-        $this->applyEventStatus($qb, $options);
+        $this->applyEventStatus(qb: $qb, options: $options);
 
         switch ($options['status'] ?? false) {
             case EventReviewStatusType::DELETED:
@@ -269,7 +269,7 @@ class EventRepository extends EntityRepository
             case EventReviewStatusType::AWAITING:
             case EventReviewStatusType::APPROVED:
             case EventReviewStatusType::REFUSED:
-                $qb->leftJoin('e.review', 'review');
+                $qb->leftJoin(join: 'e.review', alias: 'review');
                 $qb->andWhere('e.review IS NOT NULL');
 
                 break;
@@ -280,11 +280,11 @@ class EventRepository extends EntityRepository
 
     public function countByDistrict(GlobalDistrict $district): int
     {
-        $qb = $this->createQueryBuilder('e');
-        $qb->select('COUNT(e.id)')
-            ->leftJoin('e.eventDistrictPositioners', 'ed')
+        $qb = $this->createQueryBuilder(alias: 'e');
+        $qb->select(select: 'COUNT(e.id)')
+            ->leftJoin(join: 'e.eventDistrictPositioners', alias: 'ed')
             ->andWhere('ed.district = :district')
-            ->setParameter('district', $district)
+            ->setParameter(key: 'district', value: $district)
         ;
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -295,28 +295,28 @@ class EventRepository extends EntityRepository
         int $offset,
         int $limit
     ): Paginator {
-        $qb = $this->createQueryBuilder('e');
-        $qb->leftJoin('e.eventDistrictPositioners', 'ed')
+        $qb = $this->createQueryBuilder(alias: 'e');
+        $qb->leftJoin(join: 'e.eventDistrictPositioners', alias: 'ed')
             ->andWhere('ed.district = :district')
-            ->setParameter('district', $district)
+            ->setParameter(key: 'district', value: $district)
         ;
 
         $query = $qb
             ->getQuery()
-            ->setFirstResult($offset)
-            ->setMaxResults($limit)
+            ->setFirstResult(firstResult: $offset)
+            ->setMaxResults(maxResults: $limit)
         ;
 
-        return new Paginator($query);
+        return new Paginator(query: $query);
     }
 
     public function countByTheme(Theme $theme): int
     {
-        return (int) $this->createQueryBuilder('e')
-            ->select('COUNT(e.id)')
-            ->innerJoin('e.themes', 't')
+        return (int) $this->createQueryBuilder(alias: 'e')
+            ->select(select: 'COUNT(e.id)')
+            ->innerJoin(join: 'e.themes', alias: 't')
             ->andWhere('t = :theme')
-            ->setParameter('theme', $theme)
+            ->setParameter(key: 'theme', value: $theme)
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -327,18 +327,18 @@ class EventRepository extends EntityRepository
      */
     private function applyEventStatus(QueryBuilder $qb, array $options): void
     {
-        if (\array_key_exists('isFuture', $options)) {
+        if (\array_key_exists(key: 'isFuture', array: $options)) {
             $now = new \DateTime();
-            $twentyFourHoursAgo = (new \DateTime())->modify('-24 hours');
+            $twentyFourHoursAgo = (new \DateTime())->modify(modifier: '-24 hours');
             if ($options['isFuture']) {
                 $qb->andWhere('e.startAt > :now OR (e.startAt < :now AND e.endAt > :now ) OR (e.startAt < :now AND (e.startAt > :twentyFourHoursAgo AND e.endAt IS NULL))')
-                    ->setParameter('now', $now)
-                    ->setParameter('twentyFourHoursAgo', $twentyFourHoursAgo)
+                    ->setParameter(key: 'now', value: $now)
+                    ->setParameter(key: 'twentyFourHoursAgo', value: $twentyFourHoursAgo)
                 ;
             } else {
                 $qb->andWhere('(e.endAt < :now) OR (e.startAt < :twentyFourHoursAgo AND e.endAt IS NULL)')
-                    ->setParameter('now', $now)
-                    ->setParameter('twentyFourHoursAgo', $twentyFourHoursAgo)
+                    ->setParameter(key: 'now', value: $now)
+                    ->setParameter(key: 'twentyFourHoursAgo', value: $twentyFourHoursAgo)
                 ;
             }
         }
@@ -346,17 +346,17 @@ class EventRepository extends EntityRepository
 
     private function createAvailableOrApprovedEventsQueryBuilder(string $alias): QueryBuilder
     {
-        $qb = $this->createQueryBuilder($alias);
-        $qb->leftJoin("{$alias}.review", 'review')
+        $qb = $this->createQueryBuilder(alias: $alias);
+        $qb->leftJoin(join: "{$alias}.review", alias: 'review')
             ->andWhere(
                 $qb
                     ->expr()
                     ->orX(
-                        $qb->expr()->isNull('review'),
-                        $qb->expr()->eq('review.status', ':reviewStatus')
+                        $qb->expr()->isNull(x: 'review'),
+                        $qb->expr()->eq(x: 'review.status', y: ':reviewStatus')
                     )
             )
-            ->setParameter('reviewStatus', EventReviewStatusType::APPROVED)
+            ->setParameter(key: 'reviewStatus', value: EventReviewStatusType::APPROVED)
         ;
 
         return $qb;

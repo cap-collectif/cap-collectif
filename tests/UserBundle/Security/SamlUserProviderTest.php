@@ -37,31 +37,31 @@ final class SamlUserProviderTest extends SamlWebTestCase
         $existingId = null;
         $existingPassword = null;
         if ('new' !== $state) {
-            $email = 'email-with-different-casing' === $state ? strtoupper($identifier) : $identifier;
-            $account = $this->account($email)->setUsername('Local SAML profile');
+            $email = 'email-with-different-casing' === $state ? strtoupper(string: $identifier) : $identifier;
+            $account = $this->account(email: $email)->setUsername(username: 'Local SAML profile');
             if ('linked' === $state) {
-                $account->setSamlId($identifier);
-                $account->setEmail($this->uniqueEmail());
+                $account->setSamlId(samlId: $identifier);
+                $account->setEmail(email: $this->uniqueEmail());
             }
             $expectedEmail = $account->getEmail();
             $expectedUsername = $account->getUsername();
             $existingId = $account->getId();
             $existingPassword = $account->getPassword();
-            $account->setLastLogin(new \DateTime('2020-01-01 00:00:00'));
+            $account->setLastLogin(lastLogin: new \DateTime(datetime: '2020-01-01 00:00:00'));
             $this->em->flush();
         }
         $neighbor = $this->account();
         $neighborId = $neighbor->getId();
         $neighborEmail = $neighbor->getEmail();
-        $this->configureSaml(['email' => [$identifier]]);
+        $this->configureSaml(attributes: ['email' => [$identifier]]);
 
         $beforeLogin = time();
-        $this->browser->request('GET', '/login-saml?_destination=/projects');
+        $this->browser->request(method: 'GET', uri: '/login-saml?_destination=/projects');
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertSame('/projects', $this->browser->getResponse()->headers->get('Location'));
+        self::assertSame('/projects', $this->browser->getResponse()->headers->get(key: 'Location'));
         $this->em->clear();
-        $account = $this->em->getRepository(User::class)->findOneBy(['samlId' => $identifier]);
+        $account = $this->em->getRepository(User::class)->findOneBy(criteria: ['samlId' => $identifier]);
         self::assertInstanceOf(User::class, $account);
         $lastLogin = $account->getLastLogin();
         self::assertNotNull($lastLogin);
@@ -77,22 +77,22 @@ final class SamlUserProviderTest extends SamlWebTestCase
             self::assertSame($existingId, $id);
             self::assertSame($existingPassword, $account->getPassword());
         }
-        $this->assertViewer(true, $id);
+        $this->assertViewer(authenticated: true, userId: $id);
 
-        $this->browser->request('GET', '/login-saml');
+        $this->browser->request(method: 'GET', uri: '/login-saml');
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertSame('/', $this->browser->getResponse()->headers->get('Location'));
-        $this->assertViewer(true, $id);
+        self::assertSame('/', $this->browser->getResponse()->headers->get(key: 'Location'));
+        $this->assertViewer(authenticated: true, userId: $id);
         $this->em->clear();
-        self::assertCount(1, $this->em->getRepository(User::class)->findBy(['samlId' => $identifier]));
-        $account = $this->reload($id);
+        self::assertCount(1, $this->em->getRepository(User::class)->findBy(criteria: ['samlId' => $identifier]));
+        $account = $this->reload(id: $id);
         self::assertSame($expectedUsername, $account->getUsername());
         self::assertSame($expectedEmail, $account->getEmail());
         self::assertCount(1, $account->getUserGroups());
         if (null !== $existingPassword) {
             self::assertSame($existingPassword, $account->getPassword());
         }
-        $neighbor = $this->reload($neighborId);
+        $neighbor = $this->reload(id: $neighborId);
         self::assertNull($neighbor->getSamlId());
         self::assertSame($neighborEmail, $neighbor->getEmail());
         self::assertCount(0, $neighbor->getUserGroups());
@@ -115,17 +115,17 @@ final class SamlUserProviderTest extends SamlWebTestCase
         $account = $this->account();
         $id = $account->getId();
         $identifier = $account->getEmail();
-        $account->setSamlId($identifier);
-        $account->setEnabled(false);
+        $account->setSamlId(samlId: $identifier);
+        $account->setEnabled(enabled: false);
         $this->em->flush();
-        $this->configureSaml(['email' => [$identifier]]);
+        $this->configureSaml(attributes: ['email' => [$identifier]]);
 
-        $this->browser->request('GET', '/login-saml');
+        $this->browser->request(method: 'GET', uri: '/login-saml');
 
         self::assertSame(401, $this->browser->getResponse()->getStatusCode());
-        self::assertSame(['message' => 'Invalid credentials.'], json_decode((string) $this->browser->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR));
-        $this->assertViewer(false);
-        self::assertFalse($this->reload($id)->isEnabled());
+        self::assertSame(['message' => 'Invalid credentials.'], json_decode(json: (string) $this->browser->getResponse()->getContent(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR));
+        $this->assertViewer(authenticated: false);
+        self::assertFalse($this->reload(id: $id)->isEnabled());
     }
 
     public function testEmptyProviderResponseRejectsLoginWithoutLinkingAnAccount(): void
@@ -133,14 +133,14 @@ final class SamlUserProviderTest extends SamlWebTestCase
         $account = $this->account();
         $id = $account->getId();
         $password = $account->getPassword();
-        $this->configureSaml([]);
+        $this->configureSaml(attributes: []);
 
-        $this->browser->request('GET', '/login-saml');
+        $this->browser->request(method: 'GET', uri: '/login-saml');
 
         self::assertSame(401, $this->browser->getResponse()->getStatusCode());
-        self::assertSame(['message' => 'No credentials provided.'], json_decode((string) $this->browser->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR));
-        $this->assertViewer(false);
-        $account = $this->reload($id);
+        self::assertSame(['message' => 'No credentials provided.'], json_decode(json: (string) $this->browser->getResponse()->getContent(), associative: true, depth: 512, flags: \JSON_THROW_ON_ERROR));
+        $this->assertViewer(authenticated: false);
+        $account = $this->reload(id: $id);
         self::assertNull($account->getSamlId());
         self::assertSame($password, $account->getPassword());
         self::assertCount(0, $account->getUserGroups());
@@ -150,26 +150,26 @@ final class SamlUserProviderTest extends SamlWebTestCase
     {
         $identifier = $this->uniqueEmail();
         $this->samlIdentifier = $identifier;
-        $linkedAccount = $this->account()->setSamlId($identifier);
+        $linkedAccount = $this->account()->setSamlId(samlId: $identifier);
         $linkedId = $linkedAccount->getId();
         $linkedEmail = $linkedAccount->getEmail();
-        $emailAccount = $this->account($identifier);
+        $emailAccount = $this->account(email: $identifier);
         $emailId = $emailAccount->getId();
         $emailPassword = $emailAccount->getPassword();
         $this->em->flush();
-        $this->configureSaml(['email' => [$identifier]]);
+        $this->configureSaml(attributes: ['email' => [$identifier]]);
 
-        $this->browser->request('GET', '/login-saml');
+        $this->browser->request(method: 'GET', uri: '/login-saml');
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertSame('/', $this->browser->getResponse()->headers->get('Location'));
-        $this->assertViewer(true, $linkedId);
-        $linkedAccount = $this->reload($linkedId);
+        self::assertSame('/', $this->browser->getResponse()->headers->get(key: 'Location'));
+        $this->assertViewer(authenticated: true, userId: $linkedId);
+        $linkedAccount = $this->reload(id: $linkedId);
         self::assertSame($linkedEmail, $linkedAccount->getEmail());
         self::assertSame($identifier, $linkedAccount->getSamlId());
         self::assertCount(1, $linkedAccount->getUserGroups());
         self::assertSame('SAML', $linkedAccount->getUserGroups()->first()->getGroup()->getTitle());
-        $emailAccount = $this->reload($emailId);
+        $emailAccount = $this->reload(id: $emailId);
         self::assertNull($emailAccount->getSamlId());
         self::assertSame($identifier, $emailAccount->getEmail());
         self::assertSame($emailPassword, $emailAccount->getPassword());
@@ -183,14 +183,14 @@ final class SamlUserProviderTest extends SamlWebTestCase
         $id = $account->getId();
         $email = $account->getEmail();
         $password = $account->getPassword();
-        $this->configureSaml([$attribute => [$email], 'unrelated-attribute' => ['other@example.test']], $idp);
+        $this->configureSaml(attributes: [$attribute => [$email], 'unrelated-attribute' => ['other@example.test']], idp: $idp);
 
-        $this->browser->request('GET', '/login-saml');
+        $this->browser->request(method: 'GET', uri: '/login-saml');
 
         self::assertSame(302, $this->browser->getResponse()->getStatusCode());
-        self::assertSame('/', $this->browser->getResponse()->headers->get('Location'));
-        $this->assertViewer(true, $id);
-        $account = $this->reload($id);
+        self::assertSame('/', $this->browser->getResponse()->headers->get(key: 'Location'));
+        $this->assertViewer(authenticated: true, userId: $id);
+        $account = $this->reload(id: $id);
         self::assertSame($email, $account->getSamlId());
         self::assertSame($email, $account->getEmail());
         self::assertSame($password, $account->getPassword());
@@ -204,21 +204,21 @@ final class SamlUserProviderTest extends SamlWebTestCase
         $account = $this->account();
         $id = $account->getId();
         $password = $account->getPassword();
-        $this->configureSaml(['unrelated-attribute' => [$account->getEmail()]], $idp);
+        $this->configureSaml(attributes: ['unrelated-attribute' => [$account->getEmail()]], idp: $idp);
 
-        $crawler = $this->browser->request('GET', '/login-saml');
+        $crawler = $this->browser->request(method: 'GET', uri: '/login-saml');
 
         self::assertSame(500, $this->browser->getResponse()->getStatusCode());
-        $translator = self::getContainer()->get('translator');
+        $translator = self::getContainer()->get(id: 'translator');
         $locale = $this->browser->getRequest()->getLocale();
-        self::assertSelectorTextSame('h1', $translator->trans('error-500-title', ['code' => 500], 'CapcoAppBundle', $locale));
-        self::assertSelectorTextContains('main a[href="/"]', $translator->trans('error.to_homepage', [], 'CapcoAppBundle', $locale));
-        self::assertSelectorTextContains('main a[href="/contact"]', $translator->trans('error.report', [], 'CapcoAppBundle', $locale));
+        self::assertSelectorTextSame(selector: 'h1', text: $translator->trans('error-500-title', ['code' => 500], 'CapcoAppBundle', $locale));
+        self::assertSelectorTextContains(selector: 'main a[href="/"]', text: $translator->trans('error.to_homepage', [], 'CapcoAppBundle', $locale));
+        self::assertSelectorTextContains(selector: 'main a[href="/contact"]', text: $translator->trans('error.report', [], 'CapcoAppBundle', $locale));
         self::assertStringNotContainsString(sprintf("Attribute '%s' was not found", $attribute), $crawler->text());
         self::assertStringNotContainsString('MissingSamlAuthAttributeException', (string) $this->browser->getResponse()->getContent());
 
-        $this->assertViewer(false);
-        $account = $this->reload($id);
+        $this->assertViewer(authenticated: false);
+        $account = $this->reload(id: $id);
         self::assertNull($account->getSamlId());
         self::assertSame($password, $account->getPassword());
         self::assertCount(0, $account->getUserGroups());
@@ -248,6 +248,6 @@ final class SamlUserProviderTest extends SamlWebTestCase
         // Exercise the public error page even when the local environment enables debug.
         $options['debug'] = false;
 
-        return parent::createKernel($options);
+        return parent::createKernel(options: $options);
     }
 }

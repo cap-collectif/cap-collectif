@@ -28,17 +28,17 @@ class DeleteOrganizationInvitationMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $pendingOrganizationInvitationId = $input->offsetGet('invitationId');
+        $this->formatInput(input: $input);
+        $pendingOrganizationInvitationId = $input->offsetGet(offset: 'invitationId');
 
         /** * @var PendingOrganizationInvitation $pendingOrganizationInvitation  */
-        $pendingOrganizationInvitation = $this->globalIdResolver->resolve($pendingOrganizationInvitationId, $viewer);
+        $pendingOrganizationInvitation = $this->globalIdResolver->resolve(uuidOrGlobalId: $pendingOrganizationInvitationId, userOrAnon: $viewer);
 
         if (!$pendingOrganizationInvitation) {
             return ['errorCode' => self::INVITATION_NOT_FOUND];
         }
 
-        $userInvite = $this->userInviteRepository->findOneBy(['token' => $pendingOrganizationInvitation->getToken()]);
+        $userInvite = $this->userInviteRepository->findOneBy(criteria: ['token' => $pendingOrganizationInvitation->getToken()]);
         if ($userInvite) {
             $this->em->remove($userInvite);
         }
@@ -51,7 +51,7 @@ class DeleteOrganizationInvitationMutation implements MutationInterface
 
     public function isGranted(string $pendingOrganizationInvitationId, User $viewer): bool
     {
-        $pendingOrganizationInvitation = $this->globalIdResolver->resolve($pendingOrganizationInvitationId, $viewer);
+        $pendingOrganizationInvitation = $this->globalIdResolver->resolve(uuidOrGlobalId: $pendingOrganizationInvitationId, userOrAnon: $viewer);
         if (!$pendingOrganizationInvitation) {
             return false;
         }

@@ -14,23 +14,23 @@ class Version20150831100743 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE appendix_type ADD help LONGTEXT NOT NULL');
-        $this->addSql('ALTER TABLE opinion_appendices CHANGE body body LONGTEXT DEFAULT NULL');
+        $this->addSql(sql: 'ALTER TABLE appendix_type ADD help LONGTEXT NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE opinion_appendices CHANGE body body LONGTEXT DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE appendix_type DROP help');
-        $this->addSql('ALTER TABLE opinion_appendices CHANGE body body LONGTEXT NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE appendix_type DROP help');
+        $this->addSql(sql: 'ALTER TABLE opinion_appendices CHANGE body body LONGTEXT NOT NULL');
     }
 }

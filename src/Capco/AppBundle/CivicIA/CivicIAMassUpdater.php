@@ -25,15 +25,15 @@ class CivicIAMassUpdater
     public function __invoke(string $json, User $viewer): array
     {
         $results = [];
-        foreach ($this->getDataFromJson($json) as $datum) {
-            $this->checkDatumFields($datum);
-            $results[] = $this->updateFromDatum($datum, $viewer);
+        foreach ($this->getDataFromJson(json: $json) as $datum) {
+            $this->checkDatumFields(datum: $datum);
+            $results[] = $this->updateFromDatum(datum: $datum, viewer: $viewer);
         }
 
         $this->entityManager->flush();
 
         foreach ($results as $result) {
-            $this->indexer->index(ClassUtils::getClass($result), $result->getId());
+            $this->indexer->index(entityFQN: ClassUtils::getClass(object: $result), identifier: $result->getId());
         }
         $this->indexer->finishBulk();
 
@@ -48,14 +48,14 @@ class CivicIAMassUpdater
         ?array $categoryDetails = null,
         ?object $sentimentDetails = null
     ): CivicIAAnalyzableInterface {
-        $analyzable->setIaCategory($category);
-        $analyzable->setIaReadability($readability);
-        $analyzable->setIaSentiment($sentiment);
+        $analyzable->setIaCategory(iaCategory: $category);
+        $analyzable->setIaReadability(iaReadability: $readability);
+        $analyzable->setIaSentiment(iaSentiment: $sentiment);
         if ($categoryDetails) {
-            $analyzable->setIaCategoryDetails(json_encode($categoryDetails));
+            $analyzable->setIaCategoryDetails(iaCategoryDetails: json_encode(value: $categoryDetails));
         }
         if ($sentimentDetails) {
-            $analyzable->setIaSentimentDetails(json_encode($sentimentDetails));
+            $analyzable->setIaSentimentDetails(iaSentimentDetails: json_encode(value: $sentimentDetails));
         }
 
         return $analyzable;
@@ -63,14 +63,14 @@ class CivicIAMassUpdater
 
     private function updateFromDatum(object $datum, User $viewer): CivicIAAnalyzableInterface
     {
-        $analyzable = $this->getAnalyzable($datum->value_id, $viewer);
+        $analyzable = $this->getAnalyzable(analyzableId: $datum->value_id, viewer: $viewer);
         $this->updateOne(
-            $analyzable,
-            $datum->categories,
-            $datum->lisibilite,
-            $datum->sentiment,
-            $datum->categories_details ?? null,
-            $datum->sentiment_score ?? null
+            analyzable: $analyzable,
+            category: $datum->categories,
+            readability: $datum->lisibilite,
+            sentiment: $datum->sentiment,
+            categoryDetails: $datum->categories_details ?? null,
+            sentimentDetails: $datum->sentiment_score ?? null
         );
 
         return $analyzable;
@@ -78,22 +78,22 @@ class CivicIAMassUpdater
 
     private function getDataFromJson(string $json): array
     {
-        $data = json_decode($json);
-        if (\is_array($data)) {
+        $data = json_decode(json: $json);
+        if (\is_array(value: $data)) {
             return $data;
         }
 
-        throw new UserError(self::INVALID_JSON);
+        throw new UserError(message: self::INVALID_JSON);
     }
 
     private function getAnalyzable(string $analyzableId, User $viewer): CivicIAAnalyzableInterface
     {
-        $analyzable = $this->globalIdResolver->resolve($analyzableId, $viewer);
+        $analyzable = $this->globalIdResolver->resolve(uuidOrGlobalId: $analyzableId, userOrAnon: $viewer);
         if ($analyzable instanceof CivicIAAnalyzableInterface) {
             return $analyzable;
         }
 
-        throw new UserError(self::NOT_FOUND);
+        throw new UserError(message: self::NOT_FOUND);
     }
 
     private function checkDatumFields(object $datum): void
@@ -103,9 +103,9 @@ class CivicIAMassUpdater
             || !isset($datum->categories)
             || !isset($datum->lisibilite)
             || !isset($datum->sentiment)
-            || !CivicIASentimentEnum::isValid($datum->sentiment)
+            || !CivicIASentimentEnum::isValid(value: $datum->sentiment)
         ) {
-            throw new UserError(self::INVALID_JSON);
+            throw new UserError(message: self::INVALID_JSON);
         }
     }
 }

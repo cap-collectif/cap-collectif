@@ -41,9 +41,9 @@ class ConfirmationParticipationParticipantEmailSender implements MutationInterfa
      */
     public function send(string $token, string $email, string $redirectUrl): array
     {
-        $participant = $this->participantHelper->getParticipantByToken($token);
+        $participant = $this->participantHelper->getParticipantByToken(token: $token);
 
-        if (\count($this->validator->validate($email, new NotThrowableEmail())) > 0) {
+        if (\count(value: $this->validator->validate(value: $email, constraints: new NotThrowableEmail())) > 0) {
             return ['errorCode' => self::EMAIL_THROWABLE, 'confirmationUrl' => null];
         }
 
@@ -52,26 +52,26 @@ class ConfirmationParticipationParticipantEmailSender implements MutationInterfa
         // The worker sends to the pending address, so a stale one could bypass the disposable email check.
         if ($currentEmail !== $email || (null !== $pendingEmail && $pendingEmail !== $email)) {
             $confirmationToken = $this->tokenGenerator->generateToken();
-            $participant->setConfirmationToken($confirmationToken);
-            $participant->setNewEmailToConfirm($email);
-            $participant->setNewEmailConfirmationToken($confirmationToken);
+            $participant->setConfirmationToken(confirmationToken: $confirmationToken);
+            $participant->setNewEmailToConfirm(newEmailToConfirm: $email);
+            $participant->setNewEmailConfirmationToken(newEmailConfirmationToken: $confirmationToken);
         }
 
         if ($participant->isEmailConfirmed() && !$participant->getNewEmailToConfirm()) {
-            $this->logger->warning('Already confirmed.');
+            $this->logger->warning(message: 'Already confirmed.');
 
             return ['errorCode' => self::EMAIL_ALREADY_CONFIRMED, 'confirmationUrl' => null];
         }
 
         try {
-            $this->rateLimit($email);
+            $this->rateLimit(email: $email);
         } catch (RecentlySentException) {
             return ['errorCode' => self::EMAIL_RECENTLY_SENT, 'confirmationUrl' => null];
         }
 
         $participationCookies = $this->participationCookieManager->all();
         if ($participant->getNewEmailToConfirm()) {
-            $payload = json_encode([
+            $payload = json_encode(value: [
                 'participantId' => $participant->getId(),
                 'redirectUrl' => $redirectUrl,
                 'participationCookies' => $participationCookies,
@@ -81,20 +81,20 @@ class ConfirmationParticipationParticipantEmailSender implements MutationInterfa
                 // The worker loads the pending email and token from the database.
                 $this->em->flush();
                 $this->publisher->publish(
-                    CapcoAppBundleMessagesTypes::PARTICIPANT_CONFIRMATION_EMAIL,
-                    new Message(
-                        $payload
+                    messageType: CapcoAppBundleMessagesTypes::PARTICIPANT_CONFIRMATION_EMAIL,
+                    message: new Message(
+                        body: $payload
                     )
                 );
             }
         }
 
-        $participant->setEmailConfirmationSentAt(new \DateTime());
+        $participant->setEmailConfirmationSentAt(emailConfirmationSentAt: new \DateTime());
         $this->em->flush();
 
         $confirmationUrl = null;
         if ('test' === $this->kernel->getEnvironment()) {
-            $confirmationUrl = $this->participantConfirmNewEmailUrlResolver->__invoke($participant, $redirectUrl, $participationCookies);
+            $confirmationUrl = $this->participantConfirmNewEmailUrlResolver->__invoke(participant: $participant, redirectUrl: $redirectUrl, participationCookies: $participationCookies);
         }
 
         return ['errorCode' => null, 'confirmationUrl' => $confirmationUrl];
@@ -102,8 +102,8 @@ class ConfirmationParticipationParticipantEmailSender implements MutationInterfa
 
     private function rateLimit(string $email): void
     {
-        $encodedEmail = base64_encode($email);
+        $encodedEmail = base64_encode(string: $email);
         $cacheKey = "participant.confirmation.email.{$encodedEmail}";
-        $this->emailRateLimiter->rateLimit($cacheKey);
+        $this->emailRateLimiter->rateLimit(cacheKey: $cacheKey);
     }
 }

@@ -11,7 +11,7 @@ class IdentificationCodeGenerator
     ): array {
         $codes = [];
         for ($i = 0; $i < $count; ++$i) {
-            $codes[] = self::generateAvailableCode($codes, $alreadyExistingCodes, $maxLength);
+            $codes[] = self::generateAvailableCode(oldCodes1: $codes, oldCodes2: $alreadyExistingCodes, maxLength: $maxLength);
         }
 
         return $codes;
@@ -23,17 +23,17 @@ class IdentificationCodeGenerator
         ?int $maxLength = null
     ): string {
         do {
-            $code = self::generateCode($maxLength);
-        } while (self::isCodeTaken($code, $oldCodes1, $oldCodes2));
+            $code = self::generateCode(maxLength: $maxLength);
+        } while (self::isCodeTaken(newCode: $code, oldCodes1: $oldCodes1, oldCodes2: $oldCodes2));
 
         return $code;
     }
 
     private static function generateCode(?int $maxLength = null): string
     {
-        $code = strtoupper(md5(uniqid(mt_rand(), true)));
+        $code = strtoupper(string: md5(string: uniqid(prefix: mt_rand(), more_entropy: true)));
         if ($maxLength && $maxLength > 0) {
-            $code = substr($code, 0, $maxLength);
+            $code = substr(string: $code, offset: 0, length: $maxLength);
         }
 
         return $code;
@@ -44,6 +44,6 @@ class IdentificationCodeGenerator
         array $oldCodes1,
         ?array $oldCodes2 = null
     ): bool {
-        return \in_array($newCode, $oldCodes1) || ($oldCodes2 && \in_array($newCode, $oldCodes2));
+        return \in_array(needle: $newCode, haystack: $oldCodes1) || ($oldCodes2 && \in_array(needle: $newCode, haystack: $oldCodes2));
     }
 }

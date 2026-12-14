@@ -32,22 +32,22 @@ class DebateViewerUnpublishedVotesResolverSpec extends ObjectBehavior
         DebateVoteRepository $repository,
         Paginator $paginator
     ) {
-        $args = new Argument([
+        $args = new Argument(rawArguments: [
             'first' => 10,
             'after' => null,
         ]);
 
         $repository
-            ->getUnpublishedByDebateAndUser($debate, $viewer, 11, 0)
+            ->getUnpublishedByDebateAndUser(debate: $debate, user: $viewer, limit: 11, offset: 0)
             ->willReturn($paginator)
             ->shouldBeCalled()
         ;
         $repository
-            ->countUnpublishedByDebateAndUser($debate, $viewer)
+            ->countUnpublishedByDebateAndUser(debate: $debate, user: $viewer)
             ->willReturn(2)
             ->shouldBeCalled()
         ;
-        $paginator->getIterator()->willReturn(new \ArrayIterator([$a, $b]));
+        $paginator->getIterator()->willReturn(new \ArrayIterator(array: [$a, $b]));
 
         $connection = $this->__invoke($debate, $args, $viewer);
 
@@ -58,11 +58,11 @@ class DebateViewerUnpublishedVotesResolverSpec extends ObjectBehavior
 
     public function it_throws_if_viewer_has_no_session(Debate $debate, Argument $args)
     {
-        $this->shouldThrow(UserWarning::class)->during('__invoke', [$debate, $args, null]);
+        $this->shouldThrow(UserWarning::class)->during(method: '__invoke', arguments: [$debate, $args, null]);
     }
 
     public function it_throws_if_viewer_has_an_anonymous_session(Debate $debate, Argument $args)
     {
-        $this->shouldThrow(UserWarning::class)->during('__invoke', [$debate, $args, 'anon.']);
+        $this->shouldThrow(UserWarning::class)->during(method: '__invoke', arguments: [$debate, $args, 'anon.']);
     }
 }

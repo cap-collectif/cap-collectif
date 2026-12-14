@@ -20,17 +20,17 @@ final class ProposalNewsCreateAdminMessage extends AbstractAdminMessage
 
         return [
             'postAuthor' => self::escape(
-                $post
+                string: $post
                     ->getAuthorsObject()
                     ->first()
                     ->getDisplayName()
             ),
-            'proposalName' => self::escape($proposal->getTitle()),
+            'proposalName' => self::escape(string: $proposal->getTitle()),
             'postURL' => $params['postURL'],
             'baseUrl' => $params['baseURL'],
             'siteName' => $params['siteName'],
             'projectName' => self::escape(
-                $proposal
+                string: $proposal
                     ->getProposalForm()
                     ->getStep()
                     ->getProject()

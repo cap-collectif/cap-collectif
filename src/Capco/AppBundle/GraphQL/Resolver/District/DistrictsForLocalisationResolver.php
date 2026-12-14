@@ -14,13 +14,13 @@ class DistrictsForLocalisationResolver implements QueryInterface
 
     public function __invoke(string $proposalFormId, float $latitude, float $longitude): array
     {
-        $form = $this->proposalFormRepository->find($proposalFormId);
+        $form = $this->proposalFormRepository->find(id: $proposalFormId);
         $districts = $form->getDistricts();
 
         return $form->isProposalInAZoneRequired()
             ? $districts
                 ->filter(fn ($district) => $district->getGeojson()
-                    && GeometryHelper::isIncluded($longitude, $latitude, $district->getGeojson()), [])
+                    && GeometryHelper::isIncluded(lon: $longitude, lat: $latitude, geojson: $district->getGeojson()), [])
                 ->toArray()
             : $districts->toArray();
     }

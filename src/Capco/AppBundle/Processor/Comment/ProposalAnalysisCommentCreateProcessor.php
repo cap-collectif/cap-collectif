@@ -16,15 +16,15 @@ class ProposalAnalysisCommentCreateProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         $id = $json['commentId'];
         $emailsRecipients = $json['emailsRecipients'];
-        $comment = $this->commentRepository->find($id);
+        $comment = $this->commentRepository->find(id: $id);
         if (!$comment) {
-            throw new \RuntimeException('Unable to find comment with id : ' . $id);
+            throw new \RuntimeException(message: 'Unable to find comment with id : ' . $id);
         }
 
-        $this->notifier->onCreate($comment, $emailsRecipients);
+        $this->notifier->onCreate(comment: $comment, emailsRecipients: $emailsRecipients);
 
         return true;
     }

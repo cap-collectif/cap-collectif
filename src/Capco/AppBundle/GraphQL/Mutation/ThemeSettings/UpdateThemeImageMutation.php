@@ -28,30 +28,30 @@ class UpdateThemeImageMutation implements MutationInterface
      */
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $siteImage = $this->getSiteImage($input);
-            $mediaId = $input->offsetGet('mediaId');
-            $siteImage->setMedia($mediaId ? $this->mediaRepository->find($mediaId) : null);
-            $siteImage->setIsEnabled((bool) $input->offsetGet('isEnabled'));
+            $siteImage = $this->getSiteImage(input: $input);
+            $mediaId = $input->offsetGet(offset: 'mediaId');
+            $siteImage->setMedia(media: $mediaId ? $this->mediaRepository->find(id: $mediaId) : null);
+            $siteImage->setIsEnabled(isEnabled: (bool) $input->offsetGet(offset: 'isEnabled'));
             $this->entityManager->flush();
         } catch (UserError $error) {
             return ['errorCode' => $error->getMessage()];
         }
 
         $cacheDriver = $this->entityManager->getConfiguration()->getResultCacheImpl();
-        $cacheDriver->delete(SiteImageRepository::getValuesIfEnabledCacheKey());
+        $cacheDriver->delete(id: SiteImageRepository::getValuesIfEnabledCacheKey());
 
         return ['siteImage' => $siteImage];
     }
 
     private function getSiteImage(Argument $input): SiteImage
     {
-        $siteImage = $this->repository->find($input->offsetGet('id'));
+        $siteImage = $this->repository->find(id: $input->offsetGet(offset: 'id'));
 
         if (!$siteImage instanceof SiteImage || 'pages.themes' !== $siteImage->getCategory()) {
-            throw new UserError(self::SITE_IMAGE_NOT_FOUND);
+            throw new UserError(message: self::SITE_IMAGE_NOT_FOUND);
         }
 
         return $siteImage;

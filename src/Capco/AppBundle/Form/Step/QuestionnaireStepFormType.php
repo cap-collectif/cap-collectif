@@ -12,19 +12,19 @@ class QuestionnaireStepFormType extends AbstractStepFormType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        parent::buildForm($builder, $options);
+        parent::buildForm(builder: $builder, options: $options);
         $builder
-            ->add('questionnaire', RelayNodeType::class, [
+            ->add(child: 'questionnaire', type: RelayNodeType::class, options: [
                 'class' => Questionnaire::class,
             ])
-            ->add('footer')
-            ->add('footerUsingJoditWysiwyg')
+            ->add(child: 'footer')
+            ->add(child: 'footerUsingJoditWysiwyg')
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => QuestionnaireStep::class,
         ]);

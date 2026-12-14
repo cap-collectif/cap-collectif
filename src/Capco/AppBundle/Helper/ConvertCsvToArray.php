@@ -6,7 +6,7 @@ class ConvertCsvToArray
 {
     public function convert(string $filename, string $delimiter = ';')
     {
-        if (!file_exists($filename)) {
+        if (!file_exists(filename: $filename)) {
             echo "File doesn't exist !";
 
             return false;
@@ -15,15 +15,15 @@ class ConvertCsvToArray
         $header = null;
         $data = [];
 
-        if (false !== ($handle = fopen($filename, 'r'))) {
-            while (false !== ($row = fgetcsv($handle, 0, $delimiter))) {
+        if (false !== ($handle = fopen(filename: $filename, mode: 'r'))) {
+            while (false !== ($row = fgetcsv(stream: $handle, length: 0, separator: $delimiter))) {
                 if (!$header) {
                     $header = $row;
                 } else {
-                    $data[] = array_combine($header, $row);
+                    $data[] = array_combine(keys: $header, values: $row);
                 }
             }
-            fclose($handle);
+            fclose(stream: $handle);
         }
 
         return $data;

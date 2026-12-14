@@ -19,10 +19,10 @@ class RemindUserAccountConfirmationBeforeStepCloseCommandTest extends MailerSnap
     {
         $publishedMessages = $this->capturePublishedMessages();
         $commandTester = $this->createCommandTester(
-            'capco:remind-user-account-confirmation-before-step-close'
+            commandName: 'capco:remind-user-account-confirmation-before-step-close'
         );
 
-        $commandTester->execute(['--date' => '2031-09-28 22:05:00']);
+        $commandTester->execute(input: ['--date' => '2031-09-28 22:05:00']);
 
         self::assertSame(0, $commandTester->getStatusCode(), $commandTester->getDisplay());
         self::assertStringContainsString('No step ending between 49 and 48h.', $commandTester->getDisplay());
@@ -34,10 +34,10 @@ class RemindUserAccountConfirmationBeforeStepCloseCommandTest extends MailerSnap
     {
         $publishedMessages = $this->capturePublishedMessages();
         $commandTester = $this->createCommandTester(
-            'capco:remind-user-account-confirmation-before-step-close'
+            commandName: 'capco:remind-user-account-confirmation-before-step-close'
         );
 
-        $commandTester->execute(['--date' => '2031-09-28 23:05:00']);
+        $commandTester->execute(input: ['--date' => '2031-09-28 23:05:00']);
 
         self::assertSame(0, $commandTester->getStatusCode(), $commandTester->getDisplay());
         self::assertStringContainsString(
@@ -57,10 +57,10 @@ class RemindUserAccountConfirmationBeforeStepCloseCommandTest extends MailerSnap
     {
         $publishedMessages = $this->capturePublishedMessages();
         $commandTester = $this->createCommandTester(
-            'capco:remind-user-account-confirmation-before-step-close'
+            commandName: 'capco:remind-user-account-confirmation-before-step-close'
         );
 
-        $commandTester->execute(['--date' => '2060-09-28 23:05:00']);
+        $commandTester->execute(input: ['--date' => '2060-09-28 23:05:00']);
 
         self::assertSame(0, $commandTester->getStatusCode(), $commandTester->getDisplay());
         self::assertStringContainsString(
@@ -78,11 +78,11 @@ class RemindUserAccountConfirmationBeforeStepCloseCommandTest extends MailerSnap
         self::assertStringContainsString('2 reminders sent !', $commandTester->getDisplay());
 
         $payloads = $publishedMessages->payloadsForType(
-            CapcoAppBundleMessagesTypes::USER_STEP_REMINDER
+            type: CapcoAppBundleMessagesTypes::USER_STEP_REMINDER
         );
         self::assertSame(
             ['jeannine1957@laposte.fr', 'userNotConfirmedWithContributions@test.com'],
-            $this->sortedEmails($payloads)
+            $this->sortedEmails(payloads: $payloads)
         );
         foreach ($payloads as $payload) {
             self::assertSame('Débat sur le cannabis', $payload['projectTitle']);
@@ -95,10 +95,10 @@ class RemindUserAccountConfirmationBeforeStepCloseCommandTest extends MailerSnap
     {
         $publishedMessages = $this->capturePublishedMessages();
         $commandTester = $this->createCommandTester(
-            'capco:remind-user-account-confirmation-before-step-close'
+            commandName: 'capco:remind-user-account-confirmation-before-step-close'
         );
 
-        $commandTester->execute(['--date' => '2029-12-29 23:05:00']);
+        $commandTester->execute(input: ['--date' => '2029-12-29 23:05:00']);
 
         self::assertSame(0, $commandTester->getStatusCode(), $commandTester->getDisplay());
         self::assertStringContainsString(
@@ -112,9 +112,9 @@ class RemindUserAccountConfirmationBeforeStepCloseCommandTest extends MailerSnap
         self::assertStringContainsString('1 reminders sent !', $commandTester->getDisplay());
 
         $payloads = $publishedMessages->payloadsForType(
-            CapcoAppBundleMessagesTypes::USER_STEP_REMINDER
+            type: CapcoAppBundleMessagesTypes::USER_STEP_REMINDER
         );
-        self::assertSame(['user_not_confirmed@test.com'], $this->sortedEmails($payloads));
+        self::assertSame(['user_not_confirmed@test.com'], $this->sortedEmails(payloads: $payloads));
         self::assertSame('BP avec vote classement', $payloads[0]['projectTitle']);
         self::assertStringContainsString('https://capco.dev/', $payloads[0]['confirmationUrl']);
     }
@@ -126,8 +126,8 @@ class RemindUserAccountConfirmationBeforeStepCloseCommandTest extends MailerSnap
      */
     private function sortedEmails(array $payloads): array
     {
-        $emails = array_column($payloads, 'email');
-        sort($emails);
+        $emails = array_column(array: $payloads, column_key: 'email');
+        sort(array: $emails);
 
         return $emails;
     }

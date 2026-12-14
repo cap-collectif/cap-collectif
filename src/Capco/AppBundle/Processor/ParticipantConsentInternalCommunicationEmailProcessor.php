@@ -17,26 +17,26 @@ class ParticipantConsentInternalCommunicationEmailProcessor implements Processor
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         $email = $json['email'];
         $token = $json['token'];
         $consentInternalCommunication = $json['consent_internal_communication'] ?? null;
         $participationCookies = $json['participation_cookies'] ?? null;
 
         if ($consentInternalCommunication) {
-            $redirectUrl = $this->router->generate('app_homepage', [
+            $redirectUrl = $this->router->generate(name: 'app_homepage', parameters: [
                 'participationCookies' => $participationCookies,
-            ], UrlGeneratorInterface::ABSOLUTE_URL);
+            ], referenceType: UrlGeneratorInterface::ABSOLUTE_URL);
 
-            $this->notifier->sendRegisterEmail($email, $redirectUrl);
+            $this->notifier->sendRegisterEmail(email: $email, redirectUrl: $redirectUrl);
         } else {
             $confirmationUrl = $this->router->generate(
-                'participant_consent_internal_communication',
-                ['email' => $email, 'token' => $token],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                name: 'participant_consent_internal_communication',
+                parameters: ['email' => $email, 'token' => $token],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             );
 
-            $this->notifier->sendConfirmConsentInternalCommunicationEmail($email, $confirmationUrl);
+            $this->notifier->sendConfirmConsentInternalCommunicationEmail(email: $email, confirmationUrl: $confirmationUrl);
         }
 
         return true;

@@ -11,13 +11,13 @@ class SectionQuestionType extends AbstractQuestionType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        parent::buildForm($builder, $options);
-        $builder->add('level', IntegerType::class);
+        parent::buildForm(builder: $builder, options: $options);
+        $builder->add(child: 'level', type: IntegerType::class);
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => SectionQuestion::class,
         ]);

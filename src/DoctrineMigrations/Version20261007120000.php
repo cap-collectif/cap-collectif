@@ -16,11 +16,11 @@ final class Version20261007120000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE menu_item ADD is_external_link TINYINT(1) DEFAULT 0 NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE menu_item ADD is_external_link TINYINT(1) DEFAULT 0 NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE menu_item DROP is_external_link');
+        $this->addSql(sql: 'ALTER TABLE menu_item DROP is_external_link');
     }
 }

@@ -23,7 +23,7 @@ trait VotableOkNokMitigeTrait
 
     public function addVote(AbstractVote $vote): self
     {
-        if (!$this->votes->contains($vote)) {
+        if (!$this->votes->contains(element: $vote)) {
             $this->votes->add($vote);
         }
 
@@ -32,7 +32,7 @@ trait VotableOkNokMitigeTrait
 
     public function removeVote(AbstractVote $vote)
     {
-        $this->votes->removeElement($vote);
+        $this->votes->removeElement(element: $vote);
 
         return $this;
     }
@@ -40,7 +40,7 @@ trait VotableOkNokMitigeTrait
     public function resetVotes()
     {
         foreach ($this->votes as $vote) {
-            $this->removeVote($vote);
+            $this->removeVote(vote: $vote);
         }
 
         return $this;

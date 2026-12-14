@@ -13,8 +13,8 @@ class Version20190110163823 extends AbstractMigration
 
     public function postUp(Schema $schema): void
     {
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
-        $this->connection->insert('site_parameter', [
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
+        $this->connection->insert(table: 'site_parameter', data: [
             'keyname' => 'global.site.communication_from',
             'value' => 'de Cap Collectif',
             'position' => 2,

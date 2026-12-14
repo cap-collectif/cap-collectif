@@ -20,27 +20,27 @@ class ProposalReportingsResolver implements QueryInterface
     public function __invoke(Proposal $proposal, Argument $arguments): Connection
     {
         try {
-            $paginator = new Paginator(function (int $offset, int $limit) use (
+            $paginator = new Paginator(fetcher: function (int $offset, int $limit) use (
                 $proposal,
                 $arguments
             ) {
-                $field = $arguments->offsetGet('orderBy')['field'];
-                $direction = $arguments->offsetGet('orderBy')['direction'];
+                $field = $arguments->offsetGet(offset: 'orderBy')['field'];
+                $direction = $arguments->offsetGet(offset: 'orderBy')['direction'];
 
                 return $this->repository
-                    ->getByProposal($proposal, $offset, $limit, $field, $direction)
+                    ->getByProposal(proposal: $proposal, offset: $offset, limit: $limit, field: $field, direction: $direction)
                     ->getIterator()
                     ->getArrayCopy()
                 ;
             });
 
-            $totalCount = $this->repository->countForProposal($proposal);
+            $totalCount = $this->repository->countForProposal(proposal: $proposal);
 
-            return $paginator->auto($arguments, $totalCount);
+            return $paginator->auto(args: $arguments, total: $totalCount);
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException('Could not find proposals for selection step');
+            throw new \RuntimeException(message: 'Could not find proposals for selection step');
         }
     }
 }

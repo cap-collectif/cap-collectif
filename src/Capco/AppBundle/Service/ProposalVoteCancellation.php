@@ -42,7 +42,7 @@ class ProposalVoteCancellation
     public function cancel(\stdClass $payload, CollectStep|SelectionStep $step, ?Proposal $proposal): array
     {
         if ($payload->account) {
-            return $this->authenticateAccount($payload);
+            return $this->authenticateAccount(payload: $payload);
         }
         if (!$step->isOpen()) {
             return [self::CLOSED, null];
@@ -51,7 +51,7 @@ class ProposalVoteCancellation
             return [self::TRASHED, null];
         }
 
-        [$status, $voter] = $this->em->getConnection()->transactional(function () use ($payload, $step, $proposal): array {
+        [$status, $voter] = $this->em->getConnection()->transactional(func: function () use ($payload, $step, $proposal): array {
             // Lock the vote from the email so concurrent requests cannot cancel it twice.
             $vote = $this->em->find(AbstractVote::class, $payload->voteId, LockMode::PESSIMISTIC_WRITE);
             if (!$vote) {
@@ -66,11 +66,11 @@ class ProposalVoteCancellation
                 return [self::INVALID, null];
             }
 
-            $voter = ProposalVoteConfirmation::getRecipient($vote);
-            if (!$voter instanceof Participant || !$this->tokens->matchesRecipient($payload, $voter) || !$step->canContribute()) {
+            $voter = ProposalVoteConfirmation::getRecipient(vote: $vote);
+            if (!$voter instanceof Participant || !$this->tokens->matchesRecipient(payload: $payload, voter: $voter) || !$step->canContribute()) {
                 return [self::INVALID, null];
             }
-            $this->removeParticipantVote->removeVote($vote, $step, $voter, updateSearchIndex: false);
+            $this->removeParticipantVote->removeVote(currentVote: $vote, step: $step, participant: $voter, updateSearchIndex: false);
 
             return [self::CANCELLED, $voter];
         });
@@ -79,12 +79,12 @@ class ProposalVoteCancellation
             $voteClass = $step instanceof CollectStep ? ProposalCollectVote::class : ProposalSelectionVote::class;
 
             try {
-                $this->indexer->remove($voteClass, $payload->voteId);
-                $this->indexer->index(ClassUtils::getClass($proposal), $proposal->getId());
+                $this->indexer->remove(entityFQN: $voteClass, identifier: $payload->voteId);
+                $this->indexer->index(entityFQN: ClassUtils::getClass(object: $proposal), identifier: $proposal->getId());
                 $this->indexer->finishBulk();
             } catch (ElasticsearchException|\RuntimeException $exception) {
                 // The Doctrine listener already scheduled the asynchronous index update.
-                $this->logger->warning('Unable to refresh the search index after cancelling a proposal vote.', [
+                $this->logger->warning(message: 'Unable to refresh the search index after cancelling a proposal vote.', context: [
                     'voteId' => $payload->voteId,
                     'exception' => $exception,
                 ]);
@@ -102,15 +102,15 @@ class ProposalVoteCancellation
         }
 
         if (isset($payload->userId)) {
-            $voter = $this->em->find(User::class, $payload->userId);
+            $voter = $this->em->find(className: User::class, id: $payload->userId);
         } else {
             // Previously issued account links identified their recipient through the vote.
-            $vote = $this->em->find(AbstractVote::class, $payload->voteId);
+            $vote = $this->em->find(className: AbstractVote::class, id: $payload->voteId);
             $voter = $vote instanceof ProposalCollectVote || $vote instanceof ProposalSelectionVote
-                ? ProposalVoteConfirmation::getRecipient($vote)
+                ? ProposalVoteConfirmation::getRecipient(vote: $vote)
                 : null;
         }
-        if (!$voter instanceof User || !$voter->isEnabled() || !$this->tokens->matchesRecipient($payload, $voter)) {
+        if (!$voter instanceof User || !$voter->isEnabled() || !$this->tokens->matchesRecipient(payload: $payload, voter: $voter)) {
             return [self::INVALID, null];
         }
 

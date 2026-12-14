@@ -22,11 +22,11 @@ class CollectStepSpec extends ObjectBehavior
     ) {
         $viewer = '.anon';
         $this->setSecretBallot(true);
-        $this->setPublishedVoteDate(new \DateTime('2050-03-01'));
+        $this->setPublishedVoteDate(new \DateTime(datetime: '2050-03-01'));
         $this->canDisplayBallot()->shouldReturn(false);
 
-        $projectAbstractStep->setStep($this);
-        $projectAbstractStep->setProject($project);
+        $projectAbstractStep->setStep(step: $this);
+        $projectAbstractStep->setProject(project: $project);
         $projectAbstractStep->getProject()->willReturn($project);
         $this->setProjectAbstractStep($projectAbstractStep);
         $project->getOwner()->willReturn(null);
@@ -38,7 +38,7 @@ class CollectStepSpec extends ObjectBehavior
     {
         $viewer = '.anon';
         $this->setSecretBallot(true);
-        $this->setPublishedVoteDate(new \DateTime('2020-03-01'));
+        $this->setPublishedVoteDate(new \DateTime(datetime: '2020-03-01'));
         $this->canDisplayBallot()->shouldReturn(true);
 
         $this->canResolverDisplayBallot($viewer)->shouldReturn(true);
@@ -48,7 +48,7 @@ class CollectStepSpec extends ObjectBehavior
     {
         $viewer->isAdmin()->willReturn(true);
         $this->setSecretBallot(true);
-        $this->setPublishedVoteDate(new \DateTime('2050-03-01'));
+        $this->setPublishedVoteDate(new \DateTime(datetime: '2050-03-01'));
         $this->canDisplayBallot()->shouldReturn(false);
 
         $this->canResolverDisplayBallot($viewer)->shouldReturn(true);
@@ -62,15 +62,15 @@ class CollectStepSpec extends ObjectBehavior
     ) {
         $viewer->isAdmin()->willReturn(false);
         $this->setSecretBallot(true);
-        $this->setPublishedVoteDate(new \DateTime('2050-03-01'));
+        $this->setPublishedVoteDate(new \DateTime(datetime: '2050-03-01'));
         $this->canDisplayBallot()->shouldReturn(false);
 
-        $projectAbstractStep->setStep($this);
-        $projectAbstractStep->setProject($project);
+        $projectAbstractStep->setStep(step: $this);
+        $projectAbstractStep->setProject(project: $project);
         $projectAbstractStep->getProject()->willReturn($project);
         $this->setProjectAbstractStep($projectAbstractStep);
         $project->getOwner()->willReturn($organization);
-        $viewer->isMemberOfOrganization($organization)->willReturn(true);
+        $viewer->isMemberOfOrganization(organization: $organization)->willReturn(true);
 
         $this->canResolverDisplayBallot($viewer)->shouldReturn(true);
     }
@@ -82,7 +82,7 @@ class CollectStepSpec extends ObjectBehavior
         Organization $organization
     ) {
         $this->setSecretBallot(true);
-        $this->setPublishedVoteDate(new \DateTime('2050-03-01'));
+        $this->setPublishedVoteDate(new \DateTime(datetime: '2050-03-01'));
         $this->canDisplayBallot()->shouldReturn(false);
 
         $this->canResolverDisplayBallot(null)->shouldReturn(false);

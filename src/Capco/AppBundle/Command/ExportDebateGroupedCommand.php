@@ -83,7 +83,7 @@ class ExportDebateGroupedCommand extends BaseExportCommand
         private readonly CsvDataFormatter $csvDataFormatter,
         private readonly LoggerInterface $logger,
     ) {
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
         $this->projectRootDir = $projectRootDir;
     }
 
@@ -93,7 +93,7 @@ class ExportDebateGroupedCommand extends BaseExportCommand
         $this->configureSnapshot();
         $this
             ->setDescription(
-                'Export Votes debate contributions, contains only contributions from users validated accounts.'
+                description: 'Export Votes debate contributions, contains only contributions from users validated accounts.'
             )
         ;
         $this->addOption(name: 'stepId', mode: InputOption::VALUE_REQUIRED, description: 'Only export the given debate step.');
@@ -101,43 +101,49 @@ class ExportDebateGroupedCommand extends BaseExportCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $style = new SymfonyStyle($input, $output);
+        $style = new SymfonyStyle(input: $input, output: $output);
 
-        if (!$input->getOption('force') && !$this->toggleManager->isActive('export')) {
-            $style->error('Please enable "export" feature to run this command');
+        if (!$input->getOption(name: 'force') && !$this->toggleManager->isActive(name: 'export')) {
+            $style->error(message: 'Please enable "export" feature to run this command');
 
             return Command::FAILURE;
         }
 
-        $this->stopwatch->start('export_debate_grouped', 'Memory usage - Execution time');
+        $this->stopwatch->start(name: 'export_debate_grouped', category: 'Memory usage - Execution time');
 
         $debates = null;
-        if ($input->getOption('stepId')) {
-            $debateStep = $this->debateStepRepository->find($input->getOption('stepId'));
+        if ($input->getOption(name: 'stepId')) {
+            $debateStep = $this->debateStepRepository->find(id: $input->getOption(name: 'stepId'));
             $debate = $debateStep ? $debateStep->getDebate() : null;
             $debates = $debate ? [$debate] : [];
         }
 
-        $debateCount = $debates ? \count($debates) : $this->debateRepository->count([]);
+        $debateCount = $debates ? \count(value: $debates) : $this->debateRepository->count(criteria: []);
 
         if (0 === $debateCount) {
-            $style->error('No debate found');
+            $style->error(message: 'No debate found');
 
             return Command::SUCCESS;
         }
 
-        $style->writeln(sprintf('Found %d debate(s)', $debateCount));
-        $style->note('Starting the export.');
+        $style->writeln(messages: sprintf('Found %d debate(s)', $debateCount));
+        $style->note(message: 'Starting the export.');
 
-        $tableSummary = (new Table($output))
-            ->setHeaderTitle('Export contributions')
-            ->setStyle('box-double')
-            ->setHeaders(['Debate', 'Debate(s) exported'])
+        $tableSummary = (new Table(output: $output))
+            ->setHeaderTitle(title: 'Export contributions')
+            ->setStyle(name: 'box-double')
+            ->setHeaders(headers: ['Debate', 'Debate(s) exported'])
         ;
 
-        $translatedHeaderKeys = array_map(fn (string $header) => $this->translator->trans($header), self::HEADER_KEYS);
-        $delimiterOption = $input->getOption('delimiter');
-        $delimiter = \is_string($delimiterOption) && '' !== $delimiterOption
+        $transform = fn (string $header) => $this->translator->trans(id: $header);
+
+        $translatedHeaderKeys = [];
+
+        foreach (self::HEADER_KEYS as $key => $header) {
+            $translatedHeaderKeys[$key] = $transform(header: $header);
+        }
+        $delimiterOption = $input->getOption(name: 'delimiter');
+        $delimiter = \is_string(value: $delimiterOption) && '' !== $delimiterOption
             ? $delimiterOption
             : self::DEFAULT_CSV_DELIMITER;
 
@@ -148,22 +154,22 @@ class ExportDebateGroupedCommand extends BaseExportCommand
         foreach ($debates as $debate) {
             $step = $debate->getStep();
 
-            $path = $this->contributionsFilePathResolver->getGroupedExportPath($step);
-            $this->ensureExportDirectory($path);
+            $path = $this->contributionsFilePathResolver->getGroupedExportPath(step: $step);
+            $this->ensureExportDirectory(filePath: $path);
 
-            $handle = fopen($path, 'w');
+            $handle = fopen(filename: $path, mode: 'w');
             if (!$handle) {
                 return Command::FAILURE;
             }
 
-            $this->writeUtf8Bom($handle);
-            fputcsv($handle, $translatedHeaderKeys, $delimiter);
+            $this->writeUtf8Bom(handle: $handle);
+            fputcsv(stream: $handle, fields: $translatedHeaderKeys, separator: $delimiter);
 
-            $arguments = $this->debateRepository->getDebateArgumentsConfirmedToIterable($debate);
-            $anonymousArguments = $this->debateRepository->getDebateAnonymousArgumentsConfirmedToIterable($debate);
+            $arguments = $this->debateRepository->getDebateArgumentsConfirmedToIterable(debate: $debate);
+            $anonymousArguments = $this->debateRepository->getDebateAnonymousArgumentsConfirmedToIterable(debate: $debate);
 
-            $loopArgumentsCount = $this->debateRepository->getDebateArgumentsConfirmedCount($debate);
-            $loopAnonymousArgumentsCount = $this->debateRepository->getDebateAnonymousArgumentsConfirmedCount($debate);
+            $loopArgumentsCount = $this->debateRepository->getDebateArgumentsConfirmedCount(debate: $debate);
+            $loopAnonymousArgumentsCount = $this->debateRepository->getDebateAnonymousArgumentsConfirmedCount(debate: $debate);
 
             $loopTotal = $loopArgumentsCount + $loopAnonymousArgumentsCount;
 
@@ -171,23 +177,23 @@ class ExportDebateGroupedCommand extends BaseExportCommand
                 continue;
             }
 
-            $progressBar = $style->createProgressBar($loopTotal);
+            $progressBar = $style->createProgressBar(max: $loopTotal);
             $progressBar->setFormat(
-                "\n%current%/%max% processed argument(s)  [%bar%] %percent%%"
+                format: "\n%current%/%max% processed argument(s)  [%bar%] %percent%%"
                 . "\n\nTotal Arguments Processed: %total_processed%"
                 . "\nMemory Used: %memory_used%\n"
             );
-            $progressBar->setMessage('processed argument(s) ');
-            $progressBar->setOverwrite(false);
+            $progressBar->setMessage(message: 'processed argument(s) ');
+            $progressBar->setOverwrite(overwrite: false);
 
             try {
-                $argumentsCount = $this->insertArgumentsIntoCsv($arguments, $handle, $style, $delimiter);
-                $anonymousArgumentsCount = $this->insertAnonymousArgumentsIntoCsv($anonymousArguments, $handle, $style, $delimiter);
+                $argumentsCount = $this->insertArgumentsIntoCsv(arguments: $arguments, handle: $handle, style: $style, delimiter: $delimiter);
+                $anonymousArgumentsCount = $this->insertAnonymousArgumentsIntoCsv(anonymousArguments: $anonymousArguments, handle: $handle, style: $style, delimiter: $delimiter);
             } catch (\Exception $e) {
-                $this->logger->error(sprintf('An error occured during generation of csv file %s : %s', $path, $e->getMessage()));
+                $this->logger->error(message: sprintf('An error occured during generation of csv file %s : %s', $path, $e->getMessage()));
 
-                fclose($handle);
-                unlink($path);
+                fclose(stream: $handle);
+                unlink(filename: $path);
 
                 continue;
             }
@@ -195,33 +201,33 @@ class ExportDebateGroupedCommand extends BaseExportCommand
             $totalArguments += $argumentsCount;
             $totalArguments += $anonymousArgumentsCount;
 
-            $memUse = round(memory_get_usage() / 1000000, 2) . 'MB';
-            $style->writeln(sprintf('Total arguments Processed: %d (memory used: %s)', $totalArguments, $memUse));
+            $memUse = round(num: memory_get_usage() / 1000000, precision: 2) . 'MB';
+            $style->writeln(messages: sprintf('Total arguments Processed: %d (memory used: %s)', $totalArguments, $memUse));
 
-            $progressBar->setMessage($memUse, 'memory_used');
-            $progressBar->setMessage((string) $argumentsCount, 'total_processed');
+            $progressBar->setMessage(message: $memUse, name: 'memory_used');
+            $progressBar->setMessage(message: (string) $argumentsCount, name: 'total_processed');
             $progressBar->advance();
-            $style->newLine(2);
+            $style->newLine(count: 2);
 
-            fclose($handle);
+            fclose(stream: $handle);
 
-            $tableSummary->addRows([[$step->getTitle(), $loopTotal], new TableSeparator()]);
-            $style->writeln("\n<info>Exported the CSV files grouped: {$path}</info>\n");
+            $tableSummary->addRows(rows: [[$step->getTitle(), $loopTotal], new TableSeparator()]);
+            $style->writeln(messages: "\n<info>Exported the CSV files grouped: {$path}</info>\n");
 
-            if (file_exists($path)) {
+            if (file_exists(filename: $path)) {
                 $this->executeSnapshot(
-                    $input,
-                    $output,
-                    $step->getType() . '/' . $this->contributionsFilePathResolver->getFileName($step, ExportVariantsEnum::GROUPED)
+                    input: $input,
+                    output: $output,
+                    id: $step->getType() . '/' . $this->contributionsFilePathResolver->getFileName(step: $step, variant: ExportVariantsEnum::GROUPED)
                 );
             }
         }
 
-        $tableSummary->setFooterTitle('Total Proposals: ' . $totalArguments);
+        $tableSummary->setFooterTitle(title: 'Total Proposals: ' . $totalArguments);
         $tableSummary->render();
 
-        $eventInfo = $this->stopwatch->stop('export_debate_grouped')->__toString();
-        $style->success(sprintf(
+        $eventInfo = $this->stopwatch->stop(name: 'export_debate_grouped')->__toString();
+        $style->success(message: sprintf(
             "Command '%s' ended successfully. %s",
             self::$defaultName,
             $eventInfo
@@ -240,7 +246,7 @@ class ExportDebateGroupedCommand extends BaseExportCommand
         SymfonyStyle $style,
         string $delimiter
     ): int {
-        $style->newLine(2);
+        $style->newLine(count: 2);
 
         $argumentsCount = 0;
 
@@ -248,39 +254,39 @@ class ExportDebateGroupedCommand extends BaseExportCommand
             /** @var User $author */
             $author = $argument->getAuthor();
 
-            $vote = $this->debateVoteRepository->getDebateVoteByUser($author, $argument->getDebate());
+            $vote = $this->debateVoteRepository->getDebateVoteByUser(user: $author, debate: $argument->getDebate());
 
             $csvData = [
                 ExportHeaders::EXPORT_PARTICIPANT_USER_ID => $author->getId(),
-                ExportHeaders::EXPORT_PARTICIPANT_USERNAME => $this->contributorNameResolver->resolveUsername($author),
+                ExportHeaders::EXPORT_PARTICIPANT_USERNAME => $this->contributorNameResolver->resolveUsername(contributor: $author),
                 ExportHeaders::EXPORT_PARTICIPANT_USER_EMAIL => $author->getEmail(),
-                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_INTERNAL_COMMUNICATION => $this->csvDataFormatter->getReadableBoolean($author->isConsentExternalCommunication()),
-                ExportHeaders::EXPORT_CONTRIBUTION_NO_ACCOUNT_EMAIL => $this->csvDataFormatter->getReadableBoolean(false),
+                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_INTERNAL_COMMUNICATION => $this->csvDataFormatter->getReadableBoolean(value: $author->isConsentExternalCommunication()),
+                ExportHeaders::EXPORT_CONTRIBUTION_NO_ACCOUNT_EMAIL => $this->csvDataFormatter->getReadableBoolean(value: false),
                 ExportHeaders::EXPORT_PARTICIPANT_PHONE => $author->getPhone(),
                 ExportHeaders::EXPORT_PARTICIPANT_TYPE => $author->getUserType()?->getName(),
                 ExportHeaders::EXPORT_PARTICIPANT_FIRSTNAME => $author->getFirstName(),
                 ExportHeaders::EXPORT_PARTICIPANT_LASTNAME => $author->getLastName(),
                 ExportHeaders::EXPORT_PARTICIPANT_USAGE_FIRSTNAME => $author->getUsageFirstname(),
                 ExportHeaders::EXPORT_PARTICIPANT_USAGE_LASTNAME => $author->getUsageLastname(),
-                ExportHeaders::EXPORT_PARTICIPANT_DATE_OF_BIRTH => $this->csvDataFormatter->getNullableDatetime($author->getDateOfBirth()),
+                ExportHeaders::EXPORT_PARTICIPANT_DATE_OF_BIRTH => $this->csvDataFormatter->getNullableDatetime(dateTime: $author->getDateOfBirth()),
                 ExportHeaders::EXPORT_PARTICIPANT_POSTAL_ADDRESS => $author->getPostalAddress()?->getFormatted(),
                 ExportHeaders::EXPORT_PARTICIPANT_ZIP_CODE => $author->getZipCode(),
                 ExportHeaders::EXPORT_PARTICIPANT_CITY => $author->getCity(),
-                ExportHeaders::EXPORT_PARTICIPANT_PROFILE_URL => $this->userUrlResolver->__invoke($author),
+                ExportHeaders::EXPORT_PARTICIPANT_PROFILE_URL => $this->userUrlResolver->__invoke(user: $author),
                 ExportHeaders::EXPORT_PARTICIPANT_IDENTIFICATION_CODE => $author->getUserIdentificationCode()?->getIdentificationCode(),
-                ExportHeaders::EXPORT_VOTE_PUBLISHED_AT => null !== $vote ? $this->csvDataFormatter->getNullableDatetime($vote->getPublishedAt()) : null,
-                ExportHeaders::EXPORT_VOTE_TYPE => null !== $vote ? $this->getTranslatedVoteType($vote->getType()) : null,
-                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_PUBLISHED_AT => $this->csvDataFormatter->getNullableDatetime($argument->getPublishedAt()),
-                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_ACCOUNT => $this->csvDataFormatter->getReadableBoolean(true),
+                ExportHeaders::EXPORT_VOTE_PUBLISHED_AT => null !== $vote ? $this->csvDataFormatter->getNullableDatetime(dateTime: $vote->getPublishedAt()) : null,
+                ExportHeaders::EXPORT_VOTE_TYPE => null !== $vote ? $this->getTranslatedVoteType(voteType: $vote->getType()) : null,
+                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_PUBLISHED_AT => $this->csvDataFormatter->getNullableDatetime(dateTime: $argument->getPublishedAt()),
+                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_ACCOUNT => $this->csvDataFormatter->getReadableBoolean(value: true),
                 ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_CONTENT => $argument->getBodyText(),
-                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_TYPE => null !== $vote ? $this->translator->trans(ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_TYPES[$vote->getType()]) : null,
+                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_TYPE => null !== $vote ? $this->translator->trans(id: ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_TYPES[$vote->getType()]) : null,
                 ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_VOTE_NUMBER => $argument->getVotes()->count(),
             ];
 
-            $hasBeenInserted = fputcsv($handle, array_values($csvData), $delimiter);
+            $hasBeenInserted = fputcsv(stream: $handle, fields: array_values(array: $csvData), separator: $delimiter);
 
             if (!$hasBeenInserted) {
-                throw new \RuntimeException(sprintf('An error occured while writing argument in the file : %s', json_encode($csvData)));
+                throw new \RuntimeException(message: sprintf('An error occured while writing argument in the file : %s', json_encode(value: $csvData)));
             }
 
             if (($argumentsCount % self::BATCH_SIZE) === 0) {
@@ -303,17 +309,17 @@ class ExportDebateGroupedCommand extends BaseExportCommand
         SymfonyStyle $style,
         string $delimiter
     ): int {
-        $style->newLine(2);
+        $style->newLine(count: 2);
 
         $anonymousArgumentsCount = 0;
 
         foreach ($anonymousArguments as $anonymousArgument) {
             $csvData = [
                 ExportHeaders::EXPORT_PARTICIPANT_USER_ID => null,
-                ExportHeaders::EXPORT_PARTICIPANT_USERNAME => $this->contributorNameResolver->resolveUsername($anonymousArgument),
+                ExportHeaders::EXPORT_PARTICIPANT_USERNAME => $this->contributorNameResolver->resolveUsername(contributor: $anonymousArgument),
                 ExportHeaders::EXPORT_PARTICIPANT_USER_EMAIL => $anonymousArgument->getEmail(),
-                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_INTERNAL_COMMUNICATION => $this->csvDataFormatter->getReadableBoolean($anonymousArgument->isConsentInternalCommunication()),
-                ExportHeaders::EXPORT_CONTRIBUTION_NO_ACCOUNT_EMAIL => $this->csvDataFormatter->getReadableBoolean(true),
+                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_INTERNAL_COMMUNICATION => $this->csvDataFormatter->getReadableBoolean(value: $anonymousArgument->isConsentInternalCommunication()),
+                ExportHeaders::EXPORT_CONTRIBUTION_NO_ACCOUNT_EMAIL => $this->csvDataFormatter->getReadableBoolean(value: true),
                 ExportHeaders::EXPORT_PARTICIPANT_PHONE => null,
                 ExportHeaders::EXPORT_PARTICIPANT_TYPE => null,
                 ExportHeaders::EXPORT_PARTICIPANT_FIRSTNAME => null,
@@ -329,19 +335,19 @@ class ExportDebateGroupedCommand extends BaseExportCommand
                 // Anonymous arguments do not keep a stable relation to the anonymous vote entity.
                 // We export the vote data from the argument itself because the anonymous flow
                 // publishes an argument only after the participant has selected a vote type.
-                ExportHeaders::EXPORT_VOTE_PUBLISHED_AT => $this->csvDataFormatter->getNullableDatetime($anonymousArgument->getPublishedAt()),
-                ExportHeaders::EXPORT_VOTE_TYPE => $this->getTranslatedVoteType($anonymousArgument->getType()),
-                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_PUBLISHED_AT => $this->csvDataFormatter->getNullableDatetime($anonymousArgument->getPublishedAt()),
-                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_ACCOUNT => $this->csvDataFormatter->getReadableBoolean(false),
+                ExportHeaders::EXPORT_VOTE_PUBLISHED_AT => $this->csvDataFormatter->getNullableDatetime(dateTime: $anonymousArgument->getPublishedAt()),
+                ExportHeaders::EXPORT_VOTE_TYPE => $this->getTranslatedVoteType(voteType: $anonymousArgument->getType()),
+                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_PUBLISHED_AT => $this->csvDataFormatter->getNullableDatetime(dateTime: $anonymousArgument->getPublishedAt()),
+                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_AUTHOR_ACCOUNT => $this->csvDataFormatter->getReadableBoolean(value: false),
                 ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_CONTENT => $anonymousArgument->getBodyText(),
-                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_TYPE => $this->translator->trans(ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_TYPES[$anonymousArgument->getType()]),
+                ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_TYPE => $this->translator->trans(id: ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_TYPES[$anonymousArgument->getType()]),
                 ExportHeaders::EXPORT_CONTRIBUTION_ARGUMENT_VOTE_NUMBER => $anonymousArgument->getVotes()->count(),
             ];
 
-            $hasBeenInserted = fputcsv($handle, array_values($csvData), $delimiter);
+            $hasBeenInserted = fputcsv(stream: $handle, fields: array_values(array: $csvData), separator: $delimiter);
 
             if (!$hasBeenInserted) {
-                throw new \RuntimeException(sprintf('An error occured while writing argument in the file : %s', json_encode($csvData)));
+                throw new \RuntimeException(message: sprintf('An error occured while writing argument in the file : %s', json_encode(value: $csvData)));
             }
 
             if (($anonymousArgumentsCount % self::BATCH_SIZE) === 0) {
@@ -361,13 +367,13 @@ class ExportDebateGroupedCommand extends BaseExportCommand
      */
     private function writeUtf8Bom($handle): void
     {
-        fwrite($handle, "\xEF\xBB\xBF");
+        fwrite(stream: $handle, data: "\xEF\xBB\xBF");
     }
 
     private function getTranslatedVoteType(string $voteType): ?string
     {
         return isset(ExportHeaders::EXPORT_VOTE_TYPES[$voteType])
-            ? $this->translator->trans(ExportHeaders::EXPORT_VOTE_TYPES[$voteType])
+            ? $this->translator->trans(id: ExportHeaders::EXPORT_VOTE_TYPES[$voteType])
             : null;
     }
 }

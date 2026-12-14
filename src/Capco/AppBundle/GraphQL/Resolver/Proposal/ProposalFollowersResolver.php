@@ -19,24 +19,24 @@ class ProposalFollowersResolver implements QueryInterface
 
     public function __invoke(Proposal $proposal, Arg $args): Connection
     {
-        $paginator = new Paginator(function (int $offset, int $limit) use ($proposal) {
+        $paginator = new Paginator(fetcher: function (int $offset, int $limit) use ($proposal) {
             try {
                 $users = $this->userRepository
-                    ->findUsersFollowingAProposal($proposal, $offset, $limit)
+                    ->findUsersFollowingAProposal(proposal: $proposal, first: $offset, offset: $limit)
                     ->getIterator()
                     ->getArrayCopy()
                 ;
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException('Find following proposal by user failed');
+                throw new \RuntimeException(message: 'Find following proposal by user failed');
             }
 
             return $users;
         });
 
-        $totalCount = $this->userRepository->countFollowerForProposal($proposal);
+        $totalCount = $this->userRepository->countFollowerForProposal(proposal: $proposal);
 
-        return $paginator->auto($args, $totalCount);
+        return $paginator->auto(args: $args, total: $totalCount);
     }
 }

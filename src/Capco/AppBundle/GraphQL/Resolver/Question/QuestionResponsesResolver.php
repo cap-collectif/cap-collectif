@@ -26,11 +26,11 @@ class QuestionResponsesResolver implements QueryInterface
     {
         $emptyConnection = ConnectionBuilder::empty();
 
-        if (!$this->resultsAccess->canViewQuestionResults($question, $context)) {
+        if (!$this->resultsAccess->canViewQuestionResults(question: $question, context: $context)) {
             return $emptyConnection;
         }
 
-        if ($question->getQuestionnaire() && !$question->getQuestionnaire()->canDisplay($viewer)) {
+        if ($question->getQuestionnaire() && !$question->getQuestionnaire()->canDisplay(user: $viewer)) {
             return $emptyConnection;
         }
 
@@ -39,10 +39,10 @@ class QuestionResponsesResolver implements QueryInterface
             = isset($arguments['withNotConfirmedUser'])
             && true === $arguments['withNotConfirmedUser'];
         $term = $arguments['term'] ?? null;
-        $sentimentFilter = $args->offsetGet('iaSentiment');
+        $sentimentFilter = $args->offsetGet(offset: 'iaSentiment');
         $category = $arguments['iaCategory'] ?? null;
         $starCrafter = $arguments['hasViewerStarred'] ? $viewer : null;
-        $orderBy = self::getOrderBy($arguments);
+        $orderBy = self::getOrderBy(arguments: $arguments);
 
         // Schema design is wrong but let's return empty connection for now…
         if ($question instanceof SectionQuestion) {
@@ -50,7 +50,7 @@ class QuestionResponsesResolver implements QueryInterface
         }
 
         // get data of $question instanceof MultipleChoiceQuestion && $question instanceof SimpleQuestion && $question instanceof MediaQuestion
-        $paginator = new ElasticsearchPaginator(function (?string $cursor, int $limit) use (
+        $paginator = new ElasticsearchPaginator(fetcher: function (?string $cursor, int $limit) use (
             $question,
             $withNotConfirmedUser,
             $term,
@@ -61,24 +61,24 @@ class QuestionResponsesResolver implements QueryInterface
         ) {
             try {
                 return $this->responseSearch->getResponsesByQuestion(
-                    $question,
-                    $withNotConfirmedUser,
-                    $term,
-                    $sentimentFilter,
-                    $category,
-                    $starCrafter,
-                    $orderBy,
-                    $limit,
-                    $cursor
+                    question: $question,
+                    withNotConfirmedUser: $withNotConfirmedUser,
+                    term: $term,
+                    sentimentFilter: $sentimentFilter,
+                    category: $category,
+                    starCrafter: $starCrafter,
+                    orderBy: $orderBy,
+                    limit: $limit,
+                    cursor: $cursor
                 );
             } catch (\RuntimeException $exception) {
-                $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+                $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-                throw new \RuntimeException('Find responses of survey failed');
+                throw new \RuntimeException(message: 'Find responses of survey failed');
             }
         });
 
-        return $paginator->auto($args);
+        return $paginator->auto(args: $args);
     }
 
     private static function getOrderBy(array $arguments): array

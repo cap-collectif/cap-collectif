@@ -24,16 +24,16 @@ abstract class AbstractProposalFormMutation implements MutationInterface
     {
         return $this->authorizationChecker->isGranted(
             $accessType,
-            $this->getProposalForm($id, $viewer)
+            $this->getProposalForm(id: $id, viewer: $viewer)
         );
     }
 
     protected function getProposalForm(string $id, ?User $viewer): ProposalForm
     {
-        $proposalForm = $this->globalIdResolver->resolve($id, $viewer);
+        $proposalForm = $this->globalIdResolver->resolve(uuidOrGlobalId: $id, userOrAnon: $viewer);
 
         if (!$proposalForm) {
-            throw new UserError(self::NOT_FOUND);
+            throw new UserError(message: self::NOT_FOUND);
         }
 
         return $proposalForm;

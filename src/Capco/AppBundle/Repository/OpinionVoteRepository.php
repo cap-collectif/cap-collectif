@@ -23,7 +23,7 @@ class OpinionVoteRepository extends EntityRepository
             ->andWhere('v.user = :author')
             ->setParameter(
                 'steps',
-                array_filter($project->getRealSteps(), fn ($step) => $step->isConsultationStep())
+                array_filter(array: $project->getRealSteps(), callback: fn ($step) => $step->isConsultationStep())
             )
             ->setParameter('author', $author)
         ;
@@ -37,11 +37,11 @@ class OpinionVoteRepository extends EntityRepository
 
     public function getByAuthorAndOpinion(User $author, Opinion $opinion): ?OpinionVote
     {
-        $qb = $this->createQueryBuilder('v')
+        $qb = $this->createQueryBuilder(alias: 'v')
             ->andWhere('v.opinion = :opinion')
             ->andWhere('v.user = :author')
-            ->setParameter('author', $author)
-            ->setParameter('opinion', $opinion)
+            ->setParameter(key: 'author', value: $author)
+            ->setParameter(key: 'opinion', value: $opinion)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -110,7 +110,7 @@ class OpinionVoteRepository extends EntityRepository
 
     public function countByContribution(Opinion $votable): int
     {
-        $qb = $this->getByContributionQB($votable);
+        $qb = $this->getByContributionQB(votable: $votable);
         $qb->select('COUNT(v.id)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -118,7 +118,7 @@ class OpinionVoteRepository extends EntityRepository
 
     public function countByContributionAndValue(Opinion $votable, int $value): int
     {
-        $qb = $this->getByContributionAndValueQB($votable, $value);
+        $qb = $this->getByContributionAndValueQB(votable: $votable, value: $value);
         $qb->select('COUNT(v.id)');
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -132,7 +132,7 @@ class OpinionVoteRepository extends EntityRepository
         string $field,
         string $direction
     ): Paginator {
-        $qb = $this->getByContributionAndValueQB($votable, $value);
+        $qb = $this->getByContributionAndValueQB(votable: $votable, value: $value);
 
         if ('PUBLISHED_AT' === $field) {
             $qb->addOrderBy('v.publishedAt', $direction);
@@ -140,7 +140,7 @@ class OpinionVoteRepository extends EntityRepository
 
         $qb->setFirstResult($first)->setMaxResults($limit);
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function getByContribution(
@@ -150,7 +150,7 @@ class OpinionVoteRepository extends EntityRepository
         string $field,
         string $direction
     ): Paginator {
-        $qb = $this->getByContributionQB($votable);
+        $qb = $this->getByContributionQB(votable: $votable);
 
         if ('PUBLISHED_AT' === $field) {
             $qb->addOrderBy('v.publishedAt', $direction);
@@ -158,7 +158,7 @@ class OpinionVoteRepository extends EntityRepository
 
         $qb->setFirstResult($first)->setMaxResults($limit);
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function getByOpinion(
@@ -189,11 +189,11 @@ class OpinionVoteRepository extends EntityRepository
 
     public function getVotesCountByOpinion(Opinion $opinion)
     {
-        $qb = $this->createQueryBuilder('ov');
+        $qb = $this->createQueryBuilder(alias: 'ov');
 
-        $qb->select('count(ov.id)')
-            ->where('ov.opinion = :opinion')
-            ->setParameter('opinion', $opinion)
+        $qb->select(select: 'count(ov.id)')
+            ->where(predicates: 'ov.opinion = :opinion')
+            ->setParameter(key: 'opinion', value: $opinion)
         ;
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -208,10 +208,10 @@ class OpinionVoteRepository extends EntityRepository
         string $opinionId
     ): int {
         return $this->countPublishedBetweenByOpinionByVote(
-            $from,
-            $to,
-            $opinionId,
-            OpinionVote::VOTE_OK
+            from: $from,
+            to: $to,
+            opinionId: $opinionId,
+            voteValue: OpinionVote::VOTE_OK
         );
     }
 
@@ -224,10 +224,10 @@ class OpinionVoteRepository extends EntityRepository
         string $opinionId
     ): int {
         return $this->countPublishedBetweenByOpinionByVote(
-            $from,
-            $to,
-            $opinionId,
-            OpinionVote::VOTE_NOK
+            from: $from,
+            to: $to,
+            opinionId: $opinionId,
+            voteValue: OpinionVote::VOTE_NOK
         );
     }
 
@@ -240,10 +240,10 @@ class OpinionVoteRepository extends EntityRepository
         string $opinionId
     ): int {
         return $this->countPublishedBetweenByOpinionByVote(
-            $from,
-            $to,
-            $opinionId,
-            OpinionVote::VOTE_MITIGE
+            from: $from,
+            to: $to,
+            opinionId: $opinionId,
+            voteValue: OpinionVote::VOTE_MITIGE
         );
     }
 
@@ -275,6 +275,6 @@ class OpinionVoteRepository extends EntityRepository
 
     protected function getPublishedQueryBuilder()
     {
-        return $this->createQueryBuilder('v')->andWhere('v.published = true');
+        return $this->createQueryBuilder(alias: 'v')->andWhere('v.published = true');
     }
 }

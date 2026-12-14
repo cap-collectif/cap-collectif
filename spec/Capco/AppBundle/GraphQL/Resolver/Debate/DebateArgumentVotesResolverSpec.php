@@ -27,17 +27,17 @@ class DebateArgumentVotesResolverSpec extends ObjectBehavior
         DebateArgument $debateArgument,
         ElasticsearchPaginatedResult $elasticsearchPaginatedResult
     ) {
-        $args = new Argument([
+        $args = new Argument(rawArguments: [
             'first' => 0,
             'after' => null,
             'orderBy' => ['field' => 'PUBLISHED_AT', 'direction' => 'DESC'],
         ]);
         $voteSearch
             ->searchDebateArgumentVotes(
-                $debateArgument,
-                0,
-                \Prophecy\Argument::any(),
-                \Prophecy\Argument::any()
+                debateArgument: $debateArgument,
+                limit: 0,
+                orderBy: \Prophecy\Argument::any(),
+                cursor: \Prophecy\Argument::any()
             )
             ->willReturn($elasticsearchPaginatedResult)
             ->shouldBeCalled()
@@ -55,17 +55,17 @@ class DebateArgumentVotesResolverSpec extends ObjectBehavior
         DebateArgumentVote $a,
         DebateArgumentVote $b
     ) {
-        $args = new Argument([
+        $args = new Argument(rawArguments: [
             'first' => 10,
             'after' => null,
             'orderBy' => ['field' => 'PUBLISHED_AT', 'direction' => 'DESC'],
         ]);
         $voteSearch
             ->searchDebateArgumentVotes(
-                $debateArgument,
-                11,
-                \Prophecy\Argument::any(),
-                \Prophecy\Argument::any()
+                debateArgument: $debateArgument,
+                limit: 11,
+                orderBy: \Prophecy\Argument::any(),
+                cursor: \Prophecy\Argument::any()
             )
             ->willReturn($elasticsearchPaginatedResult)
             ->shouldBeCalled()

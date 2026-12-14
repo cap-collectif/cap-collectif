@@ -29,30 +29,30 @@ class UpdateOauth2SSOConfigurationMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
-        $id = GlobalId::fromGlobalId($values['id'])['id'];
+        $id = GlobalId::fromGlobalId(globalId: $values['id'])['id'];
 
-        $ssoConfiguration = $this->repository->find($id);
+        $ssoConfiguration = $this->repository->find(id: $id);
         unset($values['id']);
 
         if (!$ssoConfiguration) {
-            throw new UserError('Oauth2 configuration not found.');
+            throw new UserError(message: 'Oauth2 configuration not found.');
         }
 
         $form = $this->formFactory->create(
-            Oauth2SSOConfigurationFormType::class,
-            $ssoConfiguration
+            type: Oauth2SSOConfigurationFormType::class,
+            data: $ssoConfiguration
         );
-        $form->submit($values, false);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->flush();
-        $this->cache->deleteItem(OpenIDOptionsModifier::getCacheKey($this->env));
+        $this->cache->deleteItem(key: OpenIDOptionsModifier::getCacheKey(environment: $this->env));
 
-        return compact('ssoConfiguration');
+        return compact(var_name: 'ssoConfiguration');
     }
 }

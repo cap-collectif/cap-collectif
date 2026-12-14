@@ -29,7 +29,7 @@ class DebateVotesResolverSpec extends ObjectBehavior
         Debate $debate,
         ElasticsearchPaginatedResult $paginatedResult
     ) {
-        $args = new Argument([
+        $args = new Argument(rawArguments: [
             'first' => 0,
             'after' => null,
             'orderBy' => ['field' => 'PUBLISHED_AT', 'direction' => 'DESC'],
@@ -43,11 +43,11 @@ class DebateVotesResolverSpec extends ObjectBehavior
 
         $voteSearch
             ->searchDebateVote(
-                $debate,
-                $filters,
-                0,
-                ['field' => 'PUBLISHED_AT', 'direction' => 'DESC'],
-                null
+                debate: $debate,
+                filters: $filters,
+                limit: 0,
+                orderBy: ['field' => 'PUBLISHED_AT', 'direction' => 'DESC'],
+                cursor: null
             )
             ->willReturn($paginatedResult)
             ->shouldBeCalled()
@@ -62,7 +62,7 @@ class DebateVotesResolverSpec extends ObjectBehavior
         DebateVote $a,
         DebateVote $b
     ) {
-        $args = new Argument([
+        $args = new Argument(rawArguments: [
             'first' => 10,
             'after' => null,
             'orderBy' => ['field' => 'PUBLISHED_AT', 'direction' => 'DESC'],
@@ -79,11 +79,11 @@ class DebateVotesResolverSpec extends ObjectBehavior
 
         $voteSearch
             ->searchDebateVote(
-                $debate,
-                $filters,
-                11,
-                ['field' => 'PUBLISHED_AT', 'direction' => 'DESC'],
-                null
+                debate: $debate,
+                filters: $filters,
+                limit: 11,
+                orderBy: ['field' => 'PUBLISHED_AT', 'direction' => 'DESC'],
+                cursor: null
             )
             ->willReturn($paginatedResult)
             ->shouldBeCalled()

@@ -34,22 +34,22 @@ class MailjetClientV2
     public function post(array $payload): MailjetResponse
     {
         $payload = [
-            'SandboxMode' => $this->toggleManager->isActive(ToggleManager::mailjet_sandbox),
+            'SandboxMode' => $this->toggleManager->isActive(name: ToggleManager::mailjet_sandbox),
             ...$payload, // paylod in second position so that we can override SandboxMode if needed
         ];
 
         $response = $this->client->post(
-            Resources::$Email,
-            [
+            resource: Resources::$Email,
+            args: [
                 'body' => $payload,
             ]
         );
 
         if (true !== $response->success() && SymfonyResponse::HTTP_TOO_MANY_REQUESTS === $response->getStatus()) {
-            sleep(10);
+            sleep(seconds: 10);
             $response = $this->client->post(
-                Resources::$Email,
-                [
+                resource: Resources::$Email,
+                args: [
                     'body' => $payload,
                 ]
             );

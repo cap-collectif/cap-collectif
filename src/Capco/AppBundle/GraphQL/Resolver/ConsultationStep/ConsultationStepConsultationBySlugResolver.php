@@ -20,11 +20,11 @@ class ConsultationStepConsultationBySlugResolver implements QueryInterface
 
     public function __invoke(ConsultationStep $step, Argument $args): ?Consultation
     {
-        $slug = $args->offsetGet('slug');
+        $slug = $args->offsetGet(offset: 'slug');
 
         return $step
             ->getConsultations()
-            ->matching(ConsultationRepository::createSlugCriteria($slug))
+            ->matching(criteria: ConsultationRepository::createSlugCriteria(slug: $slug))
             ->first()
         ;
     }

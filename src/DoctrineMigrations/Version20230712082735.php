@@ -16,11 +16,11 @@ final class Version20230712082735 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE proposal ADD is_archived TINYINT(1) NOT NULL');
+        $this->addSql(sql: 'ALTER TABLE proposal ADD is_archived TINYINT(1) NOT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE proposal DROP is_archived');
+        $this->addSql(sql: 'ALTER TABLE proposal DROP is_archived');
     }
 }

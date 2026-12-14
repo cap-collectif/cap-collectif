@@ -25,36 +25,36 @@ class UpdateProfilePasswordMutation extends BaseUpdateProfile
         UserRepository $userRepository,
         private readonly Publisher $publisher
     ) {
-        parent::__construct($em, $formFactory, $logger, $userRepository);
+        parent::__construct(em: $em, formFactory: $formFactory, logger: $logger, userRepository: $userRepository);
     }
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $arguments = $input->getArrayCopy();
-        $form = $this->formFactory->create(ChangePasswordFormType::class, null, [
+        $form = $this->formFactory->create(type: ChangePasswordFormType::class, data: null, options: [
             'csrf_protection' => false,
         ]);
         $form->submit(
-            [
+            submittedData: [
                 'current_password' => $arguments['current_password'],
                 'new_password' => $arguments['new_password'],
             ],
-            false
+            clearMissing: false
         );
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . (string) $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . (string) $form->getErrors(deep: true, flatten: false));
 
             return [self::USER => $viewer, 'error' => 'user.password.not_current'];
         }
-        $this->logger->debug(__METHOD__ . ' : ' . $viewer->getId());
-        $viewer->setPlainPassword($arguments['new_password']);
-        $viewer->setUpdatedAt(new \DateTime());
+        $this->logger->debug(message: __METHOD__ . ' : ' . $viewer->getId());
+        $viewer->setPlainPassword(plainPassword: $arguments['new_password']);
+        $viewer->setUpdatedAt(updatedAt: new \DateTime());
         $this->em->flush();
         $this->publisher->publish(
-            'user.password',
-            new Message(
-                json_encode([
+            messageType: 'user.password',
+            message: new Message(
+                body: json_encode(value: [
                     'userId' => $viewer->getId(),
                 ])
             )

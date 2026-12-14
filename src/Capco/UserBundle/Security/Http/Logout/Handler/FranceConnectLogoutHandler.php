@@ -33,17 +33,17 @@ class FranceConnectLogoutHandler implements LogoutHandlerInterface
         $token = $this->tokenStorage->getToken();
 
         if (
-            $this->shouldLogoutFromFranceConnect($request, $token)
-            && $this->toggleManager->isActive('login_franceconnect')
+            $this->shouldLogoutFromFranceConnect(request: $request, token: $token)
+            && $this->toggleManager->isActive(name: 'login_franceconnect')
         ) {
             $logoutURL = $this->getLogoutUrl(
-                null,
-                null,
-                $request
+                user: null,
+                postLogoutRedirectUrl: null,
+                request: $request
             );
 
-            self::clearFranceConnectSession($request);
-            $responseWithRequest->setResponse(new RedirectResponse($logoutURL));
+            self::clearFranceConnectSession(request: $request);
+            $responseWithRequest->setResponse(response: new RedirectResponse(url: $logoutURL));
         }
 
         return $responseWithRequest;
@@ -51,9 +51,9 @@ class FranceConnectLogoutHandler implements LogoutHandlerInterface
 
     public function getLogoutUrl(?User $user = null, ?string $postLogoutRedirectUrl = null, ?Request $request = null): string
     {
-        $logoutURL = $this->resourceOwner->getOption('logout_url');
-        $redirectUrl = $postLogoutRedirectUrl ?? $this->router->generate('app_homepage', [], RouterInterface::ABSOLUTE_URL);
-        $idToken = $this->getIdToken($user, $request);
+        $logoutURL = $this->resourceOwner->getOption(name: 'logout_url');
+        $redirectUrl = $postLogoutRedirectUrl ?? $this->router->generate(name: 'app_homepage', parameters: [], referenceType: RouterInterface::ABSOLUTE_URL);
+        $idToken = $this->getIdToken(user: $user, request: $request);
         $parameters = [
             'post_logout_redirect_uri' => $redirectUrl,
             'state' => $this->generateNonce(),
@@ -62,7 +62,7 @@ class FranceConnectLogoutHandler implements LogoutHandlerInterface
             $parameters['id_token_hint'] = $idToken;
         }
 
-        return $logoutURL . '?' . http_build_query($parameters, '', '&') ?? '/';
+        return $logoutURL . '?' . http_build_query(data: $parameters, numeric_prefix: '', arg_separator: '&') ?? '/';
     }
 
     public static function storeFranceConnectSession(Request $request, string $idToken, ?string $postLogoutRedirectUrl = null): void
@@ -72,10 +72,10 @@ class FranceConnectLogoutHandler implements LogoutHandlerInterface
         }
 
         $session = $request->getSession();
-        $session->set(self::SESSION_LOGOUT_REQUIRED_KEY, true);
-        $session->set(self::SESSION_ID_TOKEN_KEY, $idToken);
+        $session->set(name: self::SESSION_LOGOUT_REQUIRED_KEY, value: true);
+        $session->set(name: self::SESSION_ID_TOKEN_KEY, value: $idToken);
         if (null !== $postLogoutRedirectUrl) {
-            $session->set(self::SESSION_POST_LOGOUT_REDIRECT_URL_KEY, $postLogoutRedirectUrl);
+            $session->set(name: self::SESSION_POST_LOGOUT_REDIRECT_URL_KEY, value: $postLogoutRedirectUrl);
         }
     }
 
@@ -85,8 +85,8 @@ class FranceConnectLogoutHandler implements LogoutHandlerInterface
             return;
         }
 
-        self::storeFranceConnectSession($request, $idToken, $postLogoutRedirectUrl);
-        $request->getSession()->set(self::SESSION_IMMEDIATE_LOGOUT_REQUIRED_KEY, true);
+        self::storeFranceConnectSession(request: $request, idToken: $idToken, postLogoutRedirectUrl: $postLogoutRedirectUrl);
+        $request->getSession()->set(name: self::SESSION_IMMEDIATE_LOGOUT_REQUIRED_KEY, value: true);
     }
 
     public static function storeAfterLogoutRedirectUrl(Request $request, string $redirectUrl): void
@@ -95,7 +95,7 @@ class FranceConnectLogoutHandler implements LogoutHandlerInterface
             return;
         }
 
-        $request->getSession()->set(self::SESSION_AFTER_LOGOUT_REDIRECT_URL_KEY, $redirectUrl);
+        $request->getSession()->set(name: self::SESSION_AFTER_LOGOUT_REDIRECT_URL_KEY, value: $redirectUrl);
     }
 
     public static function consumeAfterLogoutRedirectUrl(Request $request): ?string
@@ -105,10 +105,10 @@ class FranceConnectLogoutHandler implements LogoutHandlerInterface
         }
 
         $session = $request->getSession();
-        $redirectUrl = $session->get(self::SESSION_AFTER_LOGOUT_REDIRECT_URL_KEY);
-        $session->remove(self::SESSION_AFTER_LOGOUT_REDIRECT_URL_KEY);
+        $redirectUrl = $session->get(name: self::SESSION_AFTER_LOGOUT_REDIRECT_URL_KEY);
+        $session->remove(name: self::SESSION_AFTER_LOGOUT_REDIRECT_URL_KEY);
 
-        return \is_string($redirectUrl) && '' !== $redirectUrl ? $redirectUrl : null;
+        return \is_string(value: $redirectUrl) && '' !== $redirectUrl ? $redirectUrl : null;
     }
 
     public static function clearFranceConnectSession(Request $request): void
@@ -118,15 +118,15 @@ class FranceConnectLogoutHandler implements LogoutHandlerInterface
         }
 
         $session = $request->getSession();
-        $session->remove(self::SESSION_LOGOUT_REQUIRED_KEY);
-        $session->remove(self::SESSION_IMMEDIATE_LOGOUT_REQUIRED_KEY);
-        $session->remove(self::SESSION_ID_TOKEN_KEY);
-        $session->remove(self::SESSION_POST_LOGOUT_REDIRECT_URL_KEY);
+        $session->remove(name: self::SESSION_LOGOUT_REQUIRED_KEY);
+        $session->remove(name: self::SESSION_IMMEDIATE_LOGOUT_REQUIRED_KEY);
+        $session->remove(name: self::SESSION_ID_TOKEN_KEY);
+        $session->remove(name: self::SESSION_POST_LOGOUT_REDIRECT_URL_KEY);
     }
 
     private function generateNonce(): string
     {
-        return md5(microtime(true) . uniqid('', true));
+        return md5(string: microtime(as_float: true) . uniqid(prefix: '', more_entropy: true));
     }
 
     private function shouldLogoutFromFranceConnect(Request $request, mixed $token): bool
@@ -137,7 +137,7 @@ class FranceConnectLogoutHandler implements LogoutHandlerInterface
         // the session explicitly remembers that a FranceConnect session was opened.
         if (
             $request->hasSession()
-            && (bool) $request->getSession()->get(self::SESSION_LOGOUT_REQUIRED_KEY, false)
+            && (bool) $request->getSession()->get(name: self::SESSION_LOGOUT_REQUIRED_KEY, default: false)
         ) {
             return true;
         }
@@ -158,7 +158,7 @@ class FranceConnectLogoutHandler implements LogoutHandlerInterface
 
         if ($request) {
             if ($request->hasSession()) {
-                return (string) $request->getSession()->get(self::SESSION_ID_TOKEN_KEY, '');
+                return (string) $request->getSession()->get(name: self::SESSION_ID_TOKEN_KEY, default: '');
             }
         }
 

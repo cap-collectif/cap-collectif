@@ -37,41 +37,41 @@ class AddMediatorsMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $usersId = $input->offsetGet('usersId');
-        $stepId = $input->offsetGet('stepId');
+        $this->formatInput(input: $input);
+        $usersId = $input->offsetGet(offset: 'usersId');
+        $stepId = $input->offsetGet(offset: 'stepId');
 
-        $step = $this->getStep($stepId, $viewer);
+        $step = $this->getStep(stepId: $stepId, viewer: $viewer);
 
         $mediators = [];
 
         foreach ($usersId as $userId) {
-            $user = $this->getUser($userId, $viewer);
-            $mediator = $this->getMediator($user, $step);
+            $user = $this->getUser(userId: $userId, viewer: $viewer);
+            $mediator = $this->getMediator(user: $user, step: $step);
             $mediators[] = $mediator;
         }
 
         $this->em->flush();
 
         return [
-            'mediators' => $this->connectionBuilder->connectionFromArray($mediators),
+            'mediators' => $this->connectionBuilder->connectionFromArray(array: $mediators),
             'step' => $step,
         ];
     }
 
     public function isGranted(string $stepId, ?User $viewer = null): bool
     {
-        $isFeatureFlagEnabled = $this->manager->isActive('mediator');
+        $isFeatureFlagEnabled = $this->manager->isActive(name: 'mediator');
 
         if (!$isFeatureFlagEnabled) {
-            throw new UserError('Feature flag mediator must be enabled');
+            throw new UserError(message: 'Feature flag mediator must be enabled');
         }
 
         if (!$viewer) {
             return false;
         }
 
-        $step = $this->getStep($stepId, $viewer);
+        $step = $this->getStep(stepId: $stepId, viewer: $viewer);
         $project = $step->getProject();
 
         return $this->authorizationChecker->isGranted(
@@ -82,13 +82,13 @@ class AddMediatorsMutation implements MutationInterface
 
     private function getUser(string $userId, User $viewer): User
     {
-        $user = $this->globalIdResolver->resolve($userId, $viewer);
+        $user = $this->globalIdResolver->resolve(uuidOrGlobalId: $userId, userOrAnon: $viewer);
         if (!$user instanceof User) {
-            throw new \Exception("User not found for id : {$userId}");
+            throw new \Exception(message: "User not found for id : {$userId}");
         }
 
-        $user->addRole(UserRole::ROLE_MEDIATOR);
-        $this->indexer->index(User::class, $user->getId());
+        $user->addRole(role: UserRole::ROLE_MEDIATOR);
+        $this->indexer->index(entityFQN: User::class, identifier: $user->getId());
         $this->indexer->finishBulk();
 
         return $user;
@@ -96,16 +96,16 @@ class AddMediatorsMutation implements MutationInterface
 
     private function getStep(string $stepId, User $viewer): AbstractStep
     {
-        $step = $this->globalIdResolver->resolve($stepId, $viewer);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $viewer);
 
         if (false === $step instanceof AbstractStep) {
-            throw new \Exception("Step not found for id : {$stepId}");
+            throw new \Exception(message: "Step not found for id : {$stepId}");
         }
 
         if (false === $step instanceof CollectStep && false === $step instanceof SelectionStep) {
             $stepType = $step::class;
 
-            throw new \Exception("Step should be either CollectStep or SelectionStep {$stepType} given");
+            throw new \Exception(message: "Step should be either CollectStep or SelectionStep {$stepType} given");
         }
 
         return $step;
@@ -113,15 +113,15 @@ class AddMediatorsMutation implements MutationInterface
 
     private function getMediator(User $user, AbstractStep $step): Mediator
     {
-        $mediator = $this->mediatorRepository->findOneBy(['user' => $user, 'step' => $step]);
+        $mediator = $this->mediatorRepository->findOneBy(criteria: ['user' => $user, 'step' => $step]);
 
         if ($mediator) {
             return $mediator;
         }
 
         $mediator = (new Mediator())
-            ->setUser($user)
-            ->setStep($step)
+            ->setUser(user: $user)
+            ->setStep(step: $step)
         ;
 
         $this->em->persist($mediator);

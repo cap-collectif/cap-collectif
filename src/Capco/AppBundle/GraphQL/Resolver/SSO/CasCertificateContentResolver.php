@@ -17,12 +17,12 @@ class CasCertificateContentResolver implements QueryInterface
 
     public function __invoke(CASSSOConfiguration $configuration): string
     {
-        $content = $this->splFileInfo->buildFile($configuration->getCasCertificateFile())->getContents();
+        $content = $this->splFileInfo->buildFile(fileName: $configuration->getCasCertificateFile())->getContents();
 
         if ($content) {
             return $content;
         }
 
-        throw new \RuntimeException('certificate not found : ' . $configuration->getCasCertificateFile());
+        throw new \RuntimeException(message: 'certificate not found : ' . $configuration->getCasCertificateFile());
     }
 }

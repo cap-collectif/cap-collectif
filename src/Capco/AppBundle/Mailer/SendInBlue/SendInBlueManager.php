@@ -36,10 +36,10 @@ class SendInBlueManager
      */
     public function addUserToSendInBlue(User $user, array $data = []): void
     {
-        $contactMaker = $this->getContactMaker($user->getEmail());
+        $contactMaker = $this->getContactMaker(email: $user->getEmail());
         if ($contactMaker) {
-            $contactMaker->setEmail($user->getEmail());
-            $contactMaker->setListIds([$this->listId]);
+            $contactMaker->setEmail(email: $user->getEmail());
+            $contactMaker->setListIds(listIds: [$this->listId]);
             $data = array_merge(
                 [
                     'firstName' => $user->getFirstname(),
@@ -47,8 +47,8 @@ class SendInBlueManager
                 ],
                 $data
             );
-            $contactMaker->setAttributes((object) $data);
-            $this->apiInstance->getSendInBlueApi()->createContact($contactMaker);
+            $contactMaker->setAttributes(attributes: (object) $data);
+            $this->apiInstance->getSendInBlueApi()->createContact(createContact: $contactMaker);
         }
     }
 
@@ -59,16 +59,16 @@ class SendInBlueManager
      */
     public function addEmailToSendInBlue(string $email, array $data = []): void
     {
-        $contactMaker = $this->getContactMaker($email);
+        $contactMaker = $this->getContactMaker(email: $email);
         if ($contactMaker) {
-            $contactMaker->setEmail($email);
-            $contactMaker->setListIds([$this->listId]);
+            $contactMaker->setEmail(email: $email);
+            $contactMaker->setListIds(listIds: [$this->listId]);
         }
         if ($data) {
-            $contactMaker->setAttributes((object) $data);
+            $contactMaker->setAttributes(attributes: (object) $data);
         }
 
-        $this->apiInstance->getSendInBlueApi()->createContact($contactMaker);
+        $this->apiInstance->getSendInBlueApi()->createContact(createContact: $contactMaker);
     }
 
     /**
@@ -79,9 +79,9 @@ class SendInBlueManager
         if (self::SKIPPED_ENV === $this->kernel->getEnvironment()) {
             return;
         }
-        $contact = $this->getContact($email);
-        if ($contact && \in_array($this->listId, $contact->getListIds())) {
-            $this->apiInstance->getSendInBlueApi()->deleteContact($email);
+        $contact = $this->getContact(email: $email);
+        if ($contact && \in_array(needle: $this->listId, haystack: $contact->getListIds())) {
+            $this->apiInstance->getSendInBlueApi()->deleteContact(identifier: $email);
         }
     }
 
@@ -90,22 +90,22 @@ class SendInBlueManager
     public function blackListUser(string $email): void
     {
         try {
-            $updateContact = $this->getUpdater($email);
+            $updateContact = $this->getUpdater(email: $email);
             if ($updateContact) {
-                $updateContact->setEmailBlacklisted(true);
-                $this->apiInstance->getSendInBlueApi()->updateContact($email, $updateContact);
+                $updateContact->setEmailBlacklisted(emailBlacklisted: true);
+                $this->apiInstance->getSendInBlueApi()->updateContact(identifier: $email, updateContact: $updateContact);
             }
         } catch (ApiException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
         }
     }
 
     public function getContact(string $email): ?GetExtendedContactDetails
     {
         try {
-            return $this->apiInstance->getSendInBlueApi()->getContactInfo($email);
+            return $this->apiInstance->getSendInBlueApi()->getContactInfo(identifier: $email);
         } catch (ApiException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
         }
 
         return null;
@@ -114,24 +114,24 @@ class SendInBlueManager
     public function unBlockContact(string $email): void
     {
         try {
-            $updateContact = $this->getUpdater($email);
+            $updateContact = $this->getUpdater(email: $email);
             if ($updateContact) {
-                $updateContact->setEmailBlacklisted(false);
-                $this->apiInstance->getSendInBlueApi()->updateContact($email, $updateContact);
+                $updateContact->setEmailBlacklisted(emailBlacklisted: false);
+                $this->apiInstance->getSendInBlueApi()->updateContact(identifier: $email, updateContact: $updateContact);
             }
         } catch (ApiException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
         }
     }
 
     private function contactIsBlocked(string $email): bool
     {
         try {
-            $contact = $this->getContact($email);
+            $contact = $this->getContact(email: $email);
 
             return $contact && $contact->getEmailBlacklisted();
         } catch (ApiException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
             return false;
         }
@@ -143,8 +143,8 @@ class SendInBlueManager
             return null;
         }
 
-        $contact = $this->getContact($email);
-        if ($contact && \in_array($this->listId, $contact->getListIds())) {
+        $contact = $this->getContact(email: $email);
+        if ($contact && \in_array(needle: $this->listId, haystack: $contact->getListIds())) {
             if (null === static::$updater) {
                 static::$updater = new UpdateContact();
             }
@@ -158,8 +158,8 @@ class SendInBlueManager
         if (self::SKIPPED_ENV === $this->kernel->getEnvironment()) {
             return null;
         }
-        if ($this->contactIsBlocked($email)) {
-            $this->unBlockContact($email);
+        if ($this->contactIsBlocked(email: $email)) {
+            $this->unBlockContact(email: $email);
 
             return null;
         }

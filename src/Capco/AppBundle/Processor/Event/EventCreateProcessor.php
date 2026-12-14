@@ -19,18 +19,18 @@ class EventCreateProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         $id = $json['eventId'];
 
         /** @var Event $event */
-        $event = $this->eventRepository->find($id);
+        $event = $this->eventRepository->find(id: $id);
         if (!$event) {
-            throw new \RuntimeException('Unable to find event with id : ' . $id);
+            throw new \RuntimeException(message: 'Unable to find event with id : ' . $id);
         }
 
-        $this->notifier->onCreate($event);
+        $this->notifier->onCreate(event: $event);
 
-        $this->logger->info(__METHOD__ . ' : message sends to administrator');
+        $this->logger->info(message: __METHOD__ . ' : message sends to administrator');
 
         return true;
     }

@@ -51,7 +51,7 @@ class ConsultationContributionExporter extends ContributionExporter
     ) {
         $this->serializer = $this->initializeSerializer();
 
-        parent::__construct($this->entityManager, $this->serializer, $fileSystem, $this->contributionsFilePathResolver);
+        parent::__construct(entityManager: $this->entityManager, serializer: $this->serializer, fileSystem: $fileSystem, filePathResolverContributions: $this->contributionsFilePathResolver);
     }
 
     /**
@@ -63,8 +63,8 @@ class ConsultationContributionExporter extends ContributionExporter
         ConsultationStep $consultationStep,
         bool $append
     ): void {
-        $this->setDelimiter($delimiter);
-        $this->exportContributionsInBatches($opinions, $consultationStep);
+        $this->setDelimiter(delimiter: $delimiter);
+        $this->exportContributionsInBatches(opinions: $opinions, consultationStep: $consultationStep);
     }
 
     /**
@@ -74,31 +74,31 @@ class ConsultationContributionExporter extends ContributionExporter
         array $opinions,
         ConsultationStep $consultationStep
     ): void {
-        $progressBar = $this->style->createProgressBar(\count($opinions));
+        $progressBar = $this->style->createProgressBar(max: \count(value: $opinions));
         $progressBar->setFormat(
-            "\n%current%/%max% processed proposal(s)  [%bar%] %percent%%"
+            format: "\n%current%/%max% processed proposal(s)  [%bar%] %percent%%"
             . "\n\nTotal Contributions Processed: %total_processed% contributions"
             . "\nMemory Used: %memory_used%\n"
         );
-        $progressBar->setMessage('processed proposal(s) ');
-        $progressBar->setOverwrite(false);
-        $this->style->newLine(2);
+        $progressBar->setMessage(message: 'processed proposal(s) ');
+        $progressBar->setOverwrite(overwrite: false);
+        $this->style->newLine(count: 2);
 
         $totalEntities = 0;
         foreach ($opinions as $opinion) {
-            $contributions = $this->getAllContributionsFromOpinionByBatch($opinion, $totalEntities);
-            $simplifiedContributions = array_values(array_filter(
-                $contributions,
-                fn (object $contribution) => $this->isVisibleInSimplifiedExport($contribution)
+            $contributions = $this->getAllContributionsFromOpinionByBatch(opinion: $opinion, totalEntities: $totalEntities);
+            $simplifiedContributions = array_values(array: array_filter(
+                array: $contributions,
+                callback: fn (object $contribution) => $this->isVisibleInSimplifiedExport(contribution: $contribution)
             ));
-            $memUse = round(memory_get_usage() / 1000000, 2) . 'MB';
-            $this->style->writeln(sprintf('Total Contributions Processed for current Opinion: %d (memory used: %s)', \count($contributions), $memUse));
-            $this->exportContributionVariants($contributions, $simplifiedContributions, $consultationStep);
+            $memUse = round(num: memory_get_usage() / 1000000, precision: 2) . 'MB';
+            $this->style->writeln(messages: sprintf('Total Contributions Processed for current Opinion: %d (memory used: %s)', \count(value: $contributions), $memUse));
+            $this->exportContributionVariants(fullContributions: $contributions, simplifiedContributions: $simplifiedContributions, consultationStep: $consultationStep);
 
-            $progressBar->setMessage($memUse, 'memory_used');
-            $progressBar->setMessage((string) $totalEntities, 'total_processed');
+            $progressBar->setMessage(message: $memUse, name: 'memory_used');
+            $progressBar->setMessage(message: (string) $totalEntities, name: 'total_processed');
             $progressBar->advance();
-            $this->style->newLine(2);
+            $this->style->newLine(count: 2);
         }
         $this->entityManager->clear();
         $progressBar->finish();
@@ -107,7 +107,7 @@ class ConsultationContributionExporter extends ContributionExporter
     private function initializeSerializer(): SerializerInterface
     {
         return new Serializer(
-            [
+            normalizers: [
                 $this->opinionNormalizer,
                 $this->opinionArgumentNormalizer,
                 $this->opinionAppendixNormalizer,
@@ -117,7 +117,7 @@ class ConsultationContributionExporter extends ContributionExporter
                 $this->opinionReportingNormalizer,
                 $this->opinionSourceNormalizer,
             ],
-            [new CsvEncoder()],
+            encoders: [new CsvEncoder()],
         );
     }
 
@@ -127,130 +127,130 @@ class ConsultationContributionExporter extends ContributionExporter
     private function getAllContributionsFromOpinionByBatch(Opinion $opinion, int &$totalEntities): array
     {
         $opinionAppendices = $this->batchProcessor->processQueryInBatches(
-            OpinionAppendix::class,
-            'oa',
-            'oa.opinion = :opinion',
-            ['opinion' => $opinion],
-            5000,
-            $this->style
+            entityClass: OpinionAppendix::class,
+            alias: 'oa',
+            condition: 'oa.opinion = :opinion',
+            parameters: ['opinion' => $opinion],
+            batchSize: 5000,
+            output: $this->style
         );
 
         $opinionVotes = $this->batchProcessor->processQueryInBatches(
-            OpinionVote::class,
-            'ov',
-            'ov.opinion = :opinion AND ov.published = true AND u.confirmationToken IS NULL',
-            ['opinion' => $opinion],
-            5000,
-            $this->style,
-            null,
-            'ov.user',
-            'u',
+            entityClass: OpinionVote::class,
+            alias: 'ov',
+            condition: 'ov.opinion = :opinion AND ov.published = true AND u.confirmationToken IS NULL',
+            parameters: ['opinion' => $opinion],
+            batchSize: 5000,
+            output: $this->style,
+            callback: null,
+            conditionJoin: 'ov.user',
+            aliasJoin: 'u',
         );
 
         $opinionArguments = $this->batchProcessor->processQueryInBatches(
-            Argument::class,
-            'a',
-            'a.opinion = :opinion AND a.published = true AND au.confirmationToken IS NULL',
-            ['opinion' => $opinion],
-            5000,
-            $this->style,
-            null,
-            'a.author',
-            'au',
+            entityClass: Argument::class,
+            alias: 'a',
+            condition: 'a.opinion = :opinion AND a.published = true AND au.confirmationToken IS NULL',
+            parameters: ['opinion' => $opinion],
+            batchSize: 5000,
+            output: $this->style,
+            callback: null,
+            conditionJoin: 'a.author',
+            aliasJoin: 'au',
         );
 
         $opinionArgumentReports = [];
         foreach ($opinionArguments as $argument) {
             $opinionArgumentReports = $this->batchProcessor->processQueryInBatches(
-                Reporting::class,
-                'r',
-                'r.Argument = :argument AND u.confirmationToken IS NULL',
-                ['argument' => $argument],
-                5000,
-                $this->style,
-                null,
-                'r.Reporter',
-                'u',
+                entityClass: Reporting::class,
+                alias: 'r',
+                condition: 'r.Argument = :argument AND u.confirmationToken IS NULL',
+                parameters: ['argument' => $argument],
+                batchSize: 5000,
+                output: $this->style,
+                callback: null,
+                conditionJoin: 'r.Reporter',
+                aliasJoin: 'u',
             );
         }
 
         $opinionVersions = $this->batchProcessor->processQueryInBatches(
-            OpinionVersion::class,
-            'ov',
-            'ov.parent = :opinion AND ov.published = true AND a.confirmationToken IS NULL',
-            ['opinion' => $opinion],
-            5000,
-            $this->style,
-            null,
-            'ov.author',
-            'a',
+            entityClass: OpinionVersion::class,
+            alias: 'ov',
+            condition: 'ov.parent = :opinion AND ov.published = true AND a.confirmationToken IS NULL',
+            parameters: ['opinion' => $opinion],
+            batchSize: 5000,
+            output: $this->style,
+            callback: null,
+            conditionJoin: 'ov.author',
+            aliasJoin: 'a',
         );
 
         $opinionVersionVotes = [];
         $opinionVersionReports = [];
         foreach ($opinionVersions as $opinionVersion) {
             $opinionVersionVotes = $this->batchProcessor->processQueryInBatches(
-                OpinionVersionVote::class,
-                'ovv',
-                'ovv.opinionVersion = :opinionVersion AND ovv.published = true AND u.confirmationToken IS NULL',
-                ['opinionVersion' => $opinionVersion],
-                5000,
-                $this->style,
-                null,
-                'ovv.user',
-                'u',
+                entityClass: OpinionVersionVote::class,
+                alias: 'ovv',
+                condition: 'ovv.opinionVersion = :opinionVersion AND ovv.published = true AND u.confirmationToken IS NULL',
+                parameters: ['opinionVersion' => $opinionVersion],
+                batchSize: 5000,
+                output: $this->style,
+                callback: null,
+                conditionJoin: 'ovv.user',
+                aliasJoin: 'u',
             );
 
             $opinionVersionReports = $this->batchProcessor->processQueryInBatches(
-                Reporting::class,
-                'r',
-                'r.opinionVersion = :opinionVersion AND u.confirmationToken IS NULL',
-                ['opinionVersion' => $opinionVersion],
-                5000,
-                $this->style,
-                null,
-                'r.Reporter',
-                'u',
+                entityClass: Reporting::class,
+                alias: 'r',
+                condition: 'r.opinionVersion = :opinionVersion AND u.confirmationToken IS NULL',
+                parameters: ['opinionVersion' => $opinionVersion],
+                batchSize: 5000,
+                output: $this->style,
+                callback: null,
+                conditionJoin: 'r.Reporter',
+                aliasJoin: 'u',
             );
         }
 
         $opinionSources = $this->batchProcessor->processQueryInBatches(
-            Source::class,
-            's',
-            's.opinion = :opinion AND s.published = true AND a.confirmationToken IS NULL',
-            ['opinion' => $opinion],
-            5000,
-            $this->style,
-            null,
-            's.author',
-            'a',
+            entityClass: Source::class,
+            alias: 's',
+            condition: 's.opinion = :opinion AND s.published = true AND a.confirmationToken IS NULL',
+            parameters: ['opinion' => $opinion],
+            batchSize: 5000,
+            output: $this->style,
+            callback: null,
+            conditionJoin: 's.author',
+            aliasJoin: 'a',
         );
 
         $opinionSourceReports = [];
         foreach ($opinionSources as $source) {
             $opinionSourceReports = $this->batchProcessor->processQueryInBatches(
-                Reporting::class,
-                'r',
-                'r.Source = :source AND u.confirmationToken IS NULL',
-                ['source' => $source],
-                5000,
-                $this->style,
-                null,
-                'r.Reporter',
-                'u',
+                entityClass: Reporting::class,
+                alias: 'r',
+                condition: 'r.Source = :source AND u.confirmationToken IS NULL',
+                parameters: ['source' => $source],
+                batchSize: 5000,
+                output: $this->style,
+                callback: null,
+                conditionJoin: 'r.Reporter',
+                aliasJoin: 'u',
             );
         }
 
         $opinionReports = $this->batchProcessor->processQueryInBatches(
-            Reporting::class,
-            'r',
-            'r.Opinion = :opinion AND u.confirmationToken IS NULL',
-            ['opinion' => $opinion],
-            5000,
-            $this->style,
-            null,
-            'r.Reporter',
-            'u',
+            entityClass: Reporting::class,
+            alias: 'r',
+            condition: 'r.Opinion = :opinion AND u.confirmationToken IS NULL',
+            parameters: ['opinion' => $opinion],
+            batchSize: 5000,
+            output: $this->style,
+            callback: null,
+            conditionJoin: 'r.Reporter',
+            aliasJoin: 'u',
         );
 
         $contributions = [
@@ -268,10 +268,10 @@ class ConsultationContributionExporter extends ContributionExporter
         ];
 
         foreach ($contributions as $contributionType => $contributionArray) {
-            $countContributionsByType = \count($contributionArray);
+            $countContributionsByType = \count(value: $contributionArray);
             $totalEntities += $countContributionsByType;
             if (0 !== $countContributionsByType) {
-                $this->style->writeln(sprintf('Batch processing complete, processed %d %s.', $countContributionsByType, $contributionType));
+                $this->style->writeln(messages: sprintf('Batch processing complete, processed %d %s.', $countContributionsByType, $contributionType));
             }
         }
 
@@ -299,8 +299,8 @@ class ConsultationContributionExporter extends ContributionExporter
         array $simplifiedContributions,
         ConsultationStep $consultationStep
     ): void {
-        $this->writeVariant($consultationStep, $fullContributions, ExportVariantsEnum::FULL);
-        $this->writeVariant($consultationStep, $simplifiedContributions, ExportVariantsEnum::SIMPLIFIED);
+        $this->writeVariant(consultationStep: $consultationStep, contributions: $fullContributions, variant: ExportVariantsEnum::FULL);
+        $this->writeVariant(consultationStep: $consultationStep, contributions: $simplifiedContributions, variant: ExportVariantsEnum::SIMPLIFIED);
     }
 
     /**
@@ -319,35 +319,35 @@ class ConsultationContributionExporter extends ContributionExporter
         $hasWrittenVariant = $this->writtenExportVariants[$stepId][$variant->value] ?? false;
         $withHeader = !$hasWrittenVariant;
 
-        $this->write($consultationStep, $contributions, $withHeader, $variant, $hasWrittenVariant);
+        $this->write(step: $consultationStep, contributions: $contributions, withHeader: $withHeader, variant: $variant, append: $hasWrittenVariant);
         $this->writtenExportVariants[$stepId][$variant->value] = true;
     }
 
     private function isVisibleInSimplifiedExport(object $contribution): bool
     {
-        return !$this->isContributionOrRelatedContributionTrashed($contribution);
+        return !$this->isContributionOrRelatedContributionTrashed(contribution: $contribution);
     }
 
     private function isContributionOrRelatedContributionTrashed(object $contribution): bool
     {
-        if (method_exists($contribution, 'isTrashed') && true === $contribution->isTrashed()) {
+        if (method_exists(object_or_class: $contribution, method: 'isTrashed') && true === $contribution->isTrashed()) {
             return true;
         }
 
-        if (method_exists($contribution, 'getRelated')) {
+        if (method_exists(object_or_class: $contribution, method: 'getRelated')) {
             $relatedContribution = $contribution->getRelated();
-        } elseif (method_exists($contribution, 'getOpinion')) {
+        } elseif (method_exists(object_or_class: $contribution, method: 'getOpinion')) {
             $relatedContribution = $contribution->getOpinion();
-        } elseif (method_exists($contribution, 'getParent')) {
+        } elseif (method_exists(object_or_class: $contribution, method: 'getParent')) {
             $relatedContribution = $contribution->getParent();
-        } elseif (method_exists($contribution, 'getOpinionVersion')) {
+        } elseif (method_exists(object_or_class: $contribution, method: 'getOpinionVersion')) {
             $relatedContribution = $contribution->getOpinionVersion();
         } else {
             $relatedContribution = null;
         }
 
-        if (\is_object($relatedContribution)) {
-            return $this->isContributionOrRelatedContributionTrashed($relatedContribution);
+        if (\is_object(value: $relatedContribution)) {
+            return $this->isContributionOrRelatedContributionTrashed(contribution: $relatedContribution);
         }
 
         return false;

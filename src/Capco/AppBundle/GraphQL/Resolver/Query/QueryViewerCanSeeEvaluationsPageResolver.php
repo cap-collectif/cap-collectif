@@ -26,17 +26,17 @@ class QueryViewerCanSeeEvaluationsPageResolver implements QueryInterface
      */
     public function __invoke(mixed $viewer): bool
     {
-        $this->preventNullableViewer($viewer);
+        $this->preventNullableViewer(viewer: $viewer);
 
-        if (\count($this->analystRepo->findBy(['analyst' => $viewer])) > 0) {
+        if (\count(value: $this->analystRepo->findBy(criteria: ['analyst' => $viewer])) > 0) {
             return true;
         }
 
-        if (\count($this->supervisorRepo->findBy(['supervisor' => $viewer])) > 0) {
+        if (\count(value: $this->supervisorRepo->findBy(criteria: ['supervisor' => $viewer])) > 0) {
             return true;
         }
 
-        if (\count($this->decisionMakerRepo->findBy(['decisionMaker' => $viewer])) > 0) {
+        if (\count(value: $this->decisionMakerRepo->findBy(criteria: ['decisionMaker' => $viewer])) > 0) {
             return true;
         }
 

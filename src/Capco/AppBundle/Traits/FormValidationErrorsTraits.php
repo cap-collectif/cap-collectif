@@ -14,7 +14,7 @@ trait FormValidationErrorsTraits
         $validationErrors = [];
 
         if ($form->isSubmitted() && !$form->isValid()) {
-            $errors = $form->getErrors(true);
+            $errors = $form->getErrors(deep: true);
             foreach ($errors as $error) {
                 $field = $error->getOrigin()->getName();
                 $validationErrors[$field] = $error->getMessageTemplate();

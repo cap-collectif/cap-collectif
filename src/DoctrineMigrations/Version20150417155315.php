@@ -18,7 +18,7 @@ class Version20150417155315 extends AbstractMigration
     public function postUp(Schema $schema): void
     {
         // create menu colors
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
         $newColors = [
             [
                 'keyname' => 'color.main_menu.text',
@@ -59,7 +59,7 @@ class Version20150417155315 extends AbstractMigration
         ];
 
         foreach ($newColors as $color) {
-            $this->connection->insert('site_color', $color);
+            $this->connection->insert(table: 'site_color', data: $color);
         }
     }
 
@@ -71,9 +71,9 @@ class Version20150417155315 extends AbstractMigration
     public function postDown(Schema $schema): void
     {
         // delete menu colors
-        $this->connection->delete('site_color', ['keyname' => 'color.main_menu.text']);
-        $this->connection->delete('site_color', ['keyname' => 'color.main_menu.text_active']);
-        $this->connection->delete('site_color', ['keyname' => 'color.main_menu.bg']);
-        $this->connection->delete('site_color', ['keyname' => 'color.main_menu.bg_active']);
+        $this->connection->delete(table: 'site_color', criteria: ['keyname' => 'color.main_menu.text']);
+        $this->connection->delete(table: 'site_color', criteria: ['keyname' => 'color.main_menu.text_active']);
+        $this->connection->delete(table: 'site_color', criteria: ['keyname' => 'color.main_menu.bg']);
+        $this->connection->delete(table: 'site_color', criteria: ['keyname' => 'color.main_menu.bg_active']);
     }
 }

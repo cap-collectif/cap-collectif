@@ -16,8 +16,8 @@ class ContactsApi
     public function __construct(string $sendinblueApiKey)
     {
         $this->credentials = Configuration::getDefaultConfiguration()->setApiKey(
-            'api-key',
-            $sendinblueApiKey
+            apiKeyIdentifier: 'api-key',
+            key: $sendinblueApiKey
         );
     }
 
@@ -29,7 +29,7 @@ class ContactsApi
     public function getSendInBlueApi(): SendInBlueApi
     {
         if (null === self::$apiInstance) {
-            self::$apiInstance = new SendInBlueApi(new Client(), $this->credentials);
+            self::$apiInstance = new SendInBlueApi(client: new Client(), config: $this->credentials);
         }
 
         return self::$apiInstance;
@@ -39,8 +39,8 @@ class ContactsApi
     {
         if (null == self::$transactionalEmailsApi) {
             self::$transactionalEmailsApi = new TransactionalEmailsApi(
-                new Client(),
-                $this->credentials
+                client: new Client(),
+                config: $this->credentials
             );
         }
 

@@ -20,14 +20,14 @@ final class Version20190930164116 extends AbstractMigration
             'category' => 'pages.registration',
             'value' => '',
             'position' => 0,
-            'created_at' => (new \DateTime())->format('Y-m-d H:i:s'),
-            'updated_at' => (new \DateTime())->format('Y-m-d H:i:s'),
+            'created_at' => (new \DateTime())->format(format: 'Y-m-d H:i:s'),
+            'updated_at' => (new \DateTime())->format(format: 'Y-m-d H:i:s'),
             'is_enabled' => 1,
             'is_social_network_description' => 0,
             'type' => 3,
         ];
-        $this->connection->insert('site_parameter', $siteCustomCode);
-        $this->write('-> Added ' . $siteCustomCode['keyname'] . ' custom code pages.registration');
+        $this->connection->insert(table: 'site_parameter', data: $siteCustomCode);
+        $this->write(message: '-> Added ' . $siteCustomCode['keyname'] . ' custom code pages.registration');
     }
 
     public function up(Schema $schema): void {}

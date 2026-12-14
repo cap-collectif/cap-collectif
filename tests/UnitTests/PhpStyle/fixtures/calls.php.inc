@@ -59,3 +59,28 @@ function doctrineCalls(\Doctrine\Persistence\ObjectManager $manager, \Doctrine\C
     $collection->add($entity);
     $manager->find(Exporter::class, 'id');
 }
+
+/** @method void send(string $address) */
+final class MagicMailer
+{
+    public function __call(string $method, array $arguments): void {}
+}
+
+/** @param callable(string): void $send */
+function sendThroughCallable(callable $send, MagicMailer $mailer): void
+{
+    $send('example@example.com');
+    $mailer->send('example@example.com');
+}
+
+function useEntityManager(\Doctrine\ORM\EntityManagerInterface $manager, object $entity): void
+{
+    $manager->persist($entity);
+    $manager->getRepository($entity::class);
+    $manager->find($entity::class, 42);
+}
+
+function addToCollection(\Doctrine\Common\Collections\Collection $items, object $item): void
+{
+    $items->add($item);
+}

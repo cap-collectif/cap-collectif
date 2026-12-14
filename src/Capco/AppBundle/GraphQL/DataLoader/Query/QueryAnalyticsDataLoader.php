@@ -49,16 +49,16 @@ class QueryAnalyticsDataLoader extends BatchDataLoader
         private readonly AnalyticsMostUsedProposalCategories $analyticsMostUsedProposalCategories
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -71,9 +71,9 @@ class QueryAnalyticsDataLoader extends BatchDataLoader
     {
         $filters = $keys[0];
         [$start, $end, $projectId, $requestedFields, $topContributorsCount] = [
-            new \DateTime($filters['startAt']),
-            new \DateTime($filters['endAt']),
-            GlobalId::fromGlobalId($filters['projectId'])['id'],
+            new \DateTime(datetime: $filters['startAt']),
+            new \DateTime(datetime: $filters['endAt']),
+            GlobalId::fromGlobalId(globalId: $filters['projectId'])['id'],
             $filters['requestedFields'],
             $filters['topContributorsCount'],
         ];
@@ -81,21 +81,21 @@ class QueryAnalyticsDataLoader extends BatchDataLoader
         $projectSlug = null;
         if ($projectId) {
             /** @var Project $project */
-            $project = $this->projectRepository->find($projectId);
+            $project = $this->projectRepository->find(id: $projectId);
             if (!$project) {
-                throw new UserError('This project id does not exist.');
+                throw new UserError(message: 'This project id does not exist.');
             }
             $projectSlug = $project->getSlug();
         }
 
-        $minDate = new \DateTime('2014-01-01');
+        $minDate = new \DateTime(datetime: '2014-01-01');
         if ($start < $minDate) {
             $start = $minDate;
         }
 
         // Prefill the results array with empty
         // arrays to prevent useless processing.
-        $results = array_fill_keys($requestedFields, null);
+        $results = array_fill_keys(keys: $requestedFields, value: null);
 
         $internalAnalyticKeys = [
             'registrations',
@@ -114,48 +114,48 @@ class QueryAnalyticsDataLoader extends BatchDataLoader
         // the intersection of the requested fields and those available in the queries
         if (!empty(array_intersect($requestedFields, $internalAnalyticKeys))) {
             $internalSets = $this->analyticsSearch->getInternalAnalyticsResultSet(
-                $start,
-                $end,
-                $topContributorsCount,
-                $requestedFields,
-                $projectId
+                start: $start,
+                end: $end,
+                topContributorsCount: $topContributorsCount,
+                requestedFields: $requestedFields,
+                projectId: $projectId
             );
             $sets = $internalSets->getResultSets();
 
             if (isset($sets['registrations'])) {
-                $results['registrations'] = AnalyticsRegistrations::fromEs($sets['registrations']);
+                $results['registrations'] = AnalyticsRegistrations::fromEs(set: $sets['registrations']);
             }
             if (isset($sets['votes'])) {
-                $results['votes'] = AnalyticsVotes::fromEs($sets['votes']);
+                $results['votes'] = AnalyticsVotes::fromEs(set: $sets['votes']);
             }
             if (isset($sets['comments'])) {
-                $results['comments'] = AnalyticsComments::fromEs($sets['comments']);
+                $results['comments'] = AnalyticsComments::fromEs(set: $sets['comments']);
             }
             if (isset($sets['contributions'])) {
-                $results['contributions'] = AnalyticsContributions::fromEs($sets['contributions']);
+                $results['contributions'] = AnalyticsContributions::fromEs(set: $sets['contributions']);
             }
             if (isset($sets['followers'])) {
-                $results['followers'] = AnalyticsFollowers::fromEs($sets['followers']);
+                $results['followers'] = AnalyticsFollowers::fromEs(set: $sets['followers']);
             }
             if (isset($sets['contributors'])) {
-                $results['contributors'] = AnalyticsContributors::fromEs($sets['contributors']);
+                $results['contributors'] = AnalyticsContributors::fromEs(set: $sets['contributors']);
             }
             if (isset($sets['topContributors'])) {
                 $results['topContributors'] = $this->analyticsTopContributors
-                    ->fromEs($sets['topContributors'])
+                    ->fromEs(set: $sets['topContributors'])
                     ->getContributors()
                 ;
             }
             if (isset($sets['anonymousContributors'])) {
                 $results['anonymousContributors'] = AnalyticsAnonymousContributors::fromEs(
-                    $sets['anonymousContributors']
+                    set: $sets['anonymousContributors']
                 );
             }
             if (isset($sets['mostUsedProposalCategories'])) {
                 $results[
                     'mostUsedProposalCategories'
                 ] = $this->analyticsMostUsedProposalCategories->fromEs(
-                    $sets['mostUsedProposalCategories']
+                    set: $sets['mostUsedProposalCategories']
                 );
             }
         }
@@ -163,39 +163,39 @@ class QueryAnalyticsDataLoader extends BatchDataLoader
         if (
             !empty(array_intersect($requestedFields, $externalAnalyticKeys))
             && ($externalSets = $this->cloudflareElasticClient->getExternalAnalyticsResultSet(
-                $start,
-                $end,
-                $projectSlug,
-                $requestedFields
+                start: $start,
+                end: $end,
+                projectSlug: $projectSlug,
+                requestedFields: $requestedFields
             ))
         ) {
             $sets = $externalSets->getResultSets();
-            if (isset($sets['visitors']) && !$this->hasResultSetError($sets['visitors'], 'visitors')) {
-                $results['visitors'] = AnalyticsVisitors::fromEs($sets['visitors']);
+            if (isset($sets['visitors']) && !$this->hasResultSetError(set: $sets['visitors'], field: 'visitors')) {
+                $results['visitors'] = AnalyticsVisitors::fromEs(set: $sets['visitors']);
             }
-            if (isset($sets['pageViews']) && !$this->hasResultSetError($sets['pageViews'], 'pageViews')) {
-                $results['pageViews'] = AnalyticsPageViews::fromEs($sets['pageViews']);
+            if (isset($sets['pageViews']) && !$this->hasResultSetError(set: $sets['pageViews'], field: 'pageViews')) {
+                $results['pageViews'] = AnalyticsPageViews::fromEs(set: $sets['pageViews']);
             }
             if (
                 isset($sets['mostVisitedPages'])
-                && !$this->hasResultSetError($sets['mostVisitedPages'], 'mostVisitedPages')
+                && !$this->hasResultSetError(set: $sets['mostVisitedPages'], field: 'mostVisitedPages')
             ) {
                 $results['mostVisitedPages'] = AnalyticsMostVisitedPages::fromEs(
-                    $sets['mostVisitedPages']
+                    set: $sets['mostVisitedPages']
                 );
             }
         }
 
         if (
-            \in_array('trafficSources', $requestedFields, true)
+            \in_array(needle: 'trafficSources', haystack: $requestedFields, strict: true)
             && ($trafficSources = $this->cloudflareElasticClient->getTrafficSourcesAnalyticsResultSet(
-                $start,
-                $end,
-                $projectSlug
+                start: $start,
+                end: $end,
+                projectSlug: $projectSlug
             ))
-            && !$this->hasMultiResultSetError($trafficSources, 'trafficSources')
+            && !$this->hasMultiResultSetError(set: $trafficSources, field: 'trafficSources')
         ) {
-            $results['trafficSources'] = AnalyticsTrafficSources::fromEs($trafficSources);
+            $results['trafficSources'] = AnalyticsTrafficSources::fromEs(multiSet: $trafficSources);
         }
 
         return $this->getPromiseAdapter()->createAll([$results]);
@@ -204,8 +204,8 @@ class QueryAnalyticsDataLoader extends BatchDataLoader
     protected function serializeKey($key): array
     {
         return [
-            'startAt' => (new \DateTime($key['startAt']))->format(\DateTimeInterface::ATOM),
-            'endAt' => (new \DateTime($key['endAt']))->format(\DateTimeInterface::ATOM),
+            'startAt' => (new \DateTime(datetime: $key['startAt']))->format(format: \DateTimeInterface::ATOM),
+            'endAt' => (new \DateTime(datetime: $key['endAt']))->format(format: \DateTimeInterface::ATOM),
             'projectId' => $key['projectId'],
             'requestedFields' => $key['requestedFields'],
             'topContributorsCount' => $key['topContributorsCount'],
@@ -218,7 +218,7 @@ class QueryAnalyticsDataLoader extends BatchDataLoader
             return false;
         }
 
-        $this->logger->warning('External analytics result set failed.', [
+        $this->logger->warning(message: 'External analytics result set failed.', context: [
             'field' => $field,
             'response' => $set->getResponse()->getData(),
         ]);
@@ -233,7 +233,7 @@ class QueryAnalyticsDataLoader extends BatchDataLoader
         }
 
         foreach ($set->getResultSets() as $name => $resultSet) {
-            $this->hasResultSetError($resultSet, sprintf('%s.%s', $field, $name));
+            $this->hasResultSetError(set: $resultSet, field: sprintf('%s.%s', $field, $name));
         }
 
         return true;

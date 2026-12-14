@@ -14,22 +14,22 @@ class RemoveProposalsFromStepsMutation extends AbstractProposalStepMutation impl
 
     public function __invoke(Argument $args, User $user): array
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
         $error = null;
         $proposals = [];
         $steps = [];
         $this->project = null;
 
         try {
-            $proposals = $this->getProposals($args->offsetGet('proposalIds'), $user);
-            $steps = $this->getSteps($args->offsetGet('stepIds'), $user);
-            $this->removeSelections($steps, $proposals);
+            $proposals = $this->getProposals(ids: $args->offsetGet(offset: 'proposalIds'), user: $user);
+            $steps = $this->getSteps(ids: $args->offsetGet(offset: 'stepIds'), user: $user);
+            $this->removeSelections(steps: $steps, proposals: $proposals);
         } catch (UserError $userError) {
             $error = $userError->getMessage();
         }
 
         return [
-            'proposals' => $this->getConnection($proposals, $args),
+            'proposals' => $this->getConnection(proposals: $proposals, args: $args),
             'error' => $error,
             'steps' => $steps,
         ];
@@ -41,7 +41,7 @@ class RemoveProposalsFromStepsMutation extends AbstractProposalStepMutation impl
         foreach ($proposals as $proposal) {
             $hasChanged = false;
             foreach ($steps as $step) {
-                $selection = $this->getSelection($proposal, $step);
+                $selection = $this->getSelection(proposal: $proposal, step: $step);
                 if ($selection) {
                     $this->entityManager->remove($selection);
                     $hasChanged = true;
@@ -53,6 +53,6 @@ class RemoveProposalsFromStepsMutation extends AbstractProposalStepMutation impl
             }
         }
         $this->entityManager->flush();
-        $this->publish($changedProposals);
+        $this->publish(proposals: $changedProposals);
     }
 }

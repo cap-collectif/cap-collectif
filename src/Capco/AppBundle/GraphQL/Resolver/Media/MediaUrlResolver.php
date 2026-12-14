@@ -24,11 +24,11 @@ class MediaUrlResolver implements QueryInterface
         $format = $args && $args['format'] ? $args['format'] : 'reference';
         $isExportContext
             = $context
-            && $context->offsetExists('disable_acl')
-            && true === $context->offsetGet('disable_acl');
+            && $context->offsetExists(key: 'disable_acl')
+            && true === $context->offsetGet(key: 'disable_acl');
 
         $routingContext = $this->router->getContext();
-        $assetsHost = $this->mediaAccess->isPrivate($media) ? null : $this->assetsHost;
+        $assetsHost = $this->mediaAccess->isPrivate(media: $media) ? null : $this->assetsHost;
 
         if ('reference' === $format) {
             $path
@@ -37,9 +37,9 @@ class MediaUrlResolver implements QueryInterface
                 . $routingContext->getHost()
                 . '/'
                 . 'media'
-                . $this->mediaProvider->generatePublicUrl($media, 'reference');
+                . $this->mediaProvider->generatePublicUrl(media: $media, format: 'reference');
             if ($assetsHost && !$isExportContext) {
-                $path = str_replace($this->routerRequestContextHost, $assetsHost, $path);
+                $path = str_replace(search: $this->routerRequestContextHost, replace: $assetsHost, subject: $path);
             }
 
             return $path;
@@ -49,9 +49,9 @@ class MediaUrlResolver implements QueryInterface
             $path
                 = '/'
                 . 'media'
-                . $this->mediaProvider->generatePublicUrl($media, 'reference');
+                . $this->mediaProvider->generatePublicUrl(media: $media, format: 'reference');
             if ($assetsHost && !$isExportContext) {
-                $path = str_replace($this->routerRequestContextHost, $assetsHost, $path);
+                $path = str_replace(search: $this->routerRequestContextHost, replace: $assetsHost, subject: $path);
             }
 
             return $path;
@@ -59,10 +59,10 @@ class MediaUrlResolver implements QueryInterface
 
         return $assetsHost
             ? str_replace(
-                $this->routerRequestContextHost,
-                $assetsHost,
-                $this->mediaProvider->generatePublicUrl($media, $format)
+                search: $this->routerRequestContextHost,
+                replace: $assetsHost,
+                subject: $this->mediaProvider->generatePublicUrl(media: $media, format: $format)
             )
-            : $this->mediaProvider->generatePublicUrl($media, $format);
+            : $this->mediaProvider->generatePublicUrl(media: $media, format: $format);
     }
 }

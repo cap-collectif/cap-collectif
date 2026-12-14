@@ -11,9 +11,9 @@ class SiteParameterExtension extends AbstractExtension
     {
         return [
             new TwigFunction(
-                'capco_site_parameter_value',
-                [SiteParameterRuntime::class, 'getSiteParameterValue'],
-                ['is_safe' => ['html']]
+                name: 'capco_site_parameter_value',
+                callable: [SiteParameterRuntime::class, 'getSiteParameterValue'],
+                options: ['is_safe' => ['html']]
             ),
         ];
     }

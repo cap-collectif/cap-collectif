@@ -49,35 +49,35 @@ class CreateProposalFormMutationSpec extends ObjectBehavior
     ): void {
         $title = 'title';
         $input = ['title' => $title, 'owner' => null];
-        $this->getMockedGraphQLArgumentFormatted($args);
+        $this->getMockedGraphQLArgumentFormatted(argument: $args);
         $args->getArrayCopy()->willReturn($input);
 
         $args
-            ->offsetGet('owner')
+            ->offsetGet(offset: 'owner')
             ->shouldBeCalled()
             ->willReturn(null)
         ;
 
         $formFactory
-            ->create(ProposalFormCreateType::class, Argument::any())
+            ->create(type: ProposalFormCreateType::class, data: Argument::any())
             ->willReturn($form)
         ;
         unset($input['owner']);
-        $form->submit($input, false)->shouldBeCalled();
+        $form->submit(submittedData: $input, clearMissing: false)->shouldBeCalled();
         $form
             ->isValid()
             ->shouldBeCalled()
             ->willReturn(true)
         ;
-        $em->persist(Argument::type(ProposalForm::class))->shouldBeCalled();
+        $em->persist(Argument::type(type: ProposalForm::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
         $settableOwnerResolver
-            ->__invoke(null, $viewer)
+            ->__invoke(ownerId: null, viewer: $viewer)
             ->shouldBeCalled()
             ->willReturn($viewer)
         ;
 
-        $actionLogger->logGraphQLMutation(Argument::any(), Argument::any(), Argument::any(), Argument::any(), Argument::any())->willReturn(true);
+        $actionLogger->logGraphQLMutation(user: Argument::any(), actionType: Argument::any(), description: Argument::any(), entityType: Argument::any(), entityId: Argument::any())->willReturn(true);
 
         $response = $this->__invoke($args, $viewer);
         $response['proposalForm']->shouldHaveType(ProposalForm::class);
@@ -99,34 +99,34 @@ class CreateProposalFormMutationSpec extends ObjectBehavior
         $organizationId = 'organizationId';
         $input = ['title' => $title, 'owner' => $organizationId];
 
-        $this->getMockedGraphQLArgumentFormatted($args);
+        $this->getMockedGraphQLArgumentFormatted(argument: $args);
         $args->getArrayCopy()->willReturn($input);
         $args
-            ->offsetGet('owner')
+            ->offsetGet(offset: 'owner')
             ->shouldBeCalled()
             ->willReturn($organizationId)
         ;
 
         $formFactory
-            ->create(ProposalFormCreateType::class, Argument::any())
+            ->create(type: ProposalFormCreateType::class, data: Argument::any())
             ->willReturn($form)
         ;
         unset($input['owner']);
-        $form->submit($input, false)->shouldBeCalled();
+        $form->submit(submittedData: $input, clearMissing: false)->shouldBeCalled();
         $form
             ->isValid()
             ->shouldBeCalled()
             ->willReturn(true)
         ;
-        $em->persist(Argument::type(ProposalForm::class))->shouldBeCalled();
+        $em->persist(Argument::type(type: ProposalForm::class))->shouldBeCalled();
         $em->flush()->shouldBeCalled();
         $settableOwnerResolver
-            ->__invoke($organizationId, $viewer)
+            ->__invoke(ownerId: $organizationId, viewer: $viewer)
             ->shouldBeCalled()
             ->willReturn($organization)
         ;
 
-        $actionLogger->logGraphQLMutation(Argument::any(), Argument::any(), Argument::any(), Argument::any(), Argument::any())->willReturn(true);
+        $actionLogger->logGraphQLMutation(user: Argument::any(), actionType: Argument::any(), description: Argument::any(), entityType: Argument::any(), entityId: Argument::any())->willReturn(true);
 
         $response = $this->__invoke($args, $viewer);
         $response['proposalForm']->shouldHaveType(ProposalForm::class);
@@ -145,23 +145,23 @@ class CreateProposalFormMutationSpec extends ObjectBehavior
         $title = 'title';
         $input = ['title' => $title];
 
-        $this->getMockedGraphQLArgumentFormatted($args);
+        $this->getMockedGraphQLArgumentFormatted(argument: $args);
         $args->getArrayCopy()->willReturn($input);
 
         $formFactory
-            ->create(ProposalFormCreateType::class, Argument::any())
+            ->create(type: ProposalFormCreateType::class, data: Argument::any())
             ->willReturn($form)
         ;
-        $form->submit($input, false)->shouldBeCalled();
+        $form->submit(submittedData: $input, clearMissing: false)->shouldBeCalled();
         $form
             ->isValid()
             ->shouldBeCalled()
             ->willReturn(false)
         ;
-        $form->getErrors(true, false)->willReturn('ceci est une erreur');
+        $form->getErrors(deep: true, flatten: false)->willReturn('ceci est une erreur');
         $em->flush()->shouldNotBeCalled();
-        $actionLogger->logGraphQLMutation(Argument::any(), Argument::any(), Argument::any(), Argument::any(), Argument::any())->shouldNotBeCalled();
+        $actionLogger->logGraphQLMutation(user: Argument::any(), actionType: Argument::any(), description: Argument::any(), entityType: Argument::any(), entityId: Argument::any())->shouldNotBeCalled();
 
-        $this->shouldThrow(UserError::class)->during('__invoke', [$args, $viewer]);
+        $this->shouldThrow(UserError::class)->during(method: '__invoke', arguments: [$args, $viewer]);
     }
 }

@@ -38,11 +38,11 @@ final class Version20200602184401 extends AbstractMigration implements Container
     {
         foreach (self::DEFAULT_FONTS as $font) {
             $this->connection->insert(
-                'font',
-                array_merge(
+                table: 'font',
+                data: array_merge(
                     [
                         'id' => $this->generator->generate($this->em, null),
-                        'created_at' => (new \DateTime())->format('Y-m-d H:i:s'),
+                        'created_at' => (new \DateTime())->format(format: 'Y-m-d H:i:s'),
                     ],
                     $font
                 )
@@ -54,7 +54,7 @@ final class Version20200602184401 extends AbstractMigration implements Container
 
     public function setContainer(?ContainerInterface $container = null)
     {
-        $this->em = $container->get('doctrine')->getManager();
+        $this->em = $container->get(id: 'doctrine')->getManager();
         $this->generator = new UuidGenerator();
     }
 }

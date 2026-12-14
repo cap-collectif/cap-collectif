@@ -44,7 +44,7 @@ class UpdateLegalSettingMutationTest extends TestCase
     public function testSavesEachEditedLocaleAndInvalidatesItsCache(): void
     {
         $parameter = $this->legalParameter();
-        $french = (new SiteParameterTranslation())->setTranslatable($parameter)->setLocale('fr-FR')->setValue('Ancien texte');
+        $french = (new SiteParameterTranslation())->setTranslatable(translatable: $parameter)->setLocale(locale: 'fr-FR')->setValue(value: 'Ancien texte');
         $this->repository->method('find')->with('legal-id')->willReturn($parameter);
         $this->toggleManager->method('isActive')->with(Manager::multilangue)->willReturn(true);
         $this->translationRepository->method('findOneBy')->willReturnCallback(
@@ -59,7 +59,7 @@ class UpdateLegalSettingMutationTest extends TestCase
             ->withConsecutive([$parameter, 'fr-FR'], [$parameter, 'en-GB'])
         ;
 
-        $payload = $this->invoke([
+        $payload = $this->invoke(input: [
             'id' => 'legal-id',
             'isEnabled' => true,
             'translations' => [
@@ -74,13 +74,13 @@ class UpdateLegalSettingMutationTest extends TestCase
 
     public function testRejectsAParameterOutsideTheLegalCategory(): void
     {
-        $parameter = $this->legalParameter()->setCategory('pages.login');
+        $parameter = $this->legalParameter()->setCategory(category: 'pages.login');
         $this->repository->method('find')->willReturn($parameter);
         $this->entityManager->expects(self::never())->method('flush');
 
         self::assertSame(
             ['errorCode' => UpdateLegalSettingMutation::LEGAL_PARAMETER_NOT_FOUND],
-            $this->invoke(['id' => 'wrong-id', 'isEnabled' => true, 'translations' => []])
+            $this->invoke(input: ['id' => 'wrong-id', 'isEnabled' => true, 'translations' => []])
         );
     }
 
@@ -92,21 +92,21 @@ class UpdateLegalSettingMutationTest extends TestCase
     private function invoke(array $input): array
     {
         return (new UpdateLegalSettingMutation(
-            $this->repository,
-            $this->localeRepository,
-            $this->entityManager,
-            $this->cacheInvalidator,
-            $this->toggleManager
-        ))(new Argument(['input' => $input]));
+            repository: $this->repository,
+            localeRepository: $this->localeRepository,
+            entityManager: $this->entityManager,
+            updateSiteParameterMutation: $this->cacheInvalidator,
+            toggleManager: $this->toggleManager
+        ))(input: new Argument(rawArguments: ['input' => $input]));
     }
 
     private function legalParameter(): SiteParameter
     {
         return (new SiteParameter())
-            ->setId('legal-id')
-            ->setKeyname('legal-mentions')
-            ->setCategory('pages.legal')
-            ->setType((string) SiteParameter::TYPE_RICH_TEXT)
+            ->setId(id: 'legal-id')
+            ->setKeyname(keyname: 'legal-mentions')
+            ->setCategory(category: 'pages.legal')
+            ->setType(type: (string) SiteParameter::TYPE_RICH_TEXT)
         ;
     }
 }

@@ -16,6 +16,6 @@ class QuestionIACategoriesResolver implements QueryInterface
 
     public function __invoke(AbstractQuestion $question, Argument $argument, User $viewer): array
     {
-        return $this->repository->countCategories($question, $argument->offsetGet('limit'));
+        return $this->repository->countCategories(question: $question, limit: $argument->offsetGet(offset: 'limit'));
     }
 }

@@ -204,7 +204,7 @@ class EmailingCampaign implements EntityInterface, Ownerable, CreatableInterface
     public function setMailingInternal(?string $mailingInternal): self
     {
         if ($mailingInternal) {
-            EmailingCampaignInternalList::checkIsValid($mailingInternal);
+            EmailingCampaignInternalList::checkIsValid(value: $mailingInternal);
         }
         $this->mailingInternal = $mailingInternal;
 
@@ -230,7 +230,7 @@ class EmailingCampaign implements EntityInterface, Ownerable, CreatableInterface
 
     public function setStatus(string $status): self
     {
-        EmailingCampaignStatus::checkIsValid($status);
+        EmailingCampaignStatus::checkIsValid(value: $status);
         $this->status = $status;
 
         return $this;
@@ -238,7 +238,7 @@ class EmailingCampaign implements EntityInterface, Ownerable, CreatableInterface
 
     public function isEditable(): bool
     {
-        return \in_array($this->status, EmailingCampaignStatus::EDITABLE);
+        return \in_array(needle: $this->status, haystack: EmailingCampaignStatus::EDITABLE);
     }
 
     public function hasReceipt(): bool
@@ -264,7 +264,7 @@ class EmailingCampaign implements EntityInterface, Ownerable, CreatableInterface
 
     public function archive(): void
     {
-        $this->setStatus(EmailingCampaignStatus::ARCHIVED);
+        $this->setStatus(status: EmailingCampaignStatus::ARCHIVED);
     }
 
     public function getEmailingGroup(): ?Group
@@ -286,9 +286,9 @@ class EmailingCampaign implements EntityInterface, Ownerable, CreatableInterface
 
     public function addEmailingCampaignUser(EmailingCampaignUser $emailingCampaignUser): self
     {
-        if (!$this->emailingCampaignUsers->contains($emailingCampaignUser)) {
+        if (!$this->emailingCampaignUsers->contains(element: $emailingCampaignUser)) {
             $this->emailingCampaignUsers[] = $emailingCampaignUser;
-            $emailingCampaignUser->setEmailingCampaign($this);
+            $emailingCampaignUser->setEmailingCampaign(emailingCampaign: $this);
         }
 
         return $this;
@@ -296,10 +296,10 @@ class EmailingCampaign implements EntityInterface, Ownerable, CreatableInterface
 
     public function removeEmailingCampaignUser(EmailingCampaignUser $emailingCampaignUser): self
     {
-        if ($this->emailingCampaignUsers->removeElement($emailingCampaignUser)) {
+        if ($this->emailingCampaignUsers->removeElement(element: $emailingCampaignUser)) {
             // set the owning side to null (unless already changed)
             if ($emailingCampaignUser->getEmailingCampaign() === $this) {
-                $emailingCampaignUser->setEmailingCampaign(null);
+                $emailingCampaignUser->setEmailingCampaign(emailingCampaign: null);
             }
         }
 

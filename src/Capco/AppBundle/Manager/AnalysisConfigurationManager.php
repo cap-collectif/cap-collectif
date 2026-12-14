@@ -35,21 +35,21 @@ class AnalysisConfigurationManager
     ): int {
         $proposalCount = 0;
 
-        $proposalDecisions = $this->getProposalDecisions($config);
+        $proposalDecisions = $this->getProposalDecisions(config: $config);
         foreach ($proposalDecisions as $proposalDecision) {
             if ($proposalDecision->getProposal()) {
                 ++$proposalCount;
-                $this->dispatchDecisionEvent($config, $proposalDecision);
+                $this->dispatchDecisionEvent(config: $config, decision: $proposalDecision);
 
                 if ($sendMessage) {
-                    $this->publishMessage($proposalDecision->getProposal());
+                    $this->publishMessage(proposal: $proposalDecision->getProposal());
                 }
             }
         }
-        $config->setEffectiveDateProcessed(true);
-        $process = $this->registerProcess($config, $proposalDecisions);
+        $config->setEffectiveDateProcessed(effectiveDateProcessed: true);
+        $process = $this->registerProcess(analysisConfiguration: $config, decisions: $proposalDecisions);
         $this->entityManager->flush();
-        $this->logToSlack($process);
+        $this->logToSlack(process: $process);
 
         return $proposalCount;
     }
@@ -57,7 +57,7 @@ class AnalysisConfigurationManager
     private function getProposalDecisions(AnalysisConfiguration $config): iterable
     {
         $proposalsLinkedToFormIds = $this->proposalRepository->findByProposalForm(
-            $config->getProposalForm()
+            form: $config->getProposalForm()
         );
 
         if (empty($proposalsLinkedToFormIds)) {
@@ -65,7 +65,7 @@ class AnalysisConfigurationManager
         }
 
         return $this->proposalDecisionRepository->findUserProcessedProposalByIds(
-            $proposalsLinkedToFormIds
+            ids: $proposalsLinkedToFormIds
         );
     }
 
@@ -74,8 +74,8 @@ class AnalysisConfigurationManager
         ProposalDecision $decision
     ): void {
         $this->eventDispatcher->dispatch(
-            new DecisionEvent($decision->getProposal(), $decision, $config),
-            $decision->isApproved()
+            event: new DecisionEvent(proposal: $decision->getProposal(), decision: $decision, analysisConfig: $config),
+            eventName: $decision->isApproved()
                 ? CapcoAppBundleEvents::DECISION_APPROVED
                 : CapcoAppBundleEvents::DECISION_REFUSED
         );
@@ -84,9 +84,9 @@ class AnalysisConfigurationManager
     private function publishMessage(Proposal $proposal): void
     {
         $this->publisher->publish(
-            CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE_STATUS,
-            new Message(
-                json_encode([
+            messageType: CapcoAppBundleMessagesTypes::PROPOSAL_UPDATE_STATUS,
+            message: new Message(
+                body: json_encode(value: [
                     'proposalId' => $proposal->getId(),
                     'date' => new \DateTime(),
                 ])
@@ -99,9 +99,9 @@ class AnalysisConfigurationManager
         iterable $decisions
     ): AnalysisConfigurationProcess {
         $process = new AnalysisConfigurationProcess();
-        $process->setAnalysisConfiguration($analysisConfiguration);
+        $process->setAnalysisConfiguration(analysisConfiguration: $analysisConfiguration);
         foreach ($decisions as $decision) {
-            $process->addDecision($decision);
+            $process->addDecision(decision: $decision);
         }
         $this->entityManager->persist($process);
 
@@ -110,6 +110,6 @@ class AnalysisConfigurationManager
 
     private function logToSlack(AnalysisConfigurationProcess $process): void
     {
-        $this->jpecGhost->generateAndSendMessage($process);
+        $this->jpecGhost->generateAndSendMessage(process: $process);
     }
 }

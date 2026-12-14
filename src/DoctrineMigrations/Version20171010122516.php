@@ -9,6 +9,6 @@ class Version20171010122516 extends IdToUuidMigration
 {
     public function postUp(Schema $schema): void
     {
-        $this->migrate('media__media');
+        $this->migrate(tableName: 'media__media');
     }
 }

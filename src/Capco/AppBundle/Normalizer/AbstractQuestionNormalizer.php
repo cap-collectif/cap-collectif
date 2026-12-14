@@ -28,7 +28,7 @@ class AbstractQuestionNormalizer implements NormalizerInterface, SerializerAware
      */
     public function normalize($object, $format = null, array $context = [])
     {
-        return $this->normalizer->normalize($object, $format, $context);
+        return $this->normalizer->normalize(object: $object, format: $format, context: $context);
         // Let's faster our indexation
         // We can see what's serialized using
         // dump($data);

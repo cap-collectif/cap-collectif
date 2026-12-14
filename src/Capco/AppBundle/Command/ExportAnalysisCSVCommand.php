@@ -169,7 +169,7 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
         private readonly ConnectionTraversor $connectionTraversor,
         string $projectRootDir
     ) {
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
         $listener->disableAcl();
         $this->configureSnapshot();
         $this->projectRootDir = $projectRootDir;
@@ -189,41 +189,41 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
         $projectId = $project['node']['id'];
         if (!$firstAnalysisStep) {
             if ($isVerbose) {
-                $output->writeln("<fg=red>No firstAnalysisStep for project {$projectSlug}!</>");
+                $output->writeln(messages: "<fg=red>No firstAnalysisStep for project {$projectSlug}!</>");
             }
 
             return;
         }
 
-        $output->writeln('<fg=green>Generating analysis of project ' . $projectSlug . '...</>');
+        $output->writeln(messages: '<fg=green>Generating analysis of project ' . $projectSlug . '...</>');
 
-        $fullPath = $this->getPath($projectSlug, $isOnlyDecision, $projectAdmin);
+        $fullPath = $this->getPath(projectSlug: $projectSlug, isOnlyDecision: $isOnlyDecision, projectAdmin: $projectAdmin);
 
-        $writer = WriterFactory::create(Type::CSV, $delimiter);
+        $writer = WriterFactory::create(writerType: Type::CSV, delimiter: $delimiter);
 
         try {
-            $writer->openToFile($fullPath);
+            $writer->openToFile(outputFilePath: $fullPath);
         } catch (IOException $e) {
-            throw new \RuntimeException('Error while opening file: ' . $e->getMessage());
+            throw new \RuntimeException(message: 'Error while opening file: ' . $e->getMessage());
         }
 
-        $headers = $this->computeHeaders($projectAdmin);
+        $headers = $this->computeHeaders(isProjectAdmin: $projectAdmin);
 
         $dynamicQuestionHeaderPart = $this->writeHeader(
-            $writer,
-            $isOnlyDecision,
-            $firstAnalysisStep['form'],
-            $headers
+            writer: $writer,
+            isOnlyDecision: $isOnlyDecision,
+            firstAnalysisStepForm: $firstAnalysisStep['form'],
+            headers: $headers
         );
 
         if (
             isset($firstAnalysisStep['proposals']['edges'])
-            && 0 !== \count($firstAnalysisStep['proposals']['edges'])
+            && 0 !== \count(value: $firstAnalysisStep['proposals']['edges'])
         ) {
             $this->connectionTraversor->traverse(
-                $project['node'],
-                'firstAnalysisStep.proposals',
-                function ($edge) use (
+                data: $project['node'],
+                path: 'firstAnalysisStep.proposals',
+                callback: function ($edge) use (
                     $writer,
                     $output,
                     $dynamicQuestionHeaderPart,
@@ -233,32 +233,32 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
                 ) {
                     $proposal = $edge['node'];
                     $this->addProposalRow(
-                        $writer,
-                        $output,
-                        $proposal,
-                        $dynamicQuestionHeaderPart,
-                        $isOnlyDecision,
-                        $headers,
-                        $isVerbose
+                        writer: $writer,
+                        output: $output,
+                        proposal: $proposal,
+                        dynamicQuestionHeaderPart: $dynamicQuestionHeaderPart,
+                        isOnlyDecision: $isOnlyDecision,
+                        headers: $headers,
+                        isVerbose: $isVerbose
                     );
                 },
-                function ($pageInfo) use ($isOnlyDecision, $projectId) {
+                renewalQuery: function ($pageInfo) use ($isOnlyDecision, $projectId) {
                     if ($isOnlyDecision) {
-                        return $this->getDecisionGraphQLQuery($projectId, $pageInfo['endCursor']);
+                        return $this->getDecisionGraphQLQuery(projectId: $projectId, cursor: $pageInfo['endCursor']);
                     }
 
-                    return $this->getAnalysisGraphQLQuery($projectId, $pageInfo['endCursor']);
+                    return $this->getAnalysisGraphQLQuery(projectId: $projectId, cursor: $pageInfo['endCursor']);
                 }
             );
         } else {
             $output->writeln(
-                '<fg=red>/!\ There is no analysis in any proposal -> generating empty export.</>'
+                messages: '<fg=red>/!\ There is no analysis in any proposal -> generating empty export.</>'
             );
         }
         $writer->close();
-        if (true === $input->getOption('updateSnapshot')) {
-            $this->updateSnapshot(self::getFilename($projectSlug, $isOnlyDecision, $projectAdmin));
-            $output->writeln('<info>Snapshot has been written !</info>');
+        if (true === $input->getOption(name: 'updateSnapshot')) {
+            $this->updateSnapshot(id: self::getFilename(projectSlug: $projectSlug, isOnlyDecision: $isOnlyDecision, projectAdmin: $projectAdmin));
+            $output->writeln(messages: '<info>Snapshot has been written !</info>');
         }
     }
 
@@ -272,13 +272,13 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
     ): string {
         if ($isOnlyDecision) {
             return self::getShortenedFilename(
-                "project-{$projectSlug}-decision",
-                '.csv',
-                $projectAdmin
+                filename: "project-{$projectSlug}-decision",
+                extension: '.csv',
+                projectAdmin: $projectAdmin
             );
         }
 
-        return self::getShortenedFilename("project-{$projectSlug}-analysis", '.csv', $projectAdmin);
+        return self::getShortenedFilename(filename: "project-{$projectSlug}-analysis", extension: '.csv', projectAdmin: $projectAdmin);
     }
 
     public function writeHeader(
@@ -294,19 +294,19 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
         $dynamicQuestionHeaderPart = [];
         if (!$isOnlyDecision) {
             $dynamicQuestionHeaderPart = $this->getDynamicQuestionHeaderForProject(
-                $firstAnalysisStepForm
+                form: $firstAnalysisStepForm
             );
             $writer->addRow(
                 WriterEntityFactory::createRowFromArray(
-                    array_keys(
-                        array_merge($proposalHeaders, $analystHeaders, $dynamicQuestionHeaderPart)
+                    cellValues: array_keys(
+                        array: array_merge($proposalHeaders, $analystHeaders, $dynamicQuestionHeaderPart)
                     )
                 )
             );
         } else {
             $writer->addRow(
                 WriterEntityFactory::createRowFromArray(
-                    array_keys(array_merge($proposalHeaders, $decisionHeaders))
+                    cellValues: array_keys(array: array_merge($proposalHeaders, $decisionHeaders))
                 )
             );
         }
@@ -329,22 +329,22 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
         $decision = $proposal['decision'] ?? [];
         if (!$analyses && !$assessment && !$decision) {
             if ($isVerbose) {
-                $output->writeln("\t<fg=red>/!\\No analysis for proposal {$proposal['title']}.</>");
+                $output->writeln(messages: "\t<fg=red>/!\\No analysis for proposal {$proposal['title']}.</>");
             }
 
             $output->writeln(
-                "\t<info>/!\\ There is no analysis in this proposal -> generating empty export.</info>"
+                messages: "\t<info>/!\\ There is no analysis in this proposal -> generating empty export.</info>"
             );
 
             return;
         }
         if ($isVerbose) {
-            $output->writeln("\t<info>Adding analysis of proposal {$proposal['title']}.</info>");
+            $output->writeln(messages: "\t<info>Adding analysis of proposal {$proposal['title']}.</info>");
         }
 
         // We iterate over each column of a row to fill them
         foreach ($headers['proposalHeaders'] as $headerPath) {
-            $cellValue = $this->getRowCellValue($proposal, $headerPath);
+            $cellValue = $this->getRowCellValue(proposal: $proposal, headerCell: $headerPath);
             if ('reference' === $headerPath) {
                 $cellValue = '"' . $cellValue . '"';
             }
@@ -353,31 +353,31 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
 
         if ($isOnlyDecision) {
             $this->setDecisionRows(
-                $writer,
-                $defaultRowContent,
-                $proposal,
-                $headers['decisionHeaders']
+                writer: $writer,
+                defaultRowContent: $defaultRowContent,
+                proposal: $proposal,
+                decisionHeaders: $headers['decisionHeaders']
             );
         } else {
             $this->setAnalysisRows(
-                $writer,
-                $defaultRowContent,
-                $proposal['analyses'],
-                $dynamicQuestionHeaderPart,
-                $headers['analystHeaders']
+                writer: $writer,
+                defaultRowContent: $defaultRowContent,
+                analyses: $proposal['analyses'],
+                dynamicQuestionHeaderPart: $dynamicQuestionHeaderPart,
+                analystHeaders: $headers['analystHeaders']
             );
         }
     }
 
     public function getRowCellValue(array $proposal, string $headerCell)
     {
-        $fragmentDot = explode('.', $headerCell);
-        if (1 === \count($fragmentDot)) {
+        $fragmentDot = explode(separator: '.', string: $headerCell);
+        if (1 === \count(value: $fragmentDot)) {
             return $proposal[$headerCell] ?? '';
         }
         $value = $proposal;
         foreach ($fragmentDot as $fragment) {
-            if (!$value || ($value && !\array_key_exists($fragment, $value))) {
+            if (!$value || ($value && !\array_key_exists(key: $fragment, array: $value))) {
                 return '';
             }
             $value = $value[$fragment];
@@ -392,14 +392,14 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
             return '';
         }
         $match = array_values(
-            array_filter(
-                $proposal['responses'],
-                static fn (array $response) => isset($response['question']['id'])
+            array: array_filter(
+                array: $proposal['responses'],
+                callback: static fn (array $response) => isset($response['question']['id'])
                     && $response['question']['id'] === $questionId
             )
         );
 
-        if (\count($match) > 0) {
+        if (\count(value: $match) > 0) {
             $response = $match[0];
 
             switch ($response['__typename']) {
@@ -407,12 +407,13 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
                     return $response['formattedValue'] ?? '';
 
                 case 'MediaResponse':
-                    $urls = array_map(
-                        static fn (array $media) => $media['url'],
-                        $response['medias']
-                    );
+                    $urls = [];
 
-                    return implode(' | ', $urls);
+                    foreach ($response['medias'] as $key => $media) {
+                        $urls[$key] = $media['url'];
+                    }
+
+                    return implode(separator: ' | ', array: $urls);
             }
         }
 
@@ -427,15 +428,15 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
     ): void {
         $dynamicRowContent = [];
         foreach ($decisionHeaders as $headerPath) {
-            $cellValue = $this->getRowCellValue($proposal, $headerPath);
-            $dynamicRowContent[] = \is_array($cellValue)
-                ? $this->formatAuthors($cellValue)
+            $cellValue = $this->getRowCellValue(proposal: $proposal, headerCell: $headerPath);
+            $dynamicRowContent[] = \is_array(value: $cellValue)
+                ? $this->formatAuthors(authors: $cellValue)
                 : $cellValue;
         }
 
         $writer->addRow(
-            WriterEntityFactory::createRowFromArray(
-                array_merge($defaultRowContent, $dynamicRowContent)
+            row: WriterEntityFactory::createRowFromArray(
+                cellValues: array_merge($defaultRowContent, $dynamicRowContent)
             )
         );
     }
@@ -447,7 +448,7 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
             $authorUsernames[] = $author['username'];
         }
 
-        return implode(', ', $authorUsernames);
+        return implode(separator: ', ', array: $authorUsernames);
     }
 
     public function setAnalysisRows(
@@ -460,17 +461,17 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
         foreach ($analyses as $analysis) {
             $dynamicRowContent = [];
             foreach ($analystHeaders as $headerPath) {
-                $cellValue = $this->getRowCellValue($analysis, $headerPath);
+                $cellValue = $this->getRowCellValue(proposal: $analysis, headerCell: $headerPath);
                 $dynamicRowContent[] = $cellValue;
             }
             foreach ($dynamicQuestionHeaderPart as $questionId) {
-                $cellValue = $this->getProposalQuestionAnswer($analysis, $questionId);
+                $cellValue = $this->getProposalQuestionAnswer(proposal: $analysis, questionId: $questionId);
                 $dynamicRowContent[] = $cellValue;
             }
 
             $writer->addRow(
-                WriterEntityFactory::createRowFromArray(
-                    array_merge($defaultRowContent, $dynamicRowContent)
+                row: WriterEntityFactory::createRowFromArray(
+                    cellValues: array_merge($defaultRowContent, $dynamicRowContent)
                 )
             );
         }
@@ -480,53 +481,53 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
     {
         parent::configure();
         $this->addOption(
-            'only-decisions',
-            'o',
-            InputOption::VALUE_NONE,
-            'Only selecting decisions'
+            name: 'only-decisions',
+            shortcut: 'o',
+            mode: InputOption::VALUE_NONE,
+            description: 'Only selecting decisions'
         );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $delimiter = $input->getOption('delimiter');
-        $isVerbose = $input->getOption('verbose');
-        $isOnlyDecision = $input->getOption('only-decisions');
+        $delimiter = $input->getOption(name: 'delimiter');
+        $isVerbose = $input->getOption(name: 'verbose');
+        $isOnlyDecision = $input->getOption(name: 'only-decisions');
         $projects = $this->projectRepository->findAllIdsWithSlugs();
-        $output->writeln('<info>Starting generation of csv...</info>');
+        $output->writeln(messages: '<info>Starting generation of csv...</info>');
         foreach ($projects as $project) {
-            $projectEntity = $this->projectRepository->find($project['id']);
+            $projectEntity = $this->projectRepository->find(id: $project['id']);
             $owner = $projectEntity->getOwner();
             $isProjectAdmin = !($owner instanceof User && $owner->isAdmin());
 
-            $projectId = GlobalId::toGlobalId('Project', $project['id']);
+            $projectId = GlobalId::toGlobalId(type: 'Project', id: $project['id']);
 
-            $data = $this->getData($isOnlyDecision, $projectId, null, $isProjectAdmin);
+            $data = $this->getData(isOnlyDecision: $isOnlyDecision, projectId: $projectId, cursor: null, projectAdmin: $isProjectAdmin);
 
             $this->generateProjectProposalsCSV(
-                $input,
-                $output,
-                $data['data'],
-                $delimiter,
-                $isOnlyDecision,
-                $isVerbose,
-                $isProjectAdmin
+                input: $input,
+                output: $output,
+                project: $data['data'],
+                delimiter: $delimiter,
+                isOnlyDecision: $isOnlyDecision,
+                isVerbose: $isVerbose,
+                projectAdmin: $isProjectAdmin
             );
 
             if ($isProjectAdmin) {
-                $data = $this->getData($isOnlyDecision, $projectId);
+                $data = $this->getData(isOnlyDecision: $isOnlyDecision, projectId: $projectId);
                 $this->generateProjectProposalsCSV(
-                    $input,
-                    $output,
-                    $data['data'],
-                    $delimiter,
-                    $isOnlyDecision,
-                    $isVerbose
+                    input: $input,
+                    output: $output,
+                    project: $data['data'],
+                    delimiter: $delimiter,
+                    isOnlyDecision: $isOnlyDecision,
+                    isVerbose: $isVerbose
                 );
             }
         }
 
-        $output->writeln('Done writing.');
+        $output->writeln(messages: 'Done writing.');
 
         return 0;
     }
@@ -672,7 +673,7 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
     ): string {
         return $this->projectRootDir
             . '/public/export/'
-            . self::getFilename($projectSlug, $isOnlyDecision, $projectAdmin);
+            . self::getFilename(projectSlug: $projectSlug, isOnlyDecision: $isOnlyDecision, projectAdmin: $projectAdmin);
     }
 
     private function computeHeaders(bool $isProjectAdmin): array
@@ -702,16 +703,16 @@ class ExportAnalysisCSVCommand extends BaseExportCommand
     ): array {
         if ($isOnlyDecision) {
             $data = $this->executor
-                ->execute('internal', [
-                    'query' => $this->getDecisionGraphQLQuery($projectId, $cursor, $projectAdmin),
+                ->execute(schemaName: 'internal', request: [
+                    'query' => $this->getDecisionGraphQLQuery(projectId: $projectId, cursor: $cursor, projectAdmin: $projectAdmin),
                     'variables' => [],
                 ])
                 ->toArray()
             ;
         } else {
             $data = $this->executor
-                ->execute('internal', [
-                    'query' => $this->getAnalysisGraphQLQuery($projectId, $cursor, $projectAdmin),
+                ->execute(schemaName: 'internal', request: [
+                    'query' => $this->getAnalysisGraphQLQuery(projectId: $projectId, cursor: $cursor, projectAdmin: $projectAdmin),
                     'variables' => [],
                 ])
                 ->toArray()

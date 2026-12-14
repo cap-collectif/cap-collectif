@@ -14,6 +14,6 @@ class MediatorTotalParticipantsOptInResolver implements QueryInterface
 
     public function __invoke(Mediator $mediator): int
     {
-        return $this->participantRepository->countTotalOptInByMediator($mediator);
+        return $this->participantRepository->countTotalOptInByMediator(mediator: $mediator);
     }
 }

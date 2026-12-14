@@ -31,14 +31,14 @@ trait SummarizableTrait
 
         if ($proposalForm->getUsingSummary()) {
             if ($proposalForm->getUsingDescription()) {
-                return $this->summary ?? $this->getBodyTextExcerpt(140);
+                return $this->summary ?? $this->getBodyTextExcerpt(nb: 140);
             }
 
             return $this->summary;
         }
 
         if ($proposalForm->getUsingDescription()) {
-            return $this->getBodyTextExcerpt(140);
+            return $this->getBodyTextExcerpt(nb: 140);
         }
 
         return null;

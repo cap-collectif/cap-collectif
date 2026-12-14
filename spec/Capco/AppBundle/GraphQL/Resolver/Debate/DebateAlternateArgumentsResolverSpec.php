@@ -24,7 +24,7 @@ class DebateAlternateArgumentsResolverSpec extends ObjectBehavior
 
     public function it_resolve_empty_connection(DebateSearch $debateSearch, Debate $debate)
     {
-        $args = new Argument([
+        $args = new Argument(rawArguments: [
             'first' => 0,
             'after' => null,
             'orderBy' => ['field' => 'PUBLISHED_AT', 'direction' => 'DESC'],
@@ -35,13 +35,13 @@ class DebateAlternateArgumentsResolverSpec extends ObjectBehavior
         ];
         $debateSearch
             ->searchDebateArguments(
-                $debate,
-                \Prophecy\Argument::any(),
-                \Prophecy\Argument::any(),
-                \Prophecy\Argument::any(),
-                \Prophecy\Argument::any()
+                debate: $debate,
+                limit: \Prophecy\Argument::any(),
+                orderBy: \Prophecy\Argument::any(),
+                filters: \Prophecy\Argument::any(),
+                cursor: \Prophecy\Argument::any()
             )
-            ->willReturn(new ElasticsearchPaginatedResult([], [], 0))
+            ->willReturn(new ElasticsearchPaginatedResult(entities: [], cursors: [], totalCount: 0))
             ->shouldBeCalled()
         ;
         $this->__invoke($debate, $args, null)->shouldReturnEmptyConnection([]);
@@ -58,13 +58,13 @@ class DebateAlternateArgumentsResolverSpec extends ObjectBehavior
         DebateArgument $c
     ) {
         $a->getId()->willReturn('a');
-        $a->getCreatedAt()->willReturn(new \DateTime('2021-01-01 00:00:00'));
+        $a->getCreatedAt()->willReturn(new \DateTime(datetime: '2021-01-01 00:00:00'));
         $b->getId()->willReturn('b');
-        $b->getCreatedAt()->willReturn(new \DateTime('2021-01-01 00:00:00'));
+        $b->getCreatedAt()->willReturn(new \DateTime(datetime: '2021-01-01 00:00:00'));
         $c->getId()->willReturn('c');
-        $c->getCreatedAt()->willReturn(new \DateTime('2021-01-01 00:00:00'));
+        $c->getCreatedAt()->willReturn(new \DateTime(datetime: '2021-01-01 00:00:00'));
 
-        $args = new Argument([
+        $args = new Argument(rawArguments: [
             'first' => 10,
             'after' => null,
             'orderBy' => ['field' => 'PUBLISHED_AT', 'direction' => 'DESC'],
@@ -88,23 +88,23 @@ class DebateAlternateArgumentsResolverSpec extends ObjectBehavior
             'direction' => 'DESC',
         ];
         $debateSearch
-            ->searchDebateArguments($debate, 11, $orderBy, $forFilters, \Prophecy\Argument::any())
+            ->searchDebateArguments(debate: $debate, limit: 11, orderBy: $orderBy, filters: $forFilters, cursor: \Prophecy\Argument::any())
             ->willReturn($forPaginator)
             ->shouldBeCalled()
         ;
         $debateSearch
             ->searchDebateArguments(
-                $debate,
-                11,
-                $orderBy,
-                $againstFilters,
-                \Prophecy\Argument::any()
+                debate: $debate,
+                limit: 11,
+                orderBy: $orderBy,
+                filters: $againstFilters,
+                cursor: \Prophecy\Argument::any()
             )
             ->willReturn($againstPaginator)
             ->shouldBeCalled()
         ;
         $debateSearch
-            ->searchDebateArguments($debate, 0, null, $filters, \Prophecy\Argument::any())
+            ->searchDebateArguments(debate: $debate, limit: 0, orderBy: null, filters: $filters, cursor: \Prophecy\Argument::any())
             ->willReturn($bothPaginator)
             ->shouldBeCalled()
         ;

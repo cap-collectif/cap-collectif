@@ -23,7 +23,7 @@ class CommentVoterTest extends AuthorizationTestCase
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn('anon.');
 
-        self::assertSame(VoterInterface::ACCESS_DENIED, (new CommentVoter())->vote($token, new ProposalComment(), [CommentVoter::DELETE]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, (new CommentVoter())->vote(token: $token, subject: new ProposalComment(), attributes: [CommentVoter::DELETE]));
     }
 
     public function testNonAuthorCannotDeleteComment(): void
@@ -32,40 +32,40 @@ class CommentVoterTest extends AuthorizationTestCase
 
         $author = (new User());
         $comment = (new ProposalComment());
-        $comment->setAuthor($author);
+        $comment->setAuthor(author: $author);
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($viewer);
 
-        self::assertSame(VoterInterface::ACCESS_DENIED, (new CommentVoter())->vote($token, $comment, [CommentVoter::DELETE]));
+        self::assertSame(VoterInterface::ACCESS_DENIED, (new CommentVoter())->vote(token: $token, subject: $comment, attributes: [CommentVoter::DELETE]));
     }
 
     public function testAuthorCanDeleteComment(): void
     {
         $viewer = (new User());
         $comment = (new ProposalComment());
-        $comment->setAuthor($viewer);
+        $comment->setAuthor(author: $viewer);
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($viewer);
 
-        self::assertSame(VoterInterface::ACCESS_GRANTED, (new CommentVoter())->vote($token, $comment, [CommentVoter::DELETE]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, (new CommentVoter())->vote(token: $token, subject: $comment, attributes: [CommentVoter::DELETE]));
     }
 
     public function testAdminCanDeleteComment(): void
     {
         $viewer = (new User());
-        $viewer->addRole('ROLE_ADMIN');
+        $viewer->addRole(role: 'ROLE_ADMIN');
         $comment = (new ProposalComment());
-        $comment->setAuthor(null);
+        $comment->setAuthor(author: null);
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($viewer);
 
-        self::assertSame(VoterInterface::ACCESS_GRANTED, (new CommentVoter())->vote($token, $comment, [CommentVoter::DELETE]));
+        self::assertSame(VoterInterface::ACCESS_GRANTED, (new CommentVoter())->vote(token: $token, subject: $comment, attributes: [CommentVoter::DELETE]));
     }
 
     public function testAbstainsForUnsupportedSubjectAndAttribute(): void
     {
         $token = $this->createStub(TokenInterface::class);
 
-        self::assertSame(VoterInterface::ACCESS_ABSTAIN, (new CommentVoter())->vote($token, new Post(), ['update']));
+        self::assertSame(VoterInterface::ACCESS_ABSTAIN, (new CommentVoter())->vote(token: $token, subject: new Post(), attributes: ['update']));
     }
 }

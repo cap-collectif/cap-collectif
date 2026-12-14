@@ -61,9 +61,9 @@ class ProjectTabNews extends ProjectTab
 
     public function addNewsItem(ProjectTabNewsItem $newsItem): self
     {
-        $newsItem->setProjectTab($this);
+        $newsItem->setProjectTab(projectTab: $this);
 
-        if (!$this->newsItems->contains($newsItem)) {
+        if (!$this->newsItems->contains(element: $newsItem)) {
             $this->newsItems->add($newsItem);
         }
 
@@ -72,7 +72,7 @@ class ProjectTabNews extends ProjectTab
 
     public function removeNewsItem(ProjectTabNewsItem $newsItem): self
     {
-        $this->newsItems->removeElement($newsItem);
+        $this->newsItems->removeElement(element: $newsItem);
 
         return $this;
     }

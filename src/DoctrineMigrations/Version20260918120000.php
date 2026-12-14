@@ -16,7 +16,7 @@ final class Version20260918120000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql("DELETE FROM external_service_configuration WHERE type = 'hub_api_green_token'");
+        $this->addSql(sql: "DELETE FROM external_service_configuration WHERE type = 'hub_api_green_token'");
     }
 
     public function down(Schema $schema): void

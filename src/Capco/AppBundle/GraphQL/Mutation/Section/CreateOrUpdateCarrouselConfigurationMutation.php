@@ -36,16 +36,16 @@ class CreateOrUpdateCarrouselConfigurationMutation implements MutationInterface
      */
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
+        $this->formatInput(input: $args);
         $arguments = $args->getArrayCopy();
 
         /**
          * @var Section $sectionCarrousel
          */
-        $sectionCarrousel = $this->sectionRepository->findOneBy(['type' => $arguments['type']]);
+        $sectionCarrousel = $this->sectionRepository->findOneBy(criteria: ['type' => $arguments['type']]);
 
-        $sectionCarrouselElementToCreate = $this->createOrUpdateHomePageCarrouselSectionConfiguration($arguments);
-        if ($sectionCarrousel->getSectionCarrouselElements()->count() + \count($sectionCarrouselElementToCreate) > self::MAX_CARROUSEL_ITEMS) {
+        $sectionCarrouselElementToCreate = $this->createOrUpdateHomePageCarrouselSectionConfiguration(arguments: $arguments);
+        if ($sectionCarrousel->getSectionCarrouselElements()->count() + \count(value: $sectionCarrouselElementToCreate) > self::MAX_CARROUSEL_ITEMS) {
             return [
                 'homePageCarrouselSectionConfiguration' => null,
                 'errorCode' => self::TOO_MANY_CARROUSEL_ITEMS,
@@ -54,15 +54,15 @@ class CreateOrUpdateCarrouselConfigurationMutation implements MutationInterface
 
         unset($arguments['carrouselElements'], $arguments['type']);
 
-        $form = $this->formFactory->create(SectionType::class, $sectionCarrousel);
-        $form->submit($arguments, false);
+        $form = $this->formFactory->create(type: SectionType::class, data: $sectionCarrousel);
+        $form->submit(submittedData: $arguments, clearMissing: false);
 
         if ($form->isSubmitted() && !$form->isValid()) {
             return ['errorCode' => self::INVALID_FORM];
         }
 
         foreach ($sectionCarrouselElementToCreate as $sectionCarrouselElement) {
-            $sectionCarrousel->addSectionCarrouselElement($sectionCarrouselElement);
+            $sectionCarrousel->addSectionCarrouselElement(sectionCarrouselElement: $sectionCarrouselElement);
             $this->em->persist($sectionCarrouselElement);
         }
 
@@ -85,12 +85,12 @@ class CreateOrUpdateCarrouselConfigurationMutation implements MutationInterface
             $carrouselElementId = $carrouselElementData['id'] ?? null;
 
             if (!$carrouselElementId) {
-                $sectionCarrouselElementsToCreate[] = $this->createCarrouselElements($carrouselElementData, $propertyAccessor);
+                $sectionCarrouselElementsToCreate[] = $this->createCarrouselElements(carrouselElementData: $carrouselElementData, propertyAccessor: $propertyAccessor);
 
                 continue;
             }
 
-            $this->updateCarrouselElements($carrouselElementData, $propertyAccessor);
+            $this->updateCarrouselElements(carrouselElementData: $carrouselElementData, propertyAccessor: $propertyAccessor);
         }
 
         return $sectionCarrouselElementsToCreate;
@@ -101,15 +101,15 @@ class CreateOrUpdateCarrouselConfigurationMutation implements MutationInterface
      */
     private function updateCarrouselElements(array $carrouselElementData, PropertyAccessor $propertyAccessor): void
     {
-        $sectionCarrouselElementToUpdate = $this->globalIdResolver->resolve((string) $carrouselElementData['id']);
+        $sectionCarrouselElementToUpdate = $this->globalIdResolver->resolve(uuidOrGlobalId: (string) $carrouselElementData['id']);
         unset($carrouselElementData['id']);
 
         if (!$sectionCarrouselElementToUpdate) {
-            throw new \RuntimeException(sprintf('Carrousel element global ID: %s not found', $carrouselElementData['id']));
+            throw new \RuntimeException(message: sprintf('Carrousel element global ID: %s not found', $carrouselElementData['id']));
         }
 
-        $this->assignImageToSectionCarrouselElement($carrouselElementData, $sectionCarrouselElementToUpdate);
-        $this->setSectionCarrouselElementData($carrouselElementData, $sectionCarrouselElementToUpdate, $propertyAccessor);
+        $this->assignImageToSectionCarrouselElement(carrouselElementData: $carrouselElementData, sectionCarrouselElementToUpdate: $sectionCarrouselElementToUpdate);
+        $this->setSectionCarrouselElementData(carrouselElementData: $carrouselElementData, sectionCarrouselElement: $sectionCarrouselElementToUpdate, propertyAccessor: $propertyAccessor);
     }
 
     /**
@@ -118,8 +118,8 @@ class CreateOrUpdateCarrouselConfigurationMutation implements MutationInterface
     private function createCarrouselElements(array $carrouselElementData, PropertyAccessor $propertyAccessor): SectionCarrouselElement
     {
         $sectionCarrouselElementToCreate = new SectionCarrouselElement();
-        $this->assignImageToSectionCarrouselElement($carrouselElementData, $sectionCarrouselElementToCreate);
-        $this->setSectionCarrouselElementData($carrouselElementData, $sectionCarrouselElementToCreate, $propertyAccessor);
+        $this->assignImageToSectionCarrouselElement(carrouselElementData: $carrouselElementData, sectionCarrouselElementToUpdate: $sectionCarrouselElementToCreate);
+        $this->setSectionCarrouselElementData(carrouselElementData: $carrouselElementData, sectionCarrouselElement: $sectionCarrouselElementToCreate, propertyAccessor: $propertyAccessor);
 
         return $sectionCarrouselElementToCreate;
     }
@@ -133,8 +133,8 @@ class CreateOrUpdateCarrouselConfigurationMutation implements MutationInterface
         PropertyAccessor $propertyAccessor
     ): void {
         foreach ($carrouselElementData as $property => $value) {
-            if (null !== $value && $propertyAccessor->isWritable($sectionCarrouselElement, $property)) {
-                $propertyAccessor->setValue($sectionCarrouselElement, $property, $value);
+            if (null !== $value && $propertyAccessor->isWritable(objectOrArray: $sectionCarrouselElement, propertyPath: $property)) {
+                $propertyAccessor->setValue(objectOrArray: $sectionCarrouselElement, propertyPath: $property, value: $value);
             }
         }
     }
@@ -147,19 +147,19 @@ class CreateOrUpdateCarrouselConfigurationMutation implements MutationInterface
         SectionCarrouselElement $sectionCarrouselElementToUpdate
     ): void {
         if (empty($carrouselElementData['image'])) {
-            $sectionCarrouselElementToUpdate->setImage(null);
+            $sectionCarrouselElementToUpdate->setImage(image: null);
 
             return;
         }
 
-        $id = GlobalId::toGlobalId('Media', $carrouselElementData['image']);
-        $image = $this->globalIdResolver->resolve($id);
+        $id = GlobalId::toGlobalId(type: 'Media', id: $carrouselElementData['image']);
+        $image = $this->globalIdResolver->resolve(uuidOrGlobalId: $id);
 
         if (!$image) {
-            throw new \RuntimeException(sprintf('Carrousel element image global ID: %s not found', $carrouselElementData['image']));
+            throw new \RuntimeException(message: sprintf('Carrousel element image global ID: %s not found', $carrouselElementData['image']));
         }
 
-        $sectionCarrouselElementToUpdate->setImage($image);
+        $sectionCarrouselElementToUpdate->setImage(image: $image);
         unset($carrouselElementData['image']);
     }
 }

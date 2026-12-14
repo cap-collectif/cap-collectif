@@ -13,20 +13,20 @@ class ApiAdminRegistrationFormType extends ApiRegistrationFormType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        parent::buildForm($builder, $options);
-        $builder->add('username', PurifiedTextType::class, [
+        parent::buildForm(builder: $builder, options: $options);
+        $builder->add(child: 'username', type: PurifiedTextType::class, options: [
             'required' => true,
             'purify_html' => true,
             'strip_tags' => true,
             'purify_html_profile' => 'admin',
         ]);
-        $builder->add('email', EmailType::class, ['required' => true]);
-        $builder->add('roles', CollectionType::class, ['entry_type' => TextType::class]);
+        $builder->add(child: 'email', type: EmailType::class, options: ['required' => true]);
+        $builder->add(child: 'roles', type: CollectionType::class, options: ['entry_type' => TextType::class]);
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        parent::configureOptions($resolver);
-        $resolver->setDefaults(['validation_groups' => ['registrationAdmin']]);
+        parent::configureOptions(resolver: $resolver);
+        $resolver->setDefaults(defaults: ['validation_groups' => ['registrationAdmin']]);
     }
 }

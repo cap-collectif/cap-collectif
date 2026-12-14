@@ -36,10 +36,10 @@ class UserAnonymizer
         $this->disableSluggableListeners();
 
         try {
-            $newsletter = $this->newsletterSubscriptionRepository->findOneBy([
+            $newsletter = $this->newsletterSubscriptionRepository->findOneBy(criteria: [
                 'email' => $user->getEmail(),
             ]);
-            $userGroups = $this->groupRepository->findBy(['user' => $user]);
+            $userGroups = $this->groupRepository->findBy(criteria: ['user' => $user]);
 
             if ($newsletter) {
                 $this->em->remove($newsletter);
@@ -51,64 +51,64 @@ class UserAnonymizer
                 }
             }
 
-            $user->setEmail(null);
-            $user->setEmailCanonical(null);
-            $user->setUsername('global.user.anonymized');
-            $user->setDeletedAccountAt(new \DateTime());
-            $user->setPlainPassword(null);
+            $user->setEmail(email: null);
+            $user->setEmailCanonical(emailCanonical: null);
+            $user->setUsername(username: 'global.user.anonymized');
+            $user->setDeletedAccountAt(date: new \DateTime());
+            $user->setPlainPassword(plainPassword: null);
             $user->clearLastLogin();
             // Set a unique, non-PII slug without triggering Gedmo sluggable (disabled above).
-            $user->setSlug(sprintf('deleted-%s', $user->getId()));
+            $user->setSlug(slug: sprintf('deleted-%s', $user->getId()));
 
-            $user->setFacebookId(null);
-            $user->setFacebookUrl(null);
-            $user->setFacebookAccessToken(null);
-            $user->setCasId(null);
-            $user->setTwitterId(null);
-            $user->setTwitterUrl(null);
-            $user->setTwitterAccessToken(null);
-            $user->setOpenId(null);
-            $user->setOpenIdAccessToken(null);
-            $user->setFranceConnectId(null);
-            $user->setFranceConnectData(null);
-            $user->setFranceConnectAccessToken(null);
+            $user->setFacebookId(facebook_id: null);
+            $user->setFacebookUrl(facebookUrl: null);
+            $user->setFacebookAccessToken(facebook_access_token: null);
+            $user->setCasId(casId: null);
+            $user->setTwitterId(twitter_id: null);
+            $user->setTwitterUrl(twitterUrl: null);
+            $user->setTwitterAccessToken(twitter_access_token: null);
+            $user->setOpenId(openId: null);
+            $user->setOpenIdAccessToken(accessToken: null);
+            $user->setFranceConnectId(franceConnectId: null);
+            $user->setFranceConnectData(franceConnectData: null);
+            $user->setFranceConnectAccessToken(accessToken: null);
 
-            $user->setAddress(null);
-            $user->setAddress2(null);
-            $user->setZipCode(null);
-            $user->setNeighborhood(null);
-            $user->setPhone(null);
-            $user->setCity(null);
-            $user->setBiography(null);
-            $user->setDateOfBirth(null);
-            $user->setFirstname(null);
-            $user->setUsageFirstname(null);
-            $user->setUsageLastname(null);
-            $user->setLastname(null);
-            $user->setWebsite(null);
-            $user->setGender(null);
-            $user->setLocale(null);
-            $user->setLocked(true);
-            $user->setOpenIdSessionsId([]);
+            $user->setAddress(address: null);
+            $user->setAddress2(address2: null);
+            $user->setZipCode(zipCode: null);
+            $user->setNeighborhood(neighborhood: null);
+            $user->setPhone(phone: null);
+            $user->setCity(city: null);
+            $user->setBiography(biography: null);
+            $user->setDateOfBirth(dateOfBirth: null);
+            $user->setFirstname(firstname: null);
+            $user->setUsageFirstname(usageFirstname: null);
+            $user->setUsageLastname(usageLastname: null);
+            $user->setLastname(lastname: null);
+            $user->setWebsite(website: null);
+            $user->setGender(gender: null);
+            $user->setLocale(locale: null);
+            $user->setLocked(value: true);
+            $user->setOpenIdSessionsId(openIdSessionsId: []);
 
-            $user->setConsentExternalCommunication(false);
-            $user->setConsentInternalCommunication(false);
-            $user->setEmailConfirmationSentAt(null);
+            $user->setConsentExternalCommunication(consentExternalCommunication: false);
+            $user->setConsentInternalCommunication(consentInternalCommunication: false);
+            $user->setEmailConfirmationSentAt(date: null);
 
             if ($user->getMedia()) {
                 try {
-                    $this->removeObjectMedia($user);
+                    $this->removeObjectMedia(object: $user);
                 } catch (\Exception $e) {
-                    $this->logger->error(__METHOD__ . ' : ' . $e->getMessage());
+                    $this->logger->error(message: __METHOD__ . ' : ' . $e->getMessage());
 
-                    throw new \Exception(self::CANNOT_DELETE_USER_PROFILE_IMAGE);
+                    throw new \Exception(message: self::CANNOT_DELETE_USER_PROFILE_IMAGE);
                 }
             }
 
             $contributions = $user->getContributions();
             foreach ($contributions as $contribution) {
                 if ($contribution instanceof Proposal) {
-                    $this->proposalAuthorDataLoader->invalidate($contribution);
+                    $this->proposalAuthorDataLoader->invalidate(proposal: $contribution);
                 }
             }
 
@@ -116,7 +116,7 @@ class UserAnonymizer
                 $this->em->remove($memberOfOrganization);
             }
 
-            $this->removeFromMailingLists($user);
+            $this->removeFromMailingLists(user: $user);
 
             $this->em->flush();
         } finally {
@@ -127,8 +127,8 @@ class UserAnonymizer
     public function removeObjectMedia($object): void
     {
         /** @var Media $media */
-        $media = $this->mediaRepository->find($object->getMedia()->getId());
-        $this->removeMedia($media);
+        $media = $this->mediaRepository->find(id: $object->getMedia()->getId());
+        $this->removeMedia(media: $media);
         $object->setMedia(null);
     }
 
@@ -139,7 +139,7 @@ class UserAnonymizer
 
     public function removeFromMailingLists(User $user): void
     {
-        $mailingListUsers = $this->mailingListUserRepository->getMailingListUserByUser($user);
+        $mailingListUsers = $this->mailingListUserRepository->getMailingListUserByUser(user: $user);
         foreach ($mailingListUsers as $mailingListUser) {
             $this->em->remove($mailingListUser);
         }
@@ -152,7 +152,7 @@ class UserAnonymizer
             foreach ($listeners as $listener) {
                 if ($listener instanceof SluggableListener) {
                     $this->sluggableListeners[$eventName][] = $listener;
-                    $eventManager->removeEventListener($eventName, $listener);
+                    $eventManager->removeEventListener(events: $eventName, listener: $listener);
                 }
             }
         }
@@ -167,7 +167,7 @@ class UserAnonymizer
         $eventManager = $this->em->getEventManager();
         foreach ($this->sluggableListeners as $eventName => $listeners) {
             foreach ($listeners as $listener) {
-                $eventManager->addEventListener($eventName, $listener);
+                $eventManager->addEventListener(events: $eventName, listener: $listener);
             }
         }
 

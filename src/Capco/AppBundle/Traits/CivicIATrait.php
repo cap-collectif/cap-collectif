@@ -34,12 +34,12 @@ trait CivicIATrait
 
     public function getIaCategory(): ?string
     {
-        return self::handleIllFormattedCategory($this->iaCategory);
+        return self::handleIllFormattedCategory(iaCategory: $this->iaCategory);
     }
 
     public function setIaCategory(?string $iaCategory): void
     {
-        $this->iaCategory = self::handleIllFormattedCategory($iaCategory);
+        $this->iaCategory = self::handleIllFormattedCategory(iaCategory: $iaCategory);
     }
 
     public function getIaCategoryDetails(): ?string
@@ -59,7 +59,7 @@ trait CivicIATrait
 
     public function setIaReadability(?float $iaReadability): void
     {
-        self::checkIaReadability($iaReadability);
+        self::checkIaReadability(iaReadability: $iaReadability);
         $this->iaReadability = $iaReadability;
     }
 
@@ -70,7 +70,7 @@ trait CivicIATrait
 
     public function setIaSentiment(?string $iaSentiment): void
     {
-        self::checkIaSentiment($iaSentiment);
+        self::checkIaSentiment(iaSentiment: $iaSentiment);
         $this->iaSentiment = $iaSentiment;
     }
 
@@ -87,14 +87,14 @@ trait CivicIATrait
     protected static function checkIaReadability(?int $iaReadability): void
     {
         if (null !== $iaReadability && (0 > $iaReadability || $iaReadability > 100)) {
-            throw new \RuntimeException('civic ia readability must be in 0-100, cannot be ' . $iaReadability);
+            throw new \RuntimeException(message: 'civic ia readability must be in 0-100, cannot be ' . $iaReadability);
         }
     }
 
     protected static function checkIaSentiment(?string $iaSentiment): void
     {
-        if ($iaSentiment && !CivicIASentimentEnum::isValid($iaSentiment)) {
-            throw new \RuntimeException('unknown civic ia sentiment : ' . $iaSentiment);
+        if ($iaSentiment && !CivicIASentimentEnum::isValid(value: $iaSentiment)) {
+            throw new \RuntimeException(message: 'unknown civic ia sentiment : ' . $iaSentiment);
         }
     }
 
@@ -110,8 +110,8 @@ trait CivicIATrait
     private static function handleIllFormattedCategory(?string $iaCategory): ?string
     {
         if ($iaCategory) {
-            $exploded = array_filter(explode('/', $iaCategory));
-            $iaCategory = reset($exploded);
+            $exploded = array_filter(array: explode(separator: '/', string: $iaCategory));
+            $iaCategory = reset(array: $exploded);
         }
 
         return $iaCategory;

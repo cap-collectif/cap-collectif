@@ -39,9 +39,17 @@ final class FollowerActivitiesDigest
         ?string $primaryColor = null,
         ?string $primaryTextColor = null
     ): array {
-        $colors = self::getColors($primaryColor, $primaryTextColor);
+        $colors = self::getColors(primaryColor: $primaryColor, primaryTextColor: $primaryTextColor);
+        $transform = static fn (array $project): int => \count(value: $project['proposals'] ?? []);
+
+        $mappedUserProjects = [];
+
+        foreach ($userProjects as $key => $project2) {
+            $mappedUserProjects[$key] = $transform(project: $project2);
+        }
+
         $proposalCount = array_sum(
-            array_map(static fn (array $project): int => \count($project['proposals'] ?? []), $userProjects)
+            array: $mappedUserProjects
         );
         $isSingleProposal = 1 === $proposalCount;
         $displayedProposalCount = 0;
@@ -53,10 +61,10 @@ final class FollowerActivitiesDigest
                 if ($displayedProposalCount >= self::MAX_PROPOSALS) {
                     break;
                 }
-                $proposals[] = self::buildProposal($proposal, $isSingleProposal);
+                $proposals[] = self::buildProposal(proposal: $proposal, isSingleProposal: $isSingleProposal);
                 ++$displayedProposalCount;
             }
-            $opinions = array_values($project['opinions'] ?? []);
+            $opinions = array_values(array: $project['opinions'] ?? []);
 
             if ([] === $proposals && [] === $opinions) {
                 continue;
@@ -74,7 +82,7 @@ final class FollowerActivitiesDigest
             'proposalCount' => $proposalCount,
             'hiddenProposalCount' => $proposalCount - $displayedProposalCount,
             'colors' => $colors,
-            'tagColors' => self::getTagColors($colors),
+            'tagColors' => self::getTagColors(colors: $colors),
         ];
     }
 
@@ -88,10 +96,18 @@ final class FollowerActivitiesDigest
         $votes = (int) ($proposal['votes'] ?? 0);
         $comments = (int) ($proposal['comments'] ?? 0);
         $hasOfficialResponse = ($proposal['officialResponses'] ?? 0) > 0;
-        $posts = array_values($proposal['posts'] ?: []);
+        $posts = array_values(array: $proposal['posts'] ?: []);
         $step = $proposal['lastStep'] ?? false;
         $isOnlyComments = $comments > 0 && 0 === $votes && !$step && !$hasOfficialResponse && [] === $posts;
         $isOnlyOfficialResponse = $hasOfficialResponse && 0 === $votes && 0 === $comments && !$step && [] === $posts;
+
+        $transform = static fn (array $post): array => ['abstract' => self::truncate(text: $post['abstract'])] + $post;
+
+        $posts2 = [];
+
+        foreach (\array_slice(array: $posts, offset: 0, length: self::MAX_POSTS) as $key => $post) {
+            $posts2[$key] = $transform(post: $post);
+        }
 
         return [
             'title' => $proposal['title'],
@@ -106,7 +122,7 @@ final class FollowerActivitiesDigest
                     'tag' => $step['sName']
                         ? [
                             'label' => $step['sName'],
-                            'variant' => self::getStatusTagVariant($step['sColor'] ?? null),
+                            'variant' => self::getStatusTagVariant(statusColor: $step['sColor'] ?? null),
                         ]
                         : null,
                 ]
@@ -114,12 +130,9 @@ final class FollowerActivitiesDigest
             'hasOfficialResponse' => $hasOfficialResponse,
             // Primary when the official response is the only news of the proposal.
             'officialResponseButton' => $isOnlyOfficialResponse ? self::BUTTON_PRIMARY : self::BUTTON_SECONDARY,
-            'posts' => array_map(
-                static fn (array $post): array => ['abstract' => self::truncate($post['abstract'])] + $post,
-                \array_slice($posts, 0, self::MAX_POSTS)
-            ),
-            'postCount' => \count($posts),
-            'hiddenPostCount' => max(0, \count($posts) - self::MAX_POSTS),
+            'posts' => $posts2,
+            'postCount' => \count(value: $posts),
+            'hiddenPostCount' => max(0, \count(value: $posts) - self::MAX_POSTS),
             // The official response button replaces the end button.
             'endButton' => $hasOfficialResponse
                 ? null
@@ -156,10 +169,10 @@ final class FollowerActivitiesDigest
             ];
         }
         $tagColors[StatusColor::PRIMARY] = [
-            'background' => self::mix($colors['primary'], '#FFFFFF', 0.85),
-            'color' => self::mix($colors['primary'], '#000000', 0.5),
-            'darkBackground' => self::mix($colors['primary'], '#000000', 0.5),
-            'darkColor' => self::mix($colors['primary'], '#FFFFFF', 0.85),
+            'background' => self::mix(color: $colors['primary'], target: '#FFFFFF', ratio: 0.85),
+            'color' => self::mix(color: $colors['primary'], target: '#000000', ratio: 0.5),
+            'darkBackground' => self::mix(color: $colors['primary'], target: '#000000', ratio: 0.5),
+            'darkColor' => self::mix(color: $colors['primary'], target: '#FFFFFF', ratio: 0.85),
         ];
 
         return $tagColors;
@@ -170,19 +183,19 @@ final class FollowerActivitiesDigest
      */
     private static function getColors(?string $primaryColor, ?string $primaryTextColor): array
     {
-        $primary = self::isHexColor($primaryColor) ? $primaryColor : self::DEFAULT_PRIMARY_COLOR;
+        $primary = self::isHexColor(color: $primaryColor) ? $primaryColor : self::DEFAULT_PRIMARY_COLOR;
 
         return [
             'primary' => $primary,
-            'primaryText' => self::isHexColor($primaryTextColor) ? $primaryTextColor : self::DEFAULT_PRIMARY_TEXT_COLOR,
+            'primaryText' => self::isHexColor(color: $primaryTextColor) ? $primaryTextColor : self::DEFAULT_PRIMARY_TEXT_COLOR,
             // Lighter primary keeps links and buttons readable on dark backgrounds.
-            'primaryDark' => self::mix($primary, '#FFFFFF', 0.6),
+            'primaryDark' => self::mix(color: $primary, target: '#FFFFFF', ratio: 0.6),
         ];
     }
 
     private static function isHexColor(?string $color): bool
     {
-        return null !== $color && 1 === preg_match('/^#[0-9a-fA-F]{6}$/', $color);
+        return null !== $color && 1 === preg_match(pattern: '/^#[0-9a-fA-F]{6}$/', subject: $color);
     }
 
     /**
@@ -190,25 +203,28 @@ final class FollowerActivitiesDigest
      */
     private static function mix(string $color, string $target, float $ratio): string
     {
-        $channels = array_map(
-            static fn (int $offset): int => (int) round(
-                hexdec(substr($color, $offset, 2)) * (1 - $ratio) + hexdec(substr($target, $offset, 2)) * $ratio
-            ),
-            [1, 3, 5]
+        $transform = static fn (int $offset): int => (int) round(
+            num: hexdec(hex_string: substr(string: $color, offset: $offset, length: 2)) * (1 - $ratio) + hexdec(hex_string: substr(string: $target, offset: $offset, length: 2)) * $ratio
         );
 
-        return vsprintf('#%02X%02X%02X', $channels);
+        $channels = [];
+
+        foreach ([1, 3, 5] as $key => $offset) {
+            $channels[$key] = $transform(offset: $offset);
+        }
+
+        return vsprintf(format: '#%02X%02X%02X', values: $channels);
     }
 
     private static function truncate(string $text): string
     {
-        $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode($text, \ENT_QUOTES | \ENT_HTML5)));
-        if (mb_strlen($text) <= self::POST_ABSTRACT_MAX_LENGTH) {
+        $text = trim(string: (string) preg_replace(pattern: '/\s+/u', replacement: ' ', subject: html_entity_decode(string: $text, flags: \ENT_QUOTES | \ENT_HTML5)));
+        if (mb_strlen(string: $text) <= self::POST_ABSTRACT_MAX_LENGTH) {
             return $text;
         }
-        $truncated = mb_substr($text, 0, self::POST_ABSTRACT_MAX_LENGTH);
-        $lastSpace = mb_strrpos($truncated, ' ');
+        $truncated = mb_substr(string: $text, start: 0, length: self::POST_ABSTRACT_MAX_LENGTH);
+        $lastSpace = mb_strrpos(haystack: $truncated, needle: ' ');
 
-        return rtrim(false !== $lastSpace ? mb_substr($truncated, 0, $lastSpace) : $truncated, ' ,;:.') . '…';
+        return rtrim(string: false !== $lastSpace ? mb_substr(string: $truncated, start: 0, length: $lastSpace) : $truncated, characters: ' ,;:.') . '…';
     }
 }

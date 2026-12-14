@@ -30,16 +30,16 @@ class StepPointsVotesCountDataLoader extends BatchDataLoader
         bool $enableCache
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -53,7 +53,7 @@ class StepPointsVotesCountDataLoader extends BatchDataLoader
         $connections = [];
 
         foreach ($keys as $key) {
-            $connections[] = $this->resolve($key['step'], $key['onlyAccounted'] ?? true);
+            $connections[] = $this->resolve(step: $key['step'], onlyAccounted: $key['onlyAccounted'] ?? true);
         }
 
         return $this->getPromiseAdapter()->createAll($connections);
@@ -63,19 +63,19 @@ class StepPointsVotesCountDataLoader extends BatchDataLoader
     {
         if ($step instanceof CollectStep) {
             return $this->proposalCollectVoteRepository->countPointsOnPublishedCollectVoteByStep(
-                $step,
-                $onlyAccounted
+                step: $step,
+                onlyAccounted: $onlyAccounted
             );
         }
 
         if ($step instanceof SelectionStep) {
             return $this->proposalSelectionVoteRepository->countPointsOnPublishedSelectionVoteByStep(
-                $step,
-                $onlyAccounted
+                step: $step,
+                onlyAccounted: $onlyAccounted
             );
         }
 
-        throw new \InvalidArgumentException(sprintf('"%s" Unknown collect or selection step "%s" for .', __METHOD__, $step->getId()));
+        throw new \InvalidArgumentException(message: sprintf('"%s" Unknown collect or selection step "%s" for .', __METHOD__, $step->getId()));
     }
 
     protected function getCacheTag($key): array

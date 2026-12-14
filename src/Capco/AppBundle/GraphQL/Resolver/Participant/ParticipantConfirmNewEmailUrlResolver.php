@@ -21,9 +21,9 @@ class ParticipantConfirmNewEmailUrlResolver implements ResolverInterface
 
         return $token
             ? $this->router->generate(
-                'participant_confirm_new_email',
-                $parameters,
-                UrlGeneratorInterface::ABSOLUTE_URL
+                name: 'participant_confirm_new_email',
+                parameters: $parameters,
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             )
             : null;
     }

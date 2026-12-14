@@ -14,6 +14,6 @@ final class Version20191219095406 extends IdToUuidMigration
 {
     public function postUp(Schema $schema): void
     {
-        $this->migrate('site_parameter');
+        $this->migrate(tableName: 'site_parameter');
     }
 }

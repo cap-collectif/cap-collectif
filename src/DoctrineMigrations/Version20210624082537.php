@@ -21,13 +21,13 @@ final class Version20210624082537 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE user_invite ADD is_project_admin TINYINT(1) DEFAULT \'0\' NOT NULL'
+            sql: 'ALTER TABLE user_invite ADD is_project_admin TINYINT(1) DEFAULT \'0\' NOT NULL'
         );
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE user_invite DROP is_project_admin');
+        $this->addSql(sql: 'ALTER TABLE user_invite DROP is_project_admin');
     }
 }

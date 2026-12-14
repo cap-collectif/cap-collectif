@@ -26,10 +26,10 @@ class ImportCommandsTest extends DatabaseCommandTestCase
             titre;type;contenu;titre_consultation;description_section;titre_projet;titre_etape
             Command test opinion;Titre Ier|Chapitre Ier|Section 1;Contenu avec des accents et une apostrophe d'import;Command test consultation;Command test section;Command test project;Command test step
             CSV;
-        $inputPath = $this->writeTemporaryFile('opinions.csv', $csv);
-        $commandTester = $this->createCommandTester('capco:import:consultation-from-csv');
+        $inputPath = $this->writeTemporaryFile(filename: 'opinions.csv', contents: $csv);
+        $commandTester = $this->createCommandTester(commandName: 'capco:import:consultation-from-csv');
 
-        $commandTester->execute([
+        $commandTester->execute(input: [
             'filePath' => $inputPath,
             'user' => 'admin@test.com',
             'step' => 'elaboration-de-la-loi',
@@ -45,7 +45,7 @@ class ImportCommandsTest extends DatabaseCommandTestCase
         $this->entityManager->clear();
         $opinion = $this->entityManager
             ->getRepository(Opinion::class)
-            ->findOneBy(['title' => 'Command test opinion'])
+            ->findOneBy(criteria: ['title' => 'Command test opinion'])
         ;
 
         self::assertInstanceOf(Opinion::class, $opinion);
@@ -68,10 +68,10 @@ class ImportCommandsTest extends DatabaseCommandTestCase
             Command test proposal 2;Command Test Author;Nord Saint-Martin;;Rejeté;200;Politique;Summary 2;Body 2;nulle;pas chère
             Command test proposal 3;Command Test Author;Nord Saint-Martin;;Rejeté;200;Politique;Summary 3;Body 3;nulle;pas chère
             CSV;
-        $inputPath = $this->writeTemporaryFile('proposals.csv', $csv);
-        $commandTester = $this->createCommandTester('capco:import:proposals-from-csv');
+        $inputPath = $this->writeTemporaryFile(filename: 'proposals.csv', contents: $csv);
+        $commandTester = $this->createCommandTester(commandName: 'capco:import:proposals-from-csv');
 
-        $commandTester->execute([
+        $commandTester->execute(input: [
             'filePath' => $inputPath,
             'proposal-form' => 'proposalForm1',
             '--delimiter' => ';',
@@ -85,9 +85,9 @@ class ImportCommandsTest extends DatabaseCommandTestCase
 
         $this->entityManager->clear();
         $proposalRepository = $this->entityManager->getRepository(Proposal::class);
-        $firstProposal = $proposalRepository->findOneBy(['title' => 'Command test proposal 1']);
-        $secondProposal = $proposalRepository->findOneBy(['title' => 'Command test proposal 2']);
-        $thirdProposal = $proposalRepository->findOneBy(['title' => 'Command test proposal 3']);
+        $firstProposal = $proposalRepository->findOneBy(criteria: ['title' => 'Command test proposal 1']);
+        $secondProposal = $proposalRepository->findOneBy(criteria: ['title' => 'Command test proposal 2']);
+        $thirdProposal = $proposalRepository->findOneBy(criteria: ['title' => 'Command test proposal 3']);
 
         self::assertInstanceOf(Proposal::class, $firstProposal);
         self::assertInstanceOf(Proposal::class, $secondProposal);
@@ -113,11 +113,11 @@ class ImportCommandsTest extends DatabaseCommandTestCase
             command-duplicate@cap-collectif.test;Duplicate;Duplicate;Duplicate;Vegeta
             admin@cap-collectif.com;Already Present;Already Present;Already Present;Vegeta
             CSV;
-        $inputPath = $this->writeTemporaryFile('users.csv', $csv);
-        $outputPath = $this->temporaryFilePath('users-created.csv');
-        $commandTester = $this->createCommandTester('capco:create-users-account-from-csv');
+        $inputPath = $this->writeTemporaryFile(filename: 'users.csv', contents: $csv);
+        $outputPath = $this->temporaryFilePath(filename: 'users-created.csv');
+        $commandTester = $this->createCommandTester(commandName: 'capco:create-users-account-from-csv');
 
-        $commandTester->execute([
+        $commandTester->execute(input: [
             'input' => $inputPath,
             'output' => $outputPath,
             '--with-custom-fields' => true,
@@ -134,25 +134,25 @@ class ImportCommandsTest extends DatabaseCommandTestCase
         );
         self::assertStringContainsString('3 users created.', $commandTester->getDisplay());
         self::assertFileExists($outputPath);
-        self::assertStringStartsWith('email;confirmation_link', (string) file_get_contents($outputPath));
+        self::assertStringStartsWith('email;confirmation_link', (string) file_get_contents(filename: $outputPath));
 
         $this->entityManager->clear();
         $userRepository = $this->entityManager->getRepository(User::class);
-        $firstUser = $userRepository->findOneBy(['email' => 'command-custom-a@cap-collectif.test']);
-        $secondUser = $userRepository->findOneBy(['email' => 'command-custom-b@cap-collectif.test']);
-        $duplicateUser = $userRepository->findOneBy([
+        $firstUser = $userRepository->findOneBy(criteria: ['email' => 'command-custom-a@cap-collectif.test']);
+        $secondUser = $userRepository->findOneBy(criteria: ['email' => 'command-custom-b@cap-collectif.test']);
+        $duplicateUser = $userRepository->findOneBy(criteria: [
             'email' => 'command-duplicate@cap-collectif.test',
         ]);
 
         self::assertInstanceOf(User::class, $firstUser);
         self::assertInstanceOf(User::class, $secondUser);
         self::assertInstanceOf(User::class, $duplicateUser);
-        $this->assertUserResponse($firstUser, 6, 'toto');
-        $this->assertUserResponse($firstUser, 7, 'tata');
-        $this->assertUserResponse($firstUser, 17, 'Sangohan');
-        $this->assertUserResponse($secondUser, 6, 'popo');
-        $this->assertUserResponse($secondUser, 7, 'popaul');
-        $this->assertUserResponse($secondUser, 17, 'Vegeta');
+        $this->assertUserResponse(user: $firstUser, questionId: 6, expectedValue: 'toto');
+        $this->assertUserResponse(user: $firstUser, questionId: 7, expectedValue: 'tata');
+        $this->assertUserResponse(user: $firstUser, questionId: 17, expectedValue: 'Sangohan');
+        $this->assertUserResponse(user: $secondUser, questionId: 6, expectedValue: 'popo');
+        $this->assertUserResponse(user: $secondUser, questionId: 7, expectedValue: 'popaul');
+        $this->assertUserResponse(user: $secondUser, questionId: 17, expectedValue: 'Vegeta');
     }
 
     public function testCreateUserAccountsGeneratesEmailsAndPasswords(): void
@@ -162,11 +162,11 @@ class ImportCommandsTest extends DatabaseCommandTestCase
             Johnny;Yadlidée Command
             Jean-Michel;Palaref Command
             CSV;
-        $inputPath = $this->writeTemporaryFile('users.csv', $csv);
-        $outputPath = $this->temporaryFilePath('users-created.csv');
-        $commandTester = $this->createCommandTester('capco:create-users-account-from-csv');
+        $inputPath = $this->writeTemporaryFile(filename: 'users.csv', contents: $csv);
+        $outputPath = $this->temporaryFilePath(filename: 'users-created.csv');
+        $commandTester = $this->createCommandTester(commandName: 'capco:create-users-account-from-csv');
 
-        $commandTester->execute([
+        $commandTester->execute(input: [
             'input' => $inputPath,
             'output' => $outputPath,
             '--with-password' => true,
@@ -178,15 +178,15 @@ class ImportCommandsTest extends DatabaseCommandTestCase
         self::assertFileExists($outputPath);
         self::assertStringStartsWith(
             'first_name;last_name;email;password',
-            (string) file_get_contents($outputPath)
+            (string) file_get_contents(filename: $outputPath)
         );
 
         $this->entityManager->clear();
         $userRepository = $this->entityManager->getRepository(User::class);
-        $firstUser = $userRepository->findOneBy([
+        $firstUser = $userRepository->findOneBy(criteria: [
             'email' => 'johnny-yadlidee-command@cap-collectif.test',
         ]);
-        $secondUser = $userRepository->findOneBy([
+        $secondUser = $userRepository->findOneBy(criteria: [
             'email' => 'jean-michel-palaref-command@cap-collectif.test',
         ]);
 
@@ -205,10 +205,10 @@ class ImportCommandsTest extends DatabaseCommandTestCase
             command-john;command-user-a@test.com;test
             command-mcfly;command-user-b@test.com;carlito
             CSV;
-        $inputPath = $this->writeTemporaryFile('users.csv', $csv);
-        $commandTester = $this->createCommandTester('capco:import:users');
+        $inputPath = $this->writeTemporaryFile(filename: 'users.csv', contents: $csv);
+        $commandTester = $this->createCommandTester(commandName: 'capco:import:users');
 
-        $commandTester->execute([
+        $commandTester->execute(input: [
             'filePath' => $inputPath,
             '--delimiter' => ';',
         ]);
@@ -221,8 +221,8 @@ class ImportCommandsTest extends DatabaseCommandTestCase
 
         $this->entityManager->clear();
         $userRepository = $this->entityManager->getRepository(User::class);
-        $firstUser = $userRepository->findOneBy(['email' => 'command-user-a@test.com']);
-        $secondUser = $userRepository->findOneBy(['email' => 'command-user-b@test.com']);
+        $firstUser = $userRepository->findOneBy(criteria: ['email' => 'command-user-a@test.com']);
+        $secondUser = $userRepository->findOneBy(criteria: ['email' => 'command-user-b@test.com']);
 
         self::assertInstanceOf(User::class, $firstUser);
         self::assertInstanceOf(User::class, $secondUser);
@@ -243,10 +243,10 @@ class ImportCommandsTest extends DatabaseCommandTestCase
             "admin";"admin@test.com";"command-openid-admin"
             "";;
             CSV;
-        $inputPath = $this->writeTemporaryFile('idf-users.csv', $csv);
-        $commandTester = $this->createCommandTester('capco:import:idf-users');
+        $inputPath = $this->writeTemporaryFile(filename: 'idf-users.csv', contents: $csv);
+        $commandTester = $this->createCommandTester(commandName: 'capco:import:idf-users');
 
-        $commandTester->execute([
+        $commandTester->execute(input: [
             'filePath' => $inputPath,
             '--delimiter' => ';',
         ]);
@@ -264,9 +264,9 @@ class ImportCommandsTest extends DatabaseCommandTestCase
 
         $this->entityManager->clear();
         $userRepository = $this->entityManager->getRepository(User::class);
-        $toto = $userRepository->findOneBy(['email' => 'command-toto@test.com']);
-        $titi = $userRepository->findOneBy(['email' => 'command-titi@test.com']);
-        $tata = $userRepository->findOneBy(['email' => 'command-tata@test.com']);
+        $toto = $userRepository->findOneBy(criteria: ['email' => 'command-toto@test.com']);
+        $titi = $userRepository->findOneBy(criteria: ['email' => 'command-titi@test.com']);
+        $tata = $userRepository->findOneBy(criteria: ['email' => 'command-tata@test.com']);
 
         self::assertInstanceOf(User::class, $toto);
         self::assertInstanceOf(User::class, $titi);
@@ -280,12 +280,12 @@ class ImportCommandsTest extends DatabaseCommandTestCase
     {
         $proposalFormRepository = $this->entityManager->getRepository(ProposalForm::class);
         $proposalRepository = $this->entityManager->getRepository(Proposal::class);
-        $proposalForm = $proposalFormRepository->find('proposalformIdfBP3');
+        $proposalForm = $proposalFormRepository->find(id: 'proposalformIdfBP3');
         self::assertInstanceOf(ProposalForm::class, $proposalForm);
-        $countBefore = $proposalRepository->count(['proposalForm' => $proposalForm]);
+        $countBefore = $proposalRepository->count(criteria: ['proposalForm' => $proposalForm]);
 
-        $commandTester = $this->createCommandTester('capco:import:idf-proposals-from-csv');
-        $commandTester->execute([
+        $commandTester = $this->createCommandTester(commandName: 'capco:import:idf-proposals-from-csv');
+        $commandTester->execute(input: [
             'filePath' => '/__snapshots__/imports/proposals_idf_bp3_cli.csv',
             'proposal-form' => 'proposalformIdfBP3',
             '--delimiter' => ',',
@@ -304,26 +304,26 @@ class ImportCommandsTest extends DatabaseCommandTestCase
         );
 
         $this->entityManager->clear();
-        $proposalForm = $proposalFormRepository->find('proposalformIdfBP3');
+        $proposalForm = $proposalFormRepository->find(id: 'proposalformIdfBP3');
         self::assertInstanceOf(ProposalForm::class, $proposalForm);
         self::assertSame(
             $countBefore + 4,
-            $proposalRepository->count(['proposalForm' => $proposalForm])
+            $proposalRepository->count(criteria: ['proposalForm' => $proposalForm])
         );
         self::assertInstanceOf(
             Proposal::class,
-            $proposalRepository->findOneBy(['title' => 'test OK'])
+            $proposalRepository->findOneBy(criteria: ['title' => 'test OK'])
         );
         self::assertInstanceOf(
             Proposal::class,
-            $proposalRepository->findOneBy(['title' => '2nd test OK'])
+            $proposalRepository->findOneBy(criteria: ['title' => '2nd test OK'])
         );
         self::assertInstanceOf(
             Proposal::class,
-            $proposalRepository->findOneBy(['title' => 'Proposition pour tester le doublon'])
+            $proposalRepository->findOneBy(criteria: ['title' => 'Proposition pour tester le doublon'])
         );
         self::assertNull(
-            $proposalRepository->findOneBy(['title' => 'Proposition avec des champs manquant'])
+            $proposalRepository->findOneBy(criteria: ['title' => 'Proposition avec des champs manquant'])
         );
     }
 

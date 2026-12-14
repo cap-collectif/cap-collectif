@@ -26,9 +26,9 @@ final class CollectStepContributorsTest extends IdentityWebTestCase
 {
     public function testTheAuthorIsCountedOnlyAfterMeetingTheProposalRequirements(): void
     {
-        $admin = $this->em->find(User::class, 'userAdmin');
+        $admin = $this->em->find(className: User::class, id: 'userAdmin');
         self::assertInstanceOf(User::class, $admin);
-        $this->browser->loginUser($admin, 'main');
+        $this->browser->loginUser(user: $admin, firewallContext: 'main');
 
         $query = <<<'GRAPHQL'
             query ($project: ID!, $step: ID!) {
@@ -49,29 +49,29 @@ final class CollectStepContributorsTest extends IdentityWebTestCase
             }
             GRAPHQL;
         $variables = [
-            'project' => GlobalId::toGlobalId('Project', 'projectWithPhoneVerifiedRequirement'),
-            'step' => GlobalId::toGlobalId('CollectStep', 'collectSPhoneVerifRequire'),
+            'project' => GlobalId::toGlobalId(type: 'Project', id: 'projectWithPhoneVerifiedRequirement'),
+            'step' => GlobalId::toGlobalId(type: 'CollectStep', id: 'collectSPhoneVerifRequire'),
         ];
-        $author = ['node' => ['id' => GlobalId::toGlobalId('User', 'user5')]];
+        $author = ['node' => ['id' => GlobalId::toGlobalId(type: 'User', id: 'user5')]];
         $proposal = ['id' => 'proposalPhoneVerifiedRequirement'];
         $connection = $this->em->getConnection();
 
-        $connection->update('proposal', ['completion_status' => ContributionCompletionStatus::COMPLETED], $proposal);
+        $connection->update(table: 'proposal', data: ['completion_status' => ContributionCompletionStatus::COMPLETED], criteria: $proposal);
 
         self::assertSame([
             'projectCount' => ['totalCount' => 1],
             'projectContributors' => ['totalCount' => 1, 'edges' => [$author]],
             'stepCount' => ['totalCount' => 1],
             'stepContributors' => ['totalCount' => 1, 'edges' => [$author]],
-        ], $this->graphql($query, $variables)['node']);
+        ], $this->graphql(query: $query, variables: $variables)['node']);
 
-        $connection->update('proposal', ['completion_status' => ContributionCompletionStatus::MISSING_REQUIREMENTS], $proposal);
+        $connection->update(table: 'proposal', data: ['completion_status' => ContributionCompletionStatus::MISSING_REQUIREMENTS], criteria: $proposal);
 
         self::assertSame([
             'projectCount' => ['totalCount' => 0],
             'projectContributors' => ['totalCount' => 0, 'edges' => []],
             'stepCount' => ['totalCount' => 0],
             'stepContributors' => ['totalCount' => 0, 'edges' => []],
-        ], $this->graphql($query, $variables)['node']);
+        ], $this->graphql(query: $query, variables: $variables)['node']);
     }
 }

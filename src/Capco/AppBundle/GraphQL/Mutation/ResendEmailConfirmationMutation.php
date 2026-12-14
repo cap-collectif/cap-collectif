@@ -26,32 +26,32 @@ class ResendEmailConfirmationMutation implements MutationInterface
 
     public function __invoke($user): array
     {
-        $user = $this->preventNullableViewer($user);
+        $user = $this->preventNullableViewer(viewer: $user);
 
         if ($user->isEmailConfirmed() && !$user->getNewEmailToConfirm()) {
-            $this->logger->warning('Already confirmed.');
+            $this->logger->warning(message: 'Already confirmed.');
 
             return ['errorCode' => self::EMAIL_ALREADY_CONFIRMED];
         }
 
         // security against mass click email resend
-        if ($user->getEmailConfirmationSentAt() > (new \DateTime())->modify('- 1 minutes')) {
-            $this->logger->warning('Email already sent less than a minute ago.');
+        if ($user->getEmailConfirmationSentAt() > (new \DateTime())->modify(modifier: '- 1 minutes')) {
+            $this->logger->warning(message: 'Email already sent less than a minute ago.');
 
             return ['errorCode' => self::EMAIL_RECENTLY_SENT];
         }
 
         if ($user->getNewEmailToConfirm()) {
             $this->publisher->publish(
-                'user.email',
-                new Message(
-                    json_encode([
+                messageType: 'user.email',
+                message: new Message(
+                    body: json_encode(value: [
                         'userId' => $user->getId(),
                     ])
                 )
             );
         } else {
-            $this->notifier->sendConfirmationEmailMessage($user);
+            $this->notifier->sendConfirmationEmailMessage(user: $user);
         }
 
         $user->setEmailConfirmationSentAt(new \DateTime());

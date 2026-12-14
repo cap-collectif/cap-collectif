@@ -53,7 +53,7 @@ class SiteFaviconRuntime implements RuntimeExtensionInterface
                 'favicon_310',
             ] as $filter
         ) {
-            $siteFavicon[$filter] = $this->provider->generatePublicUrl($mediaFavicon, $filter);
+            $siteFavicon[$filter] = $this->provider->generatePublicUrl(media: $mediaFavicon, format: $filter);
         }
 
         return $siteFavicon;

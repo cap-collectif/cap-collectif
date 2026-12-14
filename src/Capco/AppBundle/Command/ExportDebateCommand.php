@@ -77,7 +77,7 @@ class ExportDebateCommand extends BaseExportCommand
         private readonly RouterInterface $router,
         string $projectRootDir
     ) {
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
         $listener->disableAcl();
         $this->configureSnapshot();
         $this->projectRootDir = $projectRootDir;
@@ -89,71 +89,71 @@ class ExportDebateCommand extends BaseExportCommand
         bool $projectAdmin = false
     ): string {
         if ($projectAdmin) {
-            return self::getShortenedFilename("debate-{$debateId}-{$type}-project-admin");
+            return self::getShortenedFilename(filename: "debate-{$debateId}-{$type}-project-admin");
         }
 
-        return self::getShortenedFilename("debate-{$debateId}-{$type}");
+        return self::getShortenedFilename(filename: "debate-{$debateId}-{$type}");
     }
 
     protected function configure(): void
     {
         parent::configure();
         $this->addOption(
-            'debate-id',
-            'di',
-            InputOption::VALUE_OPTIONAL,
-            'id of the debate to export'
+            name: 'debate-id',
+            shortcut: 'di',
+            mode: InputOption::VALUE_OPTIONAL,
+            description: 'id of the debate to export'
         );
         $this->addOption(
-            'arguments-order',
-            'ao',
-            InputOption::VALUE_OPTIONAL,
-            'order the arguments as PUBLICATION_DESC, PUBLICATION_ASC, VOTES_DESC, VOTES_ASC'
+            name: 'arguments-order',
+            shortcut: 'ao',
+            mode: InputOption::VALUE_OPTIONAL,
+            description: 'order the arguments as PUBLICATION_DESC, PUBLICATION_ASC, VOTES_DESC, VOTES_ASC'
         );
         $this->addOption(
-            'votes-order',
-            'vo',
-            InputOption::VALUE_OPTIONAL,
-            'order the votes as PUBLICATION_DESC, PUBLICATION_ASC, CREATION_DESC, CREATION_ASC'
+            name: 'votes-order',
+            shortcut: 'vo',
+            mode: InputOption::VALUE_OPTIONAL,
+            description: 'order the votes as PUBLICATION_DESC, PUBLICATION_ASC, CREATION_DESC, CREATION_ASC'
         );
         $this->addOption(
-            'geoip',
-            'g',
-            InputOption::VALUE_NONE,
-            'use to add geo_ip location columns'
+            name: 'geoip',
+            shortcut: 'g',
+            mode: InputOption::VALUE_NONE,
+            description: 'use to add geo_ip location columns'
         );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        foreach ($this->getDebateIds($input) as $debateId) {
+        foreach ($this->getDebateIds(input: $input) as $debateId) {
             $arguments = [];
             $votes = [];
 
-            $debate = $this->debateRepository->find($debateId);
+            $debate = $this->debateRepository->find(id: $debateId);
             $owner = $debate ? $debate->getProject()->getOwner() : null;
             $isProjectAdmin = $owner instanceof User && $owner->isOnlyProjectAdmin();
-            $geoIp = $input->getOption('geoip');
+            $geoIp = $input->getOption(name: 'geoip');
 
             $url = $this->loadDataAndGetUrl(
-                $debateId,
-                $arguments,
-                $votes,
-                $input->getOption('arguments-order'),
-                $input->getOption('votes-order'),
-                $isProjectAdmin,
-                $geoIp
+                debateId: $debateId,
+                arguments: $arguments,
+                votes: $votes,
+                argumentsOrder: $input->getOption(name: 'arguments-order'),
+                votesOrder: $input->getOption(name: 'votes-order'),
+                projectAdmin: $isProjectAdmin,
+                geoIp: $geoIp
             );
             $this->generateArgumentsAndVotesCSV(
-                $output,
-                $debateId,
-                $arguments,
-                $votes,
-                $url,
-                $input->getOption('delimiter'),
-                $input->getOption('verbose'),
-                $isProjectAdmin,
-                $geoIp
+                output: $output,
+                debateId: $debateId,
+                arguments: $arguments,
+                votes: $votes,
+                url: $url,
+                delimiter: $input->getOption(name: 'delimiter'),
+                isVerbose: $input->getOption(name: 'verbose'),
+                projectAdmin: $isProjectAdmin,
+                geoIp: $geoIp
             );
 
             if ($isProjectAdmin) {
@@ -161,24 +161,24 @@ class ExportDebateCommand extends BaseExportCommand
                 $votes = [];
 
                 $url = $this->loadDataAndGetUrl(
-                    $debateId,
-                    $arguments,
-                    $votes,
-                    $input->getOption('arguments-order'),
-                    $input->getOption('votes-order'),
-                    false,
-                    $geoIp
+                    debateId: $debateId,
+                    arguments: $arguments,
+                    votes: $votes,
+                    argumentsOrder: $input->getOption(name: 'arguments-order'),
+                    votesOrder: $input->getOption(name: 'votes-order'),
+                    projectAdmin: false,
+                    geoIp: $geoIp
                 );
                 $this->generateArgumentsAndVotesCSV(
-                    $output,
-                    $debateId,
-                    $arguments,
-                    $votes,
-                    $url,
-                    $input->getOption('delimiter'),
-                    $input->getOption('verbose'),
-                    false,
-                    $geoIp
+                    output: $output,
+                    debateId: $debateId,
+                    arguments: $arguments,
+                    votes: $votes,
+                    url: $url,
+                    delimiter: $input->getOption(name: 'delimiter'),
+                    isVerbose: $input->getOption(name: 'verbose'),
+                    projectAdmin: false,
+                    geoIp: $geoIp
                 );
             }
         }
@@ -198,26 +198,26 @@ class ExportDebateCommand extends BaseExportCommand
         bool $geoIp = false
     ): void {
         $this->generateCSV(
-            $output,
-            $debateId,
-            'arguments',
-            $arguments,
-            $url,
-            $delimiter,
-            $isVerbose,
-            $projectAdmin,
-            $geoIp
+            output: $output,
+            debateId: $debateId,
+            type: 'arguments',
+            data: $arguments,
+            url: $url,
+            delimiter: $delimiter,
+            isVerbose: $isVerbose,
+            projectAdmin: $projectAdmin,
+            geoIp: $geoIp
         );
         $this->generateCSV(
-            $output,
-            $debateId,
-            'votes',
-            $votes,
-            $url,
-            $delimiter,
-            $isVerbose,
-            $projectAdmin,
-            $geoIp
+            output: $output,
+            debateId: $debateId,
+            type: 'votes',
+            data: $votes,
+            url: $url,
+            delimiter: $delimiter,
+            isVerbose: $isVerbose,
+            projectAdmin: $projectAdmin,
+            geoIp: $geoIp
         );
     }
 
@@ -232,36 +232,36 @@ class ExportDebateCommand extends BaseExportCommand
         bool $projectAdmin = false,
         bool $geoIp = false
     ): void {
-        $output->writeln("<info>Generating {$type} of debate {$debateId}...</info>");
-        $path = $this->getPath($debateId, $type, $projectAdmin);
-        $this->ensureExportDirectory($path);
+        $output->writeln(messages: "<info>Generating {$type} of debate {$debateId}...</info>");
+        $path = $this->getPath(debateId: $debateId, type: $type, projectAdmin: $projectAdmin);
+        $this->ensureExportDirectory(filePath: $path);
 
-        $writer = WriterFactory::create(Type::CSV, $delimiter);
+        $writer = WriterFactory::create(writerType: Type::CSV, delimiter: $delimiter);
 
         try {
-            $writer->openToFile($path);
+            $writer->openToFile(outputFilePath: $path);
         } catch (IOException $e) {
-            throw new \RuntimeException('Error while opening file: ' . $e->getMessage());
+            throw new \RuntimeException(message: 'Error while opening file: ' . $e->getMessage());
         }
 
         try {
-            self::addHeader($writer, $type, $projectAdmin, $geoIp);
+            self::addHeader(writer: $writer, type: $type, projectAdmin: $projectAdmin, geoIp: $geoIp);
             self::fillDocument(
-                $writer,
-                $type,
-                $data,
-                $url,
-                $output,
-                $isVerbose,
-                $projectAdmin,
-                $geoIp
+                writer: $writer,
+                type: $type,
+                data: $data,
+                url: $url,
+                output: $output,
+                isVerbose: $isVerbose,
+                projectAdmin: $projectAdmin,
+                geoIp: $geoIp
             );
         } catch (IOException $e) {
-            throw new \RuntimeException('Error while writing on file: ' . $e->getMessage());
+            throw new \RuntimeException(message: 'Error while writing on file: ' . $e->getMessage());
         }
 
         if ($isVerbose) {
-            $output->writeln("<info>\tPath : {$path}</info>");
+            $output->writeln(messages: "<info>\tPath : {$path}</info>");
         }
     }
 
@@ -272,8 +272,8 @@ class ExportDebateCommand extends BaseExportCommand
         bool $geoIp = false
     ): void {
         $writer->addRow(
-            WriterEntityFactory::createRowFromArray(
-                array_keys(self::getHeader($type, $projectAdmin, $geoIp))
+            row: WriterEntityFactory::createRowFromArray(
+                cellValues: array_keys(array: self::getHeader(type: $type, projectAdmin: $projectAdmin, geoIP: $geoIp))
             )
         );
     }
@@ -294,7 +294,7 @@ class ExportDebateCommand extends BaseExportCommand
         foreach ($data as $datum) {
             $datum = $datum['node'];
             $datum['url'] = $url;
-            self::addRowToDocument($writer, $datum, $type, $projectAdmin, $geoIp);
+            self::addRowToDocument(writer: $writer, argumentData: $datum, type: $type, projectAdmin: $projectAdmin, geoIp: $geoIp);
 
             if ($isVerbose) {
                 if ('FOR' === $datum['type']) {
@@ -306,8 +306,8 @@ class ExportDebateCommand extends BaseExportCommand
         }
 
         if ($isVerbose) {
-            $output->writeln("\t<info>Adding {$forCount} {$type} FOR.</info>");
-            $output->writeln("\t<info>Adding {$againstCount} {$type} AGAINST.</info>");
+            $output->writeln(messages: "\t<info>Adding {$forCount} {$type} FOR.</info>");
+            $output->writeln(messages: "\t<info>Adding {$againstCount} {$type} AGAINST.</info>");
         }
     }
 
@@ -320,54 +320,54 @@ class ExportDebateCommand extends BaseExportCommand
     ): void {
         $rowContent = [];
 
-        foreach (self::getHeader($type, $projectAdmin, $geoIp) as $headerPath) {
-            $cellValue = self::getRowCellValue($argumentData, $headerPath);
+        foreach (self::getHeader(type: $type, projectAdmin: $projectAdmin, geoIP: $geoIp) as $headerPath) {
+            $cellValue = self::getRowCellValue(data: $argumentData, treePath: $headerPath);
             $rowContent[] = $cellValue;
         }
 
-        $writer->addRow(WriterEntityFactory::createRowFromArray($rowContent));
+        $writer->addRow(row: WriterEntityFactory::createRowFromArray(cellValues: $rowContent));
     }
 
     private function getPath(string $debateId, string $type, bool $projectAdmin = false): string
     {
         return $this->projectRootDir
             . self::EXPORT_DIR
-            . self::getFilename($debateId, $type, $projectAdmin);
+            . self::getFilename(debateId: $debateId, type: $type, projectAdmin: $projectAdmin);
     }
 
     private static function getRowCellValue(array $data, string $treePath)
     {
         if ('vote_source' === $treePath) {
-            return self::getRowCellValueVoteOrigin($data);
+            return self::getRowCellValueVoteOrigin(data: $data);
         }
         if ('argument_author_username' === $treePath) {
-            return self::hasAccount($data) ? $data['author']['username'] : $data['username'];
+            return self::hasAccount(data: $data) ? $data['author']['username'] : $data['username'];
         }
         if ('argument_author_email' === $treePath) {
-            return self::hasAccount($data) ? $data['author']['email'] : $data['email'];
+            return self::hasAccount(data: $data) ? $data['author']['email'] : $data['email'];
         }
         if ('argument_author_account' === $treePath) {
-            return BooleanCell::toString(self::hasAccount($data));
+            return BooleanCell::toString(value: self::hasAccount(data: $data));
         }
         if ('argument_author_internal_communication' === $treePath) {
             return BooleanCell::toString(
-                self::hasAccount($data)
+                value: self::hasAccount(data: $data)
                     ? $data['author']['consentInternalCommunication']
                     : $data['consentInternalCommunication']
             );
         }
         if ('argument_author_external_communication' === $treePath) {
             return BooleanCell::toString(
-                self::hasAccount($data) ?? $data['author']['consentInternalCommunication']
+                value: self::hasAccount(data: $data) ?? $data['author']['consentInternalCommunication']
             );
         }
-        $treePathParts = explode('.', $treePath);
-        if (1 === \count($treePathParts)) {
+        $treePathParts = explode(separator: '.', string: $treePath);
+        if (1 === \count(value: $treePathParts)) {
             return $data[$treePath] ?? '';
         }
         $value = $data;
         foreach ($treePathParts as $treePathPart) {
-            if (!$value || !\array_key_exists($treePathPart, $value)) {
+            if (!$value || !\array_key_exists(key: $treePathPart, array: $value)) {
                 return '';
             }
             $value = $value[$treePathPart];
@@ -390,8 +390,8 @@ class ExportDebateCommand extends BaseExportCommand
 
     private function getDebateIds(InputInterface $input): array
     {
-        return $input->getOption('debate-id')
-            ? [$input->getOption('debate-id')]
+        return $input->getOption(name: 'debate-id')
+            ? [$input->getOption(name: 'debate-id')]
             : $this->debateRepository->findAllIds();
     }
 
@@ -404,31 +404,31 @@ class ExportDebateCommand extends BaseExportCommand
         bool $projectAdmin = false,
         bool $geoIp = false
     ): string {
-        $globalId = GlobalId::toGlobalId('Debate', $debateId);
+        $globalId = GlobalId::toGlobalId(type: 'Debate', id: $debateId);
 
         $argumentCursor = null;
         $voteCursor = null;
         do {
             $data = $this->executor
-                ->execute('internal', [
+                ->execute(schemaName: 'internal', request: [
                     'query' => self::getGraphQLQuery(
-                        $globalId,
-                        $argumentCursor,
-                        $voteCursor,
-                        $argumentsOrder,
-                        $votesOrder,
-                        $projectAdmin,
-                        $geoIp
+                        debateId: $globalId,
+                        argumentsCursor: $argumentCursor,
+                        votesCursor: $voteCursor,
+                        argumentsOrder: $argumentsOrder,
+                        votesOrder: $votesOrder,
+                        projectAdmin: $projectAdmin,
+                        geoIp: $geoIp
                     ),
                     'variables' => [],
                 ])
                 ->toArray()
             ;
             if (isset($data['errors']) && !empty($data['errors'])) {
-                throw new \RuntimeException($data['errors'][0]['message']);
+                throw new \RuntimeException(message: $data['errors'][0]['message']);
             }
             if (null === $data) {
-                throw new \RuntimeException("debate not found : {$debateId}");
+                throw new \RuntimeException(message: "debate not found : {$debateId}");
             }
 
             $url = $data['data']['node']['url'];
@@ -487,8 +487,8 @@ class ExportDebateCommand extends BaseExportCommand
         bool $projectAdmin = false,
         bool $geoIp = false
     ): string {
-        $argumentsOptions = self::getQueryOptions($argumentsCursor, $argumentsOrder);
-        $votesOptions = self::getQueryOptions($votesCursor, $votesOrder);
+        $argumentsOptions = self::getQueryOptions(cursor: $argumentsCursor, order: $argumentsOrder);
+        $votesOptions = self::getQueryOptions(cursor: $votesCursor, order: $votesOrder);
         $USER_TYPE_FRAGMENT = GraphqlQueryAndCsvHeaderHelper::USER_TYPE_INFOS_FRAGMENT;
         $AUTHOR_INFOS_FRAGMENT = $projectAdmin
             ? GraphqlQueryAndCsvHeaderHelper::AUTHOR_INFOS_ANONYMOUS_FRAGMENT
@@ -594,7 +594,7 @@ class ExportDebateCommand extends BaseExportCommand
             $options .= ', ';
         }
         if ($order) {
-            $options .= self::getOrder($order);
+            $options .= self::getOrder(orderOption: $order);
         }
         if ($cursor || $order) {
             $options .= ')';
@@ -628,12 +628,12 @@ class ExportDebateCommand extends BaseExportCommand
                 return 'orderBy: {field:VOTE_COUNT, direction: ASC}';
 
             default:
-                throw new \RuntimeException('unknown order value ' . $orderOption);
+                throw new \RuntimeException(message: 'unknown order value ' . $orderOption);
         }
     }
 
     private static function hasAccount(array $data): bool
     {
-        return isset($data['author']) && \is_array($data['author']);
+        return isset($data['author']) && \is_array(value: $data['author']);
     }
 }

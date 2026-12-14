@@ -26,7 +26,7 @@ class SettableOwnerResolverSpec extends ObjectBehavior
 
     public function it_should_return_viewer_if_no_id(GlobalIdResolver $resolver, User $viewer)
     {
-        $resolver->resolve(Argument::any(), Argument::any())->shouldNotBeCalled();
+        $resolver->resolve(uuidOrGlobalId: Argument::any(), userOrAnon: Argument::any())->shouldNotBeCalled();
         $this->__invoke(null, $viewer)->shouldReturn($viewer);
     }
 
@@ -34,13 +34,13 @@ class SettableOwnerResolverSpec extends ObjectBehavior
     {
         $wrongId = 'wrongId';
         $resolver
-            ->resolve($wrongId, $viewer)
+            ->resolve(uuidOrGlobalId: $wrongId, userOrAnon: $viewer)
             ->shouldBeCalled()
             ->willReturn(null)
         ;
-        $this->shouldThrow(new UserError(SettableOwnerResolver::OWNER_NOT_FOUND))->during(
-            '__invoke',
-            [$wrongId, $viewer]
+        $this->shouldThrow(new UserError(message: SettableOwnerResolver::OWNER_NOT_FOUND))->during(
+            method: '__invoke',
+            arguments: [$wrongId, $viewer]
         );
     }
 
@@ -51,13 +51,13 @@ class SettableOwnerResolverSpec extends ObjectBehavior
     ) {
         $projectId = 'projectId';
         $resolver
-            ->resolve($projectId, $viewer)
+            ->resolve(uuidOrGlobalId: $projectId, userOrAnon: $viewer)
             ->shouldBeCalled()
             ->willReturn($project)
         ;
-        $this->shouldThrow(new UserError(SettableOwnerResolver::OWNER_NOT_FOUND))->during(
-            '__invoke',
-            [$projectId, $viewer]
+        $this->shouldThrow(new UserError(message: SettableOwnerResolver::OWNER_NOT_FOUND))->during(
+            method: '__invoke',
+            arguments: [$projectId, $viewer]
         );
     }
 
@@ -68,7 +68,7 @@ class SettableOwnerResolverSpec extends ObjectBehavior
     ) {
         $otherUserId = 'otherUserId';
         $resolver
-            ->resolve($otherUserId, $viewer)
+            ->resolve(uuidOrGlobalId: $otherUserId, userOrAnon: $viewer)
             ->shouldBeCalled()
             ->willReturn($otherUser)
         ;
@@ -77,9 +77,9 @@ class SettableOwnerResolverSpec extends ObjectBehavior
             ->shouldBeCalled()
             ->willReturn(false)
         ;
-        $this->shouldThrow(new UserError(SettableOwnerResolver::OWNER_NOT_FOUND))->during(
-            '__invoke',
-            [$otherUserId, $viewer]
+        $this->shouldThrow(new UserError(message: SettableOwnerResolver::OWNER_NOT_FOUND))->during(
+            method: '__invoke',
+            arguments: [$otherUserId, $viewer]
         );
     }
 
@@ -87,7 +87,7 @@ class SettableOwnerResolverSpec extends ObjectBehavior
     {
         $viewerId = 'viewerId';
         $resolver
-            ->resolve($viewerId, $viewer)
+            ->resolve(uuidOrGlobalId: $viewerId, userOrAnon: $viewer)
             ->shouldBeCalled()
             ->willReturn($viewer)
         ;
@@ -106,7 +106,7 @@ class SettableOwnerResolverSpec extends ObjectBehavior
     ) {
         $otherUserId = 'otherUserId';
         $resolver
-            ->resolve($otherUserId, $viewer)
+            ->resolve(uuidOrGlobalId: $otherUserId, userOrAnon: $viewer)
             ->shouldBeCalled()
             ->willReturn($otherUser)
         ;
@@ -125,7 +125,7 @@ class SettableOwnerResolverSpec extends ObjectBehavior
     ) {
         $organizationId = 'organizationId';
         $resolver
-            ->resolve($organizationId, $viewer)
+            ->resolve(uuidOrGlobalId: $organizationId, userOrAnon: $viewer)
             ->shouldBeCalled()
             ->willReturn($organization)
         ;
@@ -135,13 +135,13 @@ class SettableOwnerResolverSpec extends ObjectBehavior
             ->willReturn(false)
         ;
         $organization
-            ->getMembership($viewer)
+            ->getMembership(user: $viewer)
             ->shouldBeCalled()
             ->willReturn(null)
         ;
-        $this->shouldThrow(new UserError(SettableOwnerResolver::OWNER_NOT_FOUND))->during(
-            '__invoke',
-            [$organizationId, $viewer]
+        $this->shouldThrow(new UserError(message: SettableOwnerResolver::OWNER_NOT_FOUND))->during(
+            method: '__invoke',
+            arguments: [$organizationId, $viewer]
         );
     }
 
@@ -153,7 +153,7 @@ class SettableOwnerResolverSpec extends ObjectBehavior
     ) {
         $organizationId = 'organizationId';
         $resolver
-            ->resolve($organizationId, $viewer)
+            ->resolve(uuidOrGlobalId: $organizationId, userOrAnon: $viewer)
             ->shouldBeCalled()
             ->willReturn($organization)
         ;
@@ -162,7 +162,7 @@ class SettableOwnerResolverSpec extends ObjectBehavior
             ->shouldBeCalled()
             ->willReturn(false)
         ;
-        $organization->getMembership($viewer)->willReturn($memberShip);
+        $organization->getMembership(user: $viewer)->willReturn($memberShip);
         $this->__invoke($organizationId, $viewer)->shouldReturn($organization);
     }
 
@@ -173,7 +173,7 @@ class SettableOwnerResolverSpec extends ObjectBehavior
     ) {
         $organizationId = 'organizationId';
         $resolver
-            ->resolve($organizationId, $viewer)
+            ->resolve(uuidOrGlobalId: $organizationId, userOrAnon: $viewer)
             ->shouldBeCalled()
             ->willReturn($organization)
         ;

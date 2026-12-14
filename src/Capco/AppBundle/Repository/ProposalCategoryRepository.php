@@ -9,10 +9,10 @@ class ProposalCategoryRepository extends EntityRepository
 {
     public function hydrateFromIdsOrdered(array $ids): array
     {
-        $qb = $this->createQueryBuilder('pc');
-        $qb->addOrderBy('FIELD(pc.id, :ids)')
-            ->where('pc.id IN (:ids)')
-            ->setParameter('ids', $ids)
+        $qb = $this->createQueryBuilder(alias: 'pc');
+        $qb->addOrderBy(sort: 'FIELD(pc.id, :ids)')
+            ->where(predicates: 'pc.id IN (:ids)')
+            ->setParameter(key: 'ids', value: $ids)
         ;
 
         return $qb->getQuery()->getResult();
@@ -20,11 +20,11 @@ class ProposalCategoryRepository extends EntityRepository
 
     public function getCategoriesWithProposalsCountForStep(CollectStep $step, $limit = null)
     {
-        $qb = $this->createQueryBuilder('c')
-            ->select('c.name as name')
-            ->addSelect('c.id as id')
+        $qb = $this->createQueryBuilder(alias: 'c')
+            ->select(select: 'c.name as name')
+            ->addSelect(select: 'c.id as id')
             ->addSelect(
-                '(
+                select: '(
                 SELECT COUNT(p.id) as pCount
                 FROM CapcoAppBundle:Proposal p
                 LEFT JOIN p.proposalForm pf
@@ -35,15 +35,15 @@ class ProposalCategoryRepository extends EntityRepository
                 AND p.draft = false
             ) as value'
             )
-            ->setParameter('step', $step)
-            ->orderBy('value', 'DESC')
+            ->setParameter(key: 'step', value: $step)
+            ->orderBy(sort: 'value', order: 'DESC')
         ;
         if ($step->getProposalForm()) {
-            $qb->andWhere('c.form = :form')->setParameter('form', $step->getProposalForm());
+            $qb->andWhere('c.form = :form')->setParameter(key: 'form', value: $step->getProposalForm());
         }
 
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         return $qb->getQuery()->getArrayResult();
@@ -51,7 +51,7 @@ class ProposalCategoryRepository extends EntityRepository
 
     public function countAll(): int
     {
-        $qb = $this->createQueryBuilder('c')->select('COUNT(c.id)');
+        $qb = $this->createQueryBuilder(alias: 'c')->select(select: 'COUNT(c.id)');
 
         return $qb->getQuery()->getSingleScalarResult();
     }

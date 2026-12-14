@@ -27,10 +27,10 @@ final class GraphiQLController
         $endpoint
             = null === $schemaName
                 ? $this->graphQLEndpoint->getDefault()
-                : $this->graphQLEndpoint->getBySchema($schemaName);
+                : $this->graphQLEndpoint->getBySchema(name: $schemaName);
 
         return Response::create(
-            $this->twig->render($this->viewConfig->getTemplate(), [
+            content: $this->twig->render(name: $this->viewConfig->getTemplate(), context: [
                 'schemaName' => $schemaName,
                 'endpoint' => $endpoint,
                 'versions' => [

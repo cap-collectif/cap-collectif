@@ -59,56 +59,56 @@ class ElasticaToDoctrineTransformer
 
         /** @var Result $elasticaObject */
         foreach ($elasticaObjects as $elasticaObject) {
-            [$type, $id] = explode(':', $elasticaObject->getId());
+            [$type, $id] = explode(separator: ':', string: $elasticaObject->getId());
 
             if (!$type || !$id) {
-                throw new \RuntimeException("Id format for current document is not type:id, can't hydrate to Doctrine!");
+                throw new \RuntimeException(message: "Id format for current document is not type:id, can't hydrate to Doctrine!");
             }
             $ids[] = $type . '#' . $id;
             $toFetchByType[$type][] = $id;
         }
 
         foreach ($toFetchByType as $type => $toFetchIds) {
-            $objectClass = $this->getObjectClassFromType($type);
+            $objectClass = $this->getObjectClassFromType(type: $type);
             $objects = array_merge(
                 $objects,
-                $this->findByIdentifiers($toFetchIds, $this->options['hydrate'], $objectClass)
+                $this->findByIdentifiers(identifierValues: $toFetchIds, hydrate: $this->options['hydrate'], objectClass: $objectClass)
             );
         }
 
-        $objectsCnt = \count($objects);
-        $elasticaObjectsCnt = \count($elasticaObjects);
+        $objectsCnt = \count(value: $objects);
+        $elasticaObjectsCnt = \count(value: $elasticaObjects);
         if ($objectsCnt < $elasticaObjectsCnt) {
             $error = sprintf(
                 'Cannot find corresponding Doctrine objects (%d) for all Elastica results (%d). IDs: %s',
                 $objectsCnt,
                 $elasticaObjectsCnt,
-                implode(', ', $ids)
+                implode(separator: ', ', array: $ids)
             );
 
             if (!$this->options['ignore_missing']) {
-                throw new \RuntimeException($error);
+                throw new \RuntimeException(message: $error);
             }
 
-            $this->logger->error($error);
+            $this->logger->error(message: $error);
         }
 
         $propertyAccessor = $this->propertyAccessor;
         $identifier = $this->getIdentifierField();
 
         // sort objects in the order of ids
-        $idPos = array_flip($ids);
-        usort($objects, function ($a, $b) use ($idPos, $identifier, $propertyAccessor) {
+        $idPos = array_flip(array: $ids);
+        usort(array: $objects, callback: function ($a, $b) use ($idPos, $identifier, $propertyAccessor) {
             if ($this->options['hydrate']) {
                 return $idPos[
                     $a::getElasticsearchTypeName()
                         . '#'
-                        . $propertyAccessor->getValue($a, $identifier)
+                        . $propertyAccessor->getValue(objectOrArray: $a, propertyPath: $identifier)
                 ]
                     <=> $idPos[
                         $b::getElasticsearchTypeName()
                             . '#'
-                            . $propertyAccessor->getValue($b, $identifier)
+                            . $propertyAccessor->getValue(objectOrArray: $b, propertyPath: $identifier)
                     ];
             }
 
@@ -124,17 +124,17 @@ class ElasticaToDoctrineTransformer
         foreach ($elasticaObjects as $elasticaObject) {
             $indexedElasticaResults[$elasticaObject->getId()] = $elasticaObject;
         }
-        $objects = $this->transform($elasticaObjects);
+        $objects = $this->transform(elasticaObjects: $elasticaObjects);
         $result = [];
         foreach ($objects as $object) {
             if ($this->options['hydrate']) {
-                $id = $this->propertyAccessor->getValue($object, $this->getIdentifierField());
+                $id = $this->propertyAccessor->getValue(objectOrArray: $object, propertyPath: $this->getIdentifierField());
             } else {
                 $id = $object[$this->getIdentifierField()];
             }
             $result[] = new HybridResult(
-                $indexedElasticaResults[sprintf('%s:%s', $object::getElasticsearchTypeName(), $id)],
-                $object
+                result: $indexedElasticaResults[sprintf('%s:%s', $object::getElasticsearchTypeName(), $id)],
+                transformed: $object
             );
         }
 
@@ -159,18 +159,18 @@ class ElasticaToDoctrineTransformer
         }
         $hydrationMode = $hydrate ? Query::HYDRATE_OBJECT : Query::HYDRATE_ARRAY;
 
-        $qb = $this->getEntityQueryBuilder($objectClass);
+        $qb = $this->getEntityQueryBuilder(objectClass: $objectClass);
         $qb->andWhere(
-            $qb->expr()->in(static::ENTITY_ALIAS . '.' . $this->getIdentifierField(), ':values')
-        )->setParameter('values', $identifierValues);
+            $qb->expr()->in(x: static::ENTITY_ALIAS . '.' . $this->getIdentifierField(), y: ':values')
+        )->setParameter(key: 'values', value: $identifierValues);
 
         $query = $qb->getQuery();
 
         foreach ($this->options['hints'] as $hint) {
-            $query->setHint($hint['name'], $hint['value']);
+            $query->setHint(name: $hint['name'], value: $hint['value']);
         }
 
-        return $query->setHydrationMode($hydrationMode)->execute();
+        return $query->setHydrationMode(hydrationMode: $hydrationMode)->execute();
     }
 
     /**
@@ -194,8 +194,8 @@ class ElasticaToDoctrineTransformer
     {
         $propertyAccessor = $this->propertyAccessor;
 
-        return fn ($a, $b) => $idPos[(string) $propertyAccessor->getValue($a, $identifierPath)]
-            > $idPos[(string) $propertyAccessor->getValue($b, $identifierPath)];
+        return fn ($a, $b) => $idPos[(string) $propertyAccessor->getValue(objectOrArray: $a, propertyPath: $identifierPath)]
+            > $idPos[(string) $propertyAccessor->getValue(objectOrArray: $b, propertyPath: $identifierPath)];
     }
 
     private function getIdentifierField()
@@ -211,6 +211,6 @@ class ElasticaToDoctrineTransformer
             return $classes[$type];
         }
 
-        throw new \Exception(sprintf("Can't find the Doctrine class for Elastic document of type '%s'", $type));
+        throw new \Exception(message: sprintf("Can't find the Doctrine class for Elastic document of type '%s'", $type));
     }
 }

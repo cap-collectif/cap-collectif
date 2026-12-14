@@ -22,17 +22,17 @@ function mysql(): void
 #[AsTask(description: 'Delete local data and recreate the schema from current entities (migrations marked as executed, not run), then reload fixtures and rebuild Elasticsearch.', aliases: ['reset-db'])]
 function reset(string $environment = 'dev'): void
 {
-    Shared\reset($environment);
+    Shared\reset(environment: $environment);
 }
 
 #[AsTask(description: 'Apply pending migrations to the existing database without resetting it or reloading fixtures.')]
 function migrate(string $environment = 'dev'): void
 {
-    Shared\migrate($environment);
+    Shared\migrate(environment: $environment);
 }
 
 #[AsTask(description: 'Rebuild the active Elasticsearch index from the current database without reloading fixtures.')]
 function resetElasticsearch(string $environment = 'dev'): void
 {
-    Shared\resetElasticsearch($environment);
+    Shared\resetElasticsearch(environment: $environment);
 }

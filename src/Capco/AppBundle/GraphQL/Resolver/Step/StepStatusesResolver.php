@@ -12,7 +12,7 @@ class StepStatusesResolver implements QueryInterface
     public function __invoke(AbstractStep $step): iterable
     {
         return $step->getStatuses()->matching(
-            AbstractStepRepository::createOrderedByCritera([
+            AbstractStepRepository::createOrderedByCritera(orderings: [
                 'position' => Criteria::ASC,
             ])
         );

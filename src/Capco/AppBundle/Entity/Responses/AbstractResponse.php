@@ -173,11 +173,11 @@ abstract class AbstractResponse implements EntityInterface, IndexableInterface
     public function setContributor(ContributorInterface $contributor): self
     {
         if ($contributor instanceof User) {
-            $this->setParticipant(null);
-            $this->setUser($contributor);
+            $this->setParticipant(participant: null);
+            $this->setUser(user: $contributor);
         } elseif ($contributor instanceof Participant) {
-            $this->setParticipant($contributor);
-            $this->setUser(null);
+            $this->setParticipant(participant: $contributor);
+            $this->setUser(user: null);
         }
 
         return $this;
@@ -245,7 +245,7 @@ abstract class AbstractResponse implements EntityInterface, IndexableInterface
     public function updateProposalTimestamp(): void
     {
         if ($this->getUpdatedAt() && $this->getProposal()) {
-            $this->getProposal()->setUpdatedAt(new \DateTime());
+            $this->getProposal()->setUpdatedAt(updatedAt: new \DateTime());
         }
     }
 
@@ -284,7 +284,7 @@ abstract class AbstractResponse implements EntityInterface, IndexableInterface
 
     public function addStarCrafter(User $starCrafter): self
     {
-        if (!$this->starCrafters->contains($starCrafter)) {
+        if (!$this->starCrafters->contains(element: $starCrafter)) {
             $this->starCrafters[] = $starCrafter;
         }
 
@@ -293,7 +293,7 @@ abstract class AbstractResponse implements EntityInterface, IndexableInterface
 
     public function removeStarCrafter(User $starCrafter): self
     {
-        $this->starCrafters->removeElement($starCrafter);
+        $this->starCrafters->removeElement(element: $starCrafter);
 
         return $this;
     }

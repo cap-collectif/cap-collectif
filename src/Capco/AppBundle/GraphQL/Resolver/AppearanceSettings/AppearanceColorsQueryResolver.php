@@ -12,6 +12,6 @@ class AppearanceColorsQueryResolver implements QueryInterface
     /** @return array<int, object> */
     public function __invoke(): array
     {
-        return $this->repository->findBy(['category' => 'settings.appearance'], ['position' => 'ASC', 'id' => 'ASC']);
+        return $this->repository->findBy(criteria: ['category' => 'settings.appearance'], orderBy: ['position' => 'ASC', 'id' => 'ASC']);
     }
 }

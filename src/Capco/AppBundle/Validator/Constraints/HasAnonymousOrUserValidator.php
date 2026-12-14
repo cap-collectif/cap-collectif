@@ -22,8 +22,8 @@ class HasAnonymousOrUserValidator extends ConstraintValidator
             && null === $value->getUser()
         ) {
             $this->context
-                ->buildViolation($constraint->message)
-                ->atPath('username')
+                ->buildViolation(message: $constraint->message)
+                ->atPath(path: 'username')
                 ->addViolation()
             ;
         }

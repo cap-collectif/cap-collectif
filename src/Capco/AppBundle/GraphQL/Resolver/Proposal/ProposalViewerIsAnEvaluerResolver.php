@@ -19,7 +19,7 @@ class ProposalViewerIsAnEvaluerResolver implements QueryInterface
     public function __invoke(Proposal $proposal, $viewer): bool
     {
         return $viewer instanceof User
-            ? $this->proposalRepository->isViewerAnEvaluer($proposal, $viewer)
+            ? $this->proposalRepository->isViewerAnEvaluer(proposal: $proposal, user: $viewer)
             : false;
     }
 }

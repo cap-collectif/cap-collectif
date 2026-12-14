@@ -19,14 +19,14 @@ class IsSocialNetworkUrlValidator extends ConstraintValidator
     public function validate($value, Constraint $constraint)
     {
         if (!$constraint instanceof IsSocialNetworkUrl) {
-            throw new UnexpectedTypeException($constraint, __NAMESPACE__ . '\IsSocialNetworkUrl');
+            throw new UnexpectedTypeException(value: $constraint, expectedType: __NAMESPACE__ . '\IsSocialNetworkUrl');
         }
 
         if (null === $value) {
             return;
         }
 
-        if (!\in_array($constraint->social_network, $constraint->authorizedNetworks, true)) {
+        if (!\in_array(needle: $constraint->social_network, haystack: $constraint->authorizedNetworks, strict: true)) {
             return;
         }
         $pattern = null;
@@ -34,17 +34,17 @@ class IsSocialNetworkUrlValidator extends ConstraintValidator
             $pattern = $this->patterns[$constraint->social_network];
         }
 
-        if ($pattern && 1 === preg_match($pattern, strtolower((string) $value))) {
+        if ($pattern && 1 === preg_match(pattern: $pattern, subject: strtolower(string: (string) $value))) {
             return;
         }
 
         if (
             'webPageUrl' === $constraint->social_network
-            && filter_var($value, \FILTER_VALIDATE_URL)
+            && filter_var(value: $value, filter: \FILTER_VALIDATE_URL)
         ) {
             return;
         }
 
-        $this->context->buildViolation($constraint->getMessage())->addViolation();
+        $this->context->buildViolation(message: $constraint->getMessage())->addViolation();
     }
 }

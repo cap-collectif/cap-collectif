@@ -29,29 +29,29 @@ final class ContributionReconciliationTest extends ParticipantWebTestCase
     public function testReconciliationKeepsAssociatedContent(bool $toUser, bool $matching, bool $closed): void
     {
         $email = $this->uniqueEmail();
-        $source = (new Participant())->setToken(bin2hex(random_bytes(24)))->setEmail($email)->setPhone('+33609988771');
+        $source = (new Participant())->setToken(token: bin2hex(string: random_bytes(length: 24)))->setEmail(email: $email)->setPhone(phone: '+33609988771');
         $targetEmail = $matching ? $email : $this->uniqueEmail();
-        $target = $toUser ? $this->account($targetEmail) : (new Participant())->setToken(bin2hex(random_bytes(24)))->setEmail($targetEmail);
-        $target->setPhone('+33609988771')->setPhoneConfirmed(true);
+        $target = $toUser ? $this->account(email: $targetEmail) : (new Participant())->setToken(token: bin2hex(string: random_bytes(length: 24)))->setEmail(email: $targetEmail);
+        $target->setPhone(phone: '+33609988771')->setPhoneConfirmed(phoneConfirmed: true);
         $this->em->persist($source);
         $this->em->persist($target);
-        $collect = $this->em->getRepository(CollectStep::class)->find('collectstep1');
-        $questionnaireStep = $this->em->getRepository(QuestionnaireStep::class)->find('questionnairestep1');
+        $collect = $this->em->getRepository(CollectStep::class)->find(id: 'collectstep1');
+        $questionnaireStep = $this->em->getRepository(QuestionnaireStep::class)->find(id: 'questionnairestep1');
         self::assertInstanceOf(CollectStep::class, $collect);
         self::assertInstanceOf(QuestionnaireStep::class, $questionnaireStep);
-        $this->configure($collect, $closed);
-        $this->configure($questionnaireStep, $closed);
+        $this->configure(step: $collect, closed: $closed);
+        $this->configure(step: $questionnaireStep, closed: $closed);
         $questionnaire = $questionnaireStep->getQuestionnaire();
         self::assertNotNull($questionnaire);
-        $questionnaire->setMultipleRepliesAllowed(true);
-        $proposal = (new Proposal())->setTitle('Retained proposal')->setBody('Retained body')->setProposalForm($collect->getProposalForm());
-        $source->addProposal($proposal);
-        $reply = (new Reply())->setQuestionnaire($questionnaire);
-        $source->addReply($reply);
-        $question = $this->em->getRepository(AbstractQuestion::class)->find(2);
+        $questionnaire->setMultipleRepliesAllowed(multipleRepliesAllowed: true);
+        $proposal = (new Proposal())->setTitle(title: 'Retained proposal')->setBody(body: 'Retained body')->setProposalForm(proposalForm: $collect->getProposalForm());
+        $source->addProposal(proposal: $proposal);
+        $reply = (new Reply())->setQuestionnaire(questionnaire: $questionnaire);
+        $source->addReply(reply: $reply);
+        $question = $this->em->getRepository(AbstractQuestion::class)->find(id: 2);
         self::assertInstanceOf(AbstractQuestion::class, $question);
-        $response = (new ValueResponse())->setQuestion($question)->setValue('Retained answer');
-        $reply->addResponse($response);
+        $response = (new ValueResponse())->setQuestion(question: $question)->setValue('Retained answer');
+        $reply->addResponse(response: $response);
         $this->em->persist($proposal);
         $this->em->persist($reply);
         $this->em->persist($response);
@@ -62,20 +62,20 @@ final class ContributionReconciliationTest extends ParticipantWebTestCase
         $sourceId = $source->getId();
         $targetId = $target->getId();
         if ($toUser) {
-            $this->participationCookies($source);
-            $this->login($targetEmail);
+            $this->participationCookies(participant: $source);
+            $this->login(email: $targetEmail);
             $this->logout();
-            $this->participationCookies($source);
-            $this->login($targetEmail);
+            $this->participationCookies(participant: $source);
+            $this->login(email: $targetEmail);
         } else {
-            $result = $this->confirmPhone($source);
+            $result = $this->confirmPhone(participant: $source);
             self::assertNull($result['errorCode']);
             self::assertSame('PARTICIPANT_MERGED', $result['reconciliationMode']);
         }
         $this->em->clear();
-        $proposal = $this->em->find(Proposal::class, $proposalId);
-        $reply = $this->em->find(Reply::class, $replyId);
-        $response = $this->em->find(ValueResponse::class, $responseId);
+        $proposal = $this->em->find(className: Proposal::class, id: $proposalId);
+        $reply = $this->em->find(className: Reply::class, id: $replyId);
+        $response = $this->em->find(className: ValueResponse::class, id: $responseId);
         self::assertInstanceOf(Proposal::class, $proposal);
         self::assertInstanceOf(Reply::class, $reply);
         self::assertInstanceOf(ValueResponse::class, $response);
@@ -110,10 +110,10 @@ final class ContributionReconciliationTest extends ParticipantWebTestCase
     private function configure(AbstractStep $step, bool $closed): void
     {
         $step->setTimeless(false);
-        $step->setStartAt(new \DateTime('2020-01-01'))->setEndAt($closed ? new \DateTime('2020-01-02') : null);
+        $step->setStartAt(startAt: new \DateTime(datetime: '2020-01-01'))->setEndAt(endAt: $closed ? new \DateTime(datetime: '2020-01-02') : null);
         foreach ($step->getRequirements()->toArray() as $requirement) {
-            $step->removeRequirement($requirement);
+            $step->removeRequirement(requirement: $requirement);
         }
-        $step->addRequirement((new Requirement())->setType(Requirement::EMAIL_VERIFIED)->setPosition(0));
+        $step->addRequirement(requirement: (new Requirement())->setType(type: Requirement::EMAIL_VERIFIED)->setPosition(position: 0));
     }
 }

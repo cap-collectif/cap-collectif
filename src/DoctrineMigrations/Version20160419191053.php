@@ -14,12 +14,12 @@ class Version20160419191053 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE proposal_form CHANGE description description LONGTEXT DEFAULT NULL'
+            sql: 'ALTER TABLE proposal_form CHANGE description description LONGTEXT DEFAULT NULL'
         );
     }
 
@@ -27,12 +27,12 @@ class Version20160419191053 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE proposal_form CHANGE description description LONGTEXT NOT NULL COLLATE utf8_unicode_ci'
+            sql: 'ALTER TABLE proposal_form CHANGE description description LONGTEXT NOT NULL COLLATE utf8_unicode_ci'
         );
     }
 }

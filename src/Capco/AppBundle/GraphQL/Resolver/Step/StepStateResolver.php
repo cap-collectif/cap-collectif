@@ -14,6 +14,6 @@ class StepStateResolver implements QueryInterface
 
     public function __invoke(AbstractStep $step): string
     {
-        return AbstractStep::$stepStates[$this->stepHelper->getStatus($step)];
+        return AbstractStep::$stepStates[$this->stepHelper->getStatus(step: $step)];
     }
 }

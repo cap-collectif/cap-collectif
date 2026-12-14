@@ -22,8 +22,8 @@ class CreateAlphaProjectMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
-        $project = $this->persister->persist($input, $viewer, false);
+        $this->formatInput(input: $input);
+        $project = $this->persister->persist(input: $input, viewer: $viewer, editMode: false);
 
         return ['project' => $project];
     }

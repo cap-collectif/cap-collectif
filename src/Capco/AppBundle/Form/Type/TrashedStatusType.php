@@ -11,7 +11,7 @@ class TrashedStatusType extends AbstractType
 {
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'label' => 'global.is_trashed',
             'required' => false,
             'placeholder' => 'global.none.feminine',

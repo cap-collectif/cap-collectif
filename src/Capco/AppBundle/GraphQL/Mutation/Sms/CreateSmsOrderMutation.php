@@ -23,12 +23,12 @@ class CreateSmsOrderMutation implements MutationInterface
 
     public function __invoke(Argument $input): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $smsOrdersCount = $this->smsOrderRepository->countAll();
 
-        $amount = $input->offsetGet('amount');
+        $amount = $input->offsetGet(offset: 'amount');
         $smsOrder = new SmsOrder();
-        $smsOrder->setAmount($amount);
+        $smsOrder->setAmount(amount: $amount);
 
         $this->em->persist($smsOrder);
         $this->em->flush();
@@ -36,9 +36,9 @@ class CreateSmsOrderMutation implements MutationInterface
         $messageType = $smsOrdersCount > 0 ? 'sms_credit.refill_order' : 'sms_credit.initial_order';
 
         $this->publisher->publish(
-            $messageType,
-            new Message(
-                json_encode([
+            messageType: $messageType,
+            message: new Message(
+                body: json_encode(value: [
                     'smsOrderId' => $smsOrder->getId(),
                 ])
             )

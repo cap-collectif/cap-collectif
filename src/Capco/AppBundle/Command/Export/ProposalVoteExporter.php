@@ -50,7 +50,7 @@ class ProposalVoteExporter
 
         $contributionTypeTranslated = $this->translator->trans(id: 'export_contribution_type_proposal_vote');
 
-        $variantData = $this->prepareVariantData($variants, $proposalData, $step);
+        $variantData = $this->prepareVariantData(variants: $variants, proposalData: $proposalData, step: $step);
 
         foreach ($votes as $vote) {
             if ($vote['author_is_anonymized']) {
@@ -97,13 +97,13 @@ class ProposalVoteExporter
         foreach ($variants as $variantName => $config) {
             if ($variantName === ExportVariantsEnum::FULL->value) {
                 $variantData[$variantName] = [
-                    'proposalData' => $this->exportProposalVoteFullDataTransformer->transformProposal($proposalData),
+                    'proposalData' => $this->exportProposalVoteFullDataTransformer->transformProposal(proposal: $proposalData),
                     'translatedKeys' => $this->exportProposalVoteFullDataTransformer->getTranslatedKeys(),
                 ];
             } elseif ($variantName === ExportVariantsEnum::GROUPED->value) {
                 $variantData[$variantName] = [
-                    'proposalData' => $this->exportProposalVoteGroupedDataTransformer->transformProposal($proposalData),
-                    'translatedKeys' => $this->exportProposalVoteGroupedDataTransformer->getTranslatedKeys($step),
+                    'proposalData' => $this->exportProposalVoteGroupedDataTransformer->transformProposal(proposal: $proposalData),
+                    'translatedKeys' => $this->exportProposalVoteGroupedDataTransformer->getTranslatedKeys(step: $step),
                 ];
             } elseif ($variantName === ExportVariantsEnum::SIMPLIFIED->value) {
                 $variantData[$variantName] = [
@@ -176,7 +176,7 @@ class ProposalVoteExporter
             );
         }
 
-        throw new \Exception('Step must implements ProposalStepInterface');
+        throw new \Exception(message: 'Step must implements ProposalStepInterface');
     }
 
     /**
@@ -198,6 +198,6 @@ class ProposalVoteExporter
             $row[] = $data[$col] ?? null;
         }
 
-        fputcsv($handle, $row, $delimiter);
+        fputcsv(stream: $handle, fields: $row, separator: $delimiter);
     }
 }

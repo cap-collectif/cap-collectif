@@ -37,16 +37,16 @@ class UpdateProposalStepPaperVoteCounterMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
 
         try {
-            $proposal = $this->getProposal($input, $viewer);
-            $step = $this->getStep($input, $viewer);
-            $paperVote = $this->getOrCreatePaperVote($proposal, $step);
-            $paperVote->setTotalCount($input->offsetGet('totalCount'));
-            $paperVote->setTotalPointsCount($input->offsetGet('totalPointsCount'));
+            $proposal = $this->getProposal(input: $input, viewer: $viewer);
+            $step = $this->getStep(input: $input, viewer: $viewer);
+            $paperVote = $this->getOrCreatePaperVote(proposal: $proposal, step: $step);
+            $paperVote->setTotalCount(totalCount: $input->offsetGet(offset: 'totalCount'));
+            $paperVote->setTotalPointsCount(totalPointsCount: $input->offsetGet(offset: 'totalPointsCount'));
             $this->em->flush();
-            $this->indexer->index($proposal::class, $proposal->getId());
+            $this->indexer->index(entityFQN: $proposal::class, identifier: $proposal->getId());
             $this->indexer->finishBulk();
         } catch (UserError $error) {
             return ['error' => $error->getMessage()];
@@ -60,7 +60,7 @@ class UpdateProposalStepPaperVoteCounterMutation implements MutationInterface
         if (!$viewer) {
             return false;
         }
-        $proposal = $this->resolver->resolve($proposalId, $viewer);
+        $proposal = $this->resolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $viewer);
 
         if ($proposal) {
             return $this->authorizationChecker->isGranted(ProposalVoter::EDIT, $proposal);
@@ -78,9 +78,9 @@ class UpdateProposalStepPaperVoteCounterMutation implements MutationInterface
             $criteria['step'] = $step;
         }
 
-        $paperVote = $this->repository->findOneBy($criteria);
+        $paperVote = $this->repository->findOneBy(criteria: $criteria);
         if (null === $paperVote) {
-            $paperVote = self::createPaperVote($proposal, $step);
+            $paperVote = self::createPaperVote(proposal: $proposal, step: $step);
             $this->em->persist($paperVote);
         }
 
@@ -89,13 +89,13 @@ class UpdateProposalStepPaperVoteCounterMutation implements MutationInterface
 
     private function getStep(Argument $input, User $viewer): AbstractStep
     {
-        $step = $this->resolver->resolve($input->offsetGet('step'), $viewer);
+        $step = $this->resolver->resolve(uuidOrGlobalId: $input->offsetGet(offset: 'step'), userOrAnon: $viewer);
         if (!($step instanceof CollectStep) && !($step instanceof SelectionStep)) {
-            throw new UserError(self::STEP_NOT_FOUND);
+            throw new UserError(message: self::STEP_NOT_FOUND);
         }
 
         if (!$step->isVotable()) {
-            throw new UserError(self::STEP_NOT_VOTABLE);
+            throw new UserError(message: self::STEP_NOT_VOTABLE);
         }
 
         return $step;
@@ -103,10 +103,10 @@ class UpdateProposalStepPaperVoteCounterMutation implements MutationInterface
 
     private function getProposal(Argument $input, User $viewer): Proposal
     {
-        $proposal = $this->resolver->resolve($input->offsetGet('proposal'), $viewer);
+        $proposal = $this->resolver->resolve(uuidOrGlobalId: $input->offsetGet(offset: 'proposal'), userOrAnon: $viewer);
 
         if (null === $proposal) {
-            throw new UserError(self::PROPOSAL_NOT_FOUND);
+            throw new UserError(message: self::PROPOSAL_NOT_FOUND);
         }
 
         return $proposal;
@@ -117,10 +117,10 @@ class UpdateProposalStepPaperVoteCounterMutation implements MutationInterface
         AbstractStep $step
     ): ProposalStepPaperVoteCounter {
         return (new ProposalStepPaperVoteCounter())
-            ->setProposal($proposal)
-            ->setStep($step)
-            ->setTotalCount(0)
-            ->setTotalPointsCount(0)
+            ->setProposal(proposal: $proposal)
+            ->setStep(step: $step)
+            ->setTotalCount(totalCount: 0)
+            ->setTotalPointsCount(totalPointsCount: 0)
         ;
     }
 }

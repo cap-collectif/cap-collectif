@@ -27,26 +27,26 @@ class DebateVoteExporter extends DebateExporter
         private readonly VoteNormalizer $voteNormalizer
     ) {
         $serializer = $this->initializeSerializer();
-        parent::__construct($this->entityManager, $serializer, $fileSystem);
+        parent::__construct(entityManager: $this->entityManager, serializer: $serializer, fileSystem: $fileSystem);
     }
 
     public function exportDebateVotes(Debate $debate, DebateStep $debateStep, ?string $delimiter = null): void
     {
-        $this->setDelimiter($delimiter);
+        $this->setDelimiter(delimiter: $delimiter);
 
-        $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->voteFilePathResolver->getSimplifiedExportPath($debateStep);
-        $paths[ExportVariantsEnum::FULL->value] = $this->voteFilePathResolver->getFullExportPath($debateStep);
+        $paths[ExportVariantsEnum::SIMPLIFIED->value] = $this->voteFilePathResolver->getSimplifiedExportPath(step: $debateStep);
+        $paths[ExportVariantsEnum::FULL->value] = $this->voteFilePathResolver->getFullExportPath(step: $debateStep);
 
-        if ($this->shouldExportDebate($paths, $debate)) {
-            $this->exportVotesInBatches($debate, $paths);
+        if ($this->shouldExportDebate(paths: $paths, debate: $debate)) {
+            $this->exportVotesInBatches(debate: $debate, paths: $paths);
         }
     }
 
     private function initializeSerializer(): Serializer
     {
         return new Serializer(
-            [$this->voteNormalizer],
-            [new CsvEncoder()]
+            normalizers: [$this->voteNormalizer],
+            encoders: [new CsvEncoder()]
         );
     }
 
@@ -57,16 +57,16 @@ class DebateVoteExporter extends DebateExporter
      */
     private function shouldExportDebate(array $paths, Debate $debate)
     {
-        if (!file_exists($paths[ExportVariantsEnum::SIMPLIFIED->value]) || !file_exists($paths[ExportVariantsEnum::FULL->value])) {
+        if (!file_exists(filename: $paths[ExportVariantsEnum::SIMPLIFIED->value]) || !file_exists(filename: $paths[ExportVariantsEnum::FULL->value])) {
             return true;
         }
 
-        $oldestUpdateDate = $this->getOldestUpdateDate($paths);
+        $oldestUpdateDate = $this->getOldestUpdateDate(paths: $paths);
 
         try {
-            return $this->debateVoteRepository->hasNewVotes($debate, $oldestUpdateDate);
+            return $this->debateVoteRepository->hasNewVotes(debate: $debate, oldestUpdateDate: $oldestUpdateDate);
         } catch (\Exception $e) {
-            $this->logger->error($e->getMessage());
+            $this->logger->error(message: $e->getMessage());
 
             return false;
         }
@@ -81,9 +81,9 @@ class DebateVoteExporter extends DebateExporter
 
         do {
             $votes = $this->debateVoteRepository->getDebateVotes(
-                $debate,
-                $voteOffset,
-                self::BATCH_SIZE
+                debate: $debate,
+                offset: $voteOffset,
+                limit: self::BATCH_SIZE
             );
 
             if (empty($votes)) {
@@ -91,13 +91,13 @@ class DebateVoteExporter extends DebateExporter
             }
 
             $this->exportDebates(
-                $votes,
-                $paths,
-                0 === $voteOffset
+                data: $votes,
+                paths: $paths,
+                withHeaders: 0 === $voteOffset
             );
 
             $voteOffset += self::BATCH_SIZE;
             $this->entityManager->clear();
-        } while (self::BATCH_SIZE === \count($votes));
+        } while (self::BATCH_SIZE === \count(value: $votes));
     }
 }

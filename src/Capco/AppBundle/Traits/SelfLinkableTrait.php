@@ -64,7 +64,7 @@ trait SelfLinkableTrait
     {
         if ($parentConnection && !$this->parentConnections->contains($parentConnection)) {
             $this->parentConnections->add($parentConnection);
-            $parentConnection->addChildConnection($this);
+            $parentConnection->addChildConnection(childConnection: $this);
             ++$this->connectionsCount;
         }
 
@@ -74,7 +74,7 @@ trait SelfLinkableTrait
     public function removeParentConnection(SelfLinkableInterface $parentConnection)
     {
         $this->parentConnections->removeElement($parentConnection);
-        $parentConnection->removeChildConnection($this);
+        $parentConnection->removeChildConnection(childConnection: $this);
         --$this->connectionsCount;
 
         return $this;

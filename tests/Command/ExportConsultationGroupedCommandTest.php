@@ -42,10 +42,10 @@ class ExportConsultationGroupedCommandTest extends KernelTestCase
     {
         $this->emptyOutputDirectory();
 
-        $actualOutputs = $this->executeCommand(self::CAPCO_EXPORT_CONSULTATION_GROUPED);
+        $actualOutputs = $this->executeCommand(name: self::CAPCO_EXPORT_CONSULTATION_GROUPED);
 
-        $groupedFileNames = self::getCompletedFileNames(self::GROUPED_SUFFIX);
+        $groupedFileNames = self::getCompletedFileNames(suffix: self::GROUPED_SUFFIX);
 
-        $this->assertOutputs($actualOutputs, $groupedFileNames);
+        $this->assertOutputs(actualOutputs: $actualOutputs, expectedFiles: $groupedFileNames);
     }
 }

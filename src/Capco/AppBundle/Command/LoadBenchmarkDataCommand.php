@@ -23,47 +23,47 @@ class LoadBenchmarkDataCommand extends Command
 
     protected function configure()
     {
-        $this->setDescription('A bunch of fixtures to benchmark the application')->addOption(
-            'force',
-            false,
-            InputOption::VALUE_NONE,
-            'set the --force option to run this command'
+        $this->setDescription(description: 'A bunch of fixtures to benchmark the application')->addOption(
+            name: 'force',
+            shortcut: false,
+            mode: InputOption::VALUE_NONE,
+            description: 'set the --force option to run this command'
         );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        if (!$input->getOption('force')) {
+        if (!$input->getOption(name: 'force')) {
             $output->writeln(
-                'This command will clear your database and populate it with lots of data, if you\'re sure that you want those data, go ahead and add --force'
+                messages: 'This command will clear your database and populate it with lots of data, if you\'re sure that you want those data, go ahead and add --force'
             );
-            $output->writeln('Please set the --force option to run this command');
+            $output->writeln(messages: 'Please set the --force option to run this command');
 
             return 0;
         }
 
-        $this->disableListeners($output, [
+        $this->disableListeners(output: $output, whitelist: [
             TimestampableListener::class,
             SluggableListener::class,
         ]);
 
-        $this->loadFixtures($output);
+        $this->loadFixtures(output: $output);
 
-        $output->writeln('<info>Database loaded !</info>');
+        $output->writeln(messages: '<info>Database loaded !</info>');
 
         return 0;
     }
 
     protected function loadFixtures(OutputInterface $output)
     {
-        $command = $this->getApplication()->find('hautelook:fixtures:load');
-        $input = new ArrayInput([
+        $command = $this->getApplication()->find(name: 'hautelook:fixtures:load');
+        $input = new ArrayInput(parameters: [
             '-e' => 'benchmark',
             '--append' => true,
             '--no-bundles' => true,
         ]);
-        $input->setInteractive(false);
-        $command->run($input, $output);
+        $input->setInteractive(interactive: false);
+        $command->run(input: $input, output: $output);
     }
 
     private function disableListeners(OutputInterface $output, array $whitelist): void
@@ -72,12 +72,12 @@ class LoadBenchmarkDataCommand extends Command
 
         foreach ($eventManager->getListeners() as $event => $listeners) {
             foreach ($listeners as $key => $listener) {
-                if (\is_string($listener) || \in_array($listener::class, $whitelist, true)) {
+                if (\is_string(value: $listener) || \in_array(needle: $listener::class, haystack: $whitelist, strict: true)) {
                     continue;
                 }
-                if (method_exists($listener, 'getSubscribedEvents')) {
-                    $eventManager->removeEventListener($listener->getSubscribedEvents(), $listener);
-                    $output->writeln('Disabled <info>' . $listener::class . '</info>');
+                if (method_exists(object_or_class: $listener, method: 'getSubscribedEvents')) {
+                    $eventManager->removeEventListener(events: $listener->getSubscribedEvents(), listener: $listener);
+                    $output->writeln(messages: 'Disabled <info>' . $listener::class . '</info>');
                 }
             }
         }

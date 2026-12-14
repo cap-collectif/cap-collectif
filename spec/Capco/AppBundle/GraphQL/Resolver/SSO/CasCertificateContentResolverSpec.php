@@ -37,7 +37,7 @@ class CasCertificateContentResolverSpec extends ObjectBehavior
             ->willReturn(self::CERTIFICATE_FILE_FAKE)
         ;
 
-        $splFileInfo->buildFile(self::CERTIFICATE_FILE_FAKE)->willReturn($splFileInfo);
+        $splFileInfo->buildFile(fileName: self::CERTIFICATE_FILE_FAKE)->willReturn($splFileInfo);
         $splFileInfo->getContents()->willReturn(self::CERTIFICATE_CONTENT_FAKE);
 
         $this->__invoke($casSSOConfiguration, $splFileInfo)->shouldReturn(
@@ -55,12 +55,12 @@ class CasCertificateContentResolverSpec extends ObjectBehavior
             ->willReturn(self::CERTIFICATE_FILE_FAKE)
         ;
 
-        $splFileInfo->buildFile(self::CERTIFICATE_FILE_FAKE)->willReturn($splFileInfo);
+        $splFileInfo->buildFile(fileName: self::CERTIFICATE_FILE_FAKE)->willReturn($splFileInfo);
         $splFileInfo->getContents()->willReturn('');
 
         $this->shouldThrow(new \RuntimeException(
-            'certificate not found : ' . self::CERTIFICATE_FILE_FAKE
-        ))->during('__invoke', [
+            message: 'certificate not found : ' . self::CERTIFICATE_FILE_FAKE
+        ))->during(method: '__invoke', arguments: [
             $casSSOConfiguration, $splFileInfo,
         ]);
     }

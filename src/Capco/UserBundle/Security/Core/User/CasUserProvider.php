@@ -30,36 +30,36 @@ class CasUserProvider implements UserProviderInterface
      */
     public function loadUserByUsername($casId): UserInterface
     {
-        $user = $this->userRepository->findOneBy(['casId' => $casId]);
+        $user = $this->userRepository->findOneBy(criteria: ['casId' => $casId]);
 
         if (!$user) {
             $user = new User();
-            $user->setCasId($casId);
-            $user->setUsername($casId);
+            $user->setCasId(casId: $casId);
+            $user->setUsername(username: $casId);
 
             // capcapeb custom code
             if ('capcapeb' === getenv('SYMFONY_INSTANCE_NAME')) {
-                $userType = $this->capebUserFilter->getUserType($casId);
+                $userType = $this->capebUserFilter->getUserType(username: $casId);
 
                 if (null === $userType) {
-                    $this->logger->error('Access denied for ' . $casId . ' as invalidate cas user');
+                    $this->logger->error(message: 'Access denied for ' . $casId . ' as invalidate cas user');
 
-                    throw new CasAuthenticationException('Vous n\'êtes pas autorisé à accéder à cet espace, désolé. Pour toute question, contactez votre administrateur réseau');
+                    throw new CasAuthenticationException(errorCas: 'Vous n\'êtes pas autorisé à accéder à cet espace, désolé. Pour toute question, contactez votre administrateur réseau');
                 }
 
-                $user->setUserType($userType);
+                $user->setUserType(userType: $userType);
             }
 
             // We create a fake email because the CAS server does not provide any data except the login
             $fakeEmail = $casId . '@fake-email-cap-collectif.com';
 
-            $user->setEmail($fakeEmail);
-            $user->setEnabled(true);
+            $user->setEmail(email: $fakeEmail);
+            $user->setEnabled(enabled: true);
             $this->entityManager->persist($user);
             $this->entityManager->flush();
         }
 
-        $this->groupMutation->createAndAddUserInGroup($user, 'CAS');
+        $this->groupMutation->createAndAddUserInGroup(user: $user, groupName: 'CAS');
 
         return $user;
     }
@@ -67,7 +67,7 @@ class CasUserProvider implements UserProviderInterface
     public function refreshUser(UserInterface $user): ?UserInterface
     {
         if ($user instanceof User) {
-            return $this->userRepository->findOneBy(['casId' => $user->getCasId()]);
+            return $this->userRepository->findOneBy(criteria: ['casId' => $user->getCasId()]);
         }
 
         return null;

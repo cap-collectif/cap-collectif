@@ -143,18 +143,18 @@ class UserActivity implements FollowerNotifiedOfInterface
 
     public function hasUserProject(): bool
     {
-        return \count($this->userProjects) > 0;
+        return \count(value: $this->userProjects) > 0;
     }
 
     public function hasProposal(): bool
     {
-        return \count($this->userProposals) > 0;
+        return \count(value: $this->userProposals) > 0;
     }
 
     public function setNotifiedOf(string $notifiedOf): self
     {
-        if (!\in_array($notifiedOf, self::NOTIFICATIONS, true)) {
-            throw new InvalidArgumentException(sprintf('%s is not valide value for notified of follower %s -> %s', $notifiedOf, $this->getId(), $this->getUsername()));
+        if (!\in_array(needle: $notifiedOf, haystack: self::NOTIFICATIONS, strict: true)) {
+            throw new InvalidArgumentException(message: sprintf('%s is not valide value for notified of follower %s -> %s', $notifiedOf, $this->getId(), $this->getUsername()));
         }
         $this->notifiedOf = $notifiedOf;
 
@@ -199,6 +199,6 @@ class UserActivity implements FollowerNotifiedOfInterface
 
     public function hasOpinion(): bool
     {
-        return \count($this->userOpinions) > 0;
+        return \count(value: $this->userOpinions) > 0;
     }
 }

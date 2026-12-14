@@ -34,35 +34,35 @@ class UpdateDebateStepMutation implements MutationInterface
 
     public function __invoke(Argument $input, User $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $data = $input->getArrayCopy();
-        $debateStepId = $input->offsetGet('id');
-        $debateStep = $this->getDebateStep($debateStepId, $viewer);
-        $operationType = $input->offsetGet('operationType');
+        $debateStepId = $input->offsetGet(offset: 'id');
+        $debateStep = $this->getDebateStep(debateStepId: $debateStepId, viewer: $viewer);
+        $operationType = $input->offsetGet(offset: 'operationType');
 
         unset($data['id'], $data['operationType']);
 
-        $form = $this->formFactory->create(DebateStepType::class, $debateStep);
-        $form->submit($data, false);
+        $form = $this->formFactory->create(type: DebateStepType::class, data: $debateStep);
+        $form->submit(submittedData: $data, clearMissing: false);
 
         if (!$form->isValid()) {
-            $this->logger->error(__METHOD__ . ' : ' . $form->getErrors(true, false));
+            $this->logger->error(message: __METHOD__ . ' : ' . $form->getErrors(deep: true, flatten: false));
 
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $this->em->flush();
 
         $this->actionLogger->logGraphQLMutation(
-            $viewer,
-            LogActionType::CREATE === $operationType ? LogActionType::CREATE : LogActionType::EDIT,
-            sprintf(
+            user: $viewer,
+            actionType: LogActionType::CREATE === $operationType ? LogActionType::CREATE : LogActionType::EDIT,
+            description: sprintf(
                 'l\'étape %s du projet %s',
                 $debateStep->getTitle(),
                 $debateStep->getProject()->getTitle()
             ),
-            DebateStep::class,
-            $debateStep->getId()
+            entityType: DebateStep::class,
+            entityId: $debateStep->getId()
         );
 
         return ['debateStep' => $debateStep];
@@ -74,7 +74,7 @@ class UpdateDebateStepMutation implements MutationInterface
             return false;
         }
 
-        $debateStep = $this->getDebateStep($debateStepId, $viewer);
+        $debateStep = $this->getDebateStep(debateStepId: $debateStepId, viewer: $viewer);
         $project = $debateStep->getProject();
 
         return $this->authorizationChecker->isGranted(
@@ -85,9 +85,9 @@ class UpdateDebateStepMutation implements MutationInterface
 
     public function getDebateStep(string $debateStepId, User $viewer): DebateStep
     {
-        $debate = $this->globalIdResolver->resolve($debateStepId, $viewer);
+        $debate = $this->globalIdResolver->resolve(uuidOrGlobalId: $debateStepId, userOrAnon: $viewer);
         if (!$debate instanceof DebateStep) {
-            throw new UserError("Given debateStep id : {$debateStepId} is not valid");
+            throw new UserError(message: "Given debateStep id : {$debateStepId} is not valid");
         }
 
         return $debate;

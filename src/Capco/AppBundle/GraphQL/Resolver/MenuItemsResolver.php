@@ -23,9 +23,9 @@ class MenuItemsResolver implements QueryInterface
     public function __invoke(Argument $args): array
     {
         $items = $this->menuItemRepository->findMainEnabledNavBarItems();
-        $items = $this->filterByEnabledFeatureToggle($items);
+        $items = $this->filterByEnabledFeatureToggle(items: $items);
 
-        return $this->filterNullableTitle($items);
+        return $this->filterNullableTitle(items: $items);
     }
 
     /**
@@ -35,14 +35,14 @@ class MenuItemsResolver implements QueryInterface
      */
     private function filterByEnabledFeatureToggle(array $items): array
     {
-        return array_filter($items, function ($item) {
+        return array_filter(array: $items, callback: function ($item) {
             $requiredFeatureToggles = $item->getAssociatedFeatures();
             if (empty($requiredFeatureToggles)) {
                 return true;
             }
 
             foreach ($requiredFeatureToggles as $featureToggle) {
-                if (!$this->manager->isActive($featureToggle)) {
+                if (!$this->manager->isActive(name: $featureToggle)) {
                     return false;
                 }
             }
@@ -60,6 +60,6 @@ class MenuItemsResolver implements QueryInterface
     {
         $locale = $this->localeResolver->resolve();
 
-        return array_filter($items, fn (MenuItem $item): bool => null !== $item->getTitle($locale, true));
+        return array_filter(array: $items, callback: fn (MenuItem $item): bool => null !== $item->getTitle(locale: $locale, fallbackToDefault: true));
     }
 }

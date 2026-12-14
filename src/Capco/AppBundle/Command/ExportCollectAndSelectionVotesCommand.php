@@ -67,7 +67,7 @@ class ExportCollectAndSelectionVotesCommand extends BaseExportCommand
         private readonly CollectStepRepository $collectStepRepository,
         private readonly CsvDataFormatter $csvDataFormatter,
     ) {
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
         $this->projectRootDir = $projectRootDir;
     }
 
@@ -77,7 +77,7 @@ class ExportCollectAndSelectionVotesCommand extends BaseExportCommand
         $this->configureSnapshot();
         $this
             ->setDescription(
-                'Export Votes from Collect Step & Selection Step, contains only proposals from users validated accounts and published responses.'
+                description: 'Export Votes from Collect Step & Selection Step, contains only proposals from users validated accounts and published responses.'
             )
         ;
         $this->addOption(name: 'stepId', mode: InputOption::VALUE_REQUIRED, description: 'Only export the given collect or selection step.');
@@ -85,113 +85,117 @@ class ExportCollectAndSelectionVotesCommand extends BaseExportCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $style = new SymfonyStyle($input, $output);
+        $style = new SymfonyStyle(input: $input, output: $output);
         $this->assertProjectRootDirIsConfigured();
 
-        if (!$input->getOption('force') && !$this->toggleManager->isActive('export')) {
-            $style->error('Please enable "export" feature to run this command');
+        if (!$input->getOption(name: 'force') && !$this->toggleManager->isActive(name: 'export')) {
+            $style->error(message: 'Please enable "export" feature to run this command');
 
             return 1;
         }
 
-        $this->stopwatch->start('export_votes', 'Memory usage - Execution time');
+        $this->stopwatch->start(name: 'export_votes', category: 'Memory usage - Execution time');
 
-        $steps = $this->getSteps($input);
-        $stepCount = \count($steps);
+        $steps = $this->getSteps(input: $input);
+        $stepCount = \count(value: $steps);
 
-        $style->writeln(sprintf('Found %d step(s)', $stepCount));
-        $style->note('Starting the export.');
+        $style->writeln(messages: sprintf('Found %d step(s)', $stepCount));
+        $style->note(message: 'Starting the export.');
 
-        $tableSummary = (new Table($output))
-            ->setHeaderTitle('Export collect/selection steps votes')
-            ->setStyle('box-double')
-            ->setHeaders(['Step', 'Proposal(s) votes exported'])
+        $tableSummary = (new Table(output: $output))
+            ->setHeaderTitle(title: 'Export collect/selection steps votes')
+            ->setStyle(name: 'box-double')
+            ->setHeaders(headers: ['Step', 'Proposal(s) votes exported'])
         ;
 
-        $translatedHeaderKeys = array_map(fn ($header) => $this->translator->trans($header), self::HEADER_KEYS);
-        $delimiterOption = $input->getOption('delimiter');
-        $delimiter = \is_string($delimiterOption) && '' !== $delimiterOption
+        $translatedHeaderKeys = [];
+
+        foreach (self::HEADER_KEYS as $key => $header) {
+            $translatedHeaderKeys[$key] = $this->translator->trans(id: $header);
+        }
+        $delimiterOption = $input->getOption(name: 'delimiter');
+        $delimiter = \is_string(value: $delimiterOption) && '' !== $delimiterOption
             ? $delimiterOption
             : self::DEFAULT_CSV_DELIMITER;
 
         $totalVotes = 0;
 
         foreach ($steps as $step) {
-            $path = $this->votesFilePathResolver->getSimplifiedExportPath($step);
-            $this->ensureExportDirectory($path);
+            $path = $this->votesFilePathResolver->getSimplifiedExportPath(step: $step);
+            $this->ensureExportDirectory(filePath: $path);
 
-            $handle = fopen($path, 'w');
+            $handle = fopen(filename: $path, mode: 'w');
             if (!$handle) {
                 return Command::FAILURE;
             }
 
-            $this->writeUtf8Bom($handle);
-            fputcsv($handle, $translatedHeaderKeys, $delimiter);
+            $this->writeUtf8Bom(handle: $handle);
+            fputcsv(stream: $handle, fields: $translatedHeaderKeys, separator: $delimiter);
 
-            $votes = $this->getVotes($step);
-            $votesTotalCount = $this->getVotesCount($step);
+            $votes = $this->getVotes(step: $step);
+            $votesTotalCount = $this->getVotesCount(step: $step);
 
             $votesCount = 0;
 
-            $progressBar = $style->createProgressBar($votesTotalCount);
+            $progressBar = $style->createProgressBar(max: $votesTotalCount);
             $progressBar->setFormat(
-                "\n%current%/%max% processed votes(s)  [%bar%] %percent%%"
+                format: "\n%current%/%max% processed votes(s)  [%bar%] %percent%%"
                 . "\n\nTotal Votes Processed: %total_processed%"
                 . "\nMemory Used: %memory_used%\n"
             );
-            $progressBar->setMessage('processed vote(s) ');
-            $progressBar->setOverwrite(false);
-            $style->newLine(2);
+            $progressBar->setMessage(message: 'processed vote(s) ');
+            $progressBar->setOverwrite(overwrite: false);
+            $style->newLine(count: 2);
 
             /** * @var ProposalSelectionVote $vote */
             foreach ($votes as $vote) {
                 $proposal = $vote->getProposal();
-                fputcsv($handle, [
+                fputcsv(stream: $handle, fields: [
                     $proposal->getId(),
-                    $this->quoteReferenceValue($proposal->getFullReference()),
+                    $this->quoteReferenceValue(value: $proposal->getFullReference()),
                     $proposal->getTitle(),
-                    $this->proposalUrlResolver->__invoke($proposal),
+                    $this->proposalUrlResolver->__invoke(proposal: $proposal),
                     $vote->getId(),
                     $vote->getPosition() + 1,
-                    $this->csvDataFormatter->getNullableDatetime($vote->getPublishedAt()),
-                    $this->csvDataFormatter->getReadableBoolean($vote->isPrivate()),
+                    $this->csvDataFormatter->getNullableDatetime(dateTime: $vote->getPublishedAt()),
+                    $this->csvDataFormatter->getReadableBoolean(value: $vote->isPrivate()),
                     $vote->getContributor()->getId(),
-                ], $delimiter);
+                ], separator: $delimiter);
 
                 if (($votesCount % self::BATCH_SIZE) === 0) {
                     $this->em->clear();
                 }
                 ++$votesCount;
 
-                $memUse = round(memory_get_usage() / 1000000, 2) . 'MB';
-                $style->writeln(sprintf('Total Votes Processed: %d (memory used: %s)', $votesCount, $memUse));
+                $memUse = round(num: memory_get_usage() / 1000000, precision: 2) . 'MB';
+                $style->writeln(messages: sprintf('Total Votes Processed: %d (memory used: %s)', $votesCount, $memUse));
 
-                $progressBar->setMessage($memUse, 'memory_used');
-                $progressBar->setMessage((string) $votesCount, 'total_processed');
+                $progressBar->setMessage(message: $memUse, name: 'memory_used');
+                $progressBar->setMessage(message: (string) $votesCount, name: 'total_processed');
                 $progressBar->advance();
-                $style->newLine(2);
+                $style->newLine(count: 2);
             }
 
-            fclose($handle);
+            fclose(stream: $handle);
 
             $totalVotes += $votesCount;
-            $tableSummary->addRows([[$step->getTitle(), $votesCount], new TableSeparator()]);
-            $style->writeln("\n<info>Exported the CSV files simplified: {$path}</info>\n");
+            $tableSummary->addRows(rows: [[$step->getTitle(), $votesCount], new TableSeparator()]);
+            $style->writeln(messages: "\n<info>Exported the CSV files simplified: {$path}</info>\n");
 
-            if (file_exists($path)) {
+            if (file_exists(filename: $path)) {
                 $this->executeSnapshot(
-                    $input,
-                    $output,
-                    $step->getType() . '/' . $this->votesFilePathResolver->getFileName($step, ExportVariantsEnum::SIMPLIFIED)
+                    input: $input,
+                    output: $output,
+                    id: $step->getType() . '/' . $this->votesFilePathResolver->getFileName(step: $step, variant: ExportVariantsEnum::SIMPLIFIED)
                 );
             }
         }
 
-        $tableSummary->setFooterTitle('Total Proposals: ' . $totalVotes);
+        $tableSummary->setFooterTitle(title: 'Total Proposals: ' . $totalVotes);
         $tableSummary->render();
 
-        $eventInfo = $this->stopwatch->stop('export_votes')->__toString();
-        $style->success(sprintf(
+        $eventInfo = $this->stopwatch->stop(name: 'export_votes')->__toString();
+        $style->success(message: sprintf(
             "Command '%s' ended successfully. %s",
             self::$defaultName,
             $eventInfo
@@ -207,7 +211,7 @@ class ExportCollectAndSelectionVotesCommand extends BaseExportCommand
      */
     private function writeUtf8Bom($handle): void
     {
-        fwrite($handle, "\xEF\xBB\xBF");
+        fwrite(stream: $handle, data: "\xEF\xBB\xBF");
     }
 
     private function quoteReferenceValue(mixed $value): mixed
@@ -221,18 +225,18 @@ class ExportCollectAndSelectionVotesCommand extends BaseExportCommand
     private function getVotes(AbstractStep $step): iterable
     {
         return match (true) {
-            $step instanceof CollectStep => $this->proposalCollectVoteRepository->findForVotesExport($step),
-            $step instanceof SelectionStep => $this->proposalSelectionVoteRepository->findForVotesExport($step),
-            default => throw new \RuntimeException('Unexpected step type')
+            $step instanceof CollectStep => $this->proposalCollectVoteRepository->findForVotesExport(step: $step),
+            $step instanceof SelectionStep => $this->proposalSelectionVoteRepository->findForVotesExport(step: $step),
+            default => throw new \RuntimeException(message: 'Unexpected step type')
         };
     }
 
     private function getVotesCount(AbstractStep $step): int
     {
         return match (true) {
-            $step instanceof CollectStep => $this->proposalCollectVoteRepository->countForVotesExport($step),
-            $step instanceof SelectionStep => $this->proposalSelectionVoteRepository->countForVotesExport($step),
-            default => throw new \RuntimeException('Unexpected step type')
+            $step instanceof CollectStep => $this->proposalCollectVoteRepository->countForVotesExport(step: $step),
+            $step instanceof SelectionStep => $this->proposalSelectionVoteRepository->countForVotesExport(step: $step),
+            default => throw new \RuntimeException(message: 'Unexpected step type')
         };
     }
 
@@ -241,14 +245,14 @@ class ExportCollectAndSelectionVotesCommand extends BaseExportCommand
      */
     private function getSteps(InputInterface $input): array
     {
-        if ($input->getOption('stepId')) {
-            $stepId = (string) $input->getOption('stepId');
-            $selectionStep = $this->selectionStepRepository->find($stepId);
-            $collectStep = $this->collectStepRepository->find($stepId);
+        if ($input->getOption(name: 'stepId')) {
+            $stepId = (string) $input->getOption(name: 'stepId');
+            $selectionStep = $this->selectionStepRepository->find(id: $stepId);
+            $collectStep = $this->collectStepRepository->find(id: $stepId);
             $step = $selectionStep ?? $collectStep;
 
             if (!$step instanceof CollectStep && !$step instanceof SelectionStep) {
-                throw new \InvalidArgumentException(sprintf('Step "%s" should be a collect or selection step.', $stepId));
+                throw new \InvalidArgumentException(message: sprintf('Step "%s" should be a collect or selection step.', $stepId));
             }
 
             return [$step];
@@ -263,7 +267,7 @@ class ExportCollectAndSelectionVotesCommand extends BaseExportCommand
     private function assertProjectRootDirIsConfigured(): void
     {
         if ('' === $this->projectRootDir) {
-            throw new \RuntimeException('Project root dir should not be empty.');
+            throw new \RuntimeException(message: 'Project root dir should not be empty.');
         }
     }
 }

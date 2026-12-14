@@ -69,7 +69,7 @@ class SourceCategory implements EntityInterface, TranslatableInterface, \Stringa
 
     public function setTitle(string $title): self
     {
-        $this->translate(null, false)->setTitle($title);
+        $this->translate(locale: null, fallbackToDefault: false)->setTitle($title);
 
         return $this;
     }
@@ -77,18 +77,18 @@ class SourceCategory implements EntityInterface, TranslatableInterface, \Stringa
     // Make sure to use nullable typehint in case field is not translated yet.
     public function getTitle(?string $locale = null): ?string
     {
-        return $this->translate($locale, false)->getTitle();
+        return $this->translate(locale: $locale, fallbackToDefault: false)->getTitle();
     }
 
     // Make sure to use nullable typehint in case field is not translated yet.
     public function getSlug(?string $locale = null): ?string
     {
-        return $this->translate($locale, false)->getSlug();
+        return $this->translate(locale: $locale, fallbackToDefault: false)->getSlug();
     }
 
     public function setSlug(string $slug): self
     {
-        $this->translate(null, false)->setSlug($slug);
+        $this->translate(locale: null, fallbackToDefault: false)->setSlug($slug);
 
         return $this;
     }

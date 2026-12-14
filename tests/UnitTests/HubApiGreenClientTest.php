@@ -56,14 +56,14 @@ class HubApiGreenClientTest extends TestCase
             ->willReturn($response)
         ;
 
-        $step = (new OtherStep())->setId('step-1');
+        $step = (new OtherStep())->setId(id: 'step-1');
         $metadata = (new HubMetadata())
-            ->setAiotCode('0003013833')
-            ->setFolderNumber('T0603151600')
-            ->setContactEmail('contact@example.com')
+            ->setAiotCode(aiotCode: '0003013833')
+            ->setFolderNumber(folderNumber: 'T0603151600')
+            ->setContactEmail(contactEmail: 'contact@example.com')
         ;
 
-        $this->createClient($httpClient)->associateFolder($step, $metadata, 'https://platform.example/projects/test');
+        $this->createClient(httpClient: $httpClient)->associateFolder(step: $step, metadata: $metadata, consultationUrl: 'https://platform.example/projects/test');
     }
 
     public function testUpdateConsultationDatesBuildsTheHubPayload(): void
@@ -92,18 +92,18 @@ class HubApiGreenClientTest extends TestCase
             ->willReturn($response)
         ;
 
-        $step = (new CollectStep())->setId('step-1');
+        $step = (new CollectStep())->setId(id: 'step-1');
         $step
-            ->setStartAt(new \DateTime('2026-09-21 10:00:00'))
-            ->setEndAt(new \DateTime('2026-09-30 18:00:00'))
+            ->setStartAt(startAt: new \DateTime(datetime: '2026-09-21 10:00:00'))
+            ->setEndAt(endAt: new \DateTime(datetime: '2026-09-30 18:00:00'))
         ;
         $metadata = (new HubMetadata())
-            ->setAiotCode('0003013833')
-            ->setFolderNumber('T0603151600')
-            ->setStep((new OtherStep())->setId('hub-step-1'))
+            ->setAiotCode(aiotCode: '0003013833')
+            ->setFolderNumber(folderNumber: 'T0603151600')
+            ->setStep(step: (new OtherStep())->setId(id: 'hub-step-1'))
         ;
 
-        $this->createClient($httpClient)->updateConsultationDates($step, $metadata);
+        $this->createClient(httpClient: $httpClient)->updateConsultationDates(step: $step, metadata: $metadata);
     }
 
     public function testUpdateConsultationUrlBuildsTheHubPayload(): void
@@ -131,13 +131,13 @@ class HubApiGreenClientTest extends TestCase
             ->willReturn($response)
         ;
 
-        $step = (new OtherStep())->setId('hub-step-1');
+        $step = (new OtherStep())->setId(id: 'hub-step-1');
         $metadata = (new HubMetadata())
-            ->setFolderNumber('T0603151600')
-            ->setStep($step)
+            ->setFolderNumber(folderNumber: 'T0603151600')
+            ->setStep(step: $step)
         ;
 
-        $this->createClient($httpClient)->updateConsultationUrl('https://platform.example/projects/new-slug', $metadata);
+        $this->createClient(httpClient: $httpClient)->updateConsultationUrl(consultationUrl: 'https://platform.example/projects/new-slug', metadata: $metadata);
     }
 
     public function testAssociateFolderPropagatesConflictDetails(): void
@@ -155,18 +155,18 @@ class HubApiGreenClientTest extends TestCase
             ->willReturn($response)
         ;
 
-        $step = (new OtherStep())->setId('step-1');
+        $step = (new OtherStep())->setId(id: 'step-1');
         $metadata = (new HubMetadata())
-            ->setAiotCode('0003013834')
-            ->setFolderNumber('T0603151600')
-            ->setContactEmail('contact@example.com')
+            ->setAiotCode(aiotCode: '0003013834')
+            ->setFolderNumber(folderNumber: 'T0603151600')
+            ->setContactEmail(contactEmail: 'contact@example.com')
         ;
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionCode(409);
         $this->expectExceptionMessage('folder "T0603151600" is already associated with AIOT "0003013833"');
 
-        $this->createClient($httpClient)->associateFolder($step, $metadata, 'https://platform.example/projects/test');
+        $this->createClient(httpClient: $httpClient)->associateFolder(step: $step, metadata: $metadata, consultationUrl: 'https://platform.example/projects/test');
     }
 
     public function testAssociateFolderPropagatesValidationDetails(): void
@@ -184,18 +184,18 @@ class HubApiGreenClientTest extends TestCase
             ->willReturn($response)
         ;
 
-        $step = (new OtherStep())->setId('step-1');
+        $step = (new OtherStep())->setId(id: 'step-1');
         $metadata = (new HubMetadata())
-            ->setAiotCode('0003013833')
-            ->setFolderNumber('T0603151600')
-            ->setContactEmail('contact@example.com')
+            ->setAiotCode(aiotCode: '0003013833')
+            ->setFolderNumber(folderNumber: 'T0603151600')
+            ->setContactEmail(contactEmail: 'contact@example.com')
         ;
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionCode(400);
         $this->expectExceptionMessage('Le domaine de l\'url ne fait pas partie des domaines autorisés pour le registre.');
 
-        $this->createClient($httpClient)->associateFolder($step, $metadata, 'https://platform.example/projects/test');
+        $this->createClient(httpClient: $httpClient)->associateFolder(step: $step, metadata: $metadata, consultationUrl: 'https://platform.example/projects/test');
     }
 
     private function createClient(HttpClientInterface $httpClient): HubApiGreenClient
@@ -205,13 +205,13 @@ class HubApiGreenClientTest extends TestCase
             logger: $this->createMock(LoggerInterface::class),
             hubApiGreenUrl: 'http://hub.example',
             onePasswordClient: new OnePasswordClient(
-                new MockHttpClient([
-                    new MockResponse('[{"id":"item-id","title":"platform-instance"}]'),
-                    new MockResponse('{"fields":[{"purpose":"USERNAME","value":"platform-instance"},{"purpose":"PASSWORD","value":"password"}]}'),
+                httpClient: new MockHttpClient(responseFactory: [
+                    new MockResponse(body: '[{"id":"item-id","title":"platform-instance"}]'),
+                    new MockResponse(body: '{"fields":[{"purpose":"USERNAME","value":"platform-instance"},{"purpose":"PASSWORD","value":"password"}]}'),
                 ]),
-                'https://connect.example',
-                'connect-token',
-                'vault-id',
+                connectUrl: 'https://connect.example',
+                connectToken: 'connect-token',
+                vaultId: 'vault-id',
             ),
             instanceName: 'platform-instance',
         );

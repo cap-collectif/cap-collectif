@@ -28,30 +28,30 @@ class ResetFeatureFlagsCommand extends Command
     {
         $this
             ->addOption(
-                'force',
-                null,
-                InputOption::VALUE_NONE,
-                'Set this option to force the reinit. Warning, this may de/activate some features.'
+                name: 'force',
+                shortcut: null,
+                mode: InputOption::VALUE_NONE,
+                description: 'Set this option to force the reinit. Warning, this may de/activate some features.'
             )
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $io = new SymfonyStyle($input, $output);
+        $io = new SymfonyStyle(input: $input, output: $output);
 
-        if (!$input->getOption('force')) {
-            $io->error('Please set the --force option to run this command');
+        if (!$input->getOption(name: 'force')) {
+            $io->error(message: 'Please set the --force option to run this command');
 
             return Command::FAILURE;
         }
 
-        $io->title(sprintf('Resetting the feature flags to the default <info>%s</info> configuration', $this->env));
+        $io->title(message: sprintf('Resetting the feature flags to the default <info>%s</info> configuration', $this->env));
 
-        $io->info('Deactivating all feature flags...');
+        $io->info(message: 'Deactivating all feature flags...');
         $this->featureFlagManager->deactivateAll();
 
-        $io->info(sprintf('Activating feature flags for the %s env...', $this->env));
+        $io->info(message: sprintf('Activating feature flags for the %s env...', $this->env));
 
         $flagsToActivate = match ($this->env) {
             'prod' => EnvironmentPresets::PROD,
@@ -61,10 +61,10 @@ class ResetFeatureFlagsCommand extends Command
         };
 
         foreach ($flagsToActivate as $flag) {
-            $this->featureFlagManager->activate($flag);
+            $this->featureFlagManager->activate(name: $flag);
         }
 
-        $io->success('Done.');
+        $io->success(message: 'Done.');
 
         return Command::SUCCESS;
     }

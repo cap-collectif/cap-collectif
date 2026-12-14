@@ -29,21 +29,21 @@ class EmptyUsernameListener
             return;
         }
         $request = $event->getRequest();
-        $route = $request->get('_route');
+        $route = $request->get(key: '_route');
         // Skip if route is allowed
         $routes = array_merge(ShieldListener::AVAILABLE_ROUTES, [
             'graphql_endpoint',
             'graphql_multiple_endpoint',
         ]);
-        if (\in_array($route, $routes, true)) {
+        if (\in_array(needle: $route, haystack: $routes, strict: true)) {
             return;
         }
-        if (str_contains((string) $route, '_imagine')) {
+        if (str_contains(haystack: (string) $route, needle: '_imagine')) {
             return;
         }
         $response = new Response(
-            $this->templating->render('@CapcoApp/Default/choose_a_username.html.twig')
+            content: $this->templating->render(name: '@CapcoApp/Default/choose_a_username.html.twig')
         );
-        $event->setResponse($response);
+        $event->setResponse(response: $response);
     }
 }

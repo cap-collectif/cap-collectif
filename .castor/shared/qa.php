@@ -8,47 +8,47 @@ use function Capco\Castor\application;
 
 function resetFeatureFlags(string $overrides = '{}'): void
 {
-    application('php features/graphql-api/feature-flags-resetter.php ' . escapeshellarg($overrides));
+    application(command: 'php features/graphql-api/feature-flags-resetter.php ' . escapeshellarg(arg: $overrides));
 }
 
 function saveDb(): void
 {
-    application('mysqldump --opt -h database -u root symfony > var/db.backup');
+    application(command: 'mysqldump --opt -h database -u root symfony > var/db.backup');
 }
 
 function restoreDb(bool $confirm = false): void
 {
     if (!$confirm) {
-        throw new \InvalidArgumentException('Database restoration is destructive; pass --confirm.');
+        throw new \InvalidArgumentException(message: 'Database restoration is destructive; pass --confirm.');
     }
 
     if ('1' === getenv('CI_SHARED_TEST_DATA')) {
-        application('bash .circleci/profile-mysql-restore.sh');
+        application(command: 'bash .circleci/profile-mysql-restore.sh');
 
         return;
     }
 
-    application('mysql -h database -u root symfony < var/db.backup');
+    application(command: 'mysql -h database -u root symfony < var/db.backup');
 }
 
 function purgeRabbitmq(bool $confirm = false): void
 {
     if (!$confirm) {
-        throw new \InvalidArgumentException('RabbitMQ purge is destructive; pass --confirm.');
+        throw new \InvalidArgumentException(message: 'RabbitMQ purge is destructive; pass --confirm.');
     }
 
-    application('rabbitmqctl purge_queue elasticsearch_indexation --vhost=capco', 'root');
+    application(command: 'rabbitmqctl purge_queue elasticsearch_indexation --vhost=capco', user: 'root');
 }
 
 function phpspec(string $desc = 'false'): void
 {
     if ('false' === $desc) {
-        application('php -d memory_limit=-1 bin/phpspec run --no-code-generation');
+        application(command: 'php -d memory_limit=-1 bin/phpspec run --no-code-generation');
 
         return;
     }
 
-    application(sprintf('php -d memory_limit=-1 bin/phpspec describe %s', escapeshellarg($desc)));
+    application(command: sprintf('php -d memory_limit=-1 bin/phpspec describe %s', escapeshellarg(arg: $desc)));
 }
 
 function phpunit(string $filter = 'false', string $tests = 'false', string $logJunit = 'false', string $testsuite = 'default'): void
@@ -59,18 +59,24 @@ function phpunit(string $filter = 'false', string $tests = 'false', string $logJ
             $command[] = '--' . $option . '=' . $value;
         }
     }
-    application(implode(' ', array_map('escapeshellarg', $command)));
+    $mappedCommand = [];
+
+    foreach ($command as $key => $value2) {
+        $mappedCommand[$key] = \escapeshellarg(arg: $value2);
+    }
+
+    application(command: implode(separator: ' ', array: $mappedCommand));
 }
 
 function saveEsSnapshot(): void
 {
-    application('php scripts/qa/elasticsearch-snapshot.php save' . ('1' === getenv('CI_SHARED_TEST_DATA') ? ' --shared' : ''));
+    application(command: 'php scripts/qa/elasticsearch-snapshot.php save' . ('1' === getenv('CI_SHARED_TEST_DATA') ? ' --shared' : ''));
 }
 
 function restoreEsSnapshot(bool $confirm): void
 {
     if (!$confirm) {
-        throw new \InvalidArgumentException('Elasticsearch restoration is destructive; pass --confirm.');
+        throw new \InvalidArgumentException(message: 'Elasticsearch restoration is destructive; pass --confirm.');
     }
-    application('php scripts/qa/elasticsearch-snapshot.php restore --confirm' . ('1' === getenv('CI_SHARED_TEST_DATA') ? ' --shared' : ''));
+    application(command: 'php scripts/qa/elasticsearch-snapshot.php restore --confirm' . ('1' === getenv('CI_SHARED_TEST_DATA') ? ' --shared' : ''));
 }

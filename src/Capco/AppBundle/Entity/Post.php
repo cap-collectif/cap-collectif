@@ -127,36 +127,36 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
 
     public function getTitle(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getTitle();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getTitle();
     }
 
     public function setTitle(string $title): self
     {
-        $this->translate(null, false)->setTitle($title);
+        $this->translate(locale: null, fallbackToDefault: false)->setTitle($title);
 
         return $this;
     }
 
     public function getAbstract(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getAbstract();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getAbstract();
     }
 
     public function setAbstract(?string $abstract = null): self
     {
-        $this->translate(null, false)->setAbstract($abstract);
+        $this->translate(locale: null, fallbackToDefault: false)->setAbstract($abstract);
 
         return $this;
     }
 
     public function getSlug(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getSlug();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getSlug();
     }
 
     public function setSlug(string $slug): self
     {
-        $this->translate(null, false)->setSlug($slug);
+        $this->translate(locale: null, fallbackToDefault: false)->setSlug($slug);
 
         return $this;
     }
@@ -165,49 +165,49 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
         ?string $locale = null,
         ?bool $fallbackToDefault = false
     ): ?string {
-        return $this->translate($locale, $fallbackToDefault)->getMetaDescription();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getMetaDescription();
     }
 
     public function setMetaDescription(?string $metadescription = null): self
     {
-        $this->translate(null, false)->setMetaDescription($metadescription);
+        $this->translate(locale: null, fallbackToDefault: false)->setMetaDescription($metadescription);
 
         return $this;
     }
 
     public function getBody(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        $body = $this->translate($locale, $fallbackToDefault)->getBody();
+        $body = $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getBody();
 
-        return html_entity_decode((string) $body, \ENT_QUOTES, 'UTF-8');
+        return html_entity_decode(string: (string) $body, flags: \ENT_QUOTES, encoding: 'UTF-8');
     }
 
     public function setBody(?string $body = null): self
     {
-        $this->translate(null, false)->setBody($body);
+        $this->translate(locale: null, fallbackToDefault: false)->setBody($body);
 
         return $this;
     }
 
     public function getBodyText(?string $locale = null, ?bool $fallbackToDefault = false): ?string
     {
-        return $this->translate($locale, $fallbackToDefault)->getBodyText();
+        return $this->translate(locale: $locale, fallbackToDefault: $fallbackToDefault)->getBodyText();
     }
 
     public function getAbstractOrBeginningOfTheText(
         ?string $locale = null,
         ?bool $fallbackToDefault = false
     ) {
-        if ($this->getAbstract($locale, $fallbackToDefault)) {
-            return Text::htmlToString($this->getAbstract($locale, $fallbackToDefault));
+        if ($this->getAbstract(locale: $locale, fallbackToDefault: $fallbackToDefault)) {
+            return Text::htmlToString(str: $this->getAbstract(locale: $locale, fallbackToDefault: $fallbackToDefault));
         }
 
         $abstract
-            = \strlen((string) $this->getBodyText($locale, $fallbackToDefault)) > 300
-                ? substr((string) $this->getBodyText($locale, $fallbackToDefault), 0, 300) . ' [&hellip;]'
-                : $this->getBodyText($locale, $fallbackToDefault);
+            = \strlen(string: (string) $this->getBodyText(locale: $locale, fallbackToDefault: $fallbackToDefault)) > 300
+                ? substr(string: (string) $this->getBodyText(locale: $locale, fallbackToDefault: $fallbackToDefault), offset: 0, length: 300) . ' [&hellip;]'
+                : $this->getBodyText(locale: $locale, fallbackToDefault: $fallbackToDefault);
 
-        return Text::htmlToString($abstract);
+        return Text::htmlToString(str: $abstract);
     }
 
     public function setIsPublished(bool $isPublished): self
@@ -269,8 +269,8 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
     public function addAuthor(PostAuthor $postAuthor): self
     {
         if (
-            !$this->authors->contains($postAuthor)
-            && !$this->containAuthor($postAuthor->getAuthor())
+            !$this->authors->contains(element: $postAuthor)
+            && !$this->containAuthor(author: $postAuthor->getAuthor())
         ) {
             $this->authors->add($postAuthor);
         }
@@ -308,8 +308,8 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
 
     public function removeAuthor(PostAuthor $author): self
     {
-        if ($this->authors->contains($author)) {
-            $this->authors->removeElement($author);
+        if ($this->authors->contains(element: $author)) {
+            $this->authors->removeElement(element: $author);
         }
 
         return $this;
@@ -317,7 +317,7 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
 
     public function setAuthors(?ArrayCollection $authors): self
     {
-        $this->authors = $authors ?? new ArrayCollection([]);
+        $this->authors = $authors ?? new ArrayCollection(elements: []);
 
         return $this;
     }
@@ -329,7 +329,7 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
 
     public function getAuthorsObject(): Collection
     {
-        return $this->authors->map(fn (PostAuthor $author) => $author->getAuthor());
+        return $this->authors->map(func: fn (PostAuthor $author) => $author->getAuthor());
     }
 
     /**
@@ -363,18 +363,18 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
 
     public function addTheme(Theme $theme): self
     {
-        if (!$this->themes->contains($theme)) {
+        if (!$this->themes->contains(element: $theme)) {
             $this->themes->add($theme);
         }
-        $theme->addPost($this);
+        $theme->addPost(post: $this);
 
         return $this;
     }
 
     public function removeTheme(Theme $theme): self
     {
-        $this->themes->removeElement($theme);
-        $theme->removePost($this);
+        $this->themes->removeElement(element: $theme);
+        $theme->removePost(post: $this);
 
         return $this;
     }
@@ -386,10 +386,10 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
 
     public function addProject(Project $project): self
     {
-        if (!$this->projects->contains($project)) {
+        if (!$this->projects->contains(element: $project)) {
             $this->projects->add($project);
         }
-        $project->addPost($this);
+        $project->addPost(post: $this);
 
         return $this;
     }
@@ -399,8 +399,8 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
      */
     public function removeProject(Project $project): self
     {
-        $this->projects->removeElement($project);
-        $project->removePost($this);
+        $this->projects->removeElement(element: $project);
+        $project->removePost(post: $this);
 
         return $this;
     }
@@ -412,7 +412,7 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
 
     public function addProposal(Proposal $proposal): self
     {
-        if (!$this->proposals->contains($proposal)) {
+        if (!$this->proposals->contains(element: $proposal)) {
             $this->proposals->add($proposal);
         }
 
@@ -421,8 +421,8 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
 
     public function removeProposal(Proposal $proposal): self
     {
-        if ($this->proposals->contains($proposal)) {
-            $this->proposals->removeElement($proposal);
+        if ($this->proposals->contains(element: $proposal)) {
+            $this->proposals->removeElement(element: $proposal);
         }
 
         return $this;
@@ -504,6 +504,6 @@ class Post implements EntityInterface, CommentableInterface, IndexableInterface,
 
     public static function create(User $creator): self
     {
-        return (new self())->setCreator($creator);
+        return (new self())->setCreator(creator: $creator);
     }
 }

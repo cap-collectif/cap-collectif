@@ -20,18 +20,18 @@ class ContributorTypeResolver implements QueryInterface
         $currentSchemaName = $this->typeResolver->getCurrentSchemaName();
 
         if ($node instanceof User) {
-            if (\in_array($currentSchemaName, ['internal', 'dev'])) {
-                return $this->typeResolver->resolve('InternalUser');
+            if (\in_array(needle: $currentSchemaName, haystack: ['internal', 'dev'])) {
+                return $this->typeResolver->resolve(alias: 'InternalUser');
             }
             if ('preview' === $currentSchemaName) {
-                return $this->typeResolver->resolve('PreviewUser');
+                return $this->typeResolver->resolve(alias: 'PreviewUser');
             }
         }
 
         if ($node instanceof Participant) {
-            return $this->typeResolver->resolve('InternalParticipant');
+            return $this->typeResolver->resolve(alias: 'InternalParticipant');
         }
 
-        throw new UserError('Could not resolve type of Contributor.');
+        throw new UserError(message: 'Could not resolve type of Contributor.');
     }
 }

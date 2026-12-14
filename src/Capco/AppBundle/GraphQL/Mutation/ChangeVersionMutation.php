@@ -29,32 +29,32 @@ class ChangeVersionMutation implements MutationInterface
 
     public function __invoke(Arg $input, User $user): array
     {
-        $this->formatInput($input);
-        $versionId = GlobalId::fromGlobalId($input->offsetGet('versionId'))['id'];
+        $this->formatInput(input: $input);
+        $versionId = GlobalId::fromGlobalId(globalId: $input->offsetGet(offset: 'versionId'))['id'];
 
         /** @var OpinionVersion $version */
-        $version = $this->versionRepo->find($versionId);
+        $version = $this->versionRepo->find(id: $versionId);
 
         if (!$version) {
-            throw new UserError('Unknown version with id: ' . $versionId);
+            throw new UserError(message: 'Unknown version with id: ' . $versionId);
         }
 
         if ($user !== $version->getAuthor()) {
-            throw new UserError("Can't update the version of someone else.");
+            throw new UserError(message: "Can't update the version of someone else.");
         }
 
-        if (!$version->canContribute($user)) {
-            throw new UserError("Can't update uncontributable version.");
+        if (!$version->canContribute(user: $user)) {
+            throw new UserError(message: "Can't update uncontributable version.");
         }
 
         $values = $input->getArrayCopy();
         unset($values['versionId']);
 
-        $form = $this->formFactory->create(OpinionVersionType::class, $version);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: OpinionVersionType::class, data: $version);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
-            throw GraphQLException::fromFormErrors($form);
+            throw GraphQLException::fromFormErrors(form: $form);
         }
 
         $version->resetVotes();

@@ -18,7 +18,7 @@ class ViewerFollowingConfigurationOpinionVersionResolver implements QueryInterfa
     public function __invoke(OpinionVersion $opinion, User $viewer): ?string
     {
         try {
-            $follower = $this->followerRepository->findOneBy([
+            $follower = $this->followerRepository->findOneBy(criteria: [
                 'opinionVersion' => $opinion,
                 'user' => $viewer,
             ]);
@@ -29,9 +29,9 @@ class ViewerFollowingConfigurationOpinionVersionResolver implements QueryInterfa
 
             return null;
         } catch (\RuntimeException $exception) {
-            $this->logger->error(__METHOD__ . ' : ' . $exception->getMessage());
+            $this->logger->error(message: __METHOD__ . ' : ' . $exception->getMessage());
 
-            throw new \RuntimeException('Find following opinion version by user failed');
+            throw new \RuntimeException(message: 'Find following opinion version by user failed');
         }
     }
 }

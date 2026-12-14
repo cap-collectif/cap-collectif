@@ -29,18 +29,18 @@ class DeleteRepliesMutation implements MutationInterface
 
     public function __invoke(Argument $args, User $viewer): array
     {
-        $this->formatInput($args);
-        $replyGlobalIds = $args->offsetGet('replyIds');
+        $this->formatInput(input: $args);
+        $replyGlobalIds = $args->offsetGet(offset: 'replyIds');
 
         $deletedIds = [];
         $replyIdsToRemoveFromIndex = [];
         $userIdsToReIndex = [];
         $participantIdsToReIndex = [];
         foreach ($replyGlobalIds as $replyGlobalId) {
-            $reply = $this->globalIdResolver->resolve($replyGlobalId, $viewer);
+            $reply = $this->globalIdResolver->resolve(uuidOrGlobalId: $replyGlobalId, userOrAnon: $viewer);
 
             if (!$reply instanceof Reply) {
-                $this->logger->error(sprintf('Unknown reply with id : %s, are you passing other objects ?', $replyGlobalId));
+                $this->logger->error(message: sprintf('Unknown reply with id : %s, are you passing other objects ?', $replyGlobalId));
 
                 continue;
             }
@@ -62,7 +62,7 @@ class DeleteRepliesMutation implements MutationInterface
             try {
                 $this->em->remove($reply);
             } catch (\Throwable $e) {
-                $this->logger->error(sprintf('Error while removing reply (id: %s): %s', $replyId, $e->getMessage()));
+                $this->logger->error(message: sprintf('Error while removing reply (id: %s): %s', $replyId, $e->getMessage()));
             }
 
             $deletedIds[] = $replyGlobalId;
@@ -73,26 +73,26 @@ class DeleteRepliesMutation implements MutationInterface
         // we have to finishBulk the replies deletion before re-indexing the users otherwise it won't work
         foreach ($replyIdsToRemoveFromIndex as $replyId) {
             try {
-                $this->indexer->remove(Reply::class, $replyId);
+                $this->indexer->remove(entityFQN: Reply::class, identifier: $replyId);
             } catch (\Throwable $e) {
-                $this->logger->error(sprintf('Error while removing reply (id: %s) from index: %s', $replyId, $e->getMessage()));
+                $this->logger->error(message: sprintf('Error while removing reply (id: %s) from index: %s', $replyId, $e->getMessage()));
             }
         }
         $this->indexer->finishBulk();
 
         foreach ($userIdsToReIndex as $userId) {
             try {
-                $this->indexer->index(User::class, $userId);
+                $this->indexer->index(entityFQN: User::class, identifier: $userId);
             } catch (\Throwable $e) {
-                $this->logger->error(sprintf('Error while re-indexing user (id: %s): %s', $userId, $e->getMessage()));
+                $this->logger->error(message: sprintf('Error while re-indexing user (id: %s): %s', $userId, $e->getMessage()));
             }
         }
 
         foreach ($participantIdsToReIndex as $participantId) {
             try {
-                $this->indexer->index(Participant::class, $participantId);
+                $this->indexer->index(entityFQN: Participant::class, identifier: $participantId);
             } catch (\Throwable $e) {
-                $this->logger->error(sprintf('Error while re-indexing participant (id: %s): %s', $participantId, $e->getMessage()));
+                $this->logger->error(message: sprintf('Error while re-indexing participant (id: %s): %s', $participantId, $e->getMessage()));
             }
         }
         $this->indexer->finishBulk();
@@ -106,7 +106,7 @@ class DeleteRepliesMutation implements MutationInterface
             return false;
         }
         foreach ($replyIds as $replyId) {
-            $reply = $this->globalIdResolver->resolve($replyId, $viewer);
+            $reply = $this->globalIdResolver->resolve(uuidOrGlobalId: $replyId, userOrAnon: $viewer);
             if (!$reply) {
                 return false;
             }

@@ -16,16 +16,16 @@ class UserInviteEmailMessageStatusCheckProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
         [$emailMessageId, $providerClass] = [$json['id'], $json['provider']];
 
-        if (!($emailMessage = $this->repository->find($emailMessageId))) {
-            throw new \RuntimeException('Unable to find UserInviteEmailMessage with id : ' . $emailMessageId);
+        if (!($emailMessage = $this->repository->find(id: $emailMessageId))) {
+            throw new \RuntimeException(message: 'Unable to find UserInviteEmailMessage with id : ' . $emailMessageId);
         }
-        $hasStatusFailed = $this->notifier->onStatusCheckInvitation($emailMessage, $providerClass);
+        $hasStatusFailed = $this->notifier->onStatusCheckInvitation(emailMessage: $emailMessage, providerClass: $providerClass);
 
         if (!$hasStatusFailed) {
-            throw new \RuntimeException("The invitation still got status 'sent', retrying...");
+            throw new \RuntimeException(message: "The invitation still got status 'sent', retrying...");
         }
 
         return false;

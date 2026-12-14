@@ -21,21 +21,21 @@ class TypeResolver implements QueryInterface
     public function __invoke(AbstractSSOConfiguration $data): Type
     {
         if ($data instanceof Oauth2SSOConfiguration) {
-            return $this->typeResolver->resolve('InternalOauth2SSOConfiguration');
+            return $this->typeResolver->resolve(alias: 'InternalOauth2SSOConfiguration');
         }
 
         if ($data instanceof FranceConnectSSOConfiguration) {
-            return $this->typeResolver->resolve('InternalFranceConnectSSOConfiguration');
+            return $this->typeResolver->resolve(alias: 'InternalFranceConnectSSOConfiguration');
         }
 
         if ($data instanceof FacebookSSOConfiguration) {
-            return $this->typeResolver->resolve('InternalFacebookSSOConfiguration');
+            return $this->typeResolver->resolve(alias: 'InternalFacebookSSOConfiguration');
         }
 
         if ($data instanceof CASSSOConfiguration) {
-            return $this->typeResolver->resolve('InternalCASSSOConfiguration');
+            return $this->typeResolver->resolve(alias: 'InternalCASSSOConfiguration');
         }
 
-        throw new UserError('Could not resolve type of SSO Configuration.');
+        throw new UserError(message: 'Could not resolve type of SSO Configuration.');
     }
 }

@@ -11,21 +11,21 @@ class ProposalAdminType extends ProposalType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('estimation', MoneyType::class, [
+            ->add(child: 'estimation', type: MoneyType::class, options: [
                 'currency' => 'EUR',
             ])
-            ->add('likers', null, [
+            ->add(child: 'likers', type: null, options: [
                 'by_reference' => false,
             ])
         ;
 
-        parent::buildForm($builder, $options);
+        parent::buildForm(builder: $builder, options: $options);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        parent::configureOptions($resolver);
-        $resolver->setDefaults([
+        parent::configureOptions(resolver: $resolver);
+        $resolver->setDefaults(defaults: [
             'proposalHasParticipant' => false,
         ]);
     }

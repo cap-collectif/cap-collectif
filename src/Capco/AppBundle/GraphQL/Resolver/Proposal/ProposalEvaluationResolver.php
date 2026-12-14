@@ -39,8 +39,8 @@ class ProposalEvaluationResolver implements QueryInterface
         \ArrayObject $context
     ): Collection {
         $isLegacyAnalyst = $this->isViewerAnEvaluerResolver->__invoke(
-            $evaluation->getProposal(),
-            $viewer
+            proposal: $evaluation->getProposal(),
+            viewer: $viewer
         );
 
         $isAnalyst = false;
@@ -55,10 +55,10 @@ class ProposalEvaluationResolver implements QueryInterface
             = $isLegacyAnalyst
             || $isAnalyst
             || ($viewer instanceof User && $viewer->isAdmin())
-            || ($context->offsetExists('disable_acl') && true === $context->offsetGet('disable_acl'));
+            || ($context->offsetExists(key: 'disable_acl') && true === $context->offsetGet(key: 'disable_acl'));
 
-        return $this->getResponsesForEvaluation($evaluation)->filter(
-            fn ($response) => $viewerCanSeePrivateResponses
+        return $this->getResponsesForEvaluation(evaluation: $evaluation)->filter(
+            p: fn ($response) => $viewerCanSeePrivateResponses
                 || (!$response->getQuestion()->isPrivate() && !$response->getQuestion()->getHidden())
         );
     }

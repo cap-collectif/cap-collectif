@@ -20,7 +20,7 @@ final class ContributionNotifier extends BaseNotifier
         RouterInterface $router,
         LocaleResolver $localeResolver
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function onModeration(Contribution $contribution, bool $includeTrashUrl = true, ?string $reason = null): void

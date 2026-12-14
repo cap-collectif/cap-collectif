@@ -19,7 +19,7 @@ class SectionType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('translations', TranslationCollectionType::class, [
+            ->add(child: 'translations', type: TranslationCollectionType::class, options: [
                 'fields' => ['title', 'teaser', 'locale'],
                 'fields_options' => [
                     'title' => [
@@ -28,48 +28,48 @@ class SectionType extends AbstractType
                     ],
                 ],
             ])
-            ->add('title', TextType::class, [
+            ->add(child: 'title', type: TextType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('teaser', TextType::class, [
+            ->add(child: 'teaser', type: TextType::class, options: [
                 'purify_html' => true,
                 'purify_html_profile' => 'admin',
             ])
-            ->add('position', NumberType::class)
-            ->add('nbObjects', NumberType::class)
-            ->add('enabled', CheckboxType::class, [
+            ->add(child: 'position', type: NumberType::class)
+            ->add(child: 'nbObjects', type: NumberType::class)
+            ->add(child: 'enabled', type: CheckboxType::class, options: [
                 'required' => true,
                 'value' => true,
             ])
-            ->add('isLegendEnabledOnImage', CheckboxType::class)
-            ->add('sectionCarrouselElements', CollectionType::class, [
+            ->add(child: 'isLegendEnabledOnImage', type: CheckboxType::class)
+            ->add(child: 'sectionCarrouselElements', type: CollectionType::class, options: [
                 'entry_type' => SectionCarrouselElementType::class,
                 'allow_add' => true,
                 'allow_delete' => true,
                 'by_reference' => false,
             ])
-            ->add('displayMode', ChoiceType::class, [
+            ->add(child: 'displayMode', type: ChoiceType::class, options: [
                 'choices' => [
                     HomePageProjectsSectionConfigurationDisplayMode::MOST_RECENT => HomePageProjectsSectionConfigurationDisplayMode::MOST_RECENT,
                     HomePageProjectsSectionConfigurationDisplayMode::CUSTOM => HomePageProjectsSectionConfigurationDisplayMode::CUSTOM,
                 ],
             ])
-            ->add('sectionProjects', CollectionType::class, [
+            ->add(child: 'sectionProjects', type: CollectionType::class, options: [
                 'entry_type' => SectionProjectType::class,
                 'allow_add' => true,
                 'allow_delete' => true,
                 'by_reference' => false,
             ])
-            ->add('centerLatitude', NumberType::class)
-            ->add('centerLongitude', NumberType::class)
-            ->add('zoomMap', NumberType::class)
+            ->add(child: 'centerLatitude', type: NumberType::class)
+            ->add(child: 'centerLongitude', type: NumberType::class)
+            ->add(child: 'zoomMap', type: NumberType::class)
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Section::class,
             'csrf_protection' => false,
         ]);

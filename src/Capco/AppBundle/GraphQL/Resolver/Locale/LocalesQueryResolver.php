@@ -15,6 +15,6 @@ class LocalesQueryResolver implements QueryInterface
     {
         $isSuperAdmin = $viewer ? $viewer->isSuperAdmin() : false;
 
-        return $this->localeRepository->findPublishedLocales($isSuperAdmin);
+        return $this->localeRepository->findPublishedLocales(isSuperAdmin: $isSuperAdmin);
     }
 }

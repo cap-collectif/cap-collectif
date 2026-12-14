@@ -19,25 +19,25 @@ class StepEventsResolver implements QueryInterface
 
     public function __invoke(AbstractStep $step, Arg $input): Connection
     {
-        $isFuture = $input->offsetGet('isFuture');
+        $isFuture = $input->offsetGet(offset: 'isFuture');
         $options = [];
 
         if (null !== $isFuture) {
             $options['isFuture'] = $isFuture;
         }
 
-        $events = $this->repository->getByStep($step, $options);
+        $events = $this->repository->getByStep(step: $step, options: $options);
 
-        $events = array_filter($events, fn (Event $event) => $event->isEnabledOrApproved());
+        $events = array_filter(array: $events, callback: fn (Event $event) => $event->isEnabledOrApproved());
 
         if ($isFuture) {
-            usort($events, fn ($a, $b) => $a->getStartAt() <=> $b->getStartAt());
+            usort(array: $events, callback: fn ($a, $b) => $a->getStartAt() <=> $b->getStartAt());
         } else {
-            usort($events, fn ($a, $b) => $b->getStartAt() <=> $a->getStartAt());
+            usort(array: $events, callback: fn ($a, $b) => $b->getStartAt() <=> $a->getStartAt());
         }
 
-        $connection = $this->builder->connectionFromArray($events, $input);
-        $connection->setTotalCount(\count($events));
+        $connection = $this->builder->connectionFromArray(array: $events, args: $input);
+        $connection->setTotalCount(totalCount: \count(value: $events));
 
         return $connection;
     }

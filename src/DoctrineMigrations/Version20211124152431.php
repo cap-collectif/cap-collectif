@@ -20,6 +20,6 @@ final class Version20211124152431 extends AbstractMigration
 
     public function postUp(Schema $schema): void
     {
-        $this->connection->update('section_translation', ['title' => ''], ['title' => null]);
+        $this->connection->update(table: 'section_translation', data: ['title' => ''], criteria: ['title' => null]);
     }
 }

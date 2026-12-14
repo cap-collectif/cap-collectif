@@ -18,12 +18,12 @@ class IsViewerParticipatingAtEventResolver implements QueryInterface
 
     public function __invoke(Event $event, $viewer): bool
     {
-        $this->preventNullableViewer($viewer);
+        $this->preventNullableViewer(viewer: $viewer);
         $registration = null;
         if ($viewer instanceof User) {
             $registration = $this->eventRegistrationRepository->getOneByUserAndEvent(
-                $viewer,
-                $event
+                user: $viewer,
+                event: $event
             );
 
             return null !== $registration;

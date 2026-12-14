@@ -53,8 +53,8 @@ class QuestionnaireStep extends AbstractStep implements ParticipativeStepInterfa
     {
         parent::__clone();
         $this->questionnaire = clone $this->questionnaire;
-        $this->questionnaire->setTitle('Copie de ' . $this->questionnaire->getTitle());
-        $this->questionnaire->setStep($this);
+        $this->questionnaire->setTitle(title: 'Copie de ' . $this->questionnaire->getTitle());
+        $this->questionnaire->setStep(step: $this);
     }
 
     public function isFooterUsingJoditWysiwyg(): bool
@@ -119,9 +119,9 @@ class QuestionnaireStep extends AbstractStep implements ParticipativeStepInterfa
     public function setQuestionnaire(?Questionnaire $questionnaire = null): self
     {
         if ($questionnaire) {
-            $questionnaire->setStep($this);
+            $questionnaire->setStep(step: $this);
         } elseif ($this->questionnaire) {
-            $this->questionnaire->setStep(null);
+            $this->questionnaire->setStep(step: null);
         }
         $this->questionnaire = $questionnaire;
 

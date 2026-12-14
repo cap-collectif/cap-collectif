@@ -11,14 +11,14 @@ class ProposalEvaluersType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('evaluers', null, [
+        $builder->add(child: 'evaluers', type: null, options: [
             'by_reference' => false,
         ]);
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'data_class' => Proposal::class,
             'validation_groups' => ['changeProposalEvaluers'],
             'csrf_protection' => false,

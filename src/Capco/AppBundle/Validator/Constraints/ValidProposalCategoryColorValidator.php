@@ -10,8 +10,8 @@ class ValidProposalCategoryColorValidator extends ConstraintValidator
 {
     public function validate($color, Constraint $constraint)
     {
-        if (null === $color || !AvailableProposalCategoryColor::isValid($color)) {
-            $this->context->buildViolation($constraint->message)->addViolation();
+        if (null === $color || !AvailableProposalCategoryColor::isValid(value: $color)) {
+            $this->context->buildViolation(message: $constraint->message)->addViolation();
         }
     }
 }

@@ -30,8 +30,8 @@ final class TranslatableEventSubscriber implements EventSubscriberInterface
         string $translatableFetchMode,
         string $translationFetchMode
     ) {
-        $this->translatableFetchMode = $this->convertFetchString($translatableFetchMode);
-        $this->translationFetchMode = $this->convertFetchString($translationFetchMode);
+        $this->translatableFetchMode = $this->convertFetchString(fetchMode: $translatableFetchMode);
+        $this->translationFetchMode = $this->convertFetchString(fetchMode: $translationFetchMode);
     }
 
     /**
@@ -49,23 +49,23 @@ final class TranslatableEventSubscriber implements EventSubscriberInterface
             return;
         }
 
-        if (is_a($classMetadata->reflClass->getName(), TranslatableInterface::class, true)) {
-            $this->mapTranslatable($classMetadata);
+        if (is_a(object_or_class: $classMetadata->reflClass->getName(), class: TranslatableInterface::class, allow_string: true)) {
+            $this->mapTranslatable(classMetadataInfo: $classMetadata);
         }
 
-        if (is_a($classMetadata->reflClass->getName(), TranslationInterface::class, true)) {
-            $this->mapTranslation($classMetadata, $loadClassMetadataEventArgs->getObjectManager());
+        if (is_a(object_or_class: $classMetadata->reflClass->getName(), class: TranslationInterface::class, allow_string: true)) {
+            $this->mapTranslation(classMetadataInfo: $classMetadata, objectManager: $loadClassMetadataEventArgs->getObjectManager());
         }
     }
 
     public function postLoad(LifecycleEventArgs $lifecycleEventArgs): void
     {
-        $this->setLocales($lifecycleEventArgs);
+        $this->setLocales(lifecycleEventArgs: $lifecycleEventArgs);
     }
 
     public function prePersist(LifecycleEventArgs $lifecycleEventArgs): void
     {
-        $this->setLocales($lifecycleEventArgs);
+        $this->setLocales(lifecycleEventArgs: $lifecycleEventArgs);
     }
 
     /**
@@ -81,7 +81,7 @@ final class TranslatableEventSubscriber implements EventSubscriberInterface
      */
     private function convertFetchString(int|string $fetchMode): int
     {
-        if (\is_int($fetchMode)) {
+        if (\is_int(value: $fetchMode)) {
             return $fetchMode;
         }
 
@@ -98,37 +98,37 @@ final class TranslatableEventSubscriber implements EventSubscriberInterface
 
     private function mapTranslatable(ClassMetadataInfo $classMetadataInfo): void
     {
-        if ($classMetadataInfo->hasAssociation('translations')) {
+        if ($classMetadataInfo->hasAssociation(fieldName: 'translations')) {
             return;
         }
 
-        $classMetadataInfo->mapOneToMany([
+        $classMetadataInfo->mapOneToMany(mapping: [
             'fieldName' => 'translations',
             'mappedBy' => 'translatable',
             'indexBy' => self::LOCALE,
             'cascade' => ['persist', 'merge', 'remove'],
             'fetch' => $this->translatableFetchMode,
             'targetEntity' => $classMetadataInfo->getReflectionClass()
-                ->getMethod('getTranslationEntityClass')
-                ->invoke(null),
+                ->getMethod(name: 'getTranslationEntityClass')
+                ->invoke(object: null),
             'orphanRemoval' => true,
         ]);
     }
 
     private function mapTranslation(ClassMetadataInfo $classMetadataInfo, ObjectManager $objectManager): void
     {
-        if (!$classMetadataInfo->hasAssociation('translatable')) {
+        if (!$classMetadataInfo->hasAssociation(fieldName: 'translatable')) {
             $targetEntity = $classMetadataInfo->getReflectionClass()
-                ->getMethod('getTranslatableEntityClass')
-                ->invoke(null)
+                ->getMethod(name: 'getTranslatableEntityClass')
+                ->invoke(object: null)
             ;
 
             /** @var ClassMetadataInfo $classMetadata */
-            $classMetadata = $objectManager->getClassMetadata($targetEntity);
+            $classMetadata = $objectManager->getClassMetadata(className: $targetEntity);
 
             $singleIdentifierFieldName = $classMetadata->getSingleIdentifierFieldName();
 
-            $classMetadataInfo->mapManyToOne([
+            $classMetadataInfo->mapManyToOne(mapping: [
                 'fieldName' => 'translatable',
                 'inversedBy' => 'translations',
                 'cascade' => ['persist', 'merge'],
@@ -143,15 +143,15 @@ final class TranslatableEventSubscriber implements EventSubscriberInterface
         }
 
         $name = $classMetadataInfo->getTableName() . '_unique_translation';
-        if (!$this->hasUniqueTranslationConstraint($classMetadataInfo, $name)
+        if (!$this->hasUniqueTranslationConstraint(classMetadataInfo: $classMetadataInfo, name: $name)
             && $classMetadataInfo->getName() === $classMetadataInfo->rootEntityName) {
             $classMetadataInfo->table['uniqueConstraints'][$name] = [
                 'columns' => ['translatable_id', self::LOCALE],
             ];
         }
 
-        if (!$classMetadataInfo->hasField(self::LOCALE) && !$classMetadataInfo->hasAssociation(self::LOCALE)) {
-            $classMetadataInfo->mapField([
+        if (!$classMetadataInfo->hasField(fieldName: self::LOCALE) && !$classMetadataInfo->hasAssociation(fieldName: self::LOCALE)) {
+            $classMetadataInfo->mapField(mapping: [
                 'fieldName' => self::LOCALE,
                 'type' => 'string',
             ]);
@@ -167,12 +167,12 @@ final class TranslatableEventSubscriber implements EventSubscriberInterface
 
         $currentLocale = $this->localeProvider->provideCurrentLocale();
         if ($currentLocale) {
-            $entity->setCurrentLocale($currentLocale);
+            $entity->setCurrentLocale(locale: $currentLocale);
         }
 
         $fallbackLocale = $this->localeProvider->provideFallbackLocale();
         if ($fallbackLocale) {
-            $entity->setDefaultLocale($fallbackLocale);
+            $entity->setDefaultLocale(locale: $fallbackLocale);
         }
     }
 

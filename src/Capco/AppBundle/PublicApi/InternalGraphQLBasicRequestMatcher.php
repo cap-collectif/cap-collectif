@@ -10,6 +10,6 @@ final class InternalGraphQLBasicRequestMatcher implements RequestMatcherInterfac
     public function matches(Request $request): bool
     {
         return '/graphql/internal' === $request->getPathInfo()
-            && 0 === stripos((string) $request->headers->get('Authorization', ''), 'Basic ');
+            && 0 === stripos(haystack: (string) $request->headers->get(key: 'Authorization', default: ''), needle: 'Basic ');
     }
 }

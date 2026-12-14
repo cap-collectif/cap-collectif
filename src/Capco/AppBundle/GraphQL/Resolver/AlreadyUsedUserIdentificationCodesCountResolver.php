@@ -14,6 +14,6 @@ class AlreadyUsedUserIdentificationCodesCountResolver implements QueryInterface
 
     public function __invoke(UserIdentificationCodeList $list): int
     {
-        return $this->repository->countCodeUsedInList($list);
+        return $this->repository->countCodeUsedInList(list: $list);
     }
 }

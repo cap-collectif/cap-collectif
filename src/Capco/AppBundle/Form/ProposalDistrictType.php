@@ -14,22 +14,22 @@ class ProposalDistrictType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('name', TextType::class);
-        $builder->add('translations', TranslationCollectionType::class, [
+        $builder->add(child: 'name', type: TextType::class);
+        $builder->add(child: 'translations', type: TranslationCollectionType::class, options: [
             'fields' => ['name', 'locale'],
         ]);
-        $builder->add('displayedOnMap', CheckboxType::class);
-        $builder->add('geojson', TextType::class, [
+        $builder->add(child: 'displayedOnMap', type: CheckboxType::class);
+        $builder->add(child: 'geojson', type: TextType::class, options: [
             'constraints' => [new CheckGeoJson()],
         ]);
-        $builder->add('border', BorderStyleType::class, ['required' => false]);
-        $builder->add('background', BackgroundStyleType::class, ['required' => false]);
-        $builder->addEventSubscriber(new CleanDistrictFieldSubscriber());
+        $builder->add(child: 'border', type: BorderStyleType::class, options: ['required' => false]);
+        $builder->add(child: 'background', type: BackgroundStyleType::class, options: ['required' => false]);
+        $builder->addEventSubscriber(subscriber: new CleanDistrictFieldSubscriber());
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => ProposalDistrict::class,
         ]);

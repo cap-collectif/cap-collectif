@@ -19,15 +19,15 @@ class ProposalWorkflowAuthenticationController extends AbstractController
         if ($this->getUser()) {
             throw $this->createAccessDeniedException();
         }
-        ['participant' => $participant, 'redirectUrl' => $redirectUrl] = $authentication->consume($token);
-        $response = new RedirectResponse($redirectUrl);
-        $response->headers->setCookie(Cookie::create(ParticipationCookieManager::PARTICIPANT_COOKIE)
-            ->withValue(base64_encode($participant->getToken()))
-            ->withSecure(true)
-            ->withHttpOnly(false)
-            ->withSameSite(Cookie::SAMESITE_LAX));
-        $response->headers->set('Cache-Control', 'no-store, private');
-        $response->headers->set('Referrer-Policy', 'no-referrer');
+        ['participant' => $participant, 'redirectUrl' => $redirectUrl] = $authentication->consume(token: $token);
+        $response = new RedirectResponse(url: $redirectUrl);
+        $response->headers->setCookie(cookie: Cookie::create(name: ParticipationCookieManager::PARTICIPANT_COOKIE)
+            ->withValue(value: base64_encode(string: $participant->getToken()))
+            ->withSecure(secure: true)
+            ->withHttpOnly(httpOnly: false)
+            ->withSameSite(sameSite: Cookie::SAMESITE_LAX));
+        $response->headers->set(key: 'Cache-Control', values: 'no-store, private');
+        $response->headers->set(key: 'Referrer-Policy', values: 'no-referrer');
 
         return $response;
     }

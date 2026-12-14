@@ -21,26 +21,28 @@ class AnalyticsTopContributors
 
     public function fromEs(ResultSet $set): self
     {
-        $contributions = array_map(
-            static fn (array $bucket) => [
+        $contributions = [];
+
+        foreach ($set->getAggregation(name: 'author')['buckets'] as $key => $bucket) {
+            $contributions[$key] = [
                 'contributorId' => $bucket['key'],
                 'contributions' => $bucket['objectType']['buckets'],
-            ],
-            $set->getAggregation('author')['buckets']
-        );
-        $ids = array_map(
-            static fn (array $contribution) => $contribution['contributorId'],
-            $contributions
-        );
-        $users = $this->repository->hydrateFromIdsOrdered($ids);
+            ];
+        }
+        $ids = [];
 
-        $this->contributors = array_map(
-            static fn (array $contribution, int $i) => isset($users[$i])
-                ? (new AnalyticsContributor($users[$i]))->fromEs($contribution['contributions'])
-                : null,
-            $contributions,
-            array_keys($contributions)
-        );
+        foreach ($contributions as $key => $contribution2) {
+            $ids[$key] = $contribution2['contributorId'];
+        }
+        $users = $this->repository->hydrateFromIdsOrdered(ids: $ids);
+
+        $contributors = [];
+        foreach ($contributions as $index => $contribution) {
+            $contributors[] = isset($users[$index])
+                ? (new AnalyticsContributor(user: $users[$index]))->fromEs(contributions: $contribution['contributions'])
+                : null;
+        }
+        $this->contributors = $contributors;
 
         return $this;
     }

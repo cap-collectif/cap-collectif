@@ -88,9 +88,9 @@ class Version20150210172512 extends AbstractMigration implements ContainerAwareI
 
             if (null != $parameter) {
                 $this->connection->update(
-                    'site_parameter',
-                    ['type' => $parameterTypes[$type]],
-                    ['id' => $parameter['id']]
+                    table: 'site_parameter',
+                    data: ['type' => $parameterTypes[$type]],
+                    criteria: ['id' => $parameter['id']]
                 );
             }
         }
@@ -101,8 +101,8 @@ class Version20150210172512 extends AbstractMigration implements ContainerAwareI
         $query->setParameter('keyname', 'global.site.embed_js');
         $newParameter = $query->getOneOrNullResult();
         if (null == $newParameter) {
-            $date = (new \DateTime())->format('Y-m-d H:i:s');
-            $this->connection->insert('site_parameter', [
+            $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
+            $this->connection->insert(table: 'site_parameter', data: [
                 'keyname' => 'global.site.embed_js',
                 'title' => 'Script à insérer dans les pages',
                 'value' => '',
@@ -129,7 +129,7 @@ class Version20150210172512 extends AbstractMigration implements ContainerAwareI
         $query->setParameter('keyname', 'global.site.embed_js');
         $newParameter = $query->getOneOrNullResult();
         if (null != $newParameter) {
-            $this->connection->delete('site_parameter', ['id' => $newParameter['id']]);
+            $this->connection->delete(table: 'site_parameter', criteria: ['id' => $newParameter['id']]);
         }
     }
 }

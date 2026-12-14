@@ -16,7 +16,7 @@ final class EventDeleteAdminMessage extends AbstractAdminMessage
     public static function getMySubjectVars(Event $event, array $params): array
     {
         return [
-            '{eventTitle}' => self::escape($event->getTitle()),
+            '{eventTitle}' => self::escape(string: $event->getTitle()),
             '{PlateformName}' => $params['siteName'],
         ];
     }
@@ -24,7 +24,7 @@ final class EventDeleteAdminMessage extends AbstractAdminMessage
     public static function getMyTemplateVars(Event $event, array $params): array
     {
         return [
-            'eventTitle' => self::escape($event->getTitle()),
+            'eventTitle' => self::escape(string: $event->getTitle()),
             'eventUrl' => $params['baseURL'],
             'baseUrl' => $params['baseURL'],
             'siteName' => $params['siteName'],

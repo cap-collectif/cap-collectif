@@ -21,18 +21,18 @@ final class Version20200528154731 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE analysis_configuration ADD selection_step_status CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
+            sql: 'ALTER TABLE analysis_configuration ADD selection_step_status CHAR(36) DEFAULT NULL COMMENT \'(DC2Type:guid)\''
         );
         $this->addSql(
-            'ALTER TABLE analysis_configuration ADD CONSTRAINT FK_A247F75DDC63AE1D FOREIGN KEY (selection_step_status) REFERENCES status (id)'
+            sql: 'ALTER TABLE analysis_configuration ADD CONSTRAINT FK_A247F75DDC63AE1D FOREIGN KEY (selection_step_status) REFERENCES status (id)'
         );
         $this->addSql(
-            'CREATE UNIQUE INDEX UNIQ_A247F75DDC63AE1D ON analysis_configuration (selection_step_status)'
+            sql: 'CREATE UNIQUE INDEX UNIQ_A247F75DDC63AE1D ON analysis_configuration (selection_step_status)'
         );
     }
 
@@ -40,12 +40,12 @@ final class Version20200528154731 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql('ALTER TABLE analysis_configuration DROP FOREIGN KEY FK_A247F75DDC63AE1D');
-        $this->addSql('DROP INDEX UNIQ_A247F75DDC63AE1D ON analysis_configuration');
-        $this->addSql('ALTER TABLE analysis_configuration DROP selection_step_status');
+        $this->addSql(sql: 'ALTER TABLE analysis_configuration DROP FOREIGN KEY FK_A247F75DDC63AE1D');
+        $this->addSql(sql: 'DROP INDEX UNIQ_A247F75DDC63AE1D ON analysis_configuration');
+        $this->addSql(sql: 'ALTER TABLE analysis_configuration DROP selection_step_status');
     }
 }

@@ -66,9 +66,9 @@ final class Version20210330161312 extends AbstractMigration
     {
         foreach (self::NEW_PROJECT_TYPES as $newProjectType) {
             $this->insertProjectType(
-                $newProjectType['title'],
-                $newProjectType['slug'],
-                $newProjectType['color']
+                title: $newProjectType['title'],
+                slug: $newProjectType['slug'],
+                color: $newProjectType['color']
             );
         }
     }
@@ -76,7 +76,7 @@ final class Version20210330161312 extends AbstractMigration
     public function down(Schema $schema): void
     {
         foreach (self::NEW_PROJECT_TYPES as $newProjectType) {
-            $this->removeProjectType($newProjectType['slug']);
+            $this->removeProjectType(slug: $newProjectType['slug']);
         }
     }
 
@@ -87,11 +87,11 @@ final class Version20210330161312 extends AbstractMigration
             'slug' => $slug,
             'color' => $color,
         ];
-        $this->connection->insert('project_type', $data);
+        $this->connection->insert(table: 'project_type', data: $data);
     }
 
     private function removeProjectType(string $slug): void
     {
-        $this->connection->delete('project_type', ['slug' => $slug]);
+        $this->connection->delete(table: 'project_type', criteria: ['slug' => $slug]);
     }
 }

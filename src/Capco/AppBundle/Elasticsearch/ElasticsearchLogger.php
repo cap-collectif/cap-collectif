@@ -49,7 +49,7 @@ class ElasticsearchLogger implements LoggerInterface
 
     public function getQueriesCount(): int
     {
-        return \count($this->queries);
+        return \count(value: $this->queries);
     }
 
     public function getQueries(): array

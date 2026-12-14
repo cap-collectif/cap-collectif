@@ -26,33 +26,33 @@ class TranslateBasicParameters extends Command
         string $name,
         private readonly EntityManagerInterface $entityManager
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
         $this->localeRepository = $this->entityManager->getRepository(Locale::class);
         $this->siteParameterRepository = $this->entityManager->getRepository(SiteParameter::class);
     }
 
     protected function configure()
     {
-        $this->setName('capco:reset:translate-parameters')
-            ->setDescription('translate basic parameters')
+        $this->setName(name: 'capco:reset:translate-parameters')
+            ->setDescription(description: 'translate basic parameters')
             ->addOption(
-                'defaultLocale',
-                'c',
-                InputOption::VALUE_REQUIRED,
-                'code of the default locale'
+                name: 'defaultLocale',
+                shortcut: 'c',
+                mode: InputOption::VALUE_REQUIRED,
+                description: 'code of the default locale'
             )
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        $output->writeln('<info>Translate basic parameters : </info>');
-        $defaultLocale = $input->getOption('defaultLocale');
-        $locales = $this->getLocales($defaultLocale, $output);
+        $output->writeln(messages: '<info>Translate basic parameters : </info>');
+        $defaultLocale = $input->getOption(name: 'defaultLocale');
+        $locales = $this->getLocales(defaultLocaleCode: $defaultLocale, output: $output);
 
         foreach (self::PARAMETERS as $parameterKey) {
-            $defaultValue = $this->getDefaultValue($parameterKey, $defaultLocale);
-            $this->getAndTranslateSiteParameter($parameterKey, $defaultValue, $locales, $output);
+            $defaultValue = $this->getDefaultValue(parameterKey: $parameterKey, defaultLocaleCode: $defaultLocale);
+            $this->getAndTranslateSiteParameter(parameterKey: $parameterKey, defaultValue: $defaultValue, locales: $locales, output: $output);
         }
 
         $this->entityManager->flush();
@@ -66,11 +66,11 @@ class TranslateBasicParameters extends Command
         array $locales,
         OutputInterface $output
     ): ?SiteParameter {
-        $siteParameter = $this->getSiteParameter($parameterKey);
+        $siteParameter = $this->getSiteParameter(keyname: $parameterKey);
         if (null === $siteParameter) {
-            $output->writeln("<error>Parameter {$parameterKey} not found</error>");
+            $output->writeln(messages: "<error>Parameter {$parameterKey} not found</error>");
         } else {
-            self::translateSiteParameter($siteParameter, $defaultValue, $locales);
+            self::translateSiteParameter(siteParameter: $siteParameter, defaultValue: $defaultValue, locales: $locales);
             $this->entityManager->persist($siteParameter);
         }
 
@@ -84,21 +84,21 @@ class TranslateBasicParameters extends Command
     ): void {
         $siteParameter->getNewTranslations()->clear();
         foreach ($locales as $localeCode) {
-            $siteParameter->setValue($defaultValue, $localeCode);
+            $siteParameter->setValue(value: $defaultValue, locale: $localeCode);
         }
         $siteParameter->mergeNewTranslations();
     }
 
     private function getSiteParameter(string $keyname): ?SiteParameter
     {
-        return $this->siteParameterRepository->findOneBy([
+        return $this->siteParameterRepository->findOneBy(criteria: [
             'keyname' => $keyname,
         ]);
     }
 
     private function getDefaultValue(string $parameterKey, string $defaultLocaleCode): string
     {
-        return $this->siteParameterRepository->getValue($parameterKey, $defaultLocaleCode);
+        return $this->siteParameterRepository->getValue(keyname: $parameterKey, locale: $defaultLocaleCode);
     }
 
     private function getLocales(string $defaultLocaleCode, OutputInterface $output): array
@@ -108,7 +108,7 @@ class TranslateBasicParameters extends Command
             if ($locale->getCode() !== $defaultLocaleCode) {
                 $locales[] = $locale;
                 $output->writeln(
-                    '... ' . $locale->getTraductionKey() . ' (' . $locale->getCode() . ')'
+                    messages: '... ' . $locale->getTraductionKey() . ' (' . $locale->getCode() . ')'
                 );
             }
         }

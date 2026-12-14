@@ -22,9 +22,9 @@ class ContactFormEmailTest extends EmailWebTestCase
 {
     public function testContactFormSendsTheSubmittedMessage(): void
     {
-        $result = $this->submitContactForm('visitor@example.com');
+        $result = $this->submitContactForm(email: 'visitor@example.com');
 
-        self::assertArrayNotHasKey('errors', $result, json_encode($result, \JSON_THROW_ON_ERROR));
+        self::assertArrayNotHasKey('errors', $result, json_encode(value: $result, flags: \JSON_THROW_ON_ERROR));
         self::assertCount(1, $this->emails->messages);
         $email = $this->emails->messages[0];
         self::assertSame('admin1@email.com', $email->getTo()[0]->getAddress());
@@ -35,10 +35,10 @@ class ContactFormEmailTest extends EmailWebTestCase
 
     public function testInvalidContactFormDoesNotSendEmail(): void
     {
-        $result = $this->submitContactForm('not-an-email');
+        $result = $this->submitContactForm(email: 'not-an-email');
 
         self::assertSame(['sendContactForm'], $result['errors'][0]['path']);
-        self::assertStringContainsString('email', strtolower((string) $result['errors'][0]['message']));
+        self::assertStringContainsString('email', strtolower(string: (string) $result['errors'][0]['message']));
         self::assertCount(0, $this->emails->messages);
     }
 
@@ -46,9 +46,9 @@ class ContactFormEmailTest extends EmailWebTestCase
     private function submitContactForm(string $email): array
     {
         return $this->graphResponse(
-            'mutation($input: SendContactFormInput!) { sendContactForm(input: $input) { clientMutationId } }',
-            ['input' => [
-                'idContactForm' => GlobalId::toGlobalId('ContactForm', 'contactForm1'),
+            query: 'mutation($input: SendContactFormInput!) { sendContactForm(input: $input) { clientMutationId } }',
+            variables: ['input' => [
+                'idContactForm' => GlobalId::toGlobalId(type: 'ContactForm', id: 'contactForm1'),
                 'email' => $email,
                 'name' => 'Visitor Name',
                 'title' => 'Question subject',

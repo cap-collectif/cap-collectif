@@ -13,9 +13,9 @@ final class ProposalNewsDeleteAdminMessage extends AbstractAdminMessage
     public static function getMyTemplateVars($element, array $params): array
     {
         return [
-            'postAuthor' => self::escape($params['postAuthor']),
-            'proposalName' => self::escape($params['proposalName']),
-            'projectName' => self::escape($params['projectName']),
+            'postAuthor' => self::escape(string: $params['postAuthor']),
+            'proposalName' => self::escape(string: $params['proposalName']),
+            'projectName' => self::escape(string: $params['projectName']),
             'bodyTrad' => 'notification.contribution_activity.delete.body',
             'titleTrad' => 'notification.proposal_activity.delete.subject',
             'postURL' => null,
@@ -27,7 +27,7 @@ final class ProposalNewsDeleteAdminMessage extends AbstractAdminMessage
     public static function getMySubjectVars($element, array $params): array
     {
         return [
-            'projectName' => self::escape($params['projectName']),
+            'projectName' => self::escape(string: $params['projectName']),
         ];
     }
 }

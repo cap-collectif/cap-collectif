@@ -31,15 +31,15 @@ class OpinionVersionUrlResolver implements QueryInterface
         $project = $step->getProject();
 
         return $this->router->generate(
-            'app_project_show_opinion_version',
-            [
+            name: 'app_project_show_opinion_version',
+            parameters: [
                 'projectSlug' => $project->getSlug(),
                 'stepSlug' => $step->getSlug(),
                 'opinionTypeSlug' => $opinionType->getSlug(),
                 'opinionSlug' => $opinion->getSlug(),
                 'versionSlug' => $version->getSlug(),
             ],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

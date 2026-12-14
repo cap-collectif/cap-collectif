@@ -115,7 +115,7 @@ class Argument implements EntityInterface, Contribution, VotableInterface, Publi
 
     public function __toString(): string
     {
-        return $this->getId() ? $this->getBodyExcerpt(50) : 'New argument';
+        return $this->getId() ? $this->getBodyExcerpt(nb: 50) : 'New argument';
     }
 
     public function getKind(): string
@@ -212,7 +212,7 @@ class Argument implements EntityInterface, Contribution, VotableInterface, Publi
     public function setOpinion(Opinion $opinion): self
     {
         $this->opinion = $opinion;
-        $opinion->addArgument($this);
+        $opinion->addArgument(argument: $this);
 
         return $this;
     }
@@ -225,7 +225,7 @@ class Argument implements EntityInterface, Contribution, VotableInterface, Publi
     public function setOpinionVersion(OpinionVersion $opinionVersion): self
     {
         $this->opinionVersion = $opinionVersion;
-        $opinionVersion->addArgument($this);
+        $opinionVersion->addArgument(argument: $this);
 
         return $this;
     }

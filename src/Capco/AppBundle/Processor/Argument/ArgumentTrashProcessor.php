@@ -16,12 +16,12 @@ class ArgumentTrashProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        $json = json_decode((string) $message->getBody(), true);
-        $argument = $this->argumentRepository->find($json['argumentId']);
+        $json = json_decode(json: (string) $message->getBody(), associative: true);
+        $argument = $this->argumentRepository->find(id: $json['argumentId']);
         if (!$argument) {
-            throw new \RuntimeException('Unable to find argument with id : ' . $json['argumentId']);
+            throw new \RuntimeException(message: 'Unable to find argument with id : ' . $json['argumentId']);
         }
-        $this->argumentNotifier->onTrash($argument);
+        $this->argumentNotifier->onTrash(argument: $argument);
 
         return true;
     }

@@ -14,15 +14,15 @@ class PasswordComplexityScoreResolver implements QueryInterface
 
     public function __invoke(Argument $args): int
     {
-        $password = $args->offsetGet('password');
+        $password = $args->offsetGet(offset: 'password');
         $userData = [];
-        if ($args->offsetGet('email')) {
-            $userData[] = $args->offsetGet('email');
+        if ($args->offsetGet(offset: 'email')) {
+            $userData[] = $args->offsetGet(offset: 'email');
         }
-        if ($args->offsetGet('username')) {
-            $userData[] = $args->offsetGet('username');
+        if ($args->offsetGet(offset: 'username')) {
+            $userData[] = $args->offsetGet(offset: 'username');
         }
-        $strength = $this->zxcvbn->passwordStrength($password, $userData);
+        $strength = $this->zxcvbn->passwordStrength(password: $password, userInputs: $userData);
 
         return $strength['score'] ?? 0;
     }

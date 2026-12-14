@@ -58,18 +58,18 @@ class StepAdmin extends CapcoAdmin
         private readonly QuestionnaireRepository $questionnaireRepository,
         private readonly StatusRepository $statusRepository
     ) {
-        parent::__construct($code, $class, $baseControllerName);
+        parent::__construct(code: $code, class: $class, baseControllerName: $baseControllerName);
     }
 
     public function getNewInstance(): object
     {
-        $subClass = $this->getRequest()->query->get('subclass');
+        $subClass = $this->getRequest()->query->get(key: 'subclass');
         // Workaround for proposals autocompletion
         $subClass = $subClass ?: 'selection_step';
-        $object = $this->createNewInstance($subClass);
+        $object = $this->createNewInstance(class: $subClass);
 
         foreach ($this->getExtensions() as $extension) {
-            $extension->alterNewInstance($this, $object);
+            $extension->alterNewInstance(admin: $this, object: $object);
         }
 
         return $object;
@@ -85,7 +85,7 @@ class StepAdmin extends CapcoAdmin
                 $projectId = $project->getId();
             }
         } else {
-            $projectId = $this->getRequest()->get('projectId');
+            $projectId = $this->getRequest()->get(key: 'projectId');
         }
 
         return ['projectId' => $projectId];
@@ -99,50 +99,50 @@ class StepAdmin extends CapcoAdmin
 
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
-        $filter->add('title', null, ['label' => 'global.title']);
+        $filter->add(name: 'title', type: null, filterOptions: ['label' => 'global.title']);
     }
 
     protected function configureFormFields(FormMapper $form): void
     {
         $subject = $this->getSubject();
         $translator = $this->getTranslator();
-        $label = $this->getLabelKey($subject);
-        $title = empty($subject->getTitle()) ? $translator->trans($label) : $subject->getTitle();
+        $label = $this->getLabelKey(step: $subject);
+        $title = empty($subject->getTitle()) ? $translator->trans(id: $label) : $subject->getTitle();
         $form
-            ->with('admin.fields.step.group_general')
-            ->add('title', null, [
+            ->with(name: 'admin.fields.step.group_general')
+            ->add(name: 'title', type: null, options: [
                 'label' => 'admin.fields.step.label',
                 'data' => $title,
                 'required' => true,
             ])
-            ->add('label', null, [
+            ->add(name: 'label', type: null, options: [
                 'label' => 'color.main_menu.text',
-                'data' => $translator->trans($label),
+                'data' => $translator->trans(id: $label),
                 'required' => true,
             ])
         ;
 
-        $form->add('isEnabled', null, [
+        $form->add(name: 'isEnabled', type: null, options: [
             'label' => 'global.published',
             'required' => false,
         ]);
 
         if ($subject instanceof ParticipativeStepInterface) {
-            $form->add('timeless', CheckboxType::class, [
+            $form->add(name: 'timeless', type: CheckboxType::class, options: [
                 'label' => 'admin.fields.step.timeless',
                 'required' => false,
             ]);
         }
         if (!$subject instanceof PresentationStep) {
             $form
-                ->add('startAt', DateTimePickerType::class, [
+                ->add(name: 'startAt', type: DateTimePickerType::class, options: [
                     'label' => 'admin.fields.event.start_at',
                     'format' => 'dd/MM/yyyy HH:mm',
                     'dp_use_current' => false,
                     'attr' => ['data-date-format' => 'DD/MM/YYYY HH:mm'],
                     'required' => false,
                 ])
-                ->add('endAt', DateTimePickerType::class, [
+                ->add(name: 'endAt', type: DateTimePickerType::class, options: [
                     'label' => 'admin.fields.event.end_at',
                     'format' => 'dd/MM/yyyy HH:mm',
                     'dp_use_current' => false,
@@ -158,7 +158,7 @@ class StepAdmin extends CapcoAdmin
             || $subject instanceof CollectStep
             || $subject instanceof QuestionnaireStep
         ) {
-            $form->add('body', CKEditorType::class, [
+            $form->add(name: 'body', type: CKEditorType::class, options: [
                 'config_name' => 'admin_editor',
                 'label' => 'global.intro',
                 'required' => false,
@@ -168,12 +168,12 @@ class StepAdmin extends CapcoAdmin
         if ($subject instanceof ConsultationStep) {
             $form
                 ->getFormBuilder()
-                ->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event) {
+                ->addEventListener(eventName: FormEvents::SUBMIT, listener: static function (FormEvent $event) {
                     // We get the order from the submitted data from user
                     /** @var Consultation[] $normalizedConsultations */
                     $normalizedConsultations = $event
                         ->getForm()
-                        ->get('consultations')
+                        ->get(name: 'consultations')
                         ->getNormData()
                     ;
 
@@ -184,25 +184,25 @@ class StepAdmin extends CapcoAdmin
                         // And we set in the backend the correct position for the consultation, based on the user order
                         $consultation = $step
                             ->getConsultations()
-                            ->filter(static fn (Consultation $c) => $c->getId() === $normalizedConsultation->getId())
+                            ->filter(p: static fn (Consultation $c) => $c->getId() === $normalizedConsultation->getId())
                             ->first()
                         ;
 
                         /** @var Consultation $consultation */
                         if ($consultation) {
-                            $consultation->setPosition($position);
+                            $consultation->setPosition(position: $position);
                         }
                         ++$position;
                     }
                 })
             ;
             $form
-                ->add('body', CKEditorType::class, [
+                ->add(name: 'body', type: CKEditorType::class, options: [
                     'config_name' => 'admin_editor',
                     'label' => 'global.intro',
                     'required' => false,
                 ])
-                ->add('consultations', ModelAutocompleteType::class, [
+                ->add(name: 'consultations', type: ModelAutocompleteType::class, options: [
                     'multiple' => true,
                     'property' => 'title',
                     'to_string_callback' => static fn (Consultation $entity) => $entity->getTitle(),
@@ -214,9 +214,9 @@ class StepAdmin extends CapcoAdmin
                             ->andWhere(
                                 $queryBuilder->getRootAlias() . '.step IS NULL OR s.id = :stepId'
                             )
-                            ->setParameter('stepId', $admin->getRequest()->get('stepId'))
+                            ->setParameter('stepId', $admin->getRequest()->get(key: 'stepId'))
                         ;
-                        $datagrid->setValue($property, null, $value);
+                        $datagrid->setValue(name: $property, operator: null, value: $value);
                     },
                     'req_params' => [
                         'subclass' => 'consultation_step',
@@ -227,14 +227,14 @@ class StepAdmin extends CapcoAdmin
                     'required' => false,
                 ])
                 ->end()
-                ->with('requirements')
+                ->with(name: 'requirements')
                 ->add(
-                    'requirements',
-                    CollectionType::class,
-                    ['label' => 'fields', 'by_reference' => false],
-                    ['edit' => 'inline', 'inline' => 'table', 'sortable' => 'position']
+                    name: 'requirements',
+                    type: CollectionType::class,
+                    options: ['label' => 'fields', 'by_reference' => false],
+                    fieldDescriptionOptions: ['edit' => 'inline', 'inline' => 'table', 'sortable' => 'position']
                 )
-                ->add('requirementsReason', TextareaType::class, [
+                ->add(name: 'requirementsReason', type: TextareaType::class, options: [
                     'translation_domain' => 'CapcoAppBundle',
                     'label' => 'reason-for-collection',
                     'required' => false,
@@ -246,28 +246,28 @@ class StepAdmin extends CapcoAdmin
             ;
         } elseif ($subject instanceof RankingStep) {
             $form
-                ->add('body', CKEditorType::class, [
+                ->add(name: 'body', type: CKEditorType::class, options: [
                     'config_name' => 'admin_editor',
                     'label' => 'global.intro',
                     'required' => false,
                 ])
-                ->add('nbOpinionsToDisplay', null, [
+                ->add(name: 'nbOpinionsToDisplay', type: null, options: [
                     'label' => 'admin.fields.step.nb_opinions_to_display',
                     'required' => true,
                 ])
-                ->add('nbVersionsToDisplay', null, [
+                ->add(name: 'nbVersionsToDisplay', type: null, options: [
                     'label' => 'admin.fields.step.nb_versions_to_display',
                     'required' => true,
                 ])
             ;
         } elseif ($subject instanceof SelectionStep) {
             $form
-                ->add('body', CKEditorType::class, [
+                ->add(name: 'body', type: CKEditorType::class, options: [
                     'config_name' => 'admin_editor',
                     'label' => 'global.intro',
                     'required' => false,
                 ])
-                ->add('allowingProgressSteps', null, [
+                ->add(name: 'allowingProgressSteps', type: null, options: [
                     'label' => 'admin.fields.step.allowingProgressSteps',
                     'required' => false,
                 ])
@@ -275,14 +275,14 @@ class StepAdmin extends CapcoAdmin
         }
 
         if ($subject instanceof QuestionnaireStep) {
-            $form->add('footer', CKEditorType::class, [
+            $form->add(name: 'footer', type: CKEditorType::class, options: [
                 'config_name' => 'admin_editor',
                 'label' => 'global.footer',
                 'required' => false,
                 'translation_domain' => 'CapcoAppBundle',
             ]);
-            if ($this->manager->isActive('phone_confirmation')) {
-                $form->add('verification', ChoiceType::class, [
+            if ($this->manager->isActive(name: 'phone_confirmation')) {
+                $form->add(name: 'verification', type: ChoiceType::class, options: [
                     'label' => 'admin.fields.step.verification',
                     'choices' => QuestionnaireStep::$verificationLabels,
                     'translation_domain' => 'CapcoAppBundle',
@@ -294,41 +294,41 @@ class StepAdmin extends CapcoAdmin
 
         if ($subject instanceof SelectionStep || $subject instanceof CollectStep) {
             $form
-                ->with('global.vote')
-                ->add('voteType', ChoiceType::class, [
+                ->with(name: 'global.vote')
+                ->add(name: 'voteType', type: ChoiceType::class, options: [
                     'label' => 'vote.type',
                     'choices' => SelectionStep::getVoteTypeLabels(),
                     'translation_domain' => 'CapcoAppBundle',
                     'required' => true,
                     'help' => 'admin.help.step.vote_type',
                 ])
-                ->add('votesLimit', IntegerType::class, [
+                ->add(name: 'votesLimit', type: IntegerType::class, options: [
                     'label' => 'admin.fields.step.votesLimit',
                     'translation_domain' => 'CapcoAppBundle',
                     'required' => false,
                 ])
-                ->add('hasVoteThreshold', CheckboxType::class, [
+                ->add(name: 'hasVoteThreshold', type: CheckboxType::class, options: [
                     'label' => 'admin.fields.step.vote_threshold.checkbox',
                     'required' => false,
                     'mapped' => false,
                     'data' => $subject->hasVoteThreshold(),
                 ])
-                ->add('voteThreshold', IntegerType::class, [
+                ->add(name: 'voteThreshold', type: IntegerType::class, options: [
                     'label' => 'admin.fields.step.vote_threshold.input',
                     'required' => false,
                     'attr' => ['style' => 'width: 200px;'],
                 ])
-                ->add('budget', MoneyType::class, [
+                ->add(name: 'budget', type: MoneyType::class, options: [
                     'currency' => 'EUR',
                     'label' => 'admin.fields.step.budget',
                     'required' => false,
                 ])
-                ->add('votesRanking', null, [
+                ->add(name: 'votesRanking', type: null, options: [
                     'label' => 'activate-vote-ranking',
                     'required' => false,
                     'help' => 'ranking-votes-help-text',
                 ])
-                ->add('votesHelpText', CKEditorType::class, [
+                ->add(name: 'votesHelpText', type: CKEditorType::class, options: [
                     'config_name' => 'admin_editor',
                     'label' => 'admin.fields.step.votesHelpText',
                     'required' => false,
@@ -336,24 +336,24 @@ class StepAdmin extends CapcoAdmin
                 ->end()
             ;
             $form
-                ->with('admin.fields.step.group_statuses')
+                ->with(name: 'admin.fields.step.group_statuses')
                 ->add(
-                    'statuses',
-                    CollectionType::class,
-                    ['label' => 'admin.fields.step.group_statuses', 'by_reference' => false],
-                    ['edit' => 'inline', 'inline' => 'table', 'sortable' => 'position']
+                    name: 'statuses',
+                    type: CollectionType::class,
+                    options: ['label' => 'admin.fields.step.group_statuses', 'by_reference' => false],
+                    fieldDescriptionOptions: ['edit' => 'inline', 'inline' => 'table', 'sortable' => 'position']
                 )
                 ->end()
             ;
             $form
-                ->with('requirements')
+                ->with(name: 'requirements')
                 ->add(
-                    'requirements',
-                    CollectionType::class,
-                    ['label' => 'fields', 'by_reference' => false],
-                    ['edit' => 'inline', 'inline' => 'table', 'sortable' => 'position']
+                    name: 'requirements',
+                    type: CollectionType::class,
+                    options: ['label' => 'fields', 'by_reference' => false],
+                    fieldDescriptionOptions: ['edit' => 'inline', 'inline' => 'table', 'sortable' => 'position']
                 )
-                ->add('requirementsReason', TextareaType::class, [
+                ->add(name: 'requirementsReason', type: TextareaType::class, options: [
                     'translation_domain' => 'CapcoAppBundle',
                     'label' => 'reason-for-collection',
                     'required' => false,
@@ -364,7 +364,7 @@ class StepAdmin extends CapcoAdmin
                 ->end()
             ;
             if ($subject instanceof CollectStep || $subject instanceof SelectionStep) {
-                $form->add('defaultStatus', ModelType::class, [
+                $form->add(name: 'defaultStatus', type: ModelType::class, options: [
                     'label' => 'admin.fields.step.default_status',
                     'query' => $this->createQueryForDefaultStatus(),
                     'by_reference' => false,
@@ -377,12 +377,12 @@ class StepAdmin extends CapcoAdmin
             }
             if ($subject instanceof CollectStep) {
                 $form
-                    ->with('admin.fields.step.group_selections')
-                    ->add('private', CheckboxType::class, [
+                    ->with(name: 'admin.fields.step.group_selections')
+                    ->add(name: 'private', type: CheckboxType::class, options: [
                         'label' => 'admin.fields.step.private',
                         'required' => false,
                     ])
-                    ->add('defaultSort', ChoiceType::class, [
+                    ->add(name: 'defaultSort', type: ChoiceType::class, options: [
                         'label' => 'admin.fields.step.default_sort',
                         'choices' => CollectStep::$sortLabels,
                         'translation_domain' => 'CapcoAppBundle',
@@ -395,8 +395,8 @@ class StepAdmin extends CapcoAdmin
 
         if ($subject instanceof SelectionStep) {
             $form
-                ->with('admin.fields.step.group_selections')
-                ->add('defaultSort', ChoiceType::class, [
+                ->with(name: 'admin.fields.step.group_selections')
+                ->add(name: 'defaultSort', type: ChoiceType::class, options: [
                     'label' => 'admin.fields.step.default_sort',
                     'choices' => SelectionStep::$sortLabels,
                     'translation_domain' => 'CapcoAppBundle',
@@ -408,8 +408,8 @@ class StepAdmin extends CapcoAdmin
 
         if ($subject instanceof CollectStep) {
             $form
-                ->with('admin.fields.step.group_form')
-                ->add('proposalForm', ModelType::class, [
+                ->with(name: 'admin.fields.step.group_form')
+                ->add(name: 'proposalForm', type: ModelType::class, options: [
                     'label' => 'global.formulaire',
                     'query' => $this->createQueryForProposalForms(),
                     'by_reference' => false,
@@ -417,16 +417,16 @@ class StepAdmin extends CapcoAdmin
                     'placeholder' => 'admin.fields.step.no_proposal_form',
                 ])
                 ->end()
-                ->with('admin.fields.step.group_statuses')
+                ->with(name: 'admin.fields.step.group_statuses')
                 ->add(
-                    'statuses',
-                    CollectionType::class,
-                    [
+                    name: 'statuses',
+                    type: CollectionType::class,
+                    options: [
                         'label' => 'admin.fields.step.group_statuses',
                         'by_reference' => false,
                         'required' => false,
                     ],
-                    ['edit' => 'inline', 'inline' => 'table', 'sortable' => 'position']
+                    fieldDescriptionOptions: ['edit' => 'inline', 'inline' => 'table', 'sortable' => 'position']
                 )
                 ->end()
             ;
@@ -434,8 +434,8 @@ class StepAdmin extends CapcoAdmin
 
         if ($subject instanceof QuestionnaireStep) {
             $form
-                ->with('admin.fields.step.group_form')
-                ->add('questionnaire', ModelType::class, [
+                ->with(name: 'admin.fields.step.group_form')
+                ->add(name: 'questionnaire', type: ModelType::class, options: [
                     'label' => 'global.questionnaire',
                     'query' => $this->createQueryForQuestionnaires(),
                     'required' => false,
@@ -445,13 +445,13 @@ class StepAdmin extends CapcoAdmin
             ;
         }
         $form
-            ->with('admin.fields.step.advanced')
-            ->add('metaDescription', null, [
+            ->with(name: 'admin.fields.step.advanced')
+            ->add(name: 'metaDescription', type: null, options: [
                 'label' => 'global.meta.description',
                 'required' => false,
                 'help' => 'admin.help.metadescription',
             ])
-            ->add('customCode', null, [
+            ->add(name: 'customCode', type: null, options: [
                 'label' => 'admin.customcode',
                 'required' => false,
                 'help' => 'admin.help.customcode',
@@ -466,43 +466,43 @@ class StepAdmin extends CapcoAdmin
 
     protected function configureRoutes(RouteCollectionInterface $collection): void
     {
-        $collection->clearExcept(['create', 'edit', 'delete']);
+        $collection->clearExcept(routeList: ['create', 'edit', 'delete']);
     }
 
     private function createQueryForProposalForms(): ProxyQuery
     {
         $subject = $this->getSubject()->getId() ? $this->getSubject() : null;
         $qb = $this->proposalFormRepository
-            ->createQueryBuilder('f')
-            ->where('f.step IS NULL OR f.step = :step')
-            ->setParameter('step', $subject)
+            ->createQueryBuilder(alias: 'f')
+            ->where(predicates: 'f.step IS NULL OR f.step = :step')
+            ->setParameter(key: 'step', value: $subject)
         ;
 
-        return new ProxyQuery($qb);
+        return new ProxyQuery(queryBuilder: $qb);
     }
 
     private function createQueryForQuestionnaires(): ProxyQuery
     {
         $subject = $this->getSubject()->getId() ? $this->getSubject() : null;
         $qb = $this->questionnaireRepository
-            ->createQueryBuilder('q')
-            ->where('q.step IS NULL OR q.step = :step')
-            ->setParameter('step', $subject)
+            ->createQueryBuilder(alias: 'q')
+            ->where(predicates: 'q.step IS NULL OR q.step = :step')
+            ->setParameter(key: 'step', value: $subject)
         ;
 
-        return new ProxyQuery($qb);
+        return new ProxyQuery(queryBuilder: $qb);
     }
 
     private function createQueryForDefaultStatus(): ProxyQuery
     {
         $subject = $this->getSubject()->getId() ? $this->getSubject() : null;
         $qb = $this->statusRepository
-            ->createQueryBuilder('s')
-            ->where('s.step = :step')
-            ->setParameter('step', $subject)
+            ->createQueryBuilder(alias: 's')
+            ->where(predicates: 's.step = :step')
+            ->setParameter(key: 'step', value: $subject)
         ;
 
-        return new ProxyQuery($qb);
+        return new ProxyQuery(queryBuilder: $qb);
     }
 
     private function getLabelKey(AbstractStep $step): string

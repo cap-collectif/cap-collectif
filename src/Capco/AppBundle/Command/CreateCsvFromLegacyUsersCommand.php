@@ -96,66 +96,66 @@ class CreateCsvFromLegacyUsersCommand extends BaseExportCommand
     ) {
         $listener->disableAcl();
         $this->projectRootDir = $projectRootDir;
-        parent::__construct($exportUtils);
+        parent::__construct(exportUtils: $exportUtils);
     }
 
     protected function configure(): void
     {
         parent::configure();
         $this->configureSnapshot();
-        $this->setName('capco:export:legacyUsers')->setDescription(
-            'Create csv file from consultation step data'
+        $this->setName(name: 'capco:export:legacyUsers')->setDescription(
+            description: 'Create csv file from consultation step data'
         );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
         if (
-            !$this->toggleManager->isActive(Manager::export)
-            || !$this->toggleManager->isActive(Manager::export_legacy_users)
+            !$this->toggleManager->isActive(name: Manager::export)
+            || !$this->toggleManager->isActive(name: Manager::export_legacy_users)
         ) {
-            $output->writeln('Feature "export" and "export_legacy_users" must be enabled.');
+            $output->writeln(messages: 'Feature "export" and "export_legacy_users" must be enabled.');
 
             return 1;
         }
 
         $requestString = $this->getUsersGraphQLQuery();
         $data = $this->executor
-            ->execute('internal', [
+            ->execute(schemaName: 'internal', request: [
                 'query' => $requestString,
                 'variables' => [],
             ])
             ->toArray()
         ;
-        $this->writer = WriterFactory::create(Type::CSV, $input->getOption('delimiter'));
+        $this->writer = WriterFactory::create(writerType: Type::CSV, delimiter: $input->getOption(name: 'delimiter'));
         $this->writer->openToFile(
-            sprintf('%s/public/export/%s', $this->projectRootDir, self::FILENAME)
+            outputFilePath: sprintf('%s/public/export/%s', $this->projectRootDir, self::FILENAME)
         );
         $this->customQuestions = $this->generateSheetHeaderQuestions();
 
         $header = $this->generateSheetHeader();
 
-        $this->writer->addRow(WriterEntityFactory::createRowFromArray($header));
+        $this->writer->addRow(row: WriterEntityFactory::createRowFromArray(cellValues: $header));
 
-        $totalCount = Arr::path($data, 'data.users.totalCount');
-        $progress = new ProgressBar($output, (int) $totalCount);
+        $totalCount = Arr::path(array: $data, path: 'data.users.totalCount');
+        $progress = new ProgressBar(output: $output, max: (int) $totalCount);
 
         $this->connectionTraversor->traverse(
-            $data,
-            'users',
-            function ($edge) use ($progress) {
+            data: $data,
+            path: 'users',
+            callback: function ($edge) use ($progress) {
                 $progress->advance();
                 $user = $edge['node'];
-                $this->addUserRow($user);
+                $this->addUserRow(user: $user);
             },
-            fn ($pageInfo) => $this->getUsersGraphQLQuery($pageInfo['endCursor'])
+            renewalQuery: fn ($pageInfo) => $this->getUsersGraphQLQuery(userCursor: $pageInfo['endCursor'])
         );
 
-        $this->executeSnapshot($input, $output, self::FILENAME);
+        $this->executeSnapshot(input: $input, output: $output, id: self::FILENAME);
 
         $progress->finish();
 
-        $output->writeln('The export file "' . self::FILENAME . '" has been created.');
+        $output->writeln(messages: 'The export file "' . self::FILENAME . '" has been created.');
 
         return 0;
     }
@@ -168,7 +168,7 @@ class CreateCsvFromLegacyUsersCommand extends BaseExportCommand
     {
         $row = [];
         foreach ($this->userHeaderMap as $path => $columnName) {
-            $arr = explode('.', $path);
+            $arr = explode(separator: '.', string: $path);
             $val = $user;
             foreach ($arr as $a) {
                 if (isset($val[$a])) {
@@ -179,20 +179,24 @@ class CreateCsvFromLegacyUsersCommand extends BaseExportCommand
                     break;
                 }
             }
-            if (\is_bool($val)) {
-                $val = BooleanCell::toString($val);
+            if (\is_bool(value: $val)) {
+                $val = BooleanCell::toString(value: $val);
             }
             $row[] = $val;
         }
-        $customQuestionLength = \count($this->customQuestions);
+        $customQuestionLength = \count(value: $this->customQuestions);
         if ($customQuestionLength > 0) {
-            $responses = array_map(fn ($edge) => $edge['node'], Arr::path($user, 'responses.edges'));
-            $i = 0;
-            while ($i < \count($responses)) {
-                $value = $this->addCustomResponse($responses[$i]);
-                $cleanValue = Text::cleanNewline($value);
+            $responses = [];
 
-                $row[] = $this->exportUtils->parseCellValue($cleanValue);
+            foreach (Arr::path(array: $user, path: 'responses.edges') as $key => $edge) {
+                $responses[$key] = $edge['node'];
+            }
+            $i = 0;
+            while ($i < \count(value: $responses)) {
+                $value = $this->addCustomResponse(response: $responses[$i]);
+                $cleanValue = Text::cleanNewline(value: $value);
+
+                $row[] = $this->exportUtils->parseCellValue(value: $cleanValue);
                 ++$i;
             }
             while ($i < $customQuestionLength) {
@@ -200,7 +204,7 @@ class CreateCsvFromLegacyUsersCommand extends BaseExportCommand
                 ++$i;
             }
         }
-        $this->writer->addRow(WriterEntityFactory::createRowFromArray($row));
+        $this->writer->addRow(row: WriterEntityFactory::createRowFromArray(cellValues: $row));
     }
 
     private function getUsersGraphQLQuery(?string $userCursor = null): string
@@ -321,30 +325,44 @@ class CreateCsvFromLegacyUsersCommand extends BaseExportCommand
             EOF;
 
         $questionsTitles = $this->executor
-            ->execute('internal', [
+            ->execute(schemaName: 'internal', request: [
                 'query' => $registrationFormQuestionsQuery,
                 'variables' => [],
             ])
             ->toArray()
         ;
 
-        return array_map(fn (array $edge) => $edge['title'], $questionsTitles['data']['registrationForm']['questions']);
+        $mappedValues = [];
+
+        foreach ($questionsTitles['data']['registrationForm']['questions'] as $key => $edge) {
+            $mappedValues[$key] = $edge['title'];
+        }
+
+        return $mappedValues;
     }
 
     private function generateSheetHeader(): array
     {
-        return array_merge(array_values($this->userHeaderMap), $this->customQuestions);
+        return array_merge(array_values(array: $this->userHeaderMap), $this->customQuestions);
     }
 
     private function addCustomResponse(array $response): ?string
     {
         return match ($response['__typename']) {
             self::VALUE_RESPONSE_TYPENAME => $response['formattedValue'],
-            self::MEDIA_RESPONSE_TYPENAME => implode(
-                ', ',
-                array_map(fn (array $media) => $media['url'], $response['medias'])
-            ),
-            default => throw new \LogicException('Unknown response typename'),
+            self::MEDIA_RESPONSE_TYPENAME => $this->formatMediaUrls(medias: $response['medias']),
+            default => throw new \LogicException(message: 'Unknown response typename'),
         };
+    }
+
+    /** @param array<array{url: string}> $medias */
+    private function formatMediaUrls(array $medias): string
+    {
+        $urls = [];
+        foreach ($medias as $key => $media) {
+            $urls[$key] = $media['url'];
+        }
+
+        return implode(separator: ', ', array: $urls);
     }
 }

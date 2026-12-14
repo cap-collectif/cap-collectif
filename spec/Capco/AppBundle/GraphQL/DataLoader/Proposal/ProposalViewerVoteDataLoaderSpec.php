@@ -88,24 +88,24 @@ class ProposalViewerVoteDataLoaderSpec extends ObjectBehavior
         $vote1->getProposal()->willReturn($proposal2);
         $vote2->getProposal()->willReturn($proposal1);
 
-        $globalIdResolver->resolve('step1', $user1)->willReturn($step);
+        $globalIdResolver->resolve(uuidOrGlobalId: 'step1', userOrAnon: $user1)->willReturn($step);
 
         $em->getFilters()->willReturn($filters);
-        $filters->isEnabled(ContributionCompletionStatusFilter::FILTER_NAME)
+        $filters->isEnabled(name: ContributionCompletionStatusFilter::FILTER_NAME)
             ->shouldBeCalled()
             ->willReturn(false)
         ;
 
         $proposalCollectVoteRepository
-            ->getByProposalIdsAndStepAndUser(['proposal1', 'proposal2'], $step, $user1)
+            ->getByProposalIdsAndStepAndUser(ids: ['proposal1', 'proposal2'], step: $step, author: $user1)
             ->willReturn([$vote1, $vote2])
         ;
 
-        $filters->enable(ContributionCompletionStatusFilter::FILTER_NAME)->shouldBeCalled();
+        $filters->enable(name: ContributionCompletionStatusFilter::FILTER_NAME)->shouldBeCalled();
 
-        $promise = new Promise(null, new SyncPromiseAdapter());
+        $promise = new Promise(adoptedPromise: null, adapter: new SyncPromiseAdapter());
         $promiseFactory
-            ->createAll([$vote2, $vote1])
+            ->createAll(promisesOrValues: [$vote2, $vote1])
             ->shouldBeCalled()
             ->willReturn($promise)
         ;

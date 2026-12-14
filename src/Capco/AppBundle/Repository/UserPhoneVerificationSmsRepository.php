@@ -19,11 +19,11 @@ class UserPhoneVerificationSmsRepository extends EntityRepository
 
     public function findLastByCreatedAtAndParticipant(User $user): ?UserPhoneVerificationSms
     {
-        return $this->createQueryBuilder('p')
-            ->orderBy('p.createdAt', 'DESC')
-            ->where('p.user = :user')
-            ->setParameter('user', $user)
-            ->setMaxResults(1)
+        return $this->createQueryBuilder(alias: 'p')
+            ->orderBy(sort: 'p.createdAt', order: 'DESC')
+            ->where(predicates: 'p.user = :user')
+            ->setParameter(key: 'user', value: $user)
+            ->setMaxResults(maxResults: 1)
             ->getQuery()
             ->getOneOrNullResult()
         ;

@@ -16,11 +16,12 @@ class AnalyticsFollowers implements Aggregatable
 
     public static function fromEs(ResultSet $set): self
     {
-        $documents = array_map(
-            static fn (array $document) => AggregatedResult::fromEs($document),
-            $set->getAggregation('followers')['buckets']
-        );
+        $documents = [];
 
-        return new self($set->getTotalHits(), $documents);
+        foreach ($set->getAggregation(name: 'followers')['buckets'] as $key => $document) {
+            $documents[$key] = AggregatedResult::fromEs(response: $document);
+        }
+
+        return new self(totalCount: $set->getTotalHits(), values: $documents);
     }
 }

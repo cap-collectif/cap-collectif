@@ -14,17 +14,17 @@ class LogicJumpConditionType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('id')
-            ->add('position')
-            ->add('operator')
-            ->add('question', RelayNodeType::class, ['class' => AbstractQuestion::class])
-            ->add('value')
+            ->add(child: 'id')
+            ->add(child: 'position')
+            ->add(child: 'operator')
+            ->add(child: 'question', type: RelayNodeType::class, options: ['class' => AbstractQuestion::class])
+            ->add(child: 'value')
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => MultipleChoiceQuestionLogicJumpCondition::class,
             'allow_extra_fields' => true,

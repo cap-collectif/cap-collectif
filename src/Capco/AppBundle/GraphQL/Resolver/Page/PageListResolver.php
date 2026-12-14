@@ -22,15 +22,15 @@ class PageListResolver implements QueryInterface
         $defaultLocale = $this->localeRepository->getDefaultCode();
 
         $paginator = new Paginator(
-            fn (?int $offset = null, ?int $limit = null) => $this->pageRepository
-                ->getPaginated($defaultLocale, $search, $offset, $limit)
+            fetcher: fn (?int $offset = null, ?int $limit = null) => $this->pageRepository
+                ->getPaginated(defaultLocale: $defaultLocale, search: $search, offset: $offset, limit: $limit)
                 ->getIterator()
                 ->getArrayCopy()
         );
 
-        $connection = $paginator->auto($args, $this->pageRepository->countAll($search));
+        $connection = $paginator->auto(args: $args, total: $this->pageRepository->countAll(search: $search));
         if (!$connection instanceof Connection) {
-            throw new \RuntimeException('Unexpected Promise result while resolving custom pages.');
+            throw new \RuntimeException(message: 'Unexpected Promise result while resolving custom pages.');
         }
 
         return $connection;

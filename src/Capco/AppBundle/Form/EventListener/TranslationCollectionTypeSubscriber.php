@@ -23,9 +23,9 @@ class TranslationCollectionTypeSubscriber implements EventSubscriberInterface
         ;
 
         foreach ($formOptions['locales'] as $locale) {
-            $event->getForm()->add($locale, TranslationType::class, [
-                'data_class' => $this->getTranslationClass($event->getForm()->getParent()),
-                'required' => \in_array($locale, $formOptions['required_locales'], true),
+            $event->getForm()->add(child: $locale, type: TranslationType::class, options: [
+                'data_class' => $this->getTranslationClass(form: $event->getForm()->getParent()),
+                'required' => \in_array(needle: $locale, haystack: $formOptions['required_locales'], strict: true),
                 'block_name' => 'locale',
                 'fields' => $formOptions['fields'],
                 'fields_options' => $formOptions['fields_options'],

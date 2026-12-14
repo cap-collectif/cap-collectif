@@ -30,10 +30,10 @@ class OpinionVersionNormalizer implements NormalizerInterface, SerializerAwareIn
     public function normalize($object, $format = null, array $context = [])
     {
         $groups
-            = isset($context['groups']) && \is_array($context['groups']) ? $context['groups'] : [];
-        $data = $this->normalizer->normalize($object, $format, $context);
+            = isset($context['groups']) && \is_array(value: $context['groups']) ? $context['groups'] : [];
+        $data = $this->normalizer->normalize(object: $object, format: $format, context: $context);
 
-        if (\in_array('ElasticsearchFollowerNestedOpinion', $groups, true)) {
+        if (\in_array(needle: 'ElasticsearchFollowerNestedOpinion', haystack: $groups, strict: true)) {
             return $data;
         }
 
@@ -41,9 +41,9 @@ class OpinionVersionNormalizer implements NormalizerInterface, SerializerAwareIn
         $voteCountOk = 0;
         $voteCountNok = 0;
         $voteCountMitige = 0;
-        $votes = $this->voteSearch->getVotesCountsByVersion($object->getId());
+        $votes = $this->voteSearch->getVotesCountsByVersion(versionId: $object->getId());
         $data['votesCount'] = $votes->getTotalHits();
-        foreach ($votes->getAggregation('votesCounts')['buckets'] as $voteCounts) {
+        foreach ($votes->getAggregation(name: 'votesCounts')['buckets'] as $voteCounts) {
             $voteValue = $voteCounts['key'];
             if (OpinionVote::VOTE_OK === $voteValue) {
                 $voteCountOk = $voteCounts['doc_count'];
@@ -62,7 +62,7 @@ class OpinionVersionNormalizer implements NormalizerInterface, SerializerAwareIn
         $data['votesCountOk'] = $voteCountOk;
         $data['votesCountMitige'] = $voteCountMitige;
 
-        $data['argumentsCount'] = $this->argumentRepository->countByContributionAndType($object);
+        $data['argumentsCount'] = $this->argumentRepository->countByContributionAndType(contribution: $object);
 
         return $data;
     }

@@ -11,7 +11,7 @@ class ProjectAccessDeniedException extends \RuntimeException
         string $message = 'Project Access Denied.',
         ?\Exception $previous = null
     ) {
-        parent::__construct($message, 403, $previous);
+        parent::__construct(message: $message, code: 403, previous: $previous);
     }
 
     /**

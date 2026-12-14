@@ -31,24 +31,24 @@ class FollowProposalMutation implements MutationInterface
     public function __invoke(string $proposalId, string $notifiedOf, User $user): array
     {
         /** @var Proposal $proposal */
-        $proposal = $this->globalIdResolver->resolve($proposalId, $user);
+        $proposal = $this->globalIdResolver->resolve(uuidOrGlobalId: $proposalId, userOrAnon: $user);
 
         if (!$proposal) {
-            throw new UserError('Cant find the proposal');
+            throw new UserError(message: 'Cant find the proposal');
         }
 
         $follower = new Follower();
-        $follower->setUser($user);
-        $follower->setProposal($proposal);
-        $follower->setNotifiedOf($notifiedOf);
+        $follower->setUser(user: $user);
+        $follower->setProposal(proposal: $proposal);
+        $follower->setNotifiedOf(notifiedOf: $notifiedOf);
 
         $this->em->flush();
 
-        $totalCount = $this->followerRepository->countFollowersOfProposal($proposal);
+        $totalCount = $this->followerRepository->countFollowersOfProposal(proposal: $proposal);
 
-        $edge = new Edge(ConnectionBuilder::offsetToCursor($totalCount), $user);
-        $this->viewerFollowDataLoader->invalidate($proposal);
-        $this->viewerFollowingConfigDataLoader->invalidate($proposal);
+        $edge = new Edge(cursor: ConnectionBuilder::offsetToCursor(offset: $totalCount), node: $user);
+        $this->viewerFollowDataLoader->invalidate(proposal: $proposal);
+        $this->viewerFollowingConfigDataLoader->invalidate(proposal: $proposal);
 
         return ['proposal' => $proposal, 'follower' => $user, 'followerEdge' => $edge];
     }

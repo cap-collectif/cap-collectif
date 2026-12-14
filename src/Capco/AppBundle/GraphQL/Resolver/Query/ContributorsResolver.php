@@ -21,13 +21,13 @@ class ContributorsResolver implements QueryInterface
     public function __invoke(Argument $argument)
     {
         $totalCount = 0;
-        $paginator = new Paginator(function ($first, int $limit) use (
+        $paginator = new Paginator(fetcher: function ($first, int $limit) use (
             $argument,
             &$totalCount
         ) {
-            $roles = $argument->offsetGet('roles');
-            $search = $argument->offsetGet('search');
-            $order = $argument->offsetGet('orderBy');
+            $roles = $argument->offsetGet(offset: 'roles');
+            $search = $argument->offsetGet(offset: 'search');
+            $order = $argument->offsetGet(offset: 'orderBy');
 
             $orderMap = [
                 'LAST_LOGIN' => 'last_login',
@@ -41,22 +41,22 @@ class ContributorsResolver implements QueryInterface
             $direction = $order['direction'] ?? 'DESC';
 
             $users = $this->userRepository->getContributorsWithRole(
-                $roles,
-                $direction,
-                $field,
-                $search,
+                roles: $roles,
+                direction: $direction,
+                field: $field,
+                search: $search,
             );
 
             $totalCount = $this->userRepository->countContributorsWithRole(
-                $roles,
-                $search,
+                roles: $roles,
+                search: $search,
             );
 
             return $users;
         });
 
-        $connection = $paginator->auto($argument, $totalCount);
-        $connection->setTotalCount($totalCount);
+        $connection = $paginator->auto(args: $argument, total: $totalCount);
+        $connection->setTotalCount(totalCount: $totalCount);
 
         return $connection;
     }

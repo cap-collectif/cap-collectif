@@ -14,11 +14,11 @@ final class CommentCreateAdminMessage extends AbstractAdminMessage
     {
         return [
             'userUrl' => $params['authorURL'],
-            'username' => self::escape($comment->getAuthor()->getDisplayName()),
-            'proposal' => self::escape($comment->getRelatedObject()->getTitle()),
-            'date' => $comment->getCreatedAt()->format('d/m/Y'),
-            'time' => $comment->getCreatedAt()->format('H:i:s'),
-            'comment' => self::escape($comment->getBodyTextExcerpt()),
+            'username' => self::escape(string: $comment->getAuthor()->getDisplayName()),
+            'proposal' => self::escape(string: $comment->getRelatedObject()->getTitle()),
+            'date' => $comment->getCreatedAt()->format(format: 'd/m/Y'),
+            'time' => $comment->getCreatedAt()->format(format: 'H:i:s'),
+            'comment' => self::escape(string: $comment->getBodyTextExcerpt()),
             'proposalUrl' => $params['commentURL'],
             'commentUrlBack' => $params['adminURL'],
             'objectType' => $params['objectType'],
@@ -28,7 +28,7 @@ final class CommentCreateAdminMessage extends AbstractAdminMessage
     public static function getMySubjectVars(Comment $comment, array $params): array
     {
         return [
-            'username' => self::escape($comment->getAuthor()->getDisplayName()),
+            'username' => self::escape(string: $comment->getAuthor()->getDisplayName()),
             'objectType' => $params['objectType'],
         ];
     }

@@ -25,7 +25,7 @@ class LocaleSpec extends ObjectBehavior
 
     public function it_can_publish_only_if_enabled()
     {
-        $this->shouldThrow(LocaleConfigurationException::class)->during('publish');
+        $this->shouldThrow(LocaleConfigurationException::class)->during(method: 'publish');
 
         $this->enable();
         $this->publish();
@@ -37,7 +37,7 @@ class LocaleSpec extends ObjectBehavior
         $this->enable();
         $this->publish();
 
-        $this->shouldThrow(LocaleConfigurationException::class)->during('disable');
+        $this->shouldThrow(LocaleConfigurationException::class)->during(method: 'disable');
 
         $this->unpublish();
         $this->disable();
@@ -49,7 +49,7 @@ class LocaleSpec extends ObjectBehavior
         $this->enable();
         $this->unpublish();
 
-        $this->shouldThrow(LocaleConfigurationException::class)->during('setDefault');
+        $this->shouldThrow(LocaleConfigurationException::class)->during(method: 'setDefault');
 
         $this->publish();
         $this->setDefault();

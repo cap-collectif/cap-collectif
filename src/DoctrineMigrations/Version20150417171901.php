@@ -19,11 +19,11 @@ class Version20150417171901 extends AbstractMigration
     {
         // create footer title and set it to intro title color
         $header2TitleColor = $this->connection->fetchOne(
-            'SELECT value from site_color where keyname= ?',
-            ['color.header2.title']
+            query: 'SELECT value from site_color where keyname= ?',
+            params: ['color.header2.title']
         );
 
-        $date = (new \DateTime())->format('Y-m-d H:i:s');
+        $date = (new \DateTime())->format(format: 'Y-m-d H:i:s');
         $newColor = [
             'keyname' => 'color.footer.title',
             'title' => 'Titre du pied de page',
@@ -34,7 +34,7 @@ class Version20150417171901 extends AbstractMigration
             'is_enabled' => 1,
         ];
 
-        $this->connection->insert('site_color', $newColor);
+        $this->connection->insert(table: 'site_color', data: $newColor);
     }
 
     public function down(Schema $schema): void
@@ -45,6 +45,6 @@ class Version20150417171901 extends AbstractMigration
     public function postDown(Schema $schema): void
     {
         // delete footer title color
-        $this->connection->delete('site_color', ['keyname' => 'color.footer.title']);
+        $this->connection->delete(table: 'site_color', criteria: ['keyname' => 'color.footer.title']);
     }
 }

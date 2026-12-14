@@ -16,7 +16,7 @@ class PageResolver implements QueryInterface
 
     public function __invoke(Argument $args): ?Page
     {
-        $page = $this->pageRepository->find(GlobalIdResolver::getDecodedId((string) $args->offsetGet('id'), true));
+        $page = $this->pageRepository->find(id: GlobalIdResolver::getDecodedId(uuidOrGlobalId: (string) $args->offsetGet(offset: 'id'), returnId: true));
 
         return $page instanceof Page ? $page : null;
     }

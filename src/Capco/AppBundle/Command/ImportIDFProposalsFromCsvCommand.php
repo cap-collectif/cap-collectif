@@ -34,80 +34,80 @@ class ImportIDFProposalsFromCsvCommand extends Command
         protected LoggerInterface $logger,
         ?string $name = null
     ) {
-        parent::__construct($name);
+        parent::__construct(name: $name);
     }
 
     protected function configure(): void
     {
-        $this->setDescription('Import idf proposals from CSV file with specified proposal form id')
+        $this->setDescription(description: 'Import idf proposals from CSV file with specified proposal form id')
             ->addArgument(
-                'filePath',
-                InputArgument::REQUIRED,
-                'Please provide the path of the file you want to use.'
+                name: 'filePath',
+                mode: InputArgument::REQUIRED,
+                description: 'Please provide the path of the file you want to use.'
             )
             ->addArgument(
-                'proposal-form',
-                InputArgument::REQUIRED,
-                'Please provide the proposal form id where you want to import proposals.'
+                name: 'proposal-form',
+                mode: InputArgument::REQUIRED,
+                description: 'Please provide the proposal form id where you want to import proposals.'
             )
-            ->addOption('delimiter', 'd', InputOption::VALUE_OPTIONAL, 'Delimiter used in csv', ';')
-            ->addOption('dryRun', 'dr', InputOption::VALUE_OPTIONAL, '', false)
-            ->addOption('skipDuplicateLines', 'idl', InputOption::VALUE_OPTIONAL, '', false)
+            ->addOption(name: 'delimiter', shortcut: 'd', mode: InputOption::VALUE_OPTIONAL, description: 'Delimiter used in csv', default: ';')
+            ->addOption(name: 'dryRun', shortcut: 'dr', mode: InputOption::VALUE_OPTIONAL, description: '', default: false)
+            ->addOption(name: 'skipDuplicateLines', shortcut: 'idl', mode: InputOption::VALUE_OPTIONAL, description: '', default: false)
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): ?int
     {
-        $this->importProposalsFromCsv->setFilePath($input->getArgument('filePath'));
-        $this->importProposalsFromCsv->setDelimiter($input->getOption('delimiter'));
-        $dryRun = filter_var($input->getOption('dryRun'), \FILTER_VALIDATE_BOOLEAN);
+        $this->importProposalsFromCsv->setFilePath(filePath: $input->getArgument(name: 'filePath'));
+        $this->importProposalsFromCsv->setDelimiter(delimiter: $input->getOption(name: 'delimiter'));
+        $dryRun = filter_var(value: $input->getOption(name: 'dryRun'), filter: \FILTER_VALIDATE_BOOLEAN);
         $skipDuplicateLines = filter_var(
-            $input->getOption('skipDuplicateLines'),
-            \FILTER_VALIDATE_BOOLEAN
+            value: $input->getOption(name: 'skipDuplicateLines'),
+            filter: \FILTER_VALIDATE_BOOLEAN
         );
-        $proposalFormId = $input->getArgument('proposal-form');
-        $proposalForm = $this->proposalFormRepository->find($proposalFormId);
+        $proposalFormId = $input->getArgument(name: 'proposal-form');
+        $proposalForm = $this->proposalFormRepository->find(id: $proposalFormId);
         if (!$proposalForm) {
-            $output->writeln('<error>This proposal form doesnt exist</error>');
+            $output->writeln(messages: '<error>This proposal form doesnt exist</error>');
 
             return 1;
         }
-        $this->importProposalsFromCsv->setProposalForm($proposalForm);
+        $this->importProposalsFromCsv->setProposalForm(proposalForm: $proposalForm);
 
         try {
             $this->importProposalsFromCsv->permissiveSocialNetworksUrl = true;
             $result = $this->importProposalsFromCsv->import(
-                $dryRun,
-                $skipDuplicateLines,
-                true,
-                $output
+                dryRun: $dryRun,
+                skipDuplicateLines: $skipDuplicateLines,
+                isCli: true,
+                output: $output
             );
 
             $output->writeln(
-                '<info>' . $result['importableProposals'] . ' proposals are importable.</info>'
+                messages: '<info>' . $result['importableProposals'] . ' proposals are importable.</info>'
             );
             $output->writeln(
-                '<info>'
-                    . \count($result['importedProposals'])
+                messages: '<info>'
+                    . \count(value: $result['importedProposals'])
                     . ' proposals successfully created.</info>'
             );
             $output->writeln(
-                '<info>'
-                    . array_sum($result['badLines'])
+                messages: '<info>'
+                    . array_sum(array: $result['badLines'])
                     . ' bad data. Lines : '
-                    . implode(',', array_keys($result['badLines']))
+                    . implode(separator: ',', array: array_keys(array: $result['badLines']))
                     . '  are bad and not imported.</info>'
             );
             $output->writeln(
-                '<info>Lines : '
-                    . implode(',', $result['duplicates'])
+                messages: '<info>Lines : '
+                    . implode(separator: ',', array: $result['duplicates'])
                     . ' already existent and not imported.</info>'
             );
             $output->writeln(
-                '<info>'
-                    . array_sum($result['mandatoryMissing'])
+                messages: '<info>'
+                    . array_sum(array: $result['mandatoryMissing'])
                     . ' mandatory fields missing. Lines : '
-                    . implode(',', array_keys($result['mandatoryMissing']))
+                    . implode(separator: ',', array: array_keys(array: $result['mandatoryMissing']))
                     . ' missing somes required data and not imported.</info>'
             );
 
@@ -116,22 +116,22 @@ class ImportIDFProposalsFromCsvCommand extends Command
             switch ($exception->getMessage()) {
                 case AddProposalsFromCsvMutation::EMPTY_FILE:
                     $output->writeln(
-                        '<error>Your file with path '
-                            . $input->getArgument('filePath')
+                        messages: '<error>Your file with path '
+                            . $input->getArgument(name: 'filePath')
                             . ' was not found or no proposal was found in your file. Please verify your path and file\'s content.</error>'
                     );
-                    $output->writeln('<error>Import cancelled. No proposal was created.</error>');
+                    $output->writeln(messages: '<error>Import cancelled. No proposal was created.</error>');
 
                     return 1;
 
                 case AddProposalsFromCsvMutation::BAD_DATA_MODEL:
-                    $output->writeln('<error>CSV header is not valid</error>');
-                    $output->writeln('<error>Import cancelled. No proposal was created.</error>');
+                    $output->writeln(messages: '<error>CSV header is not valid</error>');
+                    $output->writeln(messages: '<error>Import cancelled. No proposal was created.</error>');
 
                     return 1;
             }
-            $this->logger->error($exception->getMessage());
-            $output->writeln('<error>Something is wrong contact an administrator</error>' . $exception->getMessage());
+            $this->logger->error(message: $exception->getMessage());
+            $output->writeln(messages: '<error>Something is wrong contact an administrator</error>' . $exception->getMessage());
 
             return 1;
         }

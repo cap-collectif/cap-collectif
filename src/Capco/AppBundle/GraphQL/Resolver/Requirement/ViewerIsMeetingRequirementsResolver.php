@@ -17,9 +17,9 @@ class ViewerIsMeetingRequirementsResolver implements QueryInterface
 
     public function __invoke(Argument $args, User $viewer): bool
     {
-        $stepId = $args->offsetGet('stepId');
+        $stepId = $args->offsetGet(offset: 'stepId');
 
-        $step = $this->getStep($stepId, $viewer);
+        $step = $this->getStep(stepId: $stepId, viewer: $viewer);
 
         $requirements = $step->getRequirements();
 
@@ -30,7 +30,7 @@ class ViewerIsMeetingRequirementsResolver implements QueryInterface
         }
 
         foreach ($requirements as $requirement) {
-            if (!$this->viewerMeetsTheRequirementResolver->__invoke($requirement, $viewer)) {
+            if (!$this->viewerMeetsTheRequirementResolver->__invoke(requirement: $requirement, contributor: $viewer)) {
                 return false;
             }
         }
@@ -40,10 +40,10 @@ class ViewerIsMeetingRequirementsResolver implements QueryInterface
 
     private function getStep(string $stepId, User $viewer): AbstractStep
     {
-        $step = $this->globalIdResolver->resolve($stepId, $viewer);
+        $step = $this->globalIdResolver->resolve(uuidOrGlobalId: $stepId, userOrAnon: $viewer);
 
         if (!$step instanceof AbstractStep) {
-            throw new \RuntimeException("AbstractStep not found for id : {$stepId}");
+            throw new \RuntimeException(message: "AbstractStep not found for id : {$stepId}");
         }
 
         return $step;

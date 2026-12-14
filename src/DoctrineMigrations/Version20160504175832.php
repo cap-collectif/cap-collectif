@@ -14,12 +14,12 @@ class Version20160504175832 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE question ADD has_validation_rule TINYINT(1) DEFAULT NULL, ADD validation_type VARCHAR(255) DEFAULT NULL, ADD validation_number INT DEFAULT NULL'
+            sql: 'ALTER TABLE question ADD has_validation_rule TINYINT(1) DEFAULT NULL, ADD validation_type VARCHAR(255) DEFAULT NULL, ADD validation_number INT DEFAULT NULL'
         );
     }
 
@@ -27,12 +27,12 @@ class Version20160504175832 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' != $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' != $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE question DROP has_validation_rule, DROP validation_type, DROP validation_number'
+            sql: 'ALTER TABLE question DROP has_validation_rule, DROP validation_type, DROP validation_number'
         );
     }
 }

@@ -16,14 +16,14 @@ final class Version20190220111958 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->connection->update('section', ['type' => 'metrics'], ['type' => 'figures']);
+        $this->connection->update(table: 'section', data: ['type' => 'metrics'], criteria: ['type' => 'figures']);
 
         $this->addSql(
-            'ALTER TABLE section ADD metrics_to_display_basics TINYINT(1) NOT NULL, ADD metrics_to_display_events TINYINT(1) NOT NULL, ADD metrics_to_display_projects TINYINT(1) NOT NULL'
+            sql: 'ALTER TABLE section ADD metrics_to_display_basics TINYINT(1) NOT NULL, ADD metrics_to_display_events TINYINT(1) NOT NULL, ADD metrics_to_display_projects TINYINT(1) NOT NULL'
         );
     }
 
@@ -31,12 +31,12 @@ final class Version20190220111958 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE section DROP metrics_to_display_basics, DROP metrics_to_display_events, DROP metrics_to_display_projects'
+            sql: 'ALTER TABLE section DROP metrics_to_display_basics, DROP metrics_to_display_events, DROP metrics_to_display_projects'
         );
     }
 }

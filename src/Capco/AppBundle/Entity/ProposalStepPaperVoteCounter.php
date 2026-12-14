@@ -96,7 +96,7 @@ class ProposalStepPaperVoteCounter implements EntityInterface, ExportableContrib
         if ($step instanceof CollectStep || $step instanceof SelectionStep) {
             $this->step = $step;
         } else {
-            throw new \RuntimeException(self::PROPOSAL_PAPER_VOTE_STEP_NOT_ALLOWED);
+            throw new \RuntimeException(message: self::PROPOSAL_PAPER_VOTE_STEP_NOT_ALLOWED);
         }
 
         return $this;

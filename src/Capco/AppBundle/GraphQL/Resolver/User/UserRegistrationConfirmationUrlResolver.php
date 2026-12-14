@@ -17,9 +17,9 @@ class UserRegistrationConfirmationUrlResolver implements QueryInterface
     {
         return ($token = $user->getConfirmationToken())
             ? $this->router->generate(
-                'account_confirm_email',
-                ['token' => $user->getConfirmationToken()],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                name: 'account_confirm_email',
+                parameters: ['token' => $user->getConfirmationToken()],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             )
             : null;
     }

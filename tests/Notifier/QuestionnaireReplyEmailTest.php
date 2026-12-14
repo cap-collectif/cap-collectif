@@ -23,13 +23,13 @@ class QuestionnaireReplyEmailTest extends MailerSnapshotCommandTestCase
     public function testAnonymousReplyNotificationsHaveExpectedRecipients(string $state, int $expectedCount): void
     {
         $emails = $this->captureEmails();
-        $notifier = self::getContainer()->get(QuestionnaireReplyNotifier::class);
-        $questionnaire = $this->entityManager->getRepository(Questionnaire::class)->find('questionnaireAnonymous');
+        $notifier = self::getContainer()->get(id: QuestionnaireReplyNotifier::class);
+        $questionnaire = $this->entityManager->getRepository(Questionnaire::class)->find(id: 'questionnaireAnonymous');
         self::assertInstanceOf(Questionnaire::class, $questionnaire);
         $configuration = $questionnaire->getNotificationsConfiguration();
-        $configuration->setOnQuestionnaireReplyCreate(true);
-        $configuration->setOnQuestionnaireReplyUpdate(true);
-        $configuration->setOnQuestionnaireReplyDelete(true);
+        $configuration->setOnQuestionnaireReplyCreate(onQuestionnaireReplyCreate: true);
+        $configuration->setOnQuestionnaireReplyUpdate(onQuestionnaireReplyUpdate: true);
+        $configuration->setOnQuestionnaireReplyDelete(onQuestionnaireReplyDelete: true);
         if ('delete' === $state) {
             $payload = [
                 'state' => 'delete',
@@ -45,10 +45,10 @@ class QuestionnaireReplyEmailTest extends MailerSnapshotCommandTestCase
             ];
             $notifier->onDelete($payload['reply']);
         } else {
-            $participant = $this->entityManager->getRepository(Participant::class)->find('participant1');
+            $participant = $this->entityManager->getRepository(Participant::class)->find(id: 'participant1');
             self::assertInstanceOf(Participant::class, $participant);
-            $participant->setConfirmationToken('anonymous-questionnaire-confirmation');
-            $reply = $this->entityManager->find(Reply::class, 'replyAnonymous1');
+            $participant->setConfirmationToken(confirmationToken: 'anonymous-questionnaire-confirmation');
+            $reply = $this->entityManager->find(className: Reply::class, id: 'replyAnonymous1');
             self::assertInstanceOf(Reply::class, $reply);
             $notifier->{'create' === $state ? 'onCreate' : 'onUpdate'}($reply);
         }
@@ -63,7 +63,7 @@ class QuestionnaireReplyEmailTest extends MailerSnapshotCommandTestCase
             self::assertNotEmpty($message->getHtmlBody());
         }
         if ('create' === $state) {
-            $confirmation = $emails->getMessageForRecipient('participant1@cap-collectif.com');
+            $confirmation = $emails->getMessageForRecipient(recipient: 'participant1@cap-collectif.com');
             self::assertStringContainsString('anonymous-questionnaire-confirmation', (string) $confirmation->getHtmlBody());
         }
     }
@@ -80,14 +80,14 @@ class QuestionnaireReplyEmailTest extends MailerSnapshotCommandTestCase
 
     public function testConfirmedAnonymousParticipantDoesNotReceiveAnotherConfirmation(): void
     {
-        $participant = $this->entityManager->getRepository(Participant::class)->find('participant1');
+        $participant = $this->entityManager->getRepository(Participant::class)->find(id: 'participant1');
         self::assertInstanceOf(Participant::class, $participant);
-        $participant->setConfirmationToken(null);
+        $participant->setConfirmationToken(confirmationToken: null);
         $emails = $this->captureEmails();
 
-        $reply = $this->entityManager->find(Reply::class, 'replyAnonymous1');
+        $reply = $this->entityManager->find(className: Reply::class, id: 'replyAnonymous1');
         self::assertInstanceOf(Reply::class, $reply);
-        self::getContainer()->get(QuestionnaireReplyNotifier::class)->onCreate($reply);
+        self::getContainer()->get(id: QuestionnaireReplyNotifier::class)->onCreate($reply);
 
         self::assertCount(0, $emails->messages);
     }

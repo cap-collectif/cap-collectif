@@ -16,12 +16,12 @@ final class Version20190527182220 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE project ADD is_external TINYINT(1) NOT NULL, ADD external_participants_count INT DEFAULT NULL, ADD external_contributions_count INT DEFAULT NULL, ADD external_votes_count INT DEFAULT NULL'
+            sql: 'ALTER TABLE project ADD is_external TINYINT(1) NOT NULL, ADD external_participants_count INT DEFAULT NULL, ADD external_contributions_count INT DEFAULT NULL, ADD external_votes_count INT DEFAULT NULL'
         );
     }
 
@@ -29,12 +29,12 @@ final class Version20190527182220 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         $this->addSql(
-            'ALTER TABLE project DROP is_external, DROP external_participants_count, DROP external_contributions_count, DROP external_votes_count'
+            sql: 'ALTER TABLE project DROP is_external, DROP external_participants_count, DROP external_contributions_count, DROP external_votes_count'
         );
     }
 }

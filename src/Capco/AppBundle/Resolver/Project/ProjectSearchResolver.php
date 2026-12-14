@@ -16,14 +16,14 @@ class ProjectSearchResolver
 
     public function search(ProjectSearchParameters $projectSearchParameters, $user = null): array
     {
-        $projects = $this->getProjects($projectSearchParameters, $user);
+        $projects = $this->getProjects(projectSearchParameters: $projectSearchParameters, user: $user);
         $count = $projects->count();
 
         return [
             'projects' => $projects->getIterator()->getArrayCopy(),
             'page' => $projectSearchParameters->getPage(),
             'pages' => $projectSearchParameters->getElements() > 0
-                    ? ceil($count / $projectSearchParameters->getElements())
+                    ? ceil(num: $count / $projectSearchParameters->getElements())
                     : 1,
             'count' => $count,
         ];

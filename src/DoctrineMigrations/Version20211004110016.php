@@ -21,7 +21,7 @@ final class Version20211004110016 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE user_invite ADD `mailjet_id` VARCHAR(255) CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`, ADD `mandrill_id` VARCHAR(255) CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`, ADD `internal_status` VARCHAR(255) CHARACTER SET utf8 NOT NULL COLLATE `utf8_unicode_ci`'
+            sql: 'ALTER TABLE user_invite ADD `mailjet_id` VARCHAR(255) CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`, ADD `mandrill_id` VARCHAR(255) CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`, ADD `internal_status` VARCHAR(255) CHARACTER SET utf8 NOT NULL COLLATE `utf8_unicode_ci`'
         );
     }
 
@@ -29,7 +29,7 @@ final class Version20211004110016 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->addSql(
-            'ALTER TABLE user_invite DROP `mailjet_id`, DROP `mandrill_id`, DROP `internal_status`'
+            sql: 'ALTER TABLE user_invite DROP `mailjet_id`, DROP `mandrill_id`, DROP `internal_status`'
         );
     }
 }

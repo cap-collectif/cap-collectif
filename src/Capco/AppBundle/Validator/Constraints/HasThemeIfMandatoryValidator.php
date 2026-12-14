@@ -17,12 +17,12 @@ class HasThemeIfMandatoryValidator extends ConstraintValidator
         $form = $object->getProposalForm();
         if (
             !$object->getTheme()
-            && $this->toggleManager->isActive('themes')
+            && $this->toggleManager->isActive(name: 'themes')
             && $form
             && $form->isUsingThemes()
             && $form->isThemeMandatory()
         ) {
-            $this->context->buildViolation($constraint->message)->addViolation();
+            $this->context->buildViolation(message: $constraint->message)->addViolation();
 
             return false;
         }

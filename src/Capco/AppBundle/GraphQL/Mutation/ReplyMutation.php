@@ -17,12 +17,12 @@ class ReplyMutation
 
     public function canReusePhone(Reply $reply, ?string $participantToken = null, ?User $viewer = null): bool
     {
-        $response = $this->validatePhoneReusabilityMutation->__invoke(new Argument([
+        $response = $this->validatePhoneReusabilityMutation->__invoke(input: new Argument(rawArguments: [
             'input' => [
                 'participantToken' => $participantToken,
-                'contributionId' => GlobalId::toGlobalId('Reply', $reply->getId()),
+                'contributionId' => GlobalId::toGlobalId(type: 'Reply', id: $reply->getId()),
             ],
-        ]), $viewer);
+        ]), viewer: $viewer);
 
         $errorCode = $response['errorCode'] ?? null;
 

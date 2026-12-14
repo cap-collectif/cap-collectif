@@ -16,9 +16,9 @@ class CivicIAAnalyzableResolver implements QueryInterface
     public function __invoke($data): Type
     {
         if ($data instanceof ValueResponse) {
-            return $this->typeResolver->resolve('InternalValueResponse');
+            return $this->typeResolver->resolve(alias: 'InternalValueResponse');
         }
 
-        throw new UserError('Could not resolve type of CivicIAAnalyzable.');
+        throw new UserError(message: 'Could not resolve type of CivicIAAnalyzable.');
     }
 }

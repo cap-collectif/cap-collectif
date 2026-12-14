@@ -21,20 +21,20 @@ final class ReportNotifier extends BaseNotifier
         RouterInterface $router,
         LocaleResolver $localeResolver
     ) {
-        parent::__construct($mailer, $siteParams, $router, $localeResolver);
+        parent::__construct(mailer: $mailer, siteParams: $siteParams, router: $router, localeResolver: $localeResolver);
     }
 
     public function onCreate(Reporting $report)
     {
         $type = $this->translator->trans(
-            Reporting::$statusesLabels[$report->getStatus()],
-            [],
-            'CapcoAppBundle'
+            id: Reporting::$statusesLabels[$report->getStatus()],
+            parameters: [],
+            domain: 'CapcoAppBundle'
         );
-        $this->mailer->createAndSendMessage(ReportingCreateMessage::class, $report, [
+        $this->mailer->createAndSendMessage(type: ReportingCreateMessage::class, element: $report, params: [
             'type' => $type,
-            'elementURL' => $this->urlResolver->getObjectUrl($report->getRelatedObject(), true),
-            'adminURL' => $this->urlResolver->getReportedUrl($report, true),
+            'elementURL' => $this->urlResolver->getObjectUrl(object: $report->getRelatedObject(), absolute: true),
+            'adminURL' => $this->urlResolver->getReportedUrl(reporting: $report, absolute: true),
             'router' => $this->router,
         ]);
     }

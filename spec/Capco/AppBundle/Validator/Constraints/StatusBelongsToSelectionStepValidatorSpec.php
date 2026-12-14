@@ -33,8 +33,8 @@ class StatusBelongsToSelectionStepValidatorSpec extends ObjectBehavior
 
         $this->initialize($context);
         $builder->addViolation()->shouldBeCalled();
-        $builder->atPath('status')->willReturn($builder)->shouldBeCalled();
-        $context->buildViolation($constraint->message)->willReturn($builder)->shouldBeCalled();
+        $builder->atPath(path: 'status')->willReturn($builder)->shouldBeCalled();
+        $context->buildViolation(message: $constraint->message)->willReturn($builder)->shouldBeCalled();
         $this->validate($selection, $constraint);
     }
 

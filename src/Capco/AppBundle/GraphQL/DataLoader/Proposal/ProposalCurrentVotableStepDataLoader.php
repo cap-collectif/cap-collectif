@@ -29,16 +29,16 @@ class ProposalCurrentVotableStepDataLoader extends BatchDataLoader
         bool $enableCache
     ) {
         parent::__construct(
-            $this->all(...),
-            $promiseFactory,
-            $logger,
-            $cache,
-            $cachePrefix,
-            $cacheTtl,
-            $debug,
-            $collector,
-            $stopwatch,
-            $enableCache
+            batchFunction: $this->all(...),
+            promiseFactory: $promiseFactory,
+            logger: $logger,
+            cache: $cache,
+            cachePrefix: $cachePrefix,
+            cacheTtl: $cacheTtl,
+            debug: $debug,
+            collector: $collector,
+            stopwatch: $stopwatch,
+            enableCache: $enableCache
         );
     }
 
@@ -54,7 +54,7 @@ class ProposalCurrentVotableStepDataLoader extends BatchDataLoader
         foreach ($keys as $key) {
             // Batching could be very usefull here
             // https://github.com/cap-collectif/platform/issues/6806
-            $results[] = $this->resolve($key['proposal']);
+            $results[] = $this->resolve(proposal: $key['proposal']);
         }
 
         return $this->getPromiseAdapter()->createAll($results);
@@ -62,7 +62,7 @@ class ProposalCurrentVotableStepDataLoader extends BatchDataLoader
 
     public function resolve(Proposal $proposal): ?AbstractStep
     {
-        $votableSteps = $this->resolver->__invoke($proposal);
+        $votableSteps = $this->resolver->__invoke(proposal: $proposal);
 
         $firstVotableStep = null;
         foreach ($votableSteps as $step) {
@@ -106,7 +106,7 @@ class ProposalCurrentVotableStepDataLoader extends BatchDataLoader
     protected function denormalizeValue($value)
     {
         if ($value) {
-            return $this->stepRepo->getByIdWithCache($value);
+            return $this->stepRepo->getByIdWithCache(id: $value);
         }
 
         return $value;

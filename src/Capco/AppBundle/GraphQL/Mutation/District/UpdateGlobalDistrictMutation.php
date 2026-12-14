@@ -26,31 +26,31 @@ class UpdateGlobalDistrictMutation implements MutationInterface
 
     public function __invoke(Argument $input, $viewer): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $values = $input->getArrayCopy();
 
-        $globalDistrict = $this->globalIdResolver->resolve($input->offsetGet('id'), $viewer);
+        $globalDistrict = $this->globalIdResolver->resolve(uuidOrGlobalId: $input->offsetGet(offset: 'id'), userOrAnon: $viewer);
 
         if (!$globalDistrict instanceof GlobalDistrict) {
             $error = [
-                'message' => sprintf('Unknown project district with id: %s', $input->offsetGet('id')),
+                'message' => sprintf('Unknown project district with id: %s', $input->offsetGet(offset: 'id')),
             ];
             $this->logger->error(
-                sprintf('Unknown project district with id: %s', $input->offsetGet('id'))
+                message: sprintf('Unknown project district with id: %s', $input->offsetGet(offset: 'id'))
             );
 
             return ['district' => null, 'userErrors' => [$error]];
         }
 
         unset($values['id']);
-        LocaleUtils::indexTranslations($values);
+        LocaleUtils::indexTranslations(values: $values);
 
-        $form = $this->formFactory->create(GlobalDistrictType::class, $globalDistrict);
-        $form->submit($values, false);
+        $form = $this->formFactory->create(type: GlobalDistrictType::class, data: $globalDistrict);
+        $form->submit(submittedData: $values, clearMissing: false);
 
         if (!$form->isValid()) {
             $error = ['message' => 'Error during form validation.'];
-            $this->logger->error('Error during form validation.');
+            $this->logger->error(message: 'Error during form validation.');
 
             return ['district' => null, 'userErrors' => [$error]];
         }

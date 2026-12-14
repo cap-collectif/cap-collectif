@@ -19,7 +19,7 @@ final class Version20260519093844 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('UPDATE fos_user set consent_privacy_policy = 1');
+        $this->addSql(sql: 'UPDATE fos_user set consent_privacy_policy = 1');
     }
 
     public function down(Schema $schema): void {}

@@ -15,9 +15,9 @@ class CommentEditUrlResolver implements QueryInterface
     public function __invoke(Comment $comment): string
     {
         return $this->router->generate(
-            'app_comment_edit',
-            ['commentId' => $comment->getId()],
-            true
+            name: 'app_comment_edit',
+            parameters: ['commentId' => $comment->getId()],
+            referenceType: true
         );
     }
 }

@@ -20,12 +20,12 @@ class QueryVocalContributionStepResolver implements QueryInterface
 
     public function __invoke(mixed $viewer = null): ?CollectStep
     {
-        if (!$this->manager->isActive(Manager::vocal_contribution)) {
+        if (!$this->manager->isActive(name: Manager::vocal_contribution)) {
             return null;
         }
 
         $step = $this->repository->findVocalContributionStep();
 
-        return $step?->canDisplay($viewer instanceof User ? $viewer : null) ? $step : null;
+        return $step?->canDisplay(user: $viewer instanceof User ? $viewer : null) ? $step : null;
     }
 }

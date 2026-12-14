@@ -6,14 +6,14 @@ abstract class AbstractSlackMessager
 {
     public function send(string $message)
     {
-        $ch = curl_init($this->getHook());
-        curl_setopt($ch, \CURLOPT_CUSTOMREQUEST, 'POST');
-        curl_setopt($ch, \CURLOPT_HTTPHEADER, ['Content-Type:application/json']);
-        curl_setopt($ch, \CURLOPT_POSTFIELDS, json_encode(['text' => $message]));
+        $ch = curl_init(url: $this->getHook());
+        curl_setopt(handle: $ch, option: \CURLOPT_CUSTOMREQUEST, value: 'POST');
+        curl_setopt(handle: $ch, option: \CURLOPT_HTTPHEADER, value: ['Content-Type:application/json']);
+        curl_setopt(handle: $ch, option: \CURLOPT_POSTFIELDS, value: json_encode(value: ['text' => $message]));
 
-        curl_setopt($ch, \CURLOPT_RETURNTRANSFER, true);
-        $result = curl_exec($ch);
-        curl_close($ch);
+        curl_setopt(handle: $ch, option: \CURLOPT_RETURNTRANSFER, value: true);
+        $result = curl_exec(handle: $ch);
+        curl_close(handle: $ch);
 
         return $result;
     }

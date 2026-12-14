@@ -38,8 +38,8 @@ class BrowserLanguageRuntimeSpec extends ObjectBehavior
     ): void {
         $request->attributes = new ParameterBag();
         $defaultLocaleCodeDataloader->__invoke()->willReturn('fr-FR');
-        $manager->isActive(Manager::multilangue)->willReturn(false);
-        $this->getBrowserLanguage($request)->shouldReturn('fr-FR');
+        $manager->isActive(name: Manager::multilangue)->willReturn(false);
+        $this->getBrowserLanguage(request: $request)->shouldReturn('fr-FR');
     }
 
     public function it_get_browser_language_with_cookie_en_GB(
@@ -48,19 +48,19 @@ class BrowserLanguageRuntimeSpec extends ObjectBehavior
         PublishedLocalesDataloader $dataloader
     ): void {
         $request->attributes = new ParameterBag();
-        $request->get('_locale')->willReturn(null);
+        $request->get(key: '_locale')->willReturn(null);
         $request->getPathInfo()->willReturn(null);
         $request->getLocale()->willReturn('ja-JP');
-        $request->cookies = new InputBag(['locale' => 'en-GB']);
+        $request->cookies = new InputBag(parameters: ['locale' => 'en-GB']);
         $availableLocales = [
-            new Locale('fr-FR', 'french'),
-            new Locale('en-GB', 'english'),
-            new Locale('es-ES', 'spanish'),
-            new Locale('de-DE', 'deutsch'),
+            new Locale(code: 'fr-FR', traductionKey: 'french'),
+            new Locale(code: 'en-GB', traductionKey: 'english'),
+            new Locale(code: 'es-ES', traductionKey: 'spanish'),
+            new Locale(code: 'de-DE', traductionKey: 'deutsch'),
         ];
-        $dataloader->__invoke(null)->willReturn($availableLocales);
-        $manager->isActive(Manager::multilangue)->willReturn(true);
-        $this->getBrowserLanguage($request)->shouldReturn('en-GB');
+        $dataloader->__invoke(viewer: null)->willReturn($availableLocales);
+        $manager->isActive(name: Manager::multilangue)->willReturn(true);
+        $this->getBrowserLanguage(request: $request)->shouldReturn('en-GB');
     }
 
     public function it_get_browser_language_prioritizes_cookie_over_request_locale(
@@ -69,20 +69,20 @@ class BrowserLanguageRuntimeSpec extends ObjectBehavior
         PublishedLocalesDataloader $dataloader
     ): void {
         $request->attributes = new ParameterBag();
-        $request->get('_locale')->willReturn(null);
+        $request->get(key: '_locale')->willReturn(null);
         $request->getPathInfo()->willReturn(null);
         $request->getLocale()->willReturn('en-GB');
-        $request->cookies = new InputBag(['locale' => 'fr-FR']);
+        $request->cookies = new InputBag(parameters: ['locale' => 'fr-FR']);
         $dataloader
-            ->__invoke(null)
+            ->__invoke(viewer: null)
             ->willReturn([
-                new Locale('fr-FR', 'french'),
-                new Locale('en-GB', 'english'),
+                new Locale(code: 'fr-FR', traductionKey: 'french'),
+                new Locale(code: 'en-GB', traductionKey: 'english'),
             ])
         ;
-        $manager->isActive(Manager::multilangue)->willReturn(true);
+        $manager->isActive(name: Manager::multilangue)->willReturn(true);
 
-        $this->getBrowserLanguage($request)->shouldReturn('fr-FR');
+        $this->getBrowserLanguage(request: $request)->shouldReturn('fr-FR');
     }
 
     public function it_get_browser_language_without_cookie(
@@ -93,28 +93,28 @@ class BrowserLanguageRuntimeSpec extends ObjectBehavior
         HeaderBag $headerBag
     ): void {
         $request->attributes = new ParameterBag();
-        $request->get('_locale')->willReturn(null);
+        $request->get(key: '_locale')->willReturn(null);
         $request->getPathInfo()->willReturn(null);
         $availableLocales = [
-            new Locale('fr-FR', 'french'),
-            new Locale('en-GB', 'english'),
-            new Locale('es-ES', 'spanish'),
-            new Locale('de-DE', 'deutsch'),
+            new Locale(code: 'fr-FR', traductionKey: 'french'),
+            new Locale(code: 'en-GB', traductionKey: 'english'),
+            new Locale(code: 'es-ES', traductionKey: 'spanish'),
+            new Locale(code: 'de-DE', traductionKey: 'deutsch'),
         ];
 
-        $dataloader->__invoke(null)->willReturn($availableLocales);
-        $manager->isActive(Manager::multilangue)->willReturn(true);
+        $dataloader->__invoke(viewer: null)->willReturn($availableLocales);
+        $manager->isActive(name: Manager::multilangue)->willReturn(true);
         $defaultLocaleCodeDataloader->__invoke()->willReturn('fr-FR');
         $request->getLocale()->willReturn('ja-JP');
 
         $request->cookies = new InputBag();
         $headerBag->set(
-            'Accept-Language',
-            'fr-FR,fr;q=0.9,ja;q=0.8,en-US;q=0.7,en;q=0.6,ja-JP;q=0.5,nl;q=0.4'
+            key: 'Accept-Language',
+            values: 'fr-FR,fr;q=0.9,ja;q=0.8,en-US;q=0.7,en;q=0.6,ja-JP;q=0.5,nl;q=0.4'
         );
         $request->headers = $headerBag;
 
-        $this->getBrowserLanguage($request)->shouldReturn('fr-FR');
+        $this->getBrowserLanguage(request: $request)->shouldReturn('fr-FR');
     }
 
     public function it_get_browser_language_with_cookie_not_existing_locale(
@@ -125,30 +125,30 @@ class BrowserLanguageRuntimeSpec extends ObjectBehavior
         HeaderBag $headerBag
     ): void {
         $request->attributes = new ParameterBag();
-        $request->get('_locale')->willReturn(null);
+        $request->get(key: '_locale')->willReturn(null);
         $request->getPathInfo()->willReturn(null);
         $availableLocales = [
-            new Locale('fr-FR', 'french'),
-            new Locale('en-GB', 'english'),
-            new Locale('es-ES', 'spanish'),
-            new Locale('de-DE', 'deutsch'),
+            new Locale(code: 'fr-FR', traductionKey: 'french'),
+            new Locale(code: 'en-GB', traductionKey: 'english'),
+            new Locale(code: 'es-ES', traductionKey: 'spanish'),
+            new Locale(code: 'de-DE', traductionKey: 'deutsch'),
         ];
 
-        $dataloader->__invoke(null)->willReturn($availableLocales);
+        $dataloader->__invoke(viewer: null)->willReturn($availableLocales);
         $request->getLocale()->willReturn('ja-JP');
-        $request->cookies = new InputBag([
+        $request->cookies = new InputBag(parameters: [
             // This locale unfortunately does not yet exist.
             'locale' => 'jp-EC',
         ]);
         $defaultLocaleCodeDataloader->__invoke()->willReturn('fr-FR');
         $headerBag->set(
-            'Accept-Language',
-            'fr-FR,fr;q=0.9,ja;q=0.8,en-US;q=0.7,en;q=0.6,ja-JP;q=0.5,nl;q=0.4'
+            key: 'Accept-Language',
+            values: 'fr-FR,fr;q=0.9,ja;q=0.8,en-US;q=0.7,en;q=0.6,ja-JP;q=0.5,nl;q=0.4'
         );
         $request->headers = $headerBag;
 
-        $manager->isActive(Manager::multilangue)->willReturn(true);
-        $this->getBrowserLanguage($request)->shouldReturn('fr-FR');
+        $manager->isActive(name: Manager::multilangue)->willReturn(true);
+        $this->getBrowserLanguage(request: $request)->shouldReturn('fr-FR');
     }
 
     public function it_get_browser_language_with_cookie_existing_locale_not_published(
@@ -159,30 +159,30 @@ class BrowserLanguageRuntimeSpec extends ObjectBehavior
         HeaderBag $headerBag
     ): void {
         $request->attributes = new ParameterBag();
-        $request->get('_locale')->willReturn(null);
+        $request->get(key: '_locale')->willReturn(null);
         $request->getPathInfo()->willReturn(null);
         $dataloader
-            ->__invoke(null)
+            ->__invoke(viewer: null)
             ->willReturn([
-                new Locale('fr-FR', 'french'),
-                new Locale('en-GB', 'english'),
-                new Locale('es-ES', 'spanish'),
-                new Locale('de-DE', 'deutsch'),
+                new Locale(code: 'fr-FR', traductionKey: 'french'),
+                new Locale(code: 'en-GB', traductionKey: 'english'),
+                new Locale(code: 'es-ES', traductionKey: 'spanish'),
+                new Locale(code: 'de-DE', traductionKey: 'deutsch'),
             ])
         ;
         $request->getLocale()->willReturn('ja-JP');
-        $request->cookies = new InputBag([
+        $request->cookies = new InputBag(parameters: [
             // This locale does exist but is not currently published in our platform
             'locale' => 'ja-JP',
         ]);
         $defaultLocaleCodeDataloader->__invoke()->willReturn('fr-FR');
         $headerBag->set(
-            'Accept-Language',
-            'fr-FR,fr;q=0.9,ja;q=0.8,en-US;q=0.7,en;q=0.6,ja-JP;q=0.5,nl;q=0.4'
+            key: 'Accept-Language',
+            values: 'fr-FR,fr;q=0.9,ja;q=0.8,en-US;q=0.7,en;q=0.6,ja-JP;q=0.5,nl;q=0.4'
         );
         $request->headers = $headerBag;
 
-        $manager->isActive(Manager::multilangue)->willReturn(true);
-        $this->getBrowserLanguage($request)->shouldReturn('fr-FR');
+        $manager->isActive(name: Manager::multilangue)->willReturn(true);
+        $this->getBrowserLanguage(request: $request)->shouldReturn('fr-FR');
     }
 }

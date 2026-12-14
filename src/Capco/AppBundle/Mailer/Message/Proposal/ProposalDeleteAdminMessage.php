@@ -14,16 +14,16 @@ final class ProposalDeleteAdminMessage extends AbstractAdminMessage
     {
         return [
             'userUrl' => $params['authorURL'],
-            'username' => self::escape($proposal->getAuthor()->getDisplayName()),
-            'proposal' => self::escape($proposal->getTitle()),
-            'date' => $proposal->getCreatedAt()->format('d/m/Y'),
-            'time' => $proposal->getCreatedAt()->format('H:i:s'),
-            'proposalExcerpt' => self::escape($proposal->getBodyTextExcerpt()),
+            'username' => self::escape(string: $proposal->getAuthor()->getDisplayName()),
+            'proposal' => self::escape(string: $proposal->getTitle()),
+            'date' => $proposal->getCreatedAt()->format(format: 'd/m/Y'),
+            'time' => $proposal->getCreatedAt()->format(format: 'H:i:s'),
+            'proposalExcerpt' => self::escape(string: $proposal->getBodyTextExcerpt()),
             'proposalUrl' => $params['proposalURL'],
             'proposalUrlBack' => $params['adminURL'],
             'objectType' => $proposal->getProposalForm()->getObjectType(),
             'project' => self::escape(
-                $proposal
+                string: $proposal
                     ->getProposalForm()
                     ->getStep()
                     ->getProject()
@@ -35,9 +35,9 @@ final class ProposalDeleteAdminMessage extends AbstractAdminMessage
     public static function getMySubjectVars(Proposal $proposal, array $params): array
     {
         return [
-            'username' => self::escape($proposal->getAuthor()->getDisplayName()),
+            'username' => self::escape(string: $proposal->getAuthor()->getDisplayName()),
             'project' => self::escape(
-                $proposal
+                string: $proposal
                     ->getProposalForm()
                     ->getStep()
                     ->getProject()

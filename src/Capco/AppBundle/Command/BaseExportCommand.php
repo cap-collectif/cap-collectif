@@ -30,8 +30,8 @@ abstract class BaseExportCommand extends Command
         ExportVariantsEnum $variant = ExportVariantsEnum::FULL
     ): string {
         // If filename is too long (> 255) it will cause an error since it includes path, we check for 230 characters
-        if (\strlen($filename) >= 230) {
-            $filename = md5($filename);
+        if (\strlen(string: $filename) >= 230) {
+            $filename = md5(string: $filename);
         }
 
         if ($projectAdmin) {
@@ -48,27 +48,27 @@ abstract class BaseExportCommand extends Command
     protected function configure(): void
     {
         $this->addOption(
-            'snapshot',
-            's',
-            InputOption::VALUE_NONE,
-            'Use the export for a snapshot, by replacing dynamic data with placeholders.'
+            name: 'snapshot',
+            shortcut: 's',
+            mode: InputOption::VALUE_NONE,
+            description: 'Use the export for a snapshot, by replacing dynamic data with placeholders.'
         )->addOption(
-            'delimiter',
-            'd',
-            InputOption::VALUE_OPTIONAL,
-            'Define the delimiter used in the CSV file.',
-            self::DEFAULT_CSV_DELIMITER
+            name: 'delimiter',
+            shortcut: 'd',
+            mode: InputOption::VALUE_OPTIONAL,
+            description: 'Define the delimiter used in the CSV file.',
+            default: self::DEFAULT_CSV_DELIMITER
         )->addOption(
-            'force',
-            false,
-            InputOption::VALUE_NONE,
-            'Set this option to force export even if feature toggle "export" is disabled.'
+            name: 'force',
+            shortcut: false,
+            mode: InputOption::VALUE_NONE,
+            description: 'Set this option to force export even if feature toggle "export" is disabled.'
         );
     }
 
     protected function initialize(InputInterface $input, OutputInterface $output): void
     {
-        $this->snapshot = $input->getOption('snapshot') ?: false;
+        $this->snapshot = $input->getOption(name: 'snapshot') ?: false;
         $this->snapshot
             ? $this->exportUtils->enableSnapshotMode()
             : $this->exportUtils->disableSnapshotMode();

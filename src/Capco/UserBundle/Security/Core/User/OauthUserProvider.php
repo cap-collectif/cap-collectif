@@ -63,21 +63,21 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
     {
         if ($response->getResourceOwner() instanceof FranceConnectResourceOwner) {
             try {
-                $this->verifyFranceConnectResponse($response);
+                $this->verifyFranceConnectResponse(response: $response);
             } catch (FranceConnectAuthenticationException) {
                 return;
             }
         }
 
         $email = $this->isCatpInstance()
-            ? ($this->getCatpEmailFromResponse($response) ?: $response->getUsername())
+            ? ($this->getCatpEmailFromResponse(response: $response) ?: $response->getUsername())
             : ($response->getEmail() ?: $response->getUsername());
         // on connect - get the access token and the user ID
         $service = $response->getResourceOwner()->getName();
-        $setter = 'set' . ucfirst($service);
+        $setter = 'set' . ucfirst(string: $service);
         $setterId = 'openid' === $service ? $setter : $setter . 'Id';
         $setterToken = $setter . 'AccessToken';
-        $accessToken = $this->resolveAccessToken($response);
+        $accessToken = $this->resolveAccessToken(response: $response);
 
         if ('franceconnect' === $service && $user instanceof User) {
             $userInfoData = $response->getData();
@@ -88,22 +88,22 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
             if (
                 null !== $user->getEmail()
                 && null !== $emailFromFranceConnect
-                && Canonicalizer::canonicalizeString($emailFromFranceConnect) !== Canonicalizer::canonicalizeString($user->getEmail())
+                && Canonicalizer::canonicalizeString(string: $emailFromFranceConnect) !== Canonicalizer::canonicalizeString(string: $user->getEmail())
             ) {
                 if ($request) {
-                    $homepageUrl = $this->router->generate('app_homepage', [], RouterInterface::ABSOLUTE_URL);
-                    $profileUrl = $this->router->generate('capco_profile_edit', [], RouterInterface::ABSOLUTE_URL) . '#account';
+                    $homepageUrl = $this->router->generate(name: 'app_homepage', parameters: [], referenceType: RouterInterface::ABSOLUTE_URL);
+                    $profileUrl = $this->router->generate(name: 'capco_profile_edit', parameters: [], referenceType: RouterInterface::ABSOLUTE_URL) . '#account';
                     FranceConnectLogoutHandler::storeImmediateFranceConnectSession(
-                        $request,
-                        \is_string($idToken) ? $idToken : '',
-                        $homepageUrl
+                        request: $request,
+                        idToken: \is_string(value: $idToken) ? $idToken : '',
+                        postLogoutRedirectUrl: $homepageUrl
                     );
-                    FranceConnectLogoutHandler::storeAfterLogoutRedirectUrl($request, $profileUrl);
+                    FranceConnectLogoutHandler::storeAfterLogoutRedirectUrl(request: $request, redirectUrl: $profileUrl);
                 }
                 $this->requestStack
                     ->getSession()
                     ->getFlashBag()
-                    ->add('danger', $this->translator->trans('france-connect-error-retrieving-user-info'))
+                    ->add('danger', $this->translator->trans(id: 'france-connect-error-retrieving-user-info'))
                 ;
 
                 return;
@@ -111,7 +111,7 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
         }
 
         // we "disconnect" previously connected users
-        if (null !== ($previousUser = $this->findUser($response, $email))) {
+        if (null !== ($previousUser = $this->findUser(response: $response, email: $email))) {
             $previousUser->{$setterId}(null);
             $previousUser->{$setterToken}(null);
             $this->entityManager->flush();
@@ -121,15 +121,15 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
         $user->{$setterId}($response->getUsername());
         $user->{$setterToken}($accessToken);
         if ('franceconnect' === $service && $user instanceof User) {
-            $fcConfig = $this->franceConnectSSOConfigurationRepository->find('franceConnect');
-            $this->mapFranceConnectData($user, $response, $fcConfig->getAllowedData());
+            $fcConfig = $this->franceConnectSSOConfigurationRepository->find(id: 'franceConnect');
+            $this->mapFranceConnectData(user: $user, userResponse: $response, allowedData: $fcConfig->getAllowedData());
             $idToken = $response->getOAuthToken()->getRawToken()['id_token'] ?? null;
-            $user->setFranceConnectIdToken($idToken);
+            $user->setFranceConnectIdToken(franceConnectIdToken: $idToken);
             $request = $this->requestStack->getCurrentRequest();
-            if ($request && \is_string($idToken) && '' !== $idToken) {
+            if ($request && \is_string(value: $idToken) && '' !== $idToken) {
                 FranceConnectLogoutHandler::storeFranceConnectSession(
-                    $request,
-                    $idToken
+                    request: $request,
+                    idToken: $idToken
                 );
             }
         }
@@ -141,7 +141,7 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
         $ressourceOwner = $response->getResourceOwner();
 
         if ($ressourceOwner instanceof FranceConnectResourceOwner) {
-            $this->verifyFranceConnectStateAndNonce($response);
+            $this->verifyFranceConnectStateAndNonce(response: $response);
         }
 
         $serviceName = $ressourceOwner->getName();
@@ -149,14 +149,14 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
             ? $this->tokenStorage->getToken()->getUser()
             : null;
 
-        $user = $this->getUser($response, $viewer);
+        $user = $this->getUser(response: $response, viewer: $viewer);
         $this->entityManager->flush();
         if ($this->isNewUser) {
-            $this->indexer->index(ClassUtils::getClass($user), $user->getId());
+            $this->indexer->index(entityFQN: ClassUtils::getClass(object: $user), identifier: $user->getId());
             $this->indexer->finishBulk();
         }
-        $this->groupMutation->createAndAddUserInGroup($user, 'SSO');
-        $this->groupMutation->createAndAddUserInGroup($user, 'SSO ' . $serviceName);
+        $this->groupMutation->createAndAddUserInGroup(user: $user, groupName: 'SSO');
+        $this->groupMutation->createAndAddUserInGroup(user: $user, groupName: 'SSO ' . $serviceName);
 
         return $user;
     }
@@ -173,23 +173,23 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
         $firstName = (string) ($userInfoData['given_name'] ?? '');
         $imported = $user->getFranceConnectData();
         foreach (['given_name' => 'setFirstname', 'family_name' => 'setLastname', 'preferred_username' => 'setUsageLastname'] as $claim => $setter) {
-            if (!empty($allowedData[$claim]) && isset($userInfoData[$claim]) && \is_string($userInfoData[$claim]) && '' !== $userInfoData[$claim]) {
+            if (!empty($allowedData[$claim]) && isset($userInfoData[$claim]) && \is_string(value: $userInfoData[$claim]) && '' !== $userInfoData[$claim]) {
                 $user->{$setter}($userInfoData[$claim]);
                 $imported[] = $claim;
             }
         }
 
         if (!empty($allowedData['birthdate']) && !empty($userInfoData['birthdate'])) {
-            $birthday = \DateTime::createFromFormat('!Y-m-d', $userInfoData['birthdate']);
-            if ($birthday && $birthday->format('Y-m-d') === $userInfoData['birthdate']) {
-                $user->setDateOfBirth($birthday);
+            $birthday = \DateTime::createFromFormat(format: '!Y-m-d', datetime: $userInfoData['birthdate']);
+            if ($birthday && $birthday->format(format: 'Y-m-d') === $userInfoData['birthdate']) {
+                $user->setDateOfBirth(dateOfBirth: $birthday);
                 $imported[] = 'birthdate';
             }
         }
-        $user->setFranceConnectData(array_values(array_unique($imported)));
+        $user->setFranceConnectData(franceConnectData: array_values(array: array_unique(array: $imported)));
         if (!empty($allowedData['birthplace'])) {
             if (!empty($userInfoData['birthplace'])) {
-                $user->setBirthPlace($userInfoData['birthplace']);
+                $user->setBirthPlace(birthPlace: $userInfoData['birthplace']);
             }
         }
         if (!empty($allowedData['gender'])) {
@@ -201,17 +201,17 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
             if ('male' === $userInfoData['gender']) {
                 $gender = 'm';
             }
-            $user->setGender($gender);
+            $user->setGender(gender: $gender);
         }
         if (!empty($allowedData['email']) && !$user->getEmail()) {
-            $user->setEmail($userInfoData['email']);
+            $user->setEmail(email: $userInfoData['email']);
         }
 
         if (!$user->getUsername()) {
             if (!empty($allowedData['preferred_username']) && !empty($userInfoData['preferred_username'])) {
-                $user->setUsername($userInfoData['preferred_username']);
+                $user->setUsername(username: $userInfoData['preferred_username']);
             } else {
-                $user->setUsername($userInfoData['family_name'] . ' ' . $firstName);
+                $user->setUsername(username: $userInfoData['family_name'] . ' ' . $firstName);
             }
         }
 
@@ -232,22 +232,22 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
             switch ($errorMessage) {
                 case 'token_not_found_or_expired':
                     $message = $this->translator->trans(
-                        'france-connect-expired-token',
-                        ['n' => $response->getExpiresIn()],
-                        'CapcoAppBundle'
+                        id: 'france-connect-expired-token',
+                        parameters: ['n' => $response->getExpiresIn()],
+                        domain: 'CapcoAppBundle'
                     );
 
                     break;
 
                 default:
-                    $this->logger->error(sprintf('Unexpected error while logging with "%service": "%s"', $service, $errorMessage));
+                    $this->logger->error(message: sprintf('Unexpected error while logging with "%service": "%s"', $service, $errorMessage));
 
-                    $message = $this->translator->trans('france-connect-connection-error');
+                    $message = $this->translator->trans(id: 'france-connect-connection-error');
             }
 
             $this->requestStack->getSession()->getFlashBag()->add('danger', $message);
 
-            throw new FranceConnectAuthenticationException($this->translator->trans('france-connect-connection-error'));
+            throw new FranceConnectAuthenticationException(message: $this->translator->trans(id: 'france-connect-connection-error'));
         }
     }
 
@@ -257,17 +257,17 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
     public function verifyFranceConnectStateAndNonce(UserResponseInterface $response): void
     {
         $request = $this->requestStack->getCurrentRequest();
-        $csrf = (new State($request->query->get('state')))->getCsrfToken();
+        $csrf = (new State(parameters: $request->query->get(key: 'state')))->getCsrfToken();
         $rawToken = $response->getOAuthToken()->getRawToken();
         $franceConnectJwtToken = $rawToken['id_token'];
-        $tokenParts = explode('.', (string) $franceConnectJwtToken);
-        $tokenPayload = json_decode(base64_decode($tokenParts[1]), true) ?? null;
+        $tokenParts = explode(separator: '.', string: (string) $franceConnectJwtToken);
+        $tokenPayload = json_decode(json: base64_decode(string: $tokenParts[1]), associative: true) ?? null;
         $nonce = $tokenPayload['nonce'] ?? null;
-        $this->requestStack->getSession()->remove(FranceConnectOptionsModifier::SESSION_FRANCE_CONNECT_STATE_KEY);
+        $this->requestStack->getSession()->remove(name: FranceConnectOptionsModifier::SESSION_FRANCE_CONNECT_STATE_KEY);
 
         /** * @var CacheItem $fcTokens  */
         $fcTokens = $this->redisCache
-            ->getItem(FranceConnectOptionsModifier::REDIS_FRANCE_CONNECT_TOKENS_CACHE_KEY . '-' . $this->requestStack->getSession()->getId())
+            ->getItem(key: FranceConnectOptionsModifier::REDIS_FRANCE_CONNECT_TOKENS_CACHE_KEY . '-' . $this->requestStack->getSession()->getId())
         ;
 
         if (!$fcTokens->isHit()) {
@@ -275,13 +275,13 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
             $this->requestStack->getSession()->getFlashBag()->add(
                 'danger',
                 $this->translator->trans(
-                    'france-connect-connection-timeout',
-                    ['n' => FranceConnectOptionsModifier::FRANCE_CONNECT_CONNECTION_MAX_TIME],
-                    'CapcoAppBundle'
+                    id: 'france-connect-connection-timeout',
+                    parameters: ['n' => FranceConnectOptionsModifier::FRANCE_CONNECT_CONNECTION_MAX_TIME],
+                    domain: 'CapcoAppBundle'
                 )
             );
 
-            throw new FranceConnectAuthenticationException($this->translator->trans('france-connect-connection-error'));
+            throw new FranceConnectAuthenticationException(message: $this->translator->trans(id: 'france-connect-connection-error'));
         }
 
         $tokenData = $fcTokens->get();
@@ -290,23 +290,23 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
             // State or nonce are wrong: it might be a fraudulent attempt.
             $this->requestStack->getSession()->getFlashBag()->add(
                 'danger',
-                $this->translator->trans('france-connect-connection-error')
+                $this->translator->trans(id: 'france-connect-connection-error')
             );
-            $this->logger->error('state or nonce token does not match the one given by the server');
+            $this->logger->error(message: 'state or nonce token does not match the one given by the server');
 
-            throw new FranceConnectAuthenticationException($this->translator->trans('france-connect-connection-error'));
+            throw new FranceConnectAuthenticationException(message: $this->translator->trans(id: 'france-connect-connection-error'));
         }
     }
 
     private function findUser(UserResponseInterface $response, ?string $email = null): ?User
     {
-        $accessToken = $this->resolveAccessToken($response);
+        $accessToken = $this->resolveAccessToken(response: $response);
         $user = $this->userRepository->findByAccessTokenOrUsername(
-            $accessToken,
-            $response->getUsername()
+            accessToken: $accessToken,
+            accessId: $response->getUsername()
         );
 
-        return !$user && $email ? $this->userRepository->findOneByCanonicalEmail($email) : $user;
+        return !$user && $email ? $this->userRepository->findOneByCanonicalEmail(email: $email) : $user;
     }
 
     private function getUser(UserResponseInterface $response, ?User $viewer = null): User
@@ -315,53 +315,53 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
         $serviceName = $resourceOwner->getName();
 
         $email = $this->isCatpInstance()
-            ? $this->getCatpEmailFromResponse($response)
+            ? $this->getCatpEmailFromResponse(response: $response)
             : ($response->getEmail() ?? ($response->getData()['mail'] ?? ($response->getData()['email'] ?? null)));
-        $ssoIsFacebookOrOpenId = \in_array($serviceName, ['facebook', 'openid']);
+        $ssoIsFacebookOrOpenId = \in_array(needle: $serviceName, haystack: ['facebook', 'openid']);
 
         if (!$email && !$ssoIsFacebookOrOpenId) {
             $email = $serviceName . '_' . $response->getUsername();
         }
-        $user = $viewer instanceof User ? $viewer : $this->findUser($response, $email);
+        $user = $viewer instanceof User ? $viewer : $this->findUser(response: $response, email: $email);
 
-        $username = $user?->getUsername() ?? $this->getUsername($response);
+        $username = $user?->getUsername() ?? $this->getUsername(response: $response);
 
         if (null === $user) {
             $this->isNewUser = true;
             $user = new User();
-            $user->setUsername($username);
-            $user->setEmail($email);
-            $user->setEnabled(true);
-            $this->userInvitationHandler->handleUserInvite($user);
-            $this->userInvitationHandler->handleUserOrganizationInvite($user);
+            $user->setUsername(username: $username);
+            $user->setEmail(email: $email);
+            $user->setEnabled(enabled: true);
+            $this->userInvitationHandler->handleUserInvite(user: $user);
+            $this->userInvitationHandler->handleUserOrganizationInvite(user: $user);
             $this->entityManager->persist($user);
             $this->entityManager->flush();
         }
 
-        $setter = 'set' . ucfirst($serviceName);
+        $setter = 'set' . ucfirst(string: $serviceName);
         $setterId = 'openid' === $serviceName ? $setter : $setter . 'Id';
         $setterToken = $setter . 'AccessToken';
-        $accessToken = $this->resolveAccessToken($response);
+        $accessToken = $this->resolveAccessToken(response: $response);
 
         if ('openid' === $serviceName && $resourceOwner instanceof OpenIDResourceOwner) {
             $needMapping
                 = $this->isNewUser || $resourceOwner->isRefreshingUserInformationsAtEveryLogin();
             if ($needMapping) {
-                $user->setUsername($username);
-                $user->setEmail($email);
-                $this->extraMapper->map($user, $response);
+                $user->setUsername(username: $username);
+                $user->setEmail(email: $email);
+                $this->extraMapper->map(user: $user, response: $response);
             }
         }
         if ('franceconnect' === $serviceName) {
-            $fcConfig = $this->franceConnectSSOConfigurationRepository->find('franceConnect');
-            $user = $this->mapFranceConnectData($user, $response, $fcConfig->getAllowedData());
+            $fcConfig = $this->franceConnectSSOConfigurationRepository->find(id: 'franceConnect');
+            $user = $this->mapFranceConnectData(user: $user, userResponse: $response, allowedData: $fcConfig->getAllowedData());
             $idToken = $response->getOAuthToken()->getRawToken()['id_token'] ?? null;
-            $user->setFranceConnectIdToken($idToken);
+            $user->setFranceConnectIdToken(franceConnectIdToken: $idToken);
             $request = $this->requestStack->getCurrentRequest();
-            if ($request && \is_string($idToken) && '' !== $idToken) {
+            if ($request && \is_string(value: $idToken) && '' !== $idToken) {
                 FranceConnectLogoutHandler::storeFranceConnectSession(
-                    $request,
-                    $idToken
+                    request: $request,
+                    idToken: $idToken
                 );
             }
         }
@@ -380,8 +380,8 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
             $oAuthToken = $response->getOAuthToken();
             if (null !== $oAuthToken) {
                 $rawToken = $oAuthToken->getRawToken();
-                if (\is_array($rawToken)) {
-                    return $resourceOwner->resolveAccessToken($rawToken);
+                if (\is_array(value: $rawToken)) {
+                    return $resourceOwner->resolveAccessToken(accessToken: $rawToken);
                 }
             }
         }
@@ -394,7 +394,7 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
         $nickname = $response->getNickname();
 
         if ($nickname) {
-            return trim($nickname);
+            return trim(string: $nickname);
         }
 
         $firstName = $response->getFirstName();
@@ -404,11 +404,11 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
             return '';
         }
 
-        if (str_contains($this->instanceName, 'occitanie')) {
-            return sprintf('%s%s%s', strtoupper(substr($firstName, 0, 1)), strtoupper(substr($lastName, 0, 1)), substr(bin2hex(random_bytes(2)), 0, 4));
+        if (str_contains(haystack: $this->instanceName, needle: 'occitanie')) {
+            return sprintf('%s%s%s', strtoupper(string: substr(string: $firstName, offset: 0, length: 1)), strtoupper(string: substr(string: $lastName, offset: 0, length: 1)), substr(string: bin2hex(string: random_bytes(length: 2)), offset: 0, length: 4));
         }
 
-        return trim("{$firstName} {$lastName}");
+        return trim(string: "{$firstName} {$lastName}");
     }
 
     private function isCatpInstance(): bool
@@ -419,7 +419,7 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
     private function getCatpEmailFromResponse(UserResponseInterface $response): ?string
     {
         $data = $response->getData();
-        $data = \is_array($data) ? $data : [];
+        $data = \is_array(value: $data) ? $data : [];
 
         $candidateEmails = [
             $response->getEmail(),
@@ -430,8 +430,8 @@ class OauthUserProvider implements OAuthAwareUserProviderInterface
         ];
 
         foreach ($candidateEmails as $candidateEmail) {
-            if (\is_string($candidateEmail) && '' !== trim($candidateEmail)) {
-                return trim($candidateEmail);
+            if (\is_string(value: $candidateEmail) && '' !== trim(string: $candidateEmail)) {
+                return trim(string: $candidateEmail);
             }
         }
 

@@ -34,49 +34,49 @@ class ProjectUrlResolver implements QueryInterface
             $locale = $this->defaultLocale;
         }
 
-        if ($this->toggleManager?->isActive(Manager::new_project_page)) {
-            return $this->resolveProjectPageUrl($project, $locale);
+        if ($this->toggleManager?->isActive(name: Manager::new_project_page)) {
+            return $this->resolveProjectPageUrl(project: $project, locale: $locale);
         }
 
         $firstStep = $project->getFirstStep();
         // if no step, so we redirect to projects list page
         if (!$firstStep instanceof AbstractStep) {
             return $this->router->generate(
-                'app_project',
-                ['_locale' => $locale],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                name: 'app_project',
+                parameters: ['_locale' => $locale],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             );
         }
 
-        return $this->stepUrlResolver->__invoke($firstStep);
+        return $this->stepUrlResolver->__invoke(step: $firstStep);
     }
 
     private function resolveProjectPageUrl(Project $project, string $locale): string
     {
         $enabledTabsCount = $project->getTabs()->filter(
-            static fn (ProjectTab $tab): bool => $tab->isEnabled()
+            p: static fn (ProjectTab $tab): bool => $tab->isEnabled()
         )->count();
         $firstStep = $project->getFirstStep();
 
         if (0 === $enabledTabsCount && $firstStep instanceof AbstractStep && 1 === $project->getSteps()->count()) {
-            return $this->stepUrlResolver->__invoke($firstStep);
+            return $this->stepUrlResolver->__invoke(step: $firstStep);
         }
 
         if (0 === $enabledTabsCount && !$firstStep instanceof AbstractStep) {
             return $this->router->generate(
-                'app_project',
-                ['_locale' => $locale],
-                UrlGeneratorInterface::ABSOLUTE_URL
+                name: 'app_project',
+                parameters: ['_locale' => $locale],
+                referenceType: UrlGeneratorInterface::ABSOLUTE_URL
             );
         }
 
         return $this->router->generate(
-            'app_project_show_project',
-            [
+            name: 'app_project_show_project',
+            parameters: [
                 'projectSlug' => $project->getSlug(),
                 '_locale' => $locale,
             ],
-            UrlGeneratorInterface::ABSOLUTE_URL
+            referenceType: UrlGeneratorInterface::ABSOLUTE_URL
         );
     }
 }

@@ -29,25 +29,25 @@ class UpdateParticipantMutation implements MutationInterface
      */
     public function __invoke(Argument $input, ?\ArrayObject $context = null): array
     {
-        $this->formatInput($input);
+        $this->formatInput(input: $input);
         $data = $input->getArrayCopy();
-        $token = $input->offsetGet('token');
+        $token = $input->offsetGet(offset: 'token');
         unset($data['token']);
 
-        $participant = $this->participantHelper->getParticipantByToken($token);
-        $context?->offsetSet(ParticipantResolver::CONTEXT_PARTICIPANT_ID, $participant->getId());
-        $form = $this->formFactory->create(ParticipantType::class, $participant);
+        $participant = $this->participantHelper->getParticipantByToken(token: $token);
+        $context?->offsetSet(key: ParticipantResolver::CONTEXT_PARTICIPANT_ID, value: $participant->getId());
+        $form = $this->formFactory->create(type: ParticipantType::class, data: $participant);
 
-        if ($input->offsetGet('phone')) {
-            $participant->setPhoneConfirmed(false);
+        if ($input->offsetGet(offset: 'phone')) {
+            $participant->setPhoneConfirmed(phoneConfirmed: false);
         }
 
-        $form->submit($data, false);
+        $form->submit(submittedData: $data, clearMissing: false);
 
-        $validationErrors = $this->getFormValidationErrors($form);
+        $validationErrors = $this->getFormValidationErrors(form: $form);
 
         if (!empty($validationErrors)) {
-            return ['participant' => $participant, 'validationErrors' => json_encode($validationErrors)];
+            return ['participant' => $participant, 'validationErrors' => json_encode(value: $validationErrors)];
         }
 
         $this->em->flush();

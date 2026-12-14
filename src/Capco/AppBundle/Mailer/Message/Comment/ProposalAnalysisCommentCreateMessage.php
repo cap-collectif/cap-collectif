@@ -17,7 +17,7 @@ final class ProposalAnalysisCommentCreateMessage extends AbstractAdminMessage
     {
         return [
             'proposalName' => self::escape(
-                $comment
+                string: $comment
                     ->getProposalAnalysis()
                     ->getProposal()
                     ->getTitle()

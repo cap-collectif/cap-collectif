@@ -76,7 +76,7 @@ class Page implements EntityInterface, SluggableInterface, TranslatableInterface
 
     public function setTitle(string $title): self
     {
-        $this->translate(null, false)->setTitle($title);
+        $this->translate(locale: null, fallbackToDefault: false)->setTitle($title);
 
         return $this;
     }
@@ -84,25 +84,25 @@ class Page implements EntityInterface, SluggableInterface, TranslatableInterface
     // Make sure to use nullable typehint in case field is not translated yet.
     public function getTitle(?string $locale = null): ?string
     {
-        return $this->translate($locale, false)->getTitle();
+        return $this->translate(locale: $locale, fallbackToDefault: false)->getTitle();
     }
 
     // Make sure to use nullable typehint in case field is not translated yet.
     public function getMetaDescription(?string $locale = null): ?string
     {
-        return $this->translate($locale, false)->getMetaDescription();
+        return $this->translate(locale: $locale, fallbackToDefault: false)->getMetaDescription();
     }
 
     public function setMetaDescription(?string $metadescription = null): self
     {
-        $this->translate(null, false)->setMetaDescription($metadescription);
+        $this->translate(locale: null, fallbackToDefault: false)->setMetaDescription($metadescription);
 
         return $this;
     }
 
     public function setBody(string $body): self
     {
-        $this->translate(null, false)->setBody($body);
+        $this->translate(locale: null, fallbackToDefault: false)->setBody($body);
 
         return $this;
     }
@@ -110,7 +110,7 @@ class Page implements EntityInterface, SluggableInterface, TranslatableInterface
     // Make sure to use nullable typehint in case field is not translated yet.
     public function getBody(?string $locale = null): ?string
     {
-        return $this->translate($locale, false)->getBody();
+        return $this->translate(locale: $locale, fallbackToDefault: false)->getBody();
     }
 
     public function setIsEnabled(bool $isEnabled): self

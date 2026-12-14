@@ -12,11 +12,11 @@ class GlobalDistrictRepository extends EntityRepository implements SluggableRepo
 {
     public function findByIds(array $ids): array
     {
-        $query = $this->createQueryBuilder('d');
+        $query = $this->createQueryBuilder(alias: 'd');
         $query
             ->andWhere('d.id IN (:ids)')
-            ->leftJoin('d.translations', 'dt')
-            ->setParameter('ids', $ids)
+            ->leftJoin(join: 'd.translations', alias: 'dt')
+            ->setParameter(key: 'ids', value: $ids)
         ;
 
         return $query->getQuery()->getResult();
@@ -24,24 +24,24 @@ class GlobalDistrictRepository extends EntityRepository implements SluggableRepo
 
     public function getWithPagination(int $offset, int $limit, ?string $name = null): Paginator
     {
-        $qb = $this->createQueryBuilder('d');
-        $qb->leftJoin('d.translations', 'dt');
+        $qb = $this->createQueryBuilder(alias: 'd');
+        $qb->leftJoin(join: 'd.translations', alias: 'dt');
         if (null !== $name) {
-            $qb->andWhere('dt.name LIKE :name')->setParameter('name', '%' . $name . '%');
+            $qb->andWhere('dt.name LIKE :name')->setParameter(key: 'name', value: '%' . $name . '%');
         }
-        $qb->orderBy('dt.name', 'ASC');
-        $qb->setFirstResult($offset)->setMaxResults($limit);
+        $qb->orderBy(sort: 'dt.name', order: 'ASC');
+        $qb->setFirstResult(firstResult: $offset)->setMaxResults(maxResults: $limit);
 
-        return new Paginator($qb);
+        return new Paginator(query: $qb);
     }
 
     public function countAll(?string $name = null): int
     {
-        $qb = $this->createQueryBuilder('d');
-        $qb->select('count(d.id)');
+        $qb = $this->createQueryBuilder(alias: 'd');
+        $qb->select(select: 'count(d.id)');
         if (null !== $name) {
-            $qb->leftJoin('d.translations', 'dt');
-            $qb->andWhere('dt.name LIKE :name')->setParameter('name', '%' . $name . '%');
+            $qb->leftJoin(join: 'd.translations', alias: 'dt');
+            $qb->andWhere('dt.name LIKE :name')->setParameter(key: 'name', value: '%' . $name . '%');
         }
 
         return (int) $qb->getQuery()->getSingleScalarResult();
@@ -49,10 +49,10 @@ class GlobalDistrictRepository extends EntityRepository implements SluggableRepo
 
     public function getBySlug(string $slug): ?GlobalDistrict
     {
-        $qb = $this->createQueryBuilder('pd')
-            ->leftJoin('pd.translations', 'pdt')
+        $qb = $this->createQueryBuilder(alias: 'pd')
+            ->leftJoin(join: 'pd.translations', alias: 'pdt')
             ->andWhere('pdt.slug = :slug')
-            ->setParameter('slug', $slug)
+            ->setParameter(key: 'slug', value: $slug)
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -62,21 +62,21 @@ class GlobalDistrictRepository extends EntityRepository implements SluggableRepo
     public function findAllOrderedByPosition(string $projectId): array
     {
         // Get all districts already associated with the project first
-        $in = $this->createQueryBuilder('d')
-            ->innerJoin('d.projectDistrictPositioners', 'positioner')
-            ->where('positioner.project = :projectId')
-            ->leftJoin('d.translations', 'dt')
-            ->setParameter('projectId', $projectId)
-            ->orderBy('positioner.position')
+        $in = $this->createQueryBuilder(alias: 'd')
+            ->innerJoin(join: 'd.projectDistrictPositioners', alias: 'positioner')
+            ->where(predicates: 'positioner.project = :projectId')
+            ->leftJoin(join: 'd.translations', alias: 'dt')
+            ->setParameter(key: 'projectId', value: $projectId)
+            ->orderBy(sort: 'positioner.position')
             ->getQuery()
             ->getResult()
         ;
         // Get districts not linked to the project (There are projects already appearing in $in)
-        $out = $this->createQueryBuilder('d')
-            ->leftJoin('d.projectDistrictPositioners', 'positioner')
-            ->where('positioner.project != :projectId OR positioner IS NULL')
-            ->leftJoin('d.translations', 'dt')
-            ->setParameter('projectId', $projectId)
+        $out = $this->createQueryBuilder(alias: 'd')
+            ->leftJoin(join: 'd.projectDistrictPositioners', alias: 'positioner')
+            ->where(predicates: 'positioner.project != :projectId OR positioner IS NULL')
+            ->leftJoin(join: 'd.translations', alias: 'dt')
+            ->setParameter(key: 'projectId', value: $projectId)
             ->getQuery()
             ->getResult()
         ;
@@ -89,14 +89,14 @@ class GlobalDistrictRepository extends EntityRepository implements SluggableRepo
 
     public function findByEvent(Event $event, ?int $offset = null, ?int $limit = null): array
     {
-        $qb = $this->findByEventQueryBuilder($event);
+        $qb = $this->findByEventQueryBuilder(event: $event);
 
         if ($offset) {
-            $qb->setFirstResult($offset);
+            $qb->setFirstResult(firstResult: $offset);
         }
 
         if ($limit) {
-            $qb->setMaxResults($limit);
+            $qb->setMaxResults(maxResults: $limit);
         }
 
         return $qb->getQuery()->getResult();
@@ -104,18 +104,18 @@ class GlobalDistrictRepository extends EntityRepository implements SluggableRepo
 
     public function countByEvent(Event $event): int
     {
-        $qb = $this->findByEventQueryBuilder($event);
-        $qb->select('COUNT(d.id)');
+        $qb = $this->findByEventQueryBuilder(event: $event);
+        $qb->select(select: 'COUNT(d.id)');
 
         return $qb->getQuery()->getSingleScalarResult() ?? 0;
     }
 
     public function findOneByTitle(string $title): ?GlobalDistrict
     {
-        $qb = $this->createQueryBuilder('d')
-            ->innerJoin('d.translations', 'dt')
-            ->where('dt.name LIKE :title')
-            ->setParameter('title', '%' . $title . '%')
+        $qb = $this->createQueryBuilder(alias: 'd')
+            ->innerJoin(join: 'd.translations', alias: 'dt')
+            ->where(predicates: 'dt.name LIKE :title')
+            ->setParameter(key: 'title', value: '%' . $title . '%')
         ;
 
         return $qb->getQuery()->getOneOrNullResult();
@@ -123,10 +123,10 @@ class GlobalDistrictRepository extends EntityRepository implements SluggableRepo
 
     private function findByEventQueryBuilder(Event $event): QueryBuilder
     {
-        return $this->createQueryBuilder('d')
-            ->join('d.eventDistrictPositioners', 'ep')
-            ->where('ep.event = :event')
-            ->setParameter('event', $event)
+        return $this->createQueryBuilder(alias: 'd')
+            ->join(join: 'd.eventDistrictPositioners', alias: 'ep')
+            ->where(predicates: 'ep.event = :event')
+            ->setParameter(key: 'event', value: $event)
         ;
     }
 }

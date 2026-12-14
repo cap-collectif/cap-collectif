@@ -16,24 +16,24 @@ final class Version20190902120511 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
         if (
             empty(
                 $franceConnect = $this->connection->fetchAllAssociative(
-                    "SELECT sc.id, sc.environment FROM sso_configuration AS sc WHERE sc.id = 'franceConnect'"
+                    query: "SELECT sc.id, sc.environment FROM sso_configuration AS sc WHERE sc.id = 'franceConnect'"
                 )
             )
         ) {
-            $this->addSql("
+            $this->addSql(sql: "
                 INSERT INTO sso_configuration (id, name, enabled, ssoType, environment, authorization_url, access_token_url, user_info_url, logout_url)
                 VALUE ('franceConnect', 'France Connect', false, 'franceconnect', 'TESTING' ,'/api/v1/authorize', '/api/v1/token', '/api/v1/userinfo', '/api/v1/logout')
             ");
         } elseif (!$franceConnect[0]['environment']) {
             $this->addSql(
-                "UPDATE sso_configuration SET environment = 'TESTING' WHERE id = 'franceConnect' LIMIT 1"
+                sql: "UPDATE sso_configuration SET environment = 'TESTING' WHERE id = 'franceConnect' LIMIT 1"
             );
         }
     }
@@ -42,10 +42,10 @@ final class Version20190902120511 extends AbstractMigration
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->abortIf(
-            'mysql' !== $this->connection->getDatabasePlatform()->getName(),
-            'Migration can only be executed safely on \'mysql\'.'
+            condition: 'mysql' !== $this->connection->getDatabasePlatform()->getName(),
+            message: 'Migration can only be executed safely on \'mysql\'.'
         );
 
-        $this->addSql("DELETE FROM sso_configuration AS sc WHERE sc.id = 'franceConnect' LIMIT 1");
+        $this->addSql(sql: "DELETE FROM sso_configuration AS sc WHERE sc.id = 'franceConnect' LIMIT 1");
     }
 }

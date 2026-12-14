@@ -16,14 +16,14 @@ class SendInBlueProcessor implements ProcessorInterface
 
     public function process(Message $message, array $options): bool
     {
-        if (!$this->toggle->isActive(Manager::api_sendinblue)) {
+        if (!$this->toggle->isActive(name: Manager::api_sendinblue)) {
             return false;
         }
-        $data = json_decode((string) $message->getBody(), true);
+        $data = json_decode(json: (string) $message->getBody(), associative: true);
         $method = $data['method'];
-        if (\is_array($data['args'])) {
+        if (\is_array(value: $data['args'])) {
             // in PHP8, we can use assoc array, but in 7 we need array_values
-            $this->sendInBlueManager->{$method}(...array_values($data['args']));
+            $this->sendInBlueManager->{$method}(...array_values(array: $data['args']));
         }
 
         return true;

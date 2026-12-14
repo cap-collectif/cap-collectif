@@ -7,12 +7,12 @@ final class Text
     public static function startsWith(string $haystack, string $needle): bool
     {
         // search backwards starting from haystack length characters from the end
-        return '' === $needle || false !== strrpos($haystack, $needle, -\strlen($haystack));
+        return '' === $needle || false !== strrpos(haystack: $haystack, needle: $needle, offset: -\strlen(string: $haystack));
     }
 
     public static function escapeHtml($str): string
     {
-        return htmlspecialchars((string) $str, \ENT_QUOTES | \ENT_SUBSTITUTE);
+        return htmlspecialchars(string: (string) $str, flags: \ENT_QUOTES | \ENT_SUBSTITUTE);
     }
 
     public static function sanitizeFileName($dangerousFilename)
@@ -20,28 +20,28 @@ final class Text
         $dangerousCharacters = [' ', '"', "'", '&', '/', '\\', '?', '#'];
 
         // every forbidden character is replace by an underscore
-        return str_replace($dangerousCharacters, '_', (string) $dangerousFilename);
+        return str_replace(search: $dangerousCharacters, replace: '_', subject: (string) $dangerousFilename);
     }
 
     public static function random(int $length = 10)
     {
         return substr(
-            str_shuffle(
-                str_repeat(
-                    $x = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
-                    (int) ceil($length / \strlen($x))
+            string: str_shuffle(
+                string: str_repeat(
+                    string: $x = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
+                    times: (int) ceil(num: $length / \strlen(string: $x))
                 )
             ),
-            1,
-            $length
+            offset: 1,
+            length: $length
         );
     }
 
     public static function htmlToString($str): string
     {
-        $str = html_entity_decode(strip_tags((string) $str), \ENT_QUOTES);
+        $str = html_entity_decode(string: strip_tags(string: (string) $str), flags: \ENT_QUOTES);
 
-        return iconv('UTF-8', 'UTF-8//IGNORE', $str);
+        return iconv(from_encoding: 'UTF-8', to_encoding: 'UTF-8//IGNORE', string: $str);
     }
 
     public static function htmlToCsvText(?string $str): string
@@ -50,47 +50,47 @@ final class Text
             return '';
         }
 
-        $str = str_replace(["\r\n", "\r"], "\n", $str);
-        $str = html_entity_decode($str, \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
-        $str = preg_replace_callback('/<ol\b[^>]*>(.*?)<\/ol>/is', static fn (array $matches) => self::formatHtmlList($matches[1], true), $str);
-        $str = preg_replace_callback('/<ul\b[^>]*>(.*?)<\/ul>/is', static fn (array $matches) => self::formatHtmlList($matches[1], false), (string) $str);
-        $str = preg_replace_callback('/<li\b[^>]*>(.*?)<\/li>/is', static fn (array $matches) => "\n- " . self::htmlListItemToText($matches[1]), (string) $str);
-        $str = preg_replace('/<br\s*\/?>/i', "\n", (string) $str);
-        $str = preg_replace('/<\/(p|div|section|article|header|footer|h[1-6]|blockquote|pre|tr)>/i', "\n", (string) $str);
-        $str = preg_replace('/<(p|div|section|article|header|footer|h[1-6]|blockquote|pre|tr)\b[^>]*>/i', "\n", (string) $str);
-        $str = html_entity_decode(strip_tags((string) $str), \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
-        $str = preg_replace('/\x{00A0}/u', ' ', $str);
-        $str = preg_replace('/[ \t]+/', ' ', (string) $str);
-        $str = preg_replace('/ *\n */', "\n", (string) $str);
-        $str = preg_replace("/\n{3,}/", "\n\n", (string) $str);
+        $str = str_replace(search: ["\r\n", "\r"], replace: "\n", subject: $str);
+        $str = html_entity_decode(string: $str, flags: \ENT_QUOTES | \ENT_HTML5, encoding: 'UTF-8');
+        $str = preg_replace_callback(pattern: '/<ol\b[^>]*>(.*?)<\/ol>/is', callback: static fn (array $matches) => self::formatHtmlList(html: $matches[1], ordered: true), subject: $str);
+        $str = preg_replace_callback(pattern: '/<ul\b[^>]*>(.*?)<\/ul>/is', callback: static fn (array $matches) => self::formatHtmlList(html: $matches[1], ordered: false), subject: (string) $str);
+        $str = preg_replace_callback(pattern: '/<li\b[^>]*>(.*?)<\/li>/is', callback: static fn (array $matches) => "\n- " . self::htmlListItemToText(html: $matches[1]), subject: (string) $str);
+        $str = preg_replace(pattern: '/<br\s*\/?>/i', replacement: "\n", subject: (string) $str);
+        $str = preg_replace(pattern: '/<\/(p|div|section|article|header|footer|h[1-6]|blockquote|pre|tr)>/i', replacement: "\n", subject: (string) $str);
+        $str = preg_replace(pattern: '/<(p|div|section|article|header|footer|h[1-6]|blockquote|pre|tr)\b[^>]*>/i', replacement: "\n", subject: (string) $str);
+        $str = html_entity_decode(string: strip_tags(string: (string) $str), flags: \ENT_QUOTES | \ENT_HTML5, encoding: 'UTF-8');
+        $str = preg_replace(pattern: '/\x{00A0}/u', replacement: ' ', subject: $str);
+        $str = preg_replace(pattern: '/[ \t]+/', replacement: ' ', subject: (string) $str);
+        $str = preg_replace(pattern: '/ *\n */', replacement: "\n", subject: (string) $str);
+        $str = preg_replace(pattern: "/\n{3,}/", replacement: "\n\n", subject: (string) $str);
 
-        $text = iconv('UTF-8', 'UTF-8//IGNORE', trim((string) $str));
+        $text = iconv(from_encoding: 'UTF-8', to_encoding: 'UTF-8//IGNORE', string: trim(string: (string) $str));
 
         return false === $text ? '' : $text;
     }
 
     public static function unslug(string $slug): string
     {
-        return ucfirst(str_replace('-', ' ', $slug));
+        return ucfirst(string: str_replace(search: '-', replace: ' ', subject: $slug));
     }
 
     public static function camelCase(string $str, array $noStrip = []): string
     {
         // non-alpha and non-numeric characters become spaces
-        $str = preg_replace('/[^a-z0-9' . implode('', $noStrip) . ']+/i', ' ', $str);
-        $str = trim((string) $str);
+        $str = preg_replace(pattern: '/[^a-z0-9' . implode(separator: '', array: $noStrip) . ']+/i', replacement: ' ', subject: $str);
+        $str = trim(string: (string) $str);
         // uppercase the first character of each word
-        $str = ucwords($str);
-        $str = str_replace(' ', '', $str);
+        $str = ucwords(string: $str);
+        $str = str_replace(search: ' ', replace: '', subject: $str);
 
-        return lcfirst($str);
+        return lcfirst(string: $str);
     }
 
     public static function snakeCase(string $str): string
     {
         $separatorPattern = '/((?<=[^$])[A-Z0-9])/u';
 
-        return strtolower((string) preg_replace($separatorPattern, '_$1', $str));
+        return strtolower(string: (string) preg_replace(pattern: $separatorPattern, replacement: '_$1', subject: $str));
     }
 
     public static function rgbToHex(string $r, string $g, string $b): string
@@ -100,23 +100,23 @@ final class Text
 
     public static function cleanNewline($value)
     {
-        return \is_bool($value) ? $value : str_replace("\n", ' ', $value ?? '');
+        return \is_bool(value: $value) ? $value : str_replace(search: "\n", replace: ' ', subject: $value ?? '');
     }
 
     public static function isJSON(string $value): bool
     {
-        return \is_array(json_decode($value, true)) && \JSON_ERROR_NONE == json_last_error()
+        return \is_array(value: json_decode(json: $value, associative: true)) && \JSON_ERROR_NONE == json_last_error()
             ? true
             : false;
     }
 
     private static function formatHtmlList(string $html, bool $ordered): string
     {
-        preg_match_all('/<li\b[^>]*>(.*?)<\/li>/is', $html, $matches);
+        preg_match_all(pattern: '/<li\b[^>]*>(.*?)<\/li>/is', subject: $html, matches: $matches);
 
         $items = [];
         foreach ($matches[1] as $index => $item) {
-            $text = self::htmlListItemToText($item);
+            $text = self::htmlListItemToText(html: $item);
             if ('' === $text) {
                 continue;
             }
@@ -124,17 +124,17 @@ final class Text
             $items[] = ($ordered ? ($index + 1) . '. ' : '- ') . $text;
         }
 
-        return $items ? "\n" . implode("\n", $items) . "\n" : '';
+        return $items ? "\n" . implode(separator: "\n", array: $items) . "\n" : '';
     }
 
     private static function htmlListItemToText(string $html): string
     {
-        $html = preg_replace('/<br\s*\/?>/i', "\n", $html);
-        $text = html_entity_decode(strip_tags((string) $html), \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
-        $text = preg_replace('/\x{00A0}/u', ' ', $text);
-        $text = preg_replace('/[ \t]+/', ' ', (string) $text);
-        $text = preg_replace('/ *\n */', "\n", (string) $text);
+        $html = preg_replace(pattern: '/<br\s*\/?>/i', replacement: "\n", subject: $html);
+        $text = html_entity_decode(string: strip_tags(string: (string) $html), flags: \ENT_QUOTES | \ENT_HTML5, encoding: 'UTF-8');
+        $text = preg_replace(pattern: '/\x{00A0}/u', replacement: ' ', subject: $text);
+        $text = preg_replace(pattern: '/[ \t]+/', replacement: ' ', subject: (string) $text);
+        $text = preg_replace(pattern: '/ *\n */', replacement: "\n", subject: (string) $text);
 
-        return trim((string) $text);
+        return trim(string: (string) $text);
     }
 }

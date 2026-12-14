@@ -17,12 +17,12 @@ final class Version20210927143920 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->addSql(
-            'ALTER TABLE fos_user ADD france_connect_id_token VARCHAR(510) CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`'
+            sql: 'ALTER TABLE fos_user ADD france_connect_id_token VARCHAR(510) CHARACTER SET utf8 DEFAULT NULL COLLATE `utf8_unicode_ci`'
         );
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE fos_user DROP france_connect_id_token');
+        $this->addSql(sql: 'ALTER TABLE fos_user DROP france_connect_id_token');
     }
 }

@@ -18,11 +18,11 @@ class UserResponsesResolver implements QueryInterface
     public function __invoke(User $user, $viewer, \ArrayObject $context)
     {
         return $this->builder->connectionFromArray(
-            $this->filterVisibleResponses(
-                $user->getResponses(),
-                $user,
-                $viewer,
-                $context
+            array: $this->filterVisibleResponses(
+                responses: $user->getResponses(),
+                author: $user,
+                viewer: $viewer,
+                context: $context
             )->toArray()
         );
     }

@@ -31,10 +31,10 @@ class ProgressBarProcessor implements ProcessorInterface
     {
         if ($this->output) {
             if (!$this->progressBar) {
-                ProgressBar::setFormatDefinition('custom', ' %current%/%max% -- %message%');
-                $this->progressBar = new ProgressBar($this->output, self::FIXTURES_COUNT);
-                $this->progressBar->setFormat('custom');
-                $this->progressBar->setMessage('Pre processing…');
+                ProgressBar::setFormatDefinition(name: 'custom', format: ' %current%/%max% -- %message%');
+                $this->progressBar = new ProgressBar(output: $this->output, max: self::FIXTURES_COUNT);
+                $this->progressBar->setFormat(format: 'custom');
+                $this->progressBar->setMessage(message: 'Pre processing…');
                 $this->progressBar->start();
             }
             $this->progressBar->setMessage(

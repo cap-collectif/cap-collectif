@@ -34,9 +34,9 @@ class ResetPasswordMutation implements MutationInterface
 
     public function __invoke(Argument $args): array
     {
-        $this->formatInput($args);
-        $token = $args->offsetGet('token');
-        $user = $this->userRepository->findOneBy(['resetPasswordToken' => $token]);
+        $this->formatInput(input: $args);
+        $token = $args->offsetGet(offset: 'token');
+        $user = $this->userRepository->findOneBy(criteria: ['resetPasswordToken' => $token]);
         if (null === $user) {
             return [
                 'error' => sprintf(
@@ -45,11 +45,11 @@ class ResetPasswordMutation implements MutationInterface
                 ),
             ];
         }
-        $data = ['plainPassword' => $args->offsetGet('password')];
-        $form = $this->formFactory->create(PasswordFormType::class, $user, [
+        $data = ['plainPassword' => $args->offsetGet(offset: 'password')];
+        $form = $this->formFactory->create(type: PasswordFormType::class, data: $user, options: [
             'csrf_protection' => false,
         ]);
-        $form->submit($data);
+        $form->submit(submittedData: $data);
         if ($form->isSubmitted() && $form->isValid()) {
             if (!$user->isEmailConfirmed()) {
                 $this->contributionManager->confirmAndPublish(
@@ -68,17 +68,17 @@ class ResetPasswordMutation implements MutationInterface
             if ($flashBag) {
                 $flashBag->add(
                     'user_success',
-                    $this->translator->trans('resetting.flash.success', [], 'CapcoAppBundle')
+                    $this->translator->trans(id: 'resetting.flash.success', parameters: [], domain: 'CapcoAppBundle')
                 );
             }
-            $this->loginManager->loginUser($this->firewallName, $user);
+            $this->loginManager->loginUser(firewallName: $this->firewallName, user: $user);
 
             return [
                 'user' => $user,
             ];
         }
-        foreach ($form->getErrors(true) as $error) {
-            $this->logger->error(__METHOD__ . ' : ' . (string) $form->getErrors(true, false));
+        foreach ($form->getErrors(deep: true) as $error) {
+            $this->logger->error(message: __METHOD__ . ' : ' . (string) $form->getErrors(deep: true, flatten: false));
         }
 
         return [

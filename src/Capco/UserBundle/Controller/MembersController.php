@@ -32,19 +32,19 @@ class MembersController extends Controller
      */
     public function indexAction(Request $request, mixed $page, $userType = null, $sort = null)
     {
-        $currentUrl = $this->generateUrl('app_members');
+        $currentUrl = $this->generateUrl(route: 'app_members');
 
-        $form = $this->createForm(MemberSearchType::class, null, [
+        $form = $this->createForm(type: MemberSearchType::class, data: null, options: [
             'action' => $currentUrl,
             'method' => 'POST',
         ]);
 
         if ('POST' === $request->getMethod()) {
-            $form->handleRequest($request);
+            $form->handleRequest(request: $request);
 
             if (!$form->isSubmitted()) {
                 // POST verb but form not submitted is not suitable case. Might be a hack attempt.
-                throw new BadRequestHttpException('Bad Request');
+                throw new BadRequestHttpException(message: 'Bad Request');
             }
 
             if ($form->isValid()) {
@@ -52,7 +52,7 @@ class MembersController extends Controller
                 $data = $form->getData();
 
                 return $this->redirect(
-                    $this->generateUrl('app_members_type_sorted', [
+                    url: $this->generateUrl(route: 'app_members_type_sorted', parameters: [
                         'userType' => $data['userType']
                             ? $data['userType']->getSlug()
                             : UserType::FILTER_ALL,
@@ -61,22 +61,22 @@ class MembersController extends Controller
                 );
             }
         } else {
-            $form->setData([
-                'userType' => $this->userTypeRepository->findOneBySlug($userType),
+            $form->setData(modelData: [
+                'userType' => $this->userTypeRepository->findOneBySlug(slug: $userType),
                 'sort' => $sort,
             ]);
         }
 
-        $pagination = $this->get(SiteParameterResolver::class)->getValue('members.pagination.size');
+        $pagination = $this->get(id: SiteParameterResolver::class)->getValue('members.pagination.size');
 
         $sort ??= 'activity';
-        $userType = $this->userTypeRepository->findOneBySlug($userType);
-        $members = $this->userSearch->getRegisteredUsers($pagination, $page, $sort, $userType);
+        $userType = $this->userTypeRepository->findOneBySlug(slug: $userType);
+        $members = $this->userSearch->getRegisteredUsers(pagination: $pagination, page: $page, sort: $sort, type: $userType);
 
         // Avoid division by 0 in nbPage calculation
         $nbPage = 1;
         if (null !== $pagination && 0 !== $pagination) {
-            $nbPage = ceil($members['totalCount'] / $pagination);
+            $nbPage = ceil(num: $members['totalCount'] / $pagination);
         }
 
         return [

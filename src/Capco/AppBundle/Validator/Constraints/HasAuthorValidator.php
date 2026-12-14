@@ -9,11 +9,11 @@ class HasAuthorValidator extends ConstraintValidator
 {
     public function validate($value, Constraint $constraint)
     {
-        if (method_exists($value, 'getAuthor') && !$value->getAuthor()) {
-            $path = method_exists($value, 'getUser') && $value->getUser() ? 'user' : 'author';
+        if (method_exists(object_or_class: $value, method: 'getAuthor') && !$value->getAuthor()) {
+            $path = method_exists(object_or_class: $value, method: 'getUser') && $value->getUser() ? 'user' : 'author';
             $this->context
-                ->buildViolation($constraint->message)
-                ->atPath($path)
+                ->buildViolation(message: $constraint->message)
+                ->atPath(path: $path)
                 ->addViolation()
             ;
         }

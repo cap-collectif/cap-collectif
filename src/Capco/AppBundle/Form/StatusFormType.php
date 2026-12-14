@@ -12,15 +12,15 @@ class StatusFormType extends AbstractStepFormType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('id')
-            ->add('color')
-            ->add('name')
+            ->add(child: 'id')
+            ->add(child: 'color')
+            ->add(child: 'name')
         ;
     }
 
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults(defaults: [
             'csrf_protection' => false,
             'data_class' => Status::class,
         ]);

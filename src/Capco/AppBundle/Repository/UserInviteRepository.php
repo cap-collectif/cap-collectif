@@ -23,18 +23,18 @@ class UserInviteRepository extends EntityRepository
      */
     public function findPaginated(?int $limit, ?int $offset, ?string $term, ?string $status): array
     {
-        $qb = $this->getPaginated($limit, $offset);
-        $qb = $this->filterByStatus($qb, $status, $term);
-        $qb->addOrderBy('ui.createdAt', 'DESC');
+        $qb = $this->getPaginated(limit: $limit, offset: $offset);
+        $qb = $this->filterByStatus(qb: $qb, status: $status, term: $term);
+        $qb->addOrderBy(sort: 'ui.createdAt', order: 'DESC');
 
         return $qb->getQuery()->getResult();
     }
 
     public function getInvitationsCount(?string $status): array
     {
-        $qb = $this->createQueryBuilder('ui');
-        $qb->select($qb->expr()->count('ui'));
-        $qb = $this->filterByStatus($qb, $status);
+        $qb = $this->createQueryBuilder(alias: 'ui');
+        $qb->select(select: $qb->expr()->count(x: 'ui'));
+        $qb = $this->filterByStatus(qb: $qb, status: $status);
 
         return $qb->getQuery()->getResult();
     }
@@ -44,35 +44,41 @@ class UserInviteRepository extends EntityRepository
      */
     public function findAllEmails(): array
     {
-        $results = $this->createQueryBuilder('ui')
-            ->select('ui.email')
+        $results = $this->createQueryBuilder(alias: 'ui')
+            ->select(select: 'ui.email')
             ->getQuery()
             ->getArrayResult()
         ;
 
-        return array_map(fn ($row) => $row['email'], $results);
+        $mappedResults = [];
+
+        foreach ($results as $key => $row) {
+            $mappedResults[$key] = $row['email'];
+        }
+
+        return $mappedResults;
     }
 
     public function getNotExpiredInvitationsByStatus(
         ?string $status = UserInviteEmailMessage::WAITING_SENDING
     ): array {
-        $qb = $this->createQueryBuilder('ui');
+        $qb = $this->createQueryBuilder(alias: 'ui');
         $qb->leftJoin(
-            'ui.emailMessages',
-            'em',
-            Join::WITH,
-            'em = FIRST(SELECT uiem FROM CapcoAppBundle:UserInviteEmailMessage uiem WHERE uiem.invitation = ui.id ORDER BY uiem.createdAt DESC)'
+            join: 'ui.emailMessages',
+            alias: 'em',
+            conditionType: Join::WITH,
+            condition: 'em = FIRST(SELECT uiem FROM CapcoAppBundle:UserInviteEmailMessage uiem WHERE uiem.invitation = ui.id ORDER BY uiem.createdAt DESC)'
         )
             ->andWhere(
                 $qb
                     ->expr()
                     ->andX(
-                        $qb->expr()->gt('ui.expiresAt', ':now'),
-                        $qb->expr()->isNotNull('em.mailerId'),
-                        $qb->expr()->eq('em.internalStatus', ':status')
+                        $qb->expr()->gt(x: 'ui.expiresAt', y: ':now'),
+                        $qb->expr()->isNotNull(x: 'em.mailerId'),
+                        $qb->expr()->eq(x: 'em.internalStatus', y: ':status')
                     )
             )
-            ->setParameters([
+            ->setParameters(parameters: [
                 ':now' => new \DateTimeImmutable(),
                 ':status' => $status,
             ])
@@ -86,10 +92,10 @@ class UserInviteRepository extends EntityRepository
      */
     public function findByEmails(array $emails): array
     {
-        return $this->createQueryBuilder('ui')
+        return $this->createQueryBuilder(alias: 'ui')
             ->andWhere('ui.email IN (:emails)')
-            ->addOrderBy('ui.createdAt')
-            ->setParameter('emails', $emails)
+            ->addOrderBy(sort: 'ui.createdAt')
+            ->setParameter(key: 'emails', value: $emails)
             ->getQuery()
             ->getResult()
         ;
@@ -97,9 +103,9 @@ class UserInviteRepository extends EntityRepository
 
     public function findOneByToken(string $token): ?UserInvite
     {
-        return $this->createQueryBuilder('ui')
+        return $this->createQueryBuilder(alias: 'ui')
             ->andWhere('ui.token = :token')
-            ->setParameters(['token' => $token])
+            ->setParameters(parameters: ['token' => $token])
             ->getQuery()
             ->getOneOrNullResult()
         ;
@@ -107,10 +113,10 @@ class UserInviteRepository extends EntityRepository
 
     public function findOneByEmailAndNotExpired(string $email): ?UserInvite
     {
-        return $this->createQueryBuilder('ui')
+        return $this->createQueryBuilder(alias: 'ui')
             ->andWhere('ui.email = :email')
             ->andWhere('ui.expiresAt > :now')
-            ->setParameters([
+            ->setParameters(parameters: [
                 'now' => new \DateTimeImmutable(),
                 'email' => $email,
             ])
@@ -121,11 +127,11 @@ class UserInviteRepository extends EntityRepository
 
     public function findOneByTokenNotExpiredAndEmail(string $token, string $email): ?UserInvite
     {
-        return $this->createQueryBuilder('ui')
+        return $this->createQueryBuilder(alias: 'ui')
             ->andWhere('ui.token = :token')
             ->andWhere('ui.email = :email')
             ->andWhere('ui.expiresAt > :now')
-            ->setParameters([
+            ->setParameters(parameters: [
                 'token' => $token,
                 'now' => new \DateTimeImmutable(),
                 'email' => $email,
@@ -137,13 +143,13 @@ class UserInviteRepository extends EntityRepository
 
     public function getPendingInvitations(?int $limit, ?int $offset, Group $group): array
     {
-        $qb = $this->getPaginated($limit, $offset);
-        $qb = $this->filterByStatus($qb, UserInviteStatus::PENDING);
+        $qb = $this->getPaginated(limit: $limit, offset: $offset);
+        $qb = $this->filterByStatus(qb: $qb, status: UserInviteStatus::PENDING);
 
         return $qb
-            ->innerJoin('ui.groups', 'g')
+            ->innerJoin(join: 'ui.groups', alias: 'g')
             ->andWhere('g = :group')
-            ->setParameter('group', $group)
+            ->setParameter(key: 'group', value: $group)
             ->getQuery()
             ->getResult()
         ;
@@ -151,15 +157,15 @@ class UserInviteRepository extends EntityRepository
 
     public function getExpiredInvitationByEmails(array $emails): array
     {
-        $qb = $this->createQueryBuilder('ui');
+        $qb = $this->createQueryBuilder(alias: 'ui');
         $qb->andWhere(
             $qb
                 ->expr()
                 ->andX(
-                    $qb->expr()->in('ui.email', ':emails'),
-                    $qb->expr()->lte('ui.expiresAt', ':now')
+                    $qb->expr()->in(x: 'ui.email', y: ':emails'),
+                    $qb->expr()->lte(x: 'ui.expiresAt', y: ':now')
                 )
-        )->setParameters([
+        )->setParameters(parameters: [
             ':emails' => $emails,
             ':now' => new \DateTimeImmutable(),
         ]);
@@ -176,21 +182,21 @@ class UserInviteRepository extends EntityRepository
         // LIMIT 1 is set by default.
         if ($status) {
             $qb->leftJoin(
-                'ui.emailMessages',
-                'em',
-                Join::WITH,
-                'em = FIRST(SELECT uiem FROM CapcoAppBundle:UserInviteEmailMessage uiem WHERE uiem.invitation = ui.id ORDER BY uiem.createdAt DESC)'
+                join: 'ui.emailMessages',
+                alias: 'em',
+                conditionType: Join::WITH,
+                condition: 'em = FIRST(SELECT uiem FROM CapcoAppBundle:UserInviteEmailMessage uiem WHERE uiem.invitation = ui.id ORDER BY uiem.createdAt DESC)'
             );
         }
 
         if (null !== $term) {
-            $qb->leftJoin('ui.groups', 'uig');
+            $qb->leftJoin(join: 'ui.groups', alias: 'uig');
             $qb->where(
-                $qb
+                predicates: $qb
                     ->expr()
                     ->orX(
-                        $qb->expr()->like('ui.email', $qb->expr()->literal('%' . $term . '%')),
-                        $qb->expr()->like('uig.title', $qb->expr()->literal('%' . $term . '%'))
+                        $qb->expr()->like(x: 'ui.email', y: $qb->expr()->literal(literal: '%' . $term . '%')),
+                        $qb->expr()->like(x: 'uig.title', y: $qb->expr()->literal(literal: '%' . $term . '%'))
                     )
             );
         }
@@ -200,25 +206,25 @@ class UserInviteRepository extends EntityRepository
                 $qb
                     ->expr()
                     ->lt(
-                        'ui.expiresAt',
-                        $qb->expr()->literal((new \DateTimeImmutable())->format('Y/m/d H:i:s'))
+                        x: 'ui.expiresAt',
+                        y: $qb->expr()->literal(literal: (new \DateTimeImmutable())->format(format: 'Y/m/d H:i:s'))
                     )
             );
-            $qb->leftJoin('CapcoUserBundle:User', 'u', Join::WITH, 'u.email = ui.email')->andWhere(
+            $qb->leftJoin(join: 'CapcoUserBundle:User', alias: 'u', conditionType: Join::WITH, condition: 'u.email = ui.email')->andWhere(
                 'u.email IS NULL'
             );
         }
 
         if (UserInviteStatus::FAILED === $status) {
-            $qb->andWhere($qb->expr()->eq('em.internalStatus', ':failed'))->setParameter(
-                ':failed',
-                UserInviteEmailMessage::SEND_FAILURE
+            $qb->andWhere($qb->expr()->eq(x: 'em.internalStatus', y: ':failed'))->setParameter(
+                key: ':failed',
+                value: UserInviteEmailMessage::SEND_FAILURE
             );
         }
 
         if (UserInviteStatus::PENDING === $status) {
-            $qb->leftJoin('CapcoUserBundle:User', 'u', Join::WITH, 'u.email = ui.email');
-            $qb->andWhere($qb->expr()->isNull('u'));
+            $qb->leftJoin(join: 'CapcoUserBundle:User', alias: 'u', conditionType: Join::WITH, condition: 'u.email = ui.email');
+            $qb->andWhere($qb->expr()->isNull(x: 'u'));
             $qb->andWhere(
                 $qb
                     ->expr()
@@ -226,26 +232,26 @@ class UserInviteRepository extends EntityRepository
                         $qb
                             ->expr()
                             ->orX(
-                                $qb->expr()->eq('em.internalStatus', ':waiting_sending'),
-                                $qb->expr()->eq('em.internalStatus', ':sent')
+                                $qb->expr()->eq(x: 'em.internalStatus', y: ':waiting_sending'),
+                                $qb->expr()->eq(x: 'em.internalStatus', y: ':sent')
                             ),
                         $qb
                             ->expr()
                             ->gt(
-                                'ui.expiresAt',
-                                $qb
+                                x: 'ui.expiresAt',
+                                y: $qb
                                     ->expr()
-                                    ->literal((new \DateTimeImmutable())->format('Y/m/d H:i:s'))
+                                    ->literal(literal: (new \DateTimeImmutable())->format(format: 'Y/m/d H:i:s'))
                             )
                     )
             )
-                ->setParameter(':waiting_sending', UserInviteEmailMessage::WAITING_SENDING)
-                ->setParameter(':sent', UserInviteEmailMessage::SENT)
+                ->setParameter(key: ':waiting_sending', value: UserInviteEmailMessage::WAITING_SENDING)
+                ->setParameter(key: ':sent', value: UserInviteEmailMessage::SENT)
             ;
         }
 
         if (UserInviteStatus::ACCEPTED === $status) {
-            $qb->innerJoin('CapcoUserBundle:User', 'u', Join::WITH, 'u.email = ui.email');
+            $qb->innerJoin(join: 'CapcoUserBundle:User', alias: 'u', conditionType: Join::WITH, condition: 'u.email = ui.email');
         }
 
         return $qb;
@@ -253,9 +259,9 @@ class UserInviteRepository extends EntityRepository
 
     private function getPaginated(?int $limit, ?int $offset): QueryBuilder
     {
-        $qb = $this->createQueryBuilder('ui')->setFirstResult($offset ?? 0);
+        $qb = $this->createQueryBuilder(alias: 'ui')->setFirstResult(firstResult: $offset ?? 0);
         if (0 !== $limit) {
-            $qb->setMaxResults($limit ?? 50);
+            $qb->setMaxResults(maxResults: $limit ?? 50);
         }
 
         return $qb;

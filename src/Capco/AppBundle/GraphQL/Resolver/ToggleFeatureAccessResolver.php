@@ -19,11 +19,11 @@ class ToggleFeatureAccessResolver
             return false;
         }
 
-        if (Manager::shield_authorized_users_only === $feature && !$this->manager->isActive(Manager::shield_authorization_controls)) {
+        if (Manager::shield_authorized_users_only === $feature && !$this->manager->isActive(name: Manager::shield_authorization_controls)) {
             return false;
         }
 
-        if (!$user->isSuperAdmin() && \in_array($feature, Manager::SUPER_ADMIN_ALLOWED_FEATURES, true)) {
+        if (!$user->isSuperAdmin() && \in_array(needle: $feature, haystack: Manager::SUPER_ADMIN_ALLOWED_FEATURES, strict: true)) {
             return false;
         }
 

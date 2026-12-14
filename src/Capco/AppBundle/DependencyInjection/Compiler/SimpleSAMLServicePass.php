@@ -24,21 +24,21 @@ class SimpleSAMLServicePass implements CompilerPassInterface
          * If SAML is not enabled which is the case 99% of time,
          * we disable all SAML services.
          */
-        if (!EnvHelper::get('SYMFONY_LOGIN_SAML_ALLOWED')) {
-            $container->removeDefinition(Simple::class);
-            $container->removeDefinition(SamlAuthenticator::class);
-            $container->removeDefinition(SamlUserProvider::class);
-            $container->removeDefinition('simplesamlphp.authenticator');
-            $container->removeDefinition('simplesamlphp.logout_handler');
-            $container->removeDefinition('simplesamlphp.auth');
+        if (!EnvHelper::get(key: 'SYMFONY_LOGIN_SAML_ALLOWED')) {
+            $container->removeDefinition(id: Simple::class);
+            $container->removeDefinition(id: SamlAuthenticator::class);
+            $container->removeDefinition(id: SamlUserProvider::class);
+            $container->removeDefinition(id: 'simplesamlphp.authenticator');
+            $container->removeDefinition(id: 'simplesamlphp.logout_handler');
+            $container->removeDefinition(id: 'simplesamlphp.auth');
 
             $definitionSimplePreAuthenticator = $container->getDefinition(
-                SimplePreAuthenticator::class
+                id: SimplePreAuthenticator::class
             );
-            $definitionSimplePreAuthenticator->setArgument('$samlAuthenticator', null);
+            $definitionSimplePreAuthenticator->setArgument(key: '$samlAuthenticator', value: null);
 
-            $definitionLogoutSuccessHandler = $container->getDefinition(SAMLLogoutHandler::class);
-            $definitionLogoutSuccessHandler->setArgument('$samlClient', null);
+            $definitionLogoutSuccessHandler = $container->getDefinition(id: SAMLLogoutHandler::class);
+            $definitionLogoutSuccessHandler->setArgument(key: '$samlClient', value: null);
         }
     }
 }

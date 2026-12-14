@@ -247,12 +247,12 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function serialize(): string
     {
-        return serialize($this->__serialize());
+        return serialize(value: $this->__serialize());
     }
 
     public function unserialize(string $data): void
     {
-        $this->__unserialize(unserialize($data, ['allowed_classes' => false]));
+        $this->__unserialize(data: unserialize(data: $data, options: ['allowed_classes' => false]));
     }
 
     public function preUpdate(): void
@@ -290,14 +290,14 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
     public function hydrate(array $data): self
     {
         foreach ($data as $key => $value) {
-            $setter = 'set' . ucfirst($key);
+            $setter = 'set' . ucfirst(string: $key);
             if ('id' === $key) {
                 $this->id = $value;
 
                 continue;
             }
 
-            if (method_exists($this, $setter) && null !== $value) {
+            if (method_exists(object_or_class: $this, method: $setter) && null !== $value) {
                 $this->{$setter}($value);
             }
         }
@@ -314,7 +314,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
     public function sanitizePhoneNumber(): void
     {
         if ($this->phone) {
-            $this->phone = '+' . preg_replace('/\D/', '', $this->phone);
+            $this->phone = '+' . preg_replace(pattern: '/\D/', replacement: '', subject: $this->phone);
         }
     }
 
@@ -330,9 +330,9 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function addResponse(AbstractResponse $response): self
     {
-        if (!$this->responses->contains($response)) {
+        if (!$this->responses->contains(element: $response)) {
             $this->responses[] = $response;
-            $response->setUser($this);
+            $response->setUser(user: $this);
         }
 
         return $this;
@@ -340,7 +340,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function removeResponse(AbstractResponse $response): self
     {
-        $this->responses->removeElement($response);
+        $this->responses->removeElement(element: $response);
 
         return $this;
     }
@@ -352,9 +352,9 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function addUserPhoneVerificationSms(UserPhoneVerificationSms $sms): self
     {
-        if (!$this->userPhoneVerificationSms->contains($sms)) {
+        if (!$this->userPhoneVerificationSms->contains(element: $sms)) {
             $this->userPhoneVerificationSms[] = $sms;
-            $sms->setUser($this);
+            $sms->setUser(user: $this);
         }
 
         return $this;
@@ -362,7 +362,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function removeUserPhoneVerificationSms(UserPhoneVerificationSms $sms): self
     {
-        $this->userPhoneVerificationSms->removeElement($sms);
+        $this->userPhoneVerificationSms->removeElement(element: $sms);
 
         return $this;
     }
@@ -742,22 +742,22 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
     public function getSupervisedProposals(): iterable
     {
         return $this->supervisedProposals->map(
-            static fn (ProposalSupervisor $supervisor) => $supervisor->getProposal()
+            func: static fn (ProposalSupervisor $supervisor) => $supervisor->getProposal()
         );
     }
 
     public function getAllowedProposalAsDecisionMaker(): iterable
     {
         return $this->proposals->map(
-            static fn (Proposal $proposal) => $proposal->getProposalDecisionMaker()
+            func: static fn (Proposal $proposal) => $proposal->getProposalDecisionMaker()
         );
     }
 
     public function addSupervisedProposal(ProposalSupervisor $proposalSupervisor): self
     {
-        if (!$this->supervisedProposals->contains($proposalSupervisor)) {
+        if (!$this->supervisedProposals->contains(element: $proposalSupervisor)) {
             $this->supervisedProposals[] = $proposalSupervisor;
-            $proposalSupervisor->setAssignedBy($this);
+            $proposalSupervisor->setAssignedBy(assignedBy: $this);
         }
 
         return $this;
@@ -765,11 +765,11 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function removeProposalSupervisor(ProposalSupervisor $proposalSupervisor): self
     {
-        if ($this->supervisedProposals->contains($proposalSupervisor)) {
-            $this->supervisedProposals->removeElement($proposalSupervisor);
+        if ($this->supervisedProposals->contains(element: $proposalSupervisor)) {
+            $this->supervisedProposals->removeElement(element: $proposalSupervisor);
             // set the owning side to null (unless already changed)
             if ($proposalSupervisor->getAssignedBy() === $this) {
-                $proposalSupervisor->setAssignedBy(null);
+                $proposalSupervisor->setAssignedBy(assignedBy: null);
             }
         }
 
@@ -779,7 +779,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
     public function clearProposalSupervised(): self
     {
         foreach ($this->getSupervisedProposals() as $supervisedProposal) {
-            $this->removeProposalSupervisor($supervisedProposal);
+            $this->removeProposalSupervisor(proposalSupervisor: $supervisedProposal);
         }
 
         return $this;
@@ -864,7 +864,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function hasRole(string $role): bool
     {
-        return \in_array(strtoupper($role), $this->getRoles(), true);
+        return \in_array(needle: strtoupper(string: $role), haystack: $this->getRoles(), strict: true);
     }
 
     public function getRoles(): array
@@ -874,7 +874,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
         // we need to make sure to have at least one role
         $roles[] = ContributorsRole::ROLE_USER;
 
-        return array_values(array_unique($roles));
+        return array_values(array: array_unique(array: $roles));
     }
 
     /** @param string[] $roles */
@@ -883,7 +883,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
         $this->roles = [];
 
         foreach ($roles as $role) {
-            $this->addRole($role);
+            $this->addRole(role: $role);
         }
 
         return $this;
@@ -891,9 +891,9 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function addRole(string $role): self
     {
-        $role = strtoupper($role);
+        $role = strtoupper(string: $role);
 
-        if (!\in_array($role, $this->roles, true)) {
+        if (!\in_array(needle: $role, haystack: $this->roles, strict: true)) {
             $this->roles[] = $role;
         }
 
@@ -902,8 +902,8 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function removeRole(string $role): self
     {
-        $role = strtoupper($role);
-        if (\in_array($role, $this->roles, true)) {
+        $role = strtoupper(string: $role);
+        if (\in_array(needle: $role, haystack: $this->roles, strict: true)) {
             $this->roles = array_diff($this->roles, [$role]); // this will remove all occurences of $role
         }
 
@@ -919,24 +919,24 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
     /** @param string[] $roles */
     public function setRealRoles(array $roles): self
     {
-        $this->setRoles($roles);
+        $this->setRoles(roles: $roles);
 
         return $this;
     }
 
     public function isSuperAdmin(): bool
     {
-        return $this->hasRole(UserRole::ROLE_SUPER_ADMIN);
+        return $this->hasRole(role: UserRole::ROLE_SUPER_ADMIN);
     }
 
     public function isMediator(): bool
     {
-        return $this->hasRole(UserRole::ROLE_MEDIATOR);
+        return $this->hasRole(role: UserRole::ROLE_MEDIATOR);
     }
 
     public function isProjectAdmin(): bool
     {
-        return $this->hasRole(UserRole::ROLE_PROJECT_ADMIN) || $this->isAdmin();
+        return $this->hasRole(role: UserRole::ROLE_PROJECT_ADMIN) || $this->isAdmin();
     }
 
     /**
@@ -944,12 +944,12 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
      */
     public function isAdmin(): bool
     {
-        return $this->hasRole(UserRole::ROLE_ADMIN) || $this->hasRole(UserRole::ROLE_SUPER_ADMIN);
+        return $this->hasRole(role: UserRole::ROLE_ADMIN) || $this->hasRole(role: UserRole::ROLE_SUPER_ADMIN);
     }
 
     public function isShieldAuthorizedUser(): bool
     {
-        return $this->hasRole(UserRole::ROLE_SHIELD_AUTHORIZED_USER) || $this->isAdmin();
+        return $this->hasRole(role: UserRole::ROLE_SHIELD_AUTHORIZED_USER) || $this->isAdmin();
     }
 
     public function isOnlyProjectAdmin(): bool
@@ -1066,7 +1066,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function addUserGroup(UserGroup $userGroup): self
     {
-        if (!$this->userGroups->contains($userGroup)) {
+        if (!$this->userGroups->contains(element: $userGroup)) {
             $this->userGroups->add($userGroup);
         }
 
@@ -1075,7 +1075,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function removeUserGroup(UserGroup $userGroup): self
     {
-        $this->userGroups->removeElement($userGroup);
+        $this->userGroups->removeElement(element: $userGroup);
 
         return $this;
     }
@@ -1087,7 +1087,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function addFollowingContribution(Follower $followingContribution): self
     {
-        if (!$this->followingContributions->contains($followingContribution)) {
+        if (!$this->followingContributions->contains(element: $followingContribution)) {
             $this->followingContributions->add($followingContribution);
         }
 
@@ -1096,7 +1096,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function removeFollowingContribution(Follower $followingContribution): self
     {
-        $this->followingContributions->removeElement($followingContribution);
+        $this->followingContributions->removeElement(element: $followingContribution);
 
         return $this;
     }
@@ -1130,11 +1130,11 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function addArchive(UserArchive $archive): self
     {
-        if (!$this->archives->contains($archive)) {
+        if (!$this->archives->contains(element: $archive)) {
             $this->archives->add($archive);
         }
 
-        $archive->setUser($this);
+        $archive->setUser(user: $this);
 
         return $this;
     }
@@ -1153,7 +1153,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function removeArchive(UserArchive $archive): self
     {
-        $this->archives->removeElement($archive);
+        $this->archives->removeElement(element: $archive);
 
         return $this;
     }
@@ -1237,7 +1237,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function getSessionFromOpenIdSessionId(string $openIdSID): ?string
     {
-        if ($this->hasOpenIdSession($openIdSID)) {
+        if ($this->hasOpenIdSession(openIdSID: $openIdSID)) {
             return $this->openIdSessionsId[$openIdSID];
         }
 
@@ -1262,7 +1262,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function addOpenIdSessionId(string $openIdSessionId, string $sessionId): self
     {
-        if (!$this->hasOpenIdSession($openIdSessionId)) {
+        if (!$this->hasOpenIdSession(openIdSID: $openIdSessionId)) {
             $this->openIdSessionsId[$openIdSessionId] = $sessionId;
         }
 
@@ -1271,7 +1271,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function removeOpenIdSession(string $openIdSID): self
     {
-        if ($this->hasOpenIdSession($openIdSID)) {
+        if ($this->hasOpenIdSession(openIdSID: $openIdSID)) {
             unset($this->openIdSessionsId[$openIdSID]);
         }
 
@@ -1280,10 +1280,10 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function removeOpenIdSessionFromUserSession(string $session): self
     {
-        if (\in_array($session, $this->openIdSessionsId)) {
-            $sessions = array_flip($this->openIdSessionsId);
+        if (\in_array(needle: $session, haystack: $this->openIdSessionsId)) {
+            $sessions = array_flip(array: $this->openIdSessionsId);
             $openIdSessionId = $sessions[$session];
-            $this->removeOpenIdSession($openIdSessionId);
+            $this->removeOpenIdSession(openIdSID: $openIdSessionId);
         }
 
         return $this;
@@ -1296,9 +1296,9 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function addStarredResponse(AbstractResponse $response): self
     {
-        if (!$this->starredResponses->contains($response)) {
+        if (!$this->starredResponses->contains(element: $response)) {
             $this->starredResponses[] = $response;
-            $response->addStarCrafter($this);
+            $response->addStarCrafter(starCrafter: $this);
         }
 
         return $this;
@@ -1306,8 +1306,8 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function removeStarredResponse(AbstractResponse $response): self
     {
-        if ($this->starredResponses->removeElement($response)) {
-            $response->removeStarCrafter($this);
+        if ($this->starredResponses->removeElement(element: $response)) {
+            $response->removeStarCrafter(starCrafter: $this);
         }
 
         return $this;
@@ -1320,7 +1320,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function addMemberOfOrganization(OrganizationMember $organizationMember): self
     {
-        if (!$this->memberOfOrganizations->contains($organizationMember)) {
+        if (!$this->memberOfOrganizations->contains(element: $organizationMember)) {
             $this->memberOfOrganizations->add($organizationMember);
         }
 
@@ -1329,7 +1329,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function removeMemberOfOrganization(OrganizationMember $organizationMember): self
     {
-        $this->memberOfOrganizations->removeElement($organizationMember);
+        $this->memberOfOrganizations->removeElement(element: $organizationMember);
 
         return $this;
     }
@@ -1344,9 +1344,9 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
     public function removeOrganization(Organization $organization): array
     {
         return $this->getMemberOfOrganizations()
-            ->map(function (OrganizationMember $organizationMember) use ($organization) {
+            ->map(func: function (OrganizationMember $organizationMember) use ($organization) {
                 if ($organizationMember->getOrganization() === $organization) {
-                    $this->memberOfOrganizations->removeElement($organizationMember);
+                    $this->memberOfOrganizations->removeElement(element: $organizationMember);
                 }
             })
             ->toArray()
@@ -1355,9 +1355,9 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function confirmAccount(): void
     {
-        $this->setConfirmationToken(null);
-        $now = (new \DateTime())->format('Y-m-d');
-        $this->setConfirmedAccountAt(new \DateTime($now));
+        $this->setConfirmationToken(confirmationToken: null);
+        $now = (new \DateTime())->format(format: 'Y-m-d');
+        $this->setConfirmedAccountAt(confirmedAccountAt: new \DateTime(datetime: $now));
     }
 
     public function getOrganizationId(): ?string
@@ -1369,8 +1369,8 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
         }
 
         return GlobalId::toGlobalId(
-            'Organization',
-            $organization->getId()
+            type: 'Organization',
+            id: $organization->getId()
         );
     }
 
@@ -1393,9 +1393,9 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function addEmailingCampaignUser(EmailingCampaignUser $emailingCampaignUser): self
     {
-        if (!$this->emailingCampaignUsers->contains($emailingCampaignUser)) {
+        if (!$this->emailingCampaignUsers->contains(element: $emailingCampaignUser)) {
             $this->emailingCampaignUsers[] = $emailingCampaignUser;
-            $emailingCampaignUser->setUser($this);
+            $emailingCampaignUser->setUser(user: $this);
         }
 
         return $this;
@@ -1403,10 +1403,10 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function removeEmailingCampaignUser(EmailingCampaignUser $emailingCampaignUser): self
     {
-        if ($this->emailingCampaignUsers->removeElement($emailingCampaignUser)
+        if ($this->emailingCampaignUsers->removeElement(element: $emailingCampaignUser)
             && $emailingCampaignUser->getUser() === $this
         ) {
-            $emailingCampaignUser->setUser(null);
+            $emailingCampaignUser->setUser(user: null);
         }
 
         return $this;
@@ -1434,7 +1434,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function addMediator(Mediator $mediator): self
     {
-        if (!$this->mediators->contains($mediator)) {
+        if (!$this->mediators->contains(element: $mediator)) {
             $this->mediators[] = $mediator;
             $mediator->setMediator($this);
         }
@@ -1444,7 +1444,7 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function removeMediator(Mediator $mediator): self
     {
-        if ($this->mediators->removeElement($mediator) && $mediator->getMediator() === $this) {
+        if ($this->mediators->removeElement(element: $mediator) && $mediator->getMediator() === $this) {
             $mediator->setMediator(null);
         }
 
@@ -1482,12 +1482,12 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
 
     public function hasBackOfficeAccess(): bool
     {
-        return $this->isOrganizationMember() || $this->hasRole(UserRole::ROLE_PROJECT_ADMIN) || $this->hasRole(UserRole::ROLE_ADMIN) || $this->hasRole(UserRole::ROLE_SUPER_ADMIN);
+        return $this->isOrganizationMember() || $this->hasRole(role: UserRole::ROLE_PROJECT_ADMIN) || $this->hasRole(role: UserRole::ROLE_ADMIN) || $this->hasRole(role: UserRole::ROLE_SUPER_ADMIN);
     }
 
     public function canBeAppLoggedBy(): bool
     {
-        return $this->isOrganizationMember() || $this->hasRole(UserRole::ROLE_PROJECT_ADMIN) || $this->hasRole(UserRole::ROLE_ADMIN);
+        return $this->isOrganizationMember() || $this->hasRole(role: UserRole::ROLE_PROJECT_ADMIN) || $this->hasRole(role: UserRole::ROLE_ADMIN);
     }
 
     public function getAnonymizationReminderEmailSentAt(): ?\DateTime
@@ -1704,15 +1704,15 @@ class User implements Author, EntityInterface, EquatableInterface, ContributorIn
         }
 
         $expiresAt = clone $this->passwordRequestedAt;
-        $expiresAt->add(new \DateInterval(sprintf('PT%dS', $ttl)));
+        $expiresAt->add(interval: new \DateInterval(duration: sprintf('PT%dS', $ttl)));
 
         return $expiresAt >= new \DateTime();
     }
 
     private function updateCanonicalFields(): void
     {
-        $this->emailCanonical = Canonicalizer::canonicalizeString($this->email);
-        $this->usernameCanonical = Canonicalizer::canonicalizeString($this->username);
+        $this->emailCanonical = Canonicalizer::canonicalizeString(string: $this->email);
+        $this->usernameCanonical = Canonicalizer::canonicalizeString(string: $this->username);
     }
 
     private function resetAnonymizationReminder(): void

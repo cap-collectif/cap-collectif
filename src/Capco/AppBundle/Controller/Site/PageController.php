@@ -19,6 +19,6 @@ class PageController extends Controller
         // Symfony still owns this route so the rest of the app can generate
         // locale-aware /pages/{slug} URLs. nginx then forwards this 418
         // response to the public Next.js app, which renders the page.
-        return new Response('', Response::HTTP_I_AM_A_TEAPOT);
+        return new Response(content: '', status: Response::HTTP_I_AM_A_TEAPOT);
     }
 }
