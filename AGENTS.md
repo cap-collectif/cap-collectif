@@ -38,6 +38,8 @@ run `node --test .circleci/cache-keys.test.cjs`. See the cache contract in
 
 ## Rules for AI Assistants
 
+**PHP style** — Read [CODING_STYLES.md](CODING_STYLES.md) before writing, modifying, or reviewing PHP.
+
 1. **Comments in English**: Always write code comments in English, regardless of the conversation language.
 2. **Default branch is `preprod`**: All new branches should be created from `preprod`, unless explicitly specified otherwise (e.g., urgent production hotfix from `master`).
 3. **Consult ADRs**: Before implementing features or making architectural decisions, read relevant Architecture Decision Records in the `ADR/` directory. These documents explain important technical decisions, conventions, and patterns used in the codebase.

@@ -1,0 +1,3 @@
+includes:
+    - scripts/qa/php-style/rules.php
+    - phpstan-style-baseline.neon
