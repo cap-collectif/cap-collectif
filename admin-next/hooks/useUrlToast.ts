@@ -3,7 +3,11 @@ import React from 'react'
 import { FormattedMessage } from 'react-intl'
 
 const TOAST_VARIANTS = ['success', 'danger', 'info', 'warning', 'loading'] as const
-type UrlToast = { variant: typeof TOAST_VARIANTS[number]; message: string }
+type UrlToast = {
+  variant: typeof TOAST_VARIANTS[number]
+  message: string
+  values?: Record<string, string>
+}
 
 // Shows the toast passed by `buildToastUrl` to the page reached after a full page redirection
 export const useUrlToast = (key = 'toast') => {
@@ -33,7 +37,11 @@ export const useUrlToast = (key = 'toast') => {
 
     toast({
       variant: toastParams.variant,
-      content: React.createElement(Text, null, React.createElement(FormattedMessage, { id: toastParams.message })),
+      content: React.createElement(
+        Text,
+        null,
+        React.createElement(FormattedMessage, { id: toastParams.message, values: toastParams.values }),
+      ),
     })
   }, [key])
 }

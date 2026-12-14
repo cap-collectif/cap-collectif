@@ -44,6 +44,23 @@ trait VoteTypeTrait
      */
     private $votesRanking = false;
 
+    /**
+     * @ORM\Column(name="send_vote_confirmation_email", type="boolean", options={"default": false})
+     */
+    private bool $sendVoteConfirmationEmail = false;
+
+    public function getSendVoteConfirmationEmail(): bool
+    {
+        return $this->sendVoteConfirmationEmail;
+    }
+
+    public function setSendVoteConfirmationEmail(bool $sendVoteConfirmationEmail): self
+    {
+        $this->sendVoteConfirmationEmail = $sendVoteConfirmationEmail;
+
+        return $this;
+    }
+
     public static function getVoteTypeLabels()
     {
         return [

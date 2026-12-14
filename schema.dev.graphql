@@ -2625,6 +2625,9 @@ type CollectStep implements NodeSlug & Node & Step & ProposalStep & RequirementS
   defaultSort: String
   open: Boolean!
 
+  """Whether a confirmation email is sent for simple votes."""
+  sendVoteConfirmationEmail: Boolean!
+
   """If enabled, allow voters to order their votes by point"""
   votesRanking: Boolean!
 
@@ -15382,6 +15385,9 @@ interface ProposalStep implements NodeSlug {
   defaultSort: String
   open: Boolean!
 
+  """Whether a confirmation email is sent for simple votes."""
+  sendVoteConfirmationEmail: Boolean!
+
   """If enabled, allow voters to order their votes by point"""
   votesRanking: Boolean!
 
@@ -19111,6 +19117,9 @@ type SelectionStep implements NodeSlug & Node & Step & ProposalStep & Requiremen
   defaultSort: String
   open: Boolean!
 
+  """Whether a confirmation email is sent for simple votes."""
+  sendVoteConfirmationEmail: Boolean!
+
   """If enabled, allow voters to order their votes by point"""
   votesRanking: Boolean!
 
@@ -21260,6 +21269,9 @@ input UpdateCollectStepInput {
   Minimum number of votes a user must submit for his votes to be counted.
   """
   votesMin: Int
+
+  """Send an email when a simple vote is confirmed."""
+  sendVoteConfirmationEmail: Boolean
 
   """If enabled, allow voters to order their votes by point"""
   votesRanking: Boolean!
@@ -23800,6 +23812,9 @@ input UpdateSelectionStepInput {
   Minimum number of votes a user must submit for his votes to be counted.
   """
   votesMin: Int
+
+  """Send an email when a simple vote is confirmed."""
+  sendVoteConfirmationEmail: Boolean
 
   """If enabled, allow voters to order their votes by point"""
   votesRanking: Boolean!

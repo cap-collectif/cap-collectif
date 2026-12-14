@@ -243,6 +243,10 @@ export const proposalVoteWorkflowMatrix = (kind: 'collect' | 'selection', step: 
             observeVotes()
             configureStep({ min, max, requirement: requirement ? 'DATE_OF_BIRTH' : undefined, ranked })
             if (!anonymous) cy.directLoginAs('pierre')
+            // Set the cookie choice after login restores the session, so the fixed banner cannot cover the controls.
+            const domain = new URL(Cypress.config('baseUrl')).hostname
+            cy.setCookie('analyticConsentValue', 'false', { domain })
+            cy.setCookie('adCookieConsentValue', 'false', { domain })
             visit()
             expectProjectTotals(3, 1)
 

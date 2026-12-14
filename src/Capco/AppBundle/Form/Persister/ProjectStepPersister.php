@@ -69,6 +69,9 @@ class ProjectStepPersister
         foreach ($userSteps as $i => $step) {
             [$type, $entity] = $this->getFormEntity($step);
             $form = $this->formFactory->create($type, $entity);
+            if ($entity instanceof CollectStep || $entity instanceof SelectionStep) {
+                $step['sendVoteConfirmationEmail'] ??= $entity->getSendVoteConfirmationEmail();
+            }
             if ('questionnaire' === $step['type']) {
                 $this->removeStepInPreviousQuestionnaire($step, $dbSteps);
             }

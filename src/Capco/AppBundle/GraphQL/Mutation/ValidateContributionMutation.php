@@ -33,6 +33,7 @@ use Capco\AppBundle\Repository\ProposalSelectionVoteRepository;
 use Capco\AppBundle\Resolver\UrlResolver;
 use Capco\AppBundle\Service\ParticipantHelper;
 use Capco\AppBundle\Service\ProjectParticipantsTotalCountCacheHandler;
+use Capco\AppBundle\Service\ProposalVoteConfirmation;
 use Capco\AppBundle\Service\ReplyCounterIndexer;
 use Capco\AppBundle\Toggle\Manager;
 use Capco\UserBundle\Entity\User;
@@ -65,6 +66,7 @@ class ValidateContributionMutation implements MutationInterface
         private readonly Publisher $publisher,
         private readonly CollectStepRepository $collectStepRepository,
         private readonly Manager $toggleManager,
+        private readonly ProposalVoteConfirmation $proposalVoteConfirmation,
     ) {}
 
     /**
@@ -262,7 +264,7 @@ class ValidateContributionMutation implements MutationInterface
                 if ((!$wasCompleted || !$wasAccounted) && $contribution->getIsAccounted()) {
                     $contributor->recordValidatedParticipation();
                 }
-                $this->em->flush();
+                $this->saveValidatedVote($contribution, $wasCompleted);
                 $this->indexer->index(AbstractVote::class, $contribution->getId());
                 $this->indexer->index(Proposal::class, $contribution->getProposal()->getId());
 
@@ -292,7 +294,7 @@ class ValidateContributionMutation implements MutationInterface
                 $this->indexer->finishBulk();
             } elseif ($contributor instanceof User) {
                 $this->proposalVoteAccountHandler->checkIfUserVotesAreStillAccounted($step, $contribution, $contributor, true);
-                $this->em->flush();
+                $this->saveValidatedVote($contribution, $wasCompleted);
                 if (($step instanceof CollectStep || $step instanceof SelectionStep) && $step->isVotesRanking()) {
                     $this->proposalVoteAccountHandler->indexBallot($step, $contributor);
                 } else {
@@ -321,6 +323,15 @@ class ValidateContributionMutation implements MutationInterface
                 }
                 $this->indexer->finishBulk();
             }
+        }
+    }
+
+    private function saveValidatedVote(AbstractProposalVote $vote, bool $wasCompleted): void
+    {
+        $this->em->flush();
+
+        if (!$wasCompleted) {
+            $this->proposalVoteConfirmation->schedule($vote);
         }
     }
 

@@ -68,6 +68,14 @@ const ACTIVITY_ICONS = {
 
 fs.mkdirSync(path.join(OUTPUT_DIR, 'category'), { recursive: true })
 
+// Reuse the PNG embedded in CapUI's default proposal card illustration.
+const placeholderMarkup = renderToStaticMarkup(
+  React.createElement(ui.CapUIProvider, null, React.createElement(ui.CardCoverPlaceholder)),
+)
+const placeholderPng = placeholderMarkup.match(/xlink:href="data:image\/png;base64,([A-Za-z0-9+/=]+)"/)
+if (!placeholderPng) throw new Error('CapUI default card illustration was not found')
+fs.writeFileSync(path.join(OUTPUT_DIR, 'proposal-placeholder.png'), Buffer.from(placeholderPng[1], 'base64'))
+
 for (const [fileName, iconName] of Object.entries(ACTIVITY_ICONS)) {
   rasterize(`activity-${fileName}.png`, { iconName, color: GRAY_700, size: 20 })
   rasterize(`activity-${fileName}-dark.png`, { iconName, color: GRAY_300, size: 20 })

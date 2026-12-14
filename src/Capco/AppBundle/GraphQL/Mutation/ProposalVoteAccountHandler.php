@@ -39,7 +39,8 @@ class ProposalVoteAccountHandler
         AbstractStep $step,
         AbstractVote $vote,
         User $user,
-        bool $isAddingVote
+        bool $isAddingVote,
+        bool $updateSearchIndex = true
     ): bool {
         $isAccounted = true;
         $isSelectionStep = $step instanceof SelectionStep;
@@ -53,10 +54,14 @@ class ProposalVoteAccountHandler
             foreach ($userVotes as $userVote) {
                 $userVote->setIsAccounted($isAccounted);
                 $this->proposalVotesDataLoader->invalidate($userVote->getProposal());
-                $this->indexer->index(AbstractVote::class, $userVote->getId());
+                if ($updateSearchIndex) {
+                    $this->indexer->index(AbstractVote::class, $userVote->getId());
+                }
             }
             $vote->setIsAccounted($isAccounted);
-            $this->indexer->finishBulk();
+            if ($updateSearchIndex) {
+                $this->indexer->finishBulk();
+            }
         }
 
         return $isAccounted;
@@ -67,6 +72,7 @@ class ProposalVoteAccountHandler
         AbstractVote $vote,
         Participant $participant,
         bool $isAddingVote,
+        bool $updateSearchIndex = true,
         bool $publishValidatedVotes = false
     ): void {
         $min = $step->getVotesMin();
@@ -92,7 +98,9 @@ class ProposalVoteAccountHandler
             }
             $existingVote->setIsAccounted($isAccounted);
             $this->proposalVotesDataLoader->invalidate($existingVote->getProposal());
-            $this->indexer->index(AbstractVote::class, $existingVote->getId());
+            if ($updateSearchIndex) {
+                $this->indexer->index(AbstractVote::class, $existingVote->getId());
+            }
         }
 
         $vote->setIsAccounted($isAccounted);

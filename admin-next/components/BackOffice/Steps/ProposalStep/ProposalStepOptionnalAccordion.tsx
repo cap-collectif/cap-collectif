@@ -20,6 +20,7 @@ import { useEffect } from 'react'
 import { addRequiredInfo } from '../CollectStep/ProposalFormForm.utils'
 import { FormKeyType } from '../CollectStep/CollectStepContext'
 import useFeatureFlag from '@shared/hooks/useFeatureFlag'
+import { canSendVoteConfirmationEmail } from '../utils'
 
 type Props = {
   step: ProposalStepOptionnalAccordion_step$key
@@ -48,6 +49,9 @@ const ProposalStepOptionnalAccordion: React.FC<Props> = ({ step: stepRef, formMe
   const isGridViewEnabled = watch(`${proposalFormKey}.isGridViewEnabled`)
   const isMapViewEnabled = watch(`${proposalFormKey}.isMapViewEnabled`)
   const mainView = watch('mainView')
+  const voteType = watch('_voteTypeForTabs')
+  const votesMin = watch('votesMin')
+  const votesLimit = watch('votesLimit')
 
   const isCollectStep = step.__typename === 'CollectStep'
   const hasMainViewSelected = isListViewEnabled || isGridViewEnabled || isMapViewEnabled
@@ -406,6 +410,26 @@ const ProposalStepOptionnalAccordion: React.FC<Props> = ({ step: stepRef, formMe
                 </Flex>
               </Tooltip>
             </Flex>
+          </FieldInput>
+        </FormControl>
+      )}
+      {canSendVoteConfirmationEmail(voteType, votesMin, votesLimit) && (
+        <FormControl name="sendVoteConfirmationEmail" control={control} mt={6}>
+          <FormLabel
+            htmlFor="sendVoteConfirmationEmail"
+            label={intl.formatMessage({ id: 'admin.proposal-step.vote-confirmation-email' })}
+          />
+          <Text id="sendVoteConfirmationEmail-help" color="gray.700" mb={2}>
+            {intl.formatMessage({ id: 'admin.proposal-step.vote-confirmation-email-help' })}
+          </Text>
+          <FieldInput
+            id="sendVoteConfirmationEmail"
+            name="sendVoteConfirmationEmail"
+            control={control}
+            type="checkbox"
+            aria-describedby="sendVoteConfirmationEmail-help"
+          >
+            {intl.formatMessage({ id: 'admin.proposal-step.send-vote-confirmation-email' })}
           </FieldInput>
         </FormControl>
       )}

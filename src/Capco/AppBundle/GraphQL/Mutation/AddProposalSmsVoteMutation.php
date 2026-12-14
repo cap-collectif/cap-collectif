@@ -25,6 +25,7 @@ use Capco\AppBundle\Repository\ProposalSelectionVoteRepository;
 use Capco\AppBundle\Service\ContributionValidator;
 use Capco\AppBundle\Service\ParticipantHelper;
 use Capco\AppBundle\Service\ProjectParticipantsTotalCountCacheHandler;
+use Capco\AppBundle\Service\ProposalVoteConfirmation;
 use Capco\AppBundle\Service\ProposalVotePeriodChecker;
 use Capco\AppBundle\Utils\RequestGuesserInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -65,6 +66,7 @@ class AddProposalSmsVoteMutation implements MutationInterface
         private readonly ParticipantRepository $participantRepository,
         private readonly ProjectParticipantsTotalCountCacheHandler $participantsTotalCountCacheHandler,
         private readonly ProposalVotePeriodChecker $proposalVotePeriodChecker,
+        private readonly ProposalVoteConfirmation $proposalVoteConfirmation,
     ) {}
 
     public function __invoke(Argument $input): array
@@ -204,6 +206,7 @@ class AddProposalSmsVoteMutation implements MutationInterface
                 $participant->recordValidatedParticipation();
             }
             $this->em->flush();
+            $this->proposalVoteConfirmation->schedule($vote);
             $this->proposalVotesDataLoader->invalidate($proposal);
             $this->proposalViewerVoteDataLoader->invalidate($proposal);
             $this->proposalViewerHasVoteDataLoader->invalidate($proposal);

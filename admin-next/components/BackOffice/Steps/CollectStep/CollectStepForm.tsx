@@ -160,6 +160,7 @@ export type FormValues = {
   votesMin: number | null | undefined
   votesLimit: number | null | undefined
   votesRanking: boolean | undefined
+  sendVoteConfirmationEmail: boolean
   budget: number | null | undefined
   voteThreshold: number | null | undefined
   publishedVoteDate: string | null | undefined
@@ -365,6 +366,7 @@ const COLLECT_FRAGMENT = graphql`
         votable
         votesLimit
         votesRanking
+        sendVoteConfirmationEmail
         voteThreshold
         votesHelpText
         budget

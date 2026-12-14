@@ -1,9 +1,9 @@
 # Scripts QA
 
 Les hooks automatisés et CircleCI utilisent les commandes Docker/Symfony
-directement. Ces scripts PHP contiennent uniquement les opérations composites
-partagées avec les commandes Castor locales et tournent dans le conteneur
-applicatif, depuis `/var/www`, avec les dépendances Composer installées.
+directement. Ces scripts PHP contiennent les opérations de préparation et de
+vérification utilisées par les tests et les commandes Castor locales. Ils tournent
+dans le conteneur applicatif, depuis `/var/www`, avec les dépendances Composer installées.
 
 ```bash
 docker exec -u capco -w /var/www capco_application_1 php scripts/qa/phpunit.php --tests="tests/UnitTests/CronTimeIntervalTest.php tests/UnitTests/MenuItemUrlTest.php" --log-junit=var/phpunit/selection.xml
@@ -22,6 +22,18 @@ l'exécution. `--shared` utilise le dépôt transmis par le workspace CI et incl
 `analytics_test` ; la restauration valide la référence avant de supprimer les
 anciens index, puis rétablit les alias `capco` et `capco_indexing`.
 Les hooks ajoutent cette option lorsque `CI_SHARED_TEST_DATA=1`.
+
+`proposal-vote-fixture.php collect|selection` prépare un vote anonyme confirmé et
+capture son véritable email de confirmation, puis retourne en JSON le lien reçu,
+la destination et les identifiants nécessaires au scénario Cypress. Il nécessite
+les fixtures de test, MySQL, Redis et Elasticsearch ; il ouvre l’étape concernée,
+active les emails et persiste/indexe un participant et son vote. Aucun email
+n’est envoyé à un serveur SMTP. La tâche Cypress `proposal-vote:fixture` l’appelle
+ainsi, entre les restaurations de référence de la suite :
+
+```bash
+docker exec -w /var/www capco_application_1 php scripts/qa/proposal-vote-fixture.php collect
+```
 
 Les imports MySQL restent des commandes directes. En CI partagée, les resets
 utilisent `.circleci/profile-mysql-restore.sh` (données seules) après la restauration

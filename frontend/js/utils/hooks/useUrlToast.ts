@@ -24,7 +24,7 @@ export const useUrlToast = (key: string = DEFAULT_KEY) => {
     }
     toast({
       variant: toastParams.variant,
-      content: intl.formatMessage({ id: toastParams.message }),
+      content: intl.formatMessage({ id: toastParams.message }, toastParams.values),
     })
 
     clearUrlParams()

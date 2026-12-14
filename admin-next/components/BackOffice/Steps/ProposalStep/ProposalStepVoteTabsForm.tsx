@@ -24,6 +24,7 @@ import TextEditor from '@components/BackOffice/Form/TextEditor/TextEditor'
 import { FormattedHTMLMessage, useIntl } from 'react-intl'
 import { useFeatureFlag } from '@shared/hooks/useFeatureFlag'
 import ProposalStepVoteBtn from './ProposalStepVoteBtn'
+import { hasVotePerPerson } from '../utils'
 
 export interface ProposalStepVoteTabsFormProps {
   formMethods: UseFormReturn<any>
@@ -43,7 +44,7 @@ const ProposalStepVoteTabsForm: React.FC<ProposalStepVoteTabsFormProps> = ({ for
   const votesMin = watch('votesMin')
   const votesLimit = watch('votesLimit')
   const _voteTypeForTabs = watch('_voteTypeForTabs')
-  const voteMinVoteLimitEnabled = votesMin !== null || votesLimit !== null
+  const voteMinVoteLimitEnabled = hasVotePerPerson(votesMin, votesLimit)
   const voteThresholdEnabled = voteThreshold !== null
   const budgetEnabled = budget !== null && budget !== undefined
   const votesRankingEnabled = votesRanking === true

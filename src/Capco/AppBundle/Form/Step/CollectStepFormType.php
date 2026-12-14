@@ -28,6 +28,7 @@ class CollectStepFormType extends AbstractStepFormType
             ->add('votesMin')
             ->add('votesLimit')
             ->add('votesRanking')
+            ->add('sendVoteConfirmationEmail')
             ->add('voteThreshold')
             ->add('proposalForm')
             ->add('statuses', OrderedCollectionType::class, [

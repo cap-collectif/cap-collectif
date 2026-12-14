@@ -12,6 +12,8 @@ HTTP suites share `ParticipantWebTestCase`, which extends the transactional `Acc
 
 `ParticipantMutationTest` checks phone verification, consent/token preservation, session authentication and deletion authorization through `/graphql/internal`, including persisted refusal effects. `tests/Mutation/SendParticipantPhoneValidationCodeMutationTest.php` now uses the same HTTP harness to verify normalization, retry count, provider errors and the actual stored SMS requests. SMS provider success/error scenarios construct the real mutation with a kernel stub reporting `prod`, then immediately restore the HTTP test kernel. This exercises the provider branch without credentials or network access. Other scenarios retain the deliberate test-mode bypass and do not validate a real SMS code.
 
+`ProposalSmsVoteTest` replaces `AddProposalSmsVoteMutationSpec` with HTTP and persisted-state checks for anonymous voting in collect and selection steps. It covers successful votes, missing proposals/steps, unsupported step types, closed steps, disabled voting and the vote limit. Messenger uses an in-memory transport to verify confirmation scheduling and the absence of messages on refusal; delivery and Elasticsearch are not exercised. The former construction-only example is covered by the successful requests.
+
 The [Jest API guide](../../../docs/tests/jest/api-graphql.md) recommends the API runner for new GraphQL contracts. These existing HTTP PHPUnit scenarios retain the SQL transaction and controlled SMS/indexer boundaries needed for their distinct integration risks; they are not duplicated in Jest. The scoped reconciliation commit contains no Jest test files.
 
 ```bash

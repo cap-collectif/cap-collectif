@@ -3,6 +3,7 @@
 namespace Capco\AppBundle\GraphQL\Mutation;
 
 use Capco\AppBundle\Elasticsearch\Indexer;
+use Capco\AppBundle\Entity\AbstractVote;
 use Capco\AppBundle\Entity\Participant;
 use Capco\AppBundle\Entity\Proposal;
 use Capco\AppBundle\Entity\Steps\AbstractStep;
@@ -87,7 +88,7 @@ class RemoveProposalSmsVoteMutation implements MutationInterface
             throw new UserError('Wrong step with id: ' . $stepId);
         }
 
-        if (!$currentVote) {
+        if (!$currentVote instanceof AbstractVote) {
             throw new UserError('You have not voted for this proposal in this step.');
         }
 
@@ -95,23 +96,40 @@ class RemoveProposalSmsVoteMutation implements MutationInterface
             throw new UserError('This step is no longer contributable.');
         }
 
+        return $this->removeVote($currentVote, $step, $participant);
+    }
+
+    /** @return array{proposal: Proposal, previousVoteId: int|string, step: CollectStep|SelectionStep, participant: Participant} */
+    public function removeVote(
+        AbstractVote $currentVote,
+        CollectStep|SelectionStep $step,
+        Participant $participant,
+        bool $updateSearchIndex = true,
+    ): array {
         $this->removePendingVotes($step, $participant);
 
-        $this->proposalVoteAccountHandler->checkIfParticipantVotesAreStillAccounted($step, $currentVote, $participant, false);
+        $this->proposalVoteAccountHandler->checkIfParticipantVotesAreStillAccounted(
+            $step,
+            $currentVote,
+            $participant,
+            false,
+            $updateSearchIndex,
+        );
 
         $previousVoteId = $currentVote->getId();
         $wasAccounted = $currentVote->getIsAccounted();
 
         $proposal = $currentVote->getProposal();
         \assert($proposal instanceof Proposal);
-        $this->indexer->remove(ClassUtils::getClass($currentVote), $previousVoteId);
+        if ($updateSearchIndex) {
+            $this->indexer->remove(ClassUtils::getClass($currentVote), $previousVoteId);
+        }
         $this->em->remove($currentVote);
         $this->em->flush();
-        $this->indexer->index(
-            ClassUtils::getClass($proposal),
-            $proposal->getId()
-        );
-        $this->indexer->finishBulk();
+        if ($updateSearchIndex) {
+            $this->indexer->index(ClassUtils::getClass($proposal), $proposal->getId());
+            $this->indexer->finishBulk();
+        }
 
         $this->proposalVotesDataLoader->invalidate($proposal);
         $this->proposalViewerVoteDataLoader->invalidate($proposal);

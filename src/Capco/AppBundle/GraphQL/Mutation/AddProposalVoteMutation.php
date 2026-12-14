@@ -23,6 +23,7 @@ use Capco\AppBundle\GraphQL\Resolver\Traits\MutationTrait;
 use Capco\AppBundle\Repository\ProposalCollectVoteRepository;
 use Capco\AppBundle\Repository\ProposalSelectionVoteRepository;
 use Capco\AppBundle\Service\ContributionValidator;
+use Capco\AppBundle\Service\ProposalVoteConfirmation;
 use Capco\AppBundle\Service\ProposalVotePeriodChecker;
 use Capco\AppBundle\Utils\RequestGuesserInterface;
 use Capco\UserBundle\Entity\User;
@@ -63,6 +64,7 @@ class AddProposalVoteMutation implements MutationInterface
         private readonly Indexer $indexer,
         private readonly UserRepository $userRepository,
         private readonly ProposalVotePeriodChecker $proposalVotePeriodChecker,
+        private readonly ProposalVoteConfirmation $proposalVoteConfirmation,
     ) {}
 
     public function __invoke(Argument $input, User $user): array
@@ -180,6 +182,7 @@ class AddProposalVoteMutation implements MutationInterface
 
         try {
             $this->em->flush();
+            $this->proposalVoteConfirmation->schedule($vote);
 
             $this->proposalVotesDataLoader->invalidate($proposal);
             $this->proposalViewerVoteDataLoader->invalidate($proposal);

@@ -61,7 +61,6 @@ class RemoveProposalVoteMutation implements MutationInterface
             throw new UserError('Unknown step with id: ' . $input->offsetGet('stepId'));
         }
 
-        /** @var AbstractVote $vote */
         $currentVote = null;
         if ($step instanceof CollectStep) {
             $currentVote = $this->proposalCollectVoteRepository->findOneBy([
@@ -79,7 +78,7 @@ class RemoveProposalVoteMutation implements MutationInterface
             throw new UserError('Wrong step with id: ' . $input->offsetGet('stepId'));
         }
 
-        if (!$currentVote) {
+        if (!$currentVote instanceof AbstractVote) {
             throw new UserError('You have not voted for this proposal in this step.');
         }
 
@@ -88,11 +87,22 @@ class RemoveProposalVoteMutation implements MutationInterface
             throw new UserError('This step is no longer contributable.');
         }
 
+        return $this->removeVote($currentVote, $step, $user);
+    }
+
+    /** @return array{viewer: User, proposal: Proposal, previousVoteId: int|string, areRemainingVotesAccounted: bool, step: CollectStep|SelectionStep, shouldDecrementContributorsTotalCount: bool} */
+    public function removeVote(
+        AbstractVote $currentVote,
+        CollectStep|SelectionStep $step,
+        User $user,
+        bool $updateSearchIndex = true,
+    ): array {
         $isAccounted = $this->proposalVoteAccountHandler->checkIfUserVotesAreStillAccounted(
             $step,
             $currentVote,
             $user,
-            false
+            false,
+            $updateSearchIndex,
         );
 
         $this->removePendingVotes($step, $user);
@@ -101,16 +111,17 @@ class RemoveProposalVoteMutation implements MutationInterface
 
         $proposal = $currentVote->getProposal();
         \assert($proposal instanceof Proposal);
-        $this->indexer->remove(ClassUtils::getClass($currentVote), $currentVote->getId());
+        if ($updateSearchIndex) {
+            $this->indexer->remove(ClassUtils::getClass($currentVote), $previousVoteId);
+        }
         $this->em->remove($currentVote);
         $this->em->flush();
-        $this->indexer->index(
-            ClassUtils::getClass($proposal),
-            $proposal->getId()
-        );
-        $this->indexer->finishBulk();
-        $this->indexer->index(User::class, $user->getId());
-        $this->indexer->finishBulk();
+        if ($updateSearchIndex) {
+            $this->indexer->index(ClassUtils::getClass($proposal), $proposal->getId());
+            $this->indexer->finishBulk();
+            $this->indexer->index(User::class, $user->getId());
+            $this->indexer->finishBulk();
+        }
 
         $this->proposalVotesDataLoader->invalidate($proposal);
         $this->proposalViewerVoteDataLoader->invalidate($proposal);

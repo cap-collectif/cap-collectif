@@ -28,6 +28,7 @@ class SelectionStepFormType extends AbstractStepFormType
             ->add('votesMin')
             ->add('votesLimit')
             ->add('votesRanking')
+            ->add('sendVoteConfirmationEmail')
             ->add('voteThreshold')
             ->add('statuses', OrderedCollectionType::class, [
                 'entry_type' => StatusFormType::class,

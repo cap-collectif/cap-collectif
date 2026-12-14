@@ -67,6 +67,9 @@ UpdateSelectionStepInput:
             votesMin:
                 type: 'Int'
                 description: 'Minimum number of votes a user must submit for his votes to be counted.'
+            sendVoteConfirmationEmail:
+                type: 'Boolean'
+                description: 'Send an email when a simple vote is confirmed.'
             votesRanking:
                 type: 'Boolean!'
                 description: 'If enabled, allow voters to order their votes by point'

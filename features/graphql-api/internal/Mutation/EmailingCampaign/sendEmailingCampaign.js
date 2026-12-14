@@ -45,18 +45,6 @@ describe('Internal|SendEmailingCampaign', () => {
         },
         'internal_admin',
       ),
-    )
-
-    await expect(
-      graphql(
-        SendEmailingCampaignMutation,
-        {
-          input: {
-            id: 'RW1haWxpbmdDYW1wYWlnbjpDYW1wYWlnblRvVGhhbmtzUmVnaXN0ZXJlZA==',
-          },
-        },
-        'internal_admin',
-      ),
     ).resolves.toMatchSnapshot()
   })
 

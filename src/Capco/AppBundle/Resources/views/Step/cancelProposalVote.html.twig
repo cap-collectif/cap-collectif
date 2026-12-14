@@ -1,0 +1,31 @@
+{% set title = withAccount ? 'global.login_me' : 'front.proposal-vote.cancel-link-title' %}
+<!doctype html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title|trans({}, 'CapcoAppBundle') }}</title>
+</head>
+<body>
+    <form id="cancel-proposal-vote" method="post" action="{{ path('app_proposal_vote_cancel') }}">
+        <input type="hidden" name="token" value="{{ token }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('cancel-proposal-vote') }}">
+        <noscript>
+            <button type="submit">{{ title|trans({}, 'CapcoAppBundle') }}</button>
+        </noscript>
+    </form>
+    <script>
+        function cancelVoteWhenVisible() {
+            if (document.visibilityState === 'visible' && !document.prerendering) {
+                document.removeEventListener('visibilitychange', cancelVoteWhenVisible);
+                document.removeEventListener('prerenderingchange', cancelVoteWhenVisible);
+                document.getElementById('cancel-proposal-vote').submit();
+            }
+        }
+
+        document.addEventListener('visibilitychange', cancelVoteWhenVisible);
+        document.addEventListener('prerenderingchange', cancelVoteWhenVisible);
+        cancelVoteWhenVisible();
+    </script>
+</body>
+</html>

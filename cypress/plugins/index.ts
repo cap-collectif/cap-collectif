@@ -116,6 +116,19 @@ const config: Cypress.PluginConfig = async (on, cypressConfig) => {
   }
 
   on('task', {
+    'proposal-vote:fixture': async (step: 'collect' | 'selection') => {
+      if (!['collect', 'selection'].includes(step)) throw new Error('Invalid vote step.')
+      const { stdout } = await execFile('docker', [
+        'exec',
+        '-w',
+        '/var/www',
+        'capco_application_1',
+        'php',
+        'scripts/qa/proposal-vote-fixture.php',
+        step,
+      ])
+      return JSON.parse(stdout)
+    },
     'db:restore': async () => {
       console.log('Purging RabbitMQ…')
       console.time('purge_mq')

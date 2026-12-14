@@ -3,6 +3,7 @@ import { buildToastUrl } from '@components/ParticipationWorkflow/utils/buildToas
 import { render, screen } from '@testing-library/react'
 import React from 'react'
 import { IntlProvider } from 'react-intl'
+import frenchMessages from '../../../../../translations/fr-FR.json'
 import VoteStep from './VoteStep'
 
 jest.mock('@components/BackOffice/AppProvider/App.context', () => ({ useAppContext: () => ({ viewerSession: null }) }))
@@ -23,6 +24,7 @@ const renderVoteStep = (type: 'CollectStep' | 'SelectionStep') =>
       <IntlProvider
         locale="fr"
         messages={{
+          ...frenchMessages,
           'your-participation-is-confirmed': confirmation,
           'navbar.homepage': 'Accueil',
           'global.project.label': 'Projets',
@@ -77,4 +79,39 @@ it('ignores a malformed toast on the proposal list', () => {
 
   expect(screen.queryByLabelText('Close')).toBeNull()
   expect(`${window.location.pathname}${window.location.search}`).toBe(stepUrl)
+})
+
+it.each([
+  ['collect', 'CollectStep', 'cancelled', 'success', 'Votre signature a bien été annulée.'],
+  [
+    'selection',
+    'SelectionStep',
+    'closed',
+    'warning',
+    'Votre signature ne peut plus être annulée car l’étape est terminée.',
+  ],
+  ['collect', 'CollectStep', 'already-cancelled', 'info', 'Cette signature a déjà été annulée.'],
+  [
+    'selection',
+    'SelectionStep',
+    'trashed',
+    'warning',
+    'Cette pétition a été mise à la corbeille : votre signature ne peut plus être annulée.',
+  ],
+  ['collect', 'CollectStep', 'expired', 'warning', 'Le lien a expiré'],
+] as const)('shows the %s cancellation toast for %s (%s)', (route, type, status, variant, message) => {
+  const stepUrl = new URL(`/project/test/${route}/propositions`, window.location.origin)
+  stepUrl.searchParams.set(
+    'toast',
+    JSON.stringify({
+      variant,
+      message: `front.proposal-vote.cancellation-${status}`,
+      values: { voteType: 'sign', objectType: 'petition' },
+    }),
+  )
+  window.history.replaceState(null, '', stepUrl)
+
+  renderVoteStep(type)
+
+  expect(screen.getByText(message)).toBeTruthy()
 })

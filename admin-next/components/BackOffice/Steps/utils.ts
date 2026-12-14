@@ -5,6 +5,7 @@ import { mutationErrorToast } from '@shared/utils/mutation-error-toast'
 import { IntlShape } from 'react-intl'
 import { FormValues as CollectFormValues } from './CollectStep/CollectStepForm'
 import { FormValues as SelectFormValues } from './SelectStep/SelectStepForm'
+import type { TabsVoteType } from './SelectStep/SelectStepForm.utils'
 
 export const onBack = async (
   adminAlphaUrl: string | null | undefined,
@@ -39,16 +40,24 @@ export const voteTypeForTabs = (step: SelectStepFormQuery$data['step'] | Collect
   }
 }
 
+export const hasVotePerPerson = (votesMin?: number | null, votesLimit?: number | null) =>
+  (votesMin !== null && votesMin !== undefined) || (votesLimit !== null && votesLimit !== undefined)
+
 const isAdvancedVoteOfTypeSimple = (step: SelectStepFormQuery$data['step'] | CollectStepFormQuery$data['step']) => {
   return !step.budget &&
     !step?.voteThreshold &&
     !step?.isSecretBallot &&
     !step?.votesRanking &&
-    !step?.votesMin &&
-    !step?.votesLimit
+    !hasVotePerPerson(step?.votesMin, step?.votesLimit)
     ? 'SIMPLE'
     : 'ADVANCED'
 }
+
+export const canSendVoteConfirmationEmail = (
+  voteType?: TabsVoteType,
+  votesMin?: number | null,
+  votesLimit?: number | null,
+) => voteType === 'SIMPLE' || (voteType === 'ADVANCED' && !hasVotePerPerson(votesMin, votesLimit))
 
 export const getVoteParameterInput = ({ _voteTypeForTabs, ...values }: SelectFormValues | CollectFormValues) => {
   const isAdvanced = _voteTypeForTabs === 'ADVANCED'
@@ -57,6 +66,9 @@ export const getVoteParameterInput = ({ _voteTypeForTabs, ...values }: SelectFor
     voteType: !isAdvanced ? _voteTypeForTabs : hasBudgetToggle ? 'BUDGET' : 'SIMPLE',
     budget: isAdvanced && hasBudgetToggle ? parseInt(String(values.budget)) : null,
     votesHelpText: values.votesHelpText,
+    sendVoteConfirmationEmail:
+      canSendVoteConfirmationEmail(_voteTypeForTabs, values.votesMin, values.votesLimit) &&
+      values.sendVoteConfirmationEmail,
     votesMin: isAdvanced && values.votesMin ? parseInt(String(values.votesMin)) : null,
     votesLimit: isAdvanced && values.votesLimit ? parseInt(String(values.votesLimit)) : null,
     votesRanking: isAdvanced ? values.votesRanking ?? false : false,

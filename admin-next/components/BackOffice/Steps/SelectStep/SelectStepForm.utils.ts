@@ -50,6 +50,7 @@ export const getDefaultValues = (
     votesMin: step?.votesMin,
     votesLimit: step?.votesLimit,
     votesRanking: step?.votesRanking,
+    sendVoteConfirmationEmail: step?.sendVoteConfirmationEmail ?? false,
     budget: step?.budget,
     voteThreshold: step?.voteThreshold,
     secretBallot: step?.isSecretBallot,

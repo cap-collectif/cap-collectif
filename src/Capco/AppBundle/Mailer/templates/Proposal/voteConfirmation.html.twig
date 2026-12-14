@@ -1,0 +1,76 @@
+{% extends '@CapcoMail/standardLayoutNew.html.twig' %}
+
+{% set btnBg = capco_site_color_value('color.btn.bg')|default('#1ABC9C') %}
+{% set btnText = capco_site_color_value('color.btn.text')|default('#FFF') %}
+{% set linkText = capco_site_color_value('color.link.default')|default('#16a085') %}
+
+{% block core_mail %}
+    <div style="color:#2B2B2B; text-align:left; line-height:1.5;">
+        <div style="display:none; max-height:0; max-width:0; overflow:hidden; opacity:0; mso-hide:all;">
+            {{ 'front.proposal-vote.confirmation-preview'|trans({projectTitle: projectTitle, stepTitle: stepTitle}, 'CapcoAppBundle', user_locale) }}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
+        </div>
+
+        <img style="max-width:150px; max-height:80px; margin-bottom:24px;" src="{{ app_logo_url()|default(absolute_url(asset('apple-icon-76x76.png'))) }}" alt="{{ siteName }}">
+        <h1 style="font-size:24px; line-height:32px; margin:0 0 16px;">{{ 'front.proposal-vote.confirmation-title'|trans({}, 'CapcoAppBundle', user_locale) }}</h1>
+        <p style="margin:0 0 8px;">{{ 'front.proposal-vote.confirmation-greeting'|trans({}, 'CapcoAppBundle', user_locale) }}</p>
+        <p style="margin:0 0 24px;">
+            {{ 'front.proposal-vote.confirmation-intro'|trans({projectTitle: projectTitle, voteType: voteType, objectType: objectType}, 'CapcoAppBundle', user_locale) }}
+        </p>
+
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #DFE4E9; border-radius:4px;">
+            <tr>
+                <td width="120" style="padding:16px;">
+                    {% if proposalMedia %}
+                        <img width="120" height="80" style="display:block; border-radius:4px; object-fit:cover;" src="{{ media_public_url(proposalMedia, 'default_blockHeader') }}" alt="">
+                    {% else %}
+                        {% set primaryColor = capco_site_color_value('color.btn.primary.bg')|default('#006CE0') %}
+                        <table role="presentation" cellspacing="0" cellpadding="0">
+                            <tr>
+                                <td bgcolor="{{ primaryColor }}" style="background-color:{{ primaryColor }}; border-radius:4px;">
+                                    {# The transparent PNG uses the wave paths from CategoryBackground.tsx. #}
+                                    <img width="120" height="80" style="display:block;" src="{{ absolute_url(asset('image/email/proposal-placeholder-waves.png')) }}" alt="">
+                                </td>
+                            </tr>
+                        </table>
+                    {% endif %}
+                </td>
+                <td style="padding:16px; font-size:16px; font-weight:600;">{{ proposalTitle }}</td>
+            </tr>
+        </table>
+
+        <p style="margin:24px 0;">
+            <a href="{{ proposalUrl }}" style="display:inline-block; color:{{ btnText }}; padding:14px 24px; border-radius:4px; background-color:{{ btnBg }}; font-weight:bold;">
+                {{ 'front.proposal-vote.confirmation-view'|trans({objectType: objectType}, 'CapcoAppBundle', user_locale) }}
+            </a>
+        </p>
+
+        <div style="background-color:#F7F7F8; border-radius:4px; padding:16px;">
+            <p style="margin:0 0 4px; font-weight:600;">{{ 'front.proposal-vote.confirmation-changed-mind'|trans({}, 'CapcoAppBundle', user_locale) }}</p>
+            <p style="margin:0 0 12px;">
+                {% if endDate %}
+                    {{ 'front.proposal-vote.confirmation-cancel-until-date'|trans({voteType: voteType, endDate: endDate}, 'CapcoAppBundle', user_locale) }}
+                {% else %}
+                    {{ 'front.proposal-vote.confirmation-cancel-while-open'|trans({voteType: voteType}, 'CapcoAppBundle', user_locale) }}
+                {% endif %}
+            </p>
+            <a href="{{ cancellationUrl }}" style="color:{{ linkText }}; font-weight:600;">
+                {% if withAccount %}
+                    {{ 'global.login_me'|trans({}, 'CapcoAppBundle', user_locale) }}
+                {% else %}
+                    {{ 'front.proposal-vote.confirmation-cancel'|trans({voteType: voteType}, 'CapcoAppBundle', user_locale) }}
+                {% endif %}
+            </a>
+        </div>
+    </div>
+{% endblock %}
+
+{% block footer_mail %}
+    <p style="text-align:center; margin:0 0 12px;">
+        {{ 'front.proposal-vote.confirmation-footer'|trans({siteName: siteName}, 'CapcoAppBundle', user_locale) }}
+    </p>
+    <p style="text-align:center; margin:0;">
+        {{ 'email.propulsed.by'|trans({}, 'CapcoAppBundle', user_locale) }}
+        <img src="{{ absolute_url(asset('capco-logo-mail.png')) }}" width="15" height="15" alt="" style="vertical-align:middle; margin:0 2px 0 4px;">
+        Cap Collectif
+    </p>
+{% endblock %}

@@ -41,6 +41,9 @@ ProposalStep:
                 type: 'String' # should be an enum
             open:
                 type: 'Boolean!'
+            sendVoteConfirmationEmail:
+                type: 'Boolean!'
+                description: 'Whether a confirmation email is sent for simple votes.'
             votesRanking:
                 type: 'Boolean!'
                 description: 'If enabled, allow voters to order their votes by point'

@@ -61,6 +61,7 @@ class ShieldListener
 
         // vote by mail
         'capco_app_debate_vote_by_token',
+        'app_proposal_vote_cancel',
 
         // unsubscribe
         'capco_app_action_token',
