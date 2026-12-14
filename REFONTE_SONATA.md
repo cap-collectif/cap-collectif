@@ -431,6 +431,70 @@ Exemple de référence : la page « Icône du site » (`/admin/favicon/list` →
     `reset(values, { keepDirtyValues: true })` ne suffit pas : il garde l'ancien `dirtyFields`, donc le bouton
     « Enregistrer » reste actif sans modification à enregistrer. Une modale qui se ferme après succès n'est pas
     concernée. Exemple : `GlobalSettings/GlobalSettingsForm.tsx`.
+- **Mutation legacy qui n'enregistre qu'une langue par appel** (ex: `updateContactPage(input: { title, description,
+  metadescription, picto, locale })`, que le legacy appelait pour la langue du `LanguageButton`) : la réutiliser sans
+  toucher au backend, avec toutes les langues chargées dans le formulaire et un seul sélecteur « Langue du contenu
+  actuel ». À l'enregistrement, un appel par langue modifiée, avec seulement les champs modifiés de cette langue ; un
+  champ non traduit (image) part avec le premier appel, ou seul. Si le payload déclare non nullables des champs qu'il
+  ne remplit que lorsqu'ils sont envoyés (ex: `UpdateContactPagePayload.title: String!`), ne sélectionner que ses champs
+  nullables dans la mutation, sinon un appel sans titre lève « Cannot return null for non-nullable field ».
+  Voir `ContactSettings/ContactSettingsForm.tsx`.
+  - **Validation par langue** : n'exiger un champ que dans les langues qui seront enregistrées (langues modifiées sur
+    une page ; langues déjà traduites, langue d'ouverture ou langue dont un champ a un contenu propre dans une modale
+    de création/édition), avec un `.test()` yup par langue qui lit `this.parent`. Un champ prérempli dans toutes les
+    langues (ex: mention de confidentialité) ne compte que s'il diffère de son texte prérempli : sinon sa
+    modification est ignorée sans erreur, alors que le succès s'affiche. Une erreur peut alors se trouver dans
+    une langue non affichée : passer à `handleSubmit` un second callback (`onInvalid`) qui affiche la première langue
+    en erreur si la langue courante n'en a pas. Voir `ContactSettings/ContactFormModal.tsx`.
+  - `Jodit` enveloppe dans un `<p>` un texte brut chargé depuis la base (ex: fixtures) : la valeur diffère alors de
+    la valeur initiale et part au premier enregistrement. C'est sans effet sur l'affichage public ; ne pas le
+    prendre pour une modification fantôme à corriger. Il le fait aussi pour un texte prérempli, dès que la langue
+    est affichée et sans saisie : le comparer au texte prérempli seul **et** enveloppé, sinon consulter une langue
+    suffit à y exiger les champs obligatoires :
+
+    ```ts
+    export const isPrefilledText = (value: string, prefilledText: string): boolean => {
+      if (value === prefilledText) return true
+      // Parsed as HTML, like the editor does, in an inert template
+      const template = document.createElement('template')
+      template.innerHTML = `<p>${prefilledText}</p>`
+
+      return value === template.innerHTML
+    }
+    ```
+  - **Texte prérempli depuis une clé de traduction** (ex: `contact-form-confidentiality-text`) : le prendre dans la
+    langue du contenu, jamais dans celle de l'interface (`useIntl`), sinon une traduction anglaise créée depuis une
+    interface en français enregistre le texte français. Le client ne charge que les messages de l'interface ; ceux de
+    toutes les langues (`messages` de `utils/withPageAuthRequired.ts`) ne sont importés que côté serveur : passer le
+    texte de chaque langue en prop depuis le `getServerSideProps` de la page. N'ajouter la prop qu'à une réponse qui a
+    `intl` : `_app.tsx` rend sans providers une page dont les props sont vides (pages d'erreur). Une langue sans
+    traduction de la clé (texte vide, ou égal à la clé) n'a pas de texte prérempli. En test, les traductions sont
+    désactivées : passer la clé, comme `useIntl` l'affiche. Voir `pages/admin-next/contact-settings.tsx`.
+
+    ```ts
+    export const getServerSideProps: GetServerSideProps = async context => {
+      const result = await withMigrationFlag(context)
+      if (!('props' in result)) return result
+      const props = await result.props
+      if (!('intl' in props)) return result
+
+      const isTest = getEnv(context.req.headers.host) === 'test'
+      const confidentialityTexts = Object.fromEntries(
+        Object.entries(messages).flatMap(([localeKey, localeMessages]) => {
+          if (isTest) return [[localeKey, KEY]]
+          const text = (localeMessages as Record<string, unknown>)[KEY]
+
+          return typeof text === 'string' && text !== '' && text !== KEY ? [[localeKey, text]] : []
+        }),
+      )
+
+      return { props: { ...props, confidentialityTexts } }
+    }
+    ```
+
+    Les traductions existantes sont renvoyées à l'enregistrement : une traduction dont ce champ est vide affiche
+    le texte par défaut de sa langue (comme le site public), mais le garde vide, sans l'exiger, tant que ce texte
+    n'est pas remplacé.
 - **Une mutation de suppression séparée** (ex: `changeSiteFavicon` / `removeSiteFavicon`) se choisit dans le
   `onSubmit` selon la valeur du champ, comme le faisait le composant legacy.
 - **Code partagé** : `@shared/...` est commun aux deux frontends (ex: `@shared/utils/acceptedFiles`), le
@@ -492,9 +556,6 @@ flag), **à nettoyer** (Admin Next déjà en place, route legacy encore présent
 
 #### Pages et paramètres
 
-- **Contact** — à refondre
-  - URL : `/admin/contact/list`
-  - Composant : `ContactAdminPageApp` (`ContactController` de l'AdminBundle)
 - **Inscription** — à refondre
   - URL : `/admin/settings/pages.registration/list`
   - Composant : `RegistrationAdminApp` (`SettingsController`)
@@ -520,6 +581,14 @@ sous feature flag**, et non dans une PR de doc préalable : une page de cette se
   - URL : `/admin/font/list` → `/admin-next/fonts`
   - Composant : `FontAdminPageApp` (`FontController`)
   - Reste : validation métier, puis nettoyage de la route legacy.
+- **Contact** — en rollout
+  - URL : `/admin/contact/list` → `/admin-next/contact-settings`
+  - Composant : `ContactAdminPageApp` (`ContactController` et `ContactAdmin` de l'AdminBundle, qui ne garde que la
+    route `list`)
+  - Reste : validation métier, puis nettoyage : contrôleur, `ContactAdmin` (service dans `admin.yaml`, ligne du
+    dashboard dans `sonata_admin.yaml`), template `Contact/list.html.twig`, composants `Admin/Contact/` et mutations
+    legacy. Le code personnalisé `contact.customcode` n'est plus édité sur cette page : il l'est sur
+    `/admin-next/custom-code`.
 - **Langues** — refonte en cours (#20602, `/admin-next/locales` derrière le flag commun). Nettoyage de la route legacy après le rollout.
   - URL : `/admin/locale/list`
   - Composant : `LocaleAdminPageApp` (`LocaleController`)
@@ -719,6 +788,12 @@ Selon la forme des données à afficher, s'inspirer du composant le plus proche 
     seulement la liste. L'encart reprend la taille d'accordéon des articles
     (`CapUIAccordionSize.md`, `PostFormSide.tsx`) ; un uploader dans un accordéon suit
     `OrganizationConfigFormSide.tsx` (`UPLOADER_SIZE.SM`, `isFullWidth`, `FormGuideline` pour formats/poids).
+  - **Page de réglages legacy en plusieurs blocs** (ex: page contact, blocs « Contenus » et « Avancé » plus un
+    sélecteur de langue en en-tête) : ce même format a été demandé à la place des blocs empilés. Les champs
+    principaux vont dans le conteneur blanc à 70 %. Le sélecteur de langue devient l'accordéon « Multilingue »
+    (`capco.module.multilangue`, ouvert par défaut), et le bloc « Avancé » un accordéon « Avancé » (méta-description en
+    `textarea` `CapInputSize.Sm`, image réseaux sociaux). Le bouton « Enregistrer » se place **dans** le conteneur
+    blanc, sous son dernier élément, jamais seul sur le fond gris de la page. Voir `ContactSettings/ContactSettingsForm.tsx`.
 - **Page dédiée création/édition avec accordéons à droite (layout de `/post`), multilangue inclus** :
   `components/BackOffice/Themes/ThemeFormWrapper.tsx` (+ `ThemeForm.tsx`, `ThemeFormSide.tsx`) — colonne
   principale à 70 % (titre, auteur, sous-titre, uploader d'image, `TextEditor`), accordéons à 30 % (« Publication »
@@ -1879,6 +1954,10 @@ prop-drillé entre la liste et un ancêtre.
   entrée, où Prettier échoue explicitement) car il s'agit ici d'un JSON *valide en entrée* mal *ré-émis* en
   sortie. Formater les `.json` dans une commande Prettier séparée des `.ts`/`.tsx`, et vérifier le diff (`git
   diff --stat`) d'un fichier de config JSON après un passage Prettier avant de continuer.
+  Cause réelle, constatée sur la refonte de la page contact : `.prettierrc` (racine et `admin-next/`) impose
+  `"parser": "typescript"` à **tous** les fichiers, y compris un `.json` passé seul. Un tableau JSON est alors réémis
+  comme du TypeScript, et un objet JSON (ex: les fichiers `loco-import-*.json`) échoue avec « ';' expected ». Pour un
+  `.json`, toujours ajouter `--parser json` : `prettier --check --parser json <fichier>.json`.
 
 - **`npx prettier --write` depuis la racine sur `frontend/js/components/Admin/Sidebar/Sidebar.tsx`** reformate
   aussi des lignes sans rapport (largeur de ligne différente de celle avec laquelle le fichier a été formaté) :
@@ -1918,6 +1997,12 @@ prop-drillé entre la liste et un ancêtre.
   for non-nullable field ». Un champ présent dans le schéma n'est pas forcément utilisable : le tester en
   `curl` avant de l'utiliser, et ajouter le resolver manquant (ex: `PageUrlResolver`, sur le modèle de
   `ThemeUrlResolver`).
+- **Warning « Function components cannot be given refs… Check the render method of `Uploader` »** : il vient de la
+  miniature de `FieldInput type="uploader"` (CapUI) dès qu'une image est déjà enregistrée, et apparaît aussi sur
+  l'édition d'un article. Il n'est pas causé par la page migrée : ne pas chercher à le corriger dans la refonte.
+- **`ListCard` (`@cap-collectif/ui`) ne pose aucune classe CSS sur ses lignes** : dans un test Cypress, cibler les
+  `ButtonQuickAction` d'une ligne par un `id` qui contient l'id de l'élément (ex: `edit-contact-form-<globalId>`), et
+  vérifier une ligne par son texte (`cy.contains(title)`).
 - **`Search` (`@cap-collectif/ui`) est un react-select** : son `placeholder` est un `<div>`, pas un attribut de
   l'`<input>`. Lui passer un `aria-label` explicite (accessibilité), et le cibler en test par
   `input[aria-label="..."]`, pas par placeholder.

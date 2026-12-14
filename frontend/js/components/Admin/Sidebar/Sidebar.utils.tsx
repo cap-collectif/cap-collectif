@@ -76,7 +76,9 @@ export const URL_MAP = {
   pages: [
     '/admin-next/member-settings',
     '/admin/capco/app/section/',
+    // Sonata prefix retained during the Admin Next migration rollout.
     '/admin/contact/',
+    '/admin-next/contact-settings',
     '/admin/settings/pages.homepage/',
     '/admin-next/blog-settings',
     '/admin-next/event-settings',

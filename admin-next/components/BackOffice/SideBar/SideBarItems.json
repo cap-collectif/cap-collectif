@@ -307,7 +307,7 @@
             },
             {
                 "title": "admin.label.pages.contact",
-                "href": "/admin/contact/list",
+                "href": "/admin-next/contact-settings",
                 "rolesRequired": [],
                 "featuresRequired": []
             },

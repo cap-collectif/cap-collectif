@@ -302,7 +302,15 @@ export const Sidebar = ({ appVersion, defaultAccordeon, designSystem }: Props): 
                 <SidebarButton icon={ICON_NAME.FILE_O} text="admin.group.pages" isOpen={isOpen} />
                 <SidebarAccordionPanel isOpen={isOpen} isFirstRender={isFirstRender}>
                   <SidebarLink text="admin.label.section" href="/admin/capco/app/section/list" />
-                  <SidebarLink text="admin.label.pages.contact" href="/admin/contact/list" />
+                  <SidebarLink
+                    text="admin.label.pages.contact"
+                    // Sonata route retained during the Admin Next migration rollout. Remove it with the migration feature flag.
+                    href={
+                      features.unstable__sonata_migration_to_admin_next
+                        ? '/admin-next/contact-settings'
+                        : '/admin/contact/list'
+                    }
+                  />
                   <SidebarLink text="admin.label.pages.homepage" href="/admin/settings/pages.homepage/list" />
                   <SidebarLink text="admin.label.pages.blog" href="/admin-next/blog-settings" />
                   <SidebarLink text="admin.label.pages.events" href="/admin-next/event-settings" />

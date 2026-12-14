@@ -32,6 +32,17 @@ describe('getSideBarItemsFiltered', () => {
   })
 
   it.each([
+    [false, '/admin/contact/list'],
+    [true, '/admin-next/contact-settings'],
+  ] as const)('uses the contact settings route for rollout %s', (enabled, href) => {
+    const flags = { ...defaultFeatureFlags, unstable__sonata_migration_to_admin_next: enabled }
+    const items = getSideBarItemsFiltered(true, false, flags, false, null, false)
+    expect(
+      items.find(group => group.id === 'pages')?.items.find(item => item.title === 'admin.label.pages.contact')?.href,
+    ).toBe(href)
+  })
+
+  it.each([
     [false, '/admin/reporting'],
     [true, '/admin-next/reporting'],
   ] as const)('uses the reporting route for rollout %s', (enabled, href) => {

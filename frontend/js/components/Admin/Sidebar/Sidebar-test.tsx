@@ -90,6 +90,23 @@ describe('<Sidebar />', () => {
   })
 
   it.each([
+    [false, '/admin/contact/list'],
+    [true, '/admin-next/contact-settings'],
+  ] as const)('uses the contact settings route for rollout %s', (enabled, href) => {
+    const wrapper = render(
+      <MockProviders
+        store={{
+          default: { features: { ...features, unstable__sonata_migration_to_admin_next: enabled } },
+          user: { user: userAdmin },
+        }}
+      >
+        <Sidebar appVersion="test" defaultAccordeon="pages" />
+      </MockProviders>,
+    )
+    expect(wrapper.find(`a[href$="${href}"]`)).toHaveLength(1)
+  })
+
+  it.each([
     [false, '/admin/reporting'],
     [true, '/admin-next/reporting'],
   ] as const)('uses the reporting route for rollout %s', (enabled, href) => {
